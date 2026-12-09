@@ -210,12 +210,16 @@ def main(argv: list[str] | None = None) -> int:
     yaml = [f"path: {out.resolve()}", "train: images/train", "val: images/val", "test: images/test",
             f"nc: {len(en_names)}", "names:"] + [f"  {i}: {n}" for i, n in enumerate(en_names)]
     (out / "data.yaml").write_text("\n".join(yaml) + "\n", encoding="utf-8")
+    failed = {src for src, _ in errors}
     summary = {
         "source": "VehiDE (Kaggle hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection, Apache 2.0)",
         "annotation_files": [str(p) for p in jsons],
         "class_map": [{"id": i, "vehide": v, "name": e, "instances": raw_classes[v]}
                       for i, (v, e) in enumerate(zip(vi_names, en_names, strict=True))],
-        "images_per_split": {s: sum(1 for j in jobs if f"/images/{s}/" in j[1].replace("\\", "/")) for s in splits},
+        # count only images actually written: unreadable source files are skipped
+        "images_per_split": {s: sum(1 for j in jobs
+                                    if j[0] not in failed and f"/images/{s}/" in j[1].replace("\\", "/"))
+                             for s in splits},
         "boxes_written": boxes["total"],
         "unreadable_images": len(errors),
         "missing_images": dict(missing),
