@@ -1,16 +1,21 @@
-"""Groq chat-completion provider."""
+"""Text-modality analysis using LiteLLM and Groq."""
 
 import os
 
-from groq import Groq
+from litellm import completion
+
+from src.llm.common import response_text
+from src.prompts import get_text_modality_sys_prompt
+
+DEFAULT_MODEL = "groq/llama-3.1-8b-instant"
+ALLOWED_MODELS = (
+    "groq/llama-3.1-8b-instant",
+    "groq/llama-3.3-70b-versatile",
+)
 
 
-DEFAULT_MODEL = "llama-3.1-8b-instant"
-ALLOWED_MODELS = ["llama-3.1-8b-instant"]
-
-
-class GroqProvider:
-    """Send text prompts to a Groq chat-completions model."""
+class TextAnalyzer:
+    """Extract relevant facts and inconsistencies from claim text."""
 
     def __init__(
         self,
@@ -18,54 +23,42 @@ class GroqProvider:
         sys_prompt: str | None = None,
         api_key: str | None = None,
     ) -> None:
-        """Create a provider using explicit settings or environment variables.
-
-        The API key is read from ``LLM_API_KEY`` when not supplied. The model
-        is read from ``LLM_TEXT_MODEL`` or ``LLM_MODEL`` and falls back to
-        ``DEFAULT_MODEL``.
-        """
-        resolved_api_key = (
-            os.getenv("LLM_API_KEY") if api_key is None else api_key
-        )
-        if not resolved_api_key:
-            raise ValueError(
-                "Groq API key is required; set LLM_API_KEY or pass api_key."
-            )
-
-        self.model = (
-            model
-            or os.getenv("LLM_TEXT_MODEL")
-            or os.getenv("LLM_MODEL")
-            or DEFAULT_MODEL
-        )
+        """Configure the text model and its Groq API key."""
+        self.model = model or os.getenv("TEXT_MODEL") or DEFAULT_MODEL
         if self.model not in ALLOWED_MODELS:
             raise ValueError(
-                f"Unsupported Groq model {self.model!r}. "
+                f"Unsupported text model {self.model!r}. "
                 f"Allowed models: {', '.join(ALLOWED_MODELS)}."
             )
 
-        self.sys_prompt = sys_prompt
-        self.client = Groq(api_key=resolved_api_key)
+        self.api_key = os.getenv("GROQ_API_KEY") if api_key is None else api_key
+        if not self.api_key:
+            raise ValueError(
+                "Groq API key is required; set GROQ_API_KEY or pass api_key."
+            )
 
-    def send(self, msg: str) -> str:
-        """Send a user message and return the model's text response."""
-        if not isinstance(msg, str) or not msg.strip():
-            raise ValueError("Message must be a non-empty string.")
+        self.sys_prompt = sys_prompt or get_text_modality_sys_prompt()
 
-        messages = []
-        if self.sys_prompt:
-            messages.append({"role": "system", "content": self.sys_prompt})
-        messages.append({"role": "user", "content": msg})
+    def analyze(self, text: str, source_ref: str = "claim text") -> str:
+        """Analyze text and return the model's evidence-focused findings."""
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError("Text to analyze must be a non-empty string.")
 
-        response = self.client.chat.completions.create(
+        response = completion(
             model=self.model,
-            messages=messages,
+            api_key=self.api_key,
+            messages=[
+                {"role": "system", "content": self.sys_prompt},
+                {
+                    "role": "user",
+                    "content": (
+                        f"Source: {source_ref}\n"
+                        "Extract relevant facts and possible contradictions "
+                        "from this claim material. Do not decide coverage or "
+                        "whether fraud occurred.\n\n"
+                        f"{text}"
+                    ),
+                },
+            ],
         )
-        if not response.choices:
-            raise RuntimeError("Groq returned no text content.")
-
-        content = response.choices[0].message.content
-        if not content:
-            raise RuntimeError("Groq returned no text content.")
-
-        return content
+        return response_text(response)
