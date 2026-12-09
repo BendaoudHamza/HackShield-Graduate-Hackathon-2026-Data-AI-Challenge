@@ -44,6 +44,26 @@ python -m vericlaim.damage data/raw/vehide-subset/train.json vericlaim/vehide-mo
 python -m tools.evaluate_vehide data/raw/vehide-subset/val.json vericlaim/vehide-model.json
 ```
 
+### Évaluation, fraude, lettres et démonstration
+
+```bash
+python -m tools.evaluate_claims
+python -m tools.fraud_benchmark
+python -m vericlaim.letter CLM-SYN-001
+python -m tools.demo --output demo-results
+```
+
+| Commande | Ce qu'elle produit |
+| --- | --- |
+| `tools.evaluate_claims` | Les 4 cas officiels et 9 perturbations (pièce retirée, date modifiée, image illisible, police inconnue…), le taux de citations valides et la latence. Écrit `results/claims-evaluation.json`, `results/example-decision.json` et une lettre par cas dans `results/letters/`. |
+| `tools.fraud_benchmark` | 360 dossiers synthétiques étiquetés par scénario. Seuil choisi sur 120 dossiers de réglage, mesuré sur 240 dossiers de test. Écrit `results/fraud-benchmark.json`. |
+| `vericlaim.letter` | Le projet de lettre d'un dossier, rédigé depuis la décision et ses preuves, à valider par un gestionnaire. |
+| `tools.demo` | La page `demo-results/demo.html` présentée au jury. |
+
+Le score de fraude ([vericlaim/fraud.py](vericlaim/fraud.py)) additionne quatre règles explicables : devis antérieur au sinistre, écart de montant, zone du devis incompatible avec la description, police récente. Chaque règle déclenchée cite ses preuves. À partir de 0,5, le dossier part en revue fraude, jamais en refus. La cohérence des images ([vericlaim/image_consistency.py](vericlaim/image_consistency.py)) compare les annotations des SVG à la déclaration et au devis. Une contradiction ou une photo requise inexploitable mène à une revue humaine, sans changer le score de fraude.
+
+Les limites, le coût, la latence et les risques sont décrits dans [LIMITES.md](LIMITES.md). Le conducteur oral de la soutenance est dans [DEMO.md](DEMO.md).
+
 ## Demarrage rapide
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
@@ -104,6 +124,12 @@ contracts/               Contrats JSON de l'interface entre agents
 data/sample-claim/       Dossier synthetique de demonstration
 data/synthetic-dataset/  Cas, polices et contrat synthetiques
 data/vehide/             Instructions pour le dataset image principal
+vericlaim/               Prototype : pipeline, décision, fraude, images, lettre, OCR
+tests/                   Tests automatiques (python -m unittest discover -s tests)
+tools/                   Démonstration, évaluation, banc de fraude, VehiDE
+results/                 Mesures et exemples de sortie
+DEMO.md                  Conducteur oral de la soutenance (6 minutes)
+LIMITES.md               Limites, coût, latence et risques
 ```
 
 ## Services optionnels

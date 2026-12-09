@@ -18,6 +18,32 @@ from vericlaim.letter import draft_letter
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def evaluation_summary():
+    """Figures read from the test suite and the result files, never typed by hand."""
+    import unittest
+
+    tests = unittest.TestLoader().discover(str(ROOT / "tests")).countTestCases()
+    parts = [f"<p><b>{tests} tests automatiques</b>."]
+    claims = ROOT / "results" / "claims-evaluation.json"
+    if claims.exists():
+        report = json.loads(claims.read_text(encoding="utf-8"))
+        parts[0] += (f" {report['perturbations_correct']}/{report['perturbations_total']} perturbations conformes"
+                     " (pièce retirée, date modifiée, image illisible…).")
+    parts[0] += "</p>"
+    bench = ROOT / "results" / "fraud-benchmark.json"
+    if bench.exists():
+        test = json.loads(bench.read_text(encoding="utf-8"))["test"]
+        point = test["at_pipeline_threshold"]
+        def fr(value):
+            return f"{value:.2f}".replace(".", ",")
+        parts.append(
+            f"<p><b>Fraude, {test['size']} dossiers de test</b> · précision {fr(point['precision'])}, "
+            f"rappel {fr(point['recall'])} au seuil {fr(point['threshold'])}. "
+            f"{round(point['false_positive_rate'] * 100)} % des dossiers honnêtes partent en revue, jamais en refus.</p>"
+        )
+    return "".join(parts)
+
+
 def build(out):
     out.mkdir(parents=True, exist_ok=True)
     sample = Image.new("RGB", (1450, 820), "white")
@@ -84,7 +110,7 @@ def build(out):
         + '<details open><summary>001 · Prise en charge</summary><article>' + letters["scan"] + '</article></details>'
         + '<details><summary>003 · Vérifications complémentaires</summary><article>' + letters["fraude"] + '</article></details>'
         + '<p><a href="scan-lettre.txt">Lettre 001 avec annexe interne</a> · <a href="fraude-lettre.txt">Lettre 003 avec annexe interne</a></p>'))
-    slides[-1] = ("05 / Évaluation", slides[-1][1], slides[-1][2] + "<p>16 tests réussis, dont 6 pour les lettres. Les 8 perturbations synthétiques supplémentaires respectent aussi leurs attendus.</p>")
+    slides[-1] = ("05 / Évaluation", slides[-1][1], slides[-1][2] + evaluation_summary())
     sections = "".join(f'<section><small>{k}</small><h1>{t}</h1>{body}</section>' for k,t,body in slides)
     html = """<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VeriClaim · Démonstration</title><style>*{box-sizing:border-box}body{margin:0;background:#eef3f1;color:#142e35;font:clamp(17px,2vw,28px)/1.45 system-ui}main{max-width:1050px;margin:auto;padding:5vh 5vw 100px}section{display:none}section.active{display:block}small{color:#14685b;font-weight:700}h1{font-size:clamp(36px,5vw,70px);line-height:1.05;margin:.4em 0}.big{font-size:2.5em;font-weight:700;color:#14685b}code{display:inline-block;font-size:.58em;padding:4px 8px;margin:3px;background:#dae7e1}img{max-width:100%;max-height:40vh;border:1px solid #adbdb6}nav{position:fixed;bottom:0;background:#163b40;color:white;width:100%;padding:12px;display:flex;justify-content:center;align-items:center;gap:22px}button{font:inherit;font-size:18px;padding:7px 16px;border:0;border-radius:4px}button:disabled{opacity:.45}</style><main>""" + sections + """</main><nav><button id="prev">Précédent</button><span id="count"></span><button id="next">Suivant</button></nav><script>const pages=[...document.querySelectorAll('section')];let i=0;function show(n){i=Math.min(4,Math.max(0,n));pages.forEach((p,k)=>p.classList.toggle('active',k===i));document.getElementById('count').textContent=(i+1)+' / 5';prev.disabled=i===0;next.disabled=i===4;window.scrollTo(0,0)}prev.onclick=()=>show(i-1);next.onclick=()=>show(i+1);document.onkeydown=e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)};show(0)</script></html>"""
     html = html.replace("Math.min(4,", "Math.min(pages.length-1,").replace("+' / 5'", "+' / '+pages.length").replace("i===4", "i===pages.length-1")
