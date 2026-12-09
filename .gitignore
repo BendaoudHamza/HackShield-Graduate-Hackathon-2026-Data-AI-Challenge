@@ -11,3 +11,8 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# Datasets externes telecharges en local (jamais commites)
+data/vehide/image/
+data/vehide/validation/
+data/vehide/*.json
+*.zip

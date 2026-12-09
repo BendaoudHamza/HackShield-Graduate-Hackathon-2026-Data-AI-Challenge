@@ -1,0 +1,5 @@
+pydantic>=2.6
+jsonschema>=4.21
+pytest>=8.0
+pypdf>=4.0
+reportlab>=4.0
