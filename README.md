@@ -48,6 +48,8 @@ Incoming Claim Dossier (claim.json + JPG/PNG/SVG + PDF/TXT + Policy + Optional A
 
 ---
 
+> **New to the project?** Open [`docs/VeriClaim_Guide.html`](docs/VeriClaim_Guide.html) in your browser (double-click it, no server needed) for a tabbed guide to usage, workflow and in-depth details.
+
 ## Quick Start & Installation
 
 ### 1. Create Virtual Environment & Install Dependencies
