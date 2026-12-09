@@ -1,0 +1,6 @@
+{
+  "request": {"claim_id": "CS-MOCK-01", "asset_id": "photo-01", "source_type": "image"},
+  "status": "low_quality",
+  "evidences": [],
+  "diagnostic": "The damage photograph is unreadable."
+}

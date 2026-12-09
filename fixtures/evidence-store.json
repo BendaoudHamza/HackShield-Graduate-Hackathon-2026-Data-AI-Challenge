@@ -1,0 +1,10 @@
+{
+  "claim_id": "CS-MOCK-01",
+  "domain": "auto",
+  "evidences": [
+    {"evidence_id": "ev-estimate-total", "source_type": "pdf", "source_ref": "estimate-01#total", "claim": "The repair estimate lists EUR 820.", "confidence": 0.98, "attributes": {"amount_eur": 820}},
+    {"evidence_id": "ev-form-impact", "source_type": "form", "source_ref": "form-01#/incident", "claim": "The driver reports an impact to the left door.", "confidence": 1, "attributes": {"zone": "left door"}}
+  ],
+  "fraud": {"score": 0, "signals": []},
+  "consistency": {"status": "ambiguous", "issues": ["The damage photograph is unreadable."]}
+}
