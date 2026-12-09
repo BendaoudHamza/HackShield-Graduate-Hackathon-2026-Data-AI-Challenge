@@ -75,6 +75,18 @@ def test_browser_roles_and_claim_lifecycle(stack):
     assert worker.run_one(bind)
     detail = staff.get(base).raise_for_status().json()
     assert detail["evidence"] and detail["decision"] and detail["graph"]
+    advanced = root + "/staff/claims/" + cid
+    for resource in (
+        "evidence",
+        "history",
+        "history/1/evidence",
+        "fraud",
+        "review",
+        "graph",
+    ):
+        assert staff.get(advanced + "/" + resource).status_code == 200
+        assert owner.get(advanced + "/" + resource).status_code == 403
+    assert staff.get(root + "/analytics", params={"claim_id": cid}).status_code == 200
     public = owner.get(base).raise_for_status().json()
     assert {"evidence", "decision", "signals", "graph", "attachments"}.isdisjoint(
         public
@@ -114,6 +126,8 @@ def test_browser_roles_and_claim_lifecycle(stack):
         ).status_code
         == 200
     )
+    assert staff.get(advanced + "/history").status_code == 404
+    assert staff.get(root + "/analytics", params={"claim_id": cid}).status_code == 404
     assert (
         staff.get(base).status_code == 404
         and not staff.get(root + "/dashboard").json()["claims"]

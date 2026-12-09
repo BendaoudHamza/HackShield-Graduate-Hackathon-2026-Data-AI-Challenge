@@ -909,3 +909,230 @@
     transition: none;
   }
 }
+
+.staff-shell {
+  min-height: 100svh;
+  background: #f5f7f4;
+  color: var(--cs-ink);
+  font:
+    14px/1.5 Geist,
+    Arial,
+    sans-serif;
+}
+.staff-banner {
+  background: #123933;
+  color: white;
+}
+.staff-banner > div,
+.staff-nav,
+.staff-body {
+  width: min(1180px, calc(100% - 48px));
+  margin: auto;
+}
+.staff-banner > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 0;
+}
+.staff-identity {
+  text-align: right;
+  font-weight: 600;
+}
+.staff-identity small,
+.staff-register small {
+  display: block;
+  font-size: 12px;
+  color: #bbd3c8;
+}
+.staff-nav {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--cs-line);
+  overflow: auto;
+}
+.staff-nav a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 15px 0;
+  color: #50675b;
+  white-space: nowrap;
+}
+.staff-nav a[aria-current] {
+  box-shadow: inset 0 -3px #366d53;
+  color: #174d37;
+  font-weight: 650;
+}
+.staff-body {
+  padding: 32px 0 60px;
+}
+.staff-heading {
+  padding: 6px 0 12px;
+}
+.staff-heading h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.065em;
+  font-weight: 580;
+}
+.staff-heading p,
+.staff-case p {
+  color: #536b5e;
+  margin-top: 8px;
+}
+.staff-kicker {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+  color: #547261;
+  margin-bottom: 9px;
+}
+.staff-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(240px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.staff-panel,
+.staff-body [data-slot="card"] {
+  background: white;
+  border: 1px solid var(--cs-line);
+  border-radius: 15px;
+  box-shadow: none;
+}
+.staff-panel {
+  padding: 22px;
+}
+.staff-title,
+.staff-casehead,
+.staff-register,
+.staff-case strong a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.staff-title {
+  margin-bottom: 17px;
+  color: #24503e;
+}
+.staff-title h2 {
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+}
+.staff-title span {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: #e8f1e7;
+  font-variant-numeric: tabular-nums;
+}
+.staff-case,
+.staff-register {
+  padding: 14px 0;
+  border-top: 1px solid var(--cs-line);
+}
+.staff-casehead {
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.staff-case small,
+.staff-register small {
+  color: #587066;
+}
+.staff-priority {
+  font-size: 11px;
+  border-radius: 15px;
+  background: #e6eff4;
+  color: #39576e;
+  padding: 3px 9px;
+  text-transform: capitalize;
+  font-weight: 620;
+}
+.staff-priority.high {
+  background: #faebcf;
+  color: #805719;
+}
+.staff-register {
+  justify-content: space-between;
+}
+.staff-register:hover,
+.staff-case strong a:hover,
+.staff-nav a:hover {
+  color: #277951;
+}
+.staff-search label {
+  font-size: 12px;
+  font-weight: 600;
+}
+.staff-search div {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+}
+.staff-search input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #c8d8cd;
+  border-radius: 8px;
+  padding: 9px;
+}
+.staff-search button {
+  background: #194c3b;
+  color: white;
+  border-radius: 8px;
+  padding: 0 13px;
+}
+.staff-clear {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  text-align: center;
+  padding: 30px;
+  color: #4e695b;
+  background: #f5f8f3;
+  border-radius: 9px;
+}
+.staff-clear svg {
+  color: #39805a;
+}
+.staff-body th {
+  background: #f5f8f5;
+}
+.staff-shell :focus-visible {
+  outline: 3px solid #46a28c;
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .staff-banner > div,
+  .staff-nav,
+  .staff-body {
+    width: calc(100% - 30px);
+  }
+  .staff-columns {
+    grid-template-columns: 1fr;
+  }
+  .staff-nav {
+    gap: 14px;
+  }
+  .staff-nav a {
+    font-size: 12px;
+  }
+  .staff-panel {
+    padding: 16px;
+  }
+  .staff-body {
+    padding-top: 22px;
+  }
+  .staff-body [data-slot="tabs-list"] {
+    max-width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .staff-body .staff-heading form {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}

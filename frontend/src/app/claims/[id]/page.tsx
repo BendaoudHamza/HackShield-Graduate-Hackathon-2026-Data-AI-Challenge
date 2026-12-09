@@ -3,12 +3,23 @@ import { ArrowLeft } from "lucide-react";
 
 import { EvidenceCard } from "@/components/evidence/evidence-card";
 import { ConsistencyPanel } from "@/components/evidence/consistency-panel";
+import { DecisionSummary } from "@/components/decision/decision-summary";
+import { ReviewForm, type CitationOption } from "@/components/decision/review-form";
+import { VersionHistory } from "@/components/decision/version-history";
 import { EvidenceGraph } from "@/components/investigation/evidence-graph";
 import { RiskAssessment } from "@/components/investigation/risk-assessment";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getEvidenceStore, getFraudAssessment, getInvestigationGraph } from "@/lib/api";
+import {
+  dataMode,
+  getEvidenceStore,
+  getFraudAssessment,
+  getHistory,
+  getInvestigationGraph,
+  getReview,
+  getVersionEvidence,
+} from "@/lib/api";
 import { SOURCE_LABELS, groupBySource } from "@/lib/evidence";
 
 const REASONS = {
@@ -17,7 +28,10 @@ const REASONS = {
   unavailable: "The backend is unavailable. Try again later.",
   invalid: "This is not a valid claim ID.",
   not_assessed: "Not assessed yet.",
+  forbidden: "Access denied: this claim is outside your assignment.",
 } as const;
+
+const TABS = ["evidence", "decision", "graph"] as const;
 
 export default async function ClaimPage({
   params,
@@ -29,19 +43,23 @@ export default async function ClaimPage({
   const { id } = await params;
   const { tab } = await searchParams;
   const claimId = decodeURIComponent(id);
-  const [result, fraud, graph] = await Promise.all([
+  const [result, fraud, graph, review, history] = await Promise.all([
     getEvidenceStore(claimId),
     getFraudAssessment(claimId),
     getInvestigationGraph(claimId),
+    getReview(claimId),
+    getHistory(claimId),
   ]);
+  // Citations must come from the packet the current decision version was made from.
+  const packet = review.ok ? await getVersionEvidence(claimId, review.data.version) : null;
 
   const back = (
-    <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <Link href="/review-queue" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
       <ArrowLeft className="size-4" aria-hidden /> All claims
     </Link>
   );
 
-  if (!result.ok) {
+  if (!result.ok && !review.ok) {
     return (
       <div className="space-y-4">
         {back}
@@ -51,25 +69,41 @@ export default async function ClaimPage({
     );
   }
 
-  const store = result.data;
-  const groups = groupBySource(store.evidences);
+  const store = result.ok ? result.data : null;
+  const groups = store ? groupBySource(store.evidences) : [];
+  const packetEvidence = packet?.ok ? packet.data.evidences : [];
+  const byId = new Map(packetEvidence.map((ev) => [ev.evidence_id, ev]));
+  const citationOptions: CitationOption[] = review.ok
+    ? [...new Set([...review.data.automated_recommendation.citations, ...byId.keys()])].map((id) => ({
+        id,
+        label: byId.get(id)?.claim ?? null,
+        source: byId.get(id)?.source_type ?? null,
+      }))
+    : [];
+  const initialTab = TABS.find((t) => t === tab) ?? (store ? "evidence" : "decision");
 
   return (
     <div className="space-y-6">
       {back}
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="break-all font-mono text-2xl font-semibold">{store.claim_id}</h1>
-        <Badge variant="outline">{store.domain}</Badge>
-        <span className="text-sm text-muted-foreground">{store.evidences.length} evidence items</span>
+        <h1 className="break-all font-mono text-2xl font-semibold">{claimId}</h1>
+        {store && <Badge variant="outline">{store.domain}</Badge>}
+        {store && <span className="text-sm text-muted-foreground">{store.evidences.length} evidence items</span>}
       </header>
 
-      <Tabs defaultValue={tab === "graph" ? "graph" : "evidence"} className="space-y-4">
+      <Tabs defaultValue={initialTab} className="space-y-4">
         <TabsList>
           <TabsTrigger value="evidence">Evidence</TabsTrigger>
+          <TabsTrigger value="decision">Decision &amp; review</TabsTrigger>
           <TabsTrigger value="graph">Investigation graph</TabsTrigger>
         </TabsList>
 
         <TabsContent value="evidence">
+          {!result.ok || !store ? (
+            <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+              Evidence: {REASONS[result.ok ? "not_found" : result.reason]}
+            </p>
+          ) : (
           <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
             <div className="space-y-6">
               {groups.length === 0 && (
@@ -103,6 +137,29 @@ export default async function ClaimPage({
               <ConsistencyPanel consistency={store.consistency} />
             </aside>
           </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="decision">
+          {review.ok ? (
+            <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+              <DecisionSummary review={review.data} packet={byId} />
+              <aside className="space-y-4">
+                <ReviewForm
+                  claimId={claimId}
+                  version={review.data.version}
+                  options={citationOptions}
+                  preselected={review.data.automated_recommendation.citations}
+                  readOnly={dataMode() === "mock"}
+                />
+                {history.ok && <VersionHistory versions={history.data} />}
+              </aside>
+            </div>
+          ) : (
+            <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+              Decision: {REASONS[review.reason]}
+            </p>
+          )}
         </TabsContent>
 
         <TabsContent value="graph">

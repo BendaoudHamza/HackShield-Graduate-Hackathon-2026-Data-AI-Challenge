@@ -40,3 +40,11 @@ npm --prefix frontend test
 ```
 
 The task navigation and visible claim statuses draw on the [GOV.UK task list](https://design-system.service.gov.uk/components/task-list/). The motor photograph is served locally from [Unsplash](https://images.unsplash.com/photo-1503376780353-7e6692767b70). The portal uses the existing shadcn components and React Flow, with CSS transitions that respect reduced-motion preferences.
+
+## Staff review and detailed analytics
+
+Open **Review queue** from the investigator or administrator dashboard. Select a claim to inspect the original recommendation, its cited evidence and the decision version history. The advanced review form submits using the signed-in staff member's identity. Reassignment removes investigator access to the case and its versioned evidence.
+
+In **Analytics**, select **Detailed analytics** for routing, agent outcomes, cost coverage and a claim-specific filter. The review queue, claim detail and analytics pages share staff navigation on desktop and mobile. Customer sessions cannot access these pages or their staff API responses.
+
+This installation includes a synthetic demonstration claim and local accounts named demo_customer and demo_investigator. Their generated passwords are in the ignored .env.portal-demo file. The customer letter and investigator PDF report are separate downloads.

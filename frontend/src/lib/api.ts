@@ -1,22 +1,34 @@
-// Server-side data access. Runs only on the Next.js server, never in the browser,
-// so backend URLs and any future credentials stay server-side.
-//
-// BACKEND_URL unset  -> mock mode: reads the repository fixtures (read-only).
-// BACKEND_URL set    -> live mode: calls Developer A's FastAPI backend.
+// Server-side data access for the signed-in portal user.
 import "server-only";
+import { cookies } from "next/headers";
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { ClaimSummary, EvidenceStore, FraudAssessment, InvestigationGraph } from "./types";
+import { dispositionOf, type ReviewInput } from "./review";
+import type {
+  Analytics,
+  ClaimSummary,
+  Decision,
+  DecisionVersion,
+  EvidenceStore,
+  FraudAssessment,
+  InvestigationGraph,
+  QueueItem,
+  ReviewState,
+} from "./types";
 
-const BACKEND_URL = process.env.BACKEND_URL?.replace(/\/+$/, "") || null;
+const BACKEND_URL = process.env.CLAIMSHIELD_FIXTURES === "1"
+  ? null
+  : (process.env.BACKEND_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+
 const REPO_ROOT = path.resolve(process.cwd(), "..");
 
 // Shared fixtures maintained in the repository. Not copied, so they never drift.
 interface MockClaim {
   label: string;
-  evidence: string;
+  evidence?: string;
+  decision?: string; // fixtures/phase4/processing.json shape: { process, events, decision }
   fraud?: string;
   graph?: string;
 }
@@ -31,36 +43,34 @@ const MOCK_CLAIMS: Record<string, MockClaim> = {
   "CS-PHASE1": { label: "Phase 1 shared fixture", evidence: "fixtures/phase1-store.json" },
   "CS-MOCK-01": { label: "Unreadable photo fixture", evidence: "fixtures/evidence-store.json" },
   "CLM-DEMO-001": { label: "Organizer sample store", evidence: "data/sample-claim/expected-evidence-store.json" },
+  "CLM-SYN-001": { label: "Phase 4 recorded decision (synthetic collision)", decision: "fixtures/phase4/processing.json" },
 };
+const MOCK_QUEUE = "fixtures/phase5/investigation.json";
+const MOCK_ANALYTICS = "fixtures/phase6/analytics.json";
 
 const CLAIM_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 export type Fetched<T> =
   | { ok: true; data: T }
-  | { ok: false; reason: "not_found" | "pending" | "unavailable" | "invalid" | "not_assessed" };
+  | { ok: false; reason: "not_found" | "pending" | "unavailable" | "invalid" | "not_assessed" | "forbidden" };
 
 export function dataMode(): "mock" | "live" {
   return BACKEND_URL ? "live" : "mock";
 }
 
-export async function listClaims(): Promise<ClaimSummary[]> {
-  if (BACKEND_URL) return []; // GET /api/v1/claims is not available yet
-  return Object.entries(MOCK_CLAIMS).map(([claim_id, { label }]) => ({ claim_id, label, origin: "mock" }));
+async function headers(extra?: Record<string, string>): Promise<Record<string,string>> {
+  const token=(await cookies()).get("claimshield_session")?.value;
+  return { Accept:"application/json", Cookie:"claimshield_session="+encodeURIComponent(token || ""), "x-portal-request":"1", ...extra };
 }
 
-async function readMock<T>(file: string): Promise<T> {
-  return JSON.parse(await readFile(path.join(REPO_ROOT, file), "utf-8")) as T;
-}
-
-async function fetchLive<T>(claimId: string, resource: string): Promise<Fetched<T>> {
+async function fetchJson<T>(urlPath: string): Promise<Fetched<T>> {
   try {
-    const res = await fetch(`${BACKEND_URL}/api/v1/claims/${encodeURIComponent(claimId)}/${resource}`, {
-      cache: "no-store",
-    });
+    const res = await fetch(`${BACKEND_URL}${urlPath}`, { cache: "no-store", headers: await headers() });
     if (res.status === 404) {
       const body = await res.json().catch(() => ({}));
       return { ok: false, reason: body?.detail === "evidence_pending" ? "pending" : "not_found" };
     }
+    if (res.status === 401 || res.status === 403) return { ok: false, reason: "forbidden" };
     if (!res.ok) return { ok: false, reason: "unavailable" };
     return { ok: true, data: (await res.json()) as T };
   } catch {
@@ -68,16 +78,146 @@ async function fetchLive<T>(claimId: string, resource: string): Promise<Fetched<
   }
 }
 
+export async function listClaims(): Promise<ClaimSummary[]> {
+  if (BACKEND_URL) {
+    const res = await fetchJson<ClaimSummary[]>("/portal-api/staff/claims?limit=200");
+    return res.ok ? res.data : [];
+  }
+  return Object.entries(MOCK_CLAIMS).map(([claim_id, { label }]) => ({ claim_id, label, origin: "mock" }));
+}
+
+async function readMock<T>(file: string): Promise<T> {
+  return JSON.parse(await readFile(path.join(REPO_ROOT, file), "utf-8")) as T;
+}
+
+const claimPath = (claimId: string, resource: string) =>
+  `/portal-api/staff/claims/${encodeURIComponent(claimId)}/${resource}`;
+
 async function get<T>(claimId: string, resource: "evidence" | "fraud" | "graph"): Promise<Fetched<T>> {
   if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
-  if (BACKEND_URL) return fetchLive<T>(claimId, resource);
+  if (BACKEND_URL) return fetchJson<T>(claimPath(claimId, resource));
   const mock = MOCK_CLAIMS[claimId];
   if (!mock) return { ok: false, reason: "not_found" };
   const file = mock[resource];
-  if (!file) return { ok: false, reason: "not_assessed" };
+  if (!file) return { ok: false, reason: mock.evidence ? "not_assessed" : "not_found" };
   return { ok: true, data: await readMock<T>(file) };
 }
 
 export const getEvidenceStore = (id: string) => get<EvidenceStore>(id, "evidence");
 export const getFraudAssessment = (id: string) => get<FraudAssessment>(id, "fraud");
 export const getInvestigationGraph = (id: string) => get<InvestigationGraph>(id, "graph");
+
+// Mock mode has only the recorded automated decision (version 1), so the review
+// state is that decision with the disposition the backend would derive from it.
+async function mockVersion(claimId: string): Promise<{ version: DecisionVersion; decision: Decision } | null> {
+  const file = MOCK_CLAIMS[claimId]?.decision;
+  if (!file) return null;
+  const recorded = await readMock<{ process: { job_id: string }; events: { at: string }[]; decision: Decision }>(file);
+  if (recorded.decision.claim_id !== claimId) return null;
+  return {
+    decision: recorded.decision,
+    version: {
+      claim_id: claimId,
+      version: 1,
+      evidence_version: 1,
+      job_id: recorded.process.job_id,
+      actor: null,
+      action: "automated",
+      at: recorded.events.at(-1)?.at ?? null,
+      detail: null,
+    },
+  };
+}
+
+export async function getReview(claimId: string): Promise<Fetched<ReviewState>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  if (BACKEND_URL) return fetchJson<ReviewState>(claimPath(claimId, "review"));
+  const mock = await mockVersion(claimId);
+  if (!mock) return { ok: false, reason: MOCK_CLAIMS[claimId] ? "not_assessed" : "not_found" };
+  const disposition = dispositionOf("automated", mock.decision);
+  return {
+    ok: true,
+    data: {
+      ...mock.version,
+      disposition,
+      automated_recommendation: mock.decision,
+      eligible_amount_eur: disposition === "covered" ? mock.decision.financials.eligible_amount_eur : null,
+    },
+  };
+}
+
+export async function getHistory(claimId: string): Promise<Fetched<DecisionVersion[]>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  if (BACKEND_URL) return fetchJson<DecisionVersion[]>(claimPath(claimId, "history"));
+  const mock = await mockVersion(claimId);
+  return mock ? { ok: true, data: [mock.version] } : { ok: false, reason: "not_assessed" };
+}
+
+// The exact evidence packet a decision version was made from. Review citations are
+// resolved against this packet, not against the latest evidence store.
+export async function getVersionEvidence(claimId: string, version: number): Promise<Fetched<EvidenceStore>> {
+  if (!CLAIM_ID.test(claimId) || !Number.isInteger(version) || version < 1) return { ok: false, reason: "invalid" };
+  if (!BACKEND_URL) return { ok: false, reason: "not_assessed" };
+  const res = await fetchJson<{ store: EvidenceStore }>(claimPath(claimId, `history/${version}/evidence`));
+  return res.ok ? { ok: true, data: res.data.store } : res;
+}
+
+// Live: claims this investigator may review. Mock: the recorded Phase 5 queue example.
+export async function getReviewQueue(): Promise<Fetched<QueueItem[]>> {
+  if (BACKEND_URL) return fetchJson<QueueItem[]>("/portal-api/staff/reviews/queue");
+  const recorded = await readMock<{ queue: QueueItem[] }>(MOCK_QUEUE);
+  return { ok: true, data: recorded.queue };
+}
+
+export function isMockClaim(claimId: string): boolean {
+  return !BACKEND_URL && claimId in MOCK_CLAIMS;
+}
+
+export type ReviewResult = { ok: true; data: DecisionVersion } | { ok: false; reason: string };
+
+export async function submitReview(claimId: string, input: ReviewInput): Promise<ReviewResult> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  if (!BACKEND_URL) return { ok: false, reason: "read_only" };
+  try {
+    const res = await fetch(`${BACKEND_URL}/portal-api/claims/${encodeURIComponent(claimId)}/review`, {
+      method: "POST",
+      cache: "no-store",
+      headers: await headers({ "Content-Type": "application/json" }),
+      body: JSON.stringify(input),
+    });
+    if (res.ok) return { ok: true, data: (await res.json()) as DecisionVersion };
+    const body = await res.json().catch(() => ({}));
+    // FastAPI reports our HTTPException reasons as a string and schema errors as a list.
+    const reason = typeof body?.detail === "string" ? body.detail : res.status === 422 ? "schema_invalid" : "unavailable";
+    return { ok: false, reason };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
+}
+
+export type AnalyticsResult =
+  | { ok: true; data: Analytics; traceId: string | null; scope: string | null }
+  | { ok: false; reason: "invalid" | "forbidden" | "unavailable" | "not_found" | "not_assessed"; traceId: string | null };
+
+// GET /portal-api/analytics, optionally scoped to one claim. The backend filters it to
+// the credential's claims. X-Trace-ID is kept so a failure can be reported.
+export async function getAnalytics(claimId?: string): Promise<AnalyticsResult> {
+  const scope = claimId?.trim() || null;
+  if (scope && !CLAIM_ID.test(scope)) return { ok: false, reason: "invalid", traceId: null };
+  if (!BACKEND_URL) {
+    // The recorded fixture covers all four synthetic claims; it has no per-claim view.
+    if (scope) return { ok: false, reason: "not_assessed", traceId: null };
+    return { ok: true, data: await readMock<Analytics>(MOCK_ANALYTICS), traceId: null, scope: null };
+  }
+  try {
+    const query = scope ? `?claim_id=${encodeURIComponent(scope)}` : "";
+    const res = await fetch(`${BACKEND_URL}/portal-api/analytics${query}`, { cache: "no-store", headers: await headers() });
+    const traceId = res.headers.get("x-trace-id");
+    if (res.status === 401 || res.status === 403) return { ok: false, reason: "forbidden", traceId };
+    if (res.status === 404) return { ok: false, reason: "not_found", traceId };
+    if (!res.ok) return { ok: false, reason: "unavailable", traceId };
+    return { ok: true, data: (await res.json()) as Analytics, traceId, scope };
+  } catch {
+    return { ok: false, reason: "unavailable", traceId: null };
+  }
+}

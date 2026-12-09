@@ -171,6 +171,27 @@ Merged-tree verification passed all 169 backend tests and 10 frontend tests, Typ
 
 Merged the teammate’s investigator workspace, evidence graph and fingerprint fixes through b39c419. Updated the backend history reader to verify asset ownership, the cited hash observation and fingerprint distance for the new producer payload as well as the previous format. The merged tree passed 177 backend tests and 21 frontend tests, TypeScript and ESLint. Alembic found no schema drift.
 
+## Step 10: Decision view and human review (Developer B)
+
+Goal: let an investigator see the automated recommendation and record a human decision through the Phase 5 API, without bypassing any backend rule.
+
+1. **Data layer** (`frontend/src/lib/api.ts`). Live mode now lists claims from `GET /api/v1/claims` and reads `/review`, `/history`, `/history/{version}/evidence` and `/reviews/queue`. `submitReview` posts to `/claims/{id}/review`. An optional `INVESTIGATOR_TOKEN` is sent as a bearer token from the Next.js server only. 401 and 403 are reported as "access denied". Mock mode reads the recorded Phase 4 decision for CLM-SYN-001 and the recorded Phase 5 queue; it derives the disposition with the backend's own rule and is read-only.
+2. **Rules** (`frontend/src/lib/review.ts`). Shape checks mirror the backend (version, action, justification up to 1,500 characters, at least one citation, documents required for an evidence request). Evidence rules stay in the backend: the UI shows its 422 and 409 reasons as plain messages. Citation choices come from the evidence packet of the displayed decision version, because that is the packet the backend resolves them against.
+3. **UI.** New "Decision & review" tab: effective disposition, automated recommendation with financials and cited evidence, reviewer form and append-only history. Home page shows the review queue.
+4. **Fix found during testing.** React 19 resets a form after an `action` submission, so a rejected review lost the reviewer's text and the radio showed a different action from the visible fields. The form now submits through `onSubmit` and clears only after a successful write.
+
+Verification:
+
+- 32 frontend unit tests (10 new), TypeScript, ESLint and `npm run build` pass.
+- End-to-end against a disposable compose stack (project `cs-uitest`, Gemini disabled, test-only grant and token, removed afterwards) with the four synthetic claims processed through the API, driven in headless Chrome:
+  - Approve CLM-SYN-001 with its automated citations: accepted as version 2 by the test reviewer, history shows v2 Approve above v1 Automated run.
+  - Decline CLM-SYN-003 citing only the processing receipt: backend rejects with `contract_and_claim_support_required`; the message is shown and the form keeps action, text and citations.
+  - Request evidence without documents: blocked in the form.
+  - Stale write on CLM-SYN-004 after another reviewer escalated: 409 shown, page reloads to "Under investigation" with v2 Escalate.
+  - The bearer token does not appear in any rendered page.
+
+Not done in this step: chat, customer letters, counterfactuals and reprocessing uploads from Phase 5.
+
 ## Phase 6 security and operations
 
 1. Traced authentication, authorization and data flow from each API router through storage, the extraction adapters, the Gemini provider and the network-isolated arbiter. Compared the individual observations in the prior fraud benchmark reports.
@@ -181,6 +202,37 @@ Merged the teammate’s investigator workspace, evidence graph and fingerprint f
 
 [Phase 6 setup, measurements, verification commands and integration notes](PHASE6.md)
 
+## Step 11: Operations analytics dashboard (Developer B)
+
+Goal: show the Phase 6 `GET /api/v1/analytics` report to investigators, without implying numbers the backend did not measure.
+
+1. **Data layer.** `getAnalytics(claimId?)` in `frontend/src/lib/api.ts` calls the endpoint from the Next.js server with the existing server-side bearer token, validates the optional claim ID, keeps the `X-Trace-ID` header and maps 401/403 to "access denied", 404 to "no analytics" and other failures to "unavailable". Mock mode reads `fixtures/phase6/analytics.json`.
+2. **Page `/analytics`**, linked from the header. Four headline tiles, single-hue bar lists with a name and value on every bar (decisions, routing, risk bands, daily first completions), an extraction table per modality and a model-usage table flattened from scope → model → operation.
+3. **Honest numbers** (`frontend/src/lib/analytics.ts`). A null total cost or a row whose attempts are all unpriced reads "Unknown", never $0. Rows with no token reporting read "Not reported". Category order is fixed so bars do not move between refreshes. The risk card states that a band is a reason for review, not proof of fraud.
+4. **Fixes from the screenshot review.** The usage table overflowed its card (retries, failures and open circuits now share one column), "$0" was shown beside unpriced calls, "1 claims", and "Pdf".
+
+Verification:
+
+- 41 frontend unit tests (9 new), TypeScript, ESLint and `npm run build` pass.
+- Against a disposable Phase 6 compose stack (Gemini disabled, test-only grant, removed afterwards) with the four synthetic claims: the dashboard showed 4 processed claims and a trace ID; `?claim_id=CLM-SYN-003` showed 1; an invalid ID was refused before any request; a frontend server without a token showed "access denied" with the backend trace ID. The token did not appear in the rendered page.
+
+## Step 12: Frontend dependency security upgrade (Developer B)
+
+Goal: close the frontend advisories recorded in docs/PHASE6.md (two critical in tinypool, one high in the PostCSS bundled with Next.js, two moderate in @vitest/mocker and Next.js), on the Node 20 used by the team.
+
+1. **Choice of versions.** Next.js 16.5.1 supports Node ≥ 20.9 and bundles a fixed PostCSS. Vitest 5 requires Node 22, so Vitest 4.1.12 was chosen: it depends on the fixed `@vitest/mocker` 4.1.12 and no longer uses tinypool. `eslint-config-next` follows Next to 16.5.1.
+2. **ESLint.** `eslint-config-next` 16 exports native flat configs. `eslint.config.mjs` now imports them directly, and the unused `@eslint/eslintrc` (FlatCompat) was removed.
+3. **TypeScript.** Next 16 rewrote `tsconfig.json` itself (`jsx: react-jsx` and the `.next/dev/types` include). No application code changed for the upgrade.
+4. **Tooling note.** Debian's npm 9.2 crashes on Vitest 4's peer set (`edgesOut`). The lockfile was produced with `npx -y npm@10 install`.
+
+Verification:
+
+- `npm audit`: 0 vulnerabilities (previously 5), including the production-only audit.
+- 41 unit tests, TypeScript, ESLint and the Turbopack production build pass.
+- Production server (`next start`) against a disposable Phase 6 stack with the four synthetic claims: every page returned 200; in headless Chrome the review server action still records an approval, keeps the reviewer's input after a backend rejection, and reloads after a stale-version conflict; the investigation graph renders all 23 nodes of CLM-SYN-003.
+
+**Fix found while testing (separate commit).** The live CLM-SYN-003 graph has a long evidence column. React Flow's default minimum zoom of 0.5 stopped `fitView` from showing it whole, so the claim node and the indicators opened off-screen. The minimum zoom is now 0.15; the zoom controls restore reading size.
+
 ## Customer, investigator and management portals
 
 Added PostgreSQL accounts, expiring browser sessions, role-specific claim access, assignments and account administration in migration 0009. Connected the three Next.js workspaces to the existing claim, evidence, review, letter and analytics services. Added the web service to Compose and provisioned a local test administrator.
@@ -188,3 +240,11 @@ Added PostgreSQL accounts, expiring browser sessions, role-specific claim access
 Verified the migration round trip, 191 backend tests, 22 frontend tests, TypeScript, ESLint and the production build. Chrome checks exercised all three role logins, synthetic claim submission, a customer letter, the investigator's original image, evidence graph and PDF report, scoped analytics and denial of customer access to the internal report. The administrator dashboard and navigation were also checked at desktop and mobile widths.
 
 [Portal setup and role walkthrough](PORTALS.md)
+
+## Shared branch integration and staff UI
+
+Integrated team commit 3580bed, including the review queue, versioned decision workspace, analytics, graph zoom correction and Next.js 16 and Vitest 4 upgrades. Kept role-based sign-in as the home page and moved the review queue to /review-queue. Staff server reads and review submissions now use the signed-in user's session and current claim assignment. Updated the staff navigation, claim lookup, queue status, mobile layout and analytics presentation.
+
+The merged backend suite passed 191 tests, including customer denial and immediate removal of investigator access after reassignment. The frontend passed all 41 tests, TypeScript and ESLint.
+
+Clean host and Docker production builds passed on Next.js 16. Chrome verified the updated review queue, decision history, live operations metrics, mobile layout and staff-only routing. The local synthetic claim CLM-CF7E11A47F1C48B9 remains available for the role walkthrough.

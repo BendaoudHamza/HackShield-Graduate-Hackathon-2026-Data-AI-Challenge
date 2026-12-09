@@ -104,3 +104,123 @@ export interface ClaimSummary {
   origin: "mock" | "live";
   label: string;
 }
+
+// Phase 4 automated recommendation (backend/claimshield/decisions.py). Developer A owns this shape.
+export interface Decision {
+  claim_id: string;
+  decision: "covered" | "not_covered" | "undetermined";
+  route: "automatic" | "human_review" | "fraud_review";
+  fraud_score: number | null;
+  fraud_signals: string[];
+  confidence: number | null;
+  evidence_completeness: number | null;
+  needs_human_review: boolean;
+  financials: {
+    repair_amount_eur: number | null;
+    deductible_eur: number | null;
+    eligible_amount_eur: number | null;
+  };
+  citations: string[];
+  applicable_clauses: string[];
+  explanation: string;
+  missing_documents: string[];
+  recommended_actions: string[];
+}
+
+// Phase 5 review workflow (docs/PHASE5.md).
+export type ReviewAction = "approve" | "decline" | "request_evidence" | "escalate";
+export type Disposition = "covered" | "not_covered" | "missing" | "investigation" | "undetermined";
+
+export const REQUESTABLE_FIELDS = [
+  "policy_id",
+  "applicable_policy",
+  "incident_description",
+  "incident_type",
+  "incident_date",
+  "vehicle_damage",
+  "repair_amount_eur",
+  "policy_clause",
+] as const;
+export type RequestableField = (typeof REQUESTABLE_FIELDS)[number];
+
+// One decision version: "automated" for a processing run, otherwise a reviewer action.
+export interface DecisionVersion {
+  claim_id: string;
+  version: number;
+  evidence_version: number;
+  job_id: string | null;
+  actor: string | null;
+  action: ReviewAction | "automated";
+  at: string | null;
+  detail: {
+    justification?: string;
+    citations?: string[];
+    requested_fields?: RequestableField[];
+    [key: string]: JsonValue | undefined;
+  } | null;
+}
+
+// GET /api/v1/claims/{id}/review
+export interface ReviewState extends DecisionVersion {
+  disposition: Disposition;
+  automated_recommendation: Decision;
+  eligible_amount_eur: string | number | null;
+}
+
+// GET /api/v1/reviews/queue
+export interface QueueItem {
+  claim_id: string;
+  version: number;
+  priority: "high" | "normal";
+  reason: string;
+  action: ReviewAction | "automated";
+}
+
+// GET /api/v1/analytics (docs/PHASE6.md, backend/claimshield/operations.py). Developer A owns this shape.
+// Decimal amounts arrive as strings; null means unknown, never zero.
+export interface AgentStats {
+  checkpoint_hits: number;
+  calls: number;
+  success: number;
+  partial: number;
+  failed: number;
+  skipped: number;
+  retries: number;
+  total_ms: number;
+  success_rate: number | null;
+  failure_rate: number | null;
+}
+
+export interface ModelUsage {
+  duration_ms: number;
+  calls_reporting_input_tokens: number;
+  calls_reporting_output_tokens: number;
+  invocations: number;
+  retries: number;
+  failures: number;
+  circuit_open: number;
+  unfinished: number;
+  input_tokens_reported: number;
+  output_tokens_reported: number;
+  estimated_known_usd: string;
+  unpriced_calls: number;
+}
+
+export interface Analytics {
+  processed_claims: number;
+  decision_distribution: Record<string, number>;
+  route_rates: Record<string, number | null>;
+  fraud_risk_distribution: Record<string, number>;
+  daily_first_completions: Record<string, number>;
+  completed_runs: number;
+  failed_runs: number;
+  average_processing_ms: number | null;
+  p95_processing_ms: number | null;
+  agent_stats: Record<string, AgentStats>;
+  review_workload: Record<string, number>;
+  model_usage: Record<string, Record<string, Record<string, ModelUsage>>>;
+  estimated_processing_usd: string | null;
+  processing_unpriced_calls: number;
+  fallback_events: Record<string, number>;
+  fraud_cache_hits: number;
+}

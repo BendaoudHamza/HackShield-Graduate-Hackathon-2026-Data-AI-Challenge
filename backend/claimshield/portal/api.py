@@ -490,3 +490,70 @@ def evaluation(user: User):
                 )
             )
     return result
+
+
+@router.get("/analytics")
+def staff_analytics(user: User, db: Database, claim_id: str | None = None):
+    require(user, "investigator", "admin")
+    ids = ["*"] if user.role == "admin" else scoped(user, db)
+    return analytics(user=grant(user, ids), db=db, claim_id=claim_id)
+
+
+@router.get("/staff/claims")
+def staff_claims(user: User, db: Database):
+    require(user, "investigator", "admin")
+    return [
+        {"claim_id": cid, "label": cid, "origin": "live"} for cid in scoped(user, db)
+    ]
+
+
+@router.get("/staff/reviews/queue")
+def staff_queue(user: User, db: Database):
+    require(user, "investigator", "admin")
+    return investigation.queue(db, grant(user, scoped(user, db)))
+
+
+@router.get("/staff/claims/{cid}/history/{version}/evidence")
+def staff_version_evidence(cid: str, version: int, user: User, db: Database):
+    require(user, "investigator", "admin")
+    case(user, db, cid)
+    row, store, _ = context(db, cid, version)
+    packet = store.model_copy(update={"evidences": list(visible_evidence(store, user))})
+    return {
+        "version": row.version,
+        "evidence_version": row.evidence_version,
+        "store": packet,
+    }
+
+
+@router.get("/staff/claims/{cid}/{resource}")
+def staff_resource(cid: str, resource: str, user: User, db: Database):
+    from ..intake import claim_evidence
+
+    require(user, "investigator", "admin")
+    case(user, db, cid)
+    access = grant(user, [cid])
+    if resource == "history":
+        return investigation.history(cid, db, access)
+    if resource == "review":
+        return investigation.disposition(cid, db, access)
+    if resource == "evidence":
+        store = claim_evidence(cid, db)
+        return store.model_copy(
+            update={"evidences": list(visible_evidence(store, user))}
+        )
+    if resource == "graph":
+        graph = detail(cid, user, db).get("graph")
+        if graph is not None:
+            return graph
+    if resource == "fraud":
+        risk = db.get(FraudAssessment, cid)
+        if risk:
+            if user.role == "admin":
+                return risk.report
+            # The original report can cite historical assets outside the assignment.
+            signals = [
+                {**s, "historical_evidence": []} for s in risk.report["signal_details"]
+            ]
+            return {**risk.report, "signal_details": signals}
+    raise HTTPException(404, "resource_unavailable")

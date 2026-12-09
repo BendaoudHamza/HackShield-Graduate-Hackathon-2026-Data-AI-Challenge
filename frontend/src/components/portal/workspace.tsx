@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import {
   Activity,
   ArrowRight,
@@ -302,7 +308,14 @@ function Analytics({ d }: { d: Dashboard }) {
         ))}
         {!m.processed_claims && <Empty>Awaiting the first decision.</Empty>}
       </Panel>
-      <Panel title="Model usage">
+      <Panel
+        title="Model usage"
+        side={
+          <Link className="cs-link" href="/analytics">
+            Detailed analytics ↗
+          </Link>
+        }
+      >
         <div className="cs-row">
           <span>
             <Wallet size={15} /> Estimated processing cost
@@ -504,6 +517,13 @@ function Overview({ d, go }: { d: Dashboard; go: (s: string) => void }) {
           )}
         </Panel>
         <Panel title={role === "admin" ? "Management tools" : "Quick access"}>
+          {role !== "customer" && (
+            <Link className="cs-tool" href="/review-queue">
+              <ClipboardList size={18} />
+              <strong>Review queue</strong>
+              <ChevronRight size={16} />
+            </Link>
+          )}
           {nav[role].slice(1, 4).map(([name, Icon]) => (
             <button key={name} className="cs-tool" onClick={() => go(name)}>
               <Icon size={18} />
@@ -516,49 +536,56 @@ function Overview({ d, go }: { d: Dashboard; go: (s: string) => void }) {
     </div>
   );
 }
+function subscribeToView(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  window.addEventListener("popstate", notify);
+  return () => {
+    window.removeEventListener("hashchange", notify);
+    window.removeEventListener("popstate", notify);
+  };
+}
+function currentView() {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1)) || "Overview";
+  } catch {
+    return "Overview";
+  }
+}
 export function Workspace() {
+  const view = useSyncExternalStore(
+    subscribeToView,
+    currentView,
+    () => "Overview",
+  );
   const [d, set] = useState<Dashboard | null>(null),
     [loading, load] = useState(true),
     [error, fail] = useState(""),
-    [view, setView] = useState("Overview"),
     [drawer, setDrawer] = useState(false);
-  async function refresh() {
-    try {
-      set(await api<Dashboard>("/dashboard"));
-      fail("");
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) {
-        set(null);
-        fail("");
-      } else fail((e as Error).message);
-    } finally {
-      load(false);
-    }
+  function refresh() {
+    return api<Dashboard>("/dashboard")
+      .then(
+        (value) => {
+          set(value);
+          fail("");
+        },
+        (e: Error) => {
+          if (e instanceof ApiError && e.status === 401) {
+            set(null);
+            fail("");
+          } else fail(e.message);
+        },
+      )
+      .finally(() => load(false));
   }
   useEffect(() => {
     void refresh();
-    function hash() {
-      try {
-        setView(decodeURIComponent(location.hash.slice(1)) || "Overview");
-      } catch {
-        setView("Overview");
-      }
-      setDrawer(false);
-    }
-    function expired() {
-      set(null);
-    }
-    hash();
-    window.addEventListener("hashchange", hash);
+    const expired = () => set(null);
     window.addEventListener("portal-expired", expired);
-    return () => {
-      window.removeEventListener("hashchange", hash);
-      window.removeEventListener("portal-expired", expired);
-    };
+    return () => window.removeEventListener("portal-expired", expired);
   }, []);
   const go = (s: string) => {
-    location.hash = encodeURIComponent(s);
-    setView(s);
+    window.history.pushState(null, "", "#" + encodeURIComponent(s));
+    window.dispatchEvent(new Event("hashchange"));
     setDrawer(false);
   };
   if (loading)
