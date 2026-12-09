@@ -31,8 +31,12 @@ export function EvidenceGraph({ graph }: { graph: InvestigationGraph }) {
             className="light"
             nodes={flow.nodes}
             edges={flow.edges}
+            // The default minimum zoom (0.5) is too large for live graphs with a long
+            // evidence column, which then open cropped. Allow fitView to show everything;
+            // the zoom controls bring labels back to reading size.
+            minZoom={0.15}
             fitView
-            fitViewOptions={{ padding: 0.04 }}
+            fitViewOptions={{ padding: 0.04, minZoom: 0.15 }}
             nodesConnectable={false}
             nodesDraggable
             elementsSelectable
