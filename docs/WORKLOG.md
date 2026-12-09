@@ -116,6 +116,21 @@ This log records each step: what changed, why, the files, the test results and t
 - **Choices:** SHA-256 is the indexed `hash` because exact matching cannot produce false positives. Near duplicates (resized or recompressed copies) are still reported by the agent through `duplicate_image_match`, whose `evidence_id` points to the earlier `image_hash` observation.
 - **Tests:** a new test applies the backend's parsing rules (hex regex, `algorithm`, typed pointer and similarity) to the agent output. The extractor suite passes: 104 tests.
 
+## Step 9: Investigator workspace and evidence graph
+
+- **What:** `/claims/[id]` becomes a workspace with an Evidence tab and an Investigation graph tab. It loads the evidence, fraud and graph endpoints in parallel, or Developer A's Phase 3 fixtures in mock mode.
+- **Why:** an investigator, and the jury, must see which evidence supports each indicator and why two records are linked (EVALUATOR_GUIDE, traceability).
+- **Choices:**
+  - The backend graph is used as is (IDs, positions, `data.kind`, `data.basis`), with nothing recomputed in the browser. Links run left to right to follow the backend's column layout.
+  - Selecting an element shows its basis and highlights its links.
+  - The risk panel follows docs/PHASE3.md: a null score reads "Unassessed", a partial status is visible, and the recommended action is shown. The panel states that indicators are not proof and that weights are not calibrated. The snapshot's placeholder `fraud.score` is no longer shown.
+  - Evidence cards show damage boxes as a schematic inside the photo frame, because raw photos stay behind the backend. Transcripts use `dir="auto"` for right-to-left scripts.
+- **Tests:** 21 vitest tests (11 new: graph mapping on the shared fixture, duplicate edge style, dimming, node and edge selection, damage box parsing). Typecheck, lint and build pass.
+- **Visual check:** headless Chrome screenshots of the graph tab, the risk panel (score 0.75, band high, potential duplicate with its action and earlier claim) and the evidence tab (highlighted `1850`, damage box) render as intended. The first screenshot showed links leaving node bottoms and crossing the columns. Handles were moved to the left and right sides.
+- **Limits:**
+  - In mock mode, the "earlier claim" link opens a claim without a mock snapshot ("not found"). In live mode it opens the real record.
+  - Dense graphs would need pagination (docs/PHASE3.md).
+
 ## Open questions for Developer A
 
 1. Wiring: the orchestrator must construct `FormAgent`, `DocumentAgent`, `VisionAgent` and `AudioAgent` with a loader based on `load_attachment`. `backend/Dockerfile` copies only `claimshield/`, so it also needs `COPY extractors ./extractors`.

@@ -1,16 +1,19 @@
 import { FileText } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { describeLocator, formatValue, parseSourceRef, readObservation } from "@/lib/evidence";
+import { describeLocator, formatValue, parseSourceRef, readDamage, readObservation } from "@/lib/evidence";
 import type { Evidence } from "@/lib/types";
 
 import { ConfidenceMeter } from "./confidence-meter";
+import { DamageBox } from "./damage-box";
 import { SourceText } from "./source-text";
 
 export function EvidenceCard({ evidence }: { evidence: Evidence }) {
   const obs = readObservation(evidence);
   const ref = parseSourceRef(evidence.source_ref);
   const where = describeLocator(ref?.locator ?? null);
+  const damage = readDamage(obs.field, obs.value);
+  const isTranscript = obs.field === "transcript" && typeof obs.value === "string";
 
   return (
     <article className="space-y-3 rounded-lg border bg-card p-4" id={evidence.evidence_id}>
@@ -22,7 +25,7 @@ export function EvidenceCard({ evidence }: { evidence: Evidence }) {
       {obs.field && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           <dt className="text-muted-foreground">{obs.field}</dt>
-          <dd className="break-all font-mono">{formatValue(obs.value)}</dd>
+          <dd className="break-all font-mono">{isTranscript ? "see below" : damage ? damage.label : formatValue(obs.value)}</dd>
         </dl>
       )}
 
@@ -36,6 +39,14 @@ export function EvidenceCard({ evidence }: { evidence: Evidence }) {
           ))}
         </dl>
       )}
+
+      {isTranscript && (
+        <p dir="auto" className="whitespace-pre-wrap rounded-md bg-muted/60 px-3 py-2 text-sm leading-relaxed">
+          {obs.value as string}
+        </p>
+      )}
+
+      {damage && <DamageBox damage={damage} />}
 
       {obs.sourceText && <SourceText text={obs.sourceText} value={obs.value} />}
 

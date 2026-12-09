@@ -8,26 +8,36 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { ClaimSummary, EvidenceStore } from "./types";
+import type { ClaimSummary, EvidenceStore, FraudAssessment, InvestigationGraph } from "./types";
 
 const BACKEND_URL = process.env.BACKEND_URL?.replace(/\/+$/, "") || null;
 const REPO_ROOT = path.resolve(process.cwd(), "..");
 
 // Shared fixtures maintained in the repository. Not copied, so they never drift.
-const MOCK_STORES: Record<string, { file: string; label: string }> = {
-  "CS-PHASE1": { file: "fixtures/phase1-store.json", label: "Phase 1 shared fixture" },
-  "CS-MOCK-01": { file: "fixtures/evidence-store.json", label: "Unreadable photo fixture" },
-  "CLM-DEMO-001": {
-    file: "data/sample-claim/expected-evidence-store.json",
-    label: "Organizer sample store",
+interface MockClaim {
+  label: string;
+  evidence: string;
+  fraud?: string;
+  graph?: string;
+}
+
+const MOCK_CLAIMS: Record<string, MockClaim> = {
+  "benchmark-development-second-request": {
+    label: "Phase 3 investigation fixture (potential resubmission)",
+    evidence: "fixtures/fraud/example-evidence.json",
+    fraud: "fixtures/fraud/example-fraud.json",
+    graph: "fixtures/fraud/example-graph.json",
   },
+  "CS-PHASE1": { label: "Phase 1 shared fixture", evidence: "fixtures/phase1-store.json" },
+  "CS-MOCK-01": { label: "Unreadable photo fixture", evidence: "fixtures/evidence-store.json" },
+  "CLM-DEMO-001": { label: "Organizer sample store", evidence: "data/sample-claim/expected-evidence-store.json" },
 };
 
 const CLAIM_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 export type Fetched<T> =
   | { ok: true; data: T }
-  | { ok: false; reason: "not_found" | "pending" | "unavailable" | "invalid" };
+  | { ok: false; reason: "not_found" | "pending" | "unavailable" | "invalid" | "not_assessed" };
 
 export function dataMode(): "mock" | "live" {
   return BACKEND_URL ? "live" : "mock";
@@ -35,25 +45,16 @@ export function dataMode(): "mock" | "live" {
 
 export async function listClaims(): Promise<ClaimSummary[]> {
   if (BACKEND_URL) return []; // GET /api/v1/claims is not available yet
-  return Object.entries(MOCK_STORES).map(([claim_id, { label }]) => ({
-    claim_id,
-    label,
-    origin: "mock",
-  }));
+  return Object.entries(MOCK_CLAIMS).map(([claim_id, { label }]) => ({ claim_id, label, origin: "mock" }));
 }
 
-export async function getEvidenceStore(claimId: string): Promise<Fetched<EvidenceStore>> {
-  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+async function readMock<T>(file: string): Promise<T> {
+  return JSON.parse(await readFile(path.join(REPO_ROOT, file), "utf-8")) as T;
+}
 
-  if (!BACKEND_URL) {
-    const mock = MOCK_STORES[claimId];
-    if (!mock) return { ok: false, reason: "not_found" };
-    const raw = await readFile(path.join(REPO_ROOT, mock.file), "utf-8");
-    return { ok: true, data: JSON.parse(raw) as EvidenceStore };
-  }
-
+async function fetchLive<T>(claimId: string, resource: string): Promise<Fetched<T>> {
   try {
-    const res = await fetch(`${BACKEND_URL}/api/v1/claims/${encodeURIComponent(claimId)}/evidence`, {
+    const res = await fetch(`${BACKEND_URL}/api/v1/claims/${encodeURIComponent(claimId)}/${resource}`, {
       cache: "no-store",
     });
     if (res.status === 404) {
@@ -61,8 +62,22 @@ export async function getEvidenceStore(claimId: string): Promise<Fetched<Evidenc
       return { ok: false, reason: body?.detail === "evidence_pending" ? "pending" : "not_found" };
     }
     if (!res.ok) return { ok: false, reason: "unavailable" };
-    return { ok: true, data: (await res.json()) as EvidenceStore };
+    return { ok: true, data: (await res.json()) as T };
   } catch {
     return { ok: false, reason: "unavailable" };
   }
 }
+
+async function get<T>(claimId: string, resource: "evidence" | "fraud" | "graph"): Promise<Fetched<T>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  if (BACKEND_URL) return fetchLive<T>(claimId, resource);
+  const mock = MOCK_CLAIMS[claimId];
+  if (!mock) return { ok: false, reason: "not_found" };
+  const file = mock[resource];
+  if (!file) return { ok: false, reason: "not_assessed" };
+  return { ok: true, data: await readMock<T>(file) };
+}
+
+export const getEvidenceStore = (id: string) => get<EvidenceStore>(id, "evidence");
+export const getFraudAssessment = (id: string) => get<FraudAssessment>(id, "fraud");
+export const getInvestigationGraph = (id: string) => get<InvestigationGraph>(id, "graph");
