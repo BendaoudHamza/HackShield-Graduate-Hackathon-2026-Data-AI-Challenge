@@ -18,16 +18,17 @@ All data access goes through `src/lib/api.ts`, which runs only on the Next.js se
 
 | `BACKEND_URL` | Mode | Source |
 | --- | --- | --- |
-| unset | Mock | Repository fixtures: `fixtures/fraud/example-*.json` (evidence, fraud, graph), `fixtures/phase1-store.json`, `fixtures/evidence-store.json`, `data/sample-claim/expected-evidence-store.json`, `fixtures/phase4/processing.json` (decision), `fixtures/phase5/investigation.json` (review queue) |
-| `http://localhost:8000` | Live | `GET /api/v1/claims`, `/claims/{id}/evidence`, `/fraud`, `/graph`, `/review`, `/history`, `/history/{version}/evidence`, `GET /reviews/queue` and `POST /claims/{id}/review` on the FastAPI backend |
+| unset | Mock | Repository fixtures: `fixtures/fraud/example-*.json` (evidence, fraud, graph), `fixtures/phase1-store.json`, `fixtures/evidence-store.json`, `data/sample-claim/expected-evidence-store.json`, `fixtures/phase4/processing.json` (decision), `fixtures/phase5/investigation.json` (review queue), `fixtures/phase6/analytics.json` (analytics) |
+| `http://localhost:8000` | Live | `GET /api/v1/claims`, `/claims/{id}/evidence`, `/fraud`, `/graph`, `/review`, `/history`, `/history/{version}/evidence`, `GET /reviews/queue`, `GET /analytics` and `POST /claims/{id}/review` on the FastAPI backend |
 
-When the backend has investigator grants (`INVESTIGATOR_GRANTS_JSON`, see docs/PHASE5.md), set `INVESTIGATOR_TOKEN` in the frontend server environment. `lib/api.ts` sends it as a bearer token from the server only; it never appears in the page, links or the browser bundle. Without grants the backend keeps its development behavior and the review routes return 503, shown as "unavailable".
+When the backend has investigator grants (`INVESTIGATOR_GRANTS_JSON`, see docs/PHASE5.md), set `INVESTIGATOR_TOKEN` in the frontend server environment. `lib/api.ts` sends it as a bearer token from the server only; it never appears in the page, links or the browser bundle. Since Phase 6 the backend requires grants on every business route: without the token, pages show "access denied" (401/403) or "unavailable" (503 when grants are not configured).
 
 The header badge shows the active mode. Mock mode reads the shared fixtures in place, so they cannot drift from the backend's copies. The risk scores in these fixtures are sample data, not model output.
 
 ## Pages
 
 - `/`: review queue (high priority first), claim list (fixtures in mock mode, `GET /api/v1/claims` in live mode) and an open-by-ID form.
+- `/analytics`: operations dashboard from `GET /api/v1/analytics`, optionally scoped with `?claim_id=`. Headline tiles (processed claims, runs and failures, average and p95 processing time, open reviews), bars for automated decisions, routing, risk bands and daily first completions, a table of extraction receipts per modality, and a table of every Gemini attempt by agent or route with retries, failures, open circuits, reported tokens and estimated cost. A null or fully unpriced cost reads "Unknown", never $0. The backend's `X-Trace-ID` is shown so a failure can be reported. Mock mode shows the recorded fixture and has no per-claim view.
 - `/claims/[id]`: investigator workspace with three tabs (`?tab=decision` or `?tab=graph` opens one directly).
   - **Evidence:** evidence is grouped by modality. Each item shows its confidence, normalized field and value, source file and locator (field, line or page), and the extraction method. When the agent supplies `source_text`, the original line is shown with the extracted part highlighted. Damage detections show their box inside the photo frame. Transcripts are shown in their original script (`dir="auto"` for Arabic).
   - **Risk panel:** renders `GET /fraud` as docs/PHASE3.md asks. A null score reads "Unassessed", a partial status is shown, and each indicator shows its severity, contribution, recommended action, cited evidence and earlier claims. It is labelled "not proof of fraud". Without an assessment, the snapshot's own `fraud` field is not shown, because it can hold a placeholder score.
@@ -41,11 +42,13 @@ src/lib/types.ts          EvidenceStore types (mirror of the shared contract)
 src/lib/evidence.ts       Pure presentation helpers (unit-tested)
 src/lib/graph.ts          Graph to React Flow mapping and selection (unit-tested)
 src/lib/review.ts         Review input checks, disposition and messages (unit-tested)
+src/lib/analytics.ts      Analytics bars, usage rows and number formatting (unit-tested)
 src/lib/api.ts            Server-only data access, mock or live
 src/app/claims/[id]/actions.ts  Server action that submits a review
 src/components/evidence/  Evidence card, source highlight, confidence, damage box, consistency
 src/components/investigation/  Risk assessment panel, evidence graph
 src/components/decision/  Decision summary, reviewer form, version history
+src/components/analytics/ Stat tile and single-series bar list
 src/components/ui/        shadcn/ui primitives
 ```
 

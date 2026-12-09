@@ -201,3 +201,17 @@ Not done in this step: chat, customer letters, counterfactuals and reprocessing 
 5. Exercised migrations, clean Compose startup, failed publication, concurrent requests and backup restoration. Ran the regression tests and both provider modes against the official claims and previous benchmarks.
 
 [Phase 6 setup, measurements, verification commands and integration notes](PHASE6.md)
+
+## Step 11: Operations analytics dashboard (Developer B)
+
+Goal: show the Phase 6 `GET /api/v1/analytics` report to investigators, without implying numbers the backend did not measure.
+
+1. **Data layer.** `getAnalytics(claimId?)` in `frontend/src/lib/api.ts` calls the endpoint from the Next.js server with the existing server-side bearer token, validates the optional claim ID, keeps the `X-Trace-ID` header and maps 401/403 to "access denied", 404 to "no analytics" and other failures to "unavailable". Mock mode reads `fixtures/phase6/analytics.json`.
+2. **Page `/analytics`**, linked from the header. Four headline tiles, single-hue bar lists with a name and value on every bar (decisions, routing, risk bands, daily first completions), an extraction table per modality and a model-usage table flattened from scope → model → operation.
+3. **Honest numbers** (`frontend/src/lib/analytics.ts`). A null total cost or a row whose attempts are all unpriced reads "Unknown", never $0. Rows with no token reporting read "Not reported". Category order is fixed so bars do not move between refreshes. The risk card states that a band is a reason for review, not proof of fraud.
+4. **Fixes from the screenshot review.** The usage table overflowed its card (retries, failures and open circuits now share one column), "$0" was shown beside unpriced calls, "1 claims", and "Pdf".
+
+Verification:
+
+- 41 frontend unit tests (9 new), TypeScript, ESLint and `npm run build` pass.
+- Against a disposable Phase 6 compose stack (Gemini disabled, test-only grant, removed afterwards) with the four synthetic claims: the dashboard showed 4 processed claims and a trace ID; `?claim_id=CLM-SYN-003` showed 1; an invalid ID was refused before any request; a frontend server without a token showed "access denied" with the backend trace ID. The token did not appear in the rendered page.

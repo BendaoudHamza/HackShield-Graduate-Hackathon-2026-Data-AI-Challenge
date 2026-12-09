@@ -13,6 +13,7 @@ import path from "node:path";
 
 import { dispositionOf, type ReviewInput } from "./review";
 import type {
+  Analytics,
   ClaimSummary,
   Decision,
   DecisionVersion,
@@ -49,6 +50,7 @@ const MOCK_CLAIMS: Record<string, MockClaim> = {
   "CLM-SYN-001": { label: "Phase 4 recorded decision (synthetic collision)", decision: "fixtures/phase4/processing.json" },
 };
 const MOCK_QUEUE = "fixtures/phase5/investigation.json";
+const MOCK_ANALYTICS = "fixtures/phase6/analytics.json";
 
 const CLAIM_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
@@ -193,5 +195,32 @@ export async function submitReview(claimId: string, input: ReviewInput): Promise
     return { ok: false, reason };
   } catch {
     return { ok: false, reason: "unavailable" };
+  }
+}
+
+export type AnalyticsResult =
+  | { ok: true; data: Analytics; traceId: string | null; scope: string | null }
+  | { ok: false; reason: "invalid" | "forbidden" | "unavailable" | "not_found" | "not_assessed"; traceId: string | null };
+
+// GET /api/v1/analytics, optionally scoped to one claim. The backend filters it to
+// the credential's claims. X-Trace-ID is kept so a failure can be reported.
+export async function getAnalytics(claimId?: string): Promise<AnalyticsResult> {
+  const scope = claimId?.trim() || null;
+  if (scope && !CLAIM_ID.test(scope)) return { ok: false, reason: "invalid", traceId: null };
+  if (!BACKEND_URL) {
+    // The recorded fixture covers all four synthetic claims; it has no per-claim view.
+    if (scope) return { ok: false, reason: "not_assessed", traceId: null };
+    return { ok: true, data: await readMock<Analytics>(MOCK_ANALYTICS), traceId: null, scope: null };
+  }
+  try {
+    const query = scope ? `?claim_id=${encodeURIComponent(scope)}` : "";
+    const res = await fetch(`${BACKEND_URL}/api/v1/analytics${query}`, { cache: "no-store", headers: headers() });
+    const traceId = res.headers.get("x-trace-id");
+    if (res.status === 401 || res.status === 403) return { ok: false, reason: "forbidden", traceId };
+    if (res.status === 404) return { ok: false, reason: "not_found", traceId };
+    if (!res.ok) return { ok: false, reason: "unavailable", traceId };
+    return { ok: true, data: (await res.json()) as Analytics, traceId, scope };
+  } catch {
+    return { ok: false, reason: "unavailable", traceId: null };
   }
 }

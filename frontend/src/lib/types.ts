@@ -175,3 +175,52 @@ export interface QueueItem {
   reason: string;
   action: ReviewAction | "automated";
 }
+
+// GET /api/v1/analytics (docs/PHASE6.md, backend/claimshield/operations.py). Developer A owns this shape.
+// Decimal amounts arrive as strings; null means unknown, never zero.
+export interface AgentStats {
+  checkpoint_hits: number;
+  calls: number;
+  success: number;
+  partial: number;
+  failed: number;
+  skipped: number;
+  retries: number;
+  total_ms: number;
+  success_rate: number | null;
+  failure_rate: number | null;
+}
+
+export interface ModelUsage {
+  duration_ms: number;
+  calls_reporting_input_tokens: number;
+  calls_reporting_output_tokens: number;
+  invocations: number;
+  retries: number;
+  failures: number;
+  circuit_open: number;
+  unfinished: number;
+  input_tokens_reported: number;
+  output_tokens_reported: number;
+  estimated_known_usd: string;
+  unpriced_calls: number;
+}
+
+export interface Analytics {
+  processed_claims: number;
+  decision_distribution: Record<string, number>;
+  route_rates: Record<string, number | null>;
+  fraud_risk_distribution: Record<string, number>;
+  daily_first_completions: Record<string, number>;
+  completed_runs: number;
+  failed_runs: number;
+  average_processing_ms: number | null;
+  p95_processing_ms: number | null;
+  agent_stats: Record<string, AgentStats>;
+  review_workload: Record<string, number>;
+  model_usage: Record<string, Record<string, Record<string, ModelUsage>>>;
+  estimated_processing_usd: string | null;
+  processing_unpriced_calls: number;
+  fallback_events: Record<string, number>;
+  fraud_cache_hits: number;
+}

@@ -30,9 +30,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <ShieldCheck className="size-5 text-primary" aria-hidden />
               ClaimShield AI
             </Link>
-            <Badge variant={mode === "mock" ? "secondary" : "default"}>
-              {mode === "mock" ? "Mock data" : "Live backend"}
-            </Badge>
+            <nav className="flex items-center gap-4 text-sm">
+              <Link href="/" className="text-muted-foreground hover:text-foreground">Claims</Link>
+              <Link href="/analytics" className="text-muted-foreground hover:text-foreground">Analytics</Link>
+              <Badge variant={mode === "mock" ? "secondary" : "default"}>
+                {mode === "mock" ? "Mock data" : "Live backend"}
+              </Badge>
+            </nav>
           </div>
         </header>
         <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
