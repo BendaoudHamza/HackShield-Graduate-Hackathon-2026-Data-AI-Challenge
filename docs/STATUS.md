@@ -5,7 +5,7 @@ Updated by the person who finished the work, at each checkpoint. Last update: 20
 **Current milestone:** M0, setup finished. M1 not started (waiting for approval).
 
 ## Done (verified)
-- Fork created; branch `BRANCH_SQUAD-Leetdata` pushed (starter commit only).
+- Fork created; team branch `BRANCH_Leetdata` pushed. Pull request #6 into the organizer's `main` is open and follows the branch (keep it open, never merge it).
 - Remotes: `origin` = our fork, `upstream` = organizer repo (push disabled).
 - Starter documents, schema and synthetic data read.
 

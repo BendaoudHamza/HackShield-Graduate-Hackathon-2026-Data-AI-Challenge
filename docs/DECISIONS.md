@@ -6,7 +6,8 @@ One line per decision. Change a row only with both developers' agreement. Date f
 
 | Date | Decision | Reason |
 | --- | --- | --- |
-| 12-09 | Work in our fork, branch `BRANCH_SQUAD-Leetdata` (Git cannot hold the space in `BRANCH_SQUAD Name`) | Organizer email 2 |
+| 12-09 | Work in our fork, team branch `BRANCH_Leetdata`. Email 2 says `BRANCH_SQUAD Name`; Git cannot hold the space, and the other teams' branches drop the word SQUAD, so we read it as `BRANCH_<team name>` (an inference, not confirmed by the organizers) | Organizer email 2; the other teams' pull requests |
+| 12-09 | Submission mechanism: pull request from our branch into the organizer's `main` (PR #6, as the other teams did). Keep it open until the end; never merge or close it. Not stated in the emails; observed | Organizer repository pull request list |
 | 12-09 | Plan for the earliest end, **Dec 11 00:00** | The two organizer emails give different times |
 | 12-09 | Follow email 2 (fork); the `COLLABORATION.md` central-repo flow is unconfirmed, see "Needs human approval" | Conflict between documents |
 | 12-09 | Arbiter reads only the EvidenceStore; citations are validated; invalid output is rejected | `README.md` non-negotiable principles |

@@ -18,7 +18,7 @@ Snapshot of 2026-12-09. Planning deadline: **Dec 11 at 00:00** (the earliest of 
 ## 2. Current status
 
 Done and verified:
-- Fork created; branch `BRANCH_SQUAD-Leetdata` pushed with only the organizer's starter commit.
+- Fork created; team branch `BRANCH_Leetdata` pushed. Pull request #6 into the organizer's `main` is open and follows the branch.
 - Remotes set: `origin` is our fork, `upstream` is the organizer repository (push disabled).
 - Starter documents, schema and synthetic data read; shared documents drafted (`docs/`, not yet committed).
 
@@ -47,8 +47,9 @@ Not done:
 4. Never commit with a personal email, a real name you don't want public, or an identity that isn't yours.
 
 **Branches**
-- `BRANCH_SQUAD-Leetdata` is the branch the organizers read. It must always run and always hold the latest agreed work. Never push to `main` or to the organizer repository.
-- Each of us works on a short-lived branch cut from the team branch (for example `feat/core-<topic>`, `feat/perception-<topic>`), merges it back by pull request with the team branch as the base, then deletes it. GitHub defaults the base to `main`: change it every time.
+- `BRANCH_Leetdata` is the branch the organizers read. It must always run and always hold the latest agreed work. Never push to `main`, never push to the organizer repository, never force-push this branch.
+- Pull request #6 (our branch into the organizer's `main`) is how the organizers see our work. It updates itself on every push. Keep it open until the end; do not merge or close it. Do not open other pull requests against the organizer repository.
+- Each of us works on a short-lived branch cut from the team branch (`feat/<area>-<topic>`, `fix/<topic>`, `docs/<topic>`), merges it back by pull request inside our own fork, then deletes it. Feature branches do not affect PR #6 until they are merged into `BRANCH_Leetdata`.
 - Small documentation edits can go straight to the team branch.
 
 **Ownership (proposed, to be confirmed by both)**
@@ -64,6 +65,77 @@ Not done:
 4. Push at least once a day; the organizers evaluate from the repository.
 5. Update `STATUS.md` at each checkpoint: done, in progress, blockers, tests, next.
 
+**Branching workflow: commands**
+
+Replace `FORK` below with `shank187/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`. Always pass `-R FORK` to `gh pr` commands: without it, `gh` may target the organizer repository.
+
+*Once, second developer:* get write access to the fork (or use your own fork, see the last block), then
+`git clone https://github.com/FORK.git` and `git switch BRANCH_Leetdata`, then do the first-time setup above.
+
+*Start a task:*
+```
+git switch BRANCH_Leetdata
+git pull --rebase
+git switch -c feat/core-evidence-store
+```
+
+*Work and commit (stage named files, not `git add .`):*
+```
+git status --short
+git add src/path/file.py tests/path/test_file.py
+git commit -m "feat(store): validate evidence ids against the schema"
+```
+
+*Stay current with the team branch (only on your own feature branch):*
+```
+git fetch origin
+git rebase origin/BRANCH_Leetdata
+```
+On a conflict: fix the files, `git add <file>`, `git rebase --continue`. To abort: `git rebase --abort`.
+
+*Push and open the pull request in our fork:*
+```
+git push -u origin feat/core-evidence-store
+gh pr create -R FORK --base BRANCH_Leetdata --head feat/core-evidence-store \
+  --title "feat(store): validate evidence ids" \
+  --body "What changed. Test: <command> -> <result>. Contract affected: none"
+```
+
+*Review and merge (the other developer):*
+```
+gh pr checkout <number> -R FORK
+<run the tests, read the output>
+gh pr merge <number> -R FORK --squash --delete-branch
+```
+
+*After the merge (everyone):*
+```
+git switch BRANCH_Leetdata
+git pull --rebase
+git branch -d feat/core-evidence-store
+```
+
+*Tiny doc edit straight to the team branch:*
+```
+git switch BRANCH_Leetdata && git pull --rebase
+git add docs/STATUS.md
+git commit -m "docs: update status"
+git push
+```
+
+*Check where things stand:*
+```
+git status --short --branch
+git log --oneline -5
+gh pr list -R FORK
+gh pr view 6 -R BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge --json state,commits
+```
+
+*If the second developer uses their own fork instead:* push the feature branch to their fork, then
+`gh pr create -R FORK --base BRANCH_Leetdata --head <their-username>:feat/perception-topic --title "..." --body "..."`.
+
+*Never:* `git push --force` on `BRANCH_Leetdata`; `git push upstream`; `git add .` or `git add -A`; `gh pr create` without `-R FORK`; commit on `main`; merge or close PR #6.
+
 **Commit format**
 - One line: `type(scope): short summary`, lowercase, imperative, at most 72 characters. Example: `feat(store): validate evidence ids against the schema`.
 - Types: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`. Scopes: `intake`, `extract`, `store`, `policy`, `fraud`, `decision`, `eval`, `docs`.
@@ -73,7 +145,7 @@ Not done:
 
 **Pull requests (recommended; keep them small)**
 - Use them for anything touching shared contracts, scoring, routing or the decision step. Branch names: `feat/<area>-<topic>`, `fix/<topic>`, `docs/<topic>`.
-- Base = `BRANCH_SQUAD-Leetdata`. Title in the commit format. Body: what changed, the test command run and its result, and which contract (if any) it affects.
+- Base = `BRANCH_Leetdata`, in our fork (never the organizer repository). Title in the commit format. Body: what changed, the test command run and its result, and which contract (if any) it affects.
 - The other developer reviews and merges, ideally within hours. Default merge style: squash, so the team branch keeps one clean commit per change.
 - Documentation fixes and tiny edits may go straight to the team branch.
 

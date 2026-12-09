@@ -41,7 +41,7 @@ Step 1 to 9 is orchestrated by plain code. Failures at any step become recorded 
 4. **API and database:** none, CLI only? (default: none; starter lists FastAPI and Supabase as optional)
 5. **Result field names:** keep both families (`decision`/`fraud_score` and `coverage_decision`/`fraud_risk`)? (default: both)
 6. **Fraud signals format:** strings in the store with a stable code and evidence ids? (default: yes)
-7. **Git routine:** `feat/<name>-<area>` branches, pull requests into `BRANCH_SQUAD-Leetdata`, daily pushes, each person commits under their own identity? (default: yes)
+7. **Git routine:** `feat/<name>-<area>` branches, pull requests into `BRANCH_Leetdata`, daily pushes, each person commits under their own identity? (default: yes)
 
 8. **Project level:** Intermediate (two modalities, EvidenceStore, cited clause retrieval, basic fraud score, a human-review case) plus the blind arbiter, with stronger evaluation (held-out set, perturbations)? Not planned: parallel orchestration, review portal, dashboard. The level is a recommendation, not a cap (`BRIEF.md:18-30`, `README.md:34`). (default: yes)
 
