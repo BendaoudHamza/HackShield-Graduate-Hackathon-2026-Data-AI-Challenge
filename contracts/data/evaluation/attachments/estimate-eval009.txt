@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-EVAL-009
+Vehicule: modele fictif VC-E9
+Zone: avant complet, capot, pare-chocs avant, ailes
+Montant total TTC: 2500 EUR
+Date du devis: 2026-11-29

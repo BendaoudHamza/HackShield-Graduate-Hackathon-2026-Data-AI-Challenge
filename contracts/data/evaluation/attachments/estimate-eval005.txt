@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-EVAL-005
+Vehicule: modele fictif VC-E5
+Zone: portiere avant gauche et aile avant gauche
+Montant total TTC: 2100 EUR
+Date du devis: 2027-03-11

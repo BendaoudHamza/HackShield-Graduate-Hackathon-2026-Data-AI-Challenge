@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+.next/
+node_modules/
+data/raw/
+*.log
+participants-github.csv
+invite-results-*.csv
+HackShield-2026-Data-AI-participants.xlsx
+participants-email-list*.txt
+# VeriClaim — artefacts locaux
+backend/vericlaim.db
+backend/uploads/
+backend/ml/data/synthetic-damage-images/
+*.joblib
+*.log

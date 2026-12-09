@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-EVAL-008
+Vehicule: modele fictif VC-E8
+Zone: aile avant gauche, portiere avant gauche, pavillon
+Montant total TTC: 7150 EUR
+Date du devis: 2026-11-20

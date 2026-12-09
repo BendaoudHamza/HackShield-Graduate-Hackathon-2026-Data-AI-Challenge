@@ -1,0 +1,16 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "human_review",
+  "route": "human_review",
+  "fraud_score": 0.14,
+  "fraud_signals": [
+    "Aucune incohérence détectée entre la déclaration, les documents et les images ; le score reflète uniquement le modèle tabulaire et n'est pas une preuve de fraude."
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "C-03"
+  ],
+  "confidence": 0.798,
+  "needs_human_review": true,
+  "explanation": "Dossier transmis à un gestionnaire humain pour examen."
+}
