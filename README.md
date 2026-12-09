@@ -4,6 +4,46 @@ VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le sy
 
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
 
+## Prototype local
+
+Avec Python 3.11 ou ultérieur, depuis la racine du dépôt :
+
+```bash
+python -m pip install -r requirements.txt
+python tools/setup_ocr.py
+python -m vericlaim CLM-SYN-001
+python -m unittest discover -s tests -v
+```
+
+La commande retourne l'EvidenceStore et la décision en JSON. Elle traite les
+formulaires de `data/synthetic-dataset/claims.json`, les polices du même pack et
+les devis texte ou PDF référencés. Pour un PDF contenant du texte, les preuves
+indiquent les pages qui portent la date et le montant TTC. Le moteur OCR local
+MuPDF/Tesseract lit les pages scannées en français et en anglais à 250 dpi.
+Les numéros de pages traitées figurent dans `ocr_pages`. Si les champs restent
+absents ou contradictoires, le dossier collision passe en revue. Le score de fraude repose sur des règles
+déterministes pour les collisions et les contradictions documentaires restent
+visibles dans l'EvidenceStore. Le pack de référence couvre quatre scénarios
+synthétiques. Le format autonome de `data/sample-claim/claim.json` reste hors
+du parcours CLI. Les photos sont évaluées pour leur qualité technique et les
+SVG de démonstration pour leurs annotations. Ces observations figurent dans
+l'EvidenceStore. Sur les photos exploitables, le détecteur VehiDE propose des
+rectangles candidats en coordonnées pixel. Le score sert à classer les régions.
+Un gestionnaire vérifie ces propositions avant de les utiliser comme constat.
+
+### Reproduire l'entraînement et la validation VehiDE
+
+Télécharger l'archive indiquée dans `data/vehide/README.md`. Les scripts
+conservent les photos dans le dossier local ignoré par Git. Les polygones
+des sept catégories sont convertis en rectangles et regroupés en une classe
+dommage. La graine 2026 fixe l'échantillonnage dans les partitions officielles.
+
+```bash
+python -m tools.prepare_vehide vehide.zip data/raw/vehide-subset
+python -m vericlaim.damage data/raw/vehide-subset/train.json vericlaim/vehide-model.json
+python -m tools.evaluate_vehide data/raw/vehide-subset/val.json vericlaim/vehide-model.json
+```
+
 ## Demarrage rapide
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
