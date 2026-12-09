@@ -78,11 +78,14 @@ Follow [data/vehide/README.md](data/vehide/README.md) to extract the Apache 2.0 
 ```bash
 uvicorn vericlaim.api.app:app --host 127.0.0.1 --port 8000
 ```
-Open **`http://127.0.0.1:8000`** in your browser to explore:
-1. **Claim Triage & Inspector:** Run `CLM-DEMO-001`, mandatory `CLM-SYN-001..004`, and real-photo `CLM-VEH-001..006` dossiers, inspect visual attachments, click verified citations to highlight `EvidenceStore` items, view fraud gauges, and read generated settlement letters.
-2. **Live Perturbation Simulator:** Inject missing files, pre-dated invoices, corrupted images, or PDF prompt-injection attacks with one click.
-3. **Custom Dossier Upload:** Upload custom photos, PDFs, or text estimates.
-4. **Human & Fraud Review Queue + Benchmark Dashboard:** Record adjuster dispositions and inspect LLMOps latency/cost/accuracy metrics.
+Open **`http://127.0.0.1:8000`** in your browser. The portal has four tabs, written in plain language so non-specialists can use it:
+1. **Check a claim:** pick a sample claim (`CLM-DEMO-001`, `CLM-SYN-001..004`, and `CLM-VEH-001..006` when VehiDE is present) or upload your own photos, estimates and audio. The result opens with a clear verdict (Covered / Not covered / Can't decide yet), the payable amount and what happens next, followed by expandable sections: *Why this decision* (explanation with clickable evidence/clause tags), *Warnings and risk checks*, *Evidence found* (filterable `EvidenceStore`), *Files*, *Draft letter*, and *Technical details* (pipeline, per-call latency/tokens/cost, raw JSON).
+   - **Optional stress test:** inject a missing estimate, a pre-dated invoice, a corrupted photo or a PDF prompt-injection attack with one click.
+2. **Needs review:** the human / fraud review queue. Approve, decline or request more documents, with reviewer name and notes.
+3. **Test results:** benchmark accuracy, routing, fraud F1, citation validity, latency, cost and stress-test outcomes.
+4. **Help:** a three-step guide and a glossary of every term on screen.
+
+The page is a single self-contained HTML file (no CDN), follows the system light/dark theme, and escapes all claim text before display.
 
 ### B. Run CLI on a Single Claim or Full Evaluation Suite
 ```bash
@@ -136,8 +139,8 @@ src/vericlaim/
   fraud/fraud_engine.py     Explainable cross-modal Fraud & Consistency scorer
   arbiter/                  Blind Arbiter (gpt-oss-120b), Citation Guard, and Letter Writer
   evaluation/runner.py      Synthetic + real VehiDE+PDF + perturbation evaluation suite
-  api/                      FastAPI server and single-page Tailwind Web Portal
-tests/test_vericlaim.py     End-to-end pytest verification suite
+  api/                      FastAPI server and single-page Web Portal (static/index.html)
+tests/                      Pytest suites: pipeline end-to-end, LLM client resilience, web portal wiring
 scripts/                    13-section Hackathon PDF report generator
 results/                    Generated example-decision.json & evaluation-summary.json
 docs/                       Generated VeriClaim_Squad_leekan_Report.pdf
