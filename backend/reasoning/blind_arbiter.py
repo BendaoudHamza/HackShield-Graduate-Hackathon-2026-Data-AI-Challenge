@@ -55,6 +55,8 @@ class _DraftLetterPayload(BaseModel):
 
 
 def _is_excluded_damage(item: EvidenceItem) -> bool:
+    if item.source_type == "contract":
+        return False
     attrs = item.attributes
     if attrs.get("excluded") is True or attrs.get("coverage_eligible") is False:
         return True
@@ -102,7 +104,15 @@ def _decide_route(
 
     excluded_items = [item for item in store.evidences if _is_excluded_damage(item)]
     if excluded_items:
-        excluded_ids = [item.evidence_id for item in excluded_items]
+        c02_contract_ids = [
+            item.evidence_id
+            for item in store.evidences
+            if item.source_type == "contract"
+            and str(item.attributes.get("clause_id", "")).upper() == "C-02"
+        ]
+        excluded_ids = list(
+            dict.fromkeys([*(item.evidence_id for item in excluded_items), *c02_contract_ids])
+        )
         return (
             "not_covered",
             None,
