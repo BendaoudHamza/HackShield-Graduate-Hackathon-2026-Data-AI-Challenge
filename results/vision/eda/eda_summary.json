@@ -1,0 +1,51 @@
+{
+  "volume": {
+    "train": {
+      "images_annotees": 11621,
+      "zones": 30046,
+      "images_sur_disque": 11621,
+      "annotees_absentes_du_disque": 0,
+      "images_sans_annotation": 0
+    },
+    "val": {
+      "images_annotees": 2324,
+      "zones": 6035,
+      "images_sur_disque": 2324,
+      "annotees_absentes_du_disque": 0,
+      "images_sans_annotation": 0
+    },
+    "images_communes_train_val": 0
+  },
+  "classes_train": {
+    "rayure / peinture": 12267,
+    "bosse": 4709,
+    "dechirure": 4546,
+    "piece manquante": 2370,
+    "phare casse": 2324,
+    "perforation": 2006,
+    "vitre brisee": 1824
+  },
+  "desequilibre_max_min": 6.73,
+  "zones_par_image_moyenne": 2.59,
+  "anomalies": {
+    "images_sans_region": 0,
+    "classes_inconnues": [],
+    "polygones_moins_de_3_points": 0,
+    "longueurs_x_y_differentes": 0,
+    "coordonnees_negatives": 538,
+    "polygones_invalides_auto_intersection": 603,
+    "surface_nulle": 1,
+    "hors_image_echantillon": 92
+  },
+  "echantillon_images": {
+    "n": 1000,
+    "illisibles": 0,
+    "largeur_mediane": 1632.0,
+    "hauteur_mediane": 1224.0,
+    "seuil_flou_p05": 107.88695707292324
+  },
+  "seuils_gravite_surface_rel": {
+    "leger_modere": 0.004271061150358837,
+    "modere_severe": 0.03138281250000001
+  }
+}
