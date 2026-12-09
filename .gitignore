@@ -21,3 +21,4 @@ data/vehide/*.json
 .venv/
 runs/
 notebooks/.ipynb_checkpoints/
+data/vehide_yolo/
