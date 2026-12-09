@@ -21,3 +21,6 @@ data/vehide/*
 # Environnements Python
 venv/
 .venv/
+# Donnees VehiDE converties et sorties d'entrainement
+data/vehide_yolo/
+runs/
