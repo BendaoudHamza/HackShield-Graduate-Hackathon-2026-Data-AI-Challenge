@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - FACTURE DE REPARATION
+Reference: DEV-252
+Vehicule: modele fictif VC-01
+Battery and alternator replacement
+Reste a payer : 2 990,00 euros
+Etabli le 23 novembre 2026

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-568
+Vehicule: modele fictif VC-01
+Pieces concernees : porte arriere droite
+Balance due: EUR 5630.00
+Invoice date: September 12, 2026

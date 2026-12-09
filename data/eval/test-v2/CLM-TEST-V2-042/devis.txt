@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-692
+Vehicule: modele fictif VC-01
+Travaux : nose of the car
+TOTAL A PAYER : 6 200,00 EUR
+Date d'emission : 2026-10-01

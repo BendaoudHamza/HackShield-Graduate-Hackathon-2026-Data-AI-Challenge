@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-285
+Vehicule: modele fictif VC-01
+Intervention sur : nose of the car
+Montant TTC = 6740.00 EUR
+Fait le 11/09/2026

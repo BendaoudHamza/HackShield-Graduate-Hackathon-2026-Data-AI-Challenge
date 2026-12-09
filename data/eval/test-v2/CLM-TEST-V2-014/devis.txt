@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-950
+Vehicule: modele fictif VC-01
+Pieces concernees : aile avant gauche
+TOTAL A PAYER : 10 730,00 EUR
+Le 14/09/2026

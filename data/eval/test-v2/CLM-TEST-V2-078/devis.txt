@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - FACTURE DE REPARATION
+Reference: DEV-102
+Vehicule: modele fictif VC-01
+Clutch replacement
+Sous-total HT : 2166.67 EUR
+TVA : 433.33 EUR
+Total general TTC : 2 600,00 EUR
+Invoice date: September 3, 2026

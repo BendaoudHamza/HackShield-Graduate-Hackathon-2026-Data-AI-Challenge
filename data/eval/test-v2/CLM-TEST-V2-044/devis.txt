@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-105
+Vehicule: modele fictif VC-01
+Intervention sur : bouclier arriere
+Balance due: EUR 1430
+Invoice date: October 9, 2026

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-644
+Vehicule: modele fictif VC-01
+Designation : panneau lateral droit
+Balance due: EUR 3880
+Invoice date: November 7, 2026

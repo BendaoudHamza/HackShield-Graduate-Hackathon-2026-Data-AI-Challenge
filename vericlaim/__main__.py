@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     ds.add_argument("--out", default=str(RESULTS / "synthetic"))
     ds.add_argument("-v", "--verbose", action="store_true")
     ev = sub.add_parser("evaluate", help="metriques sur data/eval/<split> (dev ou test)")
-    ev.add_argument("--split", choices=["dev", "test"], default="dev")
+    ev.add_argument("--split", choices=["dev", "test", "test-v2"], default="dev")
     args = ap.parse_args(argv)
 
     if args.cmd == "evaluate":

@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-423
+Vehicule: modele fictif VC-01
+Pieces concernees : nose of the car
+Sous-total HT : 3316.67 EUR
+TVA : 663.33 EUR
+Total general TTC : 3 980,00 EUR
+Date d'emission : 2026-11-26

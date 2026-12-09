@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-884
+Vehicule: modele fictif VC-01
+Designation : boot lid
+Reste a payer : 3 540,00 euros
+Dated 21 Jun 2026

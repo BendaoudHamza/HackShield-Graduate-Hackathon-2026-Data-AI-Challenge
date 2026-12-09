@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-330
+Vehicule: modele fictif VC-01
+Affected area: boot lid
+Reste a payer : 3 520,00 euros
+Etabli le 25 octobre 2026

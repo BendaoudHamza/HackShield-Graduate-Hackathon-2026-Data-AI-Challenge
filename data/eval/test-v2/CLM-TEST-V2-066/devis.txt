@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-435
+Vehicule: modele fictif VC-01
+Designation : aile avant droite
+Balance due: EUR 6750
+Date d'emission : 2026-01-04

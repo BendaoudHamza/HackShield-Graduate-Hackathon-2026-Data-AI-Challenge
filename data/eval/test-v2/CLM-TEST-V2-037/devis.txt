@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-286
+Vehicule: modele fictif VC-01
+Intervention sur : aile avant gauche
+Grand total 6560 EUR
+Date d'emission : 2026-02-24

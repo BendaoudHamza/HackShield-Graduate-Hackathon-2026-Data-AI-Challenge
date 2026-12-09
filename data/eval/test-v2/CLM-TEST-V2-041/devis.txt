@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-898
+Vehicule: modele fictif VC-01
+Description of work: LH front wing
+Balance due: EUR 1700.00
+Etabli le 27 mars 2026

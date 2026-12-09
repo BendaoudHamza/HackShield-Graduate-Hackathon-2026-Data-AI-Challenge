@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-636
+Vehicule: modele fictif VC-01
+Travaux : RH front wing
+Balance due: EUR 5020
+Fait le 19/11/2026

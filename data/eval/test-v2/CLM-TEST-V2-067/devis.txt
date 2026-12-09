@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-560
+Vehicule: modele fictif VC-01
+Intervention sur : hayon
+Grand total 930.00 EUR
+Fait le 21/10/2026

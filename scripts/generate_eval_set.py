@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "eval"
-SPLITS = {"dev": (7, 48), "test": (2026, 96)}  # graine, nombre de dossiers
+SPLITS = {"dev": (7, 48), "test": (2026, 96), "test-v2": (4242, 96)}  # graine, nombre de dossiers
 
 # --------------------------------------------------------------------------- reservoirs de formulations
 # Chaque liste est coupee : elements d'indice pair -> dev, impair -> test.
@@ -127,6 +127,93 @@ MECH_INVOICE_LINES = [
 MOIS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre",
         "novembre", "decembre"]
 
+
+# --------------------------------------------------------------------------- reservoirs test-v2
+# Ecrits APRES le passage sur `test` et AVANT toute amelioration de l'extraction (commit dedie).
+# Formulations absentes de dev et de test. Utilises en entier par le split test-v2.
+
+V2 = {
+    "ZONES": {
+        "left": ["aile avant gauche", "left-hand rear door", "porte arriere gauche", "panneau lateral gauche",
+                 "LH front wing", "seuil de porte gauche"],
+        "right": ["aile avant droite", "right-hand rear door", "porte arriere droite", "panneau lateral droit",
+                  "RH front wing", "retroviseur droit"],
+        "front": ["bouclier avant", "front fascia", "calandre", "headlight and front bumper", "spoiler avant",
+                  "nose of the car"],
+        "rear": ["bouclier arriere", "rear fascia", "feux arriere et coffre", "boot lid", "hayon",
+                 "back of the vehicle"],
+    },
+    "COLLISION_DESC": [
+        "Un camion de livraison a accroche {zone} en reculant.",
+        "Struck by a cyclist at low speed, {zone} affected.",
+        "Collision en chaine sur la rocade, {zone} touche.",
+        "I misjudged a bollard and scraped the {zone}.",
+        "Voiture percutee sur un parking de supermarche ({zone}).",
+        "Rear-end shunt in a traffic jam, {zone} damaged.",
+        "Choc contre un muret en manoeuvrant, {zone} abime.",
+        "A taxi clipped my {zone} while overtaking.",
+    ],
+    "SEVERE_DESC": [
+        "Accident grave de nuit, {zone} detruit.",
+        "The {zone} was totally crushed in a late-night crash.",
+        "Dommages considerables sur {zone} apres une collision nocturne.",
+    ],
+    "MECHANICAL_DESC": [
+        "Le vehicule ne demarre plus, probleme electrique, sans accident.",
+        "Turbo failure while driving, no collision involved.",
+        "Fuite d'huile moteur, aucun choc.",
+        "Clutch broke down in traffic, no impact.",
+    ],
+    "IMG_DAMAGED": [
+        "Carrosserie deformee : {zone}",
+        "Crumpled {zone}",
+        "Choc visible sur {zone}",
+        "Scratched and dented {zone}",
+        "{zone} fissure",
+        "Paint damage on the {zone}",
+    ],
+    "IMG_CLEAN": [
+        "{zone} sans defaut",
+        "{zone} looks undamaged",
+        "Rien a signaler sur {zone}",
+        "Clean {zone}, no marks",
+        "{zone} : etat normal",
+        "No damage observed on {zone}",
+    ],
+    "AMOUNT_LINES": [
+        "TOTAL A PAYER : {afr} EUR",
+        "Grand total {a} EUR",
+        "Montant TTC = {a} EUR",
+        "Sous-total HT : {ht} EUR\nTVA : {tva} EUR\nTotal general TTC : {afr} EUR",
+        "Balance due: EUR {a}",
+        "Reste a payer : {afr} euros",
+    ],
+    "DATE_LINES": [
+        "Fait le {fr}",
+        "Etabli le {long}",
+        "Invoice date: {en_long}",
+        "Le {fr}",
+        "Date d'emission : {iso}",
+        "Dated {dmy_en}",
+    ],
+    "ZONE_LINES": [
+        "Designation : {zone}",
+        "Travaux : {zone}",
+        "Intervention sur : {zone}",
+        "Description of work: {zone}",
+        "Pieces concernees : {zone}",
+        "Affected area: {zone}",
+    ],
+    "MECH_INVOICE_LINES": [
+        "Remplacement du turbo",
+        "Battery and alternator replacement",
+        "Reparation de la fuite d'huile",
+        "Clutch replacement",
+    ],
+}
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+             "November", "December"]
+
 # --------------------------------------------------------------------------- scenarios et labels
 # label = ce qu'un gestionnaire appliquant le contrat devrait decider.
 
@@ -155,6 +242,13 @@ OTHER_ZONE = {"left": "rear", "right": "front", "front": "rear", "rear": "front"
 
 def half(pool: list, split: str) -> list:
     return pool[0::2] if split == "dev" else pool[1::2]
+
+
+def P(name: str, split: str):
+    """Reservoir de formulations pour un split (V2 entier pour test-v2, moitie sinon)."""
+    if split == "test-v2":
+        return V2[name]
+    return globals()[name]
 
 
 def fmt_fr(x: float) -> str:
@@ -231,19 +325,31 @@ class Ctx:
     dir: Path
 
 
-def pick(ctx: Ctx, pool: list):
+def pick(ctx: Ctx, pool):
+    """`pool` : nom d'un reservoir (str) ou liste deja resolue."""
+    if isinstance(pool, str):
+        pool = P(pool, ctx.split)
+        return ctx.rng.choice(pool if ctx.split == "test-v2" else half(pool, ctx.split))
     return ctx.rng.choice(half(pool, ctx.split))
+
+
+def pick_zone(ctx: Ctx, key: str) -> str:
+    zones = V2["ZONES"] if ctx.split == "test-v2" else ZONES
+    pool = zones[key]
+    return ctx.rng.choice(pool if ctx.split == "test-v2" else half(pool, ctx.split))
 
 
 def write_estimate(ctx: Ctx, name: str, amount: float, est_date: date, zone_label: str,
                    as_pdf: bool, mechanical: bool = False) -> tuple[str, dict]:
     ht = round(amount / 1.2, 2)
-    a_line = pick(ctx, AMOUNT_LINES).format(a=f"{amount:g}" if ctx.rng.random() < .5 else f"{amount:.2f}",
+    a_line = pick(ctx, "AMOUNT_LINES").format(a=f"{amount:g}" if ctx.rng.random() < .5 else f"{amount:.2f}",
                                             afr=fmt_fr(amount), ht=f"{ht:.2f}", tva=f"{amount - ht:.2f}")
-    d_line = pick(ctx, DATE_LINES).format(iso=est_date.isoformat(), fr=est_date.strftime("%d/%m/%Y"),
-                                          long=f"{est_date.day} {MOIS[est_date.month - 1]} {est_date.year}")
+    d_line = pick(ctx, "DATE_LINES").format(iso=est_date.isoformat(), fr=est_date.strftime("%d/%m/%Y"),
+                                          long=f"{est_date.day} {MOIS[est_date.month - 1]} {est_date.year}",
+                                          en_long=f"{MONTHS_EN[est_date.month - 1]} {est_date.day}, {est_date.year}",
+                                          dmy_en=f"{est_date.day} {MONTHS_EN[est_date.month - 1][:3]} {est_date.year}")
     header = "FACTURE DE REPARATION" if mechanical else ctx.rng.choice(["DEVIS DE REPARATION", "REPAIR ESTIMATE"])
-    body = (pick(ctx, MECH_INVOICE_LINES) if mechanical else pick(ctx, ZONE_LINES).format(zone=zone_label))
+    body = (pick(ctx, "MECH_INVOICE_LINES") if mechanical else pick(ctx, "ZONE_LINES").format(zone=zone_label))
     lines = [f"DOCUMENT SYNTHETIQUE - {header}", f"Reference: DEV-{ctx.rng.randint(100, 999)}",
              "Vehicule: modele fictif VC-01", *body.split("\n"), *a_line.split("\n"), d_line]
     fname = f"{name}.pdf" if as_pdf else f"{name}.txt"
@@ -255,7 +361,7 @@ def write_estimate(ctx: Ctx, name: str, amount: float, est_date: date, zone_labe
 
 
 def write_image(ctx: Ctx, name: str, zone_key: str, zone_label: str, damaged: bool) -> str:
-    text = pick(ctx, IMG_DAMAGED if damaged else IMG_CLEAN).format(zone=zone_label)
+    text = pick(ctx, "IMG_DAMAGED" if damaged else "IMG_CLEAN").format(zone=zone_label)
     (ctx.dir / f"{name}.svg").write_text(svg(text, text, zone_key, damaged), encoding="utf-8")
     return f"{name}.svg"
 
@@ -275,14 +381,14 @@ def make_case(ctx: Ctx, idx: int, scenario: str) -> tuple[dict, dict, dict]:
     deductible = rng.choice([0, 150, 300, 500, 750])
     amount = round(rng.uniform(450, 7500) / 10) * 10
     zone_key = rng.choice(list(ZONES))
-    zone_label = pick(c, ZONES[zone_key])
+    zone_label = pick_zone(c, zone_key)
     coverage = ["collision_damage"] + rng.sample(["theft", "glass"], rng.randint(0, 2))
     declared_amount = amount
     est_date = incident + timedelta(days=rng.randint(0, 6))
     declared_at = incident + timedelta(days=rng.randint(0, 5))
     as_pdf = rng.random() < .4
     give_type = rng.random() < .7
-    desc = pick(c, COLLISION_DESC).format(zone=zone_label)
+    desc = pick(c, "COLLISION_DESC").format(zone=zone_label)
     itype = "collision"
     attachments: list[str] = []
     truth_images: dict[str, bool] = {}
@@ -296,7 +402,7 @@ def make_case(ctx: Ctx, idx: int, scenario: str) -> tuple[dict, dict, dict]:
 
     def add_extra_view():
         other = OTHER_ZONE[zone_key]
-        f = write_image(c, "photo-vue-" + other, other, pick(c, ZONES[other]), False)
+        f = write_image(c, "photo-vue-" + other, other, pick_zone(c, other), False)
         attachments.append(f)
         truth_images[f] = False
 
@@ -353,9 +459,9 @@ def make_case(ctx: Ctx, idx: int, scenario: str) -> tuple[dict, dict, dict]:
     elif scenario == "fraud_zone_mismatch":
         add_damage_photo()
         other = OTHER_ZONE[zone_key]
-        add_estimate(zlabel=pick(c, ZONES[other]))
+        add_estimate(zlabel=pick_zone(c, other))
     elif scenario == "fraud_combined":
-        desc = pick(c, SEVERE_DESC).format(zone=zone_label)
+        desc = pick(c, "SEVERE_DESC").format(zone=zone_label)
         add_damage_photo()
         add_estimate(d=incident - timedelta(days=rng.randint(2, 10)))
         declared_amount = round(amount * rng.uniform(2.5, 5.0) / 10) * 10
@@ -363,12 +469,12 @@ def make_case(ctx: Ctx, idx: int, scenario: str) -> tuple[dict, dict, dict]:
         # police souscrite quelques jours avant, montant eleve, declaration 0 jour, dossier "parfait"
         eff_from = incident - timedelta(days=rng.randint(2, 9))
         amount = declared_amount = round(rng.uniform(7000, 9500) / 10) * 10
-        desc = pick(c, SEVERE_DESC).format(zone=zone_label)
+        desc = pick(c, "SEVERE_DESC").format(zone=zone_label)
         add_damage_photo()
         add_estimate()
     elif scenario == "mechanical_exclusion":
         itype = "mechanical_failure"
-        desc = pick(c, MECHANICAL_DESC)
+        desc = pick(c, "MECHANICAL_DESC")
         add_estimate(mechanical=True)
     elif scenario == "outside_policy_period":
         eff_from, eff_to = date(2025, 1, 1), date(2025, 12, 31)

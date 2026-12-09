@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-862
+Vehicule: modele fictif VC-01
+Intervention sur : hayon
+TOTAL A PAYER : 6 620,00 EUR
+Invoice date: July 31, 2026

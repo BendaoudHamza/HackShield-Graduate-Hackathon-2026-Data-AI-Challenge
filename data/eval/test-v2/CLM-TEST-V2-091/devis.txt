@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-120
+Vehicule: modele fictif VC-01
+Affected area: nose of the car
+Grand total 2570 EUR
+Fait le 28/07/2026

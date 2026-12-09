@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-437
+Vehicule: modele fictif VC-01
+Designation : hayon
+Sous-total HT : 2083.33 EUR
+TVA : 416.67 EUR
+Total general TTC : 2 500,00 EUR
+Le 16/05/2026

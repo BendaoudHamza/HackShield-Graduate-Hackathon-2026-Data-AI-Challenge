@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-107
+Vehicule: modele fictif VC-01
+Intervention sur : aile avant gauche
+Balance due: EUR 4760
+Etabli le 6 novembre 2026

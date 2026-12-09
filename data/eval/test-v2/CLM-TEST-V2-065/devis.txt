@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-603
+Vehicule: modele fictif VC-01
+Intervention sur : bouclier avant
+Montant TTC = 6800 EUR
+Fait le 30/04/2026

@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-760
+Vehicule: modele fictif VC-01
+Intervention sur : seuil de porte gauche
+Sous-total HT : 2066.67 EUR
+TVA : 413.33 EUR
+Total general TTC : 2 480,00 EUR
+Invoice date: July 3, 2026

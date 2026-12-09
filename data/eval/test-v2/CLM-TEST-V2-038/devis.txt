@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-259
+Vehicule: modele fictif VC-01
+Affected area: rear fascia
+Reste a payer : 3 820,00 euros
+Date d'emission : 2026-09-30

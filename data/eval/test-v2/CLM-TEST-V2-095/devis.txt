@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-685
+Vehicule: modele fictif VC-01
+Pieces concernees : hayon
+Montant TTC = 6670 EUR
+Le 27/03/2026

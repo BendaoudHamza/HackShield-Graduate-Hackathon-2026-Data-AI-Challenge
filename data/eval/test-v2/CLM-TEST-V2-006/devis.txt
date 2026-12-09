@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-986
+Vehicule: modele fictif VC-01
+Designation : bouclier avant
+Montant TTC = 5650.00 EUR
+Etabli le 18 juin 2026

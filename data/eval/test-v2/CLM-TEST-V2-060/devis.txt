@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-371
+Vehicule: modele fictif VC-01
+Travaux : nose of the car
+Sous-total HT : 3441.67 EUR
+TVA : 688.33 EUR
+Total general TTC : 4 130,00 EUR
+Fait le 05/05/2026

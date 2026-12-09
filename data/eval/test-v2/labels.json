@@ -1,0 +1,2227 @@
+[
+  {
+    "claim_id": "CLM-TEST-V2-001",
+    "scenario": "photo_shows_no_damage",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 3880,
+        "date": "2026-11-07"
+      },
+      "images_damaged": {
+        "photo-zone-declaree.svg": false
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-002",
+    "scenario": "missing_estimate",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": null,
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-003",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 7130,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 7430,
+        "date": "2026-07-21"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-front.svg": false
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-004",
+    "scenario": "fraud_subtle",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 8250,
+        "date": "2026-08-24"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-005",
+    "scenario": "covered_raster_photo",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 430,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 580,
+        "date": "2026-11-25"
+      },
+      "images_damaged": {
+        "photo-dommage.jpg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-006",
+    "scenario": "unreadable_photo",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 5650,
+        "date": "2026-06-18"
+      },
+      "images_damaged": {},
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-007",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 1730,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 2480,
+        "date": "2026-07-03"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-rear.svg": false
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-008",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 5550,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6300,
+        "date": "2026-05-23"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-009",
+    "scenario": "covered_raster_photo",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 0.0,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 550,
+        "date": "2026-07-06"
+      },
+      "images_damaged": {
+        "photo-dommage.jpg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-010",
+    "scenario": "outside_policy_period",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 3740,
+        "date": "2026-03-24"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-011",
+    "scenario": "mechanical_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "mechanical_failure",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 3030,
+        "date": "2026-04-09"
+      },
+      "images_damaged": {},
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-012",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 2820,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 3570,
+        "date": "2026-07-31"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-013",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 6440,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6740,
+        "date": "2026-09-11"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-rear.svg": false
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-014",
+    "scenario": "covered_new_policy",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 10580,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 10730,
+        "date": "2026-09-14"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-015",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 6580,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6580,
+        "date": "2026-09-04"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-016",
+    "scenario": "fraud_estimate_before",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 1140,
+        "date": "2026-01-31"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-017",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 270,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 570,
+        "date": "2026-05-22"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-018",
+    "scenario": "missing_estimate",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": null,
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-019",
+    "scenario": "no_collision_coverage",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 5170,
+        "date": "2026-05-16"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-020",
+    "scenario": "missing_estimate",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": null,
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-021",
+    "scenario": "missing_photo",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 5990,
+        "date": "2026-09-07"
+      },
+      "images_damaged": {},
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-022",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 2700,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 2850,
+        "date": "2026-06-07"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-rear.svg": false
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-023",
+    "scenario": "fraud_inflated_amount",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 940,
+        "date": "2026-06-07"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-024",
+    "scenario": "unreadable_photo",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6550,
+        "date": "2026-08-15"
+      },
+      "images_damaged": {},
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-025",
+    "scenario": "fraud_combined",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 3160,
+        "date": "2026-10-21"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-026",
+    "scenario": "missing_photo",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 5020,
+        "date": "2026-11-19"
+      },
+      "images_damaged": {},
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-027",
+    "scenario": "fraud_estimate_before",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 7220,
+        "date": "2026-04-19"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-028",
+    "scenario": "fraud_inflated_amount",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 2830,
+        "date": "2026-06-19"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-029",
+    "scenario": "fraud_zone_mismatch",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 3540,
+        "date": "2026-06-21"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-030",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 2440,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 2740,
+        "date": "2026-06-25"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-031",
+    "scenario": "fraud_estimate_before",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 1810,
+        "date": "2026-07-18"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-032",
+    "scenario": "covered_late_declared",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 5190,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 5340,
+        "date": "2026-10-30"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-033",
+    "scenario": "covered_new_policy",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 8470,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 8620,
+        "date": "2026-12-04"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-034",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 4050,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 4550,
+        "date": "2026-04-06"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-rear.svg": false
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-035",
+    "scenario": "missing_estimate",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": null,
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-036",
+    "scenario": "missing_photo",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 5730,
+        "date": "2026-09-24"
+      },
+      "images_damaged": {},
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-037",
+    "scenario": "outside_policy_period",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 6560,
+        "date": "2026-02-24"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-038",
+    "scenario": "fraud_combined",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 3820,
+        "date": "2026-09-30"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-039",
+    "scenario": "missing_estimate",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": null,
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-040",
+    "scenario": "outside_policy_period",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 2110,
+        "date": "2026-03-06"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-041",
+    "scenario": "fraud_combined",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 1700,
+        "date": "2026-03-27"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-042",
+    "scenario": "fraud_zone_mismatch",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6200,
+        "date": "2026-10-01"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-043",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 2500,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 2500,
+        "date": "2026-05-16"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-front.svg": false
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-044",
+    "scenario": "covered_late_declared",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 1430,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 1430,
+        "date": "2026-10-09"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-045",
+    "scenario": "covered_minor_gap",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 1800,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 1950,
+        "date": "2026-07-25"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-046",
+    "scenario": "covered_raster_photo",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 5060,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 5210,
+        "date": "2026-04-28"
+      },
+      "images_damaged": {
+        "photo-dommage.jpg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-047",
+    "scenario": "mechanical_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "mechanical_failure",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6460,
+        "date": "2026-10-25"
+      },
+      "images_damaged": {},
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-048",
+    "scenario": "photo_shows_no_damage",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 5690,
+        "date": "2026-09-07"
+      },
+      "images_damaged": {
+        "photo-zone-declaree.svg": false
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-049",
+    "scenario": "fraud_estimate_before",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 830,
+        "date": "2026-11-01"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-050",
+    "scenario": "fraud_subtle",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 9390,
+        "date": "2026-02-22"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-051",
+    "scenario": "mechanical_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "mechanical_failure",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 4320,
+        "date": "2026-11-17"
+      },
+      "images_damaged": {},
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-052",
+    "scenario": "missing_photo",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 3600,
+        "date": "2026-07-14"
+      },
+      "images_damaged": {},
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-053",
+    "scenario": "fraud_inflated_amount",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 3720,
+        "date": "2026-11-27"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-054",
+    "scenario": "photo_shows_no_damage",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 1890,
+        "date": "2026-08-23"
+      },
+      "images_damaged": {
+        "photo-zone-declaree.svg": false
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-055",
+    "scenario": "covered_new_policy",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 9600,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 10350,
+        "date": "2026-09-11"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-front.svg": false
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-056",
+    "scenario": "missing_estimate",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": null,
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-057",
+    "scenario": "covered_new_policy",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 8380,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 8380,
+        "date": "2026-08-01"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-058",
+    "scenario": "fraud_combined",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6620,
+        "date": "2026-07-31"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-059",
+    "scenario": "fraud_zone_mismatch",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 5070,
+        "date": "2026-07-28"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-060",
+    "scenario": "covered_raster_photo",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 3630,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 4130,
+        "date": "2026-05-05"
+      },
+      "images_damaged": {
+        "photo-dommage.jpg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-061",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 3480,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 3980,
+        "date": "2026-11-26"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-062",
+    "scenario": "fraud_inflated_amount",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 5630,
+        "date": "2026-09-12"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-063",
+    "scenario": "mechanical_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "mechanical_failure",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 2990,
+        "date": "2026-11-23"
+      },
+      "images_damaged": {},
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-064",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 850,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 1150,
+        "date": "2026-09-11"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-front.svg": false
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-065",
+    "scenario": "fraud_zone_mismatch",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6800,
+        "date": "2026-04-30"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-066",
+    "scenario": "outside_policy_period",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6750,
+        "date": "2026-01-04"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-067",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 430,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 930,
+        "date": "2026-10-21"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-front.svg": false
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-068",
+    "scenario": "fraud_estimate_before",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 1220,
+        "date": "2026-05-16"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-069",
+    "scenario": "covered_late_declared",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 1340,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 1490,
+        "date": "2026-10-28"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-070",
+    "scenario": "covered_late_declared",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 1950,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 1950,
+        "date": "2027-01-21"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-071",
+    "scenario": "covered_minor_gap",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 470,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 620,
+        "date": "2026-08-28"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-front.svg": false
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-072",
+    "scenario": "no_collision_coverage",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 2230,
+        "date": "2026-10-15"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-073",
+    "scenario": "missing_photo",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 3410,
+        "date": "2026-10-10"
+      },
+      "images_damaged": {},
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-074",
+    "scenario": "mechanical_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "mechanical_failure",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6720,
+        "date": "2026-03-25"
+      },
+      "images_damaged": {},
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-075",
+    "scenario": "covered_minor_gap",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 6440,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6590,
+        "date": "2026-10-22"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-front.svg": false
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-076",
+    "scenario": "fraud_inflated_amount",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 3520,
+        "date": "2026-10-25"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-077",
+    "scenario": "no_collision_coverage",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 2850,
+        "date": "2026-10-08"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-078",
+    "scenario": "mechanical_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "mechanical_failure",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 2600,
+        "date": "2026-09-03"
+      },
+      "images_damaged": {},
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-079",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 4420,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 4570,
+        "date": "2026-07-19"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-080",
+    "scenario": "mechanical_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "mechanical_failure",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 6210,
+        "date": "2026-08-11"
+      },
+      "images_damaged": {},
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-081",
+    "scenario": "fraud_zone_mismatch",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 5590,
+        "date": "2026-06-08"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-082",
+    "scenario": "covered_minor_gap",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 7430,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 7430,
+        "date": "2026-08-16"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-083",
+    "scenario": "covered_minor_gap",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 610,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 760,
+        "date": "2026-03-29"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true,
+        "photo-vue-front.svg": false
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-084",
+    "scenario": "fraud_estimate_before",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 3880,
+        "date": "2026-07-18"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-085",
+    "scenario": "no_collision_coverage",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6940,
+        "date": "2026-05-17"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-086",
+    "scenario": "fraud_inflated_amount",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 5850,
+        "date": "2026-06-16"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-087",
+    "scenario": "fraud_inflated_amount",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 5100,
+        "date": "2026-04-23"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-088",
+    "scenario": "covered_new_policy",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 8190,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 8940,
+        "date": "2026-10-22"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-089",
+    "scenario": "covered_raster_photo",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 3280,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 3780,
+        "date": "2026-10-17"
+      },
+      "images_damaged": {
+        "photo-dommage.jpg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-090",
+    "scenario": "missing_estimate",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": null,
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-091",
+    "scenario": "unreadable_photo",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 2570,
+        "date": "2026-07-28"
+      },
+      "images_damaged": {},
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-092",
+    "scenario": "unreadable_photo",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6660,
+        "date": "2026-11-15"
+      },
+      "images_damaged": {},
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-093",
+    "scenario": "fraud_subtle",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "fraud_label": true,
+    "required_citations": [
+      "C-04"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 8570,
+        "date": "2026-09-18"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "pdf"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-094",
+    "scenario": "covered_clean",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 4460,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 4760,
+        "date": "2026-11-06"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-095",
+    "scenario": "covered_minor_gap",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "fraud_label": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_eligible_eur": 5920,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": false,
+      "estimate": {
+        "amount_eur": 6670,
+        "date": "2026-03-27"
+      },
+      "images_damaged": {
+        "photo-dommage.svg": true
+      },
+      "document_format": "txt"
+    }
+  },
+  {
+    "claim_id": "CLM-TEST-V2-096",
+    "scenario": "photo_shows_no_damage",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "fraud_label": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_eligible_eur": null,
+    "truth": {
+      "incident_type": "collision",
+      "incident_type_given": true,
+      "estimate": {
+        "amount_eur": 6290,
+        "date": "2026-10-31"
+      },
+      "images_damaged": {
+        "photo-zone-declaree.svg": false
+      },
+      "document_format": "txt"
+    }
+  }
+]

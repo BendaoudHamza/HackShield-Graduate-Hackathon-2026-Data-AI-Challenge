@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-468
+Vehicule: modele fictif VC-01
+Pieces concernees : left-hand rear door
+Balance due: EUR 2830.00
+Fait le 19/06/2026

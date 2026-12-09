@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-292
+Vehicule: modele fictif VC-01
+Travaux : right-hand rear door
+Reste a payer : 10 350,00 euros
+Dated 11 Sep 2026

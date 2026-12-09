@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-977
+Vehicule: modele fictif VC-01
+Description of work: hayon
+Grand total 6590 EUR
+Fait le 22/10/2026

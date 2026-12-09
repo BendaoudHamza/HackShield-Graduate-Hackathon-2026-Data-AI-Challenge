@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-136
+Vehicule: modele fictif VC-01
+Travaux : aile avant gauche
+Grand total 3570.00 EUR
+Le 31/07/2026

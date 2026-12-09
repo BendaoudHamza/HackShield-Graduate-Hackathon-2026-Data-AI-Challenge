@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-666
+Vehicule: modele fictif VC-01
+Description of work: bouclier arriere
+Reste a payer : 1 950,00 euros
+Invoice date: January 21, 2027

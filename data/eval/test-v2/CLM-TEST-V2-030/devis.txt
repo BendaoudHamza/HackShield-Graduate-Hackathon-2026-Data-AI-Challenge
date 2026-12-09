@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-179
+Vehicule: modele fictif VC-01
+Designation : back of the vehicle
+Montant TTC = 2740 EUR
+Fait le 25/06/2026

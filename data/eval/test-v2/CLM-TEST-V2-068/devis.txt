@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-604
+Vehicule: modele fictif VC-01
+Travaux : boot lid
+Grand total 1220 EUR
+Invoice date: May 16, 2026

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-413
+Vehicule: modele fictif VC-01
+Pieces concernees : retroviseur droit
+Grand total 3780 EUR
+Invoice date: October 17, 2026

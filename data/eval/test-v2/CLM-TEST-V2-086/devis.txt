@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-981
+Vehicule: modele fictif VC-01
+Pieces concernees : headlight and front bumper
+TOTAL A PAYER : 5 850,00 EUR
+Etabli le 16 juin 2026

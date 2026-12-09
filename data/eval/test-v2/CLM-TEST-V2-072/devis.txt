@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-162
+Vehicule: modele fictif VC-01
+Designation : spoiler avant
+Reste a payer : 2 230,00 euros
+Etabli le 15 octobre 2026

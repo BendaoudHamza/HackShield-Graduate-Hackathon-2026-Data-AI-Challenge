@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-433
+Vehicule: modele fictif VC-01
+Affected area: aile avant gauche
+Grand total 1950 EUR
+Dated 25 Jul 2026

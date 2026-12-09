@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-869
+Vehicule: modele fictif VC-01
+Designation : rear fascia
+TOTAL A PAYER : 3 600,00 EUR
+Invoice date: July 14, 2026

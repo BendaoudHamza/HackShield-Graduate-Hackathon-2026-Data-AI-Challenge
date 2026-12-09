@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-604
+Vehicule: modele fictif VC-01
+Description of work: porte arriere droite
+Sous-total HT : 3233.33 EUR
+TVA : 646.67 EUR
+Total general TTC : 3 880,00 EUR
+Fait le 18/07/2026

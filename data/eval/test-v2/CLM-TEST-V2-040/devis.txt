@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-249
+Vehicule: modele fictif VC-01
+Description of work: hayon
+Reste a payer : 2 110,00 euros
+Fait le 06/03/2026

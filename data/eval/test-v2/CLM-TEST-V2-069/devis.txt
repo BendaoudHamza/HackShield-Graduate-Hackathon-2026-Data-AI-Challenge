@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-359
+Vehicule: modele fictif VC-01
+Designation : left-hand rear door
+Grand total 1490.00 EUR
+Le 28/10/2026

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-974
+Vehicule: modele fictif VC-01
+Travaux : left-hand rear door
+Balance due: EUR 8620
+Date d'emission : 2026-12-04

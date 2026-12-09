@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-291
+Vehicule: modele fictif VC-01
+Affected area: RH front wing
+Reste a payer : 2 850,00 euros
+Date d'emission : 2026-10-08

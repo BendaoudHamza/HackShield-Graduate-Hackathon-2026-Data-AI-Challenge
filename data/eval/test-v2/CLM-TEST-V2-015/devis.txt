@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-734
+Vehicule: modele fictif VC-01
+Intervention sur : panneau lateral gauche
+Sous-total HT : 5483.33 EUR
+TVA : 1096.67 EUR
+Total general TTC : 6 580,00 EUR
+Dated 4 Sep 2026

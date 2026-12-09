@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-121
+Vehicule: modele fictif VC-01
+Designation : back of the vehicle
+TOTAL A PAYER : 5 170,00 EUR
+Date d'emission : 2026-05-16

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-695
+Vehicule: modele fictif VC-01
+Pieces concernees : retroviseur droit
+TOTAL A PAYER : 1 150,00 EUR
+Etabli le 11 septembre 2026
