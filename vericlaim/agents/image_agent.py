@@ -22,8 +22,11 @@ class LowQuality(Exception):
     """L'image ne permet pas une analyse fiable."""
 
 
-# Chemin du modele de detection, configurable par variable d'environnement
-DEFAULT_MODEL_PATH = "models/damage_yolo.pt"
+# Chemin du modele de detection, configurable par variable d'environnement.
+# Le chemin par defaut part de la racine du projet : il fonctionne quel que soit
+# le dossier depuis lequel on lance le code.
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MODEL_PATH = ROOT / "models" / "damage_yolo.pt"
 MODEL_ENV_VAR = "VERICLAIM_DAMAGE_MODEL"
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}

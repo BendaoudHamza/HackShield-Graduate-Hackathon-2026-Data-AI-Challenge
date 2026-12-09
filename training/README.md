@@ -77,7 +77,13 @@ A remplir apres l'entrainement (valeurs affichees a la fin de `train_yolo.py`).
 |---|---|---|---|---|---|---|---|
 | yolov8n | 30 | | | | | | |
 
-Lien de telechargement du modele : _a completer_
+Graphiques de l'entrainement (dossier [results/](results/)) :
+
+- [Courbes d'apprentissage et metriques par epoch](results/results.png) (valeurs brutes : [results.csv](results/results.csv))
+- [Courbe precision-rappel par classe](results/BoxPR_curve.png)
+- [Matrice de confusion normalisee](results/confusion_matrix_normalized.png)
+
+Lien de telechargement des poids (`models/damage_yolo.pt`) : _a completer_
 
 ## Rappel
 

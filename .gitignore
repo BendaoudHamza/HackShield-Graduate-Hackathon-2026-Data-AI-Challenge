@@ -24,3 +24,4 @@ venv/
 # Donnees VehiDE converties et sorties d'entrainement
 data/vehide_yolo/
 runs/
+training/results/*batch*.jpg
