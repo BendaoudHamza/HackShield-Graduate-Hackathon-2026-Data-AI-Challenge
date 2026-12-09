@@ -1,4 +1,11 @@
 services:
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${PORTAL_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
   db:
     image: pgvector/pgvector:pg16
     environment:
@@ -16,7 +23,10 @@ services:
     build: ./backend
     volumes:
       - ./data/sample-claim:/catalog:ro
+      - ./docs/evaluation:/evaluations:ro
     environment: &backend-environment
+      PORTAL_EVALUATIONS: /evaluations
+      PORTAL_HTTPS: ${PORTAL_HTTPS:-0}
       TRUSTED_ILLUSTRATIONS_DIR: /catalog
       INVESTIGATOR_GRANTS_JSON: ${INVESTIGATOR_GRANTS_JSON:-}
       PIPELINE_LIMITS_JSON: ${PIPELINE_LIMITS_JSON:-}
