@@ -23,6 +23,13 @@ SAMPLE_DIR = ROOT / "data" / "sample-claim"
 OFFLINE_SETTINGS = Settings(gemini_api_key="", gemini_model="gemini-2.5-flash", project_root=ROOT)
 
 
+@pytest.fixture(autouse=True)
+def isolate_optional_model_env(monkeypatch):
+    """Prevent local .env Hugging Face model vars from leaking into deterministic unit tests."""
+    for var in ("VERICLAIM_NLI_MODEL", "VERICLAIM_DENSE_MODEL", "VERICLAIM_RERANK_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+
+
 def _load_synthetic():
     claims = json.loads((SYN_DIR / "claims.json").read_text(encoding="utf-8"))
     policies = {p["policy_id"]: p for p in json.loads((SYN_DIR / "policies.json").read_text(encoding="utf-8"))}
@@ -290,3 +297,70 @@ def test_missing_image_recorded_explicitly_without_mock_substitution(clean_case,
     assert any(ev.evidence_id == "ev-missing-image" for ev in store.evidences)
     assert decision.status.value == "MISSING_DOCUMENT"
     assert decision.route == "human_review"
+
+
+def test_no_damage_photo_vs_quote_defers_to_human_review(clean_case, tmp_path) -> None:
+    """All photos showing no damage alongside a positive repair quote must not auto-approve."""
+    (tmp_path / "intact.svg").write_text((SAMPLE_DIR / "damage-front-bumper.svg").read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "quote.txt").write_text((SAMPLE_DIR / "repair-estimate.txt").read_text(encoding="utf-8"), encoding="utf-8")
+    claim, policy = clean_case
+    claim["attachments"] = ["intact.svg", "quote.txt"]
+    decision, store = analyze((claim, policy), tmp_path)
+    assert decision.decision == "undetermined"
+    assert decision.route == "human_review"
+    assert decision.eligible_amount_eur is None
+    assert store.consistency.status == "ambiguous"
+
+
+def test_audio_statement_consistent_and_contradictory(clean_case, tmp_path) -> None:
+    """Audio specialist corroborates matching declarations and flags cross-modal contradictions."""
+    (tmp_path / "door.svg").write_text((SAMPLE_DIR / "damage-left-side.svg").read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "quote.txt").write_text((SAMPLE_DIR / "repair-estimate.txt").read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "ok.vtt").write_text(
+        "WEBVTT\n\n00:00:00.000 --> 00:00:03.000\nChoc lateral sur la portiere avant gauche au parking.\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "bad.vtt").write_text(
+        "WEBVTT\n\n00:00:00.000 --> 00:00:03.000\nPanne mecanique moteur sans collision, pare-brise fissure.\n",
+        encoding="utf-8",
+    )
+
+    claim_ok, policy = json.loads(json.dumps(clean_case[0])), dict(clean_case[1])
+    claim_ok["attachments"] = ["door.svg", "quote.txt", "ok.vtt"]
+    dec_ok, store_ok = analyze((claim_ok, policy), tmp_path)
+    assert dec_ok.decision == "covered" and dec_ok.route == "automatic"
+    assert any(ev.source_type == "audio" for ev in store_ok.evidences)
+
+    claim_bad = json.loads(json.dumps(clean_case[0]))
+    claim_bad["attachments"] = ["door.svg", "quote.txt", "bad.vtt"]
+    dec_bad, store_bad = analyze((claim_bad, policy), tmp_path)
+    assert dec_bad.route == "fraud_review" and dec_bad.fraud_risk == "high"
+    score_ids = {item.evidence_id for item in store_bad.fraud.scorecard}
+    assert {"ev-fraud-audio-type", "ev-fraud-audio-parts"} <= score_ids
+
+
+def test_audio_wav_corrupt_and_offline_degradation(clean_case, tmp_path) -> None:
+    """Corrupt WAV triggers EXTRACTION_FAILED; valid WAV offline without Whisper defers cleanly."""
+    import wave
+
+    (tmp_path / "door.svg").write_text((SAMPLE_DIR / "damage-left-side.svg").read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "quote.txt").write_text((SAMPLE_DIR / "repair-estimate.txt").read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "corrupt.wav").write_bytes(b"not a real wav")
+
+    with wave.open(str(tmp_path / "valid.wav"), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(8000)
+        wf.writeframes(b"\x00\x00" * 4000)
+
+    claim_corrupt, policy = json.loads(json.dumps(clean_case[0])), dict(clean_case[1])
+    claim_corrupt["attachments"] = ["door.svg", "quote.txt", "corrupt.wav"]
+    dec_corrupt, _ = analyze((claim_corrupt, policy), tmp_path)
+    assert dec_corrupt.route == "human_review" and dec_corrupt.status.value == "EXTRACTION_FAILED"
+
+    claim_wav = json.loads(json.dumps(clean_case[0]))
+    claim_wav["attachments"] = ["door.svg", "quote.txt", "valid.wav"]
+    dec_wav, store_wav = analyze((claim_wav, policy), tmp_path)
+    assert dec_wav.route == "human_review" and dec_wav.status.value == "DEGRADED_LOW_CONFIDENCE"
+    audio_ev = next(ev for ev in store_wav.evidences if ev.source_type == "audio")
+    assert audio_ev.attributes.get("duration_sec") == 0.5

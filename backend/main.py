@@ -194,6 +194,7 @@ async def analyze_upload(
     offline: bool = Form(False),
     image: UploadFile | None = File(None),
     document: UploadFile | None = File(None),
+    audio: UploadFile | None = File(None),
 ) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp_path = Path(tmpdir)
@@ -202,11 +203,15 @@ async def analyze_upload(
 
         # Only files actually sent are attached. A missing photo is never replaced by a sample image;
         # the pipeline records it explicitly as `ev-missing-image`.
-        for kind, upload in (("image", image), ("pdf", document)):
+        allowed_suffixes = {
+            ".svg", ".jpg", ".png", ".jpeg", ".webp", ".pdf", ".txt",
+            ".wav", ".mp3", ".m4a", ".ogg", ".vtt", ".srt",
+        }
+        for kind, upload in (("image", image), ("pdf", document), ("audio", audio)):
             if upload and upload.filename:
-                # Use separate generated basenames even if both uploaded files share a name.
+                # Use separate generated basenames even if multiple uploaded files share a name.
                 suffix = Path(upload.filename).suffix.lower()
-                safe_name = kind + (suffix if suffix in {".svg", ".jpg", ".png", ".jpeg", ".webp", ".pdf", ".txt"} else ".unknown")
+                safe_name = kind + (suffix if suffix in allowed_suffixes else ".unknown")
                 content = await upload.read()
                 if not content:
                     continue  # An empty file field is treated as "not provided".

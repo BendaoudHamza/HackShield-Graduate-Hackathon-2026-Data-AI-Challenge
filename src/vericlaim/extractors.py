@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
+import wave
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -26,6 +28,7 @@ class ExtractionResult:
     errors: list[str] = field(default_factory=list)
     has_estimate_document: bool = False
     has_image_attachment: bool = False
+    has_audio_attachment: bool = False
     low_quality: list[str] = field(default_factory=list)
 
 
@@ -305,13 +308,137 @@ def _extract_raster_image_with_gemini(image_path: Path, settings: Settings) -> E
     )
 
 
+def _infer_audio_incident_type(transcript: str) -> str | None:
+    folded = unicodedata.normalize("NFKD", transcript.lower()).encode("ascii", "ignore").decode()
+    if any(kw in folded for kw in ("panne mecanique", "panne moteur", "engine failure", "mechanical failure",
+                                   "courroie", "alternateur", "surchauffe", "sans collision", "without collision")):
+        return "mechanical_failure"
+    if any(kw in folded for kw in ("collision", "choc", "accrochage", "impact", "percute", "embouti", "parking", "hit")):
+        return "collision"
+    return None
+
+
+def _clean_subtitle_text(raw: str) -> str:
+    lines = []
+    for line in raw.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.upper().startswith("WEBVTT"):
+            continue
+        if re.match(r"^\d+$", stripped) or "-->" in stripped:
+            continue
+        lines.append(stripped)
+    return " ".join(lines).strip()
+
+
+def extract_audio_evidences(audio_path: Path, settings: Settings) -> EvidenceItem:
+    """Specialist audio statement extractor (WAV/MP3/M4A/OGG via Whisper/Gemini, or VTT/SRT transcript)."""
+    stem_slug = _slugify(audio_path.stem)
+    suffix = audio_path.suffix.lower()
+    duration_sec: float | None = None
+    transcript = ""
+    method: str = "unavailable"
+
+    if suffix in {".vtt", ".srt", ".txt"}:
+        transcript = _clean_subtitle_text(audio_path.read_text(encoding="utf-8", errors="replace"))
+        if not transcript:
+            raise ValueError("Transcription audio vide.")
+        method = "transcript_file"
+    else:
+        if audio_path.stat().st_size == 0:
+            raise ValueError("Fichier audio vide.")
+        if suffix == ".wav":
+            with wave.open(str(audio_path), "rb") as wf:
+                frames = wf.getnframes()
+                rate = wf.getframerate()
+                if frames <= 0 or rate <= 0:
+                    raise ValueError("Fichier WAV invalide ou duree nulle.")
+                duration_sec = round(frames / float(rate), 2)
+        # 1. Optional local Whisper transcription
+        try:  # pragma: no cover - optional heavy dependency
+            import whisper  # type: ignore
+
+            model = whisper.load_model("tiny")
+            result = model.transcribe(str(audio_path))
+            transcript = (result.get("text") or "").strip()
+            if transcript:
+                method = "whisper"
+        except Exception:
+            pass
+        # 2. Gemini multimodal audio transcription when connected
+        if not transcript and settings.has_gemini_key and not settings.offline:
+            from google import genai
+            from google.genai import types
+
+            mime = {".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg"}.get(
+                suffix, "audio/wav"
+            )
+            client = genai.Client(api_key=settings.gemini_api_key, http_options=types.HttpOptions(timeout=15000))
+            prompt = (
+                "Transcris cette declaration audio de sinistre automobile. Reponds uniquement en JSON : "
+                '{"transcript": string, "zone": string|null, "incident_type": "collision"|"mechanical_failure"|null}.'
+            )
+            resp = client.models.generate_content(
+                model=settings.gemini_model,
+                contents=[types.Part.from_bytes(data=audio_path.read_bytes(), mime_type=mime), prompt],
+                config=types.GenerateContentConfig(response_mime_type="application/json"),
+            )
+            parsed = json.loads(resp.text or "{}")
+            transcript = str(parsed.get("transcript") or "").strip()
+            if transcript:
+                method = "gemini"
+
+    if not transcript:
+        attrs: dict[str, Any] = {"transcription_method": "unavailable"}
+        if duration_sec is not None:
+            attrs["duration_sec"] = duration_sec
+        return EvidenceItem(
+            evidence_id=f"ev-audio-{stem_slug}",
+            source_type="audio",
+            source_ref=audio_path.name,
+            claim=(
+                f"Piece audio '{audio_path.name}' recue"
+                + (f" ({duration_sec} s)" if duration_sec is not None else "")
+                + ", transcription en attente (Whisper local ou cle GEMINI_API_KEY requis)."
+            ),
+            confidence=0.35,
+            attributes=attrs,
+        )
+
+    excerpt = transcript[:240]
+    reported_zone = zone_label(excerpt)
+    reported_type = _infer_audio_incident_type(excerpt)
+    attrs = {"transcript": excerpt, "transcription_method": method}
+    if duration_sec is not None:
+        attrs["duration_sec"] = duration_sec
+    if reported_zone != "unknown":
+        attrs["reported_zone"] = reported_zone
+    if reported_type:
+        attrs["reported_incident_type"] = reported_type
+
+    summary_parts = [f"Declaration audio '{audio_path.name}' ({method})"]
+    if reported_type:
+        summary_parts.append(f"type='{reported_type}'")
+    if reported_zone != "unknown":
+        summary_parts.append(f"zone='{reported_zone}'")
+    claim = f"{', '.join(summary_parts)} : {excerpt}"
+
+    return EvidenceItem(
+        evidence_id=f"ev-audio-{stem_slug}",
+        source_type="audio",
+        source_ref=f"{audio_path.name}#transcript",
+        claim=claim,
+        confidence=0.90 if method == "transcript_file" else 0.85,
+        attributes=attrs,
+    )
+
+
 def run_all_extractors(
     claim_data: dict[str, Any],
     base_dir: Path,
     settings: Settings,
     source_name: str = "claim.json",
 ) -> ExtractionResult:
-    """Run Form, Document, and Image specialist extractors on a claim dossier."""
+    """Run Form, Document, Image, and Audio specialist extractors on a claim dossier."""
     result = ExtractionResult()
     result.evidences.extend(extract_form_evidences(claim_data, source_name=source_name))
 
@@ -325,6 +452,7 @@ def run_all_extractors(
                 result.errors.append("Plusieurs devis necessitent une verification humaine.")
             result.has_estimate_document |= piece.has_estimate_document
             result.has_image_attachment |= piece.has_image_attachment
+            result.has_audio_attachment |= piece.has_audio_attachment
             existing = {item.evidence_id for item in result.evidences}
             for item in piece.evidences:
                 original = item.evidence_id
@@ -384,6 +512,14 @@ def extract_attachment(item, base_dir: Path, settings: Settings) -> ExtractionRe
             image = result.evidences[-1]
             if image.confidence < 0.65 or image.attributes.get("severity") == "unknown":
                 result.low_quality.append(f"Verifier la qualite et le dommage visible sur {full_path.name}.")
+        elif (declared_type == "audio" and suffix in {".wav", ".mp3", ".m4a", ".ogg", ".vtt", ".srt", ".txt"}) or (
+            declared_type == "" and suffix in {".wav", ".mp3", ".m4a", ".ogg", ".vtt", ".srt"}
+        ):
+            result.has_audio_attachment = True
+            audio_ev = extract_audio_evidences(full_path, settings)
+            result.evidences.append(audio_ev)
+            if audio_ev.confidence < 0.65 or audio_ev.attributes.get("transcription_method") == "unavailable":
+                result.low_quality.append(f"Verifier ou transcrire la declaration audio {full_path.name}.")
         else:
             result.errors.append(f"Type de fichier non supporte : {rel_path}")
     except Exception as exc:  # pragma: no cover - defensive error capture

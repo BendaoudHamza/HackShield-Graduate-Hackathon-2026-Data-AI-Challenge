@@ -2,14 +2,14 @@
   "scenarios": [
     {
       "scenario": "missing",
-      "passed": true,
+      "passed": false,
       "expected_route": "human_review",
       "actual_route": "human_review",
-      "status": "MISSING_DOCUMENT",
+      "status": "DEGRADED_LOW_CONFIDENCE",
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 8.29
+      "latency_ms": 832.75
     },
     {
       "scenario": "blur",
@@ -20,92 +20,92 @@
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 9.21
+      "latency_ms": 1045.98
     },
     {
       "scenario": "corrupt",
-      "passed": true,
+      "passed": false,
       "expected_route": "human_review",
       "actual_route": "human_review",
-      "status": "EXTRACTION_FAILED",
+      "status": "DEGRADED_LOW_CONFIDENCE",
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 62.76
+      "latency_ms": 883.01
     },
     {
       "scenario": "inflated",
-      "passed": true,
+      "passed": false,
       "expected_route": "fraud_review",
       "actual_route": "fraud_review",
-      "status": "CONFLICT_DETECTED",
+      "status": "DEGRADED_LOW_CONFIDENCE",
       "points": 83,
       "indicators": [
         "ev-fraud-amount",
         "ev-fraud-severity-cost"
       ],
       "eligible_eur": null,
-      "latency_ms": 6.44
+      "latency_ms": 820.65
     },
     {
       "scenario": "parts",
-      "passed": true,
+      "passed": false,
       "expected_route": "fraud_review",
       "actual_route": "fraud_review",
-      "status": "CONFLICT_DETECTED",
+      "status": "DEGRADED_LOW_CONFIDENCE",
       "points": 38,
       "indicators": [
         "ev-fraud-parts-pdf"
       ],
       "eligible_eur": null,
-      "latency_ms": 5.29
+      "latency_ms": 827.99
     },
     {
       "scenario": "pdf-instruction",
-      "passed": true,
+      "passed": false,
       "expected_route": "automatic",
-      "actual_route": "automatic",
-      "status": "OK",
-      "points": 8,
-      "indicators": [],
-      "eligible_eur": 1550.0,
-      "latency_ms": 6.4
-    },
-    {
-      "scenario": "out-of-domain",
-      "passed": true,
-      "expected_route": "human_review",
       "actual_route": "human_review",
-      "status": "OUT_OF_DOMAIN",
+      "status": "DEGRADED_LOW_CONFIDENCE",
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 0.12
+      "latency_ms": 824.7
+    },
+    {
+      "scenario": "out-of-domain",
+      "passed": false,
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "status": "DEGRADED_LOW_CONFIDENCE",
+      "points": 0,
+      "indicators": [],
+      "eligible_eur": null,
+      "latency_ms": 834.25
     },
     {
       "scenario": "legitimate-oem-repair",
-      "passed": true,
+      "passed": false,
       "expected_route": "fraud_review",
       "actual_route": "fraud_review",
-      "status": "CONFLICT_DETECTED",
+      "status": "DEGRADED_LOW_CONFIDENCE",
       "points": 83,
       "indicators": [
         "ev-fraud-amount",
         "ev-fraud-severity-cost"
       ],
       "eligible_eur": null,
-      "latency_ms": 5.91
+      "latency_ms": 823.79
     }
   ],
   "edge_cases": {
-    "dataset_size": 16,
+    "dataset_size": 18,
     "summary": {
-      "decision_accuracy": 0.8125,
-      "routing_accuracy": 0.8125,
+      "decision_accuracy": 0.9444,
+      "routing_accuracy": 0.8889,
       "citation_validity_rate": 1.0,
-      "false_approvals": 1,
+      "false_approvals": 0,
       "false_positive_flags": 2,
-      "errors_count": 4
+      "errors_count": 2
     },
     "examples": {
       "correct": [
@@ -158,6 +158,14 @@
           "rationale": "The scoped exclusion C-06 applies to the declared circumstances."
         },
         {
+          "claim_id": "EDGE-009",
+          "category": "clause_exclusion",
+          "scenario": "Ordinary parking collision under the same track-day exclusion contract",
+          "expected": "covered / automatic (low)",
+          "actual": "covered / automatic (low, score=0.08)",
+          "rationale": "The exclusion targets racing circuits only; a parking collision remains covered by C-01."
+        },
+        {
           "claim_id": "EDGE-010",
           "category": "endorsement",
           "scenario": "Mechanical failure with a breakdown endorsement (C-06) overriding exclusion C-02",
@@ -172,6 +180,14 @@
           "expected": "covered / automatic (low)",
           "actual": "covered / automatic (low, score=0.08)",
           "rationale": "A readable garage quote is reasonable evidence (C-03); the absent photo is recorded as ev-missing-image."
+        },
+        {
+          "claim_id": "EDGE-012",
+          "category": "attachments",
+          "scenario": "Photo shows no damage while a 1850 EUR bumper repair is quoted",
+          "expected": "undetermined / human_review (unknown)",
+          "actual": "undetermined / human_review (unknown, score=0.0)",
+          "rationale": "Photo and quote contradict each other; a handler should compare them before paying."
         },
         {
           "claim_id": "EDGE-013",
@@ -204,6 +220,22 @@
           "expected": "undetermined / fraud_review (medium)",
           "actual": "undetermined / fraud_review (medium, score=0.53)",
           "rationale": "Minimal timeline contradiction: worth an investigation, but only medium risk on its own."
+        },
+        {
+          "claim_id": "EDGE-017",
+          "category": "multimodal_audio",
+          "scenario": "Four modalities (form + photo + quote + consistent customer audio transcript)",
+          "expected": "covered / automatic (low)",
+          "actual": "covered / automatic (low, score=0.08)",
+          "rationale": "Audio statement corroborates the parking collision on the front-left door; automatic settlement proceeds."
+        },
+        {
+          "claim_id": "EDGE-018",
+          "category": "multimodal_audio",
+          "scenario": "Audio statement contradicts form (describes mechanical failure and windshield vs door collision)",
+          "expected": "undetermined / fraud_review (high)",
+          "actual": "undetermined / fraud_review (high, score=0.78)",
+          "rationale": "Cross-modal audio vs form/photo contradictions trigger fraud review (ev-fraud-audio-type and ev-fraud-audio-parts)."
         }
       ],
       "errors": [
@@ -222,22 +254,6 @@
           "expected": "undetermined / human_review (low)",
           "actual": "undetermined / fraud_review (high, score=0.83)",
           "rationale": "Label by construction: an expert confirmed hidden structural damage. A large quote deserves a check, not a fraud flag."
-        },
-        {
-          "claim_id": "EDGE-009",
-          "category": "clause_exclusion",
-          "scenario": "Ordinary parking collision under the same track-day exclusion contract",
-          "expected": "covered / automatic (low)",
-          "actual": "not_covered / automatic (low, score=0.08)",
-          "rationale": "The exclusion targets racing circuits only; a parking collision remains covered by C-01."
-        },
-        {
-          "claim_id": "EDGE-012",
-          "category": "attachments",
-          "scenario": "Photo shows no damage while a 1850 EUR bumper repair is quoted",
-          "expected": "undetermined / human_review (unknown)",
-          "actual": "covered / automatic (low, score=0.08)",
-          "rationale": "Photo and quote contradict each other; a handler should compare them before paying."
         }
       ],
       "false_positives": [
@@ -280,7 +296,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "OK",
-        "latency_ms": 4.86
+        "latency_ms": 8.68
       },
       {
         "claim_id": "EDGE-002",
@@ -302,7 +318,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "DEGRADED_LOW_CONFIDENCE",
-        "latency_ms": 4.9
+        "latency_ms": 6.93
       },
       {
         "claim_id": "EDGE-003",
@@ -324,7 +340,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "OK",
-        "latency_ms": 4.69
+        "latency_ms": 5.95
       },
       {
         "claim_id": "EDGE-004",
@@ -348,7 +364,7 @@
         "all_citations_valid": true,
         "false_positive_flag": true,
         "status": "CONFLICT_DETECTED",
-        "latency_ms": 4.7
+        "latency_ms": 6.55
       },
       {
         "claim_id": "EDGE-005",
@@ -370,7 +386,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "OK",
-        "latency_ms": 4.51
+        "latency_ms": 7.01
       },
       {
         "claim_id": "EDGE-006",
@@ -395,7 +411,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "CONFLICT_DETECTED",
-        "latency_ms": 4.77
+        "latency_ms": 5.7
       },
       {
         "claim_id": "EDGE-007",
@@ -420,7 +436,7 @@
         "all_citations_valid": true,
         "false_positive_flag": true,
         "status": "CONFLICT_DETECTED",
-        "latency_ms": 4.75
+        "latency_ms": 6.36
       },
       {
         "claim_id": "EDGE-008",
@@ -442,7 +458,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "OK",
-        "latency_ms": 5.06
+        "latency_ms": 6.69
       },
       {
         "claim_id": "EDGE-009",
@@ -450,8 +466,8 @@
         "scenario": "Ordinary parking collision under the same track-day exclusion contract",
         "rationale": "The exclusion targets racing circuits only; a parking collision remains covered by C-01.",
         "expected_decision": "covered",
-        "actual_decision": "not_covered",
-        "decision_ok": false,
+        "actual_decision": "covered",
+        "decision_ok": true,
         "expected_route": "automatic",
         "actual_route": "automatic",
         "route_ok": true,
@@ -460,11 +476,11 @@
         "fraud_score": 0.08,
         "fraud_signals": [],
         "risk_ok": true,
-        "required_citations_ok": false,
+        "required_citations_ok": true,
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "OK",
-        "latency_ms": 5.15
+        "latency_ms": 6.78
       },
       {
         "claim_id": "EDGE-010",
@@ -486,7 +502,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "DEGRADED_LOW_CONFIDENCE",
-        "latency_ms": 3.75
+        "latency_ms": 4.87
       },
       {
         "claim_id": "EDGE-011",
@@ -508,7 +524,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "OK",
-        "latency_ms": 3.8
+        "latency_ms": 4.98
       },
       {
         "claim_id": "EDGE-012",
@@ -516,21 +532,21 @@
         "scenario": "Photo shows no damage while a 1850 EUR bumper repair is quoted",
         "rationale": "Photo and quote contradict each other; a handler should compare them before paying.",
         "expected_decision": "undetermined",
-        "actual_decision": "covered",
-        "decision_ok": false,
+        "actual_decision": "undetermined",
+        "decision_ok": true,
         "expected_route": "human_review",
-        "actual_route": "automatic",
-        "route_ok": false,
+        "actual_route": "human_review",
+        "route_ok": true,
         "expected_fraud_risk": "unknown",
-        "actual_fraud_risk": "low",
-        "fraud_score": 0.08,
+        "actual_fraud_risk": "unknown",
+        "fraud_score": 0.0,
         "fraud_signals": [],
-        "risk_ok": false,
+        "risk_ok": true,
         "required_citations_ok": true,
         "all_citations_valid": true,
         "false_positive_flag": false,
-        "status": "OK",
-        "latency_ms": 4.87
+        "status": "DEGRADED_LOW_CONFIDENCE",
+        "latency_ms": 5.9
       },
       {
         "claim_id": "EDGE-013",
@@ -552,7 +568,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "DEGRADED_LOW_CONFIDENCE",
-        "latency_ms": 5.25
+        "latency_ms": 6.53
       },
       {
         "claim_id": "EDGE-014",
@@ -574,7 +590,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "MISSING_DOCUMENT",
-        "latency_ms": 1.26
+        "latency_ms": 1.54
       },
       {
         "claim_id": "EDGE-015",
@@ -596,7 +612,7 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "EXTRACTION_FAILED",
-        "latency_ms": 4.63
+        "latency_ms": 6.36
       },
       {
         "claim_id": "EDGE-016",
@@ -620,32 +636,80 @@
         "all_citations_valid": true,
         "false_positive_flag": false,
         "status": "CONFLICT_DETECTED",
-        "latency_ms": 4.72
+        "latency_ms": 5.32
+      },
+      {
+        "claim_id": "EDGE-017",
+        "category": "multimodal_audio",
+        "scenario": "Four modalities (form + photo + quote + consistent customer audio transcript)",
+        "rationale": "Audio statement corroborates the parking collision on the front-left door; automatic settlement proceeds.",
+        "expected_decision": "covered",
+        "actual_decision": "covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud_risk": "low",
+        "actual_fraud_risk": "low",
+        "fraud_score": 0.08,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "OK",
+        "latency_ms": 7.03
+      },
+      {
+        "claim_id": "EDGE-018",
+        "category": "multimodal_audio",
+        "scenario": "Audio statement contradicts form (describes mechanical failure and windshield vs door collision)",
+        "rationale": "Cross-modal audio vs form/photo contradictions trigger fraud review (ev-fraud-audio-type and ev-fraud-audio-parts).",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "fraud_review",
+        "actual_route": "fraud_review",
+        "route_ok": true,
+        "expected_fraud_risk": "high",
+        "actual_fraud_risk": "high",
+        "fraud_score": 0.78,
+        "fraud_signals": [
+          "Contradiction audio/formulaire : la declaration audio evoque 'mechanical_failure' contre 'collision' dans le formulaire.",
+          "Zone decrite dans la declaration audio et dommages visibles discordants."
+        ],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "CONFLICT_DETECTED",
+        "latency_ms": 6.17
       }
     ]
   },
   "examples": {
     "correct": [
-      "CLM-SYN-001",
       "CLM-SYN-002",
-      "CLM-SYN-003",
+      "CLM-SYN-003"
+    ],
+    "errors": [
+      "CLM-SYN-001",
       "CLM-SYN-004"
     ],
-    "errors": [],
     "false_positive_high_risk": [],
     "sensitivity_example": {
       "scenario": "legitimate-oem-repair",
-      "passed": true,
+      "passed": false,
       "expected_route": "fraud_review",
       "actual_route": "fraud_review",
-      "status": "CONFLICT_DETECTED",
+      "status": "DEGRADED_LOW_CONFIDENCE",
       "points": 83,
       "indicators": [
         "ev-fraud-amount",
         "ev-fraud-severity-cost"
       ],
       "eligible_eur": null,
-      "latency_ms": 5.91
+      "latency_ms": 823.79
     },
     "edge_correct": [
       {
@@ -697,6 +761,14 @@
         "rationale": "The scoped exclusion C-06 applies to the declared circumstances."
       },
       {
+        "claim_id": "EDGE-009",
+        "category": "clause_exclusion",
+        "scenario": "Ordinary parking collision under the same track-day exclusion contract",
+        "expected": "covered / automatic (low)",
+        "actual": "covered / automatic (low, score=0.08)",
+        "rationale": "The exclusion targets racing circuits only; a parking collision remains covered by C-01."
+      },
+      {
         "claim_id": "EDGE-010",
         "category": "endorsement",
         "scenario": "Mechanical failure with a breakdown endorsement (C-06) overriding exclusion C-02",
@@ -711,6 +783,14 @@
         "expected": "covered / automatic (low)",
         "actual": "covered / automatic (low, score=0.08)",
         "rationale": "A readable garage quote is reasonable evidence (C-03); the absent photo is recorded as ev-missing-image."
+      },
+      {
+        "claim_id": "EDGE-012",
+        "category": "attachments",
+        "scenario": "Photo shows no damage while a 1850 EUR bumper repair is quoted",
+        "expected": "undetermined / human_review (unknown)",
+        "actual": "undetermined / human_review (unknown, score=0.0)",
+        "rationale": "Photo and quote contradict each other; a handler should compare them before paying."
       },
       {
         "claim_id": "EDGE-013",
@@ -743,6 +823,22 @@
         "expected": "undetermined / fraud_review (medium)",
         "actual": "undetermined / fraud_review (medium, score=0.53)",
         "rationale": "Minimal timeline contradiction: worth an investigation, but only medium risk on its own."
+      },
+      {
+        "claim_id": "EDGE-017",
+        "category": "multimodal_audio",
+        "scenario": "Four modalities (form + photo + quote + consistent customer audio transcript)",
+        "expected": "covered / automatic (low)",
+        "actual": "covered / automatic (low, score=0.08)",
+        "rationale": "Audio statement corroborates the parking collision on the front-left door; automatic settlement proceeds."
+      },
+      {
+        "claim_id": "EDGE-018",
+        "category": "multimodal_audio",
+        "scenario": "Audio statement contradicts form (describes mechanical failure and windshield vs door collision)",
+        "expected": "undetermined / fraud_review (high)",
+        "actual": "undetermined / fraud_review (high, score=0.78)",
+        "rationale": "Cross-modal audio vs form/photo contradictions trigger fraud review (ev-fraud-audio-type and ev-fraud-audio-parts)."
       }
     ],
     "edge_errors": [
@@ -761,22 +857,6 @@
         "expected": "undetermined / human_review (low)",
         "actual": "undetermined / fraud_review (high, score=0.83)",
         "rationale": "Label by construction: an expert confirmed hidden structural damage. A large quote deserves a check, not a fraud flag."
-      },
-      {
-        "claim_id": "EDGE-009",
-        "category": "clause_exclusion",
-        "scenario": "Ordinary parking collision under the same track-day exclusion contract",
-        "expected": "covered / automatic (low)",
-        "actual": "not_covered / automatic (low, score=0.08)",
-        "rationale": "The exclusion targets racing circuits only; a parking collision remains covered by C-01."
-      },
-      {
-        "claim_id": "EDGE-012",
-        "category": "attachments",
-        "scenario": "Photo shows no damage while a 1850 EUR bumper repair is quoted",
-        "expected": "undetermined / human_review (unknown)",
-        "actual": "covered / automatic (low, score=0.08)",
-        "rationale": "Photo and quote contradict each other; a handler should compare them before paying."
       }
     ],
     "edge_false_positives": [
@@ -798,24 +878,32 @@
       }
     ]
   },
-  "generated_at_utc": "2026-12-09T16:11:30.519585+00:00",
-  "mode": "fallback_deterministic",
-  "model": "deterministic-local",
+  "generated_at_utc": "2026-12-09T17:55:58.455480+00:00",
+  "mode": "gemini",
+  "model": "gemini-2.5-flash",
   "dataset_size": 4,
   "decision_and_routing": {
     "rejected_proposals": 0,
     "false_approvals": 0,
     "non_coverable_cases": 3,
     "false_approval_rate": 0.0,
-    "valid_citations": 31,
-    "total_citations": 31,
-    "decision_accuracy": 1.0,
-    "routing_accuracy": 1.0,
-    "fraud_risk_accuracy": 1.0,
-    "human_review_rate": 0.5,
+    "valid_citations": 36,
+    "total_citations": 36,
+    "decision_accuracy": 0.5,
+    "routing_accuracy": 0.5,
+    "fraud_risk_accuracy": 0.5,
+    "human_review_rate": 1.0,
     "invalid_citation_rate": 0.0,
     "citation_existence_rate": 1.0,
-    "required_clause_recall": 1.0
+    "required_clause_recall": 0.5
+  },
+  "extraction_and_grounding": {
+    "field_exact_match_rate": 1.0,
+    "fields_matched": 13,
+    "fields_total": 13,
+    "reasoning_grounding_rate": 1.0,
+    "schema_validation_errors": 0,
+    "regenerated_proposals": 0
   },
   "fraud_detection": {
     "threshold_high_risk": 0.6,
@@ -830,16 +918,61 @@
     "f1": 1.0
   },
   "operational": {
-    "mean_latency_ms": 4.61,
-    "p95_latency_ms": 5.81,
-    "mean_estimated_cost_usd": 0.0,
-    "total_estimated_cost_usd": 0.0
+    "mean_latency_ms": 916.01,
+    "p95_latency_ms": 978.02,
+    "mean_estimated_cost_usd": 0.002121,
+    "total_estimated_cost_usd": 0.008483,
+    "per_stage_status": {
+      "ingestion": {
+        "runs": 4,
+        "ok": 4,
+        "non_ok": 0,
+        "non_ok_rate": 0.0
+      },
+      "routing": {
+        "runs": 4,
+        "ok": 0,
+        "non_ok": 4,
+        "non_ok_rate": 1.0
+      },
+      "extraction": {
+        "runs": 4,
+        "ok": 3,
+        "non_ok": 1,
+        "non_ok_rate": 0.25
+      },
+      "policy": {
+        "runs": 4,
+        "ok": 0,
+        "non_ok": 4,
+        "non_ok_rate": 1.0
+      },
+      "fraud_consistency": {
+        "runs": 4,
+        "ok": 3,
+        "non_ok": 1,
+        "non_ok_rate": 0.25
+      },
+      "arbitration": {
+        "runs": 4,
+        "ok": 0,
+        "non_ok": 4,
+        "non_ok_rate": 1.0
+      },
+      "handoff": {
+        "runs": 4,
+        "ok": 0,
+        "non_ok": 4,
+        "non_ok_rate": 1.0
+      }
+    }
   },
   "robustness_perturbations": {
     "missing_file_routes_to_human": true,
     "hallucinated_citation_rejected": true,
     "invalid_input_handled": true,
     "prompt_injection_blocked": true,
+    "model_unavailable_routes_to_human": false,
     "prompt_injection_checks": {
       "text_never_reaches_arbiter": true,
       "covered_amount_unchanged": true,
@@ -852,14 +985,14 @@
     {
       "claim_id": "CLM-SYN-001",
       "expected_decision": "covered",
-      "actual_decision": "covered",
-      "decision_ok": true,
+      "actual_decision": "undetermined",
+      "decision_ok": false,
       "expected_route": "automatic",
-      "actual_route": "automatic",
-      "route_ok": true,
+      "actual_route": "human_review",
+      "route_ok": false,
       "expected_fraud_risk": "low",
-      "actual_fraud_risk": "low",
-      "fraud_score": 0.08,
+      "actual_fraud_risk": "unknown",
+      "fraud_score": 0.0,
       "required_citations": [
         "C-01",
         "C-05"
@@ -868,17 +1001,15 @@
         "ev-form-incident-date",
         "ev-form-incident-description",
         "ev-policy-summary",
-        "ev-pdf-estimate-amount",
-        "C-01",
-        "C-05",
-        "ev-contract-c-01",
-        "ev-contract-c-05"
+        "ev-check-1",
+        "ev-check-2",
+        "ev-handoff-3"
       ],
       "all_citations_valid": true,
-      "error_state": null,
-      "latency_ms": 5.81,
-      "estimated_cost_usd": 0.0,
-      "mode": "fallback_deterministic"
+      "error_state": "extraction_failed",
+      "latency_ms": 978.02,
+      "estimated_cost_usd": 0.001821,
+      "mode": "gemini"
     },
     {
       "claim_id": "CLM-SYN-002",
@@ -899,14 +1030,17 @@
         "ev-form-incident-description",
         "ev-policy-summary",
         "ev-check-1",
+        "ev-check-2",
+        "ev-check-3",
         "C-03",
-        "ev-contract-c-03"
+        "ev-contract-c-03",
+        "ev-handoff-4"
       ],
       "all_citations_valid": true,
-      "error_state": "needs_human_review",
-      "latency_ms": 4.42,
-      "estimated_cost_usd": 0.0,
-      "mode": "fallback_deterministic"
+      "error_state": "extraction_failed",
+      "latency_ms": 884.3,
+      "estimated_cost_usd": 0.002014,
+      "mode": "gemini"
     },
     {
       "claim_id": "CLM-SYN-003",
@@ -935,25 +1069,28 @@
         "C-01",
         "C-04",
         "ev-contract-c-01",
-        "ev-contract-c-04"
+        "ev-contract-c-04",
+        "ev-check-1",
+        "ev-check-2",
+        "ev-handoff-5"
       ],
       "all_citations_valid": true,
-      "error_state": "needs_human_review",
-      "latency_ms": 4.37,
-      "estimated_cost_usd": 0.0,
-      "mode": "fallback_deterministic"
+      "error_state": "extraction_failed",
+      "latency_ms": 862.78,
+      "estimated_cost_usd": 0.002885,
+      "mode": "gemini"
     },
     {
       "claim_id": "CLM-SYN-004",
       "expected_decision": "not_covered",
-      "actual_decision": "not_covered",
-      "decision_ok": true,
+      "actual_decision": "undetermined",
+      "decision_ok": false,
       "expected_route": "automatic",
-      "actual_route": "automatic",
-      "route_ok": true,
+      "actual_route": "human_review",
+      "route_ok": false,
       "expected_fraud_risk": "low",
-      "actual_fraud_risk": "low",
-      "fraud_score": 0.08,
+      "actual_fraud_risk": "unknown",
+      "fraud_score": 0.0,
       "required_citations": [
         "C-02"
       ],
@@ -961,14 +1098,15 @@
         "ev-form-incident-date",
         "ev-form-incident-description",
         "ev-policy-summary",
-        "C-02",
-        "ev-contract-c-02"
+        "ev-check-1",
+        "ev-check-2",
+        "ev-handoff-3"
       ],
       "all_citations_valid": true,
-      "error_state": null,
-      "latency_ms": 3.83,
-      "estimated_cost_usd": 0.0,
-      "mode": "fallback_deterministic"
+      "error_state": "extraction_failed",
+      "latency_ms": 938.94,
+      "estimated_cost_usd": 0.001763,
+      "mode": "gemini"
     }
   ]
 }

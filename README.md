@@ -52,31 +52,33 @@ Les quatre décisions et les quatre routages attendus sont reproduits hors ligne
 
 Le benchmark publie le taux de fausses acceptations avec son dénominateur, les résultats individuels et huit variations contrôlées. Consulter le [rapport complet](reports/evaluation_summary.md) et le [JSON](reports/evaluation_summary.json). Le cas OEM illustre un faux positif sur une réparation légitime. Les quatre cas de référence gardent leurs propres métriques.
 
-### Vérification sur un clone propre
+### Vérification complète (mode hors ligne)
 
-Le 9 décembre 2026, un clone local du commit `f80fffe` a servi à créer un environnement Python 3.11.9 vide et à installer les dépendances avec pip et npm ci (Node 24.11.0). Le contrôle des dépendances, la compilation Vite, la démo CLI et 55 tests ont réussi. Le seul test exclu par défaut sollicite Gemini. Un essai séparé en ligne a rencontré une indisponibilité HTTP 503 et la reprise a également renvoyé le dossier en revue, sans paiement. Les poids NLI et les encodeurs neuronaux facultatifs restent à évaluer. Un essai dans Chrome a suivi une citation du cas 003 puis enregistré une décision motivée dans la file de revue.
+La suite complète exécute **67 tests automatisés** (`pytest`, hors 1 test Gemini live opt-in), la compilation Vite, la démonstration CLI, les 4 dossiers de référence, **8 scénarios de perturbation**, **5 tests de robustesse** (dont injection de prompt PDF et indisponibilité modèle 503) et **18 cas limites étendus** (`data/edge-cases/`, incluant les 4 modalités : formulaire, PDF/TXT, image et déclaration audio).
 
 | Mesure hors ligne | Résultat |
 | --- | --- |
-| Décisions et routages corrects | 4 sur 4 chacun |
-| Acceptations erronées parmi les dossiers attendus en revue ou refusés | 0 sur 3 |
+| Décisions et routages corrects (4 cas obligatoires) | 4 sur 4 chacun (100 %) |
+| Acceptations erronées (cas obligatoires + 18 cas limites) | 0 sur 3 (base) · 0 sur 18 (cas limites) |
 | Revue humaine, fraude comprise | 2 sur 4 |
-| Citations résolues | 33 sur 33 |
-| Fraude à risque élevé | 1 vrai positif, 3 vrais négatifs, 0 faux positif, 0 faux négatif |
-| Latence moyenne / p95, une passe des quatre dossiers | 5,48 ms / 8,25 ms |
+| Citations résolues & ancrage des justifications (`reasoning`) | 31 sur 31 (100 %, 0 % invalide) |
+| Exact match des champs extraits (`extraction_and_grounding`) | 13 sur 13 (100 %, 0 erreur de schéma) |
+| Fraude à risque élevé (4 cas de base) | 1 vrai positif, 3 vrais négatifs, 0 faux positif, 0 faux négatif |
+| Tests de robustesse (fichier manquant, hallucination, entrée invalide, injection PDF, panne modèle 503) | 5 sur 5 PASS |
+| Variations contrôlées (`scenarios.py`) | 8 sur 8 PASS (dont sonde de faux positif `legitimate-oem-repair`) |
+| Cas limites étendus (`data/edge-cases/`, 18 dossiers dont audio) | 94,4 % exactitude décision · 88,9 % routage · 100 % citations valides · 2 sondes de faux drapeaux (`EDGE-004`, `EDGE-007`) |
 | Coût fournisseur hors ligne | 0 USD par dossier |
-| Variations contrôlées avec le comportement attendu | 8 sur 8, dont un faux signal de risque sur réparation légitime |
 
 ## Modifications Made to Starter Project
 
 | Module existant | Extension intégrée |
 | --- | --- |
-| Ingestion et graphe Python | Validation des dates et montants, tri du domaine et du type, exécution parallèle bornée des pièces, trace chronométrée et liste d'actions pour le gestionnaire. |
-| Extracteurs et EvidenceStore | Types Pydantic par spécialiste, conservation des faits de chaque devis, contrôle de lisibilité des images et identifiants stables. |
-| Moteur de police | Recherche BM25 et similarité de concepts bilingues avec reclassement par titre en local. Des encodeurs neuronaux peuvent remplacer les deux étapes sémantiques. Le moteur de règles vérifie la portée et la priorité des clauses. |
-| Fraude et cohérence | Points justifiés par les dates, les montants, les pièces endommagées et une fourchette indicative de réparation. Chaque signal renvoie aux preuves sources. |
-| Arbitrage | Entrée JSON typée, deux nouvelles tentatives au plus pour une citation invalide, calcul déterministe du montant et génération de la lettre après validation. |
-| API et interface | Onglet **File de revue**, citations cliquables, score décomposé, trace et décisions humaines enregistrées dans SQLite. |
+| Ingestion et graphe Python | Validation des dates et montants, tri du domaine et du type, exécution parallèle bornée des pièces, trace chronométrée par étape, déduplication des entrées d'audit (`record_audit_checks`) et marquage explicite `ev-missing-image`. |
+| Extracteurs et EvidenceStore | 4 modalités typées Pydantic (Formulaire, PDF/TXT, Image SVG/raster, Audio WAV/MP3/VTT via Whisper/Gemini/transcription), contrôle de lisibilité, schéma synchronisé (`contracts/evidence-store.schema.json`). |
+| Moteur de police | Recherche hybride BM25 + concepts bilingues (ou encodeurs neuronaux), clauses conditionnelles (`When:`), priorité avenant > exclusion > couverture de base. |
+| Fraude et cohérence | Points justifiés par dates, montants, pièces visibles, cohérence photo intacte vs devis, fourchette gravité/coût et recoupement audio (type & zone). |
+| Arbitrage | Entrée JSON typée (arbitre aveugle), résistance vérifiée aux injections de prompt PDF, 3 tentatives bornées pour citation invalide, calcul déterministe du montant et bascule humaine sur panne 503. |
+| API et interface | En-tête AXA avec statut modèle & sélecteur `FR | EN`, IDs auto-générés par dossier, vue comparative **Déclaré vs. Extrait** + aperçu d'image, upload audio, citations cliquables, **File de revue** SQLite et tableau de bord d'évaluation complet. |
 
 Pour la démo, ouvrir **File de revue** après le cas 003, suivre le signal chronologique jusqu'aux deux dates et motiver la décision humaine. Le cas 001 reste l'exemple d'acceptation et le cas 004 celui d'exclusion.
 

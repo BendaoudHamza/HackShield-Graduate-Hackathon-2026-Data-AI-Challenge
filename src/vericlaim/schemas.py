@@ -146,6 +146,11 @@ class EvidenceAttributes(BaseModel):
     effect: Literal["allow", "deny"] | None = None
     points: int | None = Field(default=None, ge=0, le=100)
     sources: list[str] | None = None
+    transcript: str | None = None
+    duration_sec: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    reported_zone: str | None = None
+    reported_incident_type: Text | None = None
+    transcription_method: Literal["whisper", "gemini", "transcript_file", "unavailable"] | None = None
 
     def get(self, key, default=None):
         value = getattr(self, key, None)
@@ -179,7 +184,8 @@ class EvidenceItem(Record):
             "contract": {"policy_id", "coverages", "has_collision_coverage", "deductible_eur",
                          "effective_from", "effective_to", "within_effective_dates", "clause_id",
                          "title", "kind", "effect"},
-            "audit": {"points", "sources"}, "audio": set(),
+            "audit": {"points", "sources"},
+            "audio": {"transcript", "duration_sec", "reported_zone", "reported_incident_type", "transcription_method"},
         }
         if self.attributes.model_fields_set - allowed[self.source_type]:
             raise ValueError("Fields do not belong to the source specialist")

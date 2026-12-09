@@ -25,5 +25,6 @@ When a covered claim is accepted, the deductible stated in the policy is subtrac
 Kind: EXCLUSION
 Applies-To: collision
 Effect: deny
+When: racing circuit, track day, track event, timed track, circuit automobile
 
 Collision damage occurring on a racing circuit or during a timed track event is excluded.

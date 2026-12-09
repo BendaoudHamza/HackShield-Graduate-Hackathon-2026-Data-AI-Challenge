@@ -26,6 +26,7 @@ def declared_vs_extracted(store: EvidenceStore) -> dict[str, Any]:
     """Return comparison rows (amount, date, zone, severity) plus image attachment status."""
     by_id = {ev.evidence_id: ev for ev in store.evidences}
     images = [ev for ev in store.evidences if ev.source_type == "image"]
+    audios = [ev for ev in store.evidences if ev.source_type == "audio"]
     conflicts: dict[frozenset[str], str] = {}
     for item in store.fraud.scorecard:
         conflicts[frozenset(item.sources)] = item.evidence_id
@@ -55,12 +56,24 @@ def declared_vs_extracted(store: EvidenceStore) -> dict[str, Any]:
     zone_declared = _side(by_id.get("ev-form-incident-description"), "description")
     zone_extracted = [s for s in [_side(by_id.get("ev-pdf-estimate-zone"), "zone")] if s]
     zone_extracted += [s for s in (_side(ev, "zone") for ev in images) if s and s["value"] != "unknown"]
+    zone_extracted += [s for s in (_side(ev, "reported_zone") for ev in audios) if s and s["value"] != "unknown"]
     zone_status, zone_ref = status(zone_declared, zone_extracted)
-    parts_flags = [i.evidence_id for i in store.fraud.scorecard if i.evidence_id.startswith("ev-fraud-parts")]
+    parts_flags = [i.evidence_id for i in store.fraud.scorecard
+                   if i.evidence_id.startswith("ev-fraud-parts") or i.evidence_id == "ev-fraud-audio-parts"]
     if parts_flags and zone_extracted:
         zone_status, zone_ref = "conflict", parts_flags[0]
     rows.append({"field": "zone", "label": "Zone / description", "declared": zone_declared,
                  "extracted": zone_extracted, "status": zone_status, "conflict_ref": zone_ref})
+
+    if audios:
+        audio_extracted = [s for s in (_side(ev, "transcript") for ev in audios) if s]
+        audio_type_flag = next((i.evidence_id for i in store.fraud.scorecard
+                                if i.evidence_id in {"ev-fraud-audio-type", "ev-fraud-audio-parts"}), None)
+        rows.append({"field": "audio", "label": "Déclaration audio (transcription)",
+                     "declared": _side(by_id.get("ev-form-incident-description"), "incident_type"),
+                     "extracted": audio_extracted,
+                     "status": "conflict" if audio_type_flag else ("missing" if not audio_extracted else "consistent"),
+                     "conflict_ref": audio_type_flag})
 
     severity_extracted = [s for s in (_side(ev, "severity") for ev in images) if s]
     severity_flag = next((i.evidence_id for i in store.fraud.scorecard

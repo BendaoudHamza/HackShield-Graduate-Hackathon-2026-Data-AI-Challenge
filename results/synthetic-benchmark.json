@@ -35,49 +35,49 @@
       {
         "step": "ingestion",
         "status": "OK",
-        "elapsed_ms": 0.058,
+        "elapsed_ms": 0.11,
         "event": null,
         "attempt": null
       },
       {
         "step": "routing",
         "status": "OK",
-        "elapsed_ms": 0.024,
+        "elapsed_ms": 0.046,
         "event": null,
         "attempt": null
       },
       {
         "step": "extraction",
         "status": "OK",
-        "elapsed_ms": 3.523,
+        "elapsed_ms": 5.523,
         "event": null,
         "attempt": null
       },
       {
         "step": "policy",
         "status": "OK",
-        "elapsed_ms": 0.808,
+        "elapsed_ms": 0.794,
         "event": null,
         "attempt": null
       },
       {
         "step": "fraud_consistency",
         "status": "OK",
-        "elapsed_ms": 0.108,
+        "elapsed_ms": 0.106,
         "event": null,
         "attempt": null
       },
       {
         "step": "arbitration",
         "status": "OK",
-        "elapsed_ms": 0.427,
+        "elapsed_ms": 0.452,
         "event": null,
         "attempt": 1
       },
       {
         "step": "handoff",
         "status": "OK",
-        "elapsed_ms": 0.022,
+        "elapsed_ms": 0.025,
         "event": null,
         "attempt": null
       }
@@ -96,7 +96,7 @@
       }
     ],
     "error_state": null,
-    "latency_ms": 4.98,
+    "latency_ms": 7.07,
     "mode": "fallback_deterministic"
   },
   {
@@ -140,49 +140,49 @@
       {
         "step": "ingestion",
         "status": "OK",
-        "elapsed_ms": 0.076,
+        "elapsed_ms": 0.086,
         "event": null,
         "attempt": null
       },
       {
         "step": "routing",
         "status": "OK",
-        "elapsed_ms": 0.037,
+        "elapsed_ms": 0.035,
         "event": null,
         "attempt": null
       },
       {
         "step": "extraction",
         "status": "MISSING_DOCUMENT",
-        "elapsed_ms": 2.143,
+        "elapsed_ms": 2.527,
         "event": null,
         "attempt": null
       },
       {
         "step": "policy",
         "status": "OK",
-        "elapsed_ms": 0.7,
+        "elapsed_ms": 0.818,
         "event": null,
         "attempt": null
       },
       {
         "step": "fraud_consistency",
         "status": "OK",
-        "elapsed_ms": 0.077,
+        "elapsed_ms": 0.121,
         "event": null,
         "attempt": null
       },
       {
         "step": "arbitration",
         "status": "OK",
-        "elapsed_ms": 0.486,
+        "elapsed_ms": 0.481,
         "event": null,
         "attempt": 1
       },
       {
         "step": "handoff",
         "status": "MISSING_DOCUMENT",
-        "elapsed_ms": 0.023,
+        "elapsed_ms": 0.026,
         "event": null,
         "attempt": null
       }
@@ -196,7 +196,7 @@
       }
     ],
     "error_state": "needs_human_review",
-    "latency_ms": 3.55,
+    "latency_ms": 4.11,
     "mode": "fallback_deterministic"
   },
   {
@@ -265,49 +265,49 @@
       {
         "step": "ingestion",
         "status": "OK",
-        "elapsed_ms": 0.033,
+        "elapsed_ms": 0.039,
         "event": null,
         "attempt": null
       },
       {
         "step": "routing",
         "status": "OK",
-        "elapsed_ms": 0.018,
+        "elapsed_ms": 0.02,
         "event": null,
         "attempt": null
       },
       {
         "step": "extraction",
         "status": "OK",
-        "elapsed_ms": 3.805,
+        "elapsed_ms": 4.09,
         "event": null,
         "attempt": null
       },
       {
         "step": "policy",
         "status": "OK",
-        "elapsed_ms": 0.62,
+        "elapsed_ms": 1.208,
         "event": null,
         "attempt": null
       },
       {
         "step": "fraud_consistency",
         "status": "CONFLICT_DETECTED",
-        "elapsed_ms": 0.154,
+        "elapsed_ms": 0.286,
         "event": null,
         "attempt": null
       },
       {
         "step": "arbitration",
         "status": "OK",
-        "elapsed_ms": 0.472,
+        "elapsed_ms": 0.92,
         "event": null,
         "attempt": 1
       },
       {
         "step": "handoff",
         "status": "CONFLICT_DETECTED",
-        "elapsed_ms": 0.026,
+        "elapsed_ms": 0.048,
         "event": null,
         "attempt": null
       }
@@ -331,7 +331,7 @@
       }
     ],
     "error_state": "needs_human_review",
-    "latency_ms": 5.14,
+    "latency_ms": 6.63,
     "mode": "fallback_deterministic"
   },
   {
@@ -365,49 +365,49 @@
       {
         "step": "ingestion",
         "status": "OK",
-        "elapsed_ms": 0.029,
+        "elapsed_ms": 0.053,
         "event": null,
         "attempt": null
       },
       {
         "step": "routing",
         "status": "OK",
-        "elapsed_ms": 0.014,
+        "elapsed_ms": 0.026,
         "event": null,
         "attempt": null
       },
       {
         "step": "extraction",
         "status": "OK",
-        "elapsed_ms": 1.686,
+        "elapsed_ms": 3.26,
         "event": null,
         "attempt": null
       },
       {
         "step": "policy",
         "status": "OK",
-        "elapsed_ms": 0.612,
+        "elapsed_ms": 0.816,
         "event": null,
         "attempt": null
       },
       {
         "step": "fraud_consistency",
         "status": "OK",
-        "elapsed_ms": 0.028,
+        "elapsed_ms": 0.046,
         "event": null,
         "attempt": null
       },
       {
         "step": "arbitration",
         "status": "OK",
-        "elapsed_ms": 0.308,
+        "elapsed_ms": 0.52,
         "event": null,
         "attempt": 1
       },
       {
         "step": "handoff",
         "status": "OK",
-        "elapsed_ms": 0.018,
+        "elapsed_ms": 0.03,
         "event": null,
         "attempt": null
       }
@@ -424,7 +424,7 @@
       }
     ],
     "error_state": null,
-    "latency_ms": 2.7,
+    "latency_ms": 4.76,
     "mode": "fallback_deterministic"
   }
 ]

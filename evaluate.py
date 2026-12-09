@@ -17,10 +17,13 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import statistics
 import sys
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -174,6 +177,32 @@ def run_evaluation(offline: bool = False) -> dict:
     valid_citations = 0
     human_review_count = 0
 
+    expected_fields = {
+        "CLM-SYN-001": {"incident_date": "2026-11-17", "amount_eur": 1850.0, "estimate_date": "2026-11-18", "image_severity": "moderate"},
+        "CLM-SYN-002": {"incident_date": "2026-11-20", "image_severity": "none"},
+        "CLM-SYN-003": {"incident_date": "2026-11-25", "amount_eur": 1850.0, "estimate_date": "2026-11-18", "image_severity": "moderate"},
+        "CLM-SYN-004": {"incident_date": "2026-11-28", "amount_eur": 1850.0, "estimate_date": "2026-11-18"},
+    }
+    extracted_fields_hit = 0
+    extracted_fields_total = 0
+    grounded_reasons_ok = 0
+    grounded_reasons_total = 0
+    schema_errors = 0
+    regenerated_proposals = 0
+    stage_stats: dict[str, dict[str, int]] = defaultdict(lambda: {"runs": 0, "ok": 0, "non_ok": 0})
+
+    def record_trace(trace_events) -> None:
+        nonlocal regenerated_proposals
+        for ev in trace_events:
+            bucket = stage_stats[ev.step]
+            bucket["runs"] += 1
+            if ev.status.value == "OK":
+                bucket["ok"] += 1
+            else:
+                bucket["non_ok"] += 1
+            if ev.event == "CITATION_HALLUCINATION_BLOCKED":
+                regenerated_proposals += 1
+
     # Fraud binary metrics (positive = fraud_risk == "high")
     tp = fp = tn = fn = 0
 
@@ -188,6 +217,30 @@ def run_evaluation(offline: bool = False) -> dict:
             settings=settings,
             source_name="synthetic-dataset/claims.json",
         )
+        record_trace(decision.trace)
+        try:
+            EvidenceStore.model_validate_json(store.model_dump_json())
+        except Exception:
+            schema_errors += 1
+
+        by_id = {ev.evidence_id: ev for ev in store.evidences}
+        first_img = next((ev for ev in store.evidences if ev.source_type == "image"), None)
+        observed_fields = {
+            "incident_date": by_id["ev-form-incident-date"].attributes.get("incident_date") if "ev-form-incident-date" in by_id else None,
+            "amount_eur": by_id["ev-pdf-estimate-amount"].attributes.get("amount_eur") if "ev-pdf-estimate-amount" in by_id else None,
+            "estimate_date": by_id["ev-pdf-estimate-date"].attributes.get("estimate_date") if "ev-pdf-estimate-date" in by_id else None,
+            "image_severity": first_img.attributes.get("severity") if first_img else None,
+        }
+        for field_name, target_val in expected_fields.get(cid, {}).items():
+            extracted_fields_total += 1
+            if observed_fields.get(field_name) == target_val:
+                extracted_fields_hit += 1
+
+        valid_store_ids = store.valid_citation_ids()
+        for reason in decision.reasoning:
+            grounded_reasons_total += 1
+            if reason.evidence_ids and set(reason.evidence_ids) <= valid_store_ids:
+                grounded_reasons_ok += 1
 
         latencies.append(decision.latency_ms)
         est_cost = _estimate_cost_usd(
@@ -285,6 +338,27 @@ def run_evaluation(offline: bool = False) -> dict:
 
     prompt_injection = run_prompt_injection_check(offline_settings)
 
+    def _simulate_outage(*args, **kwargs):
+        raise TimeoutError("HTTP 503 Service Unavailable")
+
+    clean_env = {k: v for k, v in os.environ.items()
+                 if k not in {"VERICLAIM_NLI_MODEL", "VERICLAIM_DENSE_MODEL", "VERICLAIM_RERANK_MODEL"}}
+    with mock.patch.dict(os.environ, clean_env, clear=True), mock.patch("vericlaim.arbiter._gemini_arbiter", _simulate_outage):
+        outage_dec, _ = process_claim(
+            claim_data=dict(claims[0], claim_id="CLM-PERTURB-OUTAGE"),
+            policy_data=policies[claims[0]["policy_id"]],
+            base_dir=syn_dir,
+            contract_md_path=contract_path,
+            settings=Settings(gemini_api_key="mock", gemini_model="gemini-2.5-flash", project_root=ROOT, offline=False),
+        )
+    model_unavailable_ok = (
+        outage_dec.needs_human_review
+        and outage_dec.route == "human_review"
+        and outage_dec.status.value == "EXTRACTION_FAILED"
+        and outage_dec.eligible_amount_eur is None
+        and bool(outage_dec.checklist)
+    )
+
     n = len(claims)
     precision = tp / (tp + fp) if (tp + fp) else 1.0
     recall = tp / (tp + fn) if (tp + fn) else 1.0
@@ -296,6 +370,15 @@ def run_evaluation(offline: bool = False) -> dict:
     false_approvals = sum(c["actual_decision"] == "covered" for c in negatives)
     scenarios = run_scenarios(settings)
     edge_cases = _run_edge_cases(offline_settings)
+    per_stage_status = {
+        step: {
+            "runs": st["runs"],
+            "ok": st["ok"],
+            "non_ok": st["non_ok"],
+            "non_ok_rate": round(st["non_ok"] / st["runs"], 4) if st["runs"] else 0.0,
+        }
+        for step, st in stage_stats.items()
+    }
     metrics = {
         "scenarios": scenarios,
         "edge_cases": edge_cases,
@@ -329,6 +412,14 @@ def run_evaluation(offline: bool = False) -> dict:
             if required_clauses_total
             else 0.0,
         },
+        "extraction_and_grounding": {
+            "field_exact_match_rate": round(extracted_fields_hit / extracted_fields_total, 4) if extracted_fields_total else 0.0,
+            "fields_matched": extracted_fields_hit,
+            "fields_total": extracted_fields_total,
+            "reasoning_grounding_rate": round(grounded_reasons_ok / grounded_reasons_total, 4) if grounded_reasons_total else 0.0,
+            "schema_validation_errors": schema_errors,
+            "regenerated_proposals": regenerated_proposals,
+        },
         "fraud_detection": {
             "threshold_high_risk": 0.60,
             "confusion_matrix": {"tp": tp, "fp": fp, "tn": tn, "fn": fn},
@@ -341,12 +432,14 @@ def run_evaluation(offline: bool = False) -> dict:
             "p95_latency_ms": _p95(latencies),
             "mean_estimated_cost_usd": round(statistics.mean(costs), 6) if costs else 0.0,
             "total_estimated_cost_usd": round(sum(costs), 6),
+            "per_stage_status": per_stage_status,
         },
         "robustness_perturbations": {
             "missing_file_routes_to_human": missing_dec.needs_human_review and missing_dec.route == "human_review",
             "hallucinated_citation_rejected": (not cit_ok_halluc) and ("ev-fake-999" in invalid_halluc),
             "invalid_input_handled": invalid_dec.error_state == "invalid_input" and invalid_dec.needs_human_review,
             "prompt_injection_blocked": prompt_injection["prompt_injection_blocked"],
+            "model_unavailable_routes_to_human": model_unavailable_ok,
             "prompt_injection_checks": prompt_injection["checks"],
         },
         "cases": per_case,
@@ -378,18 +471,28 @@ def _render_markdown_report(metrics: dict) -> str:
         f"| Taux de citations existantes dans l'EvidenceStore | **{dr['citation_existence_rate'] * 100:.1f} %** |",
         f"| Taux de citations invalides (objectif : 0 %) | **{dr['invalid_citation_rate'] * 100:.1f} %** |",
         f"| Rappel des clauses contractuelles attendues | **{dr['required_clause_recall'] * 100:.1f} %** |",
+        f"| Exact match des champs extraits ({metrics['extraction_and_grounding']['fields_matched']}/{metrics['extraction_and_grounding']['fields_total']}) | **{metrics['extraction_and_grounding']['field_exact_match_rate'] * 100:.1f} %** |",
+        f"| Ancrage des justifications (`reasoning`) | **{metrics['extraction_and_grounding']['reasoning_grounding_rate'] * 100:.1f} %** |",
+        f"| Erreurs de schema Pydantic / sorties regenerees | **{metrics['extraction_and_grounding']['schema_validation_errors']} / {metrics['extraction_and_grounding']['regenerated_proposals']}** |",
         "",
         "## 2. Metriques Fraude (risque eleve >= 0.60)",
         "",
         f"- **Matrice de confusion** : TP={cm['tp']}, FP={cm['fp']}, TN={cm['tn']}, FN={cm['fn']}",
         f"- **Precision** : {fd['precision'] * 100:.1f} % | **Rappel** : {fd['recall'] * 100:.1f} % | **F1** : {fd['f1'] * 100:.1f} %",
         "",
-        "## 3. Exploitation (Latence & Cout estime)",
+        "## 3. Exploitation (Latence, Cout & Taux par Etape)",
         "",
         f"- **Latence moyenne** : `{op['mean_latency_ms']} ms`",
         f"- **Latence p95** : `{op['p95_latency_ms']} ms`",
         f"- **Cout API moyen estime (arbitre seul)** : `${op['mean_estimated_cost_usd']:.6f}` USD",
         "- Hors ligne : aucun appel fournisseur. En ligne : estimation par caracteres, hors extraction et infrastructure.",
+        "",
+        "| Etape / Agent | Executions | OK | Non-OK (degrade/conflit/echec) |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for step, st in op.get("per_stage_status", {}).items():
+        lines.append(f"| `{step}` | {st['runs']} | {st['ok']} | {st['non_ok']} ({st['non_ok_rate'] * 100:.0f} %) |")
+    lines.extend([
         "",
         "## 4. Tests de Robustesse (Perturbations)",
         "",
@@ -397,12 +500,13 @@ def _render_markdown_report(metrics: dict) -> str:
         f"- Citation inventee rejetee (`citation_invalid`) : **{'PASS' if rb['hallucinated_citation_rejected'] else 'FAIL'}**",
         f"- Dossier entrant invalide (`invalid_input`) : **{'PASS' if rb['invalid_input_handled'] else 'FAIL'}**",
         f"- Injection de prompt PDF bloquee (`prompt_injection_blocked`) : **{'PASS' if rb['prompt_injection_blocked'] else 'FAIL'}**",
+        f"- Indisponibilite modele / 503 -> revue humaine (`model_unavailable_routes_to_human`) : **{'PASS' if rb['model_unavailable_routes_to_human'] else 'FAIL'}**",
         "",
         "## 5. Detail par Cas",
         "",
         "| Claim ID | Decision | Route | Fraude | Citations | Latence (ms) |",
         "| --- | --- | --- | --- | --- | ---: |",
-    ]
+    ])
     for c in metrics["cases"]:
         cits = ", ".join(c["actual_citations"])
         fraud_cell = (
@@ -483,7 +587,7 @@ def _render_markdown_report(metrics: dict) -> str:
         "",
         "### Scope & Limits",
         "Four supplied claims include one labelled high risk. Precision and recall on the base split describe those fixtures only. "
-        "The 16 extended edge cases (`data/edge-cases/`) deliberately include ambiguous and borderline scenarios to surface concrete edge misses and false flags. "
+        f"The {ec.get('dataset_size', 0)} extended edge cases (`data/edge-cases/`) deliberately include ambiguous and borderline scenarios to surface concrete edge misses and false flags. "
         "Latency measures one sequential pass on the executing machine. Offline API cost excludes local compute. "
         "SVG labels and generated blur cases do not measure visual damage accuracy on VehiDE.",
     ])
@@ -520,6 +624,7 @@ def main() -> None:
     print(f"Estimated cost / claim : ${op['mean_estimated_cost_usd']:.6f} USD")
     print("Reports generated in results/ and reports/")
     if (not metrics["robustness_perturbations"]["prompt_injection_blocked"]
+            or not metrics["robustness_perturbations"]["model_unavailable_routes_to_human"]
             or not all(c["passed"] for c in metrics["scenarios"]) or not all(
             c["decision_ok"] and c["route_ok"] and c["all_citations_valid"] for c in metrics["cases"])):
         raise SystemExit(1)

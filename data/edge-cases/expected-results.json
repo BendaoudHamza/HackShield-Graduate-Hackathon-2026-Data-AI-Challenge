@@ -78,5 +78,15 @@
     "claim_id": "EDGE-016", "category": "borderline_fraud", "scenario": "Quote dated one day before the declared incident",
     "coverage_decision": "undetermined", "route": "fraud_review", "fraud_risk": "medium", "required_citations": ["C-04"],
     "rationale": "Minimal timeline contradiction: worth an investigation, but only medium risk on its own."
+  },
+  {
+    "claim_id": "EDGE-017", "category": "multimodal_audio", "scenario": "Four modalities (form + photo + quote + consistent customer audio transcript)",
+    "coverage_decision": "covered", "route": "automatic", "fraud_risk": "low", "required_citations": ["C-01", "C-05"],
+    "rationale": "Audio statement corroborates the parking collision on the front-left door; automatic settlement proceeds."
+  },
+  {
+    "claim_id": "EDGE-018", "category": "multimodal_audio", "scenario": "Audio statement contradicts form (describes mechanical failure and windshield vs door collision)",
+    "coverage_decision": "undetermined", "route": "fraud_review", "fraud_risk": "high", "required_citations": ["C-04"],
+    "rationale": "Cross-modal audio vs form/photo contradictions trigger fraud review (ev-fraud-audio-type and ev-fraud-audio-parts)."
   }
 ]

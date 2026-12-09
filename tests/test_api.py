@@ -146,3 +146,24 @@ def test_case_attachment_preview_endpoint():
     assert "image/svg+xml" in ok.headers["content-type"]
     assert client.get("/api/case-attachment/CLM-SYN-001/nonexistent.svg").status_code == 404
     assert client.get("/api/case-attachment/UNKNOWN/damage-left-side.svg").status_code == 404
+
+
+def test_upload_with_audio_transcript_cross_checks():
+    fields = dict(claim_id="CLM-2026-AUD1", incident_date="2026-11-17", incident_type="collision",
+                  description="Choc lateral sur la portiere", estimated_amount_eur="1850",
+                  coverage="collision_damage", deductible_eur="300", offline="true")
+    quote = b"Montant total TTC: 1850 EUR\nDate du devis: 2026-11-18\nZone: portiere avant gauche\n"
+    audio_vtt = b"WEBVTT\n\n00:00:00.000 --> 00:00:03.000\nPanne mecanique moteur sans collision.\n"
+    res = client.post(
+        "/api/analyze-upload",
+        data=fields,
+        files={
+            "document": ("devis.txt", quote, "text/plain"),
+            "audio": ("declaration.vtt", audio_vtt, "text/vtt"),
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["decision"]["route"] == "fraud_review"
+    assert any(ev["source_type"] == "audio" for ev in body["evidence_store"]["evidences"])
+    assert any(row["field"] == "audio" and row["status"] == "conflict" for row in body["comparison"]["rows"])

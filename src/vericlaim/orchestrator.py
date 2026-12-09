@@ -136,7 +136,8 @@ def process_claim(
         request("EXTRACTION_FAILED", issue)
     for issue in extraction.low_quality:
         request("DEGRADED_LOW_CONFIDENCE", issue, [e.evidence_id for e in extraction.evidences
-                if e.source_type == "image" and (e.attributes.get("severity") == "unknown" or e.confidence < 0.65)])
+                if (e.source_type == "image" and (e.attributes.get("severity") == "unknown" or e.confidence < 0.65))
+                or (e.source_type == "audio" and (e.attributes.get("transcription_method") == "unavailable" or e.confidence < 0.65))])
     if extraction.missing_files or (not extraction.has_estimate_document and is_collision
                                     and not extraction.errors):
         missing = [Path(name).name for name in extraction.missing_files]

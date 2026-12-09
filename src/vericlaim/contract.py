@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from .schemas import EvidenceItem
+
+
+def _fold(text: str) -> str:
+    return unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode()
 
 
 # Reviewed starter wording. If a section is edited, its old executable rule
@@ -40,7 +45,7 @@ def load_contract_clauses(contract_md_path: Path) -> dict[str, dict[str, str]]:
         section = {"clause_id": clause_id, "title": title, "body": body, "file": contract_md_path.name}
         base_kinds = {"C-01": "COVERAGE", "C-02": "EXCLUSION", "C-03": "PROCEDURE",
                       "C-04": "PROCEDURE", "C-05": "PROCEDURE"}
-        metadata = dict(re.findall(r"^(Kind|Applies-To|Effect):[ \t]*([^\r\n]+)$", body, re.M))
+        metadata = dict(re.findall(r"^(Kind|Applies-To|Effect|When):[ \t]*([^\r\n]+)$", body, re.M))
         if clause_id in base_kinds:
             digest = hashlib.sha256(" ".join(body.split()).encode()).hexdigest()
             if digest != APPROVED_WORDING[clause_id]:
@@ -57,7 +62,11 @@ def load_contract_clauses(contract_md_path: Path) -> dict[str, dict[str, str]]:
             if (kind not in {"EXCLUSION", "ENDORSEMENT"} or scope not in {"collision", "mechanical_failure"}
                     or effect not in {"allow", "deny"} or (kind == "EXCLUSION" and effect != "deny")):
                 raise ValueError("Unsupported or unscoped contract section")
+            when_raw = metadata.get("When", "").strip()
+            triggers = [term.strip() for term in when_raw.split(",") if term.strip()] if when_raw else []
             section.update(kind=kind, scope=scope, effect=effect)
+            if triggers:
+                section["when"] = triggers
         clauses[clause_id] = section
     return clauses
 
@@ -86,6 +95,7 @@ def evaluate_contract(
 
     incident_ev = next((e for e in evidences if e.evidence_id == "ev-form-incident-description"), None)
     incident_type = (incident_ev.attributes.get("incident_type", "collision") if incident_ev else "collision").lower()
+    incident_desc_folded = _fold(str(incident_ev.attributes.get("description", ""))) if incident_ev else ""
 
     date_ev = next((e for e in evidences if e.evidence_id == "ev-form-incident-date"), None)
     incident_date = date.fromisoformat(date_ev.attributes["incident_date"])
@@ -136,6 +146,9 @@ def evaluate_contract(
         return contract_evidences
     for clause in clauses.values():
         if clause.get("scope") == incident_type:
+            triggers = clause.get("when")
+            if triggers and not any(_fold(term) in incident_desc_folded for term in triggers):
+                continue
             add_clause(clause["clause_id"], "regle applicable au sinistre")
     if incident_type == "mechanical_failure":
         add_clause("C-02", "panne mecanique hors collision")

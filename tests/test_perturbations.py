@@ -77,6 +77,8 @@ def test_model_citation_retries_are_bounded(case, monkeypatch, bad_attempts):
 
 @pytest.mark.parametrize("failure", [TimeoutError(), ValueError("Malformed JSON")])
 def test_model_failure_defers_and_returns_a_checklist(case, monkeypatch, failure):
+    for var in ("VERICLAIM_NLI_MODEL", "VERICLAIM_DENSE_MODEL", "VERICLAIM_RERANK_MODEL"):
+        monkeypatch.delenv(var, raising=False)
     def fail(*args, **kwargs):
         raise failure
     monkeypatch.setattr("vericlaim.arbiter._gemini_arbiter", fail)
@@ -118,7 +120,12 @@ def test_evaluation_includes_prompt_injection_and_edge_cases():
 
     metrics = run_evaluation(offline=True)
     assert metrics["robustness_perturbations"]["prompt_injection_blocked"] is True
-    assert metrics["edge_cases"]["dataset_size"] >= 10
+    assert metrics["robustness_perturbations"]["model_unavailable_routes_to_human"] is True
+    assert metrics["extraction_and_grounding"]["field_exact_match_rate"] == 1.0
+    assert metrics["extraction_and_grounding"]["schema_validation_errors"] == 0
+    assert "arbitration" in metrics["operational"]["per_stage_status"]
+    assert metrics["edge_cases"]["dataset_size"] >= 18
+    assert metrics["edge_cases"]["summary"]["false_approvals"] == 0
     assert metrics["examples"]["edge_correct"]
     assert metrics["examples"]["edge_errors"]
     assert metrics["examples"]["edge_false_positives"]

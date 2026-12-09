@@ -77,8 +77,13 @@ def analyze_fraud_and_consistency(
             )
             flag("amount", 35, msg, [form_amount_ev, pdf_amount_ev])
 
-    photos = [e for e in evidences if e.source_type == "image" and
-              e.attributes.get("severity") in {"minor", "moderate", "severe"}]
+    all_images = [e for e in evidences if e.source_type == "image"]
+    photos = [e for e in all_images if e.attributes.get("severity") in {"minor", "moderate", "severe"}]
+    if incident_type == "collision" and all_images and not photos and estimate_amt is not None and estimate_amt > 0:
+        if all(e.attributes.get("severity") == "none" for e in all_images):
+            issues.append(
+                "Aucune photo ne montre de dommage alors qu'un devis de reparation est fourni (verification humaine requise)."
+            )
     if incident_type == "collision" and photos:
         visual_parts = set().union(*(tokens(e.attributes.get("zone", "")) for e in photos))
         declarations = [e for e in evidences if e.evidence_id in {"ev-form-incident-description", "ev-pdf-estimate-zone"}]
@@ -93,6 +98,29 @@ def analyze_fraud_and_consistency(
         if estimate_amt is not None and not min(low for low, _ in ranges) <= estimate_amt <= sum(high for _, high in ranges):
             flag("severity-cost", 40, "Montant du devis hors fourchette indicative des dommages visibles.",
                  [pdf_amount_ev, *photos])
+
+    # 3b. Cross-modal audio statement checks (type & damaged zone consistency)
+    audios = [e for e in evidences if e.source_type == "audio"]
+    for audio_ev in audios:
+        reported_type = audio_ev.attributes.get("reported_incident_type")
+        if reported_type and incident_ev and reported_type.lower() != incident_type:
+            flag(
+                "audio-type",
+                40,
+                f"Contradiction audio/formulaire : la declaration audio evoque '{reported_type}' "
+                f"contre '{incident_type}' dans le formulaire.",
+                [audio_ev, incident_ev],
+            )
+        if incident_type == "collision" and photos:
+            visual_parts = set().union(*(tokens(e.attributes.get("zone", "")) for e in photos))
+            audio_parts = tokens(audio_ev.attributes.get("reported_zone") or audio_ev.attributes.get("transcript", ""))
+            if audio_parts and visual_parts and audio_parts.isdisjoint(visual_parts):
+                flag(
+                    "audio-parts",
+                    30,
+                    "Zone decrite dans la declaration audio et dommages visibles discordants.",
+                    [audio_ev, *photos],
+                )
 
     # 4. Policy effective date check
     if policy_ev and not policy_ev.attributes.get("within_effective_dates", True):
