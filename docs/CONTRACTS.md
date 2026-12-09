@@ -197,9 +197,9 @@ The pipeline runner (core) puts `findings` into `consistency` and `fraud` into t
 
 ## 13. Web layer: API, storage, statuses and portals (ours; v1.1)
 
-Sources: `README.md:69-71` and `ARCHITECTURE.md:46-48` (an API and a database are optional), the project description section 7 (customer portal, agent portal), `BRIEF.md:31` (a review portal and an evaluation dashboard are Advanced-level items), `EVALUATOR_GUIDE.md:15` (the prototype must start on the synthetic data), `DATASETS.md:72-75` (no claim of a real decision).
+Sources: `README.md:69-71` and `ARCHITECTURE.md:46-48` (an API and a database are optional), the project description section 7 (customer portal, agent portal), `BRIEF.md:31` (a review portal and an evaluation dashboard are Advanced-level items), `EVALUATOR_GUIDE.md:15` (no API key, customer data or secret in the repository; the prototype starts on the project's synthetic data, or the team clearly explains its prerequisite), `DATASETS.md:72-75` (no claim of a real decision).
 
-**Principle.** The API is a thin shell around `run_claim`. One pipeline serves the command line and the API. The baseline path needs no keys, no accounts and no model downloads; every pretrained model or external service is opt-in and listed in the README with what it downloads.
+**Principle.** The API is a thin shell around `run_claim`. One pipeline serves the command line and the API. Our rule: the baseline path needs no keys, no accounts and no model downloads; every pretrained model or external service is opt-in and listed in the README with what it downloads.
 
 **Stack.** Option J (default): FastAPI with Jinja templates, one toolchain. Option N: Next.js, TypeScript and Tailwind as a separate `frontend/` app, which adds Node 20 or newer, CORS limited to localhost and about 3.5 hours for the core owner. Chosen at step 0. New dependencies (`fastapi`, `uvicorn`, `jinja2`, `python-multipart`, `pypdf`) need both developers.
 
