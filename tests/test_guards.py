@@ -78,3 +78,19 @@ def test_format_sample_claim():
     decision, store = process_claim(claim, SAMPLE_DIR)
     assert decision.claim_id == "CLM-DEMO-001"
     assert len(store.by_source("image")) == 3
+
+
+def test_confiance_plafonnee_piece_manquante(claims, policies, syn_dir):
+    claim = copy.deepcopy(claims["CLM-SYN-001"])
+    claim["attachments"] = [a for a in claim["attachments"] if not a.endswith(".svg")]
+    decision, _ = process_claim(claim, syn_dir, policies)
+    assert decision.route == "human_review"
+    assert decision.confidence <= arbiter.MISSING_EVIDENCE_MAX_CONFIDENCE
+
+
+def test_confiance_plafonnee_dossier_invalide(claims, policies, syn_dir):
+    claim = copy.deepcopy(claims["CLM-SYN-001"])
+    claim["incident"]["date"] = "2026-13-45"
+    decision, _ = process_claim(claim, syn_dir, policies)
+    assert decision.route == "human_review"
+    assert decision.confidence <= arbiter.INVALID_INPUT_CONFIDENCE

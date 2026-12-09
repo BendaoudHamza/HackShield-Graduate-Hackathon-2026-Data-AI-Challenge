@@ -15,14 +15,16 @@ Les regles sont appliquees dans un ordre fixe :
 """
 
 import re
-from datetime import date
 from typing import Optional
 
-from vericlaim.fraud import FRAUD_REVIEW_THRESHOLD
+from vericlaim.fraud import FRAUD_REVIEW_THRESHOLD, contract_exclusion
 from vericlaim.models import Decision, EvidenceStore
 
 # Confiance fixe d'un dossier invalide
 INVALID_INPUT_CONFIDENCE = 0.3
+
+# Confiance maximale d'une revue humaine pour piece manquante
+MISSING_EVIDENCE_MAX_CONFIDENCE = 0.6
 
 # Confiance utilisee quand aucune preuve n'est citee
 DEFAULT_CONFIDENCE = 0.5
@@ -46,13 +48,6 @@ def _attribute(store: EvidenceStore, evidence_id: str, name: str):
     if preuve is None:
         return None
     return preuve.attributes.get(name)
-
-
-def _to_date(valeur) -> Optional[date]:
-    try:
-        return date.fromisoformat(str(valeur))
-    except (TypeError, ValueError):
-        return None
 
 
 def _to_number(valeur) -> Optional[float]:
@@ -147,42 +142,21 @@ def _rule_invalid_input(store: EvidenceStore) -> Optional[Decision]:
 def _rule_coverage(store: EvidenceStore) -> Optional[Decision]:
     """Regle 1 : type d'incident, garantie et periode de validite."""
     type_incident = str(_attribute(store, "ev-form-incident-type", "incident_type") or "").lower()
-    garanties = _attribute(store, "ev-policy-coverage", "coverage") or []
-    clauses = store.clause_ids()
 
-    def refus(citations: list[str], clause: str, explication: str) -> Decision:
+    # Meme regle d'exclusion que l'agregateur fraude
+    exclusion = contract_exclusion(store)
+    if exclusion is not None:
         # Un refus doit s'appuyer sur la clause retrouvee dans le contrat
-        if clause not in clauses:
+        if exclusion.clause not in store.clause_ids():
             return _human_review(
-                store, citations,
-                f"{explication} La clause {clause} n'a pas ete retrouvee dans le contrat : "
-                "verification par un gestionnaire necessaire.",
+                store, exclusion.evidence_ids,
+                f"{exclusion.explanation} La clause {exclusion.clause} n'a pas ete retrouvee "
+                "dans le contrat : verification par un gestionnaire necessaire.",
             )
-        return _make(store, "not_covered", "automatic", _existing(store, citations + [clause]), explication)
-
-    if "mechanical" in type_incident:
-        return refus(
-            ["ev-form-incident-type", "ev-policy-coverage"], "C-02",
-            "Le sinistre declare est une panne mecanique sans collision, exclue de la garantie "
-            "dommages collision (clause C-02).",
-        )
+        citations = _existing(store, exclusion.evidence_ids + [exclusion.clause])
+        return _make(store, "not_covered", "automatic", citations, exclusion.explanation)
 
     if type_incident == "collision":
-        if "collision_damage" not in garanties:
-            return refus(
-                ["ev-form-incident-type", "ev-policy-coverage"], "C-01",
-                "La police ne comprend pas la garantie dommages collision (clause C-01).",
-            )
-
-        sinistre = _to_date(_attribute(store, "ev-form-incident-date", "incident_date"))
-        debut = _to_date(_attribute(store, "ev-policy-period", "effective_from"))
-        fin = _to_date(_attribute(store, "ev-policy-period", "effective_to"))
-        if sinistre and ((debut and sinistre < debut) or (fin and sinistre > fin)):
-            return refus(
-                ["ev-form-incident-date", "ev-policy-period"], "C-01",
-                f"Le sinistre du {sinistre.isoformat()} est survenu hors de la periode de validite "
-                "de la police (clause C-01).",
-            )
         return None
 
     # Type absent ou non pris en charge par les regles automatiques
@@ -213,11 +187,17 @@ def _rule_missing_evidence(store: EvidenceStore) -> Optional[Decision]:
     autres = [_issue_text(i) for i in store.consistency.issues]
     if autres:
         explication += " Autres points releves : " + " ; ".join(autres) + "."
-    return _human_review(store, ["ev-form-attachments", "C-03"], explication)
+    decision = _human_review(store, ["ev-form-attachments", "C-03"], explication)
+    # Un dossier incomplet ne peut pas etre juge avec une confiance elevee
+    decision.confidence = min(decision.confidence, MISSING_EVIDENCE_MAX_CONFIDENCE)
+    return decision
 
 
 def _rule_fraud(store: EvidenceStore) -> Optional[Decision]:
     """Regle 3 : risque eleve ou incoherence forte -> revue fraude."""
+    # Sinistre exclu par le contrat : la revue fraude n'a pas d'objet
+    if contract_exclusion(store) is not None:
+        return None
     if store.fraud.score < FRAUD_REVIEW_THRESHOLD and store.consistency.status != "inconsistent":
         return None
 

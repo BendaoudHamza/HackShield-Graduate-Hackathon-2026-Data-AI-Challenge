@@ -10,6 +10,7 @@ Chaque signal garde la liste des preuves de l'EvidenceStore qui le justifient.
 import re
 import unicodedata
 from datetime import date
+from typing import NamedTuple, Optional
 
 from vericlaim.consistency import audit
 from vericlaim.models import EvidenceStore, Fraud, FraudSignal
@@ -36,6 +37,12 @@ VAGUE_WORDS = ("alleged", "overnight", "unknown", "suppose", "pendant la nuit", 
 EARLY_CLAIM_WEIGHT = 0.10
 EARLY_CLAIM_DAYS = 30
 
+# Garantie de la police necessaire pour chaque type d'incident
+REQUIRED_COVERAGE = {"collision": "collision_damage"}
+
+# Signal ajoute quand le contrat exclut le sinistre
+NOT_APPLICABLE_SIGNAL = "NOT_APPLICABLE : sinistre exclu par le contrat, evaluation de fraude sans objet"
+
 # Format d'un probleme de coherence : "CODE: explication [id1, id2]"
 ISSUE_RE = re.compile(r"^([A-Z_]+):\s*(.*?)\s*\[([^\]]*)\]\s*$")
 
@@ -58,6 +65,54 @@ def _to_date(valeur):
         return date.fromisoformat(str(valeur))
     except (TypeError, ValueError):
         return None
+
+
+class Exclusion(NamedTuple):
+    """Motif d'exclusion du sinistre par le contrat."""
+    clause: str
+    evidence_ids: list[str]
+    explanation: str
+
+
+def contract_exclusion(store: EvidenceStore) -> Optional[Exclusion]:
+    """Retourne le motif d'exclusion du sinistre par le contrat, ou None.
+
+    Trois cas : panne mecanique (clause C-02), garantie absente de la police pour
+    le type declare, ou sinistre hors de la periode de validite (clause C-01).
+    L'arbitre utilise aussi cette fonction : refus et evaluation de fraude
+    reposent ainsi sur la meme regle.
+    """
+    type_incident = str(_attribute(store, "ev-form-incident-type", "incident_type") or "").lower()
+    garanties = _attribute(store, "ev-policy-coverage", "coverage") or []
+
+    if "mechanical" in type_incident:
+        return Exclusion(
+            "C-02", ["ev-form-incident-type", "ev-policy-coverage"],
+            "Le sinistre declare est une panne mecanique sans collision, exclue de la garantie "
+            "dommages collision (clause C-02).",
+        )
+
+    garantie = REQUIRED_COVERAGE.get(type_incident)
+    if garantie is None:
+        # Type non traite automatiquement : ce n'est pas une exclusion
+        return None
+
+    if garantie not in garanties:
+        return Exclusion(
+            "C-01", ["ev-form-incident-type", "ev-policy-coverage"],
+            "La police ne comprend pas la garantie dommages collision (clause C-01).",
+        )
+
+    sinistre = _to_date(_attribute(store, "ev-form-incident-date", "incident_date"))
+    debut = _to_date(_attribute(store, "ev-policy-period", "effective_from"))
+    fin = _to_date(_attribute(store, "ev-policy-period", "effective_to"))
+    if sinistre and ((debut and sinistre < debut) or (fin and sinistre > fin)):
+        return Exclusion(
+            "C-01", ["ev-form-incident-date", "ev-policy-period"],
+            f"Le sinistre du {sinistre.isoformat()} est survenu hors de la periode de validite "
+            "de la police (clause C-01).",
+        )
+    return None
 
 
 def _consistency_signals(store: EvidenceStore) -> list[FraudSignal]:
@@ -155,5 +210,13 @@ def score(store: EvidenceStore) -> Fraud:
         textes = [f"{s.code} (+{s.weight:.2f}) : {s.explanation}" for s in details]
     else:
         textes = ["Aucun signal de fraude detecte."]
+
+    # Sinistre exclu par le contrat : il ne sera pas indemnise, donc il n'y a aucun
+    # paiement a proteger et une revue fraude n'aurait pas d'objet. On garde les
+    # signaux detectes pour la transparence, mais le niveau est force a "low" et
+    # l'arbitre ne declenche jamais de revue fraude pour ce dossier.
+    if contract_exclusion(store) is not None:
+        textes.append(NOT_APPLICABLE_SIGNAL)
+        return Fraud(score=valeur, signals=textes, details=details, level="low")
 
     return Fraud(score=valeur, signals=textes, details=details, level=_level(valeur, store))

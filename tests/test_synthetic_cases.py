@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+from vericlaim.fraud import NOT_APPLICABLE_SIGNAL
+
 from vericlaim.arbiter import validate_citations
 from vericlaim.pipeline import process_claim, validate_store_schema
 
@@ -63,3 +65,13 @@ def test_003_signaux_de_fraude(results):
         assert signaux[code].evidence_ids
     # Un risque de fraude ne doit jamais aboutir a un refus automatique
     assert decision.decision == "undetermined"
+
+
+def test_004_exclusion_sans_revue_fraude(results):
+    decision, store = results["CLM-SYN-004"]
+    assert (decision.decision, decision.route) == ("not_covered", "automatic")
+    assert "C-02" in decision.citations
+    # Sinistre exclu : evaluation de fraude sans objet, signaux conserves
+    assert decision.fraud_risk == "low"
+    assert NOT_APPLICABLE_SIGNAL in store.fraud.signals
+    assert decision.fraud_signals, "les signaux detectes doivent rester visibles"
