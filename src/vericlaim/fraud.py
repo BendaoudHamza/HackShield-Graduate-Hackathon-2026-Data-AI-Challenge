@@ -1,0 +1,112 @@
+"""Explainable fraud scoring and cross-modal consistency auditor."""
+
+from __future__ import annotations
+
+from datetime import date
+
+from .schemas import ConsistencyReport, EvidenceItem, FraudAssessment
+
+
+def _parse_iso(val: str | None) -> date | None:
+    if not val:
+        return None
+    try:
+        return date.fromisoformat(val[:10])
+    except ValueError:
+        return None
+
+
+def analyze_fraud_and_consistency(
+    evidences: list[EvidenceItem],
+    clauses: dict[str, dict[str, str]],
+    has_estimate_document: bool,
+    missing_files: list[str],
+) -> tuple[FraudAssessment, ConsistencyReport, list[EvidenceItem]]:
+    """Cross-check extracted evidences and produce explainable fraud signals + consistency status."""
+    signals: list[str] = []
+    issues: list[str] = []
+    extra_evidences: list[EvidenceItem] = []
+    score = 0.08  # Base low score for clean claims
+
+    form_date_ev = next((e for e in evidences if e.evidence_id == "ev-form-incident-date"), None)
+    pdf_date_ev = next((e for e in evidences if e.evidence_id == "ev-pdf-estimate-date"), None)
+    form_amount_ev = next((e for e in evidences if e.evidence_id == "ev-form-estimated-amount"), None)
+    pdf_amount_ev = next((e for e in evidences if e.evidence_id == "ev-pdf-estimate-amount"), None)
+    incident_ev = next((e for e in evidences if e.evidence_id == "ev-form-incident-description"), None)
+    policy_ev = next((e for e in evidences if e.evidence_id == "ev-policy-summary"), None)
+
+    incident_type = (incident_ev.attributes.get("incident_type", "collision") if incident_ev else "collision").lower()
+
+    # 1. Missing required evidence (for collision claims) -> ambiguous, NOT fraud proof (Clause C-03)
+    if missing_files:
+        issues.append(f"Piece(s) jointe(s) introuvable(s) : {', '.join(missing_files)}.")
+    if incident_type == "collision" and not has_estimate_document:
+        issues.append("Devis de reparation manquant pour un sinistre collision (revue humaine requise).")
+
+    # 2. Temporal contradiction: repair estimate dated BEFORE declared incident date
+    inc_date = _parse_iso(form_date_ev.attributes.get("incident_date") if form_date_ev else None)
+    est_date = _parse_iso(pdf_date_ev.attributes.get("estimate_date") if pdf_date_ev else None)
+    if inc_date and est_date and est_date < inc_date and incident_type != "mechanical_failure":
+        delta_days = (inc_date - est_date).days
+        msg = (
+            f"Contradiction temporelle : le devis ({est_date.isoformat()}) est anterieur de {delta_days} jour(s) "
+            f"a la date d'incident declaree ({inc_date.isoformat()})."
+        )
+        signals.append(msg)
+        issues.append(msg)
+        score += 0.45
+
+    # 3. Amount contradiction: declared amount vs repair estimate amount
+    declared_amt = form_amount_ev.attributes.get("declared_amount_eur") if form_amount_ev else None
+    estimate_amt = pdf_amount_ev.attributes.get("amount_eur") if pdf_amount_ev else None
+    if declared_amt is not None and estimate_amt is not None and estimate_amt > 0:
+        ratio = abs(float(declared_amt) - float(estimate_amt)) / float(estimate_amt)
+        if ratio >= 0.30 and incident_type != "mechanical_failure":
+            msg = (
+                f"Ecart majeur de montant : {declared_amt:g} EUR declares contre "
+                f"{estimate_amt:g} EUR sur le devis (ecart de {ratio * 100:.0f} %)."
+            )
+            signals.append(msg)
+            issues.append(msg)
+            score += 0.35
+
+    # 4. Policy effective date check
+    if policy_ev and not policy_ev.attributes.get("within_effective_dates", True):
+        msg = "La date du sinistre declaree est hors periode de validite de la police."
+        signals.append(msg)
+        issues.append(msg)
+        score += 0.30
+
+    # Clamp score to [0, 1]
+    score = round(min(1.0, max(0.0, score)), 2)
+
+    # Determine consistency status & fraud risk level
+    if signals:
+        status = "inconsistent"
+        risk_level = "high" if score >= 0.60 else "medium"
+        # Attach Clause C-04 evidence when material contradictions exist
+        c04 = clauses.get("C-04")
+        if c04:
+            extra_evidences.append(
+                EvidenceItem(
+                    evidence_id="ev-contract-c-04",
+                    source_type="contract",
+                    source_ref="auto-policy-synthetic.md#C-04",
+                    claim=f"Clause C-04 ({c04['title']}) : {c04['body']}",
+                    confidence=0.98,
+                    attributes={"clause_id": "C-04", "title": c04["title"]},
+                )
+            )
+    elif issues:
+        status = "ambiguous"
+        risk_level = "unknown"
+        score = 0.0
+    else:
+        status = "consistent"
+        risk_level = "low"
+
+    return (
+        FraudAssessment(score=score, signals=signals, risk_level=risk_level),
+        ConsistencyReport(status=status, issues=issues),
+        extra_evidences,
+    )

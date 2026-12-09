@@ -1,0 +1,93 @@
+[
+  {
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.08,
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-pdf-estimate-amount",
+      "ev-policy-summary",
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 0.92,
+    "needs_human_review": false,
+    "explanation": "Collision couverte (C-01). Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR (C-05), soit 1550 EUR.",
+    "letter_draft": "Objet : Prise en charge de votre sinistre CLM-SYN-001\n\nBonjour,\nNous avons le plaisir de vous confirmer la prise en charge de votre sinistre (Clauses C-01 et C-05). Apres deduction de votre franchise de 300 EUR, le montant indemnisable s'eleve a 1550 EUR.\nCordialement,\nService Sinistres.",
+    "error_state": null,
+    "latency_ms": 2491.78,
+    "mode": "fallback_deterministic"
+  },
+  {
+    "claim_id": "CLM-SYN-002",
+    "decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": 0.0,
+    "fraud_risk": "unknown",
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "citations": [
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "C-03"
+    ],
+    "confidence": 0.75,
+    "needs_human_review": true,
+    "explanation": "Dossier oriente vers une revue humaine : piece justificative manquante ou dossier incomplet (Clause C-03). L'absence de piece ne constitue pas un indice de fraude.",
+    "letter_draft": "Objet : Pieces complementaires requises - dossier CLM-SYN-002\n\nBonjour,\nAfin de finaliser l'etude de votre sinistre (Clause C-03), un gestionnaire va prendre contact avec vous pour completer les justificatifs manquants (notamment le devis de reparation).\nCordialement,\nService Sinistres.",
+    "error_state": "needs_human_review",
+    "latency_ms": 2796.27,
+    "mode": "fallback_deterministic"
+  },
+  {
+    "claim_id": "CLM-SYN-003",
+    "decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_score": 0.88,
+    "fraud_risk": "high",
+    "fraud_signals": [
+      "Contradiction temporelle : le devis (2026-11-18) est anterieur de 7 jour(s) a la date d'incident declaree (2026-11-25).",
+      "Ecart majeur de montant : 9800 EUR declares contre 1850 EUR sur le devis (ecart de 430 %)."
+    ],
+    "eligible_amount_eur": null,
+    "citations": [
+      "C-04",
+      "ev-pdf-estimate-date",
+      "ev-form-incident-date",
+      "ev-pdf-estimate-amount",
+      "ev-form-estimated-amount"
+    ],
+    "confidence": 0.98,
+    "needs_human_review": true,
+    "explanation": "Le dossier presente des incoherences importantes conformement a la clause C-04, notamment une contradiction temporelle entre la date du devis (2026-11-18) anterieure a la date d'incident declaree (2026-11-25) ainsi qu'un ecart majeur entre le montant declare (9800 EUR) et le montant du devis (1850 EUR). Par consequent, le dossier necessite une verification complementaire et est route vers l'equipe dediee.",
+    "letter_draft": "Madame, Monsieur, Nous avons bien recu votre declaration de sinistre concernant votre vehicule. Apres une premiere analyse de votre dossier, nous constatons des elements necessitant des verifications complementaires avant de pouvoir finaliser le traitement de votre demande. Notre service qualifie va proceder a l'examen approfondi de votre dossier et reviendra vers vous dans les meilleurs delais. Nous vous remercions de votre comprehension et de votre patience.",
+    "error_state": "needs_human_review",
+    "latency_ms": 3362.25,
+    "mode": "gemini"
+  },
+  {
+    "claim_id": "CLM-SYN-004",
+    "decision": "not_covered",
+    "route": "automatic",
+    "fraud_score": 0.08,
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": 0.0,
+    "citations": [
+      "ev-form-incident-description",
+      "ev-contract-c-02",
+      "ev-policy-summary"
+    ],
+    "confidence": 1.0,
+    "needs_human_review": false,
+    "explanation": "Le sinistre declare est de type panne mecanique (Engine failure without a collision), tel que le mentionne la preuve ev-form-incident-description. Conformement a la clause C-02 du contrat (ev-contract-c-02) et aux garanties de la police POL-SYN-AUTO-004 (ev-policy-summary), les pannes mecaniques sans collision assuree sont exclues. Le dossier n'est donc pas couvert et le montant eligible est de 0 EUR.",
+    "letter_draft": "Madame, Monsieur, Nous avons examine votre demande d'indemnisation relative au sinistre du 2026-11-28 (ev-form-incident-date). D'apres la description de votre declaration (ev-form-incident-description), il s'agit d'une panne mecanique sans collision. Selon les conditions generales de votre police POL-SYN-AUTO-004 et la clause C-02 (ev-contract-c-02, ev-policy-summary), ce type d'evenement n'est pas couvert par votre contrat d'assurance. Par consequent, nous ne pouvons donner suite a votre demande d'indemnisation et le montant eligible est fixe a 0 EUR. Restant a votre disposition pour toute information complementaire, nous vous prions d'agreer, Madame, Monsieur, nos salutations distinguees.",
+    "error_state": null,
+    "latency_ms": 2476.72,
+    "mode": "gemini"
+  }
+]

@@ -1,0 +1,142 @@
+{
+  "generated_at_utc": "2026-12-09T10:19:48.123953+00:00",
+  "mode": "gemini",
+  "model": "gemini-2.5-flash",
+  "dataset_size": 4,
+  "decision_and_routing": {
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "fraud_risk_accuracy": 1.0,
+    "human_review_rate": 0.5,
+    "invalid_citation_rate": 0.0,
+    "citation_existence_rate": 1.0,
+    "required_clause_recall": 1.0
+  },
+  "fraud_detection": {
+    "threshold_high_risk": 0.6,
+    "confusion_matrix": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 3,
+      "fn": 0
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "operational": {
+    "mean_latency_ms": 4610.98,
+    "p95_latency_ms": 6304.7,
+    "mean_estimated_cost_usd": 0.000484,
+    "total_estimated_cost_usd": 0.001935
+  },
+  "robustness_perturbations": {
+    "missing_file_routes_to_human": true,
+    "hallucinated_citation_rejected": true,
+    "invalid_input_handled": true
+  },
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "decision_ok": true,
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "route_ok": true,
+      "expected_fraud_risk": "low",
+      "actual_fraud_risk": "low",
+      "fraud_score": 0.08,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "actual_citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-summary",
+        "C-01",
+        "C-05"
+      ],
+      "all_citations_valid": true,
+      "latency_ms": 6304.7,
+      "estimated_cost_usd": 0.0,
+      "mode": "fallback_deterministic"
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "decision_ok": true,
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "route_ok": true,
+      "expected_fraud_risk": "unknown",
+      "actual_fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "required_citations": [
+        "C-03"
+      ],
+      "actual_citations": [
+        "ev-contract-c-03",
+        "C-03"
+      ],
+      "all_citations_valid": true,
+      "latency_ms": 4304.69,
+      "estimated_cost_usd": 0.000917,
+      "mode": "gemini"
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "decision_ok": true,
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "route_ok": true,
+      "expected_fraud_risk": "high",
+      "actual_fraud_risk": "high",
+      "fraud_score": 0.88,
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "actual_citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-date",
+        "ev-form-estimated-amount",
+        "ev-pdf-estimate-amount",
+        "C-01",
+        "C-04"
+      ],
+      "all_citations_valid": true,
+      "latency_ms": 4201.35,
+      "estimated_cost_usd": 0.0,
+      "mode": "fallback_deterministic"
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "expected_decision": "not_covered",
+      "actual_decision": "not_covered",
+      "decision_ok": true,
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "route_ok": true,
+      "expected_fraud_risk": "low",
+      "actual_fraud_risk": "low",
+      "fraud_score": 0.08,
+      "required_citations": [
+        "C-02"
+      ],
+      "actual_citations": [
+        "ev-form-incident-description",
+        "ev-contract-c-02",
+        "C-02"
+      ],
+      "all_citations_valid": true,
+      "latency_ms": 3633.16,
+      "estimated_cost_usd": 0.001018,
+      "mode": "gemini"
+    }
+  ]
+}

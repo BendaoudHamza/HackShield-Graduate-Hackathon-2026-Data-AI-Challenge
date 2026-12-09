@@ -1,0 +1,23 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.08,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-pdf-estimate-amount",
+    "ev-policy-summary",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.92,
+  "needs_human_review": false,
+  "explanation": "Collision couverte (C-01). Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR (C-05), soit 1550 EUR.",
+  "letter_draft": "Objet : Prise en charge de votre sinistre CLM-SYN-001\n\nBonjour,\nNous avons le plaisir de vous confirmer la prise en charge de votre sinistre (Clauses C-01 et C-05). Apres deduction de votre franchise de 300 EUR, le montant indemnisable s'eleve a 1550 EUR.\nCordialement,\nService Sinistres.",
+  "error_state": null,
+  "latency_ms": 2491.78,
+  "mode": "fallback_deterministic"
+}

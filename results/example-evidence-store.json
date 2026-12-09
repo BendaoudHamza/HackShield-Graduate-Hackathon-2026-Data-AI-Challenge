@@ -1,0 +1,127 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-17.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-17"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-description",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/incident",
+      "claim": "Sinistre de type 'collision' declare : Lateral impact while parking.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision",
+        "description": "Lateral impact while parking."
+      }
+    },
+    {
+      "evidence_id": "ev-form-estimated-amount",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/estimated_amount_eur",
+      "claim": "Le montant estime declare par l'assure est de 1850 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "declared_amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#portiere-avant-gauche",
+      "claim": "L'image 'damage-left-side.svg' montre un dommage (moderate) sur la zone 'portiere avant gauche'.",
+      "confidence": 0.9,
+      "attributes": {
+        "zone": "portiere avant gauche",
+        "severity": "moderate",
+        "raw_labels": "Illustration synthetique d'un dommage lateral | Vehicule vu de cote avec une zone rouge sur la portiere avant gauche. | DONNEE SYNTHETIQUE - DOMMAGE LATERAL | Zone a analyser : portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis de reparation est date du 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "Le devis couvre la zone : aile avant gauche et portiere avant gauche.",
+      "confidence": 0.95,
+      "attributes": {
+        "zone": "aile avant gauche et portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-summary",
+      "source_type": "contract",
+      "source_ref": "POL-SYN-AUTO-001#coverage",
+      "claim": "Police POL-SYN-AUTO-001 : garanties=['collision_damage', 'theft', 'glass'], franchise=300 EUR, validite_date_sinistre=oui.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "coverages": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "has_collision_coverage": true,
+        "deductible_eur": 300.0,
+        "within_effective_dates": true
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event. (sinistre collision dans la periode de validite de la police)",
+      "confidence": 0.98,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible) : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount. (franchise applicable de 300 EUR)",
+      "confidence": 0.98,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.08,
+    "signals": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  }
+}
