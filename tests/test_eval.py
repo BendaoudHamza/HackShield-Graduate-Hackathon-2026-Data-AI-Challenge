@@ -14,8 +14,9 @@ from vericlaim.intake import load_claim
 
 
 def _tree(root: Path) -> dict[str, str]:
+    """File hashes, line endings normalised (a Windows checkout may convert LF to CRLF)."""
     return {
-        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         for p in sorted(root.rglob("*"))
         if p.is_file()
     }
