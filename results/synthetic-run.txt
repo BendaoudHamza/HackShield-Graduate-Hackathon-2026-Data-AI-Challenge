@@ -1,6 +1,6 @@
 
 === CLM-SYN-001 ===
-decision=covered  route=automatic  fraude=0.05 (low)  confiance=0.94  statut=ok  13.9 ms
+decision=covered  route=automatic  fraude=0.05 (low)  confiance=0.94  statut=ok  23.3 ms
 montant eligible : 1550 EUR
 citations : C-01, ev-form-incident-date, ev-form-incident-type, ev-policy-period, ev-policy-coverage, ev-image-damage-left-side, C-05, ev-pdf-repair-estimate-amount, ev-policy-deductible
 explication : Collision couverte. Montant eligible : devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.
@@ -8,7 +8,7 @@ explication : Collision couverte. Montant eligible : devis de 1850 EUR moins la 
   - Montant eligible = devis 1850 EUR - franchise 300 EUR = 1550 EUR.  [C-05, ev-pdf-repair-estimate-amount, ev-policy-deductible]
 
 === CLM-SYN-002 ===
-decision=undetermined  route=human_review  fraude=0.24 (unknown)  confiance=0.00  statut=degraded  8.5 ms
+decision=undetermined  route=human_review  fraude=0.24 (unknown)  confiance=0.00  statut=degraded  7.1 ms
 citations : C-03, ev-form-incident-type, ev-form-description
 explication : Transmis en revue humaine : devis ou facture de reparation avec montant, photo exploitable montrant le dommage.
   - Pieces manquantes ou inexploitables : devis ou facture de reparation avec montant, photo exploitable montrant le dommage.  [C-03, ev-form-incident-type, ev-form-description]
@@ -17,7 +17,7 @@ etats / erreurs :
   ! needs_human_review @arbiter : Transmis en revue humaine : devis ou facture de reparation avec montant, photo exploitable montrant le dommage.
 
 === CLM-SYN-003 ===
-decision=undetermined  route=fraud_review  fraude=0.77 (high)  confiance=0.61  statut=ok  9.1 ms
+decision=undetermined  route=fraud_review  fraude=0.77 (high)  confiance=0.61  statut=ok  9.2 ms
 citations : C-01, ev-form-incident-type, C-04, ev-pdf-repair-estimate-date, ev-form-incident-date, ev-form-declared-amount, ev-pdf-repair-estimate-amount, ev-form-description, ev-image-damage-left-side
 explication : Transmis en revue fraude (score 0.77) : contradictions a verifier. Aucune conclusion de fraude n'est tiree automatiquement.
   - La couverture collision depend de la coherence du dommage avec l'evenement declare, qui n'est pas etablie.  [C-01, ev-form-incident-type]
@@ -27,7 +27,7 @@ etats / erreurs :
   ! needs_human_review @arbiter : Transmis en revue fraude (score 0.77) : contradictions a verifier. Aucune conclusion de fraude n'est tiree automatiquement.
 
 === CLM-SYN-004 ===
-decision=not_covered  route=automatic  fraude=0.05 (low)  confiance=0.97  statut=ok  9.4 ms
+decision=not_covered  route=automatic  fraude=0.05 (low)  confiance=0.97  statut=ok  8.8 ms
 citations : ev-form-incident-type, C-02, ev-policy-coverage
 explication : Sinistre non couvert : panne mecanique sans collision, exclue de la garantie collision (C-02).
   - L'incident declare est une panne mecanique sans collision.  [ev-form-incident-type]

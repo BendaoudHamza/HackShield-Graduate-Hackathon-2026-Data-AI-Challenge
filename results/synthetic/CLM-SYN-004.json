@@ -142,7 +142,7 @@
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#L5",
         "claim": "Le document repair-estimate.txt indique un montant total de 1850 EUR.",
-        "confidence": 0.99,
+        "confidence": 0.97,
         "attributes": {
           "kind": "estimate_amount",
           "amount_eur": 1850.0
@@ -187,7 +187,12 @@
       "status": "ambiguous",
       "issues": [
         "Le devis fourni porte sur de la carrosserie et ne documente pas la panne declaree."
-      ]
+      ],
+      "checks": {
+        "estimate_chronology": "not_executed",
+        "amount_match": "not_executed",
+        "zone_image_estimate": "not_executed"
+      }
     }
   },
   "retrieved_clauses": [
@@ -231,13 +236,13 @@
     {
       "step": "intake",
       "status": "ok",
-      "duration_ms": 1.03,
+      "duration_ms": 1.26,
       "detail": "1 piece(s), 0 probleme(s)"
     },
     {
       "step": "form_agent",
       "status": "ok",
-      "duration_ms": 0.12,
+      "duration_ms": 0.16,
       "detail": ""
     },
     {
@@ -255,13 +260,13 @@
     {
       "step": "document_agent",
       "status": "ok",
-      "duration_ms": 0.44,
+      "duration_ms": 1.0,
       "detail": ""
     },
     {
       "step": "consistency_audit",
       "status": "ok",
-      "duration_ms": 0.05,
+      "duration_ms": 0.07,
       "detail": ""
     },
     {
@@ -279,21 +284,21 @@
     {
       "step": "contract_retrieval",
       "status": "ok",
-      "duration_ms": 6.41,
+      "duration_ms": 5.26,
       "detail": ""
     },
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 0.06,
+      "duration_ms": 0.07,
       "detail": ""
     },
     {
       "step": "citation_validation",
       "status": "ok",
-      "duration_ms": 0.03,
+      "duration_ms": 0.04,
       "detail": ""
     }
   ],
-  "total_ms": 9.4
+  "total_ms": 8.77
 }

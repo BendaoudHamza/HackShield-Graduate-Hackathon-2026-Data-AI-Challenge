@@ -187,7 +187,7 @@
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#L5",
         "claim": "Le document repair-estimate.txt indique un montant total de 1850 EUR.",
-        "confidence": 0.99,
+        "confidence": 0.97,
         "attributes": {
           "kind": "estimate_amount",
           "amount_eur": 1850.0
@@ -273,7 +273,12 @@
         "Le devis (2026-11-18) est anterieur a la date de sinistre declaree (2026-11-25).",
         "Montant declare (9800 EUR) incoherent avec le devis (1850 EUR), ecart x5.3.",
         "Description de dommages majeurs, mais gravite visible ['moderate']."
-      ]
+      ],
+      "checks": {
+        "estimate_chronology": "failed",
+        "amount_match": "failed",
+        "zone_image_estimate": "passed"
+      }
     }
   },
   "retrieved_clauses": [
@@ -317,13 +322,13 @@
     {
       "step": "intake",
       "status": "ok",
-      "duration_ms": 1.69,
+      "duration_ms": 2.24,
       "detail": "2 piece(s), 0 probleme(s)"
     },
     {
       "step": "form_agent",
       "status": "ok",
-      "duration_ms": 0.12,
+      "duration_ms": 0.29,
       "detail": ""
     },
     {
@@ -335,25 +340,25 @@
     {
       "step": "image_agent",
       "status": "ok",
-      "duration_ms": 0.59,
+      "duration_ms": 0.75,
       "detail": ""
     },
     {
       "step": "document_agent",
       "status": "ok",
-      "duration_ms": 0.42,
+      "duration_ms": 0.38,
       "detail": ""
     },
     {
       "step": "consistency_audit",
       "status": "ok",
-      "duration_ms": 0.09,
+      "duration_ms": 0.08,
       "detail": ""
     },
     {
       "step": "fraud_aggregator",
       "status": "ok",
-      "duration_ms": 0.06,
+      "duration_ms": 0.03,
       "detail": ""
     },
     {
@@ -365,21 +370,21 @@
     {
       "step": "contract_retrieval",
       "status": "ok",
-      "duration_ms": 4.65,
+      "duration_ms": 4.33,
       "detail": ""
     },
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 0.07,
+      "duration_ms": 0.13,
       "detail": ""
     },
     {
       "step": "citation_validation",
       "status": "ok",
-      "duration_ms": 0.03,
+      "duration_ms": 0.04,
       "detail": ""
     }
   ],
-  "total_ms": 9.11
+  "total_ms": 9.22
 }

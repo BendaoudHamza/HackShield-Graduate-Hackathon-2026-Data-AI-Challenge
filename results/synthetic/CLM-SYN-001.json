@@ -20,7 +20,7 @@
       "ev-pdf-repair-estimate-amount",
       "ev-policy-deductible"
     ],
-    "confidence": 0.944,
+    "confidence": 0.94,
     "needs_human_review": false,
     "explanation": "Collision couverte. Montant eligible : devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
     "reasons": [
@@ -175,7 +175,7 @@
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#L5",
         "claim": "Le document repair-estimate.txt indique un montant total de 1850 EUR.",
-        "confidence": 0.99,
+        "confidence": 0.97,
         "attributes": {
           "kind": "estimate_amount",
           "amount_eur": 1850.0
@@ -218,7 +218,12 @@
     },
     "consistency": {
       "status": "consistent",
-      "issues": []
+      "issues": [],
+      "checks": {
+        "estimate_chronology": "passed",
+        "amount_match": "passed",
+        "zone_image_estimate": "passed"
+      }
     }
   },
   "retrieved_clauses": [
@@ -262,43 +267,43 @@
     {
       "step": "intake",
       "status": "ok",
-      "duration_ms": 1.85,
+      "duration_ms": 0.97,
       "detail": "2 piece(s), 0 probleme(s)"
     },
     {
       "step": "form_agent",
       "status": "ok",
-      "duration_ms": 0.7,
+      "duration_ms": 3.36,
       "detail": ""
     },
     {
       "step": "policy_agent",
       "status": "ok",
-      "duration_ms": 0.09,
+      "duration_ms": 0.13,
       "detail": ""
     },
     {
       "step": "image_agent",
       "status": "ok",
-      "duration_ms": 0.7,
+      "duration_ms": 9.94,
       "detail": ""
     },
     {
       "step": "document_agent",
       "status": "ok",
-      "duration_ms": 0.44,
+      "duration_ms": 0.87,
       "detail": ""
     },
     {
       "step": "consistency_audit",
       "status": "ok",
-      "duration_ms": 0.09,
+      "duration_ms": 0.11,
       "detail": ""
     },
     {
       "step": "fraud_aggregator",
       "status": "ok",
-      "duration_ms": 0.02,
+      "duration_ms": 0.01,
       "detail": ""
     },
     {
@@ -310,21 +315,21 @@
     {
       "step": "contract_retrieval",
       "status": "ok",
-      "duration_ms": 7.55,
+      "duration_ms": 6.29,
       "detail": ""
     },
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 0.14,
+      "duration_ms": 0.11,
       "detail": ""
     },
     {
       "step": "citation_validation",
       "status": "ok",
-      "duration_ms": 0.04,
+      "duration_ms": 0.03,
       "detail": ""
     }
   ],
-  "total_ms": 13.89
+  "total_ms": 23.31
 }

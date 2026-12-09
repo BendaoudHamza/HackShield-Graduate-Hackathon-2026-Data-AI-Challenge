@@ -179,7 +179,12 @@
       "status": "ambiguous",
       "issues": [
         "Les photos de la zone declaree ne montrent aucun dommage notable."
-      ]
+      ],
+      "checks": {
+        "estimate_chronology": "not_executed",
+        "amount_match": "not_executed",
+        "zone_image_estimate": "not_executed"
+      }
     }
   },
   "retrieved_clauses": [
@@ -223,13 +228,13 @@
     {
       "step": "intake",
       "status": "ok",
-      "duration_ms": 1.13,
+      "duration_ms": 1.38,
       "detail": "1 piece(s), 0 probleme(s)"
     },
     {
       "step": "form_agent",
       "status": "ok",
-      "duration_ms": 0.11,
+      "duration_ms": 0.28,
       "detail": ""
     },
     {
@@ -241,7 +246,7 @@
     {
       "step": "image_agent",
       "status": "ok",
-      "duration_ms": 0.6,
+      "duration_ms": 0.61,
       "detail": ""
     },
     {
@@ -253,13 +258,13 @@
     {
       "step": "consistency_audit",
       "status": "ok",
-      "duration_ms": 0.08,
+      "duration_ms": 0.06,
       "detail": ""
     },
     {
       "step": "fraud_aggregator",
       "status": "ok",
-      "duration_ms": 0.03,
+      "duration_ms": 0.02,
       "detail": ""
     },
     {
@@ -271,21 +276,21 @@
     {
       "step": "contract_retrieval",
       "status": "ok",
-      "duration_ms": 5.38,
+      "duration_ms": 3.84,
       "detail": ""
     },
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 0.09,
+      "duration_ms": 0.06,
       "detail": ""
     },
     {
       "step": "citation_validation",
       "status": "ok",
-      "duration_ms": 0.03,
+      "duration_ms": 0.02,
       "detail": ""
     }
   ],
-  "total_ms": 8.53
+  "total_ms": 7.12
 }

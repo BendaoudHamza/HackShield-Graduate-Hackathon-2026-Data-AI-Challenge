@@ -19,7 +19,7 @@
     "ev-pdf-repair-estimate-amount",
     "ev-policy-deductible"
   ],
-  "confidence": 0.944,
+  "confidence": 0.94,
   "needs_human_review": false,
   "explanation": "Collision couverte. Montant eligible : devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
   "reasons": [
