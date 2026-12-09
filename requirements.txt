@@ -1,5 +1,21 @@
+# --- Coeur du pipeline VeriClaim ---
 pydantic>=2.6
 jsonschema>=4.21
-pytest>=8.0
 pypdf>=4.0
 reportlab>=4.0
+pytest>=8.0
+
+# --- Donnees et exploration (EDA) ---
+numpy>=1.26
+pandas>=2.2
+matplotlib>=3.8
+seaborn>=0.13
+jupyter>=1.0
+
+# --- Vision : images VehiDE et agent images ---
+pillow>=10.0
+opencv-python-headless>=4.9
+shapely>=2.0
+ultralytics>=8.3
+# torch / torchvision : installer d'abord la version CPU (voir README) :
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
