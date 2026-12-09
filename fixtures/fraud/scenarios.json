@@ -1,0 +1,28 @@
+{
+  "development": [
+    {"case":"routine-collision","review":false,"facts":[["form","estimated_amount_eur",1800],["pdf","repair_amount_eur",1800],["form","incident_date","2026-03-02"],["pdf","estimate_date","2026-03-04"]]},
+    {"case":"missing-estimate","review":false,"facts":[["form","estimated_amount_eur",2900]]},
+    {"case":"large-gap","review":true,"facts":[["form","estimated_amount_eur",9000],["pdf","repair_amount_eur",2200]]},
+    {"case":"conflicting-event-dates","review":true,"facts":[["form","incident_date","2026-04-01"],["pdf","incident_date","2026-04-10"]]},
+    {"case":"same-identifier","review":false,"facts":[["form","vehicle_registration","DEV-B 330"],["pdf","vehicle_registration","dev b330"]]},
+    {"case":"reuse-only","review":false,"history":[[["image","image_hash","1234567812345678"]]],"facts":[["image","image_hash","1234567812345678"]]},
+    {"case":"second-request","review":true,"history":[[["form","vehicle_registration","DEV-C42"],["form","incident_date","2026-04-20"],["pdf","repair_amount_eur",2400,{"document_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]]],"facts":[["form","vehicle_registration","DEV C42"],["form","incident_date","2026-04-20"],["pdf","repair_amount_eur",2400,{"document_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]]},
+    {"case":"voice-disagreement","review":true,"facts":[["form","incident_description","The vehicle was parked and empty at impact."],["audio","transcript","I was driving this vehicle down the motorway at the moment of impact."]]},
+    {"case":"multilingual-agreement","review":false,"facts":[["form","incident_description","The left door was dented."],["audio","transcript","La portière gauche était enfoncée."]]},
+    {"case":"repair-vs-image","review":true,"facts":[["pdf","repair_items","Replace shattered windshield due to this loss."],["image","vehicle_damage","Complete windshield inspection after this loss and before repairs: windshield intact, no cracks."]]}
+  ],
+  "held_out": [
+    {"case":"formatted-currency","review":false,"facts":[["form","estimated_amount_eur","4 250,50 EUR"],["pdf","repair_amount_eur",4250.50]]},
+    {"case":"different-vehicle","review":true,"facts":[["pdf","vehicle_vin","2TEST234567890127"],["form","vehicle_vin","3TEST234567890127"]]},
+    {"case":"matching-body-part","review":false,"facts":[["form","vehicle_part","porte droite"],["image","vehicle_part","right_door"]]},
+    {"case":"conflicting-side","review":true,"facts":[["form","vehicle_part","puerta izquierda"],["image","vehicle_part","front_right_door"]]},
+    {"case":"below-absolute-cutoff","review":true,"facts":[["form","estimated_amount_eur",1550],["pdf","repair_amount_eur",200]]},
+    {"case":"unrelated-photo-reuse","review":false,"history":[[["form","vehicle_registration","VAL-33"],["image","image_hash","cdefcdefcdefcdef"]]],"facts":[["form","vehicle_registration","VAL-85"],["image","duplicate_image_match",{"hash":"cdefcdefcdefcdef","algorithm":"unspecified"}]]},
+    {"case":"different-loss-same-vehicle","review":false,"history":[[["form","vehicle_registration","VAL-77"],["form","incident_date","2026-02-01"]]],"facts":[["form","vehicle_registration","VAL 77"],["form","incident_date","2026-10-12"]]},
+    {"case":"frequent-claims","review":true,"history":[[["form","vehicle_registration","VAL-44"],["form","incident_date","2026-09-01"]],[["form","vehicle_registration","VAL-44"],["form","incident_date","2026-09-09"]],[["form","vehicle_registration","VAL-44"],["form","incident_date","2026-09-19"]]],"facts":[["form","vehicle_registration","VAL-44"],["form","incident_date","2026-09-28"]]},
+    {"case":"date-format","review":false,"facts":[["form","incident_date","18/11/2026"],["pdf","incident_date","2026-11-18"]]},
+    {"case":"visual-opposition","review":true,"facts":[["form","incident_description","Only the rear bumper was damaged; the front bumper was intact."],["image","vehicle_damage","Inspection of this loss before repair: the front bumper is crushed, rear bumper intact."]]},
+    {"case":"limited-photo","review":false,"facts":[["pdf","repair_items","Replacement of left rear door."],["image","vehicle_damage","Photograph of the front grille only. The rear doors are outside the frame."],["form","estimated_amount_eur",1900],["pdf","repair_amount_eur",1900]]},
+    {"case":"no-comparable-facts","review":false,"facts":[["form","policy_id","VAL-POL-88"]]}
+  ]
+}

@@ -11,10 +11,12 @@ from .http import BodyLimit, invalid_storage_value, request_log, storage_unavail
 from .intake import ensure_claim, router
 from .models import EvidenceStore
 from .policy.api import router as policy_router
+from .fraud.api import router as fraud_router
 
 app = FastAPI(title="ClaimShield AI", version="0.1.0")
 app.include_router(router)
 app.include_router(policy_router)
+app.include_router(fraud_router)
 app.add_middleware(BodyLimit)
 app.middleware("http")(request_log)
 app.add_exception_handler(RequestValidationError, validation_error)

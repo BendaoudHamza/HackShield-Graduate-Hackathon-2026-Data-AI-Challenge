@@ -1,8 +1,9 @@
 import os
+from datetime import datetime
 from functools import lru_cache
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import ForeignKey, Text, create_engine, select
+from sqlalchemy import BigInteger, DateTime, Index, text, ForeignKey, Text, create_engine, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
@@ -31,6 +32,8 @@ class Snapshot(Base):
     __tablename__ = "evidence_snapshots"
     claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"), primary_key=True)
     payload: Mapped[dict] = mapped_column(JSONB)
+    history_indexed: Mapped[bool] = mapped_column(server_default=text("false"))
+    publication_order: Mapped[int | None] = mapped_column(BigInteger, server_default=text("nextval('snapshot_publication_seq')"))
 
 
 class ContractChunk(Base):
@@ -70,3 +73,21 @@ class Policy(Base):
     schedule: Mapped[dict] = mapped_column(JSONB)
     source_name: Mapped[str]
     rule_digest: Mapped[str]
+
+
+class HistoryFact(Base):
+    __tablename__ = "fraud_history_facts"
+    __table_args__ = (Index("ix_fraud_history_lookup", "kind", "value"),)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("evidence_snapshots.claim_id"), primary_key=True)
+    evidence_id: Mapped[str] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(primary_key=True)
+    value: Mapped[str]
+
+
+class FraudAssessment(Base):
+    __tablename__ = "fraud_assessments"
+    claim_id: Mapped[str] = mapped_column(ForeignKey("evidence_snapshots.claim_id"), primary_key=True)
+    signature: Mapped[str]
+    assessed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    report: Mapped[dict] = mapped_column(JSONB)
+    graph: Mapped[dict] = mapped_column(JSONB)
