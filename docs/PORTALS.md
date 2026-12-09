@@ -50,3 +50,11 @@ Open **Review queue** from the investigator or administrator dashboard. Select a
 In **Analytics**, select **Detailed analytics** for routing, agent outcomes, cost coverage and a claim-specific filter. The review queue, claim detail and analytics pages share staff navigation on desktop and mobile. Customer sessions cannot access these pages or their staff API responses.
 
 This installation includes a synthetic demonstration claim and local accounts named demo_customer and demo_investigator. Their generated passwords are in the ignored .env.portal-demo file. The customer letter and investigator PDF report are separate downloads.
+
+## Hackathon judge access
+
+Run `make setup` from a fresh checkout with Python 3, Make and Docker Compose. Open **http://127.0.0.1:3001**, choose **Customer**, **Investigator** or **Administrator**, then select **Sign in**. The form prefills that demo account. The eye button reveals its generated password. The demo customer belongs to the demo investigator.
+
+This local demo has its own PostgreSQL volume, API on port 8001 and generated credentials in the ignored, owner-readable `.env.judges`. All visitors to the demo login can access its administrator account. Use synthetic claims only. The standard `make start` installation keeps its separate accounts. Repeat `make setup` to rebuild, or run `make demo-stop` to stop while retaining data.
+
+Customers can choose multiple files or use **Take a photo** on a camera-capable mobile browser. Desktop browsers may offer a file chooser. Selected photos receive local checks for exposure, resolution and detail before submission. A customer can remove and retake a photo or submit the original for review.

@@ -7,10 +7,10 @@ import {
   Download,
   FileText,
   Search,
-  UploadCloud,
 } from "lucide-react";
 import { EvidenceCard } from "@/components/evidence/evidence-card";
 import { EvidenceGraph } from "@/components/investigation/evidence-graph";
+import { SupportingFiles } from "./supporting-files";
 import { readDamage } from "@/lib/evidence";
 import {
   ActionForm,
@@ -111,31 +111,12 @@ export function Claims({
     </Panel>
   );
 }
-function Files({ required = false }: { required?: boolean }) {
-  return (
-    <Field name="Supporting documents">
-      <span className="cs-upload">
-        <UploadCloud size={23} />
-        <span>Vehicle photos, repair estimates or voice recordings</span>
-        <small>Up to 8 MB per file · 32 MB per submission</small>
-        <input
-          type="file"
-          name="files"
-          multiple
-          required={required}
-          accept=".pdf,.jpg,.jpeg,.png,.webp,.svg,.wav,.mp3,.ogg,.webm,.m4a,.txt"
-        />
-      </span>
-    </Field>
-  );
-}
 export function SubmitClaim({ onDone }: { onDone: (id: string) => void }) {
   return (
     <Panel title="Incident details">
       <ActionForm
         label="Submit claim"
         run={async (f) => {
-          if (!(f.get("files") as File)?.size) f.delete("files");
           if (!f.get("estimated_amount_eur")) f.delete("estimated_amount_eur");
           const r = await api<{ id: string }>("/claims", "POST", f);
           onDone(r.id);
@@ -182,7 +163,7 @@ export function SubmitClaim({ onDone }: { onDone: (id: string) => void }) {
         <Field name="What happened?">
           <textarea name="description" required maxLength={1500} rows={4} />
         </Field>
-        <Files />
+        <SupportingFiles />
       </ActionForm>
     </Panel>
   );
@@ -337,11 +318,12 @@ export function CaseDesk({
                   label="Send documents"
                   after={refresh}
                   run={(f) => {
+                    if (!f.has("files")) throw new Error("Choose a file or take a photo first.");
                     f.set("expected_version", String(c.version));
                     return api(root + "/documents", "POST", f);
                   }}
                 >
-                  <Files required />
+                  <SupportingFiles required />
                 </ActionForm>
               )}
             </Panel>

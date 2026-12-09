@@ -1,0 +1,8 @@
+services:
+  web:
+    environment: &demo
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?run make setup}
+      DEMO_INVESTIGATOR_PASSWORD: ${DEMO_INVESTIGATOR_PASSWORD:?run make setup}
+      DEMO_CUSTOMER_PASSWORD: ${DEMO_CUSTOMER_PASSWORD:?run make setup}
+  api:
+    environment: *demo

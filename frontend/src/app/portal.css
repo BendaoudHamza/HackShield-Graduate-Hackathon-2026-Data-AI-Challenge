@@ -1116,3 +1116,10 @@
     flex-wrap: wrap;
   }
 }
+
+.cs-photo-field > p, .cs-photo-field > small { color: var(--cs-sub); }
+.cs-photo-field .cs-two { margin: 12px 0 6px; }
+.cs-photo-field .cs-upload { min-width: 0; }
+.cs-file-review { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--cs-line); }
+.cs-file-review > div { min-width: 0; overflow-wrap: anywhere; }
+.cs-file-review small { display: block; margin-top: 3px; color: var(--cs-sub); }

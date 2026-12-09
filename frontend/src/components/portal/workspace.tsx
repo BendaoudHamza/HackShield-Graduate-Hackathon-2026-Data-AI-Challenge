@@ -75,7 +75,11 @@ const nav: Record<Role, [string, LucideIcon][]> = {
   ],
 };
 const pct = (n: number | null) => (n == null ? "—" : Math.round(n * 100) + "%");
-function Login({ done }: { done: () => void }) {
+type DemoAccount = { role: string; username: string; password: string };
+function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
+  const [role, setRole] = useState(demos[0]?.role || "");
+  const [identifier, setIdentifier] = useState(demos[0]?.username || "");
+  const [password, setPassword] = useState(demos[0]?.password || "");
   const [show, setShow] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -122,9 +126,24 @@ function Login({ done }: { done: () => void }) {
           <h2>Welcome back.</h2>
           <p>Sign in to your ClaimShield workspace.</p>
           <form className="cs-form" onSubmit={submit}>
+            {demos.length > 0 && (
+              <Field name="Hackathon demo access">
+                <select value={role} onChange={e => {
+                  const account = demos.find(d => d.role === e.target.value);
+                  setRole(e.target.value);
+                  setIdentifier(account?.username || "");
+                  setPassword(account?.password || "");
+                  setError("");
+                }}>
+                  {demos.map(d => <option key={d.role} value={d.role}>{d.role === "admin" ? "Administrator" : d.role === "investigator" ? "Investigator" : "Customer"}</option>)}
+                  <option value="">My own account</option>
+                </select>
+              </Field>
+            )}
             <Field name="Username or email">
               <input
                 name="identifier"
+                value={identifier} onChange={e => setIdentifier(e.target.value)}
                 autoComplete="username"
                 required
                 autoFocus
@@ -135,6 +154,7 @@ function Login({ done }: { done: () => void }) {
               <span className="cs-pass">
                 <input
                   name="password"
+                  value={password} onChange={e => setPassword(e.target.value)}
                   type={show ? "text" : "password"}
                   required
                   autoComplete="current-password"
@@ -545,7 +565,7 @@ function currentView() {
     return "Overview";
   }
 }
-export function Workspace() {
+export function Workspace({ demos = [] }: { demos?: DemoAccount[] }) {
   const view = useSyncExternalStore(
     subscribeToView,
     currentView,
@@ -599,7 +619,7 @@ export function Workspace() {
     );
   if (!d)
     return (
-      <Login
+      <Login demos={demos}
         done={() => {
           go("Overview");
           void refresh();
