@@ -2,7 +2,7 @@
   "claim_id": "PHO-001",
   "source": "data/demo-photo-claims/claims.json",
   "source_format": "B",
-  "generated_at": "2026-12-09T21:33:52+00:00",
+  "generated_at": "2026-12-09T22:57:58+00:00",
   "intake": {
     "status": "ok",
     "warnings": []
@@ -11,67 +11,67 @@
     {
       "name": "intake",
       "status": "ok",
-      "duration_ms": 0.88,
+      "duration_ms": 3.94,
       "detail": ""
     },
     {
       "name": "agent:form",
       "status": "ok",
-      "duration_ms": 0.78,
+      "duration_ms": 2.05,
       "detail": "4 form evidences"
     },
     {
       "name": "agent:document",
       "status": "ok",
-      "duration_ms": 0.3,
+      "duration_ms": 0.48,
       "detail": "PHO-001-estimate.txt: 4 fields extracted"
     },
     {
       "name": "agent:image",
       "status": "ok",
-      "duration_ms": 2893.49,
+      "duration_ms": 3213.11,
       "detail": "1/1 images analyzed (yolo11s)"
     },
     {
       "name": "agent:policy",
       "status": "ok",
-      "duration_ms": 0.06,
+      "duration_ms": 0.05,
       "detail": "policy POL-PHO-001"
     },
     {
       "name": "contract",
       "status": "ok",
-      "duration_ms": 0.82,
+      "duration_ms": 0.66,
       "detail": ""
     },
     {
       "name": "evidence_store",
       "status": "ok",
-      "duration_ms": 6.29,
+      "duration_ms": 7.37,
       "detail": ""
     },
     {
       "name": "consistency",
       "status": "ok",
-      "duration_ms": 0.07,
+      "duration_ms": 0.12,
       "detail": ""
     },
     {
       "name": "fraud",
       "status": "ok",
-      "duration_ms": 0.06,
+      "duration_ms": 0.07,
       "detail": ""
     },
     {
       "name": "store_validation",
       "status": "ok",
-      "duration_ms": 0.81,
+      "duration_ms": 0.8,
       "detail": ""
     },
     {
       "name": "arbiter",
       "status": "ok",
-      "duration_ms": 0.09,
+      "duration_ms": 0.15,
       "detail": ""
     },
     {
@@ -83,7 +83,7 @@
     {
       "name": "outputs",
       "status": "ok",
-      "duration_ms": 24.76,
+      "duration_ms": 35.11,
       "detail": ""
     }
   ],
@@ -92,7 +92,7 @@
       "agent": "form",
       "status": "ok",
       "detail": "4 form evidences",
-      "duration_ms": 0.77,
+      "duration_ms": 2.03,
       "errors": [],
       "metrics": {}
     },
@@ -100,7 +100,7 @@
       "agent": "document",
       "status": "ok",
       "detail": "PHO-001-estimate.txt: 4 fields extracted",
-      "duration_ms": 0.3,
+      "duration_ms": 0.47,
       "errors": [],
       "metrics": {}
     },
@@ -108,22 +108,22 @@
       "agent": "image",
       "status": "ok",
       "detail": "1/1 images analyzed (yolo11s)",
-      "duration_ms": 2893.47,
+      "duration_ms": 3213.09,
       "errors": [],
       "metrics": {
         "model_preloaded": false,
-        "model_load_ms": 2745.1,
+        "model_load_ms": 3073.1,
         "inference_ms": {
-          "02012020_082354image536102.jpg": 148.1
+          "02012020_082354image536102.jpg": 139.7
         },
-        "inference_ms_total": 148.1
+        "inference_ms_total": 139.7
       }
     },
     {
       "agent": "policy",
       "status": "ok",
       "detail": "policy POL-PHO-001",
-      "duration_ms": 0.05,
+      "duration_ms": 0.04,
       "errors": [],
       "metrics": {}
     }
@@ -154,14 +154,14 @@
     "detail": "1/1 images analyzed (yolo11s)",
     "timing": {
       "model_preloaded": false,
-      "model_load_ms": 2745.1,
+      "model_load_ms": 3073.1,
       "inference_ms": {
-        "02012020_082354image536102.jpg": 148.1
+        "02012020_082354image536102.jpg": 139.7
       },
-      "inference_ms_total": 148.1,
+      "inference_ms_total": 139.7,
       "process_model_load": {
-        "load_ms": 1519.4,
-        "warmup_ms": 1225.5
+        "load_ms": 1727.4,
+        "warmup_ms": 1345.4
       }
     },
     "annotated_images": [
@@ -169,5 +169,5 @@
     ]
   },
   "evidence_count": 17,
-  "total_duration_ms": 2929.5
+  "total_duration_ms": 3265.2
 }

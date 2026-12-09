@@ -2,7 +2,7 @@
   "claim_id": "CLM-SYN-001",
   "source": "data/synthetic-dataset/claims.json",
   "source_format": "B",
-  "generated_at": "2026-12-09T18:41:57+00:00",
+  "generated_at": "2026-12-09T22:57:54+00:00",
   "intake": {
     "status": "ok",
     "warnings": []
@@ -11,26 +11,26 @@
     {
       "name": "intake",
       "status": "ok",
-      "duration_ms": 1.62,
+      "duration_ms": 3.55,
       "detail": ""
     },
     {
       "name": "agent:form",
       "status": "ok",
-      "duration_ms": 0.88,
+      "duration_ms": 1.59,
       "detail": "4 form evidences"
     },
     {
       "name": "agent:document",
       "status": "ok",
-      "duration_ms": 2.3,
+      "duration_ms": 0.52,
       "detail": "repair-estimate.txt: 4 fields extracted"
     },
     {
       "name": "agent:image",
       "status": "ok",
-      "duration_ms": 0.36,
-      "detail": "1/1 images analyzed; vision model unavailable, using fallback; yolo_damage_detector: model file not found: damage_yolo11s.pt"
+      "duration_ms": 0.33,
+      "detail": "1/1 images analyzed (svg_text_metadata)"
     },
     {
       "name": "agent:policy",
@@ -41,19 +41,19 @@
     {
       "name": "contract",
       "status": "ok",
-      "duration_ms": 0.49,
+      "duration_ms": 0.78,
       "detail": ""
     },
     {
       "name": "evidence_store",
       "status": "ok",
-      "duration_ms": 5.02,
+      "duration_ms": 5.58,
       "detail": ""
     },
     {
       "name": "consistency",
       "status": "ok",
-      "duration_ms": 0.11,
+      "duration_ms": 0.06,
       "detail": ""
     },
     {
@@ -65,25 +65,25 @@
     {
       "name": "store_validation",
       "status": "ok",
-      "duration_ms": 0.58,
+      "duration_ms": 0.76,
       "detail": ""
     },
     {
       "name": "arbiter",
       "status": "ok",
-      "duration_ms": 0.08,
+      "duration_ms": 0.48,
       "detail": ""
     },
     {
       "name": "validator",
       "status": "ok",
-      "duration_ms": 0.03,
+      "duration_ms": 0.23,
       "detail": ""
     },
     {
       "name": "outputs",
       "status": "ok",
-      "duration_ms": 2.21,
+      "duration_ms": 2.08,
       "detail": ""
     }
   ],
@@ -92,29 +92,33 @@
       "agent": "form",
       "status": "ok",
       "detail": "4 form evidences",
-      "duration_ms": 0.87,
-      "errors": []
+      "duration_ms": 1.57,
+      "errors": [],
+      "metrics": {}
     },
     {
       "agent": "document",
       "status": "ok",
       "detail": "repair-estimate.txt: 4 fields extracted",
-      "duration_ms": 2.29,
-      "errors": []
+      "duration_ms": 0.51,
+      "errors": [],
+      "metrics": {}
     },
     {
       "agent": "image",
       "status": "ok",
-      "detail": "1/1 images analyzed; vision model unavailable, using fallback; yolo_damage_detector: model file not found: damage_yolo11s.pt",
-      "duration_ms": 0.35,
-      "errors": []
+      "detail": "1/1 images analyzed (svg_text_metadata)",
+      "duration_ms": 0.32,
+      "errors": [],
+      "metrics": {}
     },
     {
       "agent": "policy",
       "status": "ok",
       "detail": "policy POL-SYN-AUTO-001",
       "duration_ms": 0.02,
-      "errors": []
+      "errors": [],
+      "metrics": {}
     }
   ],
   "errors": [],
@@ -132,14 +136,18 @@
     ]
   },
   "vision": {
-    "model_file_present": false,
+    "model_file_present": true,
+    "device": "cpu",
     "methods_used": [
       "svg_text_metadata"
     ],
     "vision_model_used": false,
+    "vision_model_unavailable": false,
     "fallback_used": true,
-    "detail": "1/1 images analyzed; vision model unavailable, using fallback; yolo_damage_detector: model file not found: damage_yolo11s.pt"
+    "detail": "1/1 images analyzed (svg_text_metadata)",
+    "timing": {},
+    "annotated_images": []
   },
   "evidence_count": 17,
-  "total_duration_ms": 14.55
+  "total_duration_ms": 17.01
 }

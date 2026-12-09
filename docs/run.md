@@ -6,6 +6,9 @@ another Python that lacks the dependencies, and fails with `ModuleNotFoundError:
 
 ## Install (once)
 
+Python 3.11 is required (tested with 3.11.9). If `python --version` shows another version, use
+`py -3.11 -m venv .venv` (Windows) or `python3.11 -m venv .venv` (macOS/Linux) instead.
+
 ```bash
 python -m venv .venv
 # Windows

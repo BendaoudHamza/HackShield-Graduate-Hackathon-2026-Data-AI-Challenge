@@ -16,8 +16,12 @@ YOLO11s damage detector fine-tuned on VehiDE.
 
 ## Quick start
 
-Requires Python 3.11. Everything below runs from a fresh clone, without VehiDE. VehiDE is only
-needed to retrain the detector and to run the three photo claims (`PHO-*`).
+Requires **Python 3.11** (tested with 3.11.9). Check `python --version` first: if your default
+`python` is another version, create the venv with the 3.11 interpreter instead (Windows:
+`py -3.11 -m venv .venv`; macOS/Linux: `python3.11 -m venv .venv`). Everything below runs from a
+fresh clone, without VehiDE. VehiDE is only needed to retrain the detector and to run the three
+photo claims (`PHO-*`). The install downloads about 1.4 GB (CPU PyTorch included) and took 4.5
+minutes on our test machine.
 
 **Windows (PowerShell)**
 
@@ -53,6 +57,11 @@ Notes:
 
 - **Use the venv's Python.** A plain `streamlit run …` may use another Python and fail with
   `No module named 'rank_bm25'`. More commands are in [docs/run.md](docs/run.md).
+- **The demo listens on localhost only and sends no usage statistics**
+  ([.streamlit/config.toml](.streamlit/config.toml)).
+- **Re-running changes some committed files.** `run-all` and `evaluate` rewrite `results/`; only
+  timestamps and latencies change.
+- **Two tests skip without VehiDE.** They need the photo files.
 - **CPU-only torch is enough.** The detector runs on CPU unless `VERICLAIM_DEVICE` is set. A GPU is
   only needed for training: [docs/install-gpu.md](docs/install-gpu.md).
 - **One claim from a format-B dataset:**

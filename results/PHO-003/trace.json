@@ -2,7 +2,7 @@
   "claim_id": "PHO-003",
   "source": "data/demo-photo-claims/claims.json",
   "source_format": "B",
-  "generated_at": "2026-12-09T21:33:57+00:00",
+  "generated_at": "2026-12-09T22:58:03+00:00",
   "intake": {
     "status": "degraded",
     "warnings": [
@@ -13,19 +13,19 @@
     {
       "name": "intake",
       "status": "degraded",
-      "duration_ms": 1.27,
+      "duration_ms": 1.61,
       "detail": "attachment missing: attachments/PHO-003-photo-not-provided.jpg"
     },
     {
       "name": "agent:form",
       "status": "ok",
-      "duration_ms": 0.89,
+      "duration_ms": 0.83,
       "detail": "4 form evidences"
     },
     {
       "name": "agent:document",
       "status": "ok",
-      "duration_ms": 0.43,
+      "duration_ms": 0.44,
       "detail": "PHO-003-estimate.txt: 4 fields extracted"
     },
     {
@@ -43,19 +43,19 @@
     {
       "name": "contract",
       "status": "ok",
-      "duration_ms": 0.33,
+      "duration_ms": 0.29,
       "detail": ""
     },
     {
       "name": "evidence_store",
       "status": "ok",
-      "duration_ms": 4.9,
+      "duration_ms": 5.78,
       "detail": ""
     },
     {
       "name": "consistency",
       "status": "ok",
-      "duration_ms": 0.05,
+      "duration_ms": 0.06,
       "detail": ""
     },
     {
@@ -67,25 +67,25 @@
     {
       "name": "store_validation",
       "status": "ok",
-      "duration_ms": 0.54,
+      "duration_ms": 1.09,
       "detail": ""
     },
     {
       "name": "arbiter",
       "status": "ok",
-      "duration_ms": 0.06,
+      "duration_ms": 0.19,
       "detail": ""
     },
     {
       "name": "validator",
       "status": "ok",
-      "duration_ms": 0.02,
+      "duration_ms": 0.05,
       "detail": ""
     },
     {
       "name": "outputs",
       "status": "ok",
-      "duration_ms": 1.59,
+      "duration_ms": 1.74,
       "detail": ""
     }
   ],
@@ -94,7 +94,7 @@
       "agent": "form",
       "status": "ok",
       "detail": "4 form evidences",
-      "duration_ms": 0.87,
+      "duration_ms": 0.82,
       "errors": [],
       "metrics": {}
     },
@@ -110,7 +110,7 @@
       "agent": "image",
       "status": "failed",
       "detail": "0/1 images analyzed (none)",
-      "duration_ms": 0.02,
+      "duration_ms": 0.01,
       "errors": [
         {
           "state": "invalid_input",
@@ -161,5 +161,5 @@
     "annotated_images": []
   },
   "evidence_count": 16,
-  "total_duration_ms": 10.96
+  "total_duration_ms": 13.1
 }

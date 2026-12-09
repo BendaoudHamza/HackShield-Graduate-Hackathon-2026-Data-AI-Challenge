@@ -1,6 +1,6 @@
 # VeriClaim evaluation
 
-Generated 2026-12-09T21:10:41+00:00 · hidden v1 seed 2026, hidden v2 seed 2027 · perturbation seed 2026 · protocol: docs/eval-protocol.md
+Generated 2026-12-09T22:58:06+00:00 · hidden v1 seed 2026, hidden v2 seed 2027 · perturbation seed 2026 · protocol: docs/eval-protocol.md
 
 The dev set (4 synthetic cases + sample claim) was used to build the rules. Hidden splits are generated from scenario templates; labels come from templates based on the same contract the rules implement (circularity risk, see the protocol).
 
@@ -174,8 +174,8 @@ Bases: 4 dev + 10 seeded claims from data/hidden-eval.
 
 | Metric | Value |
 |---|---|
-| Latency per claim, mean / p95 | 5.67 / 8.72 ms |
-| CPU time per claim (total CPU / claims) | 5.82 ms (0.844 s for 145 claims) |
+| Latency per claim, mean / p95 | 6.51 / 9.41 ms |
+| CPU time per claim (total CPU / claims) | 7.11 ms (1.031 s for 145 claims) |
 | API cost per claim | 0 EUR (local only) |
 | Schema errors | 0 |
 | Citation regenerations / forced reviews | 0 / 0 |
@@ -192,18 +192,18 @@ Bases: 4 dev + 10 seeded claims from data/hidden-eval.
 
 | Step | Mean ms | p95 ms |
 |---|---|---|
-| outputs | 1.647 | 2.43 |
-| intake | 1.412 | 2.18 |
-| evidence_store | 0.662 | 0.85 |
-| store_validation | 0.573 | 0.85 |
-| agent:image | 0.287 | 0.52 |
-| agent:document | 0.225 | 0.4 |
-| agent:form | 0.136 | 0.24 |
-| arbiter | 0.064 | 0.1 |
-| consistency | 0.046 | 0.07 |
+| outputs | 1.961 | 2.99 |
+| intake | 1.866 | 2.94 |
+| evidence_store | 0.698 | 0.93 |
+| store_validation | 0.586 | 0.81 |
+| agent:image | 0.302 | 0.58 |
+| agent:document | 0.219 | 0.37 |
+| agent:form | 0.135 | 0.21 |
+| arbiter | 0.073 | 0.14 |
+| consistency | 0.049 | 0.07 |
 | fraud | 0.036 | 0.05 |
-| agent:policy | 0.022 | 0.03 |
-| validator | 0.015 | 0.02 |
+| agent:policy | 0.024 | 0.03 |
+| validator | 0.016 | 0.02 |
 | contract | 0.0 | 0.0 |
 
 ![Latency per step](figures/latency_per_step.png)
