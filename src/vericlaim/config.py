@@ -26,7 +26,7 @@ class Settings:
 
 def get_settings() -> Settings:
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("LLM_API_KEY") or ""
-    model = os.getenv("GEMINI_MODEL") or os.getenv("LLM_MODEL") or "gemini-2.5-flash"
+    model = os.getenv("GEMINI_MODEL") or os.getenv("LLM_MODEL") or "gemini-3.5-flash-lite"
     return Settings(
         gemini_api_key=api_key.strip(),
         gemini_model=model.strip(),

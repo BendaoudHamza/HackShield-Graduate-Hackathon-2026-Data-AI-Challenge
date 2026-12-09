@@ -279,12 +279,25 @@ def _extract_raster_image_with_gemini(image_path: Path, settings: Settings) -> E
 
     from google import genai
     from google.genai import types
+    from pydantic import BaseModel, Field
 
-    client = genai.Client(api_key=settings.gemini_api_key, http_options=types.HttpOptions(timeout=15000))
+    class _VisionEstimate(BaseModel):
+        zone: str
+        severity: str
+        summary: str = ""
+        confidence: float = Field(ge=0.0, le=1.0)
+
+    client = genai.Client(api_key=settings.gemini_api_key, http_options=types.HttpOptions(timeout=20000))
     mime = {".png": "image/png", ".webp": "image/webp"}.get(image_path.suffix.lower(), "image/jpeg")
     prompt = (
-        "Analyse cette photo de sinistre automobile. Reponds uniquement en JSON avec les cles: "
-        '{"zone": string, "severity": "none"|"minor"|"moderate"|"severe", "summary": string, "confidence": float 0..1}.'
+        "Analyse cette photo de sinistre automobile et retourne UN SEUL objet JSON (pas une liste) avec les cles: "
+        '{"zone": string, "severity": "none"|"minor"|"moderate"|"severe", "summary": string, "confidence": float 0..1}. '
+        "Si plusieurs dommages sont visibles, indique la zone principale et la gravite maximale. "
+        "Pour 'zone', indique la piece et position parmi: front, rear, left, right + "
+        "bumper, door, fender, hood, windshield, wheel, trunk, headlight, mirror, grille "
+        "(ex: 'front left bumper', 'rear right door'). "
+        "Pour 'severity': 'none' si intact, 'minor' pour rayure legere, 'moderate' pour bosse/enfoncement/phare casse, "
+        "'severe' pour dechirure/trou/piece manquante/vitre brisee/choc majeur."
     )
     response = client.models.generate_content(
         model=settings.gemini_model,
@@ -292,18 +305,32 @@ def _extract_raster_image_with_gemini(image_path: Path, settings: Settings) -> E
             types.Part.from_bytes(data=image_path.read_bytes(), mime_type=mime),
             prompt,
         ],
-        config=types.GenerateContentConfig(response_mime_type="application/json"),
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=_VisionEstimate,
+        ),
     )
     parsed = json.loads(response.text or "{}")
+    if isinstance(parsed, list):
+        rank = {"none": 0, "minor": 1, "moderate": 2, "severe": 3}
+        objs = [item for item in parsed if isinstance(item, dict)]
+        if not objs:
+            raise ValueError("Reponse vision JSON vide.")
+        parsed = max(objs, key=lambda o: (rank.get(str(o.get("severity", "")).lower(), 0), float(o.get("confidence", 0.0))))
+    severity = str(parsed.get("severity", "unknown")).lower()
+    if severity not in {"none", "minor", "moderate", "severe"}:
+        severity = "unknown"
+    zone = zone_label(str(parsed.get("zone", "")))
+    confidence = max(0.0, min(1.0, float(parsed.get("confidence", 0.5))))
     return EvidenceItem(
         evidence_id=f"ev-image-{stem_slug}",
         source_type="image",
         source_ref=image_path.name,
-        claim=f"Dommage {parsed['severity']} dans la zone {zone_label(parsed['zone'])}.",
-        confidence=parsed["confidence"],
+        claim=f"Dommage {severity} dans la zone {zone}.",
+        confidence=confidence,
         attributes={
-            "zone": zone_label(parsed["zone"]),
-            "severity": parsed["severity"],
+            "zone": zone,
+            "severity": severity,
         },
     )
 

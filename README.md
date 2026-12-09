@@ -46,7 +46,7 @@ Ouvrir [le tableau de bord](http://localhost:5173) et activer le mode hors ligne
 
 ## Données et résultats
 
-Les quatre dossiers étiquetés, la police Markdown et les SVG proviennent du kit HackShield. Les tests ajoutent des variations ciblées et un PDF texte généré en mémoire. VehiDE est une piste pour une future évaluation sur photos. Les données VehiDE ne participent pas aux chiffres publiés.
+Les quatre dossiers étiquetés, la police Markdown et les SVG proviennent du kit HackShield. Les tests ajoutent 18 cas limites étendus et un PDF texte généré en mémoire. Une évaluation séparée sur photos réelles **VehiDE** (`scripts/evaluate_vehide.py`, 28 photos stratifiées du split de validation `0Val_via_annos.json`, `gemini-3.5-flash-lite`) est publiée dans [results/vehide-benchmark.md](results/vehide-benchmark.md) : **100,0 %** de détection de dommage, **96,4 %** d'extraction de zone structurée, **67,9 %** d'exactitude gravité 3 classes (**85,7 %** à ±1 niveau), **0** erreur API/schéma et **3/3** dossiers end-to-end live avec **100 %** de citations valides. Les images VehiDE restent locales (`data/vehide/` est exclu de Git).
 
 Les quatre décisions et les quatre routages attendus sont reproduits hors ligne. Deux dossiers nécessitent une revue. Le rapport chiffré donne la latence de cette exécution, les citations et la matrice de confusion. [Résultats](results/evaluation-report.md) · [Mesures JSON](results/evaluation-metrics.json) · [Architecture et limites](ARCHITECTURE.md)
 
