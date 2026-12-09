@@ -36,11 +36,49 @@ def test_photo_deleted(make_case):
     assert res.decision.route == "human_review" and "C-03" in _clauses(res)
 
 
+def _shift_quote_date(files, new_date):
+    q = files / "repair-estimate.txt"
+    q.write_text(q.read_text(encoding="utf-8").replace("2026-11-18", new_date), encoding="utf-8")
+
+
 def test_incident_date_outside_policy(make_case):
-    res = make_case("CLM-SYN-001", lambda c, f: c["incident"].update(date="2025-11-17"))
+    """Form date and quote date agree, both before the policy started: a plain R1 refusal."""
+    def mutate(c, f):
+        c["incident"].update(date="2025-11-17")
+        _shift_quote_date(f, "2025-11-18")
+
+    res = make_case("CLM-SYN-001", mutate)
     _ok(res)
     assert (res.decision.decision, res.decision.route) == ("not_covered", "automatic")
     assert "C-01" in _clauses(res)
+
+
+def test_form_date_tampered_outside_policy_goes_to_fraud_review(make_case):
+    """Only the form date moves outside the policy; the quote still says 2026-11-18. The date that would decide R1
+    is contradicted by a document, so the file goes to fraud review under C-04, not to a refusal (D-16)."""
+    res = make_case("CLM-SYN-001", lambda c, f: c["incident"].update(date="2025-11-17"))
+    _ok(res)
+    assert (res.decision.decision, res.decision.route) == ("undetermined", "fraud_review")
+    assert {"C-04", "C-01"} <= _clauses(res)
+    assert "R1a_date_conflict" in {r.rule_id for r in res.decision.reasons}
+    conflict = next(r for r in res.decision.reasons if r.rule_id == "R1a_date_conflict")
+    assert {"ev-quote-date", "ev-form-incident-date"} <= set(conflict.evidence_ids)
+
+
+def test_form_date_tampered_after_policy_end_goes_to_fraud_review(make_case):
+    """Same tampering the other way: the form date moves after the policy end, before which the quote is dated."""
+    res = make_case("CLM-SYN-001", lambda c, f: c["incident"].update(date="2027-01-15"))
+    _ok(res)
+    assert res.decision.route == "fraud_review"
+    assert "quote_predates_incident" in {s.signal_id for s in res.store.fraud.signal_details}
+
+
+def test_quote_long_after_incident_inside_policy_is_a_signal(make_case):
+    """Inside the policy period, a quote dated months after the incident is a fraud signal, not a gate."""
+    res = make_case("CLM-SYN-001", lambda c, f: c["incident"].update(date="2026-03-01"))
+    _ok(res)
+    assert "quote_long_after_incident" in {s.signal_id for s in res.store.fraud.signal_details}
+    assert res.decision.route != "automatic"
 
 
 def test_incident_date_after_quote_triggers_fraud_review(make_case):

@@ -9,11 +9,11 @@ taken from the contract evidence retrieved for that need - never hardcoded.
 from __future__ import annotations
 
 from vericlaim.models import Decision, Evidence, EvidenceStore, Reason
-from vericlaim.policy_logic import clause_for, coverage_status, damage_images, quote_amounts
+from vericlaim.policy_logic import clause_for, coverage_status, damage_images, date_conflicts, quote_amounts
 
 PIPELINE_VERSION = "0.1.0"
 LOW_CONFIDENCE = 0.6
-RULE_CERTAINTY = {"R0": 0.5, "R1": 1.0, "R2": 1.0, "R3": 0.9, "R4": 0.85, "R5": 0.8, "R6": 1.0}
+RULE_CERTAINTY = {"R0": 0.5, "R1a": 0.85, "R1": 1.0, "R2": 1.0, "R3": 0.9, "R4": 0.85, "R5": 0.8, "R6": 1.0}
 
 
 def _cid(ev: Evidence | None) -> list[str]:
@@ -76,6 +76,27 @@ def arbitrate(store: EvidenceStore) -> Decision:
                        "indisponible) ; il est transmis a un gestionnaire.")
 
     cov = coverage_status(store)
+
+    # R1a - the declared date puts the claim outside the policy period, but a dated document contradicts that date:
+    # R1 cannot be applied on a contradicted date, so the file goes to fraud review (C-04), not to a refusal (D-16).
+    # Exclusions (R2) do not depend on the date and stay first among the cover rules.
+    conflicts = date_conflicts(store)
+    if cov.status == "outside_period" and conflicts and fraud_clause is not None:
+        for iss in conflicts:
+            b.reason("R1a_date_conflict", iss.description, iss.evidence_ids, _cid(fraud_clause))
+        b.reason("R1a_period", f"The declared {cov.detail}, but that date is contradicted by the documents, so the "
+                 "policy-period condition cannot be decided on it.", cov.evidence_ids + _eid(cov.clause),
+                 _cid(cov.clause))
+        for s in fa.signal_details:
+            b.reason("R1a_signal", f"{s.description} (signal '{s.signal_id}', contribution {s.contribution:.2f}).",
+                     s.evidence_ids, _cid(fraud_clause))
+        return b.build("R1a", "undetermined", "fraud_review",
+                       "The declared incident date is contradicted by the documents and would place the claim outside "
+                       "the policy period. The file is sent to fraud review; this is a review signal, not a finding "
+                       "of fraud.",
+                       "La date declaree du sinistre est contredite par les pieces et placerait le sinistre hors de la "
+                       "periode de garantie. Le dossier est transmis en revue fraude ; il s'agit d'un signal de "
+                       "controle, pas d'une conclusion de fraude.")
 
     # R1 / R2 - outside cover (decided before any fraud consideration)
     if cov.status in ("outside_period", "excluded", "not_in_coverage") and cov.clause is not None:

@@ -122,7 +122,8 @@ Applied in order; the first rule that fires decides.
 | # | Condition | Outcome | Must cite |
 |---|---|---|---|
 | R0 | Claim form invalid, or policy not found | undetermined / human_review + error state | - |
-| R1 | Incident date outside policy effective dates | not_covered / automatic | C-01 |
+| R1a | Incident date outside policy effective dates **and** contradicted by a dated document (quote dated before the declared date, or more than 90 days after it; photo capture date, D-16) | undetermined / fraud_review | C-04, C-01 |
+| R1 | Incident date outside policy effective dates (not contradicted) | not_covered / automatic | C-01 |
 | R2 | Incident type excluded (mechanical failure without collision) or not in policy coverage | not_covered / automatic; signals on documents unrelated to the declared loss are ignored | C-02 |
 | R3 | Material contradiction, or fraud score >= high threshold | undetermined / fraud_review (never an accusation) | C-01, C-04 |
 | R4 | Description present but no evidence supporting the damage (no relevant quote and no photo showing damage) | undetermined / human_review, fraud_risk = unknown | C-03 |

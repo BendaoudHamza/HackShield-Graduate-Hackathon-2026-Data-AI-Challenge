@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 from vericlaim.contract.index import ContractIndex, text_hash
 from vericlaim.models import CLAUSE_ID_PATTERN, EVIDENCE_ID_PATTERN, Decision, EvidenceStore
-from vericlaim.policy_logic import coverage_status, damage_images, quote_amounts, relevant_quotes
+from vericlaim.policy_logic import coverage_status, damage_images, date_conflicts, quote_amounts, relevant_quotes
 
 ID_IN_TEXT = re.compile(r"\b(ev-[a-z0-9-]+[a-z0-9]|C-\d{2})\b")
 
@@ -110,8 +110,11 @@ def validate_decision(decision: Decision, store: EvidenceStore, index: ContractI
                     and cov.clause.attributes.get("clause_id") in cited,
                     "exclusion decision does not cite an exclusion clause that applies")
     if decision.route == "fraud_review":
-        r.check("L3", store.fraud.score >= store.fraud.thresholds.get("high", 0.5),
-                "fraud review without a fraud score above the review threshold")
+        conflict_ids = {i for iss in date_conflicts(store) for i in iss.evidence_ids}
+        date_gate = "R1a_date_conflict" in rules and bool(conflict_ids) and conflict_ids <= cited \
+            and cov.status == "outside_period"
+        r.check("L3", date_gate or store.fraud.score >= store.fraud.thresholds.get("high", 0.5),
+                "fraud review without a fraud score above the review threshold or a cited date contradiction")
         sig_ids = {i for s in store.fraud.signal_details for i in s.evidence_ids}
         r.check("L3", bool(sig_ids) and sig_ids <= cited, "fraud review does not cite the signals' evidence")
     if "R4_missing_evidence" in rules:

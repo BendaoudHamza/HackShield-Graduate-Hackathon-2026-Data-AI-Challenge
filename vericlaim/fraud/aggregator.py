@@ -18,6 +18,7 @@ AGENT = f"fraud_aggregator@{AGENT_VERSION}"
 
 WEIGHTS = {
     "quote_predates_incident": 0.60,
+    "quote_long_after_incident": 0.40,
     "amount_inflation": 0.60,
     "quote_photo_zone_mismatch": 0.50,
     "severity_overstatement": 0.20,
@@ -27,6 +28,11 @@ WEIGHTS = {
     "duplicate_document": 0.40,
 }
 THRESHOLDS = {"medium": 0.25, "high": 0.50}
+TEMPORAL_SIGNALS = {  # consistency issue code -> signal
+    "quote-before-incident": "quote_predates_incident",
+    "quote-long-after-incident": "quote_long_after_incident",
+    "late-reporting": "late_reporting",
+}
 AMOUNT_RATIO_START, AMOUNT_RATIO_FULL = 1.10, 2.00
 EARLY_POLICY_DAYS = 30
 
@@ -56,16 +62,15 @@ def run_fraud(store: EvidenceStore, history_hashes: dict[str, str] | None = None
                                        contribution=round(w * strength, 4), evidence_ids=ids, clause_ids=clause_ids))
 
     for iss in store.consistency.issue_details:
-        if iss.kind == "temporal" and iss.materiality == "material":
-            add("quote_predates_incident", 1.0, iss.description, iss.evidence_ids)
+        code = iss.issue_id.split("-", 2)[-1]  # iss-NN-<code>, see audit/consistency.py
+        if code in TEMPORAL_SIGNALS:
+            add(TEMPORAL_SIGNALS[code], 1.0, iss.description, iss.evidence_ids)
         elif iss.kind == "zone" and iss.materiality == "material":
             add("quote_photo_zone_mismatch", 1.0, iss.description, iss.evidence_ids)
         elif iss.kind == "zone":
             add("description_zone_mismatch", 1.0, iss.description, iss.evidence_ids)
         elif iss.kind == "severity":
             add("severity_overstatement", 1.0, iss.description, iss.evidence_ids)
-        elif iss.kind == "temporal":  # minor temporal issue = late reporting
-            add("late_reporting", 1.0, iss.description, iss.evidence_ids)
 
     # Amount inflation uses the ratio itself (graded), on relevant quotes only.
     est = store.get("ev-form-estimated-amount")

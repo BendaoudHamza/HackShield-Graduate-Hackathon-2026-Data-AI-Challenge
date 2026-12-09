@@ -426,7 +426,7 @@
     ],
     "issue_details": [
       {
-        "issue_id": "iss-01-temporal",
+        "issue_id": "iss-01-quote-before-incident",
         "kind": "temporal",
         "materiality": "material",
         "description": "The repair quote is dated 2026-11-18, 7 day(s) before the declared incident (2026-11-25).",
@@ -482,7 +482,7 @@
       "error_state": null,
       "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
       "attachment_id": "att-1",
-      "duration_ms": 0.9,
+      "duration_ms": 0.69,
       "retries": 0
     },
     {
@@ -491,7 +491,7 @@
       "error_state": null,
       "message": "repair-estimate.txt: repair_quote read via text_parse",
       "attachment_id": "att-2",
-      "duration_ms": 1.04,
+      "duration_ms": 0.47,
       "retries": 0
     },
     {
@@ -509,7 +509,7 @@
       "error_state": null,
       "message": "inconsistent, 3 issue(s)",
       "attachment_id": null,
-      "duration_ms": 0.1,
+      "duration_ms": 0.12,
       "retries": 0
     },
     {
@@ -518,7 +518,7 @@
       "error_state": null,
       "message": "score 0.87 (high), 3 signal(s)",
       "attachment_id": null,
-      "duration_ms": 0.07,
+      "duration_ms": 0.1,
       "retries": 0
     },
     {
@@ -527,7 +527,7 @@
       "error_state": null,
       "message": "undetermined/fraud_review",
       "attachment_id": null,
-      "duration_ms": 0.09,
+      "duration_ms": 0.12,
       "retries": 0
     },
     {

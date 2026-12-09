@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 
-from vericlaim.models import Evidence, EvidenceStore
+from vericlaim.models import ConsistencyIssue, Evidence, EvidenceStore
 from vericlaim.textnorm import REQUIRED_COVERAGE
 
 
@@ -89,6 +89,12 @@ def relevant_quotes(store: EvidenceStore) -> list[str]:
                 and rel.attributes.get("relevant"):
             out.append(p)
     return out
+
+
+def date_conflicts(store: EvidenceStore) -> list[ConsistencyIssue]:
+    """Material contradictions between the declared incident date and a dated document or photo (D-16)."""
+    return [i for i in store.consistency.issue_details if i.kind == "temporal" and i.materiality == "material"
+            and "ev-form-incident-date" in i.evidence_ids]
 
 
 def quote_amounts(store: EvidenceStore) -> list[Evidence]:

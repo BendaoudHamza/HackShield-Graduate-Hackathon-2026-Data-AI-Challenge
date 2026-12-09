@@ -18,6 +18,7 @@ AGENT = f"consistency_auditor@{AGENT_VERSION}"
 AMOUNT_MINOR_RATIO = 1.10
 AMOUNT_MATERIAL_RATIO = 1.50
 LATE_REPORT_DAYS = 30
+QUOTE_MAX_LAG_DAYS = 90  # a repair quote dated this long after the incident contradicts the declared date
 NON_STATUS_KINDS = {"injection", "relevance"}  # recorded, but do not make a file ambiguous by themselves
 
 
@@ -60,10 +61,11 @@ def run_auditor(store: EvidenceStore) -> tuple[list[Evidence], ConsistencyReport
 
     issues: list[ConsistencyIssue] = []
 
-    def add(kind, materiality, description, ids):
+    def add(kind, materiality, description, ids, code=None):
+        """``code`` names the check in the issue id (iss-NN-<code>); the fraud aggregator maps codes to signals."""
         ids = [i for i in ids if view.get(i)]
         if ids:
-            issues.append(ConsistencyIssue(issue_id=f"iss-{len(issues) + 1:02d}-{kind}", kind=kind,
+            issues.append(ConsistencyIssue(issue_id=f"iss-{len(issues) + 1:02d}-{code or kind}", kind=kind,
                                            materiality=materiality, description=description, evidence_ids=ids))
 
     for rel in derived:
@@ -81,7 +83,13 @@ def run_auditor(store: EvidenceStore) -> tuple[list[Evidence], ConsistencyReport
         qd, qa, qz = view.get(f"{p}-date"), view.get(f"{p}-amount"), view.get(f"{p}-zone")
         if qd and inc_date and (doc_date := _d(qd.attributes.get("document_date"))) and doc_date < inc_date:
             add("temporal", "material", f"The repair quote is dated {doc_date}, {(inc_date - doc_date).days} day(s) "
-                f"before the declared incident ({inc_date}).", [qd.evidence_id, "ev-form-incident-date"])
+                f"before the declared incident ({inc_date}).", [qd.evidence_id, "ev-form-incident-date"],
+                "quote-before-incident")
+        elif qd and inc_date and (doc_date := _d(qd.attributes.get("document_date"))) \
+                and (doc_date - inc_date).days > QUOTE_MAX_LAG_DAYS:
+            add("temporal", "material", f"The repair quote is dated {doc_date}, {(doc_date - inc_date).days} days "
+                f"after the declared incident ({inc_date}); the declared date is not supported by the document.",
+                [qd.evidence_id, "ev-form-incident-date"], "quote-long-after-incident")
         if qa and est and qa.attributes.get("amount_eur"):
             ratio = float(est.attributes["amount_eur"]) / float(qa.attributes["amount_eur"])
             if ratio > AMOUNT_MINOR_RATIO:
@@ -117,7 +125,7 @@ def run_auditor(store: EvidenceStore) -> tuple[list[Evidence], ConsistencyReport
     if declared and inc_date and (dd := _d(declared.attributes.get("declared_at"))):
         if (dd - inc_date).days > LATE_REPORT_DAYS:
             add("temporal", "minor", f"The claim was declared {(dd - inc_date).days} days after the incident.",
-                [declared.evidence_id, "ev-form-incident-date"])
+                [declared.evidence_id, "ev-form-incident-date"], "late-reporting")
 
     if not relevant_quotes(view):
         add("missing", "minor", "No readable repair quote related to the declared loss was provided.",
