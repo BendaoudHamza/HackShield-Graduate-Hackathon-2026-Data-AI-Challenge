@@ -1,0 +1,110 @@
+{
+  "split": "test",
+  "images": 1162,
+  "modele": "yolov8n-seg.pt",
+  "epochs_demandees": 40,
+  "imgsz": 640,
+  "seed": 42,
+  "global": {
+    "box_mAP50": 0.4449,
+    "box_mAP50_95": 0.2723,
+    "mask_mAP50": 0.4081,
+    "mask_mAP50_95": 0.2124,
+    "box_precision": 0.5351,
+    "box_rappel": 0.4304
+  },
+  "par_classe_box": {
+    "rayure": {
+      "precision": 0.4266,
+      "rappel": 0.2719,
+      "mAP50": 0.2821,
+      "mAP50_95": 0.1495
+    },
+    "bosse": {
+      "precision": 0.4996,
+      "rappel": 0.2326,
+      "mAP50": 0.2667,
+      "mAP50_95": 0.1137
+    },
+    "dechirure": {
+      "precision": 0.3922,
+      "rappel": 0.2834,
+      "mAP50": 0.2544,
+      "mAP50_95": 0.1483
+    },
+    "piece_manquante": {
+      "precision": 0.6002,
+      "rappel": 0.5992,
+      "mAP50": 0.6114,
+      "mAP50_95": 0.4201
+    },
+    "phare_casse": {
+      "precision": 0.6173,
+      "rappel": 0.4719,
+      "mAP50": 0.5118,
+      "mAP50_95": 0.2737
+    },
+    "perforation": {
+      "precision": 0.4515,
+      "rappel": 0.3836,
+      "mAP50": 0.3938,
+      "mAP50_95": 0.2212
+    },
+    "vitre_brisee": {
+      "precision": 0.7585,
+      "rappel": 0.7701,
+      "mAP50": 0.7944,
+      "mAP50_95": 0.5792
+    }
+  },
+  "par_classe_mask": {
+    "rayure": {
+      "precision": 0.4023,
+      "rappel": 0.249,
+      "mAP50": 0.2387,
+      "mAP50_95": 0.0836
+    },
+    "bosse": {
+      "precision": 0.4796,
+      "rappel": 0.2147,
+      "mAP50": 0.2405,
+      "mAP50_95": 0.0976
+    },
+    "dechirure": {
+      "precision": 0.3853,
+      "rappel": 0.271,
+      "mAP50": 0.244,
+      "mAP50_95": 0.1012
+    },
+    "piece_manquante": {
+      "precision": 0.5975,
+      "rappel": 0.578,
+      "mAP50": 0.5756,
+      "mAP50_95": 0.365
+    },
+    "phare_casse": {
+      "precision": 0.5329,
+      "rappel": 0.4036,
+      "mAP50": 0.4099,
+      "mAP50_95": 0.1772
+    },
+    "perforation": {
+      "precision": 0.4665,
+      "rappel": 0.3922,
+      "mAP50": 0.3952,
+      "mAP50_95": 0.1913
+    },
+    "vitre_brisee": {
+      "precision": 0.7337,
+      "rappel": 0.7433,
+      "mAP50": 0.7529,
+      "mAP50_95": 0.4705
+    }
+  },
+  "vitesse_ms_par_image_gpu": {
+    "preprocess": 0.84,
+    "inference": 4.27,
+    "loss": 0.0,
+    "postprocess": 1.75
+  }
+}
