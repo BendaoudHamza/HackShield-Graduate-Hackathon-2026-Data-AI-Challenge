@@ -42,7 +42,7 @@ illustrations SVG du kit et signale les photos en `low_quality`.
 5. **Entrainer**
 
    ```bash
-   !python training/train_yolo.py --data data/vehide_yolo/vehide.yaml --model yolov8n.pt --epochs 30
+   !python training/train_yolo.py --data data/vehide_yolo/vehide.yaml --model yolov8n.pt --epochs 20 --batch 32
    ```
 
 6. **Recuperer le modele** : copier le meilleur poids vers `models/damage_yolo.pt`,
@@ -64,18 +64,49 @@ illustrations SVG du kit et signale les photos en `low_quality`.
 | Donnees | VehiDE (Kaggle, licence Apache 2.0 indiquee sur la page) |
 | Classes | `mat_bo_phan` (piece manquante), `rach` (dechirure), `mop_lom` (bosse), `tray_son` (rayure), `thung` (perforation), `vo_kinh` (vitre brisee), `be_den` (phare casse) |
 | Split | Fichiers fournis `0Train_via_annos.json` / `0Val_via_annos.json` ; sans fichier de validation, separation 85 % / 15 % avec la graine 42 |
+| Volume | 11 607 images d'entrainement et 2 322 de validation, apres exclusion automatique de 16 images corrompues |
 | Modele de depart | `yolov8n.pt` pre-entraine sur COCO (fine-tuning complet) |
-| Hyperparametres | 30 epochs, `imgsz` 640, `batch` 16, `patience` 10 (arret anticipe), `seed` 42, mode deterministe |
+| Hyperparametres | 20 epochs, `imgsz` 640, `batch` 32, optimiseur AdamW (choix automatique d'ultralytics), `seed` 42, mode deterministe |
+| Materiel | GPU Tesla T4 (Google Colab), duree totale 1 h 19 |
 | Selection | Meilleur poids sur le split de validation (`best.pt`) |
 | Metriques | mAP50, mAP50-95, precision, recall sur le split de validation ; temps d'inference par image |
 
 ## Resultats
 
-A remplir apres l'entrainement (valeurs affichees a la fin de `train_yolo.py`).
+Mesures sur le split de validation (2 322 images), avec le meilleur poids `best.pt` copie dans `models/damage_yolo.pt`.
 
-| Modele | Epochs | mAP50 | mAP50-95 | Precision | Recall | ms/image | GPU |
+| Modele | Epochs | Precision | Recall | mAP50 | mAP50-95 | ms/image | GPU |
 |---|---|---|---|---|---|---|---|
-| yolov8n | 30 | | | | | | |
+| yolov8n (COCO) | 20 | 0.528 | 0.404 | 0.416 | 0.257 | ~2-3 | Tesla T4 |
+
+Resultats par classe :
+
+| Classe | Dommage | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|---|
+| `be_den` | phare casse | 0.579 | 0.424 | 0.443 | 0.234 |
+| `mat_bo_phan` | piece manquante | 0.602 | 0.583 | 0.602 | 0.418 |
+| `mop_lom` | bosse | 0.426 | 0.181 | 0.206 | 0.090 |
+| `rach` | dechirure | 0.411 | 0.237 | 0.243 | 0.137 |
+| `thung` | perforation | 0.499 | 0.423 | 0.400 | 0.248 |
+| `tray_son` | rayure | 0.433 | 0.251 | 0.252 | 0.128 |
+| `vo_kinh` | vitre brisee | 0.745 | 0.730 | 0.764 | 0.547 |
+
+Evolution du mAP50 : 0.167 a l'epoch 1, 0.311 a l'epoch 10, 0.416 a l'epoch 20. La courbe progresse
+encore a la derniere epoch : le modele n'a pas atteint son plateau.
+
+### Analyse
+
+- **Classes bien detectees :** les dommages aux contours nets (vitre brisee, piece manquante, phare casse)
+  obtiennent les meilleurs scores, `vo_kinh` en tete avec un mAP50 de 0.764.
+- **Classes difficiles :** les dommages subtils (bosse, rayure, dechirure) ont un rappel faible
+  (0.18 a 0.25). Leurs limites sont floues, ils sont souvent petits et se confondent avec les reflets
+  de la carrosserie.
+- **Limite de la mesure :** VehiDE ne fournit pas de jeu de test separe. Le split de validation sert a la
+  fois a choisir `best.pt` et a mesurer les performances : les chiffres ci-dessus sont donc
+  probablement un peu optimistes.
+- **Pistes d'amelioration :** entrainer plus longtemps (la courbe progresse encore), passer a YOLOv8s,
+  augmenter `imgsz` pour les petits dommages, ou utiliser la segmentation (les annotations VehiDE sont
+  des polygones).
 
 Graphiques de l'entrainement (dossier [results/](results/)) :
 
@@ -83,12 +114,12 @@ Graphiques de l'entrainement (dossier [results/](results/)) :
 - [Courbe precision-rappel par classe](results/BoxPR_curve.png)
 - [Matrice de confusion normalisee](results/confusion_matrix_normalized.png)
 
-Lien de telechargement des poids (`models/damage_yolo.pt`) : _a completer_
+Lien de telechargement des poids (`models/damage_yolo.pt`) : https://drive.google.com/file/d/1mc_ARt8f7dgppIhFQmzzZH1Er25nodOG/view?usp=sharing
 
 ## Rappel
 
 - Ne jamais committer les images VehiDE, le dossier converti `data/vehide_yolo/`,
   le dossier `runs/` ni les poids (`*.pt`, `*.pth`, `*.onnx`) : ils sont exclus par le `.gitignore`.
 - Partager le modele entraine par un lien de telechargement (Google Drive, release GitHub...)
-  indique dans le tableau ci-dessus.
+  indique dans la section Resultats.
 - Ne jamais ajouter `kaggle.json` ni aucun jeton au depot.
