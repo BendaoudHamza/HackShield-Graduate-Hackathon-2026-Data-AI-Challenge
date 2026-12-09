@@ -10,6 +10,7 @@ The SVG fallback only reads the text embedded in the synthetic illustrations
 is capped and every evidence carries `method="svg_text_metadata"`.
 """
 
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Protocol
@@ -49,21 +50,35 @@ class YoloDamageDetector:
 
     def __init__(self, model_path: Path = DAMAGE_MODEL_PATH) -> None:
         self.model_path = Path(model_path)
+        # per photo: time spent loading the model (0 when already cached) and inference time
+        self.timings: dict[str, dict[str, float | bool]] = {}
 
     def analyze(self, attachment: Attachment, evidence_id: str) -> Evidence:
-        """Detect damage regions on a raster photo; one evidence per photo."""
+        """Detect damage regions on a raster photo (original pixels); one evidence per photo."""
         if attachment.path.suffix.lower() not in RASTER_EXT:
             raise ModelUnavailable(f"not a raster image: {attachment.path.name}")
-        try:
+        # Warm = loaded and one dummy inference done (the app does it at start). Otherwise load and warm
+        # up here, so model_load_ms carries the one-off cost and inference_ms is always a warm number.
+        preloaded = "warmup_ms" in vision.load_stats(self.model_path)
+        start = time.perf_counter()
+        if preloaded:
             vision.load_model(self.model_path)
-        except vision.VisionUnavailable as exc:
-            raise ModelUnavailable(str(exc)) from exc
+        else:
+            state = vision.warm_up(self.model_path)
+            if state["status"] != "ready":
+                raise ModelUnavailable(state["reason"])
+        loaded = time.perf_counter()
         try:
             detections, width, height = vision.detect(attachment.path, self.model_path)
         except Exception as exc:  # unreadable or corrupt photo
             raise ImageReadError(
                 f"cannot analyse {attachment.path.name}: {type(exc).__name__}: {exc}"
             ) from exc
+        self.timings[attachment.path.name] = {
+            "model_preloaded": preloaded,
+            "model_load_ms": round((loaded - start) * 1000, 1),
+            "inference_ms": round((time.perf_counter() - loaded) * 1000, 1),
+        }
         attrs = vision.summarize(detections, width, height)
         return Evidence(
             evidence_id=evidence_id,
@@ -194,7 +209,29 @@ class ImageAgent(Agent):
             detail_parts.append(f"vision model unavailable, photo(s) not analysed: {', '.join(not_analysed)}")
         detail_parts.extend(sorted(set(notes)))
         status = "failed" if errors else "vision_model_unavailable" if not_analysed else "ok"
-        return AgentOutcome(evidences=evidences, status=status, detail="; ".join(detail_parts), errors=errors)
+        return AgentOutcome(
+            evidences=evidences,
+            status=status,
+            detail="; ".join(detail_parts),
+            errors=errors,
+            metrics=self._timing_metrics(),
+        )
+
+    def _timing_metrics(self) -> dict[str, object]:
+        """Model load time (this run) kept apart from per-photo inference time."""
+        timings: dict[str, dict[str, float | bool]] = {}
+        for analyzer in self.analyzers:
+            timings.update(getattr(analyzer, "timings", {}) or {})
+        if not timings:
+            return {}
+        inference = {name: t["inference_ms"] for name, t in timings.items()}
+        first = next(iter(timings.values()))
+        return {
+            "model_preloaded": bool(first["model_preloaded"]),
+            "model_load_ms": round(sum(t["model_load_ms"] for t in timings.values()), 1),
+            "inference_ms": inference,
+            "inference_ms_total": round(sum(inference.values()), 1),
+        }
 
     @staticmethod
     def _unique_id(base: str, seen: set[str]) -> str:

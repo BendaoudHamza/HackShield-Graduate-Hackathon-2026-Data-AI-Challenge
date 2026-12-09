@@ -42,6 +42,12 @@ RISK_BADGE = {
 DEGRADE_KEYS = {k: f"degrade_{k}" for k in demo.DEGRADATIONS}
 
 
+@st.cache_resource(show_spinner="Loading vision model...")
+def warm_vision() -> dict:
+    """Load the YOLO model and run one dummy CPU inference once per server, so claims run warm."""
+    return demo.vision.warm_up()
+
+
 @st.cache_data(max_entries=64, show_spinner="Running the pipeline...")
 def cached_run(key: str, options: tuple[str, ...]) -> dict:
     return demo.run_demo(key, options)
@@ -62,6 +68,7 @@ def fmt_eur(v: float | None) -> str:
 
 # ---------------------------------------------------------------- sidebar
 
+vision_state = warm_vision()
 claims = cached_catalog()
 labels = {c["key"]: f"{c['group']} · {c['label']}" for c in claims}
 with st.sidebar:
@@ -77,7 +84,18 @@ with st.sidebar:
     st.caption("Runs on a perturbed temporary copy; the original files are never modified.")
     options = tuple(k for k, text in demo.DEGRADATIONS.items() if st.toggle(text, key=DEGRADE_KEYS[k]))
     st.divider()
-    st.caption("Local, CPU only, 0 EUR API cost. Synthetic claims; photo claims use VehiDE test photos.")
+    if vision_state.get("status") == "ready":
+        load_s, warm_ms = vision_state.get("load_ms", 0) / 1000, vision_state.get("warmup_ms", 0)
+        st.caption(
+            f":material/visibility: Vision model ready on {vision_state['device']} "
+            f"(load {load_s:.1f} s, warm-up {warm_ms:.0f} ms)"
+        )
+    else:
+        st.caption(f":material/visibility_off: Vision model unavailable: {vision_state.get('reason', '-')}")
+    st.caption(
+        "Local, CPU only, 0 EUR API cost. Synthetic claims; photo claims use VehiDE test photos "
+        "with the plate stamp blurred."
+    )
 
 result = cached_run(claim_key, options)
 decision, store, trace = result["decision"], result["store"], result["trace"]
@@ -224,6 +242,14 @@ with walkthrough:
         f"unavailable: {vision.get('vision_model_unavailable', False)} · "
         f"SVG fallback used: {vision.get('fallback_used')}"
     )
+    timing = vision.get("timing") or {}
+    if timing:
+        per_image = ", ".join(f"{n} {ms:.0f} ms" for n, ms in timing.get("inference_ms", {}).items())
+        st.caption(
+            f"Vision timing: model load in this run {timing.get('model_load_ms', 0):.0f} ms "
+            f"({'preloaded at app start' if timing.get('model_preloaded') else 'cold start'}) · "
+            f"inference {per_image}"
+        )
 
     # ------------------------------------------------------------ 3. EvidenceStore
     st.header("3. EvidenceStore", divider="gray", anchor=False)

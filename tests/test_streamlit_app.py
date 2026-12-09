@@ -152,6 +152,47 @@ def test_draw_detections_hook_returns_png() -> None:
     assert img.getpixel((100, 70)) == (255, 255, 255)
 
 
+def test_displayed_photo_has_the_plate_stamp_blurred() -> None:
+    """demo.draw_detections is the app's only way to show a photo; its output is blurred top-left."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    img = Image.new("RGB", (800, 600), (128, 128, 128))
+    draw = ImageDraw.Draw(img)
+    for x in range(0, 240, 4):  # "BKS: ..." text stand-in
+        draw.line([(x, 0), (x, 48)], fill="white", width=2)
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=95)
+
+    def detail(im: Image.Image) -> float:
+        return float(np.abs(np.diff(np.asarray(im.convert("L").crop((0, 0, 240, 48)), float), axis=1)).mean())
+
+    shown = Image.open(io.BytesIO(demo.draw_detections(buf.getvalue(), [])))
+    assert detail(shown) < 0.1 * detail(img)
+
+
+def test_app_blurs_photos_it_displays(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run the app on PHO-001 (needs the VehiDE photo): the displayed photo goes through the blur."""
+    res = demo.run_demo("PHO-001")
+    if not any(a["exists"] for a in res["attachments"] if a["suffix"] in demo.RASTER_EXT):
+        pytest.skip("VehiDE photo not downloaded")
+    calls: list[tuple[int, int]] = []
+    real_blur = demo.vision.blur_stamp
+
+    def spy(img, region=None):  # noqa: ANN001, ANN202
+        calls.append(img.size)
+        return real_blur(img, region)
+
+    monkeypatch.setattr(demo.vision, "blur_stamp", spy)
+    at = AppTest.from_file(str(APP), default_timeout=120)
+    at.run()
+    at.selectbox(key="claim_key").select("PHO-001").run()
+    assert not at.exception, at.exception
+    assert calls, "the photo was displayed without the stamp blur"
+    sidebar = "\n".join(c.value for c in at.sidebar.caption)
+    assert "Vision model ready on cpu" in sidebar or "Vision model unavailable" in sidebar
+
+
 def test_markdown_images_are_split_out() -> None:
     md = "# T\n\ntext\n\n![Route confusion](figures/a.png)\n\nmore\n"
     blocks = demo.split_markdown_images(md, base=Path("results"))

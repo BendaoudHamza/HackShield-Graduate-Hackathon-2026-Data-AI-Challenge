@@ -16,11 +16,21 @@ Severity rule (documented in models/README.md, thresholds are constants below):
 - moderate: everything else.
 `image_region` is the coarse position of the largest box in the PHOTO (left/center/right x
 top/bottom). It is not a car part: VehiDE has no part labels.
+
+Privacy: every VehiDE photo carries a burnt-in stamp in its top-left corner (inspector login,
+licence plate "BKS: ...", timestamp). `blur_stamp` pixelates and blurs that region, and every
+image this module renders for people (`draw_detections`, `privacy_copy`) goes through it. The
+detector itself (`detect`) reads the original file, so detections are unchanged. The region is
+STAMP_REGION (fractions of width and height), overridable with VERICLAIM_STAMP_REGION="0.45,0.12".
+
+Cold start: `warm_up()` loads the model and runs one dummy inference; the demo app calls it once
+at start. `load_stats()` reports the load and warm-up times for trace.json.
 """
 
 import io
 import json
 import os
+import time
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -41,6 +51,9 @@ MINOR_MAX_AREA_PCT = 5.0
 MINOR_ONLY_CLASSES = frozenset({"scratch"})
 METHOD = "yolo11s"
 BOX_COLOR = "#f47230"
+# VehiDE stamp: 3 text lines in about the top 8% x 20-35% of the frame on 800x600, 1066x600 and
+# 1632x1224 photos; the default leaves a margin.
+STAMP_REGION = (0.45, 0.12)  # (width fraction, height fraction) from the top-left corner
 
 
 def device() -> str:
@@ -138,14 +151,62 @@ def evidence_confidence(attrs: dict[str, Any]) -> float:
     )
 
 
+# ---------------------------------------------------------------- privacy
+
+
+def stamp_region() -> tuple[float, float]:
+    """(width, height) fractions of the stamp region: VERICLAIM_STAMP_REGION="w,h" or STAMP_REGION."""
+    raw = os.environ.get("VERICLAIM_STAMP_REGION", "").strip()
+    if raw:
+        try:
+            w, h = (float(v) for v in raw.split(","))
+            if 0 < w <= 1 and 0 < h <= 1:
+                return w, h
+        except ValueError:
+            pass
+    return STAMP_REGION
+
+
+def blur_stamp(img: Any, region: tuple[float, float] | None = None) -> Any:
+    """Copy of a PIL image with the top-left stamp region pixelated then blurred (text unreadable)."""
+    from PIL import Image, ImageFilter
+
+    fw, fh = region or stamp_region()
+    w, h = max(1, round(img.width * fw)), max(1, round(img.height * fh))
+    block = max(6, round(min(img.size) / 40))  # about one stamp text line high
+    patch = img.crop((0, 0, w, h))
+    small = patch.resize((max(1, w // block), max(1, h // block)), Image.Resampling.BILINEAR)
+    patch = small.resize((w, h), Image.Resampling.NEAREST).filter(ImageFilter.GaussianBlur(block / 2))
+    out = img.copy()
+    out.paste(patch, (0, 0))
+    return out
+
+
+def _open_for_display(image: bytes, blur: bool) -> Any:
+    from PIL import Image, ImageOps
+
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(image))).convert("RGB")
+    return blur_stamp(img) if blur else img
+
+
+def privacy_copy(image: bytes, max_side: int = 1280) -> bytes:
+    """JPEG of a photo with the stamp blurred and no boxes, e.g. for a report figure."""
+    return draw_detections(image, [], max_side=max_side)
+
+
 # ---------------------------------------------------------------- drawing
 
 
-def draw_detections(image: bytes, detections: list[dict[str, Any]], max_side: int = 1280) -> bytes:
-    """Annotated JPEG (longest side <= max_side). Accepts {"box"|"bbox", "class"|"label", "confidence"}."""
-    from PIL import Image, ImageDraw, ImageOps
+def draw_detections(
+    image: bytes, detections: list[dict[str, Any]], max_side: int = 1280, blur: bool = True
+) -> bytes:
+    """Annotated JPEG (longest side <= max_side) with the stamp blurred (blur=False only for tests).
 
-    img = ImageOps.exif_transpose(Image.open(io.BytesIO(image))).convert("RGB")
+    Accepts {"box"|"bbox", "class"|"label", "confidence"}; boxes are in original-photo pixels.
+    """
+    from PIL import ImageDraw
+
+    img = _open_for_display(image, blur)
     scale = min(1.0, max_side / max(img.size))
     if scale < 1.0:
         img = img.resize((round(img.width * scale), round(img.height * scale)))
@@ -170,15 +231,22 @@ class VisionUnavailable(RuntimeError):
     """No model file, or ultralytics cannot be imported."""
 
 
+# model path -> {"load_ms": ..., "warmup_ms": ...}, filled once per process
+_STATS: dict[str, dict[str, float]] = {}
+
+
 @lru_cache(maxsize=2)
 def _load(model_path: str) -> Any:
     if not Path(model_path).is_file():
         raise VisionUnavailable(f"model file not found: {Path(model_path).name}")
+    start = time.perf_counter()
     try:
         from ultralytics import YOLO
     except Exception as exc:  # ImportError, or a broken torch install
         raise VisionUnavailable(f"ultralytics cannot be imported: {type(exc).__name__}") from exc
-    return YOLO(model_path)
+    model = YOLO(model_path)
+    _STATS[model_path] = {"load_ms": round((time.perf_counter() - start) * 1000, 1)}
+    return model
 
 
 def model_imgsz(model: Any) -> int:
@@ -191,6 +259,33 @@ def model_imgsz(model: Any) -> int:
 def load_model(model_path: Path = DAMAGE_MODEL_PATH) -> Any:
     """The cached YOLO model; raises VisionUnavailable."""
     return _load(str(Path(model_path).resolve()))
+
+
+def load_stats(model_path: Path = DAMAGE_MODEL_PATH) -> dict[str, float]:
+    """Load (and warm-up, if done) time of the model in this process; {} if not loaded yet."""
+    return dict(_STATS.get(str(Path(model_path).resolve()), {}))
+
+
+def warm_up(model_path: Path = DAMAGE_MODEL_PATH) -> dict[str, Any]:
+    """Load the model and run one dummy inference on device() (CPU by default)."""
+    import numpy as np
+
+    try:
+        model = load_model(model_path)
+    except VisionUnavailable as exc:
+        return {"status": "unavailable", "reason": str(exc), "device": device()}
+    imgsz = model_imgsz(model)
+    start = time.perf_counter()
+    model.predict(
+        np.zeros((imgsz, imgsz, 3), dtype=np.uint8),
+        imgsz=imgsz,
+        conf=CONF_THRESHOLD,
+        device=device(),
+        verbose=False,
+    )
+    key = str(Path(model_path).resolve())
+    _STATS.setdefault(key, {})["warmup_ms"] = round((time.perf_counter() - start) * 1000, 1)
+    return {"status": "ready", "device": device(), "imgsz": imgsz, **_STATS[key]}
 
 
 def detect(image_path: Path, model_path: Path = DAMAGE_MODEL_PATH) -> tuple[list[Detection], int, int]:

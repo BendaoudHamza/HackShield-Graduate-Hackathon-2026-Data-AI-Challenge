@@ -1,5 +1,6 @@
 """Training script arguments, tested without importing ultralytics or touching the GPU."""
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -9,7 +10,10 @@ from training import eval_yolo, train_yolo
 
 
 def test_importing_training_scripts_does_not_load_ultralytics() -> None:
-    assert "ultralytics" not in sys.modules
+    # fresh interpreter: other tests (vision, the app warm-up) legitimately import ultralytics
+    code = "import sys; from training import eval_yolo, train_yolo; sys.exit('ultralytics' in sys.modules)"
+    root = Path(__file__).resolve().parents[1]
+    assert subprocess.run([sys.executable, "-c", code], cwd=root, check=False).returncode == 0
 
 
 def test_train_imgsz_default_and_override(monkeypatch: pytest.MonkeyPatch) -> None:

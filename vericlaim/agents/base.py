@@ -5,7 +5,7 @@ import time
 import unicodedata
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -23,6 +23,8 @@ class AgentStatus(BaseModel):
     detail: str = ""
     duration_ms: float = 0.0
     errors: list[StageError] = Field(default_factory=list)
+    # agent-specific timings for trace.json (e.g. image: model load vs per-image inference)
+    metrics: dict[str, Any] = Field(default_factory=dict)
 
 
 class AgentResult(BaseModel):
@@ -40,6 +42,7 @@ class AgentOutcome:
     status: AgentStatusValue = "ok"
     detail: str = ""
     errors: list[StageError] = field(default_factory=list)
+    metrics: dict[str, Any] = field(default_factory=dict)
 
 
 class Agent(ABC):
@@ -64,6 +67,7 @@ class Agent(ABC):
             detail=outcome.detail,
             duration_ms=round((time.perf_counter() - start) * 1000, 2),
             errors=outcome.errors,
+            metrics=outcome.metrics,
         )
         return AgentResult(evidences=outcome.evidences, status=status)
 

@@ -175,6 +175,14 @@ Approved after the Step 3 review (2026-12-09). The arbiter's full precedence is 
 - **Deterministic regeneration:** the citation validator re-runs the arbiter up to 2 times. With the rule-based arbiter a regeneration returns the same draft, so a persistent invalid citation ends in a forced `undetermined` / `human_review` with `citation_invalid`. The loop exists for a future non-deterministic drafter and is tested with an injected fake citation.
 - **Smaller choices:** evidence text in English; "important" and "total" added to the severity lexicon; an unreadable estimate records both `low_quality` and `extraction_failed`; a covered claim with no applicable estimate goes to human review (C-03) instead of getting an amount.
 - **Committed outputs:** `results/<claim_id>/` (including `trace.json`), `results/example-decision.json` and `results/synthetic_results.json` are committed, but only re-committed at milestones, not after every run.
+- **VehiDE plate stamp blurred (2026-12-09):**
+  - Every VehiDE photo has a stamp burnt into its top-left corner, with the inspector login, the licence plate ("BKS: ...") and a timestamp.
+  - Before a photo is shown in the app or written as an annotated copy (`results/<claim>/vision/*_pred.jpg`, the copies used for report figures), `vision.blur_stamp` pixelates and blurs that region. The default region is the top 12% of the height by 45% of the width; set `VERICLAIM_STAMP_REGION="w,h"` to change it.
+  - The detector reads the original, unblurred file, so detections and decisions are unchanged.
+  - Checked visually on the PHO photos and on a 1632x1224 photo: the plate text is unreadable. Covered by tests in `tests/test_vision.py` and `tests/test_streamlit_app.py`. See [privacy.md](privacy.md).
+- **Vision model warm-up (2026-12-09):**
+  - The demo app loads the YOLO model and runs one dummy CPU inference once at start (`st.cache_resource`, spinner "Loading vision model..."). This takes about 2 s to load plus 2 s of warm-up, so claim runs show warm latency instead of an 8 s first photo.
+  - `trace.json` keeps the model load time separate from inference time, under `vision.timing`: `model_preloaded` says whether the model was already loaded and warmed up. `model_load_ms` is the load paid inside this run: about 0 when preloaded; otherwise load plus warm-up, which the detector then does itself, so the first photo is never timed cold. `inference_ms` is per photo, and `process_model_load` holds the one-off load and warm-up of the process. On this laptop's CPU a cold load is about 1.5 s plus 1.2 s of warm-up, and warm inference is about 110–150 ms per photo.
 
 ## 12. Left to the builder
 

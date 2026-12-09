@@ -5,7 +5,7 @@
 - `run_demo()`: runs the real pipeline and returns plain, display-ready data.
 - `blind_arbiter_proof()`: re-runs arbiter + validator from a copy of evidence-store.json while
   every file open is blocked, and compares with the pipeline decision.
-- `draw_detections()`: vision-model boxes drawn on a raster photo (vericlaim.vision).
+- `draw_detections()`: vision-model boxes drawn on a raster photo, plate stamp blurred (vericlaim.vision).
 - `citation_support()`: do the decision's citations support its conclusion (vericlaim.traceability).
 """
 
@@ -408,13 +408,15 @@ def blind_arbiter_proof(store: dict[str, Any], decision: dict[str, Any]) -> dict
 
 
 def draw_detections(image: bytes, detections: list[dict[str, Any]]) -> bytes:
-    """Annotated JPEG of a raster photo (downscaled for display).
+    """Annotated JPEG of a raster photo for display: plate stamp blurred, downscaled, boxes drawn.
 
+    This is the only path by which the app shows a photo. The top-left VehiDE stamp (licence
+    plate, timestamp) is always blurred (`vision.blur_stamp`); the detector ran on the original.
     Detections come from the YOLO image evidence, `attributes["detections"]`: each is
     {"box": [x1, y1, x2, y2] in pixels, "class": str, "confidence": float} (the older
-    {"bbox", "label"} keys are accepted too). With no detections the photo is only downscaled.
+    {"bbox", "label"} keys are accepted too). With no detections the photo is only blurred and downscaled.
     """
-    return vision.draw_detections(image, detections)
+    return vision.draw_detections(image, detections, blur=True)
 
 
 def citation_support(store: dict[str, Any], decision: dict[str, Any]) -> dict[str, Any]:

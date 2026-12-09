@@ -97,6 +97,102 @@ def test_draw_detections_scales_boxes_and_returns_jpeg() -> None:
     assert img.format == "JPEG" and max(img.size) == 1280
 
 
+# ---------------------------------------------------------------- privacy: stamp blur
+
+
+def stamped_image(width: int = 800, height: int = 600) -> Any:
+    """Gray photo with sharp 'text' stripes in the top-left stamp area and a control patch elsewhere."""
+    from PIL import Image, ImageDraw
+
+    img = Image.new("RGB", (width, height), (128, 128, 128))
+    draw = ImageDraw.Draw(img)
+    for x in range(0, round(width * 0.3), 4):  # stamp: stripes in the top 8% x 30%
+        draw.line([(x, 0), (x, round(height * 0.08))], fill="white", width=2)
+    for x in range(width // 2, width // 2 + 200, 4):  # control patch, outside the stamp region
+        draw.line([(x, height // 2), (x, height // 2 + 50)], fill="white", width=2)
+    return img
+
+
+def detail(img: Any, box: tuple[int, int, int, int]) -> float:
+    """Mean absolute difference between horizontal neighbours: high for text, ~0 once blurred."""
+    import numpy as np
+
+    a = np.asarray(img.convert("L").crop(box), dtype=float)
+    return float(np.abs(np.diff(a, axis=1)).mean())
+
+
+def to_jpeg(img: Any) -> bytes:
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=95)
+    return buf.getvalue()
+
+
+STAMP_BOX = (0, 0, 240, 48)  # the stamp stripes of stamped_image()
+CONTROL_BOX = (400, 300, 600, 350)
+
+
+def test_blur_stamp_removes_text_detail_and_leaves_the_rest() -> None:
+    import numpy as np
+
+    img = stamped_image()
+    out = vision.blur_stamp(img)
+    assert detail(img, STAMP_BOX) > 20
+    assert detail(out, STAMP_BOX) < 0.1 * detail(img, STAMP_BOX)
+    w, h = round(800 * vision.STAMP_REGION[0]), round(600 * vision.STAMP_REGION[1])
+    assert np.array_equal(np.asarray(out)[h:, :], np.asarray(img)[h:, :])  # below the region
+    assert np.array_equal(np.asarray(out)[:h, w:], np.asarray(img)[:h, w:])  # right of the region
+
+
+def test_stamp_region_is_configurable(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("VERICLAIM_STAMP_REGION", raising=False)
+    assert vision.stamp_region() == (0.45, 0.12)
+    monkeypatch.setenv("VERICLAIM_STAMP_REGION", "0.2,0.05")
+    assert vision.stamp_region() == (0.2, 0.05)
+    out = vision.blur_stamp(stamped_image())
+    assert detail(out, (200, 0, 240, 48)) > 20  # outside the smaller region: still sharp
+    monkeypatch.setenv("VERICLAIM_STAMP_REGION", "garbage")
+    assert vision.stamp_region() == vision.STAMP_REGION
+
+
+def test_draw_detections_blurs_the_stamp_by_default() -> None:
+    from PIL import Image
+
+    data = to_jpeg(stamped_image())
+    shown = Image.open(io.BytesIO(vision.draw_detections(data, [])))
+    raw = Image.open(io.BytesIO(vision.draw_detections(data, [], blur=False)))
+    assert detail(raw, STAMP_BOX) > 20
+    assert detail(shown, STAMP_BOX) < 0.1 * detail(raw, STAMP_BOX)
+    assert detail(shown, CONTROL_BOX) == pytest.approx(detail(raw, CONTROL_BOX), rel=0.05)
+    report = Image.open(io.BytesIO(vision.privacy_copy(data)))
+    assert detail(report, STAMP_BOX) < 0.1 * detail(raw, STAMP_BOX)
+
+
+def test_annotated_copy_written_to_results_is_blurred(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from PIL import Image
+
+    from vericlaim.orchestrator import _write_annotated
+
+    photo = tmp_path / "photo.jpg"
+    photo.write_bytes(to_jpeg(stamped_image()))
+    ev = Evidence(
+        evidence_id="ev-image-photo",
+        source_type="image",
+        source_ref="photo.jpg#yolo11s",
+        claim="p",
+        confidence=0.8,
+        attributes={"method": "yolo11s", "detections": []},
+    )
+    claim = SimpleNamespace(attachments=[SimpleNamespace(path=photo, exists=True, readable=True)])
+    written = _write_annotated(
+        SimpleNamespace(store=SimpleNamespace(evidences=[ev])), claim, tmp_path / "out"
+    )
+    out = Image.open(written["vision:photo"])
+    assert detail(out, STAMP_BOX) < 0.1 * detail(stamped_image(), STAMP_BOX)
+    assert photo.read_bytes() == to_jpeg(stamped_image())  # the source photo is untouched
+
+
 # ---------------------------------------------------------------- rules on YOLO evidence
 
 
@@ -230,6 +326,42 @@ def test_ultralytics_import_error_is_vision_unavailable(
     vision._load.cache_clear()
 
 
+def test_warm_up_reports_unavailable_model(tmp_path: Path) -> None:
+    state = vision.warm_up(tmp_path / "missing.pt")
+    assert state["status"] == "unavailable" and "model file not found" in state["reason"]
+    assert state["device"] == "cpu"
+
+
+def test_trace_separates_model_load_from_inference(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fake model: the detector reads the original photo path; trace.json gets both timings."""
+    seen: list[Path] = []
+
+    def fake_detect(path: Path, model_path: Path) -> tuple[list[vision.Detection], int, int]:
+        seen.append(Path(path))
+        return [vision.make_detection("dent", 0.8, (0, 0, 32, 24), 64, 48)], 64, 48
+
+    monkeypatch.setattr(vision, "load_model", lambda model_path: object())
+    monkeypatch.setattr(vision, "load_stats", lambda model_path=None: {"load_ms": 2000.0, "warmup_ms": 300.0})
+    monkeypatch.setattr(vision, "detect", fake_detect)
+    claims = _photo_claim(tmp_path / "in")
+    res = run_claim(claims, "PHO-001", out_root=tmp_path / "out", agents=_agents(YoloDamageDetector()))
+    assert res.decision.route == "automatic"  # the fake dent counts as a damaged photo
+    assert seen == [tmp_path / "in" / "attachments" / "photo.png"]  # the original file, not a blurred copy
+    timing = json.loads((tmp_path / "out" / "PHO-001" / "trace.json").read_text(encoding="utf-8"))["vision"][
+        "timing"
+    ]
+    assert set(timing) == {
+        "model_preloaded",
+        "model_load_ms",
+        "inference_ms",
+        "inference_ms_total",
+        "process_model_load",
+    }
+    assert timing["model_preloaded"] is True
+    assert list(timing["inference_ms"]) == ["photo.png"]
+    assert timing["process_model_load"] == {"load_ms": 2000.0, "warmup_ms": 300.0}
+
+
 # ---------------------------------------------------------------- integration (real model, CPU)
 
 HAS_VISION = DAMAGE_MODEL_PATH.is_file() and importlib.util.find_spec("ultralytics") is not None
@@ -248,3 +380,14 @@ def test_yolo_on_a_vehide_test_photo_cpu(tmp_path: Path, monkeypatch: pytest.Mon
     assert res.trace["vision"]["device"] == "cpu"
     annotated = tmp_path / "PHO-001" / "vision" / "02012020_082354image536102_pred.jpg"
     assert annotated.is_file() and annotated.stat().st_size > 1000
+    # the detector ran on the original pixels: same detections as a direct call on the file
+    direct, _, _ = vision.detect(DENT_PHOTO)
+    assert ev.attributes["detections"] == [d.to_dict() for d in sorted(direct, key=lambda d: -d.confidence)]
+    # the written copy has the plate stamp blurred
+    from PIL import Image
+
+    stamp = (0, 0, 220, 45)  # the stamp text on this 800x600 photo
+    original = Image.open(DENT_PHOTO)
+    assert detail(Image.open(annotated), stamp) < 0.35 * detail(original, stamp)
+    timing = res.trace["vision"]["timing"]
+    assert list(timing["inference_ms"]) == [DENT_PHOTO.name] and timing["inference_ms_total"] > 0

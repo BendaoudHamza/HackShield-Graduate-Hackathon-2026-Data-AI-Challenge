@@ -13,8 +13,10 @@ Full labels and reasoning are in `expected.json`.
 
 ## Where the photos come from
 
-The photos are **not committed** (VehiDE photos show licence plates). The claims reference them
-by relative path inside the VehiDE download:
+The photos are **not committed** (VehiDE photos show licence plates). The app and the annotated
+copies blur the plate stamp in the top-left corner; the detector reads the original (see
+[docs/privacy.md](../../docs/privacy.md)). The claims reference the photos by relative path inside
+the VehiDE download:
 
 ```
 data/vehide/validation/validation/02012020_082354image536102.jpg   (PHO-001)

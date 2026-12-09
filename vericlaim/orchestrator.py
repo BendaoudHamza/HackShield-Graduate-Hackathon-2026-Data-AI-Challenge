@@ -226,6 +226,11 @@ def _strip_citations(decision: Decision) -> Decision:
 def _vision_summary(store: EvidenceStore, image_status: AgentResult | None) -> dict[str, Any]:
     methods = sorted({str(e.attributes.get("method")) for e in store.evidences if e.source_type == "image"})
     detail = image_status.status.detail if image_status else "image agent not run"
+    timing = dict(image_status.status.metrics) if image_status else {}
+    if timing:
+        # model_load_ms: load time paid inside this run (about 0 when the model was already loaded or
+        # warmed up); process_model_load: the one-off load and warm-up of this process.
+        timing["process_model_load"] = vision.load_stats()
     return {
         "model_file_present": DAMAGE_MODEL_PATH.is_file(),
         "device": vision.device(),
@@ -235,6 +240,7 @@ def _vision_summary(store: EvidenceStore, image_status: AgentResult | None) -> d
         and image_status.status.status == "vision_model_unavailable",
         "fallback_used": "svg_text_metadata" in methods,
         "detail": detail,
+        "timing": timing,
         "annotated_images": [],
     }
 
@@ -274,7 +280,10 @@ def _trace(
 
 
 def _write_annotated(result: PipelineResult, claim: ClaimInput | None, out_dir: Path) -> dict[str, Path]:
-    """Annotated copy of each photo analysed by the vision model: vision/<stem>_pred.jpg."""
+    """Annotated copy of each photo analysed by the vision model: vision/<stem>_pred.jpg.
+
+    The VehiDE stamp (licence plate, timestamp) is blurred by vision.draw_detections.
+    """
     if claim is None:
         return {}
     sources = {a.path.name: a.path for a in claim.attachments if a.exists and a.readable}

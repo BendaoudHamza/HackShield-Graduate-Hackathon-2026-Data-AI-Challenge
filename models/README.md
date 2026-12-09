@@ -85,6 +85,11 @@ evidence with the detections (class, confidence, box, area as a % of the photo) 
 If the model file or `ultralytics` is missing, photos are marked "vision model unavailable" and no
 image evidence is produced. The claim then goes to human review under C-03, and the trace records it.
 
+Everything rendered for people (the app's photo card, the annotated copies) has the VehiDE plate
+stamp blurred. The detector reads the original pixels. See [docs/privacy.md](../docs/privacy.md).
+The demo app loads and warms up the model once at start; `trace.json` reports the model load time
+separately from the per-photo inference time (`vision.timing`).
+
 ## In progress: YOLO11m at imgsz 896
 
 A larger YOLO11m model at imgsz 896 is being trained with the same splits and the same script
