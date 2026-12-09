@@ -39,7 +39,7 @@ Damage detection is optional and pluggable. Without a detector the agent never e
 | Field | Raster photo | Synthetic SVG |
 | --- | --- | --- |
 | `image_quality` | `{width, height, format, sharpness, brightness, usable, issues}` | `{synthetic: true, format: "svg", labels: {title, desc}}` |
-| `image_hash` | `{hash: <sha256>, algorithm: "sha256", dhash}` (dhash = 64-bit difference hash) | `{hash: <sha256>, algorithm: "sha256", dhash: null}` |
+| `image_hash` | `{sha256, dhash, hash: <sha256>, algorithm: "sha256"}` (dhash = 64-bit difference hash) | `{sha256, dhash: null, hash: <sha256>, algorithm: "sha256"}` |
 | `duplicate_image_match` | `{claim_id, evidence_id, similarity, asset_id, hamming_distance, exact, same_claim, match_count}`, emitted only when the fingerprint index already holds a matching image. `evidence_id` points to the earlier image's `image_hash` observation. | Same, exact SHA-256 match only |
 | `vehicle_damage` | One per detection (`ev-image-<asset>-vehicle-damage-<n>`, locator `#damage-<n>`), or one negative observation `{damage_detected: false}` | Never |
 
@@ -75,7 +75,7 @@ Quality rules flag an image as unusable, giving `partial` with `low_quality`, wh
 | `too_dark` | mean gray < 40 | darkened scene 14.2 |
 | `overexposed` | mean gray > 225 | washed-out scene flagged |
 
-The `hash`/`algorithm` and `claim_id`/`evidence_id`/`similarity` keys follow the shape that the backend history check reads (`claimshield/fraud/history.py`, docs/PHASE3.md). The other keys are context for investigators.
+The `sha256`/`dhash` keys are read by the Phase 4 worker and coverage. The `hash`/`algorithm` and `claim_id`/`evidence_id`/`similarity` keys follow the shape that the backend history check reads (`claimshield/fraud/history.py`, docs/PHASE3.md). The other keys are context for investigators.
 
 Duplicates: an identical SHA-256 or a dHash within 6 of 64 bits of an earlier image from another asset is reported, whether in the same claim or another one. A resized and recompressed copy (800→640 px, JPEG quality 60) is still matched. A retry of the same asset is not reported. A duplicate is a reason for review, never proof of fraud. Persistent storage belongs to the backend (`image_fingerprints`). Pass any object implementing `FingerprintIndex`. `InMemoryFingerprintIndex` serves tests and demos.
 

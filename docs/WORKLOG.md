@@ -115,6 +115,7 @@ This log records each step: what changed, why, the files, the test results and t
 - **Why:** Developer A's Phase 3 history check (`claimshield/fraud/history.py`) reads `value["hash"]` and `value["algorithm"]`, and resolves `claim_id`/`evidence_id` with a `similarity` in [0, 1]. The previous keys (`sha256`, `matched_claim_id`) were silently ignored, so our fingerprints and duplicate links never reached the fraud graph. This was found by reading the consumer code before building the UI.
 - **Choices:** SHA-256 is the indexed `hash` because exact matching cannot produce false positives. Near duplicates (resized or recompressed copies) are still reported by the agent through `duplicate_image_match`, whose `evidence_id` points to the earlier `image_hash` observation.
 - **Tests:** a new test applies the backend's parsing rules (hex regex, `algorithm`, typed pointer and similarity) to the agent output. The extractor suite passes: 104 tests.
+- **Follow-up after Phase 4:** Developer A's worker and coverage read `image_hash.sha256` and `image_hash.dhash`, so the value now carries both shapes: `{sha256, dhash, hash, algorithm}`. Nothing was removed, and both backend readers produce the same `sha256:<hex>` history key.
 
 ## Step 9: Investigator workspace and evidence graph
 

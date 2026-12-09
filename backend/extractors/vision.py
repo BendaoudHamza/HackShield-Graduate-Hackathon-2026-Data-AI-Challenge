@@ -9,8 +9,9 @@ only, and only for usable raster photos. Segmentation masks are not produced
 Raster images (JPEG, PNG, WebP):
   - image_quality: resolution, sharpness (Laplacian variance), brightness and
     usable/issue flags. Unusable images return "partial" with "low_quality".
-  - image_hash: {"hash": SHA-256 of the bytes, "algorithm": "sha256", "dhash": 64-bit
-    difference hash}. hash/algorithm is the shape the backend history index reads.
+  - image_hash: {"sha256", "dhash" (64-bit difference hash), "hash", "algorithm"}.
+    The backend reads sha256/dhash (Phase 4 worker, coverage) and hash/algorithm
+    (generic history reader); both are kept so every consumer works.
   - duplicate_image_match: emitted only when a fingerprint index reports an
     earlier image within the Hamming threshold. A duplicate is a reason for
     review, never proof of fraud.
@@ -219,7 +220,7 @@ class VisionAgent:
                 emit("image_quality", {"synthetic": True, "format": "svg", "labels": labels},
                      f"Synthetic illustration labelled: {text}", 1.0, SVG_METHOD, "#title")
             fp = Fingerprint(request.claim_id, request.asset_id, sha, None)
-            emit("image_hash", {"hash": sha, "algorithm": "sha256", "dhash": None},
+            emit("image_hash", {"sha256": sha, "dhash": None, "hash": sha, "algorithm": "sha256"},
                  "Exact fingerprint of the SVG file.", 1.0, HASH_METHOD)
             self._check_duplicates(fp, emit)
             if not labels:
@@ -248,7 +249,7 @@ class VisionAgent:
         emit("image_quality", metrics, claim, 1.0, QUALITY_METHOD)
 
         fp = Fingerprint(request.claim_id, request.asset_id, sha, perceptual)
-        emit("image_hash", {"hash": sha, "algorithm": "sha256", "dhash": perceptual},
+        emit("image_hash", {"sha256": sha, "dhash": perceptual, "hash": sha, "algorithm": "sha256"},
              "Fingerprint of the image file.", 1.0, HASH_METHOD)
         self._check_duplicates(fp, emit)
         if to_detect is not None:

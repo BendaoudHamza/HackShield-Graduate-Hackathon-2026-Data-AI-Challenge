@@ -54,6 +54,7 @@ def test_sharp_photo_is_usable_and_fingerprinted():
     assert (q["width"], q["height"], q["format"]) == (800, 600, "jpeg")
     h = fields["image_hash"].attributes.value
     assert h["algorithm"] == "sha256" and len(h["hash"]) == 64 and len(h["dhash"]) == 16
+    assert h["sha256"] == h["hash"]  # read by the Phase 4 worker and coverage
     assert "vehicle_damage" not in fields  # no damage detection in this agent
 
 
@@ -107,6 +108,7 @@ def test_output_matches_backend_history_reader():
     second = run(encode(scene()), request("p2", "CLM-B"), index)
     h = by_field(first)["image_hash"].attributes.value
     assert re.fullmatch(r"[a-fA-F0-9]{16,128}", h.get("hash")) and h.get("algorithm") == "sha256"
+    assert re.fullmatch(r"[A-Fa-f0-9]{64}", h.get("sha256"))  # first branch of the history reader
     d = by_field(second)["duplicate_image_match"].attributes.value
     assert isinstance(d["claim_id"], str) and isinstance(d["evidence_id"], str)
     assert type(d["similarity"]) in (int, float) and 0 <= d["similarity"] <= 1
