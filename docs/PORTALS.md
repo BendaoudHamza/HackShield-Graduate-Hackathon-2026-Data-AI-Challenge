@@ -1,0 +1,42 @@
+# Local motor claims portals
+
+Open **http://localhost:3000** after starting Compose from the repository root.
+
+```sh
+docker compose up -d --build --wait
+```
+
+Next.js sends same-origin requests under `/portal-api` to FastAPI. The API reads and writes local PostgreSQL. Submissions enter the existing worker pipeline. The isolated arbiter, reviewer version checks and customer-letter templates are shared with the investigation services.
+
+## First administrator
+
+The current development installation has an administrator named `admin`. Its generated password is stored locally in the ignored file `.env.portal-admin`. On a **fresh database**, run the following once from the repository root. The shell refuses to overwrite an existing credential file.
+
+```sh
+(umask 077; set -C; docker compose exec -T api python -m claimshield.portal.auth > .env.portal-admin)
+```
+
+Sign in by username or email. Passwords use salted scrypt hashes. Browser sessions use expiring HttpOnly cookies backed by server-side token digests. Changing a password or disabling an account revokes its current sessions. Compose binds the browser and API to loopback. Set PORTAL_HTTPS=1 when serving the portal through HTTPS. The older integration API uses its separate investigator bearer grants.
+
+## Test the workflow
+
+1. As **admin**, open **Accounts**, create an investigator and sign out.
+2. As that **investigator**, use **Customers** to create a customer. New claims submitted by that customer inherit this investigator assignment.
+3. As the **customer**, use **New claim** to enter the incident and policy number and upload photographs, a repair estimate or audio. Open the submitted claim to follow processing. A customer sees the customer-facing disposition, verified eligible compensation when applicable, outstanding document requests and a downloadable text letter.
+4. In the **investigator** claim register, open the case. **Evidence** shows original files, extracted observations and policy clauses. Supplied damage boxes are drawn over the original image. A claim-local image referenced by a segmentation mask can be opened. The current extractor produces boxes and does not generate pixel masks. **Graph** displays relationships within the case. **Assistant** answers from validated evidence. **Review** requires supporting citations and justification. Reviews and supplementary evidence use decision version checks.
+5. Use the investigator **Analytics** view to inspect assigned claims, open review priorities, processing time and measured usage. Use the administrator **Analytics** view for global totals and investigator assignment counts. Unknown cost appears as *Unknown*.
+6. Under **Management**, select a claim to change its customer or investigator assignment. Account management also supports role changes, activation and password reset. **Evaluation** compares the recorded offline and provider-enabled synthetic runs. **Audit log** combines recent account administration and claim events.
+
+## Development and verification
+
+The portal implementation lives in `backend/claimshield/portal/` and `frontend/src/components/portal/`. Migration 0009 adds identities, assignments, sessions and account audit records. Browser login does not grant direct bearer access to the legacy APIs.
+
+Run the backend suite against a disposable PostgreSQL database as described in the development plan. The portal regression creates all three roles, processes a claim, reviews and supplements it, checks assignment isolation and verifies session revocation. Run the frontend checks with:
+
+```sh
+npm --prefix frontend run typecheck
+npm --prefix frontend run lint
+npm --prefix frontend test
+```
+
+The task navigation and visible claim statuses draw on the [GOV.UK task list](https://design-system.service.gov.uk/components/task-list/). The motor photograph is served locally from [Unsplash](https://images.unsplash.com/photo-1503376780353-7e6692767b70). The portal uses the existing shadcn components and React Flow, with CSS transitions that respect reduced-motion preferences.

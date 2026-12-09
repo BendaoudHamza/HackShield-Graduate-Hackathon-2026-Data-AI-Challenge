@@ -180,3 +180,11 @@ Merged the teammate’s investigator workspace, evidence graph and fingerprint f
 5. Exercised migrations, clean Compose startup, failed publication, concurrent requests and backup restoration. Ran the regression tests and both provider modes against the official claims and previous benchmarks.
 
 [Phase 6 setup, measurements, verification commands and integration notes](PHASE6.md)
+
+## Customer, investigator and management portals
+
+Added PostgreSQL accounts, expiring browser sessions, role-specific claim access, assignments and account administration in migration 0009. Connected the three Next.js workspaces to the existing claim, evidence, review, letter and analytics services. Added the web service to Compose and provisioned a local test administrator.
+
+Verified the migration round trip, 191 backend tests, 22 frontend tests, TypeScript, ESLint and the production build. Chrome checks exercised all three role logins, synthetic claim submission, a customer letter, the investigator's original image, evidence graph and PDF report, scoped analytics and denial of customer access to the internal report. The administrator dashboard and navigation were also checked at desktop and mobile widths.
+
+[Portal setup and role walkthrough](PORTALS.md)
