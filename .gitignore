@@ -1,13 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+.venv/
+venv/
+
+# Secrets
 .env
 .env.*
 !.env.example
-__pycache__/
-.pytest_cache/
-.next/
-node_modules/
-data/raw/
+
+# Python caches
+caches/
+
+# Temporary files
+*.tmp
 *.log
-participants-github.csv
-invite-results-*.csv
-HackShield-2026-Data-AI-participants.xlsx
-participants-email-list*.txt
+.pytest_cache/
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated evaluation artifacts
+
+
+# Datasets, model weights, credentials
+data/vehide/image/
+data/vehide/*.json
+*.pt
+*.pth
+runs/
+kaggle.json
+
+
+*.sh
