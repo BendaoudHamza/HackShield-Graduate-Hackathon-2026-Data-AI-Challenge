@@ -32,6 +32,24 @@ DECISIONS = {"covered": "Couvert", "not_covered": "Non couvert", "undetermined":
 ROUTES = {"automatic": "Automatique", "human_review": "Revue humaine", "fraud_review": "Revue fraude"}
 RISKS = {"low": "Faible", "high": "Élevé", "unknown": "Non évalué"}
 INCIDENT_TYPES = {"collision": "Collision", "mechanical_failure": "Panne mécanique", "theft": "Vol"}
+IMAGE_STATUS = {"consistent": "cohérentes avec la déclaration et le devis", "inconsistent": "contradiction détectée",
+                "insufficient": "insuffisantes pour vérifier le dommage", "undetermined": "zone ou dommage indéterminé"}
+ANOMALIES = {
+    "required_photo_unusable": "Photo requise inexploitable",
+    "optional_photo_unusable": "Photo facultative inexploitable",
+    "no_damage_on_declared_zone": "Aucun dommage visible sur la zone déclarée",
+    "damage_in_other_zone": "Dommage sur une autre zone",
+    "estimate_unavailable": "Devis indisponible",
+}
+RULES = {
+    "estimate_before_incident": "Devis antérieur au sinistre",
+    "amount_gap": "Écart de montant",
+    "zone_mismatch": "Zone du devis incohérente",
+    "recent_policy": "Police récente",
+}
+IMAGE_KINDS = {"synthetic_annotation": "Illustration synthétique", "real_photo": "Photo réelle"}
+QUALITY = {"ok": "Exploitable", "low_quality": "Qualité insuffisante", "unreadable": "Illisible",
+           "missing": "Absente", "invalid": "Invalide ou refusée"}
 
 st.set_page_config(page_title="VeriClaim, analyse de sinistres", page_icon=":material/policy:", layout="wide")
 st.session_state.setdefault("custom_result", None)
@@ -104,6 +122,7 @@ def show_result(result: dict) -> None:
             RISKS.get(decision["fraud_risk"], decision["fraud_risk"]),
             delta=None if score is None else f"score {score:.2f}".replace(".", ","),
             delta_color="off",
+            delta_arrow="off",
             border=True,
             height="stretch",
         )
@@ -140,7 +159,7 @@ def show_result(result: dict) -> None:
             st.dataframe(
                 [
                     {
-                        "Règle": rule["rule_id"],
+                        "Règle": RULES.get(rule["rule_id"], rule["rule_id"]),
                         "Poids": rule["weight"],
                         "Déclenchée": "oui" if rule["fired"] else "non",
                         "Motif": rule["reason"] or "",
@@ -159,14 +178,16 @@ def show_result(result: dict) -> None:
         if not images.get("observations"):
             st.info("Aucune image dans ce dossier.")
         else:
-            st.markdown(f"**Cohérence des images :** {images['status']}")
+            st.markdown(f"**Images :** {IMAGE_STATUS.get(images['status'], images['status'])}")
             for anomaly in images.get("anomalies", []):
                 show = st.warning if anomaly["severity"] == "review" else st.info
-                show(clean(anomaly["reason"] + (f" {anomaly['action']}" if anomaly.get("action") else "")), title=anomaly["code"])
+                show(clean(anomaly["reason"] + (f" {anomaly['action']}" if anomaly.get("action") else "")),
+                     title=ANOMALIES.get(anomaly["code"], anomaly["code"]))
             st.dataframe(
                 [
-                    {"Preuve": o["evidence_id"], "Fichier": clean(o["source_ref"] or ""), "Nature": o["kind"],
-                     "Qualité": o["quality"], "Zone": o["zone"], "Dommage": o["damage"]}
+                    {"Preuve": o["evidence_id"], "Fichier": clean(o["source_ref"] or ""),
+                     "Nature": IMAGE_KINDS.get(o["kind"], o["kind"]),
+                     "Qualité": QUALITY.get(o["quality"], o["quality"]), "Zone": o["zone"], "Dommage": o["damage"]}
                     for o in images["observations"]
                 ],
                 hide_index=True,

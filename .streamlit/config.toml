@@ -1,0 +1,3 @@
+[server]
+# The analysis accepts estimates up to 20 MB (images 15 MB, SVG 1 MB); refuse larger uploads up front.
+maxUploadSize = 20
