@@ -1,0 +1,20 @@
+Objet : votre dossier de sinistre CLM-SYN-003
+Date : 2026-12-09
+
+Madame, Monsieur,
+
+Votre dossier fait l'objet d'un examen complementaire par l'un de nos gestionnaires.
+
+Certains elements transmis demandent une verification avant toute decision : il
+s'agit d'une etape d'instruction habituelle et non d'une conclusion sur votre
+declaration. Nous reviendrons vers vous des que cet examen sera termine.
+
+Nous restons a votre disposition pour tout complement d'information.
+
+Veuillez agreer, Madame, Monsieur, l'expression de nos salutations distinguees.
+
+Le service indemnisation
+---
+Reference de traitement : CLM-SYN-003
+Preuves citees : ev-form-incident-type, ev-policy-coverage-status, ev-pdf-estimate-date, ev-form-incident-date, ev-form-declared-amount, ev-pdf-estimate-amount, ev-image-left-side-damage, ev-form-incident-description, C-01, C-04
+Document genere automatiquement par VeriClaim et soumis a validation humaine.

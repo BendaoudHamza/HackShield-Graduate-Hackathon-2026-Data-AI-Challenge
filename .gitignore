@@ -11,3 +11,11 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# Java / Maven build output
+backend/target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Local environment
+.env

@@ -1,0 +1,151 @@
+{
+  "claim_id" : "CLM-SYN-001",
+  "decision" : "covered",
+  "route" : "automatic",
+  "fraud_score" : 0.12,
+  "fraud_risk" : "low",
+  "fraud_signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+  "eligible_amount_eur" : 1550,
+  "deductible_applied_eur" : 300,
+  "citations" : [ "ev-form-incident-date", "ev-form-incident-type", "ev-policy-coverage-status", "ev-pdf-estimate-amount", "ev-image-left-side-damage", "ev-policy-deductible", "C-01", "C-05" ],
+  "confidence" : 0.96,
+  "needs_human_review" : false,
+  "explanation" : "Collision couverte par la clause C-01 : garantie presente et contrat en vigueur a la date du sinistre. Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR (clause C-05). Aucun signal de fraude declenche.",
+  "error_states" : [ ],
+  "clause_findings" : [ {
+    "clause_id" : "C-05",
+    "title" : "Deductible",
+    "retrieval_score" : 0.492,
+    "applicable" : true,
+    "reason" : "Une franchise de 300 EUR est deductible du montant eligible en cas d'acceptation.",
+    "supporting_evidence" : [ "ev-policy-deductible", "ev-pdf-estimate-amount" ],
+    "snippet" : "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount."
+  }, {
+    "clause_id" : "C-01",
+    "title" : "Collision damage",
+    "retrieval_score" : 0.12,
+    "applicable" : true,
+    "reason" : "Collision declaree, garantie dommages collision presente et contrat en vigueur a la date du sinistre.",
+    "supporting_evidence" : [ "ev-form-incident-type", "ev-policy-coverage-status", "ev-policy-period" ],
+    "snippet" : "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+  }, {
+    "clause_id" : "C-04",
+    "title" : "Fraud review",
+    "retrieval_score" : 0.225,
+    "applicable" : false,
+    "reason" : "Aucune contradiction materielle ni risque eleve.",
+    "supporting_evidence" : [ ],
+    "snippet" : "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud."
+  }, {
+    "clause_id" : "C-02",
+    "title" : "Mechanical failure",
+    "retrieval_score" : 0.12,
+    "applicable" : false,
+    "reason" : "Aucune exclusion de ce type n'est en cause.",
+    "supporting_evidence" : [ ],
+    "snippet" : "Mechanical failure without an insured collision is excluded from `collision_damage` coverage."
+  }, {
+    "clause_id" : "C-03",
+    "title" : "Evidence requirement",
+    "retrieval_score" : 0.047,
+    "applicable" : false,
+    "reason" : "Le dossier comporte les preuves attendues.",
+    "supporting_evidence" : [ ],
+    "snippet" : "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+  } ],
+  "letter_draft" : "Objet : votre dossier de sinistre CLM-SYN-001\nDate : 2026-12-09\n\nMadame, Monsieur,\n\nApres analyse des pieces de votre dossier, nous confirmons la prise en charge du\nsinistre declare au titre de la garantie dommages collision.\n\nLe montant eligible s'eleve a 1550 EUR, apres application de la franchise\ncontractuelle de 300 EUR prevue par la clause C-05.\n\nLe reglement sera effectue selon les modalites prevues a votre contrat.\n\nNous restons a votre disposition pour tout complement d'information.\n\nVeuillez agreer, Madame, Monsieur, l'expression de nos salutations distinguees.\n\nLe service indemnisation\n---\nReference de traitement : CLM-SYN-001\nPreuves citees : ev-form-incident-date, ev-form-incident-type, ev-policy-coverage-status, ev-pdf-estimate-amount, ev-image-left-side-damage, ev-policy-deductible, C-01, C-05\nDocument genere automatiquement par VeriClaim et soumis a validation humaine.",
+  "trace" : {
+    "claim_id" : "CLM-SYN-001",
+    "steps" : [ {
+      "step" : "intake-validation",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Dossier recevable.",
+      "produced_evidence" : [ ]
+    }, {
+      "step" : "classification",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Modalites detectees : {pdf=1, image=1} ; contrat POL-SYN-AUTO-001",
+      "produced_evidence" : [ ]
+    }, {
+      "step" : "agent:document-agent",
+      "status" : "ok",
+      "duration_ms" : 5,
+      "attempts" : 1,
+      "detail" : "4 champ(s) documentaire(s) extrait(s) de 1 document(s).",
+      "produced_evidence" : [ "ev-pdf-estimate-amount", "ev-pdf-estimate-date", "ev-pdf-estimate-reference", "ev-pdf-estimate-zone" ]
+    }, {
+      "step" : "agent:form-agent",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "6 champs de formulaire extraits.",
+      "produced_evidence" : [ "ev-form-incident-date", "ev-form-incident-type", "ev-form-incident-description", "ev-form-declared-amount", "ev-form-reported-by", "ev-form-attachment-inventory" ]
+    }, {
+      "step" : "agent:image-agent",
+      "status" : "ok",
+      "duration_ms" : 7,
+      "attempts" : 1,
+      "detail" : "1 image(s) analysee(s) par svg-geometry-analyzer/1.0.",
+      "produced_evidence" : [ "ev-image-left-side-damage" ]
+    }, {
+      "step" : "agent:policy-agent",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Contrat POL-SYN-AUTO-001 projete dans l'EvidenceStore.",
+      "produced_evidence" : [ "ev-policy-coverage-status", "ev-policy-period", "ev-policy-deductible" ]
+    }, {
+      "step" : "evidence-store",
+      "status" : "ok",
+      "duration_ms" : 2,
+      "attempts" : 1,
+      "detail" : "EvidenceStore conforme ; 14 preuve(s) retenue(s).",
+      "produced_evidence" : [ "ev-form-attachment-inventory", "ev-form-declared-amount", "ev-form-incident-date", "ev-form-incident-description", "ev-form-incident-type", "ev-form-reported-by", "ev-pdf-estimate-amount", "ev-pdf-estimate-date", "ev-pdf-estimate-reference", "ev-pdf-estimate-zone", "ev-image-left-side-damage", "ev-policy-coverage-status", "ev-policy-deductible", "ev-policy-period" ]
+    }, {
+      "step" : "consistency-audit",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Statut consistent",
+      "produced_evidence" : [ ]
+    }, {
+      "step" : "fraud-aggregation",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Score 0.12 (low), 0 signal(aux) declenche(s).",
+      "produced_evidence" : [ ]
+    }, {
+      "step" : "contract-reasoning",
+      "status" : "ok",
+      "duration_ms" : 1,
+      "attempts" : 1,
+      "detail" : "Clauses applicables : C-05, C-01",
+      "produced_evidence" : [ "C-05", "C-01" ]
+    }, {
+      "step" : "blind-arbitration",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Decision covered / automatic ; 8 citation(s), 0 non resolue(s).",
+      "produced_evidence" : [ "ev-form-incident-date", "ev-form-incident-type", "ev-policy-coverage-status", "ev-pdf-estimate-amount", "ev-image-left-side-damage", "ev-policy-deductible", "C-01", "C-05" ]
+    }, {
+      "step" : "letter-generation",
+      "status" : "ok",
+      "duration_ms" : 4,
+      "attempts" : 1,
+      "detail" : "Lettre generee a partir du modele deterministe (aucun LLM configure).",
+      "produced_evidence" : [ ]
+    } ],
+    "total_duration_ms" : 16,
+    "llm_used" : false,
+    "damage_analyzer" : "svg-geometry-analyzer/1.0",
+    "schema_violations" : 0,
+    "regenerations" : 0,
+    "estimated_cost_eur" : 4.0E-4
+  }
+}

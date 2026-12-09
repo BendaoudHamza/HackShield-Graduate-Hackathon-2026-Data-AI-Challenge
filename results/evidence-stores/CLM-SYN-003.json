@@ -1,0 +1,192 @@
+{
+  "claim_id" : "CLM-SYN-003",
+  "domain" : "auto",
+  "evidences" : [ {
+    "evidence_id" : "ev-form-attachment-inventory",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/attachments",
+    "claim" : "Le dossier declare 2 piece(s) jointe(s), dont 2 exploitable(s).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "declared_count" : 2,
+      "readable_count" : 2,
+      "missing_count" : 0,
+      "missing_files" : [ ]
+    }
+  }, {
+    "evidence_id" : "ev-form-declared-amount",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/estimated_amount_eur",
+    "claim" : "Le montant estime declare est de 9800 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "amount_eur" : 9800
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-date",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/date",
+    "claim" : "La date du sinistre declaree est le 2026-11-25.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_date" : "2026-11-25"
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-description",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/description",
+    "claim" : "Description declaree : Major damage reported after an alleged overnight incident.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "description" : "Major damage reported after an alleged overnight incident.",
+      "unwitnessed_markers" : [ "alleged", "overnight" ],
+      "word_count" : 8
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-type",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/type",
+    "claim" : "Le sinistre est declare comme collision.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_type" : "collision",
+      "required_guarantee" : "collision_damage",
+      "inferred" : false
+    }
+  }, {
+    "evidence_id" : "ev-form-reported-by",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/reported_by",
+    "claim" : "Le dossier est declare par : policyholder.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "reported_by" : "policyholder"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-amount",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#Montant total TTC",
+    "claim" : "Le document indique un montant de 1850 EUR.",
+    "confidence" : 0.99,
+    "attributes" : {
+      "amount_eur" : 1850,
+      "matched_label" : "Montant total TTC"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-date",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#date",
+    "claim" : "Le document est date du 2026-11-18.",
+    "confidence" : 0.95,
+    "attributes" : {
+      "document_date" : "2026-11-18"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-reference",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#Reference",
+    "claim" : "Reference du document : DEV-001.",
+    "confidence" : 0.97,
+    "attributes" : {
+      "reference" : "DEV-001"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-zone",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#Zone",
+    "claim" : "Zone de reparation indiquee : aile avant gauche et portiere avant gauche",
+    "confidence" : 0.92,
+    "attributes" : {
+      "zone" : "aile avant gauche et portiere avant gauche"
+    }
+  }, {
+    "evidence_id" : "ev-image-left-side-damage",
+    "source_type" : "image",
+    "source_ref" : "damage-left-side.svg#portiere-avant-gauche",
+    "claim" : "L'image montre un dommage de severite moderate sur la zone : portiere avant gauche.",
+    "confidence" : 0.9,
+    "attributes" : {
+      "zone" : "portiere avant gauche",
+      "severity" : "moderate",
+      "damage_area_ratio" : 0.1189,
+      "shows_damage" : true,
+      "analyzer" : "svg-geometry-analyzer/1.0"
+    }
+  }, {
+    "evidence_id" : "ev-policy-coverage-status",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-003/coverage",
+    "claim" : "La garantie collision_damage est presente au contrat POL-SYN-AUTO-003.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "policy_id" : "POL-SYN-AUTO-003",
+      "product" : "auto-standard",
+      "coverage" : [ "collision_damage" ],
+      "required_guarantee" : "collision_damage",
+      "guarantee_present" : true
+    }
+  }, {
+    "evidence_id" : "ev-policy-deductible",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-003/deductible_eur",
+    "claim" : "La franchise prevue au contrat est de 750 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "deductible_eur" : 750
+    }
+  }, {
+    "evidence_id" : "ev-policy-period",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-003/effective",
+    "claim" : "Le contrat est actif a la date du sinistre (2026-06-01 au 2026-12-31).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "effective_from" : "2026-06-01",
+      "effective_to" : "2026-12-31",
+      "active_at_incident" : true,
+      "days_since_effective" : 177
+    }
+  } ],
+  "fraud" : {
+    "score" : 0.856,
+    "signals" : [ "Anteriorite du devis (poids 0.40) : Le devis est date du 2026-11-18, soit 7 jour(s) avant le sinistre declare du 2026-11-25.", "Surestimation du prejudice (poids 0.35) : Montant declare 9800 EUR contre 1850 EUR au devis, soit +430%.", "Contradiction materielle (poids 0.30) : Contradictions relevees : Le montant declare (9800 EUR) s'ecarte de 430% du devis documente (1850 EUR) [ev-form-declared-amount vs ev-pdf-estimate-amount]. Le devis est date du 2026-11-18, soit avant le sinistre declare du 2026-11-25 [ev-pdf-estimate-date vs ev-form-incident-date]. Le montant reclame (9800 EUR) depasse ce qu'un dommage de severite 'moderate' explique [ev-image-left-side-damage vs ev-form-declared-amount].", "Dommage observe insuffisant (poids 0.25) : Severite observee 'moderate' alors que 9800 EUR sont reclames.", "Evenement non constate (poids 0.20) : La description contient les marqueurs : alleged, overnight. Ce signal n'est pas une preuve." ],
+    "signal_details" : [ {
+      "signal_id" : "ESTIMATE_PREDATES_INCIDENT",
+      "label" : "Anteriorite du devis",
+      "weight" : 0.4,
+      "evidence_refs" : [ "ev-pdf-estimate-date", "ev-form-incident-date" ],
+      "rationale" : "Le devis est date du 2026-11-18, soit 7 jour(s) avant le sinistre declare du 2026-11-25."
+    }, {
+      "signal_id" : "AMOUNT_MISMATCH",
+      "label" : "Surestimation du prejudice",
+      "weight" : 0.35,
+      "evidence_refs" : [ "ev-form-declared-amount", "ev-pdf-estimate-amount" ],
+      "rationale" : "Montant declare 9800 EUR contre 1850 EUR au devis, soit +430%."
+    }, {
+      "signal_id" : "MATERIAL_CONTRADICTION",
+      "label" : "Contradiction materielle",
+      "weight" : 0.3,
+      "evidence_refs" : [ ],
+      "rationale" : "Contradictions relevees : Le montant declare (9800 EUR) s'ecarte de 430% du devis documente (1850 EUR) [ev-form-declared-amount vs ev-pdf-estimate-amount]. Le devis est date du 2026-11-18, soit avant le sinistre declare du 2026-11-25 [ev-pdf-estimate-date vs ev-form-incident-date]. Le montant reclame (9800 EUR) depasse ce qu'un dommage de severite 'moderate' explique [ev-image-left-side-damage vs ev-form-declared-amount]."
+    }, {
+      "signal_id" : "DAMAGE_SEVERITY_MISMATCH",
+      "label" : "Dommage observe insuffisant",
+      "weight" : 0.25,
+      "evidence_refs" : [ "ev-image-left-side-damage", "ev-form-declared-amount" ],
+      "rationale" : "Severite observee 'moderate' alors que 9800 EUR sont reclames."
+    }, {
+      "signal_id" : "UNWITNESSED_INCIDENT",
+      "label" : "Evenement non constate",
+      "weight" : 0.2,
+      "evidence_refs" : [ "ev-form-incident-description" ],
+      "rationale" : "La description contient les marqueurs : alleged, overnight. Ce signal n'est pas une preuve."
+    } ],
+    "risk" : "high",
+    "assessable" : true
+  },
+  "consistency" : {
+    "status" : "inconsistent",
+    "issues" : [ "Le montant declare (9800 EUR) s'ecarte de 430% du devis documente (1850 EUR) [ev-form-declared-amount vs ev-pdf-estimate-amount].", "Le devis est date du 2026-11-18, soit avant le sinistre declare du 2026-11-25 [ev-pdf-estimate-date vs ev-form-incident-date].", "Le montant reclame (9800 EUR) depasse ce qu'un dommage de severite 'moderate' explique [ev-image-left-side-damage vs ev-form-declared-amount]." ],
+    "material_contradiction" : true
+  }
+}

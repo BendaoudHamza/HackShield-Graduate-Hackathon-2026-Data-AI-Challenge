@@ -1,0 +1,22 @@
+Objet : votre dossier de sinistre CLM-SYN-002
+Date : 2026-12-09
+
+Madame, Monsieur,
+
+Votre dossier ne peut pas etre instruit en l'etat et a ete transmis a un
+gestionnaire.
+
+Le dossier releve a priori de la garantie dommages collision, mais il manque : devis de reparation chiffre. La clause C-03 impose une revue humaine ; l'absence de piece n'est pas un indice de fraude et le risque reste non evaluable.
+
+Des que les elements manquants nous seront parvenus, l'instruction reprendra son
+cours normal.
+
+Nous restons a votre disposition pour tout complement d'information.
+
+Veuillez agreer, Madame, Monsieur, l'expression de nos salutations distinguees.
+
+Le service indemnisation
+---
+Reference de traitement : CLM-SYN-002
+Preuves citees : ev-form-incident-type, ev-form-attachment-inventory, ev-form-declared-amount, C-03
+Document genere automatiquement par VeriClaim et soumis a validation humaine.

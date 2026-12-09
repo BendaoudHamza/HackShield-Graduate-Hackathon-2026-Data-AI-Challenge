@@ -1,0 +1,126 @@
+{
+  "claim_id" : "CLM-SYN-002",
+  "domain" : "auto",
+  "evidences" : [ {
+    "evidence_id" : "ev-form-attachment-inventory",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/attachments",
+    "claim" : "Le dossier declare 1 piece(s) jointe(s), dont 1 exploitable(s).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "declared_count" : 1,
+      "readable_count" : 1,
+      "missing_count" : 0,
+      "missing_files" : [ ]
+    }
+  }, {
+    "evidence_id" : "ev-form-declared-amount",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/estimated_amount_eur",
+    "claim" : "Le montant estime declare est de 4200 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "amount_eur" : 4200
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-date",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/date",
+    "claim" : "La date du sinistre declaree est le 2026-11-20.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_date" : "2026-11-20"
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-description",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/description",
+    "claim" : "Description declaree : Front impact at low speed.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "description" : "Front impact at low speed.",
+      "unwitnessed_markers" : [ ],
+      "word_count" : 5
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-type",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/type",
+    "claim" : "Le sinistre est declare comme collision.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_type" : "collision",
+      "required_guarantee" : "collision_damage",
+      "inferred" : false
+    }
+  }, {
+    "evidence_id" : "ev-form-reported-by",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/reported_by",
+    "claim" : "Le dossier est declare par : policyholder.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "reported_by" : "policyholder"
+    }
+  }, {
+    "evidence_id" : "ev-image-front-bumper-clear",
+    "source_type" : "image",
+    "source_ref" : "damage-front-bumper.svg#pare-chocs-avant",
+    "claim" : "L'image ne montre pas de dommage notable sur la zone : pare-chocs avant.",
+    "confidence" : 0.87,
+    "attributes" : {
+      "zone" : "pare-chocs avant",
+      "severity" : "none",
+      "damage_area_ratio" : 0.0,
+      "shows_damage" : false,
+      "analyzer" : "svg-geometry-analyzer/1.0"
+    }
+  }, {
+    "evidence_id" : "ev-policy-coverage-status",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-002/coverage",
+    "claim" : "La garantie collision_damage est presente au contrat POL-SYN-AUTO-002.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "policy_id" : "POL-SYN-AUTO-002",
+      "product" : "auto-premium",
+      "coverage" : [ "collision_damage", "theft", "glass" ],
+      "required_guarantee" : "collision_damage",
+      "guarantee_present" : true
+    }
+  }, {
+    "evidence_id" : "ev-policy-deductible",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-002/deductible_eur",
+    "claim" : "La franchise prevue au contrat est de 500 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "deductible_eur" : 500
+    }
+  }, {
+    "evidence_id" : "ev-policy-period",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-002/effective",
+    "claim" : "Le contrat est actif a la date du sinistre (2026-01-01 au 2026-12-31).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "effective_from" : "2026-01-01",
+      "effective_to" : "2026-12-31",
+      "active_at_incident" : true,
+      "days_since_effective" : 323
+    }
+  } ],
+  "fraud" : {
+    "score" : 0.12,
+    "signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+    "signal_details" : [ ],
+    "risk" : "unknown",
+    "assessable" : false,
+    "assessability_note" : "Risque non evaluable : devis de reparation chiffre (clause C-03). Une piece manquante n'est pas un indice de fraude."
+  },
+  "consistency" : {
+    "status" : "ambiguous",
+    "issues" : [ "Aucun dommage visible sur les images alors que 4200 EUR sont reclames [ev-image-front-bumper-clear vs ev-form-declared-amount]. Observation non concluante : le dossier est incomplet (clause C-03).", "Preuves requises absentes pour instruire une indemnisation : devis de reparation chiffre (clause C-03)." ],
+    "material_contradiction" : false
+  }
+}

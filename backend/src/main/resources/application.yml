@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: vericlaim-backend
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+vericlaim:
+  data:
+    root: ${VERICLAIM_DATA_ROOT:../data}
+    contracts: ${VERICLAIM_CONTRACTS_ROOT:../contracts}
+    results-dir: ${VERICLAIM_RESULTS_DIR:../results}
+  fraud:
+    base-rate: 0.12
+    medium-threshold: 0.35
+    high-threshold: 0.65
+    amount-mismatch-tolerance: 0.20
+    recent-policy-days: 60
+  ai:
+    # Blank on purpose: the pipeline is fully offline and reproducible by default.
+    # Point this at the vision service to swap in the VehiDE damage model.
+    damage-analyzer-url: ${VERICLAIM_DAMAGE_ANALYZER_URL:}
+    damage-analyzer-timeout-ms: 4000
+    llm-url: ${VERICLAIM_LLM_URL:}
+    llm-model: ${VERICLAIM_LLM_MODEL:}
+  decision:
+    min-automatic-confidence: 0.70
+    agent-retries: 1
+    max-regenerations: 1
+
+logging:
+  level:
+    com.hackshield.vericlaim: INFO

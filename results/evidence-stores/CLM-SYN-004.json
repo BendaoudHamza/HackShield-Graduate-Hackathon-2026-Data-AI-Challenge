@@ -1,0 +1,149 @@
+{
+  "claim_id" : "CLM-SYN-004",
+  "domain" : "auto",
+  "evidences" : [ {
+    "evidence_id" : "ev-form-attachment-inventory",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/attachments",
+    "claim" : "Le dossier declare 1 piece(s) jointe(s), dont 1 exploitable(s).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "declared_count" : 1,
+      "readable_count" : 1,
+      "missing_count" : 0,
+      "missing_files" : [ ]
+    }
+  }, {
+    "evidence_id" : "ev-form-declared-amount",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/estimated_amount_eur",
+    "claim" : "Le montant estime declare est de 3100 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "amount_eur" : 3100
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-date",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/date",
+    "claim" : "La date du sinistre declaree est le 2026-11-28.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_date" : "2026-11-28"
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-description",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/description",
+    "claim" : "Description declaree : Engine failure without a collision.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "description" : "Engine failure without a collision.",
+      "unwitnessed_markers" : [ ],
+      "word_count" : 5
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-type",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/type",
+    "claim" : "Le sinistre est declare comme mechanical_failure.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_type" : "mechanical_failure",
+      "required_guarantee" : "mechanical_failure",
+      "inferred" : false
+    }
+  }, {
+    "evidence_id" : "ev-form-reported-by",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/reported_by",
+    "claim" : "Le dossier est declare par : policyholder.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "reported_by" : "policyholder"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-amount",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#Montant total TTC",
+    "claim" : "Le document indique un montant de 1850 EUR.",
+    "confidence" : 0.99,
+    "attributes" : {
+      "amount_eur" : 1850,
+      "matched_label" : "Montant total TTC"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-date",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#date",
+    "claim" : "Le document est date du 2026-11-18.",
+    "confidence" : 0.95,
+    "attributes" : {
+      "document_date" : "2026-11-18"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-reference",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#Reference",
+    "claim" : "Reference du document : DEV-001.",
+    "confidence" : 0.97,
+    "attributes" : {
+      "reference" : "DEV-001"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-zone",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#Zone",
+    "claim" : "Zone de reparation indiquee : aile avant gauche et portiere avant gauche",
+    "confidence" : 0.92,
+    "attributes" : {
+      "zone" : "aile avant gauche et portiere avant gauche"
+    }
+  }, {
+    "evidence_id" : "ev-policy-coverage-status",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-004/coverage",
+    "claim" : "La garantie mechanical_failure est absente du contrat POL-SYN-AUTO-004 (garanties souscrites : third_party_liability).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "policy_id" : "POL-SYN-AUTO-004",
+      "product" : "auto-basic",
+      "coverage" : [ "third_party_liability" ],
+      "required_guarantee" : "mechanical_failure",
+      "guarantee_present" : false
+    }
+  }, {
+    "evidence_id" : "ev-policy-deductible",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-004/deductible_eur",
+    "claim" : "La franchise prevue au contrat est de 0 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "deductible_eur" : 0
+    }
+  }, {
+    "evidence_id" : "ev-policy-period",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-004/effective",
+    "claim" : "Le contrat est actif a la date du sinistre (2026-01-01 au 2026-12-31).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "effective_from" : "2026-01-01",
+      "effective_to" : "2026-12-31",
+      "active_at_incident" : true,
+      "days_since_effective" : 331
+    }
+  } ],
+  "fraud" : {
+    "score" : 0.12,
+    "signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+    "signal_details" : [ ],
+    "risk" : "low",
+    "assessable" : true
+  },
+  "consistency" : {
+    "status" : "inconsistent",
+    "issues" : [ "Le montant declare (3100 EUR) s'ecarte de 68% du devis documente (1850 EUR) [ev-form-declared-amount vs ev-pdf-estimate-amount].", "Le devis est date du 2026-11-18, soit avant le sinistre declare du 2026-11-28 [ev-pdf-estimate-date vs ev-form-incident-date]." ],
+    "material_contradiction" : true
+  }
+}

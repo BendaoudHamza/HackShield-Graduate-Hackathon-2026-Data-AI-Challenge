@@ -1,0 +1,150 @@
+{
+  "claim_id" : "CLM-SYN-002",
+  "decision" : "undetermined",
+  "route" : "human_review",
+  "fraud_score" : 0.12,
+  "fraud_risk" : "unknown",
+  "fraud_signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+  "deductible_applied_eur" : 500,
+  "citations" : [ "ev-form-incident-type", "ev-form-attachment-inventory", "ev-form-declared-amount", "C-03" ],
+  "confidence" : 0.45,
+  "needs_human_review" : true,
+  "explanation" : "Le dossier releve a priori de la garantie dommages collision, mais il manque : devis de reparation chiffre. La clause C-03 impose une revue humaine ; l'absence de piece n'est pas un indice de fraude et le risque reste non evaluable.",
+  "error_states" : [ "needs_human_review" ],
+  "clause_findings" : [ {
+    "clause_id" : "C-05",
+    "title" : "Deductible",
+    "retrieval_score" : 0.361,
+    "applicable" : true,
+    "reason" : "Une franchise de 500 EUR est deductible du montant eligible en cas d'acceptation.",
+    "supporting_evidence" : [ "ev-policy-deductible" ],
+    "snippet" : "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount."
+  }, {
+    "clause_id" : "C-03",
+    "title" : "Evidence requirement",
+    "retrieval_score" : 0.242,
+    "applicable" : true,
+    "reason" : "Preuves requises absentes : devis de reparation chiffre. Une preuve manquante impose une revue humaine et ne prouve pas la fraude.",
+    "supporting_evidence" : [ "ev-form-attachment-inventory", "ev-form-incident-description" ],
+    "snippet" : "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+  }, {
+    "clause_id" : "C-01",
+    "title" : "Collision damage",
+    "retrieval_score" : 0.088,
+    "applicable" : true,
+    "reason" : "Collision declaree, garantie dommages collision presente et contrat en vigueur a la date du sinistre.",
+    "supporting_evidence" : [ "ev-form-incident-type", "ev-policy-coverage-status", "ev-policy-period" ],
+    "snippet" : "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+  }, {
+    "clause_id" : "C-04",
+    "title" : "Fraud review",
+    "retrieval_score" : 0.219,
+    "applicable" : false,
+    "reason" : "Aucune contradiction materielle ni risque eleve.",
+    "supporting_evidence" : [ ],
+    "snippet" : "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud."
+  }, {
+    "clause_id" : "C-02",
+    "title" : "Mechanical failure",
+    "retrieval_score" : 0.088,
+    "applicable" : false,
+    "reason" : "Aucune exclusion de ce type n'est en cause.",
+    "supporting_evidence" : [ ],
+    "snippet" : "Mechanical failure without an insured collision is excluded from `collision_damage` coverage."
+  } ],
+  "letter_draft" : "Objet : votre dossier de sinistre CLM-SYN-002\nDate : 2026-12-09\n\nMadame, Monsieur,\n\nVotre dossier ne peut pas etre instruit en l'etat et a ete transmis a un\ngestionnaire.\n\nLe dossier releve a priori de la garantie dommages collision, mais il manque : devis de reparation chiffre. La clause C-03 impose une revue humaine ; l'absence de piece n'est pas un indice de fraude et le risque reste non evaluable.\n\nDes que les elements manquants nous seront parvenus, l'instruction reprendra son\ncours normal.\n\nNous restons a votre disposition pour tout complement d'information.\n\nVeuillez agreer, Madame, Monsieur, l'expression de nos salutations distinguees.\n\nLe service indemnisation\n---\nReference de traitement : CLM-SYN-002\nPreuves citees : ev-form-incident-type, ev-form-attachment-inventory, ev-form-declared-amount, C-03\nDocument genere automatiquement par VeriClaim et soumis a validation humaine.",
+  "trace" : {
+    "claim_id" : "CLM-SYN-002",
+    "steps" : [ {
+      "step" : "intake-validation",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Dossier recevable.",
+      "produced_evidence" : [ ]
+    }, {
+      "step" : "classification",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Modalites detectees : {image=1} ; contrat POL-SYN-AUTO-002",
+      "produced_evidence" : [ ]
+    }, {
+      "step" : "agent:document-agent",
+      "status" : "skipped",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Aucun document fourni dans le dossier.",
+      "produced_evidence" : [ ]
+    }, {
+      "step" : "agent:form-agent",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "6 champs de formulaire extraits.",
+      "produced_evidence" : [ "ev-form-incident-date", "ev-form-incident-type", "ev-form-incident-description", "ev-form-declared-amount", "ev-form-reported-by", "ev-form-attachment-inventory" ]
+    }, {
+      "step" : "agent:image-agent",
+      "status" : "ok",
+      "duration_ms" : 6,
+      "attempts" : 1,
+      "detail" : "1 image(s) analysee(s) par svg-geometry-analyzer/1.0.",
+      "produced_evidence" : [ "ev-image-front-bumper-clear" ]
+    }, {
+      "step" : "agent:policy-agent",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Contrat POL-SYN-AUTO-002 projete dans l'EvidenceStore.",
+      "produced_evidence" : [ "ev-policy-coverage-status", "ev-policy-period", "ev-policy-deductible" ]
+    }, {
+      "step" : "evidence-store",
+      "status" : "ok",
+      "duration_ms" : 1,
+      "attempts" : 1,
+      "detail" : "EvidenceStore conforme ; 10 preuve(s) retenue(s).",
+      "produced_evidence" : [ "ev-form-attachment-inventory", "ev-form-declared-amount", "ev-form-incident-date", "ev-form-incident-description", "ev-form-incident-type", "ev-form-reported-by", "ev-image-front-bumper-clear", "ev-policy-coverage-status", "ev-policy-deductible", "ev-policy-period" ]
+    }, {
+      "step" : "consistency-audit",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Statut ambiguous : Aucun dommage visible sur les images alors que 4200 EUR sont reclames [ev-image-front-bumper-clear vs ev-form-declared-amount]. Observation non concluante : le dossier est incomplet (clause C-03). | Preuves requises absentes pour instruire une indemnisation : devis de reparation chiffre (clause C-03).",
+      "produced_evidence" : [ ]
+    }, {
+      "step" : "fraud-aggregation",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Score 0.12 (unknown), 0 signal(aux) declenche(s).",
+      "produced_evidence" : [ ]
+    }, {
+      "step" : "contract-reasoning",
+      "status" : "ok",
+      "duration_ms" : 1,
+      "attempts" : 1,
+      "detail" : "Clauses applicables : C-05, C-03, C-01",
+      "produced_evidence" : [ "C-05", "C-03", "C-01" ]
+    }, {
+      "step" : "blind-arbitration",
+      "status" : "ok",
+      "duration_ms" : 1,
+      "attempts" : 1,
+      "detail" : "Decision undetermined / human_review ; 4 citation(s), 0 non resolue(s).",
+      "produced_evidence" : [ "ev-form-incident-type", "ev-form-attachment-inventory", "ev-form-declared-amount", "C-03" ]
+    }, {
+      "step" : "letter-generation",
+      "status" : "ok",
+      "duration_ms" : 0,
+      "attempts" : 1,
+      "detail" : "Lettre generee a partir du modele deterministe (aucun LLM configure).",
+      "produced_evidence" : [ ]
+    } ],
+    "total_duration_ms" : 11,
+    "llm_used" : false,
+    "damage_analyzer" : "svg-geometry-analyzer/1.0",
+    "schema_violations" : 0,
+    "regenerations" : 0,
+    "estimated_cost_eur" : 4.0E-4
+  }
+}

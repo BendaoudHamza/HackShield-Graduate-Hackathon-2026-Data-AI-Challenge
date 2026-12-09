@@ -1,0 +1,22 @@
+Objet : votre dossier de sinistre CLM-SYN-004
+Date : 2026-12-09
+
+Madame, Monsieur,
+
+Apres analyse des pieces de votre dossier, nous ne sommes pas en mesure de prendre
+en charge le sinistre declare.
+
+Motif : Panne mecanique declaree sans collision assuree. La clause C-02 exclut ce dommage de la garantie dommages collision : le sinistre n'est pas couvert.
+
+Vous pouvez nous transmettre tout element complementaire susceptible de modifier
+cette analyse, ou demander un reexamen de votre dossier.
+
+Nous restons a votre disposition pour tout complement d'information.
+
+Veuillez agreer, Madame, Monsieur, l'expression de nos salutations distinguees.
+
+Le service indemnisation
+---
+Reference de traitement : CLM-SYN-004
+Preuves citees : ev-form-incident-type, ev-policy-coverage-status, C-02
+Document genere automatiquement par VeriClaim et soumis a validation humaine.

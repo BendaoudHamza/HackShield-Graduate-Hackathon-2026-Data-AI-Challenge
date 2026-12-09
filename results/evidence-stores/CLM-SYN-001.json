@@ -1,0 +1,162 @@
+{
+  "claim_id" : "CLM-SYN-001",
+  "domain" : "auto",
+  "evidences" : [ {
+    "evidence_id" : "ev-form-attachment-inventory",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/attachments",
+    "claim" : "Le dossier declare 2 piece(s) jointe(s), dont 2 exploitable(s).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "declared_count" : 2,
+      "readable_count" : 2,
+      "missing_count" : 0,
+      "missing_files" : [ ]
+    }
+  }, {
+    "evidence_id" : "ev-form-declared-amount",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/estimated_amount_eur",
+    "claim" : "Le montant estime declare est de 1850 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "amount_eur" : 1850
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-date",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/date",
+    "claim" : "La date du sinistre declaree est le 2026-11-17.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_date" : "2026-11-17"
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-description",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/description",
+    "claim" : "Description declaree : Lateral impact while parking.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "description" : "Lateral impact while parking.",
+      "unwitnessed_markers" : [ ],
+      "word_count" : 4
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-type",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/type",
+    "claim" : "Le sinistre est declare comme collision.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_type" : "collision",
+      "required_guarantee" : "collision_damage",
+      "inferred" : false
+    }
+  }, {
+    "evidence_id" : "ev-form-reported-by",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/reported_by",
+    "claim" : "Le dossier est declare par : policyholder.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "reported_by" : "policyholder"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-amount",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#Montant total TTC",
+    "claim" : "Le document indique un montant de 1850 EUR.",
+    "confidence" : 0.99,
+    "attributes" : {
+      "amount_eur" : 1850,
+      "matched_label" : "Montant total TTC"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-date",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#date",
+    "claim" : "Le document est date du 2026-11-18.",
+    "confidence" : 0.95,
+    "attributes" : {
+      "document_date" : "2026-11-18"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-reference",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#Reference",
+    "claim" : "Reference du document : DEV-001.",
+    "confidence" : 0.97,
+    "attributes" : {
+      "reference" : "DEV-001"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-zone",
+    "source_type" : "pdf",
+    "source_ref" : "repair-estimate.txt#Zone",
+    "claim" : "Zone de reparation indiquee : aile avant gauche et portiere avant gauche",
+    "confidence" : 0.92,
+    "attributes" : {
+      "zone" : "aile avant gauche et portiere avant gauche"
+    }
+  }, {
+    "evidence_id" : "ev-image-left-side-damage",
+    "source_type" : "image",
+    "source_ref" : "damage-left-side.svg#portiere-avant-gauche",
+    "claim" : "L'image montre un dommage de severite moderate sur la zone : portiere avant gauche.",
+    "confidence" : 0.9,
+    "attributes" : {
+      "zone" : "portiere avant gauche",
+      "severity" : "moderate",
+      "damage_area_ratio" : 0.1189,
+      "shows_damage" : true,
+      "analyzer" : "svg-geometry-analyzer/1.0"
+    }
+  }, {
+    "evidence_id" : "ev-policy-coverage-status",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-001/coverage",
+    "claim" : "La garantie collision_damage est presente au contrat POL-SYN-AUTO-001.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "policy_id" : "POL-SYN-AUTO-001",
+      "product" : "auto-premium",
+      "coverage" : [ "collision_damage", "theft", "glass" ],
+      "required_guarantee" : "collision_damage",
+      "guarantee_present" : true
+    }
+  }, {
+    "evidence_id" : "ev-policy-deductible",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-001/deductible_eur",
+    "claim" : "La franchise prevue au contrat est de 300 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "deductible_eur" : 300
+    }
+  }, {
+    "evidence_id" : "ev-policy-period",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-SYN-AUTO-001/effective",
+    "claim" : "Le contrat est actif a la date du sinistre (2026-01-01 au 2026-12-31).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "effective_from" : "2026-01-01",
+      "effective_to" : "2026-12-31",
+      "active_at_incident" : true,
+      "days_since_effective" : 320
+    }
+  } ],
+  "fraud" : {
+    "score" : 0.12,
+    "signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+    "signal_details" : [ ],
+    "risk" : "low",
+    "assessable" : true
+  },
+  "consistency" : {
+    "status" : "consistent",
+    "issues" : [ ],
+    "material_contradiction" : false
+  }
+}
