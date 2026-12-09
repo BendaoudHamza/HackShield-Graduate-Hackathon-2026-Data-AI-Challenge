@@ -12,6 +12,7 @@ from .base import AGENT_VERSION, SpecialistOutput
 AGENT = f"document_agent@{AGENT_VERSION}"
 BASE_CONFIDENCE = {"text": 0.99, "pdf_text": 0.97}
 MIN_OCR_CONFIDENCE = 0.6
+AMOUNT_KEYS = ("montant", "total", "amount", "ttc")
 
 
 def read_text(att: Attachment) -> tuple[str, float, str]:
@@ -51,11 +52,22 @@ def _line_value(lines: list[str], keys: tuple[str, ...]) -> str | None:
     return None
 
 
+def _line_values(lines: list[str], keys: tuple[str, ...]) -> list[str]:
+    out = []
+    for line in lines:
+        head, sep, tail = line.partition(":")
+        if sep and any(k in fold(head) for k in keys):
+            out.append(tail.strip())
+    return out
+
+
 def extract_fields(text: str) -> dict:
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    amount_line = _line_value(lines, ("montant", "total", "amount", "ttc"))
-    amount = parse_amount(amount_line) if amount_line else None
-    if amount is None:
+    amount_lines = _line_values(lines, AMOUNT_KEYS)
+    found = sorted({a for a in (parse_amount(v) for v in amount_lines) if a is not None})
+    # Several different totals: refuse to pick one (a forged line could come first) -> no amount, human review.
+    amount = found[0] if len(found) == 1 else None
+    if not amount_lines:
         amount = parse_amount(text)
     date_line = _line_value(lines, ("date",))
     dates = find_dates(date_line) if date_line else []
@@ -70,6 +82,7 @@ def extract_fields(text: str) -> dict:
         "date": doc_date.isoformat() if doc_date else None,
         "zone_text": zone_line,
         "zones": sorted(zones),
+        "conflicting_amounts": found if len(found) > 1 else [],
     }
 
 
@@ -110,6 +123,12 @@ def run_document(att: Attachment, doc_index: int) -> SpecialistOutput:
     if fields["amount_eur"] is not None:
         evs.append(ev("amount", f"The {kind.replace('_', ' ')} states a total of {fields['amount_eur']:g} EUR.",
                       {"amount_eur": fields["amount_eur"], "document_kind": kind}, conf, method, "amount"))
+    elif fields["conflicting_amounts"]:
+        listed = ", ".join(f"{a:g}" for a in fields["conflicting_amounts"])
+        evs.append(ev("amount-conflict", f"The {kind.replace('_', ' ')} states several different totals "
+                      f"({listed} EUR); none is used.", {"conflicting_amounts": fields["conflicting_amounts"],
+                                                         "document_kind": kind}, conf, method, "amount"))
+        missing.append("amount (conflicting totals)")
     else:
         missing.append("amount")
     if fields["date"] is not None:

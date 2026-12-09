@@ -16,7 +16,7 @@
       "error_state": null,
       "message": "form and policy read",
       "attachment_id": null,
-      "duration_ms": 0.19,
+      "duration_ms": 0.16,
       "retries": 0
     },
     {
@@ -25,7 +25,7 @@
       "error_state": null,
       "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
       "attachment_id": "att-1",
-      "duration_ms": 0.95,
+      "duration_ms": 1.24,
       "retries": 0
     },
     {
@@ -34,7 +34,7 @@
       "error_state": null,
       "message": "repair-estimate.txt: repair_quote read via text_parse",
       "attachment_id": "att-2",
-      "duration_ms": 1.04,
+      "duration_ms": 1.4,
       "retries": 0
     },
     {
@@ -43,7 +43,7 @@
       "error_state": null,
       "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
       "attachment_id": null,
-      "duration_ms": 0.77,
+      "duration_ms": 0.55,
       "retries": 0
     },
     {
@@ -52,7 +52,7 @@
       "error_state": null,
       "message": "inconsistent, 3 issue(s)",
       "attachment_id": null,
-      "duration_ms": 0.17,
+      "duration_ms": 0.1,
       "retries": 0
     },
     {
@@ -61,7 +61,7 @@
       "error_state": null,
       "message": "score 0.87 (high), 3 signal(s)",
       "attachment_id": null,
-      "duration_ms": 0.13,
+      "duration_ms": 0.07,
       "retries": 0
     },
     {
@@ -70,7 +70,7 @@
       "error_state": null,
       "message": "undetermined/fraud_review",
       "attachment_id": null,
-      "duration_ms": 0.37,
+      "duration_ms": 0.11,
       "retries": 0
     },
     {
@@ -79,11 +79,11 @@
       "error_state": null,
       "message": "valid (64 checks)",
       "attachment_id": null,
-      "duration_ms": 0.16,
+      "duration_ms": 0.12,
       "retries": 0
     }
   ],
-  "total_ms": 4.12,
+  "total_ms": 3.86,
   "validation": {
     "valid": true,
     "errors": [],

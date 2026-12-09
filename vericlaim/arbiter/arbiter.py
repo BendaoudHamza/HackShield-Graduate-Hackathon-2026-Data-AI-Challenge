@@ -152,7 +152,8 @@ def arbitrate(store: EvidenceStore) -> Decision:
     if desc is None or not desc.attributes.get("has_description"):
         missing.append("an incident description")
     if missing and ev_clause is not None:
-        docs = [e.evidence_id for e in store.by_source("pdf") if e.evidence_id.endswith(("-document", "-unreadable"))]
+        docs = [e.evidence_id for e in store.by_source("pdf") if e.evidence_id.endswith(("-document", "-unreadable",
+                                                                                              "-amount-conflict"))]
         support = ["ev-form-attachments"] + [e.evidence_id for e in store.by_source("image")] + docs
         support += [i.evidence_ids[0] for i in store.consistency.issue_details if i.kind == "relevance"]
         b.reason("R4_missing_evidence", f"Missing: {'; '.join(missing)}. Missing evidence requires human review and "

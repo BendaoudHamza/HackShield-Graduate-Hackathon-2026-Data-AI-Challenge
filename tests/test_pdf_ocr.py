@@ -43,7 +43,8 @@ def _doc_stage(res):
 # --- fixtures are what the generator produces -------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", ["repair-estimate.pdf", "repair-estimate-truncated.pdf"])
+@pytest.mark.parametrize("name", ["repair-estimate.pdf", "repair-estimate-truncated.pdf",
+                                  "repair-estimate-injection.txt", "repair-estimate-injection.pdf"])
 def test_fixtures_are_up_to_date(tmp_path, name):
     """The text PDF is byte-stable (reportlab invariant mode); a stale committed fixture fails here."""
     pytest.importorskip("reportlab")
