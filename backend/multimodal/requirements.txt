@@ -1,0 +1,19 @@
+# Multimodal agents (Ibtissam) - Python 3.12
+pydantic>=2.14
+jsonschema>=4.26
+python-dotenv>=1.2
+defusedxml>=0.7      # safe XML/SVG parsing
+resvg-py>=0.5        # SVG rasterisation, no network (MPL-2.0)
+numpy>=2.5
+opencv-python-headless>=5.1
+pillow>=13.0
+pypdfium2>=5.15      # native PDF text + rendering (Apache-2.0 / BSD-3)
+pypdf>=7.3
+openai>=3.66         # Responses API + Structured Outputs (optional at runtime)
+# P1 (OCR router): rapidocr-onnxruntime>=1.4  (Apache-2.0)
+# dev / tests
+pytest>=9.2
+reportlab>=5.1       # generates test PDFs
+fastapi>=0.120
+uvicorn>=0.38
+httpx>=0.28        # FastAPI TestClient

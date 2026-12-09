@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.multimodal.devserver import app
+
+from .conftest import SAMPLE
+
+client = TestClient(app)
+
+
+def post(agent: str, body: bytes, name: str):
+    return client.post(f"/api/v1/multimodal/analyze/{agent}", content=body, headers={"x-filename": name})
+
+
+def test_capabilities_reports_real_state():
+    caps = client.get("/api/v1/multimodal/capabilities").json()
+    assert caps["openai_vision"] is False  # no key in tests (conftest)
+    assert "svg" in caps["accepted"]["vision"]
+
+
+def test_vision_upload_returns_contract_result_and_sanitised_png():
+    r = post("vision", (SAMPLE / "damage-left-side.svg").read_bytes(), "damage-left-side.svg")
+    assert r.status_code == 200
+    j = r.json()
+    assert j["result"]["agent_name"] == "vision" and j["result"]["status"] == "success"
+    assert j["preview_png_base64"].startswith("iVBOR")  # PNG, never the raw SVG back
+    assert j["result"]["evidences"][0]["evidence_id"] == "ev-image-left-side-damage"
+
+
+def test_document_upload_with_hostile_filename():
+    r = post("document", (SAMPLE / "repair-estimate.txt").read_bytes(), "../../etc/passwd/repair estimate.txt")
+    assert r.status_code == 200
+    j = r.json()
+    assert "/" not in j["filename"] and ".." not in j["filename"].split("_")[0]
+    assert all(e["source_ref"].startswith(j["filename"] + "#") for e in j["result"]["evidences"])
+
+
+@pytest.mark.parametrize(
+    "agent,body,name,code",
+    [
+        ("vision", b"", "empty.png", 400),
+        ("vision", b"MZ\x90\x00 executable", "x.exe", 415),
+        ("vision", "Montant total: 10 EUR".encode(), "devis.txt", 415),
+        ("document", b"\x00\x01binary\xff" * 20, "x.bin", 415),
+        ("audio", b"abc", "x.wav", 422),
+    ],
+)
+def test_rejections(agent, body, name, code):
+    assert post(agent, body, name).status_code == code
+
+
+def test_missing_filename_header_rejected():
+    assert client.post("/api/v1/multimodal/analyze/vision", content=b"abc").status_code == 422

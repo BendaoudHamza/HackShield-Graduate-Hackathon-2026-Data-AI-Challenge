@@ -1,0 +1,309 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import clsx from "clsx";
+import { CloudOff } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { EvidenceChain, type ChainNode, type NodeState } from "@/components/evidence-chain";
+import { Button, StateBadge, ms } from "@/components/ui";
+import { ApiError, api, measurements, multimodal, type ClaimSummary } from "@/lib/api/client";
+
+const fmt = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const AGENT_STATUS: Record<string, { label: string; cls: string }> = {
+  success: { label: "réussi", cls: "text-covered" },
+  partial: { label: "partiel", cls: "text-alert" },
+  failure: { label: "échec", cls: "text-excluded" },
+  skipped: { label: "sans pièce", cls: "text-ink-faint" },
+};
+
+function useDashboardData() {
+  const health = useQuery({ queryKey: ["health"], queryFn: api.health, retry: false, refetchInterval: 15_000 });
+  const caps = useQuery({ queryKey: ["mm-caps"], queryFn: multimodal.capabilities, retry: false });
+  const claims = useQuery({ queryKey: ["claims"], queryFn: api.listClaims, retry: false, refetchInterval: 10_000, enabled: health.isSuccess });
+  const queue = useQuery({ queryKey: ["reviews"], queryFn: api.pendingReviews, retry: false, enabled: health.isSuccess });
+  const measures = useQuery({ queryKey: ["mm-measures"], queryFn: measurements, retry: false });
+  return { health, caps, claims, queue, measures };
+}
+
+function counts(list: ClaimSummary[] | undefined) {
+  if (!list) return null;
+  const by = (s: ClaimSummary["state"]) => list.filter((c) => c.state === s).length;
+  return {
+    total: list.length,
+    completed: by("completed"),
+    human: by("needs_human_review"),
+    fraud: by("fraud_review"),
+    failed: by("failed"),
+    processing: by("processing") + by("created"),
+  };
+}
+
+function buildChain(d: ReturnType<typeof useDashboardData>): { nodes: ChainNode[]; edges: [string, string][] } {
+  const mm: NodeState = d.caps.isPending ? "checking" : d.caps.isSuccess ? "live" : "down";
+  const core: NodeState = d.health.isPending ? "checking" : d.health.isSuccess ? "live" : "down";
+  const c = d.caps.data;
+  const k = counts(d.claims.data);
+  const pieces: NodeState = mm === "live" || core === "live" ? "live" : mm;
+  const nodes: ChainNode[] = [
+    { id: "pieces", label: "Pièces", detail: "Photos, devis, audio", state: pieces, x: 10, y: 141, count: k?.total, href: "/claims/new" },
+    { id: "form", label: "Formulaire", detail: "Deux formats normalisés", state: mm, x: 200, y: 12 },
+    {
+      id: "doc",
+      label: "Documents",
+      detail: c ? (c.rapidocr ? "TXT, PDF, scans par OCR" : "TXT, PDF natif ; scans sans OCR") : "Routeur OCR",
+      state: mm,
+      x: 200,
+      y: 92,
+      href: "/lab/document",
+    },
+    {
+      id: "vision",
+      label: "Vision",
+      detail: c ? (c.vision_model ? `OpenCV + ${c.vision_model}` : "OpenCV seul") : "Dommages, qualité",
+      state: mm,
+      x: 200,
+      y: 172,
+      href: "/lab/vision",
+    },
+    { id: "audio", label: "Audio", detail: "Transcription horodatée", state: "planned", x: 200, y: 252 },
+    { id: "store", label: "EvidenceStore", detail: "Preuves validées et citables", state: core, x: 400, y: 110, w: 150, h: 120, emphasis: "store" },
+    { id: "contract", label: "Contrat", detail: "Clauses retrouvées et citées", state: core, x: 600, y: 52 },
+    { id: "fraud", label: "Fraude", detail: "Signaux expliqués", state: core, x: 600, y: 141 },
+    { id: "coherence", label: "Cohérence", detail: "Contradictions entre pièces", state: core, x: 600, y: 230 },
+    { id: "arbiter", label: "Arbitre aveugle", detail: "Ne lit que les preuves", state: core, x: 790, y: 141 },
+    { id: "auto", label: "Automatique", detail: "Décision citée", state: core, x: 948, y: 52, w: 144, count: k?.completed, href: "/claims" },
+    { id: "human", label: "Revue humaine", detail: "Gestionnaire", state: core, x: 948, y: 141, w: 144, count: k?.human, href: "/review" },
+    { id: "fraudrev", label: "Revue fraude", detail: "Jamais une accusation", state: core, x: 948, y: 230, w: 144, count: k?.fraud, href: "/review" },
+  ];
+  const edges: [string, string][] = [
+    ["pieces", "form"], ["pieces", "doc"], ["pieces", "vision"], ["pieces", "audio"],
+    ["form", "store"], ["doc", "store"], ["vision", "store"], ["audio", "store"],
+    ["store", "contract"], ["store", "fraud"], ["store", "coherence"],
+    ["contract", "arbiter"], ["fraud", "arbiter"], ["coherence", "arbiter"],
+    ["arbiter", "auto"], ["arbiter", "human"], ["arbiter", "fraudrev"],
+  ];
+  return { nodes, edges };
+}
+
+function Stat({ label, value, tone }: { label: string; value: number | null | undefined; tone?: "alert" | "excluded" | "covered" }) {
+  return (
+    <div className="px-5 py-4">
+      <dt className="text-sm text-ink-faint">{label}</dt>
+      <dd
+        className={clsx(
+          "mt-1 text-[1.9rem] font-semibold leading-none tabular-nums",
+          value == null ? "text-line-strong" : tone === "alert" ? "text-alert" : tone === "excluded" ? "text-excluded" : tone === "covered" ? "text-covered" : "text-ink",
+        )}
+      >
+        {value ?? "—"}
+      </dd>
+    </div>
+  );
+}
+
+function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h2 className="text-[1.05rem] font-semibold text-ink">{children}</h2>
+      {aside && <div className="text-sm text-ink-faint">{aside}</div>}
+    </div>
+  );
+}
+
+function Waiting({ children }: { children: React.ReactNode }) {
+  return <p className="rounded-md border border-dashed border-line-strong px-4 py-6 text-center text-sm text-ink-faint">{children}</p>;
+}
+
+export default function DashboardPage() {
+  const d = useDashboardData();
+  const { nodes, edges } = buildChain(d);
+  const k = counts(d.claims.data);
+  const coreDown = d.health.isError;
+  const coreReason =
+    d.health.error instanceof ApiError && d.health.error.kind === "offline"
+      ? "le serveur ne répond pas"
+      : "ce serveur n'expose pas encore les routes de décision";
+  const recent = [...(d.claims.data ?? [])].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 6);
+  const queue = d.queue.data ?? [];
+  const official = (d.measures.data?.cases ?? []).filter((c) => c.run === "deterministic");
+  const withLlm = new Map((d.measures.data?.cases ?? []).filter((c) => c.run === "openai").map((c) => [c.claim_id, c]));
+  const stability = d.measures.data?.vlm_stability;
+  const leftSide = stability?.single_call_runs?.["damage-left-side.svg"];
+
+  return (
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-ink">Vue d&apos;ensemble</h1>
+          <p className="mt-1 max-w-2xl text-ink-soft">
+            Chaque dossier traverse la même chaîne : les pièces deviennent des preuves, et la décision ne cite que ces preuves.
+          </p>
+        </div>
+        <Link href="/claims/new">
+          <Button>Déclarer un sinistre</Button>
+        </Link>
+      </header>
+
+      {/* Hero: the live evidence chain */}
+      <section aria-labelledby="chain-title" className="overflow-hidden rounded-[10px] bg-ink text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-5">
+          <h2 id="chain-title" className="text-[1.05rem] font-semibold">
+            Chaîne de preuves, en direct
+          </h2>
+          <ul className="flex flex-wrap gap-4 text-xs text-white/60" aria-label="Légende">
+            <li className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-[#67e0f0]" />opérationnel</li>
+            <li className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-[#ff8a7a]" />non connecté</li>
+            <li className="flex items-center gap-1.5"><span className="size-1.5 rounded-full border border-white/40" />prévu</li>
+          </ul>
+        </div>
+        <div className="px-4 pb-4 pt-3 md:px-6">
+          <EvidenceChain nodes={nodes} edges={edges} />
+        </div>
+        <div className="flex items-center gap-3 border-t border-white/10 bg-black/15 px-6 py-3">
+          <Image src="/axa-logo.png" alt="AXA" width={28} height={28} className="rounded-[3px]" priority />
+          <p className="text-xs text-white/65">
+            Équipe DeepVision, AXA HackShield Graduate Hackathon 2026, track Data &amp; AI. Prototype de recherche sur données
+            synthétiques : aucune décision d&apos;assurance réelle.
+          </p>
+        </div>
+      </section>
+
+      {coreDown && (
+        <p role="status" className="flex items-start gap-3 rounded-md border border-line bg-panel px-4 py-3 text-sm text-ink-soft">
+          <CloudOff className="mt-0.5 size-4 shrink-0 text-ink-faint" aria-hidden />
+          <span>
+            <span className="font-medium text-ink">API de décision non connectée :</span> {coreReason}. Les compteurs de dossiers
+            restent vides au lieu d&apos;afficher des valeurs fictives. L&apos;analyse des pièces fonctionne déjà.
+          </span>
+        </p>
+      )}
+
+      {/* Volume by outcome */}
+      <section aria-label="Dossiers par issue">
+        <dl className="grid grid-cols-2 divide-line rounded-[var(--radius-panel)] border border-line bg-panel sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
+          <Stat label="Dossiers" value={k?.total} />
+          <Stat label="Traités" value={k?.completed} tone="covered" />
+          <Stat label="En revue humaine" value={k?.human} tone="alert" />
+          <Stat label="En revue fraude" value={k?.fraud} tone="alert" />
+          <Stat label="En échec" value={k?.failed} tone="excluded" />
+        </dl>
+      </section>
+
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <section>
+          <SectionTitle aside={<Link href="/claims" className="text-evidence hover:underline">Tous les dossiers</Link>}>
+            Derniers dossiers
+          </SectionTitle>
+          {coreDown || d.claims.isError ? (
+            <Waiting>Les dossiers apparaîtront ici dès que l&apos;API de décision sera connectée.</Waiting>
+          ) : recent.length === 0 ? (
+            <Waiting>
+              Aucun dossier.{" "}
+              <Link href="/claims/new" className="text-evidence underline">
+                Déclarez un premier sinistre
+              </Link>
+              .
+            </Waiting>
+          ) : (
+            <ul className="divide-y divide-line rounded-[var(--radius-panel)] border border-line bg-panel">
+              {recent.map((c) => (
+                <li key={c.claim_id}>
+                  <Link href={`/claims/${encodeURIComponent(c.claim_id)}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-paper">
+                    <span className="font-mono text-sm text-ink">{c.claim_id}</span>
+                    <span className="flex items-center gap-3">
+                      <span className="text-xs tabular-nums text-ink-faint">{fmt.format(new Date(c.updated_at))}</span>
+                      <StateBadge state={c.state} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section>
+          <SectionTitle aside={<Link href="/review" className="text-evidence hover:underline">Ouvrir la file</Link>}>
+            En attente d&apos;un gestionnaire
+          </SectionTitle>
+          {coreDown || d.queue.isError ? (
+            <Waiting>La file de revue s&apos;affichera avec l&apos;API de décision.</Waiting>
+          ) : queue.length === 0 ? (
+            <Waiting>Aucun dossier n&apos;attend de revue.</Waiting>
+          ) : (
+            <ul className="space-y-2">
+              {queue.slice(0, 5).map((q) => (
+                <li key={q.claim_id} className="rounded-[var(--radius-panel)] border border-line bg-panel px-4 py-3">
+                  <p className="flex items-center justify-between">
+                    <span className="font-mono text-sm text-ink">{q.claim_id}</span>
+                    <span className={clsx("text-xs font-medium", q.route === "fraud_review" ? "text-alert" : "text-ink-soft")}>
+                      {q.route === "fraud_review" ? "revue fraude" : "revue humaine"}
+                    </span>
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{q.reasons[0]}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      {/* What the multimodal agents really measured */}
+      <section>
+        <SectionTitle aside={official.length ? "mesures réelles, exécutions locales" : undefined}>
+          Agents multimodaux sur les dossiers officiels
+        </SectionTitle>
+        {d.measures.isError ? (
+          <Waiting>Le serveur d&apos;analyse multimodale ne répond pas.</Waiting>
+        ) : official.length === 0 ? (
+          <Waiting>Aucune exécution mesurée. Lancez le pipeline multimodal pour produire des résultats.</Waiting>
+        ) : (
+          <div className="overflow-x-auto rounded-[var(--radius-panel)] border border-line bg-panel">
+            <table className="w-full min-w-[640px] text-sm">
+              <caption className="sr-only">Résultats mesurés des agents multimodaux</caption>
+              <thead>
+                <tr className="border-b border-line text-left text-ink-faint">
+                  <th className="px-4 py-2.5 font-normal">Dossier</th>
+                  <th className="px-4 py-2.5 font-normal">Preuves</th>
+                  <th className="px-4 py-2.5 font-normal">Formulaire</th>
+                  <th className="px-4 py-2.5 font-normal">Documents</th>
+                  <th className="px-4 py-2.5 font-normal">Vision</th>
+                  <th className="px-4 py-2.5 text-right font-normal">Sans LLM</th>
+                  <th className="px-4 py-2.5 text-right font-normal">Avec LLM</th>
+                </tr>
+              </thead>
+              <tbody>
+                {official.map((c) => {
+                  const llm = withLlm.get(c.claim_id);
+                  return (
+                    <tr key={c.claim_id} className="border-b border-line last:border-0">
+                      <td className="px-4 py-2.5 font-mono text-ink">{c.claim_id}</td>
+                      <td className="px-4 py-2.5 tabular-nums text-ink">{c.evidence_count}</td>
+                      {(["form", "document", "vision"] as const).map((a) => {
+                        const s = AGENT_STATUS[(llm ?? c).agents[a]] ?? { label: "—", cls: "text-ink-faint" };
+                        return (
+                          <td key={a} className={clsx("px-4 py-2.5", s.cls)}>
+                            {s.label}
+                          </td>
+                        );
+                      })}
+                      <td className="px-4 py-2.5 text-right tabular-nums text-ink-soft">{ms(c.latency_ms)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-ink-soft">{llm ? ms(llm.latency_ms) : "—"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {leftSide && (
+              <p className="border-t border-line px-4 py-3 text-sm text-ink-soft">
+                <span className="font-medium text-ink">Limite mesurée :</span> sur l&apos;illustration latérale, le modèle{" "}
+                {stability?.model} ne reconnaît le dommage symbolique que {leftSide.damage_detected} fois sur {leftSide.calls} appels.
+                Le désaccord avec OpenCV est alors signalé et la confiance abaissée.
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

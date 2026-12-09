@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/* DeepVision — VeriClaim AI design tokens
+   ink: structure and text · paper: cool background · evidence: cyan, reserved for evidence ids/links
+   covered/alert/excluded: decision semantics only, never decoration */
+@theme {
+  --color-ink: #0e2a47;
+  --color-ink-soft: #3b5573;
+  --color-ink-faint: #6b7f96;
+  --color-paper: #f6f8fa;
+  --color-panel: #ffffff;
+  --color-line: #d7e0ea;
+  --color-line-strong: #b4c3d3;
+  --color-evidence: #0e7490;
+  --color-evidence-tint: #e3f4f8;
+  --color-covered: #15803d;
+  --color-covered-tint: #e6f4ea;
+  --color-alert: #c2410c;
+  --color-alert-tint: #fdf0e7;
+  --color-excluded: #b91c1c;
+  --color-excluded-tint: #fbeaea;
+
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --radius-chip: 4px;
+  --radius-panel: 8px;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-evidence);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* drawn overlays on analysed images */
+.overlay-box {
+  fill: color-mix(in srgb, var(--color-alert) 14%, transparent);
+  stroke: var(--color-alert);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.overlay-mask {
+  fill: color-mix(in srgb, var(--color-evidence) 22%, transparent);
+  stroke: var(--color-evidence);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}

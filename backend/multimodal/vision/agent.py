@@ -1,0 +1,253 @@
+"""Visual Damage Intelligence agent.
+
+Per image:
+  1. secure ingestion (sniff, size) ; SVG -> sanitise (text removed) -> rasterise
+  2. deterministic quality gate (OpenCV)
+  3. path A: OpenAI vision (structured)        - if configured
+     path B: OpenCV baseline (illustrations)   - always attempted
+  4. fusion by IoU ; agreement raises confidence, disagreement is reported
+  5. one evidence per image (+ a diagnostic evidence when the image is unusable)
+
+Attributes follow INTEGRATION_CONTRACT.md 1.1.0 section 12 (Vision).
+"""
+
+from __future__ import annotations
+
+import io
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PIL import Image
+
+from backend.multimodal.common import llm
+from backend.multimodal.common.security import check_file, slug
+from backend.multimodal.compat import AgentError, Evidence
+from backend.multimodal.contracts import AgentReport, ClaimFile, TaskInput, Usage, err, finalize
+from backend.multimodal.vision import opencv_detector, quality, svg, vlm
+
+VERSION = "vision-agent/0.2.0"
+SEVERITY_ORDER = {"unknown": -1, "none": 0, "minor": 1, "moderate": 2, "severe": 3}
+SEVERITY_FR = {"none": "aucun", "minor": "leger", "moderate": "modere", "severe": "important", "unknown": "de gravite indeterminee"}
+IOU_AGREE = 0.3
+# Baseline confidence of the colour heuristic alone (no learned model): kept low on purpose.
+OPENCV_ONLY_CONFIDENCE = 0.6
+OPENCV_CLEAR_CONFIDENCE = 0.55
+
+
+def iou(a: list[float], b: list[float]) -> float:
+    x0, y0 = max(a[0], b[0]), max(a[1], b[1])
+    x1, y1 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0.0, x1 - x0) * max(0.0, y1 - y0)
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def image_key(name: str) -> str:
+    key = slug(Path(name).stem)
+    for prefix in ("damage-", "img-", "image-", "photo-"):
+        if key.startswith(prefix) and len(key) > len(prefix):
+            key = key[len(prefix):]
+    return key
+
+
+def _clip_bbox(b: list[float]) -> list[float]:
+    x0, y0, x1, y1 = (min(max(float(v), 0.0), 1.0) for v in b)
+    return [round(min(x0, x1), 4), round(min(y0, y1), 4), round(max(x0, x1), 4), round(max(y0, y1), 4)]
+
+
+def load_image(f: ClaimFile) -> tuple[np.ndarray, bytes, dict[str, Any]]:
+    """Return (rgb array, png bytes, info). Raises ValueError for unsupported input."""
+    check = check_file(f.path)
+    info: dict[str, Any] = {"detected_kind": check.kind}
+    if check.kind == "svg":
+        text = f.path.read_text(encoding="utf-8", errors="strict")
+        clean, report = svg.sanitize_svg(text, strip_text=True)
+        info["svg_sanitized"] = {
+            "removed_elements": report.removed_elements,
+            "removed_attributes": report.removed_attributes,
+            "removed_text_chars": report.removed_text_chars,
+        }
+        png = svg.rasterize_svg(clean)
+    elif check.kind in {"png", "jpeg", "webp"}:
+        with Image.open(f.path) as im:
+            im.load()
+            if max(im.size) > svg.MAX_RASTER_SIDE:
+                im.thumbnail((svg.MAX_RASTER_SIDE, svg.MAX_RASTER_SIDE))
+            buf = io.BytesIO()
+            im.convert("RGB").save(buf, format="PNG")
+            png = buf.getvalue()
+    else:
+        raise ValueError(f"Type d'image non supporte ({check.kind}).")
+    rgb = np.asarray(Image.open(io.BytesIO(png)).convert("RGB"))
+    return rgb, png, info
+
+
+def _fuse(det: opencv_detector.DetectorResult, vres: vlm.VLMImageAnalysis | None) -> dict[str, Any]:
+    """Combine both paths into a single per-image finding."""
+    regions = det.regions if det.applicable else []
+    if vres is not None:
+        damages = [d for d in vres.damages if len(d.bbox) == 4]
+        if damages:
+            matches = []
+            for d in damages:
+                box = _clip_bbox(d.bbox)
+                best = max(regions, key=lambda r: iou(r.bbox, box), default=None)
+                score = iou(best.bbox, box) if best else 0.0
+                matches.append((d, box, best if score >= IOU_AGREE else None, score))
+            d, box, region, score = max(matches, key=lambda m: (SEVERITY_ORDER[m[0].severity], m[0].confidence))
+            agree = region is not None
+            conf = d.confidence
+            if det.applicable:
+                conf = min(0.97, conf + 0.1) if agree else conf * 0.8
+            # The VLM may abstain on severity; when both paths agree on the region,
+            # fall back to the documented area-ratio measure instead of guessing.
+            severity, severity_method = d.severity, "vlm"
+            if severity == "unknown" and agree and region is not None:
+                severity, severity_method = region.severity, "area_ratio"
+            return {
+                "damage": True, "zone": d.zone, "zone_raw": d.zone_raw, "damage_type": d.damage_type,
+                "severity": severity, "severity_method": severity_method, "bbox": box, "confidence": conf,
+                "method": "openai-vision+opencv" if agree else "openai-vision",
+                "agreement": ("agree" if agree else "disagree") if det.applicable else "opencv-not-applicable",
+                "iou": round(score, 3), "damage_count": len(damages), "visual_evidence": d.visual_evidence,
+            }
+        if regions:  # the VLM sees nothing, the heuristic sees something
+            return {"damage": True, "zone": "unknown", "damage_type": "unknown", "severity": "unknown",
+                    "bbox": regions[0].bbox, "confidence": 0.4, "method": "opencv", "agreement": "disagree"}
+        return {"damage": False, "confidence": 0.85 if det.applicable else 0.75,
+                "method": "openai-vision+opencv" if det.applicable else "openai-vision",
+                "agreement": "agree" if det.applicable else "opencv-not-applicable"}
+    # OpenCV only
+    if not det.applicable:
+        return {"damage": None, "method": "none", "note": det.reason}
+    if regions:
+        r = regions[0]
+        return {"damage": True, "zone": "unknown", "damage_type": "unknown", "severity": r.severity,
+                "bbox": r.bbox, "position_hint": r.position_hint, "confidence": OPENCV_ONLY_CONFIDENCE,
+                "method": "opencv", "agreement": "single-path"}
+    return {"damage": False, "confidence": OPENCV_CLEAR_CONFIDENCE, "method": "opencv", "agreement": "single-path"}
+
+
+def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[AgentError], dict[str, Any]]:
+    name = f.original_name
+    key = image_key(name)
+    art: dict[str, Any] = {"file": name, "file_id": f.file_id}
+    try:
+        rgb, png, info = load_image(f)
+    except (FileNotFoundError, ValueError, svg.SVGRejected, OSError) as exc:
+        return [], [err("invalid_input", str(exc), name)], art
+    art.update(info)
+    q = quality.assess(rgb)
+    w, h = int(rgb.shape[1]), int(rgb.shape[0])
+    art["quality"] = q.as_dict()
+    art["image_size"] = [w, h]
+    base_attrs: dict[str, Any] = {"image_width_px": w, "image_height_px": h, **f.source_attrs()}
+    errors: list[AgentError] = []
+    evidences: list[Evidence] = []
+
+    if not q.usable:
+        evidences.append(Evidence(
+            evidence_id=f"ev-image-{key}-quality", source_type="image", source_ref=f.ref("full"),
+            claim=f"L'image {name} est inexploitable pour l'analyse des dommages ({', '.join(q.issues)}).",
+            confidence=0.9, attributes={**base_attrs, "image_quality": "unusable", "quality_issues": q.issues},
+        ))
+        errors.append(err("low_quality", f"Image inexploitable: {', '.join(q.issues)}.", name))
+        return evidences, errors, art
+
+    usage.engines_tried.append("opencv")
+    det = opencv_detector.detect(rgb, q.is_illustration)
+    art["opencv"] = {"applicable": det.applicable, "reason": det.reason, "vehicle_bbox": det.vehicle_bbox,
+                     "regions": [r.__dict__ for r in det.regions]}
+
+    vres: vlm.VLMImageAnalysis | None = None
+    votes: vlm.VoteInfo | None = None
+    if llm.llm_configured("VISION"):
+        try:
+            vres, votes = vlm.analyze_voted(png, usage)
+            art["vlm"] = vres.model_dump()
+            art["vlm_votes"] = {"votes": votes.votes, "agree": votes.agree, "cached": votes.cached}
+        except llm.LLMUnavailable as exc:
+            errors.append(err(exc.code, str(exc), name, exc.retryable))
+    else:
+        art["vlm"] = None
+        art["vlm_note"] = "OpenAI vision non configure: analyse limitee a l'heuristique OpenCV."
+
+    if vres is not None and not vres.vehicle_present:
+        evidences.append(Evidence(
+            evidence_id=f"ev-image-{key}-out-of-domain", source_type="image", source_ref=f.ref("full"),
+            claim=f"L'image {name} ne montre pas de vehicule identifiable.",
+            confidence=0.8, attributes={**base_attrs, "image_quality": "out_of_domain", "view": vres.view},
+        ))
+        errors.append(err("low_quality", "Image hors domaine (aucun vehicule).", name))
+        return evidences, errors, art
+
+    fused = _fuse(det, vres)
+    if votes is not None and fused.get("damage") is not None and votes.votes > 1:
+        # split votes are an explicit uncertainty: confidence scales with agreement
+        fused["confidence"] = fused["confidence"] * (0.5 + 0.5 * votes.ratio)
+        fused["vlm_vote"] = f"{votes.agree}/{votes.votes}"
+    art["fused"] = fused
+    if fused.get("damage") is None:
+        errors.append(err("extraction_failed", f"Aucune methode d'analyse applicable: {fused.get('note')}", name))
+        return evidences, errors, art
+
+    attrs: dict[str, Any] = {**base_attrs, "analysis_method": fused["method"],
+                             "paths_agreement": fused.get("agreement"), "image_quality": "usable",
+                             "is_illustration": q.is_illustration}
+    if vres is not None:
+        attrs["view"] = vres.view
+        if vres.uncertainty_notes:
+            attrs["uncertainty"] = vres.uncertainty_notes[:300]
+        if vres.suspicious_instructions_found:
+            attrs["injection_suspected"] = True
+
+    if fused["damage"]:
+        attrs.update(zone=fused["zone"], severity=fused["severity"], damage_type=fused["damage_type"],
+                     bbox_normalized=fused["bbox"])
+        for k in ("zone_raw", "severity_method", "vlm_vote", "position_hint", "iou", "damage_count"):
+            if fused.get(k) is not None:
+                attrs[k] = fused[k]
+        if "opencv" in fused["method"] and det.regions:
+            attrs["damage_area_ratio"] = det.regions[0].area_ratio_vehicle
+            attrs["mask_polygon_normalized"] = det.regions[0].polygon
+        zone_txt = fused.get("zone_raw") or (fused["zone"] if fused["zone"] != "unknown" else None)
+        where = f"sur la zone '{zone_txt}'" if zone_txt else f"({fused.get('position_hint', 'zone non identifiee')})"
+        bbox = fused["bbox"]
+        evidences.append(Evidence(
+            evidence_id=f"ev-image-{key}-damage", source_type="image",
+            source_ref=f.ref("bbox=" + ",".join(f"{v:.3f}" for v in bbox)),
+            claim=f"L'image {name} montre un dommage {SEVERITY_FR[fused['severity']]} {where}.",
+            confidence=round(fused["confidence"], 4), attributes=attrs,
+        ))
+    else:
+        attrs["severity"] = "none"
+        if fused.get("vlm_vote"):
+            attrs["vlm_vote"] = fused["vlm_vote"]
+        view = f" (vue {vres.view})" if vres is not None and vres.view != "unknown" else ""
+        evidences.append(Evidence(
+            evidence_id=f"ev-image-{key}-clear", source_type="image", source_ref=f.ref("full"),
+            claim=f"L'image {name}{view} ne montre pas de dommage notable.",
+            confidence=round(fused["confidence"], 4), attributes=attrs,
+        ))
+    if fused.get("agreement") == "disagree":
+        errors.append(err("low_quality", "Desaccord entre le modele de vision et l'heuristique OpenCV; confiance reduite.", name))
+    return evidences, errors, art
+
+
+def run_vision_agent(inp: TaskInput) -> AgentReport:
+    started = time.perf_counter()
+    usage = Usage()
+    evidences: list[Evidence] = []
+    errors: list[AgentError] = []
+    images: list[dict[str, Any]] = []
+    for f in inp.files:
+        t0 = time.perf_counter()
+        evs, errs, art = analyze_image(f, usage)
+        art["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+        images.append(art)
+        evidences += evs
+        errors += errs
+    return finalize("vision", VERSION, inp.claim_id, evidences, errors, usage, started,
+                    {"images": images, "cost_known": usage.cost_usd is not None}, skipped=not inp.files)
