@@ -284,3 +284,15 @@ Verification:
 
 - 68 frontend unit tests (6 new), TypeScript, ESLint and the production build pass.
 - Headless Chrome against the disposable Phase 6 stack, on CLM-SYN-001: an assumed deductible of 500 projected EUR 1,350 (−200) with the input labelled Assumption; the same 500 linked to the policy schedule was refused ("does not state that value"); 300 linked to the schedule was accepted and labelled Verified with its evidence ID; an incident date of 2027-03-01 projected Not covered; mechanical failure projected Undetermined with C-02 and C-03 because the description does not state the absence of a collision.
+
+## Step 17: Customer letter and additional evidence (Developer B)
+
+Goal: complete the Phase 5 investigator workflow in the UI: produce the customer letter for the current disposition, and add late evidence that triggers a new processing run.
+
+1. **Letter.** `GET /claims/{id}/letter` is audited on every rendering, so the page never calls it while loading. The investigator picks English, French or Arabic and a server action fetches it. The card shows the letter category (approval, decline, request for documents, under investigation), the decision version and whether Gemini only reordered approved paragraphs or the template was used, renders the body as text (`dir="rtl"` for Arabic), and offers copy and a `.txt` download. Nothing is sent to the customer. Mock mode has the recorded English letter.
+2. **Additional evidence.** A server action posts the displayed decision version and the new files to `POST /claims/{id}/reprocess` (reviewer permission), reusing the intake file checks, then opens the Processing tab, which follows the new run ("run 2 · new evidence"). A version conflict or a running job is explained; file rejections reuse the intake messages.
+
+Verification:
+
+- 71 frontend unit tests (3 new), TypeScript, ESLint and the production build pass.
+- Headless Chrome against the disposable Phase 6 stack: CLM-SYN-002's letter was a request for documents in English, French and Arabic (right to left). On CLM-UI-INTAKE-1, adding a photo redirected to the Processing tab, which showed run 2 with "new evidence" and a single receipt for the new file; the history became v1 automated, v2 automated. After another reviewer escalated while the page was open, adding a file was refused with the reload message.

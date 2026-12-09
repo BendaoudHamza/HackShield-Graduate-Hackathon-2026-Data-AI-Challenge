@@ -5,6 +5,8 @@ import { EvidenceCard } from "@/components/evidence/evidence-card";
 import { ConsistencyPanel } from "@/components/evidence/consistency-panel";
 import { DecisionSummary } from "@/components/decision/decision-summary";
 import { ReviewForm, type CitationOption } from "@/components/decision/review-form";
+import { AddEvidence } from "@/components/decision/add-evidence";
+import { CustomerLetter } from "@/components/decision/customer-letter";
 import { SimulatorPanel } from "@/components/decision/simulator-panel";
 import { VersionHistory } from "@/components/decision/version-history";
 import { ProcessingTimeline } from "@/components/timeline/processing-timeline";
@@ -184,6 +186,8 @@ export default async function ClaimPage({
                   preselected={review.data.automated_recommendation.citations}
                   readOnly={!live}
                 />
+                <CustomerLetter claimId={claimId} />
+                <AddEvidence claimId={claimId} version={review.data.version} readOnly={!live} />
                 {history.ok && <VersionHistory versions={history.data} />}
               </aside>
             </div>

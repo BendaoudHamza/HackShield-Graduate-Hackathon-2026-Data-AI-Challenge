@@ -21,6 +21,7 @@ import type {
   ChatTurn,
   ClaimSummary,
   CounterfactualResult,
+  CustomerLetter,
   Decision,
   DecisionVersion,
   EvidenceStore,
@@ -343,4 +344,32 @@ export async function getRecordedSimulation(claimId: string): Promise<Counterfac
   if (BACKEND_URL || !MOCK_CLAIMS[claimId]) return null;
   const recorded = await readMock<{ chat: { response: { claim_id: string } }; counterfactual: CounterfactualResult }>(MOCK_QUEUE);
   return recorded.chat.response.claim_id === claimId ? recorded.counterfactual : null;
+}
+
+// ---- Customer letter (GET /claims/{id}/letter) and additional evidence (POST /reprocess) ----
+
+// Rendering a letter is audited by the backend, so it is fetched on request only.
+export async function getLetter(claimId: string, language: ChatLanguage, version?: number): Promise<Fetched<CustomerLetter>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  if (BACKEND_URL) {
+    const query = new URLSearchParams({ language, ...(version ? { version: String(version) } : {}) });
+    return fetchJson<CustomerLetter>(`${claimPath(claimId, "letter")}?${query}`);
+  }
+  const recorded = await readMock<{ letter: CustomerLetter }>(MOCK_QUEUE);
+  if (recorded.letter.claim_id !== claimId || recorded.letter.language !== language) return { ok: false, reason: "not_assessed" };
+  return { ok: true, data: recorded.letter };
+}
+
+export interface ReprocessStarted {
+  job_id: string;
+  previous_version: number;
+  status: string;
+}
+
+export async function reprocessClaim(claimId: string, expectedVersion: number, files: File[]): Promise<Sent<ReprocessStarted>> {
+  if (!CLAIM_ID.test(claimId) || !Number.isInteger(expectedVersion) || expectedVersion < 1) return { ok: false, reason: "invalid" };
+  const form = new FormData();
+  form.append("expected_version", String(expectedVersion));
+  for (const file of files) form.append("files", file, file.name);
+  return send<ReprocessStarted>(claimPath(claimId, "reprocess"), form, false);
 }

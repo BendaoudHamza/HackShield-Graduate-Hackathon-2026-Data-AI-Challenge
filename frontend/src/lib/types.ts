@@ -279,3 +279,15 @@ export interface CounterfactualResult {
   hypothetical_coverage: CoverageAssessment;
   settlement_authorized: false;
 }
+
+// GET /api/v1/claims/{id}/letter (docs/PHASE5.md): customer-facing text from approved
+// localized paragraphs. Excludes reviewer notes, risk scores and confidential indicators.
+export interface CustomerLetter {
+  claim_id: string;
+  version: number;
+  language: ChatLanguage;
+  category: string; // covered | not_covered | missing | investigation
+  body: string;
+  mode: string; // template | gemini
+  model: string | null;
+}
