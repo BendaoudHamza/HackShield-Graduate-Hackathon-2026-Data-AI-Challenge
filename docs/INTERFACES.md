@@ -1,5 +1,7 @@
 # Integration contracts
 
+The team supplied [Shared Interface Contract v1.0](SHARED_INTERFACE_V1.md) for integration. Use it for planned API names and payloads. This page describes the executable foundation at commit 07ae072.
+
 Import shared Pydantic models from claimshield.models with backend on PYTHONPATH. The official JSON Schema defines the portable core. EvidenceStore adds schema_version (default 1), checks unique IDs and rejects unknown top-level fields. claim_id scopes every reference. source_ref is a display locator, never a path to open downstream. The organizer's sample store is a compatibility fixture.
 
 ## Specialist boundary
@@ -17,20 +19,6 @@ Evidence attributes carry extracted values such as amount_eur, incident_date, zo
 | GET /v1/evidence-stores/{claim_id} | None | 200 EvidenceStore, 404 if absent |
 
 OpenAPI is available at /openapi.json and /docs. These endpoints are for local trusted integration with synthetic data.
-
-## Planned review API
-
-| Method and path under /v1/claims/{id} | Payload and result |
-| --- | --- |
-| POST /runs | Asset identifiers and policy version → 202 run_id and stage status |
-| GET /decision | Outcome, route, fraud score, cited findings, confidence and eligible EUR |
-| POST /simulate | Proposed typed fact changes → recalculated amount, changed clauses and evidence IDs |
-| GET /graph | Evidence nodes and cited supports/conflicts edges |
-| POST /questions | Question → answer with evidence IDs or abstention |
-| POST /overrides | Decision revision, actor, reason and citations → audited new revision, 409 if stale |
-| GET /letter | Decision revision → cited draft letter |
-
-Agree on final DTOs and error envelopes with the UI developer before wiring these planned routes.
 
 ## Fixture integration
 
