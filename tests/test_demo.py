@@ -25,4 +25,10 @@ def test_streamlit_app_smoke():
     at.sidebar.selectbox[0].set_value("CLM-SYN-003").run()
     at.sidebar.button[0].click().run()
     assert not at.exception
-    assert at.metric[0].value == "0.77"
+    page = " ".join(m.value for m in at.markdown)
+    assert "Revue fraude" in page
+    assert "0.77" in page
+    assert "Conforme a l'attendu" in page
+    # le resultat survit a une reexecution (changement d'onglet, telechargement...)
+    at.run()
+    assert "Revue fraude" in " ".join(m.value for m in at.markdown)
