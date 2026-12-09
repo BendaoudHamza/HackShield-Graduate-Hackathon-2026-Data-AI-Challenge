@@ -1,0 +1,27 @@
+{
+  "model": "yolov8n",
+  "dataset": "VehiDE (Apache 2.0)",
+  "imgsz": 640,
+  "mAP50": 0.4222,
+  "mAP50_95": 0.2592,
+  "precision": 0.5228,
+  "recall": 0.423,
+  "per_class_ap50": {
+    "be_den": 0.463,
+    "mat_bo_phan": 0.6008,
+    "mop_lom": 0.215,
+    "rach": 0.245,
+    "thung": 0.4131,
+    "tray_son": 0.2564,
+    "vo_kinh": 0.7622
+  },
+  "classes": [
+    "be_den",
+    "mat_bo_phan",
+    "mop_lom",
+    "rach",
+    "thung",
+    "tray_son",
+    "vo_kinh"
+  ]
+}
