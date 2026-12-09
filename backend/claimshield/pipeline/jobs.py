@@ -6,6 +6,7 @@ from sqlalchemy import select
 
 from ..db import Attachment, Claim, ProcessingJob, Snapshot
 from ..intake import MEDIA
+from .. import telemetry
 
 
 def event(db, job, stage, progress, duration_ms=0, **detail):
@@ -14,6 +15,7 @@ def event(db, job, stage, progress, duration_ms=0, **detail):
         "job_id": job.job_id,
         "claim_id": job.claim_id,
         "stage": stage,
+        "trace_id": telemetry.scope.get().get("trace_id", job.job_id),
         "progress": progress,
         "status": job.status,
         "at": datetime.now(timezone.utc).isoformat(),
@@ -36,6 +38,14 @@ def event(db, job, stage, progress, duration_ms=0, **detail):
             current.version if current else None,
         )
     db.commit()
+    telemetry.log(
+        "job_stage",
+        job_id=job.job_id,
+        claim_id=job.claim_id,
+        stage=stage,
+        status=job.status,
+        trace_id=row["trace_id"],
+    )
     return row
 
 

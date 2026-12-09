@@ -62,7 +62,7 @@ def stack():
             )
             engine.cache_clear()
             try:
-                yield TestClient(app), engine()
+                yield TestClient(app,headers={"Authorization":"Bearer local-regression-fixture"}), engine()
             finally:
                 engine().dispose()
                 engine.cache_clear()
@@ -172,10 +172,15 @@ def test_concurrent_enqueue_partial_failure_and_corrupt_audio(stack):
     cid = "partial-" + uuid4().hex
     base = "/api/v1/claims/" + cid
     client.post("/api/v1/claims", json={"claim_id": cid}).raise_for_status()
+    import io, wave
+    wav=io.BytesIO()
+    with wave.open(wav,"wb") as audio:
+        audio.setparams((1,2,8000,0,"NONE","not compressed"))
+        audio.writeframes(bytes(16000))
     files = [
         ("files", ("data.json", b'{"policy_id":"test"}', "application/json")),
-        ("files", ("bad.pdf", b"broken", "application/pdf")),
-        ("files", ("voice.wav", b"audio", "audio/wav")),
+        ("files", ("unreadable.txt", b"Unstructured notes without recognized fields", "text/plain")),
+        ("files", ("voice.wav", wav.getvalue(), "audio/wav")),
     ]
     client.post(base + "/attachments", files=files).raise_for_status()
     with ThreadPoolExecutor(4) as pool:

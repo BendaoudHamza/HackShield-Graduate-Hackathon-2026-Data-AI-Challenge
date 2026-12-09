@@ -8,21 +8,23 @@ from sqlalchemy.exc import DataError, OperationalError
 from sqlalchemy.orm import Session
 
 from .db import Claim, ProcessingJob, Snapshot, session
-from .http import BodyLimit, invalid_storage_value, request_log, storage_unavailable, validation_error
+from .http import bind_trace, BodyLimit, invalid_storage_value, request_log, storage_unavailable, validation_error
 from .intake import ensure_claim, router
 from .models import EvidenceStore
 from .policy.api import router as policy_router
 from .fraud.api import router as fraud_router
 from .pipeline.api import router as pipeline_router
-from .investigation.access import legacy_access
+from .investigation.access import identity, legacy_access
 from .investigation.api import router as investigation_router
+from .operations import router as operations_router
 
-app = FastAPI(title="ClaimShield AI", version="0.1.0")
+app = FastAPI(title="ClaimShield AI", version="0.1.0",dependencies=[Depends(bind_trace)])
 app.include_router(router, dependencies=[Depends(legacy_access)])
 app.include_router(policy_router, dependencies=[Depends(legacy_access)])
 app.include_router(fraud_router, dependencies=[Depends(legacy_access)])
 app.include_router(pipeline_router, dependencies=[Depends(legacy_access)])
-app.include_router(investigation_router)
+app.include_router(investigation_router, dependencies=[Depends(identity)])
+app.include_router(operations_router)
 app.add_middleware(BodyLimit)
 app.middleware("http")(request_log)
 app.add_exception_handler(RequestValidationError, validation_error)

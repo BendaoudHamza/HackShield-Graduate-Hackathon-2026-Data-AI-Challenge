@@ -61,7 +61,7 @@ def test_upload_errors_are_atomic(intake_db, monkeypatch):
 
 
 def test_body_limit_and_private_validation_errors(monkeypatch):
-    client = TestClient(app)
+    client = TestClient(app,headers={"Authorization":"Bearer local-regression-fixture"})
     monkeypatch.setattr(http, "MAX_REQUEST_BYTES", 4)
     assert client.post("/api/v1/claims", content=b"longer").status_code == 413
     monkeypatch.setattr(http, "MAX_REQUEST_BYTES", 2048)
@@ -79,6 +79,6 @@ def test_database_unavailable_is_sanitized(monkeypatch):
         raise OperationalError("private statement", None, RuntimeError("private error"))
 
     monkeypatch.setitem(app.dependency_overrides, session, offline)
-    response = TestClient(app).get("/api/v1/claims/absent/evidence")
+    response = TestClient(app,headers={"Authorization":"Bearer local-regression-fixture"}).get("/api/v1/claims/absent/evidence")
     assert response.status_code == 503
     assert response.json() == {"detail": "storage_unavailable"}

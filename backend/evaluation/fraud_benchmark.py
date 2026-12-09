@@ -1,6 +1,7 @@
 """Benchmark labelled synthetic review scenarios in a fresh local database."""
 
 import argparse
+import os
 import json
 from math import ceil
 from pathlib import Path
@@ -46,7 +47,7 @@ def ratio(num, den):
 def evaluate(url, example_dir=None, only_split=None):
     splits = json.loads((ROOT / "fixtures/fraud/scenarios.json").read_text())
     results = {}
-    with httpx.Client(base_url=url, timeout=120) as client:
+    with httpx.Client(headers={"Authorization":"Bearer "+os.environ["CLAIMSHIELD_EVAL_TOKEN"]},base_url=url, timeout=120) as client:
 
         def publish(cid, facts):
             res = client.post("/v1/evidence-stores", json=store_for(cid, facts))

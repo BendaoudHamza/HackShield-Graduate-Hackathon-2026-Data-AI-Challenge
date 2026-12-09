@@ -1,6 +1,7 @@
 """Exercise a fresh running API over HTTP, then score the completed decisions offline."""
 
 import argparse
+import os
 import json
 import mimetypes
 from collections import Counter
@@ -117,7 +118,7 @@ if __name__ == "__main__":
     parser.add_argument("--fixtures", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    with httpx.Client(base_url=args.url, timeout=180) as client:
+    with httpx.Client(headers={"Authorization":"Bearer "+os.environ["CLAIMSHIELD_EVAL_TOKEN"]},base_url=args.url, timeout=180) as client:
         report = json.dumps(run(client, args.fixtures), indent=2)
         print(report)
         if args.output:

@@ -13,7 +13,7 @@ from claimshield.db import session
 
 
 def test_liveness_and_contract():
-    client = TestClient(app)
+    client = TestClient(app,headers={"Authorization":"Bearer local-regression-fixture"})
     assert client.get("/health").json() == {"status": "ok"}
     assert "/v1/evidence-stores" in client.get("/openapi.json").json()["paths"]
 
@@ -33,7 +33,7 @@ def test_snapshot_http_roundtrip():
             assert connection.scalar(text("SELECT '[1,0]'::vector <-> '[0,1]'::vector")) > 1
             body = json.loads((Path(__file__).resolve().parents[2] / "fixtures/evidence-store.json").read_text())
             body["claim_id"] = uuid4().hex
-            client = TestClient(app)
+            client = TestClient(app,headers={"Authorization":"Bearer local-regression-fixture"})
             path = "/v1/evidence-stores"
             resource = f"{path}/{body['claim_id']}"
             assert client.get(resource).status_code == 404

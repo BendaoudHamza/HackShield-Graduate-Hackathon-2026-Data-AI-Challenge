@@ -54,6 +54,11 @@ def index_policy(schedule: Annotated[str, Form()], contract: Annotated[UploadFil
     raw = contract.file.read(MAX_FILE_BYTES + 1)
     if len(raw) > MAX_FILE_BYTES:
         raise HTTPException(413, "contract_too_large")
+    from ..uploads import validate_file
+    media=(contract.content_type or "").partition(";")[0].lower()
+    if media not in ({"application/pdf"} if filename.lower().endswith(".pdf") else {"text/plain","text/markdown"}):
+        raise HTTPException(415,"media_type_mismatch")
+    validate_file(filename,media,raw)
     try:
         return ingest(db, Schedule.model_validate_json(schedule), filename, raw)
     except FileExistsError:
