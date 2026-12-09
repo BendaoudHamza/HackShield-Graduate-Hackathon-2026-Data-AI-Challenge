@@ -22,13 +22,17 @@ export function EvidenceGraph({ graph }: { graph: InvestigationGraph }) {
   const selection = describeSelection(graph, selectedId);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
+    <div className="space-y-4">
       <div className="space-y-2">
-        <div className="h-[520px] overflow-hidden rounded-lg border bg-card">
+        <div className="h-[620px] overflow-hidden rounded-lg border bg-card">
           <ReactFlow
+            // Force the light theme: the app is light-only, and React Flow would
+            // otherwise follow the OS dark mode (dark canvas, unreadable nodes).
+            className="light"
             nodes={flow.nodes}
             edges={flow.edges}
             fitView
+            fitViewOptions={{ padding: 0.04 }}
             nodesConnectable={false}
             nodesDraggable
             elementsSelectable
@@ -44,7 +48,7 @@ export function EvidenceGraph({ graph }: { graph: InvestigationGraph }) {
         </div>
         <Legend graph={graph} />
       </div>
-      <aside className="rounded-lg border bg-card p-4 text-sm" aria-live="polite">
+      <aside className="min-h-24 rounded-lg border bg-card p-4 text-sm" aria-live="polite">
         {selection ? <SelectionDetails selection={selection} onSelect={setSelectedId} /> : (
           <p className="text-muted-foreground">
             Select a node or a link to see why it is part of the investigation. Each link carries its basis.

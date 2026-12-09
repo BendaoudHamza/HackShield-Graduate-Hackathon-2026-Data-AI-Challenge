@@ -128,6 +128,12 @@ This log records each step: what changed, why, the files, the test results and t
   - Evidence cards show damage boxes as a schematic inside the photo frame, because raw photos stay behind the backend. Transcripts use `dir="auto"` for right-to-left scripts.
 - **Tests:** 21 vitest tests (11 new: graph mapping on the shared fixture, duplicate edge style, dimming, node and edge selection, damage box parsing). Typecheck, lint and build pass.
 - **Visual check:** headless Chrome screenshots of the graph tab, the risk panel (score 0.75, band high, potential duplicate with its action and earlier claim) and the evidence tab (highlighted `1850`, damage box) render as intended. The first screenshot showed links leaving node bottoms and crossing the columns. Handles were moved to the left and right sides.
+- **Dark-mode fix (reported by the user):** under an OS dark theme the graph showed a black canvas and blank nodes. React Flow v13 follows `prefers-color-scheme`, while our nodes had light backgrounds and inherited light text. This was reproduced with headless Chrome in forced dark mode, then fixed:
+  - the graph is forced to the light theme (`className="light"`, like the rest of the app);
+  - node and edge label colours are explicit;
+  - the graph uses the full page width (details panel below), with 13 px labels and a 0.82 horizontal compaction so that fitView zooms in further. Column order and rows are unchanged.
+
+  Only `matches` and `potential_duplicate` links carry text labels; the legend covers the others. Re-checked in dark and light mode. 22 frontend tests pass.
 - **Limits:**
   - In mock mode, the "earlier claim" link opens a claim without a mock snapshot ("not found"). In live mode it opens the real record.
   - Dense graphs would need pagination (docs/PHASE3.md).
