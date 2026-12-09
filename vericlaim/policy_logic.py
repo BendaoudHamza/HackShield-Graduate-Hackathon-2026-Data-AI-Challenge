@@ -91,5 +91,10 @@ def relevant_quotes(store: EvidenceStore) -> list[str]:
     return out
 
 
+def quote_amounts(store: EvidenceStore) -> list[Evidence]:
+    """Amount evidence of the relevant quotes. A quote whose amount could not be read is no support (R4)."""
+    return [e for p in relevant_quotes(store) if (e := store.get(f"{p}-amount")) is not None]
+
+
 def damage_images(store: EvidenceStore) -> list[Evidence]:
     return [e for e in store.by_source("image") if e.attributes.get("damage_visible") is True]

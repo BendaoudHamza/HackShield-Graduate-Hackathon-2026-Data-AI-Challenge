@@ -9,7 +9,7 @@ taken from the contract evidence retrieved for that need - never hardcoded.
 from __future__ import annotations
 
 from vericlaim.models import Decision, Evidence, EvidenceStore, Reason
-from vericlaim.policy_logic import clause_for, coverage_status, damage_images, relevant_quotes
+from vericlaim.policy_logic import clause_for, coverage_status, damage_images, quote_amounts
 
 PIPELINE_VERSION = "0.1.0"
 LOW_CONFIDENCE = 0.6
@@ -107,12 +107,11 @@ def arbitrate(store: EvidenceStore) -> Decision:
                        "fraude ; il s'agit d'un signal de controle, pas d'une conclusion de fraude.")
 
     # R4 - insufficient evidence (missing evidence is not proof of fraud)
-    quotes = relevant_quotes(store)
-    quote_amounts = [store.get(f"{p}-amount") for p in quotes if store.get(f"{p}-amount")]
+    amounts = quote_amounts(store)
     images = damage_images(store)
     desc = store.get("ev-form-description")
     missing = []
-    if not quote_amounts:
+    if not amounts:
         missing.append("a readable repair quote related to the declared loss")
     if not images:
         missing.append("a photo showing the declared damage")
@@ -131,10 +130,10 @@ def arbitrate(store: EvidenceStore) -> Decision:
                        "l'absence de pieces ne constitue pas un indice de fraude.")
 
     # R5 - medium risk, unmapped coverage, degraded stages or low-confidence key evidence
-    low_conf = [e for e in quote_amounts + images if e.confidence < LOW_CONFIDENCE]
+    low_conf = [e for e in amounts + images if e.confidence < LOW_CONFIDENCE]
     degraded = [s for s in store.stage_results if s.error_state in ("invalid_input", "low_quality",
                                                                      "extraction_failed", "needs_human_review")]
-    distinct_amounts = {float(e.attributes["amount_eur"]) for e in quote_amounts}
+    distinct_amounts = {float(e.attributes["amount_eur"]) for e in amounts}
     causes = []
     if fa.risk_level == "medium":
         causes.append((f"medium fraud risk (score {fa.score:.2f})", [i for s in fa.signal_details
@@ -149,7 +148,7 @@ def arbitrate(store: EvidenceStore) -> Decision:
                        [e.evidence_id for e in store.evidences if e.attributes.get("readable") is False
                         or e.attributes.get("quality_ok") is False] or ["ev-form-attachments"], _cid(ev_clause)))
     if len(distinct_amounts) > 1:
-        causes.append(("several repair quotes with different amounts", [e.evidence_id for e in quote_amounts],
+        causes.append(("several repair quotes with different amounts", [e.evidence_id for e in amounts],
                        _cid(ev_clause)))
     if causes or ded_clause is None:
         if ded_clause is None:
@@ -162,7 +161,7 @@ def arbitrate(store: EvidenceStore) -> Decision:
                        "Dossier transmis en revue humaine : verification necessaire avant decision.")
 
     # R6 - covered, automatic; eligible amount = quote - deductible (floored at 0)
-    quote = quote_amounts[0]
+    quote = amounts[0]
     ded = store.get("ev-policy-deductible")
     amount = float(quote.attributes["amount_eur"])
     deductible = float(ded.attributes["deductible_eur"]) if ded else 0.0

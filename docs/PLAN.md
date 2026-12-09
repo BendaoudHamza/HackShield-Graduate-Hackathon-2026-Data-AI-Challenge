@@ -43,7 +43,7 @@ claim (2 kit layouts) -> ingest/adapters -> validate (types by content, sha256)
 | `tests/` | pytest: 4 kit cases, perturbations, citation validator, blind arbiter, schema | A |
 | `eval/vision/` | VehiDE -> YOLO conversion, Kaggle notebook, fine-tune vs zero-shot metrics | A |
 | `ui/` | Streamlit review UI | A |
-| `data/fixtures/` | Real PDF + scanned PDF generated from the kit's quote | A |
+| `data/fixtures/` | Text PDF, scanned PDF (200 / 45 DPI) and truncated PDF generated from the kit's quote (`build_fixtures.py`) | A |
 | `eval/generator/`, `eval/perturb.py` | Synthetic case + perturbation generator, labels | **B** |
 | `eval/run_eval.py`, `eval/metrics.py` | Runs the pipeline on a split, computes all metrics | **B** |
 | `docs/report/` | Final PDF report | B (lead), A |

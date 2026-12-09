@@ -143,10 +143,15 @@ def run_claim(loaded: LoadedClaim | ClaimLoadError, policies: dict[str, Policy],
                     claim=f"Attachment {att.path} has an unsupported or unreadable file type and was not analysed.",
                     attributes={"attachment_id": att.attachment_id, "readable": False}, method="rule"))
         with ThreadPoolExecutor(max_workers=4) as pool:
-            futures = [(name, pool.submit(_timed, stages, name, fn, *args)) for name, fn, args in jobs]
-            for name, fut in futures:
+            # each job records its stage in its own list, merged in attachment order: stable trace across runs
+            futures = []
+            for name, fn, args in jobs:
+                own: list[StageResult] = []
+                futures.append((name, own, pool.submit(_timed, own, name, fn, *args)))
+            for name, own, fut in futures:
                 try:
                     out = fut.result(timeout=config.specialist_timeout_s)
+                    stages += own
                 except FutureTimeout:
                     stages.append(StageResult(stage=name, status="failed", error_state="extraction_failed",
                                               message=f"timeout after {config.specialist_timeout_s}s"))

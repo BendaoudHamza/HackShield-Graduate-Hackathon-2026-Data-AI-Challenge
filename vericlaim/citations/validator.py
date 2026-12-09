@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 from vericlaim.contract.index import ContractIndex, text_hash
 from vericlaim.models import CLAUSE_ID_PATTERN, EVIDENCE_ID_PATTERN, Decision, EvidenceStore
-from vericlaim.policy_logic import coverage_status, damage_images, relevant_quotes
+from vericlaim.policy_logic import coverage_status, damage_images, quote_amounts, relevant_quotes
 
 ID_IN_TEXT = re.compile(r"\b(ev-[a-z0-9-]+[a-z0-9]|C-\d{2})\b")
 
@@ -115,7 +115,7 @@ def validate_decision(decision: Decision, store: EvidenceStore, index: ContractI
         sig_ids = {i for s in store.fraud.signal_details for i in s.evidence_ids}
         r.check("L3", bool(sig_ids) and sig_ids <= cited, "fraud review does not cite the signals' evidence")
     if "R4_missing_evidence" in rules:
-        r.check("L3", not relevant_quotes(store) or not damage_images(store) or not (
+        r.check("L3", not quote_amounts(store) or not damage_images(store) or not (
             store.get("ev-form-description") and store.get("ev-form-description").attributes.get("has_description")),
             "missing-evidence reason but the evidence is present")
     return r
