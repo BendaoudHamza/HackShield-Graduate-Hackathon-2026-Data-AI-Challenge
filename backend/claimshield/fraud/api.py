@@ -59,6 +59,7 @@ def analyze(db, claim_id):
         clause = None
     signature = digest(
         "investigation-v1",
+        digest(store.model_dump_json()),
         similarity_status,
         os.getenv("GEMINI_EMBEDDING_MODEL"),
         config_id,

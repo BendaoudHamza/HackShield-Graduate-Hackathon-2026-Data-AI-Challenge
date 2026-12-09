@@ -65,6 +65,7 @@ async def extract_assets(
             start = monotonic()
 
             observations = []
+            metrics = None
             for attempt in range(1, limits.retries + 2):
                 try:
                     content = load(req.asset_id) if load else asset["content"]
@@ -77,6 +78,7 @@ async def extract_assets(
                         for e in result.evidences
                     ):
                         raise ValueError("provenance_invalid")
+                    metrics = result.metrics.model_dump(mode="json")
                     status, errors = result.status, result.errors
                     observations = [e.model_dump(mode="json") for e in result.evidences]
                     if status != "failed" or not set(errors).intersection(
@@ -98,6 +100,7 @@ async def extract_assets(
                 "source_type": req.source_type,
                 "filename": req.source_ref,
                 "attempts": attempt,
+                "metrics":metrics,
                 "duration_ms": round((monotonic() - start) * 1000, 2),
                 "status": status,
                 "errors": errors,

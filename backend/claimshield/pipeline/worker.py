@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from ..decisions import Decision
+from ..investigation.records import automated
 from time import monotonic, sleep
 
 from fastapi import HTTPException
@@ -30,8 +31,13 @@ log = logging.getLogger(__name__)
 
 
 def checkpoint(db, job, results):
-    observations = []
-    agents = []
+    prior = job.extraction or {}
+    observations = [
+        e
+        for e in prior.get("store", {}).get("evidences", [])
+        if e["evidence_id"] != RECEIPT
+    ]
+    agents = list(prior.get("agents", []))
     for r in results:
         agents.append({k: v for k, v in r.items() if k != "evidences"})
         for e in r["evidences"]:
@@ -61,7 +67,12 @@ def checkpoint(db, job, results):
     )
     payload = store.model_dump(mode="json", exclude_none=True)
     job.extraction = {"store": payload, "agents": agents}
-    db.add(Snapshot(claim_id=job.claim_id, payload=payload))
+    snapshot = db.get(Snapshot, job.claim_id)
+    if snapshot is None:
+        db.add(Snapshot(claim_id=job.claim_id, payload=payload))
+    else:
+        snapshot.payload = payload
+        snapshot.history_indexed = False
     db.commit()
 
 
@@ -88,7 +99,9 @@ def execute(db, job):
     job.runs += 1
     job.status = "running"
     event(db, job, "attachment_validation", 5)
-    if job.extraction is None:
+    processed = {a["asset_id"] for a in (job.extraction or {}).get("agents", [])}
+    pending = [a for a in job.manifest if a["asset_id"] not in processed]
+    if pending or job.extraction is None:
         event(db, job, "classified", 10, count=len(job.manifest))
         done = 0
 
@@ -99,7 +112,7 @@ def execute(db, job):
                 db,
                 job,
                 "extraction",
-                10 + int(35 * done / len(job.manifest)),
+                10 + int(35 * done / len(pending)),
                 r["duration_ms"],
                 agent={k: v for k, v in r.items() if k != "evidences"},
             )
@@ -107,7 +120,7 @@ def execute(db, job):
         results = asyncio.run(
             extract_assets(
                 job.claim_id,
-                job.manifest,
+                pending,
                 Limits.configured(),
                 load=lambda asset: load_attachment(db, job.claim_id, asset),
                 completed=completed,
@@ -144,14 +157,17 @@ def execute(db, job):
     decision = obtain_decision(admitted)
     audit_decision(admitted, decision)
     event(db, job, "arbitrated", 95, (monotonic() - start_stage) * 1000)
-    db.add(
+    payload = decision.model_dump(mode="json")
+    evidence = admitted.model_dump(mode="json", exclude_none=False)
+    db.merge(
         DecisionRecord(
             claim_id=job.claim_id,
             job_id=job.job_id,
-            payload=decision.model_dump(mode="json"),
-            evidence_store=admitted.model_dump(mode="json", exclude_none=False),
+            payload=payload,
+            evidence_store=evidence,
         )
     )
+    automated(db, job, payload, evidence)
     job.status = "completed"
     event(db, job, "completed", 100, (monotonic() - start) * 1000)
 

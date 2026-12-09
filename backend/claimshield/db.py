@@ -127,3 +127,27 @@ class DecisionRecord(Base):
     job_id: Mapped[str] = mapped_column(ForeignKey("processing_jobs.job_id"), unique=True)
     evidence_store: Mapped[dict] = mapped_column(JSONB)
     payload: Mapped[dict] = mapped_column(JSONB)
+
+
+class DecisionVersion(Base):
+    __tablename__ = "decision_versions"
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"), primary_key=True)
+    version: Mapped[int] = mapped_column(primary_key=True)
+    evidence_version: Mapped[int]
+    job_id: Mapped[str] = mapped_column(ForeignKey("processing_jobs.job_id"))
+    actor: Mapped[str]
+    action: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
+    detail: Mapped[dict] = mapped_column(JSONB)
+    evidence: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+
+
+class InvestigationEvent(Base):
+    __tablename__ = "investigation_events"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"), index=True)
+    version: Mapped[int | None]
+    actor: Mapped[str]
+    kind: Mapped[str]
+    detail: Mapped[dict] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))

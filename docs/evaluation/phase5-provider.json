@@ -1,0 +1,126 @@
+{
+  "pipeline": {
+    "claims": [
+      {
+        "claim_id": "CLM-SYN-001",
+        "decision": "covered",
+        "route": "automatic",
+        "eligible_eur": 1550.0,
+        "latency_ms": 2057.8,
+        "citations": 13,
+        "valid": 13,
+        "clauses": [
+          "C-01",
+          "C-03",
+          "C-05"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "decision": "undetermined",
+        "route": "human_review",
+        "eligible_eur": null,
+        "latency_ms": 2046.5,
+        "citations": 8,
+        "valid": 8,
+        "clauses": [
+          "C-01",
+          "C-03"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-003",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "eligible_eur": null,
+        "latency_ms": 1791.0,
+        "citations": 13,
+        "valid": 13,
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-004",
+        "decision": "not_covered",
+        "route": "automatic",
+        "eligible_eur": null,
+        "latency_ms": 2039.3,
+        "citations": 8,
+        "valid": 8,
+        "clauses": [
+          "C-02"
+        ]
+      }
+    ],
+    "indexing_embedding_calls": 5,
+    "processing_api_usage": {
+      "embedding_calls": 8,
+      "generation_calls": 0
+    },
+    "correct": 4,
+    "total": 4,
+    "decision_and_route_accuracy": 1.0,
+    "review_rate": 0.5,
+    "citation_validity": 1.0,
+    "required_clauses_present": true,
+    "mean_latency_ms": 1983.7,
+    "p95_latency_ms": 2057.8,
+    "agent_status_counts": {
+      "form/success": 4,
+      "pdf/success": 3,
+      "image/success": 3
+    },
+    "agent_failure_rate": 0.0
+  },
+  "investigation": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "language": "en",
+      "topic_correct": true,
+      "chat_ms": 7349.3,
+      "chat_mode": "gemini",
+      "citations": 13,
+      "all_resolved": true,
+      "letter_category_correct": true,
+      "letter_mode": "gemini_layout"
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "language": "fr",
+      "topic_correct": true,
+      "chat_ms": 4489.5,
+      "chat_mode": "gemini",
+      "citations": 8,
+      "all_resolved": true,
+      "letter_category_correct": true,
+      "letter_mode": "gemini_layout"
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "language": "ar",
+      "topic_correct": true,
+      "chat_ms": 4117.3,
+      "chat_mode": "gemini",
+      "citations": 4,
+      "all_resolved": true,
+      "letter_category_correct": true,
+      "letter_mode": "gemini_layout"
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "language": "fr",
+      "topic_correct": true,
+      "chat_ms": 2532.4,
+      "chat_mode": "gemini",
+      "citations": 1,
+      "all_resolved": true,
+      "letter_category_correct": true,
+      "letter_mode": "gemini_layout"
+    }
+  ],
+  "stale_review_http_status": 409,
+  "original_preserved": true,
+  "version_count": 2
+}
