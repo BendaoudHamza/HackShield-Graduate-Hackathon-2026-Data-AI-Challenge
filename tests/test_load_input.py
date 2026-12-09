@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.read_claim_inputs import load_claim_inputs
+from src.scripts.read_claim_inputs import load_claim_inputs
 
 
 class LoadClaimInputsTests(unittest.TestCase):
