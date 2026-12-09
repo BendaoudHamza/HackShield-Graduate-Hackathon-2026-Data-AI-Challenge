@@ -101,6 +101,7 @@ def _prf(tp: int, fp: int, fn: int) -> dict[str, float | int | None]:
 
 
 def image_level(preds: dict[str, list[dict[str, Any]]], gt: dict[str, set[str]]) -> dict[str, Any]:
+    """Image-level damage-present and per-class presence metrics from cached predictions."""
     names = [n for n in gt if n in preds]
     tp = fp = fn = tn = 0
     for n in names:
@@ -161,6 +162,7 @@ def latency(n: int = LATENCY_N) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Command-line entry point: write image-level metrics and CPU latency to results/vision/."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--force", action="store_true", help="ignore the prediction cache")
     ap.add_argument("--no-latency", action="store_true")

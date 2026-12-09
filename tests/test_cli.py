@@ -55,3 +55,14 @@ def test_run_all_reports_mismatch(tmp_path: Path) -> None:
     res = runner.invoke(app, ["run-all", "--expected", str(exp_file), "--out", str(tmp_path / "o")])
     assert res.exit_code == 1
     assert "MISMATCH" in res.output
+
+
+def test_run_exits_non_zero_when_outputs_cannot_be_written(tmp_path: Path) -> None:
+    """A file where the output folder should be: the decision is printed, the exit code says it failed."""
+    blocker = tmp_path / "out"
+    blocker.write_text("not a folder", encoding="utf-8")
+    res = CliRunner().invoke(
+        app, ["run", "--dataset", str(SYNTHETIC_CLAIMS), "--claim-id", "CLM-SYN-001", "--out", str(blocker)]
+    )
+    assert res.exit_code == 2
+    assert "outputs not written" in res.output

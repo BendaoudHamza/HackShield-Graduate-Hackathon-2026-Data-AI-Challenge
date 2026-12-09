@@ -183,6 +183,7 @@ def _damage_images(rng: random.Random, est: Estimate, extra_views: bool = True) 
 
 
 def covered_clean(rng: random.Random) -> Spec:
+    """Scenario: consistent collision inside the period with photo and estimate (R7 covered)."""
     incident, policy, est, declared = _collision_base(rng)
     eligible = _covered(est, declared, policy["deductible_eur"])
     return Spec(
@@ -212,6 +213,7 @@ def covered_alt_layout(rng: random.Random) -> Spec:
 
 
 def mechanical_failure(rng: random.Random) -> Spec:
+    """Scenario: mechanical failure, excluded by C-02 (R2)."""
     incident = _incident_date(rng)
     policy = _policy(rng, incident)
     zone = rng.choice(MECHANICAL_ZONES + BODY_ZONES[:3])
@@ -230,6 +232,7 @@ def mechanical_failure(rng: random.Random) -> Spec:
 
 
 def not_in_coverage(rng: random.Random) -> Spec:
+    """Scenario: incident type whose coverage the policy does not list (R2, C-01)."""
     kind = rng.choice(["collision", "theft", "glass"])
     incident = _incident_date(rng)
     exp = _exp("not_covered", "automatic", "low", ["C-01"], note="incident type not in policy coverage")
@@ -275,6 +278,7 @@ def not_in_coverage(rng: random.Random) -> Spec:
 
 
 def outside_period(rng: random.Random) -> Spec:
+    """Scenario: incident before the policy start or after its end (R3, C-01)."""
     incident, policy, est, declared = _collision_base(rng)
     if rng.random() < 0.5:  # policy ended before the incident
         end = incident - timedelta(days=rng.randint(5, 90))
@@ -297,6 +301,7 @@ def outside_period(rng: random.Random) -> Spec:
 
 
 def missing_estimate(rng: random.Random) -> Spec:
+    """Scenario: collision without a repair estimate (R4, C-03)."""
     incident, policy, est, declared = _collision_base(rng)
     return Spec(
         "missing_estimate",
@@ -312,6 +317,7 @@ def missing_estimate(rng: random.Random) -> Spec:
 
 
 def missing_image(rng: random.Random) -> Spec:
+    """Scenario: collision without any photo (R4, C-03)."""
     incident, policy, est, declared = _collision_base(rng)
     return Spec(
         "missing_damage_image",
@@ -327,6 +333,7 @@ def missing_image(rng: random.Random) -> Spec:
 
 
 def no_visible_damage(rng: random.Random) -> Spec:
+    """Scenario: collision whose photos show no damage (R4, C-03)."""
     incident, policy, est, declared = _collision_base(rng)
     views = rng.sample(UNDAMAGED_VIEWS, k=rng.randint(1, 2))
     return Spec(
@@ -383,6 +390,7 @@ def severe_words_two_zones(rng: random.Random) -> Spec:
 
 
 def amount_ratio(rng: random.Random, ratio: float) -> Spec:
+    """Scenario: declared amount at `ratio` x the estimate (covered up to 1.5x, then flagged)."""
     incident, policy, est, _ = _collision_base(rng)
     est.amount = float(rng.randint(800, 4000))
     declared = round(est.amount * ratio, 0)
@@ -406,6 +414,7 @@ def amount_ratio(rng: random.Random, ratio: float) -> Spec:
 
 
 def same_day_estimate(rng: random.Random) -> Spec:
+    """Scenario: estimate dated the day of the incident (not 'before', stays covered)."""
     spec = covered_clean(rng)
     assert spec.estimate is not None
     spec.estimate.issued = spec.incident_date
@@ -414,6 +423,7 @@ def same_day_estimate(rng: random.Random) -> Spec:
 
 
 def deductible_above_amount(rng: random.Random) -> Spec:
+    """Scenario: deductible larger than the amount (eligible floored at 0)."""
     incident, policy, est, _ = _collision_base(rng, deductible=1000)
     est.amount = float(rng.randint(400, 900))
     declared = est.amount
@@ -442,6 +452,7 @@ def early_incident(rng: random.Random) -> Spec:
 
 
 def unknown_period(rng: random.Random) -> Spec:
+    """Scenario: policy without effective dates (R3, human review under C-01)."""
     spec = covered_clean(rng)
     spec.policy.pop("effective_from")
     spec.policy.pop("effective_to")
@@ -673,6 +684,7 @@ def generate(out_dir: Path = DEFAULT_OUT, seed: int = SEED, version: str = "v1")
 
 
 def main() -> None:
+    """Command-line entry point: generate a hidden split (--version, optional --seed and --out)."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--version", choices=sorted(VERSIONS), default="v1")
     ap.add_argument("--out", type=Path, default=None, help="default: the version's data folder")

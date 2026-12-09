@@ -78,6 +78,7 @@ class Detection:
     area_pct: float
 
     def to_dict(self) -> dict[str, Any]:
+        """JSON form stored in the evidence attributes."""
         return {
             "class": self.cls,
             "confidence": round(self.confidence, 4),
@@ -87,6 +88,7 @@ class Detection:
 
 
 def make_detection(cls: str, confidence: float, box: tuple[float, ...], width: int, height: int) -> Detection:
+    """Detection with its box area as a % of the photo."""
     x1, y1, x2, y2 = (float(v) for v in box)
     area = max(0.0, x2 - x1) * max(0.0, y2 - y1)
     return Detection(cls, float(confidence), (x1, y1, x2, y2), 100.0 * area / max(1, width * height))
@@ -146,6 +148,7 @@ def describe(attrs: dict[str, Any]) -> str:
 
 
 def evidence_confidence(attrs: dict[str, Any]) -> float:
+    """Evidence confidence: the best detection, or NO_DETECTION_CONFIDENCE."""
     return (
         float(attrs["max_confidence"]) if attrs.get("max_confidence") is not None else NO_DETECTION_CONFIDENCE
     )

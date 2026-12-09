@@ -16,7 +16,6 @@ Checks (each issue string names the evidence ids involved):
 Status: inconsistent if any material issue, ambiguous if only minor ones, else consistent.
 """
 
-from vericlaim.evidence import validate_store
 from vericlaim.facts import detect_findings, extract_facts
 from vericlaim.models import Consistency, EvidenceStore
 
@@ -50,10 +49,3 @@ def audit(store: EvidenceStore) -> Consistency:
     else:
         status = "consistent"
     return Consistency(status=status, issues=issues)
-
-
-def apply_consistency(store: EvidenceStore, consistency: Consistency | None = None) -> EvidenceStore:
-    """Return a copy of the store with `consistency` written in, re-validated against the schema."""
-    updated = store.model_copy(update={"consistency": consistency or audit(store)})
-    validate_store(updated)
-    return updated

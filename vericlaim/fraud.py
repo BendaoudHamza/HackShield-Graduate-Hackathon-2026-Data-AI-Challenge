@@ -10,7 +10,6 @@ Wording is deliberately neutral: every description is a "risk indicator".
 
 from pydantic import BaseModel, Field
 
-from vericlaim.evidence import validate_store
 from vericlaim.facts import (
     detect_findings,
     extract_facts,
@@ -61,11 +60,3 @@ def assess(store: EvidenceStore) -> FraudResult:
     return FraudResult(
         score=score, risk=risk_label(score, bool(missing)), signals=signals, missing_evidence=missing
     )
-
-
-def apply_fraud(store: EvidenceStore, result: FraudResult | None = None) -> EvidenceStore:
-    """Return a copy of the store with `fraud` written in, re-validated against the schema."""
-    result = result or assess(store)
-    updated = store.model_copy(update={"fraud": result.to_assessment()})
-    validate_store(updated)
-    return updated

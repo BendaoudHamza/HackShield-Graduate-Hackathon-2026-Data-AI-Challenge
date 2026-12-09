@@ -303,6 +303,7 @@ def check_case(
 
 
 def main() -> None:
+    """Command-line entry point: write the perturbation cases to a folder."""
     import argparse
 
     ap = argparse.ArgumentParser(description="Write perturbed claim folders")

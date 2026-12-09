@@ -50,6 +50,15 @@ def run(
         raise typer.BadParameter("--dataset needs --claim-id")
     result = run_claim(claim or dataset, claim_id=claim_id, out_root=out)  # type: ignore[arg-type]
     typer.echo(_summary(result))
+    _fail_if_outputs_missing(result)
+
+
+def _fail_if_outputs_missing(result: PipelineResult) -> None:
+    """The decision was made but its files could not be written: say so and exit non-zero."""
+    if result.out_dir is None:
+        failed = [s.get("detail", "") for s in result.trace.get("steps", []) if s.get("name") == "outputs"]
+        typer.echo(f"ERROR: outputs not written ({'; '.join(failed) or 'unknown reason'})", err=True)
+        raise typer.Exit(code=2)
 
 
 def compare(result: PipelineResult, expected: dict[str, Any]) -> dict[str, Any]:
@@ -161,6 +170,7 @@ def run_all(
     rows: list[dict[str, Any]] = []
     for exp in expected_rows:
         result = run_claim(dataset, claim_id=exp["claim_id"], out_root=out)
+        _fail_if_outputs_missing(result)
         rows.append(compare(result, exp))
         if exp["claim_id"] == "CLM-SYN-001" and result.files.get("decision"):
             shutil.copyfile(result.files["decision"], Path(out) / "example-decision.json")

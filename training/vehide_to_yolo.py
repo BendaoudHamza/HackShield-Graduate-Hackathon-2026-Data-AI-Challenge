@@ -37,6 +37,7 @@ MIN_BOX_PX = 2.0
 
 
 def find_dir(base: Path, candidates: list[str]) -> Path:
+    """First candidate sub-folder of `base` that contains images."""
     for c in candidates:
         p = base / c
         if p.is_dir() and any(f.suffix.lower() in {".jpg", ".jpeg", ".png"} for f in p.iterdir()):
@@ -45,12 +46,14 @@ def find_dir(base: Path, candidates: list[str]) -> Path:
 
 
 def load_classes() -> tuple[dict[str, int], list[str]]:
+    """VehiDE label -> class id, and the ordered class names, from training/classes.json."""
     spec = json.loads(CLASSES_FILE.read_text(encoding="utf-8"))["classes"]
     spec = sorted(spec, key=lambda c: c["id"])
     return {c["vi"]: c["id"] for c in spec}, [c["en"] for c in spec]
 
 
 def image_size(path: Path) -> tuple[int, int]:
+    """(width, height) of an image file."""
     with Image.open(path) as im:
         return ImageOps.exif_transpose(im).size if im.getexif().get(0x0112, 1) != 1 else im.size
 
@@ -81,6 +84,7 @@ def region_to_yolo(region: dict, w: int, h: int, vi_to_id: dict[str, int]) -> tu
 
 
 def link_or_copy(src: Path, dst: Path) -> str:
+    """Hardlink `src` to `dst` (copy if hardlinks are not possible); returns what was done."""
     if dst.exists():
         return "exists"
     try:
@@ -92,6 +96,7 @@ def link_or_copy(src: Path, dst: Path) -> str:
 
 
 def main() -> int:
+    """Convert VehiDE annotations to YOLO format with a seeded val/test split."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", type=Path, default=REPO_ROOT / "data" / "vehide")
     ap.add_argument("--out", type=Path, default=REPO_ROOT / "datasets" / "vehide_yolo")

@@ -34,6 +34,9 @@ REQUIRED_CLAUSES: dict[str, tuple[str, ...]] = {
     "R7_covered": ("C-01", "C-05"),
 }
 
+# Safe human-review fallbacks built by the pipeline itself (no rule fired, so no clause required).
+FALLBACK_RULES = frozenset({"citation_invalid", "arbiter_failed"})
+
 Arbiter = Callable[[EvidenceStore, dict[str, Clause]], Decision]
 
 
@@ -71,7 +74,7 @@ def check_citations(decision: Decision, store: EvidenceStore, clause_ids: set[st
             malformed.append(c)
     required = REQUIRED_CLAUSES.get(decision.rule_fired, ())
     missing = [c for c in required if c not in decision.citations]
-    if decision.rule_fired not in REQUIRED_CLAUSES and decision.rule_fired != "citation_invalid":
+    if decision.rule_fired not in REQUIRED_CLAUSES and decision.rule_fired not in FALLBACK_RULES:
         missing.append(f"<no citation rule for {decision.rule_fired}>")
     return CitationReport(
         valid=not (unknown_ev or unknown_cl or malformed or missing),

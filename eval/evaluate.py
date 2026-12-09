@@ -25,7 +25,7 @@ from eval.generate_hidden import NEW_V2_FAMILIES, VERSIONS
 from eval.perturb import KINDS, build_perturbations, check_case
 from vericlaim.config import RESULTS_DIR, SAMPLE_CLAIM, SYNTHETIC_CLAIMS, SYNTHETIC_EXPECTED
 from vericlaim.contract import load_contract
-from vericlaim.facts import extract_facts
+from vericlaim.facts import FRAUD_HIGH, FRAUD_MEDIUM, extract_facts
 from vericlaim.models import EvidenceStore
 from vericlaim.orchestrator import run_claim
 from vericlaim.traceability import check_support
@@ -459,7 +459,7 @@ def write_figures(
         linewidth=1.5,
         label=["expected: not fraud review", "expected: fraud review"],
     )
-    for x, name in ((0.25, "0.25 medium"), (0.50, "0.50 high")):
+    for x, name in ((FRAUD_MEDIUM, f"{FRAUD_MEDIUM:.2f} medium"), (FRAUD_HIGH, f"{FRAUD_HIGH:.2f} high")):
         ax.axvline(x, color=INK2, linestyle="--", linewidth=1)
         ax.text(x + 0.01, ax.get_ylim()[1] * 0.92, name, color=INK2, fontsize=8)
     ax.set_xlim(0, 1)
@@ -1158,6 +1158,7 @@ def run_evaluation(
 
 
 def main() -> None:
+    """Command-line entry point (same as `python -m vericlaim evaluate`)."""
     import argparse
 
     ap = argparse.ArgumentParser(description="VeriClaim evaluation")

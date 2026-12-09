@@ -23,6 +23,7 @@ DEFAULT_IMGSZ = 640
 
 
 def parse_args() -> argparse.Namespace:
+    """Command-line options."""
     ap = argparse.ArgumentParser(description="Evaluate YOLO on the VehiDE test split")
     ap.add_argument("--run", type=Path, default=Path("runs/vehide/yolo11s"), help="training run directory")
     ap.add_argument("--batch", type=int, default=16)
@@ -49,6 +50,7 @@ def read_run_imgsz(run_dir: Path, default: int = DEFAULT_IMGSZ) -> int:
 
 
 def main() -> None:
+    """Evaluate the trained weights on the test split and write results/vision/test_metrics.json."""
     args = parse_args()
     os.chdir(REPO_ROOT)
 

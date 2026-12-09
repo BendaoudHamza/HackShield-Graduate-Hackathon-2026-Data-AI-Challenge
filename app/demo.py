@@ -29,6 +29,7 @@ if str(REPO_ROOT) not in sys.path:  # `streamlit run app/streamlit_app.py` only 
     sys.path.insert(0, str(REPO_ROOT))
 
 from vericlaim import vision  # noqa: E402
+from vericlaim.agents.image import RASTER_EXT  # noqa: E402
 from vericlaim.config import (  # noqa: E402
     RESULTS_DIR,
     SAMPLE_CLAIM,
@@ -37,6 +38,7 @@ from vericlaim.config import (  # noqa: E402
 )
 from vericlaim.contract import load_contract  # noqa: E402
 from vericlaim.evidence import EvidenceStoreError, store_to_dict, validate_store_dict  # noqa: E402
+from vericlaim.facts import FRAUD_HIGH, FRAUD_MEDIUM, risk_label  # noqa: E402
 from vericlaim.intake import load_claim  # noqa: E402
 from vericlaim.models import EvidenceStore  # noqa: E402
 from vericlaim.orchestrator import run_claim  # noqa: E402
@@ -64,9 +66,8 @@ DEGRADATIONS = {
     "corrupt_estimate": "Corrupt the repair estimate",
     "inflate_amount": "Inflate the declared amount x3",
 }
-FRAUD_THRESHOLDS = (0.25, 0.50)
+FRAUD_THRESHOLDS = (FRAUD_MEDIUM, FRAUD_HIGH)  # the pipeline's own thresholds
 AGENT_PREFIX = {"form": "ev-form-", "document": "ev-pdf-", "image": "ev-image-", "policy": "ev-policy-"}
-RASTER_EXT = {".jpg", ".jpeg", ".png"}
 
 
 @dataclass(frozen=True)
@@ -132,6 +133,7 @@ def catalog() -> list[DemoClaim]:
 
 
 def get_claim(key: str) -> DemoClaim:
+    """The catalog entry for a claim key; KeyError if unknown."""
     return next(c for c in catalog() if c.key == key)
 
 
@@ -281,6 +283,7 @@ def _read_attachments(claims_path: Path, claim_id: str | None) -> list[dict[str,
 
 
 def clause_texts() -> dict[str, dict[str, str]]:
+    """Contract clauses as {id: {title, text}} for display."""
     return {cid: {"title": c.title, "text": c.text} for cid, c in load_contract().as_dict().items()}
 
 
@@ -324,6 +327,7 @@ def run_demo(key: str, options: tuple[str, ...] = ()) -> dict[str, Any]:
 
 
 def agent_evidences(store: dict[str, Any], agent: str) -> list[dict[str, Any]]:
+    """Evidences produced by one agent, selected by its evidence-id prefix."""
     prefix = AGENT_PREFIX.get(agent, "\0")
     return [e for e in store.get("evidences", []) if e["evidence_id"].startswith(prefix)]
 
@@ -345,8 +349,8 @@ def agent_method(agent: str, evidences: list[dict[str, Any]]) -> str:
 
 
 def risk_band(score: float) -> str:
-    low, high = FRAUD_THRESHOLDS
-    return "low" if score < low else "medium" if score < high else "high"
+    """Fraud-risk band of a score, using the pipeline's thresholds."""
+    return risk_label(score, evidence_missing=False)
 
 
 # ---------------------------------------------------------------- blind arbiter

@@ -36,6 +36,7 @@ def regions(label_file: Path) -> list[tuple[int, float]]:
 
 
 def pick() -> dict[str, dict[str, object]]:
+    """Pick the demo photos from ground-truth labels only (criteria in the module docstring)."""
     chosen: dict[str, dict[str, object]] = {}
     for label_file in sorted(LABELS.glob("*.txt")):
         regs = regions(label_file)

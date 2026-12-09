@@ -141,6 +141,8 @@ def _normalize(
         policy = _policy_from_dict(raw["policy"], warnings) if isinstance(raw.get("policy"), dict) else None
         if policy is None and "policy" not in raw:
             warnings.append("claim has no embedded policy")
+        elif "policy" in raw and not isinstance(raw["policy"], dict):
+            warnings.append(f"embedded policy is not an object, ignored: {raw['policy']!r}")
     else:
         amount_raw = raw.get("estimated_amount_eur")
         policies_file = Path(policies_path) if policies_path else path.parent / "policies.json"

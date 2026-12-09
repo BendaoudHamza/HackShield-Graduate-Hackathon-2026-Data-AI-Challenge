@@ -50,19 +50,23 @@ def warm_vision() -> dict:
 
 @st.cache_data(max_entries=64, show_spinner="Running the pipeline...")
 def cached_run(key: str, options: tuple[str, ...]) -> dict:
+    """Pipeline result for a claim and degradation options (cached per session server)."""
     return demo.run_demo(key, options)
 
 
 @st.cache_data(max_entries=8)
 def cached_catalog() -> list[dict]:
+    """The claim picker entries (cached)."""
     return [{"key": c.key, "label": c.label, "group": c.group} for c in demo.catalog()]
 
 
 def badge(mapping: dict[str, str], value: str | None) -> str:
+    """Streamlit badge markup for a value, gray if the value is not in the mapping."""
     return mapping.get(value or "", f":gray-badge[{value}]")
 
 
 def fmt_eur(v: float | None) -> str:
+    """Amount as '1 550.00 EUR', '-' when missing."""
     return "-" if v is None else f"{v:,.2f} EUR".replace(",", " ")
 
 

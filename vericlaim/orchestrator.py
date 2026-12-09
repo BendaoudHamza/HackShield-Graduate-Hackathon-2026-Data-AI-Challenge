@@ -23,10 +23,10 @@ from vericlaim.agents import DocumentAgent, FormAgent, ImageAgent, PolicyAgent
 from vericlaim.agents.base import Agent, AgentResult
 from vericlaim.arbiter import decide, review_fallback
 from vericlaim.config import DAMAGE_MODEL_PATH, REPO_ROOT, RESULTS_DIR
-from vericlaim.consistency import apply_consistency, audit
+from vericlaim.consistency import audit
 from vericlaim.contract import Contract, load_contract
 from vericlaim.evidence import build_evidence_store, store_to_dict, validate_store
-from vericlaim.fraud import FraudResult, apply_fraud, assess
+from vericlaim.fraud import FraudResult, assess
 from vericlaim.intake import IntakeResult, load_claim
 from vericlaim.models import (
     ClaimInput,
@@ -37,7 +37,7 @@ from vericlaim.models import (
     FraudAssessment,
     StageError,
 )
-from vericlaim.validator import ValidationOutcome, validate_decision
+from vericlaim.validator import MAX_REGENERATIONS, ValidationOutcome, validate_decision
 
 T = TypeVar("T")
 
@@ -181,16 +181,24 @@ def run_claim(
         store = store.model_copy(update={"errors": [*store.errors, *late]})
 
     # 7. Blind arbiter, then 8. citation validator
-    fallback = review_fallback(
-        cid,
-        "arbiter_failed",
-        "The decision step failed; the claim is routed to human review.",
-        [e.state.value for e in run.errors] + [ErrorState.NEEDS_HUMAN_REVIEW.value],
+    draft: Decision | None = run.step(
+        "arbiter", lambda: decide(store, clauses), None, ErrorState.NEEDS_HUMAN_REVIEW
     )
-    draft = run.step("arbiter", lambda: decide(store, clauses), fallback, ErrorState.NEEDS_HUMAN_REVIEW)
+    # A failed arbiter must not be silently replaced by a regenerated decision: its human-review
+    # fallback names the failure and is validated as is (no regeneration).
+    arbiter_failed = draft is None
+    if draft is None:
+        draft = review_fallback(
+            cid,
+            "arbiter_failed",
+            f"The decision step failed ({run.steps[-1].detail}); the claim is routed to human review.",
+            [e.state.value for e in run.errors],
+        )
     outcome = run.step(
         "validator",
-        lambda: validate_decision(store, clauses, draft=draft),
+        lambda: validate_decision(
+            store, clauses, draft=draft, max_regenerations=0 if arbiter_failed else MAX_REGENERATIONS
+        ),
         ValidationOutcome(decision=_strip_citations(draft), forced_review=True),
         ErrorState.CITATION_INVALID,
     )
@@ -321,7 +329,11 @@ def _write_outputs(
         _dump(files["decision"], result.decision.model_dump(mode="json"))
         _dump(files["evidence_store"], store_to_dict(result.store))
         files["letter"].write_text(letter.render(result.decision, clauses), encoding="utf-8")
-        annotated = _write_annotated(result, claim, out_dir)
+        try:  # annotated photos are optional: a failure is recorded, the decision files stay
+            annotated = _write_annotated(result, claim, out_dir)
+        except Exception as exc:
+            annotated = {}
+            result.trace["vision"]["annotated_images_error"] = f"{type(exc).__name__}: {exc}"[:500]
         result.trace["vision"]["annotated_images"] = [_display_path(p) for p in annotated.values()]
         result.trace["steps"].append(
             StepRecord("outputs", "ok", round((time.perf_counter() - start) * 1000, 2)).__dict__
@@ -329,8 +341,9 @@ def _write_outputs(
         result.trace["total_duration_ms"] = round((time.perf_counter() - run.started) * 1000, 2)
         _dump(files["trace"], result.trace)
         result.out_dir, result.files = out_dir, {**files, **annotated}
-    except OSError as exc:  # report, never crash
-        result.trace["steps"].append(StepRecord("outputs", "failed", detail=str(exc)).__dict__)
+    except Exception as exc:  # report (the CLI exits non-zero when out_dir is None), never crash
+        detail = f"{type(exc).__name__}: {exc}"[:500]
+        result.trace["steps"].append(StepRecord("outputs", "failed", detail=detail).__dict__)
 
 
 def _dump(path: Path, data: Any) -> None:
@@ -338,5 +351,12 @@ def _dump(path: Path, data: Any) -> None:
 
 
 def apply_assessments(store: EvidenceStore) -> EvidenceStore:
-    """Consistency then fraud, written into the store and schema-validated (library helper)."""
-    return apply_fraud(apply_consistency(store))
+    """Consistency then fraud written into the store, then schema-validated (library helper).
+
+    Same order as `run_claim`: fraud is assessed on the store that already carries the
+    consistency verdict. consistency.py and fraud.py stay pure (no schema file access).
+    """
+    with_consistency = store.model_copy(update={"consistency": audit(store)})
+    updated = with_consistency.model_copy(update={"fraud": assess(with_consistency).to_assessment()})
+    validate_store(updated)
+    return updated

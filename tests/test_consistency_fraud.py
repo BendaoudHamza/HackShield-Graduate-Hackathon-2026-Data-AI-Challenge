@@ -5,10 +5,10 @@ from typing import Any
 import pytest
 
 from vericlaim.arbiter import decide
-from vericlaim.consistency import apply_consistency, audit
+from vericlaim.consistency import audit
 from vericlaim.contract import load_contract
 from vericlaim.facts import format_signal, parse_signal, risk_label
-from vericlaim.fraud import WEIGHTS, apply_fraud, assess
+from vericlaim.fraud import WEIGHTS, assess
 from vericlaim.models import Consistency, Evidence, EvidenceStore, FraudAssessment, FraudSignal
 from vericlaim.orchestrator import apply_assessments
 
@@ -187,7 +187,8 @@ def test_signal_string_round_trip() -> None:
     assert parse_signal("free text").name == "unparsed"
 
 
-def test_apply_functions_write_and_validate() -> None:
+def test_apply_assessments_writes_and_validates() -> None:
     store = make_store(**{"ev-form-declared-amount": {"declared_amount_eur": 5000}})
-    assert apply_consistency(store).consistency == audit(store)
-    assert apply_fraud(store).fraud.score == pytest.approx(0.30)
+    updated = apply_assessments(store)
+    assert updated.consistency == audit(store)
+    assert updated.fraud.score == pytest.approx(0.30)

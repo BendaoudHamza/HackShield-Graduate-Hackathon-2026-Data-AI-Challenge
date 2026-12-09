@@ -22,6 +22,7 @@ PROJECT_DIR = REPO_ROOT / "runs" / "vehide"
 
 
 def parse_args() -> argparse.Namespace:
+    """Command-line options."""
     ap = argparse.ArgumentParser(description="Train YOLO on VehiDE")
     ap.add_argument("--model", default="yolo11s.pt", help="pretrained weights or model yaml")
     ap.add_argument("--epochs", type=int, default=40)
@@ -34,6 +35,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    """Fine-tune YOLO on the converted VehiDE dataset."""
     args = parse_args()
     os.chdir(REPO_ROOT)  # data.yaml `path` is relative to the repo root
 

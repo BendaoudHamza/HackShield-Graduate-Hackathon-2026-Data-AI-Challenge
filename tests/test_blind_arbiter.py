@@ -31,7 +31,12 @@ FORBIDDEN_STDLIB = {
     "urllib",
     "socket",
 }
-PURE_MODULES = [Path(arbiter_module.__file__), Path(arbiter_module.__file__).with_name("facts.py")]
+# Everything that reasons over the EvidenceStore: the arbiter, the shared facts, the consistency
+# auditor, the fraud aggregator and the citation-support metric. None may reach raw files.
+PURE_MODULES = [
+    Path(arbiter_module.__file__).with_name(name)
+    for name in ("arbiter.py", "facts.py", "consistency.py", "fraud.py", "traceability.py")
+]
 
 
 @pytest.mark.parametrize("claim_id", SYN_IDS)
