@@ -239,7 +239,19 @@ if mode == "Nouveau dossier":
                 "amount": int(amount), "policy_id": policy_id}
         with st.spinner("Analyse en cours…"):
             st.session_state.custom_result = analyse_custom(form, uploads or [], samples)
+        names = [upload.name for upload in uploads or []] + list(samples)
+        st.session_state.custom_inputs = (
+            f"Pièces analysées : {', '.join(names) if names else 'aucune'} · "
+            f"sinistre du {incident_date.strftime('%d/%m/%Y')} · {INCIDENT_TYPES[incident_type].lower()} · "
+            f"{euros(int(amount))} déclarés · police {policy_id}"
+        )
     if st.session_state.custom_result:
+        st.info(
+            st.session_state.get("custom_inputs", ""),
+            title="Résultat de la dernière analyse",
+            icon=":material/fact_check:",
+        )
+        st.caption("Si tu changes une pièce ou un champ, clique à nouveau sur « Analyser le dossier ».")
         show_result(st.session_state.custom_result)
     else:
         st.info("Remplis le formulaire puis clique sur « Analyser le dossier ».")
