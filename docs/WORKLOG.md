@@ -79,14 +79,51 @@ This log records each step: what changed, why, the files, the test results and t
   - The duplicate confidence (1 − distance/64) is a similarity score, not a probability.
 - **Dependency:** `pillow` was added to `backend/requirements.txt`.
 
+## Step 6: Pluggable damage detection with Gemini
+
+- **What:** `backend/extractors/damage.py` adds a `DamageDetector` protocol and `GeminiDamageDetector`. `VisionAgent(loader, index, detector=...)` now emits one `vehicle_damage` evidence per detection: `{damage_detected, damage_type, vehicle_part, severity, bbox, mask_ref}`, with locator `#damage-<n>`.
+- **Why:** coverage (`claimshield/policy/coverage.py`) requires image `vehicle_damage` with a `damage_type` and a `severity` before it can settle a collision claim.
+- **Choices:**
+  - The detector is reached through the shared provider (`structured_workflow`), with no second Gemini client.
+  - Gemini returns 0–1000 `[ymin, xmin, ymax, xmax]` boxes, which are converted to the normalized contract format. Invalid boxes are dropped and reported.
+  - Only usable raster photos are sent: no blurry, dark or low-resolution photos, and no SVGs.
+  - Photos are re-encoded without EXIF or GPS data and downscaled to 1536 px.
+  - A missing key or a network error returns `model_unavailable` while keeping the quality and hash evidence.
+  - "No damage" is a separate negative observation (`damage_detected: false`), never an absence of evidence.
+  - Unknown token usage and cost are `null`, not 0. `Run` gained `used_model()` for that.
+  - The detector reports its own `extraction_method` (`gemini`), so a future YOLO/VehiDE detector plugs in unchanged.
+- **Tests:** 14 new tests with a fake detector and a fake workflow: detections to evidence, negative observation, no vehicle, unavailable and invalid model, rejected boxes, no call on bad photos or SVGs, box conversion and sorting, schema enums, EXIF stripping and downscale. No live Gemini call is made in tests.
+- **Not measured:** no live accuracy figure yet, and no VehiDE evaluation. Precision and recall must come from a labelled split before any claim about detection quality.
+
+## Step 7: Audio agent (voice declaration, multilingual)
+
+- **What:** `backend/extractors/audio.py`. The recording is checked locally, then Gemini returns a structured declaration: verbatim transcript, language, English description, date, location and incident type.
+- **Why:** audio is the fourth modality. A spoken account can confirm or contradict the written form, for example on the date or the place.
+- **Choices:**
+  - **Grounding:** every extracted fact needs a quote that is found in the transcript. Otherwise the fact is dropped (`schema_invalid`).
+  - **Multilingual:** the transcript stays in the original language and script (Darija, Arabic, French). The description is normalized to English because backend rules match English text. The original words stay in `source_text`.
+  - Relative dates are never turned into calendar dates.
+  - Silent, too short, corrupt and oversize files are rejected before any model call, which saves cost and avoids hallucinated transcripts.
+  - Shared `_llm.call_structured` now serves both damage detection and audio: one place for provider access and failure classification.
+  - The `media` and `image_url` content blocks were checked offline against `langchain_google_genai._convert_to_parts`. They become Gemini inline-data parts with the right MIME type and the full bytes.
+- **Tests:** 26 new tests with a fake workflow and generated WAV files: Darija declaration, ungrounded quote, relative date, no invented facts, spoken instructions kept as data, truncation, bad language tag, no speech, model unavailable and invalid, silent, short, corrupt, oversize and unknown files never sent, format sniffing, Arabic quote matching. No live call.
+- **Not measured:** transcription and field accuracy need a labelled voice set (for example Common Voice clips plus scripted synthetic declarations).
+
 ## Open questions for Developer A
 
-1. Wiring: the orchestrator must construct `FormAgent`, `DocumentAgent` and `VisionAgent` with a loader based on `load_attachment`. `backend/Dockerfile` copies only `claimshield/`, so it also needs `COPY extractors ./extractors`.
+1. Wiring: the orchestrator must construct `FormAgent`, `DocumentAgent`, `VisionAgent` and `AudioAgent` with a loader based on `load_attachment`. `backend/Dockerfile` copies only `claimshield/`, so it also needs `COPY extractors ./extractors`.
 2. Persistent `FingerprintIndex` backed by the `image_fingerprints` table.
 3. `GET /api/v1/claims` for the frontend claim list.
+4. **Synthetic demo images:** the public cases attach SVG illustrations. No detector can produce `vehicle_damage` from them, so CLM-SYN-001 cannot be settled automatically by coverage. Options: (a) accept SVG labels as damage evidence through an explicit, documented rule; (b) add real photos (VehiDE) to the demo cases; (c) document the route to review. Option (a) would need agreement, because the SVGs state the location but not the severity.
 
 ## Phase 4 backend handoff
 
 Developer A wired the three available extraction adapters into the worker, packaged them in Docker, implemented the PostgreSQL fingerprint index, and added the live claim list and detail routes. The teammate can replace the empty live branch of `listClaims()` with the server-side claim-list fetch. The phase guide records the implementation sequence, decisions, four-claim measurements and integration steps.
 
 [Phase 4 guide and work log](PHASE4.md)
+
+## Shared branch integration after Phase 4
+
+The worker now constructs the merged audio agent and supplies the Gemini damage detector to the vision agent. Indexed damage observations retain the producer's numbered IDs. Invalid recordings produce a failed extraction with the producer's diagnostic. The original Phase 4 measurements used the earlier adapters. For the SVG question above, Phase 4 accepts a verified positive organizer caption as documentary support. It records neither a pixel detection nor an inferred severity.
+
+Merged-tree verification passed all 169 backend tests and 10 frontend tests, TypeScript checking and ESLint. Alembic upgraded the disposable PostgreSQL database to head and found no schema drift. The pipeline tests exercised all four official synthetic claims. The numbered-detection regression used a fake detector to test the producer-to-worker handoff without calling Gemini.

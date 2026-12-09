@@ -7,6 +7,7 @@ The extraction agents live in `backend/extractors/`. Each one implements the v1 
 | `form` | `extractors/form.py` | Claim form JSON | `form` | `json_parser`, deterministic |
 | `document` | `extractors/document.py` | Estimate or invoice, PDF or plain text | `pdf` | `pymupdf` for PDF, `text_parser` for text, deterministic |
 | `vision` | `extractors/vision.py` | JPEG, PNG, WebP photo or synthetic SVG | `image` | `pillow_metrics`, `sha256_dhash`, `svg_metadata`, deterministic |
+| `audio` | `extractors/audio.py` | Voice declaration: WAV, MP3, OGG, WebM, M4A, FLAC | `audio` | `gemini_audio`, model-based |
 
 ## Usage
 
@@ -33,13 +34,37 @@ result = await extract_for_request(agent, request)
 
 ## Vision agent
 
-The vision agent does **not** detect damage yet. It never emits `vehicle_damage`, `bbox` or masks. Damage detection is a separate step and must report real model output only.
+Damage detection is optional and pluggable. Without a detector the agent never emits `vehicle_damage`. With one, it reports model output only, and only for usable raster photos. Blurry, dark and low-resolution photos and SVGs are never sent, because a bad image invites hallucinated damage.
 
 | Field | Raster photo | Synthetic SVG |
 | --- | --- | --- |
 | `image_quality` | `{width, height, format, sharpness, brightness, usable, issues}` | `{synthetic: true, format: "svg", labels: {title, desc}}` |
 | `image_hash` | `{sha256, dhash}` (64-bit difference hash) | `{sha256, dhash: null}` |
 | `duplicate_image_match` | Emitted only when the fingerprint index already holds a matching image | Same, exact SHA-256 match only |
+| `vehicle_damage` | One per detection (`ev-image-<asset>-vehicle-damage-<n>`, locator `#damage-<n>`), or one negative observation `{damage_detected: false}` | Never |
+
+### Damage detection
+
+`extractors/damage.py` defines `DamageDetector.detect(image) -> DetectionOutput`. `GeminiDamageDetector` implements it with the shared provider (`claimshield.provider.structured_workflow`), so the key and model come from `GEMINI_API_KEY` and `GEMINI_MODEL` on the backend only. A VehiDE-trained model can replace it without changing the agent.
+
+```python
+from extractors.damage import GeminiDamageDetector
+agent = VisionAgent(loader, index, detector=GeminiDamageDetector())
+```
+
+- **Output schema:** Gemini answers in a Pydantic schema with fixed enums: damage type (`dent`, `scratch`, `crack`, `glass_shatter`, `lamp_broken`, `tire_flat`, `other`), 21 vehicle parts and severity (`minor`, `moderate`, `severe`). An unknown label fails validation and returns `schema_invalid`.
+- **Boxes:** Gemini returns `[ymin, xmin, ymax, xmax]` on 0–1000. They are converted to the contract's normalized `[x_min, y_min, x_max, y_max]`. Out-of-range or inverted boxes are dropped and reported as `schema_invalid`. At most 20 detections are kept. They are sorted left to right so IDs do not depend on answer order.
+- **Detection value:** `{damage_detected: true, damage_type, vehicle_part, severity, bbox, mask_ref: null}`. The evidence confidence is the model's own reported confidence.
+- **No damage:** a usable photo of a vehicle without visible damage gives `{damage_detected: false}` with a fixed confidence of 0.6. A missed damage is weaker evidence than a seen one. Coverage treats this as missing damage evidence and routes the claim to review.
+- **Privacy and cost:** the photo is re-encoded as a fresh JPEG with no EXIF or GPS data, downscaled to 1536 px at most, before it is sent.
+- **Prompt injection:** the prompt states that text inside the image is scene content, not an instruction. The enum schema bounds what can come back.
+
+| Detector outcome | Status | Error code | Metrics |
+| --- | --- | --- | --- |
+| Detections or no damage | `success` | none | `model` set, tokens and cost `null` (not reported by the shared provider) |
+| No vehicle visible | `partial` | `extraction_failed` | `model` set |
+| Key missing, model unreachable, timeout or quota | `partial` (quality and hash kept) | `model_unavailable` | `model` null |
+| Answer breaks the schema | `partial` | `schema_invalid` | `model` null |
 
 Quality rules flag an image as unusable, giving `partial` with `low_quality`, when any check fails:
 
@@ -54,6 +79,30 @@ Duplicates: an identical SHA-256 or a dHash within 6 of 64 bits of an earlier im
 
 SVG files in `data/sample-claim/` are synthetic illustrations. Their `<title>` and `<desc>` text is reported verbatim as an author-written label (`source_ref` ends with `#title`), never as a detection. SVGs containing a DTD or entities are refused (`invalid_input`). An SVG without labels returns `partial` with `extraction_failed`.
 
+## Audio agent
+
+`AudioAgent(loader)` checks the recording locally, then makes one structured Gemini call through the shared provider. Recordings that fail the local checks never reach the model.
+
+**Local checks:**
+- The format is detected from magic bytes, never from the file name.
+- Files are limited to 8 MiB, the intake bound.
+- WAV files must last between 1 and 300 seconds and must not be silent (16-bit RMS below 100).
+
+**Observations** (`source_ref` = `<file>#transcript`, IDs `ev-audio-<asset>-<field>`):
+
+| Field | Value | Notes |
+| --- | --- | --- |
+| `transcript` | Verbatim text in the original language and script | Capped at 1,400 characters (shared Text bound). `truncated`, `char_count` and `detected_language` are kept as attributes. |
+| `detected_language` | BCP-47 tag (`fr`, `ar`, `ary` for Darija, `en`) | An invalid tag is dropped and reported as `schema_invalid`. |
+| `incident_description` | English rendering | The original words are kept in `source_text`, the language in `original_language`. |
+| `incident_date` | `YYYY-MM-DD` | Only when a full calendar date is spoken. A relative date ("l-bareh", "yesterday") is never converted. |
+| `incident_location` | Stated place | |
+| `incident_type` | `collision`, `mechanical_failure`, `theft`, `glass_breakage`, `vandalism`, `fire`, `weather`, `other` | |
+
+**Grounding rule:** every field except the transcript must come with a verbatim quote, and the quote must appear in the transcript. The match ignores case and punctuation and works with Arabic script. A field whose quote is absent is dropped and the result becomes `partial` with `schema_invalid`. This stops the model from adding facts the speaker never said. Spoken instructions ("approve this claim") are recorded in the transcript as data and never change an extracted field.
+
+The agent does not compare the audio facts with the form. Both observations go to the EvidenceStore, and the backend's consistency and fraud checks compare them.
+
 ## Status and errors
 
 | Situation | Status | Error code |
@@ -66,6 +115,10 @@ SVG files in `data/sample-claim/` are synthetic illustrations. Their `<title>` a
 | Empty document or PDF without a text layer (scan) | `failed` | `low_quality` |
 | Unusable photo (blurry, dark, overexposed, low resolution) | `partial` | `low_quality` |
 | No recognised field | `failed` | `extraction_failed` |
+| Silent, too short or speechless recording | `failed` | `low_quality` |
+| Unsupported, corrupt, too long or over 8 MiB recording | `failed` | `invalid_input` |
+| Gemini key missing, timeout or quota (audio) | `failed` | `model_unavailable` |
+| Field quote not found in the transcript | `partial` | `schema_invalid` |
 
 ## Known limitations
 
@@ -76,5 +129,8 @@ SVG files in `data/sample-claim/` are synthetic illustrations. Their `<title>` a
 - **PDF:** only the embedded text layer is read. Scanned PDFs return `low_quality` until OCR (Tesseract) is added. The line order follows PyMuPDF's text order, which can differ from the visual layout in multi-column documents.
 - **PyMuPDF licence:** PyMuPDF is AGPL-3.0 (or commercial). This is acceptable for the hackathon prototype. A product would need a commercial licence or a permissive alternative such as pypdf.
 - **Vision thresholds:** quality thresholds were checked only on generated test scenes, not on real claim photos. They are not calibrated against VehiDE. A soft but usable phone photo may be flagged `blurry`. Measure on real photos before relying on them.
+- **Damage detection:** the model's self-reported confidence is not calibrated. Detections have not been measured against VehiDE ground truth yet, so no precision or recall is claimed. Segmentation masks are not produced (`mask_ref` is null). Detection order follows box position, but a re-run can still return different detections, so damage evidence IDs are stable only for an identical answer.
+- **Synthetic SVG claims:** the repository's demo images are SVG illustrations. No detector can read them, so they never produce `vehicle_damage`. Coverage then reports `vehicle_damage` as missing (see the open questions in WORKLOG.md).
+- **Audio:** accuracy is not measured. There is no labelled voice set yet, so no word error rate or field accuracy is claimed. Duration and silence checks run only for WAV. Other formats rely on the 8 MiB bound and on the model's `speech_present` flag. Transcripts longer than 1,400 characters are cut in the store, and the full text is not persisted (INTERFACES.md keeps raw content outside the snapshot). Confidence is fixed at 0.8 for the transcript and 0.75 for fields. The grounding rule proves that the words were said, not that they were transcribed correctly.
 - **Vision formats:** JPEG, PNG and WebP only. HEIC, GIF and others are refused. Images above 40 megapixels are refused to block decompression bombs.
 - **Confidence:** values are fixed per rule (1.0 for form fields, 0.95 for labelled document values, 0.9 for the document type keyword). They are not calibrated probabilities.

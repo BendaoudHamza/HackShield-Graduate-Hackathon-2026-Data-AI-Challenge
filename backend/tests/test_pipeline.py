@@ -167,7 +167,7 @@ def test_packet_audits_and_offline_replay(official, stack, tmp_path):
         assert json.loads(replay.stdout) == record.payload
 
 
-def test_concurrent_enqueue_partial_failure_and_skipped_audio(stack):
+def test_concurrent_enqueue_partial_failure_and_corrupt_audio(stack):
     client, bind = stack
     cid = "partial-" + uuid4().hex
     base = "/api/v1/claims/" + cid
@@ -202,7 +202,7 @@ def test_concurrent_enqueue_partial_failure_and_skipped_audio(stack):
     )
     assert {a["source_type"]: a["status"] for a in receipt["attributes"]["value"]} == {
         "form": "success",
-        "audio": "skipped",
+        "audio": "failed",
         "pdf": "failed",
     }
 
@@ -276,3 +276,20 @@ def test_live_claim_list_matches_frontend_type(intake_db):
         "claim_id": "ui-table-b",
         "domain": "auto",
     }
+
+
+def test_merged_vision_adapter_keeps_numbered_detections(stack, monkeypatch):
+    from claimshield.pipeline import adapter
+    from extractors.damage import DetectionOutput
+    from extractors.tests.test_damage import DENT, SCRATCH, FakeDetector
+    from extractors.tests.test_vision import encode, request, scene
+    from extractors.vision import InMemoryFingerprintIndex
+
+    detector = FakeDetector(DetectionOutput(True, [DENT, SCRATCH], model="fixture", method="gemini"))
+    monkeypatch.setattr(adapter, "GeminiDamageDetector", lambda: detector)
+    monkeypatch.setattr(adapter, "Fingerprints", lambda db: InMemoryFingerprintIndex())
+    result = asyncio.run(adapter.extract(request(), encode(scene())))
+    assert result.status == "success"
+    assert [e.evidence_id for e in result.evidences if e.attributes.field == "vehicle_damage"] == [
+        "ev-image-photo-01-vehicle-damage-1", "ev-image-photo-01-vehicle-damage-2"
+    ]
