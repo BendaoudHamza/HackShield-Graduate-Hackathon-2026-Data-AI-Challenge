@@ -1,7 +1,7 @@
 {
   "split": "dev",
   "n_claims": 48,
-  "code_sha256": "e941056d421f6f53412777a955f0fc44858ea617db8e0a85c55a4735bcb9a6aa",
+  "code_sha256": "36a7e22a3f78c2cd3f2485564e93435b21ed64328df0cee42ca2a31efee2d278",
   "environment": {
     "python": "3.10.9",
     "machine": "AMD64",
@@ -173,41 +173,41 @@
     }
   },
   "operations": {
-    "latency_ms_mean": 20.91,
-    "latency_ms_p50": 11.86,
-    "latency_ms_p95": 22.34,
-    "latency_ms_max": 431.86,
-    "wall_clock_s": 1.01,
+    "latency_ms_mean": 19.55,
+    "latency_ms_p50": 10.65,
+    "latency_ms_p95": 19.09,
+    "latency_ms_max": 405.81,
+    "wall_clock_s": 0.94,
     "steps": {
       "intake": {
         "runs": 48,
         "failure_rate": 0.0,
-        "mean_ms": 2.12
+        "mean_ms": 1.94
       },
       "form_agent": {
         "runs": 48,
         "failure_rate": 0.0,
-        "mean_ms": 0.13
+        "mean_ms": 0.15
       },
       "policy_agent": {
         "runs": 48,
         "failure_rate": 0.0,
-        "mean_ms": 0.09
+        "mean_ms": 0.08
       },
       "image_agent": {
         "runs": 48,
         "failure_rate": 0.0,
-        "mean_ms": 1.17
+        "mean_ms": 1.1
       },
       "document_agent": {
         "runs": 48,
         "failure_rate": 0.0,
-        "mean_ms": 10.04
+        "mean_ms": 9.43
       },
       "consistency_audit": {
         "runs": 48,
         "failure_rate": 0.0,
-        "mean_ms": 0.09
+        "mean_ms": 0.11
       },
       "fraud_aggregator": {
         "runs": 48,
@@ -222,7 +222,7 @@
       "contract_retrieval": {
         "runs": 48,
         "failure_rate": 0.0,
-        "mean_ms": 5.7
+        "mean_ms": 5.33
       },
       "arbiter": {
         "runs": 48,
@@ -232,7 +232,7 @@
       "citation_validation": {
         "runs": 48,
         "failure_rate": 0.0,
-        "mean_ms": 0.06
+        "mean_ms": 0.03
       }
     },
     "error_states": {
@@ -240,7 +240,7 @@
       "extraction_failed": 3,
       "low_quality": 2
     },
-    "estimated_cost_per_claim_usd": 2.9e-07,
+    "estimated_cost_per_claim_usd": 2.7e-07,
     "cost_assumption": "CPU seul, 0.05 USD/vCPU-h, 0 appel API payant"
   },
   "per_scenario": {

@@ -1,6 +1,6 @@
 # Evaluation VeriClaim - split `dev` (48 dossiers)
 
-Empreinte du code evalue (SHA-256) : `e941056d421f6f53412777a955f0fc44858ea617db8e0a85c55a4735bcb9a6aa`
+Empreinte du code evalue (SHA-256) : `36a7e22a3f78c2cd3f2485564e93435b21ed64328df0cee42ca2a31efee2d278`
 
 ## Synthese avec intervalles de confiance a 95 %
 
@@ -105,23 +105,23 @@ Balayage du seuil sur le score (analyse seulement, le seuil 0.5 a ete fixe avant
 
 ## Exploitation
 
-- Latence par dossier : moyenne 20.91 ms, p50 11.86 ms, p95 22.34 ms, max 431.86 ms
-- Cout estime : 2.9e-07 USD / dossier (CPU seul, 0.05 USD/vCPU-h, 0 appel API payant)
+- Latence par dossier : moyenne 19.55 ms, p50 10.65 ms, p95 19.09 ms, max 405.81 ms
+- Cout estime : 2.7e-07 USD / dossier (CPU seul, 0.05 USD/vCPU-h, 0 appel API payant)
 - Etats d'erreur emis : {'needs_human_review': 22, 'extraction_failed': 3, 'low_quality': 2}
 
 | Etape | Executions | Taux d'echec | Duree moyenne (ms) |
 | --- | ---: | ---: | ---: |
-| intake | 48 | 0.0 % | 2.12 |
-| form_agent | 48 | 0.0 % | 0.13 |
-| policy_agent | 48 | 0.0 % | 0.09 |
-| image_agent | 48 | 0.0 % | 1.17 |
-| document_agent | 48 | 0.0 % | 10.04 |
-| consistency_audit | 48 | 0.0 % | 0.09 |
+| intake | 48 | 0.0 % | 1.94 |
+| form_agent | 48 | 0.0 % | 0.15 |
+| policy_agent | 48 | 0.0 % | 0.08 |
+| image_agent | 48 | 0.0 % | 1.1 |
+| document_agent | 48 | 0.0 % | 9.43 |
+| consistency_audit | 48 | 0.0 % | 0.11 |
 | fraud_aggregator | 48 | 0.0 % | 0.02 |
 | schema_validation | 48 | 0.0 % | 0.0 |
-| contract_retrieval | 48 | 0.0 % | 5.7 |
+| contract_retrieval | 48 | 0.0 % | 5.33 |
 | arbiter | 48 | 0.0 % | 0.09 |
-| citation_validation | 48 | 0.0 % | 0.06 |
+| citation_validation | 48 | 0.0 % | 0.03 |
 
 ## Resultats par scenario
 

@@ -97,9 +97,15 @@ class FraudAssessment(BaseModel):
     assessable: bool = True
 
 
+CheckStatus = Literal["passed", "failed", "not_executed", "not_applicable"]
+
+
 class Consistency(BaseModel):
     status: Literal["consistent", "ambiguous", "inconsistent"]
     issues: list[str]
+    # etat de chaque controle croise : un controle "not_executed" (donnee manquante)
+    # est une incertitude, jamais un succes implicite.
+    checks: dict[str, CheckStatus] = Field(default_factory=dict)
 
 
 class EvidenceStore(BaseModel):

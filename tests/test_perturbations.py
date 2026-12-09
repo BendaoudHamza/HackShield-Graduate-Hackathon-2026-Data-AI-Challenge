@@ -102,3 +102,19 @@ def test_agent_crash_is_contained(pipeline, make_claim, monkeypatch):
     assert any(t.step == "image_agent" and t.status == "failed" for t in res.trace)
     assert ErrorState.EXTRACTION_FAILED in states(res.decision)
     assert res.decision.route == "human_review"
+
+
+def test_unextracted_estimate_zone_blocks_automatic_acceptance(pipeline, make_claim):
+    """Regression CLM-TEST-032/049 : zone du devis non lue -> le controle des zones ne
+    s'execute pas -> aucune acceptation automatique."""
+    devis = "DEVIS DE REPARATION\nTravaux sur element non precise\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18\n"
+    res = pipeline.run_file(make_claim(attachments=["damage-left-side.svg", "devis.txt"], files={"devis.txt": devis}))
+    assert res.evidence_store.consistency.checks["zone_image_estimate"] == "not_executed"
+    assert res.decision.route == "human_review"
+    assert any("non executable" in r.text for r in res.decision.reasons)
+
+
+def test_all_essential_checks_run_on_clean_case(pipeline, make_claim):
+    res = pipeline.run_file(make_claim())
+    assert set(res.evidence_store.consistency.checks.values()) == {"passed"}
+    assert res.decision.route == "automatic"

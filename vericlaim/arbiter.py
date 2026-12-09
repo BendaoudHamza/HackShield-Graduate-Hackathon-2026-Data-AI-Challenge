@@ -196,10 +196,23 @@ def decide(store: EvidenceStore, clauses: dict[str, RetrievedClause],
     route = "automatic"
     explanation = (f"Collision couverte. Montant eligible : devis de {amount:g} EUR moins la franchise de "
                    f"{deductible:g} EUR, soit {eligible:g} EUR.")
+    not_run = [c for c, st in store.consistency.checks.items() if st == "not_executed"]
     if not period_known:
         route = "human_review"
         explanation += " Periode de validite a confirmer par un gestionnaire."
-    elif store.consistency.status == "ambiguous" or conf < MIN_AUTO_CONFIDENCE or fraud.risk_level == "medium":
+    if not_run:
+        # un controle qui n'a pas pu s'executer est une incertitude, pas un succes (C-01)
+        route = "human_review"
+        labels = {"estimate_chronology": "chronologie devis/sinistre", "amount_match": "montant declare/devis",
+                  "zone_image_estimate": "zone du devis/zone endommagee"}
+        reasons.append(Reason(
+            text="Controle(s) de coherence non executable(s), donnee non extraite : "
+                 + ", ".join(labels.get(c, c) for c in not_run) + ". La coherence du dommage avec l'evenement "
+                 "declare ne peut pas etre confirmee automatiquement.",
+            citations=clause("coverage") + _ids(estimate)))
+        explanation += " Controle(s) non executable(s) : validation humaine requise."
+    if route == "automatic" and (store.consistency.status == "ambiguous" or conf < MIN_AUTO_CONFIDENCE
+                                 or fraud.risk_level == "medium"):
         route = "human_review"
         reasons.append(Reason(text="Ambiguites ou confiance insuffisante : validation humaine requise. "
                                    + " ; ".join(store.consistency.issues),

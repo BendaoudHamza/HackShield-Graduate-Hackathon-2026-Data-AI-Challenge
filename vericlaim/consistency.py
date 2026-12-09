@@ -15,6 +15,10 @@ AMOUNT_RATIO_MATERIAL = 1.5   # au-dela : contradiction materielle (C-04)
 AMOUNT_RATIO_MINOR = 1.2
 LATE_DECLARATION_DAYS = 30
 
+# controles indispensables pour accepter automatiquement un sinistre (C-01 : dommage
+# coherent avec l'evenement declare). S'ils ne peuvent pas s'executer -> revue humaine.
+ESSENTIAL_CHECKS = ("estimate_chronology", "amount_match", "zone_image_estimate")
+
 
 @dataclass
 class Finding:
@@ -33,8 +37,13 @@ def _all(evs: list[Evidence], kind: str) -> list[Evidence]:
     return [e for e in evs if e.attributes.get("kind") == kind]
 
 
+def _set(checks: dict, name: str, failed: bool) -> None:
+    checks[name] = "failed" if failed or checks.get(name) == "failed" else "passed"
+
+
 def audit(evidences: list[Evidence]) -> tuple[Consistency, list[Finding]]:
     f: list[Finding] = []
+    checks: dict[str, str] = {c: "not_executed" for c in ESSENTIAL_CHECKS}
     inc_date_ev = _first(evidences, "incident_date")
     inc_date = parse_date(inc_date_ev.attributes["incident_date"]) if inc_date_ev else None
     declared_ev = _first(evidences, "declaration_date")
@@ -62,6 +71,8 @@ def audit(evidences: list[Evidence]) -> tuple[Consistency, list[Finding]]:
     # 1. chronologie devis / sinistre
     for est in filter(related, _all(evidences, "estimate_date")):
         d = parse_date(est.attributes["date"])
+        if inc_date and d:
+            _set(checks, "estimate_chronology", d < inc_date)
         if inc_date and d and d < inc_date:
             f.append(Finding("estimate_before_incident",
                              f"Le devis ({d}) est anterieur a la date de sinistre declaree ({inc_date}).",
@@ -81,12 +92,15 @@ def audit(evidences: list[Evidence]) -> tuple[Consistency, list[Finding]]:
                              False, [declared_ev.evidence_id, inc_date_ev.evidence_id], blocking=False))
 
     # 3. montant declare / montant du devis
-    if amount_ev:
+    if not amount_ev:
+        checks["amount_match"] = "not_applicable"  # aucun montant declare a comparer
+    else:
         declared = amount_ev.attributes["amount_eur"]
         for est in filter(related, _all(evidences, "estimate_amount")):
             doc = est.attributes["amount_eur"]
             if declared > 0 and doc > 0:
                 ratio = max(declared, doc) / min(declared, doc)
+                _set(checks, "amount_match", ratio >= AMOUNT_RATIO_MATERIAL)
                 if ratio >= AMOUNT_RATIO_MATERIAL:
                     f.append(Finding("amount_mismatch",
                                      f"Montant declare ({declared:g} EUR) incoherent avec le devis ({doc:g} EUR), "
@@ -101,6 +115,8 @@ def audit(evidences: list[Evidence]) -> tuple[Consistency, list[Finding]]:
         ez = set(est.attributes.get("zones", []))
         for img in damaged_imgs:
             iz = set(img.attributes.get("zones", []))
+            if ez and iz:  # le controle n'a de sens que si les deux zones sont connues
+                _set(checks, "zone_image_estimate", not zones_compatible(ez, iz))
             if not zones_compatible(ez, iz):
                 f.append(Finding("zone_mismatch_image_estimate",
                                  f"Zone du devis {sorted(ez)} differente de la zone endommagee visible {sorted(iz)}.",
@@ -130,4 +146,4 @@ def audit(evidences: list[Evidence]) -> tuple[Consistency, list[Finding]]:
     material = [x for x in f if x.material]
     blocking = [x for x in f if x.blocking]
     status = "inconsistent" if material else ("ambiguous" if blocking else "consistent")
-    return Consistency(status=status, issues=[x.message for x in f]), f
+    return Consistency(status=status, issues=[x.message for x in f], checks=checks), f
