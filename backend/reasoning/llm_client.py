@@ -65,7 +65,7 @@ class OllamaClient:
             else:
                 async with httpx.AsyncClient(timeout=self.timeout) as client:
                     response = await client.post(url, json=payload)
-        except (httpx.TimeoutException, httpx.RequestError) as exc:
+        except httpx.RequestError as exc:
             raise OllamaUnavailableError(f"Ollama request failed: {exc}") from exc
 
         if response.status_code != 200:

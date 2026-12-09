@@ -66,11 +66,14 @@ def _make_store(
     )
 
 
-def _offline_client() -> OllamaClient:
+def _offline_http() -> httpx.AsyncClient:
     def _fail_handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("Connection refused", request=request)
 
-    http_client = httpx.AsyncClient(transport=httpx.MockTransport(_fail_handler))
+    return httpx.AsyncClient(transport=httpx.MockTransport(_fail_handler))
+
+
+def _offline_client(http_client: httpx.AsyncClient) -> OllamaClient:
     return OllamaClient(base_url="http://localhost:11434", client=http_client)
 
 
@@ -104,63 +107,70 @@ def test_validate_citations_rejects_empty_and_unknown_ids() -> None:
 
 @pytest.mark.asyncio
 async def test_arbiter_routes_in_memory_without_disk_files() -> None:
-    # 1. Covered
-    covered_res = await adjudicate(_make_store(), llm_client=_offline_client())
-    assert covered_res.decision == "covered"
-    assert covered_res.error_state is None
-    assert validate_citations(covered_res.cited_evidence_ids, _make_store()) == (True, [])
+    async with _offline_http() as http_client:
+        client = _offline_client(http_client)
 
-    # 2. Not covered (excluded mechanical failure / C-02)
-    excluded_store = _make_store(
-        claim_id="CLM-SYN-004",
-        evidences=[
-            EvidenceItem(
-                evidence_id="ev-form-mechanical-failure",
-                source_type="form",
-                claim="Engine failure without a collision.",
-                confidence=1.0,
-                attributes={"incident_type": "mechanical_failure", "clause_id": "C-02"},
-            ),
-            EvidenceItem(
-                evidence_id="ev-pdf-estimate-amount",
-                source_type="pdf",
-                claim="Repair estimate totals 1850 EUR TTC.",
-                confidence=0.99,
-            ),
-        ],
-    )
-    not_covered_res = await adjudicate(excluded_store, llm_client=_offline_client())
-    assert not_covered_res.decision == "not_covered"
-    assert not_covered_res.error_state is None
-    assert not_covered_res.cited_evidence_ids == ["ev-form-mechanical-failure"]
+        # 1. Covered
+        covered_store = _make_store()
+        covered_res = await adjudicate(covered_store, llm_client=client)
+        assert covered_res.decision == "covered"
+        assert covered_res.error_state is None
+        assert validate_citations(covered_res.cited_evidence_ids, covered_store) == (
+            True,
+            [],
+        )
 
-    # 3. Fraud review (high fraud score / inconsistent)
-    fraud_store = _make_store(
-        claim_id="CLM-SYN-003",
-        fraud_score=0.82,
-        fraud_signals=["Repair estimate date precedes declared incident date."],
-        consistency_status="inconsistent",
-        consistency_issues=["Declared 9800 EUR conflicts with 1850 EUR quote."],
-    )
-    fraud_res = await adjudicate(fraud_store, llm_client=_offline_client())
-    assert fraud_res.decision == "fraud_review"
-    assert fraud_res.error_state == "needs_human_review"
+        # 2. Not covered (excluded mechanical failure / C-02)
+        excluded_store = _make_store(
+            claim_id="CLM-SYN-004",
+            evidences=[
+                EvidenceItem(
+                    evidence_id="ev-form-mechanical-failure",
+                    source_type="form",
+                    claim="Engine failure without a collision.",
+                    confidence=1.0,
+                    attributes={"incident_type": "mechanical_failure", "clause_id": "C-02"},
+                ),
+                EvidenceItem(
+                    evidence_id="ev-pdf-estimate-amount",
+                    source_type="pdf",
+                    claim="Repair estimate totals 1850 EUR TTC.",
+                    confidence=0.99,
+                ),
+            ],
+        )
+        not_covered_res = await adjudicate(excluded_store, llm_client=client)
+        assert not_covered_res.decision == "not_covered"
+        assert not_covered_res.error_state is None
+        assert not_covered_res.cited_evidence_ids == ["ev-form-mechanical-failure"]
 
-    # 4. Human review (missing repair quote / C-03)
-    missing_doc_store = _make_store(
-        claim_id="CLM-SYN-002",
-        evidences=[
-            EvidenceItem(
-                evidence_id="ev-image-front-bumper-clear",
-                source_type="image",
-                claim="Front view shows no notable damage.",
-                confidence=0.86,
-            )
-        ],
-    )
-    human_res = await adjudicate(missing_doc_store, llm_client=_offline_client())
-    assert human_res.decision == "human_review"
-    assert human_res.error_state == "needs_human_review"
+        # 3. Fraud review (high fraud score / inconsistent)
+        fraud_store = _make_store(
+            claim_id="CLM-SYN-003",
+            fraud_score=0.82,
+            fraud_signals=["Repair estimate date precedes declared incident date."],
+            consistency_status="inconsistent",
+            consistency_issues=["Declared 9800 EUR conflicts with 1850 EUR quote."],
+        )
+        fraud_res = await adjudicate(fraud_store, llm_client=client)
+        assert fraud_res.decision == "fraud_review"
+        assert fraud_res.error_state == "needs_human_review"
+
+        # 4. Human review (missing repair quote / C-03)
+        missing_doc_store = _make_store(
+            claim_id="CLM-SYN-002",
+            evidences=[
+                EvidenceItem(
+                    evidence_id="ev-image-front-bumper-clear",
+                    source_type="image",
+                    claim="Front view shows no notable damage.",
+                    confidence=0.86,
+                )
+            ],
+        )
+        human_res = await adjudicate(missing_doc_store, llm_client=client)
+        assert human_res.decision == "human_review"
+        assert human_res.error_state == "needs_human_review"
 
 
 @pytest.mark.asyncio
@@ -208,7 +218,10 @@ async def test_invalid_citation_gate_forces_human_review_and_citation_invalid() 
     assert gated_letter_fake.error_state == "citation_invalid"
 
     empty_store = _make_store(evidences=[])
-    adjudicated_empty = await adjudicate(empty_store, llm_client=_offline_client())
+    async with _offline_http() as http_client:
+        adjudicated_empty = await adjudicate(
+            empty_store, llm_client=_offline_client(http_client)
+        )
     assert adjudicated_empty.decision == "human_review"
     assert adjudicated_empty.error_state == "citation_invalid"
 
@@ -216,12 +229,13 @@ async def test_invalid_citation_gate_forces_human_review_and_citation_invalid() 
 @pytest.mark.asyncio
 async def test_offline_fallback_produces_valid_decision_and_template_letter() -> None:
     store = _make_store()
-    client = _offline_client()
+    async with _offline_http() as http_client:
+        client = _offline_client(http_client)
 
-    with pytest.raises(OllamaUnavailableError):
-        await client.chat("ping")
+        with pytest.raises(OllamaUnavailableError):
+            await client.chat("ping")
 
-    result = await adjudicate(store, llm_client=client)
+        result = await adjudicate(store, llm_client=client)
     assert result.decision == "covered"
     assert result.error_state is None
     assert "CLM-SYN-001" in result.draft_letter
@@ -249,14 +263,13 @@ async def test_ollama_client_sends_required_flags_and_structured_format() -> Non
             },
         )
 
-    http_client = httpx.AsyncClient(transport=httpx.MockTransport(_ok_handler))
-    client = OllamaClient(
-        base_url="http://localhost:11434",
-        model="qwen3.5:4b",
-        client=http_client,
-    )
-
-    result = await adjudicate(_make_store(), llm_client=client)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(_ok_handler)) as http_client:
+        client = OllamaClient(
+            base_url="http://localhost:11434",
+            model="qwen3.5:4b",
+            client=http_client,
+        )
+        result = await adjudicate(_make_store(), llm_client=client)
     assert captured_payload["think"] is False
     assert captured_payload["stream"] is False
     assert captured_payload["options"] == {"temperature": 0}

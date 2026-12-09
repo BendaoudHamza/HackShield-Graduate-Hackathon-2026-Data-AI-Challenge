@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import AsyncIterator
 
 import httpx
 import pytest
@@ -27,18 +29,16 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 _SYNTHETIC_CLAIMS_PATH = REPO_ROOT / "data" / "synthetic-dataset" / "claims.json"
 
 
-def _offline_http() -> httpx.AsyncClient:
+@asynccontextmanager
+async def _offline_clients() -> AsyncIterator[tuple[OllamaClient, httpx.AsyncClient]]:
     def _fail(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("Offline test", request=request)
 
-    return httpx.AsyncClient(transport=httpx.MockTransport(_fail))
-
-
-def _offline_llm() -> OllamaClient:
-    return OllamaClient(
-        base_url="http://127.0.0.1:59999",
-        client=_offline_http(),
-    )
+    async with httpx.AsyncClient(transport=httpx.MockTransport(_fail)) as http_client:
+        yield (
+            OllamaClient(base_url="http://127.0.0.1:59999", client=http_client),
+            http_client,
+        )
 
 
 def _load_synthetic_claim(claim_id: str) -> dict:
@@ -65,12 +65,13 @@ async def test_e2e_synthetic_dataset_matches_expected_outcomes(
     monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:59999")
     claim = _load_synthetic_claim(claim_id)
 
-    store, result = await process_claim(
-        claim,
-        base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
-        llm_client=_offline_llm(),
-        embed_client=_offline_http(),
-    )
+    async with _offline_clients() as (llm, embed):
+        store, result = await process_claim(
+            claim,
+            base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
+            llm_client=llm,
+            embed_client=embed,
+        )
 
     assert store is not None
     validate_against_contract(store)
@@ -118,12 +119,13 @@ async def test_e2e_sample_demo_claim_produces_three_distinct_images(
     demo_path = REPO_ROOT / "data" / "sample-claim" / "claim.json"
     claim = json.loads(demo_path.read_text(encoding="utf-8"))
 
-    store, result = await process_claim(
-        claim,
-        base_dir=demo_path.parent,
-        llm_client=_offline_llm(),
-        embed_client=_offline_http(),
-    )
+    async with _offline_clients() as (llm, embed):
+        store, result = await process_claim(
+            claim,
+            base_dir=demo_path.parent,
+            llm_client=llm,
+            embed_client=embed,
+        )
     assert store is not None
     validate_against_contract(store)
 
@@ -154,12 +156,13 @@ async def test_missing_image_with_valid_estimate_routes_to_human_review(
         "estimated_amount_eur": 1850,
         "attachments": ["../sample-claim/repair-estimate.txt"],
     }
-    store, result = await process_claim(
-        claim,
-        base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
-        llm_client=_offline_llm(),
-        embed_client=_offline_http(),
-    )
+    async with _offline_clients() as (llm, embed):
+        store, result = await process_claim(
+            claim,
+            base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
+            llm_client=llm,
+            embed_client=embed,
+        )
     assert store is not None
     assert store.consistency.status == "ambiguous"
     assert result.decision == "human_review"
@@ -180,12 +183,13 @@ async def test_unsupported_gif_attachment_returns_invalid_input() -> None:
         "estimated_amount_eur": 1850,
         "attachments": ["damage.gif", "../sample-claim/repair-estimate.txt"],
     }
-    store, result = await process_claim(
-        claim,
-        base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
-        llm_client=_offline_llm(),
-        embed_client=_offline_http(),
-    )
+    async with _offline_clients() as (llm, embed):
+        store, result = await process_claim(
+            claim,
+            base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
+            llm_client=llm,
+            embed_client=embed,
+        )
     assert store is None
     assert result.decision == "human_review"
     assert result.error_state == "invalid_input"
@@ -210,12 +214,13 @@ async def test_non_covering_policy_routes_to_not_covered(
             "../sample-claim/repair-estimate.txt",
         ],
     }
-    store, result = await process_claim(
-        claim,
-        base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
-        llm_client=_offline_llm(),
-        embed_client=_offline_http(),
-    )
+    async with _offline_clients() as (llm, embed):
+        store, result = await process_claim(
+            claim,
+            base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
+            llm_client=llm,
+            embed_client=embed,
+        )
     assert store is not None
     assert result.decision == "not_covered"
     assert result.route == "automatic"
@@ -242,36 +247,99 @@ async def test_expired_policy_routes_to_not_covered_or_human_review(
             "../sample-claim/repair-estimate.txt",
         ],
     }
-    store, result = await process_claim(
-        claim,
-        base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
-        llm_client=_offline_llm(),
-        embed_client=_offline_http(),
-    )
+    async with _offline_clients() as (llm, embed):
+        store, result = await process_claim(
+            claim,
+            base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
+            llm_client=llm,
+            embed_client=embed,
+        )
     assert store is not None
     assert result.decision in ("not_covered", "human_review")
 
 
 @pytest.mark.asyncio
+async def test_path_traversal_and_absolute_attachments_rejected(tmp_path: Path) -> None:
+    secret = tmp_path / "secret.txt"
+    secret.write_text("SECRET", encoding="utf-8")
+
+    async with _offline_clients() as (llm, embed):
+        for bad_att in ["../../.env", str(secret)]:
+            claim = {
+                "claim_id": "CLM-SEC-001",
+                "policy_id": "POL-SYN-AUTO-001",
+                "incident": {
+                    "date": "2026-11-17",
+                    "type": "collision",
+                    "description": "Lateral impact while parking.",
+                },
+                "estimated_amount_eur": 1850,
+                "attachments": [bad_att],
+            }
+            store, result = await process_claim(
+                claim,
+                base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
+                llm_client=llm,
+                embed_client=embed,
+            )
+            assert store is None
+            assert result.decision == "human_review"
+            assert result.error_state == "invalid_input"
+
+
+@pytest.mark.asyncio
+async def test_unspecified_damage_type_routes_to_human_review(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:59999")
+    claim = {
+        "claim_id": "CLM-SYN-001",
+        "policy_id": "POL-SYN-AUTO-001",
+        "incident": {
+            "date": "2026-11-17",
+            "description": "Scratch on door from parking pole.",
+        },
+        "estimated_amount_eur": 1850,
+        "attachments": [
+            "../sample-claim/damage-left-side.svg",
+            "../sample-claim/repair-estimate.txt",
+        ],
+    }
+    async with _offline_clients() as (llm, embed):
+        store, result = await process_claim(
+            claim,
+            base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
+            llm_client=llm,
+            embed_client=embed,
+        )
+    assert store is not None
+    assert result.decision == "human_review"
+    assert result.needs_human_review is True
+
+
+@pytest.mark.asyncio
 async def test_malformed_and_empty_claims_return_invalid_input() -> None:
-    for bad_claim in [
-        {},
-        {"claim_id": "CLM-BAD-1"},
-        {
-            "claim_id": "CLM-BAD-2",
-            "incident": {"date": "not-a-date", "type": "collision"},
-            "estimated_amount_eur": 500,
-        },
-        {
-            "claim_id": "CLM-BAD-3",
-            "incident": {"date": "2026-11-17", "type": "collision"},
-            "estimated_amount_eur": -100,
-        },
-    ]:
-        store, result = await process_claim(bad_claim, llm_client=_offline_llm())
-        assert store is None
-        assert result.decision == "human_review"
-        assert result.error_state == "invalid_input"
+    async with _offline_clients() as (llm, embed):
+        for bad_claim in [
+            {},
+            {"claim_id": "CLM-BAD-1"},
+            {
+                "claim_id": "CLM-BAD-2",
+                "incident": {"date": "not-a-date", "type": "collision"},
+                "estimated_amount_eur": 500,
+            },
+            {
+                "claim_id": "CLM-BAD-3",
+                "incident": {"date": "2026-11-17", "type": "collision"},
+                "estimated_amount_eur": -100,
+            },
+        ]:
+            store, result = await process_claim(
+                bad_claim, llm_client=llm, embed_client=embed
+            )
+            assert store is None
+            assert result.decision == "human_review"
+            assert result.error_state == "invalid_input"
 
 
 @pytest.mark.asyncio
@@ -371,7 +439,8 @@ async def test_negated_mechanical_failure_does_not_trigger_c02_exclusion() -> No
         fraud=FraudAssessment(score=0.05, signals=[]),
         consistency=ConsistencyCheck(status="consistent", issues=[]),
     )
-    result = await adjudicate(store, llm_client=_offline_llm())
+    async with _offline_clients() as (llm, _):
+        result = await adjudicate(store, llm_client=llm)
     assert result.decision == "covered"
 
 
@@ -387,12 +456,13 @@ async def test_contract_rag_hybrid_and_bm25_fallback() -> None:
     clauses = parse_contract_clauses(contract_path)
     assert len(clauses) == 5
 
-    offline_items = await retrieve_clauses(
-        "CLM-SYN-004",
-        "mechanical failure without collision excluded",
-        top_k=2,
-        client=_offline_http(),
-    )
+    async with _offline_clients() as (_, offline_http):
+        offline_items = await retrieve_clauses(
+            "CLM-SYN-004",
+            "mechanical failure without collision excluded",
+            top_k=2,
+            client=offline_http,
+        )
     assert len(offline_items) == 2
     assert offline_items[0].attributes["clause_id"] == "C-02"
     assert offline_items[0].attributes["retrieval_mode"] == "bm25_fallback"
@@ -408,13 +478,15 @@ async def test_contract_rag_hybrid_and_bm25_fallback() -> None:
             vecs.append([1.0, 0.0] if "C-03" in text else [0.0, 1.0])
         return httpx.Response(200, json={"embeddings": vecs})
 
-    hybrid_http = httpx.AsyncClient(transport=httpx.MockTransport(_embed_handler))
-    hybrid_items = await retrieve_clauses(
-        "CLM-SYN-002",
-        "missing repair evidence human review",
-        top_k=2,
-        client=hybrid_http,
-    )
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(_embed_handler)
+    ) as hybrid_http:
+        hybrid_items = await retrieve_clauses(
+            "CLM-SYN-002",
+            "missing repair evidence human review",
+            top_k=2,
+            client=hybrid_http,
+        )
     assert seen_inputs[0].startswith("task: search result | query: ")
     assert all(inp.startswith("title: none | text: ") for inp in seen_inputs[1:])
     assert hybrid_items[0].attributes["clause_id"] == "C-03"
@@ -461,8 +533,17 @@ def test_consistency_zone_mismatch_raises_fraud_signal() -> None:
 
 
 @pytest.mark.asyncio
-async def test_specialist_low_quality_and_extraction_failed_propagate(
+@pytest.mark.parametrize(
+    ("patch_target", "expected_error"),
+    [
+        ("backend.orchestrator.analyze_image", "low_quality"),
+        ("backend.orchestrator.analyze_document", "extraction_failed"),
+    ],
+)
+async def test_specialist_errors_propagate_to_decision(
     monkeypatch: pytest.MonkeyPatch,
+    patch_target: str,
+    expected_error: str,
 ) -> None:
     monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:59999")
     claim = {
@@ -480,33 +561,18 @@ async def test_specialist_low_quality_and_extraction_failed_propagate(
         ],
     }
 
-    async def _low_quality_image(claim_id: str, image_path: str | None, **kwargs):
-        return [], "low_quality"
+    async def _failing_specialist(claim_id: str, path: str | None, **kwargs):
+        return [], expected_error
 
-    monkeypatch.setattr("backend.orchestrator.analyze_image", _low_quality_image)
-    store, result = await process_claim(
-        claim,
-        base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
-        llm_client=_offline_llm(),
-        embed_client=_offline_http(),
-    )
+    monkeypatch.setattr(patch_target, _failing_specialist)
+    async with _offline_clients() as (llm, embed):
+        store, result = await process_claim(
+            claim,
+            base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
+            llm_client=llm,
+            embed_client=embed,
+        )
     assert store is not None
     assert result.decision == "human_review"
-    assert result.error_state == "low_quality"
+    assert result.error_state == expected_error
     assert validate_citations(result.cited_evidence_ids, store) == (True, [])
-
-    async def _failed_doc(claim_id: str, doc_path: str | None):
-        return [], "extraction_failed"
-
-    monkeypatch.undo()
-    monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:59999")
-    monkeypatch.setattr("backend.orchestrator.analyze_document", _failed_doc)
-    store2, result2 = await process_claim(
-        claim,
-        base_dir=_SYNTHETIC_CLAIMS_PATH.parent,
-        llm_client=_offline_llm(),
-        embed_client=_offline_http(),
-    )
-    assert store2 is not None
-    assert result2.decision == "human_review"
-    assert result2.error_state == "extraction_failed"

@@ -22,6 +22,7 @@ from backend.schemas import (
     RouteType,
     validate_against_contract,
 )
+from backend.utils import is_finite_number
 
 _NEGATED_MECHANICAL_RE = re.compile(
     r"\b(?:not|no|neither|sans)\s+(?:a\s+|an\s+)?mechanical[\s_-]+failure\b"
@@ -135,7 +136,7 @@ def _select_citations(
         clause_ids = [
             c.evidence_id for c in contract_clauses if _clause_id(c) in allowed_clauses
         ]
-        selected = [*fact_ids, *clause_ids]
+        selected = [*fact_ids, *policy_ids, *clause_ids]
     elif decision == "human_review":
         allowed_clauses = {"C-03"}
         if store.fraud.signals:
@@ -166,8 +167,7 @@ def _compute_eligible_amount(
         float(item.attributes["amount_eur"])
         for item in store.evidences
         if item.source_type == "pdf"
-        and isinstance(item.attributes.get("amount_eur"), (int, float))
-        and not isinstance(item.attributes.get("amount_eur"), bool)
+        and is_finite_number(item.attributes.get("amount_eur"))
     ]
     if not pdf_amounts:
         return None
@@ -175,7 +175,7 @@ def _compute_eligible_amount(
     deductible_eur = 0.0
     if policy_items:
         raw_ded = policy_items[0].attributes.get("deductible_eur")
-        if isinstance(raw_ded, (int, float)) and not isinstance(raw_ded, bool):
+        if is_finite_number(raw_ded) and float(raw_ded) >= 0.0:
             deductible_eur = float(raw_ded)
     return round(max(0.0, estimate_eur - deductible_eur), 2)
 
@@ -255,6 +255,17 @@ def _decide_route(
                 None,
                 cited,
                 f"Claim declined: policy {attrs.get('policy_id')} was not active on incident date (C-01).",
+                None,
+            )
+        if attrs.get("covers_damage_type") is None:
+            cited = _select_citations(
+                store, "human_review", excluded_items=[], policy_items=policy_items
+            )
+            return (
+                "human_review",
+                "needs_human_review",
+                cited,
+                f"Policy {attrs.get('policy_id')} coverage for this damage type is indeterminate; routed to human review.",
                 None,
             )
         if attrs.get("covers_damage_type") is False:

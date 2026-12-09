@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import math
-from datetime import date
 from typing import Any, Mapping, Optional, Sequence
 
 from backend.schemas import ErrorState, EvidenceItem
+from backend.utils import canonical_damage_zones, parse_iso_date
 
 _MECHANICAL_ALIASES = {
     "mechanical_failure",
@@ -24,6 +24,13 @@ _COLLISION_ALIASES = {
     "collision_damage",
 }
 
+_CANONICAL_ZONE_LABELS = {
+    "left_side": "lateral gauche",
+    "right_side": "lateral droit",
+    "front": "avant",
+    "rear": "arriere",
+}
+
 
 def _first_present(sources: Sequence[Mapping[str, Any]], keys: Sequence[str]) -> Any:
     for src in sources:
@@ -38,18 +45,6 @@ def _non_empty_str(value: Any) -> Optional[str]:
         stripped = value.strip()
         return stripped if stripped else None
     return None
-
-
-def _parse_iso_date(value: Any) -> Optional[str]:
-    raw = _non_empty_str(value)
-    if raw is None or len(raw) < 10:
-        return None
-    candidate = raw[:10]
-    try:
-        date.fromisoformat(candidate)
-    except ValueError:
-        return None
-    return candidate
 
 
 def _parse_non_negative_amount(value: Any) -> Optional[float]:
@@ -77,7 +72,10 @@ def _normalize_damage_type(
 
     if description is not None:
         desc_lower = description.lower()
-        if any(term in desc_lower for term in ("mechanical", "engine failure", "panne", "without a collision")):
+        if any(
+            term in desc_lower
+            for term in ("mechanical", "engine failure", "panne", "without a collision")
+        ):
             return "mechanical_failure"
         if any(term in desc_lower for term in ("collision", "choc", "impact")):
             return "collision"
@@ -90,25 +88,12 @@ def _infer_zone(raw_zone: Optional[str], description: Optional[str]) -> Optional
     source = raw_zone or description
     if source is None:
         return None
-    text = source.lower()
-
-    has_left = any(kw in text for kw in ("left", "gauche"))
-    has_right = any(kw in text for kw in ("right", "droit", "droite"))
-    has_side_part = any(
-        kw in text
-        for kw in ("lateral", "latéral", "portiere", "portière", "door", "aile", "fender")
-    )
-
-    if has_left:
-        return "lateral gauche"
-    if has_right:
-        return "lateral droit"
-    if has_side_part:
+    zones = canonical_damage_zones(source)
+    if zones == {"left_side", "right_side"}:
         return "lateral"
-    if any(kw in text for kw in ("front", "avant", "bumper", "pare-chocs", "capot", "hood")):
-        return "avant"
-    if any(kw in text for kw in ("rear", "arriere", "arrière", "coffre", "trunk")):
-        return "arriere"
+    for canonical, label in _CANONICAL_ZONE_LABELS.items():
+        if canonical in zones:
+            return label
     return raw_zone
 
 
@@ -144,7 +129,7 @@ async def analyze_form(
     claim_id = _non_empty_str(
         _first_present([claim], ("claim_id", "id", "dossier_id", "numero_dossier"))
     )
-    incident_date = _parse_iso_date(
+    parsed_date = parse_iso_date(
         _first_present(sources, ("incident_date", "date", "date_sinistre", "date_incident"))
     )
     raw_type = _non_empty_str(
@@ -163,12 +148,13 @@ async def analyze_form(
 
     if (
         claim_id is None
-        or incident_date is None
+        or parsed_date is None
         or damage_type is None
         or declared_amount is None
     ):
         return [], "invalid_input"
 
+    incident_date = parsed_date.isoformat()
     policy_id = _non_empty_str(
         _first_present(sources, ("policy_id", "numero_police", "police_id"))
     )

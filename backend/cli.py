@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import Any, Optional
 
+from dotenv import load_dotenv
+
 from backend.orchestrator import process_claim
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -19,7 +21,10 @@ def _load_claim(
     synthetic_id: Optional[str],
 ) -> tuple[dict[str, Any], Path]:
     if synthetic_id:
-        claims = json.loads(_SYNTHETIC_CLAIMS_PATH.read_text(encoding="utf-8"))
+        try:
+            claims = json.loads(_SYNTHETIC_CLAIMS_PATH.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise SystemExit(f"Failed to load synthetic dataset: {exc}") from exc
         for entry in claims:
             if entry.get("claim_id") == synthetic_id:
                 return entry, _SYNTHETIC_CLAIMS_PATH.parent
@@ -31,10 +36,14 @@ def _load_claim(
     path = Path(claim_path).resolve()
     if not path.is_file():
         raise SystemExit(f"Claim file not found: {path}")
-    return json.loads(path.read_text(encoding="utf-8")), path.parent
+    try:
+        return json.loads(path.read_text(encoding="utf-8")), path.parent
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"Failed to parse claim JSON {path}: {exc}") from exc
 
 
 def main(argv: Optional[list[str]] = None) -> int:
+    load_dotenv()
     parser = argparse.ArgumentParser(
         description="Run VeriClaim adjudication on an auto claim JSON file."
     )

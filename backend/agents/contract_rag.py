@@ -69,30 +69,39 @@ def parse_contract_clauses(contract_path: Path) -> list[ClauseChunk]:
     return chunks
 
 
-@lru_cache(maxsize=1)
-def _load_default_clauses() -> tuple[ClauseChunk, ...]:
-    return tuple(parse_contract_clauses(_DEFAULT_CONTRACT_PATH))
-
-
-def _lexical_scores(clauses: list[ClauseChunk], query_text: str) -> np.ndarray:
+@lru_cache(maxsize=4)
+def _load_indexed_clauses(
+    contract_path_str: str,
+) -> tuple[tuple[ClauseChunk, ...], tuple[frozenset[str], ...], Optional[BM25Okapi]]:
+    clauses = tuple(parse_contract_clauses(Path(contract_path_str)))
     if not clauses:
+        return (), (), None
+    corpus_tokens = [
+        _tokenize(f"{c.clause_id} {c.title} {c.text}") for c in clauses
+    ]
+    token_sets = tuple(frozenset(tokens) for tokens in corpus_tokens)
+    return clauses, token_sets, BM25Okapi(corpus_tokens)
+
+
+def _lexical_scores(
+    token_sets: tuple[frozenset[str], ...],
+    bm25: Optional[BM25Okapi],
+    query_text: str,
+) -> np.ndarray:
+    if not token_sets or bm25 is None:
         return np.array([], dtype=np.float64)
 
     query_tokens = _tokenize(query_text)
     if not query_tokens:
-        return np.ones(len(clauses), dtype=np.float64) * 0.5
+        return np.ones(len(token_sets), dtype=np.float64) * 0.5
 
-    corpus_tokens = [
-        _tokenize(f"{c.clause_id} {c.title} {c.text}") for c in clauses
-    ]
-    bm25 = BM25Okapi(corpus_tokens)
     raw_bm25 = np.maximum(np.asarray(bm25.get_scores(query_tokens), dtype=np.float64), 0.0)
     max_bm25 = float(np.max(raw_bm25))
     bm25_norm = raw_bm25 / max_bm25 if max_bm25 > 0 else np.zeros_like(raw_bm25)
 
     q_set = set(query_tokens)
     overlap = np.asarray(
-        [len(q_set & set(doc)) / len(q_set) for doc in corpus_tokens],
+        [len(q_set & doc_set) / len(q_set) for doc_set in token_sets],
         dtype=np.float64,
     )
     max_overlap = float(np.max(overlap))
@@ -102,7 +111,7 @@ def _lexical_scores(clauses: list[ClauseChunk], query_text: str) -> np.ndarray:
 
 
 async def _fetch_embedding_scores(
-    clauses: list[ClauseChunk],
+    clauses: tuple[ClauseChunk, ...],
     query_text: str,
     *,
     base_url: str,
@@ -123,7 +132,7 @@ async def _fetch_embedding_scores(
         else:
             async with httpx.AsyncClient(timeout=timeout) as local_client:
                 resp = await local_client.post(url, json=payload)
-    except (httpx.TimeoutException, httpx.RequestError):
+    except httpx.RequestError:
         return None
 
     if resp.status_code != 200:
@@ -134,7 +143,11 @@ async def _fetch_embedding_scores(
         if not isinstance(embeddings, list) or len(embeddings) != len(inputs):
             return None
         matrix = np.asarray(embeddings, dtype=np.float64)
-        if matrix.ndim != 2 or matrix.shape[0] != len(inputs):
+        if (
+            matrix.ndim != 2
+            or matrix.shape[0] != len(inputs)
+            or not np.all(np.isfinite(matrix))
+        ):
             return None
     except (ValueError, TypeError):
         return None
@@ -160,15 +173,12 @@ async def retrieve_clauses(
     timeout: float = 5.0,
 ) -> list[EvidenceItem]:
     """Retrieve the top-k relevant policy clauses as contract EvidenceItems."""
-    clauses = (
-        parse_contract_clauses(contract_path)
-        if contract_path is not None
-        else list(_load_default_clauses())
-    )
+    resolved_contract = (contract_path or _DEFAULT_CONTRACT_PATH).resolve()
+    clauses, token_sets, bm25 = _load_indexed_clauses(str(resolved_contract))
     if not clauses or top_k <= 0:
         return []
 
-    lexical = _lexical_scores(clauses, query_text)
+    lexical = _lexical_scores(token_sets, bm25, query_text)
     base_url = os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434"
     embed_model = os.getenv("EMBED_MODEL") or "embeddinggemma-2:270m"
 
@@ -189,11 +199,12 @@ async def retrieve_clauses(
         retrieval_mode = "bm25_fallback"
 
     ranked_indices = np.argsort(-scores, kind="stable")[:top_k]
+    source_name = resolved_contract.name
     return [
         EvidenceItem(
             evidence_id=f"ev-contract-{clauses[idx].clause_id.lower().replace('-', '')}",
             source_type="contract",
-            source_ref=f"auto-policy-synthetic.md#{clauses[idx].clause_id}",
+            source_ref=f"{source_name}#{clauses[idx].clause_id}",
             claim=f"{clauses[idx].clause_id} - {clauses[idx].title}: {clauses[idx].text}",
             confidence=round(float(np.clip(scores[idx], 0.1, 1.0)), 4),
             attributes={

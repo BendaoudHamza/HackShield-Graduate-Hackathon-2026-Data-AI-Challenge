@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import os
 import re
+import threading
 import time
 import xml.etree.ElementTree as ET
 from functools import lru_cache
@@ -14,9 +17,11 @@ from typing import Any, Optional
 import cv2
 import numpy as np
 import onnxruntime as ort
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from backend.schemas import ErrorState, EvidenceItem
+
+logger = logging.getLogger(__name__)
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _SYNTHETIC_DATA_DIR = _REPO_ROOT / "data" / "synthetic-dataset"
@@ -25,6 +30,7 @@ _DEFAULT_ONNX_PATH = _REPO_ROOT / "models" / "vehide_yolov8n.onnx"
 _RASTER_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 _INPUT_SIZE = 640
 _NMS_IOU_THRESHOLD = 0.45
+_YOLO_LOCK = threading.Lock()
 
 _CLASS_THRESHOLDS: dict[str, float] = {
     "vo_kinh": 0.25,
@@ -66,9 +72,23 @@ def _resolve_image_path(image_path: Optional[str]) -> Optional[Path]:
     if not raw.is_absolute():
         syn_candidate = (_SYNTHETIC_DATA_DIR / raw).resolve()
         data_root = (_REPO_ROOT / "data").resolve()
-        if syn_candidate.is_file() and data_root in syn_candidate.parents:
+        if syn_candidate.is_file() and syn_candidate.is_relative_to(data_root):
             return syn_candidate
     return raw
+
+
+def _make_evidence_id(
+    default_id: str,
+    path: Path,
+    image_index: Optional[int],
+    *,
+    suffix: str = "",
+) -> str:
+    if image_index is None:
+        return default_id
+    slug = re.sub(r"[^a-z0-9]+", "-", path.stem.lower()).strip("-") or "img"
+    tail = f"-{suffix}" if suffix else ""
+    return f"ev-img-{image_index:02d}-{slug}{tail}"
 
 
 def _detect_svg_zone(combined_text: str, stem: str) -> str:
@@ -84,20 +104,6 @@ def _detect_svg_zone(combined_text: str, stem: str) -> str:
     if "right" in text or "droite" in text:
         return "lateral droit"
     return "unspecified"
-
-
-def _make_evidence_id(
-    default_id: str,
-    path: Path,
-    image_index: Optional[int],
-    *,
-    suffix: str = "",
-) -> str:
-    if image_index is None:
-        return default_id
-    slug = re.sub(r"[^a-z0-9]+", "-", path.stem.lower()).strip("-") or "img"
-    tail = f"-{suffix}" if suffix else ""
-    return f"ev-img-{image_index:02d}-{slug}{tail}"
 
 
 def _analyze_svg(
@@ -168,15 +174,32 @@ def _compute_forensics(path: Path) -> tuple[str, bool]:
 
 
 @lru_cache(maxsize=2)
-def _load_yolo_session(
+def _load_yolo_session_cached(
     onnx_path_str: str,
     classes_path_str: str,
-) -> tuple[ort.InferenceSession, list[str]]:
-    session = ort.InferenceSession(onnx_path_str, providers=["CPUExecutionProvider"])
+) -> tuple[ort.InferenceSession, list[str], np.ndarray]:
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = min(4, os.cpu_count() or 1)
+    opts.inter_op_num_threads = 1
+    session = ort.InferenceSession(
+        onnx_path_str, sess_options=opts, providers=["CPUExecutionProvider"]
+    )
     class_names = json.loads(Path(classes_path_str).read_text(encoding="utf-8"))
     if not isinstance(class_names, list) or not all(isinstance(c, str) for c in class_names):
         raise ValueError("Invalid class_names.json format")
-    return session, class_names
+    thresholds = np.array(
+        [_CLASS_THRESHOLDS.get(name, 0.35) for name in class_names],
+        dtype=np.float32,
+    )
+    return session, class_names, thresholds
+
+
+def _load_yolo_session(
+    onnx_path_str: str,
+    classes_path_str: str,
+) -> tuple[ort.InferenceSession, list[str], np.ndarray]:
+    with _YOLO_LOCK:
+        return _load_yolo_session_cached(onnx_path_str, classes_path_str)
 
 
 def _resolve_model_paths() -> tuple[Path, Path]:
@@ -199,7 +222,8 @@ def _letterbox(
 ) -> tuple[np.ndarray, float, float, float]:
     h, w = image_bgr.shape[:2]
     scale = min(target_size / w, target_size / h)
-    new_w, new_h = int(round(w * scale)), int(round(h * scale))
+    new_w = min(target_size, int(round(w * scale)))
+    new_h = min(target_size, int(round(h * scale)))
 
     rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
     resized = (
@@ -208,10 +232,12 @@ def _letterbox(
         else rgb
     )
 
-    pad_w = (target_size - new_w) / 2.0
-    pad_h = (target_size - new_h) / 2.0
-    top, bottom = int(round(pad_h - 0.1)), int(round(pad_h + 0.1))
-    left, right = int(round(pad_w - 0.1)), int(round(pad_w + 0.1))
+    pad_w = target_size - new_w
+    pad_h = target_size - new_h
+    left = pad_w // 2
+    right = pad_w - left
+    top = pad_h // 2
+    bottom = pad_h - top
 
     padded = cv2.copyMakeBorder(
         resized,
@@ -222,8 +248,6 @@ def _letterbox(
         cv2.BORDER_CONSTANT,
         value=(114, 114, 114),
     )
-    if padded.shape[0] != target_size or padded.shape[1] != target_size:
-        padded = cv2.resize(padded, (target_size, target_size), interpolation=cv2.INTER_LINEAR)
 
     blob = np.ascontiguousarray(padded.transpose(2, 0, 1), dtype=np.float32) / 255.0
     return blob[np.newaxis, ...], scale, float(left), float(top)
@@ -262,6 +286,7 @@ def _nms_xyxy(
 def _postprocess_yolo(
     output: np.ndarray,
     class_names: list[str],
+    class_thresholds: np.ndarray,
     *,
     orig_w: int,
     orig_h: int,
@@ -278,11 +303,7 @@ def _postprocess_yolo(
     class_ids = np.argmax(class_scores, axis=1)
     confidences = class_scores[np.arange(preds.shape[0]), class_ids]
 
-    thresholds = np.array(
-        [_CLASS_THRESHOLDS.get(class_names[cid], 0.35) for cid in class_ids],
-        dtype=np.float32,
-    )
-    mask = confidences >= thresholds
+    mask = confidences >= class_thresholds[class_ids]
     if not np.any(mask):
         return []
 
@@ -340,7 +361,8 @@ def _analyze_raster(
 
     try:
         dhash, has_exif = _compute_forensics(path)
-    except Exception:
+    except (OSError, UnidentifiedImageError) as exc:
+        logger.warning("Failed to extract image forensics from %s: %s", path.name, exc)
         return [], "low_quality"
 
     onnx_path, classes_path = _resolve_model_paths()
@@ -348,8 +370,11 @@ def _analyze_raster(
         return [], "extraction_failed"
 
     try:
-        session, class_names = _load_yolo_session(str(onnx_path), str(classes_path))
-    except Exception:
+        session, class_names, class_thresholds = _load_yolo_session(
+            str(onnx_path), str(classes_path)
+        )
+    except (OSError, ValueError, RuntimeError) as exc:
+        logger.warning("Failed to load YOLOv8n ONNX session: %s", exc, exc_info=True)
         return [], "extraction_failed"
 
     blob, scale, pad_left, pad_top = _letterbox(image_bgr)
@@ -362,6 +387,7 @@ def _analyze_raster(
     detections = _postprocess_yolo(
         outputs[0],
         class_names,
+        class_thresholds,
         orig_w=orig_w,
         orig_h=orig_h,
         scale=scale,
@@ -417,6 +443,7 @@ async def analyze_image(
     image_index: Optional[int] = None,
 ) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
     """Analyze a claim image (SVG or raster) and return EvidenceItems plus any error state."""
+    del claim_id
     resolved = _resolve_image_path(image_path)
     if resolved is None:
         return [], None
@@ -425,7 +452,7 @@ async def analyze_image(
 
     suffix = resolved.suffix.lower()
     if suffix == ".svg":
-        return _analyze_svg(resolved, image_index=image_index)
+        return await asyncio.to_thread(_analyze_svg, resolved, image_index=image_index)
     if suffix in _RASTER_EXTS:
-        return _analyze_raster(resolved, image_index=image_index)
+        return await asyncio.to_thread(_analyze_raster, resolved, image_index=image_index)
     return [], "invalid_input"

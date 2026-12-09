@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
 from backend.schemas import ErrorState, EvidenceItem
+from backend.utils import is_finite_number, parse_iso_date
 
 _DEFAULT_POLICIES_PATH = (
     Path(__file__).resolve().parent.parent.parent
@@ -45,15 +45,6 @@ def _normalize_policy_id(policy_id: Optional[str]) -> str:
     return slug or "unknown"
 
 
-def _parse_date(raw: Optional[str]) -> Optional[date]:
-    if not raw or not isinstance(raw, str):
-        return None
-    try:
-        return date.fromisoformat(raw[:10])
-    except ValueError:
-        return None
-
-
 def _normalize_coverages(raw_cov: Any) -> list[str]:
     if isinstance(raw_cov, list):
         return [str(c).strip().lower() for c in raw_cov if str(c).strip()]
@@ -67,9 +58,13 @@ def compute_eligible_amount(
     deductible_eur: Optional[float],
 ) -> Optional[float]:
     """Compute eligible payout after subtracting the policy deductible."""
-    if approved_estimate_eur is None:
+    if not is_finite_number(approved_estimate_eur):
         return None
-    deductible = float(deductible_eur) if deductible_eur is not None else 0.0
+    deductible = (
+        float(deductible_eur)
+        if is_finite_number(deductible_eur) and float(deductible_eur) >= 0.0
+        else 0.0
+    )
     return round(max(0.0, float(approved_estimate_eur) - deductible), 2)
 
 
@@ -128,27 +123,44 @@ async def analyze_policy(
 
     coverages = _normalize_coverages(policy_record.get("coverage"))
     deductible_raw = policy_record.get("deductible_eur", 0)
-    deductible_eur = float(deductible_raw) if deductible_raw is not None else 0.0
+    deductible_eur = (
+        float(deductible_raw)
+        if is_finite_number(deductible_raw) and float(deductible_raw) >= 0.0
+        else 0.0
+    )
 
-    inc_date = _parse_date(incident_date)
-    eff_from = _parse_date(policy_record.get("effective_from"))
-    eff_to = _parse_date(policy_record.get("effective_to"))
+    inc_date = parse_iso_date(incident_date)
+    eff_from = parse_iso_date(policy_record.get("effective_from"))
+    eff_to = parse_iso_date(policy_record.get("effective_to"))
 
-    if eff_from is not None and eff_to is not None and inc_date is not None:
-        is_active = eff_from <= inc_date <= eff_to
-    elif eff_from is None and eff_to is None:
+    if eff_from is None and eff_to is None:
         is_active = True
-    else:
+    elif inc_date is None:
         is_active = False
+    else:
+        after_start = eff_from is None or inc_date >= eff_from
+        before_end = eff_to is None or inc_date <= eff_to
+        is_active = after_start and before_end
 
     dmg_key = (damage_type or "").strip().lower()
-    accepted_coverages = _DAMAGE_TO_COVERAGE.get(dmg_key, set())
-    covers_damage_type = bool(accepted_coverages & set(coverages))
+    accepted_coverages = _DAMAGE_TO_COVERAGE.get(dmg_key)
+    covers_damage_type: Optional[bool]
+    err_state: Optional[ErrorState] = None
+    if accepted_coverages is None:
+        covers_damage_type = None
+        err_state = "needs_human_review"
+    else:
+        covers_damage_type = bool(accepted_coverages & set(coverages))
 
     if not is_active:
         status_note = (
             f"Policy {pid} is inactive/expired for incident date {incident_date} "
             f"(effective {policy_record.get('effective_from')} to {policy_record.get('effective_to')})."
+        )
+    elif covers_damage_type is None:
+        status_note = (
+            f"Policy {pid} coverage for damage type '{damage_type}' is indeterminate "
+            "and requires human verification."
         )
     elif not covers_damage_type:
         status_note = (
@@ -178,4 +190,4 @@ async def analyze_policy(
             "effective_to": policy_record.get("effective_to"),
         },
     )
-    return [item], None
+    return [item], err_state

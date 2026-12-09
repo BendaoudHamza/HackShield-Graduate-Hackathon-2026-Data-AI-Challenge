@@ -69,6 +69,13 @@ class EvidenceStore(BaseModel):
     fraud: FraudAssessment
     consistency: ConsistencyCheck
 
+    @field_validator("claim_id")
+    @classmethod
+    def _claim_id_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("claim_id must be non-empty")
+        return value
+
 
 class DecisionResult(BaseModel):
     """Final adjudication output produced from the EvidenceStore and policy clauses."""
@@ -90,6 +97,13 @@ class DecisionResult(BaseModel):
     error_state: Optional[ErrorState] = None
     latency_ms: Optional[float] = Field(default=None, ge=0.0, allow_inf_nan=False)
 
+    @field_validator("claim_id")
+    @classmethod
+    def _claim_id_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("claim_id must be non-empty")
+        return value
+
     def to_submission_dict(self) -> dict[str, Any]:
         """Serialize into the RESULTS_EXPECTATIONS submission format."""
         return {
@@ -98,7 +112,11 @@ class DecisionResult(BaseModel):
             "route": self.route,
             "fraud_score": round(self.fraud_score, 4),
             "fraud_signals": list(self.fraud_signals),
-            "eligible_amount_eur": self.eligible_amount_eur,
+            "eligible_amount_eur": (
+                round(self.eligible_amount_eur, 2)
+                if self.eligible_amount_eur is not None
+                else None
+            ),
             "citations": list(self.cited_evidence_ids),
             "confidence": round(self.confidence, 4),
             "needs_human_review": self.needs_human_review,
