@@ -154,6 +154,7 @@ anomalie d'image à vérifier → revue humaine ; sinon → couvert, franchise d
 régression logistique L2 équilibrée, minage de négatifs difficiles, seuil choisi par F1 sur un jeu tenu à part, NMS.</li>
 <li><b>Fraude :</b> moteur de règles pondérées et explicables (section 7).</li>
 <li><b>Décision :</b> moteur de règles déterministe, validation automatique des citations.</li>
+<li><b>Interface de test :</b> application Streamlit (<code>streamlit run streamlit_app.py</code>) pour analyser un dossier officiel ou un nouveau dossier saisi avec ses pièces.</li>
 <li><b>Démonstration :</b> page HTML autonome générée par <code>tools/demo.py</code>.</li>
 </ul>
 <p><b>Pourquoi pas de LLM :</b> chaque conclusion doit être vérifiable et reproductible. Un moteur de règles donne une traçabilité totale,
@@ -167,6 +168,7 @@ Nous avons ajouté :</p>
 <li>le paquet <code>vericlaim/</code> (chaîne complète : réception, OCR, images, contrat, cohérence, fraude, arbitre, lettre, détecteur) ;</li>
 <li><code>tests/</code> : tests automatiques des cas officiels, des perturbations, des images, de la fraude et des lettres ;</li>
 <li><code>tools/</code> : démonstration, évaluation des dossiers, banc de fraude, préparation et évaluation VehiDE, génération de ce rapport ;</li>
+<li><code>streamlit_app.py</code> : interface de test interactive ;</li>
 <li><code>results/</code> : mesures et exemples de sortie ; <code>README.md</code> (installation et exécution), <code>LIMITES.md</code>, <code>DEMO.md</code>.</li>
 </ul>
 <p>Les fichiers du sujet et les données fournies n'ont pas été modifiés.</p>
@@ -255,7 +257,7 @@ montant éligible de {scan['decision']['eligible_amount_eur']} € après franch
 <li>Banc de fraude synthétique : ses scénarios et leurs proportions sont nos choix ; il mesure le comportement des règles, pas une performance réelle.</li>
 <li>Clauses choisies par des règles, pas par une recherche sémantique ; suffisant pour 5 clauses, pas pour un vrai contrat.</li>
 <li>Zones de dommage reconnues par mots-clés français et anglais ; une description libre donne une zone indéterminée.</li>
-<li>Pas d'interface web interactive, pas d'audio.</li>
+<li>L'interface Streamlit sert au test : pas d'authentification ni de file de revue partagée entre gestionnaires. Pas d'audio.</li>
 </ul>
 <h3>Difficultés rencontrées</h3>
 <ul>
@@ -268,7 +270,7 @@ montant éligible de {scan['decision']['eligible_amount_eur']} € après franch
 <li>Détecteur préentraîné (type YOLO) affiné sur VehiDE, mesuré avec le même protocole avant toute utilisation.</li>
 <li>Recherche sémantique de clauses (RAG) avec citations validées.</li>
 <li>Historique des sinistres et règles de fraude supplémentaires, mesurées sur des données réelles anonymisées.</li>
-<li>Interface de revue pour le gestionnaire (Streamlit ou FastAPI) et rédaction assistée des courriers.</li>
+<li>File de revue partagée pour les gestionnaires, API FastAPI et rédaction assistée des courriers.</li>
 </ul>
 <p class="small">Rapport généré par <code>python -m tools.build_report</code> à partir de <code>results/</code> et <code>demo-results/</code>.</p>
 """

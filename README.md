@@ -44,6 +44,14 @@ python -m vericlaim.damage data/raw/vehide-subset/train.json vericlaim/vehide-mo
 python -m tools.evaluate_vehide data/raw/vehide-subset/val.json vericlaim/vehide-model.json
 ```
 
+### Interface de test
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Ouvrir http://localhost:8501. L'interface analyse un des quatre dossiers officiels, ou un nouveau dossier saisi dans un formulaire : date, type, description, montant, police, devis et photos déposés ou pièces d'exemple du dépôt. Elle affiche la décision, la route, le risque de fraude, le montant pris en charge, l'explication, les preuves citées, les règles de fraude, la cohérence des images, le projet de lettre et le JSON complet. Le traitement reste local.
+
 ### Évaluation, fraude, lettres et démonstration
 
 ```bash
