@@ -100,7 +100,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 40.4,
+        "latency_ms": 24.07,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -145,20 +145,21 @@
             "image_quality": "usable",
             "is_illustration": true,
             "view": "front",
-            "uncertainty": "La vue paraît être de face. Aucun dommage n’est représenté ; l’illustration ne permet pas de conclure sur l’état réel du véhicule.",
-            "severity": "none"
+            "uncertainty": "La vue semble être de face. Aucun dommage n’est représenté, mais le dessin ne permet pas de déterminer l’état réel du véhicule.",
+            "severity": "none",
+            "vlm_vote": "3/3"
           }
         }
       ],
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 4160.51,
+        "latency_ms": 333.56,
         "attempts": 1,
         "model": "gpt-6.2-sol",
-        "prompt_tokens": 1803,
-        "completion_tokens": 131,
-        "estimated_cost_usd": null
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
       }
     }
   ],
@@ -225,34 +226,41 @@
             ],
             "regions": []
           },
+          "vision_mode": "open-analysis",
           "vlm": {
             "vehicle_present": true,
             "is_photograph": false,
             "view": "front",
             "image_usable": false,
             "usability_issues": [
-              "Illustration stylisée, inexploitable pour évaluer un sinistre réel."
+              "Illustration stylisée, sans détails suffisants pour évaluer un sinistre réel."
             ],
             "damage_visible": false,
             "damages": [],
-            "uncertainty_notes": "La vue paraît être de face. Aucun dommage n’est représenté ; l’illustration ne permet pas de conclure sur l’état réel du véhicule.",
+            "uncertainty_notes": "La vue semble être de face. Aucun dommage n’est représenté, mais le dessin ne permet pas de déterminer l’état réel du véhicule.",
             "suspicious_instructions_found": false
+          },
+          "vlm_votes": {
+            "votes": 3,
+            "agree": 3,
+            "cached": true
           },
           "fused": {
             "damage": false,
             "confidence": 0.85,
             "method": "openai-vision+opencv",
-            "agreement": "agree"
+            "agreement": "agree",
+            "vlm_vote": "3/3"
           },
-          "latency_ms": 4155.01
+          "latency_ms": 330.4
         }
       ],
-      "cost_known": false,
+      "cost_known": true,
       "engines_tried": [
         "opencv",
-        "openai:vision"
+        "openai:vision(cache)"
       ],
-      "llm_calls": 1
+      "llm_calls": 0
     }
   },
   "evidences": [
@@ -360,10 +368,11 @@
         "image_quality": "usable",
         "is_illustration": true,
         "view": "front",
-        "uncertainty": "La vue paraît être de face. Aucun dommage n’est représenté ; l’illustration ne permet pas de conclure sur l’état réel du véhicule.",
-        "severity": "none"
+        "uncertainty": "La vue semble être de face. Aucun dommage n’est représenté, mais le dessin ne permet pas de déterminer l’état réel du véhicule.",
+        "severity": "none",
+        "vlm_vote": "3/3"
       }
     }
   ],
-  "total_latency_ms": 4205.64
+  "total_latency_ms": 360.27
 }

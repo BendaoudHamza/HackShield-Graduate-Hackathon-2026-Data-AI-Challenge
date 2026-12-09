@@ -3,8 +3,10 @@
 Per image:
   1. secure ingestion (sniff, size) ; SVG -> sanitise (text removed) -> rasterise
   2. deterministic quality gate (OpenCV)
-  3. path A: OpenAI vision (structured)        - if configured
-     path B: OpenCV baseline (illustrations)   - always attempted
+  3. illustrations with a marked region (option 1): OpenCV localises, the model
+     only names the part under a system-drawn outline; side and front/rear are
+     derived geometrically from the vehicle orientation (no one-shot guess)
+     otherwise: path A OpenAI vision (structured, voted) + path B OpenCV baseline
   4. fusion by IoU ; agreement raises confidence, disagreement is reported
   5. one evidence per image (+ a diagnostic evidence when the image is unusable)
 
@@ -19,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from backend.multimodal.common import llm
 from backend.multimodal.common.security import check_file, slug
@@ -27,7 +29,7 @@ from backend.multimodal.compat import AgentError, Evidence
 from backend.multimodal.contracts import AgentReport, ClaimFile, TaskInput, Usage, err, finalize
 from backend.multimodal.vision import opencv_detector, quality, svg, vlm
 
-VERSION = "vision-agent/0.2.0"
+VERSION = "vision-agent/0.3.0"
 SEVERITY_ORDER = {"unknown": -1, "none": 0, "minor": 1, "moderate": 2, "severe": 3}
 SEVERITY_FR = {"none": "aucun", "minor": "leger", "moderate": "modere", "severe": "important", "unknown": "de gravite indeterminee"}
 IOU_AGREE = 0.3
@@ -130,6 +132,108 @@ def _fuse(det: opencv_detector.DetectorResult, vres: vlm.VLMImageAnalysis | None
     return {"damage": False, "confidence": OPENCV_CLEAR_CONFIDENCE, "method": "opencv", "agreement": "single-path"}
 
 
+# --- option 1: illustration part naming ------------------------------------
+FAMILY_FR = {"bumper": "pare-chocs", "door": "portiere", "hood": "capot", "roof": "toit", "trunk": "coffre",
+             "windshield": "pare-brise", "rear_window": "lunette arriere", "fender": "aile", "lamp": "feu",
+             "mirror": "retroviseur", "wheel": "roue", "other": "piece", "undetermined": "piece non identifiee"}
+DIRECT_ZONE = {"hood": "hood", "roof": "roof", "trunk": "trunk", "windshield": "windshield"}
+OUTLINE_RGB = (0, 90, 255)
+
+
+def _outline(png: bytes, bbox: list[float]) -> bytes:
+    """Draw the system outline around the region the model must name."""
+    im = Image.open(io.BytesIO(png)).convert("RGB")
+    w, h = im.size
+    pad = 0.015
+    box = [max(0, (bbox[0] - pad) * w), max(0, (bbox[1] - pad) * h),
+           min(w - 1, (bbox[2] + pad) * w), min(h - 1, (bbox[3] + pad) * h)]
+    ImageDraw.Draw(im).rectangle(box, outline=OUTLINE_RGB, width=max(3, w // 200))
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def derive_side(front: str, bbox: list[float], vehicle_bbox: list[float] | None) -> str:
+    """Vehicle side (driver's frame) from the orientation and the region position.
+
+    Profile facing image-left shows the vehicle's left side, facing right its right side.
+    Front view mirrors left/right; rear view does not. Central regions stay undetermined.
+    """
+    if front == "left":
+        return "left"
+    if front == "right":
+        return "right"
+    if front not in {"toward_viewer", "away_from_viewer"} or not vehicle_bbox:
+        return "undetermined"
+    cx = (bbox[0] + bbox[2]) / 2
+    rx = (cx - vehicle_bbox[0]) / max(1e-6, vehicle_bbox[2] - vehicle_bbox[0])
+    if 0.4 <= rx <= 0.6:
+        return "undetermined"
+    image_left = rx < 0.4
+    return ("right" if image_left else "left") if front == "toward_viewer" else ("left" if image_left else "right")
+
+
+def derive_longitudinal(front: str, bbox: list[float], vehicle_bbox: list[float] | None, vlm_value: str) -> tuple[str, str]:
+    """Front/rear of the part: geometric in a profile view, else the model's answer."""
+    if front in {"left", "right"} and vehicle_bbox:
+        cx = (bbox[0] + bbox[2]) / 2
+        rx = (cx - vehicle_bbox[0]) / max(1e-6, vehicle_bbox[2] - vehicle_bbox[0])
+        toward_front = rx < 0.5 if front == "left" else rx > 0.5
+        return ("front" if toward_front else "rear"), "geometry"
+    if front == "toward_viewer":
+        return "front", "view"
+    if front == "away_from_viewer":
+        return "rear", "view"
+    return vlm_value, "vlm"
+
+
+def compose_zone(family: str, side: str, longitudinal: str) -> tuple[str, str]:
+    """Contract zone + French label. Unknown parts of the label stay explicit."""
+    side_fr = {"left": "gauche", "right": "droite"}.get(side)
+    long_fr = {"front": "avant", "rear": "arriere"}.get(longitudinal)
+    if family == "door":
+        label = " ".join(x for x in ("portiere", long_fr, side_fr) if x)
+        if side_fr and long_fr:
+            return f"{side}_{longitudinal}_door", label
+        missing = [m for m, v in (("cote", side_fr), ("avant/arriere", long_fr)) if not v]
+        return "unknown", f"{label} ({' et '.join(missing)} non determinable)"
+    if family == "bumper":
+        if long_fr:
+            return f"{longitudinal}_bumper", f"pare-chocs {long_fr}"
+        return "unknown", "pare-chocs (avant/arriere non determinable)"
+    if family in DIRECT_ZONE:
+        return DIRECT_ZONE[family], FAMILY_FR[family]
+    if family == "undetermined":
+        return "unknown", FAMILY_FR[family]
+    label = " ".join(x for x in (FAMILY_FR[family], long_fr, side_fr) if x)
+    return "other", label
+
+
+def _name_marked_region(det: opencv_detector.DetectorResult, png: bytes, usage: Usage,
+                        art: dict[str, Any]) -> tuple[dict[str, Any], vlm.VLMPartNaming, vlm.VoteInfo]:
+    region = det.regions[0]
+    named, votes = vlm.name_region_voted(_outline(png, region.bbox), region.bbox, usage)
+    art["vlm_part"] = named.model_dump()
+    art["vlm_votes"] = {"votes": votes.votes, "agree": votes.agree, "cached": votes.cached}
+    front = named.front_of_vehicle_in_image
+    side = derive_side(front, region.bbox, det.vehicle_bbox)
+    longitudinal, long_method = derive_longitudinal(front, region.bbox, det.vehicle_bbox, named.longitudinal_position)
+    zone, zone_raw = compose_zone(named.part_family, side, longitudinal)
+    if not named.marked_region_is_damage_marker:
+        # the model says the region is a normal part (lamp, logo...): keep it visible, low confidence
+        return ({"damage": True, "zone": zone, "zone_raw": zone_raw, "damage_type": "unknown",
+                 "severity": "unknown", "bbox": region.bbox, "confidence": 0.4, "method": "opencv",
+                 "agreement": "disagree", "position_hint": region.position_hint}, named, votes)
+    return ({"damage": True, "zone": zone, "zone_raw": zone_raw, "damage_type": named.damage_type,
+             "severity": region.severity, "severity_method": "area_ratio", "bbox": region.bbox,
+             "confidence": min(0.95, 0.55 + 0.4 * named.confidence),
+             "method": "opencv-localization+openai-part-naming", "agreement": "agree",
+             "part_naming": {"front_of_vehicle": front, "side": side, "longitudinal": longitudinal,
+                             "longitudinal_method": long_method, "part_family": named.part_family,
+                             "part_raw_vlm": named.part_raw[:120]},
+             "visual_evidence": named.visual_evidence}, named, votes)
+
+
 def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[AgentError], dict[str, Any]]:
     name = f.original_name
     key = image_key(name)
@@ -161,13 +265,19 @@ def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[Agen
     art["opencv"] = {"applicable": det.applicable, "reason": det.reason, "vehicle_bbox": det.vehicle_bbox,
                      "regions": [r.__dict__ for r in det.regions]}
 
-    vres: vlm.VLMImageAnalysis | None = None
+    vres: vlm.VLMImageAnalysis | vlm.VLMPartNaming | None = None
     votes: vlm.VoteInfo | None = None
+    fused: dict[str, Any] | None = None
+    part_mode = q.is_illustration and det.applicable and bool(det.regions)
+    art["vision_mode"] = "illustration-part-naming" if part_mode else "open-analysis"
     if llm.llm_configured("VISION"):
         try:
-            vres, votes = vlm.analyze_voted(png, usage)
-            art["vlm"] = vres.model_dump()
-            art["vlm_votes"] = {"votes": votes.votes, "agree": votes.agree, "cached": votes.cached}
+            if part_mode:
+                fused, vres, votes = _name_marked_region(det, png, usage, art)
+            else:
+                vres, votes = vlm.analyze_voted(png, usage)
+                art["vlm"] = vres.model_dump()
+                art["vlm_votes"] = {"votes": votes.votes, "agree": votes.agree, "cached": votes.cached}
         except llm.LLMUnavailable as exc:
             errors.append(err(exc.code, str(exc), name, exc.retryable))
     else:
@@ -183,7 +293,8 @@ def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[Agen
         errors.append(err("low_quality", "Image hors domaine (aucun vehicule).", name))
         return evidences, errors, art
 
-    fused = _fuse(det, vres)
+    if fused is None:
+        fused = _fuse(det, vres if isinstance(vres, vlm.VLMImageAnalysis) else None)
     if votes is not None and fused.get("damage") is not None and votes.votes > 1:
         # split votes are an explicit uncertainty: confidence scales with agreement
         fused["confidence"] = fused["confidence"] * (0.5 + 0.5 * votes.ratio)
@@ -206,7 +317,7 @@ def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[Agen
     if fused["damage"]:
         attrs.update(zone=fused["zone"], severity=fused["severity"], damage_type=fused["damage_type"],
                      bbox_normalized=fused["bbox"])
-        for k in ("zone_raw", "severity_method", "vlm_vote", "position_hint", "iou", "damage_count"):
+        for k in ("zone_raw", "severity_method", "vlm_vote", "position_hint", "iou", "damage_count", "part_naming"):
             if fused.get(k) is not None:
                 attrs[k] = fused[k]
         if "opencv" in fused["method"] and det.regions:

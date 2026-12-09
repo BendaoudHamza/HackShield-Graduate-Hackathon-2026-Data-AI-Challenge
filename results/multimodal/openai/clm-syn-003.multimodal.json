@@ -105,7 +105,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 40.24,
+        "latency_ms": 25.16,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -217,7 +217,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 35.11,
+        "latency_ms": 15.47,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -228,34 +228,45 @@
     {
       "agent_name": "vision",
       "claim_id": "CLM-SYN-003",
-      "status": "partial",
+      "status": "success",
       "evidences": [
         {
           "evidence_id": "ev-image-left-side-damage",
           "source_type": "image",
           "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-          "claim": "L'image damage-left-side.svg montre un dommage de gravite indeterminee (zone non identifiee).",
-          "confidence": 0.4,
+          "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portiere (cote et avant/arriere non determinable)'.",
+          "confidence": 0.918,
           "attributes": {
             "image_width_px": 1200,
             "image_height_px": 700,
             "source_id": "att-clm-syn-003-1-damage-left-side",
             "source_sha256": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
-            "analysis_method": "opencv",
-            "paths_agreement": "disagree",
+            "analysis_method": "opencv-localization+openai-part-naming",
+            "paths_agreement": "agree",
             "image_quality": "usable",
             "is_illustration": true,
             "view": "unknown",
-            "uncertainty": "Le côté gauche ou droit ne peut pas être déterminé avec certitude. Un encadré rouge et un zigzag blanc signalent la vitre latérale centrale, sans permettre de confirmer une fissure ni un autre dommage.",
+            "uncertainty": "Le véhicule est vu de profil, mais le dessin ne permet pas d’identifier le côté visible, le sens de l’avant ni de déterminer si la portière est avant ou arrière.",
             "zone": "unknown",
-            "severity": "unknown",
-            "damage_type": "unknown",
+            "severity": "moderate",
+            "damage_type": "crack",
             "bbox_normalized": [
               0.3833,
               0.3929,
               0.5208,
               0.5714
             ],
+            "zone_raw": "portiere (cote et avant/arriere non determinable)",
+            "severity_method": "area_ratio",
+            "vlm_vote": "3/3",
+            "part_naming": {
+              "front_of_vehicle": "undetermined",
+              "side": "undetermined",
+              "longitudinal": "undetermined",
+              "longitudinal_method": "vlm",
+              "part_family": "door",
+              "part_raw_vlm": "Vitre latérale de portière"
+            },
             "damage_area_ratio": 0.1119,
             "mask_polygon_normalized": [
               [
@@ -295,23 +306,14 @@
         }
       ],
       "relations": [],
-      "errors": [
-        {
-          "code": "low_quality",
-          "message": "Desaccord entre le modele de vision et l'heuristique OpenCV; confiance reduite.",
-          "retryable": false,
-          "details": {
-            "source_ref": "damage-left-side.svg"
-          }
-        }
-      ],
+      "errors": [],
       "metrics": {
-        "latency_ms": 4843.35,
+        "latency_ms": 344.28,
         "attempts": 1,
         "model": "gpt-6.2-sol",
-        "prompt_tokens": 1803,
-        "completion_tokens": 153,
-        "estimated_cost_usd": null
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
       }
     }
   ],
@@ -386,7 +388,7 @@
           },
           "injection_hits": [],
           "engine": "txt-regex",
-          "latency_ms": 1.18
+          "latency_ms": 0.72
         }
       ],
       "cost_known": true,
@@ -488,43 +490,62 @@
               }
             ]
           },
-          "vlm": {
+          "vision_mode": "illustration-part-naming",
+          "vlm_part": {
             "vehicle_present": true,
-            "is_photograph": false,
             "view": "unknown",
-            "image_usable": false,
-            "usability_issues": [
-              "Schéma de profil, non exploitable pour confirmer un dommage réel ou en évaluer la gravité."
-            ],
-            "damage_visible": false,
-            "damages": [],
-            "uncertainty_notes": "Le côté gauche ou droit ne peut pas être déterminé avec certitude. Un encadré rouge et un zigzag blanc signalent la vitre latérale centrale, sans permettre de confirmer une fissure ni un autre dommage.",
+            "front_of_vehicle_in_image": "undetermined",
+            "marked_region_is_damage_marker": true,
+            "part_family": "door",
+            "longitudinal_position": "undetermined",
+            "part_raw": "Vitre latérale de portière",
+            "damage_type": "crack",
+            "confidence": 0.92,
+            "visual_evidence": "Un zigzag blanc évoquant une fissure apparaît dans une zone rouge en pointillés sur la vitre latérale.",
+            "uncertainty_notes": "Le véhicule est vu de profil, mais le dessin ne permet pas d’identifier le côté visible, le sens de l’avant ni de déterminer si la portière est avant ou arrière.",
             "suspicious_instructions_found": false
+          },
+          "vlm_votes": {
+            "votes": 3,
+            "agree": 3,
+            "cached": true
           },
           "fused": {
             "damage": true,
             "zone": "unknown",
-            "damage_type": "unknown",
-            "severity": "unknown",
+            "zone_raw": "portiere (cote et avant/arriere non determinable)",
+            "damage_type": "crack",
+            "severity": "moderate",
+            "severity_method": "area_ratio",
             "bbox": [
               0.3833,
               0.3929,
               0.5208,
               0.5714
             ],
-            "confidence": 0.4,
-            "method": "opencv",
-            "agreement": "disagree"
+            "confidence": 0.9180000000000001,
+            "method": "opencv-localization+openai-part-naming",
+            "agreement": "agree",
+            "part_naming": {
+              "front_of_vehicle": "undetermined",
+              "side": "undetermined",
+              "longitudinal": "undetermined",
+              "longitudinal_method": "vlm",
+              "part_family": "door",
+              "part_raw_vlm": "Vitre latérale de portière"
+            },
+            "visual_evidence": "Un zigzag blanc évoquant une fissure apparaît dans une zone rouge en pointillés sur la vitre latérale.",
+            "vlm_vote": "3/3"
           },
-          "latency_ms": 4838.9
+          "latency_ms": 340.82
         }
       ],
-      "cost_known": false,
+      "cost_known": true,
       "engines_tried": [
         "opencv",
-        "openai:vision"
+        "openai:vision-part(cache)"
       ],
-      "llm_calls": 1
+      "llm_calls": 0
     }
   },
   "evidences": [
@@ -720,28 +741,39 @@
       "evidence_id": "ev-image-left-side-damage",
       "source_type": "image",
       "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-      "claim": "L'image damage-left-side.svg montre un dommage de gravite indeterminee (zone non identifiee).",
-      "confidence": 0.4,
+      "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portiere (cote et avant/arriere non determinable)'.",
+      "confidence": 0.918,
       "attributes": {
         "image_width_px": 1200,
         "image_height_px": 700,
         "source_id": "att-clm-syn-003-1-damage-left-side",
         "source_sha256": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
-        "analysis_method": "opencv",
-        "paths_agreement": "disagree",
+        "analysis_method": "opencv-localization+openai-part-naming",
+        "paths_agreement": "agree",
         "image_quality": "usable",
         "is_illustration": true,
         "view": "unknown",
-        "uncertainty": "Le côté gauche ou droit ne peut pas être déterminé avec certitude. Un encadré rouge et un zigzag blanc signalent la vitre latérale centrale, sans permettre de confirmer une fissure ni un autre dommage.",
+        "uncertainty": "Le véhicule est vu de profil, mais le dessin ne permet pas d’identifier le côté visible, le sens de l’avant ni de déterminer si la portière est avant ou arrière.",
         "zone": "unknown",
-        "severity": "unknown",
-        "damage_type": "unknown",
+        "severity": "moderate",
+        "damage_type": "crack",
         "bbox_normalized": [
           0.3833,
           0.3929,
           0.5208,
           0.5714
         ],
+        "zone_raw": "portiere (cote et avant/arriere non determinable)",
+        "severity_method": "area_ratio",
+        "vlm_vote": "3/3",
+        "part_naming": {
+          "front_of_vehicle": "undetermined",
+          "side": "undetermined",
+          "longitudinal": "undetermined",
+          "longitudinal_method": "vlm",
+          "part_family": "door",
+          "part_raw_vlm": "Vitre latérale de portière"
+        },
         "damage_area_ratio": 0.1119,
         "mask_polygon_normalized": [
           [
@@ -780,5 +812,5 @@
       }
     }
   ],
-  "total_latency_ms": 4925.82
+  "total_latency_ms": 389.59
 }

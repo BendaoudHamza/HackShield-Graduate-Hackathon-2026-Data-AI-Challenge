@@ -100,7 +100,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 40.45,
+        "latency_ms": 37.92,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -212,7 +212,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 33.07,
+        "latency_ms": 22.48,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -302,7 +302,7 @@
           },
           "injection_hits": [],
           "engine": "txt-regex",
-          "latency_ms": 1.27
+          "latency_ms": 1.78
         }
       ],
       "cost_known": true,
@@ -503,5 +503,5 @@
       }
     }
   ],
-  "total_latency_ms": 78.25
+  "total_latency_ms": 64.03
 }

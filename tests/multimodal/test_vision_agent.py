@@ -5,8 +5,8 @@ import pytest
 
 from backend.multimodal.agents import VisionAgent
 from backend.multimodal.common import llm
-from backend.multimodal.vision import svg, vlm
-from backend.multimodal.vision.agent import iou
+from backend.multimodal.vision import opencv_detector, svg, vlm
+from backend.multimodal.vision.agent import _fuse, compose_zone, derive_side, iou
 
 from .conftest import SAMPLE, png_file, run_agent
 
@@ -137,35 +137,43 @@ def _fake_vlm(damages):
     )
 
 
-def test_fusion_agreement_raises_confidence(monkeypatch):
-    monkeypatch.setattr(llm, "llm_configured", lambda role="VISION": True)
+def _region(bbox, severity="moderate"):
+    return opencv_detector.Region(bbox=bbox, polygon=[], area_px=100, area_ratio_vehicle=0.1,
+                                  severity=severity, mean_hsv=[0, 0, 0], position_hint="x")
+
+
+def _det(*regions):
+    return opencv_detector.DetectorResult(applicable=True, vehicle_bbox=[0.1, 0.3, 0.9, 0.7], regions=list(regions))
+
+
+def test_fusion_agreement_raises_confidence():
     d = vlm.VLMDamage(zone="left_front_door", zone_raw="portiere avant gauche", damage_type="dent", severity="moderate",
                       bbox=[0.39, 0.40, 0.52, 0.57], confidence=0.8, visual_evidence="zone enfoncee")
-    monkeypatch.setattr(vlm, "analyze_voted", lambda png, usage: (_fake_vlm([d]), vlm.VoteInfo(3, 3)))
-    r = _run(SAMPLE / "damage-left-side.svg")
-    ev = r.evidences[0]
-    assert ev.attributes["zone"] == "left_front_door" and ev.attributes["zone_raw"] == "portiere avant gauche"
-    assert ev.attributes["paths_agreement"] == "agree"
-    assert ev.confidence > 0.8
+    f = _fuse(_det(_region([0.38, 0.39, 0.52, 0.57])), _fake_vlm([d]))
+    assert f["zone"] == "left_front_door" and f["agreement"] == "agree" and f["confidence"] > 0.8
 
 
-def test_fusion_disagreement_lowers_confidence(monkeypatch):
-    monkeypatch.setattr(llm, "llm_configured", lambda role="VISION": True)
+def test_fusion_disagreement_lowers_confidence():
     d = vlm.VLMDamage(zone="rear_bumper", zone_raw="pare-chocs arriere", damage_type="scratch", severity="minor",
                       bbox=[0.05, 0.05, 0.1, 0.1], confidence=0.8, visual_evidence="x")
-    monkeypatch.setattr(vlm, "analyze_voted", lambda png, usage: (_fake_vlm([d]), vlm.VoteInfo(3, 3)))
-    r = _run(SAMPLE / "damage-left-side.svg")
-    assert r.evidences[0].confidence < 0.8
-    assert any("Desaccord" in e.message for e in r.errors)
+    f = _fuse(_det(_region([0.38, 0.39, 0.52, 0.57])), _fake_vlm([d]))
+    assert f["agreement"] == "disagree" and f["confidence"] < 0.8
+
+
+def test_unknown_vlm_severity_falls_back_to_measured_area():
+    d = vlm.VLMDamage(zone="other", zone_raw="vitre laterale", damage_type="crack", severity="unknown",
+                      bbox=[0.38, 0.39, 0.52, 0.57], confidence=0.85, visual_evidence="zone rouge")
+    f = _fuse(_det(_region([0.38, 0.39, 0.52, 0.57])), _fake_vlm([d]))
+    assert f["severity"] == "moderate" and f["severity_method"] == "area_ratio"
 
 
 def test_llm_unavailable_falls_back_to_opencv(monkeypatch):
     monkeypatch.setattr(llm, "llm_configured", lambda role="VISION": True)
 
-    def boom(png, usage):
+    def boom(*a, **k):
         raise llm.LLMUnavailable("timeout", retryable=True, code="timeout")
 
-    monkeypatch.setattr(vlm, "analyze_voted", boom)
+    monkeypatch.setattr(vlm, "name_region_voted", boom)
     r = _run(SAMPLE / "damage-left-side.svg")
     assert r.status == "partial"
     assert r.evidences[0].attributes["analysis_method"] == "opencv"
@@ -180,13 +188,71 @@ def test_out_of_domain_from_vlm(monkeypatch):
     assert r.evidences[0].attributes["image_quality"] == "out_of_domain"
 
 
-def test_unknown_vlm_severity_falls_back_to_measured_area(monkeypatch):
+# --- option 1: illustration -> OpenCV localises, the model names the part --------
+
+def _part(**kw):
+    base = dict(vehicle_present=True, view="left_side", front_of_vehicle_in_image="left",
+                marked_region_is_damage_marker=True, part_family="door", longitudinal_position="undetermined",
+                part_raw="portiere", damage_type="crack", confidence=0.8, visual_evidence="zone marquee",
+                uncertainty_notes="", suspicious_instructions_found=False)
+    base.update(kw)
+    return vlm.VLMPartNaming(**base)
+
+
+def test_illustration_uses_part_naming_and_geometric_side(monkeypatch):
     monkeypatch.setattr(llm, "llm_configured", lambda role="VISION": True)
-    d = vlm.VLMDamage(zone="other", zone_raw="vitre laterale", damage_type="crack", severity="unknown",
-                      bbox=[0.38, 0.39, 0.52, 0.57], confidence=0.85, visual_evidence="zone rouge")
-    monkeypatch.setattr(vlm, "analyze_voted", lambda png, usage: (_fake_vlm([d]), vlm.VoteInfo(3, 3)))
-    a = _run(SAMPLE / "damage-left-side.svg").evidences[0].attributes
+    seen = {}
+
+    def fake(png, bbox, usage, votes=None):
+        seen["png"], seen["bbox"] = png, bbox
+        return _part(), vlm.VoteInfo(3, 3)
+
+    monkeypatch.setattr(vlm, "name_region_voted", fake)
+    monkeypatch.setattr(vlm, "analyze_voted", lambda *a, **k: pytest.fail("open analysis must not run"))
+    r = _run(SAMPLE / "damage-left-side.svg")
+    a = r.evidences[0].attributes
+    assert r.artifacts["images"][0]["vision_mode"] == "illustration-part-naming"
+    assert a["analysis_method"] == "opencv-localization+openai-part-naming"
+    # profile facing image-left shows the left side; the region lies in the front half
+    assert a["zone"] == "left_front_door" and a["zone_raw"] == "portiere avant gauche"
     assert a["severity"] == "moderate" and a["severity_method"] == "area_ratio"
+    assert a["part_naming"]["longitudinal_method"] == "geometry"
+    assert seen["png"][:8] == b"\x89PNG\r\n\x1a\n" and len(seen["bbox"]) == 4
+
+
+def test_illustration_undetermined_orientation_stays_explicit(monkeypatch):
+    monkeypatch.setattr(llm, "llm_configured", lambda role="VISION": True)
+    monkeypatch.setattr(vlm, "name_region_voted",
+                        lambda *a, **k: (_part(front_of_vehicle_in_image="undetermined"), vlm.VoteInfo(3, 3)))
+    a = _run(SAMPLE / "damage-left-side.svg").evidences[0].attributes
+    assert a["zone"] == "unknown" and "non determinable" in a["zone_raw"]
+
+
+def test_region_not_a_damage_marker_is_flagged(monkeypatch):
+    monkeypatch.setattr(llm, "llm_configured", lambda role="VISION": True)
+    monkeypatch.setattr(vlm, "name_region_voted",
+                        lambda *a, **k: (_part(marked_region_is_damage_marker=False, part_family="lamp"),
+                                         vlm.VoteInfo(3, 3)))
+    r = _run(SAMPLE / "damage-left-side.svg")
+    assert r.evidences[0].confidence <= 0.4
+    assert any("Desaccord" in e.message for e in r.errors)
+
+
+@pytest.mark.parametrize("front,cx,expected", [
+    ("left", 0.3, "left"), ("right", 0.3, "right"),
+    ("toward_viewer", 0.2, "right"), ("toward_viewer", 0.8, "left"),
+    ("away_from_viewer", 0.2, "left"), ("away_from_viewer", 0.8, "right"),
+    ("toward_viewer", 0.5, "undetermined"), ("undetermined", 0.2, "undetermined"),
+])
+def test_derive_side(front, cx, expected):
+    assert derive_side(front, [cx - 0.05, 0.4, cx + 0.05, 0.5], [0.0, 0.2, 1.0, 0.8]) == expected
+
+
+def test_compose_zone():
+    assert compose_zone("door", "right", "rear") == ("right_rear_door", "portiere arriere droite")
+    assert compose_zone("bumper", "undetermined", "front") == ("front_bumper", "pare-chocs avant")
+    assert compose_zone("fender", "left", "front")[0] == "other"
+    assert compose_zone("door", "undetermined", "front")[0] == "unknown"
 
 
 # --- self-consistency voting + cache (mocked calls) -------------------------------
@@ -260,11 +326,9 @@ def test_vote_cache_makes_results_reproducible(monkeypatch, tmp_path):
 
 def test_split_vote_lowers_confidence(monkeypatch):
     monkeypatch.setattr(llm, "llm_configured", lambda role="VISION": True)
-    d = vlm.VLMDamage(zone="left_front_door", zone_raw="portiere", damage_type="dent", severity="moderate",
-                      bbox=[0.39, 0.40, 0.52, 0.57], confidence=0.8, visual_evidence="x")
-    monkeypatch.setattr(vlm, "analyze_voted", lambda png, usage: (_fake_vlm([d]), vlm.VoteInfo(3, 3)))
+    monkeypatch.setattr(vlm, "name_region_voted", lambda *a, **k: (_part(), vlm.VoteInfo(3, 3)))
     unanimous = _run(SAMPLE / "damage-left-side.svg").evidences[0]
-    monkeypatch.setattr(vlm, "analyze_voted", lambda png, usage: (_fake_vlm([d]), vlm.VoteInfo(3, 2)))
+    monkeypatch.setattr(vlm, "name_region_voted", lambda *a, **k: (_part(), vlm.VoteInfo(3, 2)))
     split = _run(SAMPLE / "damage-left-side.svg").evidences[0]
     assert split.confidence < unanimous.confidence
     assert split.attributes["vlm_vote"] == "2/3" and unanimous.attributes["vlm_vote"] == "3/3"

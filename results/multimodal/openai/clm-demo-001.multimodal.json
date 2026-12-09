@@ -117,7 +117,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 12.07,
+        "latency_ms": 38.06,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -229,7 +229,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 7.31,
+        "latency_ms": 17.14,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -246,32 +246,39 @@
           "evidence_id": "ev-image-left-side-damage",
           "source_type": "image",
           "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-          "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'Vitre latérale centrale'.",
-          "confidence": 0.96,
+          "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portiere (cote et avant/arriere non determinable)'.",
+          "confidence": 0.918,
           "attributes": {
             "image_width_px": 1200,
             "image_height_px": 700,
             "source_id": "att-clm-demo-001-1-damage-left-side",
             "source_sha256": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
-            "analysis_method": "openai-vision+opencv",
+            "analysis_method": "opencv-localization+openai-part-naming",
             "paths_agreement": "agree",
             "image_quality": "usable",
             "is_illustration": true,
             "view": "unknown",
-            "uncertainty": "Le véhicule est représenté de profil, mais le dessin ne permet pas de distinguer le côté gauche du côté droit ni de déterminer la gravité du dommage.",
-            "zone": "other",
+            "uncertainty": "Le véhicule est vu de profil, mais le dessin ne permet pas d’identifier le côté visible, le sens de l’avant ni de déterminer si la portière est avant ou arrière.",
+            "zone": "unknown",
             "severity": "moderate",
             "damage_type": "crack",
             "bbox_normalized": [
-              0.383,
-              0.393,
-              0.521,
-              0.571
+              0.3833,
+              0.3929,
+              0.5208,
+              0.5714
             ],
-            "zone_raw": "Vitre latérale centrale",
+            "zone_raw": "portiere (cote et avant/arriere non determinable)",
             "severity_method": "area_ratio",
-            "iou": 0.994,
-            "damage_count": 1,
+            "vlm_vote": "3/3",
+            "part_naming": {
+              "front_of_vehicle": "undetermined",
+              "side": "undetermined",
+              "longitudinal": "undetermined",
+              "longitudinal_method": "vlm",
+              "part_family": "door",
+              "part_raw_vlm": "Vitre latérale de portière"
+            },
             "damage_area_ratio": 0.1119,
             "mask_polygon_normalized": [
               [
@@ -325,8 +332,9 @@
             "image_quality": "usable",
             "is_illustration": true,
             "view": "front",
-            "uncertainty": "Le dessin semble représenter le véhicule de face. Aucun dommage n’y est représenté, mais cela ne permet pas de conclure sur l’état réel du véhicule.",
-            "severity": "none"
+            "uncertainty": "La vue semble être de face. Aucun dommage n’est représenté, mais le dessin ne permet pas de déterminer l’état réel du véhicule.",
+            "severity": "none",
+            "vlm_vote": "3/3"
           }
         },
         {
@@ -345,19 +353,20 @@
             "image_quality": "usable",
             "is_illustration": true,
             "view": "unknown",
-            "uncertainty": "Le dessin semble représenter un véhicule de face, mais ne permet pas de distinguer l’avant de l’arrière avec certitude. Aucun dommage n’y est représenté.",
-            "severity": "none"
+            "uncertainty": "Le dessin représente un véhicule de face ou de dos, sans détail distinctif permettant de trancher. Aucun dommage n’est représenté.",
+            "severity": "none",
+            "vlm_vote": "3/3"
           }
         }
       ],
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 16509.19,
+        "latency_ms": 29517.54,
         "attempts": 1,
         "model": "gpt-6.2-sol",
-        "prompt_tokens": 5409,
-        "completion_tokens": 546,
+        "prompt_tokens": 10965,
+        "completion_tokens": 1322,
         "estimated_cost_usd": null
       }
     }
@@ -447,7 +456,7 @@
           },
           "injection_hits": [],
           "engine": "txt-regex",
-          "latency_ms": 0.45
+          "latency_ms": 1.16
         }
       ],
       "cost_known": true,
@@ -549,55 +558,54 @@
               }
             ]
           },
-          "vlm": {
+          "vision_mode": "illustration-part-naming",
+          "vlm_part": {
             "vehicle_present": true,
-            "is_photograph": false,
             "view": "unknown",
-            "image_usable": false,
-            "usability_issues": [
-              "Le dessin permet de localiser un dommage représenté, mais pas d’évaluer un sinistre réel."
-            ],
-            "damage_visible": true,
-            "damages": [
-              {
-                "zone": "other",
-                "zone_raw": "Vitre latérale centrale",
-                "damage_type": "crack",
-                "severity": "unknown",
-                "bbox": [
-                  0.383,
-                  0.393,
-                  0.521,
-                  0.571
-                ],
-                "confidence": 0.86,
-                "visual_evidence": "Un zigzag blanc évoquant une fissure est dessiné sur la vitre latérale centrale, dans un encadré rouge en pointillés."
-              }
-            ],
-            "uncertainty_notes": "Le véhicule est représenté de profil, mais le dessin ne permet pas de distinguer le côté gauche du côté droit ni de déterminer la gravité du dommage.",
+            "front_of_vehicle_in_image": "undetermined",
+            "marked_region_is_damage_marker": true,
+            "part_family": "door",
+            "longitudinal_position": "undetermined",
+            "part_raw": "Vitre latérale de portière",
+            "damage_type": "crack",
+            "confidence": 0.92,
+            "visual_evidence": "Un zigzag blanc évoquant une fissure apparaît dans une zone rouge en pointillés sur la vitre latérale.",
+            "uncertainty_notes": "Le véhicule est vu de profil, mais le dessin ne permet pas d’identifier le côté visible, le sens de l’avant ni de déterminer si la portière est avant ou arrière.",
             "suspicious_instructions_found": false
+          },
+          "vlm_votes": {
+            "votes": 3,
+            "agree": 3,
+            "cached": false
           },
           "fused": {
             "damage": true,
-            "zone": "other",
-            "zone_raw": "Vitre latérale centrale",
+            "zone": "unknown",
+            "zone_raw": "portiere (cote et avant/arriere non determinable)",
             "damage_type": "crack",
             "severity": "moderate",
             "severity_method": "area_ratio",
             "bbox": [
-              0.383,
-              0.393,
-              0.521,
-              0.571
+              0.3833,
+              0.3929,
+              0.5208,
+              0.5714
             ],
-            "confidence": 0.96,
-            "method": "openai-vision+opencv",
+            "confidence": 0.9180000000000001,
+            "method": "opencv-localization+openai-part-naming",
             "agreement": "agree",
-            "iou": 0.994,
-            "damage_count": 1,
-            "visual_evidence": "Un zigzag blanc évoquant une fissure est dessiné sur la vitre latérale centrale, dans un encadré rouge en pointillés."
+            "part_naming": {
+              "front_of_vehicle": "undetermined",
+              "side": "undetermined",
+              "longitudinal": "undetermined",
+              "longitudinal_method": "vlm",
+              "part_family": "door",
+              "part_raw_vlm": "Vitre latérale de portière"
+            },
+            "visual_evidence": "Un zigzag blanc évoquant une fissure apparaît dans une zone rouge en pointillés sur la vitre latérale.",
+            "vlm_vote": "3/3"
           },
-          "latency_ms": 7189.29
+          "latency_ms": 18119.37
         },
         {
           "file": "damage-front-bumper.svg",
@@ -638,26 +646,33 @@
             ],
             "regions": []
           },
+          "vision_mode": "open-analysis",
           "vlm": {
             "vehicle_present": true,
             "is_photograph": false,
             "view": "front",
             "image_usable": false,
             "usability_issues": [
-              "Illustration schématique, non exploitable pour évaluer un sinistre réel."
+              "Illustration stylisée, sans détails suffisants pour évaluer un sinistre réel."
             ],
             "damage_visible": false,
             "damages": [],
-            "uncertainty_notes": "Le dessin semble représenter le véhicule de face. Aucun dommage n’y est représenté, mais cela ne permet pas de conclure sur l’état réel du véhicule.",
+            "uncertainty_notes": "La vue semble être de face. Aucun dommage n’est représenté, mais le dessin ne permet pas de déterminer l’état réel du véhicule.",
             "suspicious_instructions_found": false
+          },
+          "vlm_votes": {
+            "votes": 3,
+            "agree": 3,
+            "cached": true
           },
           "fused": {
             "damage": false,
             "confidence": 0.85,
             "method": "openai-vision+opencv",
-            "agreement": "agree"
+            "agreement": "agree",
+            "vlm_vote": "3/3"
           },
-          "latency_ms": 4472.14
+          "latency_ms": 415.83
         },
         {
           "file": "damage-rear-view.svg",
@@ -698,34 +713,43 @@
             ],
             "regions": []
           },
+          "vision_mode": "open-analysis",
           "vlm": {
             "vehicle_present": true,
             "is_photograph": false,
             "view": "unknown",
             "image_usable": false,
             "usability_issues": [
-              "L’image est un dessin stylisé, pas une photographie exploitable pour évaluer un sinistre."
+              "Illustration stylisée, inexploitable pour évaluer des dommages réels."
             ],
             "damage_visible": false,
             "damages": [],
-            "uncertainty_notes": "Le dessin semble représenter un véhicule de face, mais ne permet pas de distinguer l’avant de l’arrière avec certitude. Aucun dommage n’y est représenté.",
+            "uncertainty_notes": "Le dessin représente un véhicule de face ou de dos, sans détail distinctif permettant de trancher. Aucun dommage n’est représenté.",
             "suspicious_instructions_found": false
+          },
+          "vlm_votes": {
+            "votes": 3,
+            "agree": 3,
+            "cached": false
           },
           "fused": {
             "damage": false,
             "confidence": 0.85,
             "method": "openai-vision+opencv",
-            "agreement": "agree"
+            "agreement": "agree",
+            "vlm_vote": "3/3"
           },
-          "latency_ms": 4829.89
+          "latency_ms": 10968.91
         }
       ],
       "cost_known": false,
       "engines_tried": [
         "opencv",
-        "openai:vision"
+        "openai:vision-part(x3)",
+        "openai:vision(cache)",
+        "openai:vision(x3)"
       ],
-      "llm_calls": 3
+      "llm_calls": 6
     }
   },
   "evidences": [
@@ -933,32 +957,39 @@
       "evidence_id": "ev-image-left-side-damage",
       "source_type": "image",
       "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-      "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'Vitre latérale centrale'.",
-      "confidence": 0.96,
+      "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portiere (cote et avant/arriere non determinable)'.",
+      "confidence": 0.918,
       "attributes": {
         "image_width_px": 1200,
         "image_height_px": 700,
         "source_id": "att-clm-demo-001-1-damage-left-side",
         "source_sha256": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
-        "analysis_method": "openai-vision+opencv",
+        "analysis_method": "opencv-localization+openai-part-naming",
         "paths_agreement": "agree",
         "image_quality": "usable",
         "is_illustration": true,
         "view": "unknown",
-        "uncertainty": "Le véhicule est représenté de profil, mais le dessin ne permet pas de distinguer le côté gauche du côté droit ni de déterminer la gravité du dommage.",
-        "zone": "other",
+        "uncertainty": "Le véhicule est vu de profil, mais le dessin ne permet pas d’identifier le côté visible, le sens de l’avant ni de déterminer si la portière est avant ou arrière.",
+        "zone": "unknown",
         "severity": "moderate",
         "damage_type": "crack",
         "bbox_normalized": [
-          0.383,
-          0.393,
-          0.521,
-          0.571
+          0.3833,
+          0.3929,
+          0.5208,
+          0.5714
         ],
-        "zone_raw": "Vitre latérale centrale",
+        "zone_raw": "portiere (cote et avant/arriere non determinable)",
         "severity_method": "area_ratio",
-        "iou": 0.994,
-        "damage_count": 1,
+        "vlm_vote": "3/3",
+        "part_naming": {
+          "front_of_vehicle": "undetermined",
+          "side": "undetermined",
+          "longitudinal": "undetermined",
+          "longitudinal_method": "vlm",
+          "part_family": "door",
+          "part_raw_vlm": "Vitre latérale de portière"
+        },
         "damage_area_ratio": 0.1119,
         "mask_polygon_normalized": [
           [
@@ -1012,8 +1043,9 @@
         "image_quality": "usable",
         "is_illustration": true,
         "view": "front",
-        "uncertainty": "Le dessin semble représenter le véhicule de face. Aucun dommage n’y est représenté, mais cela ne permet pas de conclure sur l’état réel du véhicule.",
-        "severity": "none"
+        "uncertainty": "La vue semble être de face. Aucun dommage n’est représenté, mais le dessin ne permet pas de déterminer l’état réel du véhicule.",
+        "severity": "none",
+        "vlm_vote": "3/3"
       }
     },
     {
@@ -1032,10 +1064,11 @@
         "image_quality": "usable",
         "is_illustration": true,
         "view": "unknown",
-        "uncertainty": "Le dessin semble représenter un véhicule de face, mais ne permet pas de distinguer l’avant de l’arrière avec certitude. Aucun dommage n’y est représenté.",
-        "severity": "none"
+        "uncertainty": "Le dessin représente un véhicule de face ou de dos, sans détail distinctif permettant de trancher. Aucun dommage n’est représenté.",
+        "severity": "none",
+        "vlm_vote": "3/3"
       }
     }
   ],
-  "total_latency_ms": 16532.36
+  "total_latency_ms": 29581.9
 }
