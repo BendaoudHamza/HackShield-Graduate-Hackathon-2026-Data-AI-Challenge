@@ -10,6 +10,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from datetime import date, datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -84,9 +85,21 @@ def infer_kind(path: Path, declared_type: str | None = None) -> AttachmentKind:
     return DECLARED_TYPE_KIND.get((declared_type or "").lower(), "unknown")
 
 
+@lru_cache(maxsize=64)
+def _cached_text(path: Path, mtime_ns: int, size: int) -> str:
+    """File text, cached per (path, mtime, size): a claims array is read once, not once per claim."""
+    return path.read_text(encoding="utf-8")
+
+
+def _read_text(path: Path) -> str:
+    """UTF-8 text of a JSON input; an edited file (new mtime or size) is read again."""
+    st = path.stat()
+    return _cached_text(path.resolve(), st.st_mtime_ns, st.st_size)
+
+
 def _read_json(path: Path) -> Any:
     try:
-        text = path.read_text(encoding="utf-8")
+        text = _read_text(path)
     except (OSError, UnicodeDecodeError) as exc:
         raise _Rejected(f"cannot read claim file {path.name}: {exc}") from exc
     try:
@@ -240,7 +253,7 @@ def _lookup_policy(policy_id: Any, policies_file: Path, warnings: list[str]) -> 
         warnings.append("claim has no policy_id")
         return None
     try:
-        data = json.loads(policies_file.read_text(encoding="utf-8"))
+        data = json.loads(_read_text(policies_file))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         warnings.append(f"cannot read policies file {policies_file.name}: {exc}")
         return None
