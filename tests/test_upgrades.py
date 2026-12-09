@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
+from vericlaim.agents.document_agent import _regex_extract_fields, parse_amount
 from vericlaim.api.app import app
 from vericlaim.api.run_store import RunStore, summarize
 from vericlaim.config import get_settings
@@ -163,3 +164,43 @@ def test_audio_auth_error_fails_fast(tmp_path: Path, no_sleep) -> None:
     with pytest.raises(GroqCloudError, match="HTTP 401"):
         _audio_client(tmp_path, handler).transcribe_audio(audio)
     assert hits["n"] == 1
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("1850", 1850.0),
+        ("1850.00", 1850.0),
+        ("1850,00", 1850.0),
+        ("1,850.00", 1850.0),
+        ("1.850,00", 1850.0),
+        ("1 850,00", 1850.0),
+        ("1\u202f850", 1850.0),
+        ("12 345,67", 12345.67),
+        ("12,5", 12.5),
+    ],
+)
+def test_parse_amount_handles_french_and_english_styles(raw: str, expected: float) -> None:
+    assert parse_amount(raw) == expected
+
+
+def test_estimate_amount_with_thousands_separator_is_not_misread() -> None:
+    # Before v0.2.0 this was read as 1.85 EUR and raised a false "amount deflated" signal
+    fields = _regex_extract_fields("Reference: DEV-9\nTotal TTC: 1,850.00 EUR\nDate: 2026-11-18")
+    assert fields["amount_eur"] == 1850.0 and fields["estimate_date"] == "2026-11-18"
+
+
+@pytest.mark.parametrize(("route", "marker"), [("/guide", "Team Guide"), ("/learn", "Zero to Hero")])
+def test_doc_pages_are_served(route: str, marker: str) -> None:
+    res = TestClient(app).get(route)
+    assert res.status_code == 200 and marker in res.text
+    assert "<script src=\"http" not in res.text  # self-contained, works offline
+
+
+def test_zero_to_hero_tabs_all_resolve() -> None:
+    import re
+
+    html = (get_settings().project_root / "docs" / "VeriClaim_Zero_to_Hero.html").read_text(encoding="utf-8")
+    section_ids = set(re.findall(r'<section id="([a-z0-9-]+)"', html))
+    nav_targets = set(re.findall(r'<a href="#([a-z0-9-]+)"><span class="n">', html))
+    assert len(section_ids) >= 15 and nav_targets == section_ids

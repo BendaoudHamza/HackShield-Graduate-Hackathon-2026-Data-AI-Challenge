@@ -48,7 +48,7 @@ Incoming Claim Dossier (claim.json + JPG/PNG/SVG + PDF/TXT + Policy + Optional A
 
 ---
 
-> **New to the project?** Open [`docs/VeriClaim_Guide.html`](docs/VeriClaim_Guide.html) in your browser (double-click it, no server needed) for a tabbed guide to usage, workflow and in-depth details.
+> **New to the project?** Open [`docs/VeriClaim_Guide.html`](docs/VeriClaim_Guide.html) in your browser (double-click it, no server needed) for a tabbed guide to usage, workflow and in-depth details. Then read [`docs/VeriClaim_Zero_to_Hero.html`](docs/VeriClaim_Zero_to_Hero.html) to learn how every part works inside, from the AI basics to the maths behind the scores.
 
 ## Quick Start & Installation
 
@@ -57,7 +57,7 @@ Incoming Claim Dossier (claim.json + JPG/PNG/SVG + PDF/TXT + Policy + Optional A
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-pip install -e .
+pip install -e .          # or: pip install -e ".[dev]"  (adds pytest, httpx2, reportlab)
 ```
 
 ### 2. Configure Environment (`.env`)
@@ -88,6 +88,16 @@ Open **`http://127.0.0.1:8000`** in your browser. The portal has four tabs, writ
 4. **Help:** a three-step guide and a glossary of every term on screen.
 
 The page is a single self-contained HTML file (no CDN), follows the system light/dark theme, and escapes all claim text before display.
+
+### What's new in v0.2.0
+- **Saved run history:** every check is stored in `.vericlaim_runs/` (atomic JSON files, max 200, oldest removed first), so recent checks and the review queue survive a restart. Set `VERICLAIM_RUNS_DIR` to move it, or `off` for memory only.
+- **New endpoints:** `GET /api/runs?limit=20` (recent checks, newest first) and `GET /api/runs/{run_id}` (one full result). `/api/health` now reports the version and the saved run count.
+- **Stage timings:** `telemetry.stage_timings_ms` breaks each run into intake, specialists, fraud, rag, schema_gate, arbiter, guards_and_letter, shown as a "Where the time went" bar in the portal.
+- **Audio:** Whisper transcripts are cached by file hash and retried on temporary errors, like every other AI call.
+- **Prompt Guard** is wired into document injection detection (threshold `PROMPT_GUARD_THRESHOLD`, default 0.90); the score is kept on the evidence.
+- **Amount parsing:** repair estimates written as `1,850.00 EUR`, `1.850,00` or `1 850,00 €` are now read as 1850 (previously `1,850.00` became 1.85).
+- **Portal redesign:** recent checks strip, score rings, progress stepper, letter download, dark mode.
+- **Docs:** [Team Guide](docs/VeriClaim_Guide.html) (how to use it) and [Zero to Hero](docs/VeriClaim_Zero_to_Hero.html) (how every part works, with real traces, maths, exercises and a demo script). Both open offline, or at `/guide` and `/learn` while the server runs.
 
 ### B. Run CLI on a Single Claim or Full Evaluation Suite
 ```bash
@@ -121,8 +131,8 @@ Outputs `docs/VeriClaim_Squad_leekan_Report.pdf`.
 | :--- | :--- | :--- | :--- | ---: | ---: | :--- |
 | `CLM-DEMO-001` | French parking collision + 3 SVGs + 1,850 EUR estimate | `covered` | `automatic` | `0.08` | `1550.0 EUR` | `C-01`, `C-05` |
 | `CLM-SYN-001` | Covered collision, complete evidence (300 EUR deductible) | `covered` | `automatic` | `0.08` | `1550.0 EUR` | `C-01`, `C-05` |
-| `CLM-SYN-002` | Claimed 4,200 EUR front impact, missing repair estimate | `undetermined` | `human_review` | `0.20` | `0.0 EUR` | `C-03` |
-| `CLM-SYN-003` | Pre-dated invoice (`2026-11-18` vs `2026-11-25`) & 5.3x inflation | `undetermined` | `fraud_review` | `0.95` | `0.0 EUR` | `C-01`, `C-04` |
+| `CLM-SYN-002` | Claimed 4,200 EUR front impact, missing repair estimate | `undetermined` | `human_review` | `0.18` | `0.0 EUR` | `C-03` |
+| `CLM-SYN-003` | Pre-dated invoice (`2026-11-18` vs `2026-11-25`) & 5.3x inflation | `undetermined` | `fraud_review` | `0.96` | `0.0 EUR` | `C-01`, `C-04` |
 | `CLM-SYN-004` | Mechanical engine failure without collision (`third_party_liability`) | `not_covered` | `automatic` | `0.08` | `0.0 EUR` | `C-02` |
 
 ---
@@ -141,9 +151,9 @@ src/vericlaim/
   fraud/fraud_engine.py     Explainable cross-modal Fraud & Consistency scorer
   arbiter/                  Blind Arbiter (gpt-oss-120b), Citation Guard, and Letter Writer
   evaluation/runner.py      Synthetic + real VehiDE+PDF + perturbation evaluation suite
-  api/                      FastAPI server and single-page Web Portal (static/index.html)
-tests/                      Pytest suites: pipeline end-to-end, LLM client resilience, web portal wiring
+  api/                      FastAPI server, saved run history (run_store.py) and Web Portal (static/index.html)
+tests/                      Pytest suites: pipeline end-to-end, LLM client resilience, web portal wiring, v0.2.0 upgrades
 scripts/                    13-section Hackathon PDF report generator
 results/                    Generated example-decision.json & evaluation-summary.json
-docs/                       Generated VeriClaim_Squad_leekan_Report.pdf
+docs/                       PDF report, Team Guide and Zero to Hero deep dive (HTML, open locally or at /guide and /learn)
 ```

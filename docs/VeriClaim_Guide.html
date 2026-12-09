@@ -129,6 +129,8 @@
     <a href="#testing"><span class="n">✅</span>Tests &amp; results</a>
     <a href="#glossary"><span class="n">📖</span>Glossary</a>
     <a href="#faq"><span class="n">❓</span>FAQ &amp; troubleshooting</a>
+    <div class="navgroup">Go further</div>
+    <a href="VeriClaim_Zero_to_Hero.html" data-served="/learn"><span class="n">🎓</span>Zero to Hero (deep dive)</a>
   </aside>
 
   <main>
@@ -185,7 +187,7 @@
 <pre>python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pip install -e .</pre>
+pip install -e .            # or: pip install -e ".[dev]" to include the test tools</pre>
 
       <h2>2. Add your AI key</h2>
 <pre>cp .env.example .env
@@ -231,6 +233,13 @@ pip install -e .</pre>
           </ul>
         </li>
       </ol>
+
+      <h3>New in v0.2.0</h3>
+      <ul>
+        <li><b>Recent checks:</b> a strip under the claim cards lists your latest results. Click one to reopen it instantly, with no re-run. The history is saved on disk, so it survives a server restart.</li>
+        <li><b>Where the time went:</b> in <i>Technical details</i>, a coloured bar shows how long each stage took (intake, specialists, fraud, policy search, schema check, AI judge, guards and letter).</li>
+        <li><b>Score rings</b> for confidence and fraud risk, a progress stepper while the check runs, and a <b>Download</b> button on the draft letter.</li>
+      </ul>
 
       <h3>Optional: stress tests</h3>
       <p>Under <b>“Optional: test how the system handles a problem”</b> you can break a sample claim on purpose to show the system failing safely:</p>
@@ -429,6 +438,9 @@ pip install -e .</pre>
         <tr><td>GET</td><td><code>/api/review-queue</code></td><td>Claims waiting for (or reviewed by) a person</td></tr>
         <tr><td>POST</td><td><code>/api/review-queue/{run_id}</code></td><td>Record a review. Body: <code>{"action": "approve" | "decline" | "request_info", "reviewer": "…", "notes": "…"}</code></td></tr>
         <tr><td>GET</td><td><code>/api/evaluation</code></td><td>Latest benchmark results</td></tr>
+        <tr><td>GET</td><td><code>/api/runs?limit=20</code></td><td><b>New in v0.2.0.</b> Recent checks, newest first: <code>{"total": …, "items": [summary, …]}</code></td></tr>
+        <tr><td>GET</td><td><code>/api/runs/{run_id}</code></td><td><b>New in v0.2.0.</b> One saved result in full (404 if unknown)</td></tr>
+        <tr><td>GET</td><td><code>/guide</code>, <code>/learn</code></td><td>This guide and the Zero to Hero deep dive, served by the app</td></tr>
       </table></div>
 
       <h3>Example</h3>
@@ -462,6 +474,7 @@ python scripts/generate_flow_guide.py</pre>
         <tr><td><code>PROMPT_GUARD_MODEL</code></td><td>meta-llama/llama-prompt-guard-2-86m</td><td>Injection classifier for documents (leave empty to turn it off)</td></tr>
         <tr><td><code>PROMPT_GUARD_THRESHOLD</code></td><td>0.90</td><td>Classifier score at or above which a document is flagged</td></tr>
         <tr><td><code>VERICLAIM_MAX_PARALLEL</code></td><td>4</td><td>Max AI calls in parallel per claim (1 = sequential)</td></tr>
+        <tr><td><code>VERICLAIM_RUNS_DIR</code></td><td>.vericlaim_runs</td><td>Where finished checks are saved so history and the review queue survive a restart. <code>off</code> keeps them in memory only. Max 200, oldest removed first.</td></tr>
         <tr><td><code>SUPABASE_*</code>, <code>LANGFUSE_*</code></td><td>(empty)</td><td>Optional persistence / observability hooks</td></tr>
       </table></div>
       <h2>Fixed thresholds (in <code>config.py</code>)</h2>
@@ -499,13 +512,14 @@ python scripts/generate_flow_guide.py</pre>
 ├── evaluation/runner.py     Benchmark suite (synthetic + real photos + stress tests)
 └── api/
     ├── app.py               FastAPI server (endpoints above)
+    ├── run_store.py         Saved run history (.vericlaim_runs/, atomic writes)
     └── static/index.html    The website (single self-contained file)
 
 contracts/evidence-store.schema.json   The EvidenceStore contract
 data/                                  Sample claim, synthetic dataset, policies, VehiDE (optional)
 results/                               Benchmark outputs
 tests/                                 Automated tests
-docs/                                  PDFs + this guide</pre>
+docs/                                  PDFs, this guide, VeriClaim_Zero_to_Hero.html</pre>
       <h2>Common changes</h2>
       <div class="tbl"><table>
         <tr><th>I want to…</th><th>Edit</th></tr>
@@ -527,6 +541,7 @@ docs/                                  PDFs + this guide</pre>
         <tr><th>Test file</th><th>Covers</th></tr>
         <tr><td><code>tests/test_vericlaim.py</code></td><td>End-to-end pipeline: schema compliance, citation guard, blind arbiter with raw files deleted, the 4 mandatory synthetic cases, stress tests, real-photo triage, API endpoints</td></tr>
         <tr><td><code>tests/test_performance_and_resilience.py</code></td><td>AI client: fail-fast on bad keys, retries on temporary errors, cache keys, parallel processing keeps a stable order, Prompt Guard scoring, fallback and chunking</td></tr>
+        <tr><td><code>tests/test_upgrades.py</code></td><td>v0.2.0: saved run history (restart, eviction, corrupt files), <code>/api/runs</code>, stage timings, audio retry and cache, amount parsing ("1,850.00", "1 850,00 €"), the <code>/guide</code> and <code>/learn</code> pages</td></tr>
         <tr><td><code>tests/test_web_ui.py</code></td><td>Website wiring: every element and endpoint exists, every API value has a plain-language label, no CDN, text escaping, check → review → upload flows, upload limits</td></tr>
       </table></div>
       <p>The real-photo test is skipped unless the VehiDE dataset is downloaded.</p>
@@ -612,9 +627,13 @@ docs/                                  PDFs + this guide</pre>
     document.querySelectorAll('aside a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + target));
     document.querySelector('aside').classList.remove('open');
     window.scrollTo({ top: 0 });
+    setTimeout(() => window.scrollTo({ top: 0 }), 0);  // undo the browser jumping to the #section anchor
   }
   window.addEventListener('hashchange', show);
+  window.addEventListener('load', () => setTimeout(() => window.scrollTo({ top: 0 }), 0));
   show();
+  // Served by the app at /guide and /learn: point cross-links at those routes instead of the file names
+  if (location.pathname === '/guide' || location.pathname === '/learn') document.querySelectorAll('a[data-served]').forEach(a => { a.href = a.dataset.served; });
 </script>
 </body>
 </html>

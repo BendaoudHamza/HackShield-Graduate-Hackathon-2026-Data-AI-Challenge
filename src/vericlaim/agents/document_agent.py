@@ -43,6 +43,30 @@ DOCUMENT TEXT:
 \"\"\""""
 
 
+# A money amount, with or without thousands separators:
+# "1850", "1850.00", "1850,00", "1,850.00", "1.850,00", "1 850,00" (normal, no-break or thin space).
+_AMOUNT_NUMBER = r"[0-9]{1,3}(?:[ \u00a0\u202f.,][0-9]{3})+(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?"
+
+
+def parse_amount(raw: str) -> float | None:
+    """Turn an amount written in French or English style into a float.
+
+    The last "." or "," is the decimal mark only when 1 or 2 digits follow it;
+    every other separator is a thousands separator and is dropped.
+    """
+    cleaned = re.sub(r"[ \u00a0\u202f]", "", raw.strip())
+    decimal = re.search(r"[.,]([0-9]{1,2})$", cleaned)
+    if decimal:
+        whole = re.sub(r"[.,]", "", cleaned[: decimal.start()])
+        cleaned = f"{whole}.{decimal.group(1)}"
+    else:
+        cleaned = re.sub(r"[.,]", "", cleaned)
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
+
+
 def _read_document_text(path: Path) -> str:
     if path.suffix.lower() == ".pdf":
         reader = PdfReader(str(path))
@@ -56,20 +80,15 @@ def _regex_extract_fields(text: str) -> dict[str, Any]:
     veh_m = re.search(r"(?:Vehicule|Véhicule|Vehicle)\s*:\s*(.+)", text, re.IGNORECASE)
     zone_m = re.search(r"(?:Zone|Damaged\s+zone|Part)\s*:\s*(.+)", text, re.IGNORECASE)
     amt_m = re.search(
-        r"(?:Montant[^:\n]*|Total[^:\n]*|Amount[^:\n]*)\s*:\s*([0-9]+(?:[.,][0-9]{1,2})?)\s*(?:EUR|€)?",
+        rf"(?:Montant[^:\n]*|Total[^:\n]*|Amount[^:\n]*)\s*:\s*({_AMOUNT_NUMBER})\s*(?:EUR|€)?",
         text,
         re.IGNORECASE,
     )
     if not amt_m:
-        amt_m = re.search(r"([0-9]+(?:[.,][0-9]{1,2})?)\s*(?:EUR|€)", text, re.IGNORECASE)
+        amt_m = re.search(rf"({_AMOUNT_NUMBER})\s*(?:EUR|€)", text, re.IGNORECASE)
     date_m = re.search(r"(20[0-9]{2}-[01][0-9]-[0-3][0-9])", text)
 
-    amount_val: float | None = None
-    if amt_m:
-        try:
-            amount_val = float(amt_m.group(1).replace(",", "."))
-        except ValueError:
-            amount_val = None
+    amount_val = parse_amount(amt_m.group(1)) if amt_m else None
 
     return {
         "reference": ref_m.group(1).strip() if ref_m else None,
