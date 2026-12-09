@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { CLAIM_IDS, submitClaim, type SubmitResponse } from "@/lib/api";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { X } from "lucide-react";
+import { PipelineResult } from "@/components/pipeline-result";
 
 const FORM_TYPES = "application/json,.json";
 const DOC_TYPES = "application/pdf,image/*,text/plain";
@@ -179,23 +180,15 @@ export default function Home() {
       {error && (
         <Card>
           <CardContent className="flex items-center gap-3 pt-6">
-            <Badge variant="destructive">Error</Badge>
+            <Badge variant="outline" className="border-black font-semibold text-black">
+              Error
+            </Badge>
             <p className="text-sm text-neutral-700">{error}</p>
           </CardContent>
         </Card>
       )}
 
-      {result && (
-        <Card>
-          <CardContent className="flex flex-col gap-2 pt-6">
-            <div className="flex items-center gap-3">
-              <Badge variant="secondary">{result.status}</Badge>
-              <span className="text-sm text-neutral-700">Claim {result.claim_id}</span>
-            </div>
-            {result.message && <p className="text-sm text-neutral-500">{result.message}</p>}
-          </CardContent>
-        </Card>
-      )}
+      {result && <PipelineResult result={result} />}
     </main>
   );
 }

@@ -7,7 +7,8 @@
 **/.ruff_cache
 **/*.egg-info
 web
-data
+data/vehide
+data/raw
 uploads
 runs
 node_modules
