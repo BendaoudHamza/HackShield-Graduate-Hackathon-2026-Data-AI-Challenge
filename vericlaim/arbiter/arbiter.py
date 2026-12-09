@@ -155,6 +155,7 @@ def arbitrate(store: EvidenceStore) -> Decision:
         docs = [e.evidence_id for e in store.by_source("pdf") if e.evidence_id.endswith(("-document", "-unreadable",
                                                                                               "-amount-conflict"))]
         support = ["ev-form-attachments"] + [e.evidence_id for e in store.by_source("image")] + docs
+        support += [e.evidence_id for e in store.by_source("form") if e.evidence_id.startswith("ev-intake-")]
         support += [i.evidence_ids[0] for i in store.consistency.issue_details if i.kind == "relevance"]
         b.reason("R4_missing_evidence", f"Missing: {'; '.join(missing)}. Missing evidence requires human review and "
                  "is not, by itself, a fraud indicator.", support, _cid(ev_clause))
@@ -181,7 +182,8 @@ def arbitrate(store: EvidenceStore) -> Decision:
     if degraded:
         causes.append(("some attachments could not be processed: " + "; ".join(s.message for s in degraded),
                        [e.evidence_id for e in store.evidences if e.attributes.get("readable") is False
-                        or e.attributes.get("quality_ok") is False] or ["ev-form-attachments"], _cid(ev_clause)))
+                        or e.attributes.get("quality_ok") is False or e.attributes.get("type_mismatch")]
+                       or ["ev-form-attachments"], _cid(ev_clause)))
     if len(distinct_amounts) > 1:
         causes.append(("several repair quotes with different amounts", [e.evidence_id for e in amounts],
                        _cid(ev_clause)))

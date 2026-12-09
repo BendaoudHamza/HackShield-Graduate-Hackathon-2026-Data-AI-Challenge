@@ -71,6 +71,15 @@ def _timed(stages: list[StageResult], name: str, fn: Callable, *args):
     return out
 
 
+DECLARED_FAMILY = {"image": IMAGE_TYPES, "pdf": DOC_TYPES, "document": DOC_TYPES}  # .txt declared pdf is ok (D-07)
+
+
+def _type_mismatch(att) -> bool:
+    """The content says one kind of file, the claim (or the extension) says another: e.g. a JPG named .pdf."""
+    family = DECLARED_FAMILY.get(att.declared_type or "")
+    return bool(family) and att.readable and att.detected_type != "unknown" and att.detected_type not in family
+
+
 def _route(att) -> str:
     if att.detected_type in DOC_TYPES:
         return "document"
@@ -127,6 +136,17 @@ def run_claim(loaded: LoadedClaim | ClaimLoadError, policies: dict[str, Policy],
         jobs, doc_n, img_n = [], 0, 0
         for att in claim.attachments:
             kind = _route(att)
+            if _type_mismatch(att):
+                msg = f"{att.path}: declared as {att.declared_type} but the content is {att.detected_type}"
+                stages.append(StageResult(stage="intake", status="degraded", error_state="invalid_input",
+                                          attachment_id=att.attachment_id, message=f"{msg}; analysed by content"))
+                evidences.append(Evidence(
+                    evidence_id=f"ev-intake-type-mismatch-{att.attachment_id}", source_type="form",
+                    source_ref=f"claim.json#/attachments/{att.attachment_id}", confidence=1.0, produced_by="intake",
+                    claim=f"Attachment {att.path} is declared as {att.declared_type} but its content is "
+                          f"{att.detected_type}; it was analysed according to its content.",
+                    attributes={"attachment_id": att.attachment_id, "declared_type": att.declared_type,
+                                "detected_type": att.detected_type, "type_mismatch": True}, method="rule"))
             if kind == "document":
                 doc_n += 1
                 jobs.append(("document_agent", run_document, (att, doc_n)))
@@ -134,14 +154,15 @@ def run_claim(loaded: LoadedClaim | ClaimLoadError, policies: dict[str, Policy],
                 img_n += 1
                 jobs.append(("image_agent", run_image, (att, img_n, detector)))
             else:
+                why = loaded.notes.get(att.attachment_id) or "unsupported file type"
                 stages.append(StageResult(stage="intake", status="degraded", error_state="invalid_input",
-                                          attachment_id=att.attachment_id,
-                                          message=f"{att.path}: unsupported file type"))
+                                          attachment_id=att.attachment_id, message=f"{att.path}: {why}"))
                 evidences.append(Evidence(
                     evidence_id=f"ev-intake-unsupported-{att.attachment_id}", source_type="form",
                     source_ref=f"claim.json#/attachments/{att.attachment_id}", confidence=1.0, produced_by="intake",
-                    claim=f"Attachment {att.path} has an unsupported or unreadable file type and was not analysed.",
-                    attributes={"attachment_id": att.attachment_id, "readable": False}, method="rule"))
+                    claim=f"Attachment {att.path} could not be analysed: {why}.",
+                    attributes={"attachment_id": att.attachment_id, "readable": False, "reason": why},
+                    method="rule"))
         with ThreadPoolExecutor(max_workers=4) as pool:
             # each job records its stage in its own list, merged in attachment order: stable trace across runs
             futures = []
