@@ -75,6 +75,10 @@ Check `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/docs`.
 
 ## Documentation
 
+Index: [docs/README.md](docs/README.md).
+
+- [docs/configuration.md](docs/configuration.md): environment variables and LLM modes
+- [docs/development.md](docs/development.md): setup, daily commands, conventions, troubleshooting
 - [docs/architecture.md](docs/architecture.md): components and data flow
 - [docs/design-decisions.md](docs/design-decisions.md): choices and rejected alternatives
 - [docs/error-states.md](docs/error-states.md): error states and routing rules
