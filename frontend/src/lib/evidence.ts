@@ -100,6 +100,24 @@ export function formatValue(value: JsonValue | undefined): string {
   return String(value);
 }
 
+export interface DamageView {
+  bbox: [number, number, number, number]; // normalized x_min, y_min, x_max, y_max
+  label: string;
+}
+
+// Reads a vehicle_damage value with a valid normalized bbox; null otherwise.
+export function readDamage(field: string | null, value: JsonValue | undefined): DamageView | null {
+  if (field !== "vehicle_damage" || !value || typeof value !== "object" || Array.isArray(value)) return null;
+  const box = value.bbox;
+  if (!Array.isArray(box) || box.length !== 4 || !box.every((n) => typeof n === "number" && n >= 0 && n <= 1)) {
+    return null;
+  }
+  const [x0, y0, x1, y1] = box as number[];
+  if (x0 >= x1 || y0 >= y1) return null;
+  const parts = [value.severity, value.damage_type, value.vehicle_part].filter((p) => typeof p === "string");
+  return { bbox: [x0, y0, x1, y1], label: parts.join(" · ").replaceAll("_", " ") };
+}
+
 export interface Segment {
   text: string;
   match: boolean;

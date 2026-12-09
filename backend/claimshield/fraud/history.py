@@ -100,14 +100,18 @@ def history(db: Session, store, cfg):
         if not isinstance(value, dict):
             continue
         cid, eid, confidence = value.get("claim_id"), value.get("evidence_id"), value.get("similarity")
-        native = "matched_asset_id" in value
+        native = "matched_asset_id" in value or "asset_id" in value
         if native:
-            asset = db.get(Attachment, value["matched_asset_id"]) if isinstance(value["matched_asset_id"], str) else None
+            asset_id = value.get("matched_asset_id", value.get("asset_id"))
+            asset = db.get(Attachment, asset_id) if isinstance(asset_id, str) else None
             distance = value.get("hamming_distance")
-            if (asset is None or asset.claim_id != value.get("matched_claim_id") or asset.source_type != "image"
+            if (asset is None or asset.claim_id != value.get("matched_claim_id", cid) or asset.source_type != "image"
                     or type(distance) is not int or not 0 <= distance <= DUPLICATE_MAX_DISTANCE):
                 continue
-            cid, eid, confidence = asset.claim_id, vision_id(asset.asset_id, "image_hash"), 1 - distance / 64
+            expected_id = vision_id(asset.asset_id, "image_hash")
+            if "asset_id" in value and (eid != expected_id or cid != asset.claim_id):
+                continue
+            cid, eid, confidence = asset.claim_id, expected_id, 1 - distance / 64
         if (
             not isinstance(cid, str)
             or not isinstance(eid, str)

@@ -47,6 +47,58 @@ export interface EvidenceStore {
   };
 }
 
+// GET /api/v1/claims/{id}/fraud (docs/PHASE3.md). Developer A owns this shape.
+export interface FraudIndicator extends FraudSignalDetail {
+  group?: string;
+  recommended_action?: string;
+  historical_evidence?: { claim_id: string; evidence_id: string }[];
+}
+
+export interface FraudAssessment {
+  claim_id: string;
+  score: number | null; // null = unassessed
+  band?: "low" | "elevated" | "high" | null;
+  assessment_status: string; // "assessed" | "partial" | ...
+  signals: string[];
+  signal_details: FraudIndicator[];
+  rule_version?: string;
+  thresholds?: { elevated: number; high: number };
+  semantic_status?: string;
+  historical_similarity_status?: string;
+  duration_ms?: number;
+}
+
+// GET /api/v1/claims/{id}/graph: React Flow nodes and edges.
+export type GraphNodeKind =
+  | "claim"
+  | "evidence"
+  | "document"
+  | "vehicle_identifier"
+  | "fraud_indicator"
+  | "historical_claim"
+  | "policy_clause";
+
+export interface GraphNode {
+  id: string;
+  type?: string;
+  position: { x: number; y: number };
+  data: { kind: GraphNodeKind | string; label: string; [key: string]: JsonValue | undefined };
+}
+
+export interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  label?: string;
+  data: { kind: string; basis: string };
+}
+
+export interface InvestigationGraph {
+  claim_id: string;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}
+
 export interface ClaimSummary {
   claim_id: string;
   origin: "mock" | "live";

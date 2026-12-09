@@ -109,6 +109,29 @@ This log records each step: what changed, why, the files, the test results and t
 - **Tests:** 26 new tests with a fake workflow and generated WAV files: Darija declaration, ungrounded quote, relative date, no invented facts, spoken instructions kept as data, truncation, bad language tag, no speech, model unavailable and invalid, silent, short, corrupt, oversize and unknown files never sent, format sniffing, Arabic quote matching. No live call.
 - **Not measured:** transcription and field accuracy need a labelled voice set (for example Common Voice clips plus scripted synthetic declarations).
 
+## Step 8: Align image fingerprints with the fraud history reader
+
+- **What:** `image_hash` is now `{hash, algorithm: "sha256", dhash}` and `duplicate_image_match` is now `{claim_id, evidence_id, similarity, ...}`.
+- **Why:** Developer A's Phase 3 history check (`claimshield/fraud/history.py`) reads `value["hash"]` and `value["algorithm"]`, and resolves `claim_id`/`evidence_id` with a `similarity` in [0, 1]. The previous keys (`sha256`, `matched_claim_id`) were silently ignored, so our fingerprints and duplicate links never reached the fraud graph. This was found by reading the consumer code before building the UI.
+- **Choices:** SHA-256 is the indexed `hash` because exact matching cannot produce false positives. Near duplicates (resized or recompressed copies) are still reported by the agent through `duplicate_image_match`, whose `evidence_id` points to the earlier `image_hash` observation.
+- **Tests:** a new test applies the backend's parsing rules (hex regex, `algorithm`, typed pointer and similarity) to the agent output. The extractor suite passes: 104 tests.
+- **Follow-up after Phase 4:** Developer A's worker and coverage read `image_hash.sha256` and `image_hash.dhash`, so the value now carries both shapes: `{sha256, dhash, hash, algorithm}`. Nothing was removed, and both backend readers produce the same `sha256:<hex>` history key.
+
+## Step 9: Investigator workspace and evidence graph
+
+- **What:** `/claims/[id]` becomes a workspace with an Evidence tab and an Investigation graph tab. It loads the evidence, fraud and graph endpoints in parallel, or Developer A's Phase 3 fixtures in mock mode.
+- **Why:** an investigator, and the jury, must see which evidence supports each indicator and why two records are linked (EVALUATOR_GUIDE, traceability).
+- **Choices:**
+  - The backend graph is used as is (IDs, positions, `data.kind`, `data.basis`), with nothing recomputed in the browser. Links run left to right to follow the backend's column layout.
+  - Selecting an element shows its basis and highlights its links.
+  - The risk panel follows docs/PHASE3.md: a null score reads "Unassessed", a partial status is visible, and the recommended action is shown. The panel states that indicators are not proof and that weights are not calibrated. The snapshot's placeholder `fraud.score` is no longer shown.
+  - Evidence cards show damage boxes as a schematic inside the photo frame, because raw photos stay behind the backend. Transcripts use `dir="auto"` for right-to-left scripts.
+- **Tests:** 21 vitest tests (11 new: graph mapping on the shared fixture, duplicate edge style, dimming, node and edge selection, damage box parsing). Typecheck, lint and build pass.
+- **Visual check:** headless Chrome screenshots of the graph tab, the risk panel (score 0.75, band high, potential duplicate with its action and earlier claim) and the evidence tab (highlighted `1850`, damage box) render as intended. The first screenshot showed links leaving node bottoms and crossing the columns. Handles were moved to the left and right sides.
+- **Limits:**
+  - In mock mode, the "earlier claim" link opens a claim without a mock snapshot ("not found"). In live mode it opens the real record.
+  - Dense graphs would need pagination (docs/PHASE3.md).
+
 ## Open questions for Developer A
 
 1. Wiring: the orchestrator must construct `FormAgent`, `DocumentAgent`, `VisionAgent` and `AudioAgent` with a loader based on `load_attachment`. `backend/Dockerfile` copies only `claimshield/`, so it also needs `COPY extractors ./extractors`.
@@ -137,3 +160,7 @@ Merged-tree verification passed all 169 backend tests and 10 frontend tests, Typ
 5. Reran the full backend and frontend regression checks and the original policy and fraud benchmarks. Captured frontend fixtures and per-run measurements.
 
 [Phase 5 setup, API examples, measured results and limitations](PHASE5.md)
+
+## Phase 5 shared branch integration
+
+Merged the teammate’s investigator workspace, evidence graph and fingerprint fixes through b39c419. Updated the backend history reader to verify asset ownership, the cited hash observation and fingerprint distance for the new producer payload as well as the previous format. The merged tree passed 177 backend tests and 21 frontend tests, TypeScript and ESLint. Alembic found no schema drift.

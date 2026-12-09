@@ -53,7 +53,8 @@ def test_sharp_photo_is_usable_and_fingerprinted():
     assert q["usable"] is True and q["issues"] == []
     assert (q["width"], q["height"], q["format"]) == (800, 600, "jpeg")
     h = fields["image_hash"].attributes.value
-    assert len(h["sha256"]) == 64 and len(h["dhash"]) == 16
+    assert h["algorithm"] == "sha256" and len(h["hash"]) == 64 and len(h["dhash"]) == 16
+    assert h["sha256"] == h["hash"]  # read by the Phase 4 worker and coverage
     assert "vehicle_damage" not in fields  # no damage detection in this agent
 
 
@@ -79,7 +80,9 @@ def test_exact_duplicate_across_claims():
 
     assert "duplicate_image_match" not in by_field(first)
     match = by_field(second)["duplicate_image_match"]
-    assert match.attributes.value["matched_claim_id"] == "CLM-A"
+    value = match.attributes.value
+    assert (value["claim_id"], value["evidence_id"], value["similarity"]) == ("CLM-A", "ev-image-p1-image-hash", 1.0)
+    assert value["asset_id"] == "p1"
     assert match.attributes.value["exact"] is True
     assert match.attributes.value["same_claim"] is False
     assert match.confidence == 1.0
@@ -94,6 +97,23 @@ def test_near_duplicate_after_resize_and_recompression():
 
     assert match.attributes.value["exact"] is False
     assert match.attributes.value["hamming_distance"] <= 6
+
+
+def test_output_matches_backend_history_reader():
+    """Same parsing as claimshield.fraud.history: hash/algorithm and claim_id/evidence_id/similarity."""
+    import re
+
+    index = InMemoryFingerprintIndex()
+    first = run(encode(scene()), request("p1", "CLM-A"), index)
+    second = run(encode(scene()), request("p2", "CLM-B"), index)
+    h = by_field(first)["image_hash"].attributes.value
+    assert re.fullmatch(r"[a-fA-F0-9]{16,128}", h.get("hash")) and h.get("algorithm") == "sha256"
+    assert re.fullmatch(r"[A-Fa-f0-9]{64}", h.get("sha256"))  # first branch of the history reader
+    d = by_field(second)["duplicate_image_match"].attributes.value
+    assert isinstance(d["claim_id"], str) and isinstance(d["evidence_id"], str)
+    assert type(d["similarity"]) in (int, float) and 0 <= d["similarity"] <= 1
+    # The pointer resolves to the earlier image_hash observation.
+    assert d["evidence_id"] == by_field(first)["image_hash"].evidence_id
 
 
 def test_different_photos_and_retries_are_not_duplicates():

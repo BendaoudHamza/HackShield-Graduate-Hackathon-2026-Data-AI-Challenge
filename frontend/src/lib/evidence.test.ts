@@ -9,6 +9,7 @@ import {
   groupBySource,
   highlightSegments,
   parseSourceRef,
+  readDamage,
   readObservation,
 } from "./evidence";
 import type { Evidence, EvidenceStore } from "./types";
@@ -83,6 +84,25 @@ describe("observations", () => {
     expect(formatValue(null)).toBe("unknown");
     expect(formatValue(undefined)).toBe("—");
     expect(formatValue({ severity: "moderate" })).toBe('{"severity":"moderate"}');
+  });
+});
+
+describe("readDamage", () => {
+  it("reads the damage box from the shared fixture", () => {
+    const store = load("fixtures/phase1-store.json");
+    const ev = store.evidences.find((e) => e.source_type === "image")!;
+    const obs = readObservation(ev);
+    expect(readDamage(obs.field, obs.value)).toEqual({
+      bbox: [0.12, 0.25, 0.48, 0.68],
+      label: "moderate · dent · front left door",
+    });
+  });
+
+  it("ignores other fields, negative observations and invalid boxes", () => {
+    expect(readDamage("image_quality", { bbox: [0, 0, 1, 1] })).toBeNull();
+    expect(readDamage("vehicle_damage", { damage_detected: false })).toBeNull();
+    expect(readDamage("vehicle_damage", { bbox: [0.5, 0.1, 0.2, 0.9] })).toBeNull();
+    expect(readDamage("vehicle_damage", { bbox: [0, 0, 2, 1] })).toBeNull();
   });
 });
 
