@@ -38,6 +38,7 @@ class ContractChunk(Base):
     contract_version: Mapped[str] = mapped_column(primary_key=True)
     clause_id: Mapped[str] = mapped_column(primary_key=True)
     content: Mapped[str] = mapped_column(Text)
+    source_ref: Mapped[str | None]
     embedding_model: Mapped[str | None]
     embedding = mapped_column(Vector(), nullable=True)
 
@@ -60,3 +61,12 @@ def load_attachment(db: Session, claim_id: str, asset_id: str) -> bytes:
     if content is None:
         raise LookupError("missing_document")
     return content
+
+
+class Policy(Base):
+    __tablename__ = "policies"
+    policy_id: Mapped[str] = mapped_column(primary_key=True)
+    contract_version: Mapped[str] = mapped_column(unique=True)
+    schedule: Mapped[dict] = mapped_column(JSONB)
+    source_name: Mapped[str]
+    rule_digest: Mapped[str]

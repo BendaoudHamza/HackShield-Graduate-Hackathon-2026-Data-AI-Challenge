@@ -40,3 +40,22 @@ def structured_workflow(schema: type[BaseModel]):
 
 if __name__ == "__main__":
     print(verified_model())
+
+
+def embedding_model() -> str | None:
+    if os.getenv("GEMINI_API_KEY"):
+        return os.getenv("GEMINI_EMBEDDING_MODEL") or None
+    return None
+
+
+def embed_text(model: str, text: str) -> list[float]:
+    """One logical provider request; verify the configured model on its embedding endpoint."""
+    import math
+
+    with genai.Client(api_key=os.environ["GEMINI_API_KEY"], vertexai=False,
+                      http_options={"timeout": 15000, "retry_options": {"attempts": 1}}) as client:
+        result = client.models.embed_content(model=model, contents=text, config={"output_dimensionality": 768})
+    vector = result.embeddings[0].values if result.embeddings else None
+    if not vector or len(vector) != 768 or not all(map(math.isfinite, vector)) or not any(vector):
+        raise ValueError("invalid_embedding")
+    return vector
