@@ -2,16 +2,16 @@
 
 ## Acces necessaire
 
-Un depot public permet de cloner le code, mais ne permet pas de pousser une branche. Pour pousser directement dans `BendaoudHamza/Hackathon_src`, chaque equipe doit recevoir le role **Write** comme collaborateur GitHub. Il est recommande d'ajouter un seul representant GitHub par equipe.
+Un depot public permet de cloner le code, mais ne permet pas de pousser une branche. Pour pousser directement dans `K0UM0RI/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`, chaque equipe doit recevoir le role **Write** comme collaborateur GitHub. Il est recommande d'ajouter un seul representant GitHub par equipe.
 
 ## Regle de branche
 
 Chaque equipe cree une branche depuis `main` :
 
 ```powershell
-git clone https://github.com/BendaoudHamza/Hackathon_src.git
-cd Hackathon_src
-git checkout -b team-01
+git clone git@github.com:K0UM0RI/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
+cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
+git checkout -b BRANCH_<nom>
 ```
 
 Puis elle publie sa branche :
@@ -19,10 +19,17 @@ Puis elle publie sa branche :
 ```powershell
 git add .
 git commit -m "Implement VeriClaim prototype"
-git push -u origin team-01
+git push -u origin BRANCH_<nom>
 ```
 
-Les noms recommandes sont `team-01`, `team-02`, etc. Les equipes ne doivent pas pousser directement sur `main`.
+Les branches suivent la convention `BRANCH_<nom>`. Les equipes ne doivent pas pousser directement sur `main`.
+
+### Branches existantes
+
+| Branche | Responsable |
+|---|---|
+| `BRANCH_leekan` | leekan |
+| `BRANCH_snoopyzak` | snoopyzak |
 
 ## Ce que l'organisateur doit verifier
 
