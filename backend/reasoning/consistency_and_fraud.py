@@ -7,6 +7,9 @@ from typing import Optional
 
 from backend.schemas import ConsistencyCheck, ConsistencyStatus, EvidenceItem, FraudAssessment
 
+FRAUD_REVIEW_THRESHOLD = 0.6
+
+
 def _canonical_zones(raw_zone: Optional[str]) -> set[str]:
     if not raw_zone:
         return set()
@@ -15,7 +18,10 @@ def _canonical_zones(raw_zone: Optional[str]) -> set[str]:
 
     has_left = any(kw in lower for kw in ("left", "gauche"))
     has_right = any(kw in lower for kw in ("right", "droit", "droite"))
-    has_side_part = any(kw in lower for kw in ("lateral", "latéral", "portiere", "portière", "door", "aile", "fender"))
+    has_side_part = any(
+        kw in lower
+        for kw in ("lateral", "latéral", "portiere", "portière", "door", "aile", "fender")
+    )
 
     if has_left:
         zones.add("left_side")
@@ -76,6 +82,13 @@ def evaluate_consistency_and_fraud(
         is_ambiguous = True
         score += 0.05
 
+    if not image_items:
+        issues.append(
+            "Missing required visual damage evidence for collision claim (C-03)."
+        )
+        is_ambiguous = True
+        score += 0.05
+
     declared_amount = form_attrs.get("declared_amount")
     incident_date = _parse_date(form_attrs.get("incident_date"))
     form_zones = _canonical_zones(form_attrs.get("damage_zone"))
@@ -98,7 +111,7 @@ def evaluate_consistency_and_fraud(
                     issues.append(
                         f"Amount contradiction: declared {float(declared_amount):.0f} EUR vs estimate {float(amt):.0f} EUR."
                     )
-                    score += 0.45 if ratio > 0.5 else 0.35
+                    score += 0.35 if ratio > 0.5 else 0.25
                     is_inconsistent = True
 
         est_date = _parse_date(pdf.attributes.get("estimate_date"))
@@ -110,7 +123,7 @@ def evaluate_consistency_and_fraud(
             issues.append(
                 f"Timing contradiction: estimate dated {est_date.isoformat()} before incident {incident_date.isoformat()}."
             )
-            score += 0.35
+            score += 0.30
             is_inconsistent = True
 
         pdf_zones |= _canonical_zones(pdf.attributes.get("zone"))
@@ -135,7 +148,7 @@ def evaluate_consistency_and_fraud(
                 f"Damage zone mismatch between {name_a} and {name_b} (risk indicator, C-04)."
             )
             issues.append(f"Damage zone mismatch between {name_a} and {name_b}.")
-            score += 0.25
+            score += 0.20
             is_inconsistent = True
 
     if image_items and not damaged_images:
@@ -165,7 +178,7 @@ def evaluate_consistency_and_fraud(
             "Declared major damage/amount is disproportionate to moderate visual damage severity (risk indicator, C-04)."
         )
         issues.append("Severity discrepancy between declared claim and image assessment.")
-        score += 0.20
+        score += 0.12
         is_inconsistent = True
 
     status: ConsistencyStatus = (

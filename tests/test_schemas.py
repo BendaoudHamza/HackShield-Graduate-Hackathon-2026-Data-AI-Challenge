@@ -105,6 +105,12 @@ def test_decision_result_model() -> None:
     result = DecisionResult(
         claim_id="CLM-SYN-001",
         decision="covered",
+        route="automatic",
+        confidence=0.95,
+        fraud_score=0.05,
+        fraud_signals=[],
+        eligible_amount_eur=1550.0,
+        needs_human_review=False,
         cited_evidence_ids=["ev-image-left-side-damage", "ev-pdf-estimate-amount"],
         rationale="Collision damage matches estimate and policy coverage.",
         draft_letter="Your claim CLM-SYN-001 has been approved.",
@@ -112,6 +118,12 @@ def test_decision_result_model() -> None:
     )
     assert result.error_state is None
     assert result.decision == "covered"
+    submission = result.to_submission_dict()
+    assert submission["eligible_amount_eur"] == 1550.0
+    assert submission["citations"] == [
+        "ev-image-left-side-damage",
+        "ev-pdf-estimate-amount",
+    ]
 
 
 @pytest.mark.asyncio

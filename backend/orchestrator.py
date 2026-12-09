@@ -13,8 +13,12 @@ from backend.agents.contract_rag import retrieve_clauses
 from backend.agents.document_agent import analyze_document
 from backend.agents.form_agent import analyze_form
 from backend.agents.image_agent import analyze_image
+from backend.agents.policy_agent import analyze_policy
 from backend.reasoning.blind_arbiter import adjudicate
-from backend.reasoning.consistency_and_fraud import evaluate_consistency_and_fraud
+from backend.reasoning.consistency_and_fraud import (
+    FRAUD_REVIEW_THRESHOLD,
+    evaluate_consistency_and_fraud,
+)
 from backend.reasoning.llm_client import OllamaClient
 from backend.schemas import (
     ConsistencyCheck,
@@ -25,7 +29,7 @@ from backend.schemas import (
     validate_against_contract,
 )
 
-_IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".webp", ".svg")
+_IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".svg")
 _DOC_EXTS = (".pdf", ".txt")
 
 
@@ -41,42 +45,46 @@ def _resolve_attachment_path(raw_path: str, base_dir: Optional[Path]) -> str:
 def _extract_attachment_paths(
     claim: Mapping[str, Any],
     base_dir: Optional[Path],
-) -> tuple[Optional[str], Optional[str]]:
-    attachments = claim.get("attachments") or claim.get("pieces_jointes")
-    if not isinstance(attachments, list):
-        return None, None
+) -> tuple[list[str], list[str], bool]:
+    """Validate all attachment formats upfront and classify into image/document paths."""
+    raw_attachments = claim.get("attachments")
+    if raw_attachments is None:
+        raw_attachments = claim.get("pieces_jointes")
+    if raw_attachments is None:
+        return [], [], True
+    if not isinstance(raw_attachments, list):
+        return [], [], False
 
-    image_path: Optional[str] = None
-    doc_path: Optional[str] = None
-    for entry in attachments:
+    image_paths: list[str] = []
+    doc_paths: list[str] = []
+    for entry in raw_attachments:
         if isinstance(entry, str):
             raw = entry.strip()
-            lower = raw.lower()
-            if image_path is None and lower.endswith(_IMAGE_EXTS):
-                image_path = _resolve_attachment_path(raw, base_dir)
-            elif doc_path is None and lower.endswith(_DOC_EXTS):
-                doc_path = _resolve_attachment_path(raw, base_dir)
         elif isinstance(entry, Mapping):
-            att_type = str(entry.get("type", "")).lower()
             raw = str(entry.get("path", "")).strip()
-            if not raw:
-                continue
-            if image_path is None and (
-                att_type == "image" or raw.lower().endswith(_IMAGE_EXTS)
-            ):
-                image_path = _resolve_attachment_path(raw, base_dir)
-            elif doc_path is None and (
-                att_type in ("pdf", "document", "estimate")
-                or raw.lower().endswith(_DOC_EXTS)
-            ):
-                doc_path = _resolve_attachment_path(raw, base_dir)
+        else:
+            return [], [], False
 
-    return image_path, doc_path
+        if not raw:
+            return [], [], False
+
+        suffix = Path(raw).suffix.lower()
+        resolved = _resolve_attachment_path(raw, base_dir)
+        if suffix in _IMAGE_EXTS:
+            image_paths.append(resolved)
+        elif suffix in _DOC_EXTS:
+            doc_paths.append(resolved)
+        else:
+            return [], [], False
+
+    return image_paths, doc_paths, True
 
 
 def _build_contract_query(
     form_items: list[EvidenceItem],
+    *,
     has_doc: bool,
+    has_img: bool,
 ) -> str:
     attrs = form_items[0].attributes if form_items else {}
     damage_type = str(attrs.get("damage_type", ""))
@@ -85,7 +93,7 @@ def _build_contract_query(
 
     if damage_type == "mechanical_failure":
         return f"{description} mechanical failure without collision excluded"
-    if not has_doc:
+    if not has_doc or not has_img:
         return f"{description} {zone} missing repair evidence human review"
     return (
         f"{description} {zone} collision damage covered "
@@ -103,51 +111,115 @@ def _dedupe_evidences(items: list[EvidenceItem]) -> list[EvidenceItem]:
     return unique
 
 
+def _invalid_input_result(
+    claim_id: str,
+    rationale: str,
+    start: float,
+) -> DecisionResult:
+    elapsed_ms = round((time.perf_counter() - start) * 1000, 2)
+    return DecisionResult(
+        claim_id=claim_id,
+        decision="human_review",
+        route="human_review",
+        confidence=0.0,
+        fraud_score=0.0,
+        fraud_signals=[],
+        eligible_amount_eur=None,
+        needs_human_review=True,
+        cited_evidence_ids=[],
+        rationale=rationale,
+        draft_letter=(
+            f"Subject: Claim {claim_id} - Incomplete or Invalid Submission\n\n"
+            f"{rationale} Your file has been routed for manual intake review."
+        ),
+        letter_source="template_fallback",
+        error_state="invalid_input",
+        latency_ms=elapsed_ms,
+    )
+
+
 async def process_claim(
     claim: dict[str, Any],
     base_dir: Optional[Path] = None,
     llm_client: Optional[OllamaClient] = None,
     embed_client: Optional[httpx.AsyncClient] = None,
+    policies_path: Optional[Path] = None,
 ) -> tuple[Optional[EvidenceStore], DecisionResult]:
     """Run deterministic intake, concurrent specialists, EvidenceStore validation, and Blind Arbiter."""
     start = time.perf_counter()
 
     form_items, form_err = await analyze_form(claim)
-    if form_err == "invalid_input":
-        raw_id = claim.get("claim_id") if isinstance(claim, dict) else None
-        claim_id = str(raw_id).strip() if isinstance(raw_id, str) and raw_id.strip() else "UNKNOWN"
-        elapsed_ms = round((time.perf_counter() - start) * 1000, 2)
-        return None, DecisionResult(
-            claim_id=claim_id,
-            decision="human_review",
-            cited_evidence_ids=[],
-            rationale="Claim rejected at intake due to missing or malformed required fields.",
-            draft_letter=(
-                f"Subject: Claim {claim_id} - Incomplete Submission\n\n"
-                "Your claim submission is incomplete or malformed and has been routed "
-                "for manual intake review."
-            ),
-            error_state="invalid_input",
-            latency_ms=elapsed_ms,
-        )
-
-    claim_id = str(claim.get("claim_id") or claim.get("id") or claim.get("dossier_id") or claim.get("numero_dossier")).strip()
-    image_path, doc_path = _extract_attachment_paths(claim, base_dir)
-    query_text = _build_contract_query(form_items, has_doc=doc_path is not None)
-
-    (img_items, img_err), (doc_items, doc_err), contract_items = await asyncio.gather(
-        analyze_image(claim_id, image_path),
-        analyze_document(claim_id, doc_path),
-        retrieve_clauses(claim_id, query_text, top_k=3, client=embed_client),
+    raw_id = claim.get("claim_id") if isinstance(claim, dict) else None
+    fallback_id = (
+        str(raw_id).strip() if isinstance(raw_id, str) and raw_id.strip() else "UNKNOWN"
     )
 
+    if form_err == "invalid_input":
+        return None, _invalid_input_result(
+            fallback_id,
+            "Claim rejected at intake due to missing or malformed required fields.",
+            start,
+        )
+
+    image_paths, doc_paths, attachments_valid = _extract_attachment_paths(
+        claim, base_dir
+    )
+    if not attachments_valid:
+        return None, _invalid_input_result(
+            fallback_id,
+            "Claim rejected at intake due to unsupported or malformed attachment format.",
+            start,
+        )
+
+    claim_id = str(
+        claim.get("claim_id")
+        or claim.get("id")
+        or claim.get("dossier_id")
+        or claim.get("numero_dossier")
+    ).strip()
+    form_attrs = form_items[0].attributes
+    query_text = _build_contract_query(
+        form_items, has_doc=bool(doc_paths), has_img=bool(image_paths)
+    )
+    inline_policy = (
+        claim.get("policy") if isinstance(claim.get("policy"), dict) else None
+    )
+
+    image_coros = [
+        analyze_image(claim_id, img_path, image_index=idx)
+        for idx, img_path in enumerate(image_paths, start=1)
+    ]
+    doc_coro = analyze_document(claim_id, doc_paths[0] if doc_paths else None)
+    policy_coro = analyze_policy(
+        claim_id,
+        form_attrs.get("policy_id"),
+        form_attrs.get("incident_date"),
+        form_attrs.get("damage_type"),
+        policies_path=policies_path,
+        inline_policy=inline_policy,
+    )
+    rag_coro = retrieve_clauses(claim_id, query_text, top_k=4, client=embed_client)
+
+    gathered = await asyncio.gather(*image_coros, doc_coro, policy_coro, rag_coro)
+    n_imgs = len(image_coros)
+    image_results = gathered[:n_imgs]
+    doc_items, doc_err = gathered[n_imgs]
+    policy_items, policy_err = gathered[n_imgs + 1]
+    contract_items = gathered[n_imgs + 2]
+
+    img_items: list[EvidenceItem] = []
+    specialist_errors: list[Optional[ErrorState]] = [doc_err, policy_err]
+    for items, err in image_results:
+        img_items.extend(items)
+        specialist_errors.append(err)
+
     evidences = _dedupe_evidences(
-        [*form_items, *img_items, *doc_items, *contract_items]
+        [*form_items, *img_items, *doc_items, *policy_items, *contract_items]
     )
     consistency, fraud = evaluate_consistency_and_fraud(evidences)
 
     if (
-        consistency.status == "inconsistent" or fraud.score >= 0.6
+        consistency.status == "inconsistent" or fraud.score >= FRAUD_REVIEW_THRESHOLD
     ) and not any(
         e.source_type == "contract" and e.attributes.get("clause_id") == "C-04"
         for e in evidences
@@ -163,7 +235,7 @@ async def process_claim(
     hard_specialist_error: Optional[ErrorState] = next(
         (
             err
-            for err in (img_err, doc_err)
+            for err in specialist_errors
             if err in ("low_quality", "extraction_failed")
         ),
         None,
@@ -192,6 +264,9 @@ async def process_claim(
         result = result.model_copy(
             update={
                 "decision": "human_review",
+                "route": "human_review",
+                "needs_human_review": True,
+                "eligible_amount_eur": None,
                 "error_state": hard_specialist_error,
             }
         )

@@ -170,18 +170,42 @@ async def test_invalid_citation_gate_forces_human_review_and_citation_invalid() 
     fake_result = DecisionResult(
         claim_id=store.claim_id,
         decision="covered",
+        route="automatic",
+        confidence=0.95,
+        fraud_score=0.1,
+        fraud_signals=[],
+        eligible_amount_eur=1550.0,
+        needs_human_review=False,
         cited_evidence_ids=["ev-fake-999"],
         rationale="Claim covered.",
         draft_letter="Approved.",
     )
     gated_fake = enforce_citation_gate(fake_result, store)
     assert gated_fake.decision == "human_review"
+    assert gated_fake.route == "human_review"
+    assert gated_fake.needs_human_review is True
+    assert gated_fake.eligible_amount_eur is None
     assert gated_fake.error_state == "citation_invalid"
 
     empty_cite_result = fake_result.model_copy(update={"cited_evidence_ids": []})
     gated_empty = enforce_citation_gate(empty_cite_result, store)
     assert gated_empty.decision == "human_review"
     assert gated_empty.error_state == "citation_invalid"
+
+    letter_fake_result = fake_result.model_copy(
+        update={
+            "cited_evidence_ids": ["ev-image-left-side-damage"],
+            "draft_letter": "Based on ev-fake-999, your claim is approved.",
+        }
+    )
+    assert validate_citations(
+        ["ev-image-left-side-damage"],
+        store,
+        draft_letter=letter_fake_result.draft_letter,
+    ) == (False, ["ev-fake-999"])
+    gated_letter_fake = enforce_citation_gate(letter_fake_result, store)
+    assert gated_letter_fake.decision == "human_review"
+    assert gated_letter_fake.error_state == "citation_invalid"
 
     empty_store = _make_store(evidences=[])
     adjudicated_empty = await adjudicate(empty_store, llm_client=_offline_client())

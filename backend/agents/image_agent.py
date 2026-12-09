@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import xml.etree.ElementTree as ET
 from functools import lru_cache
@@ -85,7 +86,25 @@ def _detect_svg_zone(combined_text: str, stem: str) -> str:
     return "unspecified"
 
 
-def _analyze_svg(path: Path) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
+def _make_evidence_id(
+    default_id: str,
+    path: Path,
+    image_index: Optional[int],
+    *,
+    suffix: str = "",
+) -> str:
+    if image_index is None:
+        return default_id
+    slug = re.sub(r"[^a-z0-9]+", "-", path.stem.lower()).strip("-") or "img"
+    tail = f"-{suffix}" if suffix else ""
+    return f"ev-img-{image_index:02d}-{slug}{tail}"
+
+
+def _analyze_svg(
+    path: Path,
+    *,
+    image_index: Optional[int] = None,
+) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
     try:
         root = ET.fromstring(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ET.ParseError):
@@ -121,7 +140,7 @@ def _analyze_svg(path: Path) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
         )
 
     item = EvidenceItem(
-        evidence_id="ev-img-svg-damage",
+        evidence_id=_make_evidence_id("ev-img-svg-damage", path, image_index),
         source_type="image",
         source_ref=path.name,
         claim=claim_text,
@@ -300,7 +319,11 @@ def _postprocess_yolo(
     return detections
 
 
-def _analyze_raster(path: Path) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
+def _analyze_raster(
+    path: Path,
+    *,
+    image_index: Optional[int] = None,
+) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
     image_bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if image_bgr is None:
         return [], "low_quality"
@@ -357,7 +380,9 @@ def _analyze_raster(path: Path) -> tuple[list[EvidenceItem], Optional[ErrorState
 
     if not detections:
         item = EvidenceItem(
-            evidence_id="ev-img-yolo-none",
+            evidence_id=_make_evidence_id(
+                "ev-img-yolo-none", path, image_index, suffix="none"
+            ),
             source_type="image",
             source_ref=path.name,
             claim=(
@@ -375,7 +400,7 @@ def _analyze_raster(path: Path) -> tuple[list[EvidenceItem], Optional[ErrorState
     summary = ", ".join(f"{d['label']} ({d['confidence']:.2f})" for d in detections[:5])
 
     item = EvidenceItem(
-        evidence_id="ev-img-yolo-01",
+        evidence_id=_make_evidence_id("ev-img-yolo-01", path, image_index),
         source_type="image",
         source_ref=path.name,
         claim=f"YOLOv8n detected {len(detections)} vehicle damage region(s): {summary}.",
@@ -388,6 +413,8 @@ def _analyze_raster(path: Path) -> tuple[list[EvidenceItem], Optional[ErrorState
 async def analyze_image(
     claim_id: str,
     image_path: Optional[str],
+    *,
+    image_index: Optional[int] = None,
 ) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
     """Analyze a claim image (SVG or raster) and return EvidenceItems plus any error state."""
     resolved = _resolve_image_path(image_path)
@@ -398,7 +425,7 @@ async def analyze_image(
 
     suffix = resolved.suffix.lower()
     if suffix == ".svg":
-        return _analyze_svg(resolved)
+        return _analyze_svg(resolved, image_index=image_index)
     if suffix in _RASTER_EXTS:
-        return _analyze_raster(resolved)
+        return _analyze_raster(resolved, image_index=image_index)
     return [], "invalid_input"

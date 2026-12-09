@@ -20,6 +20,8 @@ ErrorState = Literal[
     "needs_human_review",
 ]
 DecisionType = Literal["covered", "not_covered", "human_review", "fraud_review"]
+RouteType = Literal["automatic", "human_review", "fraud_review"]
+LetterSource = Literal["llm", "template_fallback"]
 
 _CONTRACT_PATH = (
     Path(__file__).resolve().parent.parent / "contracts" / "evidence-store.schema.json"
@@ -73,11 +75,39 @@ class DecisionResult(BaseModel):
 
     claim_id: str = Field(..., min_length=1)
     decision: DecisionType
+    route: RouteType
+    confidence: float = Field(..., ge=0.0, le=1.0, allow_inf_nan=False)
+    fraud_score: float = Field(..., ge=0.0, le=1.0, allow_inf_nan=False)
+    fraud_signals: list[str] = Field(default_factory=list)
+    eligible_amount_eur: Optional[float] = Field(
+        default=None, ge=0.0, allow_inf_nan=False
+    )
+    needs_human_review: bool
     cited_evidence_ids: list[str]
     rationale: str
     draft_letter: str
+    letter_source: LetterSource = "template_fallback"
     error_state: Optional[ErrorState] = None
     latency_ms: Optional[float] = Field(default=None, ge=0.0, allow_inf_nan=False)
+
+    def to_submission_dict(self) -> dict[str, Any]:
+        """Serialize into the RESULTS_EXPECTATIONS submission format."""
+        return {
+            "claim_id": self.claim_id,
+            "decision": self.decision,
+            "route": self.route,
+            "fraud_score": round(self.fraud_score, 4),
+            "fraud_signals": list(self.fraud_signals),
+            "eligible_amount_eur": self.eligible_amount_eur,
+            "citations": list(self.cited_evidence_ids),
+            "confidence": round(self.confidence, 4),
+            "needs_human_review": self.needs_human_review,
+            "explanation": self.rationale,
+            "draft_letter": self.draft_letter,
+            "letter_source": self.letter_source,
+            "error_state": self.error_state,
+            "latency_ms": self.latency_ms,
+        }
 
 
 @lru_cache(maxsize=1)

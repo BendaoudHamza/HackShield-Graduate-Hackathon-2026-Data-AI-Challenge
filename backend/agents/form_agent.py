@@ -24,14 +24,6 @@ _COLLISION_ALIASES = {
     "collision_damage",
 }
 
-_ZONE_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("lateral gauche", ("left", "gauche")),
-    ("lateral droit", ("right", "droit", "droite")),
-    ("lateral", ("lateral", "latéral", "portiere", "portière", "door", "aile", "fender")),
-    ("avant", ("front", "avant", "bumper", "pare-chocs", "capot", "hood")),
-    ("arriere", ("rear", "arriere", "arrière", "coffre", "trunk")),
-)
-
 
 def _first_present(sources: Sequence[Mapping[str, Any]], keys: Sequence[str]) -> Any:
     for src in sources:
@@ -95,15 +87,29 @@ def _normalize_damage_type(
 
 
 def _infer_zone(raw_zone: Optional[str], description: Optional[str]) -> Optional[str]:
-    if raw_zone is not None:
-        return raw_zone
-    if description is None:
+    source = raw_zone or description
+    if source is None:
         return None
-    desc_lower = description.lower()
-    for canonical, keywords in _ZONE_KEYWORDS:
-        if any(kw in desc_lower for kw in keywords):
-            return canonical
-    return None
+    text = source.lower()
+
+    has_left = any(kw in text for kw in ("left", "gauche"))
+    has_right = any(kw in text for kw in ("right", "droit", "droite"))
+    has_side_part = any(
+        kw in text
+        for kw in ("lateral", "latéral", "portiere", "portière", "door", "aile", "fender")
+    )
+
+    if has_left:
+        return "lateral gauche"
+    if has_right:
+        return "lateral droit"
+    if has_side_part:
+        return "lateral"
+    if any(kw in text for kw in ("front", "avant", "bumper", "pare-chocs", "capot", "hood")):
+        return "avant"
+    if any(kw in text for kw in ("rear", "arriere", "arrière", "coffre", "trunk")):
+        return "arriere"
+    return raw_zone
 
 
 def _has_repair_estimate(attachments: Any) -> bool:
