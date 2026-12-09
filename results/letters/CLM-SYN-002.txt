@@ -1,0 +1,25 @@
+PROJET DE LETTRE — à valider par un gestionnaire avant envoi
+
+Référence du dossier : CLM-SYN-002
+Date : [date d'envoi]
+
+Madame, Monsieur,
+
+Votre déclaration a bien été enregistrée, mais votre dossier ne peut pas encore être traité automatiquement (clause C-03, clause C-01).
+
+Motif : La déclaration ne référence aucun devis PDF ou texte. La clause C-03 exige une preuve suffisante. La déclaration indique un dommage à l'avant (« Front impact at low speed. »), mais l'illustration synthétique de cette zone indique « Pare-chocs avant : aucun dommage notable ».
+
+Un gestionnaire va examiner votre dossier. Merci de lui transmettre, si besoin, les pièces manquantes ou corrigées en rappelant la référence de ce dossier.
+
+Nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.
+
+Le service sinistres
+
+---
+Annexe interne (à retirer avant envoi) — preuves citées par la décision :
+Décision : undetermined · Route : human_review · Risque : unknown
+- ev-estimate-status : La déclaration ne référence aucun devis PDF ou texte.
+- ev-contract-c-03 : The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.
+- ev-form-incident : Déclaration de type collision datée du 2026-11-20.
+- ev-image-1 : Illustration SVG synthétique annotée : Vehicule vu de face avec un pare-chocs intact. Repères rouges : 0 ; lecture des annotations : no_damage_declared. Ces annotations décrivent une donnée synthétique et ne s'appliquent pas à des photos réelles.
+- ev-contract-c-01 : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.

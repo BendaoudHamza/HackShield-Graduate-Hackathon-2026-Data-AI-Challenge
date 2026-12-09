@@ -1,0 +1,22 @@
+PROJET DE LETTRE — à valider par un gestionnaire avant envoi
+
+Référence du dossier : CLM-SYN-004
+Date : [date d'envoi]
+
+Madame, Monsieur,
+
+Après examen de votre déclaration, nous ne sommes pas en mesure de prendre en charge ce sinistre (clause C-02).
+
+Motif : La déclaration indique une panne mécanique sans collision assurée. La clause C-02 exclut ce sinistre.
+
+Si vous disposez d'éléments complémentaires, vous pouvez nous les transmettre en rappelant la référence de ce dossier : ils seront examinés par un gestionnaire.
+
+Nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.
+
+Le service sinistres
+
+---
+Annexe interne (à retirer avant envoi) — preuves citées par la décision :
+Décision : not_covered · Route : automatic · Risque : low
+- ev-form-incident : Déclaration de type mechanical_failure datée du 2026-11-28.
+- ev-contract-c-02 : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.

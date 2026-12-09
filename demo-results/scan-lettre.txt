@@ -1,0 +1,25 @@
+PROJET DE LETTRE — à valider par un gestionnaire avant envoi
+
+Référence du dossier : CLM-SYN-001
+Date : [date d'envoi]
+
+Madame, Monsieur,
+
+Nous avons le plaisir de vous informer que votre sinistre est pris en charge au titre de la garantie dommages collision (clause C-01, clause C-05).
+
+Le devis de réparation retenu s'élève à 1 850 EUR. Après déduction de la franchise de 300 EUR prévue par votre contrat, le montant pris en charge est de 1 550 EUR.
+
+Le règlement sera effectué selon les modalités prévues à votre contrat.
+
+Nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.
+
+Le service sinistres
+
+---
+Annexe interne (à retirer avant envoi) — preuves citées par la décision :
+Décision : covered · Route : automatic · Risque : low
+- ev-form-incident : Déclaration de type collision datée du 2026-11-17.
+- ev-policy-terms : Police du 2026-01-01 au 2026-12-31, garanties collision_damage, theft, glass, franchise de 300 EUR.
+- ev-doc-repair-estimate : Le devis daté du 2026-11-18 indique un total TTC de 1850 EUR.
+- ev-contract-c-01 : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.
+- ev-contract-c-05 : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.

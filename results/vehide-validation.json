@@ -1,0 +1,24 @@
+{
+  "dataset": "VehiDE",
+  "seed": 2026,
+  "training_images": 102,
+  "calibration_images": 26,
+  "validation_images": 40,
+  "seconds": 11.848,
+  "annotated_boxes": 117,
+  "predicted_boxes": 149,
+  "IoU_0.3": {
+    "matched": 1,
+    "precision": 0.0067,
+    "recall": 0.0085
+  },
+  "IoU_0.5": {
+    "matched": 0,
+    "precision": 0,
+    "recall": 0
+  },
+  "official_claims_correct": 4,
+  "official_claims_total": 4,
+  "automated_tests_passed": 8,
+  "ocr_test": "Synthetic image-only PDF; date 2026-11-18 and total EUR 1850 recovered."
+}

@@ -1,0 +1,25 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.1,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550,
+  "citations": [
+    "ev-form-incident",
+    "ev-policy-terms",
+    "ev-doc-repair-estimate",
+    "ev-contract-c-01",
+    "ev-contract-c-05"
+  ],
+  "clause_ids": [
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "image_consistency": "consistent",
+  "image_anomalies": [],
+  "explanation": "Collision couverte selon C-01. Après la franchise de 300 EUR prévue par C-05, le montant éligible est de 1550 EUR."
+}

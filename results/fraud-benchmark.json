@@ -1,0 +1,285 @@
+{
+  "protocol": "Scénarios synthétiques étiquetés par leur intention. Seuil choisi sur l'ensemble de réglage (meilleur F1, égalité départagée par le seuil le plus haut), puis mesuré une seule fois sur l'ensemble de test, généré avec une autre graine. Le seuil utilisé par le pipeline est mesuré sur le même ensemble de test pour comparaison.",
+  "tuning": {
+    "size": 120,
+    "seed": 11,
+    "candidates": [
+      {
+        "threshold": 0.3,
+        "confusion": {
+          "true_positive": 38,
+          "false_positive": 17,
+          "false_negative": 7,
+          "true_negative": 58
+        },
+        "precision": 0.691,
+        "recall": 0.844,
+        "f1": 0.76,
+        "false_positive_rate": 0.227,
+        "review_rate": 0.458
+      },
+      {
+        "threshold": 0.5,
+        "confusion": {
+          "true_positive": 31,
+          "false_positive": 11,
+          "false_negative": 14,
+          "true_negative": 64
+        },
+        "precision": 0.738,
+        "recall": 0.689,
+        "f1": 0.713,
+        "false_positive_rate": 0.147,
+        "review_rate": 0.35
+      },
+      {
+        "threshold": 0.7,
+        "confusion": {
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 45,
+          "true_negative": 75
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "review_rate": 0.0
+      },
+      {
+        "threshold": 0.9,
+        "confusion": {
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 45,
+          "true_negative": 75
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "review_rate": 0.0
+      }
+    ],
+    "chosen_threshold": 0.3
+  },
+  "test": {
+    "size": 240,
+    "seed": 29,
+    "fraud_share": 0.329,
+    "score_distribution": {
+      "fraud": {
+        "0.10": 13,
+        "0.30": 12,
+        "0.50": 54
+      },
+      "honest": {
+        "0.10": 119,
+        "0.30": 19,
+        "0.50": 23
+      }
+    },
+    "pipeline_threshold": 0.5,
+    "pipeline_routes_match_threshold": true,
+    "at_tuned_threshold": {
+      "threshold": 0.3,
+      "confusion": {
+        "true_positive": 66,
+        "false_positive": 42,
+        "false_negative": 13,
+        "true_negative": 119
+      },
+      "precision": 0.611,
+      "recall": 0.835,
+      "f1": 0.706,
+      "false_positive_rate": 0.261,
+      "review_rate": 0.45,
+      "per_scenario": {
+        "honest_normal": {
+          "is_fraud": false,
+          "count": 109,
+          "sent_to_fraud_review": 0
+        },
+        "honest_rough_estimate": {
+          "is_fraud": false,
+          "count": 18,
+          "sent_to_fraud_review": 17
+        },
+        "honest_new_policy": {
+          "is_fraud": false,
+          "count": 19,
+          "sent_to_fraud_review": 19
+        },
+        "honest_date_typo": {
+          "is_fraud": false,
+          "count": 6,
+          "sent_to_fraud_review": 6
+        },
+        "honest_vague_description": {
+          "is_fraud": false,
+          "count": 9,
+          "sent_to_fraud_review": 0
+        },
+        "fraud_predated_estimate": {
+          "is_fraud": true,
+          "count": 26,
+          "sent_to_fraud_review": 26
+        },
+        "fraud_inflated": {
+          "is_fraud": true,
+          "count": 18,
+          "sent_to_fraud_review": 18
+        },
+        "fraud_other_zone": {
+          "is_fraud": true,
+          "count": 10,
+          "sent_to_fraud_review": 10
+        },
+        "fraud_preexisting_damage": {
+          "is_fraud": true,
+          "count": 12,
+          "sent_to_fraud_review": 12
+        },
+        "fraud_consistent_fake": {
+          "is_fraud": true,
+          "count": 13,
+          "sent_to_fraud_review": 0
+        }
+      },
+      "false_positive_examples": [
+        {
+          "claim_id": "BENCH-29-0000",
+          "scenario": "honest_new_policy",
+          "score": 0.3,
+          "signals": [
+            "La police a commencé 15 jours avant le sinistre."
+          ]
+        },
+        {
+          "claim_id": "BENCH-29-0006",
+          "scenario": "honest_rough_estimate",
+          "score": 0.5,
+          "signals": [
+            "Le montant déclaré présente un écart important avec le devis (3 600 EUR déclarés, 1 820 EUR au devis)."
+          ]
+        },
+        {
+          "claim_id": "BENCH-29-0062",
+          "scenario": "honest_date_typo",
+          "score": 0.5,
+          "signals": [
+            "Le devis est antérieur au sinistre déclaré (devis du 2026-09-22, sinistre du 2026-09-23)."
+          ]
+        }
+      ],
+      "false_negative_examples": [
+        {
+          "claim_id": "BENCH-29-0036",
+          "scenario": "fraud_consistent_fake",
+          "score": 0.1,
+          "signals": []
+        }
+      ]
+    },
+    "at_pipeline_threshold": {
+      "threshold": 0.5,
+      "confusion": {
+        "true_positive": 54,
+        "false_positive": 23,
+        "false_negative": 25,
+        "true_negative": 138
+      },
+      "precision": 0.701,
+      "recall": 0.684,
+      "f1": 0.692,
+      "false_positive_rate": 0.143,
+      "review_rate": 0.321,
+      "per_scenario": {
+        "honest_normal": {
+          "is_fraud": false,
+          "count": 109,
+          "sent_to_fraud_review": 0
+        },
+        "honest_rough_estimate": {
+          "is_fraud": false,
+          "count": 18,
+          "sent_to_fraud_review": 17
+        },
+        "honest_new_policy": {
+          "is_fraud": false,
+          "count": 19,
+          "sent_to_fraud_review": 0
+        },
+        "honest_date_typo": {
+          "is_fraud": false,
+          "count": 6,
+          "sent_to_fraud_review": 6
+        },
+        "honest_vague_description": {
+          "is_fraud": false,
+          "count": 9,
+          "sent_to_fraud_review": 0
+        },
+        "fraud_predated_estimate": {
+          "is_fraud": true,
+          "count": 26,
+          "sent_to_fraud_review": 26
+        },
+        "fraud_inflated": {
+          "is_fraud": true,
+          "count": 18,
+          "sent_to_fraud_review": 18
+        },
+        "fraud_other_zone": {
+          "is_fraud": true,
+          "count": 10,
+          "sent_to_fraud_review": 10
+        },
+        "fraud_preexisting_damage": {
+          "is_fraud": true,
+          "count": 12,
+          "sent_to_fraud_review": 0
+        },
+        "fraud_consistent_fake": {
+          "is_fraud": true,
+          "count": 13,
+          "sent_to_fraud_review": 0
+        }
+      },
+      "false_positive_examples": [
+        {
+          "claim_id": "BENCH-29-0006",
+          "scenario": "honest_rough_estimate",
+          "score": 0.5,
+          "signals": [
+            "Le montant déclaré présente un écart important avec le devis (3 600 EUR déclarés, 1 820 EUR au devis)."
+          ]
+        },
+        {
+          "claim_id": "BENCH-29-0062",
+          "scenario": "honest_date_typo",
+          "score": 0.5,
+          "signals": [
+            "Le devis est antérieur au sinistre déclaré (devis du 2026-09-22, sinistre du 2026-09-23)."
+          ]
+        }
+      ],
+      "false_negative_examples": [
+        {
+          "claim_id": "BENCH-29-0009",
+          "scenario": "fraud_preexisting_damage",
+          "score": 0.3,
+          "signals": [
+            "La police a commencé 3 jours avant le sinistre."
+          ]
+        },
+        {
+          "claim_id": "BENCH-29-0036",
+          "scenario": "fraud_consistent_fake",
+          "score": 0.1,
+          "signals": []
+        }
+      ]
+    }
+  }
+}
