@@ -7,6 +7,7 @@ import { DecisionSummary } from "@/components/decision/decision-summary";
 import { ReviewForm, type CitationOption } from "@/components/decision/review-form";
 import { VersionHistory } from "@/components/decision/version-history";
 import { ProcessingTimeline } from "@/components/timeline/processing-timeline";
+import { ChatPanel } from "@/components/investigation/chat-panel";
 import { EvidenceGraph } from "@/components/investigation/evidence-graph";
 import { RiskAssessment } from "@/components/investigation/risk-assessment";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   dataMode,
   getEvidenceStore,
+  getChat,
   getFraudAssessment,
   getHistory,
   getInvestigationGraph,
@@ -33,7 +35,7 @@ const REASONS = {
   forbidden: "Access denied: the frontend server's investigator credential does not cover this claim.",
 } as const;
 
-const TABS = ["timeline", "evidence", "decision", "graph"] as const;
+const TABS = ["timeline", "evidence", "decision", "chat", "graph"] as const;
 
 export default async function ClaimPage({
   params,
@@ -45,13 +47,14 @@ export default async function ClaimPage({
   const { id } = await params;
   const { tab } = await searchParams;
   const claimId = decodeURIComponent(id);
-  const [result, fraud, graph, review, history, recorded] = await Promise.all([
+  const [result, fraud, graph, review, history, recorded, chat] = await Promise.all([
     getEvidenceStore(claimId),
     getFraudAssessment(claimId),
     getInvestigationGraph(claimId),
     getReview(claimId),
     getHistory(claimId),
     getRecordedEvents(claimId),
+    getChat(claimId),
   ]);
   // Citations must come from the packet the current decision version was made from.
   const packet = review.ok ? await getVersionEvidence(claimId, review.data.version) : null;
@@ -87,7 +90,9 @@ export default async function ClaimPage({
     : [];
   const live = dataMode() === "live";
   const hasTimeline = live || recorded !== null;
-  const requested = TABS.find((t) => t === tab && (t !== "timeline" || hasTimeline));
+  const requested = TABS.find(
+    (t) => t === tab && (t !== "timeline" || hasTimeline) && (t !== "chat" || review.ok),
+  );
   const initialTab = requested ?? (store ? "evidence" : review.ok ? "decision" : "timeline");
 
   return (
@@ -104,6 +109,7 @@ export default async function ClaimPage({
           {hasTimeline && <TabsTrigger value="timeline">Processing</TabsTrigger>}
           <TabsTrigger value="evidence">Evidence</TabsTrigger>
           <TabsTrigger value="decision">Decision &amp; review</TabsTrigger>
+          {review.ok && <TabsTrigger value="chat">Ask</TabsTrigger>}
           <TabsTrigger value="graph">Investigation graph</TabsTrigger>
         </TabsList>
 
@@ -176,6 +182,14 @@ export default async function ClaimPage({
             </p>
           )}
         </TabsContent>
+
+        {review.ok && (
+          <TabsContent value="chat">
+            <div className="max-w-3xl">
+              <ChatPanel claimId={claimId} initial={chat.ok ? chat.data : []} readOnly={!live} />
+            </div>
+          </TabsContent>
+        )}
 
         <TabsContent value="graph">
           {graph.ok ? (

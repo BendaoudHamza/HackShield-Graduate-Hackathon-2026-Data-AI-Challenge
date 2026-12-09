@@ -224,3 +224,26 @@ export interface Analytics {
   fallback_events: Record<string, number>;
   fraud_cache_hits: number;
 }
+
+// POST/GET /api/v1/claims/{id}/chat (docs/PHASE5.md). Answers are server-authored text
+// with citations from the displayed decision version; render them as plain text.
+export type ChatLanguage = "en" | "fr" | "ar";
+
+export interface ChatResponse {
+  claim_id: string;
+  version: number;
+  language: ChatLanguage;
+  answer: string;
+  citations: string[];
+  topic: string;
+  mode: string; // offline | gemini | provider_fallback | model_output_rejected
+  sources: { evidence_id: string; source_type: string; source_ref: string | null; field: string | null }[];
+  clause_excerpts: { clause_id: string; text: string; evidence_id: string }[];
+  follow_ups: string[];
+}
+
+export interface ChatTurn {
+  question: string;
+  response: ChatResponse;
+  validation?: string;
+}

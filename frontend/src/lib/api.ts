@@ -15,6 +15,9 @@ import { dispositionOf, type ReviewInput } from "./review";
 import type { ProcessingEvent } from "./timeline";
 import type {
   Analytics,
+  ChatLanguage,
+  ChatResponse,
+  ChatTurn,
   ClaimSummary,
   Decision,
   DecisionVersion,
@@ -307,4 +310,20 @@ export async function getRecordedEvents(claimId: string): Promise<ProcessingEven
   const file = MOCK_CLAIMS[claimId]?.decision;
   if (!file) return null;
   return (await readMock<{ events: ProcessingEvent[] }>(file)).events;
+}
+
+// ---- Investigator chat (POST/GET /claims/{id}/chat) ----
+
+export async function getChat(claimId: string): Promise<Fetched<ChatTurn[]>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  if (BACKEND_URL) return fetchJson<ChatTurn[]>(claimPath(claimId, "chat"));
+  // Mock mode: the recorded Phase 5 exchange, only for the claim it was recorded on.
+  const recorded = await readMock<{ chat: { request: { question: string }; response: ChatResponse } }>(MOCK_QUEUE);
+  if (recorded.chat.response.claim_id !== claimId || !MOCK_CLAIMS[claimId]) return { ok: false, reason: "not_assessed" };
+  return { ok: true, data: [{ question: recorded.chat.request.question, response: recorded.chat.response }] };
+}
+
+export async function askChat(claimId: string, question: string, language: ChatLanguage | null): Promise<Sent<ChatResponse>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  return send<ChatResponse>(claimPath(claimId, "chat"), JSON.stringify(language ? { question, language } : { question }), true);
 }
