@@ -29,6 +29,7 @@ The header badge shows the active mode. Mock mode reads the shared fixtures in p
 
 - `/`: review queue (high priority first), claim list (fixtures in mock mode, `GET /api/v1/claims` in live mode) and an open-by-ID form.
 - `/intake`: new-claim portal (live mode). The declaration (policy number, incident date and type, description in its original language, optional location, amount and claim ID) becomes a `claim.json` in the layout the form agent reads. Photos, a repair estimate and recordings are attached, and a voice declaration can be recorded in the browser (WebM, Ogg or MP4, up to 2 minutes). A server action creates the claim, uploads every file in one request and starts processing, then opens the claim. Limits mirror the backend (8 MB per file, 32 MB per request, accepted types), which validates everything again. An existing claim ID is refused so files never join someone else's claim. If a later step fails, the message names the claim that was created.
+- `/claims/[id]/report`: printable investigation report (linked as "Report" on the claim page). Disposition, automated recommendation with financials and actions, risk indicators ("not proof of fraud"), every evidence item of the decision version's packet with source, statement, confidence, location and method, the decision history and the audit trail (live mode). "Print or save as PDF" uses the browser, which renders Arabic and other scripts correctly; A4 print CSS hides the site header and buttons, keeps short sections together and lets long tables break between rows. Marked internal: it contains risk indicators and reviewer notes.
 - `/analytics`: operations dashboard from `GET /api/v1/analytics`, optionally scoped with `?claim_id=`. Headline tiles (processed claims, runs and failures, average and p95 processing time, open reviews), bars for automated decisions, routing, risk bands and daily first completions, a table of extraction receipts per modality, and a table of every Gemini attempt by agent or route with retries, failures, open circuits, reported tokens and estimated cost. A null or fully unpriced cost reads "Unknown", never $0. The backend's `X-Trace-ID` is shown so a failure can be reported. Mock mode shows the recorded fixture and has no per-claim view.
 - `/claims/[id]`: investigator workspace with four tabs (`?tab=timeline`, `?tab=decision` or `?tab=graph` opens one directly).
   - **Processing:** live timeline of the processing job. The browser reads `/api/claims/{id}/events`, a same-origin route handler that streams the backend's Server-Sent Events with the server-side credential. Stages are shown with their duration, every extraction receipt with its file, modality, status, attempts and errors, and the progress bar follows the worker. The client parses the stream itself (named events, CRLF, chunk boundaries), reconnects with `Last-Event-ID` after a drop, shows only the latest run after a retry or new evidence, and refreshes the other tabs when a run ends while the page is open. A claim whose evidence is still pending opens on this tab instead of an error. Mock mode shows the recorded Phase 4 run of CLM-SYN-001.
@@ -51,6 +52,7 @@ src/lib/timeline.ts       SSE parser, event merge and timeline summary (unit-tes
 src/lib/chat.ts           Chat language, mode, abstention and clause helpers (unit-tested)
 src/lib/simulator.ts      Scenario building, verification options, amount comparison (unit-tested)
 src/lib/letter.ts         Letter languages, categories, file name and errors (unit-tested)
+src/lib/report.ts         Report evidence rows and audit summaries (unit-tested)
 src/app/api/claims/[id]/events/route.ts  Same-origin SSE proxy that adds the credential
 src/app/intake/actions.ts Server action: create claim, upload files, start processing
 src/lib/api.ts            Server-only data access, mock or live
@@ -61,6 +63,7 @@ src/components/decision/  Decision summary, reviewer form, version history, cove
 src/components/analytics/ Stat tile and single-series bar list
 src/components/intake/    Intake form and browser voice recorder
 src/components/timeline/  Processing timeline
+src/components/report/    Print button
 src/components/ui/        shadcn/ui primitives
 ```
 

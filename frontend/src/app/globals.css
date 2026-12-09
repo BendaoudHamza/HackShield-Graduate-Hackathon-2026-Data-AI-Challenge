@@ -128,3 +128,14 @@
     @apply font-sans;
   }
 }
+/* Claim report: A4 pages with margins, and keep table rows together. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

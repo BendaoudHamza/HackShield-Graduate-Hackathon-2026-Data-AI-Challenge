@@ -16,6 +16,7 @@ import type { ScenarioBody } from "./simulator";
 import type { ProcessingEvent } from "./timeline";
 import type {
   Analytics,
+  AuditEvent,
   ChatLanguage,
   ChatResponse,
   ChatTurn,
@@ -372,4 +373,12 @@ export async function reprocessClaim(claimId: string, expectedVersion: number, f
   form.append("expected_version", String(expectedVersion));
   for (const file of files) form.append("files", file, file.name);
   return send<ReprocessStarted>(claimPath(claimId, "reprocess"), form, false);
+}
+
+// ---- Audit trail (GET /claims/{id}/audit) ----
+
+export async function getAudit(claimId: string): Promise<Fetched<AuditEvent[]>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  if (!BACKEND_URL) return { ok: false, reason: "not_assessed" };
+  return fetchJson<AuditEvent[]>(claimPath(claimId, "audit"));
 }

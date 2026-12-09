@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 
 import { EvidenceCard } from "@/components/evidence/evidence-card";
 import { ConsistencyPanel } from "@/components/evidence/consistency-panel";
@@ -107,6 +107,12 @@ export default async function ClaimPage({
         <h1 className="break-all font-mono text-2xl font-semibold">{claimId}</h1>
         {store && <Badge variant="outline">{store.domain}</Badge>}
         {store && <span className="text-sm text-muted-foreground">{store.evidences.length} evidence items</span>}
+        <Link
+          href={`/claims/${encodeURIComponent(claimId)}/report`}
+          className="ml-auto inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
+        >
+          <FileText className="size-4" aria-hidden /> Report
+        </Link>
       </header>
 
       <Tabs defaultValue={initialTab} className="space-y-4">

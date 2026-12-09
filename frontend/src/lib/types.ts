@@ -291,3 +291,13 @@ export interface CustomerLetter {
   mode: string; // template | gemini
   model: string | null;
 }
+
+// GET /api/v1/claims/{id}/audit: append-only investigation events.
+export interface AuditEvent {
+  id: number;
+  version: number | null;
+  actor: string;
+  at: string;
+  kind: string;
+  detail: { [key: string]: JsonValue };
+}

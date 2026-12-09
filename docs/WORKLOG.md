@@ -296,3 +296,16 @@ Verification:
 
 - 71 frontend unit tests (3 new), TypeScript, ESLint and the production build pass.
 - Headless Chrome against the disposable Phase 6 stack: CLM-SYN-002's letter was a request for documents in English, French and Arabic (right to left). On CLM-UI-INTAKE-1, adding a photo redirected to the Processing tab, which showed run 2 with "new evidence" and a single receipt for the new file; the history became v1 automated, v2 automated. After another reviewer escalated while the page was open, adding a file was refused with the reload message.
+
+## Step 18: Printable claim report (Developer B)
+
+Goal: a complete, shareable record of one claim's investigation, exportable as PDF.
+
+1. **Approach.** `/claims/[id]/report` is a server-rendered page with A4 print CSS, and "Print or save as PDF" opens the browser's print dialog. Server-side PDF libraries do not shape Arabic script reliably; the browser does, and the result matches what the investigator sees.
+2. **Content.** Disposition and reviewer action with justification; the automated recommendation (decision, route, confidence, completeness, amounts, clauses, missing documents, recommended actions); risk score, band and indicators with recommended actions ("not proof of fraud"); every evidence item of the decision version's packet (falling back to the latest snapshot) with source, field, statement, confidence, file and locator, and method; the decision history; and the audit trail from `GET /claims/{id}/audit` in live mode, summarized from printable fields only (no chat text). The header states the generation time, data mode and decision and evidence versions, and marks the report internal.
+3. **Print layout.** The site header and buttons are hidden, short sections are kept on one page, and the evidence and audit tables may break between rows.
+
+Verification:
+
+- 75 frontend unit tests (4 new), TypeScript, ESLint and the production build pass.
+- Chrome `--print-to-pdf` against the disposable Phase 6 stack produced 2–3 page A4 PDFs for CLM-SYN-003 and CLM-UI-INTAKE-1. PyMuPDF confirmed every section and the internal and "not proof of fraud" notices are present and the navigation and print button are absent. A first render left most of page 1 empty because the evidence section could not break; long sections may now break between rows.

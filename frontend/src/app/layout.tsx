@@ -24,7 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={`${sans.variable} ${mono.variable} min-h-screen bg-background font-sans antialiased`}>
-        <header className="border-b">
+        <header className="border-b print:hidden">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
             <Link href="/" className="flex items-center gap-2 font-semibold">
               <ShieldCheck className="size-5 text-primary" aria-hidden />
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </nav>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+        <main className="mx-auto max-w-6xl px-6 py-8 print:max-w-none print:p-0">{children}</main>
       </body>
     </html>
   );
