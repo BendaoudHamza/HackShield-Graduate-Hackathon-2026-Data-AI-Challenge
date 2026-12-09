@@ -1,0 +1,25 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "status": "needs_human_review",
+  "decision": "undetermined",
+  "route": "human_review",
+  "fraud_score": 0.2,
+  "fraud_level": "unknown",
+  "fraud_signals": [
+    "[IMAGE_NO_DAMAGE +0.15] Collision declaree mais aucune image ne montre de dommage.",
+    "[INCOMPLETE +0.00] Aucun devis de reparation n'est joint au dossier. (pas une preuve de fraude)"
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-missing-estimate",
+    "C-03"
+  ],
+  "confidence": 0.5,
+  "needs_human_review": true,
+  "explanation": "Piece manquante ou inutilisable (clause C-03). Une piece absente ne prouve pas une fraude : revue humaine requise.",
+  "what_would_change": [
+    "Fournir la piece concernee (ev-missing-estimate) permettrait une decision automatique si le reste du dossier est coherent."
+  ],
+  "errors": [],
+  "latency_ms": 3.12
+}

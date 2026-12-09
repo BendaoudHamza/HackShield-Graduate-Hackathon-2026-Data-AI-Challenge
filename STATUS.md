@@ -1,19 +1,20 @@
-# STATUS : Team DAIA (mis à jour : mer 9 déc, 15h)
+# STATUS - Team DAIA (maj : mer 9 dec, 17h)
 
 ## Fait
-- Fork + branche BRANCH_Team-DAIA OK
-- Étape 1 : schémas + validation (pytest vert, 4/4)
+- [AI] Etape 1 : schemas Pydantic, extracteurs (form, SVG, devis), coherence, fraude v1, arbitre aveugle, validateur de citations, pipeline, CLI. pytest 13/13, 4 cas OK.
 
 ## En cours
-- [AI] RAG des clauses C-01 à C-05
-- [Data] Générateur de dossiers synthétiques (15/40)
+- [Data] (a remplir par Bilal)
 
-## Bloqué
-- VehiDE : téléchargement Kaggle échoue (erreur 403)
+## Bloque
+- (rien)
 
-## Décisions prises
-- Pas de LLM pour le cœur, règles déterministes
-- Seuils fraude : <0.3 auto, 0.3-0.6 revue, >0.6 revue fraude
+## Decisions prises
+- Coeur 100 % deterministe, sans LLM (LLM optionnel plus tard pour lettre/explication)
+- Seuils fraude : <0.30 low, 0.30-0.60 medium, >=0.60 high -> fraud_review
+- Exclusion (C-02) court-circuite le scoring fraude (aucun paiement en jeu) -> CLM-SYN-004 = low
+- IMAGE_NO_DAMAGE = signal souple (0.15) : une seule vue ne contredit pas un devis manquant
 
 ## Prochaine action
-- [AI] Arbitre aveugle + validateur de citations
+- [AI] Etape 2 : RAG clauses, innovation matrice de contradictions
+- [Data] Fraude v2 + generateur de dossiers + run_eval.py (voir README_DAIA.md)

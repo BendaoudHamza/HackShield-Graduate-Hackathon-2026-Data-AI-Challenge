@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "status": "needs_human_review",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_score": 0.8,
+  "fraud_level": "high",
+  "fraud_signals": [
+    "[DATE_ORDER +0.35] Le devis (2026-11-18) est date avant le sinistre declare (2026-11-25).",
+    "[AMOUNT_MISMATCH +0.40] Montant declare (9800 EUR) different du devis (1850 EUR)."
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-declared-amount",
+    "ev-form-incident-date",
+    "ev-pdf-estimate-amount",
+    "ev-pdf-estimate-date",
+    "C-01",
+    "C-04"
+  ],
+  "confidence": 0.5,
+  "needs_human_review": true,
+  "explanation": "Contradictions materielles entre les pieces (clause C-04). Ce signal n'est pas une preuve de fraude : le dossier est transmis a un gestionnaire.",
+  "what_would_change": [
+    "Une justification des ecarts de date et de montant par l'assure, ou un devis coherent, permettrait de rouvrir le traitement automatique."
+  ],
+  "errors": [],
+  "latency_ms": 7.69
+}
