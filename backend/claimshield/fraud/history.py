@@ -3,6 +3,8 @@ from collections import defaultdict
 
 from sqlalchemy import func, select, tuple_
 from sqlalchemy.orm import Session
+from sqlalchemy.dialects.postgresql import insert
+from extractors.vision import evidence_id as vision_id, DUPLICATE_MAX_DISTANCE, hamming
 
 from ..db import Attachment, HistoryFact, Snapshot
 from ..models import EvidenceStore, Model
@@ -43,6 +45,9 @@ def index_pending(db: Session):
                 add(ev, "incident_date", parsed.isoformat())
         for ev, value in facts(store, {"image_hash", "duplicate_image_match"}, {"image"}):
             # Consume producer fingerprints only. A boolean match or an unverified claim pointer is insufficient.
+            if isinstance(value, dict) and isinstance(value.get("sha256"), str) and re.fullmatch(r"[A-Fa-f0-9]{64}", value["sha256"]):
+                add(ev, "image_hash", "sha256:" + value["sha256"].lower())
+                continue
             hash_value = value.get("hash") if isinstance(value, dict) else value
             if isinstance(hash_value, str) and re.fullmatch(r"[a-fA-F0-9]{16,128}", hash_value):
                 algorithm = (
@@ -68,10 +73,11 @@ def index_pending(db: Session):
                 sha = ev.attributes.get("document_sha256")
                 if isinstance(sha, str) and re.fullmatch(r"[a-fA-F0-9]{64}", sha):
                     add(ev, "estimate_hash", sha.lower())
-        db.add_all(
-            HistoryFact(claim_id=store.claim_id, evidence_id=eid, kind=kind, value=value)
-            for (eid, kind), value in keys.items()
-        )
+        if keys:
+            db.execute(insert(HistoryFact).values([
+                dict(claim_id=store.claim_id, evidence_id=eid, kind=kind, value=value)
+                for (eid, kind), value in keys.items()
+            ]).on_conflict_do_nothing())
         row.history_indexed = True
     db.flush()
 
@@ -94,6 +100,14 @@ def history(db: Session, store, cfg):
         if not isinstance(value, dict):
             continue
         cid, eid, confidence = value.get("claim_id"), value.get("evidence_id"), value.get("similarity")
+        native = "matched_asset_id" in value
+        if native:
+            asset = db.get(Attachment, value["matched_asset_id"]) if isinstance(value["matched_asset_id"], str) else None
+            distance = value.get("hamming_distance")
+            if (asset is None or asset.claim_id != value.get("matched_claim_id") or asset.source_type != "image"
+                    or type(distance) is not int or not 0 <= distance <= DUPLICATE_MAX_DISTANCE):
+                continue
+            cid, eid, confidence = asset.claim_id, vision_id(asset.asset_id, "image_hash"), 1 - distance / 64
         if (
             not isinstance(cid, str)
             or not isinstance(eid, str)
@@ -114,7 +128,21 @@ def history(db: Session, store, cfg):
             (matched,) = earlier.resolve([eid])
         except ValueError:
             continue
-        if matched.source_type == "image" and matched.source_ref:
+        if native:
+            current_asset = ev.attributes.get("asset_id")
+            if not isinstance(current_asset,str):
+                continue
+            hashes = [v for e,v in facts(store,{"image_hash"},{"image"}) if e.evidence_id==vision_id(current_asset,"image_hash")]
+            other = matched.attributes.get("value")
+            if len(hashes)!=1 or not isinstance(hashes[0],dict) or not isinstance(other,dict):
+                continue
+            left,right = hashes[0],other
+            equal = bool(left.get("sha256")) and left["sha256"] == right.get("sha256")
+            pair = [left.get("dhash"),right.get("dhash")]
+            actual = 0 if equal else hamming(*pair) if all(isinstance(x,str) and re.fullmatch(r"[a-fA-F0-9]{16}",x) for x in pair) else None
+            if actual != distance or value.get("exact") is not equal:
+                continue
+        if matched.source_type == "image" and matched.source_ref and (not native or matched.source_ref == asset.filename):
             producer_links.append(
                 Link(
                     claim_id=cid,

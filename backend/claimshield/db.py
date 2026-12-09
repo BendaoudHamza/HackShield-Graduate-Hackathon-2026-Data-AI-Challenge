@@ -100,3 +100,30 @@ class NarrativeVector(Base):
     model: Mapped[str] = mapped_column(primary_key=True)
     embedding = mapped_column(Vector(768), nullable=True)
     attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ImageFingerprint(Base):
+    __tablename__ = "image_fingerprints"
+    asset_id: Mapped[str] = mapped_column(ForeignKey("attachments.asset_id"), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"), index=True)
+    sha256: Mapped[str] = mapped_column(index=True)
+    dhash: Mapped[str | None]
+
+
+class ProcessingJob(Base):
+    __tablename__ = "processing_jobs"
+    job_id: Mapped[str] = mapped_column(primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"), unique=True)
+    status: Mapped[str]
+    manifest: Mapped[list] = mapped_column(JSONB)
+    events: Mapped[list] = mapped_column(JSONB)
+    extraction: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    runs: Mapped[int] = mapped_column(server_default=text("0"))
+
+
+class DecisionRecord(Base):
+    __tablename__ = "decisions"
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"), primary_key=True)
+    job_id: Mapped[str] = mapped_column(ForeignKey("processing_jobs.job_id"), unique=True)
+    evidence_store: Mapped[dict] = mapped_column(JSONB)
+    payload: Mapped[dict] = mapped_column(JSONB)
