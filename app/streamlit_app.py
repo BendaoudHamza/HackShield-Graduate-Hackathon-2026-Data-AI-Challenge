@@ -30,6 +30,10 @@ from vericlaim.orchestrator import DEFAULT_CONTRACT, Pipeline  # noqa: E402
 DATASET = ROOT / "data" / "synthetic-dataset"
 SAMPLE = ROOT / "data" / "sample-claim"
 EVAL = ROOT / "data" / "eval"
+VEHIDE_CLAIMS = ROOT / "data" / "vehide-claims"
+# jeux selectionnables : libelle -> dossier (les vraies photos VehiDE n'existent qu'en local)
+SETS = {"Jeu d'evaluation dev": EVAL / "dev", "Jeu d'evaluation test-v2": EVAL / "test-v2",
+        "Vraies photos VehiDE (dev)": VEHIDE_CLAIMS / "dev"}
 
 # Couleurs lisibles en theme clair et sombre (fonds translucides, texte herite).
 GREEN, AMBER, RED, BLUE, VIOLET, GREY = "#1f9d55", "#d69e2e", "#e53e3e", "#3182ce", "#805ad5", "#718096"
@@ -124,7 +128,7 @@ def load_case(source: str, claim_id: str | None) -> tuple[dict, Path, Path]:
     """Retourne (dossier brut, dossier des pieces, fichier de polices)."""
     if source == "Dossier de demonstration":
         return json.loads((SAMPLE / "claim.json").read_text("utf-8")), SAMPLE, DATASET / "policies.json"
-    folder = DATASET if source == "Cas officiels" else EVAL / source.split(" ")[-1]
+    folder = DATASET if source == "Cas officiels" else SETS[source]
     claims = json.loads((folder / "claims.json").read_text("utf-8"))
     return next(c for c in claims if c["claim_id"] == claim_id), folder, folder / "policies.json"
 
@@ -138,8 +142,8 @@ def expected_for(source: str, claim_id: str | None) -> dict | None:
             if e["claim_id"] == claim_id:
                 return {"decision": e["coverage_decision"], "route": e["route"],
                         "citations": e.get("required_citations", []), "scenario": None}
-    elif source.startswith("Jeu"):
-        folder = EVAL / source.split(" ")[-1]
+    elif source in SETS:
+        folder = SETS[source]
         for e in json.loads((folder / "labels.json").read_text("utf-8")):
             if e["claim_id"] == claim_id:
                 return {"decision": e["expected_decision"], "route": e["expected_route"],
@@ -442,13 +446,13 @@ st.caption("Tri et arbitrage de sinistres automobiles - equipe AIAC24 - donnees 
 
 with st.sidebar:
     st.header("1. Dossier")
-    sources = ["Cas officiels", "Dossier de demonstration", "Jeu d'evaluation dev", "Jeu d'evaluation test-v2",
-               "Charger mon dossier"]
+    sources = (["Cas officiels", "Dossier de demonstration"]
+               + [k for k, v in SETS.items() if (v / "claims.json").exists()] + ["Charger mon dossier"])
     source = st.radio("Source", sources)
     claim_id = None
     uploaded = None
-    if source in ("Cas officiels",) or source.startswith("Jeu"):
-        folder = DATASET if source == "Cas officiels" else EVAL / source.split(" ")[-1]
+    if source == "Cas officiels" or source in SETS:
+        folder = DATASET if source == "Cas officiels" else SETS[source]
         ids = [c["claim_id"] for c in json.loads((folder / "claims.json").read_text("utf-8"))]
         claim_id = st.selectbox("Dossier", ids)
         exp = expected_for(source, claim_id)

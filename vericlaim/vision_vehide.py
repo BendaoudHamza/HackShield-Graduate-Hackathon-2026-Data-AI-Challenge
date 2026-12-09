@@ -5,13 +5,14 @@ Approche adaptee a une machine sans GPU :
   de caracteristiques (fige, 960 dimensions) ;
 - deux classifieurs lineaires (regression logistique) entraines sur les annotations VehiDE :
   (a) zone endommagee / non endommagee, (b) type de dommage (7 classes) ;
-- sur une photo, une grille de 14 zones (image entiere, 2x2, 3x3) est analysee ; la photo est
-  declaree endommagee si au moins une zone depasse le seuil choisi sur le split de reglage.
+- sur une photo, une grille de 14 zones (image entiere, 2x2, 3x3) est analysee ; le score photo
+  agrege les zones (regle "aggregation" du fichier .json) et est compare au seuil choisi sur le
+  split de reglage (v2 : seuil fixe pour <= 15 % de fausses alertes sur tune).
 
 Les tetes de classification sont stockees en .npz (poids numeriques, pas de pickle).
 Une photo seule ne permet pas de savoir de quel cote du vehicule se trouve le dommage :
-`zones` reste vide, donc le controle "zone devis / zone image" n'est pas executable et le
-dossier part en revue humaine (comportement sur, voulu).
+`zones` reste vide : seule une vue declaree par l'assure (prise de vue guidee) permet le
+controle "zone devis / zone image" ; sinon le dossier part en revue humaine.
 
 Dependance optionnelle : torch + torchvision (requirements-vision.txt).
 """

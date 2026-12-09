@@ -1,5 +1,57 @@
 {
   "model": "vehide-mobilenetv3-linear",
+  "version": 2,
+  "heads": "v1-decoupes",
+  "selection_table_tune": [
+    {
+      "heads": "v1-decoupes",
+      "aggregation": "max",
+      "threshold": 0.91,
+      "recall": 0.6351,
+      "fpr": 0.1417,
+      "auc": 0.8415
+    },
+    {
+      "heads": "v1-decoupes",
+      "aggregation": "second",
+      "threshold": 0.813,
+      "recall": 0.619,
+      "fpr": 0.1457,
+      "auc": 0.8331
+    },
+    {
+      "heads": "v1-decoupes",
+      "aggregation": "overlap",
+      "threshold": 0.746,
+      "recall": 0.623,
+      "fpr": 0.1473,
+      "auc": 0.8448
+    },
+    {
+      "heads": "v2-decoupes+grille",
+      "aggregation": "max",
+      "threshold": 0.89,
+      "recall": 0.5805,
+      "fpr": 0.1409,
+      "auc": 0.8024
+    },
+    {
+      "heads": "v2-decoupes+grille",
+      "aggregation": "second",
+      "threshold": 0.808,
+      "recall": 0.5615,
+      "fpr": 0.1449,
+      "auc": 0.7846
+    },
+    {
+      "heads": "v2-decoupes+grille",
+      "aggregation": "overlap",
+      "threshold": 0.744,
+      "recall": 0.5833,
+      "fpr": 0.149,
+      "auc": 0.7984
+    }
+  ],
   "backbone": "torchvision mobilenet_v3_large IMAGENET1K_V2 (fige)",
   "classes_vi": [
     "tray_son",
@@ -19,8 +71,31 @@
     "puncture",
     "broken_glass"
   ],
-  "image_threshold": 0.64,
+  "image_threshold": 0.91,
+  "aggregation": "max",
   "training": {
+    "vehide_split": "train (0Train_via_annos.json) uniquement",
+    "fit_images": 9877,
+    "tune_images": 1744,
+    "shuffle_seed": 0,
+    "target_fpr_tune": 0.15,
+    "selection": "tetes x regle x seuil choisis sur tune : FPR <= 15 %, rappel maximal"
+  },
+  "v2_candidate": {
+    "fit_positive": 68148,
+    "fit_negative": 80661,
+    "grid_cells_clean_max_fraction": 0.02,
+    "grid_cells_damaged_min_fraction": 0.15,
+    "C_damage": 0.003,
+    "damage_auc_tune_crops_and_cells": 0.8927
+  },
+  "tune_metrics": {
+    "type_macro_f1": 0.6789,
+    "image_recall": 0.6351,
+    "image_fpr_clean": 0.1417,
+    "image_auc": 0.8415
+  },
+  "v1_training": {
     "vehide_split": "train (0Train_via_annos.json) uniquement",
     "images_used": 11621,
     "fit_images": 9877,
@@ -31,12 +106,5 @@
     "C_damage": 0.01,
     "C_type": 0.01,
     "feature_extraction_s": 912
-  },
-  "tune_metrics": {
-    "damage_patch_auc": 0.924,
-    "type_macro_f1": 0.6789,
-    "image_precision": 0.733,
-    "image_recall": 0.8994,
-    "image_f1": 0.8077
   }
 }

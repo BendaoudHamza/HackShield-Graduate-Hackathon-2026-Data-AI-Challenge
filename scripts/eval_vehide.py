@@ -55,7 +55,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", type=int, default=0, help="0 = toutes les images de validation")
     ap.add_argument("--threads", type=int, default=8)
+    ap.add_argument("--tag", default="", help="suffixe des fichiers de sortie (ex. v2) pour ne pas ecraser un passage publie")
     args = ap.parse_args()
+    suffix = f"_{args.tag}" if args.tag else ""
 
     annos = json.loads((VEHIDE / "0Val_via_annos.json").read_text("utf-8"))
     names = sorted(annos)
@@ -142,13 +144,14 @@ def main() -> None:
     metrics = {
         "split": "VehiDE validation officielle (0Val_via_annos.json)", "images": len(img_scores),
         "model_files_sha256": {"npz": sha(MODEL.with_suffix(".npz")), "json": sha(MODEL.with_suffix(".json"))},
-        "model_meta": model.meta, "patch_damage": patch, "damage_type": typ, "photo_level": image,
+        "model_meta": {k: v for k, v in model.meta.items() if k != "selection_table_tune"},
+        "aggregation": model.aggregation, "patch_damage": patch, "damage_type": typ, "photo_level": image,
         "photo_multilabel_types": multilabel,
         "latency_ms_per_photo_cpu": {"mean": round(statistics.mean(lat), 1), "p95": round(lat[int(0.95 * (len(lat) - 1))], 1)},
         "total_eval_s": round(time.time() - t0),
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "vehide_val_metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
+    (OUT / f"vehide_val{suffix}_metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
 
     L = ["# Modele de vision VehiDE - evaluation sur la validation officielle", "",
          f"{len(img_scores)} photos de validation VehiDE, jamais utilisees pour l'apprentissage ni le reglage. "
@@ -176,7 +179,7 @@ def main() -> None:
     L += ["", "## Exploitation", "",
           f"Latence CPU par photo : moyenne {metrics['latency_ms_per_photo_cpu']['mean']} ms, "
           f"p95 {metrics['latency_ms_per_photo_cpu']['p95']} ms (lecture + 14 zones + classifieurs, 8 threads, sans GPU)."]
-    (OUT / "vehide_val_report.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (OUT / f"vehide_val{suffix}_report.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print(json.dumps({k: metrics[k] for k in ("patch_damage", "photo_level", "photo_multilabel_types",
                                                "latency_ms_per_photo_cpu")}, indent=1))
     print("type:", {k: typ[k] for k in ("accuracy", "macro_f1", "majority_baseline_accuracy")})

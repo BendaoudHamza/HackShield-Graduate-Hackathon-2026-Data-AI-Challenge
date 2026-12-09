@@ -152,40 +152,53 @@ def main() -> None:
     f1_t = f1_score(Yt, clf_t.predict(sc_t.transform(Pt)), average="macro")
     head_t = LinearHead.from_sklearn(sc_t, clf_t)
 
-    # ---- regle d'agregation + seuil photo sur tune : FPR <= 15 %, rappel maximal
-    S_pos = np.stack([head_d.proba_binary(g.astype(np.float32)) for g in Gt])
-    S_neg = np.stack([head_d.proba_binary(g.astype(np.float32)) for g in GNt])
-    choices = []
-    for rule, fn in AGGREGATIONS.items():
-        sp, sn = fn(S_pos), fn(S_neg)
-        th = float(np.quantile(sn, 1 - TARGET_FPR))
-        th = round(min(0.99, max(0.5, th)) + 0.005, 3)  # arrondi prudent vers le haut
-        rec, fpr = float((sp >= th).mean()), float((sn >= th).mean())
-        auc_img = roc_auc_score(np.r_[np.ones(len(sp)), np.zeros(len(sn))], np.r_[sp, sn])
-        print(f"  regle {rule:12s} : seuil {th:.3f} rappel {rec:.3f} FPR {fpr:.3f} AUC photo {auc_img:.3f}")
-        choices.append((rec, -fpr, rule, th, fpr, auc_img))
-    rec, _, rule, th, fpr, auc_img = max(choices)
-    print(f"retenu sur tune : regle {rule}, seuil {th} (rappel {rec:.3f}, FPR {fpr:.3f})")
-
     # v1 conservee pour la reproductibilite des resultats deja publies
+    V1 = OUT.with_name("vehide_head_v1")
     for ext in (".npz", ".json"):
-        v1 = OUT.with_name("vehide_head_v1").with_suffix(ext)
-        if not v1.exists():
-            shutil.copy(OUT.with_suffix(ext), v1)
+        if not V1.with_suffix(ext).exists():
+            shutil.copy(OUT.with_suffix(ext), V1.with_suffix(ext))
+    zv1 = np.load(V1.with_suffix(".npz"))
+    head_d_v1 = LinearHead(zv1["d_mean"], zv1["d_scale"], zv1["d_coef"], zv1["d_int"])
+    head_t_v1 = LinearHead(zv1["t_mean"], zv1["t_scale"], zv1["t_coef"], zv1["t_int"])
+
+    # ---- tetes candidates x regle d'agregation x seuil, choisis sur tune :
+    #      FPR <= 15 % sur les pseudo-photos saines, rappel maximal (critere fixe avant mesure)
+    candidates = {"v1-decoupes": (head_d_v1, head_t_v1), "v2-decoupes+grille": (head_d, head_t)}
+    choices, table = [], []
+    for cname, (hd, _) in candidates.items():
+        S_pos = np.stack([hd.proba_binary(g.astype(np.float32)) for g in Gt])
+        S_neg = np.stack([hd.proba_binary(g.astype(np.float32)) for g in GNt])
+        for rule, fn in AGGREGATIONS.items():
+            sp, sn = fn(S_pos), fn(S_neg)
+            th = float(np.quantile(sn, 1 - TARGET_FPR))
+            th = round(min(0.99, max(0.5, th)) + 0.005, 3)  # arrondi prudent vers le haut
+            rec, fpr = float((sp >= th).mean()), float((sn >= th).mean())
+            auc_img = roc_auc_score(np.r_[np.ones(len(sp)), np.zeros(len(sn))], np.r_[sp, sn])
+            print(f"  {cname:20s} regle {rule:8s} : seuil {th:.3f} rappel {rec:.3f} FPR {fpr:.3f} AUC photo {auc_img:.3f}")
+            table.append({"heads": cname, "aggregation": rule, "threshold": th, "recall": round(rec, 4),
+                          "fpr": round(fpr, 4), "auc": round(float(auc_img), 4)})
+            if fpr <= TARGET_FPR:
+                choices.append((rec, -fpr, cname, rule, th, fpr, auc_img))
+    rec, _, cname, rule, th, fpr, auc_img = max(choices)
+    head_d, head_t = candidates[cname]
+    print(f"retenu sur tune : tetes {cname}, regle {rule}, seuil {th} (rappel {rec:.3f}, FPR {fpr:.3f})")
+
     meta = {
-        "model": MODEL_NAME, "version": 2,
+        "model": MODEL_NAME, "version": 2, "heads": cname, "selection_table_tune": table,
         "backbone": "torchvision mobilenet_v3_large IMAGENET1K_V2 (fige)",
         "classes_vi": CLASSES_VI, "classes_en": [CLASS_EN[c] for c in CLASSES_VI],
         "image_threshold": th, "aggregation": rule,
         "training": {"vehide_split": "train (0Train_via_annos.json) uniquement", "fit_images": len(fit_names),
-                     "tune_images": len(tune_names), "shuffle_seed": 0,
-                     "fit_positive": int(len(Pf) + len(cpos)), "fit_negative": int(len(Nf) + len(cneg)),
-                     "grid_cells_clean_max_fraction": CLEAN_MAX, "grid_cells_damaged_min_fraction": DAMAGED_MIN,
-                     "C_damage": C_d, "C_type": 0.01, "target_fpr_tune": TARGET_FPR},
-        "tune_metrics": {"damage_auc_crops_and_cells": round(float(auc_d), 4), "type_macro_f1": round(float(f1_t), 4),
-                         "image_recall": round(rec, 4), "image_fpr_clean": round(fpr, 4),
-                         "image_auc": round(float(auc_img), 4)},
+                     "tune_images": len(tune_names), "shuffle_seed": 0, "target_fpr_tune": TARGET_FPR,
+                     "selection": "tetes x regle x seuil choisis sur tune : FPR <= 15 %, rappel maximal"},
+        "v2_candidate": {"fit_positive": int(len(Pf) + len(cpos)), "fit_negative": int(len(Nf) + len(cneg)),
+                         "grid_cells_clean_max_fraction": CLEAN_MAX, "grid_cells_damaged_min_fraction": DAMAGED_MIN,
+                         "C_damage": C_d, "damage_auc_tune_crops_and_cells": round(float(auc_d), 4)},
+        "tune_metrics": {"type_macro_f1": round(float(f1_t), 4), "image_recall": round(rec, 4),
+                         "image_fpr_clean": round(fpr, 4), "image_auc": round(float(auc_img), 4)},
     }
+    if cname.startswith("v1"):
+        meta["v1_training"] = json.loads(V1.with_suffix(".json").read_text("utf-8"))["training"]
     save_heads(OUT, head_d, head_t, meta)
     print(json.dumps(meta["tune_metrics"], indent=1))
 

@@ -1,0 +1,42 @@
+{
+  "model": "vehide-mobilenetv3-linear",
+  "backbone": "torchvision mobilenet_v3_large IMAGENET1K_V2 (fige)",
+  "classes_vi": [
+    "tray_son",
+    "mop_lom",
+    "rach",
+    "mat_bo_phan",
+    "be_den",
+    "thung",
+    "vo_kinh"
+  ],
+  "classes_en": [
+    "scratch",
+    "dent",
+    "tear",
+    "missing_part",
+    "broken_lamp",
+    "puncture",
+    "broken_glass"
+  ],
+  "image_threshold": 0.64,
+  "training": {
+    "vehide_split": "train (0Train_via_annos.json) uniquement",
+    "images_used": 11621,
+    "fit_images": 9877,
+    "tune_images": 1744,
+    "shuffle_seed": 0,
+    "fit_positive_crops": 22940,
+    "fit_negative_crops": 20028,
+    "C_damage": 0.01,
+    "C_type": 0.01,
+    "feature_extraction_s": 912
+  },
+  "tune_metrics": {
+    "damage_patch_auc": 0.924,
+    "type_macro_f1": 0.6789,
+    "image_precision": 0.733,
+    "image_recall": 0.8994,
+    "image_f1": 0.8077
+  }
+}

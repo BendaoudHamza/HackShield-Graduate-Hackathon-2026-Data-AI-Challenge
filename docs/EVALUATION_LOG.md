@@ -185,3 +185,24 @@ Objectifs, fixes avant de mesurer :
    **Jeu test scelle avant toute execution du pipeline dessus** : 203 fichiers, empreinte SHA-256 `58edc00b4ef692381d5ceaec62a2feda89ec5e494fb7c6b5b1d7bb03038269d6` (dev : `f667ce45...`).
 
 Biais declares : la validation officielle VehiDE a deja ete vue une fois (au niveau des metriques agregees, avec le modele v1). Le nouveau modele est choisi sur tune uniquement ; un nouveau passage sur cette validation sera donc presente comme un **second passage**. La vue des photos VehiDE est attribuee par le generateur, puisque VehiDE ne fournit pas le point de vue reel.
+
+### Selection du modele de vision sur tune (critere fixe d'avance : FPR <= 15 %, rappel maximal)
+
+| Tetes | Regle | Seuil | Rappel tune | FPR tune | AUC photo tune |
+| --- | --- | ---: | ---: | ---: | ---: |
+| **v1 (decoupes)** | **max** | **0.91** | **0.635** | **0.142** | **0.842** |
+| v1 (decoupes) | overlap | 0.746 | 0.623 | 0.147 | 0.845 |
+| v2 (decoupes + zones de grille) | max | 0.890 | 0.580 | 0.141 | 0.802 |
+| v2 | overlap | 0.744 | 0.583 | 0.149 | 0.798 |
+
+**Resultat negatif publie** : l'ajout des zones de grille a l'apprentissage (v2) **degrade** la discrimination photo sur tune (AUC 0.80 contre 0.84). Il n'est pas retenu. Le critere retient les poids v1 (inchanges, SHA-256 `5a6c36fd...`) avec un **seuil photo releve de 0.64 a 0.91**. Sur tune, les fausses alertes passent de 46 % a 14 %, et le rappel de 0.90 a 0.64. Une photo endommagee non reconnue part en revue humaine (erreur prudente) ; une photo saine reconnue a tort peut, avec une vue declaree, mener a une acceptation automatique (erreur dangereuse). Le compromis est donc assume.
+
+Diagnostics sur dev (aucune modification du pipeline apres ces mesures) :
+- vraies photos (vehide-dev, 40 dossiers) : avec l'ancien seuil 0.64, 67.5 % et **3 acceptations automatiques dangereuses** (photos sans dommage + vue coherente) ; avec le seuil 0.91, 62.5 %, **0 decision automatique dangereuse**, precision des decisions automatiques 100 %. Les 7 erreurs restantes sont toutes des photos endommagees non reconnues, envoyees en revue humaine ;
+- dev synthetique : 93.8 %, inchange.
+
+## Gel avant les passages uniques de la phase 5
+
+- Empreinte du code (`vericlaim/`, hors evaluation.py) : `5392e21d81433fcf00c25db1a231483e56e7d8aab1da3eca3ed23d39f9aff966`
+- Modele : `models/vehide_head.npz` `5a6c36fd...` (poids v1), `models/vehide_head.json` `f79d2cd6...` (regle max, seuil 0.91)
+- Passages prevus, une seule fois chacun, apres commit et push : `vehide-test` (100 dossiers, jeu scelle `58edc00b...`) ; second passage sur la validation officielle VehiDE (`--tag v2`).
