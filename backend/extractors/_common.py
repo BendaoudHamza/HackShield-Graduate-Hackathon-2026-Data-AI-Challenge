@@ -55,6 +55,16 @@ class Run:
         self.started = time.perf_counter()
         self.evidences: list[Observation] = []
         self.errors: list[str] = []
+        # Deterministic parsers use no model and no tokens. An agent that calls a
+        # model sets `model` and leaves unknown usage and cost as None.
+        self.model: str | None = None
+        self.input_tokens: int | None = 0
+        self.output_tokens: int | None = 0
+        self.estimated_cost_usd: float | None = 0
+
+    def used_model(self, name: str) -> None:
+        self.model = name
+        self.input_tokens = self.output_tokens = self.estimated_cost_usd = None
 
     def error(self, code: str) -> None:
         if code not in self.errors:
@@ -79,10 +89,10 @@ class Run:
             errors=self.errors,
             metrics=AgentMetrics(
                 duration_ms=round((time.perf_counter() - self.started) * 1000, 3),
-                model=None,  # deterministic parsers use no model
-                input_tokens=0,
-                output_tokens=0,
-                estimated_cost_usd=0,
+                model=self.model,
+                input_tokens=self.input_tokens,
+                output_tokens=self.output_tokens,
+                estimated_cost_usd=self.estimated_cost_usd,
             ),
         )
 

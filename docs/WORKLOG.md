@@ -79,8 +79,25 @@ This log records each step: what changed, why, the files, the test results and t
   - The duplicate confidence (1 − distance/64) is a similarity score, not a probability.
 - **Dependency:** `pillow` was added to `backend/requirements.txt`.
 
+## Step 6: Pluggable damage detection with Gemini
+
+- **What:** `backend/extractors/damage.py` adds a `DamageDetector` protocol and `GeminiDamageDetector`. `VisionAgent(loader, index, detector=...)` now emits one `vehicle_damage` evidence per detection: `{damage_detected, damage_type, vehicle_part, severity, bbox, mask_ref}`, with locator `#damage-<n>`.
+- **Why:** coverage (`claimshield/policy/coverage.py`) requires image `vehicle_damage` with a `damage_type` and a `severity` before it can settle a collision claim.
+- **Choices:**
+  - The detector is reached through the shared provider (`structured_workflow`), with no second Gemini client.
+  - Gemini returns 0–1000 `[ymin, xmin, ymax, xmax]` boxes, which are converted to the normalized contract format. Invalid boxes are dropped and reported.
+  - Only usable raster photos are sent: no blurry, dark or low-resolution photos, and no SVGs.
+  - Photos are re-encoded without EXIF or GPS data and downscaled to 1536 px.
+  - A missing key or a network error returns `model_unavailable` while keeping the quality and hash evidence.
+  - "No damage" is a separate negative observation (`damage_detected: false`), never an absence of evidence.
+  - Unknown token usage and cost are `null`, not 0. `Run` gained `used_model()` for that.
+  - The detector reports its own `extraction_method` (`gemini`), so a future YOLO/VehiDE detector plugs in unchanged.
+- **Tests:** 14 new tests with a fake detector and a fake workflow: detections to evidence, negative observation, no vehicle, unavailable and invalid model, rejected boxes, no call on bad photos or SVGs, box conversion and sorting, schema enums, EXIF stripping and downscale. No live Gemini call is made in tests.
+- **Not measured:** no live accuracy figure yet, and no VehiDE evaluation. Precision and recall must come from a labelled split before any claim about detection quality.
+
 ## Open questions for Developer A
 
 1. Wiring: the orchestrator must construct `FormAgent`, `DocumentAgent` and `VisionAgent` with a loader based on `load_attachment`. `backend/Dockerfile` copies only `claimshield/`, so it also needs `COPY extractors ./extractors`.
 2. Persistent `FingerprintIndex` backed by the `image_fingerprints` table.
 3. `GET /api/v1/claims` for the frontend claim list.
+4. **Synthetic demo images:** the public cases attach SVG illustrations. No detector can produce `vehicle_damage` from them, so CLM-SYN-001 cannot be settled automatically by coverage. Options: (a) accept SVG labels as damage evidence through an explicit, documented rule; (b) add real photos (VehiDE) to the demo cases; (c) document the route to review. Option (a) would need agreement, because the SVGs state the location but not the severity.

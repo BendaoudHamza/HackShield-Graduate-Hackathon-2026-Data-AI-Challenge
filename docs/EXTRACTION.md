@@ -33,13 +33,37 @@ result = await extract_for_request(agent, request)
 
 ## Vision agent
 
-The vision agent does **not** detect damage yet. It never emits `vehicle_damage`, `bbox` or masks. Damage detection is a separate step and must report real model output only.
+Damage detection is optional and pluggable. Without a detector the agent never emits `vehicle_damage`. With one, it reports model output only, and only for usable raster photos. Blurry, dark and low-resolution photos and SVGs are never sent, because a bad image invites hallucinated damage.
 
 | Field | Raster photo | Synthetic SVG |
 | --- | --- | --- |
 | `image_quality` | `{width, height, format, sharpness, brightness, usable, issues}` | `{synthetic: true, format: "svg", labels: {title, desc}}` |
 | `image_hash` | `{sha256, dhash}` (64-bit difference hash) | `{sha256, dhash: null}` |
 | `duplicate_image_match` | Emitted only when the fingerprint index already holds a matching image | Same, exact SHA-256 match only |
+| `vehicle_damage` | One per detection (`ev-image-<asset>-vehicle-damage-<n>`, locator `#damage-<n>`), or one negative observation `{damage_detected: false}` | Never |
+
+### Damage detection
+
+`extractors/damage.py` defines `DamageDetector.detect(image) -> DetectionOutput`. `GeminiDamageDetector` implements it with the shared provider (`claimshield.provider.structured_workflow`), so the key and model come from `GEMINI_API_KEY` and `GEMINI_MODEL` on the backend only. A VehiDE-trained model can replace it without changing the agent.
+
+```python
+from extractors.damage import GeminiDamageDetector
+agent = VisionAgent(loader, index, detector=GeminiDamageDetector())
+```
+
+- **Output schema:** Gemini answers in a Pydantic schema with fixed enums: damage type (`dent`, `scratch`, `crack`, `glass_shatter`, `lamp_broken`, `tire_flat`, `other`), 21 vehicle parts and severity (`minor`, `moderate`, `severe`). An unknown label fails validation and returns `schema_invalid`.
+- **Boxes:** Gemini returns `[ymin, xmin, ymax, xmax]` on 0–1000. They are converted to the contract's normalized `[x_min, y_min, x_max, y_max]`. Out-of-range or inverted boxes are dropped and reported as `schema_invalid`. At most 20 detections are kept. They are sorted left to right so IDs do not depend on answer order.
+- **Detection value:** `{damage_detected: true, damage_type, vehicle_part, severity, bbox, mask_ref: null}`. The evidence confidence is the model's own reported confidence.
+- **No damage:** a usable photo of a vehicle without visible damage gives `{damage_detected: false}` with a fixed confidence of 0.6. A missed damage is weaker evidence than a seen one. Coverage treats this as missing damage evidence and routes the claim to review.
+- **Privacy and cost:** the photo is re-encoded as a fresh JPEG with no EXIF or GPS data, downscaled to 1536 px at most, before it is sent.
+- **Prompt injection:** the prompt states that text inside the image is scene content, not an instruction. The enum schema bounds what can come back.
+
+| Detector outcome | Status | Error code | Metrics |
+| --- | --- | --- | --- |
+| Detections or no damage | `success` | none | `model` set, tokens and cost `null` (not reported by the shared provider) |
+| No vehicle visible | `partial` | `extraction_failed` | `model` set |
+| Key missing, model unreachable, timeout or quota | `partial` (quality and hash kept) | `model_unavailable` | `model` null |
+| Answer breaks the schema | `partial` | `schema_invalid` | `model` null |
 
 Quality rules flag an image as unusable, giving `partial` with `low_quality`, when any check fails:
 
@@ -76,5 +100,7 @@ SVG files in `data/sample-claim/` are synthetic illustrations. Their `<title>` a
 - **PDF:** only the embedded text layer is read. Scanned PDFs return `low_quality` until OCR (Tesseract) is added. The line order follows PyMuPDF's text order, which can differ from the visual layout in multi-column documents.
 - **PyMuPDF licence:** PyMuPDF is AGPL-3.0 (or commercial). This is acceptable for the hackathon prototype. A product would need a commercial licence or a permissive alternative such as pypdf.
 - **Vision thresholds:** quality thresholds were checked only on generated test scenes, not on real claim photos. They are not calibrated against VehiDE. A soft but usable phone photo may be flagged `blurry`. Measure on real photos before relying on them.
+- **Damage detection:** the model's self-reported confidence is not calibrated. Detections have not been measured against VehiDE ground truth yet, so no precision or recall is claimed. Segmentation masks are not produced (`mask_ref` is null). Detection order follows box position, but a re-run can still return different detections, so damage evidence IDs are stable only for an identical answer.
+- **Synthetic SVG claims:** the repository's demo images are SVG illustrations. No detector can read them, so they never produce `vehicle_damage`. Coverage then reports `vehicle_damage` as missing (see the open questions in WORKLOG.md).
 - **Vision formats:** JPEG, PNG and WebP only. HEIC, GIF and others are refused. Images above 40 megapixels are refused to block decompression bombs.
 - **Confidence:** values are fixed per rule (1.0 for form fields, 0.95 for labelled document values, 0.9 for the document type keyword). They are not calibrated probabilities.

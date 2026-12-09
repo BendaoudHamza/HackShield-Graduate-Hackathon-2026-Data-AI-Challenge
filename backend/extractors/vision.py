@@ -1,9 +1,10 @@
 """Vision agent: image quality, fingerprints, duplicates and synthetic SVG labels.
 
-Deterministic, no AI model. This agent does NOT detect vehicle damage yet: it
-never emits vehicle_damage, bbox or masks. Damage detection is a separate
-pluggable step (Gemini or a VehiDE-trained model) that must report real
-model output only.
+Quality, fingerprint and SVG checks are deterministic. Damage detection is
+optional and pluggable (extractors.damage.DamageDetector). Without a detector
+the agent never emits vehicle_damage. With one, it reports the model output
+only, and only for usable raster photos. Segmentation masks are not produced
+(mask_ref is null).
 
 Raster images (JPEG, PNG, WebP):
   - image_quality: resolution, sharpness (Laplacian variance), brightness and
@@ -36,10 +37,14 @@ from pydantic import ValidationError
 from claimshield.agents import AgentRequest, AgentResult, Observation
 
 from ._common import AssetLoader, Run, load, slug
+from .damage import DamageDetector, DetectorOutputInvalid, DetectorUnavailable
 
 QUALITY_METHOD = "pillow_metrics"
 HASH_METHOD = "sha256_dhash"
 SVG_METHOD = "svg_metadata"
+# Fixed confidence for "no damage found": a model missing damage is weaker evidence
+# than a model seeing it. Heuristic, not calibrated.
+NO_DAMAGE_CONFIDENCE = 0.6
 
 MIN_SHORT_SIDE_PX = 320
 MIN_SHARPNESS = 60.0  # Laplacian variance on a 1024 px grayscale copy
@@ -172,9 +177,11 @@ def _looks_like_svg(content: bytes) -> bool:
 class VisionAgent:
     agent = "vision"
 
-    def __init__(self, loader: AssetLoader, index: FingerprintIndex | None = None) -> None:
+    def __init__(self, loader: AssetLoader, index: FingerprintIndex | None = None,
+                 detector: DamageDetector | None = None) -> None:
         self._loader = loader
         self._index = index
+        self._detector = detector
 
     async def extract(self, request: AgentRequest) -> AgentResult:
         run = Run("vision")
@@ -186,15 +193,16 @@ class VisionAgent:
         if not content.strip():
             return run.fail("low_quality")
 
-        def emit(field: str, value, claim: str, confidence: float, method: str, locator: str = "") -> None:
+        def emit(field: str, value, claim: str, confidence: float, method: str, locator: str = "",
+                 suffix: str = "", **extra) -> None:
             try:
                 run.evidences.append(Observation(
-                    evidence_id=evidence_id(request.asset_id, field),
+                    evidence_id=evidence_id(request.asset_id, field + suffix),
                     source_type="image",
                     source_ref=request.source_ref + locator,
                     claim=claim,
                     confidence=confidence,
-                    attributes={"field": field, "value": value, "extraction_method": method},
+                    attributes={"field": field, "value": value, "extraction_method": method, **extra},
                 ))
             except ValidationError:
                 run.error("extraction_failed")
@@ -225,6 +233,9 @@ class VisionAgent:
                 metrics = quality_metrics(image)
                 metrics["format"] = image.format.lower()
                 perceptual = dhash(image)
+                # Only usable photos go to the detector: a blurry or dark image
+                # invites hallucinated damage.
+                to_detect = image.copy() if self._detector and metrics["usable"] else None
         except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError, ValueError):
             return run.fail("invalid_input")
 
@@ -239,7 +250,47 @@ class VisionAgent:
         emit("image_hash", {"sha256": sha, "dhash": perceptual},
              "Fingerprint of the image file.", 1.0, HASH_METHOD)
         self._check_duplicates(fp, emit)
+        if to_detect is not None:
+            await self._detect(to_detect, run, emit)
         return run.finish()
+
+    async def _detect(self, image: Image.Image, run: Run, emit) -> None:
+        try:
+            output = await self._detector.detect(image)
+        except DetectorUnavailable:
+            run.error("model_unavailable")
+            return
+        except DetectorOutputInvalid:
+            run.error("schema_invalid")
+            return
+        run.used_model(output.model)
+        if output.rejected:
+            run.error("schema_invalid")  # some boxes were invalid and dropped
+        if not output.vehicle_visible:
+            run.error("extraction_failed")  # no vehicle: nothing to assess
+            return
+        if not output.detections:
+            emit("vehicle_damage", {"damage_detected": False},
+                 f"The damage model ({output.model}) found no visible damage.",
+                 NO_DAMAGE_CONFIDENCE, output.method, model=output.model)
+            return
+        for n, d in enumerate(output.detections, start=1):
+            part = d.vehicle_part.replace("_", " ")
+            emit(
+                "vehicle_damage",
+                {
+                    "damage_detected": True,
+                    "damage_type": d.damage_type,
+                    "vehicle_part": d.vehicle_part,
+                    "severity": d.severity,
+                    "bbox": list(d.bbox),
+                    "mask_ref": None,
+                },
+                f"The damage model ({output.model}) reports a {d.severity} "
+                f"{d.damage_type.replace('_', ' ')} on the {part}.",
+                d.confidence, output.method, locator=f"#damage-{n}", suffix=f"-{n}",
+                model=output.model,
+            )
 
     def _check_duplicates(self, fp: Fingerprint, emit) -> None:
         if self._index is None:
