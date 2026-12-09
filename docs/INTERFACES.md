@@ -31,3 +31,9 @@ OpenAPI is available at /openapi.json and /docs. These endpoints are for local t
 | GET /letter | Decision revision → cited draft letter |
 
 Agree on final DTOs and error envelopes with the UI developer before wiring these planned routes.
+
+## Fixture integration
+
+Load fixtures/extraction-ok.json and fixtures/extraction-low-quality.json with ExtractionResult.model_validate_json. The successful estimate and failed photo belong to the same mock claim. fixtures/evidence-store.json shows how the coordinator can retain the estimate and record the photo quality issue. For CI-free local UI work, use the snapshot directly. The fixture risk score is sample data.
+
+The application profile accepts URL-safe claim IDs (letters, digits, underscore, hyphen), bounded observation text and scalar attributes. Omit optional source_ref on legacy records. New successful extraction results require it. An existing claim_id identifies a single snapshot in this API version. Future run revisions need separate identities.

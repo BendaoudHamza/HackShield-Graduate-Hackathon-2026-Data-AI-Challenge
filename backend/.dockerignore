@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!claimshield/
+!migrations/
+!alembic.ini
+**/__pycache__/

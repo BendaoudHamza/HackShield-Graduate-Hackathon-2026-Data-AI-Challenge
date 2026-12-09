@@ -73,3 +73,7 @@ Une implementation locale est acceptable. Les services suivants sont facultatifs
 ## Licence des donnees
 
 Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+
+## ClaimShield AI team prototype
+
+From the repository root, copy `.env.example` to `.env`, set a local alphanumeric `POSTGRES_PASSWORD` and run `docker compose up --build -d`. Open http://localhost:8000/docs for the evidence API. The synthetic fixture works without model credentials. See [setup and tests](docs/DEVELOPMENT_PLAN.md) and [integration contracts](docs/INTERFACES.md).

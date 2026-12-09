@@ -43,9 +43,9 @@ def test_degraded_extractor_is_claim_scoped():
 
 
 def test_successful_extractor_requires_matching_modality():
-    request = {"claim_id": "CS-MOCK-01", "asset_id": "estimate-01", "source_type": "pdf"}
-    observations = read("fixtures/evidence-store.json")["evidences"][:1]
-    result = ExtractionResult(request=request, status="ok", evidences=observations)
+    payload = read("fixtures/extraction-ok.json")
+    result = ExtractionResult.model_validate(payload)
     assert result.for_request(result.request)[0].attributes["amount_eur"] == 820
+    payload["request"]["source_type"] = "image"
     with pytest.raises(ValidationError, match="modality"):
-        ExtractionResult(request=dict(request, source_type="image"), status="ok", evidences=observations)
+        ExtractionResult.model_validate(payload)

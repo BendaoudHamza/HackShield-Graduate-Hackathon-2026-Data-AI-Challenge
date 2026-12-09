@@ -1,0 +1,20 @@
+{
+  "request": {
+    "claim_id": "CS-MOCK-01",
+    "asset_id": "estimate-01",
+    "source_type": "pdf"
+  },
+  "status": "ok",
+  "evidences": [
+    {
+      "evidence_id": "ev-estimate-total",
+      "source_type": "pdf",
+      "source_ref": "estimate-01#total",
+      "claim": "The repair estimate lists EUR 820.",
+      "confidence": 0.98,
+      "attributes": {
+        "amount_eur": 820
+      }
+    }
+  ]
+}

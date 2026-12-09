@@ -1,0 +1,38 @@
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, Response
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from .db import Snapshot, session
+from .models import EvidenceStore
+
+app = FastAPI(title="ClaimShield AI", version="0.1.0")
+Database = Annotated[Session, Depends(session)]
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/v1/evidence-stores/{claim_id}", response_model_exclude_none=True)
+def get_store(claim_id: str, db: Database) -> EvidenceStore:
+    record = db.get(Snapshot, claim_id)
+    if record is None:
+        raise HTTPException(404, "evidence_store_missing")
+    return EvidenceStore.model_validate(record.payload)
+
+
+@app.post("/v1/evidence-stores", status_code=201, response_model_exclude_none=True,
+          responses={200: {"model": EvidenceStore}, 409: {"description": "Conflicting snapshot"}})
+def create_store(store: EvidenceStore, response: Response, db: Database) -> EvidenceStore:
+    payload = store.model_dump(mode="json", exclude_none=True)
+    statement = insert(Snapshot).values(claim_id=store.claim_id, payload=payload)
+    created = db.scalar(statement.on_conflict_do_nothing().returning(Snapshot.claim_id))
+    if created is None:
+        if get_store(store.claim_id, db) != store:
+            raise HTTPException(409, "evidence_store_conflict")
+        response.status_code = 200
+    db.commit()
+    return store
