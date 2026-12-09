@@ -91,3 +91,12 @@ class FraudAssessment(Base):
     assessed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     report: Mapped[dict] = mapped_column(JSONB)
     graph: Mapped[dict] = mapped_column(JSONB)
+
+
+class NarrativeVector(Base):
+    __tablename__ = "fraud_narrative_vectors"
+    claim_id: Mapped[str] = mapped_column(ForeignKey("evidence_snapshots.claim_id"), primary_key=True)
+    evidence_id: Mapped[str] = mapped_column(primary_key=True)
+    model: Mapped[str] = mapped_column(primary_key=True)
+    embedding = mapped_column(Vector(768), nullable=True)
+    attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
