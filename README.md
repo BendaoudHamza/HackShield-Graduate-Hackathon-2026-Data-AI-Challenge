@@ -1,75 +1,144 @@
-# VeriClaim Hackathon
+# VeriClaim — Multimodal Auto Insurance Claim Triage & Blind Arbitration (`Squad leekan`)
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+VeriClaim is an end-to-end multimodal automobile insurance claim processing, fraud-scoring, and blind-arbitration prototype built for **HackShield Graduate Hackathon 2026 (Phase E2 — Data & AI Challenge)** on branch `BRANCH_leekan`.
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+It processes multimodal automobile claim dossiers (structured **Claim Forms**, real **VehiDE Vehicle Damage Photographs** or synthetic **SVG Diagrams**, **PDF / Text Repair Estimates**, **Policy Contracts**, and optional **Audio Statements**) into an explainable, schema-validated `EvidenceStore`, an auditable **Fraud-Risk Score**, a **100% citation-verified Coverage Decision**, and a **Draft Customer Decision / Settlement Letter**.
 
-## Demarrage rapide
+---
 
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
+## Key Architectural Highlights
 
-## Travail demande aux equipes
+1. **100% Cloud Neural Inference — Zero Local ML Model Weights:**
+   - **Vision Damage Specialist (`qwen/qwen3.8-27b` via Groq Cloud):** Analyzes real vehicle photographs (`.jpg`/`.png`, aligned with **VehiDE**'s 7 damage classes) without installing heavy local PyTorch/YOLO/Transformers weights, alongside deterministic XML parsing for synthetic `.svg` diagrams.
+   - **Document & Hybrid Contract RAG Specialist (`pypdf` + `rank-bm25` + `openai/gpt-oss-20b`):** Extracts structured repair estimate attributes, screens for adversarial prompt-injection attacks, and performs section-aware BM25 lexical retrieval + cloud reranking over contract clauses (`C-01`..`C-05`).
+   - **Blind Arbiter (`openai/gpt-oss-120b`):** Consumes **exclusively** the schema-validated `EvidenceStore` JSON (never raw images or raw files).
+   - **Optional Audio Specialist (`whisper-large-v3-turbo`):** Transcribes claimant voice recordings via Groq Cloud.
+2. **Non-Negotiable Safety & Traceability Invariants:**
+   - **Deterministic Python Orchestrator (`src/vericlaim/orchestrator.py`):** Controls pipeline stages, retries, and explicit error states (`invalid_input`, `low_quality`, `extraction_failed`, `citation_invalid`, `needs_human_review`).
+   - **Strict `EvidenceStore` Schema Gate:** Validated against `contracts/evidence-store.schema.json` (JSON Schema Draft 2020-12).
+   - **Citation & Payout Guard (`src/vericlaim/arbiter/citation_guard.py`):** Rejects any non-existent `evidence_id` or clause citation (`0%` hallucinated citations) and computes deductible subtraction deterministically (`Estimate - Deductible = Net Eligible Payout`).
+   - **Calibrated Fraud vs. Ambiguity Separation:** Distinguishes missing evidence (`C-03` → `human_review`, low fraud score) from active cross-modal contradictions such as pre-dated invoices or severe amount inflation (`C-04` → `fraud_review`, without automatic fraud accusation).
 
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
+---
 
-Le prototype doit au minimum :
-
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
-
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
-
-## Dataset principal recommande
-
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
-
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
-
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
-
-
-
-## Principes non negociables
-
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
-
-## Structure
+## Architecture Diagram
 
 ```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+Incoming Claim Dossier (claim.json + JPG/PNG/SVG + PDF/TXT + Policy + Optional Audio)
+    │
+    ▼
+[Stage 1: Deterministic Intake & Policy Validator] ──(invalid_input)──► Observable Error / Human Review
+    │
+    ├──► Vision Damage Agent (Groq qwen/qwen3.8-27b + SVG Parser) ──┐
+    ├──► Document / PDF Agent (pypdf + gpt-oss-20b + PromptGuard) ──┼──► [Stage 3: Fraud & Consistency Engine]
+    └──► Optional Audio Agent (Groq whisper-large-v3-turbo)       ──┘             │
+                                                                                  ▼
+                                                            [Stage 4: Hybrid BM25 + Cloud Contract RAG]
+                                                                                  │
+                                                                                  ▼
+                                                      [Schema-Validated EvidenceStore (JSON Schema 2020-12)]
+                                                                                  │  (0 raw bytes cross boundary)
+                                                                                  ▼
+                                                            [Stage 5: Blind Arbiter (Groq gpt-oss-120b)]
+                                                                                  │
+                                                                                  ▼
+                                                       [Stage 6: Citation & Payout Guard + Draft Letter]
+                                                 (covered | not_covered | human_review | fraud_review)
 ```
 
-## Services optionnels
+---
 
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
+## Quick Start & Installation
 
-## Licence des donnees
+### 1. Create Virtual Environment & Install Dependencies
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
+```
 
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+### 2. Configure Environment (`.env`)
+Copy `.env.example` to `.env` and set your **Groq API Key** (works 100% free on the Groq Developer Free Tier; never commit `.env`):
+```bash
+cp .env.example .env
+# Edit .env and set GROQ_API_KEY=gsk_...
+```
+
+*(Note: If `GROQ_API_KEY` is omitted, VeriClaim gracefully degrades to deterministic regex/EvidenceStore fallback for synthetic text/SVG claims while reporting `extraction_failed` on cloud-only raster photos.)*
+
+### 3. Optional: Local `VehiDE` Dataset Setup
+Follow [data/vehide/README.md](data/vehide/README.md) to extract the Apache 2.0 **VehiDE** dataset locally under `data/vehide/` (`0Train_via_annos.json`, `0Val_via_annos.json`, `image/image/`, `validation/validation/`). `.gitignore` ensures dataset images are never committed to GitHub. When present locally, VeriClaim automatically unlocks 6 additional held-out real-photo + generated-PDF benchmark claims (`CLM-VEH-001..006`) in both the CLI evaluator and Web Demo UI.
+
+---
+
+## Running VeriClaim
+
+### A. Launch the Interactive Web Demo Dashboard (FastAPI + SPA)
+```bash
+uvicorn vericlaim.api.app:app --host 127.0.0.1 --port 8000
+```
+Open **`http://127.0.0.1:8000`** in your browser to explore:
+1. **Claim Triage & Inspector:** Run `CLM-DEMO-001`, mandatory `CLM-SYN-001..004`, and real-photo `CLM-VEH-001..006` dossiers, inspect visual attachments, click verified citations to highlight `EvidenceStore` items, view fraud gauges, and read generated settlement letters.
+2. **Live Perturbation Simulator:** Inject missing files, pre-dated invoices, corrupted images, or PDF prompt-injection attacks with one click.
+3. **Custom Dossier Upload:** Upload custom photos, PDFs, or text estimates.
+4. **Human & Fraud Review Queue + Benchmark Dashboard:** Record adjuster dispositions and inspect LLMOps latency/cost/accuracy metrics.
+
+### B. Run CLI on a Single Claim or Full Evaluation Suite
+```bash
+# Single claim dossier
+python -m vericlaim.cli run-claim data/sample-claim/claim.json
+
+# Full evaluation (Official Synthetic + Held-Out VehiDE+PDF + Perturbations)
+python -m vericlaim.cli evaluate
+```
+Outputs are written to:
+- `results/example-decision.json` (required decision artifact per `RESULTS_EXPECTATIONS.md`)
+- `results/evaluation-summary.json` (complete metrics, confusion matrix, latency, and cost telemetry)
+
+### C. Run Automated Tests (`pytest`)
+```bash
+pytest -v
+```
+Verifies JSON Schema compliance, `CitationGuard` hallucination rejection, Blind Arbiter execution with raw files physically deleted from disk, all 4 mandatory synthetic cases, perturbation resilience, real `VehiDE` photo triage, and FastAPI endpoints.
+
+### D. Regenerate the 13-Section PDF Submission Report
+```bash
+python scripts/generate_pdf_report.py
+```
+Outputs `docs/VeriClaim_Squad_leekan_Report.pdf`.
+
+---
+
+## Summary of Starter Synthetic Suite Results
+
+| Claim ID | Scenario | Decision | Route | Fraud Score | Net Payout | Cited Clauses |
+| :--- | :--- | :--- | :--- | ---: | ---: | :--- |
+| `CLM-DEMO-001` | French parking collision + 3 SVGs + 1,850 EUR estimate | `covered` | `automatic` | `0.08` | `1550.0 EUR` | `C-01`, `C-05` |
+| `CLM-SYN-001` | Covered collision, complete evidence (300 EUR deductible) | `covered` | `automatic` | `0.08` | `1550.0 EUR` | `C-01`, `C-05` |
+| `CLM-SYN-002` | Claimed 4,200 EUR front impact, missing repair estimate | `undetermined` | `human_review` | `0.20` | `0.0 EUR` | `C-03` |
+| `CLM-SYN-003` | Pre-dated invoice (`2026-11-18` vs `2026-11-25`) & 5.3x inflation | `undetermined` | `fraud_review` | `0.95` | `0.0 EUR` | `C-01`, `C-04` |
+| `CLM-SYN-004` | Mechanical engine failure without collision (`third_party_liability`) | `not_covered` | `automatic` | `0.08` | `0.0 EUR` | `C-02` |
+
+---
+
+## Repository Structure
+
+```text
+src/vericlaim/
+  config.py                 Environment & Groq token pricing configuration
+  orchestrator.py           Deterministic Python pipeline state machine
+  cli.py                    CLI runner for single dossiers and benchmark evaluation
+  models/                   Pydantic v2 contracts & JSON Schema Draft 2020-12 validator
+  llm/groq_client.py        Zero-local-weight Groq Cloud client (text, vision, audio, cache)
+  agents/                   Intake, Cloud Vision (qwen3.8-27b + SVG), PDF/Doc, and Audio agents
+  rag/contract_rag.py       Section-aware BM25 + Cloud Reranker Contract RAG
+  fraud/fraud_engine.py     Explainable cross-modal Fraud & Consistency scorer
+  arbiter/                  Blind Arbiter (gpt-oss-120b), Citation Guard, and Letter Writer
+  evaluation/runner.py      Synthetic + real VehiDE+PDF + perturbation evaluation suite
+  api/                      FastAPI server and single-page Tailwind Web Portal
+tests/test_vericlaim.py     End-to-end pytest verification suite
+scripts/                    13-section Hackathon PDF report generator
+results/                    Generated example-decision.json & evaluation-summary.json
+docs/                       Generated VeriClaim_Squad_leekan_Report.pdf
+```
