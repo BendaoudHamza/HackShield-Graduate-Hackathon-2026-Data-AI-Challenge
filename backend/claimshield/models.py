@@ -1,6 +1,6 @@
 from typing import Annotated, Literal, Protocol, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, model_validator
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1500)]
 Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,128}$")]
@@ -18,12 +18,22 @@ class Evidence(Model):
     source_ref: Text | None = None
     claim: Text
     confidence: Score
-    attributes: dict[str, Text | int | float | bool] = Field(default_factory=dict)
+    attributes: dict[str, JsonValue] = Field(default_factory=dict)
+
+
+class FraudSignal(Model):
+    signal_id: Identifier
+    type: Text
+    severity: Literal["low", "medium", "high"]
+    score_contribution: Score
+    description: Text
+    evidence_ids: Annotated[list[Text], Field(min_length=1)]
 
 
 class Fraud(Model):
     score: Score
     signals: list[Text]
+    signal_details: list[FraudSignal] | None = None
 
 
 class Consistency(Model):
@@ -43,6 +53,13 @@ class EvidenceStore(Model):
     def unique_ids(self) -> Self:
         if len({e.evidence_id for e in self.evidences}) != len(self.evidences):
             raise ValueError("duplicate evidence_id")
+        if self.fraud.signal_details is not None:
+            details = self.fraud.signal_details
+            ids = {signal.signal_id for signal in details}
+            if len(ids) != len(details) or ids != set(self.fraud.signals):
+                raise ValueError("fraud signal identifiers do not match details")
+            for signal in details:
+                self.resolve(signal.evidence_ids)
         return self
 
     def resolve(self, citations: list[str]) -> list[Evidence]:

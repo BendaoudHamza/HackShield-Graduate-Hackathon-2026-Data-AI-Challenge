@@ -1,0 +1,63 @@
+{
+  "claim_id": "CS-PHASE1",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json",
+      "claim": "Incident occurred on 2026-11-17",
+      "confidence": 1.0,
+      "attributes": {
+        "field": "incident_date",
+        "value": "2026-11-17",
+        "extraction_method": "json_parser"
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-001",
+      "source_type": "image",
+      "source_ref": "damage.jpg",
+      "claim": "Dent detected on front left door",
+      "confidence": 0.92,
+      "attributes": {
+        "field": "vehicle_damage",
+        "value": {
+          "damage_type": "dent",
+          "vehicle_part": "front_left_door",
+          "severity": "moderate",
+          "bbox": [
+            0.12,
+            0.25,
+            0.48,
+            0.68
+          ],
+          "mask_ref": null
+        },
+        "extraction_method": "gemini"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-repair-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.pdf#page=1",
+      "claim": "Repair estimate totals 1850 EUR",
+      "confidence": 0.99,
+      "attributes": {
+        "field": "repair_amount_eur",
+        "value": 1850,
+        "page": 1,
+        "source_text": "Total: 1850 EUR",
+        "extraction_method": "pymupdf"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  }
+}
