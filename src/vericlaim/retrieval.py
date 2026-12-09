@@ -35,7 +35,7 @@ def build_query(store: EvidenceStore) -> str:
         parts.append("collision damage covered incident between policy effective dates consistent with declared event")
     if codes & {"DATE_ORDER", "AMOUNT_MISMATCH", "IMAGE_NO_DAMAGE"}:
         parts.append("material contradictions declared date damage description repair estimate fraud review")
-    if codes & {"MISSING_DOCUMENT", "EXTRACTION_PROBLEM"}:
+    if codes & {"MISSING_DOCUMENT", "EXTRACTION_PROBLEM", "IMAGE_NO_DAMAGE"}:
         parts.append("missing evidence description reasonable evidence human review")
     if not excluded and not codes:
         parts.append("accepted claim deductible subtracted eligible repair amount")

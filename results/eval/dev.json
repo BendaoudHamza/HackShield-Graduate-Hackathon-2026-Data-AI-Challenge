@@ -1,0 +1,306 @@
+{
+  "split": "dev",
+  "n_claims": 51,
+  "decision_accuracy_pct": 94.1,
+  "route_accuracy_pct": 88.2,
+  "exact_match_pct": 88.2,
+  "fraud_level_accuracy_pct": 82.4,
+  "human_review_rate_pct": 64.7,
+  "expected_human_review_rate_pct": 70.6,
+  "automatic_decision_precision_pct": 83.3,
+  "wrong_automatic_decisions": 3,
+  "fraud_triage": {
+    "tp": 12,
+    "fp": 3,
+    "fn": 3,
+    "tn": 33,
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1": 0.8
+  },
+  "citations_required_present_pct": 88.2,
+  "citations_valid_pct": 100.0,
+  "status_counts": {
+    "invalid_input": 3,
+    "needs_human_review": 24,
+    "extraction_failed": 3,
+    "low_quality": 3,
+    "ok": 18
+  },
+  "latency_ms": {
+    "mean": 20.22,
+    "p95": 134.06,
+    "max": 184.45
+  },
+  "cost_per_claim_eur": {
+    "manual_baseline": 12.5,
+    "veriClaim_estimate": 3.235,
+    "saving_pct": 74.1,
+    "assumptions": {
+      "manual_min": 25.0,
+      "eur_per_hour": 30.0,
+      "review_min": 10.0,
+      "cpu_eur_per_hour": 0.05
+    }
+  },
+  "route_confusion": {
+    "automatic": {
+      "automatic": 15,
+      "human_review": 0,
+      "fraud_review": 0
+    },
+    "human_review": {
+      "automatic": 0,
+      "human_review": 18,
+      "fraud_review": 3
+    },
+    "fraud_review": {
+      "automatic": 3,
+      "human_review": 0,
+      "fraud_review": 12
+    }
+  },
+  "decision_confusion": {
+    "covered": {
+      "covered": 6,
+      "not_covered": 0,
+      "undetermined": 0
+    },
+    "not_covered": {
+      "covered": 0,
+      "not_covered": 9,
+      "undetermined": 0
+    },
+    "undetermined": {
+      "covered": 3,
+      "not_covered": 0,
+      "undetermined": 33
+    }
+  },
+  "by_scenario_exact_pct": {
+    "missing_file": 100.0,
+    "date_before_incident": 100.0,
+    "unreadable_estimate": 100.0,
+    "raster_photo_only": 100.0,
+    "no_collision_cover": 100.0,
+    "amount_mismatch": 100.0,
+    "no_damage_but_estimate": 100.0,
+    "missing_estimate": 100.0,
+    "mechanical_failure": 100.0,
+    "prompt_injection": 100.0,
+    "inflated_consistent": 0.0,
+    "estimate_year_typo": 0.0,
+    "clean_covered": 100.0,
+    "out_of_period": 100.0,
+    "amount_within_tolerance": 100.0,
+    "both_mismatch": 100.0,
+    "amount_just_over": 100.0
+  },
+  "by_difficulty_exact_pct": {
+    "easy": 100.0,
+    "hard": 60.0
+  },
+  "score_sweep": [
+    {
+      "threshold": 0.05,
+      "precision": 0.312,
+      "recall": 1.0,
+      "f1": 0.476,
+      "flag_rate": 94.1
+    },
+    {
+      "threshold": 0.1,
+      "precision": 0.571,
+      "recall": 0.8,
+      "f1": 0.667,
+      "flag_rate": 41.2
+    },
+    {
+      "threshold": 0.15,
+      "precision": 0.571,
+      "recall": 0.8,
+      "f1": 0.667,
+      "flag_rate": 41.2
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.571,
+      "recall": 0.8,
+      "f1": 0.667,
+      "flag_rate": 41.2
+    },
+    {
+      "threshold": 0.25,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8,
+      "flag_rate": 29.4
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8,
+      "flag_rate": 29.4
+    },
+    {
+      "threshold": 0.35,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8,
+      "flag_rate": 29.4
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8,
+      "flag_rate": 29.4
+    },
+    {
+      "threshold": 0.45,
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.75,
+      "flag_rate": 17.6
+    },
+    {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.333,
+      "flag_rate": 5.9
+    },
+    {
+      "threshold": 0.55,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.333,
+      "flag_rate": 5.9
+    },
+    {
+      "threshold": 0.6,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.333,
+      "flag_rate": 5.9
+    },
+    {
+      "threshold": 0.65,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.333,
+      "flag_rate": 5.9
+    },
+    {
+      "threshold": 0.7,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.333,
+      "flag_rate": 5.9
+    },
+    {
+      "threshold": 0.75,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.333,
+      "flag_rate": 5.9
+    },
+    {
+      "threshold": 0.8,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.333,
+      "flag_rate": 5.9
+    },
+    {
+      "threshold": 0.85,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flag_rate": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flag_rate": 0.0
+    },
+    {
+      "threshold": 0.95,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flag_rate": 0.0
+    }
+  ],
+  "errors": [
+    {
+      "claim_id": "CLM-GEN-045",
+      "scenario": "inflated_consistent",
+      "exp_decision": "undetermined",
+      "decision": "covered",
+      "exp_route": "fraud_review",
+      "route": "automatic",
+      "exp_fraud": "medium",
+      "fraud": "low",
+      "score": 0.05
+    },
+    {
+      "claim_id": "CLM-GEN-043",
+      "scenario": "inflated_consistent",
+      "exp_decision": "undetermined",
+      "decision": "covered",
+      "exp_route": "fraud_review",
+      "route": "automatic",
+      "exp_fraud": "medium",
+      "fraud": "low",
+      "score": 0.05
+    },
+    {
+      "claim_id": "CLM-GEN-049",
+      "scenario": "estimate_year_typo",
+      "exp_decision": "undetermined",
+      "decision": "undetermined",
+      "exp_route": "human_review",
+      "route": "fraud_review",
+      "exp_fraud": "low",
+      "fraud": "medium",
+      "score": 0.4
+    },
+    {
+      "claim_id": "CLM-GEN-051",
+      "scenario": "estimate_year_typo",
+      "exp_decision": "undetermined",
+      "decision": "undetermined",
+      "exp_route": "human_review",
+      "route": "fraud_review",
+      "exp_fraud": "low",
+      "fraud": "medium",
+      "score": 0.4
+    },
+    {
+      "claim_id": "CLM-GEN-050",
+      "scenario": "estimate_year_typo",
+      "exp_decision": "undetermined",
+      "decision": "undetermined",
+      "exp_route": "human_review",
+      "route": "fraud_review",
+      "exp_fraud": "low",
+      "fraud": "medium",
+      "score": 0.4
+    },
+    {
+      "claim_id": "CLM-GEN-044",
+      "scenario": "inflated_consistent",
+      "exp_decision": "undetermined",
+      "decision": "covered",
+      "exp_route": "fraud_review",
+      "route": "automatic",
+      "exp_fraud": "medium",
+      "fraud": "low",
+      "score": 0.05
+    }
+  ]
+}

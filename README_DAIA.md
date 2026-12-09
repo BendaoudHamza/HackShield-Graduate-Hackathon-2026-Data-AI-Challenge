@@ -8,10 +8,19 @@ pip install -r requirements.txt
 ```
 ## Lancer
 ```bash
-python -m pytest -q                      # 37 passed attendus (les 5 tests UI sont ignores si streamlit est absent)
+python -m pytest -q                      # 41 passed attendus (les 5 tests UI sont ignores si streamlit est absent)
 PYTHONPATH=src python -m vericlaim.cli   # traite les 4 cas -> results/
 ```
 (Windows PowerShell : `$env:PYTHONPATH="src"; python -m vericlaim.cli`)
+
+## Evaluation
+```bash
+python eval/run_eval.py --split official   # les 4 cas des organisateurs
+python eval/run_eval.py --split dev        # jeu de reglage (51 dossiers generes)
+python eval/run_eval.py --split test       # jeu de test : a lancer pour les chiffres FINAUX uniquement
+python eval/generate_claims.py --split dev --seed 11 --per-scenario 3   # regenerer (deterministe)
+```
+Sorties : `results/eval/<split>.json|.md|-curves.png`. Regle : on regle sur `dev`, on rapporte sur `test`.
 
 ## Demo (interface)
 ```bash
@@ -34,4 +43,4 @@ Barre laterale : choix du dossier + perturbations (retirer les pieces, changer d
 | `app/streamlit_app.py` | AI | interface de demo |
 | `src/vericlaim/pipeline.py` | AI | orchestrateur deterministe, etats d'erreur (invalid_input, low_quality, extraction_failed, citation_invalid), garde anti-injection de prompt |
 | `src/vericlaim/fraud/` | **Data (Bilal)** | `score_fraud(store) -> FraudResult` (interface figee) |
-| `eval/`, `data/generated/` | **Data (Bilal)** | evaluation, dossiers synthetiques, perturbations |
+| `eval/`, `data/generated/` | **Data (Bilal)** | generateur de dossiers etiquetes (17 scenarios, easy/hard), run_eval.py (metriques, matrice de confusion, cout) |

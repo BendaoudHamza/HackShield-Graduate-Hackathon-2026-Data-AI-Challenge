@@ -1,0 +1,219 @@
+{
+  "split": "official",
+  "n_claims": 4,
+  "decision_accuracy_pct": 100.0,
+  "route_accuracy_pct": 100.0,
+  "exact_match_pct": 100.0,
+  "fraud_level_accuracy_pct": 100.0,
+  "human_review_rate_pct": 50.0,
+  "expected_human_review_rate_pct": 50.0,
+  "automatic_decision_precision_pct": 100.0,
+  "wrong_automatic_decisions": 0,
+  "fraud_triage": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "tn": 3,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "citations_required_present_pct": 100.0,
+  "citations_valid_pct": 100.0,
+  "status_counts": {
+    "ok": 2,
+    "needs_human_review": 2
+  },
+  "latency_ms": {
+    "mean": 5.34,
+    "p95": 11.85,
+    "max": 11.85
+  },
+  "cost_per_claim_eur": {
+    "manual_baseline": 12.5,
+    "veriClaim_estimate": 2.5,
+    "saving_pct": 80.0,
+    "assumptions": {
+      "manual_min": 25.0,
+      "eur_per_hour": 30.0,
+      "review_min": 10.0,
+      "cpu_eur_per_hour": 0.05
+    }
+  },
+  "route_confusion": {
+    "automatic": {
+      "automatic": 2,
+      "human_review": 0,
+      "fraud_review": 0
+    },
+    "human_review": {
+      "automatic": 0,
+      "human_review": 1,
+      "fraud_review": 0
+    },
+    "fraud_review": {
+      "automatic": 0,
+      "human_review": 0,
+      "fraud_review": 1
+    }
+  },
+  "decision_confusion": {
+    "covered": {
+      "covered": 1,
+      "not_covered": 0,
+      "undetermined": 0
+    },
+    "not_covered": {
+      "covered": 0,
+      "not_covered": 1,
+      "undetermined": 0
+    },
+    "undetermined": {
+      "covered": 0,
+      "not_covered": 0,
+      "undetermined": 2
+    }
+  },
+  "by_scenario_exact_pct": {
+    "official": 100.0
+  },
+  "by_difficulty_exact_pct": {
+    "official": 100.0
+  },
+  "score_sweep": [
+    {
+      "threshold": 0.05,
+      "precision": 0.333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "flag_rate": 75.0
+    },
+    {
+      "threshold": 0.1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.667,
+      "flag_rate": 50.0
+    },
+    {
+      "threshold": 0.15,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.667,
+      "flag_rate": 50.0
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.667,
+      "flag_rate": 50.0
+    },
+    {
+      "threshold": 0.25,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.35,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.45,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.55,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.65,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.7,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.75,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "flag_rate": 25.0
+    },
+    {
+      "threshold": 0.85,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flag_rate": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flag_rate": 0.0
+    },
+    {
+      "threshold": 0.95,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flag_rate": 0.0
+    }
+  ],
+  "errors": []
+}

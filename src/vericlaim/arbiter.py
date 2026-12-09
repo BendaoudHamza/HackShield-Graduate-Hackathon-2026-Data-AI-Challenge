@@ -49,7 +49,7 @@ def decide(store: EvidenceStore, clauses: ClauseIndex) -> Decision:
                         explanation="La police ne comporte pas la garantie collision_damage (clause C-01).")
 
     # 2. Contradictions / high fraud risk -> fraud review (never an accusation)
-    if store.fraud.level == "high" or store.consistency.status == "inconsistent":
+    if store.fraud.level in ("high", "medium") or store.consistency.status == "inconsistent":
         ev_ids = sorted({i for d in store.consistency.details for i in d.evidence_ids if i in store.ids()})
         cited = ev_ids + ["C-01", "C-04"]
         return Decision(**base, decision="undetermined", route="fraud_review", citations=cited,
@@ -59,16 +59,20 @@ def decide(store: EvidenceStore, clauses: ClauseIndex) -> Decision:
                         what_would_change=["Une justification des ecarts de date et de montant par l'assure, "
                                            "ou un devis coherent, permettrait de rouvrir le traitement automatique."])
 
-    # 3. Missing / unusable evidence -> human review (C-03)
+    # 3. Missing / unusable / non-probative evidence -> human review (C-03)
     problems = [e for e in store.evidences if e.attributes.get("missing") or e.attributes.get("error")]
-    if problems:
-        cited = [e.evidence_id for e in problems] + ["C-03"]
+    no_damage = [i for d in store.consistency.details if d.code == "IMAGE_NO_DAMAGE" for i in d.evidence_ids]
+    if problems or no_damage:
+        cited = [e.evidence_id for e in problems] + [i for i in no_damage if i in store.ids()] + ["C-03"]
+        asks = [f"Fournir la piece concernee ({e.evidence_id}) permettrait une decision automatique si le reste "
+                "du dossier est coherent." for e in problems]
+        if no_damage:
+            asks.append("Fournir une photo montrant le dommage declare permettrait une decision automatique.")
         return Decision(**base, decision="undetermined", route="human_review", citations=cited,
                         confidence=0.5, needs_human_review=True,
-                        explanation="Piece manquante ou inutilisable (clause C-03). Une piece absente ne prouve pas "
-                                    "une fraude : revue humaine requise.",
-                        what_would_change=[f"Fournir la piece concernee ({e.evidence_id}) permettrait une decision "
-                                           "automatique si le reste du dossier est coherent." for e in problems])
+                        explanation="Piece manquante, inutilisable ou ne montrant pas le dommage declare (clause C-03). "
+                                    "Une piece absente ne prouve pas une fraude : revue humaine requise.",
+                        what_would_change=asks)
 
     # 4. Policy period
     inc = date.fromisoformat(store.attr("ev-form-incident-date", "incident_date"))

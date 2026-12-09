@@ -67,7 +67,7 @@ t1, t2, t3, t4, t5, t6 = st.tabs(["Preuves", "Clauses citees", "Matrice", "Fraud
 with t1:
     st.caption("L'arbitre ne lit que ces preuves, jamais les pieces brutes.")
     st.dataframe([{"id": e.evidence_id, "source": e.source_type, "affirmation": e.claim, "confiance": e.confidence,
-                   "cite": e.evidence_id in decision.citations} for e in store.evidences], use_container_width=True)
+                   "cite": e.evidence_id in decision.citations} for e in store.evidences])
 with t2:
     for h in store.clauses:
         cl = clauses.get(h.clause_id)
