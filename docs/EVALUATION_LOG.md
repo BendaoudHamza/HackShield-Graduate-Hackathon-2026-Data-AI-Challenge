@@ -146,3 +146,26 @@ Empreinte du code apres correctif : `fbb39bdba27ad939308ca407be698a79220ac2510b1
 - Mesures sur tune (reglage, donc optimistes) : AUC zone 0.924, macro-F1 type 0.68, photo F1 0.81 (P 0.73 / R 0.90).
 - Modele gele : `models/vehide_head.npz` (SHA-256 `5a6c36fd47260149...`), commite et pousse au commit `a230689`, **avant** le passage unique sur la validation officielle.
 - Limites connues : negatifs construits a partir de zones saines des memes photos (VehiDE ne contient aucune photo intacte) ; le cote du vehicule n'est pas determinable sur une photo, donc le controle de zone reste non executable et le dossier part en revue humaine.
+
+### Passage unique sur la validation officielle VehiDE (modele gele `a230689`)
+
+2 322 photos evaluees (2 sur 2 324 illisibles). Resultats publies tels quels : [results/vision/vehide_val_report.md](../results/vision/vehide_val_report.md).
+
+| Mesure | tune (reglage) | **validation officielle** |
+| --- | ---: | ---: |
+| Zone endommagee / saine : ROC-AUC | 0.924 | **0.920** |
+| Zone : precision / rappel / F1 (seuil 0.5) | - | **0.863 / 0.830 / 0.846** |
+| Type de dommage (7 classes) : exactitude | - | **0.671** (classe majoritaire : 0.370) |
+| Type de dommage : macro-F1 | 0.679 | **0.673** |
+| Photo : rappel (photos endommagees) | 0.899 | **0.901** |
+| Photo : faux positifs sur zones saines | - | **0.493** |
+| Types presents par photo : F1 micro / macro | - | **0.589 / 0.559** |
+| Latence CPU par photo | - | **96 ms** (p95 115 ms) |
+
+Lecture :
+- les mesures de validation sont tres proches de celles de tune (0.920 contre 0.924 en AUC) : il n'y a **pas de sur-apprentissage** visible ;
+- les classes visuellement distinctes sont bien reconnues (vitre brisee 0.79, phare casse 0.74). Les confusions portent sur rayure, bosse et dechirure, qui se ressemblent ;
+- **point faible principal** : 49 % de faux positifs au niveau photo sur des zones saines. La regle "au moins une des 14 zones depasse le seuil" est sensible, et les negatifs sont des decoupes de fond (pas des vehicules intacts). Dans VeriClaim, ce n'est **jamais** une acceptation automatique : une photo ne donnant pas le cote du vehicule, le dossier part en revue humaine ;
+- perforation multi-etiquettes faible (F1 0.15) : classe rare et petite a l'echelle de la photo.
+
+Effet dans le pipeline (dev, diagnostic) : 93.8 % inchange, 0 decision automatique dangereuse. Les "photos" raster du jeu synthetique sont des dessins et sont jugees sans dommage par le modele, ce qui donne une revue humaine.

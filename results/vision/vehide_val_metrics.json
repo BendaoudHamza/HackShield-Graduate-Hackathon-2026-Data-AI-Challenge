@@ -1,0 +1,169 @@
+{
+  "split": "VehiDE validation officielle (0Val_via_annos.json)",
+  "images": 2322,
+  "model_files_sha256": {
+    "npz": "5a6c36fd472601491c9b37d95f2a24e3d3d6f73f858d7c013855e62636ca2b67",
+    "json": "b67f1d1b71eb47a4774a6427944e3388a2bbb25119122e9e977e8db04ddf9b55"
+  },
+  "model_meta": {
+    "model": "vehide-mobilenetv3-linear",
+    "backbone": "torchvision mobilenet_v3_large IMAGENET1K_V2 (fige)",
+    "classes_vi": [
+      "tray_son",
+      "mop_lom",
+      "rach",
+      "mat_bo_phan",
+      "be_den",
+      "thung",
+      "vo_kinh"
+    ],
+    "classes_en": [
+      "scratch",
+      "dent",
+      "tear",
+      "missing_part",
+      "broken_lamp",
+      "puncture",
+      "broken_glass"
+    ],
+    "image_threshold": 0.64,
+    "training": {
+      "vehide_split": "train (0Train_via_annos.json) uniquement",
+      "images_used": 11621,
+      "fit_images": 9877,
+      "tune_images": 1744,
+      "shuffle_seed": 0,
+      "fit_positive_crops": 22940,
+      "fit_negative_crops": 20028,
+      "C_damage": 0.01,
+      "C_type": 0.01,
+      "feature_extraction_s": 912
+    },
+    "tune_metrics": {
+      "damage_patch_auc": 0.924,
+      "type_macro_f1": 0.6789,
+      "image_precision": 0.733,
+      "image_recall": 0.8994,
+      "image_f1": 0.8077
+    }
+  },
+  "patch_damage": {
+    "n_damaged": 5388,
+    "n_clean": 4702,
+    "roc_auc": 0.9202,
+    "precision@0.5": 0.8632,
+    "recall@0.5": 0.83,
+    "f1@0.5": 0.8462
+  },
+  "damage_type": {
+    "n": 5388,
+    "accuracy": 0.6713,
+    "macro_f1": 0.6731,
+    "per_class_f1": {
+      "scratch": 0.7231,
+      "dent": 0.619,
+      "tear": 0.5406,
+      "missing_part": 0.7209,
+      "broken_lamp": 0.7419,
+      "puncture": 0.5789,
+      "broken_glass": 0.7872
+    },
+    "confusion": [
+      [
+        1290,
+        261,
+        183,
+        30,
+        68,
+        114,
+        48
+      ],
+      [
+        133,
+        611,
+        89,
+        43,
+        19,
+        20,
+        27
+      ],
+      [
+        103,
+        103,
+        456,
+        56,
+        42,
+        90,
+        15
+      ],
+      [
+        8,
+        14,
+        28,
+        341,
+        12,
+        19,
+        17
+      ],
+      [
+        11,
+        14,
+        30,
+        18,
+        355,
+        9,
+        11
+      ],
+      [
+        13,
+        13,
+        28,
+        13,
+        7,
+        231,
+        5
+      ],
+      [
+        16,
+        16,
+        8,
+        6,
+        6,
+        5,
+        333
+      ]
+    ],
+    "majority_baseline_accuracy": 0.3701
+  },
+  "photo_level": {
+    "threshold_from_tune": 0.64,
+    "damaged_photos": 2322,
+    "clean_region_pseudo_photos": 1644,
+    "tp": 2093,
+    "fn": 229,
+    "fp": 810,
+    "tn": 834,
+    "recall": 0.9014,
+    "precision": 0.721,
+    "f1": 0.8011,
+    "false_positive_rate_clean": 0.4927
+  },
+  "photo_multilabel_types": {
+    "micro_f1": 0.589,
+    "macro_f1": 0.559,
+    "per_class_f1": {
+      "scratch": 0.6079,
+      "dent": 0.5589,
+      "tear": 0.5429,
+      "missing_part": 0.6651,
+      "broken_lamp": 0.6191,
+      "puncture": 0.1505,
+      "broken_glass": 0.7685
+    }
+  },
+  "latency_ms_per_photo_cpu": {
+    "mean": 96.0,
+    "p95": 114.8
+  },
+  "total_eval_s": 435
+}

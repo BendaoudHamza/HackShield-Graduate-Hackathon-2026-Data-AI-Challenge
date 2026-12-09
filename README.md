@@ -4,7 +4,7 @@
 
 **En bref**
 - Chaine **100 % locale et deterministe** : aucune cle API, aucun service cloud, cout d'environ 0 EUR par dossier, environ 20-75 ms par dossier.
-- **4 modalites** croisees : formulaire, police, images, devis (TXT et PDF).
+- **4 modalites** croisees : formulaire, police, images (dont un modele de vision entraine sur VehiDE), devis (TXT et PDF).
 - **Arbitre aveugle** : il decide a partir de l'EvidenceStore seul. Chaque affirmation cite ses preuves, et **toute citation inventee est rejetee**.
 - **Revue humaine** des qu'une piece manque, qu'un controle n'a pas pu s'executer ou que des contradictions apparaissent. Un signal de fraude declenche une verification, **jamais une accusation**.
 - **Evaluation honnete** sur des dossiers jamais vus : protocole anti-fuite, code gele et horodate sur GitHub **avant** le test, resultats publies tels quels.
@@ -36,7 +36,7 @@ python -m vericlaim dataset
 python -m vericlaim run data/sample-claim/claim.json -v
 python -m vericlaim run data/synthetic-dataset/claims.json --claim-id CLM-SYN-003
 
-# tests automatises (102 tests)
+# tests automatises (105 tests)
 python -m pytest -q
 
 # evaluation chiffree
@@ -121,15 +121,39 @@ Les regles anti-fuite sont les suivantes : labels fixes par le contrat (le gener
 
 Deux decisions automatiques erronees ont ete trouvees sur test-v2 (un bug de sous-chaine, "panne" dans "panneau"), puis corrigees **apres** le passage. Sur les splits deja vus, il n'en reste plus aucune, mais ce correctif n'a pas ete mesure sur un split scelle (voir le journal).
 
-## 6. Limites connues
+## 6. Modele de vision VehiDE (optionnel)
 
-- **Images** : les illustrations SVG du depot sont lues via leurs metadonnees textuelles, ce qui ne constitue pas de la vision par ordinateur. Les photos raster passent un controle qualite, puis partent en revue humaine faute de modele de vision configure (point d'extension pret pour un modele entraine sur VehiDE).
+Les photos reelles sont analysees par un modele entraine sur **VehiDE** (dataset recommande, Kaggle, Apache 2.0, non commite) : MobileNetV3-Large pre-entraine et fige, plus deux classifieurs lineaires (zone endommagee / saine ; 7 types de dommages). Une photo est analysee en 14 zones. Le modele tourne sur CPU, sans GPU.
+
+```powershell
+pip install -r requirements-vision.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+# donnees : data/vehide/ (voir data/vehide/README.md)
+python scripts/train_vehide.py --images 11621    # entrainement sur le split train (environ 15 min CPU)
+python scripts/eval_vehide.py                    # passage unique sur la validation officielle
+```
+
+Le modele entraine (`models/vehide_head.npz`, 44 Ko) est fourni et se charge automatiquement si torch est installe. `VERICLAIM_VISION=off` le desactive.
+
+| Validation officielle VehiDE (2 322 photos, passage unique, modele gele) | Valeur |
+| --- | ---: |
+| Zone endommagee / saine : ROC-AUC | 0.920 |
+| Zone : precision / rappel / F1 | 0.863 / 0.830 / 0.846 |
+| Type de dommage (7 classes) : exactitude (reference : 0.370) / macro-F1 | 0.671 / 0.673 |
+| Photo endommagee : rappel | 0.901 |
+| Photo : faux positifs sur zones saines | 0.493 (point faible) |
+| Latence CPU par photo | 96 ms |
+
+Rapport complet : [results/vision/vehide_val_report.md](results/vision/vehide_val_report.md). Une photo ne donne pas le cote du vehicule : le controle "zone du devis / zone de la photo" reste non executable et le dossier part en **revue humaine**. Le modele enrichit la preuve (dommage, type, gravite) mais ne declenche jamais seul une acceptation automatique.
+
+## 7. Limites connues
+
+- **Images** : les illustrations SVG du depot sont lues via leurs metadonnees textuelles. Les photos reelles sont analysees par le modele VehiDE, avec un taux eleve de faux positifs au niveau photo (49 % sur zones saines) et sans determination du cote du vehicule.
 - **Extraction par regles** : elle generalise bien aux structures connues (montants, dates), moins aux zones decrites par des mots inconnus ("boot lid", "hayon"). Dans ce cas le systeme renvoie en revue humaine, ce qui est sur mais diminue l'automatisation.
 - **Fraude subtile** : un dossier parfaitement coherent, avec une police tres recente et un montant eleve, reste sous le seuil (score 0.42). Elle est detectee en revue humaine, pas en revue fraude.
 - **Donnees 100 % synthetiques** et **biais d'auteur** : la meme equipe a ecrit le generateur et le systeme. Les taux mesures ne sont pas des taux de production.
 - **Contrat** : 5 clauses en anglais. La recherche TF-IDF n'a pas ete evaluee sur un contrat long et reel.
 
-## 7. Choix techniques
+## 8. Choix techniques
 
 | Besoin | Choix | Pourquoi |
 | --- | --- | --- |
@@ -137,14 +161,15 @@ Deux decisions automatiques erronees ont ete trouvees sur test-v2 (un bug de sou
 | Recherche de clauses | TF-IDF (scikit-learn) | Local, reproductible, score explicable |
 | PDF | pypdf | Leger, sans service externe |
 | Images | Pillow + numpy | Controle qualite (resolution, luminosite, variance du laplacien) |
+| Vision | torchvision MobileNetV3 + regressions logistiques | Entrainable en 15 min sur CPU, poids legers (.npz, sans pickle) |
 | Decision | Regles explicites | Chaque decision est justifiable clause par clause ; pas de LLM qui choisirait les controles (ARCHITECTURE.md) |
 | Demo | CLI + Streamlit | La CLI tourne partout, Streamlit sert la soutenance |
 
-## 8. Donnees et confidentialite
+## 9. Donnees et confidentialite
 
 - `data/synthetic-dataset/` et `data/sample-claim/` : donnees fournies par les organisateurs (synthetiques).
 - `data/eval/` : 240 dossiers synthetiques generes par [scripts/generate_eval_set.py](scripts/generate_eval_set.py) (graines 7, 2026, 4242). Les noms, montants et documents sont fictifs.
-- VehiDE (Kaggle, Apache 2.0) : non telecharge dans ce depot (`data/vehide/` est ignore par Git).
+- VehiDE (Kaggle, Apache 2.0, https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection) : utilise pour entrainer et evaluer le modele de vision ; images et annotations **non commitees** (`data/vehide/` est ignore par Git). Seuls les poids du classifieur (44 Ko) sont fournis.
 - Aucun secret, aucune cle API, aucune donnee personnelle n'est commite.
 
 ---
