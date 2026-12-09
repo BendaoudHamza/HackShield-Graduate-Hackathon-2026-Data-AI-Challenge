@@ -1,13 +1,29 @@
-# VeriClaim pipeline dependencies (CPU-friendly).
-# For GPU training, install the CUDA build of torch FIRST, see docs/install-gpu.md.
-ultralytics
-pydantic>=2
-jsonschema
-pypdf
-rank_bm25
-typer
-matplotlib
-pytest
-pytest-cov
-streamlit
-ruff
+# VeriClaim dependencies, pinned to the versions tested with Python 3.11.9 (Windows 11).
+# Everything runs on CPU: `pip install -r requirements.txt` is all the pipeline, tests and demo need.
+#
+# torch: the PyPI wheel works on CPU everywhere (Windows/macOS PyPI wheels are CPU builds).
+#   On Linux the PyPI wheel bundles CUDA libraries (~2.5 GB); for a smaller CPU-only install, run first:
+#     pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu
+# GPU training only: install the CUDA build of torch FIRST (torch==2.11.0+cu128), see docs/install-gpu.md.
+#   The pins below accept the +cu128 / +cpu builds of the same version.
+torch==2.11.0
+torchvision==0.26.0
+ultralytics==8.4.231
+
+pydantic==2.14.4
+jsonschema==4.26.0
+pypdf==7.3.1
+rank_bm25==0.2.2
+typer==0.29.3
+matplotlib==3.11.2
+streamlit==1.68.0
+
+# Imported directly by the code (also pulled in by the packages above).
+numpy==2.4.6
+pillow==13.0.0
+pandas==3.1.2
+
+# Tests and lint
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.6
