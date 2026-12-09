@@ -2,6 +2,9 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 export const CLAIMS_PATH = "/claims";
 
+// Claim IDs from the kit's synthetic data. Replace with a list from the API once one exists.
+export const CLAIM_IDS = ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004", "CLM-DEMO-001"] as const;
+
 export type SubmitResponse = {
   claim_id: string;
   status: string;

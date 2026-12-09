@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { submitClaim, type SubmitResponse } from "@/lib/api";
+import { CLAIM_IDS, submitClaim, type SubmitResponse } from "@/lib/api";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { X } from "lucide-react";
 
-const FORM_TYPES = "application/pdf,image/*";
+const FORM_TYPES = "application/json,.json";
 const DOC_TYPES = "application/pdf,image/*,text/plain";
 
 function addFiles(current: File[], e: ChangeEvent<HTMLInputElement>): File[] {
@@ -88,18 +89,23 @@ export default function Home() {
         <Card>
           <CardHeader>
             <CardTitle>Claim</CardTitle>
-            <CardDescription>Identifier and claim form (PDF or image).</CardDescription>
+            <CardDescription>Identifier and claim form (JSON).</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="claim-id">Claim ID</Label>
-              <Input
-                id="claim-id"
-                placeholder="CLM-SYN-001"
-                value={claimId}
-                onChange={(e) => setClaimId(e.target.value)}
-                required
-              />
+              <Select value={claimId} onValueChange={(value) => setClaimId(value ?? "")}>
+                <SelectTrigger id="claim-id" className="w-full">
+                  <SelectValue placeholder="Select a claim ID" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CLAIM_IDS.map((id) => (
+                    <SelectItem key={id} value={id}>
+                      {id}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="claim-form">Claim form</Label>
