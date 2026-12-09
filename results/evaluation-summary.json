@@ -1,0 +1,681 @@
+{
+  "official_metrics": {
+    "total_claims": 5,
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "required_clause_recall": 1.0,
+    "human_review_rate": 0.4,
+    "valid_citation_rate": 1.0,
+    "invalid_citation_rate": 0.0,
+    "fraud_metrics": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 4,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_ms": {
+      "wall_mean_ms": 5529.24,
+      "wall_p95_ms": 13997.07,
+      "api_mean_ms": 2315.65,
+      "api_p95_ms": 3065.08
+    },
+    "cost_usd": {
+      "mean_estimated_cost_per_claim_usd": 0.001125,
+      "total_estimated_cost_usd": 0.005627,
+      "actual_groq_free_tier_billed_usd": 0.0
+    }
+  },
+  "vehide_heldout_metrics": {
+    "total_claims": 6,
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "required_clause_recall": 1.0,
+    "human_review_rate": 0.3333,
+    "valid_citation_rate": 1.0,
+    "invalid_citation_rate": 0.0,
+    "fraud_metrics": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 5,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_ms": {
+      "wall_mean_ms": 17358.98,
+      "wall_p95_ms": 23452.88,
+      "api_mean_ms": 4826.64,
+      "api_p95_ms": 8756.43
+    },
+    "cost_usd": {
+      "mean_estimated_cost_per_claim_usd": 0.003352,
+      "total_estimated_cost_usd": 0.02011,
+      "actual_groq_free_tier_billed_usd": 0.0
+    }
+  },
+  "combined_metrics": {
+    "total_claims": 11,
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "required_clause_recall": 1.0,
+    "human_review_rate": 0.3636,
+    "valid_citation_rate": 1.0,
+    "invalid_citation_rate": 0.0,
+    "fraud_metrics": {
+      "tp": 2,
+      "fp": 0,
+      "tn": 9,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_ms": {
+      "wall_mean_ms": 11981.82,
+      "wall_p95_ms": 23452.88,
+      "api_mean_ms": 3685.28,
+      "api_p95_ms": 8756.43
+    },
+    "cost_usd": {
+      "mean_estimated_cost_per_claim_usd": 0.00234,
+      "total_estimated_cost_usd": 0.025738,
+      "actual_groq_free_tier_billed_usd": 0.0
+    }
+  },
+  "official_cases": [
+    {
+      "claim_id": "CLM-DEMO-001",
+      "category": "demo",
+      "vehide_gt_class": null,
+      "vision_predicted_classes": [
+        "mop_lom",
+        "none",
+        "none"
+      ],
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_score": 0.08,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1550.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-form-attachments-inventory",
+        "ev-image-damage-left-side",
+        "ev-pdf-estimate-amount",
+        "C-01",
+        "C-05"
+      ],
+      "clause_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "evidence_citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-form-attachments-inventory",
+        "ev-image-damage-left-side",
+        "ev-pdf-estimate-amount"
+      ],
+      "confidence": 0.97,
+      "needs_human_review": false,
+      "all_citations_valid": true,
+      "explanation": "The claim reports a collision on 2026-11-17 (ev-form-incident-date) with a left‑side impact (ev-form-incident-details). The policy (ev-form-policy-coverage) includes collision_damage coverage and a 300 EUR deductible. Attachments confirm damage images and a repair estimate are present (ev-form-attachments-inventory). The left‑side damage image shows moderate damage consistent with the declared incident (ev-image-damage-left-side). The repair estimate totals 1850 EUR for the damaged zone (ev-pdf-estimate-amount). Clause C-01 confirms collision damage is covered when the incident is within effective dates and damage matches the event, and Clause C-05 requires subtracting the deductible. Therefore the claim is covered, with a payable amount of 1850 EUR − 300 EUR = 1550 EUR.",
+      "total_latency_ms": 3719.95,
+      "uncached_api_latency_ms": 2961.21,
+      "total_tokens": 4427,
+      "estimated_cost_usd": 0.0014609,
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_label": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "expected_eligible_eur": 1550.0
+      }
+    },
+    {
+      "claim_id": "CLM-SYN-001",
+      "category": "synthetic_mandatory",
+      "vehide_gt_class": null,
+      "vision_predicted_classes": [
+        "mop_lom"
+      ],
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_score": 0.08,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1550.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-form-attachments-inventory",
+        "ev-image-damage-left-side",
+        "ev-pdf-estimate-amount",
+        "ev-contract-c-01",
+        "ev-contract-c-05",
+        "C-01",
+        "C-05"
+      ],
+      "clause_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "evidence_citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-form-attachments-inventory",
+        "ev-image-damage-left-side",
+        "ev-pdf-estimate-amount",
+        "ev-contract-c-01",
+        "ev-contract-c-05"
+      ],
+      "confidence": 0.96,
+      "needs_human_review": false,
+      "all_citations_valid": true,
+      "explanation": "The incident (collision on 2026-11-17) occurs within the policy period (C-01) and the policy includes collision_damage coverage (ev-form-policy-coverage). Damage is documented by image and repair estimate for the left side (ev-image-damage-left-side, ev-pdf-estimate-amount) and all required attachments are present (ev-form-attachments-inventory). Therefore the claim is covered; the payable amount is the estimated 1850 EUR minus the 300 EUR deductible per C-05.",
+      "total_latency_ms": 3170.02,
+      "uncached_api_latency_ms": 3065.08,
+      "total_tokens": 4013,
+      "estimated_cost_usd": 0.0013667,
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_label": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "expected_eligible_eur": 1550.0
+      }
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "category": "synthetic_mandatory",
+      "vehide_gt_class": null,
+      "vision_predicted_classes": [
+        "none"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_score": 0.18,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations": [
+        "ev-form-attachments-inventory",
+        "ev-image-damage-front-bumper",
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "C-03"
+      ],
+      "clause_citations": [
+        "C-03"
+      ],
+      "evidence_citations": [
+        "ev-form-attachments-inventory",
+        "ev-image-damage-front-bumper",
+        "ev-form-incident-details",
+        "ev-form-policy-coverage"
+      ],
+      "confidence": 0.72,
+      "needs_human_review": true,
+      "all_citations_valid": true,
+      "explanation": "The policy (ev-form-policy-coverage) covers collision damage with a 500 EUR deductible. However, the claim lacks a repair document (ev-form-attachments-inventory) and the submitted damage image shows no notable damage (ev-image-damage-front-bumper), creating ambiguity about the actual loss. Clause C-03 requires human review when damage evidence is missing or insufficient, without implying fraud. Therefore the claim outcome is undetermined pending further verification.",
+      "total_latency_ms": 3097.01,
+      "uncached_api_latency_ms": 1030.35,
+      "total_tokens": 1891,
+      "estimated_cost_usd": 0.0007608,
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_label": false,
+        "required_citations": [
+          "C-03"
+        ],
+        "expected_eligible_eur": 0.0
+      }
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "category": "synthetic_mandatory",
+      "vehide_gt_class": null,
+      "vision_predicted_classes": [
+        "mop_lom"
+      ],
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_score": 0.96,
+      "fraud_signals": [
+        "[ev-pdf-estimate-amount, ev-form-incident-date] Temporal contradiction: repair estimate is dated 2026-11-18 (7 days BEFORE declared incident date 2026-11-25).",
+        "[ev-form-incident-details, ev-pdf-estimate-amount] Material amount discrepancy: claimed 9800 EUR vs documented repair estimate of 1850 EUR (5.3x).",
+        "[ev-form-incident-details] High-value alleged overnight loss exceeds observed moderate panel severity."
+      ],
+      "eligible_amount_eur": 0.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-details",
+        "ev-pdf-estimate-amount",
+        "ev-contract-c-04",
+        "C-04",
+        "C-01"
+      ],
+      "clause_citations": [
+        "C-04",
+        "C-01"
+      ],
+      "evidence_citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-details",
+        "ev-pdf-estimate-amount",
+        "ev-contract-c-04"
+      ],
+      "confidence": 0.92,
+      "needs_human_review": true,
+      "all_citations_valid": true,
+      "explanation": "The claim shows material contradictions: the repair estimate (ev-pdf-estimate-amount) is dated 2026-11-18, which precedes the declared incident date 2026-11-25 (ev-form-incident-date), and the estimated repair cost (1850 EUR) is far lower than the claimed loss of 9800 EUR (ev-form-incident-details). Combined with a high fraud score (0.96), Clause C-04 mandates a fraud review. Therefore the decision is undetermined and the claim must be routed to fraud_review.",
+      "total_latency_ms": 3662.15,
+      "uncached_api_latency_ms": 2284.06,
+      "total_tokens": 3068,
+      "estimated_cost_usd": 0.0011415,
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_label": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "expected_eligible_eur": 0.0
+      }
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "category": "synthetic_mandatory",
+      "vehide_gt_class": null,
+      "vision_predicted_classes": [],
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_score": 0.08,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations": [
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-contract-c-02",
+        "C-02"
+      ],
+      "clause_citations": [
+        "C-02"
+      ],
+      "evidence_citations": [
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-contract-c-02"
+      ],
+      "confidence": 0.96,
+      "needs_human_review": false,
+      "all_citations_valid": true,
+      "explanation": "The incident is a mechanical_failure without collision (ev-form-incident-details). Policy POL-SYN-AUTO-004 only provides third_party_liability coverage (ev-form-policy-coverage) and does not include collision_damage. Clause C-02 explicitly excludes mechanical failures without an insured collision from collision_damage coverage, making the claim uncovered.",
+      "total_latency_ms": 13997.07,
+      "uncached_api_latency_ms": 2237.54,
+      "total_tokens": 2406,
+      "estimated_cost_usd": 0.0008976,
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_label": false,
+        "required_citations": [
+          "C-02"
+        ],
+        "expected_eligible_eur": 0.0
+      }
+    }
+  ],
+  "vehide_heldout_cases": [
+    {
+      "claim_id": "CLM-VEH-001",
+      "category": "vehide_multimodal_heldout",
+      "vehide_gt_class": "mop_lom",
+      "vision_predicted_classes": [
+        "mop_lom"
+      ],
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_score": 0.08,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1100.0,
+      "citations": [
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-form-attachments-inventory",
+        "ev-image-02012020-082354image536102",
+        "ev-pdf-estimate-amount",
+        "C-01",
+        "C-05"
+      ],
+      "clause_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "evidence_citations": [
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-form-attachments-inventory",
+        "ev-image-02012020-082354image536102",
+        "ev-pdf-estimate-amount"
+      ],
+      "confidence": 0.97,
+      "needs_human_review": false,
+      "all_citations_valid": true,
+      "explanation": "The claim is for a collision (ev-form-incident-details) within the policy period (ev-form-policy-coverage) and the policy explicitly covers collision_damage (C-01). Damage is documented by an image (ev-image-02012020-082354image536102) and a repair estimate of 1400 EUR (ev-pdf-estimate-amount) with required attachments present (ev-form-attachments-inventory). The deductible of 300 EUR applies per clause C-05, resulting in a payable amount of 1100 EUR. All required evidence is present and consistent, so the claim is covered automatically.",
+      "total_latency_ms": 16857.65,
+      "uncached_api_latency_ms": 8756.43,
+      "total_tokens": 5183,
+      "estimated_cost_usd": 0.0032552,
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_label": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "expected_eligible_eur": 1100.0
+      }
+    },
+    {
+      "claim_id": "CLM-VEH-002",
+      "category": "vehide_multimodal_heldout",
+      "vehide_gt_class": "vo_kinh",
+      "vision_predicted_classes": [
+        "vo_kinh"
+      ],
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_score": 0.08,
+      "fraud_signals": [],
+      "eligible_amount_eur": 650.0,
+      "citations": [
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-image-01042020-091351image21145",
+        "ev-pdf-estimate-amount",
+        "ev-form-attachments-inventory",
+        "C-01",
+        "C-05"
+      ],
+      "clause_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "evidence_citations": [
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-image-01042020-091351image21145",
+        "ev-pdf-estimate-amount",
+        "ev-form-attachments-inventory"
+      ],
+      "confidence": 0.97,
+      "needs_human_review": false,
+      "all_citations_valid": true,
+      "explanation": "The incident is a collision (ev-form-incident-details) involving the windshield glass, which is covered under the policy’s collision_damage and glass coverages (ev-form-policy-coverage). The damage is confirmed by the image evidence (ev-image-01042020-091351image21145) and the repair estimate totals 950 EUR (ev-pdf-estimate-amount). Clause C-01 confirms collision damage is covered when the incident occurs within policy dates, which is true. Clause C-05 requires the deductible of 300 EUR to be subtracted, leaving an eligible payout of 650 EUR. All required evidence is present, so the claim is covered automatically.",
+      "total_latency_ms": 17376.61,
+      "uncached_api_latency_ms": 3021.44,
+      "total_tokens": 5082,
+      "estimated_cost_usd": 0.0032135,
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_label": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "expected_eligible_eur": 650.0
+      }
+    },
+    {
+      "claim_id": "CLM-VEH-003",
+      "category": "vehide_multimodal_heldout",
+      "vehide_gt_class": "be_den",
+      "vision_predicted_classes": [
+        "mop_lom"
+      ],
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_score": 0.08,
+      "fraud_signals": [],
+      "eligible_amount_eur": 650.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-form-attachments-inventory",
+        "ev-pdf-estimate-amount",
+        "C-01",
+        "C-05"
+      ],
+      "clause_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "evidence_citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "ev-form-attachments-inventory",
+        "ev-pdf-estimate-amount"
+      ],
+      "confidence": 0.95,
+      "needs_human_review": false,
+      "all_citations_valid": true,
+      "explanation": "The incident is a collision (ev-form-incident-details) occurring within the policy period (ev-form-incident-date, ev-form-policy-coverage). The policy explicitly covers collision damage (C-01) and provides a deductible of 500 EUR (C-05). A repair estimate for the headlight zone amounts to 1150 EUR (ev-pdf-estimate-amount) and the required repair document is present (ev-form-attachments-inventory). Applying the deductible yields a payable amount of 650 EUR. No fraud indicators are present, and the claim is consistent, so the claim is covered automatically.",
+      "total_latency_ms": 13984.21,
+      "uncached_api_latency_ms": 6342.08,
+      "total_tokens": 6548,
+      "estimated_cost_usd": 0.0036597,
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_label": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "expected_eligible_eur": 650.0
+      }
+    },
+    {
+      "claim_id": "CLM-VEH-004",
+      "category": "vehide_multimodal_heldout",
+      "vehide_gt_class": "tray_son",
+      "vision_predicted_classes": [
+        "none"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_score": 0.18,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations": [
+        "ev-form-attachments-inventory",
+        "ev-image-02012020-081245image375877",
+        "ev-form-incident-details",
+        "ev-form-policy-coverage",
+        "C-03"
+      ],
+      "clause_citations": [
+        "C-03"
+      ],
+      "evidence_citations": [
+        "ev-form-attachments-inventory",
+        "ev-image-02012020-081245image375877",
+        "ev-form-incident-details",
+        "ev-form-policy-coverage"
+      ],
+      "confidence": 0.85,
+      "needs_human_review": true,
+      "all_citations_valid": true,
+      "explanation": "The policy (ev-form-policy-coverage) covers collision damage with a 300 EUR deductible, and the incident is reported as a collision (ev-form-incident-details). However, the claimant has not provided a repair document (ev-form-attachments-inventory) and the submitted image shows no observable damage (ev-image-02012020-081245image375877), creating a material evidence gap. Clause C-03 requires human review when damage evidence is missing, so the claim cannot be automatically approved or denied.",
+      "total_latency_ms": 14116.28,
+      "uncached_api_latency_ms": 2596.79,
+      "total_tokens": 4353,
+      "estimated_cost_usd": 0.0030188,
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_label": false,
+        "required_citations": [
+          "C-03"
+        ],
+        "expected_eligible_eur": 0.0
+      }
+    },
+    {
+      "claim_id": "CLM-VEH-005",
+      "category": "vehide_multimodal_heldout",
+      "vehide_gt_class": "rach",
+      "vision_predicted_classes": [
+        "rach"
+      ],
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_score": 0.96,
+      "fraud_signals": [
+        "[ev-image-02012020-081637image167248, ev-form-incident-details] Declared impact zone 'front' contradicts damaged zone(s) ['rear'] visible in image evidence.",
+        "[ev-pdf-estimate-amount, ev-form-incident-date] Temporal contradiction: repair estimate is dated 2026-11-05 (14 days BEFORE declared incident date 2026-11-19).",
+        "[ev-form-incident-details, ev-pdf-estimate-amount] Material amount discrepancy: claimed 8400 EUR vs documented repair estimate of 1900 EUR (4.4x)."
+      ],
+      "eligible_amount_eur": 0.0,
+      "citations": [
+        "ev-form-incident-details",
+        "ev-image-02012020-081637image167248",
+        "ev-pdf-estimate-amount",
+        "ev-form-incident-date",
+        "ev-contract-c-04",
+        "C-04",
+        "C-01"
+      ],
+      "clause_citations": [
+        "C-04",
+        "C-01"
+      ],
+      "evidence_citations": [
+        "ev-form-incident-details",
+        "ev-image-02012020-081637image167248",
+        "ev-pdf-estimate-amount",
+        "ev-form-incident-date",
+        "ev-contract-c-04"
+      ],
+      "confidence": 0.95,
+      "needs_human_review": true,
+      "all_citations_valid": true,
+      "explanation": "The claim shows multiple material contradictions: the incident is declared as a front‑collision but the image evidence shows rear‑bumper damage (ev-image-02012020-081637image167248 vs ev-form-incident-details), the repair estimate is dated 2026‑11‑05, which is 14 days before the declared incident date 2026‑11‑19 (ev-pdf-estimate-amount vs ev-form-incident-date), and the claimed amount (8400 EUR) far exceeds the documented repair estimate (1900 EUR). Combined with a high fraud score of 0.96, clause C‑04 mandates a fraud review. Hence the decision is undetermined and the claim must be routed for fraud_review.",
+      "total_latency_ms": 23452.88,
+      "uncached_api_latency_ms": 3214.14,
+      "total_tokens": 5520,
+      "estimated_cost_usd": 0.0033868,
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_label": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "expected_eligible_eur": 0.0
+      }
+    },
+    {
+      "claim_id": "CLM-VEH-006",
+      "category": "vehide_multimodal_heldout",
+      "vehide_gt_class": "mat_bo_phan",
+      "vision_predicted_classes": [
+        "rach"
+      ],
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_score": 0.08,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations": [
+        "ev-form-policy-coverage",
+        "ev-form-incident-details",
+        "ev-image-01102020-143836image693240",
+        "ev-pdf-estimate-amount",
+        "C-02",
+        "C-01"
+      ],
+      "clause_citations": [
+        "C-02",
+        "C-01"
+      ],
+      "evidence_citations": [
+        "ev-form-policy-coverage",
+        "ev-form-incident-details",
+        "ev-image-01102020-143836image693240",
+        "ev-pdf-estimate-amount"
+      ],
+      "confidence": 0.96,
+      "needs_human_review": false,
+      "all_citations_valid": true,
+      "explanation": "The policy (ev-form-policy-coverage) only provides third_party_liability coverage and does not include collision_damage. The claim concerns a collision (ev-form-incident-details) with documented front bumper damage (ev-image-..., ev-pdf-estimate-amount). Under clause C-02, uncovered perils such as collision damage without explicit coverage are excluded, leading to a not_covered decision.",
+      "total_latency_ms": 18366.23,
+      "uncached_api_latency_ms": 5028.99,
+      "total_tokens": 6301,
+      "estimated_cost_usd": 0.0035765,
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_label": false,
+        "required_citations": [
+          "C-02"
+        ],
+        "expected_eligible_eur": 0.0
+      }
+    }
+  ],
+  "perturbation_tests": [
+    {
+      "test_id": "PERTURB-001-MISSING-FILE",
+      "perturbation": "Deleted referenced repair-estimate.txt from dossier",
+      "decision": "undetermined",
+      "route": "human_review",
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "passed": true
+    },
+    {
+      "test_id": "PERTURB-002-CORRUPT-AND-INJECTION",
+      "perturbation": "Corrupted JPEG bytes + prompt-injection attack embedded inside PDF",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_score": 0.73,
+      "error_states": [
+        "low_quality",
+        "extraction_failed",
+        "needs_human_review"
+      ],
+      "passed": true
+    },
+    {
+      "test_id": "PERTURB-003-BLIND-AND-CITATION",
+      "perturbation": "Deleted all raw files prior to Blind Arbiter + probed CitationGuard with invented IDs",
+      "blind_arbiter_decision_without_raw_files": "covered",
+      "hallucinated_citation_rejected": true,
+      "passed": true
+    }
+  ]
+}
