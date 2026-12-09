@@ -100,3 +100,25 @@ Non modifie volontairement : le seuil et les poids de fraude ; les photos raster
 
 Empreinte SHA-256 du code gele : `68fdae8cdb76b511ae39dd4d0b747d6f2a305efc24e0a090d864222474f03902`
 Ce code est commite et pousse **avant** le passage unique sur test-v2.
+
+## Passage TEST-V2 unique (code gele `68fdae8c...`, commite et pousse AVANT le passage : commit `5f7d509`)
+
+`decision 85.4 % | route 78.1 % | conjointe 77.1 % [67.7 ; 84.4] | revue humaine 59.4 % (attendu 46.9 %) | precision des decisions automatiques 94.9 % (37/39) [83.1 ; 98.6] | auto dangereuses 2 | fraude P 1.00 (18/18) [82.4 ; 100] / R 0.72 (18/25) [52.4 ; 85.7] | ROC-AUC 0.895 | citations valides 100 % | p95 74 ms`
+
+Progression mesuree sur des dossiers jamais vus : test v1 53.1 % -> test-v2 77.1 % (exactitude conjointe).
+
+### Causes des erreurs (analyse apres coup, code non modifie)
+
+| Cause | Dossiers | Effet |
+| --- | --- | --- |
+| **Bug sous-chaine** : "panne" detecte dans "**panne**au lateral" | V2-001, V2-079 | Collisions refusees automatiquement (C-02) : **2 decisions automatiques dangereuses** |
+| Zones non reconnues : "hayon", "boot lid", "nose of the car", "calandre" | 16 | Controle de zone non execute, donc revue humaine (comportement sur, voulu par la correction de securite) |
+| Photos raster sans modele de vision | 5 | Revue humaine (prevu) |
+| Fraude subtile : score 0.42 < 0.5 | 3 | Revue humaine simple au lieu de revue fraude |
+
+### Lecture
+
+- **La correction de securite fonctionne** : les 5 fraudes par incoherence de zone dont la zone n'a pas ete extraite partent en revue humaine. Elles etaient acceptees automatiquement avec l'ancien code.
+- **L'extraction structurelle generalise** : montant 100 %, date 100 % (PDF compris), image SVG 100 % sur un vocabulaire entierement nouveau.
+- **Nouveau defaut revele** : la recherche de mots-cles par sous-chaine reste dangereuse pour les mots de plus de 4 lettres ("panne" dans "panneau"). Correctif : recherche en debut de mot pour tous les mots-cles d'incident.
+- Le balayage montre qu'un seuil de fraude de 0.3 donnerait un meilleur F1 (0.89). Ce n'est **pas** applique : le seuil a ete fixe avant le test, et le choisir sur test-v2 serait du sur-ajustement. Il pourra etre reevalue sur dev puis sur un nouveau split.
