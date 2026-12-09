@@ -1,0 +1,24 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-policy-period",
+    "ev-pdf-estimate-amount",
+    "ev-policy-deductible",
+    "ev-image-damage-left-side",
+    "C-01",
+    "C-05",
+    "ev-form-incident-type",
+    "ev-policy-coverage",
+    "ev-form-amount-declared"
+  ],
+  "confidence": 0.85,
+  "needs_human_review": false,
+  "explanation": "Le sinistre déclaré le 2026-11-17 est une collision, couvert par la police POL-SYN-AUTO-001 qui inclut la garantie collision_damage. Le montant déclaré de 1850 EUR correspond au devis de réparation. La franchise de 300 EUR est appliquée, ce qui donne un montant éligible de 1550 EUR. Conformément à la clause C-01 la garantie s’applique, et à la clause C-05 la franchise est déduite.",
+  "error_state": null
+}

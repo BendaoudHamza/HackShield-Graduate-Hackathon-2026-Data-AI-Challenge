@@ -1,0 +1,19 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "decision": "not_covered",
+  "route": "automatic",
+  "fraud_score": 0.25,
+  "fraud_signals": [
+    "Devis date du 2026-11-18, avant le sinistre declare le 2026-11-28."
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-type",
+    "ev-policy-coverage",
+    "C-02"
+  ],
+  "confidence": 0.75,
+  "needs_human_review": false,
+  "explanation": "Le sinistre déclaré est de type mechanical_failure, qui est exclu par la clause C-02 du contrat, d'où la décision de non‑couverture (not_covered).",
+  "error_state": null
+}

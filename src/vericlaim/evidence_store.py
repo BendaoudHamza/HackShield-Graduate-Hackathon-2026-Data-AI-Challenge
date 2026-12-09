@@ -57,7 +57,7 @@ def validate_citations(cited_ids: list[str], store: EvidenceStore, clauses: list
 # --------------------------------------------------------------------------
 def save_store(store: EvidenceStore, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(store.model_dump(mode="json"), ensure_ascii=False, indent=2), encoding="utf-8")
+    path.write_text(json.dumps(store.model_dump(mode="json", exclude_none=True), ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def load_store(path: Path) -> EvidenceStore:

@@ -1,0 +1,24 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_score": 0.75,
+  "fraud_signals": [
+    "Ecart a verifier : 9800 EUR declares pour un devis de 1850 EUR.",
+    "Devis date du 2026-11-18, avant le sinistre declare le 2026-11-25."
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-amount-declared",
+    "ev-form-incident-date",
+    "ev-pdf-estimate-amount",
+    "ev-pdf-estimate-date",
+    "C-01",
+    "C-04",
+    "C-05"
+  ],
+  "confidence": 0.5,
+  "needs_human_review": true,
+  "explanation": "Le verdict indique que la décision reste indéterminée et que le dossier doit être soumis à une révision pour fraude (route fraud_review). Cette orientation résulte des contradictions relevées entre la date du sinistre déclarée (ev-form-incident-date) et la date du devis (ev-pdf-estimate-date), ainsi que l'écart important entre le montant déclaré (ev-form-amount-declared) et le montant du devis (ev-pdf-estimate-amount). Conformément à la clause C-04, de telles contradictions matérielles exigent un examen approfondi avant toute décision finale. Si la réclamation venait à être acceptée, la franchise de 750 EUR prévue par la police (ev-policy-deductible) serait appliquée conformément à la clause C-05.",
+  "error_state": "needs_human_review"
+}

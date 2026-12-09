@@ -4,9 +4,10 @@ Un dossier invalide s'arrete ici : etat `invalid_input`, route revue humaine.
 """
 from __future__ import annotations
 
+from .images import RASTER_SUFFIXES
 from .interfaces import ClaimContext, ValidationResult
 
-SUPPORTED_SUFFIXES = {".svg", ".txt", ".pdf", ".png", ".jpg", ".jpeg"}
+SUPPORTED_SUFFIXES = {".svg", ".txt", ".pdf"} | RASTER_SUFFIXES
 
 
 def validate_claim(ctx: ClaimContext) -> ValidationResult:
