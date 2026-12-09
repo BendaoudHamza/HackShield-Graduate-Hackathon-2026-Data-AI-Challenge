@@ -8,10 +8,17 @@ pip install -r requirements.txt
 ```
 ## Lancer
 ```bash
-python -m pytest -q                      # 25 passed attendus
+python -m pytest -q                      # 37 passed attendus (les 5 tests UI sont ignores si streamlit est absent)
 PYTHONPATH=src python -m vericlaim.cli   # traite les 4 cas -> results/
 ```
 (Windows PowerShell : `$env:PYTHONPATH="src"; python -m vericlaim.cli`)
+
+## Demo (interface)
+```bash
+pip install -r requirements-ui.txt
+streamlit run app/streamlit_app.py --browser.gatherUsageStats false
+```
+Barre laterale : choix du dossier + perturbations (retirer les pieces, changer date/montant) pour montrer la robustesse en direct.
 
 ## Organisation du code
 | Dossier | Proprietaire | Role |
@@ -23,6 +30,8 @@ PYTHONPATH=src python -m vericlaim.cli   # traite les 4 cas -> results/
 | `src/vericlaim/matrix.py` | AI | matrice de contradictions cross-modales (OK / CONFLICT / UNKNOWN) |
 | `src/vericlaim/arbiter.py` | AI | arbitre aveugle (EvidenceStore seul) |
 | `src/vericlaim/validators.py` | AI | rejet des citations inexistantes ou qui ne soutiennent pas la conclusion |
-| `src/vericlaim/pipeline.py` | AI | orchestrateur deterministe + etats d'erreur |
+| `src/vericlaim/letter.py` | AI | projet de lettre (jamais d'accusation, note interne separee) |
+| `app/streamlit_app.py` | AI | interface de demo |
+| `src/vericlaim/pipeline.py` | AI | orchestrateur deterministe, etats d'erreur (invalid_input, low_quality, extraction_failed, citation_invalid), garde anti-injection de prompt |
 | `src/vericlaim/fraud/` | **Data (Bilal)** | `score_fraud(store) -> FraudResult` (interface figee) |
 | `eval/`, `data/generated/` | **Data (Bilal)** | evaluation, dossiers synthetiques, perturbations |

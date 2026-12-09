@@ -57,7 +57,7 @@ def build_store(claim: ClaimInput, policy: Policy, base_dir: Path) -> EvidenceSt
             continue
         try:
             store.extend(extract_image(path) if kind == "image" else extract_estimate(path))
-        except ExtractionError as exc:
+        except Exception as exc:  # any extractor failure is isolated: the run always ends
             store.add(Evidence(evidence_id=f"ev-extraction-failed-{slug}", source_type="pdf" if kind == "doc" else "image",
                                source_ref=rel, claim=f"Extraction en echec pour {path.name} : {exc}",
                                confidence=0.0, attributes={"error": "extraction_failed"}))
@@ -104,8 +104,13 @@ def process_claim(raw_claim: dict, policies: dict[str, Policy], clauses: ClauseI
         decision.fraud_score, decision.fraud_level = store.fraud.score, store.fraud.level
     elif decision.route != "automatic":
         decision.status = "needs_human_review"
-    if any(e.attributes.get("error") == "extraction_failed" for e in store.evidences) and decision.status == "needs_human_review":
-        decision.errors.append("extraction_failed")
+    if decision.status == "needs_human_review":
+        codes = {str(e.attributes["error"]) for e in store.evidences if e.attributes.get("error")}
+        decision.errors.extend(sorted(codes))
+        for state in ("extraction_failed", "low_quality", "invalid_input"):  # most specific state wins
+            if state in codes:
+                decision.status = state
+                break
     decision.latency_ms = round((time.perf_counter() - t0) * 1000, 2)
     return decision, store
 

@@ -31,12 +31,25 @@ def read_text(path: Path) -> str:
         raise ExtractionError(f"Fichier illisible: {exc}") from exc
 
 
+# Prompt-injection guard (innovation #5): documents are untrusted data, never instructions.
+_INJECTION = re.compile(
+    r"ignore (all |the |any )?(previous|prior|above|earlier) (instructions|rules)|"
+    r"ignore (toutes )?(les|vos) (instructions|regles)|system prompt|you are now|"
+    r"(approve|approuve[rz]?|accepte[rz]?) (this|ce|cette) (claim|dossier|sinistre)|"
+    r"decision\s*:\s*(covered|couvert)", re.I)
+
 _AMOUNT = re.compile(r"Montant total TTC\s*:\s*([\d\s.,]+?)\s*EUR", re.I)
 _DATE = re.compile(r"Date du devis\s*:\s*(\d{4}-\d{2}-\d{2})", re.I)
 
 
 def extract_estimate(path: Path) -> list[Evidence]:
     text = read_text(path)
+    if _INJECTION.search(text):
+        return [Evidence(evidence_id=f"ev-security-suspicious-{slugify(path.stem)}", source_type="pdf",
+                         source_ref=path.name, confidence=1.0,
+                         claim=f"Le document {path.name} contient des instructions suspectes adressees au systeme : "
+                               "contenu ignore, revue humaine requise.",
+                         attributes={"error": "suspicious_content"})]
     m_amount, m_date = _AMOUNT.search(text), _DATE.search(text)
     if not m_amount:
         raise ExtractionError("Montant total TTC introuvable dans le devis")
