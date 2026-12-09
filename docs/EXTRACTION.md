@@ -31,6 +31,7 @@ A PDF with no text on any page is a scan. `DocumentAgent(loader, reader=GeminiPa
 - The model only transcribes lines. The prompt tells it not to correct, complete or summarize, and to treat the page as data. The transcript is parsed by the same fixed label rules as a text layer, so the field logic stays deterministic and an instruction written on the page never changes a field.
 - Transcribed values get lower fixed confidences (0.8 for labelled values, 0.75 for the document type keyword) and `extraction_method: gemini_ocr`. Locators are `#page=N`; `line` is the transcript line number.
 - At most 200 lines of 300 characters per page are kept. A transcript cut to those bounds makes the result `partial` with `extraction_failed`.
+- A live run on one synthetic noisy scan (two pages) returned all four fields correctly and ignored an instruction written on the page. This is a smoke test, not an accuracy figure.
 - `PageReader` is a protocol, so a local engine such as Tesseract can replace Gemini without changing the agent.
 
 The pipeline adapter (`claimshield/pipeline/adapter.py`, backend owner) still builds `DocumentAgent(loader)` without a reader, so scans keep returning `low_quality` in the running stack until the owner enables it.
