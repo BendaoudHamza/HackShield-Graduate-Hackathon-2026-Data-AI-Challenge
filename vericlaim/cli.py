@@ -115,22 +115,34 @@ def _table(rows: list[dict[str, Any]]) -> str:
 
 @app.command()
 def evaluate(
-    hidden: Annotated[Path | None, typer.Option("--hidden", help="Hidden split folder.")] = None,
+    hidden: Annotated[
+        list[Path] | None,
+        typer.Option("--hidden", help="Hidden split folder (repeatable). Default: v1 and v2."),
+    ] = None,
     out: OutOption = RESULTS_DIR,
-    limit: Annotated[int | None, typer.Option("--limit", help="Only the first N hidden claims.")] = None,
+    limit: Annotated[
+        int | None, typer.Option("--limit", help="Only the first N claims of each split.")
+    ] = None,
     perturb: Annotated[bool, typer.Option("--perturb/--no-perturb", help="Run the perturbation set.")] = True,
 ) -> None:
-    """Evaluate on the dev, hidden and perturbation sets; write results/metrics.{json,md} and figures."""
+    """Evaluate on dev, hidden v1 + v2 and perturbations; write results/metrics.{json,md} and figures."""
     import sys
 
     sys.path.insert(0, str(REPO_ROOT))  # the eval/ package lives next to vericlaim/
-    from eval.evaluate import HIDDEN_DIR, run_evaluation
+    from eval.evaluate import run_evaluation, set_name_for
 
-    m = run_evaluation(hidden or HIDDEN_DIR, out, hidden_limit=limit, perturb=perturb)
+    sets = {set_name_for(p): p for p in hidden} if hidden else None
+    m = run_evaluation(sets, out, hidden_limit=limit, perturb=perturb)
     for name, d in m["decisions"].items():
         typer.echo(
-            f"{name:7s} n={d['n']:3d}  all-fields {d['all_fields_match']:.1%}  "
+            f"{name:10s} n={d['n']:3d}  all-fields {d['all_fields_match']:.1%}  "
             f"route {d['route_accuracy']:.1%}  invalid citations {d['invalid_citation_rate']:.1%}"
+        )
+    base = m.get("baseline_v1")
+    if base:
+        typer.echo(
+            f"{'v1 (old)':10s} n={base['decisions']['n']:3d}  all-fields "
+            f"{base['decisions']['all_fields_match']:.1%}  (frozen, {base['source']})"
         )
     p = m["perturbations"]
     if p["n"]:

@@ -1,11 +1,62 @@
 {
-  "generated_at": "2026-12-09T19:38:51+00:00",
+  "generated_at": "2026-12-09T20:10:25+00:00",
   "config": {
-    "hidden_dir": "data/hidden-eval",
-    "hidden_seed": 2026,
+    "hidden_sets": {
+      "hidden_v1": {
+        "dir": "data/hidden-eval",
+        "seed": 2026
+      },
+      "hidden_v2": {
+        "dir": "data/hidden-eval-v2",
+        "seed": 2027
+      }
+    },
     "perturbation_seed": 2026,
+    "perturbation_bases": "4 dev + 10 seeded claims from data/hidden-eval",
     "hidden_limit": null,
     "perturb_n_hidden": 10
+  },
+  "primary_set": "hidden_v2",
+  "baseline_v1": {
+    "source": "results/eval_v1/metrics.json",
+    "generated_at": "2026-12-09T19:38:51+00:00",
+    "decisions": {
+      "n": 70,
+      "decision_accuracy": 0.9571,
+      "route_accuracy": 0.9571,
+      "fraud_risk_accuracy": 0.9571,
+      "all_fields_match": 0.9571,
+      "human_review_rate": 0.4429,
+      "expected_human_review_rate": 0.4,
+      "eligible_amount_exact_match": 0.88,
+      "invalid_citation_rate": 0.0,
+      "required_citation_recall": 0.9439,
+      "cited_evidence_exists_rate": 1.0,
+      "fraud": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "tn": 58
+        }
+      },
+      "mismatches": [
+        "HID-007",
+        "HID-012",
+        "HID-027"
+      ]
+    },
+    "extraction": {
+      "n_documents": 63,
+      "exact_match": {
+        "amount": 0.9524,
+        "date": 0.9524,
+        "zone": 0.9524
+      }
+    }
   },
   "decisions": {
     "dev": {
@@ -98,16 +149,16 @@
       },
       "mismatches": []
     },
-    "hidden": {
+    "hidden_v1": {
       "n": 70,
-      "decision_accuracy": 0.9571,
-      "route_accuracy": 0.9571,
-      "fraud_risk_accuracy": 0.9571,
-      "all_fields_match": 0.9571,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "fraud_risk_accuracy": 1.0,
+      "all_fields_match": 1.0,
       "route_confusion": {
         "automatic": {
-          "automatic": 39,
-          "human_review": 3,
+          "automatic": 42,
+          "human_review": 0,
           "fraud_review": 0
         },
         "human_review": {
@@ -124,11 +175,11 @@
       "per_route": {
         "automatic": {
           "precision": 1.0,
-          "recall": 0.9286,
+          "recall": 1.0,
           "support": 42
         },
         "human_review": {
-          "precision": 0.8421,
+          "precision": 1.0,
           "recall": 1.0,
           "support": 16
         },
@@ -138,12 +189,12 @@
           "support": 12
         }
       },
-      "human_review_rate": 0.4429,
+      "human_review_rate": 0.4,
       "expected_human_review_rate": 0.4,
-      "eligible_amount_exact_match": 0.88,
+      "eligible_amount_exact_match": 1.0,
       "eligible_amount_cases": 25,
       "invalid_citation_rate": 0.0,
-      "required_citation_recall": 0.9439,
+      "required_citation_recall": 1.0,
       "cited_evidence_exists_rate": 1.0,
       "fraud": {
         "positive_class": "route == fraud_review",
@@ -511,257 +562,1158 @@
           }
         ]
       },
-      "mismatches": [
+      "mismatches": []
+    },
+    "hidden_v2": {
+      "n": 70,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "fraud_risk_accuracy": 1.0,
+      "all_fields_match": 1.0,
+      "route_confusion": {
+        "automatic": {
+          "automatic": 42,
+          "human_review": 0,
+          "fraud_review": 0
+        },
+        "human_review": {
+          "automatic": 0,
+          "human_review": 16,
+          "fraud_review": 0
+        },
+        "fraud_review": {
+          "automatic": 0,
+          "human_review": 0,
+          "fraud_review": 12
+        }
+      },
+      "per_route": {
+        "automatic": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 42
+        },
+        "human_review": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 16
+        },
+        "fraud_review": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 12
+        }
+      },
+      "human_review_rate": 0.4,
+      "expected_human_review_rate": 0.4,
+      "eligible_amount_exact_match": 1.0,
+      "eligible_amount_cases": 25,
+      "invalid_citation_rate": 0.0,
+      "required_citation_recall": 1.0,
+      "cited_evidence_exists_rate": 1.0,
+      "fraud": {
+        "positive_class": "route == fraud_review",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "tn": 58
+        },
+        "false_positives": [],
+        "false_negatives": [],
+        "scores": [
+          {
+            "claim_id": "HV2-001",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-002",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-003",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-004",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-005",
+            "score": 0.1,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-006",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-007",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-008",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-009",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-010",
+            "score": 0.2,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-011",
+            "score": 0.15,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-012",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-013",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-014",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-015",
+            "score": 0.35,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-016",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-017",
+            "score": 0.55,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-018",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-019",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-020",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-021",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-022",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-023",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-024",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-025",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-026",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-027",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-028",
+            "score": 0.65,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-029",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-030",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-031",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-032",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-033",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-034",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-035",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-036",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-037",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-038",
+            "score": 0.85,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-039",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-040",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-041",
+            "score": 0.35,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-042",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-043",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-044",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-045",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-046",
+            "score": 0.15,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-047",
+            "score": 0.5,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-048",
+            "score": 0.2,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-049",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-050",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-051",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-052",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-053",
+            "score": 0.15,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-054",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-055",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-056",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-057",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-058",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-059",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-060",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-061",
+            "score": 0.2,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-062",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-063",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-064",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-065",
+            "score": 0.1,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-066",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-067",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-068",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-069",
+            "score": 0.35,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-070",
+            "score": 0.0,
+            "expected_positive": false
+          }
+        ]
+      },
+      "mismatches": []
+    }
+  },
+  "extraction": {
+    "dev": {
+      "n_documents": 4,
+      "exact_match": {
+        "amount": 1.0,
+        "date": 1.0,
+        "zone": 1.0
+      },
+      "by_layout": {
+        "fr": {
+          "n": 4,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        }
+      },
+      "misses": []
+    },
+    "hidden_v1": {
+      "n_documents": 63,
+      "exact_match": {
+        "amount": 1.0,
+        "date": 1.0,
+        "zone": 0.9524
+      },
+      "by_layout": {
+        "en": {
+          "n": 11,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "fr": {
+          "n": 27,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "fr_alt": {
+          "n": 22,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "unusual": {
+          "n": 3,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 0.0
+        }
+      },
+      "misses": [
         {
           "claim_id": "HID-007",
-          "scenario": "covered_unusual_estimate_layout",
+          "layout": "unusual",
           "expected": {
-            "coverage_decision": "covered",
-            "route": "automatic",
-            "fraud_risk": "low",
-            "required_citations": [
-              "C-01",
-              "C-05"
-            ]
+            "amount": 2295.0,
+            "date": "2026-05-05",
+            "zone": "capot"
           },
           "got": {
-            "decision": "undetermined",
-            "route": "human_review",
-            "fraud_risk": "unknown",
-            "rule_fired": "R1_blocking_error"
-          },
-          "failed_checks": [
-            "decision",
-            "route",
-            "fraud_risk",
-            "citations"
-          ],
-          "error_states": [
-            "extraction_failed",
-            "needs_human_review"
-          ],
-          "explanation": "Processing recorded error states (HID-007-estimate.txt: no total amount found). The evidence is incomplete, so under C-03 (Evidence requirement) the claim is routed to human review; the fraud risk cannot be assessed."
+            "amount": 2295.0,
+            "date": "2026-05-05",
+            "zone": null
+          }
         },
         {
           "claim_id": "HID-012",
-          "scenario": "covered_unusual_estimate_layout",
+          "layout": "unusual",
           "expected": {
-            "coverage_decision": "covered",
-            "route": "automatic",
-            "fraud_risk": "low",
-            "required_citations": [
-              "C-01",
-              "C-05"
-            ]
+            "amount": 4499.0,
+            "date": "2026-08-05",
+            "zone": "capot"
           },
           "got": {
-            "decision": "undetermined",
-            "route": "human_review",
-            "fraud_risk": "unknown",
-            "rule_fired": "R1_blocking_error"
-          },
-          "failed_checks": [
-            "decision",
-            "route",
-            "fraud_risk",
-            "citations"
-          ],
-          "error_states": [
-            "extraction_failed",
-            "needs_human_review"
-          ],
-          "explanation": "Processing recorded error states (HID-012-estimate.txt: no total amount found). The evidence is incomplete, so under C-03 (Evidence requirement) the claim is routed to human review; the fraud risk cannot be assessed."
+            "amount": 4499.0,
+            "date": "2026-08-05",
+            "zone": null
+          }
         },
         {
           "claim_id": "HID-027",
-          "scenario": "covered_unusual_estimate_layout",
+          "layout": "unusual",
           "expected": {
-            "coverage_decision": "covered",
-            "route": "automatic",
-            "fraud_risk": "low",
-            "required_citations": [
-              "C-01",
-              "C-05"
-            ]
+            "amount": 3798.25,
+            "date": "2026-12-02",
+            "zone": "pare-chocs arriere"
           },
           "got": {
-            "decision": "undetermined",
-            "route": "human_review",
-            "fraud_risk": "unknown",
-            "rule_fired": "R1_blocking_error"
+            "amount": 3798.25,
+            "date": "2026-12-02",
+            "zone": null
+          }
+        }
+      ]
+    },
+    "hidden_v2": {
+      "n_documents": 64,
+      "exact_match": {
+        "amount": 1.0,
+        "date": 1.0,
+        "zone": 0.4375
+      },
+      "by_layout": {
+        "en": {
+          "n": 7,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "en_garage": {
+          "n": 12,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 0.0
+        },
+        "fr": {
+          "n": 10,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "fr_alt": {
+          "n": 11,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "fr_letter": {
+          "n": 8,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 0.0
+        },
+        "table": {
+          "n": 11,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 0.0
+        },
+        "unusual": {
+          "n": 5,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 0.0
+        }
+      },
+      "misses": [
+        {
+          "claim_id": "HV2-001",
+          "layout": "table",
+          "expected": {
+            "amount": 4469.0,
+            "date": "2026-07-19",
+            "zone": "portiere arriere gauche"
           },
-          "failed_checks": [
-            "decision",
-            "route",
-            "fraud_risk",
-            "citations"
-          ],
-          "error_states": [
-            "extraction_failed",
-            "needs_human_review"
-          ],
-          "explanation": "Processing recorded error states (HID-027-estimate.txt: no total amount found). The evidence is incomplete, so under C-03 (Evidence requirement) the claim is routed to human review; the fraud risk cannot be assessed."
+          "got": {
+            "amount": 4469.0,
+            "date": "2026-07-19",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-003",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 1650.0,
+            "date": "2026-10-15",
+            "zone": "portiere avant droite"
+          },
+          "got": {
+            "amount": 1650.0,
+            "date": "2026-10-15",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-004",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 1943.9,
+            "date": "2026-05-30",
+            "zone": "pare-chocs avant"
+          },
+          "got": {
+            "amount": 1943.9,
+            "date": "2026-05-30",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-006",
+          "layout": "table",
+          "expected": {
+            "amount": 3303.0,
+            "date": "2026-08-01",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 3303.0,
+            "date": "2026-08-01",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-007",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 4902.0,
+            "date": "2026-03-11",
+            "zone": "pare-chocs arriere"
+          },
+          "got": {
+            "amount": 4902.0,
+            "date": "2026-03-11",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-010",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 4282.0,
+            "date": "2026-05-31",
+            "zone": "aile avant droite et portiere avant droite"
+          },
+          "got": {
+            "amount": 4282.0,
+            "date": "2026-05-31",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-013",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 554.0,
+            "date": "2026-04-06",
+            "zone": "pare-brise"
+          },
+          "got": {
+            "amount": 554.0,
+            "date": "2026-04-06",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-014",
+          "layout": "table",
+          "expected": {
+            "amount": 5438.0,
+            "date": "2026-07-04",
+            "zone": "pare-chocs avant"
+          },
+          "got": {
+            "amount": 5438.0,
+            "date": "2026-07-04",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-018",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 2580.25,
+            "date": "2026-06-16",
+            "zone": "hayon"
+          },
+          "got": {
+            "amount": 2580.25,
+            "date": "2026-06-16",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-019",
+          "layout": "table",
+          "expected": {
+            "amount": 4621.0,
+            "date": "2026-11-16",
+            "zone": "aile avant droite"
+          },
+          "got": {
+            "amount": 4621.0,
+            "date": "2026-11-16",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-020",
+          "layout": "unusual",
+          "expected": {
+            "amount": 2491.0,
+            "date": "2026-06-16",
+            "zone": "portiere arriere gauche"
+          },
+          "got": {
+            "amount": 2491.0,
+            "date": "2026-06-16",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-021",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 868.5,
+            "date": "2026-05-17",
+            "zone": "aile avant gauche et pare-chocs avant"
+          },
+          "got": {
+            "amount": 868.5,
+            "date": "2026-05-17",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-022",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 5500.0,
+            "date": "2026-06-13",
+            "zone": "circuit de refroidissement moteur"
+          },
+          "got": {
+            "amount": 5500.0,
+            "date": "2026-06-13",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-023",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 1430.0,
+            "date": "2026-06-04",
+            "zone": "aile avant gauche"
+          },
+          "got": {
+            "amount": 1430.0,
+            "date": "2026-06-04",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-024",
+          "layout": "table",
+          "expected": {
+            "amount": 1795.0,
+            "date": "2026-11-02",
+            "zone": "pare-chocs avant"
+          },
+          "got": {
+            "amount": 1795.0,
+            "date": "2026-11-02",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-026",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 5294.9,
+            "date": "2026-10-01",
+            "zone": "pare-chocs arriere"
+          },
+          "got": {
+            "amount": 5294.9,
+            "date": "2026-10-01",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-027",
+          "layout": "unusual",
+          "expected": {
+            "amount": 5582.0,
+            "date": "2026-09-21",
+            "zone": "aile arriere droite"
+          },
+          "got": {
+            "amount": 5582.0,
+            "date": "2026-09-21",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-031",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 4460.0,
+            "date": "2026-04-17",
+            "zone": "aile arriere droite"
+          },
+          "got": {
+            "amount": 4460.0,
+            "date": "2026-04-17",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-032",
+          "layout": "table",
+          "expected": {
+            "amount": 3306.0,
+            "date": "2026-02-12",
+            "zone": "aile avant droite"
+          },
+          "got": {
+            "amount": 3306.0,
+            "date": "2026-02-12",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-035",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 2666.0,
+            "date": "2026-05-11",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 2666.0,
+            "date": "2026-05-11",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-036",
+          "layout": "table",
+          "expected": {
+            "amount": 455.0,
+            "date": "2026-05-17",
+            "zone": "pare-brise"
+          },
+          "got": {
+            "amount": 455.0,
+            "date": "2026-05-17",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-042",
+          "layout": "table",
+          "expected": {
+            "amount": 5846.0,
+            "date": "2026-02-19",
+            "zone": "aile arriere droite"
+          },
+          "got": {
+            "amount": 5846.0,
+            "date": "2026-02-19",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-049",
+          "layout": "table",
+          "expected": {
+            "amount": 1975.0,
+            "date": "2026-07-30",
+            "zone": "portiere arriere gauche"
+          },
+          "got": {
+            "amount": 1975.0,
+            "date": "2026-07-30",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-050",
+          "layout": "unusual",
+          "expected": {
+            "amount": 1228.0,
+            "date": "2026-08-19",
+            "zone": "aile arriere droite"
+          },
+          "got": {
+            "amount": 1228.0,
+            "date": "2026-08-19",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-054",
+          "layout": "unusual",
+          "expected": {
+            "amount": 1981.0,
+            "date": "2026-06-06",
+            "zone": "moteur"
+          },
+          "got": {
+            "amount": 1981.0,
+            "date": "2026-06-06",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-056",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 4861.0,
+            "date": "2026-05-08",
+            "zone": "pare-chocs arriere"
+          },
+          "got": {
+            "amount": 4861.0,
+            "date": "2026-05-08",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-057",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 2560.9,
+            "date": "2026-11-06",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 2560.9,
+            "date": "2026-11-06",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-058",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 1349.25,
+            "date": "2026-10-23",
+            "zone": "aile avant gauche"
+          },
+          "got": {
+            "amount": 1349.25,
+            "date": "2026-10-23",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-059",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 3044.0,
+            "date": "2026-08-08",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 3044.0,
+            "date": "2026-08-08",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-061",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 5580.0,
+            "date": "2026-04-16",
+            "zone": "portiere avant droite"
+          },
+          "got": {
+            "amount": 5580.0,
+            "date": "2026-04-16",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-064",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 931.0,
+            "date": "2026-07-05",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 931.0,
+            "date": "2026-07-05",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-065",
+          "layout": "table",
+          "expected": {
+            "amount": 2013.0,
+            "date": "2026-09-04",
+            "zone": "pare-chocs arriere"
+          },
+          "got": {
+            "amount": 2013.0,
+            "date": "2026-09-04",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-066",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 3073.0,
+            "date": "2026-11-29",
+            "zone": "aile avant gauche"
+          },
+          "got": {
+            "amount": 3073.0,
+            "date": "2026-11-29",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-067",
+          "layout": "table",
+          "expected": {
+            "amount": 5909.5,
+            "date": "2026-04-24",
+            "zone": "boite de vitesses"
+          },
+          "got": {
+            "amount": 5909.5,
+            "date": "2026-04-24",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-068",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 499.0,
+            "date": "2026-08-16",
+            "zone": "portiere avant droite"
+          },
+          "got": {
+            "amount": 499.0,
+            "date": "2026-08-16",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-070",
+          "layout": "unusual",
+          "expected": {
+            "amount": 4551.0,
+            "date": "2026-10-28",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 4551.0,
+            "date": "2026-10-28",
+            "zone": null
+          }
         }
       ]
     }
   },
-  "extraction": {
-    "n_documents": 67,
-    "exact_match": {
-      "amount": 0.9552,
-      "date": 0.9552,
-      "zone": 0.9552
-    },
-    "by_layout": {
-      "en": {
-        "n": 11,
-        "amount": 1.0,
-        "date": 1.0,
-        "zone": 1.0
-      },
-      "fr": {
-        "n": 31,
-        "amount": 1.0,
-        "date": 1.0,
-        "zone": 1.0
-      },
-      "fr_alt": {
-        "n": 22,
-        "amount": 1.0,
-        "date": 1.0,
-        "zone": 1.0
-      },
-      "unusual": {
-        "n": 3,
-        "amount": 0.0,
-        "date": 0.0,
-        "zone": 0.0
-      }
-    },
-    "misses": [
-      {
-        "claim_id": "HID-007",
-        "layout": "unusual",
-        "expected": {
-          "amount": 2295.0,
-          "date": "2026-05-05",
-          "zone": "capot"
-        },
-        "got": {
-          "amount": null,
-          "date": null,
-          "zone": null
-        }
-      },
-      {
-        "claim_id": "HID-012",
-        "layout": "unusual",
-        "expected": {
-          "amount": 4499.0,
-          "date": "2026-08-05",
-          "zone": "capot"
-        },
-        "got": {
-          "amount": null,
-          "date": null,
-          "zone": null
-        }
-      },
-      {
-        "claim_id": "HID-027",
-        "layout": "unusual",
-        "expected": {
-          "amount": 3798.25,
-          "date": "2026-12-02",
-          "zone": "pare-chocs arriere"
-        },
-        "got": {
-          "amount": null,
-          "date": null,
-          "zone": null
-        }
-      }
-    ]
-  },
   "operations": {
-    "n": 75,
+    "n": 145,
     "latency_ms": {
-      "mean": 5.48,
-      "p95": 7.06
+      "mean": 6.55,
+      "p95": 11.64
     },
     "cpu_ms_per_claim": {
-      "mean": 6.04,
-      "total_s": 0.453
+      "mean": 7.0,
+      "total_s": 1.016
     },
     "per_step_ms": {
       "intake": {
-        "mean": 1.295,
-        "p95": 2.22,
-        "n": 75
+        "mean": 1.72,
+        "p95": 3.08,
+        "n": 145
       },
       "agent:form": {
-        "mean": 0.132,
-        "p95": 0.19,
-        "n": 75
+        "mean": 0.165,
+        "p95": 0.28,
+        "n": 145
       },
       "agent:document": {
-        "mean": 0.215,
-        "p95": 0.34,
-        "n": 75
+        "mean": 0.259,
+        "p95": 0.6,
+        "n": 145
       },
       "agent:image": {
-        "mean": 0.334,
-        "p95": 0.68,
-        "n": 75
+        "mean": 0.419,
+        "p95": 0.9,
+        "n": 145
       },
       "agent:policy": {
-        "mean": 0.021,
-        "p95": 0.02,
-        "n": 75
+        "mean": 0.028,
+        "p95": 0.05,
+        "n": 145
       },
       "contract": {
         "mean": 0.0,
         "p95": 0.0,
-        "n": 75
+        "n": 145
       },
       "evidence_store": {
-        "mean": 0.73,
-        "p95": 0.92,
-        "n": 75
+        "mean": 0.762,
+        "p95": 1.39,
+        "n": 145
       },
       "consistency": {
-        "mean": 0.044,
-        "p95": 0.06,
-        "n": 75
+        "mean": 0.049,
+        "p95": 0.07,
+        "n": 145
       },
       "fraud": {
-        "mean": 0.033,
-        "p95": 0.04,
-        "n": 75
+        "mean": 0.036,
+        "p95": 0.05,
+        "n": 145
       },
       "store_validation": {
-        "mean": 0.569,
-        "p95": 0.74,
-        "n": 75
+        "mean": 0.642,
+        "p95": 0.99,
+        "n": 145
       },
       "arbiter": {
-        "mean": 0.055,
-        "p95": 0.08,
-        "n": 75
+        "mean": 0.067,
+        "p95": 0.14,
+        "n": 145
       },
       "validator": {
-        "mean": 0.017,
-        "p95": 0.02,
-        "n": 75
+        "mean": 0.018,
+        "p95": 0.03,
+        "n": 145
       },
       "outputs": {
-        "mean": 1.507,
-        "p95": 2.05,
-        "n": 75
+        "mean": 1.743,
+        "p95": 3.1,
+        "n": 145
       }
     },
     "agent_failure_rate": {
-      "document": 0.04,
+      "document": 0.0,
       "form": 0.0,
       "image": 0.0,
       "policy": 0.0
@@ -771,9 +1723,9 @@
     "forced_reviews": 0,
     "vision": {
       "image_analysis_methods": {
-        "svg_text_metadata": 62
+        "svg_text_metadata": 121
       },
-      "claims_using_svg_fallback": 62,
+      "claims_using_svg_fallback": 121,
       "vision_model_used": false
     },
     "cost": {
@@ -784,36 +1736,36 @@
   "operations_perturbations": {
     "n": 116,
     "latency_ms": {
-      "mean": 9.18,
-      "p95": 21.47
+      "mean": 7.19,
+      "p95": 14.62
     },
     "cpu_ms_per_claim": {
-      "mean": 5.25,
-      "total_s": 0.609
+      "mean": 5.39,
+      "total_s": 0.625
     },
     "per_step_ms": {
       "intake": {
-        "mean": 5.447,
-        "p95": 16.69,
+        "mean": 3.596,
+        "p95": 8.6,
         "n": 116
       },
       "agent:form": {
-        "mean": 0.136,
-        "p95": 0.21,
+        "mean": 0.125,
+        "p95": 0.19,
         "n": 102
       },
       "agent:document": {
-        "mean": 0.164,
-        "p95": 0.32,
+        "mean": 0.162,
+        "p95": 0.33,
         "n": 102
       },
       "agent:image": {
-        "mean": 0.334,
-        "p95": 0.73,
+        "mean": 0.317,
+        "p95": 0.65,
         "n": 102
       },
       "agent:policy": {
-        "mean": 0.022,
+        "mean": 0.021,
         "p95": 0.03,
         "n": 102
       },
@@ -823,27 +1775,27 @@
         "n": 116
       },
       "evidence_store": {
-        "mean": 0.597,
-        "p95": 0.87,
+        "mean": 0.574,
+        "p95": 0.9,
         "n": 116
       },
       "consistency": {
-        "mean": 0.046,
-        "p95": 0.08,
+        "mean": 0.04,
+        "p95": 0.07,
         "n": 116
       },
       "fraud": {
-        "mean": 0.034,
+        "mean": 0.03,
         "p95": 0.05,
         "n": 116
       },
       "store_validation": {
-        "mean": 0.503,
-        "p95": 0.74,
+        "mean": 0.484,
+        "p95": 0.71,
         "n": 116
       },
       "arbiter": {
-        "mean": 0.052,
+        "mean": 0.049,
         "p95": 0.08,
         "n": 116
       },
@@ -853,8 +1805,8 @@
         "n": 116
       },
       "outputs": {
-        "mean": 1.312,
-        "p95": 1.95,
+        "mean": 1.309,
+        "p95": 2.15,
         "n": 116
       }
     },
@@ -3841,13 +4793,15 @@
   "vision": null,
   "limits": [
     "Hidden labels come from templates written against the same contract the rules implement, so high accuracy shows the rules are implemented as specified, not that they generalise to real claims.",
+    "The v2 estimate layouts and the new extractor were written by the same person, so v2 is independent of the tuning but not of the author's idea of what an estimate looks like.",
+    "Estimate zone extraction (unchanged in round 2) fails on every v2 document in the new layout families (table, en_garage, fr_letter) and on the unusual layout: it only reads a 'Zone:' / 'Damaged area:' label line. Decisions are unaffected on v2 because the zone only feeds the estimate-relevance check (body vs mechanical), and mechanical failures are excluded under C-02 anyway. A real gap remains: a body-work estimate on a non-body incident in one of these layouts would not be flagged as not applicable. Reported, not fixed (no tuning on v2).",
     "Images in all synthetic sets are SVG illustrations read through their embedded text (SVG fallback). This is not vision; vision quality is reported separately on VehiDE photos.",
     "Estimates are generated in a few text layouts; real PDFs and scans (OCR) are not covered.",
     "Format B has no declaration date, so the late-declaration signal is only exercised on format A.",
     "Latency is measured on one laptop CPU with warm caches; it excludes YOLO inference."
   ],
   "figures": [
-    "route_confusion_hidden.png",
+    "route_confusion_hidden_v2.png",
     "fraud_score_histogram.png",
     "latency_per_step.png"
   ]

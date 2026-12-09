@@ -1,7 +1,12 @@
-"""Run the pipeline over the dev, hidden and perturbation sets and compute every metric.
+"""Run the pipeline over the dev, hidden (v1 and v2) and perturbation sets and compute every metric.
+
+Two-round protocol (docs/eval-protocol.md): v1 was the first hidden split; its results with the old
+extractor are frozen in results/eval_v1/. The extractor was then changed after seeing v1, so v1 is no
+longer independent. v2 was generated before that change and is the number to report. metrics.md shows
+all three side by side.
 
 Outputs: results/metrics.json, results/metrics.md and results/figures/*.png.
-Also exposed as `python -m vericlaim evaluate`. See docs/eval-protocol.md.
+Also exposed as `python -m vericlaim evaluate`.
 """
 
 import json
@@ -16,6 +21,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from eval.generate_hidden import NEW_V2_FAMILIES, VERSIONS
 from eval.perturb import KINDS, build_perturbations, check_case
 from vericlaim.config import RESULTS_DIR, SAMPLE_CLAIM, SYNTHETIC_CLAIMS, SYNTHETIC_EXPECTED
 from vericlaim.contract import load_contract
@@ -25,7 +31,17 @@ from vericlaim.orchestrator import run_claim
 from vericlaim.validator import check_citations
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-HIDDEN_DIR = REPO_ROOT / "data" / "hidden-eval"
+HIDDEN_DIR = VERSIONS["v1"]["out"]
+HIDDEN_V2_DIR = VERSIONS["v2"]["out"]
+DEFAULT_HIDDEN_SETS = {"hidden_v1": HIDDEN_DIR, "hidden_v2": HIDDEN_V2_DIR}
+PRIMARY_SET = "hidden_v2"  # the independent split: figures and headline numbers use it
+BASELINE_V1 = RESULTS_DIR / "eval_v1" / "metrics.json"
+SET_NOTES = {
+    "dev": "built the rules",
+    "hidden_v1": "round 1; the extractor was changed after seeing it: NOT independent",
+    "hidden_v2": "round 2; generated before the extractor change: the independent number",
+}
+ROUND1_LAYOUTS = {"fr", "en", "fr_alt"}
 VISION_METRICS = RESULTS_DIR / "vision" / "test_metrics.json"
 ROUTES = ["automatic", "human_review", "fraud_review"]
 
@@ -363,7 +379,13 @@ def _style(ax: Any) -> None:
 
 
 def write_figures(
-    hidden: dict[str, Any], scores: list[dict[str, Any]], ops: dict[str, Any], out: Path
+    hidden: dict[str, Any],
+    scores: list[dict[str, Any]],
+    ops: dict[str, Any],
+    out: Path,
+    set_label: str = "hidden v2",
+    scores_label: str = "dev + hidden v1 + v2",
+    confusion_name: str = "route_confusion_hidden_v2.png",
 ) -> list[str]:
     """Route confusion matrix, fraud score histogram, latency per step."""
     import matplotlib
@@ -397,14 +419,14 @@ def write_figures(
     ax.set_yticks(range(3), labels)
     ax.set_xlabel("Predicted route", color=INK2)
     ax.set_ylabel("Expected route", color=INK2)
-    ax.set_title(f"Route confusion, hidden split (n={hidden['n']})", color=INK, fontsize=11, loc="left")
+    ax.set_title(f"Route confusion, {set_label} (n={hidden['n']})", color=INK, fontsize=11, loc="left")
     ax.tick_params(colors=INK2, labelsize=9, length=0)
     for s in ax.spines.values():
         s.set_visible(False)
     fig.tight_layout()
-    fig.savefig(out / "route_confusion_hidden.png")
+    fig.savefig(out / confusion_name)
     plt.close(fig)
-    written.append("route_confusion_hidden.png")
+    written.append(confusion_name)
 
     bins = [i / 20 for i in range(21)]
     pos = [s["score"] for s in scores if s["expected_positive"]]
@@ -426,7 +448,7 @@ def write_figures(
     ax.set_xlabel("Fraud risk score", color=INK2)
     ax.set_ylabel("Claims", color=INK2)
     ax.set_title(
-        f"Fraud score distribution, dev + hidden (n={len(scores)})", color=INK, fontsize=11, loc="left"
+        f"Fraud score distribution, {scores_label} (n={len(scores)})", color=INK, fontsize=11, loc="left"
     )
     _style(ax)
     ax.legend(frameon=False, fontsize=8, labelcolor=INK2)
@@ -443,7 +465,7 @@ def write_figures(
     ax.barh(names, means, color=BLUE, height=0.6, label="mean")
     ax.scatter(p95, names, color=INK, marker="|", s=120, label="p95", zorder=3)
     ax.set_xlabel("Milliseconds per claim", color=INK2)
-    ax.set_title("Latency per pipeline step (dev + hidden)", color=INK, fontsize=11, loc="left")
+    ax.set_title(f"Latency per pipeline step ({scores_label})", color=INK, fontsize=11, loc="left")
     _style(ax)
     ax.grid(axis="x", color=GRID, linewidth=0.8)
     ax.grid(axis="y", visible=False)
@@ -484,32 +506,82 @@ DECISION_ROWS = [
 ]
 
 
+def _count(rate: float | None, n: int) -> str:
+    return "n/a" if rate is None else f"{_f(rate)} ({round(rate * n)}/{n})"
+
+
+def _label(name: str) -> str:
+    return name.replace("hidden_", "hidden ")
+
+
+def _before_after(m: dict[str, Any]) -> list[str]:
+    base, sets, ex = m.get("baseline_v1"), m["decisions"], m["extraction"]
+    if not base or "hidden_v1" not in sets or "hidden_v2" not in sets:
+        return []
+    cols = [
+        ("v1, old extractor", base["decisions"], base["extraction"]),
+        ("v1, new extractor", sets["hidden_v1"], ex["hidden_v1"]),
+        ("v2, new extractor", sets["hidden_v2"], ex["hidden_v2"]),
+    ]
+    rows: list[list[Any]] = [["Claims", *(d["n"] for _, d, _ in cols)]]
+    rows.append(
+        ["**All fields match**", *(f"**{_count(d['all_fields_match'], d['n'])}**" for _, d, _ in cols)]
+    )
+    for label, key in DECISION_ROWS[:3] + DECISION_ROWS[6:9]:
+        rows.append([label, *(_f(d[key]) for _, d, _ in cols)])
+    rows.append(["Fraud-review F1", *(_f(d["fraud"]["f1"]) for _, d, _ in cols)])
+    for field in ("amount", "date", "zone"):
+        rows.append(
+            [f"Estimate {field} extracted exactly", *(_f(e["exact_match"][field]) for _, _, e in cols)]
+        )
+    return [
+        "## Before / after the extractor change (two-round protocol)",
+        "",
+        _table(["Metric", *(c for c, _, _ in cols)], rows),
+        "",
+        f"- **v1, old extractor**: the original honest number, frozen in `{base['source']}` "
+        f"({base['generated_at']}). Extraction recomputed on the v1 documents only from its miss list.",
+        "- **v1, new extractor**: *not independent*. The extractor was changed after seeing the three v1 "
+        "failures, so this column is partly tuned on.",
+        "- **v2, new extractor**: **the independent number to report.** v2 (seed 2027) was generated and "
+        "committed before the extractor change, and nothing was tuned on it.",
+        "",
+    ]
+
+
 def render_markdown(m: dict[str, Any]) -> str:
     """Report-ready Markdown tables."""
     sets = m["decisions"]
+    seeds = ", ".join(
+        f"{_label(k)} seed {v['seed']}"
+        for k, v in m["config"]["hidden_sets"].items()
+        if v["seed"] is not None
+    )
     lines = [
         "# VeriClaim evaluation",
         "",
-        f"Generated {m['generated_at']} · hidden split seed {m['config']['hidden_seed']} · perturbation seed "
+        f"Generated {m['generated_at']} · {seeds} · perturbation seed "
         f"{m['config']['perturbation_seed']} · protocol: docs/eval-protocol.md",
         "",
-        "The dev set (4 synthetic cases + sample claim) was used to build the rules. The hidden split was "
-        "generated once from scenario templates and never used for tuning. Labels come from templates based "
-        "on the same contract the rules implement (circularity risk, see the protocol).",
+        "The dev set (4 synthetic cases + sample claim) was used to build the rules. Hidden splits are "
+        "generated from scenario templates; labels come from templates based on the same contract the "
+        "rules implement (circularity risk, see the protocol).",
         "",
+        *_before_after(m),
         "## Decisions and routing",
         "",
         _table(
-            ["Metric", *sets],
-            [["Claims", *(sets[s]["n"] for s in sets)]]
+            ["Metric", *(_label(s) for s in sets)],
+            [["Role", *(SET_NOTES.get(s, "") for s in sets)], ["Claims", *(sets[s]["n"] for s in sets)]]
             + [[label, *(_f(sets[s][key]) for s in sets)] for label, key in DECISION_ROWS],
         ),
         "",
     ]
-    if "hidden" in sets:
-        h = sets["hidden"]
+    primary = m.get("primary_set")
+    if primary in sets:
+        h = sets[primary]
         lines += [
-            "### Routes on the hidden split",
+            f"### Routes on {_label(primary)}",
             "",
             _table(
                 ["Expected \\ predicted", *ROUTES, "Recall"],
@@ -520,7 +592,7 @@ def render_markdown(m: dict[str, Any]) -> str:
                 + [["Precision", *(_f(h["per_route"][g]["precision"]) for g in ROUTES), ""]],
             ),
             "",
-            "![Route confusion](figures/route_confusion_hidden.png)",
+            f"![Route confusion](figures/route_confusion_{primary}.png)",
             "",
         ]
     lines += ["## Fraud review (positive = route `fraud_review`)", ""]
@@ -529,7 +601,7 @@ def render_markdown(m: dict[str, Any]) -> str:
             ["Set", "Precision", "Recall", "F1", "TP", "FP", "FN", "TN"],
             [
                 [
-                    s,
+                    _label(s),
                     _f(v["fraud"]["precision"]),
                     _f(v["fraud"]["recall"]),
                     _f(v["fraud"]["f1"]),
@@ -542,7 +614,7 @@ def render_markdown(m: dict[str, Any]) -> str:
     lines += ["", "![Fraud score histogram](figures/fraud_score_histogram.png)", ""]
     fp_fn = [
         [
-            s,
+            _label(s),
             kind,
             i["claim_id"],
             i["scenario"],
@@ -565,28 +637,55 @@ def render_markdown(m: dict[str, Any]) -> str:
         "## Extraction (repair estimate vs ground truth)",
         "",
         _table(
-            ["Layout", "Documents", "Amount", "Date", "Zone"],
+            ["Set", "Documents", "Amount", "Date", "Zone"],
             [
-                [lay, v["n"], _f(v["amount"]), _f(v["date"]), _f(v["zone"])]
-                for lay, v in ex["by_layout"].items()
-            ]
-            + [
                 [
-                    "**all**",
-                    ex["n_documents"],
-                    _f(ex["exact_match"]["amount"]),
-                    _f(ex["exact_match"]["date"]),
-                    _f(ex["exact_match"]["zone"]),
+                    _label(s),
+                    e["n_documents"],
+                    _f(e["exact_match"]["amount"]),
+                    _f(e["exact_match"]["date"]),
+                    _f(e["exact_match"]["zone"]),
                 ]
+                for s, e in ex.items()
             ],
         ),
         "",
     ]
+    for s, e in ex.items():
+        if not s.startswith("hidden"):
+            continue
+        lines += [
+            f"### {_label(s)} extraction per layout family",
+            "",
+            _table(
+                ["Layout", "Status", "Documents", "Amount", "Date", "Zone"],
+                [
+                    [lay, layout_status(lay), v["n"], _f(v["amount"]), _f(v["date"]), _f(v["zone"])]
+                    for lay, v in e["by_layout"].items()
+                ],
+            ),
+            "",
+        ]
+        if e["misses"]:
+            lines += [
+                _table(
+                    ["Claim", "Layout", "Field", "Expected", "Got"],
+                    [
+                        [x["claim_id"], x["layout"], f, x["expected"][f], x["got"][f]]
+                        for x in e["misses"]
+                        for f in ("amount", "date", "zone")
+                        if not _field_ok(f, x["got"][f], x["expected"][f])
+                    ],
+                ),
+                "",
+            ]
 
     p = m["perturbations"]
     if p["n"]:
         lines += [
             "## Perturbations (explains its failure and keeps a usable state)",
+            "",
+            f"Bases: {m['config']['perturbation_bases']}.",
             "",
             _table(
                 ["Perturbation", "Cases", "Pass", "Usable", "Explained"],
@@ -613,8 +712,9 @@ def render_markdown(m: dict[str, Any]) -> str:
             ]
 
     o = m["operations"]
+    scope = " + ".join(_label(s) for s in sets)
     lines += [
-        "## Operations (dev + hidden, CPU only)",
+        f"## Operations ({scope}, CPU only)",
         "",
         _table(
             ["Metric", "Value"],
@@ -635,7 +735,7 @@ def render_markdown(m: dict[str, Any]) -> str:
         ),
         "",
         _table(
-            ["Agent", "Failure rate (dev + hidden)", "Failure rate (perturbations)"],
+            ["Agent", "Failure rate (clean sets)", "Failure rate (perturbations)"],
             [
                 [a, _f(r), _f(m["operations_perturbations"]["agent_failure_rate"].get(a))]
                 for a, r in o["agent_failure_rate"].items()
@@ -683,7 +783,7 @@ def render_markdown(m: dict[str, Any]) -> str:
                 ["Set", "Claim", "Scenario", "Failed", "Expected", "Got", "Rule"],
                 [
                     [
-                        s,
+                        _label(s),
                         x["claim_id"],
                         x["scenario"],
                         ", ".join(x["failed_checks"]),
@@ -704,6 +804,14 @@ def render_markdown(m: dict[str, Any]) -> str:
 LIMITS = [
     "Hidden labels come from templates written against the same contract the rules implement, so high "
     "accuracy shows the rules are implemented as specified, not that they generalise to real claims.",
+    "The v2 estimate layouts and the new extractor were written by the same person, so v2 is independent "
+    "of the tuning but not of the author's idea of what an estimate looks like.",
+    "Estimate zone extraction (unchanged in round 2) fails on every v2 document in the new layout "
+    "families (table, en_garage, fr_letter) and on the unusual layout: it only reads a 'Zone:' / "
+    "'Damaged area:' label line. Decisions are unaffected on v2 because the zone only feeds the "
+    "estimate-relevance check (body vs mechanical), and mechanical failures are excluded under C-02 "
+    "anyway. A real gap remains: a body-work estimate on a non-body incident in one of these layouts would "
+    "not be flagged as not applicable. Reported, not fixed (no tuning on v2).",
     "Images in all synthetic sets are SVG illustrations read through their embedded text (SVG fallback). "
     "This is not vision; vision quality is reported separately on VehiDE photos.",
     "Estimates are generated in a few text layouts; real PDFs and scans (OCR) are not covered.",
@@ -712,33 +820,112 @@ LIMITS = [
 ]
 
 
+def layout_status(layout: str) -> str:
+    """How much the extractor author had seen of a layout family before the v2 run."""
+    if layout in ROUND1_LAYOUTS:
+        return "round 1 (dev / v1)"
+    if layout == "unusual":
+        return "v1 failure, tuned on"
+    if layout in NEW_V2_FAMILIES:
+        return "new in v2"
+    return "-"
+
+
+def _field_ok(field: str, got: Any, want: Any) -> bool:
+    if field == "amount":
+        return got is not None and abs(got - want) < 0.005
+    return got == want
+
+
+def load_baseline(path: Path = BASELINE_V1, hidden_dir: Path = HIDDEN_DIR) -> dict[str, Any] | None:
+    """The frozen round-1 numbers (v1 with the old extractor) from results/eval_v1/metrics.json.
+
+    Round 1 published extraction over dev + hidden combined; the v1-only figures are recomputed from its
+    miss list and the frozen v1 labels, so nothing is re-run with the old code.
+    """
+    if not path.is_file() or not (hidden_dir / "expected.json").is_file():
+        return None
+    b = json.loads(path.read_text(encoding="utf-8"))
+    dec = b.get("decisions", {}).get("hidden")
+    if not dec:
+        return None
+    labels = json.loads((hidden_dir / "expected.json").read_text(encoding="utf-8"))
+    ids = {
+        e["claim_id"] for e in labels if (e.get("ground_truth") or {}).get("estimate_amount_eur") is not None
+    }
+    misses = [x for x in b["extraction"]["misses"] if x["claim_id"] in ids]
+    exact = {
+        f: _ratio(len(ids) - sum(not _field_ok(f, x["got"][f], x["expected"][f]) for x in misses), len(ids))
+        for f in ("amount", "date", "zone")
+    }
+    keys = ["n", *(k for _, k in DECISION_ROWS)]
+    return {
+        "source": path.relative_to(REPO_ROOT).as_posix() if path.is_relative_to(REPO_ROOT) else path.name,
+        "generated_at": b["generated_at"],
+        "decisions": {
+            **{k: dec.get(k) for k in keys},
+            "fraud": {k: dec["fraud"][k] for k in ("precision", "recall", "f1", "confusion")},
+            "mismatches": [x["claim_id"] for x in dec["mismatches"]],
+        },
+        "extraction": {"n_documents": len(ids), "exact_match": exact},
+    }
+
+
+def set_name_for(path: Path) -> str:
+    """hidden_v1 / hidden_v2 for the frozen splits, hidden_<folder> otherwise."""
+    for name, d in DEFAULT_HIDDEN_SETS.items():
+        if Path(path).resolve() == d.resolve():
+            return name
+    return f"hidden_{Path(path).name}"
+
+
+def _seed_for(path: Path) -> int | None:
+    return next((v["seed"] for v in VERSIONS.values() if Path(path).resolve() == v["out"].resolve()), None)
+
+
+def _rel(path: Path) -> str:
+    path = Path(path).resolve()
+    return path.relative_to(REPO_ROOT).as_posix() if path.is_relative_to(REPO_ROOT) else path.name
+
+
 def run_evaluation(
-    hidden_dir: Path = HIDDEN_DIR,
+    hidden_sets: dict[str, Path] | None = None,
     out_dir: Path = RESULTS_DIR,
     include_dev: bool = True,
     hidden_limit: int | None = None,
     perturb: bool = True,
     perturb_n_hidden: int = 10,
     perturb_dev_ids: list[str] | None = None,
+    perturb_hidden_dir: Path = HIDDEN_DIR,
     work_dir: Path | None = None,
     keep_work: bool = False,
     figures: bool = True,
+    baseline: Path | None = BASELINE_V1,
 ) -> dict[str, Any]:
-    """Run every set, write metrics.json / metrics.md / figures, return the metrics dict."""
+    """Run every set, write metrics.json / metrics.md / figures, return the metrics dict.
+
+    `hidden_sets` maps a set name to a hidden split folder (default: hidden_v1 and hidden_v2).
+    Perturbations stay on round-1 bases (4 dev + 10 seeded v1 claims) so they compare like for like.
+    """
+    hidden_sets = dict(DEFAULT_HIDDEN_SETS if hidden_sets is None else hidden_sets)
     tmp = Path(work_dir) if work_dir else Path(tempfile.mkdtemp(prefix="vericlaim-eval-"))
     tmp.mkdir(parents=True, exist_ok=True)
     try:
         runs: dict[str, list[ClaimRun]] = {}
         if include_dev:
             runs["dev"] = [_run("dev", p, cid, e, tmp / "dev") for p, cid, e in _dev_items()]
-        runs["hidden"] = [
-            _run("hidden", p, cid, e, tmp / "hidden") for p, cid, e in _hidden_items(hidden_dir, hidden_limit)
-        ]
+        for name, folder in hidden_sets.items():
+            runs[name] = [
+                _run(name, p, cid, e, tmp / name) for p, cid, e in _hidden_items(Path(folder), hidden_limit)
+            ]
 
         rows, pert_runs = [], []
         if perturb:
             cases = build_perturbations(
-                tmp / "perturbations-input", hidden_dir, n_hidden=perturb_n_hidden, dev_ids=perturb_dev_ids
+                tmp / "perturbations-input",
+                perturb_hidden_dir,
+                n_hidden=perturb_n_hidden,
+                dev_ids=perturb_dev_ids,
             )
             for case in cases:
                 r = _run("perturbation", case.claims_path, case.claim_id, {}, tmp / "perturbations-output")
@@ -753,19 +940,23 @@ def run_evaluation(
         clean = [r for s in runs.values() for r in s]
         decisions = {name: decision_metrics(rs) for name, rs in runs.items()}
         scores = [s for d in decisions.values() for s in d["fraud"]["scores"]]
+        hidden_names = [n for n in runs if n != "dev"]
+        primary = PRIMARY_SET if PRIMARY_SET in runs else (hidden_names[-1] if hidden_names else None)
+        n_dev_bases = len(perturb_dev_ids) if perturb_dev_ids is not None else 4
         metrics: dict[str, Any] = {
             "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "config": {
-                "hidden_dir": hidden_dir.relative_to(REPO_ROOT).as_posix()
-                if hidden_dir.is_relative_to(REPO_ROOT)
-                else hidden_dir.name,
-                "hidden_seed": 2026,
+                "hidden_sets": {n: {"dir": _rel(d), "seed": _seed_for(d)} for n, d in hidden_sets.items()},
                 "perturbation_seed": 2026,
+                "perturbation_bases": f"{n_dev_bases} dev + {perturb_n_hidden if perturb else 0} "
+                f"seeded claims from {_rel(perturb_hidden_dir)}",
                 "hidden_limit": hidden_limit,
                 "perturb_n_hidden": perturb_n_hidden if perturb else 0,
             },
+            "primary_set": primary,
+            "baseline_v1": load_baseline(baseline) if baseline else None,
             "decisions": decisions,
-            "extraction": extraction_metrics(clean),
+            "extraction": {name: extraction_metrics(rs) for name, rs in runs.items()},
             "operations": ops_metrics(clean),
             "operations_perturbations": ops_metrics(pert_runs) if pert_runs else {"agent_failure_rate": {}},
             "perturbations": perturbation_metrics(rows),
@@ -775,9 +966,15 @@ def run_evaluation(
             "limits": LIMITS,
         }
         out_dir.mkdir(parents=True, exist_ok=True)
-        if figures and "hidden" in decisions:
+        if figures and primary:
             metrics["figures"] = write_figures(
-                decisions["hidden"], scores, metrics["operations"], out_dir / "figures"
+                decisions[primary],
+                scores,
+                metrics["operations"],
+                out_dir / "figures",
+                set_label=_label(primary),
+                scores_label=" + ".join(_label(n) for n in runs),
+                confusion_name=f"route_confusion_{primary}.png",
             )
         (out_dir / "metrics.json").write_text(
             json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -793,16 +990,18 @@ def main() -> None:
     import argparse
 
     ap = argparse.ArgumentParser(description="VeriClaim evaluation")
-    ap.add_argument("--hidden", type=Path, default=HIDDEN_DIR)
+    ap.add_argument(
+        "--hidden", type=Path, nargs="*", default=None, help="hidden split folders (default v1+v2)"
+    )
     ap.add_argument("--out", type=Path, default=RESULTS_DIR)
-    ap.add_argument("--limit", type=int, default=None, help="only the first N hidden claims")
+    ap.add_argument("--limit", type=int, default=None, help="only the first N claims of each hidden split")
     ap.add_argument("--no-perturb", action="store_true")
     args = ap.parse_args()
-    m = run_evaluation(args.hidden, args.out, hidden_limit=args.limit, perturb=not args.no_perturb)
-    print(
-        f"wrote {args.out / 'metrics.md'} "
-        f"(hidden all-fields match {m['decisions']['hidden']['all_fields_match']})"
-    )
+    sets = {set_name_for(p): p for p in args.hidden} if args.hidden else None
+    m = run_evaluation(sets, args.out, hidden_limit=args.limit, perturb=not args.no_perturb)
+    for name, d in m["decisions"].items():
+        print(f"{name:10s} all-fields match {d['all_fields_match']}")
+    print(f"wrote {args.out / 'metrics.md'}")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from eval.evaluate import HIDDEN_DIR, run_evaluation
+from eval.evaluate import HIDDEN_DIR, load_baseline, run_evaluation
 from eval.generate_hidden import SEED, VERSIONS, generate
 from eval.perturb import KINDS, build_perturbations
 from vericlaim.config import DATA_DIR
@@ -54,18 +54,23 @@ def test_different_seed_gives_a_different_split(tmp_path: Path) -> None:
     assert _tree(tmp_path / "a") != _tree(tmp_path / "b")
 
 
-def test_every_hidden_claim_loads_through_intake() -> None:
-    expected = json.loads((HIDDEN_DIR / "expected.json").read_text(encoding="utf-8"))
+HIDDEN_SPLITS = [VERSIONS["v1"]["out"], VERSIONS["v2"]["out"]]
+
+
+@pytest.mark.parametrize("split", HIDDEN_SPLITS, ids=["v1", "v2"])
+def test_every_hidden_claim_loads_through_intake(split: Path) -> None:
+    expected = json.loads((split / "expected.json").read_text(encoding="utf-8"))
     assert len(expected) >= 60
     for e in expected:
-        res = load_claim(HIDDEN_DIR / "claims.json", claim_id=e["claim_id"])
+        res = load_claim(split / "claims.json", claim_id=e["claim_id"])
         assert res.claim is not None, (e["claim_id"], res.errors)
         assert res.errors == [], (e["claim_id"], res.errors)
         assert all(a.exists and a.readable for a in res.claim.attachments), e["claim_id"]
 
 
-def test_expected_labels_are_well_formed() -> None:
-    for e in json.loads((HIDDEN_DIR / "expected.json").read_text(encoding="utf-8")):
+@pytest.mark.parametrize("split", HIDDEN_SPLITS, ids=["v1", "v2"])
+def test_expected_labels_are_well_formed(split: Path) -> None:
+    for e in json.loads((split / "expected.json").read_text(encoding="utf-8")):
         assert e["decision"] == e["coverage_decision"] in {"covered", "not_covered", "undetermined"}
         assert e["route"] in {"automatic", "human_review", "fraud_review"}
         assert e["fraud_risk"] in {"low", "medium", "high", "unknown"}
@@ -93,11 +98,25 @@ def small_eval(tmp_path_factory: pytest.TempPathFactory) -> tuple[dict, Path]:
     return metrics, out
 
 
+def test_baseline_v1_is_read_from_the_frozen_results() -> None:
+    base = load_baseline()
+    assert base is not None, "results/eval_v1/metrics.json must stay committed"
+    assert base["decisions"]["n"] == 70
+    assert base["decisions"]["all_fields_match"] == 0.9571
+    assert base["decisions"]["mismatches"] == ["HID-007", "HID-012", "HID-027"]
+    # v1-only extraction: 3 unusual-layout misses out of the v1 documents
+    n = base["extraction"]["n_documents"]
+    assert base["extraction"]["exact_match"]["amount"] == round((n - 3) / n, 4)
+
+
 def test_evaluate_end_to_end_on_a_subset(small_eval: tuple[dict, Path]) -> None:
     metrics, out = small_eval
-    hidden = metrics["decisions"]["hidden"]
-    assert hidden["n"] == 5
-    assert hidden["invalid_citation_rate"] == 0
+    assert set(metrics["decisions"]) == {"hidden_v1", "hidden_v2"}
+    for name in ("hidden_v1", "hidden_v2"):
+        assert metrics["decisions"][name]["n"] == 5
+        assert metrics["decisions"][name]["invalid_citation_rate"] == 0
+        assert metrics["extraction"][name]["n_documents"] <= 5
+    assert metrics["primary_set"] == "hidden_v2"
     assert metrics["perturbations"]["n"] > 0
     assert metrics["perturbations"]["usable_rate"] == 1.0
     for name in ("metrics.json", "metrics.md"):
@@ -106,12 +125,15 @@ def test_evaluate_end_to_end_on_a_subset(small_eval: tuple[dict, Path]) -> None:
         assert (out / "figures" / fig).stat().st_size > 1000
     md = (out / "metrics.md").read_text(encoding="utf-8")
     assert "## Perturbations" in md and "## Fraud review" in md
+    assert "## Before / after the extractor change" in md
+    assert "not independent" in md and "independent number to report" in md
+    assert "hidden v2 extraction per layout family" in md
 
 
 def test_evaluation_metrics_are_json_serialisable(small_eval: tuple[dict, Path]) -> None:
     _, out = small_eval
     data = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
-    assert set(data["decisions"]["hidden"]["route_confusion"]) == {
+    assert set(data["decisions"]["hidden_v2"]["route_confusion"]) == {
         "automatic",
         "human_review",
         "fraud_review",
