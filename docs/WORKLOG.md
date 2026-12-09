@@ -325,3 +325,20 @@ Verification:
 - The offline calibration on 30 generated scenes: the brightness and resolution gates fire at their thresholds; the blur gate flags every scene from a 1 px blur. These are synthetic scenes, so this is not evidence about real photos.
 
 Not done: no detection or audio accuracy is claimed. VehiDE needs a Kaggle download and the Gemini runs need approval for cost.
+
+## Step 20: OCR for scanned PDFs (Developer B)
+
+Goal: read scanned repair estimates and invoices instead of returning `low_quality`, without weakening the deterministic field rules.
+
+1. **Seam** (`extractors/ocr.py`): a `PageReader` protocol returns one list of lines per page. `GeminiPageReader` sends each page (rendered by PyMuPDF at 150 dpi, at most 2,000 px, re-encoded without metadata) in its own call with a transcription-only prompt that treats the page as data. Lines are bounded to 200 per page and 300 characters.
+2. **Document agent:** `DocumentAgent(loader, reader=None)`. When a reader is set and the PDF has no text on any page, the pages are transcribed and parsed by the same `Label: value` rules, with `extraction_method: gemini_ocr` and lower fixed confidences (0.8 and 0.75). Scans over 5 pages are refused before any call. Provider failures map to `model_unavailable` and `schema_invalid`; a cut transcript makes the result `partial`.
+3. **Why Gemini and not Tesseract:** Tesseract is not installed on the host or in the backend image, and adding it means changing the backend Dockerfile. The seam lets a local engine replace Gemini later.
+
+Verification:
+
+- 123 extractor tests pass (12 new: text layer detection, a scanned two-page estimate parsed with page locators and OCR confidences, the reader never called for text PDFs, instructions in a transcript ignored, illegible pages, failure codes, page-count mismatch, truncation, the page cap, render bounds and the Gemini adapter with a fake workflow). The backend suite still passes (49 passed, 37 skipped).
+- No live Gemini OCR run yet; it needs approval for provider cost. OCR accuracy is not claimed.
+
+Coordination (backend owner): to enable OCR in the pipeline, `claimshield/pipeline/adapter.py` would build `DocumentAgent(loader, reader=GeminiPageReader())` from `extractors.ocr`. This sends scanned pages to Gemini, so it is the owner's call; I have not changed the adapter.
+
+Not done from the original Step 20 list: damage segmentation masks and a damage map in the UI. Masks need a segmentation model (VehiDE training or a provider), and boxes are already shown.
