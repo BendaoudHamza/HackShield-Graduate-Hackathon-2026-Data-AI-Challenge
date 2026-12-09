@@ -1,0 +1,30 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "decision": "undetermined",
+  "route": "human_review",
+  "fraud_score": 0.2,
+  "fraud_risk": "unknown",
+  "fraud_signals": [
+    {
+      "code": "NO_VISIBLE_DAMAGE",
+      "weight": 0.2,
+      "explanation": "aucune des 1 image(s) ne montre de dommage visible",
+      "evidence_ids": [
+        "ev-img-damage-front-bumper"
+      ]
+    }
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-attachments",
+    "C-03"
+  ],
+  "confidence": 1.0,
+  "needs_human_review": true,
+  "explanation": "Piece(s) manquante(s) : devis de reparation. Une piece manquante ne prouve pas une fraude : le dossier doit etre complete et examine par un gestionnaire (clause C-03). Autres points releves : NO_VISIBLE_DAMAGE: aucune des 1 image(s) ne montre de dommage visible.",
+  "letter_draft": "Objet : votre dossier de sinistre CLM-SYN-002\n\nMadame, Monsieur,\n\nVotre dossier est en cours d'examen par un gestionnaire. Piece(s) manquante(s) : devis de reparation. Une piece manquante ne prouve pas une fraude : le dossier doit etre complete et examine par un gestionnaire (clause C-03). Autres points releves : NO_VISIBLE_DAMAGE: aucune des 1 image(s) ne montre de dommage visible. Merci de nous transmettre les pieces manquantes eventuelles afin d'accelerer le traitement.\n\nNous restons a votre disposition pour toute question.\n\nLe service sinistres\n\nPROJET GENERE AUTOMATIQUEMENT - A VALIDER PAR UN GESTIONNAIRE",
+  "errors": [
+    "needs_human_review"
+  ],
+  "latency_ms": 21.9
+}

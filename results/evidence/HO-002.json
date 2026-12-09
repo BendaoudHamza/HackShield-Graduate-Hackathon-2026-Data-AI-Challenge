@@ -1,0 +1,231 @@
+{
+  "claim_id": "HO-002",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-10-20.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-10-20"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/type",
+      "claim": "Le type d'incident declare est : collision.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision",
+        "inferred": false
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/description",
+      "claim": "La description declaree du sinistre est : \"Front impact at low speed, front bumper damaged.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Front impact at low speed, front bumper damaged."
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/estimated_amount_eur",
+      "claim": "Le montant declare par l'assure est de 4200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 4200.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-attachments",
+      "source_type": "form",
+      "source_ref": "claim.json#/attachments",
+      "claim": "Le dossier contient 1 image(s) et 1 document(s) disponibles.",
+      "confidence": 1.0,
+      "attributes": {
+        "images": 1,
+        "documents": 1,
+        "missing": []
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-001#coverage",
+      "claim": "La police POL-SYN-AUTO-001 couvre les garanties : collision_damage, theft, glass.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-001#period",
+      "claim": "La police POL-SYN-AUTO-001 est valable du 2026-01-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-001#deductible",
+      "claim": "La franchise de la police POL-SYN-AUTO-001 est de 300 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 300.0
+      }
+    },
+    {
+      "evidence_id": "ev-img-damage-front-bumper",
+      "source_type": "image",
+      "source_ref": "damage-front-bumper.svg#svg-metadata-fallback",
+      "claim": "L'image ne montre pas de dommage notable sur la zone : pare-chocs avant.",
+      "confidence": 0.6,
+      "attributes": {
+        "zone": "pare-chocs avant",
+        "damage_detected": false,
+        "severity": "none",
+        "method": "svg-metadata-fallback"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "estimate-ho-002.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 4200 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "amount_eur": 4200.0
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "estimate-ho-002.txt#Date du devis",
+      "claim": "Le devis de reparation est date du 2026-10-21.",
+      "confidence": 0.95,
+      "attributes": {
+        "estimate_date": "2026-10-21"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "estimate-ho-002.txt#Zone",
+      "claim": "Le devis de reparation concerne la zone : pare-chocs avant.",
+      "confidence": 0.9,
+      "attributes": {
+        "zone": "pare-chocs avant"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "bm25": 8.64,
+        "query": "collision damage covered effective dates consistent declared event"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review) : Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review",
+        "bm25": 8.816,
+        "query": "fraud review material contradictions declared date repair estimate"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible) : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "bm25": 10.775,
+        "query": "deductible subtracted covered claim accepted repair amount"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.2,
+    "signals": [
+      "NO_VISIBLE_DAMAGE (+0.20) : aucune des 1 image(s) ne montre de dommage visible"
+    ],
+    "details": [
+      {
+        "code": "NO_VISIBLE_DAMAGE",
+        "weight": 0.2,
+        "explanation": "aucune des 1 image(s) ne montre de dommage visible",
+        "evidence_ids": [
+          "ev-img-damage-front-bumper"
+        ]
+      }
+    ],
+    "level": "low"
+  },
+  "consistency": {
+    "status": "ambiguous",
+    "issues": [
+      "NO_VISIBLE_DAMAGE: aucune des 1 image(s) ne montre de dommage visible [ev-img-damage-front-bumper]"
+    ]
+  },
+  "errors": [],
+  "agents": [
+    {
+      "agent": "form_agent",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.09
+    },
+    {
+      "agent": "image_agent:damage-front-bumper.svg",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.58
+    },
+    {
+      "agent": "document_agent:estimate-ho-002.txt",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.37
+    },
+    {
+      "agent": "contract_rag",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.98
+    }
+  ]
+}

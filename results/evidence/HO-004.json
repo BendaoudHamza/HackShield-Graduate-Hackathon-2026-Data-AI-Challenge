@@ -1,0 +1,205 @@
+{
+  "claim_id": "HO-004",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-05-15.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-05-15"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/type",
+      "claim": "Le type d'incident declare est : collision.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision",
+        "inferred": false
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/description",
+      "claim": "La description declaree du sinistre est : \"Lateral impact on the left side in a narrow street.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Lateral impact on the left side in a narrow street."
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/estimated_amount_eur",
+      "claim": "Le montant declare par l'assure est de 2100 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 2100.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-attachments",
+      "source_type": "form",
+      "source_ref": "claim.json#/attachments",
+      "claim": "Le dossier contient 1 image(s) et 1 document(s) disponibles.",
+      "confidence": 1.0,
+      "attributes": {
+        "images": 1,
+        "documents": 1,
+        "missing": []
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-003#coverage",
+      "claim": "La police POL-SYN-AUTO-003 couvre les garanties : collision_damage.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-003",
+        "coverage": [
+          "collision_damage"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-003#period",
+      "claim": "La police POL-SYN-AUTO-003 est valable du 2026-06-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-12-31"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-003#deductible",
+      "claim": "La franchise de la police POL-SYN-AUTO-003 est de 750 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 750.0
+      }
+    },
+    {
+      "evidence_id": "ev-img-damage-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#svg-metadata-fallback",
+      "claim": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche.",
+      "confidence": 0.6,
+      "attributes": {
+        "zone": "portiere avant gauche",
+        "damage_detected": true,
+        "severity": "moderate",
+        "method": "svg-metadata-fallback"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "estimate-ho-004.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 2100 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "amount_eur": 2100.0
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "estimate-ho-004.txt#Date du devis",
+      "claim": "Le devis de reparation est date du 2026-05-16.",
+      "confidence": 0.95,
+      "attributes": {
+        "estimate_date": "2026-05-16"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "estimate-ho-004.txt#Zone",
+      "claim": "Le devis de reparation concerne la zone : portiere avant gauche.",
+      "confidence": 0.9,
+      "attributes": {
+        "zone": "portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "bm25": 8.64,
+        "query": "collision damage covered effective dates consistent declared event"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible) : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "bm25": 10.775,
+        "query": "deductible subtracted covered claim accepted repair amount"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": [
+      "Aucun signal de fraude detecte."
+    ],
+    "details": [],
+    "level": "low"
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  },
+  "errors": [],
+  "agents": [
+    {
+      "agent": "form_agent",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.17
+    },
+    {
+      "agent": "image_agent:damage-left-side.svg",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.97
+    },
+    {
+      "agent": "document_agent:estimate-ho-004.txt",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.47
+    },
+    {
+      "agent": "contract_rag",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 1.2
+    }
+  ]
+}

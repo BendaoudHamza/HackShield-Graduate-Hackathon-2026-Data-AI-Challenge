@@ -1,0 +1,21 @@
+{
+  "claim_id": "HO-007",
+  "domain": "auto",
+  "evidences": [],
+  "fraud": {
+    "score": 0.0,
+    "signals": [],
+    "details": [],
+    "level": "unknown"
+  },
+  "consistency": {
+    "status": "ambiguous",
+    "issues": [
+      "invalid_input: date du sinistre absente ou invalide"
+    ]
+  },
+  "errors": [
+    "invalid_input: date du sinistre absente ou invalide"
+  ],
+  "agents": []
+}

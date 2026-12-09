@@ -1,0 +1,509 @@
+{
+  "generated_at": "2026-12-09 13:59:00 UTC",
+  "splits": {
+    "official-dev": {
+      "cases": 4,
+      "decision_accuracy_pct": 100.0,
+      "route_accuracy_pct": 100.0,
+      "fraud_level_accuracy_pct": 75.0,
+      "eligible_amount_accuracy_pct": null,
+      "human_review_rate_pct": 50.0,
+      "review_precision_pct": 100.0,
+      "review_recall_pct": 100.0,
+      "required_citations_found_pct": 100.0,
+      "decisions_with_invalid_citation_pct": 0.0,
+      "fraud_confusion_matrix": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "tn": 2
+      },
+      "fraud_precision": 0.5,
+      "fraud_recall": 1.0,
+      "fraud_f1": 0.667,
+      "latency_mean_ms": 26.65,
+      "latency_p95_ms": 42.43,
+      "cost_per_claim_eur": 0.0
+    },
+    "team-holdout": {
+      "cases": 9,
+      "decision_accuracy_pct": 100.0,
+      "route_accuracy_pct": 100.0,
+      "fraud_level_accuracy_pct": 77.8,
+      "eligible_amount_accuracy_pct": 100.0,
+      "human_review_rate_pct": 66.7,
+      "review_precision_pct": 100.0,
+      "review_recall_pct": 100.0,
+      "required_citations_found_pct": 87.5,
+      "decisions_with_invalid_citation_pct": 0.0,
+      "fraud_confusion_matrix": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 8
+      },
+      "fraud_precision": null,
+      "fraud_recall": 0.0,
+      "fraud_f1": null,
+      "latency_mean_ms": 21.1,
+      "latency_p95_ms": 24.44,
+      "cost_per_claim_eur": 0.0
+    }
+  },
+  "overall": {
+    "cases": 13,
+    "decision_accuracy_pct": 100.0,
+    "route_accuracy_pct": 100.0,
+    "fraud_level_accuracy_pct": 76.9,
+    "eligible_amount_accuracy_pct": 100.0,
+    "human_review_rate_pct": 61.5,
+    "review_precision_pct": 100.0,
+    "review_recall_pct": 100.0,
+    "required_citations_found_pct": 92.9,
+    "decisions_with_invalid_citation_pct": 0.0,
+    "fraud_confusion_matrix": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 1,
+      "tn": 10
+    },
+    "fraud_precision": 0.5,
+    "fraud_recall": 0.5,
+    "fraud_f1": 0.5,
+    "latency_mean_ms": 22.81,
+    "latency_p95_ms": 42.43,
+    "cost_per_claim_eur": 0.0
+  },
+  "cases": [
+    {
+      "split": "official-dev",
+      "claim_id": "CLM-SYN-001",
+      "expected_decision": "covered",
+      "decision": "covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": 1550.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "required_citations_found": [
+        "C-01",
+        "C-05"
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-img-damage-left-side",
+        "C-01",
+        "C-05"
+      ],
+      "invalid_citations": [],
+      "errors": [],
+      "latency_ms": 42.43,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": true,
+      "amount_ok": true,
+      "note": ""
+    },
+    {
+      "split": "official-dev",
+      "claim_id": "CLM-SYN-002",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.2,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "required_citations_found": [
+        "C-03"
+      ],
+      "citations": [
+        "ev-form-attachments",
+        "C-03"
+      ],
+      "invalid_citations": [],
+      "errors": [
+        "needs_human_review"
+      ],
+      "latency_ms": 21.9,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": true,
+      "amount_ok": true,
+      "note": ""
+    },
+    {
+      "split": "official-dev",
+      "claim_id": "CLM-SYN-003",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "fraud_review",
+      "route": "fraud_review",
+      "expected_fraud_risk": "high",
+      "fraud_risk": "high",
+      "fraud_score": 0.684,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "required_citations_found": [
+        "C-01",
+        "C-04"
+      ],
+      "citations": [
+        "ev-pdf-estimate-date",
+        "ev-form-incident-date",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-form-description",
+        "C-01",
+        "C-04"
+      ],
+      "invalid_citations": [],
+      "errors": [
+        "needs_human_review"
+      ],
+      "latency_ms": 22.77,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": true,
+      "amount_ok": true,
+      "note": ""
+    },
+    {
+      "split": "official-dev",
+      "claim_id": "CLM-SYN-004",
+      "expected_decision": "not_covered",
+      "decision": "not_covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "high",
+      "fraud_score": 0.61,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-02"
+      ],
+      "required_citations_found": [
+        "C-02"
+      ],
+      "citations": [
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "C-02"
+      ],
+      "invalid_citations": [],
+      "errors": [],
+      "latency_ms": 19.52,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": false,
+      "amount_ok": true,
+      "note": ""
+    },
+    {
+      "split": "team-holdout",
+      "claim_id": "HO-001",
+      "expected_decision": "covered",
+      "decision": "covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "expected_eligible_amount_eur": 1900,
+      "eligible_amount_eur": 1900.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "required_citations_found": [
+        "C-01",
+        "C-05"
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-img-damage-left-side",
+        "C-01",
+        "C-05"
+      ],
+      "invalid_citations": [],
+      "errors": [],
+      "latency_ms": 22.88,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": true,
+      "amount_ok": true,
+      "note": "Collision couverte, devis coherent de 2400 EUR, franchise de 500 EUR : 1900 EUR pris en charge."
+    },
+    {
+      "split": "team-holdout",
+      "claim_id": "HO-002",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "medium",
+      "fraud_risk": "low",
+      "fraud_score": 0.2,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-01"
+      ],
+      "required_citations_found": [],
+      "citations": [
+        "ev-img-damage-front-bumper"
+      ],
+      "invalid_citations": [],
+      "errors": [
+        "needs_human_review"
+      ],
+      "latency_ms": 21.36,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": false,
+      "amount_ok": true,
+      "note": "Choc avant declare mais l'image du pare-chocs avant est intacte alors que le devis s'eleve a 4200 EUR : dommage non coherent avec l'evenement, verification humaine."
+    },
+    {
+      "split": "team-holdout",
+      "claim_id": "HO-003",
+      "expected_decision": "not_covered",
+      "decision": "not_covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-01"
+      ],
+      "required_citations_found": [
+        "C-01"
+      ],
+      "citations": [
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "C-01"
+      ],
+      "invalid_citations": [],
+      "errors": [],
+      "latency_ms": 21.95,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": true,
+      "amount_ok": true,
+      "note": "La police POL-SYN-AUTO-004 ne couvre que la responsabilite civile : pas de garantie dommages collision."
+    },
+    {
+      "split": "team-holdout",
+      "claim_id": "HO-004",
+      "expected_decision": "not_covered",
+      "decision": "not_covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-01"
+      ],
+      "required_citations_found": [
+        "C-01"
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "C-01"
+      ],
+      "invalid_citations": [],
+      "errors": [],
+      "latency_ms": 24.44,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": true,
+      "amount_ok": true,
+      "note": "Sinistre du 2026-05-15, avant le debut de la police POL-SYN-AUTO-003 (2026-06-01)."
+    },
+    {
+      "split": "team-holdout",
+      "claim_id": "HO-005",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "required_citations_found": [
+        "C-03"
+      ],
+      "citations": [
+        "ev-form-attachments",
+        "C-03"
+      ],
+      "invalid_citations": [],
+      "errors": [
+        "extraction_failed: document_agent:estimate-ho-005-illisible.txt - aucun montant total TTC trouve dans estimate-ho-005-illisible.txt",
+        "needs_human_review"
+      ],
+      "latency_ms": 18.97,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": true,
+      "amount_ok": true,
+      "note": "Devis illisible, aucun montant extrait : extraction_failed, revue humaine sans presumer de fraude."
+    },
+    {
+      "split": "team-holdout",
+      "claim_id": "HO-006",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "required_citations_found": [
+        "C-03"
+      ],
+      "citations": [
+        "ev-form-attachments",
+        "C-03"
+      ],
+      "invalid_citations": [],
+      "errors": [
+        "needs_human_review"
+      ],
+      "latency_ms": 22.72,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": true,
+      "amount_ok": true,
+      "note": "Photo des dommages introuvable : piece manquante, revue humaine sans presumer de fraude."
+    },
+    {
+      "split": "team-holdout",
+      "claim_id": "HO-007",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [],
+      "required_citations_found": [],
+      "citations": [],
+      "invalid_citations": [],
+      "errors": [
+        "invalid_input: date du sinistre absente ou invalide",
+        "needs_human_review"
+      ],
+      "latency_ms": 17.16,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": true,
+      "amount_ok": true,
+      "note": "Date du sinistre invalide (2026-13-45) : invalid_input, revue humaine."
+    },
+    {
+      "split": "team-holdout",
+      "claim_id": "HO-008",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "fraud_review",
+      "route": "fraud_review",
+      "expected_fraud_risk": "high",
+      "fraud_risk": "medium",
+      "fraud_score": 0.473,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [
+        "C-04"
+      ],
+      "required_citations_found": [
+        "C-04"
+      ],
+      "citations": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-form-description",
+        "C-01",
+        "C-04"
+      ],
+      "invalid_citations": [],
+      "errors": [
+        "needs_human_review"
+      ],
+      "latency_ms": 21.62,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": false,
+      "amount_ok": true,
+      "note": "Montant declare de 7900 EUR contre un devis de 2400 EUR et recit vague (nuit, sans temoin) : revue fraude, sans refus automatique."
+    },
+    {
+      "split": "team-holdout",
+      "claim_id": "HO-009",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "required_citations": [],
+      "required_citations_found": [],
+      "citations": [],
+      "invalid_citations": [],
+      "errors": [
+        "invalid_input: police introuvable ou absente",
+        "needs_human_review"
+      ],
+      "latency_ms": 18.78,
+      "decision_ok": true,
+      "route_ok": true,
+      "fraud_ok": true,
+      "amount_ok": true,
+      "note": "Police POL-SYN-AUTO-999 inconnue : invalid_input, revue humaine."
+    }
+  ]
+}

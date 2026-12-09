@@ -1,0 +1,259 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-25.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-25"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/type",
+      "claim": "Le type d'incident declare est : collision.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision",
+        "inferred": false
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/description",
+      "claim": "La description declaree du sinistre est : \"Major damage reported after an alleged overnight incident.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Major damage reported after an alleged overnight incident."
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/estimated_amount_eur",
+      "claim": "Le montant declare par l'assure est de 9800 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 9800.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-attachments",
+      "source_type": "form",
+      "source_ref": "claim.json#/attachments",
+      "claim": "Le dossier contient 1 image(s) et 1 document(s) disponibles.",
+      "confidence": 1.0,
+      "attributes": {
+        "images": 1,
+        "documents": 1,
+        "missing": []
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-003#coverage",
+      "claim": "La police POL-SYN-AUTO-003 couvre les garanties : collision_damage.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-003",
+        "coverage": [
+          "collision_damage"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-003#period",
+      "claim": "La police POL-SYN-AUTO-003 est valable du 2026-06-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-12-31"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-003#deductible",
+      "claim": "La franchise de la police POL-SYN-AUTO-003 est de 750 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 750.0
+      }
+    },
+    {
+      "evidence_id": "ev-img-damage-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#svg-metadata-fallback",
+      "claim": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche.",
+      "confidence": 0.6,
+      "attributes": {
+        "zone": "portiere avant gauche",
+        "damage_detected": true,
+        "severity": "moderate",
+        "method": "svg-metadata-fallback"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis de reparation est date du 2026-11-18.",
+      "confidence": 0.95,
+      "attributes": {
+        "estimate_date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "Le devis de reparation concerne la zone : aile avant gauche et portiere avant gauche.",
+      "confidence": 0.9,
+      "attributes": {
+        "zone": "aile avant gauche et portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "bm25": 8.64,
+        "query": "collision damage covered effective dates consistent declared event"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review) : Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review",
+        "bm25": 8.816,
+        "query": "fraud review material contradictions declared date repair estimate"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible) : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "bm25": 10.775,
+        "query": "deductible subtracted covered claim accepted repair amount"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.684,
+    "signals": [
+      "DATE_ESTIMATE_BEFORE_INCIDENT (+0.40) : le devis est date du 2026-11-18, avant le sinistre declare du 2026-11-25",
+      "AMOUNT_MISMATCH (+0.35) : le montant declare (9800 EUR) s'ecarte de 430% du devis (1850 EUR)",
+      "HIGH_AMOUNT (+0.10) : le montant declare (9800 EUR) depasse 5000 EUR",
+      "VAGUE_NARRATIVE (+0.10) : la description reste imprecise (alleged, overnight)"
+    ],
+    "details": [
+      {
+        "code": "DATE_ESTIMATE_BEFORE_INCIDENT",
+        "weight": 0.4,
+        "explanation": "le devis est date du 2026-11-18, avant le sinistre declare du 2026-11-25",
+        "evidence_ids": [
+          "ev-pdf-estimate-date",
+          "ev-form-incident-date"
+        ]
+      },
+      {
+        "code": "AMOUNT_MISMATCH",
+        "weight": 0.35,
+        "explanation": "le montant declare (9800 EUR) s'ecarte de 430% du devis (1850 EUR)",
+        "evidence_ids": [
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ]
+      },
+      {
+        "code": "HIGH_AMOUNT",
+        "weight": 0.1,
+        "explanation": "le montant declare (9800 EUR) depasse 5000 EUR",
+        "evidence_ids": [
+          "ev-form-declared-amount"
+        ]
+      },
+      {
+        "code": "VAGUE_NARRATIVE",
+        "weight": 0.1,
+        "explanation": "la description reste imprecise (alleged, overnight)",
+        "evidence_ids": [
+          "ev-form-description"
+        ]
+      }
+    ],
+    "level": "high"
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "issues": [
+      "DATE_ESTIMATE_BEFORE_INCIDENT: le devis est date du 2026-11-18, avant le sinistre declare du 2026-11-25 [ev-pdf-estimate-date, ev-form-incident-date]",
+      "AMOUNT_MISMATCH: le montant declare (9800 EUR) s'ecarte de 430% du devis (1850 EUR) [ev-form-declared-amount, ev-pdf-estimate-amount]"
+    ]
+  },
+  "errors": [],
+  "agents": [
+    {
+      "agent": "form_agent",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.09
+    },
+    {
+      "agent": "image_agent:damage-left-side.svg",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.56
+    },
+    {
+      "agent": "document_agent:repair-estimate.txt",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.39
+    },
+    {
+      "agent": "contract_rag",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 1.21
+    }
+  ]
+}
