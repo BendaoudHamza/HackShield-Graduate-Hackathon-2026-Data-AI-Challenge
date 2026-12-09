@@ -12,7 +12,7 @@ import tempfile
 from typing import Any, Literal
 import uuid
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
@@ -167,6 +167,20 @@ def _apply_perturbation(
 def serve_dashboard() -> HTMLResponse:
     html_file = STATIC_DIR / "index.html"
     return HTMLResponse(html_file.read_text(encoding="utf-8"))
+
+
+DOCS_DIR = get_settings().project_root / "docs"
+_DOC_PAGES = {"guide": "VeriClaim_Guide.html", "learn": "VeriClaim_Zero_to_Hero.html"}
+
+
+@app.get("/guide", response_class=HTMLResponse, include_in_schema=False)
+@app.get("/learn", response_class=HTMLResponse, include_in_schema=False)
+def serve_doc_page(request: Request) -> HTMLResponse:
+    """Serve the two self-contained HTML guides from docs/ so the Help tab can link to them."""
+    page = DOCS_DIR / _DOC_PAGES[request.url.path.strip("/")]
+    if not page.exists():
+        raise HTTPException(status_code=404, detail=f"{page.name} not found in docs/")
+    return HTMLResponse(page.read_text(encoding="utf-8"))
 
 
 @app.get("/api/health")
