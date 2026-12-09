@@ -7,7 +7,7 @@ from typing import Annotated, Any
 
 import typer
 
-from vericlaim.config import RESULTS_DIR, SYNTHETIC_CLAIMS, SYNTHETIC_EXPECTED
+from vericlaim.config import REPO_ROOT, RESULTS_DIR, SYNTHETIC_CLAIMS, SYNTHETIC_EXPECTED
 from vericlaim.orchestrator import PipelineResult, run_claim
 
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="VeriClaim: explainable claim decisions.")
@@ -111,6 +111,31 @@ def _table(rows: list[dict[str, Any]]) -> str:
     fmt = " | ".join(f"{{:<{w}}}" for w in widths)
     sep = "-+-".join("-" * w for w in widths)
     return "\n".join([fmt.format(*headers), sep, *(fmt.format(*row) for row in body)])
+
+
+@app.command()
+def evaluate(
+    hidden: Annotated[Path | None, typer.Option("--hidden", help="Hidden split folder.")] = None,
+    out: OutOption = RESULTS_DIR,
+    limit: Annotated[int | None, typer.Option("--limit", help="Only the first N hidden claims.")] = None,
+    perturb: Annotated[bool, typer.Option("--perturb/--no-perturb", help="Run the perturbation set.")] = True,
+) -> None:
+    """Evaluate on the dev, hidden and perturbation sets; write results/metrics.{json,md} and figures."""
+    import sys
+
+    sys.path.insert(0, str(REPO_ROOT))  # the eval/ package lives next to vericlaim/
+    from eval.evaluate import HIDDEN_DIR, run_evaluation
+
+    m = run_evaluation(hidden or HIDDEN_DIR, out, hidden_limit=limit, perturb=perturb)
+    for name, d in m["decisions"].items():
+        typer.echo(
+            f"{name:7s} n={d['n']:3d}  all-fields {d['all_fields_match']:.1%}  "
+            f"route {d['route_accuracy']:.1%}  invalid citations {d['invalid_citation_rate']:.1%}"
+        )
+    p = m["perturbations"]
+    if p["n"]:
+        typer.echo(f"perturbations n={p['n']}  pass {p['pass_rate']:.1%}  usable {p['usable_rate']:.1%}")
+    typer.echo(f"wrote {Path(out) / 'metrics.md'}")
 
 
 @app.command("run-all")

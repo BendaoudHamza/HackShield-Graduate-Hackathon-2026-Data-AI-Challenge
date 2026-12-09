@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-9486
+Vehicule: modele fictif VC-02
+Zone: hayon
+Montant total TTC: 4040 EUR
+Date du devis: 2026-10-18

@@ -1,0 +1,103 @@
+"""Evaluation harness: generator determinism, hidden split loads, perturbations, end-to-end evaluate."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from eval.evaluate import HIDDEN_DIR, run_evaluation
+from eval.generate_hidden import SEED, generate
+from eval.perturb import KINDS, build_perturbations
+from vericlaim.config import DATA_DIR
+from vericlaim.intake import load_claim
+
+
+def _tree(root: Path) -> dict[str, str]:
+    return {
+        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_generator_is_deterministic(tmp_path: Path) -> None:
+    generate(tmp_path / "a", SEED)
+    generate(tmp_path / "b", SEED)
+    assert _tree(tmp_path / "a") == _tree(tmp_path / "b")
+
+
+def test_frozen_hidden_split_matches_the_generator(tmp_path: Path) -> None:
+    generate(tmp_path / "regen", SEED)
+    frozen = {k: v for k, v in _tree(HIDDEN_DIR).items() if k != "README.md"}
+    assert frozen == _tree(tmp_path / "regen")
+
+
+def test_different_seed_gives_a_different_split(tmp_path: Path) -> None:
+    generate(tmp_path / "a", SEED)
+    generate(tmp_path / "b", SEED + 1)
+    assert _tree(tmp_path / "a") != _tree(tmp_path / "b")
+
+
+def test_every_hidden_claim_loads_through_intake() -> None:
+    expected = json.loads((HIDDEN_DIR / "expected.json").read_text(encoding="utf-8"))
+    assert len(expected) >= 60
+    for e in expected:
+        res = load_claim(HIDDEN_DIR / "claims.json", claim_id=e["claim_id"])
+        assert res.claim is not None, (e["claim_id"], res.errors)
+        assert res.errors == [], (e["claim_id"], res.errors)
+        assert all(a.exists and a.readable for a in res.claim.attachments), e["claim_id"]
+
+
+def test_expected_labels_are_well_formed() -> None:
+    for e in json.loads((HIDDEN_DIR / "expected.json").read_text(encoding="utf-8")):
+        assert e["decision"] == e["coverage_decision"] in {"covered", "not_covered", "undetermined"}
+        assert e["route"] in {"automatic", "human_review", "fraud_review"}
+        assert e["fraud_risk"] in {"low", "medium", "high", "unknown"}
+        assert e["required_citations"] and all(c.startswith("C-0") for c in e["required_citations"])
+        assert (e["eligible_amount_eur"] is not None) == (e["decision"] == "covered")
+
+
+CLAIM_DATA = [DATA_DIR / "sample-claim", DATA_DIR / "synthetic-dataset", HIDDEN_DIR]
+
+
+def test_perturbations_never_touch_originals(tmp_path: Path) -> None:
+    before = [_tree(d) for d in CLAIM_DATA]
+    cases = build_perturbations(tmp_path / "work", n_hidden=2)
+    assert [_tree(d) for d in CLAIM_DATA] == before
+    assert {c.kind for c in cases} == set(KINDS)
+    assert all(c.claims_path.is_relative_to(tmp_path) for c in cases)
+
+
+@pytest.fixture(scope="module")
+def small_eval(tmp_path_factory: pytest.TempPathFactory) -> tuple[dict, Path]:
+    out = tmp_path_factory.mktemp("eval-out")
+    metrics = run_evaluation(
+        out_dir=out, include_dev=False, hidden_limit=5, perturb_n_hidden=1, perturb_dev_ids=[], figures=True
+    )
+    return metrics, out
+
+
+def test_evaluate_end_to_end_on_a_subset(small_eval: tuple[dict, Path]) -> None:
+    metrics, out = small_eval
+    hidden = metrics["decisions"]["hidden"]
+    assert hidden["n"] == 5
+    assert hidden["invalid_citation_rate"] == 0
+    assert metrics["perturbations"]["n"] > 0
+    assert metrics["perturbations"]["usable_rate"] == 1.0
+    for name in ("metrics.json", "metrics.md"):
+        assert (out / name).is_file()
+    for fig in metrics["figures"]:
+        assert (out / "figures" / fig).stat().st_size > 1000
+    md = (out / "metrics.md").read_text(encoding="utf-8")
+    assert "## Perturbations" in md and "## Fraud review" in md
+
+
+def test_evaluation_metrics_are_json_serialisable(small_eval: tuple[dict, Path]) -> None:
+    _, out = small_eval
+    data = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+    assert set(data["decisions"]["hidden"]["route_confusion"]) == {
+        "automatic",
+        "human_review",
+        "fraud_review",
+    }

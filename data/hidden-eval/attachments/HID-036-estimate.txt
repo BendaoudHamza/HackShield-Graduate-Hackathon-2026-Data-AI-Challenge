@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-9850
+Vehicule: modele fictif VC-02
+Zone: aile avant droite et portiere avant droite
+Montant total TTC: 1972 EUR
+Date du devis: 2026-10-09

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-8420
+Vehicule: modele fictif VC-02
+Zone: portiere arriere gauche
+Montant total TTC: 1405 EUR
+Date du devis: 2026-02-27

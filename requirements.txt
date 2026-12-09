@@ -6,6 +6,7 @@ jsonschema
 pypdf
 rank_bm25
 typer
+matplotlib
 pytest
 pytest-cov
 streamlit

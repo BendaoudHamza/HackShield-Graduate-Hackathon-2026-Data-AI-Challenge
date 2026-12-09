@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-5065
+Vehicule: modele fictif VC-02
+Zone: aile avant droite et portiere avant droite
+Montant total TTC: 3079 EUR
+Date du devis: 2026-02-05
