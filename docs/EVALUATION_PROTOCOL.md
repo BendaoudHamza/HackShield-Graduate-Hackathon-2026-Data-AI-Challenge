@@ -61,7 +61,7 @@ Le split `test` actuel a ete vu : il ne doit plus servir a mesurer des ameliorat
 
 - **Donnees synthetiques** : les distributions ne representent pas un portefeuille reel, et les taux mesures ne sont pas des taux de production.
 - **Images SVG** : elles sont lues via leurs metadonnees textuelles. Les resultats image mesurent la logique de la chaine, pas un modele de vision. Les photos raster sans modele configure sont renvoyees en revue humaine.
-- **Gel du premier passage test** : le code gele (`e941056d...`) a ete commite *apres* le passage test (commit `d8b7239`) et non avant. La relance avec le meme code redonne des predictions identiques (pipeline deterministe), mais l'anteriorite du gel repose sur l'empreinte declaree. La procedure ci-dessus corrige ce point pour les versions suivantes.
+- **Gel du premier passage test** : le code gele (`e941056d...`) a ete commite *apres* le passage test (commit `09e45f1`) et non avant. La relance avec le meme code redonne des predictions identiques (pipeline deterministe), mais l'anteriorite du gel repose sur l'empreinte declaree. La procedure ci-dessus corrige ce point pour les versions suivantes.
 - **Biais d'auteur** : le meme groupe a ecrit le generateur et le systeme. La separation du vocabulaire limite la fuite sans l'annuler.
 - **Labels de fraude** : un scenario de fraude injecte n'est pas une fraude averee. Il s'agit de dossiers que le contrat (C-04) impose de verifier.
 

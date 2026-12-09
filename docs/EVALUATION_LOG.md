@@ -68,8 +68,8 @@ Resultats publies tels quels. Ecart dev -> test : 93.8 % -> 53.1 %. Il s'expliqu
 
 ## Stabilisation de l'etape 3 (apres le passage test, sans modifier le pipeline)
 
-- **Horodatage public** : le code gele, les jeux dev/test et les resultats du passage test ont ete commites et pousses (commit `d8b7239`) avant toute amelioration du pipeline.
-- **Reproductibilite verifiee** : le split test a ete relance avec le meme code gele (empreinte `e941056d...` inchangee). Les 96 predictions sont **identiques** a celles du commit `d8b7239`, latence exceptee. Il en va de meme pour les 48 predictions de dev. Le pipeline est deterministe.
+- **Horodatage public** : le code gele, les jeux dev/test et les resultats du passage test ont ete commites et pousses (commit `09e45f1`) avant toute amelioration du pipeline.
+- **Reproductibilite verifiee** : le split test a ete relance avec le meme code gele (empreinte `e941056d...` inchangee). Les 96 predictions sont **identiques** a celles du commit `09e45f1`, latence exceptee. Il en va de meme pour les 48 predictions de dev. Le pipeline est deterministe.
 - **Ajouts au rapport, module `evaluation.py` uniquement** (exclu de l'empreinte, sans effet sur les predictions) :
   - intervalles de confiance a 95 % par bootstrap (2000 reechantillonnages, graine 0) ;
   - intervalles de Wilson pour les proportions : le bootstrap donne `[1.0 ; 1.0]` pour la precision de fraude (12/12), ce qui est trompeur ; Wilson donne `[0.757 ; 1.0]` ;
@@ -82,8 +82,8 @@ Lecture avec les intervalles (test) : exactitude conjointe 0.531 [0.43 ; 0.63], 
 
 Ordre chronologique, verifiable dans l'historique Git :
 
-1. `1eaf485` **Correction de securite** : chaque controle croise (chronologie devis, montant, zone devis/image) indique `passed / failed / not_executed / not_applicable`. Un controle essentiel non execute interdit l'acceptation automatique. Effet sur dev : aucun (93.8 %).
-2. `c36eac3` **Split test-v2 scelle** (graine 4242, 96 dossiers, vocabulaire entierement nouveau et disjoint de dev et de test, verifie par un test), commite **avant** toute modification de l'extraction.
+1. `fb1fc87` **Correction de securite** : chaque controle croise (chronologie devis, montant, zone devis/image) indique `passed / failed / not_executed / not_applicable`. Un controle essentiel non execute interdit l'acceptation automatique. Effet sur dev : aucun (93.8 %).
+2. `f76f021` **Split test-v2 scelle** (graine 4242, 96 dossiers, vocabulaire entierement nouveau et disjoint de dev et de test, verifie par un test), commite **avant** toute modification de l'extraction.
 3. **Extraction structurelle** (`agents/document_agent.py`) : detection de toutes les sommes avec devise, puis classement par sens de ligne (TTC/a payer/du > total > autre ; HT, TVA, acompte exclus ; repli sur la plus grande somme avec confiance 0.6) ; dates numeriques et mois en toutes lettres FR/EN avec priorite a la ligne d'emission ; zone par ligne libellee ou repli sur tout le document (confiance 0.7).
 4. **Lexiques generaux** (images, types d'incident, gravite) organises par familles FR/EN, negations testees en premier.
 5. **Bug de logique des zones** (revele par le diagnostic sur test v1, CLM-TEST-049) : "avant" etait neutralise quand un cote etait precise, mais pas "arriere". "left rear door" donnait {left, rear}, compatible a tort avec un pare-chocs arriere, et une fraude etait acceptee automatiquement. La regle est desormais symetrique.
@@ -101,7 +101,7 @@ Non modifie volontairement : le seuil et les poids de fraude ; les photos raster
 Empreinte SHA-256 du code gele : `68fdae8cdb76b511ae39dd4d0b747d6f2a305efc24e0a090d864222474f03902`
 Ce code est commite et pousse **avant** le passage unique sur test-v2.
 
-## Passage TEST-V2 unique (code gele `68fdae8c...`, commite et pousse AVANT le passage : commit `5f7d509`)
+## Passage TEST-V2 unique (code gele `68fdae8c...`, commite et pousse AVANT le passage : commit `8ca3c53`)
 
 `decision 85.4 % | route 78.1 % | conjointe 77.1 % [67.7 ; 84.4] | revue humaine 59.4 % (attendu 46.9 %) | precision des decisions automatiques 94.9 % (37/39) [83.1 ; 98.6] | auto dangereuses 2 | fraude P 1.00 (18/18) [82.4 ; 100] / R 0.72 (18/25) [52.4 ; 85.7] | ROC-AUC 0.895 | citations valides 100 % | p95 74 ms`
 
@@ -144,10 +144,10 @@ Empreinte du code apres correctif : `fbb39bdba27ad939308ca407be698a79220ac2510b1
 - Methode (CPU, sans GPU) : MobileNetV3-Large pre-entraine sur ImageNet et fige, puis deux regressions logistiques (zone endommagee / saine ; type de dommage). Une photo est analysee en 14 zones.
 - **Protocole** : seul le split train a ete lu. Il a ete coupe par photo en fit (9 877) et tune (1 744). C et le seuil image (0.64) ont ete choisis sur tune. La validation officielle n'a jamais ete lue avant le gel.
 - Mesures sur tune (reglage, donc optimistes) : AUC zone 0.924, macro-F1 type 0.68, photo F1 0.81 (P 0.73 / R 0.90).
-- Modele gele : `models/vehide_head.npz` (SHA-256 `5a6c36fd47260149...`), commite et pousse au commit `a230689`, **avant** le passage unique sur la validation officielle.
+- Modele gele : `models/vehide_head.npz` (SHA-256 `5a6c36fd47260149...`), commite et pousse au commit `dc76fa5`, **avant** le passage unique sur la validation officielle.
 - Limites connues : negatifs construits a partir de zones saines des memes photos (VehiDE ne contient aucune photo intacte) ; le cote du vehicule n'est pas determinable sur une photo, donc le controle de zone reste non executable et le dossier part en revue humaine.
 
-### Passage unique sur la validation officielle VehiDE (modele gele `a230689`)
+### Passage unique sur la validation officielle VehiDE (modele gele `dc76fa5`)
 
 2 322 photos evaluees (2 sur 2 324 illisibles). Resultats publies tels quels : [results/vision/vehide_val_report.md](../results/vision/vehide_val_report.md).
 
@@ -169,3 +169,7 @@ Lecture :
 - perforation multi-etiquettes faible (F1 0.15) : classe rare et petite a l'echelle de la photo.
 
 Effet dans le pipeline (dev, diagnostic) : 93.8 % inchange, 0 decision automatique dangereuse. Les "photos" raster du jeu synthetique sont des dessins et sont jugees sans dommage par le modele, ce qui donne une revue humaine.
+
+## Note sur les identifiants de commit (9 decembre 2026)
+
+Les messages de commit de cette branche ont ete reecrits pour retirer une ligne de co-auteur ajoutee automatiquement par l'outil d'assistance. Le contenu des fichiers, l'ordre et les dates des commits sont inchanges (verifie : `git diff` vide entre l'ancienne et la nouvelle tete). Seuls les identifiants ont change ; ils sont mis a jour dans ce journal, le protocole, le README et le rapport. Les empreintes SHA-256 du code gele (`e941056d...`, `68fdae8c...`, `fbb39bdb...`) et du modele vision (`5a6c36fd...`), calculees sur les fichiers, restent valables.

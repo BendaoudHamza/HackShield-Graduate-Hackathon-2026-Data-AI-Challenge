@@ -109,7 +109,7 @@ Protocole : [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md). Journal 
 
 Les regles anti-fuite sont les suivantes : labels fixes par le contrat (le generateur n'appelle jamais le pipeline), splits dev et test separes, **vocabulaire disjoint** entre splits, corrections uniquement sur dev, code gele, **commite et pousse avant le passage**, un seul passage, resultats publies tels quels.
 
-| Mesure officielle | test v1 (code initial) | **test-v2 (code gele `5f7d509`)** | IC 95 % (test-v2) |
+| Mesure officielle | test v1 (code initial) | **test-v2 (code gele `8ca3c53`)** | IC 95 % (test-v2) |
 | --- | ---: | ---: | ---: |
 | Decision et route correctes | 53.1 % | **77.1 %** | [67.7 ; 84.4] |
 | Taux de revue humaine (attendu 46.9 %) | 78.1 % | **59.4 %** | [50 ; 69] |

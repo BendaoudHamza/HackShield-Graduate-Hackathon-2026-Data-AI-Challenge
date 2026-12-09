@@ -494,7 +494,7 @@ def build():
     ])
     s.append(P(
         f"Code gele de test-v2 : empreinte <font face='Courier'>{t2['code_sha256'][:16]}...</font>, commit "
-        "<font face='Courier'>5f7d509</font> pousse avant le passage (resultats : commit <font face='Courier'>c477247</font>). "
+        "<font face='Courier'>8ca3c53</font> pousse avant le passage (resultats : commit <font face='Courier'>f53e1d2</font>). "
         "Biais declare : le meme auteur a ecrit les regles et le vocabulaire de test-v2 (le vocabulaire a ete ecrit avant les regles).", SMALL))
     s.append(PageBreak())
 
@@ -721,9 +721,9 @@ def build():
         "pip install -r requirements-report.txt ; python scripts/build_report.py&nbsp;&nbsp;&nbsp;&nbsp;# ce rapport", code))
     s.append(Spacer(1, 6))
     s.append(P(
-        "Historique verifiable (git log) : d8b7239 test v1 gele ; 1eaf485 correction de securite ; c36eac3 test-v2 scelle ; "
-        "5f7d509 code gele pour test-v2 ; c477247 resultats test-v2 ; 6e1ce6a correctif mot entier ; a230689 modele vision gele ; "
-        "2c18f69 resultats vision. Journal complet : docs/EVALUATION_LOG.md.", SMALL))
+        "Historique verifiable (git log) : 09e45f1 test v1 gele ; fb1fc87 correction de securite ; f76f021 test-v2 scelle ; "
+        "8ca3c53 code gele pour test-v2 ; f53e1d2 resultats test-v2 ; d95bec3 correctif mot entier ; dc76fa5 modele vision gele ; "
+        "04e8584 resultats vision. Journal complet : docs/EVALUATION_LOG.md.", SMALL))
 
     out = OUT_DIR / f"VeriClaim_Rapport_{team['team_name']}.pdf"
     doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm,
