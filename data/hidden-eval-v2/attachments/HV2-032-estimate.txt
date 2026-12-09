@@ -1,0 +1,12 @@
+DEVIS DE REPARATION - DONNEE SYNTHETIQUE
+Ref.         | DEV-4430
+Date         | 12 fevrier 2026
+Zone         | aile avant droite
+----------------------------------------------------
+Designation               | Qte | Montant (EUR)
+Pieces                    |   1 | 1 515,25
+Main d'oeuvre et peinture |   1 | 1 239,75
+----------------------------------------------------
+Total HT                  |     | 2 755,00
+TVA 20%                   |     | 551,00
+Total TTC                 |     | 3 306,00

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-8287
+Vehicule: modele fictif VC-02
+Zone: pare-brise
+Montant total TTC: 1011 EUR
+Date du devis: 2026-09-23

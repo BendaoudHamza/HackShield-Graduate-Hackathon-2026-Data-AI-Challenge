@@ -1,11 +1,17 @@
-"""Seeded generator of the hidden evaluation split (format B) in data/hidden-eval/.
+"""Seeded generator of the hidden evaluation splits (format B).
 
 Every expected label is written explicitly by the scenario template from the contract rules
-(docs/design.md sections 7 and 11), never by calling the pipeline. The split is generated
+(docs/design.md sections 7 and 11), never by calling the pipeline. Each split is generated
 once and frozen; see docs/eval-protocol.md.
 
-    python -m eval.generate_hidden            # writes data/hidden-eval/
-    python -m eval.generate_hidden --out DIR  # e.g. for the determinism test
+- v1: seed 2026, data/hidden-eval/, claim ids HID-NNN, 4 estimate layouts.
+- v2: seed 2027, data/hidden-eval-v2/, claim ids HV2-NNN, same scenarios, 7 estimate layouts
+  including 3 families never used before (table, English garage quote, French letter).
+  Generated before the extractor was changed (docs/eval-log.md).
+
+    python -m eval.generate_hidden                 # v1 -> data/hidden-eval/
+    python -m eval.generate_hidden --version v2    # v2 -> data/hidden-eval-v2/
+    python -m eval.generate_hidden --out DIR       # e.g. for the determinism test
 """
 
 import argparse
@@ -21,6 +27,18 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = REPO_ROOT / "data" / "hidden-eval"
 SEED = 2026
+VERSIONS: dict[str, dict[str, Any]] = {
+    "v1": {"seed": 2026, "out": REPO_ROOT / "data" / "hidden-eval", "prefix": "HID"},
+    "v2": {"seed": 2027, "out": REPO_ROOT / "data" / "hidden-eval-v2", "prefix": "HV2"},
+}
+V1_LAYOUTS = ["fr", "fr", "en", "fr_alt"]
+NEW_V2_FAMILIES = ["table", "en_garage", "fr_letter"]
+V2_LAYOUTS = ["fr", "en", "fr_alt", "unusual", *NEW_V2_FAMILIES]
+FR_MONTHS = [
+    "janvier", "fevrier", "mars", "avril", "mai", "juin",
+    "juillet", "aout", "septembre", "octobre", "novembre", "decembre",
+]  # fmt: skip
+EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 BODY_ZONES = [
     "aile avant gauche",
@@ -118,7 +136,8 @@ def _estimate(
     rng: random.Random, amount: float, issued: date, zone: str, layout: str | None = None
 ) -> Estimate:
     ref = f"DEV-{rng.randint(1000, 9999)}"
-    return Estimate(amount, issued, zone, ref, layout or rng.choice(["fr", "fr", "en", "fr_alt"]))
+    # The layout pool rides on the rng (set in `generate`) so v1 output stays byte-identical.
+    return Estimate(amount, issued, zone, ref, layout or rng.choice(getattr(rng, "layouts", V1_LAYOUTS)))
 
 
 def _covered(est: Estimate, declared: float, deductible: float) -> float:
@@ -183,8 +202,12 @@ def covered_alt_layout(rng: random.Random) -> Spec:
     """Covered by the contract; the estimate uses a layout outside the documented formats."""
     spec = covered_clean(rng)
     assert spec.estimate is not None
-    spec.estimate.layout = "unusual"
-    spec.scenario = "covered_unusual_estimate_layout"
+    if getattr(rng, "version", "v1") == "v2":
+        spec.estimate.layout = rng.choice(NEW_V2_FAMILIES)
+        spec.scenario = "covered_new_estimate_layout"
+    else:
+        spec.estimate.layout = "unusual"
+        spec.scenario = "covered_unusual_estimate_layout"
     return spec
 
 
@@ -468,9 +491,47 @@ def _fmt_amount(amount: float, style: str) -> str:
 
 
 def render_estimate(est: Estimate) -> str:
-    """Render an estimate in one of four layouts (three documented, one unusual)."""
+    """Render an estimate: v1 layouts (fr, en, fr_alt, unusual), v2 adds table, en_garage, fr_letter."""
     d_iso, d_fr = est.issued.isoformat(), est.issued.strftime("%d/%m/%Y")
-    if est.layout == "en":
+    d_long_fr = f"{est.issued.day} {FR_MONTHS[est.issued.month - 1]} {est.issued.year}"
+    d_short_en = f"{est.issued.day} {EN_MONTHS[est.issued.month - 1]} {est.issued.year}"
+    if est.layout in {"table", "en_garage"}:
+        ht = round(est.amount / 1.2, 2)
+        parts = round(ht * 0.55, 2)
+    if est.layout == "table":
+        lines = [
+            "DEVIS DE REPARATION - DONNEE SYNTHETIQUE",
+            f"Ref.         | {est.reference}",
+            f"Date         | {d_long_fr}",
+            f"Zone         | {est.zone}",
+            "-" * 52,
+            "Designation               | Qte | Montant (EUR)",
+            f"Pieces                    |   1 | {_fmt_amount(parts, 'fr')}",
+            f"Main d'oeuvre et peinture |   1 | {_fmt_amount(round(ht - parts, 2), 'fr')}",
+            "-" * 52,
+            f"Total HT                  |     | {_fmt_amount(ht, 'fr')}",
+            f"TVA 20%                   |     | {_fmt_amount(round(est.amount - ht, 2), 'fr')}",
+            f"Total TTC                 |     | {_fmt_amount(est.amount, 'fr')}",
+        ]
+    elif est.layout == "en_garage":
+        lines = [
+            "SYNTHETIC MOTORS LTD - REPAIR QUOTE",
+            f"Quote no. Q-{est.reference[4:]}",
+            "Customer vehicle: fictitious model VC-03",
+            f"Work on: {est.zone}",
+            f"Parts: EUR {_fmt_amount(parts, 'en')}",
+            f"Labour and VAT: EUR {_fmt_amount(round(est.amount - parts, 2), 'en')}",
+            f"Grand total: EUR {_fmt_amount(est.amount, 'en')}",
+            f"Date: {d_short_en}",
+        ]
+    elif est.layout == "fr_letter":
+        lines = [
+            "Garage Synthetique du Centre",
+            f"Objet : devis {est.reference}",
+            f"Devis etabli le {d_long_fr} pour des travaux sur {est.zone}.",
+            f"Net a payer : {_fmt_amount(est.amount, 'plain')} €",
+        ]
+    elif est.layout == "en":
         lines = [
             "SYNTHETIC DOCUMENT - REPAIR ESTIMATE",
             f"Reference: {est.reference}",
@@ -548,9 +609,13 @@ def _dump(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
-def generate(out_dir: Path = DEFAULT_OUT, seed: int = SEED) -> int:
-    """Generate the split into `out_dir` (its attachments/ folder is replaced). Returns the claim count."""
+def generate(out_dir: Path = DEFAULT_OUT, seed: int = SEED, version: str = "v1") -> int:
+    """Generate a split into `out_dir` (its attachments/ folder is replaced). Returns the claim count."""
     rng = random.Random(seed)
+    if version == "v2":
+        rng.version = "v2"  # type: ignore[attr-defined]
+        rng.layouts = V2_LAYOUTS  # type: ignore[attr-defined]
+    prefix = VERSIONS[version]["prefix"]
     specs = [template(rng) for template, count in SCENARIOS for _ in range(count)]
     rng.shuffle(specs)
 
@@ -562,7 +627,7 @@ def generate(out_dir: Path = DEFAULT_OUT, seed: int = SEED) -> int:
 
     claims, policies, expected = [], [], []
     for i, spec in enumerate(specs, 1):
-        cid, pid = f"HID-{i:03d}", f"POL-HID-{i:03d}"
+        cid, pid = f"{prefix}-{i:03d}", f"POL-{prefix}-{i:03d}"
         attachments = []
         for k, (zone, damaged) in enumerate(spec.images, 1):
             name = f"{cid}-photo{k}.svg"
@@ -609,11 +674,14 @@ def generate(out_dir: Path = DEFAULT_OUT, seed: int = SEED) -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--version", choices=sorted(VERSIONS), default="v1")
+    ap.add_argument("--out", type=Path, default=None, help="default: the version's data folder")
+    ap.add_argument("--seed", type=int, default=None, help="default: the version's seed")
     args = ap.parse_args()
-    n = generate(args.out, args.seed)
-    print(f"wrote {n} claims to {args.out}")
+    cfg = VERSIONS[args.version]
+    out = args.out or cfg["out"]
+    n = generate(out, args.seed if args.seed is not None else cfg["seed"], args.version)
+    print(f"wrote {n} claims ({args.version}) to {out}")
 
 
 if __name__ == "__main__":

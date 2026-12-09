@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from eval.evaluate import HIDDEN_DIR, run_evaluation
-from eval.generate_hidden import SEED, generate
+from eval.generate_hidden import SEED, VERSIONS, generate
 from eval.perturb import KINDS, build_perturbations
 from vericlaim.config import DATA_DIR
 from vericlaim.intake import load_claim
@@ -32,6 +32,20 @@ def test_frozen_hidden_split_matches_the_generator(tmp_path: Path) -> None:
     generate(tmp_path / "regen", SEED)
     frozen = {k: v for k, v in _tree(HIDDEN_DIR).items() if k != "README.md"}
     assert frozen == _tree(tmp_path / "regen")
+
+
+def test_frozen_v2_split_matches_the_generator(tmp_path: Path) -> None:
+    cfg = VERSIONS["v2"]
+    generate(tmp_path / "v2", cfg["seed"], "v2")
+    frozen = {k: v for k, v in _tree(cfg["out"]).items() if k != "README.md"}
+    assert frozen == _tree(tmp_path / "v2")
+
+
+def test_v2_uses_new_layout_families_and_its_own_ids() -> None:
+    expected = json.loads((VERSIONS["v2"]["out"] / "expected.json").read_text(encoding="utf-8"))
+    layouts = {e["ground_truth"]["estimate_layout"] for e in expected}
+    assert {"table", "en_garage", "fr_letter"} <= layouts
+    assert all(e["claim_id"].startswith("HV2-") for e in expected)
 
 
 def test_different_seed_gives_a_different_split(tmp_path: Path) -> None:

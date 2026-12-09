@@ -1,0 +1,12 @@
+DEVIS DE REPARATION - DONNEE SYNTHETIQUE
+Ref.         | DEV-7092
+Date         | 4 septembre 2026
+Zone         | pare-chocs arriere
+----------------------------------------------------
+Designation               | Qte | Montant (EUR)
+Pieces                    |   1 | 922,63
+Main d'oeuvre et peinture |   1 | 754,87
+----------------------------------------------------
+Total HT                  |     | 1 677,50
+TVA 20%                   |     | 335,50
+Total TTC                 |     | 2 013,00

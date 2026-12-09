@@ -1,0 +1,12 @@
+DEVIS DE REPARATION - DONNEE SYNTHETIQUE
+Ref.         | DEV-5959
+Date         | 17 mai 2026
+Zone         | pare-brise
+----------------------------------------------------
+Designation               | Qte | Montant (EUR)
+Pieces                    |   1 | 208,54
+Main d'oeuvre et peinture |   1 | 170,63
+----------------------------------------------------
+Total HT                  |     | 379,17
+TVA 20%                   |     | 75,83
+Total TTC                 |     | 455,00
