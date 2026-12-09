@@ -102,7 +102,7 @@ def show_result(result: dict) -> None:
         st.metric(
             "Risque de fraude",
             RISKS.get(decision["fraud_risk"], decision["fraud_risk"]),
-            delta=None if score is None else f"score {score:.2f}",
+            delta=None if score is None else f"score {score:.2f}".replace(".", ","),
             delta_color="off",
             border=True,
             height="stretch",
