@@ -32,6 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </Link>
             <nav className="flex items-center gap-4 text-sm">
               <Link href="/" className="text-muted-foreground hover:text-foreground">Claims</Link>
+              <Link href="/intake" className="text-muted-foreground hover:text-foreground">New claim</Link>
               <Link href="/analytics" className="text-muted-foreground hover:text-foreground">Analytics</Link>
               <Badge variant={mode === "mock" ? "secondary" : "default"}>
                 {mode === "mock" ? "Mock data" : "Live backend"}

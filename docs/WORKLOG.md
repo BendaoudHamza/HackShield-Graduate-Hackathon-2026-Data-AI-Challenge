@@ -232,3 +232,17 @@ Verification:
 - Production server (`next start`) against a disposable Phase 6 stack with the four synthetic claims: every page returned 200; in headless Chrome the review server action still records an approval, keeps the reviewer's input after a backend rejection, and reloads after a stale-version conflict; the investigation graph renders all 23 nodes of CLM-SYN-003.
 
 **Fix found while testing (separate commit).** The live CLM-SYN-003 graph has a long evidence column. React Flow's default minimum zoom of 0.5 stopped `fitView` from showing it whole, so the claim node and the indicators opened off-screen. The minimum zoom is now 0.15; the zoom controls restore reading size.
+
+## Step 13: Claim intake portal with voice declaration (Developer B)
+
+Goal: let a claim enter the system from the UI, with its documents, photos and an optional spoken declaration, through the existing intake API only.
+
+1. **Flow.** `/intake` (header link "New claim") posts to a server action that calls `POST /api/v1/claims`, `POST /claims/{id}/attachments` (all files in one multipart request) and `POST /claims/{id}/process`, then opens the claim. The bearer token stays on the Next.js server. `next.config.ts` raises the server action body limit to 33 MB because the default 1 MB would reject ordinary photos.
+2. **Claim form.** The declaration is written as `claim.json` in the synthetic dataset layout that `extractors/form.py` already reads (`policy_id`, `incident.date/type/description/location`, `estimated_amount_eur`, `reported_by`). The description is not translated or rewritten.
+3. **Voice declaration.** A browser recorder (MediaRecorder: WebM, Ogg or MP4 depending on the browser) records up to 2 minutes, well inside the audio agent's 1–300 s range, and attaches it as `voice-declaration.<ext>`.
+4. **Safety.** Field and file checks mirror the backend (accepted media types, 8 MB per file, 32 MB per request, 10 files); the backend still validates every file. An existing claim ID is refused (`POST /claims` returning 200), so the portal never adds files to another claim. Partial failures name the created claim. Mock mode is read-only.
+
+Verification:
+
+- 50 frontend unit tests (9 new), TypeScript, ESLint and the production build pass.
+- Headless Chrome against a disposable Phase 6 stack (Gemini disabled, test-only grant, removed afterwards), with Chrome's fake microphone: an unsupported file disabled submission; a French declaration with `repair-estimate.txt`, a JPEG photo and a 3-second recording created CLM-UI-INTAKE-1 and redirected to it; the backend stored 4 attachments and produced form, PDF, image and contract evidence with the French description unchanged. With Gemini disabled the recording produced no transcript and the photo no damage detection, so the recommendation correctly asked for `vehicle_damage`. Reusing CLM-SYN-001 was refused with "already exists".

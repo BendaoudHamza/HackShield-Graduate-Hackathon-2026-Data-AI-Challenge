@@ -28,6 +28,7 @@ The header badge shows the active mode. Mock mode reads the shared fixtures in p
 ## Pages
 
 - `/`: review queue (high priority first), claim list (fixtures in mock mode, `GET /api/v1/claims` in live mode) and an open-by-ID form.
+- `/intake`: new-claim portal (live mode). The declaration (policy number, incident date and type, description in its original language, optional location, amount and claim ID) becomes a `claim.json` in the layout the form agent reads. Photos, a repair estimate and recordings are attached, and a voice declaration can be recorded in the browser (WebM, Ogg or MP4, up to 2 minutes). A server action creates the claim, uploads every file in one request and starts processing, then opens the claim. Limits mirror the backend (8 MB per file, 32 MB per request, accepted types), which validates everything again. An existing claim ID is refused so files never join someone else's claim. If a later step fails, the message names the claim that was created.
 - `/analytics`: operations dashboard from `GET /api/v1/analytics`, optionally scoped with `?claim_id=`. Headline tiles (processed claims, runs and failures, average and p95 processing time, open reviews), bars for automated decisions, routing, risk bands and daily first completions, a table of extraction receipts per modality, and a table of every Gemini attempt by agent or route with retries, failures, open circuits, reported tokens and estimated cost. A null or fully unpriced cost reads "Unknown", never $0. The backend's `X-Trace-ID` is shown so a failure can be reported. Mock mode shows the recorded fixture and has no per-claim view.
 - `/claims/[id]`: investigator workspace with three tabs (`?tab=decision` or `?tab=graph` opens one directly).
   - **Evidence:** evidence is grouped by modality. Each item shows its confidence, normalized field and value, source file and locator (field, line or page), and the extraction method. When the agent supplies `source_text`, the original line is shown with the extracted part highlighted. Damage detections show their box inside the photo frame. Transcripts are shown in their original script (`dir="auto"` for Arabic).
@@ -43,12 +44,15 @@ src/lib/evidence.ts       Pure presentation helpers (unit-tested)
 src/lib/graph.ts          Graph to React Flow mapping and selection (unit-tested)
 src/lib/review.ts         Review input checks, disposition and messages (unit-tested)
 src/lib/analytics.ts      Analytics bars, usage rows and number formatting (unit-tested)
+src/lib/intake.ts         Intake field and file checks, claim form layout (unit-tested)
+src/app/intake/actions.ts Server action: create claim, upload files, start processing
 src/lib/api.ts            Server-only data access, mock or live
 src/app/claims/[id]/actions.ts  Server action that submits a review
 src/components/evidence/  Evidence card, source highlight, confidence, damage box, consistency
 src/components/investigation/  Risk assessment panel, evidence graph
 src/components/decision/  Decision summary, reviewer form, version history
 src/components/analytics/ Stat tile and single-series bar list
+src/components/intake/    Intake form and browser voice recorder
 src/components/ui/        shadcn/ui primitives
 ```
 

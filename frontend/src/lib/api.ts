@@ -224,3 +224,54 @@ export async function getAnalytics(claimId?: string): Promise<AnalyticsResult> {
     return { ok: false, reason: "unavailable", traceId: null };
   }
 }
+
+// ---- Intake (POST /claims, /claims/{id}/attachments, /claims/{id}/process) ----
+// These legacy intake routes require a global reviewer grant (docs/PHASE6.md).
+
+export type Sent<T> = { ok: true; status: number; data: T } | { ok: false; reason: string };
+
+async function send<T>(urlPath: string, body: BodyInit, json: boolean): Promise<Sent<T>> {
+  if (!BACKEND_URL) return { ok: false, reason: "read_only" };
+  try {
+    const res = await fetch(`${BACKEND_URL}${urlPath}`, {
+      method: "POST",
+      cache: "no-store",
+      headers: headers(json ? { "Content-Type": "application/json" } : undefined),
+      body,
+    });
+    if (res.ok) return { ok: true, status: res.status, data: (await res.json()) as T };
+    if (res.status === 401 || res.status === 403) return { ok: false, reason: "forbidden" };
+    const detail = (await res.json().catch(() => ({})))?.detail;
+    return { ok: false, reason: typeof detail === "string" ? detail : res.status >= 500 ? "unavailable" : `http_${res.status}` };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
+}
+
+// A 200 means the ID already existed. The portal never adds files to an existing claim.
+export async function createClaim(claimId: string | null): Promise<Sent<{ claim_id: string }>> {
+  if (claimId !== null && !CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  const res = await send<{ claim_id: string }>("/api/v1/claims", JSON.stringify(claimId ? { claim_id: claimId } : {}), true);
+  if (res.ok && res.status === 200) return { ok: false, reason: "claim_exists" };
+  return res;
+}
+
+export interface UploadedAttachment {
+  asset_id: string;
+  filename: string;
+  source_type: string;
+  content_type: string;
+  size_bytes: number;
+}
+
+export async function uploadAttachments(claimId: string, files: File[]): Promise<Sent<UploadedAttachment[]>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  const form = new FormData();
+  for (const file of files) form.append("files", file, file.name);
+  return send<UploadedAttachment[]>(claimPath(claimId, "attachments"), form, false);
+}
+
+export async function startProcessing(claimId: string): Promise<Sent<{ job_id: string; status: string }>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  return send<{ job_id: string; status: string }>(claimPath(claimId, "process"), "", false);
+}
