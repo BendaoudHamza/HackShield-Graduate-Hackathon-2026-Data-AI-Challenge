@@ -1,0 +1,132 @@
+{
+  "split": "test",
+  "classes": [
+    "broken lamp",
+    "missing part",
+    "dent",
+    "tear",
+    "puncture",
+    "scratch",
+    "broken glass"
+  ],
+  "settings": {
+    "data": "/kaggle/working/vehide_yolo/data.yaml",
+    "split": "test",
+    "imgsz": 640,
+    "batch": 32,
+    "device": "0",
+    "plots": true,
+    "exist_ok": true
+  },
+  "finetuned": {
+    "weights": "best.pt",
+    "map50": 0.5028,
+    "map50_95": 0.3208,
+    "precision": 0.6427,
+    "recall": 0.4875,
+    "per_class": [
+      {
+        "class": "broken lamp",
+        "ap50": 0.5861,
+        "ap50_95": 0.3363
+      },
+      {
+        "class": "missing part",
+        "ap50": 0.6973,
+        "ap50_95": 0.5012
+      },
+      {
+        "class": "dent",
+        "ap50": 0.3029,
+        "ap50_95": 0.1391
+      },
+      {
+        "class": "tear",
+        "ap50": 0.3204,
+        "ap50_95": 0.1875
+      },
+      {
+        "class": "puncture",
+        "ap50": 0.4854,
+        "ap50_95": 0.2987
+      },
+      {
+        "class": "scratch",
+        "ap50": 0.3133,
+        "ap50_95": 0.1711
+      },
+      {
+        "class": "broken glass",
+        "ap50": 0.8146,
+        "ap50_95": 0.6118
+      }
+    ],
+    "speed_ms_per_image": {
+      "preprocess": 0.63,
+      "inference": 9.14,
+      "loss": 0.0,
+      "postprocess": 0.46
+    },
+    "wall_time_s": 37.2
+  },
+  "zeroshot": {
+    "weights": "yolov8s-worldv2.pt",
+    "prompts": [
+      "broken lamp",
+      "missing part",
+      "dent",
+      "tear",
+      "puncture",
+      "scratch",
+      "broken glass"
+    ],
+    "map50": 0.0082,
+    "map50_95": 0.0033,
+    "precision": 0.0292,
+    "recall": 0.1212,
+    "per_class": [
+      {
+        "class": "broken lamp",
+        "ap50": 0.0065,
+        "ap50_95": 0.0024
+      },
+      {
+        "class": "missing part",
+        "ap50": 0.0317,
+        "ap50_95": 0.0111
+      },
+      {
+        "class": "dent",
+        "ap50": 0.0028,
+        "ap50_95": 0.0009
+      },
+      {
+        "class": "tear",
+        "ap50": 0.0006,
+        "ap50_95": 0.0002
+      },
+      {
+        "class": "puncture",
+        "ap50": 0.0002,
+        "ap50_95": 0.0001
+      },
+      {
+        "class": "scratch",
+        "ap50": 0.001,
+        "ap50_95": 0.0003
+      },
+      {
+        "class": "broken glass",
+        "ap50": 0.0145,
+        "ap50_95": 0.0082
+      }
+    ],
+    "speed_ms_per_image": {
+      "preprocess": 0.61,
+      "inference": 9.61,
+      "loss": 0.0,
+      "postprocess": 0.37
+    },
+    "wall_time_s": 49.0
+  }
+}
