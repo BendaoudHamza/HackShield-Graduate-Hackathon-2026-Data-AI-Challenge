@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 
 import streamlit as st
 
-from vericlaim.letter import draft_letter
+from vericlaim.letter import draft_letter, format_eur
 from vericlaim.pipeline import analyze_claim
 
 
@@ -51,12 +51,23 @@ def analyse_custom(form: dict, uploads: list, samples: list[str]) -> dict:
         shutil.copytree(DATASET, dataset)
         files.mkdir(parents=True)
         attachments = []
-        for index, upload in enumerate(uploads, start=1):
-            name = f"{index:02d}-{Path(upload.name).name}"
+
+        def free_name(name: str) -> str:
+            """Keep the original file name; add -2, -3… only when two files share it."""
+            path, number = Path(Path(name).name or "fichier"), 1
+            candidate = path.name
+            while (files / candidate).exists():
+                number += 1
+                candidate = f"{path.stem}-{number}{path.suffix}"
+            return candidate
+
+        for upload in uploads:
+            name = free_name(upload.name)
             (files / name).write_bytes(upload.getvalue())
             attachments.append(f"../uploads/{name}")
-        for name in samples:
-            shutil.copyfile(SAMPLES / name, files / name)
+        for sample in samples:
+            name = free_name(sample)
+            shutil.copyfile(SAMPLES / sample, files / name)
             attachments.append(f"../uploads/{name}")
         claim = {
             "claim_id": "CLM-TEST-001",
@@ -68,6 +79,15 @@ def analyse_custom(form: dict, uploads: list, samples: list[str]) -> dict:
         }
         (dataset / "claims.json").write_text(json.dumps([claim]), encoding="utf-8")
         return analyze_claim(dataset, "CLM-TEST-001")
+
+
+def clean(text: str) -> str:
+    """Show uploaded files by their own name, not by their temporary folder."""
+    return text.replace("../uploads/", "")
+
+
+def euros(amount) -> str:
+    return format_eur(amount).replace(" EUR", " €")
 
 
 def show_result(result: dict) -> None:
@@ -88,10 +108,10 @@ def show_result(result: dict) -> None:
             height="stretch",
         )
         amount = decision["eligible_amount_eur"]
-        st.metric("Montant pris en charge", "—" if amount is None else f"{amount:,.0f} €".replace(",", " "), border=True, height="stretch")
+        st.metric("Montant pris en charge", "—" if amount is None else euros(amount), border=True, height="stretch")
 
     alert = {"automatic": st.success, "human_review": st.warning, "fraud_review": st.error}[decision["route"]]
-    alert(decision["explanation"], title="Pourquoi cette décision")
+    alert(clean(decision["explanation"]), title="Pourquoi cette décision")
     if decision["clause_ids"]:
         st.caption("Clauses citées : " + ", ".join(decision["clause_ids"]))
 
@@ -105,8 +125,8 @@ def show_result(result: dict) -> None:
                     "Citée": "oui" if fact["evidence_id"] in decision["citations"] else "",
                     "Identifiant": fact["evidence_id"],
                     "Type": fact["source_type"],
-                    "Source": fact.get("source_ref", ""),
-                    "Constat": fact["claim"],
+                    "Source": clean(fact.get("source_ref", "")),
+                    "Constat": clean(fact["claim"]),
                     "Confiance": fact["confidence"],
                 }
                 for fact in store["evidences"]
@@ -142,10 +162,10 @@ def show_result(result: dict) -> None:
             st.markdown(f"**Cohérence des images :** {images['status']}")
             for anomaly in images.get("anomalies", []):
                 show = st.warning if anomaly["severity"] == "review" else st.info
-                show(anomaly["reason"] + (f" {anomaly['action']}" if anomaly.get("action") else ""), title=anomaly["code"])
+                show(clean(anomaly["reason"] + (f" {anomaly['action']}" if anomaly.get("action") else "")), title=anomaly["code"])
             st.dataframe(
                 [
-                    {"Preuve": o["evidence_id"], "Fichier": o["source_ref"], "Nature": o["kind"],
+                    {"Preuve": o["evidence_id"], "Fichier": clean(o["source_ref"] or ""), "Nature": o["kind"],
                      "Qualité": o["quality"], "Zone": o["zone"], "Dommage": o["damage"]}
                     for o in images["observations"]
                 ],
@@ -154,7 +174,7 @@ def show_result(result: dict) -> None:
             )
     with letter_tab:
         try:
-            st.code(draft_letter(result), language=None, wrap_lines=True)
+            st.code(clean(draft_letter(result)), language=None, wrap_lines=True)
         except ValueError as error:
             st.error(str(error), title="Lettre bloquée")
     with json_tab:

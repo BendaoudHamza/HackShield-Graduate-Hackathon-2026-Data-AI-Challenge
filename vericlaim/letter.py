@@ -107,7 +107,16 @@ def _paragraphs(lines):
 def _eur(amount):
     if amount is None:
         return "un montant à confirmer"
-    return f"{amount:,}".replace(",", " ") + " EUR"
+    return format_eur(amount)
+
+
+def format_eur(amount):
+    """French amount: 1 550 EUR, or 1 550,50 EUR when there are cents."""
+    if float(amount).is_integer():
+        text = f"{int(amount):,}".replace(",", " ")
+    else:
+        text = f"{amount:,.2f}".replace(",", " ").replace(".", ",")
+    return text + " EUR"
 
 
 def main(argv=None):

@@ -15,7 +15,8 @@ rule                       weight  fires when
 =========================  ======  ===========================================
 estimate_before_incident   0.4     the repair estimate predates the incident
 amount_gap                 0.4     declared amount and estimate differ by more
-                                   than 500 EUR and more than 25 %
+                                   than 500 EUR and more than 25 % (a declared
+                                   amount of 0 means "not given" and never fires)
 zone_mismatch              0.4     the estimate repairs a zone incompatible
                                    with the declared description
 recent_policy              0.2     the policy started less than 30 days before
@@ -76,10 +77,11 @@ def assess_fraud(facts):
         ["ev-doc-repair-estimate", "ev-form-incident"],
     )
 
+    # A declared amount of 0 means "not given yet", not a contradiction with the estimate.
     gap = abs(declared_amount - estimate["amount_eur"])
     rule(
         "amount_gap",
-        gap > max(500, estimate["amount_eur"] * 0.25),
+        declared_amount > 0 and gap > max(500, estimate["amount_eur"] * 0.25),
         "Le montant déclaré présente un écart important avec le devis "
         f"({_eur(declared_amount)} déclarés, {_eur(estimate['amount_eur'])} au devis).",
         ["ev-form-estimated-amount", "ev-doc-repair-estimate"],
@@ -120,4 +122,6 @@ def assess_fraud(facts):
 
 
 def _eur(amount):
-    return f"{amount:,}".replace(",", " ") + " EUR"
+    if float(amount).is_integer():
+        return f"{int(amount):,}".replace(",", " ") + " EUR"
+    return f"{amount:,.2f}".replace(",", " ").replace(".", ",") + " EUR"

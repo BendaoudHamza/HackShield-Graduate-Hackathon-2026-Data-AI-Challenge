@@ -51,6 +51,13 @@ class FraudRuleTests(unittest.TestCase):
                 self.assertTrue(rule["reason"])
                 self.assertTrue(rule["evidence_ids"])
 
+    def test_zero_declared_amount_means_not_given(self):
+        self.assertEqual(fired(assess_fraud(facts(declared=0))), [])
+
+    def test_amounts_with_cents_are_written_in_french(self):
+        result = assess_fraud(facts(declared=4000, estimated=1850.5))
+        self.assertIn("1 850,50 EUR", result["signals"][0])
+
     def test_recent_policy_alone_stays_below_review(self):
         result = assess_fraud(facts(policy_from="2026-11-10"))
         self.assertEqual(fired(result), ["recent_policy"])

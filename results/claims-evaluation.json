@@ -15,8 +15,8 @@
   "fraud_review_threshold": 0.5,
   "latency_ms": {
     "runs": 20,
-    "mean": 1.9,
-    "p95": 3.5,
+    "mean": 1.7,
+    "p95": 2.4,
     "note": "Cas officiels, devis texte, sans OCR, sur la machine de l'équipe."
   },
   "external_calls": 0,

@@ -70,6 +70,12 @@ def decide(store):
         coverage, route = "not_covered", "automatic"
         identifiers = ["ev-form-incident", "ev-policy-terms", clauses["C-01"]]
         explanation = "Les conditions de garantie collision de la police et de la clause C-01 ne sont pas remplies."
+    elif not str(incident.get("description") or "").strip():
+        coverage, route = "undetermined", "human_review"
+        identifiers = _unique(["ev-form-incident", clauses["C-03"], *image_ids])
+        explanation = "La déclaration ne contient pas de description du sinistre. La clause C-03 exige une description de l'incident."
+        if image_reasons:
+            explanation += " " + image_reasons
     elif image_reviews:
         coverage, route = "undetermined", "human_review"
         identifiers = _unique(image_ids)
@@ -83,7 +89,7 @@ def decide(store):
         amount = facts["ev-doc-repair-estimate"]["attributes"]["amount_eur"]
         deductible = policy["deductible_eur"]
         net_amount = max(0, round(amount - deductible, 2))
-        explanation = f"Collision couverte selon C-01. Après la franchise de {deductible} EUR prévue par C-05, le montant éligible est de {net_amount} EUR."
+        explanation = f"Collision couverte selon C-01. Après la franchise de {_eur(deductible)} prévue par C-05, le montant éligible est de {_eur(net_amount)}."
 
     validate_citations(identifiers, facts)
     risk = store["fraud"]["score"]
@@ -109,6 +115,13 @@ def decide(store):
 
 def _unique(identifiers):
     return list(dict.fromkeys(identifiers))
+
+
+def _eur(amount):
+    """Keep the historical "1550 EUR" wording for whole amounts; show cents as 1550,50 EUR."""
+    if float(amount).is_integer():
+        return f"{int(amount)} EUR"
+    return f"{amount:.2f}".replace(".", ",") + " EUR"
 
 
 def validate_citations(identifiers, facts):

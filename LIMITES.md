@@ -52,7 +52,7 @@ Le score est calculé par `vericlaim/fraud.py` à partir du registre de preuves.
 | Règle | Poids | Se déclenche quand |
 | --- | --- | --- |
 | Devis antérieur au sinistre | 0,4 | la date du devis précède celle du sinistre |
-| Écart de montant | 0,4 | déclaration et devis diffèrent de plus de 500 € et de plus de 25 % |
+| Écart de montant | 0,4 | déclaration et devis diffèrent de plus de 500 € et de plus de 25 % ; un montant déclaré à 0 signifie « non renseigné » et ne déclenche rien |
 | Zone incohérente | 0,4 | la zone réparée sur le devis est incompatible avec la description du sinistre |
 | Police récente | 0,2 | la police a commencé moins de 30 jours avant le sinistre ; ne suffit jamais seule |
 
