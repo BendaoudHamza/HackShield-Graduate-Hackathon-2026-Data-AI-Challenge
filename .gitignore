@@ -11,3 +11,17 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# Python / tooling
+.venv/
+*.egg-info/
+.ruff_cache/
+build/
+dist/
+
+# Datasets and model artefacts (never commit images or weights over a few MB)
+data/vehide/*
+!data/vehide/README.md
+runs/
+*.pt
+!models/*.pt
+*.onnx
