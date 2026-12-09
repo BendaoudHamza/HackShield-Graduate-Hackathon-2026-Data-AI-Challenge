@@ -1,0 +1,210 @@
+{
+  "processed_claims": 4,
+  "decision_distribution": {
+    "covered": 1,
+    "undetermined": 2,
+    "not_covered": 1
+  },
+  "route_rates": {
+    "automatic": 0.5,
+    "human_review": 0.25,
+    "fraud_review": 0.25
+  },
+  "fraud_risk_distribution": {
+    "low": 3,
+    "high": 1
+  },
+  "daily_first_completions": {
+    "2026-12-09": 4
+  },
+  "completed_runs": 4,
+  "failed_runs": 0,
+  "average_processing_ms": 1746.185,
+  "p95_processing_ms": 1982.58,
+  "agent_stats": {
+    "pdf": {
+      "checkpoint_hits": 0,
+      "calls": 3,
+      "success": 3,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 0,
+      "retries": 0,
+      "total_ms": 1776.22,
+      "success_rate": 1.0,
+      "failure_rate": 0.0
+    },
+    "form": {
+      "checkpoint_hits": 0,
+      "calls": 4,
+      "success": 4,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 0,
+      "retries": 0,
+      "total_ms": 2341.96,
+      "success_rate": 1.0,
+      "failure_rate": 0.0
+    },
+    "image": {
+      "checkpoint_hits": 0,
+      "calls": 3,
+      "success": 3,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 0,
+      "retries": 0,
+      "total_ms": 2066.3,
+      "success_rate": 1.0,
+      "failure_rate": 0.0
+    }
+  },
+  "review_workload": {
+    "high": 2,
+    "normal": 1
+  },
+  "model_usage": {
+    "/api/v1/policies": {
+      "gemini-embedding-2": {
+        "embedding": {
+          "duration_ms": 2657.3799059970042,
+          "calls_reporting_input_tokens": 0,
+          "calls_reporting_output_tokens": 5,
+          "invocations": 5,
+          "retries": 0,
+          "failures": 0,
+          "circuit_open": 0,
+          "unfinished": 0,
+          "input_tokens_reported": 0,
+          "output_tokens_reported": 0,
+          "estimated_known_usd": "0",
+          "unpriced_calls": 5
+        }
+      }
+    },
+    "policy": {
+      "gemini-embedding-2": {
+        "embedding": {
+          "duration_ms": 1987.7663799998118,
+          "calls_reporting_input_tokens": 0,
+          "calls_reporting_output_tokens": 4,
+          "invocations": 4,
+          "retries": 0,
+          "failures": 0,
+          "circuit_open": 0,
+          "unfinished": 0,
+          "input_tokens_reported": 0,
+          "output_tokens_reported": 0,
+          "estimated_known_usd": "0",
+          "unpriced_calls": 4
+        }
+      }
+    },
+    "fraud": {
+      "gemini-embedding-2": {
+        "embedding": {
+          "duration_ms": 1981.8976430015027,
+          "calls_reporting_input_tokens": 0,
+          "calls_reporting_output_tokens": 4,
+          "invocations": 4,
+          "retries": 0,
+          "failures": 0,
+          "circuit_open": 0,
+          "unfinished": 0,
+          "input_tokens_reported": 0,
+          "output_tokens_reported": 0,
+          "estimated_known_usd": "0",
+          "unpriced_calls": 4
+        }
+      }
+    },
+    "/api/v1/claims/{claim_id}/chat": {
+      "gemini-3.8-flash": {
+        "discovery": {
+          "duration_ms": 251.88725999942108,
+          "calls_reporting_input_tokens": 0,
+          "calls_reporting_output_tokens": 0,
+          "invocations": 1,
+          "retries": 0,
+          "failures": 0,
+          "circuit_open": 0,
+          "unfinished": 0,
+          "input_tokens_reported": 0,
+          "output_tokens_reported": 0,
+          "estimated_known_usd": "0",
+          "unpriced_calls": 0
+        },
+        "generation": {
+          "duration_ms": 15895.820881001782,
+          "calls_reporting_input_tokens": 4,
+          "calls_reporting_output_tokens": 4,
+          "invocations": 4,
+          "retries": 0,
+          "failures": 0,
+          "circuit_open": 0,
+          "unfinished": 0,
+          "input_tokens_reported": 7941,
+          "output_tokens_reported": 1469,
+          "estimated_known_usd": "0",
+          "unpriced_calls": 4
+        }
+      },
+      "gemini-embedding-2": {
+        "embedding": {
+          "duration_ms": 466.9765730013751,
+          "calls_reporting_input_tokens": 0,
+          "calls_reporting_output_tokens": 1,
+          "invocations": 1,
+          "retries": 0,
+          "failures": 0,
+          "circuit_open": 0,
+          "unfinished": 0,
+          "input_tokens_reported": 0,
+          "output_tokens_reported": 0,
+          "estimated_known_usd": "0",
+          "unpriced_calls": 1
+        }
+      }
+    },
+    "/api/v1/claims/{claim_id}/letter": {
+      "gemini-3.8-flash": {
+        "generation": {
+          "duration_ms": 14469.957367997267,
+          "calls_reporting_input_tokens": 4,
+          "calls_reporting_output_tokens": 4,
+          "invocations": 4,
+          "retries": 0,
+          "failures": 0,
+          "circuit_open": 0,
+          "unfinished": 0,
+          "input_tokens_reported": 418,
+          "output_tokens_reported": 763,
+          "estimated_known_usd": "0",
+          "unpriced_calls": 4
+        }
+      }
+    },
+    "/api/v1/claims/{claim_id}/counterfactuals": {
+      "gemini-embedding-2": {
+        "embedding": {
+          "duration_ms": 533.7238690008235,
+          "calls_reporting_input_tokens": 0,
+          "calls_reporting_output_tokens": 1,
+          "invocations": 1,
+          "retries": 0,
+          "failures": 0,
+          "circuit_open": 0,
+          "unfinished": 0,
+          "input_tokens_reported": 0,
+          "output_tokens_reported": 0,
+          "estimated_known_usd": "0",
+          "unpriced_calls": 1
+        }
+      }
+    }
+  },
+  "estimated_processing_usd": null,
+  "processing_unpriced_calls": 8,
+  "fallback_events": {},
+  "fraud_cache_hits": 0
+}

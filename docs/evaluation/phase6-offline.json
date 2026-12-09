@@ -1,0 +1,488 @@
+{
+  "pipeline": {
+    "claims": [
+      {
+        "claim_id": "CLM-SYN-001",
+        "decision": "covered",
+        "route": "automatic",
+        "eligible_eur": 1550.0,
+        "latency_ms": 1546.4,
+        "citations": 13,
+        "valid": 13,
+        "clauses": [
+          "C-01",
+          "C-03",
+          "C-05"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "decision": "undetermined",
+        "route": "human_review",
+        "eligible_eur": null,
+        "latency_ms": 1033.1,
+        "citations": 8,
+        "valid": 8,
+        "clauses": [
+          "C-01",
+          "C-03"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-003",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "eligible_eur": null,
+        "latency_ms": 770.3,
+        "citations": 13,
+        "valid": 13,
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-004",
+        "decision": "not_covered",
+        "route": "automatic",
+        "eligible_eur": null,
+        "latency_ms": 1030.3,
+        "citations": 8,
+        "valid": 8,
+        "clauses": [
+          "C-02"
+        ]
+      }
+    ],
+    "indexing_embedding_calls": 0,
+    "processing_api_usage": {
+      "embedding_calls": 0,
+      "generation_calls": 0
+    },
+    "correct": 4,
+    "total": 4,
+    "decision_and_route_accuracy": 1.0,
+    "review_rate": 0.5,
+    "citation_validity": 1.0,
+    "required_clauses_present": true,
+    "mean_latency_ms": 1095.0,
+    "p95_latency_ms": 1546.4,
+    "agent_status_counts": {
+      "form/success": 4,
+      "pdf/success": 3,
+      "image/success": 3
+    },
+    "agent_failure_rate": 0.0
+  },
+  "investigation": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "language": "en",
+      "topic_correct": true,
+      "chat_ms": 24.3,
+      "chat_mode": "offline",
+      "citations": 13,
+      "all_resolved": true,
+      "letter_category_correct": true,
+      "letter_mode": "template"
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "language": "fr",
+      "topic_correct": true,
+      "chat_ms": 9.3,
+      "chat_mode": "offline",
+      "citations": 8,
+      "all_resolved": true,
+      "letter_category_correct": true,
+      "letter_mode": "template"
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "language": "ar",
+      "topic_correct": true,
+      "chat_ms": 7.4,
+      "chat_mode": "offline",
+      "citations": 4,
+      "all_resolved": true,
+      "letter_category_correct": true,
+      "letter_mode": "template"
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "language": "fr",
+      "topic_correct": true,
+      "chat_ms": 15.6,
+      "chat_mode": "offline",
+      "citations": 1,
+      "all_resolved": true,
+      "letter_category_correct": true,
+      "letter_mode": "template"
+    }
+  ],
+  "stale_review_http_status": 409,
+  "original_preserved": true,
+  "version_count": 2,
+  "analytics": {
+    "processed_claims": 4,
+    "decision_distribution": {
+      "covered": 1,
+      "undetermined": 2,
+      "not_covered": 1
+    },
+    "route_rates": {
+      "automatic": 0.5,
+      "human_review": 0.25,
+      "fraud_review": 0.25
+    },
+    "fraud_risk_distribution": {
+      "low": 3,
+      "high": 1
+    },
+    "daily_first_completions": {
+      "2026-12-09": 4
+    },
+    "completed_runs": 4,
+    "failed_runs": 0,
+    "average_processing_ms": 670.43,
+    "p95_processing_ms": 726.3,
+    "agent_stats": {
+      "form": {
+        "checkpoint_hits": 0,
+        "calls": 4,
+        "success": 4,
+        "partial": 0,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "total_ms": 2190.9300000000003,
+        "success_rate": 1.0,
+        "failure_rate": 0.0
+      },
+      "pdf": {
+        "checkpoint_hits": 0,
+        "calls": 3,
+        "success": 3,
+        "partial": 0,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "total_ms": 1663.7400000000002,
+        "success_rate": 1.0,
+        "failure_rate": 0.0
+      },
+      "image": {
+        "checkpoint_hits": 0,
+        "calls": 3,
+        "success": 3,
+        "partial": 0,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "total_ms": 1917.6799999999998,
+        "success_rate": 1.0,
+        "failure_rate": 0.0
+      }
+    },
+    "review_workload": {
+      "high": 2,
+      "normal": 1
+    },
+    "model_usage": {},
+    "estimated_processing_usd": "0",
+    "processing_unpriced_calls": 0,
+    "fallback_events": {
+      "keyword_policy": 4,
+      "chat_offline": 4,
+      "letter_rendered_template": 4
+    },
+    "fraud_cache_hits": 0
+  },
+  "policy": {
+    "indexed": {
+      "policy_id": "POL-SYN-AUTO-001",
+      "created": false,
+      "clauses": 5,
+      "embedded": 0,
+      "embedding_calls": 0
+    },
+    "index_ms": 9.2,
+    "query_modes": [
+      "keyword",
+      "keyword",
+      "keyword",
+      "keyword",
+      "keyword"
+    ],
+    "top1_correct": 5,
+    "queries": 5,
+    "mean_query_ms": 7.5,
+    "p95_query_ms": 8.5,
+    "coverage": "covered",
+    "eligible_eur": "1550",
+    "coverage_ms": 7.7,
+    "embedding_calls": 0
+  },
+  "fraud": {
+    "development": {
+      "cases": 10,
+      "abstained": 4,
+      "confusion": {
+        "tp": 3,
+        "fn": 0,
+        "fp": 0,
+        "tn": 3
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "mean_ms": 11.54,
+      "p95_ms": 25.69,
+      "embedding_calls": 0,
+      "generation_calls": 0,
+      "observations": [
+        {
+          "case": "routine-collision",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 25.69,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "missing-estimate",
+          "review": false,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 8.89,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "large-gap",
+          "review": true,
+          "band": "elevated",
+          "result": "tp",
+          "ms": 8.76,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "conflicting-event-dates",
+          "review": true,
+          "band": "elevated",
+          "result": "tp",
+          "ms": 8.49,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "same-identifier",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 13.31,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "reuse-only",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 11.76,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "second-request",
+          "review": true,
+          "band": "high",
+          "result": "tp",
+          "ms": 14.53,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "voice-disagreement",
+          "review": true,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 7.71,
+          "semantic_status": "unavailable",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "multilingual-agreement",
+          "review": false,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 8.04,
+          "semantic_status": "unavailable",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "repair-vs-image",
+          "review": true,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 8.27,
+          "semantic_status": "unavailable",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        }
+      ]
+    },
+    "held_out": {
+      "cases": 12,
+      "abstained": 2,
+      "confusion": {
+        "tp": 3,
+        "fn": 1,
+        "fp": 0,
+        "tn": 6
+      },
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571,
+      "fpr": 0.0,
+      "mean_ms": 10.41,
+      "p95_ms": 15.32,
+      "embedding_calls": 0,
+      "generation_calls": 0,
+      "observations": [
+        {
+          "case": "formatted-currency",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 8.37,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "different-vehicle",
+          "review": true,
+          "band": "elevated",
+          "result": "tp",
+          "ms": 9.61,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "matching-body-part",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 7.74,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "conflicting-side",
+          "review": true,
+          "band": "elevated",
+          "result": "tp",
+          "ms": 7.89,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "below-absolute-cutoff",
+          "review": true,
+          "band": "low",
+          "result": "fn",
+          "ms": 7.95,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "unrelated-photo-reuse",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 12.78,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "different-loss-same-vehicle",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 12.71,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "frequent-claims",
+          "review": true,
+          "band": "elevated",
+          "result": "tp",
+          "ms": 15.32,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "date-format",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 12.22,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "visual-opposition",
+          "review": true,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 10.14,
+          "semantic_status": "unavailable",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "limited-photo",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 9.33,
+          "semantic_status": "unavailable",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "no-comparable-facts",
+          "review": false,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 10.88,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        }
+      ]
+    }
+  }
+}
