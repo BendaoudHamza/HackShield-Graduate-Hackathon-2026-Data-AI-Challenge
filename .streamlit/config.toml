@@ -1,3 +1,49 @@
 [server]
 # The analysis accepts estimates up to 20 MB (images 15 MB, SVG 1 MB); refuse larger uploads up front.
 maxUploadSize = 20
+
+# "Dossier d'expertise" theme: one ink-blue accent, IBM Plex in three voices,
+# and four status colours that always come with a label and an icon.
+[theme]
+base = "light"
+primaryColor = "#1D4F91"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F5F7"
+textColor = "#101820"
+linkColor = "#1D4F91"
+borderColor = "#D8DDE3"
+showWidgetBorder = true
+baseRadius = "6px"
+baseFontSize = 14
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+headingFont = "'IBM Plex Serif':https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&display=swap"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+metricValueFontWeight = 600
+# Four metrics share one row: keep values like "Revue humaine" on one line.
+metricValueFontSize = "1.375rem"
+codeTextColor = "#101820"
+codeBackgroundColor = "#F4F5F7"
+dataframeHeaderBackgroundColor = "#F4F5F7"
+dataframeBorderColor = "#E4E8EC"
+
+# Covered: dark green.
+greenColor = "#1B5E3B"
+greenTextColor = "#1B5E3B"
+greenBackgroundColor = "#E6F1EA"
+# Human review: ochre (st.warning uses yellow, badges may use orange).
+yellowColor = "#B06A00"
+yellowTextColor = "#7A4A00"
+yellowBackgroundColor = "#FBEFDC"
+orangeColor = "#B06A00"
+orangeTextColor = "#7A4A00"
+orangeBackgroundColor = "#FBEFDC"
+# Fraud review: plum, never an aggressive red.
+redColor = "#8A3A6E"
+redTextColor = "#6E2457"
+redBackgroundColor = "#F5E6EF"
+# Accent, clauses and neutral information.
+blueColor = "#1D4F91"
+blueTextColor = "#1D4F91"
+blueBackgroundColor = "#EAF0F8"
+grayColor = "#5B6672"

@@ -24,8 +24,10 @@ def metrics(at):
 
 
 def texts(at):
+    """Everything the page says: alerts, the numbered reasons, captions and the letter."""
     alerts = [a.value for kind in ("success", "warning", "error", "info") for a in getattr(at, kind)]
-    return " ".join(alerts + [code.value for code in at.code])
+    prose = [m.value for m in at.markdown] + [c.value for c in at.caption]
+    return " ".join(alerts + prose + [code.value for code in at.code])
 
 
 class OfficialClaimsInterfaceTests(unittest.TestCase):
@@ -47,6 +49,19 @@ class OfficialClaimsInterfaceTests(unittest.TestCase):
                 self.assertEqual(len(at.code), 1, "the letter tab must render")
                 self.assertTrue(at.dataframe, "the evidence table must render")
                 self.assertEqual(len(at.json), 1)
+                self.assertIn("Pourquoi cette décision", texts(at))
+                self.assertEqual(len(at.get("download_button")), 1, "the JSON download must be offered")
+
+    def test_status_band_and_reasons_follow_the_design(self):
+        at = AppTest.from_file(APP, default_timeout=60).run()
+        at.selectbox(key="claim").select(at.selectbox(key="claim").options[2]).run()
+        self.assertFalse(at.exception)
+        self.assertIn("ni accepté ni refusé", at.error[0].value)
+        page = texts(at)
+        self.assertIn("Le devis est antérieur au sinistre déclaré", page)
+        self.assertIn("Un score élevé n'accuse personne", page)
+        self.assertIn(":blue-badge[C-04]", page)
+        self.assertEqual(at.header[0].value, "Vérifications avant toute décision")
 
 
 class NewClaimInterfaceTests(unittest.TestCase):

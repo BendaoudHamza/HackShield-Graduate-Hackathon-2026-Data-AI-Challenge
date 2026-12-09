@@ -15,8 +15,8 @@
   "fraud_review_threshold": 0.5,
   "latency_ms": {
     "runs": 20,
-    "mean": 1.7,
-    "p95": 2.4,
+    "mean": 2.8,
+    "p95": 5.0,
     "note": "Cas officiels, devis texte, sans OCR, sur la machine de l'équipe."
   },
   "external_calls": 0,
@@ -120,7 +120,7 @@
         "citations_exist": true
       },
       "step_issues": [],
-      "explanation": "Le devis est antérieur au sinistre déclaré (devis du 2026-11-18, sinistre du 2026-11-25). Le montant déclaré présente un écart important avec le devis (9 800 EUR déclarés, 1 850 EUR au devis). La clause C-04 prévoit une revue."
+      "explanation": "Le devis est antérieur au sinistre déclaré (devis du 18/11/2026, sinistre du 25/11/2026). Le montant déclaré présente un écart important avec le devis (9 800 EUR déclarés, 1 850 EUR au devis). La clause C-04 prévoit une revue."
     },
     {
       "case": "CLM-SYN-004",
@@ -280,7 +280,7 @@
         "citations_exist": true
       },
       "step_issues": [],
-      "explanation": "Le devis est antérieur au sinistre déclaré (devis du 2026-11-18, sinistre du 2026-11-20). La clause C-04 prévoit une revue."
+      "explanation": "Le devis est antérieur au sinistre déclaré (devis du 18/11/2026, sinistre du 20/11/2026). La clause C-04 prévoit une revue."
     },
     {
       "case": "date-impossible",

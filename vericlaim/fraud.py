@@ -73,7 +73,7 @@ def assess_fraud(facts):
         "estimate_before_incident",
         estimate["estimate_date"] < incident["incident_date"],
         "Le devis est antérieur au sinistre déclaré "
-        f"(devis du {estimate['estimate_date']}, sinistre du {incident['incident_date']}).",
+        f"(devis du {_day(estimate['estimate_date'])}, sinistre du {_day(incident['incident_date'])}).",
         ["ev-doc-repair-estimate", "ev-form-incident"],
     )
 
@@ -119,6 +119,11 @@ def assess_fraud(facts):
         "rules": rules,
         "issues": [r["reason"] for r in fired if r["rule_id"] in CONTRADICTIONS],
     }
+
+
+def _day(iso):
+    """2026-11-18 -> 18/11/2026."""
+    return date.fromisoformat(iso).strftime("%d/%m/%Y")
 
 
 def _eur(amount):
