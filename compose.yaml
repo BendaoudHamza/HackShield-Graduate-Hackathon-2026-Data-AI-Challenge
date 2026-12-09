@@ -18,7 +18,7 @@ services:
       DATABASE_URL: postgresql+psycopg://claimshield:${POSTGRES_PASSWORD}@db/claimshield
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
-      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-2}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL-gemini-embedding-2}
       GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-}
     depends_on:
       db:

@@ -2,9 +2,10 @@ import re
 from collections import Counter
 from math import log1p
 
-from langchain_core.runnables import RunnableLambda
+from langchain_core.documents import Document
+from langchain_core.retrievers import BaseRetriever
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from .. import provider
 from ..db import ContractChunk, Policy
@@ -37,28 +38,44 @@ def keyword_scores(rows, query):
     return scores
 
 
+class PolicyRetriever(BaseRetriever):
+    """A claim-scoped LangChain retriever. Each invocation owns its own SQL session context."""
+    db: Session
+    policy: Policy
+    k: int
+    mode: str = "keyword"
+    embedding_calls: int = 0
+
+    def _get_relevant_documents(self, query: str) -> list[Document]:
+        scope = ContractChunk.contract_version == self.policy.contract_version
+        rows = self.db.scalars(select(ContractChunk).options(defer(ContractChunk.embedding))
+                               .where(scope).order_by(ContractChunk.clause_id)).all()
+        if not rows:
+            raise ValueError("policy_has_no_clauses")
+        lexical = keyword_scores(rows, query)
+        peak = max(lexical.values())
+        scores = {cid: value / peak if peak else 0 for cid, value in lexical.items()}
+        model = provider.embedding_model()
+        self.mode = "keyword"
+        self.embedding_calls = 0
+        if model and all(row.embedding_model == model for row in rows):
+            self.embedding_calls = 1
+            query_vector = vector_or_none(model, query)
+            if query_vector is not None:
+                distance = ContractChunk.embedding.cosine_distance(query_vector)
+                for cid, dist in self.db.execute(select(ContractChunk.clause_id, distance).where(scope)):
+                    scores[cid] = 0.5 * scores[cid] + 0.5 * max(0, min(1, 1 - dist))
+                self.mode = "hybrid"
+        ranked = sorted(rows, key=lambda r: (-scores[r.clause_id], r.clause_id))
+        return [Document(page_content=r.content, metadata={"clause_id": r.clause_id, "source_ref": r.source_ref,
+                         "score": scores[r.clause_id]}) for r in ranked[:self.k]]
+
+
 def retrieve(db: Session, policy: Policy, query: str, k: int):
-    scope = ContractChunk.contract_version == policy.contract_version
-    rows = db.scalars(select(ContractChunk).where(scope).order_by(ContractChunk.clause_id)).all()
-    if not rows:
-        raise ValueError("policy_has_no_clauses")
-    lexical = RunnableLambda(lambda q: keyword_scores(rows, q)).invoke(query)
-    peak = max(lexical.values())
-    scores = {cid: value / peak if peak else 0 for cid, value in lexical.items()}
-    model = provider.embedding_model()
-    calls = 0
-    mode = "keyword"
-    if model and all(row.embedding_model == model for row in rows):
-        calls = 1
-        query_vector = vector_or_none(model, query)
-        if query_vector is not None:
-            distance = ContractChunk.embedding.cosine_distance(query_vector)
-            for cid, dist in db.execute(select(ContractChunk.clause_id, distance).where(scope)):
-                scores[cid] = 0.5 * scores[cid] + 0.5 * max(0, min(1, 1 - dist))
-            mode = "hybrid"
-    ranked = sorted(rows, key=lambda r: (-scores[r.clause_id], r.clause_id))
-    return [Hit(clause_id=r.clause_id, text=r.content, source_ref=r.source_ref,
-                score=scores[r.clause_id]) for r in ranked[:k]], mode, calls
+    retriever = PolicyRetriever(db=db, policy=policy, k=k)
+    docs = retriever.invoke(query)
+    hits = [Hit(text=doc.page_content, **doc.metadata) for doc in docs]
+    return hits, retriever.mode, retriever.embedding_calls
 
 
 def contract_evidence(db: Session, policy: Policy, hit: Hit) -> Evidence:
