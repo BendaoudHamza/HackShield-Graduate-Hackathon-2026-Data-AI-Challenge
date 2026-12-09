@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from datetime import date
 
-from .schemas import ConsistencyReport, EvidenceItem, FraudAssessment
+from .parts import tokens
+from .schemas import ScoreItem, ConsistencyReport, EvidenceItem, FraudAssessment
 
 
 def _parse_iso(val: str | None) -> date | None:
@@ -26,7 +27,17 @@ def analyze_fraud_and_consistency(
     signals: list[str] = []
     issues: list[str] = []
     extra_evidences: list[EvidenceItem] = []
-    score = 0.08  # Base low score for clean claims
+    card: list[ScoreItem] = []
+
+    def flag(key, points, reason, sources):
+        source_ids = [item.evidence_id for item in sources]
+        evidence_id = f"ev-fraud-{key}"
+        card.append(ScoreItem(evidence_id=evidence_id, points=points, sources=source_ids, reason=reason))
+        extra_evidences.append(EvidenceItem(evidence_id=evidence_id, source_type="audit",
+                               source_ref="consistency-auditor", claim=reason, confidence=1.0,
+                               attributes={"points": points, "sources": source_ids}))
+        signals.append(reason)
+        issues.append(reason)
 
     form_date_ev = next((e for e in evidences if e.evidence_id == "ev-form-incident-date"), None)
     pdf_date_ev = next((e for e in evidences if e.evidence_id == "ev-pdf-estimate-date"), None)
@@ -52,9 +63,7 @@ def analyze_fraud_and_consistency(
             f"Contradiction temporelle : le devis ({est_date.isoformat()}) est anterieur de {delta_days} jour(s) "
             f"a la date d'incident declaree ({inc_date.isoformat()})."
         )
-        signals.append(msg)
-        issues.append(msg)
-        score += 0.45
+        flag("timeline", 45, msg, [form_date_ev, pdf_date_ev])
 
     # 3. Amount contradiction: declared amount vs repair estimate amount
     declared_amt = form_amount_ev.attributes.get("declared_amount_eur") if form_amount_ev else None
@@ -66,19 +75,39 @@ def analyze_fraud_and_consistency(
                 f"Ecart majeur de montant : {declared_amt:g} EUR declares contre "
                 f"{estimate_amt:g} EUR sur le devis (ecart de {ratio * 100:.0f} %)."
             )
-            signals.append(msg)
-            issues.append(msg)
-            score += 0.35
+            flag("amount", 35, msg, [form_amount_ev, pdf_amount_ev])
+
+    photos = [e for e in evidences if e.source_type == "image" and
+              e.attributes.get("severity") in {"minor", "moderate", "severe"}]
+    if incident_type == "collision" and photos:
+        visual_parts = set().union(*(tokens(e.attributes.get("zone", "")) for e in photos))
+        declarations = [e for e in evidences if e.evidence_id in {"ev-form-incident-description", "ev-pdf-estimate-zone"}]
+        for item in declarations:
+            parts = tokens(item.attributes.get("zone") or item.attributes.get("description", ""))
+            if parts and visual_parts and parts.isdisjoint(visual_parts):
+                flag("parts-" + item.source_type, 30, "Pieces declarees et dommages visibles discordants.",
+                     [item, *photos])
+        # Broad synthetic EUR bands. Use the lowest floor and sum of ceilings across photos.
+        bands = {"minor": (0, 1200), "moderate": (150, 5000), "severe": (1800, 30000)}
+        ranges = [bands[e.attributes["severity"]] for e in photos]
+        if estimate_amt is not None and not min(low for low, _ in ranges) <= estimate_amt <= sum(high for _, high in ranges):
+            flag("severity-cost", 40, "Montant du devis hors fourchette indicative des dommages visibles.",
+                 [pdf_amount_ev, *photos])
 
     # 4. Policy effective date check
     if policy_ev and not policy_ev.attributes.get("within_effective_dates", True):
         msg = "La date du sinistre declaree est hors periode de validite de la police."
-        signals.append(msg)
         issues.append(msg)
-        score += 0.30
+
+    if incident_type not in {"collision", "mechanical_failure"}:
+        issues.append("Aucune clause applicable au type de sinistre declare.")
+    elif incident_type == "collision" and policy_ev and not policy_ev.attributes["has_collision_coverage"]:
+        issues.append("La police ne comporte pas de garantie collision applicable.")
 
     # Clamp score to [0, 1]
-    score = round(min(1.0, max(0.0, score)), 2)
+    base_points = 8 if signals or not issues else 0
+    total = min(100, base_points + sum(item.points for item in card))
+    score = total / 100
 
     # Determine consistency status & fraud risk level
     if signals:
@@ -91,10 +120,10 @@ def analyze_fraud_and_consistency(
                 EvidenceItem(
                     evidence_id="ev-contract-c-04",
                     source_type="contract",
-                    source_ref="auto-policy-synthetic.md#C-04",
+                    source_ref=f"{c04['file']}#C-04",
                     claim=f"Clause C-04 ({c04['title']}) : {c04['body']}",
                     confidence=0.98,
-                    attributes={"clause_id": "C-04", "title": c04["title"]},
+                    attributes={"clause_id": "C-04", "title": c04["title"], "kind": c04["kind"]},
                 )
             )
     elif issues:
@@ -106,7 +135,7 @@ def analyze_fraud_and_consistency(
         risk_level = "low"
 
     return (
-        FraudAssessment(score=score, signals=signals, risk_level=risk_level),
+        FraudAssessment(score=score, total_points=total, base_points=base_points, scorecard=card, signals=signals, risk_level=risk_level),
         ConsistencyReport(status=status, issues=issues),
         extra_evidences,
     )

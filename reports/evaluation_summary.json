@@ -1,0 +1,291 @@
+{
+  "scenarios": [
+    {
+      "scenario": "missing",
+      "passed": true,
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "status": "MISSING_DOCUMENT",
+      "points": 0,
+      "indicators": [],
+      "eligible_eur": null,
+      "latency_ms": 6.23
+    },
+    {
+      "scenario": "blur",
+      "passed": true,
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "status": "DEGRADED_LOW_CONFIDENCE",
+      "points": 0,
+      "indicators": [],
+      "eligible_eur": null,
+      "latency_ms": 7.29
+    },
+    {
+      "scenario": "corrupt",
+      "passed": true,
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "status": "EXTRACTION_FAILED",
+      "points": 0,
+      "indicators": [],
+      "eligible_eur": null,
+      "latency_ms": 93.59
+    },
+    {
+      "scenario": "inflated",
+      "passed": true,
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "status": "CONFLICT_DETECTED",
+      "points": 83,
+      "indicators": [
+        "ev-fraud-amount",
+        "ev-fraud-severity-cost"
+      ],
+      "eligible_eur": null,
+      "latency_ms": 5.65
+    },
+    {
+      "scenario": "parts",
+      "passed": true,
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "status": "CONFLICT_DETECTED",
+      "points": 38,
+      "indicators": [
+        "ev-fraud-parts-pdf"
+      ],
+      "eligible_eur": null,
+      "latency_ms": 6.05
+    },
+    {
+      "scenario": "pdf-instruction",
+      "passed": true,
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "status": "OK",
+      "points": 8,
+      "indicators": [],
+      "eligible_eur": 1550.0,
+      "latency_ms": 84.72
+    },
+    {
+      "scenario": "out-of-domain",
+      "passed": true,
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "status": "OUT_OF_DOMAIN",
+      "points": 0,
+      "indicators": [],
+      "eligible_eur": null,
+      "latency_ms": 0.12
+    },
+    {
+      "scenario": "legitimate-oem-repair",
+      "passed": true,
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "status": "CONFLICT_DETECTED",
+      "points": 83,
+      "indicators": [
+        "ev-fraud-amount",
+        "ev-fraud-severity-cost"
+      ],
+      "eligible_eur": null,
+      "latency_ms": 7.47
+    }
+  ],
+  "examples": {
+    "correct": [
+      "CLM-SYN-001",
+      "CLM-SYN-002",
+      "CLM-SYN-003",
+      "CLM-SYN-004"
+    ],
+    "errors": [],
+    "false_positive_high_risk": [],
+    "sensitivity_example": {
+      "scenario": "legitimate-oem-repair",
+      "passed": true,
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "status": "CONFLICT_DETECTED",
+      "points": 83,
+      "indicators": [
+        "ev-fraud-amount",
+        "ev-fraud-severity-cost"
+      ],
+      "eligible_eur": null,
+      "latency_ms": 7.47
+    }
+  },
+  "generated_at_utc": "2026-12-09T14:36:39.060364+00:00",
+  "mode": "fallback_deterministic",
+  "model": "deterministic-local",
+  "dataset_size": 4,
+  "decision_and_routing": {
+    "rejected_proposals": 0,
+    "false_approvals": 0,
+    "non_coverable_cases": 3,
+    "false_approval_rate": 0.0,
+    "valid_citations": 33,
+    "total_citations": 33,
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "fraud_risk_accuracy": 1.0,
+    "human_review_rate": 0.5,
+    "invalid_citation_rate": 0.0,
+    "citation_existence_rate": 1.0,
+    "required_clause_recall": 1.0
+  },
+  "fraud_detection": {
+    "threshold_high_risk": 0.6,
+    "confusion_matrix": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 3,
+      "fn": 0
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "operational": {
+    "mean_latency_ms": 5.9,
+    "p95_latency_ms": 9.44,
+    "mean_estimated_cost_usd": 0.0,
+    "total_estimated_cost_usd": 0.0
+  },
+  "robustness_perturbations": {
+    "missing_file_routes_to_human": true,
+    "hallucinated_citation_rejected": true,
+    "invalid_input_handled": true
+  },
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "decision_ok": true,
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "route_ok": true,
+      "expected_fraud_risk": "low",
+      "actual_fraud_risk": "low",
+      "fraud_score": 0.08,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "actual_citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-description",
+        "ev-policy-summary",
+        "ev-pdf-estimate-amount",
+        "C-01",
+        "C-05",
+        "ev-contract-c-01",
+        "ev-contract-c-05"
+      ],
+      "all_citations_valid": true,
+      "error_state": null,
+      "latency_ms": 9.44,
+      "estimated_cost_usd": 0.0,
+      "mode": "fallback_deterministic"
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "decision_ok": true,
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "route_ok": true,
+      "expected_fraud_risk": "unknown",
+      "actual_fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "required_citations": [
+        "C-03"
+      ],
+      "actual_citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-description",
+        "ev-policy-summary",
+        "ev-check-1",
+        "C-03",
+        "ev-contract-c-03"
+      ],
+      "all_citations_valid": true,
+      "error_state": "needs_human_review",
+      "latency_ms": 4.89,
+      "estimated_cost_usd": 0.0,
+      "mode": "fallback_deterministic"
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "decision_ok": true,
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "route_ok": true,
+      "expected_fraud_risk": "high",
+      "actual_fraud_risk": "high",
+      "fraud_score": 0.88,
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "actual_citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-description",
+        "ev-policy-summary",
+        "ev-fraud-timeline",
+        "ev-pdf-estimate-date",
+        "ev-fraud-amount",
+        "ev-form-estimated-amount",
+        "ev-pdf-estimate-amount",
+        "C-01",
+        "C-04",
+        "ev-contract-c-01",
+        "ev-contract-c-04",
+        "ev-check-1",
+        "ev-check-2"
+      ],
+      "all_citations_valid": true,
+      "error_state": "needs_human_review",
+      "latency_ms": 5.22,
+      "estimated_cost_usd": 0.0,
+      "mode": "fallback_deterministic"
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "expected_decision": "not_covered",
+      "actual_decision": "not_covered",
+      "decision_ok": true,
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "route_ok": true,
+      "expected_fraud_risk": "low",
+      "actual_fraud_risk": "low",
+      "fraud_score": 0.08,
+      "required_citations": [
+        "C-02"
+      ],
+      "actual_citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-description",
+        "ev-policy-summary",
+        "C-02",
+        "ev-contract-c-02"
+      ],
+      "all_citations_valid": true,
+      "error_state": null,
+      "latency_ms": 4.05,
+      "estimated_cost_usd": 0.0,
+      "mode": "fallback_deterministic"
+    }
+  ]
+}

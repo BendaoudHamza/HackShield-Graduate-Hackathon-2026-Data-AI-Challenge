@@ -2,12 +2,24 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from .schemas import EvidenceItem
+
+
+# Reviewed starter wording. If a section is edited, its old executable rule
+# cannot be applied until the new wording has been mapped and tested.
+APPROVED_WORDING = {
+    "C-01": "38c11f9325ee2fe44803ab7f60c59efafa3c84637c8d6575d6d1160b83067732",
+    "C-02": "04c9b91fc903ff835e3cc82f3129673d20b19a6b115d3e2a9728423f8c1d0dec",
+    "C-03": "a8b15808bf3050d43d9df4faf96761be59d0c3f4f73bb6edb1551f691f301937",
+    "C-04": "7734a7d0338a5a8b09ab4acf87f30b791f793e6ac548da56f83fbad0f2794941",
+    "C-05": "3b6099323cee9374a04c6582846aab47d714b4b6b39a1f899883b70e86237fdb",
+}
 
 
 def load_contract_clauses(contract_md_path: Path) -> dict[str, dict[str, str]]:
@@ -23,17 +35,31 @@ def load_contract_clauses(contract_md_path: Path) -> dict[str, dict[str, str]]:
         start = match.end()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
         body = text[start:end].strip()
-        clauses[clause_id] = {"clause_id": clause_id, "title": title, "body": body}
+        if clause_id in clauses or not body:
+            raise ValueError("Duplicate or empty policy clause")
+        section = {"clause_id": clause_id, "title": title, "body": body, "file": contract_md_path.name}
+        base_kinds = {"C-01": "COVERAGE", "C-02": "EXCLUSION", "C-03": "PROCEDURE",
+                      "C-04": "PROCEDURE", "C-05": "PROCEDURE"}
+        metadata = dict(re.findall(r"^(Kind|Applies-To|Effect):[ \t]*([^\r\n]+)$", body, re.M))
+        if clause_id in base_kinds:
+            digest = hashlib.sha256(" ".join(body.split()).encode()).hexdigest()
+            if digest != APPROVED_WORDING[clause_id]:
+                raise ValueError("Changed clause requires rule review")
+            if metadata:
+                raise ValueError("Use a separate clause for endorsements")
+            section["kind"] = base_kinds[clause_id]
+        else:
+            kind = metadata.get("Kind", "").strip().upper()
+            if kind == "AVENANT":
+                kind = "ENDORSEMENT"
+            scope = metadata.get("Applies-To", "").strip()
+            effect = metadata.get("Effect", "").strip()
+            if (kind not in {"EXCLUSION", "ENDORSEMENT"} or scope not in {"collision", "mechanical_failure"}
+                    or effect not in {"allow", "deny"} or (kind == "EXCLUSION" and effect != "deny")):
+                raise ValueError("Unsupported or unscoped contract section")
+            section.update(kind=kind, scope=scope, effect=effect)
+        clauses[clause_id] = section
     return clauses
-
-
-def _parse_iso_date(value: str | None) -> date | None:
-    if not value:
-        return None
-    try:
-        return date.fromisoformat(value[:10])
-    except ValueError:
-        return None
 
 
 def _normalize_coverage(policy: dict[str, Any]) -> list[str]:
@@ -56,19 +82,16 @@ def evaluate_contract(
     policy_id = policy.get("policy_id", "POL-UNKNOWN")
     deductible = float(policy.get("deductible_eur", 0))
     coverages = _normalize_coverage(policy)
-    has_collision_cov = any("collision" in c for c in coverages)
+    has_collision_cov = bool({"collision_damage", "dommages_collision"} & set(coverages))
 
     incident_ev = next((e for e in evidences if e.evidence_id == "ev-form-incident-description"), None)
     incident_type = (incident_ev.attributes.get("incident_type", "collision") if incident_ev else "collision").lower()
 
     date_ev = next((e for e in evidences if e.evidence_id == "ev-form-incident-date"), None)
-    incident_date = _parse_iso_date(date_ev.attributes.get("incident_date") if date_ev else None)
-    eff_from = _parse_iso_date(policy.get("effective_from"))
-    eff_to = _parse_iso_date(policy.get("effective_to"))
-
-    within_dates = True
-    if incident_date and eff_from and eff_to:
-        within_dates = eff_from <= incident_date <= eff_to
+    incident_date = date.fromisoformat(date_ev.attributes["incident_date"])
+    eff_from = date.fromisoformat(policy["effective_from"])
+    eff_to = date.fromisoformat(policy["effective_to"])
+    within_dates = eff_from <= incident_date <= eff_to
 
     contract_evidences.append(
         EvidenceItem(
@@ -85,6 +108,8 @@ def evaluate_contract(
                 "coverages": coverages,
                 "has_collision_coverage": has_collision_cov,
                 "deductible_eur": deductible,
+                "effective_from": policy["effective_from"],
+                "effective_to": policy["effective_to"],
                 "within_effective_dates": within_dates,
             },
         )
@@ -98,16 +123,22 @@ def evaluate_contract(
             EvidenceItem(
                 evidence_id=f"ev-contract-{clause_id.lower()}",
                 source_type="contract",
-                source_ref=f"auto-policy-synthetic.md#{clause_id}",
+                source_ref=f"{clause['file']}#{clause_id}",
                 claim=f"Clause {clause_id} ({clause['title']}) : {clause['body']} ({reason})",
                 confidence=0.98,
-                attributes={"clause_id": clause_id, "title": clause["title"]},
+                attributes={"clause_id": clause_id, "title": clause["title"], "kind": clause["kind"],
+                            **({"effect": clause["effect"]} if "effect" in clause else {})},
             )
         )
 
     # C-02: Mechanical failure exclusion
-    if incident_type == "mechanical_failure" or not has_collision_cov:
-        add_clause("C-02", "panne mecanique hors collision ou garantie collision absente")
+    if not within_dates:
+        return contract_evidences
+    for clause in clauses.values():
+        if clause.get("scope") == incident_type:
+            add_clause(clause["clause_id"], "regle applicable au sinistre")
+    if incident_type == "mechanical_failure":
+        add_clause("C-02", "panne mecanique hors collision")
         return contract_evidences
 
     # C-03: Missing required evidence (no estimate document or missing file)
@@ -117,9 +148,7 @@ def evaluate_contract(
     # C-01: Collision damage coverage
     if incident_type == "collision" and has_collision_cov:
         add_clause("C-01", "sinistre collision dans la periode de validite de la police")
-
-    # C-05: Deductible application
-    if incident_type == "collision" and has_collision_cov and has_estimate_document and not missing_files:
-        add_clause("C-05", f"franchise applicable de {deductible:g} EUR")
+        if has_estimate_document and not missing_files:
+            add_clause("C-05", f"franchise applicable de {deductible:g} EUR")
 
     return contract_evidences

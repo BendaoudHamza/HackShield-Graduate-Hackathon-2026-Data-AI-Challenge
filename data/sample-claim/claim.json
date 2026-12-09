@@ -3,6 +3,7 @@
   "domain": "auto",
   "declared_at": "2026-11-18T09:30:00Z",
   "incident": {
+    "type": "collision",
     "date": "2026-11-17",
     "location": "Parking public - zone A",
     "description": "Choc lateral gauche lors d'une manoeuvre de stationnement.",
@@ -10,6 +11,8 @@
   },
   "policy": {
     "policy_id": "POL-SYN-001",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
     "coverage": "dommages collision",
     "deductible_eur": 300
   },

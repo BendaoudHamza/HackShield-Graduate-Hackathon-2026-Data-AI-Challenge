@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import uuid
+import sqlite3
+from contextlib import closing
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -17,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
-from evaluate import _render_markdown_report, run_evaluation
+from evaluate import run_evaluation, write_reports
 from vericlaim.arbiter import validate_citations
 from vericlaim.config import Settings, get_settings
 from vericlaim.orchestrator import process_claim
@@ -26,6 +29,7 @@ CONTRACT_MD = ROOT / "data" / "synthetic-dataset" / "contracts" / "auto-policy-s
 SYN_DIR = ROOT / "data" / "synthetic-dataset"
 SAMPLE_DIR = ROOT / "data" / "sample-claim"
 RESULTS_DIR = ROOT / "results"
+QUEUE_FILE = RESULTS_DIR / "review-queue.sqlite3"
 REVIEWS_FILE = RESULTS_DIR / "human-reviews.json"
 
 app = FastAPI(
@@ -46,7 +50,7 @@ app.add_middleware(
 def _resolve_settings(offline: bool) -> Settings:
     env_cfg = get_settings()
     if offline:
-        return Settings(gemini_api_key="", gemini_model=env_cfg.gemini_model, project_root=ROOT)
+        return Settings(gemini_api_key="", gemini_model=env_cfg.gemini_model, project_root=ROOT, offline=True)
     return env_cfg
 
 
@@ -102,6 +106,7 @@ class HumanReviewRequest(BaseModel):
     action: str
     note: str = ""
     reviewer: str = "Gestionnaire Sinistres"
+    revision: str | None = None
 
 
 @app.get("/api/health")
@@ -149,24 +154,18 @@ def analyze_case(payload: AnalyzeCaseRequest) -> dict[str, Any]:
         settings=_resolve_settings(payload.offline),
         source_name=entry["source_name"],
     )
-    ok_cits, invalid_cits = validate_citations(decision.citations, store)
-    return {
-        "decision": decision.model_dump(),
-        "evidence_store": store.to_contract_dict(),
-        "citations_valid": ok_cits,
-        "invalid_citations": invalid_cits,
-    }
+    return analysis_response(decision, store, claim_copy)
 
 
 @app.post("/api/analyze-upload")
 async def analyze_upload(
-    claim_id: str = Form("CLM-CUSTOM-001"),
-    incident_date: str = Form("2026-11-17"),
-    incident_type: str = Form("collision"),
-    description: str = Form("Choc lateral sur la portiere avant gauche."),
-    estimated_amount_eur: float = Form(1850.0),
-    coverage: str = Form("collision_damage"),
-    deductible_eur: float = Form(300.0),
+    claim_id: str = Form(...),
+    incident_date: str = Form(...),
+    incident_type: str = Form(...),
+    description: str = Form(...),
+    estimated_amount_eur: float | None = Form(None),
+    coverage: str = Form(...),
+    deductible_eur: float = Form(...),
     offline: bool = Form(False),
     image: UploadFile | None = File(None),
     document: UploadFile | None = File(None),
@@ -175,15 +174,13 @@ async def analyze_upload(
         tmp_path = Path(tmpdir)
         attachments: list[dict[str, str]] = []
 
-        if image is not None and image.filename:
-            safe_name = Path(image.filename).name
-            (tmp_path / safe_name).write_bytes(await image.read())
-            attachments.append({"type": "image", "path": safe_name})
-
-        if document is not None and document.filename:
-            safe_name = Path(document.filename).name
-            (tmp_path / safe_name).write_bytes(await document.read())
-            attachments.append({"type": "pdf", "path": safe_name})
+        for kind, upload in (("image", image), ("pdf", document)):
+            if upload and upload.filename:
+                # Use separate generated basenames even if both uploaded files share a name.
+                suffix = Path(upload.filename).suffix.lower()
+                safe_name = kind + (suffix if suffix in {".svg", ".jpg", ".png", ".jpeg", ".webp", ".pdf", ".txt"} else ".unknown")
+                (tmp_path / safe_name).write_bytes(await upload.read())
+                attachments.append({"type": kind, "path": safe_name})
 
         claim_data = {
             "claim_id": claim_id,
@@ -192,7 +189,7 @@ async def analyze_upload(
                 "type": incident_type,
                 "description": description,
             },
-            "estimated_amount_eur": float(estimated_amount_eur),
+            "estimated_amount_eur": estimated_amount_eur,
             "attachments": attachments,
         }
         policy_data = {
@@ -211,46 +208,78 @@ async def analyze_upload(
             settings=_resolve_settings(offline),
             source_name="custom-upload",
         )
-        ok_cits, invalid_cits = validate_citations(decision.citations, store)
-        return {
-            "decision": decision.model_dump(),
-            "evidence_store": store.to_contract_dict(),
-            "citations_valid": ok_cits,
-            "invalid_citations": invalid_cits,
-        }
+        return analysis_response(decision, store, claim_data)
 
 
 @app.post("/api/evaluate")
 def evaluate_endpoint(payload: EvaluateRequest) -> dict[str, Any]:
     metrics = run_evaluation(offline=payload.offline)
-    RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "evaluation-metrics.json").write_text(
-        json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
-    (RESULTS_DIR / "evaluation-report.md").write_text(
-        _render_markdown_report(metrics), encoding="utf-8"
-    )
+    write_reports(metrics, RESULTS_DIR, ROOT / "reports")
     return metrics
+
+
+def queue_connection():
+    QUEUE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(QUEUE_FILE)
+    connection.execute("""CREATE TABLE IF NOT EXISTS review_queue (
+        claim_id TEXT PRIMARY KEY, payload TEXT NOT NULL
+    )""")
+    connection.execute("CREATE TABLE IF NOT EXISTS review_history (payload TEXT NOT NULL)")
+    return connection
+
+
+def analysis_response(decision, store, claim=None):
+    valid, invalid = validate_citations(decision.citations, store)
+    response = {
+        "revision": uuid.uuid4().hex,
+        "inputs": {"incident": (claim or {}).get("incident"), "attachments": [
+            Path(a.get("path", "") if isinstance(a, dict) else a).name for a in (claim or {}).get("attachments", [])
+        ]},
+        "decision": decision.model_dump(),
+        "evidence_store": store.to_contract_dict(),
+        "classification": store.classification.model_dump() if store.classification else None,
+        "citations_valid": valid,
+        "invalid_citations": invalid,
+    }
+    with closing(queue_connection()) as connection, connection:
+        if decision.needs_human_review:
+            connection.execute("INSERT OR REPLACE INTO review_queue VALUES (?, ?)",
+                               (decision.claim_id, json.dumps(response)))
+        else:
+            connection.execute("DELETE FROM review_queue WHERE claim_id=?", (decision.claim_id,))
+    return response
+
+
+@app.get("/api/review-queue")
+def review_queue():
+    with closing(queue_connection()) as connection:
+        rows = connection.execute("SELECT payload FROM review_queue ORDER BY rowid").fetchall()
+    return [json.loads(row[0]) for row in rows]
 
 
 @app.get("/api/human-reviews")
 def list_human_reviews() -> list[dict[str, Any]]:
-    if not REVIEWS_FILE.exists():
-        return []
-    return json.loads(REVIEWS_FILE.read_text(encoding="utf-8"))
+    legacy = json.loads(REVIEWS_FILE.read_text(encoding="utf-8")) if REVIEWS_FILE.exists() else []
+    with closing(queue_connection()) as connection:
+        rows = connection.execute("SELECT payload FROM review_history ORDER BY rowid DESC").fetchall()
+    return [json.loads(row[0]) for row in rows] + legacy
 
 
 @app.post("/api/human-review")
 def submit_human_review(payload: HumanReviewRequest) -> dict[str, Any]:
-    RESULTS_DIR.mkdir(exist_ok=True)
-    reviews = list_human_reviews()
-    record = {
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "claim_id": payload.claim_id,
-        "action": payload.action,
-        "note": payload.note,
-        "reviewer": payload.reviewer,
-    }
-    reviews.insert(0, record)
-    REVIEWS_FILE.write_text(json.dumps(reviews, indent=2, ensure_ascii=False), encoding="utf-8")
+    if payload.action in {"approve", "deny"} and not payload.note.strip():
+        raise HTTPException(status_code=422, detail="Motif de la decision requis.")
+    record = {"timestamp_utc": datetime.now(timezone.utc).isoformat(), **payload.model_dump()}
+    with closing(queue_connection()) as connection, connection:
+        connection.execute("BEGIN IMMEDIATE")
+        row = connection.execute("SELECT payload FROM review_queue WHERE claim_id=?", (payload.claim_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=409, detail="Dossier deja traite ou absent de la file.")
+        original = json.loads(row[0])
+        if payload.revision and payload.revision != original.get("revision"):
+            raise HTTPException(status_code=409, detail="Dossier mis a jour. Recharger avant de statuer.")
+        record["revision"] = original.get("revision")
+        record["original_decision"] = original["decision"]
+        connection.execute("INSERT INTO review_history VALUES (?)", (json.dumps(record),))
+        connection.execute("DELETE FROM review_queue WHERE claim_id=?", (payload.claim_id,))
     return {"status": "saved", "record": record}

@@ -438,3 +438,5 @@ pre.json-view {
   gap: 14px;
   margin-bottom: 16px;
 }
+
+.table-wrap tr:target { outline: 2px solid #245caf; background: #eff5ff; scroll-margin-top: 6rem; }

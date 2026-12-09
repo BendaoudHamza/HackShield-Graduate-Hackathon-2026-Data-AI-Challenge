@@ -17,6 +17,7 @@ class Settings:
     gemini_api_key: str
     gemini_model: str
     project_root: Path
+    offline: bool = False
 
     @property
     def has_gemini_key(self) -> bool:

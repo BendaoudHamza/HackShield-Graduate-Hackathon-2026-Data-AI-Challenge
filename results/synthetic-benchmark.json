@@ -9,17 +9,94 @@
     "eligible_amount_eur": 1550.0,
     "citations": [
       "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "ev-pdf-estimate-amount",
+      "C-01",
+      "C-05",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
+    ],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
       "ev-pdf-estimate-amount",
       "ev-policy-summary",
-      "C-01",
-      "C-05"
+      "ev-contract-c-01",
+      "ev-contract-c-05"
     ],
     "confidence": 0.92,
     "needs_human_review": false,
-    "explanation": "Collision couverte (C-01). Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR (C-05), soit 1550 EUR.",
-    "letter_draft": "Objet : Prise en charge de votre sinistre CLM-SYN-001\n\nBonjour,\nNous avons le plaisir de vous confirmer la prise en charge de votre sinistre (Clauses C-01 et C-05). Apres deduction de votre franchise de 300 EUR, le montant indemnisable s'eleve a 1550 EUR.\nCordialement,\nService Sinistres.",
+    "explanation": "Collision couverte (C-01). Devis de 1850.0 EUR moins franchise de 300.0 EUR (C-05), soit 1550.0 EUR.",
+    "letter_draft": "Dossier CLM-SYN-001 : Collision couverte (C-01). Devis de 1850.0 EUR moins franchise de 300.0 EUR (C-05), soit 1550.0 EUR.",
+    "status": "OK",
+    "checklist": [],
+    "trace": [
+      {
+        "step": "ingestion",
+        "status": "OK",
+        "elapsed_ms": 0.067,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "routing",
+        "status": "OK",
+        "elapsed_ms": 0.03,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "extraction",
+        "status": "OK",
+        "elapsed_ms": 4.0,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "policy",
+        "status": "OK",
+        "elapsed_ms": 1.136,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "fraud_consistency",
+        "status": "OK",
+        "elapsed_ms": 0.137,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "arbitration",
+        "status": "OK",
+        "elapsed_ms": 0.481,
+        "event": null,
+        "attempt": 1
+      },
+      {
+        "step": "handoff",
+        "status": "OK",
+        "elapsed_ms": 0.028,
+        "event": null,
+        "attempt": null
+      }
+    ],
+    "reasoning": [
+      {
+        "statement": "Collision couverte (C-01). Devis de 1850.0 EUR moins franchise de 300.0 EUR (C-05), soit 1550.0 EUR.",
+        "evidence_ids": [
+          "ev-form-incident-date",
+          "ev-form-incident-description",
+          "ev-pdf-estimate-amount",
+          "ev-policy-summary",
+          "ev-contract-c-01",
+          "ev-contract-c-05"
+        ]
+      }
+    ],
     "error_state": null,
-    "latency_ms": 2491.78,
+    "latency_ms": 5.89,
     "mode": "fallback_deterministic"
   },
   {
@@ -31,16 +108,95 @@
     "fraud_signals": [],
     "eligible_amount_eur": null,
     "citations": [
+      "ev-form-incident-date",
       "ev-form-incident-description",
       "ev-policy-summary",
-      "C-03"
+      "ev-check-1",
+      "C-03",
+      "ev-contract-c-03"
     ],
-    "confidence": 0.75,
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "ev-contract-c-03",
+      "ev-check-1"
+    ],
+    "confidence": 0.0,
     "needs_human_review": true,
-    "explanation": "Dossier oriente vers une revue humaine : piece justificative manquante ou dossier incomplet (Clause C-03). L'absence de piece ne constitue pas un indice de fraude.",
-    "letter_draft": "Objet : Pieces complementaires requises - dossier CLM-SYN-002\n\nBonjour,\nAfin de finaliser l'etude de votre sinistre (Clause C-03), un gestionnaire va prendre contact avec vous pour completer les justificatifs manquants (notamment le devis de reparation).\nCordialement,\nService Sinistres.",
+    "explanation": "Obtenir les justificatifs manquants et un devis exploitable.",
+    "letter_draft": "Dossier CLM-SYN-002 : une verification humaine est necessaire avant toute decision. Obtenir les justificatifs manquants et un devis exploitable.",
+    "status": "MISSING_DOCUMENT",
+    "checklist": [
+      {
+        "status": "MISSING_DOCUMENT",
+        "action": "Obtenir les justificatifs manquants et un devis exploitable.",
+        "evidence_ids": [
+          "ev-check-1"
+        ]
+      }
+    ],
+    "trace": [
+      {
+        "step": "ingestion",
+        "status": "OK",
+        "elapsed_ms": 0.123,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "routing",
+        "status": "OK",
+        "elapsed_ms": 0.064,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "extraction",
+        "status": "MISSING_DOCUMENT",
+        "elapsed_ms": 3.752,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "policy",
+        "status": "OK",
+        "elapsed_ms": 0.841,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "fraud_consistency",
+        "status": "OK",
+        "elapsed_ms": 0.097,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "arbitration",
+        "status": "OK",
+        "elapsed_ms": 0.459,
+        "event": null,
+        "attempt": 1
+      },
+      {
+        "step": "handoff",
+        "status": "MISSING_DOCUMENT",
+        "elapsed_ms": 0.027,
+        "event": null,
+        "attempt": null
+      }
+    ],
+    "reasoning": [
+      {
+        "statement": "Obtenir les justificatifs manquants et un devis exploitable.",
+        "evidence_ids": [
+          "ev-check-1"
+        ]
+      }
+    ],
     "error_state": "needs_human_review",
-    "latency_ms": 2796.27,
+    "latency_ms": 5.38,
     "mode": "fallback_deterministic"
   },
   {
@@ -55,19 +211,136 @@
     ],
     "eligible_amount_eur": null,
     "citations": [
-      "C-04",
-      "ev-pdf-estimate-date",
       "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "ev-fraud-timeline",
+      "ev-pdf-estimate-date",
+      "ev-fraud-amount",
+      "ev-form-estimated-amount",
       "ev-pdf-estimate-amount",
-      "ev-form-estimated-amount"
+      "C-01",
+      "C-04",
+      "ev-contract-c-01",
+      "ev-contract-c-04",
+      "ev-check-1",
+      "ev-check-2"
     ],
-    "confidence": 0.98,
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-form-estimated-amount",
+      "ev-pdf-estimate-amount",
+      "ev-pdf-estimate-date",
+      "ev-policy-summary",
+      "ev-contract-c-01",
+      "ev-fraud-timeline",
+      "ev-fraud-amount",
+      "ev-contract-c-04",
+      "ev-check-1",
+      "ev-check-2"
+    ],
+    "confidence": 0.0,
     "needs_human_review": true,
-    "explanation": "Le dossier presente des incoherences importantes conformement a la clause C-04, notamment une contradiction temporelle entre la date du devis (2026-11-18) anterieure a la date d'incident declaree (2026-11-25) ainsi qu'un ecart majeur entre le montant declare (9800 EUR) et le montant du devis (1850 EUR). Par consequent, le dossier necessite une verification complementaire et est route vers l'equipe dediee.",
-    "letter_draft": "Madame, Monsieur, Nous avons bien recu votre declaration de sinistre concernant votre vehicule. Apres une premiere analyse de votre dossier, nous constatons des elements necessitant des verifications complementaires avant de pouvoir finaliser le traitement de votre demande. Notre service qualifie va proceder a l'examen approfondi de votre dossier et reviendra vers vous dans les meilleurs delais. Nous vous remercions de votre comprehension et de votre patience.",
+    "explanation": "Verification des contradictions : Contradiction temporelle : le devis (2026-11-18) est anterieur de 7 jour(s) a la date d'incident declaree (2026-11-25). Ecart majeur de montant : 9800 EUR declares contre 1850 EUR sur le devis (ecart de 430 %).",
+    "letter_draft": "Dossier CLM-SYN-003 : une verification humaine est necessaire avant toute decision. Verification des contradictions : Contradiction temporelle : le devis (2026-11-18) est anterieur de 7 jour(s) a la date d'incident declaree (2026-11-25). Ecart majeur de montant : 9800 EUR declares contre 1850 EUR sur le devis (ecart de 430 %).",
+    "status": "CONFLICT_DETECTED",
+    "checklist": [
+      {
+        "status": "CONFLICT_DETECTED",
+        "action": "Contradiction temporelle : le devis (2026-11-18) est anterieur de 7 jour(s) a la date d'incident declaree (2026-11-25).",
+        "evidence_ids": [
+          "ev-fraud-timeline",
+          "ev-form-incident-date",
+          "ev-pdf-estimate-date",
+          "ev-check-1"
+        ]
+      },
+      {
+        "status": "CONFLICT_DETECTED",
+        "action": "Ecart majeur de montant : 9800 EUR declares contre 1850 EUR sur le devis (ecart de 430 %).",
+        "evidence_ids": [
+          "ev-fraud-amount",
+          "ev-form-estimated-amount",
+          "ev-pdf-estimate-amount",
+          "ev-check-2"
+        ]
+      }
+    ],
+    "trace": [
+      {
+        "step": "ingestion",
+        "status": "OK",
+        "elapsed_ms": 0.033,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "routing",
+        "status": "OK",
+        "elapsed_ms": 0.024,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "extraction",
+        "status": "OK",
+        "elapsed_ms": 4.32,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "policy",
+        "status": "OK",
+        "elapsed_ms": 0.851,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "fraud_consistency",
+        "status": "CONFLICT_DETECTED",
+        "elapsed_ms": 0.25,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "arbitration",
+        "status": "OK",
+        "elapsed_ms": 0.671,
+        "event": null,
+        "attempt": 1
+      },
+      {
+        "step": "handoff",
+        "status": "CONFLICT_DETECTED",
+        "elapsed_ms": 0.037,
+        "event": null,
+        "attempt": null
+      }
+    ],
+    "reasoning": [
+      {
+        "statement": "Contradiction temporelle : le devis (2026-11-18) est anterieur de 7 jour(s) a la date d'incident declaree (2026-11-25).",
+        "evidence_ids": [
+          "ev-fraud-timeline",
+          "ev-form-incident-date",
+          "ev-pdf-estimate-date",
+          "ev-check-1"
+        ]
+      },
+      {
+        "statement": "Ecart majeur de montant : 9800 EUR declares contre 1850 EUR sur le devis (ecart de 430 %).",
+        "evidence_ids": [
+          "ev-fraud-amount",
+          "ev-form-estimated-amount",
+          "ev-pdf-estimate-amount",
+          "ev-check-2"
+        ]
+      }
+    ],
     "error_state": "needs_human_review",
-    "latency_ms": 3362.25,
-    "mode": "gemini"
+    "latency_ms": 6.2,
+    "mode": "fallback_deterministic"
   },
   {
     "claim_id": "CLM-SYN-004",
@@ -78,16 +351,88 @@
     "fraud_signals": [],
     "eligible_amount_eur": 0.0,
     "citations": [
+      "ev-form-incident-date",
       "ev-form-incident-description",
-      "ev-contract-c-02",
-      "ev-policy-summary"
+      "ev-policy-summary",
+      "C-02",
+      "ev-contract-c-02"
     ],
-    "confidence": 1.0,
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "ev-contract-c-02"
+    ],
+    "confidence": 0.95,
     "needs_human_review": false,
-    "explanation": "Le sinistre declare est de type panne mecanique (Engine failure without a collision), tel que le mentionne la preuve ev-form-incident-description. Conformement a la clause C-02 du contrat (ev-contract-c-02) et aux garanties de la police POL-SYN-AUTO-004 (ev-policy-summary), les pannes mecaniques sans collision assuree sont exclues. Le dossier n'est donc pas couvert et le montant eligible est de 0 EUR.",
-    "letter_draft": "Madame, Monsieur, Nous avons examine votre demande d'indemnisation relative au sinistre du 2026-11-28 (ev-form-incident-date). D'apres la description de votre declaration (ev-form-incident-description), il s'agit d'une panne mecanique sans collision. Selon les conditions generales de votre police POL-SYN-AUTO-004 et la clause C-02 (ev-contract-c-02, ev-policy-summary), ce type d'evenement n'est pas couvert par votre contrat d'assurance. Par consequent, nous ne pouvons donner suite a votre demande d'indemnisation et le montant eligible est fixe a 0 EUR. Restant a votre disposition pour toute information complementaire, nous vous prions d'agreer, Madame, Monsieur, nos salutations distinguees.",
+    "explanation": "La panne mecanique hors collision est exclue par C-02.",
+    "letter_draft": "Dossier CLM-SYN-004 : La panne mecanique hors collision est exclue par C-02.",
+    "status": "OK",
+    "checklist": [],
+    "trace": [
+      {
+        "step": "ingestion",
+        "status": "OK",
+        "elapsed_ms": 0.034,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "routing",
+        "status": "OK",
+        "elapsed_ms": 0.02,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "extraction",
+        "status": "OK",
+        "elapsed_ms": 2.675,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "policy",
+        "status": "OK",
+        "elapsed_ms": 0.867,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "fraud_consistency",
+        "status": "OK",
+        "elapsed_ms": 0.036,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "arbitration",
+        "status": "OK",
+        "elapsed_ms": 0.423,
+        "event": null,
+        "attempt": 1
+      },
+      {
+        "step": "handoff",
+        "status": "OK",
+        "elapsed_ms": 0.024,
+        "event": null,
+        "attempt": null
+      }
+    ],
+    "reasoning": [
+      {
+        "statement": "La panne mecanique hors collision est exclue par C-02.",
+        "evidence_ids": [
+          "ev-form-incident-date",
+          "ev-form-incident-description",
+          "ev-policy-summary",
+          "ev-contract-c-02"
+        ]
+      }
+    ],
     "error_state": null,
-    "latency_ms": 2476.72,
-    "mode": "gemini"
+    "latency_ms": 4.09,
+    "mode": "fallback_deterministic"
   }
 ]

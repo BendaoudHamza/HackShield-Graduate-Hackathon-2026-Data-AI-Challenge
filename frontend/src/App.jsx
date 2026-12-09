@@ -57,20 +57,25 @@ function ResultPanel({ result, onReviewSaved }) {
 
   async function handleSaveReview() {
     setReviewMsg('');
-    const res = await fetch('/api/human-review', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        claim_id: decision.claim_id,
-        action: reviewAction,
-        note: reviewNote,
-      }),
-    });
-    if (res.ok) {
-      setReviewMsg('Decision humaine enregistree dans results/human-reviews.json.');
+    try {
+      const res = await fetch('/api/human-review', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ claim_id: decision.claim_id, revision: result.revision,
+          action: reviewAction, note: reviewNote }),
+      });
+      if (!res.ok) throw new Error((await res.json()).detail || 'Enregistrement impossible.');
+      setReviewMsg('Decision humaine enregistree.');
       setReviewNote('');
-      if (onReviewSaved) onReviewSaved();
+      onReviewSaved?.();
+    } catch (error) {
+      setReviewMsg(error.message);
     }
+  }
+
+  function citationLink(ref) {
+    const evidence = store.evidences.find(e => e.evidence_id === ref || e.attributes?.clause_id === ref);
+    return evidence ? <a className="citation-chip" key={ref} href={`#row-${evidence.evidence_id}`}>{ref}</a> : ref;
   }
 
   return (
@@ -121,11 +126,7 @@ function ResultPanel({ result, onReviewSaved }) {
             <CheckCircle2 size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
             <strong>Citations verifiees (100 % presentes dans l&apos;EvidenceStore) :</strong>
             <div className="citation-list">
-              {decision.citations.map((c) => (
-                <span key={c} className="citation-chip">
-                  {c}
-                </span>
-              ))}
+              {decision.citations.map(citationLink)}
             </div>
           </div>
         ) : (
@@ -135,6 +136,19 @@ function ResultPanel({ result, onReviewSaved }) {
           </div>
         )}
 
+        {result.inputs && <details><summary>Declaration et pieces recues</summary>
+          <p>{result.inputs.incident?.date} · {result.inputs.incident?.type} · {result.inputs.incident?.description}</p>
+          <p>{result.inputs.attachments.join(', ') || 'Aucune piece jointe'}</p></details>}
+        {decision.trace && <details open><summary>Trace de traitement</summary>
+          <ol>{decision.trace.map((step, i) => <li key={i}>{step.step} · <strong>{step.status}</strong>
+            {' · '}{step.elapsed_ms} ms {step.event} {step.attempt && (' · essai ' + step.attempt)}</li>)}</ol></details>}
+        {decision.checklist?.length > 0 && <section><h3>Controles a effectuer</h3><ul>
+          {decision.checklist.map((item, i) => <li key={i}>{item.action} {item.evidence_ids.map(citationLink)}</li>)}
+        </ul></section>}
+        {store.fraud.scorecard && <section><h3>Calcul du risque · {store.fraud.total_points}/100</h3>
+          <p>Base {store.fraud.base_points} points</p>
+          {store.fraud.scorecard.map(item => <p key={item.evidence_id}>+{item.points} · {item.reason} {item.sources.map(citationLink)}</p>)}
+        </section>}
         <div className="two-col">
           <div>
             <h3>Explication de l&apos;arbitre aveugle</h3>
@@ -181,9 +195,9 @@ function ResultPanel({ result, onReviewSaved }) {
               <label>Decision du gestionnaire</label>
               <select value={reviewAction} onChange={(e) => setReviewAction(e.target.value)}>
                 <option>Demander des pieces complementaires</option>
-                <option>Approuver la prise en charge manuellement</option>
+                <option value="approve">Approuver la prise en charge manuellement</option>
                 <option>Escalader vers l&apos;equipe enquete fraude</option>
-                <option>Refuser la prise en charge</option>
+                <option value="deny">Refuser la prise en charge</option>
               </select>
             </div>
             <div className="field">
@@ -195,7 +209,7 @@ function ResultPanel({ result, onReviewSaved }) {
                 onChange={(e) => setReviewNote(e.target.value)}
               />
             </div>
-            <button className="btn btn-primary" onClick={handleSaveReview}>
+            <button className="btn btn-primary" disabled={['approve', 'deny'].includes(reviewAction) && !reviewNote.trim()} onClick={handleSaveReview}>
               Enregistrer
             </button>
           </div>
@@ -231,7 +245,7 @@ function ResultPanel({ result, onReviewSaved }) {
             </thead>
             <tbody>
               {store.evidences.map((ev) => (
-                <tr key={ev.evidence_id}>
+                <tr key={ev.evidence_id} id={`row-${ev.evidence_id}`} tabIndex={-1}>
                   <td>
                     <code>{ev.evidence_id}</code>
                   </td>
@@ -250,6 +264,39 @@ function ResultPanel({ result, onReviewSaved }) {
     </div>
   );
 }
+
+function ReviewQueue() {
+  const [cases, setCases] = useState([]);
+  const [selected, setSelected] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  async function refresh() {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/review-queue');
+      if (!response.ok) throw new Error('Impossible de charger la file.');
+      const rows = await response.json();
+      setCases(rows);
+      setSelected(value => rows.some(row => row.decision.claim_id === value) ? value : rows[0]?.decision.claim_id || '');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+  useEffect(() => { refresh(); }, []);
+  const result = cases.find(row => row.decision.claim_id === selected);
+  return <section><div className="card"><h2>File de revue humaine</h2>
+    <button className="btn btn-outline" disabled={loading} onClick={refresh}>Actualiser</button>
+    {error && <p role="alert">{error}</p>}
+    {loading ? <p>Chargement...</p> : cases.length ? <label> Dossier en attente <select value={selected}
+      onChange={e => setSelected(e.target.value)}>{cases.map(row => <option key={row.decision.claim_id}>
+        {row.decision.claim_id}</option>)}</select></label> : !error && <p>Aucun dossier en attente.</p>}
+    </div>{result && <ResultPanel key={result.revision || selected} result={result} onReviewSaved={refresh} />}</section>;
+}
+
 
 export default function App() {
   const [tab, setTab] = useState('demo');
@@ -404,6 +451,8 @@ export default function App() {
               >
                 Evaluation &amp; Metriques
               </button>
+              <button className={'axa-nav-link ' + (tab === 'queue' ? 'active' : '')}
+                onClick={() => setTab('queue')}>File de revue</button>
             </nav>
           </div>
 
@@ -438,6 +487,7 @@ export default function App() {
       </header>
 
       <main className="app-shell">
+        {tab === 'queue' && <ReviewQueue />}
         <section className="hero-banner">
           <div>
             <h1>VeriClaim — Tri &amp; Arbitrage Traceable des Sinistres Automobiles</h1>
@@ -484,7 +534,7 @@ export default function App() {
             )}
           </div>
 
-          <ResultPanel result={demoResult} />
+          <ResultPanel key={demoResult?.revision} result={demoResult} />
         </div>
       )}
 
@@ -590,7 +640,7 @@ export default function App() {
             )}
           </form>
 
-          <ResultPanel result={uploadResult} />
+          <ResultPanel key={uploadResult?.revision} result={uploadResult} />
         </div>
       )}
 

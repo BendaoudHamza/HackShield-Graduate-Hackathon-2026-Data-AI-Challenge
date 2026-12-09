@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import argparse
 import json
+from dataclasses import replace
 import sys
 from pathlib import Path
 
@@ -14,7 +16,12 @@ from vericlaim.orchestrator import process_claim
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--offline", action="store_true", help="Use the local rules for every case.")
+    args = parser.parse_args()
     settings = get_settings()
+    if args.offline:
+        settings = replace(settings, gemini_api_key="", offline=True)
     contract_path = ROOT / "data" / "synthetic-dataset" / "contracts" / "auto-policy-synthetic.md"
     results_dir = ROOT / "results"
     results_dir.mkdir(exist_ok=True)

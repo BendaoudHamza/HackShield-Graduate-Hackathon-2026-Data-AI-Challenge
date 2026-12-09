@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from vericlaim.arbiter import run_blind_arbiter, validate_citations
 from vericlaim.config import Settings
 from vericlaim.orchestrator import process_claim
-from vericlaim.schemas import ConsistencyReport, EvidenceItem, EvidenceStore, FraudAssessment
+from vericlaim.schemas import ArbiterDecision, ConsistencyReport, EvidenceItem, EvidenceStore, FraudAssessment
 
 
 CONTRACT_MD = ROOT / "data" / "synthetic-dataset" / "contracts" / "auto-policy-synthetic.md"
@@ -28,6 +28,92 @@ def _load_synthetic():
     policies = {p["policy_id"]: p for p in json.loads((SYN_DIR / "policies.json").read_text(encoding="utf-8"))}
     expected = {e["claim_id"]: e for e in json.loads((SYN_DIR / "expected-results.json").read_text(encoding="utf-8"))}
     return claims, policies, expected
+
+
+@pytest.fixture
+def clean_case():
+    claims, policies, _ = _load_synthetic()
+    claim = claims[0]
+    return claim, policies[claim["policy_id"]]
+
+
+def analyze(case, base_dir=SYN_DIR, contract=CONTRACT_MD):
+    return process_claim(*case, base_dir, contract, OFFLINE_SETTINGS)
+
+
+def test_zero_shot_disagreement_requires_review(clean_case, monkeypatch):
+    monkeypatch.setenv("VERICLAIM_NLI_MODEL", "test-model")
+    monkeypatch.setattr("vericlaim.routing._classifier", lambda: lambda *a, **kw: {
+        "labels": ["mechanical breakdown"], "scores": [0.98],
+    })
+    decision, store = analyze(clean_case)
+    assert store.classification.method == "zero_shot"
+    assert store.classification.label == "mechanical_failure"
+    assert decision.route == "human_review"
+
+
+@pytest.mark.parametrize("text", ["", "Date du devis: 2026-11-18", "Total TTC: -100 EUR",
+                                  "Total TTC: 1850 EUR\nDate du devis: 2026-02-30"])
+def test_unusable_estimate(clean_case, tmp_path, text):
+    (tmp_path / "estimate.txt").write_text(text, encoding="utf-8")
+    clean_case[0]["attachments"] = ["estimate.txt"]
+    decision, store = analyze(clean_case, tmp_path)
+    assert (decision.route, decision.eligible_amount_eur) == ("human_review", None)
+    assert "C-05" not in store.valid_citation_ids()
+
+
+@pytest.mark.parametrize(("field", "value"), [("date", "2026-02-30"), ("date", None),
+                                              ("description", "  "), ("type", "")])
+def test_invalid_declaration(clean_case, field, value):
+    clean_case[0]["incident"][field] = value
+    decision, _ = analyze(clean_case)
+    assert (decision.route, decision.error_state) == ("human_review", "invalid_input")
+
+
+@pytest.mark.parametrize(("field", "value"), [("effective_to", "2026-11-16"), ("effective_from", "2026-11-18"),
+                                              ("effective_from", "invalid"), ("effective_from", None),
+                                              ("coverage", ["no_collision"]), ("deductible_eur", -1)])
+def test_invalid_or_inapplicable_policy(clean_case, field, value):
+    clean_case[1][field] = value
+    decision, store = analyze(clean_case)
+    assert (decision.decision, decision.route) == ("undetermined", "human_review")
+    assert {"C-01", "C-05"}.isdisjoint(store.valid_citation_ids())
+
+
+def test_unsupported_incident(clean_case):
+    clean_case[0]["incident"]["type"] = "theft"
+    decision, store = analyze(clean_case)
+    assert decision.needs_human_review and decision.eligible_amount_eur is None
+    assert {"C-01", "C-02", "C-05"}.isdisjoint(store.valid_citation_ids())
+
+
+def test_missing_contract_clause(clean_case, tmp_path):
+    contract = tmp_path / "contract.md"
+    contract.write_text(CONTRACT_MD.read_text(encoding="utf-8").split("## Clause C-05")[0], encoding="utf-8")
+    assert analyze(clean_case, contract=contract)[0].route == "human_review"
+
+
+@pytest.mark.parametrize("scenario", ["missing", "invented", "irrelevant", "wrong_amount", "contradiction"])
+def test_review_discards_approval_text_and_amount(clean_case, monkeypatch, scenario):
+    if scenario == "missing":
+        clean_case[0]["attachments"] = []
+    if scenario == "contradiction":
+        clean_case[0]["estimated_amount_eur"] = 9800
+    citations = ["ev-form-incident-date"]
+    if scenario == "invented":
+        citations.append("ev-fiction")
+    if scenario == "wrong_amount":
+        citations += ["ev-policy-summary", "ev-form-incident-description", "ev-pdf-estimate-amount", "C-01", "C-05"]
+    proposal = ArbiterDecision(decision="covered", route="automatic", eligible_amount_eur=9999,
+                               citations=citations, confidence=1, needs_human_review=False,
+                               explanation="Approved", letter_draft="Approval for EUR 9999.")
+    monkeypatch.setattr("vericlaim.orchestrator.run_blind_arbiter", lambda *a, **kw: (proposal, "gemini"))
+    decision, _ = analyze(clean_case)
+    assert decision.route == ("fraud_review" if scenario == "contradiction" else "human_review")
+    assert decision.decision == "undetermined" and decision.needs_human_review
+    assert decision.eligible_amount_eur is None and decision.confidence == 0
+    assert "verification" in decision.letter_draft and "9999" not in decision.letter_draft
+    assert decision.explanation != proposal.explanation
 
 
 @pytest.mark.parametrize("claim_id", ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"])
@@ -84,9 +170,13 @@ def test_blind_arbiter_runs_without_raw_files() -> None:
         domain="auto",
         evidences=[
             EvidenceItem(
+                evidence_id="ev-form-incident-description", source_type="form",
+                claim="Collision declaree.", confidence=1.0, attributes={"incident_type": "collision", "description": "Collision declaree."},
+            ),
+            EvidenceItem(
                 evidence_id="ev-form-incident-date",
                 source_type="form",
-                claim="Incident le 2026-11-17.",
+                claim="Incident le 2026-11-17.", attributes={"incident_date": "2026-11-17"},
                 confidence=1.0,
             ),
             EvidenceItem(
@@ -101,7 +191,7 @@ def test_blind_arbiter_runs_without_raw_files() -> None:
                 source_type="contract",
                 claim="Franchise 200 EUR.",
                 confidence=1.0,
-                attributes={"deductible_eur": 200.0},
+                attributes={"effective_from": "2026-01-01", "effective_to": "2026-12-31", "deductible_eur": 200.0, "within_effective_dates": True, "has_collision_coverage": True},
             ),
             EvidenceItem(
                 evidence_id="ev-contract-c-01",

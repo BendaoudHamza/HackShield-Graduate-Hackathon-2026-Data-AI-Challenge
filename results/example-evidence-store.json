@@ -1,6 +1,45 @@
 {
+  "retrieval": [
+    {
+      "clause_id": "C-01",
+      "kind": "COVERAGE",
+      "score": 0.86245,
+      "method": "bm25+concept_cosine+title_rerank"
+    },
+    {
+      "clause_id": "C-02",
+      "kind": "EXCLUSION",
+      "score": 0.35272,
+      "method": "bm25+concept_cosine+title_rerank"
+    },
+    {
+      "clause_id": "C-03",
+      "kind": "PROCEDURE",
+      "score": 0.05774,
+      "method": "bm25+concept_cosine+title_rerank"
+    },
+    {
+      "clause_id": "C-04",
+      "kind": "PROCEDURE",
+      "score": 0.05477,
+      "method": "bm25+concept_cosine+title_rerank"
+    },
+    {
+      "clause_id": "C-05",
+      "kind": "PROCEDURE",
+      "score": 0.0,
+      "method": "bm25+concept_cosine+title_rerank"
+    }
+  ],
+  "checklist": [],
   "claim_id": "CLM-SYN-001",
   "domain": "auto",
+  "classification": {
+    "domain": "auto",
+    "label": "collision",
+    "method": "declared",
+    "score": null
+  },
   "evidences": [
     {
       "evidence_id": "ev-form-incident-date",
@@ -27,7 +66,7 @@
       "evidence_id": "ev-form-estimated-amount",
       "source_type": "form",
       "source_ref": "synthetic-dataset/claims.json#/estimated_amount_eur",
-      "claim": "Le montant estime declare par l'assure est de 1850 EUR.",
+      "claim": "Le montant estime declare par l'assure est de 1850.0 EUR.",
       "confidence": 1.0,
       "attributes": {
         "declared_amount_eur": 1850.0
@@ -41,8 +80,7 @@
       "confidence": 0.9,
       "attributes": {
         "zone": "portiere avant gauche",
-        "severity": "moderate",
-        "raw_labels": "Illustration synthetique d'un dommage lateral | Vehicule vu de cote avec une zone rouge sur la portiere avant gauche. | DONNEE SYNTHETIQUE - DOMMAGE LATERAL | Zone a analyser : portiere avant gauche"
+        "severity": "moderate"
       }
     },
     {
@@ -69,10 +107,10 @@
       "evidence_id": "ev-pdf-estimate-zone",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Zone",
-      "claim": "Le devis couvre la zone : aile avant gauche et portiere avant gauche.",
+      "claim": "Le devis couvre la zone : door fender front left.",
       "confidence": 0.95,
       "attributes": {
-        "zone": "aile avant gauche et portiere avant gauche"
+        "zone": "door fender front left"
       }
     },
     {
@@ -90,6 +128,8 @@
         ],
         "has_collision_coverage": true,
         "deductible_eur": 300.0,
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
         "within_effective_dates": true
       }
     },
@@ -101,7 +141,8 @@
       "confidence": 0.98,
       "attributes": {
         "clause_id": "C-01",
-        "title": "Collision damage"
+        "title": "Collision damage",
+        "kind": "COVERAGE"
       }
     },
     {
@@ -112,13 +153,18 @@
       "confidence": 0.98,
       "attributes": {
         "clause_id": "C-05",
-        "title": "Deductible"
+        "title": "Deductible",
+        "kind": "PROCEDURE"
       }
     }
   ],
   "fraud": {
+    "base_points": 8,
+    "scorecard": [],
+    "total_points": 8,
     "score": 0.08,
-    "signals": []
+    "signals": [],
+    "risk_level": "low"
   },
   "consistency": {
     "status": "consistent",

@@ -3,16 +3,61 @@
 from __future__ import annotations
 
 import sys
+import pytest
+from io import BytesIO
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.main import app
+from backend import main
 
-client = TestClient(app)
+client = TestClient(main.app)
+
+
+@pytest.fixture(autouse=True)
+def isolated_review_storage(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "QUEUE_FILE", tmp_path / "queue.sqlite3")
+    monkeypatch.setattr(main, "REVIEWS_FILE", tmp_path / "reviews.json")
+
+
+def test_review_queue_handoff():
+    response = client.post("/api/analyze-case", json={"case_id": "CLM-SYN-003", "offline": True})
+    assert response.status_code == 200
+    assert "ev-contract-c-04" in response.json()["decision"]["evidence_ids"]
+    queue = client.get("/api/review-queue").json()
+    assert [item["decision"]["claim_id"] for item in queue] == ["CLM-SYN-003"]
+    assert client.post("/api/human-review", json={"claim_id": "CLM-SYN-003", "action": "refer"}).status_code == 200
+    assert client.get("/api/review-queue").json() == []
+
+
+def test_upload_estimate_pdf():
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=320, height=180)
+    font = DictionaryObject({NameObject("/Type"): NameObject("/Font"),
+                             NameObject("/Subtype"): NameObject("/Type1"),
+                             NameObject("/BaseFont"): NameObject("/Helvetica")})
+    page[NameObject("/Resources")] = DictionaryObject({NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})})
+    content = DecodedStreamObject()
+    content.set_data(b"BT /F1 12 Tf 10 80 Td (Total TTC: 1850 EUR) Tj ET")
+    page.replace_contents(content)
+    pdf = BytesIO()
+    writer.write(pdf)
+    fields = dict(claim_id="PDF-DEMO", incident_date="2026-11-17", incident_type="collision",
+                  description="Choc lateral", coverage="collision_damage", deductible_eur="300", offline="true")
+    res = client.post("/api/analyze-upload", data=fields, files={"document": ("estimate.pdf", pdf.getvalue(), "application/pdf")})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["decision"]["eligible_amount_eur"] == 1550
+    assert body["decision"]["route"] == "automatic" and body["citations_valid"]
+
+
+def test_upload_requires_claim_facts():
+    assert client.post("/api/analyze-upload", data={"offline": "true"}).status_code == 422
 
 
 def test_api_health() -> None:
@@ -52,3 +97,20 @@ def test_api_analyze_case_missing_perturbation() -> None:
     body = res.json()
     assert body["decision"]["needs_human_review"] is True
     assert body["decision"]["route"] == "human_review"
+
+
+def test_review_revision_and_reanalysis():
+    request = {"case_id": "CLM-SYN-001", "offline": True, "simulate_missing_file": True}
+    first = client.post("/api/analyze-case", json=request).json()
+    current = client.post("/api/analyze-case", json=request).json()
+    review = {"claim_id": request["case_id"], "action": "approve", "note": "Pieces verifiees.", "revision": first["revision"]}
+    assert client.post("/api/human-review", json=review).status_code == 409
+    review["revision"] = current["revision"]
+    assert client.post("/api/human-review", json={**review, "note": ""}).status_code == 422
+    assert client.post("/api/human-review", json=review).status_code == 200
+    saved = client.get("/api/human-reviews").json()
+    assert len(saved) == 1 and saved[0]["original_decision"]["eligible_amount_eur"] is None
+    assert client.post("/api/human-review", json=review).status_code == 409
+    client.post("/api/analyze-case", json=request).raise_for_status()
+    client.post("/api/analyze-case", json={**request, "simulate_missing_file": False}).raise_for_status()
+    assert client.get("/api/review-queue").json() == []

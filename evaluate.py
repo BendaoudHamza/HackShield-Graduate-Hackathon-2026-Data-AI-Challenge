@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from vericlaim.arbiter import validate_citations
 from vericlaim.config import Settings, get_settings
 from vericlaim.orchestrator import process_claim
+from vericlaim.scenarios import run_scenarios
 from vericlaim.schemas import EvidenceItem, EvidenceStore
 
 
@@ -57,7 +58,7 @@ def _estimate_cost_usd(mode: str, store_chars: int, output_chars: int) -> float:
 
 def run_evaluation(offline: bool = False) -> dict:
     settings = (
-        Settings(gemini_api_key="", gemini_model="gemini-2.5-flash", project_root=ROOT)
+        Settings(gemini_api_key="", gemini_model="gemini-2.5-flash", project_root=ROOT, offline=True)
         if offline
         else get_settings()
     )
@@ -120,7 +121,7 @@ def run_evaluation(offline: bool = False) -> dict:
 
         ok_cits, invalid_cits = validate_citations(decision.citations, store)
         total_citations += len(decision.citations)
-        valid_citations += len(decision.citations) - len(invalid_cits)
+        valid_citations += sum(c in store.valid_citation_ids() for c in decision.citations)
 
         actual_fraud_pos = exp["fraud_risk"] == "high"
         pred_fraud_pos = decision.fraud_risk == "high"
@@ -148,6 +149,7 @@ def run_evaluation(offline: bool = False) -> dict:
                 "required_citations": req_cits,
                 "actual_citations": decision.citations,
                 "all_citations_valid": ok_cits,
+                "error_state": decision.error_state,
                 "latency_ms": decision.latency_ms,
                 "estimated_cost_usd": est_cost,
                 "mode": decision.mode,
@@ -163,7 +165,7 @@ def run_evaluation(offline: bool = False) -> dict:
         policy_data=policies[broken_claim["policy_id"]],
         base_dir=syn_dir,
         contract_md_path=contract_path,
-        settings=Settings(gemini_api_key="", gemini_model="gemini-2.5-flash", project_root=ROOT),
+        settings=Settings(gemini_api_key="", gemini_model="gemini-2.5-flash", project_root=ROOT, offline=True),
     )
 
     dummy_store = EvidenceStore(
@@ -184,7 +186,7 @@ def run_evaluation(offline: bool = False) -> dict:
         policy_data={},
         base_dir=syn_dir,
         contract_md_path=contract_path,
-        settings=Settings(gemini_api_key="", gemini_model="gemini-2.5-flash", project_root=ROOT),
+        settings=Settings(gemini_api_key="", gemini_model="gemini-2.5-flash", project_root=ROOT, offline=True),
     )
 
     n = len(claims)
@@ -192,12 +194,30 @@ def run_evaluation(offline: bool = False) -> dict:
     recall = tp / (tp + fn) if (tp + fn) else 1.0
     f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) else 0.0
 
+    observed_modes = {case["mode"] for case in per_case}
+    mode = next(iter(observed_modes)) if len(observed_modes) == 1 else "mixed"
+    negatives = [c for c in per_case if c["expected_decision"] != "covered"]
+    false_approvals = sum(c["actual_decision"] == "covered" for c in negatives)
+    scenarios = run_scenarios(settings)
     metrics = {
+        "scenarios": scenarios,
+        "examples": {
+            "correct": [c["claim_id"] for c in per_case if c["decision_ok"] and c["route_ok"]],
+            "errors": [c["claim_id"] for c in per_case if not c["decision_ok"] or not c["route_ok"]],
+            "false_positive_high_risk": [c["claim_id"] for c in per_case
+                if c["actual_fraud_risk"] == "high" and c["expected_fraud_risk"] != "high"],
+            "sensitivity_example": next(c for c in scenarios if c["scenario"] == "legitimate-oem-repair")
+        },
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "mode": "gemini" if settings.has_gemini_key else "fallback_deterministic",
-        "model": settings.gemini_model if settings.has_gemini_key else "deterministic-local",
+        "mode": mode,
+        "model": "deterministic-local" if mode == "fallback_deterministic" else settings.gemini_model,
         "dataset_size": n,
         "decision_and_routing": {
+            "rejected_proposals": sum(c["error_state"] in {"citation_invalid", "low_quality"} for c in per_case),
+            "false_approvals": false_approvals,
+            "non_coverable_cases": len(negatives),
+            "false_approval_rate": false_approvals / len(negatives) if negatives else None,
+            "valid_citations": valid_citations, "total_citations": total_citations,
             "decision_accuracy": round(decision_correct / n, 4),
             "routing_accuracy": round(route_correct / n, 4),
             "fraud_risk_accuracy": round(risk_correct / n, 4),
@@ -265,7 +285,8 @@ def _render_markdown_report(metrics: dict) -> str:
         "",
         f"- **Latence moyenne** : `{op['mean_latency_ms']} ms`",
         f"- **Latence p95** : `{op['p95_latency_ms']} ms`",
-        f"- **Cout moyen estime par dossier** : `${op['mean_estimated_cost_usd']:.6f}` USD",
+        f"- **Cout API moyen estime (arbitre seul)** : `${op['mean_estimated_cost_usd']:.6f}` USD",
+        "- Hors ligne : aucun appel fournisseur. En ligne : estimation par caracteres, hors extraction et infrastructure.",
         "",
         "## 4. Tests de Robustesse (Perturbations)",
         "",
@@ -284,7 +305,34 @@ def _render_markdown_report(metrics: dict) -> str:
             f"| `{c['claim_id']}` | `{c['actual_decision']}` | `{c['actual_route']}` | "
             f"{c['fraud_score']} (`{c['actual_fraud_risk']}`) | `{cits}` | {c['latency_ms']} |"
         )
+    lines.extend(["", "## 6. False approvals and controlled perturbations", "",
+                  f"False approvals: {dr['false_approvals']}/{dr['non_coverable_cases']} expected review or denial cases.",
+                  f"Valid citations: {dr['valid_citations']}/{dr['total_citations']}.",
+                  "", "| Synthetic scenario | Route | Status | Risk / 100 | Expected behavior |",
+                  "|---|---|---|---:|---|"])
+    for case in metrics["scenarios"]:
+        lines.append(f"| {case['scenario']} | {case['actual_route']} | {case['status']} | {case['points']} | "
+                     f"{'PASS' if case['passed'] else 'FAIL'} |")
+    example = metrics["examples"]["sensitivity_example"]
+    lines.extend(["", "## 7. Examples and limits", "",
+                  f"Correct decision and route: {', '.join(metrics['examples']['correct']) or 'none'}.",
+                  f"Supplied decision/routing errors: {', '.join(metrics['examples']['errors']) or 'none'}.",
+                  f"Supplied high-risk false positives: {', '.join(metrics['examples']['false_positive_high_risk']) or 'none'}.",
+                  f"In the separate legitimate OEM repair scenario the score is {example['points']}/100. "
+                  "The initial EUR 3,000 declaration and EUR 6,500 repair can both be honest. The uncalibrated "
+                  "amount and severity rules can flag this legitimate repair. This is a false alarm by construction.",
+                  "", "Four supplied claims include one labelled high risk. Precision and recall describe these fixtures only. "
+                  "Latency measures one sequential pass on the executing machine. Offline API cost excludes local compute. "
+                  "SVG labels and generated blur cases do not measure visual damage accuracy on VehiDE."])
     return "\n".join(lines) + "\n"
+
+
+def write_reports(metrics, results_dir, reports_dir):
+    for directory, json_name, md_name in [(results_dir, "evaluation-metrics.json", "evaluation-report.md"),
+                                          (reports_dir, "evaluation_summary.json", "evaluation_summary.md")]:
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / json_name).write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
+        (directory / md_name).write_text(_render_markdown_report(metrics), encoding="utf-8")
 
 
 def main() -> None:
@@ -294,12 +342,7 @@ def main() -> None:
 
     metrics = run_evaluation(offline=args.offline)
     results_dir = ROOT / "results"
-    results_dir.mkdir(exist_ok=True)
-
-    json_path = results_dir / "evaluation-metrics.json"
-    md_path = results_dir / "evaluation-report.md"
-    json_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
-    md_path.write_text(_render_markdown_report(metrics), encoding="utf-8")
+    write_reports(metrics, results_dir, ROOT / "reports")
 
     dr = metrics["decision_and_routing"]
     op = metrics["operational"]
@@ -312,7 +355,10 @@ def main() -> None:
     print(f"Required clause recall : {dr['required_clause_recall'] * 100:.1f}%")
     print(f"Latency mean / p95     : {op['mean_latency_ms']} ms / {op['p95_latency_ms']} ms")
     print(f"Estimated cost / claim : ${op['mean_estimated_cost_usd']:.6f} USD")
-    print(f"\nRapports generes :\n  - {json_path}\n  - {md_path}")
+    print("Reports generated in results/ and reports/")
+    if not all(c["passed"] for c in metrics["scenarios"]) or not all(
+            c["decision_ok"] and c["route_ok"] and c["all_citations_valid"] for c in metrics["cases"]):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
