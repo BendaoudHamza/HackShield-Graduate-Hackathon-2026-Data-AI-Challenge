@@ -19,7 +19,9 @@ from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
 from PIL import Image, ImageOps
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field
+
+from ._llm import ModelOutputInvalid, ModelUnavailable, call_structured
 
 DamageType = Literal["dent", "scratch", "crack", "glass_shatter", "lamp_broken", "tire_flat", "other"]
 Severity = Literal["minor", "moderate", "severe"]
@@ -32,12 +34,9 @@ VehiclePart = Literal[
 MAX_DETECTIONS = 20
 
 
-class DetectorUnavailable(Exception):
-    """The model is not configured or not reachable."""
-
-
-class DetectorOutputInvalid(Exception):
-    """The model answered, but the answer breaks the expected schema."""
+# Detector failures are the shared model failures.
+DetectorUnavailable = ModelUnavailable
+DetectorOutputInvalid = ModelOutputInvalid
 
 
 @dataclass(frozen=True)
@@ -123,35 +122,11 @@ class GeminiDamageDetector:
         self._model_name = model_name
 
     async def detect(self, image: Image.Image) -> DetectionOutput:
-        from langchain_core.messages import HumanMessage
-
-        try:
-            if self._factory is None:
-                from claimshield.provider import structured_workflow, verified_model
-                workflow, name = structured_workflow(GeminiDamageReport), verified_model()
-            else:
-                workflow = self._factory(GeminiDamageReport)
-                name = self._model_name() if self._model_name else "test-model"
-        except (RuntimeError, KeyError) as exc:  # missing key or no usable model
-            raise DetectorUnavailable(str(exc)) from exc
-
-        message = HumanMessage(content=[
+        content = [
             {"type": "text", "text": PROMPT},
             {"type": "image_url", "image_url": {"url": prepare_image(image)}},
-        ])
-        try:
-            report = await workflow.ainvoke([message])
-        except (ValidationError, ValueError) as exc:
-            raise DetectorOutputInvalid(str(exc)) from exc
-        except Exception as exc:  # network, quota, timeout
-            raise DetectorUnavailable(type(exc).__name__) from exc
-        if isinstance(report, dict):
-            try:
-                report = GeminiDamageReport.model_validate(report)
-            except ValidationError as exc:
-                raise DetectorOutputInvalid(str(exc)) from exc
-        if not isinstance(report, GeminiDamageReport):
-            raise DetectorOutputInvalid("unexpected model answer")
+        ]
+        report, name = await call_structured(GeminiDamageReport, content, self._factory, self._model_name)
 
         output = DetectionOutput(vehicle_visible=report.vehicle_visible, model=name, method="gemini")
         for d in report.damages[:MAX_DETECTIONS]:
