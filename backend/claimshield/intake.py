@@ -87,6 +87,12 @@ def upload(claim_id: Identifier, files: Annotated[list[UploadFile], File()], db:
         raise HTTPException(404, "claim_missing")
     if db.scalar(select(ProcessingJob.job_id).where(ProcessingJob.claim_id==claim_id)):
         raise HTTPException(409, "processing_manifest_sealed")
+    output = add_files(db,claim_id,files)
+    db.commit()
+    return output
+
+
+def add_files(db,claim_id,files):
     output = []
     for file in files:
         filename = file.filename or ""
@@ -107,7 +113,7 @@ def upload(claim_id: Identifier, files: Annotated[list[UploadFile], File()], db:
         db.add(attachment)
         output.append(AttachmentInfo(asset_id=attachment.asset_id, claim_id=claim_id, filename=filename,
                                      source_type=attachment.source_type, content_type=media, size_bytes=len(content)))
-    db.commit()
+    db.flush()
     return output
 
 

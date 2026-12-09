@@ -21,6 +21,9 @@ def event(db, job, stage, progress, duration_ms=0, **detail):
         **detail,
     }
     job.events = [*job.events, row]
+    if stage=="error" or (stage=="extraction" and detail["agent"]["status"]!="success"):
+        from ..investigation.records import audit
+        audit(db,job.claim_id,"pipeline",stage,{"job_id":job.job_id,**detail})
     db.commit()
     return row
 
