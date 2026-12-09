@@ -1,5 +1,6 @@
 """Server-managed investigator grants. Credentials are supplied only by a trusted client."""
 
+from datetime import datetime, timezone
 import hashlib
 import hmac
 import json
@@ -8,7 +9,7 @@ from typing import Annotated, Literal
 
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import Field, TypeAdapter
+from pydantic import AwareDatetime, Field, TypeAdapter
 
 from ..models import Identifier, Model
 
@@ -17,6 +18,7 @@ class Grant(Model):
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     claims: list[Identifier | Literal["*"]]
     reviewer: bool = False
+    expires_at: AwareDatetime | None = None
 
 
 def identity(
@@ -33,11 +35,20 @@ def identity(
         )
     except ValueError:
         raise HTTPException(503, "investigator_access_unconfigured") from None
+    if len({grant.sha256 for grant in grants.values()}) != len(grants):
+        raise HTTPException(503, "investigator_access_unconfigured")
     digest = hashlib.sha256(
         (credentials.credentials if credentials else "").encode()
     ).hexdigest()
     for name, grant in grants.items():
-        if credentials and hmac.compare_digest(digest, grant.sha256):
+        if (
+            credentials
+            and hmac.compare_digest(digest, grant.sha256)
+            and (
+                grant.expires_at is None
+                or grant.expires_at > datetime.now(timezone.utc)
+            )
+        ):
             return name, grant
     raise HTTPException(
         401,
@@ -60,15 +71,13 @@ def authorize(user, cid, write=False):
 
 
 async def legacy_access(request: Request):
-    """When grants are enabled, also close the older local integration routes."""
-    if not os.getenv("INVESTIGATOR_GRANTS_JSON"):
-        return
+    """Require explicit grants on the original intake and pipeline routes."""
     user = identity(await HTTPBearer(auto_error=False)(request))
     _, grant = user
     cid = request.path_params.get("claim_id")
     if cid:
         authorize(user, cid)
-    endpoint = request.url.path.rstrip("/").split("/")[-1]
+    endpoint = request.scope["route"].name
     # Collection, ingestion and cross-claim investigation responses have global scope.
     if (
         not cid

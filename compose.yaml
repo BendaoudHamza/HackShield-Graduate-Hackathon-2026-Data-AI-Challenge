@@ -20,6 +20,7 @@ services:
       TRUSTED_ILLUSTRATIONS_DIR: /catalog
       INVESTIGATOR_GRANTS_JSON: ${INVESTIGATOR_GRANTS_JSON:-}
       PIPELINE_LIMITS_JSON: ${PIPELINE_LIMITS_JSON:-}
+      MODEL_PRICING_JSON: ${MODEL_PRICING_JSON:-}
       DATABASE_URL: postgresql+psycopg://claimshield:${POSTGRES_PASSWORD}@db/claimshield
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
@@ -32,7 +33,7 @@ services:
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=2)"]
       interval: 3s
       timeout: 3s
       retries: 20

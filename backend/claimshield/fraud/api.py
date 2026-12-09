@@ -75,6 +75,7 @@ def analyze(db, claim_id):
     if record and record.signature == signature:
         retryable = record.report["semantic_status"] in {"provider_error", "invalid_output"}
         if not retryable or now - record.assessed_at < timedelta(minutes=2):
+            db.info["fraud_cache_hit"]=True
             db.commit()
             return record
     checks, findings = structured(store, cfg)

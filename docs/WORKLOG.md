@@ -191,3 +191,13 @@ Verification:
   - The bearer token does not appear in any rendered page.
 
 Not done in this step: chat, customer letters, counterfactuals and reprocessing uploads from Phase 5.
+
+## Phase 6 security and operations
+
+1. Traced authentication, authorization and data flow from each API router through storage, the extraction adapters, the Gemini provider and the network-isolated arbiter. Compared the individual observations in the prior fraud benchmark reports.
+2. Closed unauthenticated integration routes, added expiring grants and validated upload contents before persistence. Kept the existing extraction and decision contracts.
+3. Added bounded provider retries, circuit breaking, schema checks, request traces and per-attempt PostgreSQL accounting. Integrated timing, checkpoint reuse and review workload into the analytics endpoint.
+4. Audited resolved Python dependencies, the frontend lockfile and reachable Git history. Updated the backend image dependency and recorded the frontend advisories for its owner.
+5. Exercised migrations, clean Compose startup, failed publication, concurrent requests and backup restoration. Ran the regression tests and both provider modes against the official claims and previous benchmarks.
+
+[Phase 6 setup, measurements, verification commands and integration notes](PHASE6.md)

@@ -11,6 +11,7 @@ from pydantic import Field, ValidationError
 
 from .. import provider
 from ..models import Model
+from ..reliability import InvalidModelOutput
 from .rules import facts, finding, words
 
 
@@ -75,7 +76,7 @@ def compare(store):
                 HumanMessage(content=json.dumps(inputs, ensure_ascii=False)),
             ]
         )
-    except (ValidationError, OutputParserException):
+    except (ValidationError, OutputParserException, InvalidModelOutput):
         return checks, [], "invalid_output", calls
     except Exception:
         return checks, [], "provider_error", calls

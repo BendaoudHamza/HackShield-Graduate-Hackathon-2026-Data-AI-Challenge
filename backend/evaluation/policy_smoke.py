@@ -1,6 +1,7 @@
 """Run the synthetic retrieval benchmark against a local ClaimShield service."""
 
 import argparse
+import os
 import json
 from pathlib import Path
 from statistics import mean
@@ -16,7 +17,7 @@ QUERIES = {"C-01": "collision damage policy effective dates", "C-02": "mechanica
 
 
 def benchmark(url):
-    with httpx.Client(base_url=url, timeout=120) as client:
+    with httpx.Client(headers={"Authorization":"Bearer "+os.environ["CLAIMSHIELD_EVAL_TOKEN"]},base_url=url, timeout=120) as client:
         schedule = json.loads((PACK / "policies.json").read_text())[0]
         contract = PACK / "contracts/auto-policy-synthetic.md"
         start = perf_counter()

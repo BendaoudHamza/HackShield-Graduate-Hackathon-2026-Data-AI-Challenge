@@ -21,8 +21,15 @@ def intake_db():
                 yield db
         app.dependency_overrides[session] = test_session
         try:
-            yield TestClient(app), connection
+            yield TestClient(app,headers={"Authorization":"Bearer local-regression-fixture"}), connection
         finally:
             app.dependency_overrides.pop(session)
             transaction.rollback()
     engine.dispose()
+
+@pytest.fixture(scope="session",autouse=True)
+def synthetic_grant():
+    import hashlib, json
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("INVESTIGATOR_GRANTS_JSON",json.dumps({"regression":{"sha256":hashlib.sha256(b"local-regression-fixture").hexdigest(),"claims":["*"],"reviewer":True}}))
+        yield

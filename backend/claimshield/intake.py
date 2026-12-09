@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from .uploads import validate_file
 from .db import Attachment, Claim, DecisionRecord, ProcessingJob, Snapshot, session
 from .models import EvidenceStore, Identifier, Model, Source
 
@@ -108,6 +109,7 @@ def add_files(db,claim_id,files):
             raise HTTPException(413, "attachment_too_large")
         if not content:
             raise HTTPException(422, "empty_attachment")
+        validate_file(filename,media,content)
         attachment = Attachment(asset_id=uuid4().hex, claim_id=claim_id, filename=filename,
                                 source_type=MEDIA[media], content_type=media, content=content)
         db.add(attachment)

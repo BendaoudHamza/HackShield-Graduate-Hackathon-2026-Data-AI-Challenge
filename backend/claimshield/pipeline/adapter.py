@@ -4,6 +4,8 @@ import asyncio
 import json
 import re
 import sys
+import os
+from ..telemetry import span
 from contextlib import ExitStack
 
 from sqlalchemy.orm import Session
@@ -69,20 +71,25 @@ async def extract(request, content):
         elif request.source_type == "image":
             db = stack.enter_context(Session(engine()))
             stack.enter_context(db.begin())
-            adapter = VisionAgent(loader, Fingerprints(db), detector=GeminiDamageDetector())
+            adapter = VisionAgent(
+                loader, Fingerprints(db), detector=GeminiDamageDetector()
+            )
         elif request.source_type == "pdf":
             adapter = DocumentAgent(loader)
         else:
             adapter = AudioAgent(loader)
         result = await extract_for_request(adapter, request)
-        if any(
-            e.evidence_id != expected_id(request, e)
-            for e in result.evidences
-        ):
+        if any(e.evidence_id != expected_id(request, e) for e in result.evidences):
             return empty(result.agent, "failed", "schema_invalid")
         return result
 
 
 if __name__ == "__main__":
     req = AgentRequest.model_validate_json(sys.argv[1])
-    print(asyncio.run(extract(req, sys.stdin.buffer.read())).model_dump_json())
+    with span(
+        claim_id=req.claim_id,
+        job_id=os.getenv("CS_JOB_ID") or None,
+        trace_id=os.getenv("CS_TRACE_ID") or req.asset_id,
+        agent=req.source_type,
+    ):
+        print(asyncio.run(extract(req, sys.stdin.buffer.read())).model_dump_json())

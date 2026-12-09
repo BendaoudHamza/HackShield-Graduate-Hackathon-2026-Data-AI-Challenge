@@ -5,9 +5,11 @@ import logging
 import os
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from ..decisions import Decision
+from ..telemetry import span
 from ..investigation.records import automated
 from time import monotonic, sleep
 
@@ -127,9 +129,21 @@ def execute(db, job):
             )
         )
         checkpoint(db, job, results)
-    event(db, job, "evidence_validated", 48, (monotonic() - start) * 1000)
+    event(
+        db,
+        job,
+        "evidence_validated",
+        48,
+        (monotonic() - start) * 1000,
+        checkpoint_hits=dict(
+            Counter(
+                a["source_type"] for a in job.manifest if a["asset_id"] in processed
+            )
+        ),
+    )
     start_stage = monotonic()
-    coverage = coverage_report(job.claim_id, db, Scenario(), False)
+    with span(agent="policy"):
+        coverage = coverage_report(job.claim_id, db, Scenario(), False)
     event(
         db,
         job,
@@ -140,13 +154,16 @@ def execute(db, job):
         embedding_calls=coverage["embedding_calls"],
     )
     start_stage = monotonic()
-    risk = analyze(db, job.claim_id).report
+    with span(agent="fraud"):
+        risk = analyze(db, job.claim_id).report
     event(
         db,
         job,
         "risk_assessed",
         78,
         (monotonic() - start_stage) * 1000,
+        semantic_status=risk["semantic_status"],
+        cache_hit=db.info.pop("fraud_cache_hit", False),
         generation_calls=risk["generation_calls"],
         embedding_calls=risk["embedding_calls"],
     )
@@ -193,7 +210,13 @@ def run_one(bind):
                 if job.status not in {"queued", "running"}:
                     continue
                 try:
-                    execute(db, job)
+                    with span(
+                        job_id=jid,
+                        claim_id=job.claim_id,
+                        agent="pipeline",
+                        trace_id=job.events[-1].get("trace_id") or jid,
+                    ):
+                        execute(db, job)
                 except Exception as exc:
                     db.rollback()
                     job = db.get(ProcessingJob, jid)
@@ -224,6 +247,8 @@ def run_one(bind):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.WARNING, format="%(message)s")
+    logging.getLogger("uvicorn.error").setLevel(logging.INFO)
     while True:
         try:
             if not run_one(engine()):

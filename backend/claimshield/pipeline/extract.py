@@ -3,6 +3,8 @@
 import asyncio
 from pathlib import Path
 import os
+import random
+from ..telemetry import scope
 import sys
 from time import monotonic
 
@@ -32,7 +34,13 @@ async def invoke(request, content):
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL,
         env={
-            **os.environ,
+            **{
+                k: v
+                for k, v in os.environ.items()
+                if k not in ("INVESTIGATOR_GRANTS_JSON", "CLAIMSHIELD_EVAL_TOKEN")
+            },
+            "CS_JOB_ID": scope.get().get("job_id", ""),
+            "CS_TRACE_ID": scope.get().get("trace_id", ""),
             "PYTHONPATH": os.pathsep.join(
                 [str(Path(__file__).resolve().parents[2]), os.getenv("PYTHONPATH", "")]
             ),
@@ -67,6 +75,8 @@ async def extract_assets(
             observations = []
             metrics = None
             for attempt in range(1, limits.retries + 2):
+                if attempt > 1:
+                    await asyncio.sleep(random.uniform(0.025, 0.1 * 2 ** (attempt - 2)))
                 try:
                     content = load(req.asset_id) if load else asset["content"]
                     result = await asyncio.wait_for(
@@ -100,7 +110,7 @@ async def extract_assets(
                 "source_type": req.source_type,
                 "filename": req.source_ref,
                 "attempts": attempt,
-                "metrics":metrics,
+                "metrics": metrics,
                 "duration_ms": round((monotonic() - start) * 1000, 2),
                 "status": status,
                 "errors": errors,

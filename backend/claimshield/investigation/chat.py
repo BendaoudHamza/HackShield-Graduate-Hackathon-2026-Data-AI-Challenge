@@ -298,7 +298,8 @@ def answer(db, actor, row, store, d, body):
         q,
         re.I,
     )
-    blocked = bool(foreign_ref or command or re.search(BLOCK, q, re.I))
+    disguised=any(unicodedata.category(c)=="Cf" for c in q)
+    blocked = bool(disguised or foreign_ref or command or re.search(BLOCK, q, re.I))
     choices = build_answers(db, row, store, d, lang, q, topic) if not blocked else {}
     mode = "offline"
     status = "validated"
