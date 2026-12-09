@@ -9,7 +9,7 @@ Read first: [docs/PLAN.md](docs/PLAN.md) (scope, ownership, interfaces, schedule
 pip install uv            # once
 uv venv --python 3.12 .venv
 uv pip install --python .venv -e ".[dev]"
-# optional extras: ".[ocr]", ".[vision]", ".[llm]", ".[ui]", ".[fixtures]"
+# optional extras: ".[ocr]", ".[vision]", ".[photos]", ".[llm]", ".[ui]", ".[fixtures]"
 .venv/Scripts/python -m pytest      # Windows
 .venv/bin/python -m pytest          # Linux / macOS
 ```

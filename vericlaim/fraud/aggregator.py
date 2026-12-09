@@ -26,12 +26,16 @@ WEIGHTS = {
     "late_reporting": 0.15,
     "incident_soon_after_policy_start": 0.20,
     "duplicate_document": 0.40,
+    "photo_predates_incident": 0.40,
+    "photo_reused": 0.50,
 }
+PHASH_MAX_DISTANCE = 8  # bits out of 64: near-identical photo (recompressed, resized, lightly edited)
 THRESHOLDS = {"medium": 0.25, "high": 0.50}
 TEMPORAL_SIGNALS = {  # consistency issue code -> signal
     "quote-before-incident": "quote_predates_incident",
     "quote-long-after-incident": "quote_long_after_incident",
     "late-reporting": "late_reporting",
+    "photo-before-incident": "photo_predates_incident",
 }
 AMOUNT_RATIO_START, AMOUNT_RATIO_FULL = 1.10, 2.00
 EARLY_POLICY_DAYS = 30
@@ -45,10 +49,15 @@ def risk_level(score: float) -> str:
     return "high" if score >= THRESHOLDS["high"] else "medium" if score >= THRESHOLDS["medium"] else "low"
 
 
-def run_fraud(store: EvidenceStore, history_hashes: dict[str, str] | None = None) -> tuple[FraudAssessment,
-                                                                                           StageResult]:
-    """``history_hashes`` maps sha256 -> claim_id of previously processed claims (duplicate-document signal).
-    None disables the signal (kit default, docs/DECISIONS.md D-08)."""
+def _hamming(a: str, b: str) -> int:
+    return bin(int(a, 16) ^ int(b, 16)).count("1")
+
+
+def run_fraud(store: EvidenceStore, history_hashes: dict[str, str] | None = None,
+              photo_history: list[dict] | None = None) -> tuple[FraudAssessment, StageResult]:
+    """``history_hashes`` maps sha256 -> claim_id of previously processed claims (duplicate-document signal);
+    ``photo_history`` lists {phash, sha256, claim_id, ref} of their photos (photo-reuse signal, D-20).
+    None disables a signal (kit default, docs/DECISIONS.md D-08)."""
     fraud_clause = clause_for(store, "fraud")
     clause_ids = [fraud_clause.attributes["clause_id"]] if fraud_clause else []
     signals: list[FraudSignal] = []
@@ -94,6 +103,22 @@ def run_fraud(store: EvidenceStore, history_hashes: dict[str, str] | None = None
             if a.get("sha256") in history_hashes:
                 add("duplicate_document", 1.0, f"Attachment {a['path']} is identical to a file in claim "
                     f"{history_hashes[a['sha256']]}.", [atts.evidence_id])
+
+    if photo_history:
+        atts = store.get("ev-form-attachments")
+        sha_of = {a.get("attachment_id"): a.get("sha256") for a in (atts.attributes.get("attachments", [])
+                                                                    if atts else [])}
+        for img in store.by_source("image"):
+            ph, sha = img.attributes.get("phash"), sha_of.get(img.attributes.get("attachment_id"))
+            if not ph:
+                continue
+            for h in photo_history:  # byte-identical files are already the duplicate_document signal
+                if h["claim_id"] != store.claim_id and h["sha256"] != sha and \
+                        (dist := _hamming(ph, h["phash"])) <= PHASH_MAX_DISTANCE:
+                    add("photo_reused", 1.0, f"{img.source_ref.split('#')[0]} is visually near-identical to "
+                        f"{h['ref']} in claim {h['claim_id']} (perceptual hash distance {dist}/64).",
+                        [img.evidence_id])
+                    break
 
     prod = 1.0
     for s in signals:

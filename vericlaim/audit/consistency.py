@@ -18,6 +18,7 @@ AGENT = f"consistency_auditor@{AGENT_VERSION}"
 AMOUNT_MINOR_RATIO = 1.10
 AMOUNT_MATERIAL_RATIO = 1.50
 LATE_REPORT_DAYS = 30
+PHOTO_DATE_TOLERANCE_DAYS = 1  # camera clocks and time zones: ignore a one-day gap
 QUOTE_MAX_LAG_DAYS = 90  # a repair quote dated this long after the incident contradicts the declared date
 NON_STATUS_KINDS = {"injection", "relevance"}  # recorded, but do not make a file ambiguous by themselves
 
@@ -120,6 +121,13 @@ def run_auditor(store: EvidenceStore) -> tuple[list[Evidence], ConsistencyReport
                     f"shows {isev} damage.", [desc.evidence_id, img.evidence_id])
         if not desc.attributes.get("has_description"):
             add("missing", "minor", "The claim has no incident description.", [desc.evidence_id])
+
+    for img in view.by_source("image"):  # EXIF capture date of raster photos (D-20); SVGs have none
+        cd = _d(img.attributes.get("capture_date"))
+        if cd and inc_date and (inc_date - cd).days > PHOTO_DATE_TOLERANCE_DAYS:
+            add("temporal", "material", f"{img.source_ref.split('#')[0]} was taken on {cd} (EXIF), "
+                f"{(inc_date - cd).days} days before the declared incident ({inc_date}).",
+                [img.evidence_id, "ev-form-incident-date"], "photo-before-incident")
 
     declared = view.get("ev-form-declared-at")
     if declared and inc_date and (dd := _d(declared.attributes.get("declared_at"))):

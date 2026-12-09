@@ -13,6 +13,7 @@ explanation, the letter and the UI can say where an image finding comes from (D-
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from pathlib import Path
 
 from vericlaim.models import Attachment, Evidence, StageResult
@@ -42,6 +43,29 @@ def _svg_annotation(path: Path) -> dict:
             "zones": sorted(zone_tokens(joined))}
 
 
+def _raster_metadata(path: Path) -> dict:
+    """Perceptual hash (photo reuse across claims) and EXIF capture date (D-20). Each is None when unavailable;
+    the pHash needs the optional ``photos`` extra (imagehash)."""
+    from PIL import Image
+
+    meta: dict = {"phash": None, "capture_date": None}
+    with Image.open(path) as im:
+        exif = im.getexif()
+        raw = exif.get_ifd(0x8769).get(36867) or exif.get(306)  # DateTimeOriginal, else DateTime
+        if raw:
+            try:
+                meta["capture_date"] = datetime.strptime(str(raw).strip()[:19], "%Y:%m:%d %H:%M:%S").date().isoformat()
+            except ValueError:
+                pass
+        try:
+            import imagehash
+
+            meta["phash"] = str(imagehash.phash(im))
+        except ImportError:
+            pass
+    return meta
+
+
 def _raster_quality(path: Path) -> tuple[bool, str, dict]:
     from PIL import Image, ImageFilter, ImageStat
 
@@ -65,13 +89,14 @@ def run_image(att: Attachment, img_index: int, detector=None) -> SpecialistOutpu
     ref = Path(att.path).name
     eid = f"ev-image-{slug(Path(att.path).stem)}"
     eid = eid if img_index == 1 else f"{eid}-{img_index}"
+    raster_meta: dict = {}  # filled for raster photos; merged into every evidence about them
 
     def ev(claim: str, attrs: dict, conf: float, method: str, anchor: str, suffix: str = "") -> Evidence:
         source = {"svg_annotation": "annotation", "vision_model": "vision"}.get(method, "none")
         return Evidence(evidence_id=eid + suffix, source_type="image", source_ref=f"{ref}#{anchor}", claim=claim,
                         confidence=round(conf, 3), produced_by=AGENT, method=method,
                         attributes={"attachment_id": att.attachment_id, "source": source,
-                                    "vision": source == "vision", **attrs})
+                                    "vision": source == "vision", **raster_meta, **attrs})
 
     if not att.exists or not att.readable:
         state = "invalid_input" if not att.exists else "low_quality"
@@ -98,6 +123,10 @@ def run_image(att: Attachment, img_index: int, detector=None) -> SpecialistOutpu
         )
 
     # Raster photo
+    try:
+        raster_meta.update(_raster_metadata(path))
+    except Exception:  # metadata is optional; the quality gate below reports unreadable files
+        pass
     ok, note, stats = _raster_quality(path)
     if not ok:
         return SpecialistOutput(

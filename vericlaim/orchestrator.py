@@ -109,7 +109,8 @@ def _fallback_decision(store: EvidenceStore, rejected: Decision, report: Validat
 
 def run_claim(loaded: LoadedClaim | ClaimLoadError, policies: dict[str, Policy], index: ContractIndex,
               config: RunConfig | None = None, detector=None,
-              history_hashes: dict[str, str] | None = None) -> ClaimResult:
+              history_hashes: dict[str, str] | None = None,
+              photo_history: list[dict] | None = None) -> ClaimResult:
     config = config or RunConfig()
     t_start = time.perf_counter()
     stages: list[StageResult] = []
@@ -192,7 +193,8 @@ def run_claim(loaded: LoadedClaim | ClaimLoadError, policies: dict[str, Policy],
                 store.add(e)
             store.consistency = report
         fraud_out = _timed(stages, "fraud_aggregator", run_fraud, store,
-                           history_hashes if config.duplicate_signal else None)
+                           history_hashes if config.duplicate_signal else None,
+                           photo_history if config.duplicate_signal else None)
         if fraud_out:
             store.fraud = fraud_out[0]
         store.stage_results = stages
@@ -249,14 +251,20 @@ def run_batch(claims_path: str | Path, policies_path: str | Path | None, out_dir
 
         detector = load_detector()
     history: dict[str, str] = {}
+    photo_history: list[dict] = []  # claim history for cross-claim signals (D-08, D-20)
     results = []
     for loaded in load_claims(claims_path):
-        res = run_claim(loaded, policies, index, config, detector, history)
+        res = run_claim(loaded, policies, index, config, detector, history, photo_history)
         results.append(res)
         if isinstance(loaded, LoadedClaim):
+            sha_of = {a.attachment_id: a.sha256 for a in loaded.claim.attachments}
             for a in loaded.claim.attachments:
                 if a.sha256:
                     history.setdefault(a.sha256, loaded.claim.claim_id)
+            for img in res.store.by_source("image"):
+                if ph := img.attributes.get("phash"):
+                    photo_history.append({"phash": ph, "sha256": sha_of.get(img.attributes.get("attachment_id")),
+                                          "claim_id": loaded.claim.claim_id, "ref": img.source_ref.split("#")[0]})
     if out_dir:
         out = Path(out_dir)
         for res in results:
