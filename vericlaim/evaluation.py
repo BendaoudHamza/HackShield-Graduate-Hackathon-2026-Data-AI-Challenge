@@ -55,6 +55,98 @@ def _auc(scores: list[float], labels: list[bool]) -> float | None:
     return round(wins / (len(pos) * len(neg)), 3)
 
 
+def _core_rates(rows: list[dict]) -> dict:
+    """Metriques principales recalculables sur un echantillon (pour le bootstrap)."""
+    n = len(rows)
+    joint = sum(r["pred_decision"] == r["exp_decision"] and r["pred_route"] == r["exp_route"] for r in rows)
+    auto = [r for r in rows if r["pred_route"] == "automatic"]
+    auto_ok = sum(r["exp_route"] == "automatic" and r["pred_decision"] == r["exp_decision"] for r in auto)
+    tp = sum(r["fraud_label"] and r["pred_route"] == "fraud_review" for r in rows)
+    fp = sum((not r["fraud_label"]) and r["pred_route"] == "fraud_review" for r in rows)
+    fn = sum(r["fraud_label"] and r["pred_route"] != "fraud_review" for r in rows)
+    prf = _prf(tp, fp, fn)
+    return {
+        "decision_accuracy": sum(r["pred_decision"] == r["exp_decision"] for r in rows) / n,
+        "route_accuracy": sum(r["pred_route"] == r["exp_route"] for r in rows) / n,
+        "joint_accuracy": joint / n,
+        "human_review_rate": sum(r["pred_route"] != "automatic" for r in rows) / n,
+        "automatic_precision": auto_ok / len(auto) if auto else None,
+        "fraud_precision": prf["precision"] if tp + fp else None,
+        "fraud_recall": prf["recall"] if tp + fn else None,
+        "fraud_f1": prf["f1"] if tp + fp and tp + fn else None,
+    }
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
+    """Intervalle de Wilson a 95 % : reste informatif quand k = 0 ou k = n (ou le bootstrap degenere)."""
+    if n == 0:
+        return None
+    p = k / n
+    den = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / den
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / den
+    return [round(max(0.0, centre - half), 3), round(min(1.0, centre + half), 3)]
+
+
+def wilson_table(rows: list[dict]) -> dict:
+    auto = [r for r in rows if r["pred_route"] == "automatic"]
+    flagged = [r for r in rows if r["pred_route"] == "fraud_review"]
+    frauds = [r for r in rows if r["fraud_label"]]
+    def ok(r):
+        return r["pred_decision"] == r["exp_decision"] and r["pred_route"] == r["exp_route"]
+    items = {
+        "joint_accuracy": (sum(ok(r) for r in rows), len(rows)),
+        "automatic_precision": (sum(r["exp_route"] == "automatic" and r["pred_decision"] == r["exp_decision"]
+                                    for r in auto), len(auto)),
+        "fraud_precision": (sum(r["fraud_label"] for r in flagged), len(flagged)),
+        "fraud_recall": (sum(r["pred_route"] == "fraud_review" for r in frauds), len(frauds)),
+    }
+    return {k: {"k": a, "n": b, "ci95": wilson(a, b)} for k, (a, b) in items.items()}
+
+
+def bootstrap_ci(rows: list[dict], n_boot: int = 2000, seed: int = 0, alpha: float = 0.05) -> dict:
+    """Intervalles de confiance a 95 % (bootstrap percentile, reechantillonnage des dossiers)."""
+    import random
+
+    rng = random.Random(seed)
+    samples: dict[str, list[float]] = defaultdict(list)
+    for _ in range(n_boot):
+        draw = [rows[rng.randrange(len(rows))] for _ in rows]
+        for k, v in _core_rates(draw).items():
+            if v is not None:
+                samples[k].append(v)
+    point = _core_rates(rows)
+    out = {}
+    for k, vals in samples.items():
+        vals.sort()
+        lo = vals[int(alpha / 2 * len(vals))]
+        hi = vals[min(len(vals) - 1, int((1 - alpha / 2) * len(vals)))]
+        out[k] = {"value": round(point[k], 3) if point[k] is not None else None,
+                  "ci95": [round(lo, 3), round(hi, 3)]}
+    return out
+
+
+def official_cases() -> list[dict]:
+    """Les 4 cas imposes (data/synthetic-dataset), evalues avec le meme pipeline."""
+    ds = ROOT / "data" / "synthetic-dataset"
+    expected = json.loads((ds / "expected-results.json").read_text("utf-8"))
+    pipe = Pipeline(ds / "policies.json", DEFAULT_CONTRACT)
+    out = []
+    for e in expected:
+        d = pipe.run_file(ds / "claims.json", e["claim_id"]).decision
+        out.append({
+            "claim_id": e["claim_id"],
+            "expected": f"{e['coverage_decision']}/{e['route']}/{e['fraud_risk']}",
+            "predicted": f"{d.decision}/{d.route}/{d.fraud_risk}",
+            "required_citations": e["required_citations"],
+            "citations_ok": set(e["required_citations"]) <= set(d.citations),
+            "all_ok": (d.decision == e["coverage_decision"] and d.route == e["route"]
+                       and d.fraud_risk == e["fraud_risk"] and set(e["required_citations"]) <= set(d.citations)),
+            "fraud_score": d.fraud_score, "eligible_amount_eur": d.eligible_amount_eur,
+        })
+    return out
+
+
 def evaluate(split: str, out_dir: Path | None = None) -> dict:
     sdir = ROOT / "data" / "eval" / split
     labels = json.loads((sdir / "labels.json").read_text("utf-8"))
@@ -239,6 +331,9 @@ def evaluate(split: str, out_dir: Path | None = None) -> dict:
         },
         "per_scenario": {k: {**v, "joint_accuracy": round(v["joint_ok"] / v["n"], 3)}
                          for k, v in sorted(per_scen.items())},
+        "confidence_intervals_95": bootstrap_ci(rows),
+        "wilson_intervals_95": wilson_table(rows),
+        "official_cases": official_cases(),
     }
 
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -251,8 +346,26 @@ def evaluate(split: str, out_dir: Path | None = None) -> dict:
 
 def render_report(m: dict, rows: list[dict], joint_ok: list[bool]) -> str:
     d, c, f, o, e = m["decision"], m["citations"], m["fraud"], m["operations"], m["extraction"]
+    ci = m["confidence_intervals_95"]
     L = [f"# Evaluation VeriClaim - split `{m['split']}` ({m['n_claims']} dossiers)", "",
          f"Empreinte du code evalue (SHA-256) : `{m['code_sha256']}`", "",
+         "## Synthese avec intervalles de confiance a 95 %", "",
+         "Bootstrap percentile (2000 reechantillonnages des dossiers, graine 0). Les intervalles larges "
+         "refletent la petite taille de l'echantillon.", "",
+         "| Metrique | Valeur | IC 95 % |", "| --- | ---: | ---: |"]
+    for k, v in ci.items():
+        L.append(f"| {k} | {v['value']} | [{v['ci95'][0]} ; {v['ci95'][1]}] |")
+    L += ["", "Intervalles de Wilson (proportions k/n ; recommandes quand il y a 0 erreur, cas ou le bootstrap "
+          "donne un intervalle degenere) :", "", "| Metrique | k/n | IC 95 % Wilson |", "| --- | ---: | ---: |"]
+    for k, v in m["wilson_intervals_95"].items():
+        L.append(f"| {k} | {v['k']}/{v['n']} | {v['ci95'] and '[' + str(v['ci95'][0]) + ' ; ' + str(v['ci95'][1]) + ']'} |")
+    L += ["", "## Cas officiels imposes (data/synthetic-dataset)", "",
+          "| Dossier | Attendu (decision/route/risque) | Predit | Clauses requises | Conforme |",
+          "| --- | --- | --- | --- | :---: |"]
+    for oc in m["official_cases"]:
+        L.append(f"| {oc['claim_id']} | {oc['expected']} | {oc['predicted']} | {', '.join(oc['required_citations'])} | "
+                 f"{'oui' if oc['all_ok'] else 'NON'} |")
+    L += ["",
          "## Decision et routage", "",
          "| Metrique | Valeur |", "| --- | ---: |",
          f"| Exactitude de la decision | {_pct(d['decision_accuracy'])} |",

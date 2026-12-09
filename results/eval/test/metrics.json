@@ -173,36 +173,36 @@
     }
   },
   "operations": {
-    "latency_ms_mean": 20.41,
-    "latency_ms_p50": 14.66,
-    "latency_ms_p95": 29.57,
-    "latency_ms_max": 473.79,
-    "wall_clock_s": 1.97,
+    "latency_ms_mean": 16.91,
+    "latency_ms_p50": 11.64,
+    "latency_ms_p95": 20.47,
+    "latency_ms_max": 433.27,
+    "wall_clock_s": 1.63,
     "steps": {
       "intake": {
         "runs": 96,
         "failure_rate": 0.0,
-        "mean_ms": 2.32
+        "mean_ms": 2.31
       },
       "form_agent": {
         "runs": 96,
         "failure_rate": 0.0,
-        "mean_ms": 0.18
+        "mean_ms": 0.16
       },
       "policy_agent": {
         "runs": 96,
         "failure_rate": 0.0,
-        "mean_ms": 0.12
+        "mean_ms": 0.1
       },
       "image_agent": {
         "runs": 96,
         "failure_rate": 0.0,
-        "mean_ms": 1.41
+        "mean_ms": 1.16
       },
       "document_agent": {
         "runs": 96,
         "failure_rate": 0.0,
-        "mean_ms": 6.13
+        "mean_ms": 5.37
       },
       "consistency_audit": {
         "runs": 96,
@@ -222,12 +222,12 @@
       "contract_retrieval": {
         "runs": 96,
         "failure_rate": 0.0,
-        "mean_ms": 8.42
+        "mean_ms": 6.28
       },
       "arbiter": {
         "runs": 96,
         "failure_rate": 0.0,
-        "mean_ms": 0.1
+        "mean_ms": 0.09
       },
       "citation_validation": {
         "runs": 96,
@@ -240,7 +240,7 @@
       "needs_human_review": 75,
       "low_quality": 4
     },
-    "estimated_cost_per_claim_usd": 2.8e-07,
+    "estimated_cost_per_claim_usd": 2.3e-07,
     "cost_assumption": "CPU seul, 0.05 USD/vCPU-h, 0 appel API payant"
   },
   "per_scenario": {
@@ -346,5 +346,149 @@
       "route_ok": 4,
       "joint_accuracy": 1.0
     }
-  }
+  },
+  "confidence_intervals_95": {
+    "decision_accuracy": {
+      "value": 0.646,
+      "ci95": [
+        0.552,
+        0.74
+      ]
+    },
+    "route_accuracy": {
+      "value": 0.531,
+      "ci95": [
+        0.427,
+        0.625
+      ]
+    },
+    "joint_accuracy": {
+      "value": 0.531,
+      "ci95": [
+        0.427,
+        0.625
+      ]
+    },
+    "human_review_rate": {
+      "value": 0.781,
+      "ci95": [
+        0.698,
+        0.865
+      ]
+    },
+    "automatic_precision": {
+      "value": 0.905,
+      "ci95": [
+        0.75,
+        1.0
+      ]
+    },
+    "fraud_precision": {
+      "value": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "fraud_recall": {
+      "value": 0.48,
+      "ci95": [
+        0.28,
+        0.68
+      ]
+    },
+    "fraud_f1": {
+      "value": 0.649,
+      "ci95": [
+        0.438,
+        0.81
+      ]
+    }
+  },
+  "wilson_intervals_95": {
+    "joint_accuracy": {
+      "k": 51,
+      "n": 96,
+      "ci95": [
+        0.432,
+        0.628
+      ]
+    },
+    "automatic_precision": {
+      "k": 19,
+      "n": 21,
+      "ci95": [
+        0.711,
+        0.973
+      ]
+    },
+    "fraud_precision": {
+      "k": 12,
+      "n": 12,
+      "ci95": [
+        0.757,
+        1.0
+      ]
+    },
+    "fraud_recall": {
+      "k": 12,
+      "n": 25,
+      "ci95": [
+        0.3,
+        0.665
+      ]
+    }
+  },
+  "official_cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "expected": "covered/automatic/low",
+      "predicted": "covered/automatic/low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "all_ok": true,
+      "fraud_score": 0.05,
+      "eligible_amount_eur": 1550.0
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "expected": "undetermined/human_review/unknown",
+      "predicted": "undetermined/human_review/unknown",
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "all_ok": true,
+      "fraud_score": 0.24,
+      "eligible_amount_eur": null
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "expected": "undetermined/fraud_review/high",
+      "predicted": "undetermined/fraud_review/high",
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "citations_ok": true,
+      "all_ok": true,
+      "fraud_score": 0.774,
+      "eligible_amount_eur": null
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "expected": "not_covered/automatic/low",
+      "predicted": "not_covered/automatic/low",
+      "required_citations": [
+        "C-02"
+      ],
+      "citations_ok": true,
+      "all_ok": true,
+      "fraud_score": 0.05,
+      "eligible_amount_eur": null
+    }
+  ]
 }

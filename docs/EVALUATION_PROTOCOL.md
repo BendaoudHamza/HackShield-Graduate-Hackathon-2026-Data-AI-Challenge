@@ -42,10 +42,26 @@ Les difficultes volontaires sont les suivantes : 40 % de devis en vrai PDF, form
 - extraction : exactitude par champ (montant, date, type d'incident, etat endommage des images) ;
 - exploitation : latence moyenne/p50/p95/max, taux d'echec par etape, etats d'erreur, cout estime.
 
+## Incertitude statistique
+
+Les metriques principales sont accompagnees d'intervalles de confiance a 95 % :
+- **bootstrap percentile** (2000 reechantillonnages des dossiers, graine 0) pour toutes les metriques ;
+- **Wilson** pour les proportions k/n. Il est indispensable quand k = 0 ou k = n, car le bootstrap donne alors un intervalle degenere de largeur nulle.
+
+## Procedure pour toute nouvelle version (`test-v2`, ...)
+
+Le split `test` actuel a ete vu : il ne doit plus servir a mesurer des ameliorations.
+
+1. Ecrire de **nouvelles** formulations (nouveau reservoir) et une nouvelle graine **avant** tout passage.
+2. Corriger uniquement sur dev et consigner chaque modification dans `EVALUATION_LOG.md`.
+3. **Commiter et pousser le code gele et le nouveau split avant de lancer l'evaluation.** L'horodatage Git prouve alors que le code n'a pas change apres avoir vu les resultats.
+4. Lancer un seul passage, puis commiter les resultats tels quels.
+
 ## Biais connus
 
 - **Donnees synthetiques** : les distributions ne representent pas un portefeuille reel, et les taux mesures ne sont pas des taux de production.
 - **Images SVG** : elles sont lues via leurs metadonnees textuelles. Les resultats image mesurent la logique de la chaine, pas un modele de vision. Les photos raster sans modele configure sont renvoyees en revue humaine.
+- **Gel du premier passage test** : le code gele (`e941056d...`) a ete commite *apres* le passage test (commit `d8b7239`) et non avant. La relance avec le meme code redonne des predictions identiques (pipeline deterministe), mais l'anteriorite du gel repose sur l'empreinte declaree. La procedure ci-dessus corrige ce point pour les versions suivantes.
 - **Biais d'auteur** : le meme groupe a ecrit le generateur et le systeme. La separation du vocabulaire limite la fuite sans l'annuler.
 - **Labels de fraude** : un scenario de fraude injecte n'est pas une fraude averee. Il s'agit de dossiers que le contrat (C-04) impose de verifier.
 

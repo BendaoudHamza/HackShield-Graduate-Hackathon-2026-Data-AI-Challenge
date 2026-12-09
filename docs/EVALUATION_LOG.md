@@ -65,3 +65,15 @@ Resultats publies tels quels. Ecart dev -> test : 93.8 % -> 53.1 %. Il s'expliqu
 - **Point fort** : la tracabilite est de 100 % (aucune citation inexistante, chaque decision finale cite une preuve et une clause). La precision des decisions automatiques est de 90.5 %, la precision de la detection de fraude de 100 % (aucun assure honnete envoye en revue fraude, y compris sur les pieges "police recente" et "declaration tardive"), et tous les scenarios de refus et de pieces manquantes sont corrects.
 - **Point faible** : l'extraction par expressions regulieres et lexiques ne generalise pas a des formulations nouvelles, ce qui donne trop de revues humaines (78 % contre 47 % attendu). Le rappel de fraude (48 %) est limite par ces extractions manquees, puisque le systeme ne peut pas comparer ce qu'il n'a pas lu.
 - **Consequence pour la suite** : toute amelioration faite apres ce passage devra etre mesuree sur un **nouveau** split (`test-v2`), avec une nouvelle graine et un nouveau vocabulaire ecrit avant le passage. Le split `test` actuel est desormais "vu".
+
+## Stabilisation de l'etape 3 (apres le passage test, sans modifier le pipeline)
+
+- **Horodatage public** : le code gele, les jeux dev/test et les resultats du passage test ont ete commites et pousses (commit `d8b7239`) avant toute amelioration du pipeline.
+- **Reproductibilite verifiee** : le split test a ete relance avec le meme code gele (empreinte `e941056d...` inchangee). Les 96 predictions sont **identiques** a celles du commit `d8b7239`, latence exceptee. Il en va de meme pour les 48 predictions de dev. Le pipeline est deterministe.
+- **Ajouts au rapport, module `evaluation.py` uniquement** (exclu de l'empreinte, sans effet sur les predictions) :
+  - intervalles de confiance a 95 % par bootstrap (2000 reechantillonnages, graine 0) ;
+  - intervalles de Wilson pour les proportions : le bootstrap donne `[1.0 ; 1.0]` pour la precision de fraude (12/12), ce qui est trompeur ; Wilson donne `[0.757 ; 1.0]` ;
+  - section des 4 cas officiels (4/4 conformes).
+- Tests du module d'evaluation ajoutes (`tests/test_evaluation.py`) : Wilson, cas officiels, couverture des 17 scenarios, **vocabulaires dev/test disjoints**, stabilite de l'empreinte.
+
+Lecture avec les intervalles (test) : exactitude conjointe 0.531 [0.43 ; 0.63], precision des decisions automatiques 0.905 [0.71 ; 0.97] (Wilson), rappel de fraude 0.48 [0.30 ; 0.67] (Wilson), precision de fraude 1.0 [0.76 ; 1.0] (Wilson).

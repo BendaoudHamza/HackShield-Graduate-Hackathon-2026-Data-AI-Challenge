@@ -2,6 +2,39 @@
 
 Empreinte du code evalue (SHA-256) : `e941056d421f6f53412777a955f0fc44858ea617db8e0a85c55a4735bcb9a6aa`
 
+## Synthese avec intervalles de confiance a 95 %
+
+Bootstrap percentile (2000 reechantillonnages des dossiers, graine 0). Les intervalles larges refletent la petite taille de l'echantillon.
+
+| Metrique | Valeur | IC 95 % |
+| --- | ---: | ---: |
+| decision_accuracy | 0.938 | [0.854 ; 1.0] |
+| route_accuracy | 0.938 | [0.854 ; 1.0] |
+| joint_accuracy | 0.938 | [0.854 ; 1.0] |
+| human_review_rate | 0.458 | [0.312 ; 0.604] |
+| automatic_precision | 1.0 | [1.0 ; 1.0] |
+| fraud_precision | 1.0 | [1.0 ; 1.0] |
+| fraud_recall | 0.909 | [0.7 ; 1.0] |
+| fraud_f1 | 0.952 | [0.824 ; 1.0] |
+
+Intervalles de Wilson (proportions k/n ; recommandes quand il y a 0 erreur, cas ou le bootstrap donne un intervalle degenere) :
+
+| Metrique | k/n | IC 95 % Wilson |
+| --- | ---: | ---: |
+| joint_accuracy | 45/48 | [0.832 ; 0.979] |
+| automatic_precision | 26/26 | [0.871 ; 1.0] |
+| fraud_precision | 10/10 | [0.722 ; 1.0] |
+| fraud_recall | 10/11 | [0.623 ; 0.984] |
+
+## Cas officiels imposes (data/synthetic-dataset)
+
+| Dossier | Attendu (decision/route/risque) | Predit | Clauses requises | Conforme |
+| --- | --- | --- | --- | :---: |
+| CLM-SYN-001 | covered/automatic/low | covered/automatic/low | C-01, C-05 | oui |
+| CLM-SYN-002 | undetermined/human_review/unknown | undetermined/human_review/unknown | C-03 | oui |
+| CLM-SYN-003 | undetermined/fraud_review/high | undetermined/fraud_review/high | C-01, C-04 | oui |
+| CLM-SYN-004 | not_covered/automatic/low | not_covered/automatic/low | C-02 | oui |
+
 ## Decision et routage
 
 | Metrique | Valeur |
@@ -72,23 +105,23 @@ Balayage du seuil sur le score (analyse seulement, le seuil 0.5 a ete fixe avant
 
 ## Exploitation
 
-- Latence par dossier : moyenne 22.67 ms, p50 13.5 ms, p95 20.45 ms, max 453.18 ms
-- Cout estime : 3.1e-07 USD / dossier (CPU seul, 0.05 USD/vCPU-h, 0 appel API payant)
+- Latence par dossier : moyenne 20.91 ms, p50 11.86 ms, p95 22.34 ms, max 431.86 ms
+- Cout estime : 2.9e-07 USD / dossier (CPU seul, 0.05 USD/vCPU-h, 0 appel API payant)
 - Etats d'erreur emis : {'needs_human_review': 22, 'extraction_failed': 3, 'low_quality': 2}
 
 | Etape | Executions | Taux d'echec | Duree moyenne (ms) |
 | --- | ---: | ---: | ---: |
-| intake | 48 | 0.0 % | 2.21 |
-| form_agent | 48 | 0.0 % | 0.15 |
-| policy_agent | 48 | 0.0 % | 0.14 |
-| image_agent | 48 | 0.0 % | 1.32 |
-| document_agent | 48 | 0.0 % | 10.57 |
-| consistency_audit | 48 | 0.0 % | 0.12 |
-| fraud_aggregator | 48 | 0.0 % | 0.03 |
+| intake | 48 | 0.0 % | 2.12 |
+| form_agent | 48 | 0.0 % | 0.13 |
+| policy_agent | 48 | 0.0 % | 0.09 |
+| image_agent | 48 | 0.0 % | 1.17 |
+| document_agent | 48 | 0.0 % | 10.04 |
+| consistency_audit | 48 | 0.0 % | 0.09 |
+| fraud_aggregator | 48 | 0.0 % | 0.02 |
 | schema_validation | 48 | 0.0 % | 0.0 |
-| contract_retrieval | 48 | 0.0 % | 6.48 |
-| arbiter | 48 | 0.0 % | 0.1 |
-| citation_validation | 48 | 0.0 % | 0.03 |
+| contract_retrieval | 48 | 0.0 % | 5.7 |
+| arbiter | 48 | 0.0 % | 0.09 |
+| citation_validation | 48 | 0.0 % | 0.06 |
 
 ## Resultats par scenario
 

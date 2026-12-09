@@ -52,6 +52,26 @@ claim.json -> intake (validation) -> agents : formulaire | police | image | docu
 | CLM-SYN-003 | undetermined | fraud_review | 0.77 high | C-01, C-04 |
 | CLM-SYN-004 | not_covered | automatic | 0.05 low | C-02 |
 
+### Evaluation sur des dossiers jamais vus
+
+Protocole complet : [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md). Journal des corrections : [docs/EVALUATION_LOG.md](docs/EVALUATION_LOG.md).
+
+```powershell
+python scripts/generate_eval_set.py          # regenere data/eval/dev (48) et data/eval/test (96)
+python -m vericlaim evaluate --split test    # -> results/eval/test/report.md
+```
+
+| Split test (96 dossiers, passage unique, code gele) | Valeur | IC 95 % |
+| --- | ---: | ---: |
+| Decision et route correctes | 53.1 % | [43 ; 63] |
+| Taux de revue humaine (attendu 46.9 %) | 78.1 % | [70 ; 87] |
+| Precision des decisions automatiques | 90.5 % (19/21) | [71 ; 97] |
+| Fraude : precision / rappel | 100 % (12/12) / 48 % (12/25) | [76 ; 100] / [30 ; 67] |
+| Citations valides | 100 % | - |
+| Latence p95 / cout | ~20-30 ms / ~0 USD (CPU, aucun appel API) | - |
+
+Le split dev (sur lequel les corrections ont ete faites) atteint 93.8 %. L'ecart avec le test mesure la generalisation limitee de l'extraction par regles a des formulations nouvelles : les causes sont detaillees dans le journal.
+
 ---
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
