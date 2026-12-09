@@ -4,12 +4,13 @@
 Schema stays the authoritative contract and is checked again in `vericlaim.evidence`.
 """
 
+import re
 from datetime import date, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 EVIDENCE_ID_PATTERN = r"^ev-[a-z0-9-]+$"
 
@@ -103,13 +104,18 @@ class Consistency(BaseModel):
 
 
 class EvidenceStore(BaseModel):
-    """The only input the arbiter is allowed to read."""
+    """The only input the arbiter is allowed to read.
+
+    `errors` is an extension of the official schema (which allows extra top-level keys):
+    it carries the pipeline error states so the blind arbiter can see them.
+    """
 
     claim_id: str
     domain: Literal["auto"] = "auto"
     evidences: list[Evidence]
     fraud: FraudAssessment
     consistency: Consistency
+    errors: list[StageError] = Field(default_factory=list)
 
     def get(self, evidence_id: str) -> Evidence | None:
         """Return the evidence with this id, or None."""
@@ -118,3 +124,55 @@ class EvidenceStore(BaseModel):
     def ids(self) -> set[str]:
         """Return the set of evidence ids in the store."""
         return {e.evidence_id for e in self.evidences}
+
+
+class Clause(BaseModel, frozen=True):
+    """One contract clause."""
+
+    clause_id: str
+    title: str
+    text: str
+
+    def summary(self) -> str:
+        """First sentence of the clause text, without markdown backticks."""
+        first = re.split(r"(?<=\.)\s", self.text.strip(), maxsplit=1)[0]
+        return first.replace("`", "")
+
+
+DecisionValue = Literal["covered", "not_covered", "undetermined"]
+Route = Literal["automatic", "human_review", "fraud_review"]
+FraudRisk = Literal["low", "medium", "high", "unknown"]
+
+
+class FraudSignal(BaseModel):
+    """One weighted fraud-risk indicator (a risk indicator, never proof)."""
+
+    name: str
+    weight: float = Field(ge=0, le=1)
+    evidence_ids: list[str] = Field(default_factory=list)
+    description: str
+
+
+class Decision(BaseModel):
+    """Final decision for a claim. `coverage_decision` mirrors `decision` (expected-results.json name)."""
+
+    claim_id: str
+    decision: DecisionValue
+    coverage_decision: DecisionValue | None = None
+    route: Route
+    fraud_score: float = Field(ge=0, le=1)
+    fraud_risk: FraudRisk
+    fraud_signals: list[FraudSignal] = Field(default_factory=list)
+    eligible_amount_eur: float | None = None
+    citations: list[str] = Field(default_factory=list)
+    confidence: float = Field(ge=0, le=1)
+    needs_human_review: bool
+    explanation: str
+    rule_fired: str
+    error_states: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _sync(self) -> "Decision":
+        self.coverage_decision = self.decision
+        self.needs_human_review = self.route != "automatic"
+        return self

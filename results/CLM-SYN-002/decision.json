@@ -1,0 +1,34 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "decision": "undetermined",
+  "coverage_decision": "undetermined",
+  "route": "human_review",
+  "fraud_score": 0.15,
+  "fraud_risk": "unknown",
+  "fraud_signals": [
+    {
+      "name": "collision_no_visible_damage",
+      "weight": 0.15,
+      "evidence_ids": [
+        "ev-form-incident-type",
+        "ev-image-damage-front-bumper"
+      ],
+      "description": "Risk indicator: A collision is declared but none of the submitted images shows visible damage."
+    }
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-type",
+    "ev-form-description",
+    "ev-image-damage-front-bumper",
+    "ev-contract-c-03",
+    "C-03"
+  ],
+  "confidence": 0.6,
+  "needs_human_review": true,
+  "explanation": "Required evidence is missing: an image showing damage, a repair estimate amount (C-03 (Evidence requirement)). Missing evidence is not a fraud indicator; the claim needs human review before any coverage decision.",
+  "rule_fired": "R4_missing_evidence",
+  "error_states": [
+    "needs_human_review"
+  ]
+}

@@ -6,7 +6,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from vericlaim.agents.base import Agent, AgentOutcome, slugify
-from vericlaim.lexicon import ZONE_TERMS, find_terms
+from vericlaim.lexicon import ZONE_TERMS, damage_category, find_terms
 from vericlaim.models import Attachment, ClaimInput, ErrorState, Evidence, StageError
 
 _FLAGS = re.IGNORECASE | re.MULTILINE
@@ -91,6 +91,18 @@ def _find(pattern: re.Pattern[str], text: str) -> _Field | None:
     return _Field(label=m.group("label").strip(), value=m.group("value").strip()) if m else None
 
 
+def _unusable(name: str, issue: str) -> list[StageError]:
+    """An unusable document is low quality, and none of its estimate fields can be extracted."""
+    return [
+        StageError(state=ErrorState.LOW_QUALITY, detail=f"{name}: {issue}", source=name),
+        StageError(
+            state=ErrorState.EXTRACTION_FAILED,
+            detail=f"{name}: estimate fields could not be extracted",
+            source=name,
+        ),
+    ]
+
+
 class DocumentAgent(Agent):
     """Reads document attachments (repair estimates) and extracts key fields."""
 
@@ -120,13 +132,11 @@ class DocumentAgent(Agent):
             )
             return [], [err], f"{name}: missing"
         if not att.readable:
-            err = StageError(state=ErrorState.LOW_QUALITY, detail=f"{name}: {att.issue}", source=name)
-            return [], [err], f"{name}: unreadable ({att.issue})"
+            return [], _unusable(name, str(att.issue)), f"{name}: unreadable ({att.issue})"
         try:
             text = read_document_text(att.path)
         except DocumentReadError as exc:
-            err = StageError(state=ErrorState.LOW_QUALITY, detail=f"{name}: {exc}", source=name)
-            return [], [err], f"{name}: unreadable"
+            return [], _unusable(name, str(exc)), f"{name}: unreadable"
         if not text.strip():
             err = StageError(state=ErrorState.EXTRACTION_FAILED, detail=f"{name}: no text layer", source=name)
             return [], [err], f"{name}: no text"
@@ -148,7 +158,12 @@ class DocumentAgent(Agent):
                     source_ref=f"{name}#{amount_field.label}",
                     claim=f"The repair estimate states a total of {amount:g} EUR{vat}.",
                     confidence=base_conf,
-                    attributes={**common, "amount_eur": amount, "includes_vat": ttc},
+                    attributes={
+                        **common,
+                        "amount_eur": amount,
+                        "estimate_amount_eur": amount,
+                        "includes_vat": ttc,
+                    },
                 )
             )
         date_field = _find(DATE_RE, text)
@@ -166,6 +181,7 @@ class DocumentAgent(Agent):
             )
         zone_field = _find(ZONE_RE, text)
         if zone_field:
+            zone_tags = find_terms(zone_field.value, ZONE_TERMS)[0]
             evs.append(
                 Evidence(
                     evidence_id=f"{prefix}-estimate-zone",
@@ -176,7 +192,9 @@ class DocumentAgent(Agent):
                     attributes={
                         **common,
                         "zone": zone_field.value,
-                        "zone_tags": find_terms(zone_field.value, ZONE_TERMS)[0],
+                        "estimate_zone": zone_field.value,
+                        "zone_tags": zone_tags,
+                        "damage_category": damage_category(zone_tags),
                     },
                 )
             )

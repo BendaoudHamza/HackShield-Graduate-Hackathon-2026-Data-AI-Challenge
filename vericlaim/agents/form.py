@@ -40,7 +40,10 @@ class FormAgent(Agent):
                     source_ref=claim_ref(claim, "/incident/estimated_amount_eur", "/estimated_amount_eur"),
                     claim=f"The claimant declares an estimated amount of {claim.declared_amount_eur:g} EUR.",
                     confidence=1.0,
-                    attributes={"amount_eur": claim.declared_amount_eur},
+                    attributes={
+                        "amount_eur": claim.declared_amount_eur,
+                        "declared_amount_eur": claim.declared_amount_eur,
+                    },
                 )
             )
         evs.append(self._description(claim))

@@ -5,11 +5,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
 
-from pydantic import BaseModel
 from rank_bm25 import BM25Okapi
 
 from vericlaim.config import CONTRACT_PATH
-from vericlaim.models import Evidence
+from vericlaim.models import Clause, Evidence
 
 CLAUSE_HEADING_RE = re.compile(r"^##\s+Clause\s+(C-\d{2})\s+-\s+(.+?)\s*$", re.MULTILINE)
 # Negations ("not", "without") are kept: they carry meaning in legal text.
@@ -19,17 +18,7 @@ STOPWORDS = frozenset(
 )
 
 
-class Clause(BaseModel, frozen=True):
-    """One contract clause."""
-
-    clause_id: str
-    title: str
-    text: str
-
-    def summary(self) -> str:
-        """First sentence of the clause text, without markdown backticks."""
-        first = re.split(r"(?<=\.)\s", self.text.strip(), maxsplit=1)[0]
-        return first.replace("`", "")
+__all__ = ["Clause", "Contract", "ContractError", "ScoredClause", "load_contract", "retrieve"]
 
 
 class ScoredClause(NamedTuple):
@@ -110,6 +99,10 @@ class Contract:
             )
             for c in self.clauses
         ]
+
+    def as_dict(self) -> dict[str, Clause]:
+        """Clauses keyed by id (the arbiter's clause input)."""
+        return dict(self._by_id)
 
 
 @lru_cache(maxsize=4)

@@ -1,0 +1,145 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "source": "data/synthetic-dataset/claims.json",
+  "source_format": "B",
+  "generated_at": "2026-12-09T18:41:57+00:00",
+  "intake": {
+    "status": "ok",
+    "warnings": []
+  },
+  "steps": [
+    {
+      "name": "intake",
+      "status": "ok",
+      "duration_ms": 0.83,
+      "detail": ""
+    },
+    {
+      "name": "agent:form",
+      "status": "ok",
+      "duration_ms": 0.12,
+      "detail": "4 form evidences"
+    },
+    {
+      "name": "agent:document",
+      "status": "skipped",
+      "duration_ms": 0.01,
+      "detail": "no document attachment"
+    },
+    {
+      "name": "agent:image",
+      "status": "ok",
+      "duration_ms": 0.52,
+      "detail": "1/1 images analyzed; vision model unavailable, using fallback; yolo_damage_detector: model file not found: damage_yolo11s.pt"
+    },
+    {
+      "name": "agent:policy",
+      "status": "ok",
+      "duration_ms": 0.05,
+      "detail": "policy POL-SYN-AUTO-002"
+    },
+    {
+      "name": "contract",
+      "status": "ok",
+      "duration_ms": 0.0,
+      "detail": ""
+    },
+    {
+      "name": "evidence_store",
+      "status": "ok",
+      "duration_ms": 0.66,
+      "detail": ""
+    },
+    {
+      "name": "consistency",
+      "status": "ok",
+      "duration_ms": 0.05,
+      "detail": ""
+    },
+    {
+      "name": "fraud",
+      "status": "ok",
+      "duration_ms": 0.04,
+      "detail": ""
+    },
+    {
+      "name": "store_validation",
+      "status": "ok",
+      "duration_ms": 0.44,
+      "detail": ""
+    },
+    {
+      "name": "arbiter",
+      "status": "ok",
+      "duration_ms": 0.06,
+      "detail": ""
+    },
+    {
+      "name": "validator",
+      "status": "ok",
+      "duration_ms": 0.01,
+      "detail": ""
+    },
+    {
+      "name": "outputs",
+      "status": "ok",
+      "duration_ms": 1.86,
+      "detail": ""
+    }
+  ],
+  "agents": [
+    {
+      "agent": "form",
+      "status": "ok",
+      "detail": "4 form evidences",
+      "duration_ms": 0.11,
+      "errors": []
+    },
+    {
+      "agent": "document",
+      "status": "skipped",
+      "detail": "no document attachment",
+      "duration_ms": 0.0,
+      "errors": []
+    },
+    {
+      "agent": "image",
+      "status": "ok",
+      "detail": "1/1 images analyzed; vision model unavailable, using fallback; yolo_damage_detector: model file not found: damage_yolo11s.pt",
+      "duration_ms": 0.51,
+      "errors": []
+    },
+    {
+      "agent": "policy",
+      "status": "ok",
+      "detail": "policy POL-SYN-AUTO-002",
+      "duration_ms": 0.04,
+      "errors": []
+    }
+  ],
+  "errors": [],
+  "validation": {
+    "regenerations": 0,
+    "forced_review": false,
+    "reports": [
+      {
+        "valid": true,
+        "unknown_evidence": [],
+        "unknown_clauses": [],
+        "malformed": [],
+        "missing_required": []
+      }
+    ]
+  },
+  "vision": {
+    "model_file_present": false,
+    "methods_used": [
+      "svg_text_metadata"
+    ],
+    "vision_model_used": false,
+    "fallback_used": true,
+    "detail": "1/1 images analyzed; vision model unavailable, using fallback; yolo_damage_detector: model file not found: damage_yolo11s.pt"
+  },
+  "evidence_count": 13,
+  "total_duration_ms": 5.21
+}

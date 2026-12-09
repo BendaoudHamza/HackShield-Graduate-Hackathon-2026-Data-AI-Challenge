@@ -1,0 +1,216 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/incident/date",
+      "claim": "The declared incident date is 2026-11-28.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-28"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/incident/type",
+      "claim": "The declared incident type is 'mechanical_failure'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "mechanical_failure"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/estimated_amount_eur",
+      "claim": "The claimant declares an estimated amount of 3100 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 3100.0,
+        "declared_amount_eur": 3100.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/incident/description",
+      "claim": "The claimant describes the incident as: \"Engine failure without a collision.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "present": true,
+        "text": "Engine failure without a collision.",
+        "severity_words": [],
+        "severity_hint": null,
+        "zone_tags": [
+          "engine"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "The repair estimate states a total of 1850 EUR incl. VAT.",
+      "confidence": 0.99,
+      "attributes": {
+        "document": "repair-estimate.txt",
+        "format": "txt",
+        "amount_eur": 1850.0,
+        "estimate_amount_eur": 1850.0,
+        "includes_vat": true
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "The repair estimate is dated 2026-11-18.",
+      "confidence": 0.98,
+      "attributes": {
+        "document": "repair-estimate.txt",
+        "format": "txt",
+        "estimate_date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "The repair estimate covers the zone: aile avant gauche et portiere avant gauche.",
+      "confidence": 0.95,
+      "attributes": {
+        "document": "repair-estimate.txt",
+        "format": "txt",
+        "zone": "aile avant gauche et portiere avant gauche",
+        "estimate_zone": "aile avant gauche et portiere avant gauche",
+        "zone_tags": [
+          "front",
+          "left",
+          "door",
+          "wing"
+        ],
+        "damage_category": "body"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-reference",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Reference",
+      "claim": "The repair estimate reference is DEV-001.",
+      "confidence": 0.98,
+      "attributes": {
+        "document": "repair-estimate.txt",
+        "format": "txt",
+        "reference": "DEV-001"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004",
+      "claim": "Policy POL-SYN-AUTO-004 is effective from 2026-01-01 to 2026-12-31; the incident date 2026-11-28 is within this period.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "incident_date": "2026-11-28",
+        "incident_within_period": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004",
+      "claim": "Policy POL-SYN-AUTO-004 covers: third_party_liability. No coverage key matches the incident type 'mechanical_failure'.",
+      "confidence": 1.0,
+      "attributes": {
+        "product": "auto-basic",
+        "coverage": [
+          "third_party_liability"
+        ],
+        "incident_type": "mechanical_failure",
+        "coverage_key": null,
+        "incident_type_covered": false
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004",
+      "claim": "Policy POL-SYN-AUTO-004 has a deductible of 0 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 0.0
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Clause C-02 (Mechanical failure): Mechanical failure without an insured collision is excluded from collision_damage coverage.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-02",
+        "title": "Mechanical failure"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03 (Evidence requirement): The claimant must provide a description of the incident and reasonable evidence of the damage.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review): Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible): When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": [
+      "[info] estimate_not_applicable (ev-pdf-estimate-zone, ev-form-incident-type): Repair estimate not applicable: the estimate covers 'aile avant gauche et portiere avant gauche', which is not mechanical work for a 'mechanical_failure' incident; date and amount comparisons are skipped."
+    ]
+  },
+  "errors": []
+}

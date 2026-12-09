@@ -16,3 +16,4 @@ CONTRACT_PATH = SYNTHETIC_DIR / "contracts" / "auto-policy-synthetic.md"
 
 SCHEMA_PATH = REPO_ROOT / "contracts" / "evidence-store.schema.json"
 DAMAGE_MODEL_PATH = REPO_ROOT / "models" / "damage_yolo11s.pt"
+RESULTS_DIR = REPO_ROOT / "results"

@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from vericlaim.agents.base import AgentResult
 from vericlaim.config import SCHEMA_PATH
-from vericlaim.models import Consistency, Evidence, EvidenceStore, FraudAssessment
+from vericlaim.models import Consistency, Evidence, EvidenceStore, FraudAssessment, StageError
 
 
 class EvidenceStoreError(ValueError):
@@ -59,8 +59,13 @@ def build_evidence_store(
     sources: Iterable[AgentResult | list[Evidence]],
     fraud: FraudAssessment | None = None,
     consistency: Consistency | None = None,
+    errors: Iterable[StageError] = (),
 ) -> EvidenceStore:
-    """Merge agent outputs into a validated EvidenceStore; raise EvidenceStoreError if invalid."""
+    """Merge agent outputs into a validated EvidenceStore; raise EvidenceStoreError if invalid.
+
+    `fraud` and `consistency` default to neutral placeholders that `vericlaim.consistency` and
+    `vericlaim.fraud` overwrite; `errors` carries pipeline error states to the arbiter.
+    """
     evidences: list[Evidence] = []
     for src in sources:
         evidences.extend(src.evidences if isinstance(src, AgentResult) else src)
@@ -73,9 +78,9 @@ def build_evidence_store(
             claim_id=claim_id,
             domain="auto",
             evidences=evidences,
-            # Placeholders until the fraud aggregator and consistency auditor are built.
             fraud=fraud or FraudAssessment(score=0.0, signals=[]),
             consistency=consistency or Consistency(status="consistent", issues=[]),
+            errors=list(errors),
         )
     except ValidationError as exc:
         raise EvidenceStoreError(f"invalid EvidenceStore: {exc}") from exc

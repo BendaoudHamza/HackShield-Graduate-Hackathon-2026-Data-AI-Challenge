@@ -1,0 +1,300 @@
+"""Orchestrator: fixed-order pipeline that always ends with a usable, validated decision.
+
+intake -> agents -> EvidenceStore -> consistency -> fraud -> arbiter -> validator -> outputs
+
+Every step is timed and wrapped: an exception is recorded as an error state and the pipeline
+continues with a safe default, so the arbiter (which sees store.errors) routes to human review.
+Outputs go to results/<claim_id>/: decision.json, evidence-store.json, trace.json, letter.md.
+"""
+
+import json
+import re
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, TypeVar
+
+from vericlaim import letter
+from vericlaim.agents import DocumentAgent, FormAgent, ImageAgent, PolicyAgent
+from vericlaim.agents.base import Agent, AgentResult
+from vericlaim.arbiter import decide, review_fallback
+from vericlaim.config import DAMAGE_MODEL_PATH, REPO_ROOT, RESULTS_DIR
+from vericlaim.consistency import apply_consistency, audit
+from vericlaim.contract import Contract, load_contract
+from vericlaim.evidence import build_evidence_store, store_to_dict, validate_store
+from vericlaim.fraud import FraudResult, apply_fraud, assess
+from vericlaim.intake import IntakeResult, load_claim
+from vericlaim.models import (
+    ClaimInput,
+    Consistency,
+    Decision,
+    ErrorState,
+    EvidenceStore,
+    FraudAssessment,
+    StageError,
+)
+from vericlaim.validator import ValidationOutcome, validate_decision
+
+T = TypeVar("T")
+
+
+@dataclass
+class StepRecord:
+    """Status and timing of one pipeline step."""
+
+    name: str
+    status: str = "ok"
+    duration_ms: float = 0.0
+    detail: str = ""
+
+
+@dataclass
+class PipelineResult:
+    """Everything the pipeline produced for one claim."""
+
+    claim_id: str
+    decision: Decision
+    store: EvidenceStore
+    trace: dict[str, Any]
+    out_dir: Path | None = None
+    files: dict[str, Path] = field(default_factory=dict)
+
+
+def default_agents() -> list[Agent]:
+    """The four specialists, in execution order."""
+    return [FormAgent(), DocumentAgent(), ImageAgent(), PolicyAgent()]
+
+
+def _display_path(path: Path) -> str:
+    """Repo-relative path when possible, so outputs never contain absolute user paths."""
+    try:
+        return Path(path).resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return Path(path).name
+
+
+def _safe_dirname(claim_id: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", claim_id).strip("._") or "unknown-claim"
+
+
+class _Run:
+    """Mutable state of one pipeline run."""
+
+    def __init__(self) -> None:
+        self.steps: list[StepRecord] = []
+        self.errors: list[StageError] = []
+        self.started = time.perf_counter()
+
+    def step(self, name: str, fn: Callable[[], T], fallback: T, state: ErrorState) -> T:
+        """Run one step; on exception record `state` and return `fallback`."""
+        rec = StepRecord(name=name)
+        start = time.perf_counter()
+        try:
+            return fn()
+        except Exception as exc:  # the pipeline must always reach a decision
+            rec.status = "failed"
+            rec.detail = f"{type(exc).__name__}: {exc}"[:500]
+            self.errors.append(
+                StageError(state=state, detail=f"{name} step failed: {rec.detail}", source=name)
+            )
+            return fallback
+        finally:
+            rec.duration_ms = round((time.perf_counter() - start) * 1000, 2)
+            self.steps.append(rec)
+
+
+def run_claim(
+    claim_path: str | Path,
+    claim_id: str | None = None,
+    out_root: Path | None = RESULTS_DIR,
+    agents: list[Agent] | None = None,
+    contract: Contract | None = None,
+) -> PipelineResult:
+    """Process one claim end to end; never raises for bad input. `out_root=None` skips writing files."""
+    claim_path = Path(claim_path)
+    run = _Run()
+
+    # 1. Intake
+    intake: IntakeResult | None = run.step(
+        "intake", lambda: load_claim(claim_path, claim_id=claim_id), None, ErrorState.INVALID_INPUT
+    )
+    claim: ClaimInput | None = intake.claim if intake else None
+    if intake:
+        run.errors.extend(intake.errors)
+        run.steps[-1].status = intake.status
+        run.steps[-1].detail = "; ".join(intake.warnings)[:500]
+    cid = claim.claim_id if claim else (claim_id or f"invalid-{claim_path.stem}")
+
+    # 2. Agents (each agent already catches its own exceptions)
+    agent_results: list[AgentResult] = []
+    if claim is not None:
+        for agent in agents if agents is not None else default_agents():
+            res = run.step(
+                f"agent:{agent.name}", lambda a=agent: a.run(claim), None, ErrorState.EXTRACTION_FAILED
+            )
+            if res is not None:
+                agent_results.append(res)
+                run.errors.extend(res.status.errors)
+                run.steps[-1].status = res.status.status
+                run.steps[-1].detail = res.status.detail[:500]
+
+    # 3. Contract clauses (also stored as ev-contract-c-0X evidences)
+    contract = run.step("contract", lambda: contract or load_contract(), None, ErrorState.EXTRACTION_FAILED)
+    clauses = contract.as_dict() if contract else {}
+    contract_evs = contract.to_evidences() if contract else []
+
+    # 4. EvidenceStore (falls back to an evidence-less store that carries the errors)
+    def _build() -> EvidenceStore:
+        return build_evidence_store(cid, [*agent_results, contract_evs], errors=list(run.errors))
+
+    store = run.step("evidence_store", _build, None, ErrorState.EXTRACTION_FAILED)
+    if store is None:
+        store = EvidenceStore(
+            claim_id=cid,
+            evidences=[],
+            fraud=FraudAssessment(score=0.0, signals=[]),
+            consistency=Consistency(status="ambiguous", issues=["evidence store could not be built"]),
+            errors=list(run.errors),
+        )
+
+    # 5. Consistency (on failure: 'ambiguous', never a silent 'consistent')
+    failed_consistency = Consistency(status="ambiguous", issues=["consistency audit failed"])
+    consistency = run.step(
+        "consistency", lambda: audit(store), failed_consistency, ErrorState.EXTRACTION_FAILED
+    )
+    store = store.model_copy(update={"consistency": consistency})
+
+    # 6. Fraud
+    fraud: FraudResult | None = run.step("fraud", lambda: assess(store), None, ErrorState.EXTRACTION_FAILED)
+    if fraud is not None:
+        store = store.model_copy(update={"fraud": fraud.to_assessment()})
+
+    run.step("store_validation", lambda: validate_store(store), None, ErrorState.EXTRACTION_FAILED)
+    # Errors raised after the store was built must reach the blind arbiter through the store.
+    known = {(e.state, e.detail) for e in store.errors}
+    late = [e for e in run.errors if (e.state, e.detail) not in known]
+    if late:
+        store = store.model_copy(update={"errors": [*store.errors, *late]})
+
+    # 7. Blind arbiter, then 8. citation validator
+    fallback = review_fallback(
+        cid,
+        "arbiter_failed",
+        "The decision step failed; the claim is routed to human review.",
+        [e.state.value for e in run.errors] + [ErrorState.NEEDS_HUMAN_REVIEW.value],
+    )
+    draft = run.step("arbiter", lambda: decide(store, clauses), fallback, ErrorState.NEEDS_HUMAN_REVIEW)
+    outcome = run.step(
+        "validator",
+        lambda: validate_decision(store, clauses, draft=draft),
+        ValidationOutcome(decision=_strip_citations(draft), forced_review=True),
+        ErrorState.CITATION_INVALID,
+    )
+    draft_invalid = bool(outcome.reports) and not outcome.reports[0].valid
+    if draft_invalid:
+        run.errors.append(
+            StageError(
+                state=ErrorState.CITATION_INVALID,
+                detail=f"draft citations invalid; {outcome.regenerations} regeneration(s)"
+                + ("; forced human review" if outcome.forced_review else ""),
+                source="validator",
+            )
+        )
+    decision = outcome.decision
+
+    trace = _trace(run, cid, claim_path, claim, intake, agent_results, outcome, store)
+    result = PipelineResult(claim_id=cid, decision=decision, store=store, trace=trace)
+    if out_root is not None:
+        _write_outputs(result, Path(out_root), clauses, run)
+    return result
+
+
+def _strip_citations(decision: Decision) -> Decision:
+    """Validator crashed: keep the decision safe by routing to review without unverified citations."""
+    return review_fallback(
+        decision.claim_id,
+        "citation_invalid",
+        "Citations could not be validated; the claim is routed to human review.",
+        [*decision.error_states, ErrorState.CITATION_INVALID.value],
+    )
+
+
+def _vision_summary(store: EvidenceStore, image_status: AgentResult | None) -> dict[str, Any]:
+    methods = sorted({str(e.attributes.get("method")) for e in store.evidences if e.source_type == "image"})
+    detail = image_status.status.detail if image_status else "image agent not run"
+    return {
+        "model_file_present": DAMAGE_MODEL_PATH.is_file(),
+        "methods_used": methods,
+        "vision_model_used": any(m.startswith("yolo") for m in methods),
+        "fallback_used": "svg_text_metadata" in methods,
+        "detail": detail,
+    }
+
+
+def _trace(
+    run: _Run,
+    cid: str,
+    claim_path: Path,
+    claim: ClaimInput | None,
+    intake: IntakeResult | None,
+    agent_results: list[AgentResult],
+    outcome: ValidationOutcome,
+    store: EvidenceStore,
+) -> dict[str, Any]:
+    image_res = next((r for r in agent_results if r.status.agent == "image"), None)
+    return {
+        "claim_id": cid,
+        "source": _display_path(claim_path),
+        "source_format": claim.source_format if claim else None,
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "intake": {
+            "status": intake.status if intake else "failed",
+            "warnings": intake.warnings if intake else [],
+        },
+        "steps": [s.__dict__ for s in run.steps],
+        "agents": [r.status.model_dump(mode="json") for r in agent_results],
+        "errors": [e.model_dump(mode="json") for e in run.errors],
+        "validation": {
+            "regenerations": outcome.regenerations,
+            "forced_review": outcome.forced_review,
+            "reports": [r.model_dump() for r in outcome.reports],
+        },
+        "vision": _vision_summary(store, image_res),
+        "evidence_count": len(store.evidences),
+        "total_duration_ms": round((time.perf_counter() - run.started) * 1000, 2),
+    }
+
+
+def _write_outputs(result: PipelineResult, out_root: Path, clauses: dict[str, Any], run: _Run) -> None:
+    out_dir = out_root / _safe_dirname(result.claim_id)
+    start = time.perf_counter()
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        files = {
+            "decision": out_dir / "decision.json",
+            "evidence_store": out_dir / "evidence-store.json",
+            "letter": out_dir / "letter.md",
+            "trace": out_dir / "trace.json",
+        }
+        _dump(files["decision"], result.decision.model_dump(mode="json"))
+        _dump(files["evidence_store"], store_to_dict(result.store))
+        files["letter"].write_text(letter.render(result.decision, clauses), encoding="utf-8")
+        result.trace["steps"].append(
+            StepRecord("outputs", "ok", round((time.perf_counter() - start) * 1000, 2)).__dict__
+        )
+        result.trace["total_duration_ms"] = round((time.perf_counter() - run.started) * 1000, 2)
+        _dump(files["trace"], result.trace)
+        result.out_dir, result.files = out_dir, files
+    except OSError as exc:  # report, never crash
+        result.trace["steps"].append(StepRecord("outputs", "failed", detail=str(exc)).__dict__)
+
+
+def _dump(path: Path, data: Any) -> None:
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def apply_assessments(store: EvidenceStore) -> EvidenceStore:
+    """Consistency then fraud, written into the store and schema-validated (library helper)."""
+    return apply_fraud(apply_consistency(store))

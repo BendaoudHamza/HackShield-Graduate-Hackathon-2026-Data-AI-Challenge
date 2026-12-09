@@ -1,0 +1,137 @@
+"""Command line: `python -m vericlaim run ...` and `python -m vericlaim run-all`."""
+
+import json
+import shutil
+from pathlib import Path
+from typing import Annotated, Any
+
+import typer
+
+from vericlaim.config import RESULTS_DIR, SYNTHETIC_CLAIMS, SYNTHETIC_EXPECTED
+from vericlaim.orchestrator import PipelineResult, run_claim
+
+app = typer.Typer(add_completion=False, no_args_is_help=True, help="VeriClaim: explainable claim decisions.")
+
+OutOption = Annotated[Path, typer.Option("--out", help="Output root directory.")]
+
+
+def _summary(result: PipelineResult) -> str:
+    d = result.decision
+    amount = f"{d.eligible_amount_eur:g} EUR" if d.eligible_amount_eur is not None else "-"
+    lines = [
+        f"claim       {d.claim_id}",
+        f"decision    {d.decision}  (rule {d.rule_fired})",
+        f"route       {d.route}",
+        f"fraud       {d.fraud_risk}  score {d.fraud_score:.2f}  signals {[s.name for s in d.fraud_signals]}",
+        f"eligible    {amount}",
+        f"confidence  {d.confidence:.2f}",
+        f"citations   {', '.join(d.citations)}",
+        f"errors      {', '.join(d.error_states) or '-'}",
+        f"explanation {d.explanation}",
+    ]
+    if result.out_dir:
+        lines.append(f"outputs     {result.out_dir}")
+    return "\n".join(lines)
+
+
+@app.command()
+def run(
+    claim: Annotated[Path | None, typer.Option("--claim", help="Claim file (format A or B).")] = None,
+    dataset: Annotated[
+        Path | None, typer.Option("--dataset", help="Claims array (format B); needs --claim-id.")
+    ] = None,
+    claim_id: Annotated[str | None, typer.Option("--claim-id", help="Claim to select in a dataset.")] = None,
+    out: OutOption = RESULTS_DIR,
+) -> None:
+    """Run the pipeline on one claim and write results/<claim_id>/."""
+    if (claim is None) == (dataset is None):
+        raise typer.BadParameter("give exactly one of --claim or --dataset")
+    if dataset is not None and claim_id is None:
+        raise typer.BadParameter("--dataset needs --claim-id")
+    result = run_claim(claim or dataset, claim_id=claim_id, out_root=out)  # type: ignore[arg-type]
+    typer.echo(_summary(result))
+
+
+def compare(result: PipelineResult, expected: dict[str, Any]) -> dict[str, Any]:
+    """Compare a decision with one expected-results.json entry."""
+    d = result.decision
+    required = expected.get("required_citations", [])
+    checks = {
+        "decision": d.decision == expected.get("coverage_decision"),
+        "route": d.route == expected.get("route"),
+        "fraud_risk": d.fraud_risk == expected.get("fraud_risk"),
+        "citations": set(required) <= set(d.citations),
+    }
+    return {
+        "claim_id": d.claim_id,
+        "expected": expected,
+        "got": {
+            "decision": d.decision,
+            "route": d.route,
+            "fraud_risk": d.fraud_risk,
+            "fraud_score": d.fraud_score,
+            "eligible_amount_eur": d.eligible_amount_eur,
+            "rule_fired": d.rule_fired,
+            "citations": d.citations,
+        },
+        "checks": checks,
+        "pass": all(checks.values()),
+    }
+
+
+def _table(rows: list[dict[str, Any]]) -> str:
+    headers = [
+        "claim",
+        "decision (exp/got)",
+        "route (exp/got)",
+        "fraud (exp/got)",
+        "req. cites",
+        "eligible",
+        "ok",
+    ]
+    body = []
+    for r in rows:
+        e, g, c = r["expected"], r["got"], r["checks"]
+
+        def pair(exp: str, got: str, ok: bool) -> str:
+            return f"{exp} / {got}" + ("" if ok else "  <-- MISMATCH")
+
+        body.append(
+            [
+                r["claim_id"],
+                pair(e["coverage_decision"], g["decision"], c["decision"]),
+                pair(e["route"], g["route"], c["route"]),
+                pair(e["fraud_risk"], f"{g['fraud_risk']} ({g['fraud_score']:.2f})", c["fraud_risk"]),
+                ",".join(e["required_citations"]) + ("" if c["citations"] else " MISSING"),
+                "-" if g["eligible_amount_eur"] is None else f"{g['eligible_amount_eur']:g}",
+                "PASS" if r["pass"] else "FAIL",
+            ]
+        )
+    widths = [max(len(str(x)) for x in col) for col in zip(headers, *body, strict=False)]
+    fmt = " | ".join(f"{{:<{w}}}" for w in widths)
+    sep = "-+-".join("-" * w for w in widths)
+    return "\n".join([fmt.format(*headers), sep, *(fmt.format(*row) for row in body)])
+
+
+@app.command("run-all")
+def run_all(
+    dataset: Annotated[Path, typer.Option("--dataset", help="Synthetic claims array.")] = SYNTHETIC_CLAIMS,
+    expected: Annotated[Path, typer.Option("--expected", help="Expected results.")] = SYNTHETIC_EXPECTED,
+    out: OutOption = RESULTS_DIR,
+) -> None:
+    """Run every synthetic claim, compare with expected-results.json and write a summary."""
+    expected_rows = json.loads(Path(expected).read_text(encoding="utf-8"))
+    rows: list[dict[str, Any]] = []
+    for exp in expected_rows:
+        result = run_claim(dataset, claim_id=exp["claim_id"], out_root=out)
+        rows.append(compare(result, exp))
+        if exp["claim_id"] == "CLM-SYN-001" and result.files.get("decision"):
+            shutil.copyfile(result.files["decision"], Path(out) / "example-decision.json")
+    passed = sum(r["pass"] for r in rows)
+    summary = {"total": len(rows), "passed": passed, "failed": len(rows) - passed, "cases": rows}
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "synthetic_results.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    typer.echo(_table(rows))
+    typer.echo(f"\n{passed}/{len(rows)} cases match expected-results.json")
+    if passed != len(rows):
+        raise typer.Exit(code=1)
