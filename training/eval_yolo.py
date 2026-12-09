@@ -12,12 +12,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_YAML = REPO_ROOT / "training" / "data.yaml"
+DEFAULT_IMGSZ = 640
 
 
 def parse_args() -> argparse.Namespace:
@@ -27,7 +29,23 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--out", type=Path, default=Path("results/vision"))
     ap.add_argument("--model-out", type=Path, default=Path("models/damage_yolo11s.pt"))
     ap.add_argument("--samples", type=int, default=3, help="number of prediction sample images to copy")
+    ap.add_argument("--imgsz", type=int, default=None, help="override; default: the run's args.yaml imgsz")
     return ap.parse_args()
+
+
+def read_run_imgsz(run_dir: Path, default: int = DEFAULT_IMGSZ) -> int:
+    """Return `imgsz` from the run's args.yaml (written by ultralytics at train time), else `default`.
+
+    Parsed with a regex so it needs neither ultralytics nor PyYAML. A list value (`[640, 640]`
+    or a block list) uses its first element.
+    """
+    args_file = Path(run_dir) / "args.yaml"
+    try:
+        text = args_file.read_text(encoding="utf-8")
+    except OSError:
+        return default
+    m = re.search(r"^imgsz:[ \t]*(?:\[\s*|\n[ \t]*-[ \t]*)?(\d+)", text, re.MULTILINE)
+    return int(m.group(1)) if m else default
 
 
 def main() -> None:
@@ -44,12 +62,14 @@ def main() -> None:
         raise SystemExit(f"{weights} not found")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
+    imgsz = args.imgsz or read_run_imgsz(run_dir)
+    print(f"evaluating at imgsz={imgsz}" + (" (override)" if args.imgsz else " (from args.yaml)"))
 
     model = YOLO(str(weights))
     m = model.val(
         data=str(DATA_YAML),
         split="test",
-        imgsz=640,
+        imgsz=imgsz,
         batch=args.batch,
         device=0 if torch.cuda.is_available() else "cpu",
         plots=True,
@@ -74,7 +94,7 @@ def main() -> None:
         "split": "test",
         "dataset": "VehiDE (official val file, seeded 50% test half; see training/vehide_to_yolo.py)",
         "weights": str(weights.relative_to(REPO_ROOT)) if weights.is_relative_to(REPO_ROOT) else str(weights),
-        "imgsz": 640,
+        "imgsz": imgsz,
         "mAP50": round(float(m.box.map50), 4),
         "mAP50_95": round(float(m.box.map), 4),
         "precision": round(float(m.box.mp), 4),

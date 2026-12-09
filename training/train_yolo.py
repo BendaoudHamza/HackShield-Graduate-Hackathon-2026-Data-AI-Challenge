@@ -29,6 +29,7 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--fraction", type=float, default=1.0, help="fraction of the train split to use")
     ap.add_argument("--name", default="yolo11s", help="run name under runs/vehide/")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--imgsz", type=int, default=640, help="training image size (multiple of 32)")
     return ap.parse_args()
 
 
@@ -51,7 +52,7 @@ def main() -> None:
         data=str(DATA_YAML),
         epochs=args.epochs,
         patience=10,
-        imgsz=640,
+        imgsz=args.imgsz,
         batch=args.batch,
         device=0,
         amp=True,
@@ -72,6 +73,7 @@ def main() -> None:
         "epochs_requested": args.epochs,
         "epochs_completed": epochs_done,
         "batch": args.batch,
+        "imgsz": args.imgsz,
         "fraction": args.fraction,
         "wall_time_s": round(elapsed, 1),
         "wall_time_per_epoch_s": round(elapsed / max(epochs_done, 1), 1),

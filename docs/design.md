@@ -162,7 +162,21 @@ docs/                 design, report source
 
 Commit and push after every block.
 
-## 11. Left to the builder
+## 11. Implementation decisions
+
+Approved after the Step 3 review (2026-12-09). The arbiter's full precedence is in the `vericlaim/arbiter.py` docstring.
+
+- **Blocking errors (rule 1):** any error state recorded on the EvidenceStore (`store.errors`, an extension the official schema allows) blocks an automatic outcome. The claim goes to `human_review`, cites C-03 (missing or unusable evidence requires human review), and fraud risk is `unknown`.
+- **Unknown policy period:** C-01 cannot be verified, so the claim goes to `human_review` citing C-01. It is never auto-accepted (the sample claim CLM-DEMO-001 hits this).
+- **Unknown or unmapped incident type:** coverage cannot be verified, so the claim goes to `human_review` citing C-01.
+- **Fraud label is always score-based**, even on `fraud_review`. A single material contradiction (e.g. declared amount inflated to 5000 EUR, score 0.30) routes to `fraud_review` with risk `medium`, not a forced `high`. It is `unknown` only when C-03 evidence is missing.
+- **Narrowed relevance rule:** a mechanical-failure claim with a mechanical (engine) estimate keeps its date and amount checks. A body-panel estimate on a mechanical failure, or on any non-body-damage incident type, is "not applicable" (informational issue, no fraud weight). This is CLM-SYN-004.
+- **Confidence** is the minimum confidence of the cited `ev-*` evidences (0.5 when none are cited). The SVG fallback is capped at 0.6, so CLM-SYN-001 reports 0.60 until the YOLO detector is wired in.
+- **Deterministic regeneration:** the citation validator re-runs the arbiter up to 2 times. With the rule-based arbiter a regeneration returns the same draft, so a persistent invalid citation ends in a forced `undetermined` / `human_review` with `citation_invalid`. The loop exists for a future non-deterministic drafter and is tested with an injected fake citation.
+- **Smaller choices:** evidence text in English; "important" and "total" added to the severity lexicon; an unreadable estimate records both `low_quality` and `extraction_failed`; a covered claim with no applicable estimate goes to human review (C-03) instead of getting an amount.
+- **Committed outputs:** `results/<claim_id>/` (including `trace.json`), `results/example-decision.json` and `results/synthetic_results.json` are committed, but only re-committed at milestones, not after every run.
+
+## 12. Left to the builder
 
 - Exact VehiDE class names and annotation quirks (check after download).
 - Final YOLO hyperparameters within the GPU budget above.
