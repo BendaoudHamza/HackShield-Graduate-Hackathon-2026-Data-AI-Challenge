@@ -1,5 +1,7 @@
 # Development and verification
 
+For the claim creation, file upload and evidence walkthrough, see [Run Phase 1 locally](PHASE1.md).
+
 ## Start from the repository root
 
 1. Run `cp .env.example .env` on first setup. Set POSTGRES_PASSWORD to a local alphanumeric password.

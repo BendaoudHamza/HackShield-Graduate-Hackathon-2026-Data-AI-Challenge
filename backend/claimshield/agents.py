@@ -104,6 +104,7 @@ async def extract_for_request(agent: ExtractionAgent, request: AgentRequest) -> 
     result = AgentResult.model_validate((await agent.extract(request)).model_dump())
     if MODALITY[result.agent] != request.source_type:
         raise ValueError("agent modality mismatch")
-    if any(item.source_ref.partition("#")[0] != request.source_ref for item in result.evidences):
+    if any(item.source_ref != request.source_ref and not item.source_ref.startswith(request.source_ref + "#")
+           for item in result.evidences):
         raise ValueError("asset source mismatch")
     return result

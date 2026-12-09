@@ -2,7 +2,7 @@ import os
 from functools import lru_cache
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import Text, create_engine
+from sqlalchemy import ForeignKey, Text, create_engine, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
@@ -11,9 +11,25 @@ class Base(DeclarativeBase):
     pass
 
 
+class Claim(Base):
+    __tablename__ = "claims"
+    claim_id: Mapped[str] = mapped_column(primary_key=True)
+    domain: Mapped[str]
+
+
+class Attachment(Base):
+    __tablename__ = "attachments"
+    asset_id: Mapped[str] = mapped_column(primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"), index=True)
+    filename: Mapped[str]
+    source_type: Mapped[str]
+    content_type: Mapped[str]
+    content: Mapped[bytes] = mapped_column(deferred=True)
+
+
 class Snapshot(Base):
     __tablename__ = "evidence_snapshots"
-    claim_id: Mapped[str] = mapped_column(primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"), primary_key=True)
     payload: Mapped[dict] = mapped_column(JSONB)
 
 
@@ -28,9 +44,19 @@ class ContractChunk(Base):
 
 @lru_cache
 def engine():
-    return create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
+    return create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True, hide_parameters=True)
 
 
 def session():
     with Session(engine()) as db:
         yield db
+
+
+def load_attachment(db: Session, claim_id: str, asset_id: str) -> bytes:
+    """Specialist-only raw asset access scoped to the requesting claim."""
+    content = db.scalar(select(Attachment.content).where(
+        Attachment.claim_id == claim_id, Attachment.asset_id == asset_id,
+    ))
+    if content is None:
+        raise LookupError("missing_document")
+    return content

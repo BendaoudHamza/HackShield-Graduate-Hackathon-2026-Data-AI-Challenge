@@ -1,13 +1,23 @@
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi.exceptions import RequestValidationError
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import DataError, OperationalError
 from sqlalchemy.orm import Session
 
 from .db import Snapshot, session
+from .http import BodyLimit, invalid_storage_value, request_log, storage_unavailable, validation_error
+from .intake import ensure_claim, router
 from .models import EvidenceStore
 
 app = FastAPI(title="ClaimShield AI", version="0.1.0")
+app.include_router(router)
+app.add_middleware(BodyLimit)
+app.middleware("http")(request_log)
+app.add_exception_handler(RequestValidationError, validation_error)
+app.add_exception_handler(OperationalError, storage_unavailable)
+app.add_exception_handler(DataError, invalid_storage_value)
 Database = Annotated[Session, Depends(session)]
 
 
@@ -28,6 +38,7 @@ def get_store(claim_id: str, db: Database) -> EvidenceStore:
           responses={200: {"model": EvidenceStore}, 409: {"description": "Conflicting snapshot"}})
 def create_store(store: EvidenceStore, response: Response, db: Database) -> EvidenceStore:
     payload = store.model_dump(mode="json", exclude_none=True)
+    ensure_claim(db, store.claim_id, store.domain)
     statement = insert(Snapshot).values(claim_id=store.claim_id, payload=payload)
     created = db.scalar(statement.on_conflict_do_nothing().returning(Snapshot.claim_id))
     if created is None:
