@@ -51,6 +51,7 @@ python -m tools.evaluate_claims
 python -m tools.fraud_benchmark
 python -m vericlaim.letter CLM-SYN-001
 python -m tools.demo --output demo-results
+python -m tools.build_report
 ```
 
 | Commande | Ce qu'elle produit |
@@ -59,6 +60,7 @@ python -m tools.demo --output demo-results
 | `tools.fraud_benchmark` | 360 dossiers synthétiques étiquetés par scénario. Seuil choisi sur 120 dossiers de réglage, mesuré sur 240 dossiers de test. Écrit `results/fraud-benchmark.json`. |
 | `vericlaim.letter` | Le projet de lettre d'un dossier, rédigé depuis la décision et ses preuves, à valider par un gestionnaire. |
 | `tools.demo` | La page `demo-results/demo.html` présentée au jury. |
+| `tools.build_report` | Le rapport PDF `rapport/Rapport_VeriClaim_BRANCH_OUTMAN_OUSSAMA.pdf`, construit à partir des résultats mesurés. |
 
 Le score de fraude ([vericlaim/fraud.py](vericlaim/fraud.py)) additionne quatre règles explicables : devis antérieur au sinistre, écart de montant, zone du devis incompatible avec la description, police récente. Chaque règle déclenchée cite ses preuves. À partir de 0,5, le dossier part en revue fraude, jamais en refus. La cohérence des images ([vericlaim/image_consistency.py](vericlaim/image_consistency.py)) compare les annotations des SVG à la déclaration et au devis. Une contradiction ou une photo requise inexploitable mène à une revue humaine, sans changer le score de fraude.
 
