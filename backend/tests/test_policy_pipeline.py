@@ -141,10 +141,13 @@ def test_retrieval_scope_and_failover(intake_db, monkeypatch):
         raise TimeoutError()
     monkeypatch.setattr(provider, "embed_text", unavailable)
     assert retrieve()["mode"] == "keyword"
-    created = index(client, SCHEDULES[2]).json()
+    shared = index(client, SCHEDULES[3]).json()
+    assert shared["created"] and shared["embedded"] == 5 and shared["embedding_calls"] == 0
+    different = CONTRACT.read_bytes().replace(b"Deductible", b"Additional deductible")
+    created = index(client, SCHEDULES[2], different).json()
     assert created["embedded"] == 0 and created["embedding_calls"] == 1
     monkeypatch.setattr(provider, "embed_text", vector)
-    assert index(client, SCHEDULES[2]).json()["embedded"] == 5
+    assert index(client, SCHEDULES[2], different).json()["embedded"] == 5
     with Session(connection) as db:
         policy = db.get(Policy, SCHEDULES[0]["policy_id"])
         h = Hit.model_validate(report["clauses"][0])

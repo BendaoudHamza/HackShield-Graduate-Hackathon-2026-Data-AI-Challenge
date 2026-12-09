@@ -66,7 +66,7 @@ def load_attachment(db: Session, claim_id: str, asset_id: str) -> bytes:
 class Policy(Base):
     __tablename__ = "policies"
     policy_id: Mapped[str] = mapped_column(primary_key=True)
-    contract_version: Mapped[str] = mapped_column(unique=True)
+    contract_version: Mapped[str]
     schedule: Mapped[dict] = mapped_column(JSONB)
     source_name: Mapped[str]
     rule_digest: Mapped[str]

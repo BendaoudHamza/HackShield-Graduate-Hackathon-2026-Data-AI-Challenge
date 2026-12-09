@@ -119,6 +119,9 @@ def assess(store: EvidenceStore, schedule: Schedule, digest: str, clause_refs: d
     descriptions = facts("incident_description", {"form", "audio"})
     kind = types[0]
     if kind == "mechanical_failure":
+        known_coverages = {"collision_damage", "third_party_liability", "glass", "theft"}
+        if set(schedule.coverage) - known_coverages:
+            return finish("undetermined", "Additional scheduled coverage requires review.", ["C-02"])
         # The reviewed exclusion requires an explicit absence of an insured collision.
         absence = r"(?:[a-z -]+ failure|breakdown) without (?:an insured |a |any )?collision[.]?"
         if descriptions and all(isinstance(d, str) and re.fullmatch(absence, d.strip(), re.I) for d in descriptions):

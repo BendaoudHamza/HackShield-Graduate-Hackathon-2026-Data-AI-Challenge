@@ -12,7 +12,7 @@ def upgrade():
     op.create_table(
         "policies",
         sa.Column("policy_id", sa.String(), primary_key=True),
-        sa.Column("contract_version", sa.String(), nullable=False, unique=True),
+        sa.Column("contract_version", sa.String(), nullable=False),
         sa.Column("schedule", JSONB(), nullable=False),
         sa.Column("source_name", sa.String(), nullable=False),
         sa.Column("rule_digest", sa.String(), nullable=False),
