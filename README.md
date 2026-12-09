@@ -9,6 +9,8 @@
 - **Revue humaine** des qu'une piece manque, qu'un controle n'a pas pu s'executer ou que des contradictions apparaissent. Un signal de fraude declenche une verification, **jamais une accusation**.
 - **Evaluation honnete** sur des dossiers jamais vus : protocole anti-fuite, code gele et horodate sur GitHub **avant** le test, resultats publies tels quels.
 
+**Rapport PDF** : [docs/report/VeriClaim_Rapport_AIAC24.pdf](docs/report/VeriClaim_Rapport_AIAC24.pdf). Il est regenere a partir des resultats publies par `pip install -r requirements-report.txt` puis `python scripts/build_report.py`. Les informations d'equipe sont dans `docs/report/team.json`.
+
 ## 1. Installation
 
 Prerequis : Python 3.10 ou plus.
