@@ -4,8 +4,9 @@ import os
 
 from litellm import completion
 
-from src.llm.common import response_text
+from src.llm.common import parse_evidence_candidates, response_text
 from src.prompts import get_text_modality_sys_prompt
+from src.schemas import EvidenceCandidate
 
 DEFAULT_MODEL = "groq/llama-3.1-8b-instant"
 ALLOWED_MODELS = (
@@ -39,8 +40,10 @@ class TextAnalyzer:
 
         self.sys_prompt = sys_prompt or get_text_modality_sys_prompt()
 
-    def analyze(self, text: str, source_ref: str = "claim text") -> str:
-        """Analyze text and return the model's evidence-focused findings."""
+    def analyze(
+        self, text: str, source_ref: str = "claim text"
+    ) -> list[EvidenceCandidate]:
+        """Analyze text and return validated, source-grounded evidence."""
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Text to analyze must be a non-empty string.")
 
@@ -61,4 +64,4 @@ class TextAnalyzer:
                 },
             ],
         )
-        return response_text(response)
+        return parse_evidence_candidates(response_text(response))
