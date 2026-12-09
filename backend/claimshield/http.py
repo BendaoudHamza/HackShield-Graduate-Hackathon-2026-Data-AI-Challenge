@@ -51,11 +51,12 @@ async def validation_error(request: Request, exc: RequestValidationError):
 
 async def bind_trace(request: Request):
     state = telemetry.scope.get()
-    cid = request.path_params.get("claim_id")
+    cid = request.path_params.get("claim_id") or request.path_params.get("cid")
     if cid and (
         not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", cid)
         or cid == os.getenv("GEMINI_API_KEY")
         or cid in request.headers.get("authorization", "")
+        or cid == request.cookies.get("claimshield_session")
     ):
         cid = None
     state.update(
@@ -73,6 +74,8 @@ async def request_log(request: Request, call_next):
             response = JSONResponse({"detail": "internal_error"}, status_code=500)
         if response.status_code in (401, 403, 404):
             context["claim_id"] = None
+        if request.url.path.startswith("/portal-api/"):
+            response.headers["Cache-Control"] = "private, no-store"
         response.headers["X-Trace-ID"] = context["trace_id"]
         telemetry.log(
             "http_request",

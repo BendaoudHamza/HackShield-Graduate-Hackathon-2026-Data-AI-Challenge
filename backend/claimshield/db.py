@@ -171,3 +171,40 @@ class ModelInvocation(Base):
     input_tokens: Mapped[int | None]
     output_tokens: Mapped[int | None]
     cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(20,10))
+
+
+class PortalAccount(Base):
+    __tablename__ = "portal_accounts"
+    username: Mapped[str] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(unique=True)
+    role: Mapped[str]
+    password_hash: Mapped[str]
+    active: Mapped[bool]
+    manager: Mapped[str | None] = mapped_column(ForeignKey("portal_accounts.username"))
+    failed: Mapped[int]
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PortalSession(Base):
+    __tablename__ = "portal_sessions"
+    digest: Mapped[str] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(ForeignKey("portal_accounts.username"), index=True)
+    expires: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class PortalCase(Base):
+    __tablename__ = "portal_cases"
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"), primary_key=True)
+    customer: Mapped[str | None] = mapped_column(ForeignKey("portal_accounts.username"))
+    investigator: Mapped[str | None] = mapped_column(ForeignKey("portal_accounts.username"))
+    title: Mapped[str]
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
+
+
+class PortalAudit(Base):
+    __tablename__ = "portal_audit"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    actor: Mapped[str]
+    action: Mapped[str]
+    subject: Mapped[str]
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))

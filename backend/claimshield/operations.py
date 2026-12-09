@@ -76,7 +76,7 @@ def ready(db: Database):
     try:
         ok = db.scalar(
             text(
-                "SELECT version_num='0008' AND EXISTS(SELECT 1 FROM pg_extension WHERE extname='vector') FROM alembic_version"
+                "SELECT version_num='0009' AND EXISTS(SELECT 1 FROM pg_extension WHERE extname='vector') FROM alembic_version"
             )
         )
     except Exception:

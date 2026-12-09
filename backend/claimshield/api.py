@@ -62,3 +62,7 @@ def create_store(store: EvidenceStore, response: Response, db: Database) -> Evid
         response.status_code = 200
     db.commit()
     return store
+
+from .portal.api import router as portal_router
+
+app.include_router(portal_router)
