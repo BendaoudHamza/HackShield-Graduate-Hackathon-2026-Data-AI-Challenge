@@ -1,0 +1,289 @@
+{
+  "policy": {
+    "indexed": {
+      "policy_id": "POL-SYN-AUTO-001",
+      "created": true,
+      "clauses": 5,
+      "embedded": 0,
+      "embedding_calls": 0
+    },
+    "index_ms": 82.0,
+    "query_modes": [
+      "keyword",
+      "keyword",
+      "keyword",
+      "keyword",
+      "keyword"
+    ],
+    "top1_correct": 5,
+    "queries": 5,
+    "mean_query_ms": 7.9,
+    "p95_query_ms": 13.7,
+    "coverage": "covered",
+    "eligible_eur": "1550",
+    "coverage_ms": 11.0,
+    "embedding_calls": 0
+  },
+  "fraud": {
+    "development": {
+      "cases": 10,
+      "abstained": 4,
+      "confusion": {
+        "tp": 3,
+        "fn": 0,
+        "fp": 0,
+        "tn": 3
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "mean_ms": 12.46,
+      "p95_ms": 24.93,
+      "embedding_calls": 0,
+      "generation_calls": 0,
+      "observations": [
+        {
+          "case": "routine-collision",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 24.93,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "missing-estimate",
+          "review": false,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 8.33,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "large-gap",
+          "review": true,
+          "band": "elevated",
+          "result": "tp",
+          "ms": 12.23,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "conflicting-event-dates",
+          "review": true,
+          "band": "elevated",
+          "result": "tp",
+          "ms": 13.18,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "same-identifier",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 12.04,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "reuse-only",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 13.1,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "second-request",
+          "review": true,
+          "band": "high",
+          "result": "tp",
+          "ms": 14.02,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "voice-disagreement",
+          "review": true,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 8.11,
+          "semantic_status": "unavailable",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "multilingual-agreement",
+          "review": false,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 9.39,
+          "semantic_status": "unavailable",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "repair-vs-image",
+          "review": true,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 9.31,
+          "semantic_status": "unavailable",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        }
+      ]
+    },
+    "held_out": {
+      "cases": 12,
+      "abstained": 2,
+      "confusion": {
+        "tp": 3,
+        "fn": 1,
+        "fp": 0,
+        "tn": 6
+      },
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571,
+      "fpr": 0.0,
+      "mean_ms": 10.93,
+      "p95_ms": 16.97,
+      "embedding_calls": 0,
+      "generation_calls": 0,
+      "observations": [
+        {
+          "case": "formatted-currency",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 11.99,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "different-vehicle",
+          "review": true,
+          "band": "elevated",
+          "result": "tp",
+          "ms": 11.28,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "matching-body-part",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 9.24,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "conflicting-side",
+          "review": true,
+          "band": "elevated",
+          "result": "tp",
+          "ms": 8.3,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "below-absolute-cutoff",
+          "review": true,
+          "band": "low",
+          "result": "fn",
+          "ms": 8.08,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "unrelated-photo-reuse",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 11.9,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "different-loss-same-vehicle",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 13.32,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "frequent-claims",
+          "review": true,
+          "band": "elevated",
+          "result": "tp",
+          "ms": 16.97,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "date-format",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 10.37,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "visual-opposition",
+          "review": true,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 10.0,
+          "semantic_status": "unavailable",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "limited-photo",
+          "review": false,
+          "band": "low",
+          "result": "tn",
+          "ms": 10.14,
+          "semantic_status": "unavailable",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        },
+        {
+          "case": "no-comparable-facts",
+          "review": false,
+          "band": "unassessed",
+          "result": "abstained",
+          "ms": 9.55,
+          "semantic_status": "not_needed",
+          "embedding_calls": 0,
+          "generation_calls": 0
+        }
+      ]
+    }
+  }
+}

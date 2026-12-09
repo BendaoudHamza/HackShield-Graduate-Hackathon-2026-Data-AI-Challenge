@@ -127,3 +127,13 @@ Developer A wired the three available extraction adapters into the worker, packa
 The worker now constructs the merged audio agent and supplies the Gemini damage detector to the vision agent. Indexed damage observations retain the producer's numbered IDs. Invalid recordings produce a failed extraction with the producer's diagnostic. The original Phase 4 measurements used the earlier adapters. For the SVG question above, Phase 4 accepts a verified positive organizer caption as documentary support. It records neither a pixel detection nor an inferred severity.
 
 Merged-tree verification passed all 169 backend tests and 10 frontend tests, TypeScript checking and ESLint. Alembic upgraded the disposable PostgreSQL database to head and found no schema drift. The pipeline tests exercised all four official synthetic claims. The numbered-detection regression used a fake detector to test the producer-to-worker handoff without calling Gemini.
+
+## Phase 5 investigation and human review
+
+1. Reviewed the team agreement, API contract, implementation logs, extraction receipts, policy and fraud services, and the blind-arbiter boundary.
+2. Added append-only decision and evidence versions, revision 0007 for existing decisions, and transactional publication. Extended reprocessing to add files while retaining old observations, receipts and decisions.
+3. Added claim-scoped investigator access, version-checked reviews, a priority queue, citation-checked multilingual chat, customer letters, historical reads and counterfactual verification.
+4. Tested both offline and configured Gemini paths with the four official claims. Verified race handling, historical imports, unauthorized requests, document injection resistance, monetary accuracy and additional evidence processing.
+5. Reran the full backend and frontend regression checks and the original policy and fraud benchmarks. Captured frontend fixtures and per-run measurements.
+
+[Phase 5 setup, API examples, measured results and limitations](PHASE5.md)

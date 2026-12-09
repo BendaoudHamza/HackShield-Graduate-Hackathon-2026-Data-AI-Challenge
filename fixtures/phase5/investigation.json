@@ -1,0 +1,275 @@
+{
+  "chat": {
+    "request": {
+      "question": "How was compensation calculated?",
+      "language": "en"
+    },
+    "response": {
+      "claim_id": "CLM-SYN-001",
+      "version": 1,
+      "language": "en",
+      "answer": "Verified repair estimate — EUR 1850.00\nDeductible — EUR 300.00\nEligible compensation — EUR 1550.00",
+      "citations": [
+        "ev-processing-intake",
+        "ev-policy-schedule-f8d5090e83a1a7328156",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-policy-id",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-date",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-type",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-description",
+        "ev-contract-432d3031",
+        "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-quality",
+        "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-hash",
+        "ev-pdf-a7b4c49eba464234a003b4e1826863bd-repair-amount-eur",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-estimated-amount-eur",
+        "ev-contract-432d3033",
+        "ev-contract-432d3035"
+      ],
+      "topic": "financials",
+      "mode": "offline",
+      "sources": [
+        {
+          "evidence_id": "ev-processing-intake",
+          "source_type": "form",
+          "source_ref": "intake/cd116e046a334e44862e0359a4c6811b#manifest",
+          "field": "processing_receipt"
+        },
+        {
+          "evidence_id": "ev-policy-schedule-f8d5090e83a1a7328156",
+          "source_type": "contract",
+          "source_ref": "POL-SYN-AUTO-001#schedule",
+          "field": "coverage"
+        },
+        {
+          "evidence_id": "ev-form-2e50cf8bd6814f49a4867de89ab88365-policy-id",
+          "source_type": "form",
+          "source_ref": "claim.json#/policy_id",
+          "field": "policy_id"
+        },
+        {
+          "evidence_id": "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-date",
+          "source_type": "form",
+          "source_ref": "claim.json#/incident/date",
+          "field": "incident_date"
+        },
+        {
+          "evidence_id": "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-type",
+          "source_type": "form",
+          "source_ref": "claim.json#/incident/type",
+          "field": "incident_type"
+        },
+        {
+          "evidence_id": "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-description",
+          "source_type": "form",
+          "source_ref": "claim.json#/incident/description",
+          "field": "incident_description"
+        },
+        {
+          "evidence_id": "ev-contract-432d3031",
+          "source_type": "contract",
+          "source_ref": "auto-policy-synthetic.md#L3-L5",
+          "field": "policy_clause"
+        },
+        {
+          "evidence_id": "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-quality",
+          "source_type": "image",
+          "source_ref": "damage-left-side.svg#title",
+          "field": "image_quality"
+        },
+        {
+          "evidence_id": "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-hash",
+          "source_type": "image",
+          "source_ref": "damage-left-side.svg",
+          "field": "image_hash"
+        },
+        {
+          "evidence_id": "ev-pdf-a7b4c49eba464234a003b4e1826863bd-repair-amount-eur",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#line=5",
+          "field": "repair_amount_eur"
+        },
+        {
+          "evidence_id": "ev-form-2e50cf8bd6814f49a4867de89ab88365-estimated-amount-eur",
+          "source_type": "form",
+          "source_ref": "claim.json#/estimated_amount_eur",
+          "field": "estimated_amount_eur"
+        },
+        {
+          "evidence_id": "ev-contract-432d3033",
+          "source_type": "contract",
+          "source_ref": "auto-policy-synthetic.md#L11-L13",
+          "field": "policy_clause"
+        },
+        {
+          "evidence_id": "ev-contract-432d3035",
+          "source_type": "contract",
+          "source_ref": "auto-policy-synthetic.md#L19-L21",
+          "field": "policy_clause"
+        }
+      ],
+      "clause_excerpts": [],
+      "follow_ups": [
+        "Which evidence supports this?",
+        "Which clauses apply?",
+        "Which documents are missing?"
+      ]
+    }
+  },
+  "letter": {
+    "claim_id": "CLM-SYN-001",
+    "version": 1,
+    "language": "en",
+    "category": "covered",
+    "body": "Dear policyholder,\n\nCLM-SYN-001\n\nYour claim has been approved.\n\nApplicable clauses — C-01, C-03, C-05\n\nVerified repair estimate — EUR 1850.00\nDeductible — EUR 300.00\nEligible compensation — EUR 1550.00\n\nPlease contact your claims handler to confirm payment arrangements.\n\nClaims team",
+    "mode": "template",
+    "model": null
+  },
+  "queue": [
+    {
+      "claim_id": "CLM-SYN-003",
+      "version": 1,
+      "priority": "high",
+      "reason": "Cited indicators require investigation before settlement. Conflicting repair amounts.",
+      "action": "automated"
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "version": 1,
+      "priority": "normal",
+      "reason": "The available evidence requires human review. Supporting observations are missing.",
+      "action": "automated"
+    }
+  ],
+  "review": {
+    "request": {
+      "action": "escalate",
+      "expected_version": 1,
+      "justification": "Second investigator requested for this synthetic evaluation.",
+      "citations": [
+        "ev-processing-intake",
+        "ev-policy-schedule-f8d5090e83a1a7328156",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-policy-id",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-date",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-type",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-description",
+        "ev-contract-432d3031",
+        "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-quality",
+        "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-hash",
+        "ev-pdf-a7b4c49eba464234a003b4e1826863bd-repair-amount-eur",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-estimated-amount-eur",
+        "ev-contract-432d3033",
+        "ev-contract-432d3035"
+      ]
+    },
+    "response": {
+      "claim_id": "CLM-SYN-001",
+      "version": 2,
+      "evidence_version": 1,
+      "job_id": "cd116e046a334e44862e0359a4c6811b",
+      "actor": "local_evaluator",
+      "action": "escalate",
+      "at": "2026-12-09T03:54:57.755104+00:00",
+      "detail": {
+        "citations": [
+          "ev-processing-intake",
+          "ev-policy-schedule-f8d5090e83a1a7328156",
+          "ev-form-2e50cf8bd6814f49a4867de89ab88365-policy-id",
+          "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-date",
+          "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-type",
+          "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-description",
+          "ev-contract-432d3031",
+          "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-quality",
+          "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-hash",
+          "ev-pdf-a7b4c49eba464234a003b4e1826863bd-repair-amount-eur",
+          "ev-form-2e50cf8bd6814f49a4867de89ab88365-estimated-amount-eur",
+          "ev-contract-432d3033",
+          "ev-contract-432d3035"
+        ],
+        "justification": "Second investigator requested for this synthetic evaluation.",
+        "requested_fields": []
+      }
+    }
+  },
+  "counterfactual": {
+    "version": 2,
+    "baseline": {
+      "decision": "covered",
+      "reason": "Collision meets the reviewed terms and supporting evidence requirements.",
+      "citations": [
+        "ev-policy-schedule-f8d5090e83a1a7328156",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-policy-id",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-date",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-type",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-description",
+        "ev-contract-432d3031",
+        "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-quality",
+        "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-hash",
+        "ev-pdf-a7b4c49eba464234a003b4e1826863bd-repair-amount-eur",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-estimated-amount-eur",
+        "ev-contract-432d3033",
+        "ev-contract-432d3035"
+      ],
+      "applicable_clauses": [
+        "C-01",
+        "C-03",
+        "C-05"
+      ],
+      "missing": [],
+      "calculation": {
+        "limit_eur": null,
+        "deductible_eur": "300",
+        "repair_amount_eur": "1850",
+        "eligible_amount_eur": "1550",
+        "after_deductible_eur": "1550"
+      }
+    },
+    "baseline_route": "automatic",
+    "review_action": "escalate",
+    "blocking_conditions": {
+      "missing": [],
+      "unreliable_assets": [],
+      "contradictions": [],
+      "risk_band": "low",
+      "risk_status": "assessed"
+    },
+    "verification_steps": [],
+    "verified_inputs": {},
+    "signal_support": [],
+    "assumptions": {
+      "deductible_eur": "500"
+    },
+    "hypothetical_coverage": {
+      "decision": "covered",
+      "route": "automatic",
+      "reason": "Collision meets the reviewed terms and supporting evidence requirements.",
+      "citations": [
+        "ev-policy-schedule-f8d5090e83a1a7328156",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-policy-id",
+        "ev-simulation-deductible-eur",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-date",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-type",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-incident-description",
+        "ev-contract-432d3031",
+        "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-quality",
+        "ev-image-29ebc2106b3b4c719f34afccb3475ef8-image-hash",
+        "ev-pdf-a7b4c49eba464234a003b4e1826863bd-repair-amount-eur",
+        "ev-form-2e50cf8bd6814f49a4867de89ab88365-estimated-amount-eur",
+        "ev-contract-432d3033",
+        "ev-contract-432d3035"
+      ],
+      "applicable_clauses": [
+        "C-01",
+        "C-03",
+        "C-05"
+      ],
+      "missing": [],
+      "calculation": {
+        "repair_amount_eur": "1850",
+        "deductible_eur": "500",
+        "after_deductible_eur": "1350",
+        "limit_eur": null,
+        "eligible_amount_eur": "1350"
+      }
+    },
+    "settlement_authorized": false
+  }
+}
