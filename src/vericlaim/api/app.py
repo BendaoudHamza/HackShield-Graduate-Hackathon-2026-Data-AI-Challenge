@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import json
 import mimetypes
@@ -29,15 +31,40 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 DEMO_WORK_DIR = Path(tempfile.gettempdir()) / "vericlaim_demo_workspace"
 DEMO_WORK_DIR.mkdir(parents=True, exist_ok=True)
 
+_ORCHESTRATOR = VeriClaimOrchestrator()
+_CATALOG_CACHE: dict[str, dict[str, Any]] = {}
+# Bounded in-memory run history (oldest runs evicted first) so a long demo can't exhaust memory
+_RUN_HISTORY: "OrderedDict[str, dict[str, Any]]" = OrderedDict()
+MAX_RUN_HISTORY = 200
+MAX_UPLOAD_FILES = 12
+MAX_UPLOAD_BYTES = 15 * 1024 * 1024  # per file
+
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI):
+    yield
+    _ORCHESTRATOR.client.close()
+
+
 app = FastAPI(
     title="VeriClaim API — Squad leekan",
     description="Multimodal Auto Insurance Claim Triage, Fraud Scoring & Blind Arbitration",
     version="0.1.0",
+    lifespan=_lifespan,
 )
 
-_ORCHESTRATOR = VeriClaimOrchestrator()
-_CATALOG_CACHE: dict[str, dict[str, Any]] = {}
-_RUN_HISTORY: dict[str, dict[str, Any]] = {}
+
+def _remember_run(run_id: str, record: dict[str, Any]) -> None:
+    _RUN_HISTORY[run_id] = record
+    while len(_RUN_HISTORY) > MAX_RUN_HISTORY:
+        _RUN_HISTORY.popitem(last=False)
+
+
+def _normalize(raw_claim: dict[str, Any], base_dir: Path):
+    """Normalize using the orchestrator's preloaded policy index (no per-request disk reload)."""
+    return normalize_claim_payload(
+        raw_claim, base_dir=base_dir, policies_index=_ORCHESTRATOR.policies_index
+    )
 
 
 class RunClaimRequest(BaseModel):
@@ -74,7 +101,7 @@ def _apply_perturbation(
     if perturbation == "none":
         return raw, base_dir
 
-    norm, _, _ = normalize_claim_payload(raw, base_dir=base_dir)
+    norm, _, _ = _normalize(raw, base_dir)
     scratch_dir.mkdir(parents=True, exist_ok=True)
     new_atts: list[dict[str, str]] = []
 
@@ -198,7 +225,7 @@ def get_catalog_attachment(
     if claim_id not in catalog:
         raise HTTPException(status_code=404, detail="Unknown claim_id")
     entry = catalog[claim_id]
-    norm, _, _ = normalize_claim_payload(entry["raw_claim"], base_dir=entry["base_dir"])
+    norm, _, _ = _normalize(entry["raw_claim"], entry["base_dir"])
     if index >= len(norm.attachments):
         raise HTTPException(status_code=404, detail="Attachment index out of range")
     att = norm.attachments[index]
@@ -227,7 +254,7 @@ def execute_catalog_claim(claim_id: str, req: RunClaimRequest | None = None) -> 
             shutil.rmtree(scratch, ignore_errors=True)
 
     # Build preview metadata for original catalog attachments
-    norm_orig, _, _ = normalize_claim_payload(entry["raw_claim"], base_dir=entry["base_dir"])
+    norm_orig, _, _ = _normalize(entry["raw_claim"], entry["base_dir"])
     previews = []
     for i, att in enumerate(norm_orig.attachments):
         p = Path(att.resolved_path) if att.resolved_path else Path(att.path)
@@ -255,7 +282,7 @@ def execute_catalog_claim(claim_id: str, req: RunClaimRequest | None = None) -> 
         "decision": decision.model_dump(mode="json"),
         "expected": entry["expected"] if perturbation == "none" else None,
     }
-    _RUN_HISTORY[run_id] = record
+    _remember_run(run_id, record)
     return record
 
 
@@ -273,12 +300,20 @@ async def upload_and_run_custom_claim(
     upload_dir.mkdir(parents=True, exist_ok=True)
     att_paths: list[str] = []
     try:
-        for f in files:
-            if not f.filename:
-                continue
-            safe_name = Path(f.filename).name
+        named = [f for f in files if f.filename]
+        if len(named) > MAX_UPLOAD_FILES:
+            raise HTTPException(status_code=413, detail=f"At most {MAX_UPLOAD_FILES} files per claim")
+        for idx, f in enumerate(named):
+            data = await f.read(MAX_UPLOAD_BYTES + 1)
+            if len(data) > MAX_UPLOAD_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"File '{f.filename}' exceeds {MAX_UPLOAD_BYTES // (1024 * 1024)} MB",
+                )
+            # Prefix with index so two uploads sharing a filename never overwrite each other
+            safe_name = f"{idx:02d}_{Path(f.filename).name}"
             dest = upload_dir / safe_name
-            dest.write_bytes(await f.read())
+            dest.write_bytes(data)
             att_paths.append(str(dest))
 
         raw_claim = {
@@ -308,7 +343,7 @@ async def upload_and_run_custom_claim(
         "decision": decision.model_dump(mode="json"),
         "expected": None,
     }
-    _RUN_HISTORY[run_id] = record
+    _remember_run(run_id, record)
     return record
 
 

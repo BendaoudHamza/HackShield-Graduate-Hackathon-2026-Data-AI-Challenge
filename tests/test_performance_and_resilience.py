@@ -1,0 +1,98 @@
+"""Tests for the optimized LLM client (fail-fast, retries, cache keys) and parallel orchestration."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+import io
+import json
+from pathlib import Path
+
+import httpx
+from PIL import Image
+import pytest
+
+from vericlaim.config import get_settings
+from vericlaim.llm import groq_client as gc
+from vericlaim.llm.groq_client import GroqClient, GroqCloudError
+from vericlaim.orchestrator import VeriClaimOrchestrator
+
+
+def _client_with_transport(tmp_path: Path, handler) -> GroqClient:
+    settings = replace(get_settings(), api_key="gsk_test", cache_dir=tmp_path / "cache")
+    client = GroqClient(settings)
+    client._http = httpx.Client(
+        base_url=settings.groq_base_url, transport=httpx.MockTransport(handler)
+    )
+    return client
+
+
+def _ok(content: dict) -> httpx.Response:
+    return httpx.Response(
+        200,
+        json={
+            "choices": [{"message": {"content": json.dumps(content)}}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+        },
+    )
+
+
+@pytest.fixture(autouse=True)
+def _no_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(gc.time, "sleep", lambda *_: None)
+
+
+def test_auth_error_fails_fast_without_retries(tmp_path: Path) -> None:
+    calls = {"n": 0}
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        return httpx.Response(401, json={"error": "invalid api key"})
+
+    client = _client_with_transport(tmp_path, handler)
+    with pytest.raises(GroqCloudError, match="HTTP 401"):
+        client.chat_json(stage="t", model="m", system_prompt="s", user_prompt="u")
+    assert calls["n"] == 1
+
+
+def test_rate_limit_is_retried_then_succeeds_and_is_cached(tmp_path: Path) -> None:
+    calls = {"n": 0}
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(429, headers={"retry-after": "0"})
+        return _ok({"answer": 42})
+
+    client = _client_with_transport(tmp_path, handler)
+    parsed, tel = client.chat_json(stage="t", model="m", system_prompt="s", user_prompt="u")
+    assert parsed == {"answer": 42} and not tel.cached and calls["n"] == 2
+
+    parsed2, tel2 = client.chat_json(stage="t", model="m", system_prompt="s", user_prompt="u")
+    assert parsed2 == {"answer": 42} and tel2.cached and calls["n"] == 2
+    assert not list((tmp_path / "cache").glob("*.tmp")), "atomic cache write left temp files"
+
+
+def test_vision_cache_hit_skips_image_reencoding(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    buf = io.BytesIO()
+    Image.new("RGB", (200, 200), (120, 30, 30)).save(buf, format="PNG")
+    img = buf.getvalue()
+    client = _client_with_transport(tmp_path, lambda _: _ok({"damage_detected": True}))
+    client.vision_json(stage="v", image_bytes=img, prompt="p")
+
+    def _boom(*_a, **_k):
+        raise AssertionError("image must not be re-encoded on a cache hit")
+
+    monkeypatch.setattr(gc, "prepare_image_data_url", _boom)
+    parsed, tel = client.vision_json(stage="v", image_bytes=img, prompt="p")
+    assert tel.cached and parsed["damage_detected"] is True
+
+
+def test_parallel_and_sequential_pipelines_are_identical() -> None:
+    root = get_settings().project_root
+    claim = root / "data" / "sample-claim" / "claim.json"
+    par = VeriClaimOrchestrator(settings=replace(get_settings(), max_parallel_calls=4))
+    seq = VeriClaimOrchestrator(settings=replace(get_settings(), max_parallel_calls=1))
+    store_p, dec_p = par.process_claim_file(claim)
+    store_s, dec_s = seq.process_claim_file(claim)
+    assert [e.evidence_id for e in store_p.evidences] == [e.evidence_id for e in store_s.evidences]
+    assert (dec_p.decision, dec_p.route, dec_p.citations) == (dec_s.decision, dec_s.route, dec_s.citations)

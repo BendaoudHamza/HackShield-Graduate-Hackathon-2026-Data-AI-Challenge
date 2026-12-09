@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -58,9 +59,15 @@ class Settings:
     fraud_review_threshold: float = 0.50
     min_auto_confidence: float = 0.70
     use_cache: bool = True
+    # Parallelism for independent specialist calls (image/document/audio agents, multiple photos)
+    max_parallel_calls: int = field(
+        default_factory=lambda: max(1, int(os.getenv("VERICLAIM_MAX_PARALLEL", "4")))
+    )
 
 
+@lru_cache(maxsize=1)
 def get_settings() -> Settings:
+    """Process-wide Settings singleton (env/.env is read once; Settings is frozen)."""
     return Settings()
 
 

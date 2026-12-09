@@ -7,6 +7,7 @@ Architectural Invariant (ARCHITECTURE.md):
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import time
@@ -98,18 +99,20 @@ class VeriClaimOrchestrator:
         form_evs, form_errs, _ = extract_form_evidences(norm_claim)
         all_errors.extend(form_errs)
 
-        # Stage 2: Multimodal Specialist Extraction (Images, Documents/PDFs, Audio)
-        img_evs, img_errs, img_calls = analyze_images(norm_claim.attachments, self.client)
-        all_errors.extend(img_errs)
-        all_calls.extend(img_calls)
-
-        doc_evs, doc_errs, doc_calls = analyze_documents(norm_claim.attachments, self.client)
-        all_errors.extend(doc_errs)
-        all_calls.extend(doc_calls)
-
-        aud_evs, aud_errs, aud_calls = analyze_audio(norm_claim.attachments, self.client)
-        all_errors.extend(aud_errs)
-        all_calls.extend(aud_calls)
+        # Stage 2: Multimodal Specialist Extraction (Images, Documents/PDFs, Audio).
+        # The three specialists are independent (each reads only its own modality), so they run
+        # concurrently; results are merged in a FIXED order so evidence ordering stays deterministic.
+        specialists = (analyze_images, analyze_documents, analyze_audio)
+        if self.settings.max_parallel_calls > 1:
+            with ThreadPoolExecutor(max_workers=len(specialists), thread_name_prefix="specialist") as pool:
+                futures = [pool.submit(fn, norm_claim.attachments, self.client) for fn in specialists]
+                results = [f.result() for f in futures]
+        else:
+            results = [fn(norm_claim.attachments, self.client) for fn in specialists]
+        (img_evs, img_errs, img_calls), (doc_evs, doc_errs, doc_calls), (aud_evs, aud_errs, aud_calls) = results
+        for errs, calls in ((img_errs, img_calls), (doc_errs, doc_calls), (aud_errs, aud_calls)):
+            all_errors.extend(errs)
+            all_calls.extend(calls)
 
         specialist_evidences = form_evs + img_evs + doc_evs + aud_evs
 
