@@ -6,7 +6,7 @@ from pydantic import JsonValue, field_serializer
 from sqlalchemy.orm import Session
 
 from ..db import Policy, session
-from ..intake import MAX_FILE_BYTES, claim_evidence
+from ..intake import MAX_FILE_BYTES, read_snapshot
 from ..models import Evidence, EvidenceStore, Identifier, Model
 from .coverage import Assessment, Scenario, assess, bound_policy, hypothetical_store
 from .documents import Schedule
@@ -89,7 +89,7 @@ def policy_for(db, store):
 @router.get("/claims/{claim_id}/clauses", response_model=SearchReport)
 def find_clauses(claim_id: Identifier, db: Database, query: Annotated[str | None, Query(max_length=2000)] = None,
                  k: Annotated[int, Query(ge=1, le=50)] = 5):
-    store = claim_evidence(claim_id, db)
+    store = read_snapshot(claim_id, db)
     policy = policy_for(db, store)
     if policy is None:
         raise HTTPException(409, "applicable_policy_unresolved")
@@ -104,7 +104,7 @@ def find_clauses(claim_id: Identifier, db: Database, query: Annotated[str | None
 
 
 def coverage_report(claim_id, db, scenario, simulation):
-    store = claim_evidence(claim_id, db)
+    store = read_snapshot(claim_id, db)
     policy = policy_for(db, store)
     if policy is None:
         if not store.evidences:

@@ -2,11 +2,12 @@ from pathlib import PurePosixPath
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from .db import Attachment, Claim, Snapshot, session
+from .db import Attachment, Claim, DecisionRecord, ProcessingJob, Snapshot, session
 from .models import EvidenceStore, Identifier, Model, Source
 
 router = APIRouter(prefix="/api/v1/claims", tags=["claims"])
@@ -54,10 +55,38 @@ def create_claim(body: ClaimInput, response: Response, db: Database) -> ClaimInf
     return ClaimInfo(claim_id=claim_id, domain=body.domain)
 
 
+class ClaimSummary(Model):
+    claim_id: Identifier
+    label: str
+    origin: Literal["live"] = "live"
+
+
+@router.get("")
+def list_claims(
+    db: Database,
+    after: Identifier | None = None,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+) -> list[ClaimSummary]:
+    query = select(Claim.claim_id).order_by(Claim.claim_id).limit(limit)
+    if after:
+        query = query.where(Claim.claim_id > after)
+    return [ClaimSummary(claim_id=cid, label=cid) for cid in db.scalars(query)]
+
+
+@router.get("/{claim_id}")
+def claim_detail(claim_id: Identifier, db: Database) -> ClaimInfo:
+    claim = db.get(Claim, claim_id)
+    if claim is None:
+        raise HTTPException(404, "claim_missing")
+    return ClaimInfo(claim_id=claim.claim_id, domain=claim.domain)
+
+
 @router.post("/{claim_id}/attachments", status_code=201)
 def upload(claim_id: Identifier, files: Annotated[list[UploadFile], File()], db: Database) -> list[AttachmentInfo]:
-    if db.get(Claim, claim_id) is None:
+    if db.scalar(select(Claim.claim_id).where(Claim.claim_id==claim_id).with_for_update()) is None:
         raise HTTPException(404, "claim_missing")
+    if db.scalar(select(ProcessingJob.job_id).where(ProcessingJob.claim_id==claim_id)):
+        raise HTTPException(409, "processing_manifest_sealed")
     output = []
     for file in files:
         filename = file.filename or ""
@@ -82,11 +111,17 @@ def upload(claim_id: Identifier, files: Annotated[list[UploadFile], File()], db:
     return output
 
 
-@router.get("/{claim_id}/evidence", response_model_exclude_none=True)
-def claim_evidence(claim_id: Identifier, db: Database) -> EvidenceStore:
+def read_snapshot(claim_id: Identifier, db: Database) -> EvidenceStore:
     if db.get(Claim, claim_id) is None:
         raise HTTPException(404, "claim_missing")
     record = db.get(Snapshot, claim_id)
     if record is None:
         raise HTTPException(404, "evidence_pending")
     return EvidenceStore.model_validate(record.payload)
+
+@router.get("/{claim_id}/evidence", response_model_exclude_none=True)
+def claim_evidence(claim_id: Identifier, db: Database) -> EvidenceStore:
+    decision = db.get(DecisionRecord, claim_id)
+    if decision:
+        return EvidenceStore.model_validate({k:v for k,v in decision.evidence_store.items() if k in EvidenceStore.model_fields})
+    return read_snapshot(claim_id, db)

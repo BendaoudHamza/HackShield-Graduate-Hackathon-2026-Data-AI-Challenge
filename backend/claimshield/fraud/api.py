@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import ContractChunk, FraudAssessment, Snapshot, session
-from ..intake import claim_evidence
+from ..intake import read_snapshot
 from ..models import EvidenceStore, Identifier, Model, Score
 from ..policy.api import policy_for
 from ..policy.coverage import AUTO_RULE_DIGEST
@@ -42,7 +42,7 @@ class RiskReport(Model):
 
 def analyze(db, claim_id):
     start = perf_counter()
-    store = claim_evidence(claim_id, db)
+    store = read_snapshot(claim_id, db)
     cfg = Settings.configured()
     links, historical, historical_checks = history(db, store, cfg)
     # Serialize cold requests for the same immutable snapshot (including model invocation).

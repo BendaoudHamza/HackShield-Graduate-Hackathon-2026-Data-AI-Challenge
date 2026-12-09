@@ -1,3 +1,8 @@
+import hashlib
+import os
+from pathlib import Path
+from functools import lru_cache
+from extractors.vision import svg_labels
 from datetime import date
 from decimal import Decimal
 import re
@@ -12,6 +17,56 @@ from .retrieval import attach
 # Reviewed, whitespace-normalized Synthetic Auto Policy (including all five clauses).
 AUTO_RULE_DIGEST = "7f42e3f460b5975f087e51553fbb3817499e4bfc366ffb33f94ba2687e1aeace"
 MONEY = TypeAdapter(Money)
+
+
+@lru_cache(maxsize=4)
+def illustration_catalog(directory):
+    catalog = {}
+    for path in Path(directory).glob("*.svg"):
+        content = path.read_bytes()
+        catalog[hashlib.sha256(content).hexdigest()] = svg_labels(content)
+    return catalog
+
+
+def illustration_support(store):
+    directory = (
+        os.environ.get("TRUSTED_ILLUSTRATIONS_DIR")
+        or Path(__file__).resolve().parents[3] / "data/sample-claim"
+    )
+    catalog = illustration_catalog(directory)
+    by_asset = {
+        (e.attributes["asset_id"], e.source_ref): (value.get("sha256"), e.evidence_id)
+        for e, value in observations(store, "image_hash", {"image"})
+        if isinstance(value, dict) and e.attributes.get("asset_id")
+    }
+    supported = []
+    for e, value in observations(store, "image_quality", {"image"}):
+        digest, hash_id = by_asset.get(
+            (e.attributes.get("asset_id"), e.source_ref.partition("#")[0]), (None, None)
+        )
+        labels = catalog.get(digest)
+        if (
+            not labels
+            or not isinstance(value, dict)
+            or value.get("labels") != labels
+            or e.attributes.get("extraction_method") != "svg_metadata"
+        ):
+            continue
+        caption = " ".join(labels.values()).casefold()
+        if re.search(r"\b(dommage|damage|dent|bosse)\b", caption) and not re.search(
+            r"\b(sans|aucun|no|without|intacte?|not)\b", caption
+        ):
+            supported.extend([e.evidence_id, hash_id])
+    return supported
+
+
+def damage_observed(value):
+    return (
+        isinstance(value, dict)
+        and isinstance(value.get("damage_type"), str)
+        and value["damage_type"] not in ("", "none", "unknown")
+        and value.get("severity") not in (None, "", "none", "unknown")
+    )
 
 
 class Scenario(Model):
@@ -84,7 +139,8 @@ def assess(store: EvidenceStore, schedule: Schedule, digest: str, clause_refs: d
         for cid in required:
             if cid not in clause_refs:
                 raise ValueError("citation_invalid")
-            clauses.append(cid)
+            if cid not in clauses:
+                clauses.append(cid)
             citations.append(clause_refs[cid])
         ids = list(dict.fromkeys(citations))
         store.resolve(ids)
@@ -133,13 +189,20 @@ def assess(store: EvidenceStore, schedule: Schedule, digest: str, clause_refs: d
         return finish("not_covered", "Incident outside the policy effective dates.", ["C-01"])
     if "collision_damage" not in schedule.coverage:
         return finish("not_covered", "The schedule does not include collision damage.", ["C-01"])
+    # The coverage grant applies to this incident even if later checks require review.
+    if "C-01" not in clause_refs:
+        raise ValueError("citation_invalid")
+    clauses.append("C-01")
+    citations.append(clause_refs["C-01"])
     damage = facts("vehicle_damage", {"image"})
     missing = []
     if not any(isinstance(d, str) and d.strip() for d in descriptions):
         missing.append("incident_description")
-    if not any(isinstance(d, dict) and isinstance(d.get("damage_type"), str) and d["damage_type"] not in ("", "none", "unknown")
-               and d.get("severity") not in (None, "", "none", "unknown")
-               for d in damage):
+    # In this synthetic demo an explicitly positive illustration caption is documentary support.
+    # Image quality, missing captions and negative captions never establish damage.
+    positive_labels = illustration_support(store)
+    citations.extend(positive_labels)
+    if not any(damage_observed(value) for value in damage) and not positive_labels:
         missing.append("vehicle_damage")
     verified = facts("repair_amount_eur", {"pdf"})
     if not verified:

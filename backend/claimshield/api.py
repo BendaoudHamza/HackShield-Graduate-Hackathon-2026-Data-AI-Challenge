@@ -2,21 +2,24 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.exceptions import RequestValidationError
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import DataError, OperationalError
 from sqlalchemy.orm import Session
 
-from .db import Snapshot, session
+from .db import Claim, ProcessingJob, Snapshot, session
 from .http import BodyLimit, invalid_storage_value, request_log, storage_unavailable, validation_error
 from .intake import ensure_claim, router
 from .models import EvidenceStore
 from .policy.api import router as policy_router
 from .fraud.api import router as fraud_router
+from .pipeline.api import router as pipeline_router
 
 app = FastAPI(title="ClaimShield AI", version="0.1.0")
 app.include_router(router)
 app.include_router(policy_router)
 app.include_router(fraud_router)
+app.include_router(pipeline_router)
 app.add_middleware(BodyLimit)
 app.middleware("http")(request_log)
 app.add_exception_handler(RequestValidationError, validation_error)
@@ -43,6 +46,9 @@ def get_store(claim_id: str, db: Database) -> EvidenceStore:
 def create_store(store: EvidenceStore, response: Response, db: Database) -> EvidenceStore:
     payload = store.model_dump(mode="json", exclude_none=True)
     ensure_claim(db, store.claim_id, store.domain)
+    db.scalar(select(Claim.claim_id).where(Claim.claim_id==store.claim_id).with_for_update())
+    if db.scalar(select(ProcessingJob.job_id).where(ProcessingJob.claim_id==store.claim_id)):
+        raise HTTPException(409, "processing_manifest_sealed")
     statement = insert(Snapshot).values(claim_id=store.claim_id, payload=payload)
     created = db.scalar(statement.on_conflict_do_nothing().returning(Snapshot.claim_id))
     if created is None:

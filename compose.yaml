@@ -14,7 +14,11 @@ services:
       retries: 20
   api:
     build: ./backend
-    environment:
+    volumes:
+      - ./data/sample-claim:/catalog:ro
+    environment: &backend-environment
+      TRUSTED_ILLUSTRATIONS_DIR: /catalog
+      PIPELINE_LIMITS_JSON: ${PIPELINE_LIMITS_JSON:-}
       DATABASE_URL: postgresql+psycopg://claimshield:${POSTGRES_PASSWORD}@db/claimshield
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
@@ -26,5 +30,42 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  arbiter:
+    build: ./backend
+    command: ["python", "-m", "claimshield.pipeline.arbiter_service"]
+    network_mode: none
+    read_only: true
+    restart: unless-stopped
+    environment:
+      ARBITER_SOCKET: /ipc/arbiter.sock
+    volumes:
+      - arbitration-ipc:/ipc
+    healthcheck:
+      test: ["CMD-SHELL", "test -S /ipc/arbiter.sock"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  worker:
+    build: ./backend
+    command: ["python", "-m", "claimshield.pipeline.worker"]
+    restart: unless-stopped
+    volumes:
+      - ./data/sample-claim:/catalog:ro
+      - arbitration-ipc:/ipc:ro
+    environment:
+      <<: *backend-environment
+      ARBITER_SOCKET: /ipc/arbiter.sock
+    depends_on:
+      api:
+        condition: service_healthy
+      arbiter:
+        condition: service_healthy
+
 volumes:
   claimshield-data:
+  arbitration-ipc:
