@@ -1,6 +1,6 @@
 """Damage detector wrapper (YOLO fine-tuned on VehiDE). Optional: ``pip install -e ".[vision]"``.
 
-Weights are looked up in ``$VERICLAIM_YOLO_WEIGHTS`` then ``models/vehide-yolo26s.pt``. If neither exists, or
+Weights are looked up in ``$VERICLAIM_YOLO_WEIGHTS`` then ``models/vehide_yolo26s.pt``. If neither exists, or
 Ultralytics is not installed, ``load_detector()`` returns None and photos are recorded as unanalysed.
 """
 
@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-DEFAULT_WEIGHTS = Path(__file__).resolve().parents[2] / "models" / "vehide-yolo26s.pt"
+DEFAULT_WEIGHTS = Path(__file__).resolve().parents[2] / "models" / "vehide_yolo26s.pt"
 CONF_THRESHOLD = 0.25
 MAJOR_CLASSES = {"broken glass", "missing part", "missing part other", "puncture"}
 
