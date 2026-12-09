@@ -1,10 +1,56 @@
 """Pydantic models for validating VeriClaim EvidenceStore output."""
 
+from datetime import date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
+# ----- Claim File Schema -----
+class ClaimAttachment(BaseModel):
+    """A file attached to an automobile claim."""
+
+    model_config = ConfigDict(extra="allow")
+
+    type: Literal["form", "image", "pdf", "audio"]
+    path: str = Field(min_length=1)
+
+
+class Incident(BaseModel):
+    """The claimant's description of the reported incident."""
+
+    model_config = ConfigDict(extra="allow")
+
+    date: date
+    location: str
+    description: str
+    estimated_amount_eur: float = Field(ge=0)
+
+
+class Policy(BaseModel):
+    """Policy details included with the claim."""
+
+    model_config = ConfigDict(extra="allow")
+
+    policy_id: str
+    coverage: str
+    deductible_eur: float = Field(ge=0)
+
+
+class Claim(BaseModel):
+    """Validated structure of the incoming automobile claim manifest."""
+
+    model_config = ConfigDict(extra="allow")
+
+    claim_id: str
+    domain: Literal["auto"]
+    declared_at: datetime
+    incident: Incident
+    policy: Policy
+    attachments: list[ClaimAttachment]
+
+
+# ----- Evidence File Schema -----
 class Evidence(BaseModel):
     """A claim or finding extracted from one source."""
 
