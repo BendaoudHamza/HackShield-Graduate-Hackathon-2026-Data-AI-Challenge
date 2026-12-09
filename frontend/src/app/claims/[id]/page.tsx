@@ -6,6 +6,7 @@ import { ConsistencyPanel } from "@/components/evidence/consistency-panel";
 import { DecisionSummary } from "@/components/decision/decision-summary";
 import { ReviewForm, type CitationOption } from "@/components/decision/review-form";
 import { VersionHistory } from "@/components/decision/version-history";
+import { ProcessingTimeline } from "@/components/timeline/processing-timeline";
 import { EvidenceGraph } from "@/components/investigation/evidence-graph";
 import { RiskAssessment } from "@/components/investigation/risk-assessment";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,7 @@ import {
   getFraudAssessment,
   getHistory,
   getInvestigationGraph,
+  getRecordedEvents,
   getReview,
   getVersionEvidence,
 } from "@/lib/api";
@@ -31,7 +33,7 @@ const REASONS = {
   forbidden: "Access denied: the frontend server's investigator credential does not cover this claim.",
 } as const;
 
-const TABS = ["evidence", "decision", "graph"] as const;
+const TABS = ["timeline", "evidence", "decision", "graph"] as const;
 
 export default async function ClaimPage({
   params,
@@ -43,12 +45,13 @@ export default async function ClaimPage({
   const { id } = await params;
   const { tab } = await searchParams;
   const claimId = decodeURIComponent(id);
-  const [result, fraud, graph, review, history] = await Promise.all([
+  const [result, fraud, graph, review, history, recorded] = await Promise.all([
     getEvidenceStore(claimId),
     getFraudAssessment(claimId),
     getInvestigationGraph(claimId),
     getReview(claimId),
     getHistory(claimId),
+    getRecordedEvents(claimId),
   ]);
   // Citations must come from the packet the current decision version was made from.
   const packet = review.ok ? await getVersionEvidence(claimId, review.data.version) : null;
@@ -59,7 +62,9 @@ export default async function ClaimPage({
     </Link>
   );
 
-  if (!result.ok && !review.ok) {
+  // A claim still being processed has no evidence yet: show its timeline instead of an error.
+  const processing = !result.ok && result.reason === "pending";
+  if (!result.ok && !review.ok && !processing) {
     return (
       <div className="space-y-4">
         {back}
@@ -80,7 +85,10 @@ export default async function ClaimPage({
         source: byId.get(id)?.source_type ?? null,
       }))
     : [];
-  const initialTab = TABS.find((t) => t === tab) ?? (store ? "evidence" : "decision");
+  const live = dataMode() === "live";
+  const hasTimeline = live || recorded !== null;
+  const requested = TABS.find((t) => t === tab && (t !== "timeline" || hasTimeline));
+  const initialTab = requested ?? (store ? "evidence" : review.ok ? "decision" : "timeline");
 
   return (
     <div className="space-y-6">
@@ -93,10 +101,17 @@ export default async function ClaimPage({
 
       <Tabs defaultValue={initialTab} className="space-y-4">
         <TabsList>
+          {hasTimeline && <TabsTrigger value="timeline">Processing</TabsTrigger>}
           <TabsTrigger value="evidence">Evidence</TabsTrigger>
           <TabsTrigger value="decision">Decision &amp; review</TabsTrigger>
           <TabsTrigger value="graph">Investigation graph</TabsTrigger>
         </TabsList>
+
+        {hasTimeline && (
+          <TabsContent value="timeline">
+            <ProcessingTimeline claimId={claimId} recorded={recorded} />
+          </TabsContent>
+        )}
 
         <TabsContent value="evidence">
           {!result.ok || !store ? (
@@ -150,7 +165,7 @@ export default async function ClaimPage({
                   version={review.data.version}
                   options={citationOptions}
                   preselected={review.data.automated_recommendation.citations}
-                  readOnly={dataMode() === "mock"}
+                  readOnly={!live}
                 />
                 {history.ok && <VersionHistory versions={history.data} />}
               </aside>

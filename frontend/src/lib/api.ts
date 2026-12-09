@@ -12,6 +12,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { dispositionOf, type ReviewInput } from "./review";
+import type { ProcessingEvent } from "./timeline";
 import type {
   Analytics,
   ClaimSummary,
@@ -274,4 +275,36 @@ export async function uploadAttachments(claimId: string, files: File[]): Promise
 export async function startProcessing(claimId: string): Promise<Sent<{ job_id: string; status: string }>> {
   if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
   return send<{ job_id: string; status: string }>(claimPath(claimId, "process"), "", false);
+}
+
+// ---- Processing timeline (GET /claims/{id}/events, Server-Sent Events) ----
+
+export type EventStream =
+  | { ok: true; body: ReadableStream<Uint8Array> }
+  | { ok: false; status: number; reason: string };
+
+export async function openEventStream(claimId: string, lastEventId: number, signal: AbortSignal): Promise<EventStream> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, status: 400, reason: "invalid" };
+  if (!BACKEND_URL) return { ok: false, status: 404, reason: "read_only" };
+  try {
+    const res = await fetch(`${BACKEND_URL}${claimPath(claimId, "events")}`, {
+      cache: "no-store",
+      signal,
+      headers: headers({ Accept: "text/event-stream", "Last-Event-ID": String(lastEventId) }),
+    });
+    if (res.ok && res.body) return { ok: true, body: res.body };
+    if (res.status === 401 || res.status === 403) return { ok: false, status: 403, reason: "forbidden" };
+    const detail = (await res.json().catch(() => ({})))?.detail;
+    return { ok: false, status: res.status === 404 ? 404 : 502, reason: typeof detail === "string" ? detail : "unavailable" };
+  } catch {
+    return { ok: false, status: 502, reason: "unavailable" };
+  }
+}
+
+// Mock mode: the recorded Phase 4 timeline, when the claim has one.
+export async function getRecordedEvents(claimId: string): Promise<ProcessingEvent[] | null> {
+  if (BACKEND_URL) return null;
+  const file = MOCK_CLAIMS[claimId]?.decision;
+  if (!file) return null;
+  return (await readMock<{ events: ProcessingEvent[] }>(file)).events;
 }

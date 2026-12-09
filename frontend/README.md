@@ -30,7 +30,8 @@ The header badge shows the active mode. Mock mode reads the shared fixtures in p
 - `/`: review queue (high priority first), claim list (fixtures in mock mode, `GET /api/v1/claims` in live mode) and an open-by-ID form.
 - `/intake`: new-claim portal (live mode). The declaration (policy number, incident date and type, description in its original language, optional location, amount and claim ID) becomes a `claim.json` in the layout the form agent reads. Photos, a repair estimate and recordings are attached, and a voice declaration can be recorded in the browser (WebM, Ogg or MP4, up to 2 minutes). A server action creates the claim, uploads every file in one request and starts processing, then opens the claim. Limits mirror the backend (8 MB per file, 32 MB per request, accepted types), which validates everything again. An existing claim ID is refused so files never join someone else's claim. If a later step fails, the message names the claim that was created.
 - `/analytics`: operations dashboard from `GET /api/v1/analytics`, optionally scoped with `?claim_id=`. Headline tiles (processed claims, runs and failures, average and p95 processing time, open reviews), bars for automated decisions, routing, risk bands and daily first completions, a table of extraction receipts per modality, and a table of every Gemini attempt by agent or route with retries, failures, open circuits, reported tokens and estimated cost. A null or fully unpriced cost reads "Unknown", never $0. The backend's `X-Trace-ID` is shown so a failure can be reported. Mock mode shows the recorded fixture and has no per-claim view.
-- `/claims/[id]`: investigator workspace with three tabs (`?tab=decision` or `?tab=graph` opens one directly).
+- `/claims/[id]`: investigator workspace with four tabs (`?tab=timeline`, `?tab=decision` or `?tab=graph` opens one directly).
+  - **Processing:** live timeline of the processing job. The browser reads `/api/claims/{id}/events`, a same-origin route handler that streams the backend's Server-Sent Events with the server-side credential. Stages are shown with their duration, every extraction receipt with its file, modality, status, attempts and errors, and the progress bar follows the worker. The client parses the stream itself (named events, CRLF, chunk boundaries), reconnects with `Last-Event-ID` after a drop, shows only the latest run after a retry or new evidence, and refreshes the other tabs when a run ends while the page is open. A claim whose evidence is still pending opens on this tab instead of an error. Mock mode shows the recorded Phase 4 run of CLM-SYN-001.
   - **Evidence:** evidence is grouped by modality. Each item shows its confidence, normalized field and value, source file and locator (field, line or page), and the extraction method. When the agent supplies `source_text`, the original line is shown with the extracted part highlighted. Damage detections show their box inside the photo frame. Transcripts are shown in their original script (`dir="auto"` for Arabic).
   - **Risk panel:** renders `GET /fraud` as docs/PHASE3.md asks. A null score reads "Unassessed", a partial status is shown, and each indicator shows its severity, contribution, recommended action, cited evidence and earlier claims. It is labelled "not proof of fraud". Without an assessment, the snapshot's own `fraud` field is not shown, because it can hold a placeholder score.
   - **Decision & review:** the effective disposition and who set it, then the automated recommendation unchanged beside it: decision, route, confidence, completeness, financials, applicable clauses, missing documents, recommended actions, risk indicators and every cited evidence item with its text. The reviewer form submits approve, decline, request evidence or escalate with a justification and citations taken from the evidence packet of the displayed version, plus the documents to request. It sends the displayed version; on a 409 the page reloads to show the intervening action. Backend rejections (for example a decline without a policy clause) are shown in plain language and the reviewer's input is kept. Mock mode is read-only. The append-only version history is listed below the form.
@@ -45,6 +46,8 @@ src/lib/graph.ts          Graph to React Flow mapping and selection (unit-tested
 src/lib/review.ts         Review input checks, disposition and messages (unit-tested)
 src/lib/analytics.ts      Analytics bars, usage rows and number formatting (unit-tested)
 src/lib/intake.ts         Intake field and file checks, claim form layout (unit-tested)
+src/lib/timeline.ts       SSE parser, event merge and timeline summary (unit-tested)
+src/app/api/claims/[id]/events/route.ts  Same-origin SSE proxy that adds the credential
 src/app/intake/actions.ts Server action: create claim, upload files, start processing
 src/lib/api.ts            Server-only data access, mock or live
 src/app/claims/[id]/actions.ts  Server action that submits a review
@@ -53,6 +56,7 @@ src/components/investigation/  Risk assessment panel, evidence graph
 src/components/decision/  Decision summary, reviewer form, version history
 src/components/analytics/ Stat tile and single-series bar list
 src/components/intake/    Intake form and browser voice recorder
+src/components/timeline/  Processing timeline
 src/components/ui/        shadcn/ui primitives
 ```
 

@@ -246,3 +246,16 @@ Verification:
 
 - 50 frontend unit tests (9 new), TypeScript, ESLint and the production build pass.
 - Headless Chrome against a disposable Phase 6 stack (Gemini disabled, test-only grant, removed afterwards), with Chrome's fake microphone: an unsupported file disabled submission; a French declaration with `repair-estimate.txt`, a JPEG photo and a 3-second recording created CLM-UI-INTAKE-1 and redirected to it; the backend stored 4 attachments and produced form, PDF, image and contract evidence with the French description unchanged. With Gemini disabled the recording produced no transcript and the photo no damage detection, so the recommendation correctly asked for `vehicle_damage`. Reusing CLM-SYN-001 was refused with "already exists".
+
+## Step 14: Live processing timeline (Developer B)
+
+Goal: show a claim being processed, stage by stage and agent by agent, from the Phase 4 Server-Sent Events stream.
+
+1. **Proxy.** The browser must not hold the investigator credential, so `frontend/src/app/api/claims/[id]/events/route.ts` opens `GET /api/v1/claims/{id}/events` from the Next.js server (with `Last-Event-ID`) and streams the body through unchanged. The upstream request is aborted when the browser disconnects. Invalid IDs return 400; a claim without a job returns the backend's `job_missing`.
+2. **Client.** The backend names each event after its stage, which `EventSource.onmessage` ignores, and `EventSource` reconnects by itself after the server closes a finished stream. The timeline therefore reads the stream with `fetch` and a small parser (`frontend/src/lib/timeline.ts`) that handles chunk boundaries, CRLF and heartbeats, merges resent events by ID, and reconnects with the last ID after a drop.
+3. **View.** New "Processing" tab: progress bar, the ten stages with durations and details (attachment count, retrieval mode, retry or new evidence), and one receipt per attachment with status, attempts and errors. Partial and skipped receipts use finished-state icons, not a spinner. When a run ends while the page is open, the page refreshes so the evidence and decision tabs fill in. A claim whose evidence is still pending now opens on this tab instead of an error. Intake redirects here.
+
+Verification:
+
+- 58 frontend unit tests (8 new: parser, merge, running, failed, reprocessed and waiting states), TypeScript, ESLint and the production build pass.
+- Against the disposable Phase 6 stack: the proxy streamed CLM-SYN-001's events, returned 404 `job_missing` for an unknown claim and 400 for `..%2Fx`. In headless Chrome a claim submitted from `/intake` landed on the Processing tab, the progress bar moved through 0, 10, 21, 33, 45 and 100 %, all stages ended done, the three receipts appeared (the photo as `partial` with `model_unavailable`, Gemini being disabled), and the page refreshed itself to show the evidence. Mock mode renders the recorded run; claims without a recording have no Processing tab.
