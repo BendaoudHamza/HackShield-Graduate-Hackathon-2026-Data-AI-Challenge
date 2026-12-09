@@ -1,0 +1,399 @@
+{
+  "claim_id": "benchmark-development-second-request",
+  "nodes": [
+    {
+      "id": "claim-4c7ca16ea9f9a629e3d4cbcf",
+      "type": "default",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "kind": "claim",
+        "label": "benchmark-development-second-request",
+        "claim_id": "benchmark-development-second-request"
+      }
+    },
+    {
+      "id": "evidence-a7021253ffaf16af528d89b9",
+      "type": "default",
+      "position": {
+        "x": 280,
+        "y": 0
+      },
+      "data": {
+        "kind": "evidence",
+        "label": "vehicle_registration: DEV C42",
+        "claim_id": "benchmark-development-second-request",
+        "source_ref": "form-0.mock",
+        "evidence_id": "ev-example-0"
+      }
+    },
+    {
+      "id": "document-3357314c53e7a4de00d6b816",
+      "type": "default",
+      "position": {
+        "x": 560,
+        "y": 0
+      },
+      "data": {
+        "kind": "document",
+        "label": "form-0.mock",
+        "modality": "form"
+      }
+    },
+    {
+      "id": "evidence-24604c41aae1e466d7a78e12",
+      "type": "default",
+      "position": {
+        "x": 280,
+        "y": 100
+      },
+      "data": {
+        "kind": "evidence",
+        "label": "incident_date: 2026-04-20",
+        "claim_id": "benchmark-development-second-request",
+        "source_ref": "form-1.mock",
+        "evidence_id": "ev-example-1"
+      }
+    },
+    {
+      "id": "document-d8d2f44d01ae111300495a25",
+      "type": "default",
+      "position": {
+        "x": 560,
+        "y": 100
+      },
+      "data": {
+        "kind": "document",
+        "label": "form-1.mock",
+        "modality": "form"
+      }
+    },
+    {
+      "id": "evidence-9ad8c9c60ee388f53b08ab0e",
+      "type": "default",
+      "position": {
+        "x": 280,
+        "y": 200
+      },
+      "data": {
+        "kind": "evidence",
+        "label": "repair_amount_eur: 2400",
+        "claim_id": "benchmark-development-second-request",
+        "source_ref": "pdf-2.mock",
+        "evidence_id": "ev-example-2"
+      }
+    },
+    {
+      "id": "document-13ccd52782a123f543f1b19f",
+      "type": "default",
+      "position": {
+        "x": 560,
+        "y": 200
+      },
+      "data": {
+        "kind": "document",
+        "label": "pdf-2.mock",
+        "modality": "pdf"
+      }
+    },
+    {
+      "id": "vehicle_identifier-da3919f8d82bb40127a6855f",
+      "type": "default",
+      "position": {
+        "x": 840,
+        "y": 0
+      },
+      "data": {
+        "kind": "vehicle_identifier",
+        "label": "vehicle_registration …VC42"
+      }
+    },
+    {
+      "id": "historical_claim-2f0c64c3d24d51524cda8c8c",
+      "type": "default",
+      "position": {
+        "x": 1400,
+        "y": 0
+      },
+      "data": {
+        "kind": "historical_claim",
+        "label": "benchmark-development-second-request-prior-0",
+        "claim_id": "benchmark-development-second-request-prior-0"
+      }
+    },
+    {
+      "id": "evidence-18e1bb154953c3e5596b0c5b",
+      "type": "default",
+      "position": {
+        "x": 280,
+        "y": 300
+      },
+      "data": {
+        "kind": "evidence",
+        "label": "repair_amount_eur: 2400",
+        "claim_id": "benchmark-development-second-request-prior-0",
+        "source_ref": "pdf-2.mock",
+        "evidence_id": "ev-example-2"
+      }
+    },
+    {
+      "id": "evidence-143be8af0b538dba905e29f7",
+      "type": "default",
+      "position": {
+        "x": 280,
+        "y": 400
+      },
+      "data": {
+        "kind": "evidence",
+        "label": "vehicle_registration: DEV-C42",
+        "claim_id": "benchmark-development-second-request-prior-0",
+        "source_ref": "form-0.mock",
+        "evidence_id": "ev-example-0"
+      }
+    },
+    {
+      "id": "evidence-d8375728e0d4bb683dda0376",
+      "type": "default",
+      "position": {
+        "x": 280,
+        "y": 500
+      },
+      "data": {
+        "kind": "evidence",
+        "label": "incident_date: 2026-04-20",
+        "claim_id": "benchmark-development-second-request-prior-0",
+        "source_ref": "form-1.mock",
+        "evidence_id": "ev-example-1"
+      }
+    },
+    {
+      "id": "fraud_indicator-e3612149bc308b7a17b0264a",
+      "type": "default",
+      "position": {
+        "x": 1120,
+        "y": 0
+      },
+      "data": {
+        "kind": "fraud_indicator",
+        "label": "potential_duplicate",
+        "signal_id": "sig-3016f511f1eb9d3f5e1a",
+        "description": "Another claim cites the same vehicle, incident date and estimate contents. Check whether this is a resubmission.",
+        "recommended_action": "Verify whether the claims concern one loss and check payment records."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e89d373897a298bd1237ccbe",
+      "source": "claim-4c7ca16ea9f9a629e3d4cbcf",
+      "target": "evidence-a7021253ffaf16af528d89b9",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "Observation belongs to this published claim snapshot."
+      }
+    },
+    {
+      "id": "f09bfe9b0bc73a7675758aca",
+      "source": "evidence-a7021253ffaf16af528d89b9",
+      "target": "document-3357314c53e7a4de00d6b816",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "form-0.mock"
+      }
+    },
+    {
+      "id": "a0c9dbd1ae1f099b35860caa",
+      "source": "claim-4c7ca16ea9f9a629e3d4cbcf",
+      "target": "evidence-24604c41aae1e466d7a78e12",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "Observation belongs to this published claim snapshot."
+      }
+    },
+    {
+      "id": "3a5c34d7532c92887c39c04c",
+      "source": "evidence-24604c41aae1e466d7a78e12",
+      "target": "document-d8d2f44d01ae111300495a25",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "form-1.mock"
+      }
+    },
+    {
+      "id": "4fea3e459ab6e25ce5a8b4de",
+      "source": "claim-4c7ca16ea9f9a629e3d4cbcf",
+      "target": "evidence-9ad8c9c60ee388f53b08ab0e",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "Observation belongs to this published claim snapshot."
+      }
+    },
+    {
+      "id": "5e9a6df4d9a7d8f7cd264c68",
+      "source": "evidence-9ad8c9c60ee388f53b08ab0e",
+      "target": "document-13ccd52782a123f543f1b19f",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "pdf-2.mock"
+      }
+    },
+    {
+      "id": "310d23fdf2480fc3a70928d0",
+      "source": "evidence-a7021253ffaf16af528d89b9",
+      "target": "vehicle_identifier-da3919f8d82bb40127a6855f",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "Normalized identifier in the source observation."
+      }
+    },
+    {
+      "id": "ac9f708fe89b66cfb369fc70",
+      "source": "historical_claim-2f0c64c3d24d51524cda8c8c",
+      "target": "evidence-18e1bb154953c3e5596b0c5b",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "Observation belongs to the linked historical claim."
+      }
+    },
+    {
+      "id": "de7091b48198c260e46fa961",
+      "source": "evidence-9ad8c9c60ee388f53b08ab0e",
+      "target": "evidence-18e1bb154953c3e5596b0c5b",
+      "label": "matches",
+      "data": {
+        "kind": "matches",
+        "basis": "Matching normalized estimate_hash."
+      }
+    },
+    {
+      "id": "0e6278c9f792e4263579e854",
+      "source": "historical_claim-2f0c64c3d24d51524cda8c8c",
+      "target": "evidence-143be8af0b538dba905e29f7",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "Observation belongs to the linked historical claim."
+      }
+    },
+    {
+      "id": "6bc4fd159662201b45077f33",
+      "source": "evidence-a7021253ffaf16af528d89b9",
+      "target": "evidence-143be8af0b538dba905e29f7",
+      "label": "matches",
+      "data": {
+        "kind": "matches",
+        "basis": "Matching normalized vehicle_registration."
+      }
+    },
+    {
+      "id": "3c66d8af558b96d348b16417",
+      "source": "historical_claim-2f0c64c3d24d51524cda8c8c",
+      "target": "evidence-d8375728e0d4bb683dda0376",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "Observation belongs to the linked historical claim."
+      }
+    },
+    {
+      "id": "c6608d34586a536213aaa34b",
+      "source": "evidence-24604c41aae1e466d7a78e12",
+      "target": "evidence-d8375728e0d4bb683dda0376",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "Incident dates used to compare the two losses."
+      }
+    },
+    {
+      "id": "781669be834a876bd98683ca",
+      "source": "fraud_indicator-e3612149bc308b7a17b0264a",
+      "target": "claim-4c7ca16ea9f9a629e3d4cbcf",
+      "label": "references",
+      "data": {
+        "kind": "references",
+        "basis": "Review indicator for this claim."
+      }
+    },
+    {
+      "id": "5c43c6631cfebfc61b473a3b",
+      "source": "evidence-a7021253ffaf16af528d89b9",
+      "target": "fraud_indicator-e3612149bc308b7a17b0264a",
+      "label": "supports",
+      "data": {
+        "kind": "supports",
+        "basis": "Another claim cites the same vehicle, incident date and estimate contents. Check whether this is a resubmission."
+      }
+    },
+    {
+      "id": "0c2abb32f475f61e661e86f4",
+      "source": "evidence-24604c41aae1e466d7a78e12",
+      "target": "fraud_indicator-e3612149bc308b7a17b0264a",
+      "label": "supports",
+      "data": {
+        "kind": "supports",
+        "basis": "Another claim cites the same vehicle, incident date and estimate contents. Check whether this is a resubmission."
+      }
+    },
+    {
+      "id": "85e0b5e8d4474149747f6c5f",
+      "source": "evidence-9ad8c9c60ee388f53b08ab0e",
+      "target": "fraud_indicator-e3612149bc308b7a17b0264a",
+      "label": "supports",
+      "data": {
+        "kind": "supports",
+        "basis": "Another claim cites the same vehicle, incident date and estimate contents. Check whether this is a resubmission."
+      }
+    },
+    {
+      "id": "5e5f31ced37a0605dd65fa90",
+      "source": "evidence-143be8af0b538dba905e29f7",
+      "target": "fraud_indicator-e3612149bc308b7a17b0264a",
+      "label": "supports",
+      "data": {
+        "kind": "supports",
+        "basis": "Another claim cites the same vehicle, incident date and estimate contents. Check whether this is a resubmission."
+      }
+    },
+    {
+      "id": "81b3f880ae78a0f13f0a0a18",
+      "source": "claim-4c7ca16ea9f9a629e3d4cbcf",
+      "target": "historical_claim-2f0c64c3d24d51524cda8c8c",
+      "label": "potential_duplicate",
+      "data": {
+        "kind": "potential_duplicate",
+        "basis": "Another claim cites the same vehicle, incident date and estimate contents. Check whether this is a resubmission."
+      }
+    },
+    {
+      "id": "b07d9e946053bb75ef6a6af9",
+      "source": "evidence-d8375728e0d4bb683dda0376",
+      "target": "fraud_indicator-e3612149bc308b7a17b0264a",
+      "label": "supports",
+      "data": {
+        "kind": "supports",
+        "basis": "Another claim cites the same vehicle, incident date and estimate contents. Check whether this is a resubmission."
+      }
+    },
+    {
+      "id": "176a687e2ef2dc035e6b45b4",
+      "source": "evidence-18e1bb154953c3e5596b0c5b",
+      "target": "fraud_indicator-e3612149bc308b7a17b0264a",
+      "label": "supports",
+      "data": {
+        "kind": "supports",
+        "basis": "Another claim cites the same vehicle, incident date and estimate contents. Check whether this is a resubmission."
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "claim_id": "benchmark-development-second-request",
+  "score": 0.75,
+  "band": "high",
+  "assessment_status": "assessed",
+  "signals": [
+    "sig-3016f511f1eb9d3f5e1a"
+  ],
+  "signal_details": [
+    {
+      "signal_id": "sig-3016f511f1eb9d3f5e1a",
+      "type": "potential_duplicate",
+      "severity": "high",
+      "score_contribution": 0.75,
+      "description": "Another claim cites the same vehicle, incident date and estimate contents. Check whether this is a resubmission.",
+      "evidence_ids": [
+        "ev-example-0",
+        "ev-example-1",
+        "ev-example-2"
+      ],
+      "group": "history",
+      "recommended_action": "Verify whether the claims concern one loss and check payment records.",
+      "historical_evidence": [
+        {
+          "claim_id": "benchmark-development-second-request-prior-0",
+          "evidence_id": "ev-example-0"
+        },
+        {
+          "claim_id": "benchmark-development-second-request-prior-0",
+          "evidence_id": "ev-example-1"
+        },
+        {
+          "claim_id": "benchmark-development-second-request-prior-0",
+          "evidence_id": "ev-example-2"
+        }
+      ]
+    }
+  ],
+  "rule_version": "risk-1.0",
+  "config_digest": "7cc0e3952d6d14dfb2be7508556d47104677810d50404ff2fc439397b94e9b33",
+  "thresholds": {
+    "high": 0.7,
+    "elevated": 0.35
+  },
+  "comparison_counts": {
+    "semantic": 0,
+    "structured": 0,
+    "historical_keys": 2
+  },
+  "semantic_status": "not_needed",
+  "historical_similarity_status": "not_available",
+  "embedding_calls": 0,
+  "generation_calls": 0,
+  "duration_ms": 7.999393999853055
+}

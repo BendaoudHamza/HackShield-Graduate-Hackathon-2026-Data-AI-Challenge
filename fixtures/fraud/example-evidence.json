@@ -1,0 +1,51 @@
+{
+  "claim_id": "benchmark-development-second-request",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-example-0",
+      "source_type": "form",
+      "source_ref": "form-0.mock",
+      "claim": "vehicle_registration: DEV C42",
+      "confidence": 1,
+      "attributes": {
+        "field": "vehicle_registration",
+        "value": "DEV C42",
+        "extraction_method": "synthetic_fixture"
+      }
+    },
+    {
+      "evidence_id": "ev-example-1",
+      "source_type": "form",
+      "source_ref": "form-1.mock",
+      "claim": "incident_date: 2026-04-20",
+      "confidence": 1,
+      "attributes": {
+        "field": "incident_date",
+        "value": "2026-04-20",
+        "extraction_method": "synthetic_fixture"
+      }
+    },
+    {
+      "evidence_id": "ev-example-2",
+      "source_type": "pdf",
+      "source_ref": "pdf-2.mock",
+      "claim": "repair_amount_eur: 2400",
+      "confidence": 1,
+      "attributes": {
+        "field": "repair_amount_eur",
+        "value": 2400,
+        "extraction_method": "synthetic_fixture",
+        "document_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ],
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  },
+  "fraud": {
+    "score": 0,
+    "signals": []
+  }
+}
