@@ -11,7 +11,7 @@ from typing import Annotated
 from urllib.parse import quote
 from uuid import uuid4
 
-from fastapi import Depends, File, Form, HTTPException, Response, UploadFile
+from fastapi import Depends, File, Form, Header, HTTPException, Request, Response, UploadFile
 from pydantic import Field
 from sqlalchemy import delete, select
 
@@ -29,6 +29,8 @@ from .auth import (
     require,
     router,
 )
+from .. import intake
+from ..pipeline import api as pipeline
 from ..db import (
     Attachment,
     Claim,
@@ -526,6 +528,60 @@ def staff_version_evidence(cid: str, version: int, user: User, db: Database):
     }
 
 
+@router.post("/staff/claims", status_code=201)
+def staff_create_claim(body: intake.ClaimInput, response: Response, user: User, db: Database):
+    require(user, "admin")
+    return intake.create_claim(body, response, db)
+
+
+@router.post("/staff/claims/{cid}/attachments", status_code=201)
+def staff_upload(cid: str, files: Annotated[list[UploadFile], File()], user: User, db: Database):
+    require(user, "admin")
+    return intake.upload(cid, files, db)
+
+
+@router.post("/staff/claims/{cid}/process", status_code=202)
+def staff_process(cid: str, response: Response, user: User, db: Database):
+    require(user, "admin")
+    return pipeline.process(cid, db, response)
+
+
+@router.get("/staff/claims/{cid}/events")
+def staff_events(cid: str, request: Request, user: User, db: Database, last_event_id: Annotated[int, Header(ge=0)] = 0):
+    require(user, "admin", "investigator")
+    case(user, db, cid)
+    return pipeline.timeline(cid, request, db, last_event_id)
+
+
+@router.post("/staff/claims/{cid}/chat")
+def staff_chat(cid: str, body: Question, user: User, db: Database):
+    return chat(cid, body, user, db)
+
+
+@router.post("/staff/claims/{cid}/counterfactuals")
+def staff_simulate(cid: str, body: investigation.Correction, user: User, db: Database):
+    require(user, "admin", "investigator")
+    case(user, db, cid)
+    result = investigation.counterfactuals(cid, body, db, grant(user, [cid]))
+    store = result["hypothetical_evidence"]
+    result["hypothetical_evidence"] = store.model_copy(update={"evidences": list(visible_evidence(store, user))})
+    return result
+
+
+@router.post("/staff/claims/{cid}/reprocess", status_code=202)
+def staff_reprocess(cid: str, expected_version: Annotated[int, Form(ge=1)], files: Annotated[list[UploadFile], File()], user: User, db: Database):
+    require(user, "admin", "investigator")
+    case(user, db, cid)
+    return investigation.reprocess(cid, expected_version, files, db, grant(user, [cid]))
+
+
+@router.get("/staff/claims/{cid}/letter")
+def staff_letter(cid: str, user: User, db: Database, language: Language = "en", version: int | None = None):
+    require(user, "admin", "investigator")
+    case(user, db, cid)
+    return investigation.customer_letter(cid, db, grant(user, [cid]), language, version)
+
+
 @router.get("/staff/claims/{cid}/{resource}")
 def staff_resource(cid: str, resource: str, user: User, db: Database):
     from ..intake import claim_evidence
@@ -533,6 +589,10 @@ def staff_resource(cid: str, resource: str, user: User, db: Database):
     require(user, "investigator", "admin")
     case(user, db, cid)
     access = grant(user, [cid])
+    if resource == "chat":
+        return investigation.conversation(cid, db, access)
+    if resource == "audit":
+        return investigation.trail(cid, db, access)
     if resource == "history":
         return investigation.history(cid, db, access)
     if resource == "review":

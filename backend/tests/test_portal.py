@@ -75,11 +75,16 @@ def test_browser_roles_and_claim_lifecycle(stack):
     assert worker.run_one(bind)
     detail = staff.get(base).raise_for_status().json()
     assert detail["evidence"] and detail["decision"] and detail["graph"]
+    assert staff.post(root + "/staff/claims", json={}).status_code == 403
     advanced = root + "/staff/claims/" + cid
     for resource in (
         "evidence",
         "history",
         "history/1/evidence",
+        "letter",
+        "events",
+        "audit",
+        "chat",
         "fraud",
         "review",
         "graph",

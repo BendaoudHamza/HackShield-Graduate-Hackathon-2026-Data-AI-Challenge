@@ -6,9 +6,17 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { dispositionOf, type ReviewInput } from "./review";
+import type { ScenarioBody } from "./simulator";
+import type { ProcessingEvent } from "./timeline";
 import type {
   Analytics,
+  AuditEvent,
+  ChatLanguage,
+  ChatResponse,
+  ChatTurn,
   ClaimSummary,
+  CounterfactualResult,
+  CustomerLetter,
   Decision,
   DecisionVersion,
   EvidenceStore,
@@ -220,4 +228,154 @@ export async function getAnalytics(claimId?: string): Promise<AnalyticsResult> {
   } catch {
     return { ok: false, reason: "unavailable", traceId: null };
   }
+}
+
+// ---- Intake (POST /claims, /claims/{id}/attachments, /claims/{id}/process) ----
+// These legacy intake routes require a global reviewer grant (docs/PHASE6.md).
+
+export type Sent<T> = { ok: true; status: number; data: T } | { ok: false; reason: string };
+
+async function send<T>(urlPath: string, body: BodyInit, json: boolean): Promise<Sent<T>> {
+  if (!BACKEND_URL) return { ok: false, reason: "read_only" };
+  try {
+    const res = await fetch(`${BACKEND_URL}${urlPath}`, {
+      method: "POST",
+      cache: "no-store",
+      headers: await headers(json ? { "Content-Type": "application/json" } : undefined),
+      body,
+    });
+    if (res.ok) return { ok: true, status: res.status, data: (await res.json()) as T };
+    if (res.status === 401 || res.status === 403) return { ok: false, reason: "forbidden" };
+    const detail = (await res.json().catch(() => ({})))?.detail;
+    if (typeof detail === "string") return { ok: false, reason: detail };
+    return { ok: false, reason: res.status === 422 ? "schema_invalid" : res.status >= 500 ? "unavailable" : `http_${res.status}` };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
+}
+
+// A 200 means the ID already existed. The portal never adds files to an existing claim.
+export async function createClaim(claimId: string | null): Promise<Sent<{ claim_id: string }>> {
+  if (claimId !== null && !CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  const res = await send<{ claim_id: string }>("/portal-api/staff/claims", JSON.stringify(claimId ? { claim_id: claimId } : {}), true);
+  if (res.ok && res.status === 200) return { ok: false, reason: "claim_exists" };
+  return res;
+}
+
+export interface UploadedAttachment {
+  asset_id: string;
+  filename: string;
+  source_type: string;
+  content_type: string;
+  size_bytes: number;
+}
+
+export async function uploadAttachments(claimId: string, files: File[]): Promise<Sent<UploadedAttachment[]>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  const form = new FormData();
+  for (const file of files) form.append("files", file, file.name);
+  return send<UploadedAttachment[]>(claimPath(claimId, "attachments"), form, false);
+}
+
+export async function startProcessing(claimId: string): Promise<Sent<{ job_id: string; status: string }>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  return send<{ job_id: string; status: string }>(claimPath(claimId, "process"), "", false);
+}
+
+// ---- Processing timeline (GET /claims/{id}/events, Server-Sent Events) ----
+
+export type EventStream =
+  | { ok: true; body: ReadableStream<Uint8Array> }
+  | { ok: false; status: number; reason: string };
+
+export async function openEventStream(claimId: string, lastEventId: number, signal: AbortSignal): Promise<EventStream> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, status: 400, reason: "invalid" };
+  if (!BACKEND_URL) return { ok: false, status: 404, reason: "read_only" };
+  try {
+    const res = await fetch(`${BACKEND_URL}${claimPath(claimId, "events")}`, {
+      cache: "no-store",
+      signal,
+      headers: await headers({ Accept: "text/event-stream", "Last-Event-ID": String(lastEventId) }),
+    });
+    if (res.ok && res.body) return { ok: true, body: res.body };
+    if (res.status === 401 || res.status === 403) return { ok: false, status: 403, reason: "forbidden" };
+    const detail = (await res.json().catch(() => ({})))?.detail;
+    return { ok: false, status: res.status === 404 ? 404 : 502, reason: typeof detail === "string" ? detail : "unavailable" };
+  } catch {
+    return { ok: false, status: 502, reason: "unavailable" };
+  }
+}
+
+// Mock mode: the recorded Phase 4 timeline, when the claim has one.
+export async function getRecordedEvents(claimId: string): Promise<ProcessingEvent[] | null> {
+  if (BACKEND_URL) return null;
+  const file = MOCK_CLAIMS[claimId]?.decision;
+  if (!file) return null;
+  return (await readMock<{ events: ProcessingEvent[] }>(file)).events;
+}
+
+// ---- Investigator chat (POST/GET /claims/{id}/chat) ----
+
+export async function getChat(claimId: string): Promise<Fetched<ChatTurn[]>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  if (BACKEND_URL) return fetchJson<ChatTurn[]>(claimPath(claimId, "chat"));
+  // Mock mode: the recorded Phase 5 exchange, only for the claim it was recorded on.
+  const recorded = await readMock<{ chat: { request: { question: string }; response: ChatResponse } }>(MOCK_QUEUE);
+  if (recorded.chat.response.claim_id !== claimId || !MOCK_CLAIMS[claimId]) return { ok: false, reason: "not_assessed" };
+  return { ok: true, data: [{ question: recorded.chat.request.question, response: recorded.chat.response }] };
+}
+
+export async function askChat(claimId: string, question: string, language: ChatLanguage | null): Promise<Sent<ChatResponse>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  return send<ChatResponse>(claimPath(claimId, "chat"), JSON.stringify(language ? { question, language } : { question }), true);
+}
+
+// ---- Coverage simulator (POST /claims/{id}/counterfactuals) ----
+
+export async function simulate(claimId: string, body: ScenarioBody): Promise<Sent<CounterfactualResult>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  return send<CounterfactualResult>(claimPath(claimId, "counterfactuals"), JSON.stringify(body), true);
+}
+
+// Mock mode: the recorded Phase 5 simulation, for the claim it was recorded on.
+export async function getRecordedSimulation(claimId: string): Promise<CounterfactualResult | null> {
+  if (BACKEND_URL || !MOCK_CLAIMS[claimId]) return null;
+  const recorded = await readMock<{ chat: { response: { claim_id: string } }; counterfactual: CounterfactualResult }>(MOCK_QUEUE);
+  return recorded.chat.response.claim_id === claimId ? recorded.counterfactual : null;
+}
+
+// ---- Customer letter (GET /claims/{id}/letter) and additional evidence (POST /reprocess) ----
+
+// Rendering a letter is audited by the backend, so it is fetched on request only.
+export async function getLetter(claimId: string, language: ChatLanguage, version?: number): Promise<Fetched<CustomerLetter>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  if (BACKEND_URL) {
+    const query = new URLSearchParams({ language, ...(version ? { version: String(version) } : {}) });
+    return fetchJson<CustomerLetter>(`${claimPath(claimId, "letter")}?${query}`);
+  }
+  const recorded = await readMock<{ letter: CustomerLetter }>(MOCK_QUEUE);
+  if (recorded.letter.claim_id !== claimId || recorded.letter.language !== language) return { ok: false, reason: "not_assessed" };
+  return { ok: true, data: recorded.letter };
+}
+
+export interface ReprocessStarted {
+  job_id: string;
+  previous_version: number;
+  status: string;
+}
+
+export async function reprocessClaim(claimId: string, expectedVersion: number, files: File[]): Promise<Sent<ReprocessStarted>> {
+  if (!CLAIM_ID.test(claimId) || !Number.isInteger(expectedVersion) || expectedVersion < 1) return { ok: false, reason: "invalid" };
+  const form = new FormData();
+  form.append("expected_version", String(expectedVersion));
+  for (const file of files) form.append("files", file, file.name);
+  return send<ReprocessStarted>(claimPath(claimId, "reprocess"), form, false);
+}
+
+// ---- Audit trail (GET /claims/{id}/audit) ----
+
+export async function getAudit(claimId: string): Promise<Fetched<AuditEvent[]>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  if (!BACKEND_URL) return { ok: false, reason: "not_assessed" };
+  return fetchJson<AuditEvent[]>(claimPath(claimId, "audit"));
 }

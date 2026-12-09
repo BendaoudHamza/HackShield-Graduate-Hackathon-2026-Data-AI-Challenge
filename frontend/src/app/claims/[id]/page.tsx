@@ -1,11 +1,16 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 
 import { EvidenceCard } from "@/components/evidence/evidence-card";
 import { ConsistencyPanel } from "@/components/evidence/consistency-panel";
 import { DecisionSummary } from "@/components/decision/decision-summary";
 import { ReviewForm, type CitationOption } from "@/components/decision/review-form";
+import { AddEvidence } from "@/components/decision/add-evidence";
+import { CustomerLetter } from "@/components/decision/customer-letter";
+import { SimulatorPanel } from "@/components/decision/simulator-panel";
 import { VersionHistory } from "@/components/decision/version-history";
+import { ProcessingTimeline } from "@/components/timeline/processing-timeline";
+import { ChatPanel } from "@/components/investigation/chat-panel";
 import { EvidenceGraph } from "@/components/investigation/evidence-graph";
 import { RiskAssessment } from "@/components/investigation/risk-assessment";
 import { Badge } from "@/components/ui/badge";
@@ -14,9 +19,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   dataMode,
   getEvidenceStore,
+  getChat,
   getFraudAssessment,
   getHistory,
   getInvestigationGraph,
+  getRecordedEvents,
+  getRecordedSimulation,
   getReview,
   getVersionEvidence,
 } from "@/lib/api";
@@ -31,7 +39,7 @@ const REASONS = {
   forbidden: "Access denied: this claim is outside your assignment.",
 } as const;
 
-const TABS = ["evidence", "decision", "graph"] as const;
+const TABS = ["timeline", "evidence", "decision", "chat", "graph"] as const;
 
 export default async function ClaimPage({
   params,
@@ -43,12 +51,15 @@ export default async function ClaimPage({
   const { id } = await params;
   const { tab } = await searchParams;
   const claimId = decodeURIComponent(id);
-  const [result, fraud, graph, review, history] = await Promise.all([
+  const [result, fraud, graph, review, history, recorded, chat, recordedSimulation] = await Promise.all([
     getEvidenceStore(claimId),
     getFraudAssessment(claimId),
     getInvestigationGraph(claimId),
     getReview(claimId),
     getHistory(claimId),
+    getRecordedEvents(claimId),
+    getChat(claimId),
+    getRecordedSimulation(claimId),
   ]);
   // Citations must come from the packet the current decision version was made from.
   const packet = review.ok ? await getVersionEvidence(claimId, review.data.version) : null;
@@ -59,7 +70,9 @@ export default async function ClaimPage({
     </Link>
   );
 
-  if (!result.ok && !review.ok) {
+  // A claim still being processed has no evidence yet: show its timeline instead of an error.
+  const processing = !result.ok && result.reason === "pending";
+  if (!result.ok && !review.ok && !processing) {
     return (
       <div className="space-y-4">
         {back}
@@ -80,7 +93,12 @@ export default async function ClaimPage({
         source: byId.get(id)?.source_type ?? null,
       }))
     : [];
-  const initialTab = TABS.find((t) => t === tab) ?? (store ? "evidence" : "decision");
+  const live = dataMode() === "live";
+  const hasTimeline = live || recorded !== null;
+  const requested = TABS.find(
+    (t) => t === tab && (t !== "timeline" || hasTimeline) && (t !== "chat" || review.ok),
+  );
+  const initialTab = requested ?? (store ? "evidence" : review.ok ? "decision" : "timeline");
 
   return (
     <div className="space-y-6">
@@ -89,14 +107,28 @@ export default async function ClaimPage({
         <h1 className="break-all font-mono text-2xl font-semibold">{claimId}</h1>
         {store && <Badge variant="outline">{store.domain}</Badge>}
         {store && <span className="text-sm text-muted-foreground">{store.evidences.length} evidence items</span>}
+        <Link
+          href={`/claims/${encodeURIComponent(claimId)}/report`}
+          className="ml-auto inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
+        >
+          <FileText className="size-4" aria-hidden /> Report
+        </Link>
       </header>
 
       <Tabs defaultValue={initialTab} className="space-y-4">
         <TabsList>
+          {hasTimeline && <TabsTrigger value="timeline">Processing</TabsTrigger>}
           <TabsTrigger value="evidence">Evidence</TabsTrigger>
           <TabsTrigger value="decision">Decision &amp; review</TabsTrigger>
+          {review.ok && <TabsTrigger value="chat">Ask</TabsTrigger>}
           <TabsTrigger value="graph">Investigation graph</TabsTrigger>
         </TabsList>
+
+        {hasTimeline && (
+          <TabsContent value="timeline">
+            <ProcessingTimeline claimId={claimId} recorded={recorded} />
+          </TabsContent>
+        )}
 
         <TabsContent value="evidence">
           {!result.ok || !store ? (
@@ -143,15 +175,29 @@ export default async function ClaimPage({
         <TabsContent value="decision">
           {review.ok ? (
             <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-              <DecisionSummary review={review.data} packet={byId} />
+              <div className="space-y-4">
+                <DecisionSummary
+                  review={review.data}
+                  packet={byId}
+                  signals={fraud.ok ? fraud.data.signal_details : undefined}
+                />
+                <SimulatorPanel
+                  claimId={claimId}
+                  evidences={packetEvidence}
+                  recorded={recordedSimulation}
+                  readOnly={!live}
+                />
+              </div>
               <aside className="space-y-4">
                 <ReviewForm
                   claimId={claimId}
                   version={review.data.version}
                   options={citationOptions}
                   preselected={review.data.automated_recommendation.citations}
-                  readOnly={dataMode() === "mock"}
+                  readOnly={!live}
                 />
+                <CustomerLetter claimId={claimId} />
+                <AddEvidence claimId={claimId} version={review.data.version} readOnly={!live} />
                 {history.ok && <VersionHistory versions={history.data} />}
               </aside>
             </div>
@@ -161,6 +207,14 @@ export default async function ClaimPage({
             </p>
           )}
         </TabsContent>
+
+        {review.ok && (
+          <TabsContent value="chat">
+            <div className="max-w-3xl">
+              <ChatPanel claimId={claimId} initial={chat.ok ? chat.data : []} readOnly={!live} />
+            </div>
+          </TabsContent>
+        )}
 
         <TabsContent value="graph">
           {graph.ok ? (

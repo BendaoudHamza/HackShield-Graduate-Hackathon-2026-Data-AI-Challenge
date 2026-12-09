@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  experimental: { proxyClientMaxBodySize: "32mb" },
+  experimental: { proxyClientMaxBodySize: "32mb", serverActions: { bodySizeLimit: "33mb" } },
   async rewrites() {
     return [
       {

@@ -5,6 +5,7 @@ import {
   type Decision,
   type DecisionVersion,
   type Disposition,
+  type FraudSignalDetail,
   type RequestableField,
   type ReviewAction,
 } from "./types";
@@ -136,4 +137,14 @@ export function formatEur(value: string | number | null | undefined): string {
   const n = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(n)) return String(value);
   return new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(n);
+}
+
+// Decision snapshots cite risk indicators by ID only. Describe each one from the
+// risk report when it is available; an ID the report does not list stays visible.
+export function describeSignals(ids: string[], details: FraudSignalDetail[] | undefined): string[] {
+  const byId = new Map((details ?? []).map((s) => [s.signal_id, s]));
+  return ids.map((id) => {
+    const s = byId.get(id);
+    return s ? `${s.description} (${s.type.replaceAll("_", " ")}, ${s.severity})` : id;
+  });
 }

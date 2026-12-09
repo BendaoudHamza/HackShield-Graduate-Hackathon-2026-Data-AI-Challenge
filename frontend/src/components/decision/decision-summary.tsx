@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DISPOSITION_LABELS, FIELD_LABELS, ROUTE_LABELS, formatEur } from "@/lib/review";
-import type { Evidence, RequestableField, ReviewState } from "@/lib/types";
+import { DISPOSITION_LABELS, FIELD_LABELS, ROUTE_LABELS, describeSignals, formatEur } from "@/lib/review";
+import type { Evidence, FraudSignalDetail, RequestableField, ReviewState } from "@/lib/types";
 
 const ACTION_LABELS: Record<ReviewState["action"], string> = {
   automated: "Automated recommendation",
@@ -32,7 +32,15 @@ function List({ items, empty }: { items: string[]; empty: string }) {
   );
 }
 
-export function DecisionSummary({ review, packet }: { review: ReviewState; packet: Map<string, Evidence> }) {
+export function DecisionSummary({
+  review,
+  packet,
+  signals,
+}: {
+  review: ReviewState;
+  packet: Map<string, Evidence>;
+  signals?: FraudSignalDetail[];
+}) {
   const d = review.automated_recommendation;
   const human = review.action !== "automated";
   const requested = (review.detail?.requested_fields ?? []) as RequestableField[];
@@ -111,7 +119,7 @@ export function DecisionSummary({ review, packet }: { review: ReviewState; packe
             </div>
             <div className="space-y-1">
               <h3 className="text-sm font-semibold">Risk indicators raised</h3>
-              <List items={d.fraud_signals} empty="No risk indicator raised." />
+              <List items={describeSignals(d.fraud_signals, signals)} empty="No risk indicator raised." />
               {d.fraud_signals.length > 0 && (
                 <p className="text-xs text-muted-foreground">Indicators call for review; they are not proof of fraud.</p>
               )}

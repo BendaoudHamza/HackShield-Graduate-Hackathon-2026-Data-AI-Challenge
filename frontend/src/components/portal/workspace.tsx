@@ -517,6 +517,7 @@ function Overview({ d, go }: { d: Dashboard; go: (s: string) => void }) {
           )}
         </Panel>
         <Panel title={role === "admin" ? "Management tools" : "Quick access"}>
+          {role === "admin" && <Link className="cs-tool" href="/intake"><FilePlus2 size={18}/><strong>New claim intake</strong><ChevronRight size={16}/></Link>}
           {role !== "customer" && (
             <Link className="cs-tool" href="/review-queue">
               <ClipboardList size={18} />

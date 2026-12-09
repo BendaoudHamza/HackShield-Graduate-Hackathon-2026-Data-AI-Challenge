@@ -1,0 +1,159 @@
+{
+  "base_set": "30 generated synthetic scenes (not photographs)",
+  "thresholds": {
+    "min_sharpness": 60.0,
+    "brightness_range": [
+      40.0,
+      225.0
+    ],
+    "min_short_side_px": 320
+  },
+  "baseline": {
+    "level": "original",
+    "sharpness_median": 453.7,
+    "brightness_median": 123.6,
+    "flagged_rate": 0.0,
+    "usable_rate": 1.0
+  },
+  "blur": [
+    {
+      "level": 0,
+      "sharpness_median": 453.7,
+      "brightness_median": 123.6,
+      "flagged_rate": 0.0,
+      "usable_rate": 1.0
+    },
+    {
+      "level": 1,
+      "sharpness_median": 25.9,
+      "brightness_median": 123.3,
+      "flagged_rate": 1.0,
+      "usable_rate": 0.0
+    },
+    {
+      "level": 2,
+      "sharpness_median": 4.6,
+      "brightness_median": 123.6,
+      "flagged_rate": 1.0,
+      "usable_rate": 0.0
+    },
+    {
+      "level": 3,
+      "sharpness_median": 2.9,
+      "brightness_median": 123.6,
+      "flagged_rate": 1.0,
+      "usable_rate": 0.0
+    },
+    {
+      "level": 4,
+      "sharpness_median": 2.5,
+      "brightness_median": 123.6,
+      "flagged_rate": 1.0,
+      "usable_rate": 0.0
+    },
+    {
+      "level": 6,
+      "sharpness_median": 2.3,
+      "brightness_median": 123.6,
+      "flagged_rate": 1.0,
+      "usable_rate": 0.0
+    },
+    {
+      "level": 8,
+      "sharpness_median": 2.2,
+      "brightness_median": 123.6,
+      "flagged_rate": 1.0,
+      "usable_rate": 0.0
+    }
+  ],
+  "darken": [
+    {
+      "level": 0.1,
+      "sharpness_median": 66.7,
+      "brightness_median": 12.0,
+      "flagged_rate": 1.0,
+      "usable_rate": 0.0
+    },
+    {
+      "level": 0.2,
+      "sharpness_median": 72.5,
+      "brightness_median": 24.3,
+      "flagged_rate": 1.0,
+      "usable_rate": 0.0
+    },
+    {
+      "level": 0.3,
+      "sharpness_median": 89.2,
+      "brightness_median": 36.5,
+      "flagged_rate": 0.633,
+      "usable_rate": 0.367
+    },
+    {
+      "level": 0.5,
+      "sharpness_median": 151.9,
+      "brightness_median": 61.3,
+      "flagged_rate": 0.0,
+      "usable_rate": 1.0
+    }
+  ],
+  "brighten": [
+    {
+      "level": 1.6,
+      "sharpness_median": 684.0,
+      "brightness_median": 195.9,
+      "flagged_rate": 0.133,
+      "usable_rate": 0.867
+    },
+    {
+      "level": 2.2,
+      "sharpness_median": 647.0,
+      "brightness_median": 234.7,
+      "flagged_rate": 0.733,
+      "usable_rate": 0.267
+    },
+    {
+      "level": 3.0,
+      "sharpness_median": 440.5,
+      "brightness_median": 251.2,
+      "flagged_rate": 0.967,
+      "usable_rate": 0.033
+    }
+  ],
+  "resolution": [
+    {
+      "level": 160,
+      "sharpness_median": 444.1,
+      "brightness_median": 123.6,
+      "flagged_rate": 1.0,
+      "usable_rate": 0.0
+    },
+    {
+      "level": 240,
+      "sharpness_median": 447.8,
+      "brightness_median": 123.6,
+      "flagged_rate": 1.0,
+      "usable_rate": 0.0
+    },
+    {
+      "level": 320,
+      "sharpness_median": 392.3,
+      "brightness_median": 123.6,
+      "flagged_rate": 0.0,
+      "usable_rate": 1.0
+    },
+    {
+      "level": 480,
+      "sharpness_median": 312.4,
+      "brightness_median": 123.6,
+      "flagged_rate": 0.0,
+      "usable_rate": 1.0
+    },
+    {
+      "level": 720,
+      "sharpness_median": 292.2,
+      "brightness_median": 123.6,
+      "flagged_rate": 0.0,
+      "usable_rate": 1.0
+    }
+  ]
+}

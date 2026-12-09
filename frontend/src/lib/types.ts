@@ -224,3 +224,80 @@ export interface Analytics {
   fallback_events: Record<string, number>;
   fraud_cache_hits: number;
 }
+
+// POST/GET /api/v1/claims/{id}/chat (docs/PHASE5.md). Answers are server-authored text
+// with citations from the displayed decision version; render them as plain text.
+export type ChatLanguage = "en" | "fr" | "ar";
+
+export interface ChatResponse {
+  claim_id: string;
+  version: number;
+  language: ChatLanguage;
+  answer: string;
+  citations: string[];
+  topic: string;
+  mode: string; // offline | gemini | provider_fallback | model_output_rejected
+  sources: { evidence_id: string; source_type: string; source_ref: string | null; field: string | null }[];
+  clause_excerpts: { clause_id: string; text: string; evidence_id: string }[];
+  follow_ups: string[];
+}
+
+export interface ChatTurn {
+  question: string;
+  response: ChatResponse;
+  validation?: string;
+}
+
+// POST /api/v1/claims/{id}/counterfactuals (docs/PHASE5.md). Hypothetical only:
+// settlement_authorized is always false. Decimal amounts arrive as strings.
+export interface CoverageAssessment {
+  decision: "covered" | "not_covered" | "undetermined";
+  route?: string;
+  reason: string;
+  citations: string[];
+  applicable_clauses: string[];
+  missing: string[];
+  calculation: Record<string, string | number | null>;
+}
+
+export interface CounterfactualResult {
+  version: number;
+  baseline: CoverageAssessment;
+  baseline_route: string;
+  review_action: string;
+  blocking_conditions: {
+    missing: string[];
+    unreliable_assets: string[];
+    contradictions: string[];
+    risk_band: string | null;
+    risk_status: string | null;
+  };
+  verification_steps: JsonValue[];
+  verified_inputs: Record<string, string[]>;
+  signal_support: { type: string; evidence_ids: string[] }[];
+  assumptions: Record<string, JsonValue>;
+  hypothetical_coverage: CoverageAssessment;
+  settlement_authorized: false;
+}
+
+// GET /api/v1/claims/{id}/letter (docs/PHASE5.md): customer-facing text from approved
+// localized paragraphs. Excludes reviewer notes, risk scores and confidential indicators.
+export interface CustomerLetter {
+  claim_id: string;
+  version: number;
+  language: ChatLanguage;
+  category: string; // covered | not_covered | missing | investigation
+  body: string;
+  mode: string; // template | gemini
+  model: string | null;
+}
+
+// GET /api/v1/claims/{id}/audit: append-only investigation events.
+export interface AuditEvent {
+  id: number;
+  version: number | null;
+  actor: string;
+  at: string;
+  kind: string;
+  detail: { [key: string]: JsonValue };
+}

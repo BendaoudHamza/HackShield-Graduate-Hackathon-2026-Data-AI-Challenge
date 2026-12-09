@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { dispositionOf, formatEur, parseReview, reviewError } from "./review";
+import { describeSignals, dispositionOf, formatEur, parseReview, reviewError } from "./review";
 import type { Decision } from "./types";
 
 const recorded = JSON.parse(
@@ -96,5 +96,27 @@ describe("messages and amounts", () => {
     expect(formatEur(1550)).toBe("€1,550.00");
     expect(formatEur("1350")).toBe("€1,350.00");
     expect(formatEur(null)).toBe("—");
+  });
+});
+
+describe("describeSignals", () => {
+  const detail = {
+    signal_id: "sig-1",
+    type: "amount_mismatch",
+    severity: "medium" as const,
+    score_contribution: 0.55,
+    description: "Declared EUR 1850 and documented EUR 4850 differ.",
+    evidence_ids: [],
+  };
+
+  it("describes known indicators and keeps unknown IDs visible", () => {
+    expect(describeSignals(["sig-1", "sig-2"], [detail])).toEqual([
+      "Declared EUR 1850 and documented EUR 4850 differ. (amount mismatch, medium)",
+      "sig-2",
+    ]);
+  });
+
+  it("falls back to IDs without a risk report", () => {
+    expect(describeSignals(["sig-1"], undefined)).toEqual(["sig-1"]);
   });
 });

@@ -1,13 +1,14 @@
 """Document agent: repair estimates and invoices (PDF or plain text) -> pdf observations.
 
-Deterministic, no AI model. The document content is untrusted data: it is only
-matched against fixed label patterns and never interpreted as instructions.
+The field rules are deterministic. The document content is untrusted data: it is
+only matched against fixed label patterns and never interpreted as instructions.
 
 Scope of this version (see limitations in docs/EXTRACTION.md):
 - PDF files with an embedded text layer (PyMuPDF), up to MAX_PDF_PAGES pages;
 - plain-text documents such as data/sample-claim/repair-estimate.txt;
 - "Label: value" lines in French or English;
-- scanned PDFs without text return "low_quality" until OCR lands.
+- scanned PDFs without a text layer are transcribed by an optional PageReader
+  (ocr.py) and parsed with the same rules; without a reader they return "low_quality".
 
 Confidence values are fixed heuristics per extraction rule. They are not
 calibrated probabilities.
@@ -24,12 +25,18 @@ from pydantic import ValidationError
 from claimshield.agents import AgentRequest, AgentResult, Observation
 
 from ._common import AssetLoader, Run, load, slug, to_iso_date
+from ._llm import ModelOutputInvalid, ModelUnavailable
+from .ocr import PageReader, render_pages
 
 EXTRACTION_METHOD = "text_parser"
 PDF_EXTRACTION_METHOD = "pymupdf"
 MAX_PDF_PAGES = 50
 LABELED_CONFIDENCE = 0.95
 KEYWORD_CONFIDENCE = 0.9
+# A transcription can misread characters, so OCR values get lower fixed confidences.
+OCR_LABELED_CONFIDENCE = 0.8
+OCR_KEYWORD_CONFIDENCE = 0.75
+MAX_OCR_PAGES = 5  # each page is one billed model call
 
 # (pattern on the normalized label, priority). Higher priority wins. Amounts
 # including VAT beat generic totals; pre-tax totals are never the repair amount.
@@ -111,7 +118,7 @@ def extract_from_text(request: AgentRequest, text: str, run: Run | None = None) 
 def extract_from_pdf(request: AgentRequest, content: bytes, run: Run | None = None) -> AgentResult:
     """Extract from the embedded text layer of a PDF.
 
-    Scanned PDFs without a text layer return low_quality: OCR is not available yet.
+    A PDF without a text layer returns low_quality here; see extract_from_scanned_pdf.
     """
     run = run or Run("document")
     try:
@@ -130,10 +137,56 @@ def extract_from_pdf(request: AgentRequest, content: bytes, run: Run | None = No
     return _extract_lines(request, pages, PDF_EXTRACTION_METHOD, run)
 
 
+def has_text_layer(content: bytes) -> bool:
+    """False only for a readable, unencrypted PDF whose pages carry no text.
+
+    Corrupt, encrypted or oversized files return True so that extract_from_pdf
+    reports them with its usual error codes.
+    """
+    try:
+        with pymupdf.open(stream=content, filetype="pdf") as doc:
+            if doc.needs_pass or doc.page_count > MAX_PDF_PAGES:
+                return True
+            return any(page.get_text("text").strip() for page in doc)
+    except Exception:
+        return True
+
+
+async def extract_from_scanned_pdf(request: AgentRequest, content: bytes, reader: PageReader,
+                                   run: Run | None = None) -> AgentResult:
+    """Transcribe a PDF without a text layer, then apply the same field rules."""
+    run = run or Run("document")
+    try:
+        with pymupdf.open(stream=content, filetype="pdf") as doc:
+            if doc.page_count == 0:
+                return run.fail("low_quality")
+            if doc.page_count > MAX_OCR_PAGES:
+                return run.fail("invalid_input")
+            images = render_pages(doc)
+    except Exception:
+        return run.fail("invalid_input")
+    try:
+        output = await reader.read(images)
+    except ModelUnavailable:
+        return run.fail("model_unavailable")
+    except ModelOutputInvalid:
+        return run.fail("schema_invalid")
+    run.used_model(output.model)
+    if len(output.pages) != len(images):
+        return run.fail("schema_invalid")
+    if output.truncated:
+        run.error("extraction_failed")  # some text was cut: the result may be incomplete
+    pages = [(no, page.lines if page.readable else []) for no, page in enumerate(output.pages, start=1)]
+    return _extract_lines(request, pages, output.method, run,
+                          confidences=(OCR_LABELED_CONFIDENCE, OCR_KEYWORD_CONFIDENCE))
+
+
 def _extract_lines(request: AgentRequest, pages: list[tuple[int | None, list[str]]],
-                   method: str, run: Run | None) -> AgentResult:
+                   method: str, run: Run | None,
+                   confidences: tuple[float, float] = (LABELED_CONFIDENCE, KEYWORD_CONFIDENCE)) -> AgentResult:
     """Shared rules. `pages` holds (page number or None for plain text, lines)."""
     run = run or Run("document")
+    labeled_confidence, keyword_confidence = confidences
     lines = [(page, no, line) for page, page_lines in pages for no, line in enumerate(page_lines, start=1)]
     if not any(line.strip() for _, _, line in lines):
         return run.fail("low_quality")
@@ -169,7 +222,7 @@ def _extract_lines(request: AgentRequest, pages: list[tuple[int | None, list[str
             if pattern.search(norm):
                 doc_type = kind
                 label = "repair estimate" if kind == "repair_estimate" else "invoice"
-                emit("document_type", kind, (page, no), line, f"The document is a {label}.", KEYWORD_CONFIDENCE)
+                emit("document_type", kind, (page, no), line, f"The document is a {label}.", keyword_confidence)
                 break
         if doc_type:
             break
@@ -222,17 +275,17 @@ def _extract_lines(request: AgentRequest, pages: list[tuple[int | None, list[str
         if len({t[1] for t in top}) == 1:
             _, amount, at, line = top[0]
             emit("repair_amount_eur", amount, at, line,
-                 f"The document states a total of {amount} EUR.", LABELED_CONFIDENCE)
+                 f"The document states a total of {amount} EUR.", labeled_confidence)
         else:
             run.error("extraction_failed")  # conflicting totals: do not guess
     if unreadable_dates:
         run.error("extraction_failed")
     for field, (iso, at, line) in dates.items():
         label = "estimate date" if field == "estimate_date" else "invoice date"
-        emit(field, iso, at, line, f"The document states the {label}: {iso}.", LABELED_CONFIDENCE)
+        emit(field, iso, at, line, f"The document states the {label}: {iso}.", labeled_confidence)
     if garage:
         name, at, line = garage
-        emit("garage_name", name, at, line, f"The document names the garage: {name}.", LABELED_CONFIDENCE)
+        emit("garage_name", name, at, line, f"The document names the garage: {name}.", labeled_confidence)
 
     return run.finish()
 
@@ -240,8 +293,9 @@ def _extract_lines(request: AgentRequest, pages: list[tuple[int | None, list[str
 class DocumentAgent:
     agent = "document"
 
-    def __init__(self, loader: AssetLoader) -> None:
+    def __init__(self, loader: AssetLoader, reader: PageReader | None = None) -> None:
         self._loader = loader
+        self._reader = reader  # None: scanned PDFs return low_quality
 
     async def extract(self, request: AgentRequest) -> AgentResult:
         run = Run("document")
@@ -251,6 +305,8 @@ class DocumentAgent:
         if content is None:
             return run.finish()
         if content.lstrip()[:5] == b"%PDF-":
+            if self._reader is not None and not has_text_layer(content):
+                return await extract_from_scanned_pdf(request, content, self._reader, run)
             return extract_from_pdf(request, content, run)
         text = _decode(content)
         if text is None:
