@@ -22,7 +22,7 @@ Python 3.12 is the reference version (3.11-3.13 supported).
 - Small commits, imperative messages (`Add citation validator`, `Fix OCR date parsing`).
 - Stay inside the folders you own (PLAN.md §3). Changes to `vericlaim/models/` need agreement from both members.
 - Before every push: `ruff check .` and `pytest` must pass, and `git status` must show no secrets, `.env`,
-  dataset images, model weights over 10 MB, or personal files.
+  dataset images, model weights over 10 MB (except `models/vehide_yolo26s.pt`, D-23), or personal files.
 
 ## Code conventions
 

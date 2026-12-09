@@ -92,7 +92,7 @@ Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit da
 
 ## Dataset principal recommande
 
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
+Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. Licence : Kaggle page tags it Apache 2.0; the images are Flickr/Shutterstock copyright, non-commercial research/education only (see models/MODEL_CARD.md). Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
 
 Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
 

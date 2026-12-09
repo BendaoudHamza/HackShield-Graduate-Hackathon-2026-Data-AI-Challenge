@@ -84,9 +84,13 @@ Val mAP50 (0.52) and test mAP50 (0.50) are close, so model selection on the val 
   are labelled scratch (18% dent). Downstream, treat a low-confidence scratch as weak evidence.
 - **The detector gives the damage type, not the car zone.** It does not say whether a dent is on the front bumper or
   the rear door. Matching damage to the declared impact zone needs another step.
+- **Zero-shot prompts were the 7 class names; a class-agnostic comparison was not run.**
 - **The latencies are GPU latencies.** About 9 ms of inference per image on a Kaggle T4 at 640 px, for both
   detectors. CPU latency for the demo machine has not been measured yet.
 
-## Source
+## Data and licence
 
-VehiDE: Kaggle dataset `hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection`.
+VehiDE comes from Kaggle (`hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection`). The Kaggle page tags it
+Apache 2.0, but its images are Flickr/Shutterstock copyright, for non-commercial research and education only. The
+dataset URL, the papers to cite, the licence terms and the usage limits of the trained weights are in
+[models/MODEL_CARD.md](../../models/MODEL_CARD.md). No VehiDE image is stored in this repository.

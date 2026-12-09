@@ -19,10 +19,10 @@ participants-email-list*.txt
 build/
 dist/
 
-# Datasets and model artefacts (never commit images or weights over a few MB)
+# Datasets and model artefacts (never commit images; the only weights allowed are models/vehide_yolo26s.pt, D-23)
 data/vehide/*
 !data/vehide/README.md
 runs/
 *.pt
-!models/*.pt
+!models/vehide_yolo26s.pt
 *.onnx

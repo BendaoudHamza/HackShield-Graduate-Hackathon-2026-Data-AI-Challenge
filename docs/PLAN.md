@@ -169,6 +169,7 @@ cases + `dev` only, then frozen at the `rules-freeze` tag.
 
 ## 8. Non-negotiables
 
-- No secrets (`.env` stays local), no personal data, no dataset images or large weights in Git.
+- No secrets (`.env` stays local), no personal data, no dataset images in Git. The only weights in Git are
+  `models/vehide_yolo26s.pt` (20 MB, D-23); no other large weights.
 - Every decision cites existing evidence ids and existing clauses; invalid citations are rejected, never shipped.
 - A fraud score is never presented as proof of fraud.

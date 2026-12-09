@@ -212,7 +212,9 @@ def main(argv: list[str] | None = None) -> int:
     (out / "data.yaml").write_text("\n".join(yaml) + "\n", encoding="utf-8")
     failed = {src for src, _ in errors}
     summary = {
-        "source": "VehiDE (Kaggle hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection, Apache 2.0)",
+        "source": ("VehiDE (Kaggle hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection); "
+                   "Kaggle page tags it Apache 2.0; the images are Flickr/Shutterstock copyright, "
+                   "non-commercial research/education only (see models/MODEL_CARD.md)"),
         "annotation_files": [str(p) for p in jsons],
         "class_map": [{"id": i, "vehide": v, "name": e, "instances": raw_classes[v]}
                       for i, (v, e) in enumerate(zip(vi_names, en_names, strict=True))],

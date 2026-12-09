@@ -7,7 +7,7 @@ VehiDE est le dataset recommande pour l'agent d'evaluation des dommages automobi
 - Page Kaggle : https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection
 - Taille indiquee sur la page : environ 2.35 GB
 - Contenu indique : 13 945 photos haute resolution, plus de 32 000 instances annotees et fichiers JSON de regions
-- Licence indiquee sur la page : Apache 2.0
+- Licence : Kaggle page tags it Apache 2.0; the images are Flickr/Shutterstock copyright, non-commercial research/education only (see models/MODEL_CARD.md)
 
 Les equipes doivent verifier la licence et citer la source dans leur presentation. Ne pas commiter les images dans ce depot.
 
