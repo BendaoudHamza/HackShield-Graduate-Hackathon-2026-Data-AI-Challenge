@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "claim_id": "CLM-EVAL-005",
+      "policy_id": "POL-EVAL-005",
+      "incident": { "date": "2027-03-10", "type": "collision", "description": "Impact lateral sur parking." },
+      "estimated_amount_eur": 2100,
+      "attachments": ["../sample-claim/damage-left-side.svg", "attachments/estimate-eval005.txt"],
+      "reported_by": "policyholder",
+      "policy_block": {
+        "policy_id": "POL-EVAL-005",
+        "coverage": "collision_damage",
+        "deductible_eur": 400,
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      },
+      "expected": { "decision": "not_covered", "route": "automatic", "fraud_risk": "low", "required_citations": ["C-01"], "scenario": "Contrat expire (sinistre hors periode de validite)" }
+    },
+    {
+      "claim_id": "CLM-EVAL-006",
+      "policy_id": "POL-EVAL-006",
+      "incident": { "date": "2026-12-28", "type": "collision", "description": "Choc arriere a faible vitesse sur vehicule arrete." },
+      "estimated_amount_eur": 5200,
+      "attachments": ["attachments/estimate-eval006.txt", "../sample-claim/damage-rear-view.svg"],
+      "reported_by": "policyholder",
+      "policy_block": {
+        "policy_id": "POL-EVAL-006",
+        "coverage": "collision_damage",
+        "deductible_eur": 300,
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      },
+      "expected": { "decision": "covered", "route": "automatic", "fraud_risk": "low", "required_citations": ["C-01", "C-05"], "scenario": "Faux positif potentiel : montant eleve mais dossier coherent" }
+    },
+    {
+      "claim_id": "CLM-EVAL-007",
+      "policy_id": "POL-EVAL-007",
+      "incident": { "date": "2026-11-15", "type": "collision", "description": "Impact frontal signale par l'assure." },
+      "estimated_amount_eur": 3800,
+      "attachments": ["attachments/corrupt-estimate.pdf"],
+      "reported_by": "policyholder",
+      "policy_block": {
+        "policy_id": "POL-EVAL-007",
+        "coverage": "collision_damage",
+        "deductible_eur": 250,
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      },
+      "expected": { "decision": "human_review", "route": "human_review", "fraud_risk": "low", "required_citations": ["C-03"], "scenario": "Document illisible (PDF corrompu)" }
+    },
+    {
+      "claim_id": "CLM-EVAL-008",
+      "policy_id": "POL-EVAL-008",
+      "incident": { "date": "2026-11-30", "type": "collision", "description": "Dommages multiples signales sur la voie publique." },
+      "estimated_amount_eur": 7200,
+      "attachments": ["attachments/estimate-eval008.txt", "../sample-claim/damage-left-side.svg"],
+      "reported_by": "policyholder",
+      "policy_block": {
+        "policy_id": "POL-EVAL-008",
+        "coverage": "collision_damage",
+        "deductible_eur": 500,
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      },
+      "expected": { "decision": "human_review", "route": "fraud_review", "fraud_risk": "high", "required_citations": ["C-04"], "scenario": "Devis anterieur au sinistre declare (contradiction temporelle)" }
+    },
+    {
+      "claim_id": "CLM-EVAL-009",
+      "policy_id": "POL-EVAL-009",
+      "incident": { "date": "2026-11-28", "type": "collision", "description": "Sinistre majeur declare immediatement apres la souscription." },
+      "estimated_amount_eur": 9000,
+      "attachments": ["attachments/estimate-eval009.txt", "../sample-claim/damage-left-side.svg"],
+      "reported_by": "policyholder",
+      "declared_at": "2026-11-29T10:00:00Z",
+      "policy_block": {
+        "policy_id": "POL-EVAL-009",
+        "coverage": "collision_damage",
+        "deductible_eur": 600,
+        "effective_from": "2026-11-26",
+        "effective_to": "2027-11-25"
+      },
+      "expected": { "decision": "human_review", "route": "fraud_review", "fraud_risk": "high", "required_citations": ["C-04", "C-01"], "scenario": "Sinistre 2 jours apres souscription + montant gonfle" }
+    }
+  ]
+}

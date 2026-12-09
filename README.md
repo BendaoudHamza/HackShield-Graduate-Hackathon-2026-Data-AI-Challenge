@@ -1,75 +1,166 @@
-# VeriClaim Hackathon
+# VeriClaim — HackShield Graduate Hackathon 2026 (Data & AI Challenge E2)
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+Prototype complet de **tri et d'arbitrage de sinistres automobiles** : un dossier entrant
+(déclaration JSON + devis + images) est traité par un pipeline déterministe multi-agents
+qui produit une **décision traçable** (`COVERED` / `NOT_COVERED` / `HUMAN_REVIEW`), un
+**score de risque de fraude explicable (0-100)**, un **projet de lettre** et un **journal
+d'audit** complet. Toute conclusion cite une preuve vérifiable de l'`EvidenceStore`.
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+> VeriClaim Mutual est un assureur fictif ; toutes les données de démonstration sont
+> synthétiques. Aucune donnée personnelle réelle n'est utilisée (conformité DATASETS.md).
 
-## Demarrage rapide
+---
 
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
+## 1. Démarrage rapide
 
-## Travail demande aux equipes
+### 1.1 Option Docker Compose (production locale)
 
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
-
-Le prototype doit au minimum :
-
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
-
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
-
-## Dataset principal recommande
-
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
-
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
-
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
-
-
-
-## Principes non negociables
-
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
-
-## Structure
-
-```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+```bash
+cp .env.example .env          # renseigner un VERICLAIM_JWT_SECRET fort
+docker compose up --build
+# application : http://localhost:3000   (frontend nginx + proxy /api → backend)
+# API docs    : http://localhost:3000/api/docs
 ```
 
-## Services optionnels
+### 1.2 Option locale (développement, sans Docker)
 
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
+Prérequis : Python 3.12+, Node 20+, Tesseract (`apt install tesseract-ocr`).
 
-## Licence des donnees
+```bash
+# 1. Backend
+cd backend
+pip install -r requirements.txt
+python -m app.seed          # crée la base, les utilisateurs et les 5 dossiers officiels
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+# 2. Frontend (second terminal)
+cd frontend
+npm install
+npm run dev                 # port 3000, proxy /api → http://localhost:8000
+```
+
+L'interface est disponible sur `http://localhost:3000`.
+
+### 1.3 Comptes de démonstration
+
+| Utilisateur | Mot de passe       | Rôle     | Accès |
+|-------------|--------------------|----------|-------|
+| `admin`     | `admin-vericlaim`  | admin    | tout + lancement des évaluations |
+| `ajusteur`  | `ajusteur-vericlaim` | adjuster | revue humaine et décisions |
+
+### 1.4 Modèles IA (entraînement)
+
+Les artefacts sont versionnés dans `backend/ml/artifacts/`. Pour les régénérer :
+
+```bash
+cd backend
+python ml/train_fraud_model.py            # RandomForest calibré (dataset Kaggle CC0, 15 420 dossiers)
+python ml/generate_synthetic_damage_images.py   # jeu d'images de secours (synthétique)
+python ml/train_damage_classifier.py      # classifieur dommages (VehiDE si présent, sinon synthétique)
+```
+
+Si le dataset **VehiDE** est téléchargé sous `data/vehide/` (Apache 2.0 — voir
+`data/vehide/README.md`), le script l'utilise automatiquement ; sinon le jeu de secours
+synthétique est utilisé et les métriques sont étiquetées comme telles.
+
+---
+
+## 2. Ce que fait le système
+
+1. **Réception et validation** — formats autorisés, tailles, pièces requises ;
+   états d'erreur observables (`invalid_input`, `low_quality`, `extraction_failed`,
+   `citation_invalid`, `needs_human_review`).
+2. **Intelligence documentaire** — PyMuPDF (PDF natif), OCR Tesseract fra+eng (PDF
+   scanné / images), extraction des devis (montant, date, zones) avec **provenance
+   exacte** de chaque champ.
+3. **Analyse d'images** — illustrations SVG : détection des zones de dommage annotées
+   (OpenCV) ; photographies : classifieur entraîné (type + gravité) avec confidences.
+4. **Analyse du contrat (RAG)** — indexation hybride BM25 + TF-IDF des clauses
+   C-01 à C-05 ; chaque clause applicable est citée dans la décision.
+5. **Détection de fraude** — signaux par règles croisées (dates, montants, zones,
+   souscription récente…) + probabilité d'un RandomForest calibré (dataset réel CC0) ;
+   fusion complémentaire bornée 0-100 ; **le score n'est jamais une preuve de fraude**.
+6. **Arbitre aveugle** — décision finale à partir de l'EvidenceStore uniquement, avec
+   citations vérifiées, confiance, informations manquantes et projet de lettre.
+7. **Revue humaine** — portail ajusteur (approuver / refuser / demander une pièce),
+   décisions historisées ; + portail client (dépose et suivi).
+8. **Audit et évaluation** — journal horodaté de chaque étape ; harness d'évaluation
+   exécutable depuis l'interface (admin) ou l'API.
+
+---
+
+## 3. Tests et évaluation
+
+```bash
+cd backend
+python -m pytest tests/ -q              # 51 tests : 10 scénarios métier + validateurs + API
+python -m app.evaluation                # protocole complet (10 dossiers) → results/
+```
+
+Résultats du dernier harness (`results/evaluation-metrics.json`) :
+
+| Contrôle | Résultat |
+|---|---|
+| Exactitude de décision / routage / risque fraude | 10/10 |
+| Citations obligatoires présentes | 10/10 |
+| **Validité des citations (anti-hallucination)** | **100 %** |
+| Conformité au schéma officiel EvidenceStore | 100 % |
+| Latence moyenne / p95 par dossier | ≈ 1,0 s / ≈ 5,1 s |
+
+Modèle de fraude (split de test Kaggle, 3 084 dossiers réels jamais vus) :
+accuracy 0,84 — précision 0,20 — rappel 0,53 — F1 0,29. Rapport détaillé :
+`docs/Rapport-VeriClaim-HackShield-E2.pdf`.
+
+---
+
+## 4. Structure du dépôt
+
+```text
+backend/                 API FastAPI, pipeline à 8 agents, modèles, tests, tessdata/
+  app/                   main, config, database, security, services, évaluation
+  app/pipeline/agents/   validation, form, document (OCR), image (vision),
+                         contract (RAG), fraud (ML), consistency, arbiter
+  ml/                    scripts d'entraînement + artefacts + data/
+  tests/                 51 tests pytest
+frontend/                SPA React 18 + TypeScript + Tailwind (Vite, port 3000)
+contracts/               contrat JSON officiel EvidenceStore (inchangé)
+data/                    données officielles (inchangées) + data/evaluation/
+results/                 example-decision.json, métriques d'évaluation
+docs/                    ARCHITECTURE_TECHNIQUE.md + rapport PDF
+docker-compose.yml       backend + frontend nginx + PostgreSQL 16
+.env.example             variables VERICLAIM_* (aucun secret commis)
+```
+
+Les documents officiels du hackathon (`BRIEF.md`, `ARCHITECTURE.md`, `DATASETS.md`,
+`EVALUATION.md`, `EVALUATOR_GUIDE.md`, `RESULTS_EXPECTATIONS.md`, `SUBMISSION.md`,
+`COLLABORATION.md`) sont conservés à la racine, inchangés.
+
+---
+
+## 5. Configuration
+
+Toutes les variables sont préfixées `VERICLAIM_` (voir `.env.example`) :
+`DATABASE_URL` (SQLite par défaut, PostgreSQL en Docker), `JWT_SECRET` (obligatoire
+en production), `FRAUD_REVIEW_THRESHOLD` (45), `MIN_CONFIDENCE_AUTO` (0,60),
+tolérances de cohérence, limites d'upload. Les clés optionnelles (LLM, Langfuse,
+Supabase) ne sont pas requises : le prototype fonctionne entièrement en local.
+
+---
+
+## 6. Principes non négociables (respectés)
+
+- Les données de démonstration sont synthétiques — aucune donnée personnelle réelle.
+- L'arbitre ne lit que l'EvidenceStore (signature vérifiée par test unitaire).
+- Toute affirmation de décision cite un `evidence_id` existant ou une clause vérifiée ;
+  une citation inventée rejette la sortie (état `citation_invalid` observable).
+- Les secrets restent dans un `.env` local — rien de sensible n'est commis.
+- Un score de risque élevé déclenche une revue humaine, jamais une accusation.
+
+## 7. Licences des données
+
+| Source | Licence | Usage |
+|---|---|---|
+| data/sample-claim + data/synthetic-dataset | fournis par l'organisateur | démonstration |
+| Kaggle `shivamb/vehicle-claim-fraud-detection` | CC0 (indiquée sur la page) | entraînement fraude |
+| VehiDE (optionnel) | Apache 2.0 (indiquée sur la page) | entraînement vision |
+| Images synthétiques générées | créées par l'équipe | secours vision |

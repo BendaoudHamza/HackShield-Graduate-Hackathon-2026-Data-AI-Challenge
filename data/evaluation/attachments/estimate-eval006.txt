@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-EVAL-006
+Vehicule: modele fictif VC-E6
+Zone: pare-chocs arriere et coffre
+Montant total TTC: 5200 EUR
+Date du devis: 2026-12-29

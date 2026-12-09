@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "claim_id": "CLM-EVAL-005",
+      "coverage_decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": ["C-01"],
+      "scenario": "Contrat expiré : sinistre hors période de validité"
+    },
+    {
+      "claim_id": "CLM-EVAL-006",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": ["C-01", "C-05"],
+      "scenario": "Faux positif potentiel : montant élevé mais dossier cohérent"
+    },
+    {
+      "claim_id": "CLM-EVAL-007",
+      "coverage_decision": "human_review",
+      "route": "human_review",
+      "fraud_risk": "low",
+      "required_citations": ["C-03"],
+      "scenario": "Document illisible (PDF corrompu)"
+    },
+    {
+      "claim_id": "CLM-EVAL-008",
+      "coverage_decision": "human_review",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": ["C-04"],
+      "scenario": "Devis antérieur au sinistre déclaré"
+    },
+    {
+      "claim_id": "CLM-EVAL-009",
+      "coverage_decision": "human_review",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": ["C-04", "C-01"],
+      "scenario": "Sinistre 2 jours après souscription + montant gonflé"
+    }
+  ]
+}

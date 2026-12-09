@@ -1,0 +1,26 @@
+{
+  "dataset": "Kaggle shivamb/vehicle-claim-fraud-detection (licence CC0)",
+  "source_url": "https://www.kaggle.com/datasets/shivamb/vehicle-claim-fraud-detection",
+  "n_samples": 15420,
+  "fraud_rate": 0.0599,
+  "selected_model": "RandomForest + calibration isotopique (cv=5)",
+  "test_metrics": {
+    "model": "RandomForest(calibré)",
+    "threshold": 0.14,
+    "accuracy": 0.8447,
+    "precision_fraud": 0.2,
+    "recall_fraud": 0.5297,
+    "f1_fraud": 0.2904,
+    "confusion_matrix": [
+      [
+        2507,
+        392
+      ],
+      [
+        87,
+        98
+      ]
+    ]
+  },
+  "note": "Le modèle estime une probabilité de fraude tabulaire (features déclaratives). Il ne voit ni les pièces ni les contradictions inter-documents : l'agent de fraude fusionne sa probabilité calibrée avec les signaux par règles du dossier."
+}
