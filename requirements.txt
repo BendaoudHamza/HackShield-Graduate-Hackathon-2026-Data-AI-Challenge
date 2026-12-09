@@ -1,0 +1,12 @@
+# VeriClaim pipeline dependencies (CPU-friendly).
+# For GPU training, install the CUDA build of torch FIRST, see docs/install-gpu.md.
+ultralytics
+pydantic>=2
+jsonschema
+pypdf
+rank_bm25
+typer
+pytest
+pytest-cov
+streamlit
+ruff

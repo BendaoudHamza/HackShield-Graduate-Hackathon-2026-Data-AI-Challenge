@@ -6,6 +6,15 @@ __pycache__/
 .next/
 node_modules/
 data/raw/
+data/vehide/*
+!data/vehide/README.md
+datasets/
+runs/
+*.cache
+.venv/
+models/*.onnx
+/*.pt
+kaggle.json
 *.log
 participants-github.csv
 invite-results-*.csv
