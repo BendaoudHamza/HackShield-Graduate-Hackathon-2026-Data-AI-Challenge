@@ -6,7 +6,7 @@ Snapshot of 2026-12-09. Planning deadline: **Dec 11 at 00:00** (the earliest of 
 
 **From both of us, before code starts**
 - Answer the open questions in `DECISIONS.md` ("Deferred" table). The ones that block work: who does what, extraction approach (deterministic/local or a model provider), image approach, API/database or CLI only, rule order, file layout.
-- Set a private commit email in Git (GitHub's "noreply" address) so commits don't show a personal address.
+- Each developer sets the private commit email once (section 4, "First-time setup"), so commits don't show a personal address.
 - Never commit secrets, personal data or downloaded datasets (`.env`, API keys, Kaggle token, VehiDE images, trained weights).
 
 **Developer A (core)** needs: the schema and `CONTRACTS.md` frozen; the four official cases and `expected-results.json`; the clause text in `data/synthetic-dataset/contracts/auto-policy-synthetic.md` and the coverage data in `data/synthetic-dataset/policies.json`.
@@ -37,6 +37,14 @@ Not done:
 6. **Deliverables:** README with install/run steps, test results, PDF report (team name and member emails go in the PDF only), 5-8 minute presentation and demo, and the final check against `SUBMISSION.md`.
 
 ## 4. Workflow for two people
+
+**First-time setup (each developer, once, before the first commit)**
+1. GitHub, Settings, Emails: tick "Keep my email addresses private" and "Block command line pushes that expose my email". Copy your noreply address; it looks like `<ID>+<username>@users.noreply.github.com` (the ID is also printed by `gh api user --jq .id`).
+2. In your clone of the repository (no `--global`, so other projects are unaffected):
+   `git config user.name "<your-github-username>"`
+   `git config user.email "<ID>+<username>@users.noreply.github.com"`
+3. Check before the first commit with `git config user.email`, and after it with `git log -1 --format='%an <%ae>'`. If your personal address shows up, amend before pushing.
+4. Never commit with a personal email, a real name you don't want public, or an identity that isn't yours.
 
 **Branches**
 - `BRANCH_SQUAD-Leetdata` is the branch the organizers read. It must always run and always hold the latest agreed work. Never push to `main` or to the organizer repository.
