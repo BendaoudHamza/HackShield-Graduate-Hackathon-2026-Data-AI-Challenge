@@ -61,7 +61,13 @@ def main(argv: list[str] | None = None) -> int:
     ds.add_argument("-v", "--verbose", action="store_true")
     ev = sub.add_parser("evaluate", help="metriques sur data/eval/<split> (dev ou test)")
     ev.add_argument("--split", choices=["dev", "test", "test-v2"], default="dev")
+    sub.add_parser("demo", help="demonstration de soutenance (normal, suspect, incomplet, degrade, validateur)")
     args = ap.parse_args(argv)
+
+    if args.cmd == "demo":
+        from .demo import main as demo_main
+
+        return demo_main()
 
     if args.cmd == "evaluate":
         from .evaluation import evaluate

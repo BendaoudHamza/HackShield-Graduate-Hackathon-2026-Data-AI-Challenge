@@ -1,0 +1,4 @@
+# Interface de demonstration optionnelle (la chaine et la demo CLI n'en ont pas besoin)
+-r requirements.txt
+streamlit>=1.30
+pandas>=2.0

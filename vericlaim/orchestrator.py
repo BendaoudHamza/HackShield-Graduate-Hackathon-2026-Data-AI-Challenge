@@ -114,6 +114,10 @@ class Pipeline:
         trace.append(StepTrace(step="citation_validation", status="ok" if decision.status != "citation_invalid"
                                else "failed", duration_ms=round((time.perf_counter() - t0) * 1000, 2)))
 
+        # statut observable : une erreur en cours de route ne doit jamais s'afficher "ok"
+        if decision.status == "ok" and any(i.state in (ErrorState.LOW_QUALITY, ErrorState.EXTRACTION_FAILED,
+                                                       ErrorState.INVALID_INPUT) for i in decision.errors):
+            decision = decision.model_copy(update={"status": "degraded"})
         decision = decision.model_copy(update={"letter": letter.draft(decision)})
         return ClaimResult(decision=decision, evidence_store=store,
                            retrieved_clauses=list(clauses.values()), trace=trace,
