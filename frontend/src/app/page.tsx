@@ -5,10 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { dataMode, listClaims } from "@/lib/api";
+import { dataMode, getReviewQueue, isMockClaim, listClaims } from "@/lib/api";
 
 export default async function HomePage() {
-  const claims = await listClaims();
+  const [claims, queue] = await Promise.all([listClaims(), getReviewQueue()]);
   const mode = dataMode();
 
   return (
@@ -33,6 +33,48 @@ export default async function HomePage() {
         </CardContent>
       </Card>
 
+      {queue.ok && queue.data.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Review queue</CardTitle>
+            <CardDescription>
+              {mode === "live"
+                ? "Unresolved claims you may review, highest priority first."
+                : "Recorded Phase 5 example. Claims without a local fixture cannot be opened in mock mode."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y rounded-lg border">
+              {queue.data.map((item) => {
+                const openable = mode === "live" || isMockClaim(item.claim_id);
+                const body = (
+                  <span className="flex items-start justify-between gap-3 px-4 py-3">
+                    <span className="min-w-0 space-y-0.5">
+                      <span className="block font-mono text-sm">
+                        {item.claim_id} <span className="text-xs text-muted-foreground">v{item.version}</span>
+                      </span>
+                      <span className="line-clamp-2 block text-xs text-muted-foreground">{item.reason}</span>
+                    </span>
+                    <Badge variant={item.priority === "high" ? "destructive" : "outline"}>{item.priority}</Badge>
+                  </span>
+                );
+                return (
+                  <li key={item.claim_id}>
+                    {openable ? (
+                      <Link href={`/claims/${encodeURIComponent(item.claim_id)}?tab=decision`} className="block hover:bg-muted/50">
+                        {body}
+                      </Link>
+                    ) : (
+                      body
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
       {claims.length > 0 ? (
         <ul className="divide-y rounded-lg border">
           {claims.map((c) => (
@@ -56,7 +98,7 @@ export default async function HomePage() {
       ) : (
         mode === "live" && (
           <p className="text-sm text-muted-foreground">
-            The backend does not list claims yet. Open one by ID.
+            No claims are available from the backend, or it cannot be reached. Open one by ID.
           </p>
         )
       )}

@@ -18,17 +18,20 @@ All data access goes through `src/lib/api.ts`, which runs only on the Next.js se
 
 | `BACKEND_URL` | Mode | Source |
 | --- | --- | --- |
-| unset | Mock | Repository fixtures: `fixtures/fraud/example-*.json` (evidence, fraud, graph), `fixtures/phase1-store.json`, `fixtures/evidence-store.json`, `data/sample-claim/expected-evidence-store.json` |
-| `http://localhost:8000` | Live | `GET /api/v1/claims/{id}/evidence`, `/fraud` and `/graph` on the FastAPI backend |
+| unset | Mock | Repository fixtures: `fixtures/fraud/example-*.json` (evidence, fraud, graph), `fixtures/phase1-store.json`, `fixtures/evidence-store.json`, `data/sample-claim/expected-evidence-store.json`, `fixtures/phase4/processing.json` (decision), `fixtures/phase5/investigation.json` (review queue) |
+| `http://localhost:8000` | Live | `GET /api/v1/claims`, `/claims/{id}/evidence`, `/fraud`, `/graph`, `/review`, `/history`, `/history/{version}/evidence`, `GET /reviews/queue` and `POST /claims/{id}/review` on the FastAPI backend |
+
+When the backend has investigator grants (`INVESTIGATOR_GRANTS_JSON`, see docs/PHASE5.md), set `INVESTIGATOR_TOKEN` in the frontend server environment. `lib/api.ts` sends it as a bearer token from the server only; it never appears in the page, links or the browser bundle. Without grants the backend keeps its development behavior and the review routes return 503, shown as "unavailable".
 
 The header badge shows the active mode. Mock mode reads the shared fixtures in place, so they cannot drift from the backend's copies. The risk scores in these fixtures are sample data, not model output.
 
 ## Pages
 
-- `/`: claim list (mock mode) and an open-by-ID form. The backend has no claim list endpoint yet.
-- `/claims/[id]`: investigator workspace with two tabs (`?tab=graph` opens the graph directly).
+- `/`: review queue (high priority first), claim list (fixtures in mock mode, `GET /api/v1/claims` in live mode) and an open-by-ID form.
+- `/claims/[id]`: investigator workspace with three tabs (`?tab=decision` or `?tab=graph` opens one directly).
   - **Evidence:** evidence is grouped by modality. Each item shows its confidence, normalized field and value, source file and locator (field, line or page), and the extraction method. When the agent supplies `source_text`, the original line is shown with the extracted part highlighted. Damage detections show their box inside the photo frame. Transcripts are shown in their original script (`dir="auto"` for Arabic).
   - **Risk panel:** renders `GET /fraud` as docs/PHASE3.md asks. A null score reads "Unassessed", a partial status is shown, and each indicator shows its severity, contribution, recommended action, cited evidence and earlier claims. It is labelled "not proof of fraud". Without an assessment, the snapshot's own `fraud` field is not shown, because it can hold a placeholder score.
+  - **Decision & review:** the effective disposition and who set it, then the automated recommendation unchanged beside it: decision, route, confidence, completeness, financials, applicable clauses, missing documents, recommended actions, risk indicators and every cited evidence item with its text. The reviewer form submits approve, decline, request evidence or escalate with a justification and citations taken from the evidence packet of the displayed version, plus the documents to request. It sends the displayed version; on a 409 the page reloads to show the intervening action. Backend rejections (for example a decline without a policy clause) are shown in plain language and the reviewer's input is kept. Mock mode is read-only. The append-only version history is listed below the form.
   - **Investigation graph:** React Flow renders `GET /graph` with the backend positions. Node colours follow kind, potential duplicates are animated red and matches are violet. Selecting a node lists its data and links; selecting a link shows its `basis`. Unrelated links are dimmed.
 
 ## Layout
@@ -37,13 +40,19 @@ The header badge shows the active mode. Mock mode reads the shared fixtures in p
 src/lib/types.ts          EvidenceStore types (mirror of the shared contract)
 src/lib/evidence.ts       Pure presentation helpers (unit-tested)
 src/lib/graph.ts          Graph to React Flow mapping and selection (unit-tested)
+src/lib/review.ts         Review input checks, disposition and messages (unit-tested)
 src/lib/api.ts            Server-only data access, mock or live
+src/app/claims/[id]/actions.ts  Server action that submits a review
 src/components/evidence/  Evidence card, source highlight, confidence, damage box, consistency
 src/components/investigation/  Risk assessment panel, evidence graph
+src/components/decision/  Decision summary, reviewer form, version history
 src/components/ui/        shadcn/ui primitives
 ```
 
 ## Known limitations
+
+- One server-side investigator credential serves every user of the frontend. There is no sign-in yet, so the reviewer identity recorded by the backend is that credential's name.
+- Chat, customer letters, counterfactuals and additional-file reprocessing from docs/PHASE5.md are not in the UI yet.
 
 - Live mode needs a published evidence snapshot. A claim without one shows "evidence not published yet".
 - `npm audit` reports a PostCSS advisory inside Next.js 15. The fix requires a major Next.js upgrade and is deferred.

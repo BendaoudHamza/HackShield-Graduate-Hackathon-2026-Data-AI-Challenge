@@ -170,3 +170,24 @@ Merged-tree verification passed all 169 backend tests and 10 frontend tests, Typ
 ## Phase 5 shared branch integration
 
 Merged the teammate’s investigator workspace, evidence graph and fingerprint fixes through b39c419. Updated the backend history reader to verify asset ownership, the cited hash observation and fingerprint distance for the new producer payload as well as the previous format. The merged tree passed 177 backend tests and 21 frontend tests, TypeScript and ESLint. Alembic found no schema drift.
+
+## Step 10: Decision view and human review (Developer B)
+
+Goal: let an investigator see the automated recommendation and record a human decision through the Phase 5 API, without bypassing any backend rule.
+
+1. **Data layer** (`frontend/src/lib/api.ts`). Live mode now lists claims from `GET /api/v1/claims` and reads `/review`, `/history`, `/history/{version}/evidence` and `/reviews/queue`. `submitReview` posts to `/claims/{id}/review`. An optional `INVESTIGATOR_TOKEN` is sent as a bearer token from the Next.js server only. 401 and 403 are reported as "access denied". Mock mode reads the recorded Phase 4 decision for CLM-SYN-001 and the recorded Phase 5 queue; it derives the disposition with the backend's own rule and is read-only.
+2. **Rules** (`frontend/src/lib/review.ts`). Shape checks mirror the backend (version, action, justification up to 1,500 characters, at least one citation, documents required for an evidence request). Evidence rules stay in the backend: the UI shows its 422 and 409 reasons as plain messages. Citation choices come from the evidence packet of the displayed decision version, because that is the packet the backend resolves them against.
+3. **UI.** New "Decision & review" tab: effective disposition, automated recommendation with financials and cited evidence, reviewer form and append-only history. Home page shows the review queue.
+4. **Fix found during testing.** React 19 resets a form after an `action` submission, so a rejected review lost the reviewer's text and the radio showed a different action from the visible fields. The form now submits through `onSubmit` and clears only after a successful write.
+
+Verification:
+
+- 32 frontend unit tests (10 new), TypeScript, ESLint and `npm run build` pass.
+- End-to-end against a disposable compose stack (project `cs-uitest`, Gemini disabled, test-only grant and token, removed afterwards) with the four synthetic claims processed through the API, driven in headless Chrome:
+  - Approve CLM-SYN-001 with its automated citations: accepted as version 2 by the test reviewer, history shows v2 Approve above v1 Automated run.
+  - Decline CLM-SYN-003 citing only the processing receipt: backend rejects with `contract_and_claim_support_required`; the message is shown and the form keeps action, text and citations.
+  - Request evidence without documents: blocked in the form.
+  - Stale write on CLM-SYN-004 after another reviewer escalated: 409 shown, page reloads to "Under investigation" with v2 Escalate.
+  - The bearer token does not appear in any rendered page.
+
+Not done in this step: chat, customer letters, counterfactuals and reprocessing uploads from Phase 5.
