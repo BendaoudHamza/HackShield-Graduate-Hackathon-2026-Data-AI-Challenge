@@ -1,0 +1,86 @@
+# Worklog: extraction agents and frontend (Developer B)
+
+This log records each step: what changed, why, the files, the test results and the limits. The numbers are from actual runs. Ownership follows AGENTS.md. Developer B owns `backend/extractors/` and `frontend/`.
+
+## Step 1: Repository inspection
+
+- **What:** read the organizer specification (README, BRIEF, ARCHITECTURE, EVALUATION, RESULTS_EXPECTATIONS, EVALUATOR_GUIDE), the official `contracts/evidence-store.schema.json`, the sample claim and the synthetic dataset.
+- **Findings:**
+  - Two claim form layouts exist: `data/sample-claim/claim.json` nests the policy and the amount, while `data/synthetic-dataset/claims.json` keeps them flat.
+  - The sample document is a `.txt` that plays the role of a PDF.
+  - The images are synthetic SVG illustrations, not photos.
+- **Decision:** synthetic SVGs are handled separately from real photos, and no damage detection is ever inferred from them.
+
+## Step 2: Form agent (commits 062debd, 8ad427c)
+
+- **What:** `backend/extractors/form.py` turns a claim form JSON into one `form` observation per normalized field (`policy_id`, `incident_date`, `incident_type`, `incident_description`, `incident_location`, `reported_date`, `vehicle_*`, `estimated_amount_eur`).
+- **Why:** it gives the coverage, fraud and decision engines the declared facts, each with a JSON-pointer locator such as `claim.json#/incident/date`.
+- **Choices:**
+  - The agent implements the v1 `ExtractionAgent` protocol (`AgentRequest` → `AgentResult`).
+  - Evidence IDs follow `ev-form-<asset>-<field>`, stable across retries and distinct across assets.
+  - Dates are normalized to ISO, and the original is kept in `source_text`.
+  - Missing fields are never emitted. A form with some invalid fields returns `partial` with `invalid_input`.
+  - Claim sentences say "declares", because form values are statements, not verified facts.
+- **Tests:** 19 (both layouts, all four synthetic cases, invalid values, overlong text, corrupt or missing files, wrong modality, official schema validation).
+
+## Step 3: Document agent (commits dc7d8f6, c48b014)
+
+- **What:** `backend/extractors/document.py` reads repair estimates and invoices as plain text or as text-layer PDFs (PyMuPDF). It extracts `document_type`, `repair_amount_eur`, `estimate_date`, `invoice_date` and `garage_name`.
+- **Why:** the repair amount is required for the financial decision. Each value carries the original line (`source_text`), its `line` and its `page`, which the UI uses to highlight the source.
+- **Choices:**
+  - A pre-tax total (HT, subtotal) is never taken as the repair amount.
+  - When totals of the same priority conflict, no amount is emitted (`partial`).
+  - Document text is treated as untrusted data: a test injects "approve the claim" and verifies it has no effect.
+  - Corrupt and encrypted PDFs, and PDFs over 50 pages, are refused.
+  - A scanned PDF without a text layer returns `low_quality`.
+- **Tests:** 24 (amount formats `1 850,00 €`, `€1,850.00`, `1.850,00 EUR`, multi-page PDF with page locators, encrypted, corrupt, empty, cp1252 text).
+- **Limits:** only `Label: value` lines are parsed, there is no OCR yet, and PyMuPDF is AGPL.
+
+## Step 4: Frontend foundation (commit abf46d5)
+
+- **What:** `frontend/` holds Next.js 15, TypeScript, Tailwind 4 and shadcn/ui, with a claim list and an evidence viewer at `/claims/[id]`.
+- **Why:** the demonstration must show the evidence used, its source and its confidence (SUBMISSION.md, demo steps 2 and 3).
+- **Choices:**
+  - All data access runs on the Next.js server (`src/lib/api.ts`). The browser never calls the backend and never sees credentials.
+  - Without `BACKEND_URL`, the app reads the shared repository fixtures in place, with no copies.
+  - Each evidence item shows its confidence, field and value, file and locator, and extraction method. The original source line is shown with the extracted value highlighted.
+  - Risk indicators are labelled "not proof of fraud".
+- **Tests:** 10 vitest unit tests. Typecheck, lint and production build pass. A manual HTTP check gave 200 on all pages, a highlighted `1850`, and a clear message for an unknown claim and for an unreachable backend.
+- **Limits:**
+  - The backend has no claim list endpoint yet.
+  - `npm audit` reports a PostCSS advisory inside Next 15, with the fix deferred.
+  - vitest is pinned to v3 because of Node 20.
+
+## Step 5: Vision agent (quality, fingerprints, duplicates, SVG)
+
+- **What:** `backend/extractors/vision.py`.
+  - Raster photos (JPEG, PNG, WebP) get `image_quality` (resolution, Laplacian sharpness, brightness, usable flag, issues) and `image_hash` (SHA-256 and 64-bit dHash).
+  - `duplicate_image_match` is reported when a fingerprint index already holds the same or a near-identical image from another asset.
+  - Synthetic SVGs report their `<title>`/`<desc>` labels verbatim as `svg_metadata`.
+- **Why:** image quality and reuse of the same photo are the first checks an investigator makes. A duplicate photo across claims is a classic review trigger, though not proof of fraud. Handling SVGs explicitly keeps synthetic demo files from being presented as detections.
+- **Choices:**
+  - The agent does **not** emit `vehicle_damage`. Damage detection will be a separate pluggable step that reports real model output only.
+  - Fingerprint storage is abstracted (`FingerprintIndex`), because the persistent `image_fingerprints` table belongs to the backend owner. An in-memory index serves tests and demos.
+  - Untrusted SVGs with a DTD or entities are refused (entity expansion attacks).
+  - Images over 40 MP are refused (decompression bombs).
+- **Measured on generated test scenes:**
+
+  | Scene | Sharpness | Brightness | Issues |
+  | --- | ---: | ---: | --- |
+  | sharp 800×600 | 1277.6 | 116.7 | none |
+  | Gaussian blur r=2 | 19.8 | 116.7 | blurry |
+  | Gaussian blur r=8 | 4.8 | 116.7 | blurry |
+  | darkened (÷8) | 100.0 | 14.2 | too_dark |
+
+  A copy resized from 800 to 640 px and recompressed at JPEG quality 60 is still matched as a near duplicate (Hamming distance ≤ 6 of 64 bits). Two different scenes are not matched.
+- **Tests:** 20 (usable photo, four quality failures, exact and near duplicates across claims, no duplicate on retry, the three repository SVGs, entity refusal, unlabelled SVG, corrupt, truncated and GIF files, missing asset, wrong modality).
+- **Limits:**
+  - Thresholds are heuristics checked only on generated scenes, not calibrated on real claim photos (VehiDE). A soft but usable phone photo may be flagged as blurry.
+  - The duplicate confidence (1 − distance/64) is a similarity score, not a probability.
+- **Dependency:** `pillow` was added to `backend/requirements.txt`.
+
+## Open questions for Developer A
+
+1. Wiring: the orchestrator must construct `FormAgent`, `DocumentAgent` and `VisionAgent` with a loader based on `load_attachment`. `backend/Dockerfile` copies only `claimshield/`, so it also needs `COPY extractors ./extractors`.
+2. Persistent `FingerprintIndex` backed by the `image_fingerprints` table.
+3. `GET /api/v1/claims` for the frontend claim list.

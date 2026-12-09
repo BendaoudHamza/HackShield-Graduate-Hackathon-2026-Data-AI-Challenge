@@ -1,0 +1,269 @@
+"""Vision agent: image quality, fingerprints, duplicates and synthetic SVG labels.
+
+Deterministic, no AI model. This agent does NOT detect vehicle damage yet: it
+never emits vehicle_damage, bbox or masks. Damage detection is a separate
+pluggable step (Gemini or a VehiDE-trained model) that must report real
+model output only.
+
+Raster images (JPEG, PNG, WebP):
+  - image_quality: resolution, sharpness (Laplacian variance), brightness and
+    usable/issue flags. Unusable images return "partial" with "low_quality".
+  - image_hash: SHA-256 of the bytes plus a 64-bit difference hash (dHash).
+  - duplicate_image_match: emitted only when a fingerprint index reports an
+    earlier image within the Hamming threshold. A duplicate is a reason for
+    review, never proof of fraud.
+
+SVG files are synthetic illustrations in this repository. They are not
+rasterized. The agent reports their embedded <title>/<desc> labels as a
+"synthetic illustration label" with extraction_method "svg_metadata", plus an
+exact SHA-256 fingerprint. Labels are author-written text, not detections.
+
+Thresholds are fixed heuristics, not calibrated. See docs/EXTRACTION.md.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import re
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from typing import Protocol
+
+from PIL import Image, ImageFilter, ImageOps, ImageStat, UnidentifiedImageError
+from pydantic import ValidationError
+
+from claimshield.agents import AgentRequest, AgentResult, Observation
+
+from ._common import AssetLoader, Run, load, slug
+
+QUALITY_METHOD = "pillow_metrics"
+HASH_METHOD = "sha256_dhash"
+SVG_METHOD = "svg_metadata"
+
+MIN_SHORT_SIDE_PX = 320
+MIN_SHARPNESS = 60.0  # Laplacian variance on a 1024 px grayscale copy
+MIN_BRIGHTNESS = 40.0  # mean gray level, 0-255
+MAX_BRIGHTNESS = 225.0
+MAX_PIXELS = 40_000_000  # refuse decompression bombs
+DUPLICATE_MAX_DISTANCE = 6  # of 64 dHash bits
+
+Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+
+
+@dataclass(frozen=True)
+class Fingerprint:
+    claim_id: str
+    asset_id: str
+    sha256: str
+    dhash: str | None  # 16 hex chars, None for SVG
+
+
+@dataclass(frozen=True)
+class Match:
+    fingerprint: Fingerprint
+    distance: int  # 0 = identical perceptual hash
+
+
+class FingerprintIndex(Protocol):
+    """Storage of image fingerprints. Developer A owns the persistent table
+    (image_fingerprints); InMemoryFingerprintIndex serves tests and demos."""
+
+    def find(self, fp: Fingerprint) -> list[Match]: ...
+
+    def add(self, fp: Fingerprint) -> None: ...
+
+
+def hamming(a: str, b: str) -> int:
+    return bin(int(a, 16) ^ int(b, 16)).count("1")
+
+
+class InMemoryFingerprintIndex:
+    def __init__(self) -> None:
+        self._items: list[Fingerprint] = []
+
+    def find(self, fp: Fingerprint) -> list[Match]:
+        matches = []
+        for other in self._items:
+            if (other.claim_id, other.asset_id) == (fp.claim_id, fp.asset_id):
+                continue  # a retry of the same asset is not a duplicate
+            if other.sha256 == fp.sha256:
+                matches.append(Match(other, 0))
+            elif fp.dhash and other.dhash:
+                d = hamming(fp.dhash, other.dhash)
+                if d <= DUPLICATE_MAX_DISTANCE:
+                    matches.append(Match(other, d))
+        return sorted(matches, key=lambda m: m.distance)
+
+    def add(self, fp: Fingerprint) -> None:
+        if fp not in self._items:
+            self._items.append(fp)
+
+
+def dhash(image: Image.Image) -> str:
+    """64-bit difference hash: robust to resizing and recompression."""
+    small = ImageOps.exif_transpose(image).convert("L").resize((9, 8), Image.Resampling.LANCZOS)
+    px = small.tobytes()  # one byte per pixel in mode L
+    bits = 0
+    for row in range(8):
+        for col in range(8):
+            bits = (bits << 1) | (px[row * 9 + col] > px[row * 9 + col + 1])
+    return f"{bits:016x}"
+
+
+def quality_metrics(image: Image.Image) -> dict:
+    image = ImageOps.exif_transpose(image)
+    width, height = image.size
+    gray = image.convert("L")
+    gray.thumbnail((1024, 1024))
+    lap = gray.filter(ImageFilter.Kernel((3, 3), [0, 1, 0, 1, -4, 1, 0, 1, 0], scale=1, offset=128))
+    sharpness = round(ImageStat.Stat(lap).var[0], 1)
+    brightness = round(ImageStat.Stat(gray).mean[0], 1)
+    issues = []
+    if min(width, height) < MIN_SHORT_SIDE_PX:
+        issues.append("low_resolution")
+    if sharpness < MIN_SHARPNESS:
+        issues.append("blurry")
+    if brightness < MIN_BRIGHTNESS:
+        issues.append("too_dark")
+    if brightness > MAX_BRIGHTNESS:
+        issues.append("overexposed")
+    return {
+        "width": width,
+        "height": height,
+        "sharpness": sharpness,
+        "brightness": brightness,
+        "usable": not issues,
+        "issues": issues,
+    }
+
+
+_SVG_NS = re.compile(r"^\{[^}]*\}")
+
+
+def svg_labels(content: bytes) -> dict[str, str] | None:
+    """Return {"title", "desc"} from an SVG, or None if it is not a safe SVG."""
+    head = content[:4096].lower()
+    if b"<!doctype" in head or b"<!entity" in content.lower():
+        return None  # no DTDs or entities in untrusted XML
+    try:
+        root = ET.fromstring(content)
+    except ET.ParseError:
+        return None
+    if _SVG_NS.sub("", root.tag) != "svg":
+        return None
+    labels = {}
+    for child in root:
+        tag = _SVG_NS.sub("", child.tag)
+        if tag in ("title", "desc") and tag not in labels and (child.text or "").strip():
+            labels[tag] = " ".join(child.text.split())[:500]
+    return labels
+
+
+def evidence_id(asset_id: str, field: str) -> str:
+    return f"ev-image-{slug(asset_id)}-{slug(field)}"
+
+
+def _looks_like_svg(content: bytes) -> bool:
+    head = content[:1024].lstrip().lower()
+    return head.startswith(b"<svg") or (head.startswith(b"<?xml") and b"<svg" in head)
+
+
+class VisionAgent:
+    agent = "vision"
+
+    def __init__(self, loader: AssetLoader, index: FingerprintIndex | None = None) -> None:
+        self._loader = loader
+        self._index = index
+
+    async def extract(self, request: AgentRequest) -> AgentResult:
+        run = Run("vision")
+        if request.source_type != "image":
+            return run.fail("invalid_input")
+        content = load(self._loader, request, run)
+        if content is None:
+            return run.finish()
+        if not content.strip():
+            return run.fail("low_quality")
+
+        def emit(field: str, value, claim: str, confidence: float, method: str, locator: str = "") -> None:
+            try:
+                run.evidences.append(Observation(
+                    evidence_id=evidence_id(request.asset_id, field),
+                    source_type="image",
+                    source_ref=request.source_ref + locator,
+                    claim=claim,
+                    confidence=confidence,
+                    attributes={"field": field, "value": value, "extraction_method": method},
+                ))
+            except ValidationError:
+                run.error("extraction_failed")
+
+        sha = hashlib.sha256(content).hexdigest()
+
+        if _looks_like_svg(content):
+            labels = svg_labels(content)
+            if labels is None:
+                return run.fail("invalid_input")
+            if labels:
+                text = " — ".join(labels[k] for k in ("title", "desc") if k in labels)
+                emit("image_quality", {"synthetic": True, "format": "svg", "labels": labels},
+                     f"Synthetic illustration labelled: {text}", 1.0, SVG_METHOD, "#title")
+            fp = Fingerprint(request.claim_id, request.asset_id, sha, None)
+            emit("image_hash", {"sha256": sha, "dhash": None},
+                 "Exact fingerprint of the SVG file.", 1.0, HASH_METHOD)
+            self._check_duplicates(fp, emit)
+            if not labels:
+                run.error("extraction_failed")  # an unlabelled SVG tells us nothing
+            return run.finish()
+
+        try:
+            with Image.open(io.BytesIO(content)) as image:
+                if image.format not in {"JPEG", "PNG", "WEBP"}:
+                    return run.fail("invalid_input")
+                image.load()
+                metrics = quality_metrics(image)
+                metrics["format"] = image.format.lower()
+                perceptual = dhash(image)
+        except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError, ValueError):
+            return run.fail("invalid_input")
+
+        if metrics["usable"]:
+            claim = f"Image is usable ({metrics['width']}x{metrics['height']} px)."
+        else:
+            claim = f"Image quality issues: {', '.join(metrics['issues'])}."
+            run.error("low_quality")
+        emit("image_quality", metrics, claim, 1.0, QUALITY_METHOD)
+
+        fp = Fingerprint(request.claim_id, request.asset_id, sha, perceptual)
+        emit("image_hash", {"sha256": sha, "dhash": perceptual},
+             "Fingerprint of the image file.", 1.0, HASH_METHOD)
+        self._check_duplicates(fp, emit)
+        return run.finish()
+
+    def _check_duplicates(self, fp: Fingerprint, emit) -> None:
+        if self._index is None:
+            return
+        matches = self._index.find(fp)
+        self._index.add(fp)
+        if not matches:
+            return
+        best = matches[0]
+        other = best.fingerprint
+        same_claim = other.claim_id == fp.claim_id
+        where = "in this claim" if same_claim else f"in claim {other.claim_id}"
+        kind = "An identical" if best.distance == 0 else "A near-identical"
+        emit(
+            "duplicate_image_match",
+            {
+                "matched_claim_id": other.claim_id,
+                "matched_asset_id": other.asset_id,
+                "hamming_distance": best.distance,
+                "exact": other.sha256 == fp.sha256,
+                "same_claim": same_claim,
+                "match_count": len(matches),
+            },
+            f"{kind} image was already submitted {where} (asset {other.asset_id}).",
+            1.0 if other.sha256 == fp.sha256 else round(1 - best.distance / 64, 2),
+            HASH_METHOD,
+        )
