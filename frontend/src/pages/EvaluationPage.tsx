@@ -1,6 +1,6 @@
 /**
  * Évaluation : métriques d'exactitude, tableau des cas (attendu vs observé),
- * métriques du modèle de fraude (split test Kaggle) avec matrice de confusion.
+ * métriques du modèle de fraude (split test Kaggle) avec matrice de confusion — i18n + RTL.
  */
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -27,23 +27,31 @@ import { EmptyState } from '../components/EmptyState';
 import { useAuth } from '../auth';
 import { useToast } from '../components/Toast';
 import { fmtDateTime, fmtMs, fmtPercent } from '../utils';
+import { useI18n } from '../i18n';
 
 function CheckIcon({ ok }: { ok: boolean }) {
+  const { t } = useI18n();
   return ok ? (
-    <Check className="h-4 w-4 text-emerald-400" aria-label="Vérification réussie" />
+    <Check className="h-4 w-4 text-emerald-400" aria-label={t('eval.checkOkAria')} />
   ) : (
-    <X className="h-4 w-4 text-rose-400" aria-label="Vérification échouée" />
+    <X className="h-4 w-4 text-rose-400" aria-label={t('eval.checkFailAria')} />
   );
 }
 
 function ConfusionMatrix({ matrix }: { matrix: number[][] }) {
   // [[TN, FP], [FN, TP]] — classe positive : fraude
-  const [tn, fp, fn, tp] = [matrix[0]?.[0] ?? 0, matrix[0]?.[1] ?? 0, matrix[1]?.[0] ?? 0, matrix[1]?.[1] ?? 0];
+  const { t } = useI18n();
+  const [tn, fp, fn, tp] = [
+    matrix[0]?.[0] ?? 0,
+    matrix[0]?.[1] ?? 0,
+    matrix[1]?.[0] ?? 0,
+    matrix[1]?.[1] ?? 0,
+  ];
   const cells = [
-    { label: 'Vrais négatifs (non-fraude)', value: tn, cls: 'text-emerald-300 border-emerald-500/40' },
-    { label: 'Faux positifs (alertes excessives)', value: fp, cls: 'text-amber-300 border-amber-500/40' },
-    { label: 'Faux négatifs (fraudes manquées)', value: fn, cls: 'text-rose-300 border-rose-500/40' },
-    { label: 'Vrais positifs (fraudes détectées)', value: tp, cls: 'text-emerald-300 border-emerald-500/40' },
+    { label: t('eval.cmTN'), value: tn, cls: 'text-emerald-300 border-emerald-500/40' },
+    { label: t('eval.cmFP'), value: fp, cls: 'text-amber-300 border-amber-500/40' },
+    { label: t('eval.cmFN'), value: fn, cls: 'text-rose-300 border-rose-500/40' },
+    { label: t('eval.cmTP'), value: tp, cls: 'text-emerald-300 border-emerald-500/40' },
   ];
   return (
     <div className="grid grid-cols-2 gap-3">
@@ -60,6 +68,7 @@ function ConfusionMatrix({ matrix }: { matrix: number[][] }) {
 export default function EvaluationPage() {
   const { user } = useAuth();
   const toast = useToast();
+  const { t } = useI18n();
   const [result, setResult] = useState<EvaluationResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
@@ -77,16 +86,14 @@ export default function EvaluationPage() {
         // 404 : l'évaluation n'a jamais été lancée (ou route absente d'un
         // backend plus ancien) — on affiche l'état « jamais lancée ».
         if (err instanceof ApiError && err.status === 404) {
-          setResult({
-            available: false,
-            hint: 'Aucune campagne d’évaluation enregistrée. Lancez l’évaluation pour produire les métriques.',
-          });
+          setResult({ available: false, hint: t('eval.noCampaignHint') });
           return;
         }
-        const message = err instanceof ApiError ? err.message : 'Erreur inconnue';
+        const message = err instanceof ApiError ? err.message : t('common.unknownError');
         setError(message);
       })
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -100,31 +107,31 @@ export default function EvaluationPage() {
     try {
       const res = await api.runEvaluation();
       setResult({ ...res, available: true });
-      toast.push('Évaluation terminée avec succès.', 'success');
+      toast.push(t('eval.doneToast'), 'success');
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
-        toast.push(`Échec de l’évaluation : ${err.message}`, 'error');
+        toast.push(t('eval.failToast', { m: err.message }), 'error');
       } else {
-        setError('Erreur réseau pendant l’évaluation.');
-        toast.push('Erreur réseau pendant l’évaluation.', 'error');
+        setError(t('eval.network'));
+        toast.push(t('eval.network'), 'error');
       }
     } finally {
       setRunning(false);
     }
   };
 
-  if (loading) return <PageLoader label="Chargement des résultats d’évaluation…" />;
+  if (loading) return <PageLoader label={t('eval.loading')} />;
 
   if (error && !result) {
     return (
       <EmptyState
         icon={TriangleAlert}
-        title="Évaluation indisponible"
+        title={t('eval.unavailable')}
         description={error}
         action={
           <button type="button" className="btn-primary" onClick={load}>
-            Réessayer
+            {t('common.retry')}
           </button>
         }
       />
@@ -136,46 +143,37 @@ export default function EvaluationPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Évaluation</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Protocole officiel : dossiers de démonstration et cas synthétiques exécutés de bout en
-            bout, puis comparés aux résultats attendus du dépôt.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">{t('eval.title')}</h1>
+          <p className="mt-1 text-sm text-slate-400">{t('eval.subtitle')}</p>
         </div>
         <EmptyState
           icon={FlaskConical}
-          title="Aucune campagne d’évaluation enregistrée"
-          description={
-            result?.hint ??
-            'Lancez l’évaluation pour mesurer l’exactitude des décisions, du routage et du score de fraude.'
-          }
+          title={t('eval.noCampaign')}
+          description={result?.hint ?? t('eval.noCampaignDesc')}
           action={
             isAdmin ? (
               <button type="button" className="btn-primary px-6" onClick={run} disabled={running}>
                 {running ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                    Évaluation en cours… (environ 30 s)
+                    {t('eval.running')}
                   </>
                 ) : (
                   <>
                     <Play className="h-4 w-4" aria-hidden />
-                    Lancer l’évaluation
+                    {t('eval.run')}
                   </>
                 )}
               </button>
             ) : (
-              <p className="text-sm text-slate-500">
-                Seul un administrateur peut lancer une campagne d’évaluation.
-              </p>
+              <p className="text-sm text-slate-500">{t('eval.adminOnly')}</p>
             )
           }
         />
         {running && (
           <div className="flex items-center justify-center gap-3 text-sm text-slate-400">
             <Loader2 className="h-4 w-4 animate-spin text-indigo-400" aria-hidden />
-            Le protocole traite tous les cas de bout en bout (OCR, images, contrat, fraude,
-            arbitrage). Veuillez patienter…
+            {t('eval.wait')}
           </div>
         )}
       </div>
@@ -194,22 +192,22 @@ export default function EvaluationPage() {
       {/* En-tête */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Évaluation</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">{t('eval.title')}</h1>
           <p className="mt-1 text-sm text-slate-400">
-            {result.label ? `Campagne : ${result.label} · ` : ''}
-            {result.run_at ? `exécutée le ${fmtDateTime(result.run_at)}` : ''}
-            {result.id != null ? ` · exécution #${result.id}` : ''}
+            {result.label ? t('eval.campaign', { l: result.label }) : ''}
+            {result.run_at ? t('eval.runAt', { d: fmtDateTime(result.run_at) }) : ''}
+            {result.id != null ? ` ${t('eval.runId', { n: result.id })}` : ''}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge color={allPass ? 'emerald' : 'rose'} title={`${nPass}/${nCases} cas réussis`}>
+          <Badge color={allPass ? 'emerald' : 'rose'} title={`${nPass}/${nCases}`}>
             {allPass ? (
               <>
-                <ShieldCheck className="h-3 w-3" /> {nPass}/{nCases} cas réussis
+                <ShieldCheck className="h-3 w-3" /> {t('eval.pass', { n: nPass, c: nCases })}
               </>
             ) : (
               <>
-                <TriangleAlert className="h-3 w-3" /> {nPass}/{nCases} cas réussis
+                <TriangleAlert className="h-3 w-3" /> {t('eval.pass', { n: nPass, c: nCases })}
               </>
             )}
           </Badge>
@@ -218,12 +216,12 @@ export default function EvaluationPage() {
               {running ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                  Évaluation en cours…
+                  {t('eval.runningShort')}
                 </>
               ) : (
                 <>
                   <RefreshCw className="h-4 w-4" aria-hidden />
-                  Relancer l’évaluation
+                  {t('eval.rerun')}
                 </>
               )}
             </button>
@@ -234,94 +232,97 @@ export default function EvaluationPage() {
       {running && (
         <div className="flex items-center justify-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-sm text-slate-400">
           <Loader2 className="h-4 w-4 animate-spin text-indigo-400" aria-hidden />
-          Le protocole s’exécute de bout en bout ; les résultats ci-dessous seront remplacés à la
-          fin de la campagne.
+          {t('eval.runningBanner')}
         </div>
       )}
 
       {/* Métriques système */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Exactitude décision"
+          title={t('eval.kpiDecision')}
           value={fmtPercent(summary.decision_accuracy, 0)}
           icon={ShieldCheck}
           accent={summary.decision_accuracy === 1 ? 'emerald' : 'amber'}
-          sub="décision finale vs attendu"
+          sub={t('eval.kpiDecisionSub')}
         />
         <StatCard
-          title="Exactitude routage"
+          title={t('eval.kpiRouting')}
           value={fmtPercent(summary.routing_accuracy, 0)}
           icon={Route}
           accent={summary.routing_accuracy === 1 ? 'emerald' : 'amber'}
-          sub="routage automatic/human vs attendu"
+          sub={t('eval.kpiRoutingSub')}
         />
         <StatCard
-          title="Risque fraude"
+          title={t('eval.kpiFraudRisk')}
           value={fmtPercent(summary.fraud_risk_accuracy, 0)}
           icon={Gauge}
           accent={summary.fraud_risk_accuracy === 1 ? 'emerald' : 'amber'}
-          sub="bucket de risque vs attendu"
+          sub={t('eval.kpiFraudRiskSub')}
         />
         <StatCard
-          title="Taux de revue humaine"
+          title={t('eval.kpiReviewRate')}
           value={fmtPercent(summary.human_review_rate, 0)}
           icon={ScanSearch}
           accent="amber"
-          sub="part des cas arbitrés par un humain"
+          sub={t('eval.kpiReviewRateSub')}
         />
         <StatCard
-          title="Citations requises"
+          title={t('eval.kpiCitationsReq')}
           value={fmtPercent(summary.required_citations_rate, 0)}
           icon={Quote}
           accent={summary.required_citations_rate === 1 ? 'emerald' : 'amber'}
-          sub="citations attendues présentes"
+          sub={t('eval.kpiCitationsReqSub')}
         />
         <StatCard
-          title="Validité des citations"
+          title={t('eval.kpiCitationsValid')}
           value={fmtPercent(summary.citation_validity_rate, 0)}
           icon={ShieldCheck}
           accent="emerald"
-          sub="100 % exigé — garde anti-hallucination"
+          sub={t('eval.kpiCitationsValidSub')}
         />
         <StatCard
-          title="Conformité schéma"
+          title={t('eval.kpiSchema')}
           value={fmtPercent(summary.schema_conformity_rate, 0)}
           icon={ShieldCheck}
           accent="emerald"
-          sub="EvidenceStore conforme au contrat officiel"
+          sub={t('eval.kpiSchemaSub')}
         />
         <StatCard
-          title="Latence moyenne"
+          title={t('eval.kpiLatency')}
           value={fmtMs(summary.avg_latency_ms)}
           icon={Timer}
           accent="sky"
-          sub={`p95 : ${fmtMs(summary.p95_latency_ms)}`}
+          sub={t('eval.kpiLatencySub', { v: fmtMs(summary.p95_latency_ms) })}
         />
       </div>
 
       {/* Tableau des cas */}
-      <section className="card-plain overflow-hidden" aria-label="Cas d'évaluation">
+      <section className="card-plain overflow-hidden" aria-label={t('eval.casesAria')}>
         <div className="border-b border-slate-800 px-4 py-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-300">
-            Cas d’évaluation ({cases.length})
+            {t('eval.cases', { n: cases.length })}
           </h2>
         </div>
         {cases.length === 0 ? (
           <div className="p-6">
-            <EmptyState icon={FlaskConical} title="Aucun cas" description="La campagne ne contient aucun cas." />
+            <EmptyState
+              icon={FlaskConical}
+              title={t('eval.noCases')}
+              description={t('eval.noCasesDesc')}
+            />
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-sm">
               <thead>
-                <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-500">
-                  <th className="px-4 py-3 font-medium">Dossier</th>
-                  <th className="px-4 py-3 font-medium">Scénario</th>
-                  <th className="px-4 py-3 font-medium">Attendu</th>
-                  <th className="px-4 py-3 font-medium">Observé</th>
-                  <th className="px-4 py-3 font-medium">Vérifications</th>
-                  <th className="px-4 py-3 font-medium">Latence</th>
-                  <th className="px-4 py-3 font-medium">Résultat</th>
+                <tr className="border-b border-slate-800 text-start text-xs uppercase tracking-wide text-slate-500">
+                  <th className="px-4 py-3 font-medium">{t('eval.thClaim')}</th>
+                  <th className="px-4 py-3 font-medium">{t('eval.thScenario')}</th>
+                  <th className="px-4 py-3 font-medium">{t('eval.thExpected')}</th>
+                  <th className="px-4 py-3 font-medium">{t('eval.thObserved')}</th>
+                  <th className="px-4 py-3 font-medium">{t('eval.thChecks')}</th>
+                  <th className="px-4 py-3 font-medium">{t('eval.thLatency')}</th>
+                  <th className="px-4 py-3 font-medium">{t('eval.thResult')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
@@ -331,35 +332,35 @@ export default function EvaluationPage() {
                       {c.claim_id}
                       {c.source && <p className="mt-1 text-[10px] text-slate-600">{c.source}</p>}
                     </td>
-                    <td className="max-w-[180px] px-4 py-3 text-slate-300">
-                      {c.scenario || '—'}
-                    </td>
+                    <td className="max-w-[180px] px-4 py-3 text-slate-300">{c.scenario || '—'}</td>
                     <td className="px-4 py-3 text-xs text-slate-400">
                       <p>
-                        Décision :{' '}
+                        {t('eval.expDecision')}{' '}
                         <span className="font-mono text-slate-200">
                           {c.expected?.coverage_decision ?? '—'}
                         </span>
                       </p>
                       <p>
-                        Routage :{' '}
+                        {t('eval.expRoute')}{' '}
                         <span className="font-mono text-slate-200">{c.expected?.route ?? '—'}</span>
                       </p>
                       <p>
-                        Risque :{' '}
-                        <span className="font-mono text-slate-200">{c.expected?.fraud_risk ?? '—'}</span>
+                        {t('eval.expRisk')}{' '}
+                        <span className="font-mono text-slate-200">
+                          {c.expected?.fraud_risk ?? '—'}
+                        </span>
                       </p>
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-200">
                       <p>
-                        Décision :{' '}
+                        {t('eval.expDecision')}{' '}
                         <span className="font-mono">{c.observed?.decision ?? '—'}</span>
                       </p>
                       <p>
-                        Routage : <span className="font-mono">{c.observed?.route ?? '—'}</span>
+                        {t('eval.expRoute')} <span className="font-mono">{c.observed?.route ?? '—'}</span>
                       </p>
                       <p>
-                        Score :{' '}
+                        {t('eval.expScore')}{' '}
                         <span className="font-mono tabular-nums">
                           {c.observed?.fraud_score != null
                             ? `${c.observed.fraud_score.toFixed(1)} (${c.observed?.fraud_risk_bucket ?? '—'})`
@@ -368,26 +369,37 @@ export default function EvaluationPage() {
                       </p>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex gap-1.5" title="decision · route · fraude · citations · validité · schéma">
-                        {['decision', 'route', 'fraud_risk', 'required_citations', 'citations_valid', 'schema_official'].map(
-                          (key) => {
-                            const ok = c.checks?.[key];
-                            return (
-                              <span
-                                key={key}
-                                title={`${key} : ${ok === true ? 'réussi' : ok === false ? 'échoué' : 'n/d'}`}
-                              >
-                                {ok === true ? (
-                                  <CheckIcon ok />
-                                ) : ok === false ? (
-                                  <CheckIcon ok={false} />
-                                ) : (
-                                  <span className="text-xs text-slate-600">–</span>
-                                )}
-                              </span>
-                            );
-                          },
-                        )}
+                      <div className="flex gap-1.5" title={t('eval.checksTip')}>
+                        {[
+                          'decision',
+                          'route',
+                          'fraud_risk',
+                          'required_citations',
+                          'citations_valid',
+                          'schema_official',
+                        ].map((key) => {
+                          const ok = c.checks?.[key];
+                          return (
+                            <span
+                              key={key}
+                              title={`${key} : ${
+                                ok === true
+                                  ? t('eval.checkOk')
+                                  : ok === false
+                                    ? t('eval.checkFail')
+                                    : t('eval.checkNd')
+                              }`}
+                            >
+                              {ok === true ? (
+                                <CheckIcon ok />
+                              ) : ok === false ? (
+                                <CheckIcon ok={false} />
+                              ) : (
+                                <span className="text-xs text-slate-600">–</span>
+                              )}
+                            </span>
+                          );
+                        })}
                       </div>
                     </td>
                     <td className="px-4 py-3 tabular-nums text-slate-300">
@@ -408,23 +420,29 @@ export default function EvaluationPage() {
 
       {/* Métriques du modèle de fraude */}
       {fraudMetrics ? (
-        <section className="card" aria-label="Métriques du modèle de fraude">
+        <section className="card" aria-label={t('eval.fraudMetricsAria')}>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-300">
-            Métriques du modèle de fraude (split test Kaggle 3 084 dossiers)
+            {t('eval.fraudMetrics')}
           </h2>
           <p className="mt-1 text-xs text-slate-500">
-            {fraudMetrics.model ?? 'Modèle'} · seuil de décision ML : {fraudMetrics.threshold ?? '—'} ·{' '}
-            {fraudMetrics.dataset ?? 'jeu de données inconnu'}
+            {t('eval.fraudMetricsSub', {
+              m: fraudMetrics.model ?? t('eval.model'),
+              t: fraudMetrics.threshold ?? '—',
+              d: fraudMetrics.dataset ?? t('eval.unknownDataset'),
+            })}
           </p>
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <MiniMetric label="Exactitude (accuracy)" value={fmtPercent(fraudMetrics.accuracy)} />
-            <MiniMetric label="Précision fraude" value={fmtPercent(fraudMetrics.precision_fraud)} />
-            <MiniMetric label="Rappel fraude" value={fmtPercent(fraudMetrics.recall_fraud)} />
-            <MiniMetric label="Score F1" value={fraudMetrics.f1_fraud != null ? fraudMetrics.f1_fraud.toFixed(4) : '—'} />
+            <MiniMetric label={t('eval.mmAccuracy')} value={fmtPercent(fraudMetrics.accuracy)} />
+            <MiniMetric label={t('eval.mmPrecision')} value={fmtPercent(fraudMetrics.precision_fraud)} />
+            <MiniMetric label={t('eval.mmRecall')} value={fmtPercent(fraudMetrics.recall_fraud)} />
+            <MiniMetric
+              label={t('eval.mmF1')}
+              value={fraudMetrics.f1_fraud != null ? fraudMetrics.f1_fraud.toFixed(4) : '—'}
+            />
           </div>
           {fraudMetrics.confusion_matrix && (
             <div className="mt-5 max-w-lg">
-              <p className="label">Matrice de confusion (classe positive : fraude)</p>
+              <p className="label">{t('eval.confMatrix')}</p>
               <ConfusionMatrix matrix={fraudMetrics.confusion_matrix} />
             </div>
           )}
@@ -433,20 +451,16 @@ export default function EvaluationPage() {
               {fraudMetrics.note}
             </p>
           )}
-          <p className="mt-3 text-xs text-slate-500">
-            Les métriques système ci-dessus portent sur le jeu d’évaluation de démonstration ; les
-            métriques du modèle portent sur son split de test Kaggle jamais vu à l’entraînement. Les
-            deux jeux ne doivent pas être confondus.
-          </p>
+          <p className="mt-3 text-xs text-slate-500">{t('eval.disclaimer')}</p>
         </section>
       ) : (
-        <section className="card text-sm text-slate-400" aria-label="Métriques du modèle de fraude">
+        <section className="card text-sm text-slate-400" aria-label={t('eval.fraudMetricsAria')}>
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-300">
-            Métriques du modèle de fraude
+            {t('eval.fraudMetricsShort')}
           </h2>
           <p>
-            Les métriques du modèle de fraude (split test Kaggle) sont produites par la campagne
-            POST /evaluation/run. {isAdmin ? 'Relancez une évaluation pour les afficher.' : 'Un administrateur peut relancer une évaluation.'}
+            {t('eval.noFraudMetrics')}{' '}
+            {isAdmin ? t('eval.rerunHint') : t('eval.adminRerunHint')}
           </p>
         </section>
       )}

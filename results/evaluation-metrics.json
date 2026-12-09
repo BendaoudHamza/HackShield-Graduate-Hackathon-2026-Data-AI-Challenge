@@ -1,22 +1,22 @@
 {
-  "run_at": "2026-12-09T13:33:21.562120+00:00",
+  "run_at": "2026-12-09T13:01:12.776871+00:00",
   "protocol": "10 cas (4 officiels + 1 démo + 5 étendus)",
   "summary": {
     "n_cases": 10,
-    "n_pass": 7,
-    "decision_accuracy": 0.7,
-    "routing_accuracy": 0.7,
+    "n_pass": 10,
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
     "fraud_risk_accuracy": 1.0,
-    "required_citations_rate": 0.7,
+    "required_citations_rate": 1.0,
     "citation_validity_rate": 1.0,
     "schema_conformity_rate": 1.0,
-    "human_review_rate": 0.8,
-    "avg_latency_ms": 1955.0,
-    "p95_latency_ms": 4877.6
+    "human_review_rate": 0.5,
+    "avg_latency_ms": 587.6,
+    "p95_latency_ms": 1175.1
   },
   "system_confusion_matrix": {
     "COVERED": {
-      "HUMAN_REVIEW": 3
+      "COVERED": 3
     },
     "NOT_COVERED": {
       "NOT_COVERED": 2
@@ -63,40 +63,42 @@
         ]
       },
       "observed": {
-        "decision": "HUMAN_REVIEW",
-        "route": "human_review",
+        "decision": "COVERED",
+        "route": "automatic",
         "fraud_score": 14.1,
         "fraud_risk_bucket": "low",
         "citations": [
-          "C-03"
+          "C-01",
+          "C-05",
+          "ev-form-incident-date",
+          "ev-doc-estimate-amount",
+          "ev-contract-coverage",
+          "ev-image-00-attachment-01"
         ],
-        "confidence": 0.798,
-        "eligible_amount_eur": null,
-        "consistency": "ambiguous"
+        "confidence": 0.906,
+        "eligible_amount_eur": 1550.0,
+        "consistency": "consistent"
       },
       "checks": {
-        "decision": false,
-        "route": false,
+        "decision": true,
+        "route": true,
         "fraud_risk": true,
-        "required_citations": false,
+        "required_citations": true,
         "citations_valid": true,
         "schema_official": true
       },
-      "missing_citations": [
-        "C-01",
-        "C-05"
-      ],
+      "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 3285.8,
+      "latency_ms": 519.1,
       "timings": {
-        "form_agent": 0.2,
-        "document_agent": 1.9,
-        "image_agent": 1778.1,
-        "fraud_agent": 887.4,
-        "consistency_agent": 0.3,
-        "contract_agent": 21.4
+        "form_agent": 0.0,
+        "document_agent": 0.1,
+        "image_agent": 330.6,
+        "fraud_agent": 179.9,
+        "consistency_agent": 0.1,
+        "contract_agent": 2.1
       },
-      "pass": false
+      "pass": true
     },
     {
       "claim_id": "CLM-SYN-002",
@@ -118,7 +120,7 @@
         "citations": [
           "C-03"
         ],
-        "confidence": 0.794,
+        "confidence": 0.791,
         "eligible_amount_eur": null,
         "consistency": "ambiguous"
       },
@@ -132,14 +134,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 653.1,
+      "latency_ms": 526.7,
       "timings": {
-        "form_agent": 0.8,
+        "form_agent": 0.0,
         "document_agent": 0.0,
-        "image_agent": 77.1,
-        "fraud_agent": 545.4,
-        "consistency_agent": 0.1,
-        "contract_agent": 4.7
+        "image_agent": 330.3,
+        "fraud_agent": 188.0,
+        "consistency_agent": 0.0,
+        "contract_agent": 2.1
       },
       "pass": true
     },
@@ -165,7 +167,7 @@
           "C-04",
           "C-01"
         ],
-        "confidence": 0.803,
+        "confidence": 0.802,
         "eligible_amount_eur": null,
         "consistency": "inconsistent"
       },
@@ -179,14 +181,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 641.3,
+      "latency_ms": 536.1,
       "timings": {
-        "form_agent": 0.1,
-        "document_agent": 0.4,
-        "image_agent": 54.5,
-        "fraud_agent": 560.5,
+        "form_agent": 0.0,
+        "document_agent": 0.1,
+        "image_agent": 334.9,
+        "fraud_agent": 184.3,
         "consistency_agent": 0.1,
-        "contract_agent": 5.5
+        "contract_agent": 2.2
       },
       "pass": true
     },
@@ -225,14 +227,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 692.2,
+      "latency_ms": 194.6,
       "timings": {
-        "form_agent": 0.1,
-        "document_agent": 0.6,
+        "form_agent": 0.0,
+        "document_agent": 0.1,
         "image_agent": 0.0,
-        "fraud_agent": 665.9,
+        "fraud_agent": 175.9,
         "consistency_agent": 0.1,
-        "contract_agent": 5.1
+        "contract_agent": 2.0
       },
       "pass": true
     },
@@ -250,40 +252,42 @@
         ]
       },
       "observed": {
-        "decision": "HUMAN_REVIEW",
-        "route": "human_review",
+        "decision": "COVERED",
+        "route": "automatic",
         "fraud_score": 15.3,
         "fraud_risk_bucket": "low",
         "citations": [
-          "C-03"
+          "C-01",
+          "C-05",
+          "ev-form-incident-date",
+          "ev-doc-estimate-amount",
+          "ev-contract-coverage",
+          "ev-image-00-attachment-01"
         ],
-        "confidence": 0.797,
-        "eligible_amount_eur": null,
-        "consistency": "ambiguous"
+        "confidence": 0.899,
+        "eligible_amount_eur": 1550.0,
+        "consistency": "consistent"
       },
       "checks": {
-        "decision": false,
-        "route": false,
+        "decision": true,
+        "route": true,
         "fraud_risk": true,
-        "required_citations": false,
+        "required_citations": true,
         "citations_valid": true,
         "schema_official": true
       },
-      "missing_citations": [
-        "C-01",
-        "C-05"
-      ],
+      "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 828.1,
+      "latency_ms": 1175.1,
       "timings": {
-        "form_agent": 0.1,
-        "document_agent": 0.4,
-        "image_agent": 198.8,
-        "fraud_agent": 602.7,
+        "form_agent": 0.0,
+        "document_agent": 0.1,
+        "image_agent": 982.8,
+        "fraud_agent": 183.7,
         "consistency_agent": 0.1,
-        "contract_agent": 7.2
+        "contract_agent": 2.1
       },
-      "pass": false
+      "pass": true
     },
     {
       "claim_id": "CLM-EVAL-005",
@@ -306,9 +310,9 @@
           "C-01",
           "ev-contract-policy-validity"
         ],
-        "confidence": 0.917,
+        "confidence": 0.915,
         "eligible_amount_eur": null,
-        "consistency": "ambiguous"
+        "consistency": "consistent"
       },
       "checks": {
         "decision": true,
@@ -320,14 +324,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 706.1,
+      "latency_ms": 536.6,
       "timings": {
-        "form_agent": 0.1,
-        "document_agent": 1.9,
-        "image_agent": 63.3,
-        "fraud_agent": 609.1,
+        "form_agent": 0.0,
+        "document_agent": 0.1,
+        "image_agent": 340.2,
+        "fraud_agent": 187.7,
         "consistency_agent": 0.1,
-        "contract_agent": 5.5
+        "contract_agent": 2.2
       },
       "pass": true
     },
@@ -345,40 +349,41 @@
         ]
       },
       "observed": {
-        "decision": "HUMAN_REVIEW",
-        "route": "human_review",
+        "decision": "COVERED",
+        "route": "automatic",
         "fraud_score": 14.1,
         "fraud_risk_bucket": "low",
         "citations": [
-          "C-03"
+          "C-01",
+          "C-05",
+          "ev-form-incident-date",
+          "ev-doc-estimate-amount",
+          "ev-contract-coverage"
         ],
-        "confidence": 0.798,
-        "eligible_amount_eur": null,
-        "consistency": "ambiguous"
+        "confidence": 0.806,
+        "eligible_amount_eur": 4900.0,
+        "consistency": "consistent"
       },
       "checks": {
-        "decision": false,
-        "route": false,
+        "decision": true,
+        "route": true,
         "fraud_risk": true,
-        "required_citations": false,
+        "required_citations": true,
         "citations_valid": true,
         "schema_official": true
       },
-      "missing_citations": [
-        "C-01",
-        "C-05"
-      ],
+      "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 1534.0,
+      "latency_ms": 529.2,
       "timings": {
-        "form_agent": 0.2,
-        "document_agent": 19.5,
-        "image_agent": 66.9,
-        "fraud_agent": 1399.5,
-        "consistency_agent": 0.2,
-        "contract_agent": 20.5
+        "form_agent": 0.0,
+        "document_agent": 0.1,
+        "image_agent": 323.1,
+        "fraud_agent": 197.3,
+        "consistency_agent": 0.1,
+        "contract_agent": 2.2
       },
-      "pass": false
+      "pass": true
     },
     {
       "claim_id": "CLM-EVAL-007",
@@ -414,14 +419,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 4877.6,
+      "latency_ms": 782.9,
       "timings": {
-        "form_agent": 0.1,
-        "document_agent": 880.7,
+        "form_agent": 0.0,
+        "document_agent": 588.1,
         "image_agent": 0.0,
-        "fraud_agent": 3930.7,
-        "consistency_agent": 0.1,
-        "contract_agent": 25.3
+        "fraud_agent": 186.4,
+        "consistency_agent": 0.0,
+        "contract_agent": 2.1
       },
       "pass": true
     },
@@ -446,7 +451,7 @@
           "C-04",
           "C-01"
         ],
-        "confidence": 0.806,
+        "confidence": 0.804,
         "eligible_amount_eur": null,
         "consistency": "inconsistent"
       },
@@ -460,14 +465,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 3138.3,
+      "latency_ms": 561.7,
       "timings": {
-        "form_agent": 0.1,
-        "document_agent": 12.3,
-        "image_agent": 94.4,
-        "fraud_agent": 2982.2,
+        "form_agent": 0.0,
+        "document_agent": 0.1,
+        "image_agent": 346.2,
+        "fraud_agent": 206.4,
         "consistency_agent": 0.1,
-        "contract_agent": 8.6
+        "contract_agent": 2.3
       },
       "pass": true
     },
@@ -493,7 +498,7 @@
           "C-04",
           "C-01"
         ],
-        "confidence": 0.803,
+        "confidence": 0.802,
         "eligible_amount_eur": null,
         "consistency": "inconsistent"
       },
@@ -507,14 +512,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 3193.4,
+      "latency_ms": 513.9,
       "timings": {
-        "form_agent": 0.1,
-        "document_agent": 3.4,
-        "image_agent": 78.8,
-        "fraud_agent": 3071.4,
+        "form_agent": 0.0,
+        "document_agent": 0.1,
+        "image_agent": 331.7,
+        "fraud_agent": 173.6,
         "consistency_agent": 0.1,
-        "contract_agent": 6.5
+        "contract_agent": 2.0
       },
       "pass": true
     }

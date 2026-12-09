@@ -1,6 +1,6 @@
 /**
  * Portail de revue humaine : file d'attente des dossiers à traiter,
- * actions rapides (approuver / refuser / demander pièce) avec modal commentaire.
+ * actions rapides (approuver / refuser / demander pièce) avec modal commentaire — i18n + RTL.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -23,6 +23,7 @@ import { EmptyState } from '../components/EmptyState';
 import { Modal } from '../components/Modal';
 import { useToast } from '../components/Toast';
 import { fmtDateTime, fmtMs } from '../utils';
+import { useI18n } from '../i18n';
 
 interface QueueItem {
   claim: ClaimOut;
@@ -31,14 +32,15 @@ interface QueueItem {
   detailLoaded: boolean;
 }
 
-const ACTION_LABELS: Record<ReviewAction, { title: string; icon: typeof CheckCircle2; cls: string }> = {
-  approve_covered: { title: 'Approuver la couverture', icon: CheckCircle2, cls: 'btn-success' },
-  reject_not_covered: { title: 'Refuser la prise en charge', icon: XCircle, cls: 'btn-danger' },
-  request_info: { title: 'Demander une pièce', icon: FileSearch, cls: 'btn-secondary' },
+const ACTION_CONF: Record<ReviewAction, { titleKey: string; icon: typeof CheckCircle2; cls: string }> = {
+  approve_covered: { titleKey: 'detail.approve', icon: CheckCircle2, cls: 'btn-success' },
+  reject_not_covered: { titleKey: 'detail.reject', icon: XCircle, cls: 'btn-danger' },
+  request_info: { titleKey: 'detail.requestInfo', icon: FileSearch, cls: 'btn-secondary' },
 };
 
 export default function ReviewPage() {
   const toast = useToast();
+  const { t } = useI18n();
   const [items, setItems] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,10 +90,11 @@ export default function ReviewPage() {
         );
       })
       .catch((err: unknown) => {
-        const message = err instanceof ApiError ? err.message : 'Erreur inconnue';
+        const message = err instanceof ApiError ? err.message : t('common.unknownError');
         setError(message);
       })
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -108,14 +111,17 @@ export default function ReviewPage() {
   const confirmAction = async () => {
     if (!modalClaim) return;
     if (comment.trim().length < 5) {
-      toast.push('Le commentaire est obligatoire (5 caractères minimum).', 'warning');
+      toast.push(t('detail.commentRequired'), 'warning');
       return;
     }
     setSubmitting(true);
     try {
       await api.submitReview(modalClaim.claim_id, modalAction, comment.trim());
       toast.push(
-        `Dossier ${modalClaim.claim_id} : ${ACTION_LABELS[modalAction].title.toLowerCase()} enregistrée.`,
+        t('review.actionDone', {
+          id: modalClaim.claim_id,
+          a: t(ACTION_CONF[modalAction].titleKey),
+        }),
         'success',
       );
       setModalOpen(false);
@@ -124,26 +130,26 @@ export default function ReviewPage() {
       load();
     } catch (err) {
       if (err instanceof ApiError) {
-        toast.push(`Revue refusée : ${err.message}`, 'error');
+        toast.push(t('review.rejected', { m: err.message }), 'error');
       } else {
-        toast.push('Erreur réseau pendant la revue.', 'error');
+        toast.push(t('review.network'), 'error');
       }
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (loading && items.length === 0) return <PageLoader label="Chargement de la file d’attente…" />;
+  if (loading && items.length === 0) return <PageLoader label={t('review.loading')} />;
 
   if (error && items.length === 0) {
     return (
       <EmptyState
         icon={TriangleAlert}
-        title="File d’attente indisponible"
+        title={t('review.unavailable')}
         description={error}
         action={
           <button type="button" className="btn-primary" onClick={load}>
-            Réessayer
+            {t('common.retry')}
           </button>
         }
       />
@@ -154,27 +160,25 @@ export default function ReviewPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Revue humaine</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">{t('review.title')}</h1>
           <p className="mt-1 text-sm text-slate-400">
-            {items.length === 0
-              ? 'Aucun dossier en attente de décision humaine.'
-              : `${items.length} dossier(s) en attente d’arbitrage humain.`}
+            {items.length === 0 ? t('review.none') : t('review.count', { n: items.length })}
           </p>
         </div>
         <button type="button" onClick={load} className="btn-secondary" disabled={loading}>
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden />
-          Rafraîchir
+          {t('common.refresh')}
         </button>
       </div>
 
       {items.length === 0 ? (
         <EmptyState
           icon={Inbox}
-          title="File d’attente vide"
-          description="Tous les dossiers à risque ont été arbitrés. Les nouveaux dossiers avec un score de fraude ≥ 45 apparaîtront ici (clause C-04)."
+          title={t('review.emptyTitle')}
+          description={t('review.emptyDesc')}
           action={
             <Link to="/claims" className="btn-secondary">
-              Voir tous les dossiers
+              {t('review.seeAll')}
             </Link>
           }
         />
@@ -184,7 +188,7 @@ export default function ReviewPage() {
             <article
               key={claim.claim_id}
               className="card-plain flex flex-col gap-4 p-4 md:p-5"
-              aria-label={`Dossier en revue ${claim.claim_id}`}
+              aria-label={t('review.queueAria', { id: claim.claim_id })}
             >
               <header className="flex flex-wrap items-center gap-2">
                 <Link
@@ -196,28 +200,38 @@ export default function ReviewPage() {
                 <DecisionBadge decision={claim.decision} />
                 <RouteBadge route={claim.route} />
                 <FraudScoreBadge score={claim.fraud_score} />
-                <span className="ml-auto text-xs text-slate-500">
+                <span className="ms-auto text-xs text-slate-500">
                   {fmtDateTime(claim.created_at)}
                 </span>
               </header>
 
               <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Statut</p>
-                  <p className="mt-0.5 text-slate-200">{claim.status === 'processing' ? 'En traitement' : 'Revue humaine'}</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">
+                    {t('common.status')}
+                  </p>
+                  <p className="mt-0.5 text-slate-200">
+                    {claim.status === 'processing' ? t('review.inProcessing') : t('review.inReview')}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Confiance</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">
+                    {t('common.confidence')}
+                  </p>
                   <p className="mt-0.5 tabular-nums text-slate-200">
                     {claim.confidence != null ? `${(claim.confidence * 100).toFixed(0)} %` : '—'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Latence</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">
+                    {t('common.latency')}
+                  </p>
                   <p className="mt-0.5 tabular-nums text-slate-200">{fmtMs(claim.processing_ms)}</p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Pièces</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">
+                    {t('claims.thDocs')}
+                  </p>
                   <p className="mt-0.5 tabular-nums text-slate-200">{claim.nb_documents ?? 0}</p>
                 </div>
               </div>
@@ -226,7 +240,7 @@ export default function ReviewPage() {
               <div>
                 <p className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-slate-400">
                   <TriangleAlert className="h-3.5 w-3.5 text-amber-400" />
-                  Contradictions et signaux
+                  {t('review.signals')}
                 </p>
                 {anomalies.length > 0 || fraudSignals.length > 0 ? (
                   <ul className="space-y-1.5">
@@ -244,18 +258,16 @@ export default function ReviewPage() {
                     ))}
                   </ul>
                 ) : detailLoaded ? (
-                  <p className="text-sm text-slate-500">
-                    Aucune contradiction détectée — score porté par le modèle tabulaire.
-                  </p>
+                  <p className="text-sm text-slate-500">{t('review.noSignals')}</p>
                 ) : (
-                  <p className="text-sm text-slate-600">Chargement des contradictions…</p>
+                  <p className="text-sm text-slate-600">{t('review.loadingSignals')}</p>
                 )}
               </div>
 
               {/* Actions rapides */}
               <div className="mt-auto flex flex-wrap gap-2 border-t border-slate-800 pt-4">
-                {(Object.keys(ACTION_LABELS) as ReviewAction[]).map((action) => {
-                  const conf = ACTION_LABELS[action];
+                {(Object.keys(ACTION_CONF) as ReviewAction[]).map((action) => {
+                  const conf = ACTION_CONF[action];
                   const Icon = conf.icon;
                   return (
                     <button
@@ -265,22 +277,17 @@ export default function ReviewPage() {
                       className={conf.cls}
                       disabled={claim.status === 'processing' && action !== 'request_info'}
                       title={
-                        claim.status === 'processing'
-                          ? 'Le pipeline est encore en cours sur ce dossier'
-                          : conf.title
+                        claim.status === 'processing' ? t('review.pipelineBusy') : t(conf.titleKey)
                       }
                     >
                       <Icon className="h-4 w-4" aria-hidden />
-                      {conf.title}
+                      {t(conf.titleKey)}
                     </button>
                   );
                 })}
-                <Link
-                  to={`/claims/${encodeURIComponent(claim.claim_id)}`}
-                  className="btn-secondary ml-auto"
-                >
+                <Link to={`/claims/${encodeURIComponent(claim.claim_id)}`} className="btn-secondary ms-auto">
                   <ClipboardList className="h-4 w-4" aria-hidden />
-                  Dossier complet
+                  {t('review.fullClaim')}
                 </Link>
               </div>
             </article>
@@ -292,25 +299,29 @@ export default function ReviewPage() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={modalClaim ? `${ACTION_LABELS[modalAction].title} — ${modalClaim.claim_id}` : 'Revue'}
+        title={
+          modalClaim
+            ? `${t(ACTION_CONF[modalAction].titleKey)} — ${modalClaim.claim_id}`
+            : t('review.modalReview')
+        }
         footer={
           <>
             <button type="button" className="btn-secondary" onClick={() => setModalOpen(false)}>
-              Annuler
+              {t('common.cancel')}
             </button>
             <button
               type="button"
-              className={ACTION_LABELS[modalAction].cls}
+              className={ACTION_CONF[modalAction].cls}
               onClick={confirmAction}
               disabled={submitting || comment.trim().length < 5}
             >
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                  Enregistrement…
+                  {t('review.saving')}
                 </>
               ) : (
-                'Confirmer'
+                t('common.confirm')
               )}
             </button>
           </>
@@ -322,25 +333,28 @@ export default function ReviewPage() {
               <DecisionBadge decision={modalClaim.decision} />
               <FraudScoreBadge score={modalClaim.fraud_score} />
               <span className="text-slate-500">
-                Score : {modalClaim.fraud_score != null ? `${modalClaim.fraud_score.toFixed(1)}/100` : '—'}
+                {t('common.scoreLabel')}
+                <span dir="ltr" className="tabular-nums">
+                  {modalClaim.fraud_score != null ? `${modalClaim.fraud_score.toFixed(1)}/100` : '—'}
+                </span>
               </span>
             </div>
           )}
           <label htmlFor="review-comment" className="label">
-            Commentaire obligatoire (5 caractères minimum, journalisé dans l’audit)
+            {t('review.commentLabel')}
           </label>
           <textarea
             id="review-comment"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             rows={4}
-            placeholder="Ex. : contradiction confirmée entre le devis et les photos ; couverture refusée conformément à la clause C-02."
+            placeholder={t('review.commentPh')}
             className="field"
           />
           <p className="text-xs text-slate-500">
             {comment.trim().length < 5
-              ? `${5 - comment.trim().length} caractère(s) restant(s).`
-              : 'Commentaire valide.'}
+              ? t('review.charsLeft', { n: 5 - comment.trim().length })
+              : t('review.charsOk')}
           </p>
         </div>
       </Modal>

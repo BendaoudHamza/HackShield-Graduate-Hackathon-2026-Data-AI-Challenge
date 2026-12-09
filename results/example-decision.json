@@ -1,16 +1,21 @@
 {
   "claim_id": "CLM-SYN-001",
-  "decision": "human_review",
-  "route": "human_review",
+  "decision": "covered",
+  "route": "automatic",
   "fraud_score": 0.14,
   "fraud_signals": [
     "Aucune incohérence détectée entre la déclaration, les documents et les images ; le score reflète uniquement le modèle tabulaire et n'est pas une preuve de fraude."
   ],
-  "eligible_amount_eur": null,
+  "eligible_amount_eur": 1550.0,
   "citations": [
-    "C-03"
+    "C-01",
+    "C-05",
+    "ev-form-incident-date",
+    "ev-doc-estimate-amount",
+    "ev-contract-coverage",
+    "ev-image-00-attachment-01"
   ],
-  "confidence": 0.798,
-  "needs_human_review": true,
-  "explanation": "Dossier transmis à un gestionnaire humain pour examen."
+  "confidence": 0.906,
+  "needs_human_review": false,
+  "explanation": "Collision couverte. Le montant éligible est 1550 EUR (devis moins franchise)."
 }

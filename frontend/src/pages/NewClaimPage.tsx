@@ -1,6 +1,6 @@
 /**
  * Nouveau dossier : drag & drop de la déclaration JSON + multi-upload des pièces,
- * bouton de chargement du dossier de démonstration, gestion des erreurs 415/422/413.
+ * bouton de chargement du dossier de démonstration, gestion des erreurs 415/422/413 — i18n + RTL.
  */
 import { useCallback, useRef, useState, type DragEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -20,6 +20,7 @@ import {
 import { api, ApiError } from '../api';
 import { useToast } from '../components/Toast';
 import { fmtBytes } from '../utils';
+import { useI18n } from '../i18n';
 
 const JSON_ACCEPT = '.json,application/json';
 const ATTACH_ACCEPT = '.pdf,.png,.jpg,.jpeg,.svg,.txt';
@@ -32,15 +33,16 @@ interface AttachmentItem {
 function fileIcon(filename: string) {
   const ext = filename.toLowerCase().split('.').pop() ?? '';
   if (['png', 'jpg', 'jpeg', 'svg'].includes(ext)) {
-    return <ImageIcon className="h-4 w-4 text-sky-300" />;
+    return <ImageIcon className="h-4 w-4 text-sky-400" />;
   }
-  if (ext === 'json') return <FileJson className="h-4 w-4 text-indigo-300" />;
+  if (ext === 'json') return <FileJson className="h-4 w-4 text-indigo-400" />;
   return <FileText className="h-4 w-4 text-slate-300" />;
 }
 
 export default function NewClaimPage() {
   const navigate = useNavigate();
   const toast = useToast();
+  const { t } = useI18n();
 
   const [formFile, setFormFile] = useState<File | null>(null);
   const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
@@ -54,32 +56,41 @@ export default function NewClaimPage() {
   const attInputRef = useRef<HTMLInputElement>(null);
 
   // ------------------------------------------------------------- helpers
-  const addAttachments = useCallback((files: FileList | File[]) => {
-    const accepted: AttachmentItem[] = [];
-    const rejected: string[] = [];
-    for (const file of Array.from(files)) {
-      const ext = file.name.toLowerCase().split('.').pop() ?? '';
-      if (['pdf', 'png', 'jpg', 'jpeg', 'svg', 'txt'].includes(ext)) {
-        accepted.push({ id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, file });
-      } else {
-        rejected.push(file.name);
+  const addAttachments = useCallback(
+    (files: FileList | File[]) => {
+      const accepted: AttachmentItem[] = [];
+      const rejected: string[] = [];
+      for (const file of Array.from(files)) {
+        const ext = file.name.toLowerCase().split('.').pop() ?? '';
+        if (['pdf', 'png', 'jpg', 'jpeg', 'svg', 'txt'].includes(ext)) {
+          accepted.push({
+            id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            file,
+          });
+        } else {
+          rejected.push(file.name);
+        }
       }
-    }
-    if (rejected.length > 0) {
-      toast.push(`Formats refusés : ${rejected.join(', ')}. Autorisés : pdf, png, jpg, svg, txt.`, 'warning');
-    }
-    setAttachments((prev) => [...prev, ...accepted]);
-  }, [toast]);
+      if (rejected.length > 0) {
+        toast.push(t('new.rejected', { list: rejected.join(', ') }), 'warning');
+      }
+      setAttachments((prev) => [...prev, ...accepted]);
+    },
+    [toast, t],
+  );
 
-  const acceptFormFile = useCallback((file: File | undefined | null) => {
-    if (!file) return;
-    if (!file.name.toLowerCase().endsWith('.json')) {
-      setError({ message: 'La déclaration doit être un fichier JSON (claim.json).' });
-      return;
-    }
-    setError(null);
-    setFormFile(file);
-  }, []);
+  const acceptFormFile = useCallback(
+    (file: File | undefined | null) => {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.json')) {
+        setError({ message: t('new.errJson') });
+        return;
+      }
+      setError(null);
+      setFormFile(file);
+    },
+    [t],
+  );
 
   // ----------------------------------------------------------- handlers
   const onFormDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -104,18 +115,17 @@ export default function NewClaimPage() {
     setDemoLoading(true);
     try {
       const res = await api.createDemoClaim();
-      toast.push(`Dossier de démonstration chargé : ${res.claim.claim_id}`, 'success');
+      toast.push(t('new.demoLoaded', { id: res.claim.claim_id }), 'success');
       window.dispatchEvent(new CustomEvent('vericlaim:refresh-count'));
       navigate(`/claims/${encodeURIComponent(res.claim.claim_id)}`);
     } catch (err) {
       if (err instanceof ApiError) {
         setError({
           message: err.message,
-          details:
-            err.details !== undefined ? JSON.stringify(err.details, null, 2) : undefined,
+          details: err.details !== undefined ? JSON.stringify(err.details, null, 2) : undefined,
         });
       } else {
-        setError({ message: 'Chargement du dossier de démonstration impossible.' });
+        setError({ message: t('new.demoFail') });
       }
     } finally {
       setDemoLoading(false);
@@ -125,7 +135,7 @@ export default function NewClaimPage() {
   const submit = async () => {
     if (submitting || demoLoading) return;
     if (!formFile) {
-      setError({ message: 'Veuillez fournir la déclaration JSON du sinistre.' });
+      setError({ message: t('new.errNoJson') });
       return;
     }
     setError(null);
@@ -133,7 +143,10 @@ export default function NewClaimPage() {
     try {
       const res = await api.createClaim(formFile, attachments.map((a) => a.file));
       toast.push(
-        `Dossier ${res.claim.claim_id} traité : décision ${res.claim.decision ?? 'en cours'}.`,
+        t('new.processed', {
+          id: res.claim.claim_id,
+          d: res.claim.decision ?? t('new.processingDecision'),
+        }),
         'success',
       );
       window.dispatchEvent(new CustomEvent('vericlaim:refresh-count'));
@@ -148,16 +161,16 @@ export default function NewClaimPage() {
         setError({
           message:
             err.status === 415
-              ? `Format non supporté : ${err.message}`
+              ? t('new.err415', { m: err.message })
               : err.status === 413
-                ? `Fichier trop volumineux : ${err.message}`
+                ? t('new.err413', { m: err.message })
                 : err.message,
           details: detailsStr,
         });
-        toast.push(`Échec de la création : ${err.message}`, 'error');
+        toast.push(t('new.failToast', { m: err.message }), 'error');
       } else {
-        setError({ message: 'Erreur réseau pendant l’envoi du dossier.' });
-        toast.push('Erreur réseau pendant l’envoi du dossier.', 'error');
+        setError({ message: t('new.errNetwork') });
+        toast.push(t('new.errNetwork'), 'error');
       }
     } finally {
       setSubmitting(false);
@@ -169,27 +182,25 @@ export default function NewClaimPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-white">Nouveau dossier</h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Déposez la déclaration de sinistre (JSON) et les pièces justificatives. Le pipeline
-          déterministe s’exécute immédiatement après l’envoi.
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-100">{t('new.title')}</h1>
+        <p className="mt-1 text-sm text-slate-400">{t('new.subtitle')}</p>
       </div>
 
       {/* Zone déclaration JSON */}
-      <section className="card" aria-label="Déclaration de sinistre">
+      <section className="card" aria-label={t('new.formAria')}>
         <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-300">
           <FileJson className="h-4 w-4 text-indigo-400" />
-          Déclaration de sinistre (JSON)
+          {t('new.formTitle')}
         </h2>
         <p className="mb-4 text-xs text-slate-500">
-          Fichier unique <code className="text-indigo-300">claim.json</code> contenant au minimum
-          les champs <code>claim_id</code>, <code>incident</code> et <code>policy</code>.
+          {t('new.formDescPrefix')} <code className="text-indigo-300">claim.json</code>{' '}
+          {t('new.formDescFields')} <code>claim_id</code>, <code>incident</code>,{' '}
+          <code>policy</code>.
         </p>
         <div
           role="button"
           tabIndex={0}
-          aria-label="Déposer ou sélectionner le fichier de déclaration JSON"
+          aria-label={t('new.dropzoneAria')}
           onClick={() => formInputRef.current?.click()}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') formInputRef.current?.click();
@@ -220,17 +231,15 @@ export default function NewClaimPage() {
                   if (formInputRef.current) formInputRef.current.value = '';
                 }}
                 className="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-rose-300"
-                aria-label="Retirer la déclaration"
+                aria-label={t('new.removeForm')}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
           ) : (
             <>
-              <p className="text-sm text-slate-300">
-                Glissez-déposez le fichier JSON ici, ou cliquez pour parcourir
-              </p>
-              <p className="text-xs text-slate-500">Format accepté : .json</p>
+              <p className="text-sm text-slate-300">{t('new.dropzone')}</p>
+              <p className="text-xs text-slate-500">{t('new.dropzoneFmt')}</p>
             </>
           )}
           <input
@@ -244,19 +253,16 @@ export default function NewClaimPage() {
       </section>
 
       {/* Zone pièces jointes */}
-      <section className="card" aria-label="Pièces justificatives">
+      <section className="card" aria-label={t('new.attAria')}>
         <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-300">
           <Paperclip className="h-4 w-4 text-indigo-400" />
-          Pièces justificatives
+          {t('new.attTitle')}
         </h2>
-        <p className="mb-4 text-xs text-slate-500">
-          Devis de réparation, photos du véhicule, rapports… Formats acceptés : pdf, png, jpg, svg,
-          txt. Plusieurs fichiers autorisés.
-        </p>
+        <p className="mb-4 text-xs text-slate-500">{t('new.attDesc')}</p>
         <div
           role="button"
           tabIndex={0}
-          aria-label="Déposer ou sélectionner les pièces jointes"
+          aria-label={t('new.attDropzoneAria')}
           onClick={() => attInputRef.current?.click()}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') attInputRef.current?.click();
@@ -274,9 +280,7 @@ export default function NewClaimPage() {
           }`}
         >
           <UploadCloud className="h-6 w-6 text-slate-400" />
-          <p className="text-sm text-slate-300">
-            Glissez-déposez les pièces ici, ou cliquez pour parcourir
-          </p>
+          <p className="text-sm text-slate-300">{t('new.attDropzone')}</p>
           <input
             ref={attInputRef}
             type="file"
@@ -304,15 +308,17 @@ export default function NewClaimPage() {
                   type="button"
                   onClick={() => removeAttachment(a.id)}
                   className="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-rose-300"
-                  aria-label={`Retirer la pièce ${a.file.name}`}
+                  aria-label={t('new.removeAtt', { n: a.file.name })}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </li>
             ))}
             <li className="pt-1 text-xs text-slate-500">
-              {attachments.length} pièce(s) jointe(s) ·{' '}
-              {fmtBytes(attachments.reduce((sum, a) => sum + a.file.size, 0))} au total
+              {t('new.count', {
+                n: attachments.length,
+                s: fmtBytes(attachments.reduce((sum, a) => sum + a.file.size, 0)),
+              })}
             </li>
           </ul>
         )}
@@ -320,10 +326,7 @@ export default function NewClaimPage() {
 
       {/* Erreurs */}
       {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4"
-        >
+        <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4">
           <div className="flex items-start gap-3">
             <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
             <div className="min-w-0 flex-1">
@@ -345,17 +348,17 @@ export default function NewClaimPage() {
           onClick={loadDemo}
           disabled={busy}
           className="btn-secondary"
-          title="Charge le dossier officiel du dépôt (data/sample-claim)"
+          title={t('new.demoTooltip')}
         >
           {demoLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              Chargement du dossier…
+              {t('new.demoLoading')}
             </>
           ) : (
             <>
-              <Sparkles className="h-4 w-4 text-amber-300" aria-hidden />
-              Charger le dossier de démonstration
+              <Sparkles className="h-4 w-4 text-amber-400" aria-hidden />
+              {t('new.demo')}
             </>
           )}
         </button>
@@ -363,12 +366,12 @@ export default function NewClaimPage() {
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              Traitement du dossier…
+              {t('new.submitting')}
             </>
           ) : (
             <>
               <FilePlus2 className="h-4 w-4" aria-hidden />
-              Soumettre le dossier
+              {t('new.submit')}
             </>
           )}
         </button>
@@ -384,13 +387,11 @@ export default function NewClaimPage() {
 }
 
 function PageLoaderSimple() {
+  const { t } = useI18n();
   return (
     <>
       <Loader2 className="h-4 w-4 animate-spin text-indigo-400" aria-hidden />
-      <span>
-        Le pipeline exécute la validation, l’extraction, l’analyse contractuelle et la notation du
-        risque. Cette opération peut durer quelques secondes.
-      </span>
+      <span>{t('new.pipelineInfo')}</span>
     </>
   );
 }

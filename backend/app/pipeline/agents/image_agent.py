@@ -28,24 +28,42 @@ SEVERITY_FROM_RATIO = [(0.004, "light"), (0.03, "moderate"), (float("inf"), "sev
 
 
 def render_svg(path: str) -> np.ndarray:
-    """Rendu d'une illustration SVG en image OpenCV (via svglib/reportlab)."""
-    import cv2
-    from reportlab.graphics import renderPM
-    from svglib.svglib import svg2rlg
+    """Rendu d'une illustration SVG en image OpenCV.
 
+    Voie primaire : svglib + reportlab/renderPM (nécessite rlPyCairo).
+    Voie de repli : PyMuPDF (MuPDF natif) — utilisée quand rlPyCairo/pycairo
+    est absent (ex. déploiement cloud sans roue Linux pour pycairo). Les deux
+    voies produisent un PNG rasterisé, l'analyse OpenCV est invariante à
+    l'échelle (proportions HSV).
+    """
+    import cv2
+
+    png_bytes: bytes | None = None
     try:
+        from reportlab.graphics import renderPM
+        from svglib.svglib import svg2rlg
+
         drawing = svg2rlg(path)
         png_bytes = renderPM.drawToString(drawing, fmt="PNG")
-        arr = np.frombuffer(png_bytes, dtype=np.uint8)
-        img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-        if img is None:
-            raise ValueError("décodage PNG vide")
-        return img
-    except Exception as exc:
+    except Exception:
+        png_bytes = None  # rlPyCairo absent ou SVG non supporté → repli MuPDF
+    if png_bytes is None:
+        import fitz
+
+        doc = fitz.open(path)
+        try:
+            pix = doc[0].get_pixmap(dpi=120)
+            png_bytes = pix.tobytes("png")
+        finally:
+            doc.close()
+    arr = np.frombuffer(png_bytes, dtype=np.uint8)
+    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    if img is None:
         raise PipelineError(
             ErrorState.LOW_QUALITY,
-            f"Illustration SVG non rendable : {path} ({exc})",
-        ) from exc
+            f"Illustration SVG non rendable : {path}",
+        )
+    return img
 
 
 def _severity_from_ratio(ratio: float) -> str:

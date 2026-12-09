@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -9,6 +9,22 @@
       content="VeriClaim — prototype d'arbitrage de sinistres automobiles (HackShield Graduate Hackathon E2)"
     />
     <title>VeriClaim — HackShield E2</title>
+    <script>
+      /* Applique thème et langue avant le premier rendu (évite le flash). */
+      try {
+        var t = localStorage.getItem('vericlaim.theme') || 'light';
+        if (t === 'dark') document.documentElement.classList.add('dark');
+        var l = localStorage.getItem('vericlaim.lang') || 'fr';
+        document.documentElement.lang = l;
+        document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

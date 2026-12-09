@@ -1,4 +1,4 @@
-/** Journal d'audit global : filtres, table paginée, payload JSON repliable. */
+/** Journal d'audit global : filtres, table paginée, payload JSON repliable — i18n + RTL. */
 import { useCallback, useEffect, useState } from 'react';
 import { History, RefreshCw, TriangleAlert } from 'lucide-react';
 import { api, ApiError } from '../api';
@@ -7,13 +7,16 @@ import { PageLoader } from '../components/Spinner';
 import { Badge } from '../components/Badge';
 import { EmptyState } from '../components/EmptyState';
 import { Pagination } from '../components/Pagination';
-import { fmtDateTime, LEVEL_LABELS } from '../utils';
+import { fmtDateTime } from '../utils';
 import { useToast } from '../components/Toast';
+import { useI18n, useLabels } from '../i18n';
 
 const PAGE_SIZE = 20;
 
 export default function AuditPage() {
   const toast = useToast();
+  const { t } = useI18n();
+  const labels = useLabels();
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -34,13 +37,13 @@ export default function AuditPage() {
         })
         .then((res) => setEvents(res.items))
         .catch((err: unknown) => {
-          const message = err instanceof ApiError ? err.message : 'Erreur inconnue';
+          const message = err instanceof ApiError ? err.message : t('common.unknownError');
           setError(message);
-          toast.push(`Chargement du journal impossible : ${message}`, 'error');
+          toast.push(t('audit.loadFailToast', { m: message }), 'error');
         })
         .finally(() => setLoading(false));
     },
-    [toast],
+    [t, toast],
   );
 
   useEffect(() => {
@@ -55,10 +58,8 @@ export default function AuditPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Journal d’audit</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Traçabilité complète : chaque étape du pipeline et chaque action humaine sont journalisées.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">{t('audit.title')}</h1>
+          <p className="mt-1 text-sm text-slate-400">{t('audit.subtitle')}</p>
         </div>
         <button
           type="button"
@@ -67,7 +68,7 @@ export default function AuditPage() {
           disabled={loading}
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden />
-          Rafraîchir
+          {t('common.refresh')}
         </button>
       </div>
 
@@ -75,7 +76,7 @@ export default function AuditPage() {
       <div className="card-plain grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
         <div className="sm:col-span-2">
           <label htmlFor="audit-claim" className="label">
-            Identifiant du dossier
+            {t('audit.claimLabel')}
           </label>
           <input
             id="audit-claim"
@@ -85,13 +86,13 @@ export default function AuditPage() {
               setPage(1);
               setClaimIdFilter(e.target.value);
             }}
-            placeholder="ex. CLM-DEMO-001 (vide = tous les dossiers)"
+            placeholder={t('audit.claimPh')}
             className="field"
           />
         </div>
         <div>
           <label htmlFor="audit-level" className="label">
-            Niveau
+            {t('audit.level')}
           </label>
           <select
             id="audit-level"
@@ -102,10 +103,10 @@ export default function AuditPage() {
             }}
             className="field"
           >
-            <option value="">Tous les niveaux</option>
-            {Object.entries(LEVEL_LABELS).map(([code, label]) => (
+            <option value="">{t('audit.allLevels')}</option>
+            {['info', 'warning', 'error'].map((code) => (
               <option key={code} value={code}>
-                {label}
+                {labels.level(code)}
               </option>
             ))}
           </select>
@@ -115,12 +116,12 @@ export default function AuditPage() {
       {/* Table */}
       <div className="card-plain overflow-hidden">
         {loading && events.length === 0 ? (
-          <PageLoader label="Chargement du journal…" />
+          <PageLoader label={t('audit.loading')} />
         ) : error && events.length === 0 ? (
           <div className="p-6">
             <EmptyState
               icon={TriangleAlert}
-              title="Journal indisponible"
+              title={t('audit.unavailable')}
               description={error}
               action={
                 <button
@@ -128,7 +129,7 @@ export default function AuditPage() {
                   className="btn-primary"
                   onClick={() => load({ claimId: claimIdFilter, level: levelFilter })}
                 >
-                  Réessayer
+                  {t('common.retry')}
                 </button>
               }
             />
@@ -137,8 +138,8 @@ export default function AuditPage() {
           <div className="p-6">
             <EmptyState
               icon={History}
-              title="Aucun événement"
-              description="Aucun événement d’audit ne correspond à ces filtres."
+              title={t('audit.noEvents')}
+              description={t('audit.noEventsDesc')}
             />
           </div>
         ) : (
@@ -146,13 +147,13 @@ export default function AuditPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-sm">
                 <thead>
-                  <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-500">
-                    <th className="px-4 py-3 font-medium">Horodatage</th>
-                    <th className="px-4 py-3 font-medium">Dossier</th>
-                    <th className="px-4 py-3 font-medium">Acteur</th>
-                    <th className="px-4 py-3 font-medium">Événement</th>
-                    <th className="px-4 py-3 font-medium">Niveau</th>
-                    <th className="px-4 py-3 font-medium">Détails</th>
+                  <tr className="border-b border-slate-800 text-start text-xs uppercase tracking-wide text-slate-500">
+                    <th className="px-4 py-3 font-medium">{t('audit.thTs')}</th>
+                    <th className="px-4 py-3 font-medium">{t('audit.thClaim')}</th>
+                    <th className="px-4 py-3 font-medium">{t('audit.thActor')}</th>
+                    <th className="px-4 py-3 font-medium">{t('audit.thEvent')}</th>
+                    <th className="px-4 py-3 font-medium">{t('audit.thLevel')}</th>
+                    <th className="px-4 py-3 font-medium">{t('audit.thDetails')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/70">
@@ -172,14 +173,14 @@ export default function AuditPage() {
                             ev.level === 'error' ? 'rose' : ev.level === 'warning' ? 'amber' : 'sky'
                           }
                         >
-                          {LEVEL_LABELS[ev.level] ?? ev.level}
+                          {labels.level(ev.level)}
                         </Badge>
                       </td>
                       <td className="px-4 py-3">
                         {ev.payload && Object.keys(ev.payload).length > 0 ? (
                           <details>
                             <summary className="cursor-pointer text-xs text-slate-400 transition hover:text-slate-200">
-                              Payload JSON ({Object.keys(ev.payload).length} champ(s))
+                              {t('audit.payload', { n: Object.keys(ev.payload).length })}
                             </summary>
                             <pre className="mt-2 max-h-56 overflow-y-auto rounded-lg bg-slate-950 p-3 text-xs text-slate-300">
                               {JSON.stringify(ev.payload, null, 2)}
@@ -206,11 +207,7 @@ export default function AuditPage() {
         )}
       </div>
 
-      <p className="text-xs text-slate-500">
-        Le journal conserve jusqu’à 200 événements récents par requête (limite backend : 1000).
-        Les niveaux « Avertissement » et « Erreur » signalent les incidents du pipeline (pièce
-        illisible, violation de schéma, échec d’extraction…).
-      </p>
+      <p className="text-xs text-slate-500">{t('audit.footer')}</p>
     </div>
   );
 }

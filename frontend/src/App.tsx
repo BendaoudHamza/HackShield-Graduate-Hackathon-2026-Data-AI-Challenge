@@ -4,6 +4,7 @@
  */
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth';
+import { useT } from './i18n';
 import { Spinner } from './components/Spinner';
 import { Layout } from './components/Layout';
 import LoginPage from './pages/LoginPage';
@@ -17,13 +18,14 @@ import EvaluationPage from './pages/EvaluationPage';
 
 export default function App() {
   const { user, loading } = useAuth();
+  const t = useT();
 
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950">
         <div className="flex flex-col items-center gap-4">
           <Spinner className="h-10 w-10" />
-          <p className="text-sm text-slate-400">Vérification de la session…</p>
+          <p className="text-sm text-slate-400">{t('login.sessionCheck')}</p>
         </div>
       </div>
     );

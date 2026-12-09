@@ -1,4 +1,4 @@
-/** Liste des dossiers : recherche, filtres statut/décision, pagination, badges. */
+/** Liste des dossiers : recherche, filtres statut/décision, pagination, badges — i18n + RTL. */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ClipboardList, FilePlus2, Search, TriangleAlert } from 'lucide-react';
@@ -9,13 +9,16 @@ import { DecisionBadge, FraudScoreBadge } from '../components/DecisionBadge';
 import { StatusBadge } from '../components/DecisionBadge';
 import { EmptyState } from '../components/EmptyState';
 import { Pagination } from '../components/Pagination';
-import { decisionLabel, fmtDateTime, STATUS_LABELS } from '../utils';
+import { fmtDateTime } from '../utils';
 import { useToast } from '../components/Toast';
+import { useI18n, useLabels } from '../i18n';
 
 const PAGE_SIZE = 10;
 
 export default function ClaimsPage() {
   const toast = useToast();
+  const { t } = useI18n();
+  const labels = useLabels();
   const [data, setData] = useState<ClaimListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,9 +43,9 @@ export default function ClaimsPage() {
       })
       .then((res) => setData(res))
       .catch((err: unknown) => {
-        const message = err instanceof ApiError ? err.message : 'Erreur inconnue';
+        const message = err instanceof ApiError ? err.message : t('common.unknownError');
         setError(message);
-        toast.push(`Chargement impossible : ${message}`, 'error');
+        toast.push(t('claims.loadFailToast', { m: message }), 'error');
       })
       .finally(() => setLoading(false));
   };
@@ -67,14 +70,16 @@ export default function ClaimsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Dossiers</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">{t('claims.title')}</h1>
           <p className="mt-1 text-sm text-slate-400">
-            {data ? `${data.total.toLocaleString('fr-FR')} dossier(s) au total` : 'Chargement…'}
+            {data
+              ? t('claims.total', { n: data.total.toLocaleString('fr-FR') })
+              : t('claims.loadingCount')}
           </p>
         </div>
         <Link to="/claims/new" className="btn-primary">
           <FilePlus2 className="h-4 w-4" />
-          Nouveau dossier
+          {t('claims.new')}
         </Link>
       </div>
 
@@ -82,21 +87,21 @@ export default function ClaimsPage() {
       <div className="card-plain grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative sm:col-span-2">
           <label htmlFor="claim-search" className="sr-only">
-            Rechercher un dossier
+            {t('claims.search')}
           </label>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
             id="claim-search"
             type="search"
             value={qInput}
             onChange={(e) => onSearchInput(e.target.value)}
-            placeholder="Rechercher par identifiant (ex. CLM-…)"
-            className="field pl-9"
+            placeholder={t('claims.searchPh')}
+            className="field ps-9"
           />
         </div>
         <div>
           <label htmlFor="filter-status" className="sr-only">
-            Filtrer par statut
+            {t('claims.filterStatus')}
           </label>
           <select
             id="filter-status"
@@ -107,17 +112,19 @@ export default function ClaimsPage() {
             }}
             className="field"
           >
-            <option value="">Tous les statuts</option>
-            {Object.entries(STATUS_LABELS).map(([code, label]) => (
-              <option key={code} value={code}>
-                {label}
-              </option>
-            ))}
+            <option value="">{t('claims.allStatuses')}</option>
+            {['received', 'processing', 'decided', 'failed', 'needs_human_review', 'closed'].map(
+              (code) => (
+                <option key={code} value={code}>
+                  {labels.status(code)}
+                </option>
+              ),
+            )}
           </select>
         </div>
         <div>
           <label htmlFor="filter-decision" className="sr-only">
-            Filtrer par décision
+            {t('claims.filterDecision')}
           </label>
           <select
             id="filter-decision"
@@ -128,10 +135,10 @@ export default function ClaimsPage() {
             }}
             className="field"
           >
-            <option value="">Toutes les décisions</option>
-            <option value="COVERED">{decisionLabel('COVERED')}</option>
-            <option value="NOT_COVERED">{decisionLabel('NOT_COVERED')}</option>
-            <option value="HUMAN_REVIEW">{decisionLabel('HUMAN_REVIEW')}</option>
+            <option value="">{t('claims.allDecisions')}</option>
+            <option value="COVERED">{labels.decision('COVERED')}</option>
+            <option value="NOT_COVERED">{labels.decision('NOT_COVERED')}</option>
+            <option value="HUMAN_REVIEW">{labels.decision('HUMAN_REVIEW')}</option>
           </select>
         </div>
       </div>
@@ -139,12 +146,12 @@ export default function ClaimsPage() {
       {/* Tableau */}
       <div className="card-plain overflow-hidden">
         {loading && !data ? (
-          <PageLoader label="Chargement des dossiers…" />
+          <PageLoader label={t('claims.loading')} />
         ) : error && !data ? (
           <div className="p-6">
             <EmptyState
               icon={TriangleAlert}
-              title="Impossible de charger les dossiers"
+              title={t('claims.loadFail')}
               description={error}
               action={
                 <button
@@ -152,7 +159,7 @@ export default function ClaimsPage() {
                   className="btn-primary"
                   onClick={() => load({ q, status, decision, page })}
                 >
-                  Réessayer
+                  {t('common.retry')}
                 </button>
               }
             />
@@ -161,11 +168,11 @@ export default function ClaimsPage() {
           <div className="p-6">
             <EmptyState
               icon={ClipboardList}
-              title="Aucun dossier trouvé"
-              description="Aucun dossier ne correspond à ces critères. Modifiez la recherche ou créez un nouveau dossier."
+              title={t('claims.emptyTitle')}
+              description={t('claims.emptyDesc')}
               action={
                 <Link to="/claims/new" className="btn-primary">
-                  Créer un dossier
+                  {t('dash.create')}
                 </Link>
               }
             />
@@ -175,13 +182,13 @@ export default function ClaimsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-sm">
                 <thead>
-                  <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-500">
-                    <th className="px-4 py-3 font-medium">Identifiant</th>
-                    <th className="px-4 py-3 font-medium">Statut</th>
-                    <th className="px-4 py-3 font-medium">Décision</th>
-                    <th className="px-4 py-3 font-medium">Score fraude</th>
-                    <th className="px-4 py-3 font-medium">Pièces</th>
-                    <th className="px-4 py-3 font-medium">Créé le</th>
+                  <tr className="border-b border-slate-800 text-start text-xs uppercase tracking-wide text-slate-500">
+                    <th className="px-4 py-3 font-medium">{t('claims.thId')}</th>
+                    <th className="px-4 py-3 font-medium">{t('claims.thStatus')}</th>
+                    <th className="px-4 py-3 font-medium">{t('claims.thDecision')}</th>
+                    <th className="px-4 py-3 font-medium">{t('claims.thFraud')}</th>
+                    <th className="px-4 py-3 font-medium">{t('claims.thDocs')}</th>
+                    <th className="px-4 py-3 font-medium">{t('claims.thCreated')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/70">
@@ -196,10 +203,13 @@ export default function ClaimsPage() {
                         </Link>
                         {c.review_decision && (
                           <span
-                            className="ml-2 text-xs text-slate-500"
-                            title={`Revue : ${c.review_decision} par ${c.reviewed_by ?? '—'}`}
+                            className="ms-2 text-xs text-slate-500"
+                            title={t('claims.reviewedTip', {
+                              d: c.review_decision,
+                              b: c.reviewed_by ?? '—',
+                            })}
                           >
-                            (revu)
+                            {t('claims.reviewed')}
                           </span>
                         )}
                       </td>
@@ -234,9 +244,10 @@ export default function ClaimsPage() {
       </div>
 
       <p className="text-xs text-slate-500">
-        Légende des scores : <span className="text-emerald-400">0–29 risque faible</span> ·{' '}
-        <span className="text-amber-400">30–44 risque modéré</span> ·{' '}
-        <span className="text-rose-400">≥45 risque élevé → revue humaine (clause C-04)</span>.
+        {t('claims.legendPrefix')}
+        <span className="text-emerald-400">{t('claims.legendLow')}</span> ·{' '}
+        <span className="text-amber-400">{t('claims.legendMid')}</span> ·{' '}
+        <span className="text-rose-400">{t('claims.legendHigh')}</span>.
       </p>
     </div>
   );

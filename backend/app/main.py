@@ -9,10 +9,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.api.routes import auth, claims, misc
-from app.config import settings
+from app.config import REPO_ROOT, settings
 from app.database import init_db
 from app.pipeline.errors import PipelineError
 from app.security import ensure_jwt_secret
@@ -63,11 +63,33 @@ async def pipeline_error_handler(request: Request, exc: PipelineError):
     )
 
 
+# ---------------------------------------------------------------- SPA (déploiement)
+# En développement le frontend est servi par Vite (port 3000, proxy /api).
+# Si un build de production est présent (frontend/dist), FastAPI le sert
+# directement : même origine, fallback SPA pour les routes du react-router.
+FRONTEND_DIST = REPO_ROOT / "frontend" / "dist"
+
+
 @app.get("/")
-def root() -> dict:
+def root():
+    index = FRONTEND_DIST / "index.html"
+    if index.is_file():
+        return FileResponse(index)
     return {
         "app": settings.app_name,
         "version": settings.app_version,
         "docs": "/docs",
         "api": settings.api_prefix,
     }
+
+
+if FRONTEND_DIST.is_dir():
+    _dist = FRONTEND_DIST.resolve()
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa_fallback(full_path: str):
+        """Fichiers statiques du build, sinon index.html (routes client)."""
+        candidate = (_dist / full_path).resolve() if full_path else None
+        if candidate and candidate.is_file() and str(candidate).startswith(str(_dist)):
+            return FileResponse(candidate)
+        return FileResponse(_dist / "index.html")

@@ -1,10 +1,23 @@
 /**
- * Utilitaires de formatage et libellés français.
+ * Utilitaires de formatage (localisés selon la langue active fr/ar).
  */
 import type { ClaimOut } from './types';
 
+// --------------------------------------------------------- locale active
+let locale = 'fr-FR';
+
+/** Appelée par le LangProvider à chaque changement de langue. */
+export function setFormattingLocale(lang: 'fr' | 'ar'): void {
+  locale = lang === 'ar' ? 'ar-MA' : 'fr-FR';
+  eurFormat = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  });
+}
+
 // ------------------------------------------------------------ montants
-const eurFormat = new Intl.NumberFormat('fr-FR', {
+let eurFormat = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
   currency: 'EUR',
   maximumFractionDigits: 0,
@@ -30,7 +43,7 @@ export function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString('fr-FR', {
+  return d.toLocaleString(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -43,7 +56,7 @@ export function fmtDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(locale, {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
@@ -64,7 +77,7 @@ export function fmtPercent(value: number | null | undefined, digits = 1): string
 
 export function fmtMs(ms: number | null | undefined): string {
   if (ms === null || ms === undefined) return '—';
-  return `${ms.toLocaleString('fr-FR')} ms`;
+  return `${ms.toLocaleString(locale)} ms`;
 }
 
 // ------------------------------------------------------- libellés FR

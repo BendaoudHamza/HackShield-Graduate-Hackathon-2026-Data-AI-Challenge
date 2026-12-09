@@ -164,3 +164,36 @@ Supabase) ne sont pas requises : le prototype fonctionne entièrement en local.
 | Kaggle `shivamb/vehicle-claim-fraud-detection` | CC0 (indiquée sur la page) | entraînement fraude |
 | VehiDE (optionnel) | Apache 2.0 (indiquée sur la page) | entraînement vision |
 | Images synthétiques générées | créées par l'équipe | secours vision |
+
+## 8. Déploiement ZCode Sites (prototype en ligne)
+
+Le prototype est publié sur ZCode Sites : le paquet embarque le frontend
+compilé (`frontend/dist`, servi par FastAPI — même origine `/` + `/api`) et le
+backend avec ses dépendances wheel linux x86-64 épinglées sur
+l'environnement testé.
+
+Adaptations spécifiques au cloud (documentées, testées) :
+
+- **4 librairies natives > 25 Mo/fichier** (limite du paquet) : `cv2.abi3.so`,
+  `libopenblasp`, `libscipy_openblas`, `libmupdf` sont livrées fendues et
+  compressées (xz, parties ≤ 20 Mo) dans `vendor-extra-parts/`, réassemblées
+  au premier démarrage dans `$DATA_DIR/vendor-extra` avec vérification SHA-256
+  du manifeste (aucun réseau, aucune compilation — lzma stdlib). Sur le rootfs
+  contraint du cloud (~504 Mo), chaque partie consommée est supprimée pour
+  maintenir le solde disque positif.
+- **`libavdevice` remplacé par un stub** (3 symboles versionnés, no-op) : la
+  chaîne réelle dépend de `libxcb`, absente de l'image cloud minimale ; la
+  capture vidéo n'est pas utilisée par le système. Les bibliothèques orphelines
+  de cette chaîne (`libavfilter`, `libxcb*`, `libXau`) sont retirées du paquet.
+- **OCR indisponible dans le cloud** (binaire Tesseract non installable) :
+  les pièces PDF natif (PyMuPDF) et texte restent analysées ; un PDF scanné ou
+  une photo est marquée `unreadable` de façon observable et le dossier continue
+  (information manquante → revue humaine). En local/Docker, l'OCR complet
+  fra+eng fonctionne (`backend/tessdata/`).
+- **SQLite sous `$DATA_DIR`** (PostgreSQL reste la cible Docker Compose) ; les
+  données sont temporaires par instance — le seed recrée les 5 dossiers de
+  démonstration à chaque démarrage ; le secret JWT est régénéré à chaque boot
+  (aucun secret empaqueté).
+- **Démarrage durci** : prévol d'import (cv2 exercé réellement), vérification
+  du manifeste, et serveur de secours exposant le journal de démarrage si
+  l'initialisation échoue — aucun crash silencieux.

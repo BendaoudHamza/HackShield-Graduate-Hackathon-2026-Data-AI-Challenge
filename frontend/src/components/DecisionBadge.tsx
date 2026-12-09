@@ -1,13 +1,11 @@
-/** Badges métier : statut du dossier, décision, routage, score de fraude. */
+/** Badges métier : statut du dossier, décision, routage, score de fraude (i18n). */
 import { Badge, type BadgeColor } from './Badge';
-import {
-  decisionLabel,
-  fraudScoreColor,
-  routeLabel,
-  statusLabel,
-} from '../utils';
+import { fraudScoreColor } from '../utils';
+import { useLabels, useT } from '../i18n';
 
 export function StatusBadge({ status }: { status: string }) {
+  const labels = useLabels();
+  const t = useT();
   const color: BadgeColor =
     status === 'decided'
       ? 'sky'
@@ -21,14 +19,16 @@ export function StatusBadge({ status }: { status: string }) {
               ? 'slate'
               : 'slate';
   return (
-    <Badge color={color} title={`Statut : ${status}`}>
-      {statusLabel(status)}
+    <Badge color={color} title={t('badge.statusTip', { s: status })}>
+      {labels.status(status)}
     </Badge>
   );
 }
 
 export function DecisionBadge({ decision }: { decision: string | null | undefined }) {
-  if (!decision) return <Badge color="slate">Non décidé</Badge>;
+  const labels = useLabels();
+  const t = useT();
+  if (!decision) return <Badge color="slate">{t('decision.NONE')}</Badge>;
   const color: BadgeColor =
     decision === 'COVERED'
       ? 'emerald'
@@ -38,19 +38,21 @@ export function DecisionBadge({ decision }: { decision: string | null | undefine
           ? 'amber'
           : 'slate';
   return (
-    <Badge color={color} title={`Décision : ${decision}`}>
-      {decisionLabel(decision)}
+    <Badge color={color} title={t('badge.decisionTip', { d: decision })}>
+      {labels.decision(decision)}
     </Badge>
   );
 }
 
 export function RouteBadge({ route }: { route: string | null | undefined }) {
+  const labels = useLabels();
+  const t = useT();
   if (!route) return null;
   const color: BadgeColor =
     route === 'automatic' ? 'violet' : route === 'fraud_review' ? 'rose' : 'amber';
   return (
-    <Badge color={color} title={`Routage : ${route}`}>
-      {routeLabel(route)}
+    <Badge color={color} title={t('badge.routeTip', { r: route })}>
+      {labels.route(route)}
     </Badge>
   );
 }
@@ -63,21 +65,24 @@ export function FraudScoreBadge({
   score: number | null | undefined;
   showLabel?: boolean;
 }) {
+  const labels = useLabels();
+  const t = useT();
   if (score === null || score === undefined) {
-    return <Badge color="slate" title="Score de fraude indisponible">Score n/d</Badge>;
+    return (
+      <Badge color="slate" title={t('fraudScore.tipNa')}>
+        {t('fraudScore.nd')}
+      </Badge>
+    );
   }
   const color = fraudScoreColor(score);
-  const labels: Record<string, string> = {
-    emerald: 'Risque faible',
-    amber: 'Risque modéré',
-    rose: 'Risque élevé',
-    slate: 'Indéterminé',
-  };
   return (
-    <Badge color={color} title={`Score de risque de fraude : ${score}/100`}>
-      <span className="font-semibold tabular-nums">{score.toFixed(1)}</span>
-      <span className="text-[10px] opacity-80">/100</span>
-      {showLabel && <span className="ml-1 hidden sm:inline">{labels[color]}</span>}
+    <Badge color={color} title={t('detail.fraudScoreTip', { s: score.toFixed(1) })}>
+      <span dir="ltr" className="font-semibold tabular-nums">
+        {score.toFixed(1)}/100
+      </span>
+      {showLabel && (
+        <span className="ms-1 hidden sm:inline">{labels.fraudRisk(color)}</span>
+      )}
     </Badge>
   );
 }

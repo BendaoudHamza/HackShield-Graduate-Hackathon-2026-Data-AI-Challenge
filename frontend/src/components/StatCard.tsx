@@ -29,14 +29,14 @@ export function StatCard({
   return (
     <div className="card-plain flex items-center gap-4 p-4">
       {Icon && (
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${ACCENTS[accent]}`}>
+        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${ACCENTS[accent]}`}>
           <Icon className="h-5 w-5" />
         </div>
       )}
       <div className="min-w-0">
-        <p className="truncate text-xs font-medium uppercase tracking-wide text-slate-400">{title}</p>
-        <p className="mt-0.5 truncate text-xl font-semibold tabular-nums text-slate-50">{value}</p>
-        {sub && <p className="mt-0.5 truncate text-xs text-slate-500">{sub}</p>}
+        <p className="text-[11px] font-semibold uppercase leading-tight tracking-wide text-slate-400">{title}</p>
+        <p className="mt-1 truncate text-xl font-semibold tabular-nums text-slate-100">{value}</p>
+        {sub && <p className="mt-0.5 text-xs leading-snug text-slate-500">{sub}</p>}
       </div>
     </div>
   );

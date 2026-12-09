@@ -2,6 +2,7 @@
  * Détail d'un dossier — la page la plus riche : en-tête avec jauge de fraude,
  * 8 onglets (Vue d'ensemble, Documents & OCR, Analyse images, Contrat & clauses,
  * Fraude, Décision, Preuves, Audit), actions de revue humaine et re-traitement.
+ * i18n FR/AR + RTL (propriétés logiques) + thème clair/sombre.
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
@@ -44,11 +45,6 @@ import { Modal } from '../components/Modal';
 import { DocImage, DocThumb } from '../components/DocPreview';
 import { useToast } from '../components/Toast';
 import {
-  ANALYSIS_PATH_LABELS,
-  DAMAGE_TYPE_LABELS,
-  DECISION_LABELS,
-  DOC_STATUS_LABELS,
-  ERROR_STATE_LABELS,
   extractAmountEur,
   fmtBytes,
   fmtDate,
@@ -57,11 +53,9 @@ import {
   fmtMs,
   fmtPercent,
   fraudScoreHex,
-  REVIEW_ACTION_LABELS,
-  ROUTE_LABELS,
-  SEVERITY_LABELS,
-  SOURCE_TYPE_LABELS,
 } from '../utils';
+import { useI18n, useLabels } from '../i18n';
+import { useChartTheme } from '../theme';
 import type { FraudFactor, ImageAnalysis, ReviewAction } from '../types';
 
 // ================================================================= helpers
@@ -108,7 +102,7 @@ const LEVEL_BADGES: Record<string, 'sky' | 'amber' | 'rose' | 'slate'> = {
 
 function JsonBlock({ value }: { value: unknown }) {
   return (
-    <pre className="max-h-48 overflow-y-auto rounded-lg bg-slate-950 p-3 text-xs leading-relaxed text-slate-300">
+    <pre className="max-h-48 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs leading-relaxed text-slate-300">
       {JSON.stringify(value, null, 2)}
     </pre>
   );
@@ -130,6 +124,8 @@ function CitationChips({
   evidences: EvidenceItem[];
   clauses: Clause[];
 }) {
+  const { t } = useI18n();
+  const labels = useLabels();
   const [selected, setSelected] = useState<CitationTarget | null>(null);
 
   const resolve = (cit: string): CitationTarget => {
@@ -138,7 +134,6 @@ function CitationChips({
     const clause = clauses.find((c) => c.clause_id === cit);
     if (clause) return { kind: 'clause', clause };
     // citation de type clause sans texte chargé
-    if (/^C-\d+$/i.test(cit)) return { kind: 'unknown' };
     return { kind: 'unknown' };
   };
 
@@ -153,7 +148,7 @@ function CitationChips({
               key={cit}
               type="button"
               onClick={() => setSelected(target)}
-              title="Afficher la source de cette citation"
+              title={t('detail.citShowTip')}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs transition ${
                 isClause
                   ? 'border-violet-500/40 bg-violet-500/10 text-violet-300 hover:bg-violet-500/20'
@@ -172,25 +167,28 @@ function CitationChips({
         onClose={() => setSelected(null)}
         title={
           selected?.kind === 'evidence'
-            ? `Preuve : ${selected.evidence?.evidence_id}`
+            ? t('detail.citEvidence', { id: selected.evidence?.evidence_id ?? '' })
             : selected?.kind === 'clause'
-              ? `Clause : ${selected.clause?.clause_id}`
-              : 'Citation'
+              ? t('detail.citClause', { id: selected.clause?.clause_id ?? '' })
+              : t('detail.citUnknown')
         }
       >
         {selected?.kind === 'evidence' && selected.evidence && (
           <div className="space-y-3 text-sm">
             <div className="flex flex-wrap gap-2">
               <Badge color={SOURCE_TYPE_COLORS[selected.evidence.source_type] ?? 'slate'}>
-                {SOURCE_TYPE_LABELS[selected.evidence.source_type] ?? selected.evidence.source_type}
+                {labels.source(selected.evidence.source_type)}
               </Badge>
               <Badge color="slate">
-                Confiance : {(selected.evidence.confidence * 100).toFixed(0)} %
+                {t('detail.citConfidence', {
+                  p: `${(selected.evidence.confidence * 100).toFixed(0)} %`,
+                })}
               </Badge>
             </div>
             <p className="text-slate-200">{selected.evidence.claim}</p>
             <p className="text-xs text-slate-500">
-              Source : <span className="font-mono">{selected.evidence.source_ref || '—'}</span>
+              {t('common.sourceLabel')}
+              <span className="font-mono">{selected.evidence.source_ref || '—'}</span>
             </p>
             {Object.keys(selected.evidence.attributes ?? {}).length > 0 && (
               <JsonBlock value={selected.evidence.attributes} />
@@ -204,10 +202,7 @@ function CitationChips({
           </div>
         )}
         {selected?.kind === 'unknown' && (
-          <p className="text-sm text-slate-400">
-            La source de cette citation n’a pas été retrouvée dans le dossier courant (preuve ou
-            clause). Réexécutez le traitement pour régénérer l’EvidenceStore.
-          </p>
+          <p className="text-sm text-slate-400">{t('detail.citUnknownText')}</p>
         )}
       </Modal>
     </>
@@ -216,12 +211,9 @@ function CitationChips({
 
 // ================================================================ facteurs
 function FraudFactors({ factors }: { factors: FraudFactor[] }) {
+  const { t } = useI18n();
   if (factors.length === 0) {
-    return (
-      <p className="text-sm text-slate-500">
-        Aucun facteur explicatif produit par le modèle pour ce dossier.
-      </p>
-    );
+    return <p className="text-sm text-slate-500">{t('detail.fraudNoFactors')}</p>;
   }
   const maxImpact = Math.max(...factors.map((f) => Math.abs(f.impact)), 1);
   return (
@@ -256,31 +248,31 @@ function FraudFactors({ factors }: { factors: FraudFactor[] }) {
 
 // ============================================================ timeline audit
 function AuditTimeline({ events }: { events: AuditEvent[] }) {
+  const { t } = useI18n();
+  const labels = useLabels();
   if (events.length === 0) {
-    return <p className="text-sm text-slate-500">Aucun événement d’audit pour ce dossier.</p>;
+    return <p className="text-sm text-slate-500">{t('detail.auditNone')}</p>;
   }
   return (
-    <ol className="relative space-y-4 border-l border-slate-800 pl-6">
+    <ol className="relative space-y-4 border-s border-slate-800 ps-6">
       {events.map((ev, i) => (
         <li key={`${ev.ts}-${i}`} className="relative">
           <span
-            className={`absolute -left-[31px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-slate-950 ${
+            className={`absolute -start-[31px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-slate-950 ${
               LEVEL_COLORS[ev.level] ?? 'bg-slate-500'
             }`}
             aria-hidden
           />
           <div className="flex flex-wrap items-center gap-2">
-            <Badge color={LEVEL_BADGES[ev.level] ?? 'slate'}>
-              {ev.level === 'info' ? 'Info' : ev.level === 'warning' ? 'Avertissement' : 'Erreur'}
-            </Badge>
+            <Badge color={LEVEL_BADGES[ev.level] ?? 'slate'}>{labels.level(ev.level)}</Badge>
             <span className="font-mono text-sm text-slate-200">{ev.event}</span>
-            <span className="text-xs text-slate-500">par {ev.actor}</span>
-            <span className="ml-auto text-xs tabular-nums text-slate-500">{fmtDateTime(ev.ts)}</span>
+            <span className="text-xs text-slate-500">{t('detail.auditBy', { a: ev.actor })}</span>
+            <span className="ms-auto text-xs tabular-nums text-slate-500">{fmtDateTime(ev.ts)}</span>
           </div>
           {ev.payload && Object.keys(ev.payload).length > 0 && (
             <details className="mt-2">
               <summary className="cursor-pointer text-xs text-slate-400 transition hover:text-slate-200">
-                Détails (payload JSON)
+                {t('detail.auditPayload')}
               </summary>
               <div className="mt-2">
                 <JsonBlock value={ev.payload} />
@@ -308,6 +300,9 @@ export default function ClaimDetailPage() {
   const { id } = useParams<{ id: string }>();
   const claimId = id ?? '';
   const toast = useToast();
+  const { t } = useI18n();
+  const labels = useLabels();
+  const chart = useChartTheme();
 
   const [detail, setDetail] = useState<ClaimDetail | null>(null);
   const [clauses, setClauses] = useState<Clause[]>([]);
@@ -329,11 +324,11 @@ export default function ClaimDetailPage() {
         setClauses(cl.items);
       })
       .catch((err: unknown) => {
-        const message = err instanceof ApiError ? err.message : 'Erreur inconnue';
+        const message = err instanceof ApiError ? err.message : t('common.unknownError');
         setError(message);
       })
       .finally(() => setLoading(false));
-  }, [claimId]);
+  }, [claimId, t]);
 
   useEffect(() => {
     load();
@@ -351,13 +346,13 @@ export default function ClaimDetailPage() {
     setProcessing(true);
     try {
       await api.processClaim(claimId);
-      toast.push('Dossier re-traité avec succès.', 'success');
+      toast.push(t('detail.reprocessedOk'), 'success');
       load();
     } catch (err) {
       if (err instanceof ApiError) {
-        toast.push(`Échec du re-traitement : ${err.message}`, 'error');
+        toast.push(t('detail.reprocessFail', { m: err.message }), 'error');
       } else {
-        toast.push('Erreur réseau pendant le re-traitement.', 'error');
+        toast.push(t('detail.reprocessNetwork'), 'error');
       }
       // Le statut "failed" est observable : on recharge malgré l'erreur.
       load();
@@ -369,13 +364,13 @@ export default function ClaimDetailPage() {
   // -------------------------------------------------------------- revue
   const submitReview = async (action: ReviewAction) => {
     if (reviewComment.trim().length < 5) {
-      toast.push('Le commentaire est obligatoire (5 caractères minimum).', 'warning');
+      toast.push(t('detail.commentRequired'), 'warning');
       return;
     }
     setSubmittingReview(action);
     try {
       await api.submitReview(claimId, action, reviewComment.trim());
-      toast.push(`Revue enregistrée : ${REVIEW_ACTION_LABELS[action]}.`, 'success');
+      toast.push(t('detail.reviewSaved', { a: labels.reviewAction(action) }), 'success');
       setReviewComment('');
       window.dispatchEvent(new CustomEvent('vericlaim:refresh-count'));
       load();
@@ -383,29 +378,29 @@ export default function ClaimDetailPage() {
       if (err instanceof ApiError) {
         toast.push(
           err.status === 403
-            ? 'Action réservée aux ajusteurs (et administrateurs).'
-            : `Revue refusée : ${err.message}`,
+            ? t('detail.forbidden')
+            : t('detail.reviewRejected', { m: err.message }),
           'error',
         );
       } else {
-        toast.push('Erreur réseau pendant la soumission de la revue.', 'error');
+        toast.push(t('detail.reviewNetwork'), 'error');
       }
     } finally {
       setSubmittingReview(null);
     }
   };
 
-  if (loading && !detail) return <PageLoader label="Chargement du dossier…" />;
+  if (loading && !detail) return <PageLoader label={t('detail.loading')} />;
 
   if (error && !detail) {
     return (
       <EmptyState
         icon={TriangleAlert}
-        title="Dossier indisponible"
+        title={t('detail.unavailable')}
         description={error}
         action={
           <button type="button" className="btn-primary" onClick={load}>
-            Réessayer
+            {t('common.retry')}
           </button>
         }
       />
@@ -423,14 +418,14 @@ export default function ClaimDetailPage() {
   );
 
   const TAB_ITEMS = [
-    { id: 'overview' as const, label: 'Vue d’ensemble', icon: ClipboardList },
-    { id: 'documents' as const, label: 'Documents & OCR', icon: FileText, count: documents.length },
-    { id: 'images' as const, label: 'Analyse images', icon: ImageIcon, count: imageDocs.length },
-    { id: 'contract' as const, label: 'Contrat & clauses', icon: Landmark },
-    { id: 'fraud' as const, label: 'Fraude', icon: ShieldAlert },
-    { id: 'decision' as const, label: 'Décision', icon: Gavel },
-    { id: 'evidence' as const, label: 'Preuves', icon: ListChecks, count: evidences.length },
-    { id: 'audit' as const, label: 'Audit', icon: ScrollText, count: detail.audit.length },
+    { id: 'overview' as const, label: t('detail.tabOverview'), icon: ClipboardList },
+    { id: 'documents' as const, label: t('detail.tabDocuments'), icon: FileText, count: documents.length },
+    { id: 'images' as const, label: t('detail.tabImages'), icon: ImageIcon, count: imageDocs.length },
+    { id: 'contract' as const, label: t('detail.tabContract'), icon: Landmark },
+    { id: 'fraud' as const, label: t('detail.tabFraud'), icon: ShieldAlert },
+    { id: 'decision' as const, label: t('detail.tabDecision'), icon: Gavel },
+    { id: 'evidence' as const, label: t('detail.tabEvidence'), icon: ListChecks, count: evidences.length },
+    { id: 'audit' as const, label: t('detail.tabAudit'), icon: ScrollText, count: detail.audit.length },
   ];
 
   return (
@@ -440,7 +435,7 @@ export default function ClaimDetailPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-mono text-xl font-semibold tracking-tight text-white sm:text-2xl">
+              <h1 className="font-mono text-xl font-semibold tracking-tight text-slate-100 sm:text-2xl">
                 {claim.claim_id}
               </h1>
               <StatusBadge status={claim.status} />
@@ -449,19 +444,20 @@ export default function ClaimDetailPage() {
               <FraudScoreBadge score={score} />
             </div>
             <p className="mt-2 text-sm text-slate-400">
-              Police : <span className="font-mono text-slate-300">{claim.policy_id || '—'}</span>
+              {t('detail.policy')}{' '}
+              <span className="font-mono text-slate-300">{claim.policy_id || '—'}</span>
               {' · '}
-              Créé le {fmtDateTime(claim.created_at)}
+              {t('detail.createdOn', { d: fmtDateTime(claim.created_at) })}
               {' · '}
-              Maj {fmtDateTime(claim.updated_at)}
+              {t('detail.updatedOn', { d: fmtDateTime(claim.updated_at) })}
               {' · '}
-              {claim.nb_documents ?? 0} pièce(s)
+              {t('detail.docsCount', { n: claim.nb_documents ?? 0 })}
             </p>
             {claim.error_state && (
               <p className="mt-2 inline-flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-sm text-rose-300">
                 <TriangleAlert className="h-4 w-4" />
-                État d’erreur :{' '}
-                {ERROR_STATE_LABELS[claim.error_state] ?? claim.error_state} ({claim.error_state})
+                {t('detail.errorStateLabel')}{' '}
+                {labels.errState(claim.error_state)} ({claim.error_state})
               </p>
             )}
           </div>
@@ -471,7 +467,7 @@ export default function ClaimDetailPage() {
               <FraudGauge score={score} size={92} />
               <div className="space-y-1.5 text-sm">
                 <p className="text-slate-400">
-                  Confiance :{' '}
+                  {t('detail.confidence')}{' '}
                   <span className="font-semibold text-slate-100">
                     {decision?.confidence != null
                       ? fmtPercent(decision.confidence)
@@ -481,16 +477,16 @@ export default function ClaimDetailPage() {
                   </span>
                 </p>
                 <p className="text-slate-400">
-                  Traitement :{' '}
+                  {t('detail.processing')}{' '}
                   <span className="font-semibold text-slate-100">{fmtMs(claim.processing_ms)}</span>
                 </p>
                 <p className="text-slate-400">
-                  Moteur :{' '}
+                  {t('detail.engine')}{' '}
                   <span className="font-semibold text-slate-100">
                     {decision?.engine === 'human'
-                      ? 'Décision humaine'
+                      ? t('detail.engineHuman')
                       : decision?.engine === 'arbiter'
-                        ? 'Arbitre (arbiter)'
+                        ? t('detail.engineArbiter')
                         : '—'}
                   </span>
                 </p>
@@ -501,17 +497,17 @@ export default function ClaimDetailPage() {
               onClick={reprocess}
               disabled={processing}
               className="btn-secondary"
-              title="Ré-exécute le pipeline complet sur ce dossier"
+              title={t('detail.reprocessTip')}
             >
               {processing ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                  Traitement…
+                  {t('detail.reprocessing')}
                 </>
               ) : (
                 <>
                   <RefreshCw className="h-4 w-4" aria-hidden />
-                  Re-traiter
+                  {t('detail.reprocess')}
                 </>
               )}
             </button>
@@ -523,30 +519,27 @@ export default function ClaimDetailPage() {
       {claim.status === 'needs_human_review' && (
         <section
           className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-4 md:p-5"
-          aria-label="Action de revue humaine"
+          aria-label={t('detail.reviewPendingTitle')}
         >
           <div className="flex items-start gap-3">
             <MessageSquareWarning className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
             <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold text-amber-200">
-                Ce dossier attend une décision humaine (clause C-04)
+                {t('detail.reviewPendingTitle')}
               </h2>
-              <p className="mt-1 text-xs text-amber-200/80">
-                Action réservée au rôle ajusteur. Un commentaire d’au moins 5 caractères est
-                obligatoire et sera journalisé dans l’audit.
-              </p>
+              <p className="mt-1 text-xs text-amber-200/80">{t('detail.reviewPendingDesc')}</p>
               <textarea
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
                 rows={3}
-                placeholder="Commentaire de revue (motivation de la décision, pièce manquante demandée…)"
+                placeholder={t('detail.reviewPh')}
                 className="field mt-3"
-                aria-label="Commentaire de revue"
+                aria-label={t('detail.reviewAria')}
               />
               <p className="mt-1 text-xs text-amber-200/60">
                 {reviewComment.trim().length < 5
-                  ? 'Commentaire obligatoire : 5 caractères minimum.'
-                  : `${reviewComment.trim().length} caractère(s).`}
+                  ? t('detail.commentMin')
+                  : t('detail.commentCount', { n: reviewComment.trim().length })}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -560,7 +553,7 @@ export default function ClaimDetailPage() {
                   ) : (
                     <CheckCircle2 className="h-4 w-4" aria-hidden />
                   )}
-                  Approuver la couverture
+                  {t('detail.approve')}
                 </button>
                 <button
                   type="button"
@@ -573,7 +566,7 @@ export default function ClaimDetailPage() {
                   ) : (
                     <XCircle className="h-4 w-4" aria-hidden />
                   )}
-                  Refuser la prise en charge
+                  {t('detail.reject')}
                 </button>
                 <button
                   type="button"
@@ -586,7 +579,7 @@ export default function ClaimDetailPage() {
                   ) : (
                     <FileSearch className="h-4 w-4" aria-hidden />
                   )}
-                  Demander une pièce
+                  {t('detail.requestInfo')}
                 </button>
               </div>
             </div>
@@ -597,12 +590,12 @@ export default function ClaimDetailPage() {
       {detail.review?.decision && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-3 text-sm text-slate-300">
           <BadgeCheck className="h-4 w-4 text-emerald-400" />
-          Revue enregistrée :{' '}
+          {t('detail.reviewRecorded')}{' '}
           <strong className="text-slate-100">
-            {REVIEW_ACTION_LABELS[detail.review.decision] ?? detail.review.decision}
+            {labels.reviewAction(detail.review.decision)}
           </strong>
-          {detail.review.reviewed_by && <> par {detail.review.reviewed_by}</>}
-          {detail.review.reviewed_at && <> le {fmtDateTime(detail.review.reviewed_at)}</>}
+          {detail.review.reviewed_by && <> {t('detail.reviewedBy', { b: detail.review.reviewed_by })}</>}
+          {detail.review.reviewed_at && <> {t('detail.reviewedOn', { d: fmtDateTime(detail.review.reviewed_at) })}</>}
           {detail.review.comment && (
             <span className="w-full text-xs text-slate-400">« {detail.review.comment} »</span>
           )}
@@ -611,56 +604,61 @@ export default function ClaimDetailPage() {
 
       {/* ---------------------------------------------------- onglets */}
       <Tabs
-        items={TAB_ITEMS.map((t) => ({ ...t }))}
+        items={TAB_ITEMS.map((it) => ({ ...it }))}
         active={tab}
         onChange={(id) => setTab(id as TabId)}
-        ariaLabel="Sections du dossier"
+        ariaLabel={t('detail.tabsAria')}
       />
 
       {/* ============================================== VUE D'ENSEMBLE */}
       {tab === 'overview' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <section className="card" aria-label="Données déclarées">
+          <section className="card" aria-label={t('detail.ovSinistre')}>
             <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-300">
-              Sinistre déclaré
+              {t('detail.ovSinistre')}
             </h3>
             <dl className="space-y-2 text-sm">
-              <Row label="Date de l’incident">
+              <Row label={t('detail.ovIncidentDate')}>
                 {fmtDate(String(detail.form.incident?.date ?? ''))}
               </Row>
-              <Row label="Lieu">{String(detail.form.incident?.location ?? '—')}</Row>
-              <Row label="Description">
+              <Row label={t('detail.ovLocation')}>{String(detail.form.incident?.location ?? '—')}</Row>
+              <Row label={t('detail.ovDescription')}>
                 {String(detail.form.incident?.description ?? '—')}
               </Row>
-              <Row label="Montant déclaré">
+              <Row label={t('detail.ovAmount')}>
                 {fmtEur(Number(detail.form.incident?.estimated_amount_eur) || null)}
               </Row>
-              <Row label="Déclaré le">{fmtDateTime(String(detail.form.declared_at ?? ''))}</Row>
+              <Row label={t('detail.ovDeclaredAt')}>
+                {fmtDateTime(String(detail.form.declared_at ?? ''))}
+              </Row>
             </dl>
             <h3 className="mb-3 mt-5 text-sm font-semibold uppercase tracking-wide text-slate-300">
-              Police déclarée
+              {t('detail.ovPolicy')}
             </h3>
             <dl className="space-y-2 text-sm">
-              <Row label="Identifiant">
+              <Row label={t('detail.ovPolicyId')}>
                 <span className="font-mono">{String(detail.form.policy?.policy_id ?? '—')}</span>
               </Row>
-              <Row label="Couverture">{String(detail.form.policy?.coverage ?? '—')}</Row>
-              <Row label="Franchise">
+              <Row label={t('detail.ovCoverage')}>{String(detail.form.policy?.coverage ?? '—')}</Row>
+              <Row label={t('detail.ovDeductible')}>
                 {fmtEur(Number(detail.form.policy?.deductible_eur) || null)}
               </Row>
             </dl>
           </section>
 
-          <section className="card" aria-label="Pièces du dossier">
+          <section className="card" aria-label={t('detail.ovDocs')}>
             <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-300">
-              Pièces du dossier
+              {t('detail.ovDocs')}
             </h3>
             <ul className="space-y-3">
               {documents.map((d) => (
-                <li key={d.doc_id} className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-925 p-3">
+                <li
+                  key={d.doc_id}
+                  className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-925 p-3"
+                >
                   {isImageDoc(d) ? (
                     <div className="h-12 w-16 shrink-0 overflow-hidden rounded">
-                      <DocThumb claimId={claim.claim_id} docId={d.doc_id} alt={`Aperçu ${d.filename}`} />
+                      <DocThumb claimId={claim.claim_id} docId={d.doc_id} alt={`${t('detail.preview')} ${d.filename}`} />
                     </div>
                   ) : (
                     <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded bg-slate-800">
@@ -673,25 +671,23 @@ export default function ClaimDetailPage() {
                       {d.doc_type} · {fmtBytes(d.size_bytes)}
                     </p>
                   </div>
-                  <Badge color={docStatusColor(d.status)}>
-                    {DOC_STATUS_LABELS[d.status] ?? d.status}
-                  </Badge>
+                  <Badge color={docStatusColor(d.status)}>{labels.docStatus(d.status)}</Badge>
                 </li>
               ))}
               {documents.length === 0 && (
-                <li className="text-sm text-slate-500">Aucune pièce dans ce dossier.</li>
+                <li className="text-sm text-slate-500">{t('detail.noDocsList')}</li>
               )}
             </ul>
           </section>
 
-          <section className="card" aria-label="Informations manquantes et anomalies">
+          <section className="card" aria-label={t('detail.ovQa')}>
             <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-300">
-              Contrôle qualité de l’arbitrage
+              {t('detail.ovQa')}
             </h3>
             <div className="space-y-4">
               <div>
                 <p className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-400">
-                  <Info className="h-3.5 w-3.5" /> Informations manquantes
+                  <Info className="h-3.5 w-3.5" /> {t('detail.ovMissing')}
                 </p>
                 {decision?.missing_info?.length ? (
                   <ul className="list-inside list-disc space-y-1 text-sm text-amber-200">
@@ -700,12 +696,12 @@ export default function ClaimDetailPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-500">Aucune information manquante signalée.</p>
+                  <p className="text-sm text-slate-500">{t('detail.ovNoneMissing')}</p>
                 )}
               </div>
               <div>
                 <p className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-400">
-                  <TriangleAlert className="h-3.5 w-3.5" /> Anomalies détectées
+                  <TriangleAlert className="h-3.5 w-3.5" /> {t('detail.ovAnomalies')}
                 </p>
                 {decision?.anomalies?.length ? (
                   <ul className="list-inside list-disc space-y-1 text-sm text-rose-200">
@@ -714,20 +710,18 @@ export default function ClaimDetailPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-500">Aucune anomalie détectée.</p>
+                  <p className="text-sm text-slate-500">{t('detail.ovNoneAnomalies')}</p>
                 )}
               </div>
             </div>
           </section>
 
-          <section className="card" aria-label="Politique vérifiée">
+          <section className="card" aria-label={t('detail.ovVerified')}>
             <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-300">
-              Politique vérifiée (preuves contrat)
+              {t('detail.ovVerified')}
             </h3>
             {contractEvidences.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                Aucune preuve contractuelle dans l’EvidenceStore.
-              </p>
+              <p className="text-sm text-slate-500">{t('detail.ovNoContract')}</p>
             ) : (
               <ul className="space-y-3 text-sm">
                 {contractEvidences.map((e) => (
@@ -746,7 +740,11 @@ export default function ClaimDetailPage() {
       {tab === 'documents' && (
         <div className="space-y-4">
           {documents.length === 0 && (
-            <EmptyState icon={FileText} title="Aucune pièce" description="Ce dossier ne contient aucune pièce." />
+            <EmptyState
+              icon={FileText}
+              title={t('detail.noDocs')}
+              description={t('detail.noDocsDesc')}
+            />
           )}
           {documents.map((d) => {
             const analysis = d.analysis ?? {};
@@ -754,10 +752,10 @@ export default function ClaimDetailPage() {
             const chars = analysis['chars'];
             const estFields = analysis['estimate_fields'];
             return (
-              <section key={d.doc_id} className="card" aria-label={`Document ${d.filename}`}>
+              <section key={d.doc_id} className="card" aria-label={`${t('detail.preview')} — ${d.filename}`}>
                 <div className="flex flex-wrap items-center gap-3">
                   {isImageDoc(d) ? (
-                    <ImageIcon className="h-5 w-5 text-sky-300" />
+                    <ImageIcon className="h-5 w-5 text-sky-400" />
                   ) : (
                     <FileText className="h-5 w-5 text-slate-300" />
                   )}
@@ -767,58 +765,50 @@ export default function ClaimDetailPage() {
                       {d.doc_id} · {d.doc_type} · {fmtBytes(d.size_bytes)}
                     </p>
                   </div>
-                  <Badge color={docStatusColor(d.status)}>
-                    {DOC_STATUS_LABELS[d.status] ?? d.status}
-                  </Badge>
+                  <Badge color={docStatusColor(d.status)}>{labels.docStatus(d.status)}</Badge>
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div>
-                    <p className="label">Méthode d’extraction</p>
+                    <p className="label">{t('detail.docMethod')}</p>
                     <p className="text-sm text-slate-200">{method ? String(method) : '—'}</p>
                   </div>
                   <div>
-                    <p className="label">Caractères extraits</p>
+                    <p className="label">{t('detail.docChars')}</p>
                     <p className="text-sm tabular-nums text-slate-200">
                       {typeof chars === 'number' ? chars.toLocaleString('fr-FR') : d.ocr_text ? d.ocr_text.length : '—'}
                     </p>
                   </div>
                   <div>
-                    <p className="label">Statut OCR</p>
+                    <p className="label">{t('detail.docOcr')}</p>
                     <p className="text-sm text-slate-200">
-                      {d.ocr_text ? 'Texte extrait' : 'Aucun texte exploitable'}
+                      {d.ocr_text ? t('detail.docOcrOk') : t('detail.docOcrNone')}
                     </p>
                   </div>
                 </div>
 
                 {estFields != null && typeof estFields === 'object' && (
                   <div className="mt-4">
-                    <p className="label">Champs de devis détectés</p>
+                    <p className="label">{t('detail.docEstFields')}</p>
                     <JsonBlock value={estFields} />
                   </div>
                 )}
 
                 {isImageDoc(d) && (
                   <div className="mt-4 max-w-md">
-                    <p className="label">Aperçu</p>
-                    <DocImage
-                      claimId={claim.claim_id}
-                      docId={d.doc_id}
-                      alt={`Pièce ${d.filename}`}
-                    />
+                    <p className="label">{t('detail.preview')}</p>
+                    <DocImage claimId={claim.claim_id} docId={d.doc_id} alt={`${t('detail.preview')} ${d.filename}`} />
                   </div>
                 )}
 
                 <div className="mt-4">
-                  <p className="label">Texte extrait (OCR / lecture fichier)</p>
+                  <p className="label">{t('detail.docOcrText')}</p>
                   {d.ocr_text ? (
                     <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-950 p-4 text-xs leading-relaxed text-slate-300">
                       {d.ocr_text}
                     </pre>
                   ) : (
-                    <p className="text-sm text-slate-500">
-                      Aucun texte n’a pu être extrait de cette pièce.
-                    </p>
+                    <p className="text-sm text-slate-500">{t('detail.docNoOcr')}</p>
                   )}
                 </div>
               </section>
@@ -833,14 +823,14 @@ export default function ClaimDetailPage() {
           {imageDocs.length === 0 && (
             <EmptyState
               icon={ImageIcon}
-              title="Aucune image dans ce dossier"
-              description="L’analyse d’images s’applique aux pièces de type image (photos ou illustrations vectorielles)."
+              title={t('detail.imgNone')}
+              description={t('detail.imgNoneDesc')}
             />
           )}
           {imageDocs.map((d) => {
             const ia = getImageAnalysis(d);
             return (
-              <section key={d.doc_id} className="card" aria-label={`Analyse ${d.filename}`}>
+              <section key={d.doc_id} className="card" aria-label={`${t('detail.tabImages')} — ${d.filename}`}>
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                   <div>
                     <DocImage
@@ -849,72 +839,67 @@ export default function ClaimDetailPage() {
                       bbox={ia?.bbox ?? null}
                       width={ia?.width}
                       height={ia?.height}
-                      alt={`Image analysée ${d.filename}`}
+                      alt={`${t('detail.tabImages')} ${d.filename}`}
                     />
                     {ia?.bbox && ia?.width && ia?.height && (
                       <p className="mt-2 text-xs text-slate-500">
-                        Zone de dommage détectée (bbox{' '}
-                        <span className="font-mono">
-                          [{ia.bbox.map((n) => Math.round(n)).join(', ')}]
-                        </span>{' '}
-                        px) — affichée en rouge.
+                        {t('detail.imgBbox', {
+                          b: ia.bbox.map((n) => Math.round(n)).join(', '),
+                        })}
                       </p>
                     )}
                   </div>
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-mono text-sm font-medium text-slate-100">{d.filename}</h3>
-                      <Badge
-                        color={ia?.damage_detected ? 'rose' : 'emerald'}
-                        title={`Verdict de l'agent image`}
-                      >
-                        {ia?.damage_detected ? 'Dommage détecté' : 'Aucun dommage'}
+                      <Badge color={ia?.damage_detected ? 'rose' : 'emerald'} title={t('detail.imgDamageTip')}>
+                        {ia?.damage_detected ? t('detail.imgDamage') : t('detail.imgNoDamage')}
                       </Badge>
                       {ia?.analysis_path && (
-                        <Badge color="slate" title="Chemin d’analyse">
-                          {ANALYSIS_PATH_LABELS[ia.analysis_path] ?? ia.analysis_path}
+                        <Badge color="slate" title={t('detail.imgPathTip')}>
+                          {labels.path(ia.analysis_path)}
                         </Badge>
                       )}
                     </div>
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                      <Detail label="Zone" value={ia?.zone_label ?? 'non localisée'} />
                       <Detail
-                        label="Gravité"
-                        value={SEVERITY_LABELS[ia?.severity ?? ''] ?? ia?.severity ?? '—'}
+                        label={t('detail.imgZone')}
+                        value={ia?.zone_label ?? t('detail.imgNotLocated')}
                       />
                       <Detail
-                        label="Type de dommage"
-                        value={
-                          ia?.damage_type
-                            ? DAMAGE_TYPE_LABELS[ia.damage_type] ?? ia.damage_type
-                            : '—'
-                        }
+                        label={t('detail.imgSeverity')}
+                        value={ia?.severity ? (labels.severity(ia.severity) ?? ia.severity) : '—'}
                       />
                       <Detail
-                        label="Confiance"
-                        value={
-                          ia?.confidence != null ? fmtPercent(numOr(ia.confidence, 0)) : '—'
-                        }
+                        label={t('detail.imgType')}
+                        value={ia?.damage_type ? labels.damage(ia.damage_type) : '—'}
+                      />
+                      <Detail
+                        label={t('detail.imgConfidence')}
+                        value={ia?.confidence != null ? fmtPercent(numOr(ia.confidence, 0)) : '—'}
                       />
                       {ia?.damage_type_confidence != null && (
                         <Detail
-                          label="Confiance type"
+                          label={t('detail.imgConfType')}
                           value={fmtPercent(numOr(ia.damage_type_confidence, 0))}
                         />
                       )}
                       {ia?.severity_confidence != null && (
                         <Detail
-                          label="Confiance gravité"
+                          label={t('detail.imgConfSeverity')}
                           value={fmtPercent(numOr(ia.severity_confidence, 0))}
                         />
                       )}
                       {ia?.damage_extent_ratio != null && (
                         <Detail
-                          label="Étendue relative"
+                          label={t('detail.imgExtent')}
                           value={`${(numOr(ia.damage_extent_ratio, 0) * 100).toFixed(2)} %`}
                         />
                       )}
-                      <Detail label="Dimensions" value={ia?.width && ia?.height ? `${ia.width} × ${ia.height} px` : '—'} />
+                      <Detail
+                        label={t('detail.imgDims')}
+                        value={ia?.width && ia?.height ? `${ia.width} × ${ia.height} px` : '—'}
+                      />
                     </dl>
                     {ia?.limitation && (
                       <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
@@ -922,7 +907,9 @@ export default function ClaimDetailPage() {
                       </p>
                     )}
                     {ia?.severity_basis && (
-                      <p className="text-xs text-slate-500">Base de gravité : {ia.severity_basis}</p>
+                      <p className="text-xs text-slate-500">
+                        {t('detail.imgSeverityBasis', { b: ia.severity_basis })}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -935,12 +922,12 @@ export default function ClaimDetailPage() {
       {/* =========================================== CONTRAT & CLAUSES */}
       {tab === 'contract' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <section className="card" aria-label="Preuves contractuelles">
+          <section className="card" aria-label={t('detail.ctEvidence')}>
             <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-300">
-              Preuves contractuelles
+              {t('detail.ctEvidence')}
             </h3>
             {contractEvidences.length === 0 ? (
-              <p className="text-sm text-slate-500">Aucune preuve de type contrat.</p>
+              <p className="text-sm text-slate-500">{t('detail.ctNoEvidence')}</p>
             ) : (
               <ul className="space-y-3">
                 {contractEvidences.map((e) => {
@@ -954,19 +941,18 @@ export default function ClaimDetailPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs text-emerald-300">{e.evidence_id}</span>
                         {clauseId && <Badge color="violet">{clauseId}</Badge>}
-                        {clauseIds.length > 0 && (
-                          <Badge color="violet">{clauseIds.join(', ')}</Badge>
-                        )}
+                        {clauseIds.length > 0 && <Badge color="violet">{clauseIds.join(', ')}</Badge>}
                       </div>
                       <p className="mt-2 text-sm text-slate-200">{e.claim}</p>
                       {clause && (
-                        <p className="mt-2 border-l-2 border-violet-500/60 pl-3 text-xs italic text-slate-400">
+                        <p className="mt-2 border-s-2 border-violet-500/60 ps-3 text-xs italic text-slate-400">
                           « {clause.text} »
                         </p>
                       )}
                       <p className="mt-2 text-xs text-slate-500">
-                        Source : <span className="font-mono">{e.source_ref || '—'}</span> ·
-                        Pertinence : {fmtPercent(e.confidence)}
+                        {t('common.sourceLabel')}
+                        <span className="font-mono">{e.source_ref || '—'}</span> ·{' '}
+                        {t('detail.ctRelevance', { p: fmtPercent(e.confidence) })}
                       </p>
                     </li>
                   );
@@ -975,22 +961,20 @@ export default function ClaimDetailPage() {
             )}
           </section>
 
-          <section className="card" aria-label="Clauses du contrat">
+          <section className="card" aria-label={t('detail.ctClauses', { n: clauses.length })}>
             <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-300">
-              Clauses du contrat ({clauses.length})
+              {t('detail.ctClauses', { n: clauses.length })}
             </h3>
             {clauses.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                Les clauses n’ont pas pu être chargées (contrat indisponible côté backend).
-              </p>
+              <p className="text-sm text-slate-500">{t('detail.ctClausesFail')}</p>
             ) : (
-              <div className="max-h-96 overflow-y-auto pr-1">
+              <div className="max-h-96 overflow-y-auto pe-1">
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-slate-900">
-                    <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-500">
-                      <th className="py-2 pr-2 font-medium">Clause</th>
-                      <th className="py-2 pr-2 font-medium">Titre</th>
-                      <th className="py-2 font-medium">Citée</th>
+                    <tr className="border-b border-slate-800 text-start text-xs uppercase tracking-wide text-slate-500">
+                      <th className="py-2 pe-2 font-medium">{t('detail.ctThClause')}</th>
+                      <th className="py-2 pe-2 font-medium">{t('detail.ctThTitle')}</th>
+                      <th className="py-2 font-medium">{t('detail.ctThCited')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/70">
@@ -998,16 +982,14 @@ export default function ClaimDetailPage() {
                       const cited = citedClauseIds.has(c.clause_id);
                       return (
                         <tr key={c.clause_id} className={cited ? 'bg-violet-500/5' : ''}>
-                          <td className="py-2 pr-2 font-mono text-xs text-violet-300">
-                            {c.clause_id}
-                          </td>
-                          <td className="py-2 pr-2">
+                          <td className="py-2 pe-2 font-mono text-xs text-violet-300">{c.clause_id}</td>
+                          <td className="py-2 pe-2">
                             <p className="text-slate-200">{c.title}</p>
                             <p className="mt-1 line-clamp-2 text-xs text-slate-500">{c.text}</p>
                           </td>
                           <td className="py-2">
                             {cited ? (
-                              <Badge color="violet">Citée</Badge>
+                              <Badge color="violet">{t('detail.ctCited')}</Badge>
                             ) : (
                               <span className="text-xs text-slate-600">—</span>
                             )}
@@ -1028,9 +1010,12 @@ export default function ClaimDetailPage() {
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {/* Jauge Recharts */}
-            <section className="card flex flex-col items-center justify-center" aria-label="Score de risque">
+            <section
+              className="card flex flex-col items-center justify-center"
+              aria-label={t('detail.fraudScore')}
+            >
               <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-300">
-                Score de risque
+                {t('detail.fraudScore')}
               </h3>
               <div className="relative mx-auto aspect-square w-full max-w-[240px]">
                 <div className="absolute inset-0">
@@ -1047,7 +1032,7 @@ export default function ClaimDetailPage() {
                         dataKey="score"
                         cornerRadius={10}
                         isAnimationActive={false}
-                        background={{ fill: '#1e293b' }}
+                        background={{ fill: chart.track }}
                         fill={fraudScoreHex(score)}
                       />
                     </RadialBarChart>
@@ -1056,16 +1041,18 @@ export default function ClaimDetailPage() {
                 {/* Marqueur du seuil de revue humaine (45) sur l'arc 240° */}
                 <div className="pointer-events-none absolute inset-0" aria-hidden>
                   <div
-                    className="absolute left-1/2 top-1/2 w-[3px] rounded-full bg-slate-100/90"
+                    className="absolute start-1/2 top-1/2 w-[3px] rounded-full"
                     style={{
                       height: '15%',
                       transform: 'translate(-50%, 0) rotate(168deg)',
                       transformOrigin: 'top center',
+                      background: chart.marker,
+                      opacity: 0.9,
                     }}
                   />
                 </div>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-4">
-                  <span className="text-3xl font-bold tabular-nums text-slate-50">
+                  <span className="text-3xl font-bold tabular-nums text-slate-100">
                     {score === null || score === undefined ? '—' : score.toFixed(1)}
                   </span>
                   <span className="text-xs text-slate-500">/ 100</span>
@@ -1073,41 +1060,41 @@ export default function ClaimDetailPage() {
               </div>
               <p className="mt-2 flex items-center gap-2 text-xs text-slate-400">
                 <span className="inline-block h-2 w-3 rounded-sm bg-slate-100" aria-hidden />
-                Seuil de revue humaine : 45
+                {t('detail.fraudThreshold')}
               </p>
               <FraudScoreBadge score={score} />
             </section>
 
             {/* Signaux */}
-            <section className="card" aria-label="Signaux de fraude">
+            <section className="card" aria-label={t('detail.fraudSignals')}>
               <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">
-                Signaux (règles métier)
+                {t('detail.fraudSignals')}
               </h3>
               {decision?.fraud_signals?.length ? (
                 <ul className="space-y-2">
                   {decision.fraud_signals.map((s, i) => (
-                    <li key={i} className="flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-925 p-3 text-sm text-slate-200">
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-925 p-3 text-sm text-slate-200"
+                    >
                       <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                       {s}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-500">
-                  Aucun signal par règle pour ce dossier — le score reflète uniquement le modèle
-                  tabulaire.
-                </p>
+                <p className="text-sm text-slate-500">{t('detail.fraudNoSignals')}</p>
               )}
             </section>
 
             {/* Sous-scores */}
-            <section className="card" aria-label="Décomposition du score">
+            <section className="card" aria-label={t('detail.fraudDecompo')}>
               <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">
-                Décomposition du score
+                {t('detail.fraudDecompo')}
               </h3>
               <dl className="space-y-3 text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-slate-400">Score global (fusionné)</dt>
+                  <dt className="text-slate-400">{t('detail.fraudGlobal')}</dt>
                   <dd className="font-semibold tabular-nums text-slate-100">
                     {score != null ? score.toFixed(1) : '—'}
                   </dd>
@@ -1116,7 +1103,7 @@ export default function ClaimDetailPage() {
                   const ruleScore = Number(e.attributes?.['rule_score']);
                   return Number.isFinite(ruleScore) ? (
                     <div key={e.evidence_id} className="flex items-center justify-between gap-2">
-                      <dt className="text-slate-400">Sous-score règles</dt>
+                      <dt className="text-slate-400">{t('detail.fraudRuleScore')}</dt>
                       <dd className="font-semibold tabular-nums text-slate-100">
                         {(ruleScore * 100).toFixed(1)}
                       </dd>
@@ -1124,45 +1111,51 @@ export default function ClaimDetailPage() {
                   ) : null;
                 })}
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-slate-400">Preuves de fraude journalisées</dt>
-                  <dd className="font-semibold tabular-nums text-slate-100">
-                    {fraudEvidences.length}
-                  </dd>
+                  <dt className="text-slate-400">{t('detail.fraudEvidenceCount')}</dt>
+                  <dd className="font-semibold tabular-nums text-slate-100">{fraudEvidences.length}</dd>
                 </div>
               </dl>
-              <p className="mt-4 text-xs text-slate-500">
-                La probabilité ML calibrée et le sous-score par règles sont fusionnés par l’agent de
-                fraude ; les facteurs explicatifs sont listés ci-dessous.
-              </p>
+              <p className="mt-4 text-xs text-slate-500">{t('detail.fraudFusionNote')}</p>
             </section>
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <section className="card" aria-label="Facteurs explicatifs">
+            <section className="card" aria-label={t('detail.fraudMlFactors')}>
               <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-300">
-                Facteurs ML explicatifs
+                {t('detail.fraudMlFactors')}
               </h3>
               <FraudFactors factors={decision?.fraud_factors ?? []} />
             </section>
 
             <div className="space-y-4">
               {fraudEvidences.length > 0 && (
-                <section className="card" aria-label="Preuves de fraude">
+                <section className="card" aria-label={t('detail.fraudEvidenceTitle')}>
                   <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">
-                    Preuves de fraude (EvidenceStore)
+                    {t('detail.fraudEvidenceTitle')}
                   </h3>
                   <ul className="space-y-2">
                     {fraudEvidences.map((e) => {
                       const severity = String(e.attributes?.['severity'] ?? '');
                       const code = String(e.attributes?.['code'] ?? '');
                       return (
-                        <li key={e.evidence_id} className="rounded-lg border border-slate-800 bg-slate-925 p-3 text-sm">
+                        <li
+                          key={e.evidence_id}
+                          className="rounded-lg border border-slate-800 bg-slate-925 p-3 text-sm"
+                        >
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono text-xs text-rose-300">{e.evidence_id}</span>
                             {code && <Badge color="rose">{code}</Badge>}
                             {severity && (
-                              <Badge color={severity === 'high' ? 'rose' : severity === 'medium' ? 'amber' : 'slate'}>
-                                {severity === 'high' ? 'Sévère' : severity === 'medium' ? 'Moyen' : 'Faible'}
+                              <Badge
+                                color={
+                                  severity === 'high' ? 'rose' : severity === 'medium' ? 'amber' : 'slate'
+                                }
+                              >
+                                {severity === 'high'
+                                  ? t('detail.fraudSevHigh')
+                                  : severity === 'medium'
+                                    ? t('detail.fraudSevMedium')
+                                    : t('detail.fraudSevLow')}
                               </Badge>
                             )}
                           </div>
@@ -1177,14 +1170,12 @@ export default function ClaimDetailPage() {
               {/* Encart pédagogique fixe */}
               <section
                 className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-4"
-                aria-label="Rappel pédagogique"
+                aria-label={t('dash.reminderLabel')}
               >
                 <div className="flex items-start gap-3">
                   <Bot className="mt-0.5 h-5 w-5 shrink-0 text-indigo-400" />
-                  <p className="text-sm leading-relaxed text-indigo-100">
-                    <strong>Un score de risque n’est jamais une preuve de fraude.</strong> Un score
-                    ≥ 45 déclenche systématiquement une revue humaine (clause C-04). L’arbitre ne
-                    voit jamais les pièces brutes : il ne raisonne que sur l’EvidenceStore sourcé.
+                  <p className="text-sm leading-relaxed text-indigo-200">
+                    <strong>{t('detail.fraudEncart')}</strong>
                   </p>
                 </div>
               </section>
@@ -1199,21 +1190,22 @@ export default function ClaimDetailPage() {
           {!decision ? (
             <EmptyState
               icon={Gavel}
-              title="Aucune décision enregistrée"
-              description={
-                claim.status === 'failed'
-                  ? 'Le pipeline a échoué avant l’arbitrage. Corrigez les pièces puis re-traitez le dossier.'
-                  : 'Le dossier n’a pas encore été arbitré.'
-              }
+              title={t('detail.decNone')}
+              description={claim.status === 'failed' ? t('detail.decFailed') : t('detail.decPending')}
               action={
-                <button type="button" className="btn-primary" onClick={reprocess} disabled={processing}>
-                  Re-traiter le dossier
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={reprocess}
+                  disabled={processing}
+                >
+                  {t('detail.decReprocess')}
                 </button>
               }
             />
           ) : (
             <>
-              <section className="card" aria-label="Décision finale">
+              <section className="card" aria-label={t('detail.tabDecision')}>
                 <div className="flex flex-wrap items-center gap-4">
                   <span
                     className={`rounded-xl px-5 py-3 text-2xl font-bold tracking-tight ${
@@ -1224,30 +1216,31 @@ export default function ClaimDetailPage() {
                           : 'bg-amber-500/15 text-amber-300'
                     }`}
                   >
-                    {DECISION_LABELS[decision.decision] ?? decision.decision}
+                    {labels.decision(decision.decision)}
                   </span>
                   <div className="space-y-1 text-sm">
                     <p className="text-slate-400">
-                      Routage : <span className="text-slate-100">{ROUTE_LABELS[decision.route ?? ''] ?? decision.route}</span>
+                      {t('detail.decRoute')}{' '}
+                      <span className="text-slate-100">{labels.route(decision.route ?? '')}</span>
                     </p>
                     <p className="text-slate-400">
-                      Moteur :{' '}
+                      {t('detail.engine')}{' '}
                       <span className="text-slate-100">
-                        {decision.engine === 'human' ? 'Décision humaine' : 'Arbitre déterministe (arbiter)'}
+                        {decision.engine === 'human' ? t('detail.engineHuman') : t('detail.engineArbiterFull')}
                       </span>
                     </p>
                     <p className="text-slate-400">
-                      Montant éligible :{' '}
+                      {t('detail.decAmount')}{' '}
                       <span className="font-semibold text-slate-100">{fmtEur(amount)}</span>
                     </p>
                     <p className="text-slate-400">
-                      Confiance :{' '}
+                      {t('detail.confidence')}{' '}
                       <span className="font-semibold text-slate-100">
                         {decision.confidence != null ? fmtPercent(decision.confidence) : '—'}
                       </span>
                     </p>
                   </div>
-                  <div className="ml-auto">
+                  <div className="ms-auto">
                     <Badge color={decision.engine === 'human' ? 'amber' : 'indigo'}>
                       {decision.engine === 'human' ? (
                         <>
@@ -1263,47 +1256,47 @@ export default function ClaimDetailPage() {
                 </div>
                 {claim.error_state && (
                   <p className="mt-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
-                    <strong>État d’erreur :</strong>{' '}
-                    {ERROR_STATE_LABELS[claim.error_state] ?? claim.error_state} ({claim.error_state})
+                    <strong>{t('detail.errorStateLabel')}</strong>{' '}
+                    {labels.errState(claim.error_state)} ({claim.error_state})
                   </p>
                 )}
               </section>
 
-              <section className="card" aria-label="Citations">
+              <section className="card" aria-label={t('detail.decCitations', { n: decision.citations.length })}>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-300">
                   <Quote className="h-4 w-4 text-indigo-400" />
-                  Citations ({decision.citations.length}) — cliquez pour inspecter la source
+                  {t('detail.decCitations', { n: decision.citations.length })}
                 </h3>
                 {decision.citations.length === 0 ? (
-                  <p className="text-sm text-slate-500">Aucune citation rattachée.</p>
+                  <p className="text-sm text-slate-500">{t('detail.decNoCitations')}</p>
                 ) : (
                   <CitationChips citations={decision.citations} evidences={evidences} clauses={clauses} />
                 )}
               </section>
 
-              <section className="card" aria-label="Justification">
+              <section className="card" aria-label={t('detail.decJustification')}>
                 <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">
-                  Justification complète
+                  {t('detail.decJustification')}
                 </h3>
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-200">
                   {decision.justification || '—'}
                 </p>
               </section>
 
-              <section className="card" aria-label="Projet de lettre">
+              <section className="card" aria-label={t('detail.decLetter')}>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-300">
                   <ScrollText className="h-4 w-4 text-indigo-400" />
-                  Projet de lettre à l’assuré
+                  {t('detail.decLetter')}
                 </h3>
                 {decision.letter ? (
                   <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded-lg border border-indigo-500/30 bg-slate-950 p-4 text-sm leading-relaxed text-slate-200">
                     {decision.letter}
                   </pre>
                 ) : (
-                  <p className="text-sm text-slate-500">Aucun projet de lettre généré.</p>
+                  <p className="text-sm text-slate-500">{t('detail.decNoLetter')}</p>
                 )}
                 <p className="mt-2 text-xs text-slate-500">
-                  Généré le {fmtDateTime(decision.created_at)}
+                  {t('detail.decLetterGen', { d: fmtDateTime(decision.created_at) })}
                 </p>
               </section>
             </>
@@ -1313,33 +1306,31 @@ export default function ClaimDetailPage() {
 
       {/* =================================================== PREUVES */}
       {tab === 'evidence' && (
-        <section className="card-plain overflow-hidden" aria-label="EvidenceStore">
+        <section className="card-plain overflow-hidden" aria-label={t('detail.evStore', { n: evidences.length })}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-300">
-              EvidenceStore — {evidences.length} preuve(s)
+              {t('detail.evStore', { n: evidences.length })}
             </h3>
-            <p className="text-xs text-slate-500">
-              Traçabilité exigée : chaque affirmation sourcée par le pipeline.
-            </p>
+            <p className="text-xs text-slate-500">{t('detail.evTrace')}</p>
           </div>
           {evidences.length === 0 ? (
             <div className="p-6">
               <EmptyState
                 icon={ListChecks}
-                title="Aucune preuve"
-                description="L’EvidenceStore est vide. Re-traitez le dossier pour régénérer les preuves."
+                title={t('detail.evNone')}
+                description={t('detail.evNoneDesc')}
               />
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-sm">
                 <thead>
-                  <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-500">
-                    <th className="px-4 py-3 font-medium">ID preuve</th>
-                    <th className="px-4 py-3 font-medium">Type</th>
-                    <th className="px-4 py-3 font-medium">Affirmation</th>
-                    <th className="px-4 py-3 font-medium">Confiance</th>
-                    <th className="px-4 py-3 font-medium">Référence source</th>
+                  <tr className="border-b border-slate-800 text-start text-xs uppercase tracking-wide text-slate-500">
+                    <th className="px-4 py-3 font-medium">{t('detail.evThId')}</th>
+                    <th className="px-4 py-3 font-medium">{t('detail.evThType')}</th>
+                    <th className="px-4 py-3 font-medium">{t('detail.evThClaim')}</th>
+                    <th className="px-4 py-3 font-medium">{t('detail.evThConf')}</th>
+                    <th className="px-4 py-3 font-medium">{t('detail.evThRef')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/70">
@@ -1348,7 +1339,7 @@ export default function ClaimDetailPage() {
                       <td className="px-4 py-3 font-mono text-xs text-indigo-300">{e.evidence_id}</td>
                       <td className="px-4 py-3">
                         <Badge color={SOURCE_TYPE_COLORS[e.source_type] ?? 'slate'}>
-                          {SOURCE_TYPE_LABELS[e.source_type] ?? e.source_type}
+                          {labels.source(e.source_type)}
                         </Badge>
                       </td>
                       <td className="max-w-md px-4 py-3 text-slate-200">{e.claim}</td>
@@ -1385,9 +1376,9 @@ export default function ClaimDetailPage() {
 
       {/* ===================================================== AUDIT */}
       {tab === 'audit' && (
-        <section className="card" aria-label="Journal d’audit du dossier">
+        <section className="card" aria-label={t('detail.auditTitle', { n: detail.audit.length })}>
           <h3 className="mb-5 text-sm font-semibold uppercase tracking-wide text-slate-300">
-            Journal d’audit du dossier ({detail.audit.length} événements)
+            {t('detail.auditTitle', { n: detail.audit.length })}
           </h3>
           <AuditTimeline events={detail.audit} />
         </section>
@@ -1401,7 +1392,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-800/60 pb-2">
       <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="text-right text-slate-200">{children}</dd>
+      <dd className="text-end text-slate-200">{children}</dd>
     </div>
   );
 }

@@ -83,3 +83,21 @@ class TestVision:
         result = read_document(doc, "fra")
         fields = extract_estimate_fields(result["text"])
         assert fields["amount_eur"] == 1850
+
+    def test_svg_repli_mupdf_sans_rlpycairo(self, monkeypatch):
+        """Sans rlPyCairo (déploiement cloud), le repli PyMuPDF rend le SVG.
+
+        drawToString lève ImportError (rlPyCairo absent) → render_svg bascule
+        sur PyMuPDF ; l'image produite reste analysable par OpenCV.
+        """
+        import reportlab.graphics.renderPM as renderPM
+
+        def _boom(*args, **kwargs):
+            raise ImportError("rlPyCairo absent (simulation déploiement cloud)")
+
+        monkeypatch.setattr(renderPM, "drawToString", _boom)
+        from app.pipeline.agents.image_agent import render_svg
+
+        img = render_svg(str(SAMPLE / "damage-front-bumper.svg"))
+        assert img is not None
+        assert img.shape[0] > 100 and img.shape[1] > 100
