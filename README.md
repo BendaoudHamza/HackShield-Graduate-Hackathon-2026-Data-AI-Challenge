@@ -15,6 +15,13 @@ Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre re
 7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
 8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
 
+Lancer la demo VeriClaim (avec le Python de l'environnement `.venv`, voir [docs/run.md](docs/run.md)) :
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py   # Windows
+.venv/bin/python -m streamlit run app/streamlit_app.py             # macOS / Linux
+```
+
 ## Travail demande aux equipes
 
 Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.

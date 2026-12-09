@@ -39,12 +39,17 @@ def _metric(at: AppTest, label: str) -> str:
     return next(m.value for m in at.metric if m.label == label)
 
 
+def _markdown(at: AppTest) -> str:
+    return "\n".join(m.value for m in at.markdown)
+
+
 def test_app_runs_clm_syn_001(app_syn001: AppTest) -> None:
     at = app_syn001
-    assert _metric(at, "Decision") == "covered"
-    assert _metric(at, "Route") == "automatic"
+    md = _markdown(at)
+    assert "### :green[:material/check_circle: Covered]" in md
+    assert "### :green[:material/bolt: Automatic]" in md
     assert _metric(at, "Eligible amount") == "1 550.00 EUR"
-    assert _metric(at, "Final citations valid") == "yes"
+    assert "citations valid" in md and "citations support the conclusion" in md
     assert any("Risk indicators" in i.value or "not proof of fraud" in i.value for i in at.info)
     headers = [h.value for h in at.header]
     assert headers[:8] == [
@@ -73,15 +78,28 @@ def test_degrade_toggle_routes_to_fraud_review() -> None:
     at.selectbox(key="claim_key").select("CLM-SYN-001")
     at.toggle(key="degrade_inflate_amount").set_value(True).run()
     assert not at.exception
-    assert _metric(at, "Route") == "fraud review"
+    assert "Fraud review]" in _markdown(at)
     assert any("Degraded copy" in (w.proto.title or "") or "Declared amount" in w.value for w in at.warning)
     assert [_tree(d) for d in CLAIM_DATA] == before
 
 
-def test_catalog_has_dev_and_hidden_claims() -> None:
+def test_catalog_has_dev_photo_and_hidden_claims() -> None:
     keys = [c.key for c in demo.catalog()]
     assert keys[:5] == ["CLM-DEMO-001", "CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"]
+    assert {"PHO-001", "PHO-002", "PHO-003"} <= set(keys)
     assert sum(k.startswith("HV2-") for k in keys) >= 3
+
+
+def test_photo_missing_claim_runs_without_vision() -> None:
+    res = demo.run_demo("PHO-003")
+    assert res["decision"]["route"] == "human_review"
+    assert "invalid_input" in res["decision"]["error_states"]
+    assert "C-03" in res["decision"]["citations"]
+
+
+def test_letter_title_is_not_a_page_heading() -> None:
+    md = demo.letter_markdown("# Claim decision\n\nBody")
+    assert md.startswith("**Claim decision**") and "\n# " not in md
 
 
 @pytest.mark.parametrize(

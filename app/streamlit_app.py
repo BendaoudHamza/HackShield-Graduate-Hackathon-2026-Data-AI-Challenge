@@ -1,7 +1,9 @@
-"""VeriClaim demo: one claim through the pipeline, in the order of the official demo format.
+r"""VeriClaim demo: one claim through the pipeline, in the order of the official demo format.
 
-Launch from the repository root:  streamlit run app/streamlit_app.py
-Runs locally on CPU; nothing is written to data/ or results/ (degraded claims use a temp copy).
+Launch from the repository root with the project venv (see docs/run.md):
+    .\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py      (Windows)
+    .venv/bin/python -m streamlit run app/streamlit_app.py               (macOS/Linux)
+Runs locally on CPU (vision included); nothing is written to data/ or results/.
 """
 
 import json
@@ -13,22 +15,24 @@ import streamlit as st
 
 st.set_page_config(page_title="VeriClaim demo", page_icon=":material/verified_user:", layout="wide")
 
-ROUTE_BADGE = {
-    "automatic": ":green-badge[:material/check_circle: automatic]",
-    "human_review": ":orange-badge[:material/person_search: human review]",
-    "fraud_review": ":red-badge[:material/gpp_maybe: fraud review]",
-}
-DECISION_BADGE = {
-    "covered": ":green-badge[covered]",
-    "not_covered": ":gray-badge[not covered]",
-    "undetermined": ":orange-badge[undetermined]",
-}
 STATUS_BADGE = {
     "ok": ":green-badge[:material/check: ok]",
     "skipped": ":gray-badge[skipped]",
     "failed": ":red-badge[:material/error: failed]",
     "partial": ":orange-badge[partial]",
+    "vision_model_unavailable": ":orange-badge[:material/visibility_off: vision model unavailable]",
 }
+DECISION_TEXT = {
+    "covered": ":green[:material/check_circle: Covered]",
+    "not_covered": ":gray[:material/block: Not covered]",
+    "undetermined": ":orange[:material/help: Undetermined]",
+}
+ROUTE_TEXT = {
+    "automatic": ":green[:material/bolt: Automatic]",
+    "human_review": ":orange[:material/person_search: Human review]",
+    "fraud_review": ":red[:material/gpp_maybe: Fraud review]",
+}
+CARD_MIN_WIDTH = 340  # grids drop to one column below this width (about 800 px windows)
 RISK_BADGE = {
     "low": ":green-badge[low]",
     "medium": ":orange-badge[medium]",
@@ -67,13 +71,13 @@ with st.sidebar:
         list(labels),
         format_func=labels.get,
         key="claim_key",
-        help="Dev claims and hidden v2 claims.",
+        help="Dev claims, hidden v2 claims and VehiDE photo claims (photos need the VehiDE download).",
     )
     st.subheader("Degrade this claim")
     st.caption("Runs on a perturbed temporary copy; the original files are never modified.")
     options = tuple(k for k, text in demo.DEGRADATIONS.items() if st.toggle(text, key=DEGRADE_KEYS[k]))
     st.divider()
-    st.caption("Local, CPU only, 0 EUR API cost. Synthetic data only.")
+    st.caption("Local, CPU only, 0 EUR API cost. Synthetic claims; photo claims use VehiDE test photos.")
 
 result = cached_run(claim_key, options)
 decision, store, trace = result["decision"], result["store"], result["trace"]
@@ -100,8 +104,8 @@ with walkthrough:
             icon=":material/science:",
         )
     record = result["record"] or {}
-    form_col, att_col = st.columns([2, 3])
-    with form_col:
+    intake_grid = st.grid(2, min_column_width=CARD_MIN_WIDTH, gap="medium")
+    with intake_grid.cell():
         st.subheader("Form fields", anchor=False)
         incident = record.get("incident", {}) if isinstance(record.get("incident"), dict) else {}
         policy = record.get("policy") if isinstance(record.get("policy"), dict) else {}
@@ -132,7 +136,7 @@ with walkthrough:
             )
         with st.expander("Raw claim record (JSON)"):
             st.json(record)
-    with att_col:
+    with intake_grid.cell():
         st.subheader("Attachments", anchor=False)
         atts = result["attachments"]
         if not atts:
@@ -144,20 +148,47 @@ with walkthrough:
                     st.error("File missing.", icon=":material/broken_image:")
                     continue
                 if att["suffix"] == ".svg" and not att.get("binary"):
-                    st.image(att["text"], width=360, alt=f"Damage illustration {att['name']}")
+                    st.image(att["text"], width="stretch", alt=f"Damage illustration {att['name']}")
                 elif att["suffix"] in demo.RASTER_EXT and att["data"]:
                     ev = next(
                         (e for e in store["evidences"] if e.get("source_ref", "").startswith(att["name"])),
                         None,
                     )
-                    detections = (ev or {}).get("attributes", {}).get("detections") or []
-                    shown = demo.draw_detections(att["data"], detections) if detections else att["data"]
+                    attrs = (ev or {}).get("attributes", {})
+                    detections = attrs.get("detections") or []
                     st.image(
-                        shown,
-                        width=480,
-                        caption=f"{len(detections)} vision-model boxes" if detections else None,
-                        alt=f"Damage photo {att['name']}",
+                        demo.draw_detections(att["data"], detections),
+                        width="stretch",
+                        alt=f"Damage photo {att['name']} with {len(detections)} detected regions",
                     )
+                    if ev is None:
+                        st.caption("Not analysed: no vision evidence for this photo.")
+                    else:
+                        st.markdown(
+                            f":gray-badge[{attrs.get('method')}] "
+                            f":blue-badge[severity {attrs.get('severity')}] "
+                            f":gray-badge[{attrs.get('n_regions', 0)} regions] "
+                            f":gray-badge[{attrs.get('total_damage_area_pct', 0)} % of photo]"
+                        )
+                        if detections:
+                            st.table(
+                                pd.DataFrame(
+                                    [
+                                        {
+                                            "Damage": d["class"],
+                                            "Confidence": f"{d['confidence']:.2f}",
+                                            "Area of photo": f"{d['area_pct']:.1f} %",
+                                        }
+                                        for d in detections
+                                    ]
+                                ),
+                                hide_index=True,
+                                alt="Damage regions detected on the photo",
+                            )
+                            st.caption(
+                                f"Largest box in the {attrs.get('image_region')} of the photo "
+                                "(a position in the photo, not a car part: VehiDE has no part labels)."
+                            )
                 elif att["text"] is not None and not att.get("binary"):
                     st.code(att["text"], language=None)
                 else:
@@ -168,11 +199,11 @@ with walkthrough:
     # ------------------------------------------------------------ 2. specialists
     st.header("2. Specialist outputs", divider="gray", anchor=False)
     agents = {a["agent"]: a for a in trace.get("agents", [])}
-    cols = st.columns(2)
-    for i, name in enumerate(["form", "document", "image", "policy"]):
+    agent_grid = st.grid(2, min_column_width=CARD_MIN_WIDTH, border=True)
+    for name in ["form", "document", "image", "policy"]:
         a = agents.get(name)
         evs = demo.agent_evidences(store, name)
-        with cols[i % 2].container(border=True, height="stretch"):
+        with agent_grid.cell():
             st.markdown(f"#### {name.capitalize()} agent")
             if a is None:
                 st.markdown(":gray-badge[not run]")
@@ -189,7 +220,9 @@ with walkthrough:
     vision = trace.get("vision", {})
     st.caption(
         f"Vision model file present: {vision.get('model_file_present')} · "
-        f"used: {vision.get('vision_model_used')} · SVG fallback used: {vision.get('fallback_used')}"
+        f"device: {vision.get('device', 'cpu')} · used: {vision.get('vision_model_used')} · "
+        f"unavailable: {vision.get('vision_model_unavailable', False)} · "
+        f"SVG fallback used: {vision.get('fallback_used')}"
     )
 
     # ------------------------------------------------------------ 3. EvidenceStore
@@ -198,12 +231,15 @@ with walkthrough:
     df = pd.DataFrame(
         [
             {
-                "evidence_id": e["evidence_id"],
-                "source_type": e["source_type"],
-                "claim": e["claim"],
-                "confidence": e["confidence"],
-                "cited": e["evidence_id"] in cited,
-                "selected": e["evidence_id"] == selected_citation,
+                "Evidence ID": e["evidence_id"],
+                "Source": e["source_type"],
+                "Claim": e["claim"],
+                "Conf.": f"{e['confidence']:.2f}",
+                "Decision": "selected"
+                if e["evidence_id"] == selected_citation
+                else "cited"
+                if e["evidence_id"] in cited
+                else "",
             }
             for e in store["evidences"]
         ]
@@ -215,29 +251,22 @@ with walkthrough:
     )
     st.markdown(
         f"{schema_badge} :gray-badge[{len(df)} evidences] "
-        f":gray-badge[{int(df['cited'].sum())} cited by the decision]"
+        f":gray-badge[{int((df['Decision'] != '').sum())} cited by the decision]"
     )
     if result["schema_error"]:
         st.error(result["schema_error"])
     styled = df.style.apply(
-        lambda row: ["background-color: rgba(244, 114, 48, 0.18)" if row["selected"] else "" for _ in row],
+        lambda row: [
+            "background-color: rgba(244, 114, 48, 0.22)" if row["Decision"] == "selected" else "" for _ in row
+        ],
         axis=1,
     )
-    st.dataframe(
-        styled,
-        hide_index=True,
-        column_config={
-            "evidence_id": st.column_config.TextColumn("Evidence ID", pinned=True),
-            "source_type": st.column_config.TextColumn("Source"),
-            "claim": st.column_config.TextColumn("Claim", width="large"),
-            "confidence": st.column_config.ProgressColumn(
-                "Confidence", min_value=0, max_value=1, format="%.2f"
-            ),
-            "cited": st.column_config.CheckboxColumn("Cited"),
-            "selected": st.column_config.CheckboxColumn("Selected citation"),
-        },
-        alt="Evidences in the store, with their source, confidence and whether the decision cites them",
-    )
+    with st.container(height=560):
+        st.table(
+            styled,
+            hide_index=True,
+            alt="Evidences in the store: id, source, finding, confidence and whether the decision cites it",
+        )
     if store.get("errors"):
         st.error(
             "\n".join(f"- `{e['state']}` {e['detail']}" for e in store["errors"]),
@@ -252,8 +281,8 @@ with walkthrough:
         "Fraud signals are risk indicators, not proof of fraud. A high score routes the claim to a human.",
         icon=":material/info:",
     )
-    cons_col, fraud_col = st.columns(2)
-    with cons_col, st.container(border=True, height="stretch"):
+    risk_grid = st.grid(2, min_column_width=CARD_MIN_WIDTH, border=True)
+    with risk_grid.cell():
         cons = store["consistency"]
         st.markdown(f"#### Consistency: `{cons['status']}`")
         if cons["issues"]:
@@ -261,14 +290,14 @@ with walkthrough:
                 st.markdown(f"- {issue}")
         else:
             st.caption("No cross-source issue.")
-    with fraud_col, st.container(border=True, height="stretch"):
+    with risk_grid.cell():
         score = decision["fraud_score"]
         low, high = demo.FRAUD_THRESHOLDS
         st.markdown(f"#### Fraud score: {score:.2f} {badge(RISK_BADGE, decision['fraud_risk'])}")
         st.echarts_chart(
             {
-                "grid": {"left": 8, "right": 24, "top": 24, "bottom": 24, "containLabel": True},
-                "xAxis": {"type": "value", "min": 0, "max": 1},
+                "grid": {"left": 8, "right": 40, "top": 8, "bottom": 8, "containLabel": True},
+                "xAxis": {"type": "value", "min": 0, "max": 1, "interval": 0.25},
                 "yAxis": {"type": "category", "data": ["score"], "axisLabel": {"show": False}},
                 "series": [
                     {
@@ -279,20 +308,23 @@ with walkthrough:
                         "label": {"show": True, "position": "right"},
                         "markLine": {
                             "symbol": "none",
+                            "silent": True,
+                            "label": {"show": False},
                             "lineStyle": {"type": "dashed"},
-                            "data": [
-                                {"xAxis": low, "label": {"formatter": f"{low} medium"}},
-                                {"xAxis": high, "label": {"formatter": f"{high} high"}},
-                            ],
+                            "data": [{"xAxis": low}, {"xAxis": high}],
                         },
                     }
                 ],
             },
-            height=120,
+            height=90,
             key=f"fraud_{citation_key}",
             alt=f"Fraud score {score:.2f} against thresholds {low} (medium) and {high} (high)",
         )
-        st.caption(f"Bands: low < {low} ≤ medium < {high} ≤ high. Unknown when required evidence is missing.")
+        st.markdown(
+            f":green-badge[low < {low}] :orange-badge[medium {low} to {high}] :red-badge[high ≥ {high}] "
+            ":gray-badge[unknown: required evidence missing]"
+        )
+        st.caption("Dashed lines mark the two thresholds.")
     signals = decision["fraud_signals"]
     if signals:
         st.dataframe(
@@ -321,14 +353,18 @@ with walkthrough:
     # ------------------------------------------------------------ 5. decision
     st.header("5. Decision", divider="gray", anchor=False)
     with st.container(border=True):
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Decision", decision["decision"].replace("_", " "))
-        m2.metric("Route", decision["route"].replace("_", " "))
-        m3.metric("Eligible amount", fmt_eur(decision["eligible_amount_eur"]))
-        m4.metric("Confidence", f"{decision['confidence']:.2f}")
+        outcome = st.grid(2, min_column_width=260)
+        with outcome.cell():
+            st.caption("Decision")
+            st.markdown(f"### {DECISION_TEXT.get(decision['decision'], decision['decision'])}")
+        with outcome.cell():
+            st.caption("Route")
+            st.markdown(f"### {ROUTE_TEXT.get(decision['route'], decision['route'])}")
+        amounts = st.grid(2, min_column_width=200)
+        amounts.metric("Eligible amount", fmt_eur(decision["eligible_amount_eur"]), border=True)
+        amounts.metric("Confidence", f"{decision['confidence']:.2f}", border=True)
         st.markdown(
-            f"{badge(DECISION_BADGE, decision['decision'])} {badge(ROUTE_BADGE, decision['route'])} "
-            f":blue-badge[rule {decision['rule_fired']}]"
+            f":blue-badge[rule {decision['rule_fired']}] {badge(RISK_BADGE, decision['fraud_risk'])}"
             + "".join(f" :red-badge[{s}]" for s in decision["error_states"])
         )
         st.markdown(decision["explanation"])
@@ -354,10 +390,26 @@ with walkthrough:
     val = trace["validation"]
     reports = val.get("reports", [])
     valid = bool(reports) and reports[-1]["valid"]
-    v1, v2, v3 = st.columns(3)
-    v1.metric("Final citations valid", "yes" if valid else "no")
-    v2.metric("Regenerations", val["regenerations"])
-    v3.metric("Forced human review", "yes" if val["forced_review"] else "no")
+    support = demo.citation_support(store, decision)
+    st.markdown(
+        (
+            ":green-badge[:material/check: citations valid]"
+            if valid
+            else ":red-badge[:material/close: citations invalid]"
+        )
+        + f" :gray-badge[{val['regenerations']} regenerations]"
+        + (" :red-badge[forced human review]" if val["forced_review"] else " :gray-badge[no forced review]")
+        + (
+            " :green-badge[:material/link: citations support the conclusion]"
+            if support["supported"]
+            else " :orange-badge[:material/link_off: citations do not fully support the conclusion]"
+        )
+    )
+    if not support["supported"]:
+        st.caption(
+            f"Unsupported: {', '.join(support['unsupported_citations']) or '-'} · "
+            f"missing: {', '.join(support['missing_required']) or '-'}"
+        )
     problems = {k: v for r in reports for k, v in r.items() if k != "valid" and v}
     if problems:
         st.error(json.dumps(problems, indent=1), title="Validator findings")
@@ -390,52 +442,49 @@ with walkthrough:
 
     # ------------------------------------------------------------ 8. letter and trace
     st.header("8. Draft letter and trace", divider="gray", anchor=False)
-    letter_col, trace_col = st.columns([3, 2])
-    with letter_col, st.container(border=True):
-        st.markdown(result["letter"] or "_No letter written._")
-    with trace_col:
-        steps = trace["steps"]
-        offsets, start = [], 0.0
-        for s in steps:
-            offsets.append(round(start, 3))
-            start += s["duration_ms"]
-        st.echarts_chart(
-            {
-                "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
-                "grid": {"left": 8, "right": 16, "top": 8, "bottom": 24, "containLabel": True},
-                "xAxis": {"type": "value", "name": "ms", "nameLocation": "end"},
-                "yAxis": {"type": "category", "inverse": True, "data": [s["name"] for s in steps]},
-                "series": [
-                    {
-                        "type": "bar",
-                        "stack": "t",
-                        "data": offsets,
-                        "itemStyle": {"color": "transparent"},
-                        "tooltip": {"show": False},
-                        "silent": True,
-                    },
-                    {
-                        "type": "bar",
-                        "stack": "t",
-                        "name": "duration ms",
-                        "data": [s["duration_ms"] for s in steps],
-                        "itemStyle": {"borderRadius": 4},
-                    },
-                ],
-            },
-            height=360,
-            key=f"trace_{citation_key}",
-            alt=f"Pipeline steps in execution order; total {trace['total_duration_ms']:.1f} ms",
-        )
-        st.caption(
-            f"Total {trace['total_duration_ms']:.1f} ms on CPU · {len(trace.get('errors', []))} errors"
-        )
-        st.dataframe(
-            pd.DataFrame(steps)[["name", "status", "duration_ms", "detail"]],
-            hide_index=True,
-            column_config={"duration_ms": st.column_config.NumberColumn("ms", format="%.2f")},
-            alt="Each pipeline step with its status, duration and detail",
-        )
+    with st.container(border=True):
+        st.markdown(demo.letter_markdown(result["letter"]))
+    st.subheader("Trace timeline", anchor=False)
+    steps = trace["steps"]
+    offsets, start = [], 0.0
+    for s in steps:
+        offsets.append(round(start, 3))
+        start += s["duration_ms"]
+    st.echarts_chart(
+        {
+            "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
+            "grid": {"left": 8, "right": 16, "top": 8, "bottom": 24, "containLabel": True},
+            "xAxis": {"type": "value", "name": "ms", "nameLocation": "end"},
+            "yAxis": {"type": "category", "inverse": True, "data": [s["name"] for s in steps]},
+            "series": [
+                {
+                    "type": "bar",
+                    "stack": "t",
+                    "data": offsets,
+                    "itemStyle": {"color": "transparent"},
+                    "tooltip": {"show": False},
+                    "silent": True,
+                },
+                {
+                    "type": "bar",
+                    "stack": "t",
+                    "name": "duration ms",
+                    "data": [s["duration_ms"] for s in steps],
+                    "itemStyle": {"borderRadius": 4},
+                },
+            ],
+        },
+        height=360,
+        key=f"trace_{citation_key}",
+        alt=f"Pipeline steps in execution order; total {trace['total_duration_ms']:.1f} ms",
+    )
+    st.caption(f"Total {trace['total_duration_ms']:.1f} ms on CPU · {len(trace.get('errors', []))} errors")
+    st.dataframe(
+        pd.DataFrame(steps)[["name", "status", "duration_ms", "detail"]],
+        hide_index=True,
+        column_config={"duration_ms": st.column_config.NumberColumn("ms", format="%.2f")},
+        alt="Each pipeline step with its status, duration and detail",
+    )
 
 with evaluation:
     metrics_md = demo.RESULTS_DIR / "metrics.md"

@@ -5,7 +5,8 @@
 - `run_demo()`: runs the real pipeline and returns plain, display-ready data.
 - `blind_arbiter_proof()`: re-runs arbiter + validator from a copy of evidence-store.json while
   every file open is blocked, and compares with the pipeline decision.
-- `draw_detections()`: hook for vision-model boxes on raster images.
+- `draw_detections()`: vision-model boxes drawn on a raster photo (vericlaim.vision).
+- `citation_support()`: do the decision's citations support its conclusion (vericlaim.traceability).
 """
 
 import builtins
@@ -27,6 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:  # `streamlit run app/streamlit_app.py` only adds app/
     sys.path.insert(0, str(REPO_ROOT))
 
+from vericlaim import vision  # noqa: E402
 from vericlaim.config import (  # noqa: E402
     RESULTS_DIR,
     SAMPLE_CLAIM,
@@ -38,9 +40,16 @@ from vericlaim.evidence import EvidenceStoreError, store_to_dict, validate_store
 from vericlaim.intake import load_claim  # noqa: E402
 from vericlaim.models import EvidenceStore  # noqa: E402
 from vericlaim.orchestrator import run_claim  # noqa: E402
+from vericlaim.traceability import check_support  # noqa: E402
 from vericlaim.validator import validate_decision  # noqa: E402
 
 HIDDEN_V2_DIR = REPO_ROOT / "data" / "hidden-eval-v2"
+PHOTO_DIR = REPO_ROOT / "data" / "demo-photo-claims"
+PHOTO_LABELS = {
+    "PHO-001": "VehiDE photo, clear dent",
+    "PHO-002": "VehiDE photo, small scratch but 'major' words",
+    "PHO-003": "photo missing",
+}
 HIDDEN_PICKS = [  # one hidden v2 claim per interesting scenario, first match in the split
     ("covered_new_estimate_layout", "covered, estimate in a new layout"),
     ("contradiction_date+amount+severity", "three contradictions"),
@@ -97,6 +106,12 @@ def catalog() -> list[DemoClaim]:
                 e["claim_id"], f"{e['claim_id']} · synthetic", "Dev", SYNTHETIC_CLAIMS, e["claim_id"], e
             )
         )
+    photo_labels = PHOTO_DIR / "expected.json"
+    if photo_labels.is_file():
+        for e in json.loads(photo_labels.read_text(encoding="utf-8")):
+            cid = e["claim_id"]
+            label = f"{cid} · {PHOTO_LABELS.get(cid, e['scenario'])}"
+            items.append(DemoClaim(cid, label, "Photos", PHOTO_DIR / "claims.json", cid, e))
     labels_file = HIDDEN_V2_DIR / "expected.json"
     if labels_file.is_file():
         labels = json.loads(labels_file.read_text(encoding="utf-8"))
@@ -393,25 +408,34 @@ def blind_arbiter_proof(store: dict[str, Any], decision: dict[str, Any]) -> dict
 
 
 def draw_detections(image: bytes, detections: list[dict[str, Any]]) -> bytes:
-    """Draw vision-model boxes on a raster image and return PNG bytes.
+    """Annotated JPEG of a raster photo (downscaled for display).
 
-    Hook for when the YOLO detector fills `attributes["detections"]` on image evidences:
-    each detection is {"bbox": [x1, y1, x2, y2] in pixels, "label": str, "confidence": float}.
-    With no detections the image is returned unchanged (re-encoded as PNG).
+    Detections come from the YOLO image evidence, `attributes["detections"]`: each is
+    {"box": [x1, y1, x2, y2] in pixels, "class": str, "confidence": float} (the older
+    {"bbox", "label"} keys are accepted too). With no detections the photo is only downscaled.
     """
-    from PIL import Image, ImageDraw
+    return vision.draw_detections(image, detections)
 
-    img = Image.open(io.BytesIO(image)).convert("RGB")
-    draw = ImageDraw.Draw(img)
-    width = max(2, round(min(img.size) / 200))
-    for det in detections:
-        x1, y1, x2, y2 = (float(v) for v in det["bbox"])
-        draw.rectangle([x1, y1, x2, y2], outline="#f47230", width=width)
-        label = f"{det.get('label', 'damage')} {float(det.get('confidence', 0)):.2f}"
-        draw.text((x1 + width + 2, max(0, y1 - 12)), label, fill="#f47230")
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return buf.getvalue()
+
+def citation_support(store: dict[str, Any], decision: dict[str, Any]) -> dict[str, Any]:
+    """Whether the decision's citations support its conclusion (metric only)."""
+    check = check_support(decision, EvidenceStore.model_validate(store))
+    return {
+        "supported": check.supported,
+        "rule": check.rule,
+        "unsupported_citations": check.unsupported_citations,
+        "missing_required": check.missing_required,
+    }
+
+
+def letter_markdown(letter: str | None) -> str:
+    """The draft letter with its top-level title shown as bold text instead of a page heading."""
+    if not letter:
+        return "_No letter written._"
+    lines = letter.splitlines()
+    if lines and lines[0].startswith("#"):
+        lines[0] = f"**{lines[0].lstrip('#').strip()}**"
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------- evaluation tab
