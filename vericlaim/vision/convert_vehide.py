@@ -31,6 +31,7 @@ import os
 import random
 import shutil
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -57,6 +58,8 @@ def find_split_dirs(src: Path) -> dict[str, tuple[Path, Path]]:
         raise FileNotFoundError(f"Dossier d'images introuvable dans {src} ({names})")
 
     def find_annos(name):
+        if (src / name).exists():
+            return src / name
         hits = list(src.rglob(name))
         if not hits:
             raise FileNotFoundError(f"{name} introuvable dans {src}")
@@ -146,7 +149,7 @@ def place_image(src: Path, dst: Path, rewrite: bool, mode: str) -> None:
 
 
 def convert(src: Path, out: Path, test_fraction: float = 0.5, seed: int = 42,
-            mode: str = "symlink", limit: int | None = None) -> dict:
+            mode: str = "symlink", limit: int | None = None, workers: int = 32) -> dict:
     report = Counter()
     per_split = {}
     dirs = find_split_dirs(src)
@@ -168,17 +171,29 @@ def convert(src: Path, out: Path, test_fraction: float = 0.5, seed: int = 42,
         for key in names:
             jobs.append((assign[key], annos[key], img_dir))
 
-    for target, item, img_dir in jobs:
+    # Lecture des en-tetes d'images en parallele : sur Kaggle, /kaggle/input est un disque
+    # reseau, la lecture une par une de 14 000 fichiers est tres lente (limitee par l'I/O).
+    def safe_frame(path: Path):
+        try:
+            return image_frame(path)
+        except FileNotFoundError:
+            return "absente"
+        except Exception:
+            return "illisible"
+
+    paths = [img_dir / item.get("name") for _, item, img_dir in jobs]
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        frames = list(ex.map(safe_frame, paths))
+
+    for (target, item, img_dir), img_path, frame in zip(jobs, paths, frames):
         name = item.get("name")
-        img_path = img_dir / name
-        if not img_path.exists():
+        if frame == "absente":
             report["image_absente"] += 1
             continue
-        try:
-            w, h, orientation = image_frame(img_path)
-        except Exception:
+        if frame == "illisible":
             report["image_illisible"] += 1
             continue
+        w, h, orientation = frame
         regions = item.get("regions") or []
         fw, fh, rewrite = choose_frame(regions, w, h, orientation)
         if rewrite:
@@ -223,8 +238,9 @@ def main() -> None:
     p.add_argument("--mode", choices=["symlink", "copy", "none"], default="symlink",
                    help="symlink sur Kaggle/Linux ; none en local Windows (labels seulement)")
     p.add_argument("--limit", type=int, default=None, help="n images par split (test rapide)")
+    p.add_argument("--workers", type=int, default=32, help="lectures d'images en parallele")
     a = p.parse_args()
-    summary = convert(a.src, a.out, a.test_fraction, a.seed, a.mode, a.limit)
+    summary = convert(a.src, a.out, a.test_fraction, a.seed, a.mode, a.limit, a.workers)
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 
