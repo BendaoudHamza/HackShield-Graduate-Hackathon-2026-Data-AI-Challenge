@@ -30,15 +30,15 @@ Step 1 to 9 is orchestrated by plain code. Failures at any step become recorded 
 
 ## Our proposal (open until you both agree)
 
-- CLI first. Python, Pydantic, pytest.
-- Developer A: steps 3 to 9. Developer B: step 2 (and evaluation).
+- Command line first (milestone M1), then a full web app: customer portal, API with SQLite, agent portal. Python, Pydantic, pytest, FastAPI.
+- Core owner (Aymane): intake, store, adjudication, validator, web layer. Extraction owner (Achraf): extraction, checks, retrieval, fraud, evaluation, failure tests. Details: `DECISIONS.md` and `CONTRACTS.md` v1.1.
 
 ## Questions to settle (default if you skip)
 
-1. **Split:** A = core (3-9), B = perception (2), B also takes evaluation and report metrics? (default: yes)
+1. **Split:** the core owner takes the pipeline core and the web layer; the extraction owner takes extraction, checks, retrieval, fraud, evaluation and failure tests (decided in `DECISIONS.md`; the second developer confirms)
 2. **Extraction method:** deterministic/local only, or a model provider? If a provider: which, where the key lives (`.env`, never committed), cost budget. (default: deterministic/local)
 3. **Image modality:** rasterize the synthetic SVGs and detect damage regions, and train a small detector on VehiDE later? Or SVGs only? (default: SVGs first, VehiDE only if time allows)
-4. **API and database:** none, CLI only? (default: none; starter lists FastAPI and Supabase as optional)
+4. **API and database:** a FastAPI shell and SQLite storage (decided; the starter lists FastAPI and Supabase as optional, Supabase stays a gated adapter)
 5. **Result field names:** keep both families (`decision`/`fraud_score` and `coverage_decision`/`fraud_risk`)? (default: both)
 6. **Fraud signals format:** strings in the store with a stable code and evidence ids? (default: yes)
 7. **Git routine:** `feat/<name>-<area>` branches, pull requests into `BRANCH_Leetdata`, daily pushes, each person commits under their own identity? (default: yes)

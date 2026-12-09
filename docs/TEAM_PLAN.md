@@ -5,13 +5,13 @@ Snapshot of 2026-12-09. Planning deadline: **Dec 11 at 00:00** (the earliest of 
 ## 1. What we need
 
 **From both of us, before code starts**
-- Answer the open questions in `DECISIONS.md` ("Deferred" table). The ones that block work: who does what, extraction approach (deterministic/local or a model provider), image approach, API/database or CLI only, rule order, file layout.
+- Answer the open questions in `DECISIONS.md` ("Deferred" table). The ones that block work: the split, the web stack (FastAPI templates or Next.js), extraction approach, image approach, rule order, file layout. Most are already answered in `DECISIONS.md` and `CONTRACTS.md` v1.1; the second developer confirms or changes each row.
 - Each developer sets the private commit email once (section 4, "First-time setup"), so commits don't show a personal address.
 - Never commit secrets, personal data or downloaded datasets (`.env`, API keys, Kaggle token, VehiDE images, trained weights).
 
-**Developer A (core)** needs: the schema and `CONTRACTS.md` frozen; the four official cases and `expected-results.json`; the clause text in `data/synthetic-dataset/contracts/auto-policy-synthetic.md` and the coverage data in `data/synthetic-dataset/policies.json`.
+**Core owner (Aymane)** needs: the schema and `CONTRACTS.md` frozen; the four official cases and `expected-results.json`; the clause text in `data/synthetic-dataset/contracts/auto-policy-synthetic.md` and the coverage data in `data/synthetic-dataset/policies.json`.
 
-**Developer B (perception)** needs: the extraction output shape agreed with A; the sample files in `data/sample-claim` and the case files under `data/synthetic-dataset`; a decision on whether any model or API is used (and where its key lives, outside Git); a Kaggle token kept locally, only if VehiDE is used.
+**Extraction owner (Achraf)** needs: the extraction output shape agreed with the core owner (`CONTRACTS.md`); the sample files in `data/sample-claim` and the case files under `data/synthetic-dataset`; a decision on whether any model or API is used (and where its key lives, outside Git); a Kaggle token kept locally, only if VehiDE is used.
 
 **Access:** the second developer needs write access to the fork, or works from their own fork and sends pull requests. Not done yet.
 
