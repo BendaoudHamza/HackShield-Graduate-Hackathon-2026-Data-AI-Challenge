@@ -1,82 +1,351 @@
-# VeriClaim Hackathon
+# VeriClaim: explainable car-insurance claim decisions
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+VeriClaim takes a car-insurance claim (form, repair estimate, photos, policy) and returns a draft
+decision: covered, not covered or undetermined. It also picks a route (automatic, human review or
+fraud review), gives a fraud-risk score with named indicators, and writes a draft letter. Four
+specialist agents write their findings into a schema-validated **EvidenceStore**. A **blind
+arbiter** decides from that store only, using fixed rules R1 to R7 that cite contract clauses. A
+**citation validator** rejects any decision that cites evidence or a clause that does not exist.
+Everything runs locally on CPU, with no LLM and no external API. The only learned component is a
+YOLO11s damage detector fine-tuned on VehiDE.
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+- **Team:** Exit code
+- **Branch:** `BRANCH_ExitCode` on [Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge](https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge)
+- **Organizers' original README:** [docs/ORIGINAL_README.md](docs/ORIGINAL_README.md)
+- **Defence Q&A:** [docs/DEFENCE.md](docs/DEFENCE.md) · **Responsible AI:** [docs/ETHICS.md](docs/ETHICS.md) · **Submission checklist:** [SUBMISSION.md](SUBMISSION.md)
 
-## Demarrage rapide
+## Quick start
 
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
+Requires Python 3.11. Everything below runs from a fresh clone, without VehiDE. VehiDE is only
+needed to retrain the detector and to run the three photo claims (`PHO-*`).
 
-Lancer la demo VeriClaim (avec le Python de l'environnement `.venv`, voir [docs/run.md](docs/run.md)) :
+**Windows (PowerShell)**
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py   # Windows
-.venv/bin/python -m streamlit run app/streamlit_app.py             # macOS / Linux
+git clone -b BRANCH_ExitCode https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
+cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+.\.venv\Scripts\python.exe -m vericlaim run-all                                  # the 4 synthetic cases
+.\.venv\Scripts\python.exe -m vericlaim run --claim data/sample-claim/claim.json # one claim
+.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py                 # demo, http://localhost:8501
+.\.venv\Scripts\python.exe -m pytest                                             # tests
+.\.venv\Scripts\python.exe -m vericlaim evaluate                                 # writes results/metrics.md
 ```
 
-## Travail demande aux equipes
+**macOS / Linux**
 
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
+```bash
+git clone -b BRANCH_ExitCode https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
+cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 
-Le prototype doit au minimum :
+.venv/bin/python -m vericlaim run-all
+.venv/bin/python -m vericlaim run --claim data/sample-claim/claim.json
+.venv/bin/python -m streamlit run app/streamlit_app.py
+.venv/bin/python -m pytest
+.venv/bin/python -m vericlaim evaluate
+```
 
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
+Notes:
 
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
+- **Use the venv's Python.** A plain `streamlit run …` may use another Python and fail with
+  `No module named 'rank_bm25'`. More commands are in [docs/run.md](docs/run.md).
+- **CPU-only torch is enough.** The detector runs on CPU unless `VERICLAIM_DEVICE` is set. A GPU is
+  only needed for training: [docs/install-gpu.md](docs/install-gpu.md).
+- **One claim from a format-B dataset:**
+  `python -m vericlaim run --dataset data/synthetic-dataset/claims.json --claim-id CLM-SYN-003`.
+- **Outputs** go to `results/<claim_id>/`: `decision.json`, `evidence-store.json`, `trace.json` and
+  `letter.md`. Photo claims also get an annotated copy (plate stamp blurred, gitignored).
 
-## Dataset principal recommande
+## Architecture
 
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
+```mermaid
+flowchart LR
+    IN[Claim folder<br/>form, estimate, photos, policy] --> INT[Intake<br/>format A / B, file checks]
+    INT --> FA[Form agent]
+    INT --> DA[Document agent]
+    INT --> IA[Image agent<br/>YOLO11s or SVG text]
+    INT --> PA[Policy agent]
+    CT[Contract clauses<br/>C-01..C-05] --> ES
+    FA & DA & IA & PA --> ES[(EvidenceStore<br/>JSON schema)]
+    ES --> CO[Consistency audit]
+    ES --> FR[Fraud score]
+    CO & FR --> ES2[(Validated EvidenceStore)]
+    ES2 --> AR[Blind arbiter<br/>rules R1-R7]
+    AR --> VA{Citation validator}
+    VA -- invalid, max 2 regenerations --> AR
+    VA -- still invalid --> HR[Human review]
+    VA -- valid --> D{Route}
+    D --> AUTO[Automatic<br/>covered / not covered]
+    D --> HR
+    D --> FRV[Fraud review]
+    AUTO & HR & FRV --> OUT[results/claim_id/<br/>decision, evidence store, trace, draft letter]
+```
 
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
+| Component | What it does | File |
+|---|---|---|
+| Orchestrator | Fixed-order pipeline. Every step is timed and wrapped; a failure becomes an error state, never a crash | [vericlaim/orchestrator.py](vericlaim/orchestrator.py) |
+| Intake | Loads format A (one nested claim) and format B (claims array + policies.json); checks attachments | [vericlaim/intake.py](vericlaim/intake.py) |
+| Form agent | Declared fields → `ev-form-*` evidences (date, type, description, amount) | [vericlaim/agents/form.py](vericlaim/agents/form.py) |
+| Document agent | Repair estimate (.txt / .pdf) → amount, date and zone (`ev-pdf-*`) | [vericlaim/agents/document.py](vericlaim/agents/document.py) |
+| Image agent | Photo → YOLO11s detections; SVG illustration → its embedded text (`ev-image-*`) | [vericlaim/agents/image.py](vericlaim/agents/image.py), [vericlaim/vision.py](vericlaim/vision.py) |
+| Policy agent | Policy period, coverage, deductible (`ev-policy-*`) | [vericlaim/agents/policy.py](vericlaim/agents/policy.py) |
+| Contract | Parses clauses C-01 to C-05, BM25 retrieval, clause evidences (`ev-contract-c-0X`) | [vericlaim/contract.py](vericlaim/contract.py) |
+| EvidenceStore | Pydantic models + JSON-schema validation, unique IDs | [vericlaim/models.py](vericlaim/models.py), [vericlaim/evidence.py](vericlaim/evidence.py), [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json) |
+| Facts | Typed facts and cross-source findings read from the store (shared by consistency, fraud and arbiter) | [vericlaim/facts.py](vericlaim/facts.py) |
+| Consistency | Status consistent / ambiguous / inconsistent, with the evidence IDs of each issue | [vericlaim/consistency.py](vericlaim/consistency.py) |
+| Fraud score | Weighted risk indicators, capped at 1.0 | [vericlaim/fraud.py](vericlaim/fraud.py) |
+| Blind arbiter | Rules R1–R7 over the EvidenceStore and clause texts only | [vericlaim/arbiter.py](vericlaim/arbiter.py) |
+| Citation validator | Rejects unknown `ev-*` / `C-0X` or missing required clauses; regenerates, then forces human review | [vericlaim/validator.py](vericlaim/validator.py) |
+| Citation support (metric) | Checks that cited evidence actually supports the rule's conclusion | [vericlaim/traceability.py](vericlaim/traceability.py) |
+| Draft letter | Template letter per outcome, marked DRAFT, neutral wording | [vericlaim/letter.py](vericlaim/letter.py) |
+| CLI | `run`, `run-all`, `evaluate` | [vericlaim/cli.py](vericlaim/cli.py) |
+| Evaluation | Hidden splits, perturbations, metrics and figures | [eval/evaluate.py](eval/evaluate.py), [eval/generate_hidden.py](eval/generate_hidden.py), [eval/perturb.py](eval/perturb.py) |
+| Demo app | Streamlit walkthrough in the official demo order | [app/streamlit_app.py](app/streamlit_app.py), [app/demo.py](app/demo.py) |
 
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
+Design document and decisions: [docs/design.md](docs/design.md).
 
+## Deterministic vs probabilistic
 
+| Part | Kind |
+|---|---|
+| YOLO11s damage detector (image agent, raster photos only) | **Probabilistic**: a learned model with confidence scores, threshold 0.25 |
+| Intake, form / document / policy agents, SVG text reader, contract retrieval (BM25), consistency, fraud score, arbiter, validator, letter | **Deterministic**: rules and parsers, same input → same output |
 
-## Principes non negociables
+There is **no LLM anywhere in the decision path**. The arbiter is a pure function `decide(store, clauses)`.
+The detector's output enters the decision only as an `ev-image-*` evidence, with its confidence, like
+any other evidence.
 
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
+## Decision rules
 
-## Structure
+Rules are tried in order and the first match wins ([vericlaim/arbiter.py](vericlaim/arbiter.py)).
+The validator checks the clauses each rule must cite ([vericlaim/validator.py](vericlaim/validator.py)).
+
+| Rule | Condition | Outcome | Cites |
+|---|---|---|---|
+| R1 `R1_blocking_error` | Any error state on the store (missing file, unreadable document, failed step) | undetermined, human review, fraud `unknown` | C-03 |
+| R2 `R2_excluded` | Incident type excluded (mechanical failure, breakdown, engine failure) | not covered, automatic | C-02 |
+| R2 `R2_not_in_coverage` | Incident type needs a coverage the policy does not list | not covered, automatic | C-01 |
+| R3 `R3_outside_period` | Incident date outside the policy period | not covered, automatic | C-01 |
+| R3 `R3_period_unknown` / `R3_coverage_unknown` | Period, date or coverage cannot be verified | undetermined, human review | C-01 |
+| R4 `R4_missing_evidence` | Required evidence missing: an incident description always; for a collision, also an image showing damage and an applicable repair estimate amount | undetermined, human review, fraud `unknown` | C-03 |
+| R5 `R5_fraud_review` | Material contradiction, or fraud score ≥ 0.50 | undetermined, fraud review | C-01, C-04 |
+| R6 `R6_human_review` | Fraud risk medium (0.25–0.50), or consistency ambiguous | undetermined, human review | C-04 |
+| R7 `R7_no_estimate` | Covered, but no applicable estimate amount | undetermined, human review | C-03 |
+| R7 `R7_covered` | Otherwise | covered, automatic; eligible = min(estimate, declared) − deductible, floored at 0 | C-01, C-05 |
+
+**Fraud-risk indicators** ([vericlaim/fraud.py](vericlaim/fraud.py), [vericlaim/facts.py](vericlaim/facts.py)).
+The score is the sum of the indicators found, capped at 1.0.
+
+| Indicator | Condition | Weight | Consistency severity |
+|---|---|---|---|
+| `estimate_before_incident` | Repair estimate dated before the incident | 0.35 | material |
+| `amount_gap` | Declared amount > 1.5 × estimate total | 0.30 | material |
+| `severity_mismatch` | Description uses severity words ("major", "severe", …) but the images show at most one moderate damage zone or region | 0.20 | minor |
+| `collision_no_visible_damage` | Collision declared, no image shows damage | 0.15 | minor |
+| `early_incident` | Incident within 30 days of the policy start | 0.10 | not a consistency issue |
+| `late_declaration` | Declared more than 30 days after the incident (format A only) | 0.10 | minor |
+
+- **Risk labels:**
+  - **low** below 0.25;
+  - **medium** from 0.25 to below 0.50, which goes to human review (R6);
+  - **high** at 0.50 or above, which goes to fraud review (R5);
+  - **unknown** when required evidence is missing.
+- **Consistency:** any material issue makes the claim "inconsistent", which goes to fraud review
+  (R5). A declaration dated before the incident is also material, with no fraud weight. An
+  estimate unrelated to the incident is "not applicable": an informational issue with no fraud
+  weight.
+- **Wording:** every indicator is worded as a "risk indicator", never as proof
+  ([docs/ETHICS.md](docs/ETHICS.md)).
+
+## Results
+
+Full report: [results/metrics.md](results/metrics.md) (machine-readable:
+[results/metrics.json](results/metrics.json)). Protocol: [docs/eval-protocol.md](docs/eval-protocol.md).
+History: [docs/eval-log.md](docs/eval-log.md).
+
+### Decisions
+
+| Set | Claims | All fields match | Note |
+|---|---|---|---|
+| 4 synthetic cases (`run-all`) | 4 | **4/4** | [results/synthetic_results.json](results/synthetic_results.json) |
+| Dev (4 synthetic + sample claim) | 5 | 100.0% (5/5) | used to build the rules |
+| Hidden v1, old extractor | 70 | **95.7% (67/70)** | first honest number, frozen in [results/eval_v1/metrics.json](results/eval_v1/metrics.json) |
+| Hidden v1, new extractor | 70 | 100.0% | *not independent*: the extractor was changed after seeing the 3 v1 failures |
+| Hidden v2, new extractor | 70 | **100.0% (70/70)** | **the independent number**: generated before the change, never tuned on |
+
+"All fields match" means the decision, route and fraud-risk label all match the expected label.
+
+| Metric (hidden v2 unless stated) | Value |
+|---|---|
+| Decision / route / fraud-risk label accuracy | 100.0% / 100.0% / 100.0% |
+| Human-review rate, any non-automatic route (predicted = expected) | 40.0% (16 human review + 12 fraud review of 70) |
+| Eligible amount exact match | 100.0% |
+| Invalid-citation rate (must be 0) | **0.0%** on dev, v1 and v2 |
+| Cited evidence that exists | 100.0% |
+| Citations supporting the conclusion | **100.0%** on dev (5/5), v1 (70/70), v2 (70/70) and perturbations (116/116) |
+| Fraud review (positive = `fraud_review`), P / R / F1 | 100.0% / 100.0% / 100.0% (TP 12, FP 0, FN 0, TN 58); same on v1 |
+| Perturbations (9 types, 14 base claims) | **116/116** pass, 100% usable state, 100% explained |
+| Estimate amount / date / zone extracted exactly | 100.0% / 100.0% / **43.8%** (zone gap, see Limits) |
+| Schema errors, citation regenerations, forced reviews | 0, 0, 0 |
+
+Figures: [route confusion (v2)](results/figures/route_confusion_hidden_v2.png) ·
+[fraud score histogram](results/figures/fraud_score_histogram.png) ·
+[latency per step](results/figures/latency_per_step.png)
+
+### Latency and cost
+
+| Measurement | Value | Context |
+|---|---|---|
+| Pipeline per claim, mean / p95 | 5.67 / 8.72 ms | 145 synthetic claims (dev + v1 + v2), CPU, warm caches; SVG images, so no YOLO inference ([results/metrics.md](results/metrics.md)) |
+| YOLO per photo, benchmark, mean / p95 | 85.3 / 105.7 ms | 50 VehiDE test photos after 3 warm-up runs, CPU, imgsz 640, 8 threads, includes JPEG decode ([results/vision/latency_cpu.json](results/vision/latency_cpu.json)) |
+| Demo app, once at start | ~1.5 s model load + ~1.2 s warm-up | `st.cache_resource`; recorded in `trace.json` under `vision.timing` |
+| Demo app, per photo after warm-up | ~110–150 ms inference; ~140–250 ms for a whole photo claim | PHO-001 / PHO-002 |
+| API cost per claim | **0 EUR** | no external API, no LLM |
+
+All YOLO and app figures were measured on one laptop CPU (Intel, 8 torch threads) **while a GPU
+training run was using the same machine**, so they may be pessimistic.
+
+### Vision: YOLO11s on the VehiDE test split
+
+| Box level (test split, 1,162 photos) | mAP50 | mAP50-95 | Precision | Recall |
+|---|---:|---:|---:|---:|
+| all classes | **0.476** | **0.301** | 0.565 | 0.466 |
+
+| Class | AP50 | AP50-95 | Image-level F1 (class present) |
+|---|---:|---:|---:|
+| scratch | 0.298 | 0.168 | 0.773 |
+| dent | 0.311 | 0.137 | 0.628 |
+| crack | 0.275 | 0.168 | 0.635 |
+| missing_part | 0.634 | 0.463 | 0.814 |
+| broken_lamp | 0.525 | 0.295 | 0.767 |
+| puncture | 0.451 | 0.267 | 0.657 |
+| broken_glass | 0.838 | 0.608 | 0.901 |
+
+- **Image level, damage present (1,161 photos, threshold 0.25):** recall **89.8%**, F1 0.946.
+  Precision is 1.0 but not meaningful, because every test photo shows damage.
+- **Sources:** [results/vision/test_metrics.json](results/vision/test_metrics.json),
+  [results/vision/image_level_metrics.json](results/vision/image_level_metrics.json),
+  [models/README.md](models/README.md).
+- **YOLO11m @ 896:** comparison run in progress, results will be added.
+
+**Demo photo claims** ([data/demo-photo-claims/](data/demo-photo-claims/README.md); expected
+outcomes written before the first run):
+
+| Claim | Expected | Got |
+|---|---|---|
+| PHO-001, one clear dent | covered, automatic, C-01 + C-05, 1000 EUR | same (dent 0.74, moderate) |
+| PHO-002, "major damage" text, small scratch | human review under C-04 (severity mismatch) | human review under **C-03**: the 1.4% scratch was not detected (a reported miss) |
+| PHO-003, photo missing | human review, C-03, `invalid_input` | same |
+
+## Example decision
+
+[results/example-decision.json](results/example-decision.json) (CLM-SYN-001):
+
+```json
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "coverage_decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "ev-policy-period",
+    "ev-policy-coverage",
+    "ev-pdf-estimate-amount",
+    "ev-form-declared-amount",
+    "ev-policy-deductible",
+    "ev-image-damage-left-side",
+    "ev-contract-c-01",
+    "ev-contract-c-05",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.6,
+  "needs_human_review": false,
+  "explanation": "Covered: the incident date 2026-11-17 (ev-form-incident-date) is within the policy period 2026-01-01 to 2026-12-31 (ev-policy-period), 'collision_damage' is covered (ev-policy-coverage) and the evidence is consistent (C-01 (Collision damage)). Eligible amount = min(estimate 1850 EUR (ev-pdf-estimate-amount), declared 1850 EUR (ev-form-declared-amount)) - deductible 300 EUR (ev-policy-deductible) = 1550 EUR (C-05 (Deductible)).",
+  "rule_fired": "R7_covered",
+  "error_states": []
+}
+```
+
+The confidence is the lowest confidence among the cited evidences. Here it is 0.6 because the
+synthetic image is an SVG, whose text reader is capped at 0.6.
+
+## Datasets and licences
+
+- **Repository data is synthetic:**
+  - the sample claim, the 4 synthetic cases, the hidden splits v1 and v2 (generated by
+    [eval/generate_hidden.py](eval/generate_hidden.py)) and the demo photo-claim forms and estimates;
+  - no real people, vehicles, addresses or signatures.
+- **VehiDE**, used to fine-tune and test the detector:
+  - source: [Kaggle, hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection),
+    which states the **Apache 2.0** licence;
+  - download steps: [data/vehide/README.md](data/vehide/README.md);
+  - **images are never committed**. Photos shown in the app or written as annotated copies have the
+    licence-plate stamp blurred ([docs/privacy.md](docs/privacy.md)).
+- **No personal data and no secrets** are in the repository.
+
+## Models and services
+
+| Item | Detail |
+|---|---|
+| Damage detector | Ultralytics **YOLO11s**, COCO-pretrained, fine-tuned on VehiDE (7 classes, imgsz 640, 40 epochs): [models/damage_yolo11s.pt](models/damage_yolo11s.pt), card in [models/README.md](models/README.md) |
+| Contract retrieval | BM25 (`rank_bm25`), local |
+| LLM | **None** |
+| External APIs / cloud services | **None**: everything runs locally |
+
+## Limits
+
+- **SVG images are read as text.** The synthetic claims' images are SVG files read through their
+  embedded text, not by vision. Their confidence is capped at 0.6, and every synthetic-set figure
+  above uses this fallback.
+- **The detector is weak on subtle damage.** AP50 is 0.27–0.31 on cracks, dents and scratches, and
+  about 1 damaged photo in 10 gets no detection at all (image-level recall 89.8%). PHO-002 is a
+  real example: its 1.4% scratch was missed, so the claim went to human review for "no image shows
+  damage" (C-03) instead of the severity mismatch (C-04).
+- **False-alarm rate: not measured.** Every VehiDE test photo shows damage, so the detector's rate
+  of false alarms on undamaged cars is unknown.
+- **Zone extraction gap.** The estimate zone is read only from a "Zone:" / "Damaged area:" line. It
+  fails on the new v2 layouts (43.8% on v2). Decisions are unaffected on v2, but a body-work
+  estimate on a non-body incident in those layouts would not be flagged. Reported, not fixed: no
+  tuning on v2.
+- **No claim history.** C-04 mentions history, but the fraud score only uses signals from within
+  one claim.
+- **The labels are circular.** Hidden labels come from templates written against the same contract
+  the rules implement. 100% shows the rules are implemented as specified, not that they generalise
+  to real claims.
+- **Languages: French and English only.** Lexicons and estimate parsers cover only these; real PDFs
+  and scans (OCR) are not covered.
+- **Regeneration is a no-op today.** The validator's regeneration loop only matters if a
+  non-deterministic (LLM) writer is added. With the rule-based arbiter, a regeneration returns the
+  same draft, and an invalid citation ends in forced human review.
+- **Late declaration is only tested on format A.** Format B has no declaration date.
+
+## Project structure
 
 ```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+app/                    Streamlit demo (official demo order) and its helpers
+contracts/              EvidenceStore JSON schema (organizers' contract)
+data/sample-claim/      Organizers' synthetic sample claim (format A)
+data/synthetic-dataset/ The 4 synthetic cases, policies, contract clauses, expected results
+data/hidden-eval/       Hidden split v1 (70 claims, seed 2026, frozen)
+data/hidden-eval-v2/    Hidden split v2 (70 claims, seed 2027, the independent test)
+data/demo-photo-claims/ 3 claims that reference VehiDE test photos (photos not committed)
+data/vehide/            VehiDE download instructions (images are gitignored)
+docs/                   Design, defence Q&A, ethics, privacy, evaluation protocol and log, run and GPU guides
+eval/                   Evaluation harness, hidden-split generator, perturbations, vision metrics
+models/                 Fine-tuned YOLO11s weights and model card
+results/                Per-claim outputs, metrics.md/json, figures, vision metrics, frozen v1 metrics
+tests/                  pytest suite (cases, blind arbiter, validator, perturbations, vision, app)
+training/               VehiDE → YOLO conversion, training and test-evaluation scripts
+vericlaim/              The pipeline package (agents, EvidenceStore, consistency, fraud, arbiter, validator)
 ```
-
-## Services optionnels
-
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
-
-## Licence des donnees
-
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.

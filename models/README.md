@@ -90,9 +90,9 @@ stamp blurred. The detector reads the original pixels. See [docs/privacy.md](../
 The demo app loads and warms up the model once at start; `trace.json` reports the model load time
 separately from the per-photo inference time (`vision.timing`).
 
-## In progress: YOLO11m at imgsz 896
+## YOLO11m at imgsz 896: comparison run in progress, results will be added
 
 A larger YOLO11m model at imgsz 896 is being trained with the same splits and the same script
-(`--model yolo11m.pt --imgsz 896`). It will replace `damage_yolo11s.pt` only if it scores better on
+(`--model yolo11m.pt --imgsz 896`). No results yet. It will replace `damage_yolo11s.pt` only if it scores better on
 the same test split. The pipeline reads the image size from the checkpoint, so swapping the file
 needs no code change.

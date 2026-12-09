@@ -1,5 +1,8 @@
 # Privacy and ethics notes
 
+The main Responsible AI page is [ETHICS.md](ETHICS.md). This page holds the privacy details, in
+particular the VehiDE plate-stamp blur.
+
 ## Data in the repository
 
 - All claims, forms, policies and estimates are synthetic. There are no real people, vehicles, addresses or signatures.
