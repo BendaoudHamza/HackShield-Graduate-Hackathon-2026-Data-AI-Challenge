@@ -1,0 +1,7 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-TEST-02
+Garage: Atelier fictif VeriClaim
+Vehicule: modele fictif VC-01
+Zone: portiere avant gauche
+Montant total TTC: 2 340,50 EUR
+Date du devis: 19/11/2026

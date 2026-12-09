@@ -52,6 +52,8 @@ streamlit run streamlit_app.py
 
 Ouvrir http://localhost:8501. L'interface analyse un des quatre dossiers officiels, ou un nouveau dossier saisi dans un formulaire : date, type, description, montant, police, devis et photos déposés ou pièces d'exemple du dépôt. Elle affiche la décision, la route, le risque de fraude, le montant pris en charge, l'explication, les preuves citées, les règles de fraude, la cohérence des images, le projet de lettre et le JSON complet. Le traitement reste local.
 
+Pour tester sans document personnel, le dossier [fichiers-de-test/](fichiers-de-test/LISEZ-MOI.md) contient des devis (texte, PDF, PDF scanné, incomplet, antidaté, autre zone, avec centimes) et des photos synthétiques (exploitable, trop sombre, trop petite, sans détail, cassée), avec 20 scénarios et leur résultat attendu. Ils sont régénérés par `python -m tools.make_test_files`.
+
 ### Évaluation, fraude, lettres et démonstration
 
 ```bash
