@@ -18,6 +18,7 @@ services:
       - ./data/sample-claim:/catalog:ro
     environment: &backend-environment
       TRUSTED_ILLUSTRATIONS_DIR: /catalog
+      INVESTIGATOR_GRANTS_JSON: ${INVESTIGATOR_GRANTS_JSON:-}
       PIPELINE_LIMITS_JSON: ${PIPELINE_LIMITS_JSON:-}
       DATABASE_URL: postgresql+psycopg://claimshield:${POSTGRES_PASSWORD}@db/claimshield
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}

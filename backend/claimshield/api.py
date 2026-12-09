@@ -14,12 +14,15 @@ from .models import EvidenceStore
 from .policy.api import router as policy_router
 from .fraud.api import router as fraud_router
 from .pipeline.api import router as pipeline_router
+from .investigation.access import legacy_access
+from .investigation.api import router as investigation_router
 
 app = FastAPI(title="ClaimShield AI", version="0.1.0")
-app.include_router(router)
-app.include_router(policy_router)
-app.include_router(fraud_router)
-app.include_router(pipeline_router)
+app.include_router(router, dependencies=[Depends(legacy_access)])
+app.include_router(policy_router, dependencies=[Depends(legacy_access)])
+app.include_router(fraud_router, dependencies=[Depends(legacy_access)])
+app.include_router(pipeline_router, dependencies=[Depends(legacy_access)])
+app.include_router(investigation_router)
 app.add_middleware(BodyLimit)
 app.middleware("http")(request_log)
 app.add_exception_handler(RequestValidationError, validation_error)
@@ -33,7 +36,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.get("/v1/evidence-stores/{claim_id}", response_model_exclude_none=True)
+@app.get("/v1/evidence-stores/{claim_id}", response_model_exclude_none=True, dependencies=[Depends(legacy_access)])
 def get_store(claim_id: str, db: Database) -> EvidenceStore:
     record = db.get(Snapshot, claim_id)
     if record is None:
@@ -42,7 +45,7 @@ def get_store(claim_id: str, db: Database) -> EvidenceStore:
 
 
 @app.post("/v1/evidence-stores", status_code=201, response_model_exclude_none=True,
-          responses={200: {"model": EvidenceStore}, 409: {"description": "Conflicting snapshot"}})
+          dependencies=[Depends(legacy_access)], responses={200: {"model": EvidenceStore}, 409: {"description": "Conflicting snapshot"}})
 def create_store(store: EvidenceStore, response: Response, db: Database) -> EvidenceStore:
     payload = store.model_dump(mode="json", exclude_none=True)
     ensure_claim(db, store.claim_id, store.domain)

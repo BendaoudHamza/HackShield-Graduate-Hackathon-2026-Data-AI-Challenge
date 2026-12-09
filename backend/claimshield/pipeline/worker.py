@@ -32,7 +32,11 @@ log = logging.getLogger(__name__)
 
 def checkpoint(db, job, results):
     prior = job.extraction or {}
-    observations = [e for e in prior.get("store", {}).get("evidences", []) if e["evidence_id"] != RECEIPT]
+    observations = [
+        e
+        for e in prior.get("store", {}).get("evidences", [])
+        if e["evidence_id"] != RECEIPT
+    ]
     agents = list(prior.get("agents", []))
     for r in results:
         agents.append({k: v for k, v in r.items() if k != "evidences"})
@@ -155,8 +159,15 @@ def execute(db, job):
     event(db, job, "arbitrated", 95, (monotonic() - start_stage) * 1000)
     payload = decision.model_dump(mode="json")
     evidence = admitted.model_dump(mode="json", exclude_none=False)
-    db.merge(DecisionRecord(claim_id=job.claim_id, job_id=job.job_id,payload=payload,evidence_store=evidence))
-    automated(db,job,payload,evidence)
+    db.merge(
+        DecisionRecord(
+            claim_id=job.claim_id,
+            job_id=job.job_id,
+            payload=payload,
+            evidence_store=evidence,
+        )
+    )
+    automated(db, job, payload, evidence)
     job.status = "completed"
     event(db, job, "completed", 100, (monotonic() - start) * 1000)
 
