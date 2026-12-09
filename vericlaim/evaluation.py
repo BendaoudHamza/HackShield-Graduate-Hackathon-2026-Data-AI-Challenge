@@ -35,6 +35,13 @@ def code_fingerprint() -> str:
     return h.hexdigest()
 
 
+def _vision_status() -> str:
+    from . import vision
+
+    m = vision.get_damage_model()
+    return m.name if m is not None else f"aucun ({vision.LOAD_ERROR})"
+
+
 def _prf(tp: int, fp: int, fn: int) -> dict:
     p = tp / (tp + fp) if tp + fp else 0.0
     r = tp / (tp + fn) if tp + fn else 0.0
@@ -291,7 +298,7 @@ def evaluate(split: str, out_dir: Path | None = None) -> dict:
     metrics = {
         "split": split, "n_claims": n, "code_sha256": code_fingerprint(),
         "environment": {"python": platform.python_version(), "machine": platform.machine(),
-                        "llm_calls": 0, "external_services": []},
+                        "llm_calls": 0, "external_services": [], "vision_model": _vision_status()},
         "decision": {
             "decision_accuracy": round(sum(dec_ok) / n, 3),
             "route_accuracy": round(sum(route_ok) / n, 3),

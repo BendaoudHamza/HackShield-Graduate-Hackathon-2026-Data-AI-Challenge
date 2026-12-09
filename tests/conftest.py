@@ -1,6 +1,11 @@
 import json
+import os
 import shutil
 from pathlib import Path
+
+# Tests reproductibles quelle que soit la machine : le modele de vision reel est desactive
+# par defaut (les tests de vision l'injectent explicitement).
+os.environ.setdefault("VERICLAIM_VISION", "off")
 
 import pytest
 

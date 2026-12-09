@@ -109,16 +109,18 @@ def _analyse_photo(path: Path, eid: str) -> tuple[Evidence | None, PipelineIssue
     if model is None:
         return Evidence(
             evidence_id=eid, source_type="image", source_ref=path.name,
-            claim=f"L'image {path.name} est exploitable mais aucun modele de vision n'est configure.",
+            claim=f"L'image {path.name} est exploitable mais aucun modele de vision n'est disponible.",
             confidence=0.2,
             attributes={"kind": "image_damage", "damaged": None, "severity": "unknown", "zones": [],
                         "method": "quality-only", "quality": metrics},
         ), None
     pred = model.predict(str(path))
     state = "montre un dommage" if pred.damaged else "ne montre pas de dommage notable"
+    side = "" if pred.zones else " ; cote du vehicule non determinable sur la photo"
     return Evidence(
         evidence_id=eid, source_type="image", source_ref=f"{path.name}#{pred.model_name}",
-        claim=f"L'image {path.name} {state} ({pred.severity}, {', '.join(pred.labels) or 'aucune classe'}).",
+        claim=f"L'image {path.name} {state} (modele VehiDE : {pred.severity}, "
+              f"{', '.join(pred.labels) or 'aucune classe'}{side}).",
         confidence=round(pred.confidence, 3),
         attributes={"kind": "image_damage", "damaged": pred.damaged, "severity": pred.severity,
                     "zones": pred.zones, "labels": pred.labels, "method": pred.model_name, "quality": metrics},

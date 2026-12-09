@@ -1,0 +1,5 @@
+# Modele de vision VehiDE (optionnel). Version CPU :
+#   pip install -r requirements-vision.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+-r requirements.txt
+torch>=2.2
+torchvision>=0.17
