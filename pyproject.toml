@@ -15,6 +15,7 @@ dependencies = [
 ocr = ["rapidocr-onnxruntime", "pypdfium2", "pillow"]
 vision = ["ultralytics", "pillow", "opencv-python-headless"]
 llm = ["litellm"]
+api = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "python-multipart>=0.0.9"]
 ui = ["streamlit", "pandas"]
 fixtures = ["reportlab", "pillow"]
 dev = ["pytest>=8", "ruff>=0.5"]
