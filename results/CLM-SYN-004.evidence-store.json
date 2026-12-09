@@ -129,5 +129,99 @@
         ]
       }
     ]
-  }
+  },
+  "clauses": [
+    {
+      "clause_id": "C-02",
+      "title": "Mechanical failure",
+      "score": 12.381,
+      "matched_terms": [
+        "collision",
+        "coverage",
+        "damage",
+        "excluded",
+        "failure",
+        "insured",
+        "mechanical",
+        "without"
+      ]
+    },
+    {
+      "clause_id": "C-04",
+      "title": "Fraud review",
+      "score": 9.374,
+      "matched_terms": [
+        "contradiction",
+        "damage",
+        "date",
+        "declared",
+        "description",
+        "estimate",
+        "fraud",
+        "material",
+        "repair",
+        "review"
+      ]
+    },
+    {
+      "clause_id": "C-01",
+      "title": "Collision damage",
+      "score": 3.414,
+      "matched_terms": [
+        "collision",
+        "damage",
+        "date",
+        "declared"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "pair": "form x estimate",
+      "check": "date",
+      "status": "CONFLICT",
+      "detail": "Le devis (2026-11-18) est date avant le sinistre declare (2026-11-28).",
+      "evidence_ids": [
+        "ev-pdf-estimate-date",
+        "ev-form-incident-date"
+      ]
+    },
+    {
+      "pair": "form x estimate",
+      "check": "amount",
+      "status": "CONFLICT",
+      "detail": "Montant declare (3100 EUR) different du devis (1850 EUR).",
+      "evidence_ids": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount"
+      ]
+    },
+    {
+      "pair": "form x image",
+      "check": "damage",
+      "status": "UNKNOWN",
+      "detail": "Piece manquante ou inutilisable : verification impossible.",
+      "evidence_ids": []
+    },
+    {
+      "pair": "form x policy",
+      "check": "period",
+      "status": "OK",
+      "detail": "Sinistre dans la periode de validite.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "coverage",
+      "status": "EXCLUDED",
+      "detail": "Type de sinistre exclu de la garantie (C-02).",
+      "evidence_ids": [
+        "ev-form-incident-type",
+        "ev-policy-coverage"
+      ]
+    }
+  ]
 }

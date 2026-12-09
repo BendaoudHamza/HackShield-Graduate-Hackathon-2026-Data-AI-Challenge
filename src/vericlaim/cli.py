@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .matrix import render_matrix
 from .pipeline import load_inputs, process_claim
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,6 +35,7 @@ def main() -> int:
         (out / f"{d.claim_id}.json").write_text(d.model_dump_json(indent=2), encoding="utf-8")
         if store is not None:
             (out / f"{d.claim_id}.evidence-store.json").write_text(store.model_dump_json(indent=2), encoding="utf-8")
+            (out / f"{d.claim_id}.matrix.md").write_text(render_matrix(store), encoding="utf-8")
         res = check(d, expected[d.claim_id]) if d.claim_id in expected else {}
         ok = all(res.values()) if res else False
         ok_all += ok

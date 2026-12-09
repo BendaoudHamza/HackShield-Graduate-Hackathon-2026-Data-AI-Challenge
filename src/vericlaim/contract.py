@@ -31,5 +31,8 @@ class ClauseIndex:
     def ids(self) -> set[str]:
         return set(self._by_id)
 
+    def all(self) -> list[Clause]:
+        return list(self._by_id.values())
+
     def get(self, clause_id: str) -> Clause | None:
         return self._by_id.get(clause_id)

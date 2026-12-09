@@ -13,13 +13,15 @@ from typing import Callable
 from pydantic import ValidationError
 
 from . import consistency, fraud
+from .matrix import build_matrix
+from .retrieval import retrieve
 from .arbiter import decide, exclusion_clause
 from .contract import ClauseIndex
 from .extractors.estimate import ExtractionError, extract_estimate, slugify
 from .extractors.form import extract_form
 from .extractors.image import RASTER, extract_image
 from .schemas import ClaimInput, Decision, Evidence, EvidenceStore, FraudResult, Policy
-from .validators import invalid_citations
+from .validators import invalid_citations, unsupported_conclusion
 
 IMAGE_EXT = {".svg"} | RASTER
 DOC_EXT = {".txt", ".pdf"}
@@ -90,10 +92,15 @@ def process_claim(raw_claim: dict, policies: dict[str, Policy], clauses: ClauseI
     else:
         store.fraud = fraud.score_fraud(store)
 
+    store.clauses = retrieve(store, clauses)  # RAG: only these clauses may be cited
+    store.matrix = build_matrix(store)
+
     decision = arbiter(store, clauses)  # blind: store + clauses only
     bad = invalid_citations(decision, store, clauses)
-    if bad:
-        decision = _error_decision(cid, "citation_invalid", f"Citations inexistantes rejetees : {bad}")
+    unsupported = None if bad else unsupported_conclusion(decision, clauses)
+    if bad or unsupported:
+        msg = f"Citations inexistantes ou non retrouvees rejetees : {bad}" if bad else unsupported
+        decision = _error_decision(cid, "citation_invalid", msg)
         decision.fraud_score, decision.fraud_level = store.fraud.score, store.fraud.level
     elif decision.route != "automatic":
         decision.status = "needs_human_review"

@@ -120,5 +120,103 @@
     "status": "consistent",
     "issues": [],
     "details": []
-  }
+  },
+  "clauses": [
+    {
+      "clause_id": "C-05",
+      "title": "Deductible",
+      "score": 13.089,
+      "matched_terms": [
+        "accepted",
+        "amount",
+        "claim",
+        "covered",
+        "deductible",
+        "eligible",
+        "policy",
+        "repair",
+        "subtracted"
+      ]
+    },
+    {
+      "clause_id": "C-01",
+      "title": "Collision damage",
+      "score": 10.897,
+      "matched_terms": [
+        "between",
+        "collision",
+        "consistent",
+        "covered",
+        "damage",
+        "date",
+        "declared",
+        "effective",
+        "event",
+        "incident",
+        "policy"
+      ]
+    },
+    {
+      "clause_id": "C-04",
+      "title": "Fraud review",
+      "score": 3.234,
+      "matched_terms": [
+        "between",
+        "damage",
+        "date",
+        "declared",
+        "repair"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "pair": "form x estimate",
+      "check": "date",
+      "status": "OK",
+      "detail": "Le devis est posterieur ou egal au sinistre.",
+      "evidence_ids": [
+        "ev-pdf-estimate-date",
+        "ev-form-incident-date"
+      ]
+    },
+    {
+      "pair": "form x estimate",
+      "check": "amount",
+      "status": "OK",
+      "detail": "Montant declare et devis concordent (tolerance 10 %).",
+      "evidence_ids": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount"
+      ]
+    },
+    {
+      "pair": "form x image",
+      "check": "damage",
+      "status": "OK",
+      "detail": "Au moins une image montre un dommage compatible.",
+      "evidence_ids": [
+        "ev-image-damage-left-side"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "period",
+      "status": "OK",
+      "detail": "Sinistre dans la periode de validite.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "coverage",
+      "status": "OK",
+      "detail": "Garantie collision_damage presente.",
+      "evidence_ids": [
+        "ev-policy-coverage"
+      ]
+    }
+  ]
 }

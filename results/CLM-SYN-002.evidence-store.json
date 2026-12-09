@@ -133,5 +133,103 @@
         ]
       }
     ]
-  }
+  },
+  "clauses": [
+    {
+      "clause_id": "C-01",
+      "title": "Collision damage",
+      "score": 10.897,
+      "matched_terms": [
+        "between",
+        "collision",
+        "consistent",
+        "covered",
+        "damage",
+        "date",
+        "declared",
+        "effective",
+        "event",
+        "incident",
+        "policy"
+      ]
+    },
+    {
+      "clause_id": "C-04",
+      "title": "Fraud review",
+      "score": 10.121,
+      "matched_terms": [
+        "between",
+        "contradiction",
+        "damage",
+        "date",
+        "declared",
+        "description",
+        "estimate",
+        "fraud",
+        "material",
+        "repair",
+        "review"
+      ]
+    },
+    {
+      "clause_id": "C-03",
+      "title": "Evidence requirement",
+      "score": 9.79,
+      "matched_terms": [
+        "damage",
+        "description",
+        "evidence",
+        "fraud",
+        "human",
+        "incident",
+        "missing",
+        "reasonable",
+        "review"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "pair": "form x estimate",
+      "check": "date",
+      "status": "UNKNOWN",
+      "detail": "Piece manquante ou inutilisable : verification impossible.",
+      "evidence_ids": []
+    },
+    {
+      "pair": "form x estimate",
+      "check": "amount",
+      "status": "UNKNOWN",
+      "detail": "Piece manquante ou inutilisable : verification impossible.",
+      "evidence_ids": []
+    },
+    {
+      "pair": "form x image",
+      "check": "damage",
+      "status": "CONFLICT",
+      "detail": "Collision declaree mais aucune image ne montre de dommage.",
+      "evidence_ids": [
+        "ev-image-damage-front-bumper"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "period",
+      "status": "OK",
+      "detail": "Sinistre dans la periode de validite.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "coverage",
+      "status": "OK",
+      "detail": "Garantie collision_damage presente.",
+      "evidence_ids": [
+        "ev-policy-coverage"
+      ]
+    }
+  ]
 }

@@ -86,12 +86,31 @@ class FraudResult(BaseModel):
     signal_codes: list[str] = Field(default_factory=list)
 
 
+class ClauseHit(BaseModel):
+    """A contract clause retrieved for this claim (the only clauses the arbiter may cite)."""
+    clause_id: str
+    title: str
+    score: float
+    matched_terms: list[str] = Field(default_factory=list)
+
+
+class MatrixCell(BaseModel):
+    """One cross-modal check: pair of sources x field -> OK / CONFLICT / UNKNOWN / EXCLUDED."""
+    pair: str
+    check: str
+    status: Literal["OK", "CONFLICT", "UNKNOWN", "EXCLUDED"]
+    detail: str
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
 class EvidenceStore(BaseModel):
     claim_id: str
     domain: Literal["auto"] = "auto"
     evidences: list[Evidence] = Field(default_factory=list)
     fraud: FraudResult = Field(default_factory=FraudResult)
     consistency: Consistency = Field(default_factory=Consistency)
+    clauses: list[ClauseHit] = Field(default_factory=list)
+    matrix: list[MatrixCell] = Field(default_factory=list)
 
     def add(self, ev: Evidence) -> None:
         if ev.evidence_id in self.ids():
@@ -104,6 +123,9 @@ class EvidenceStore(BaseModel):
 
     def ids(self) -> set[str]:
         return {e.evidence_id for e in self.evidences}
+
+    def clause_ids(self) -> set[str]:
+        return {h.clause_id for h in self.clauses}
 
     def get(self, evidence_id: str) -> Evidence | None:
         for e in self.evidences:

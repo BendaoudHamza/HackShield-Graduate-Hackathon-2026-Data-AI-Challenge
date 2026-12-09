@@ -144,5 +144,105 @@
         ]
       }
     ]
-  }
+  },
+  "clauses": [
+    {
+      "clause_id": "C-01",
+      "title": "Collision damage",
+      "score": 10.897,
+      "matched_terms": [
+        "between",
+        "collision",
+        "consistent",
+        "covered",
+        "damage",
+        "date",
+        "declared",
+        "effective",
+        "event",
+        "incident",
+        "policy"
+      ]
+    },
+    {
+      "clause_id": "C-04",
+      "title": "Fraud review",
+      "score": 10.121,
+      "matched_terms": [
+        "between",
+        "contradiction",
+        "damage",
+        "date",
+        "declared",
+        "description",
+        "estimate",
+        "fraud",
+        "material",
+        "repair",
+        "review"
+      ]
+    },
+    {
+      "clause_id": "C-03",
+      "title": "Evidence requirement",
+      "score": 3.598,
+      "matched_terms": [
+        "damage",
+        "description",
+        "fraud",
+        "incident",
+        "review"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "pair": "form x estimate",
+      "check": "date",
+      "status": "CONFLICT",
+      "detail": "Le devis (2026-11-18) est date avant le sinistre declare (2026-11-25).",
+      "evidence_ids": [
+        "ev-pdf-estimate-date",
+        "ev-form-incident-date"
+      ]
+    },
+    {
+      "pair": "form x estimate",
+      "check": "amount",
+      "status": "CONFLICT",
+      "detail": "Montant declare (9800 EUR) different du devis (1850 EUR).",
+      "evidence_ids": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount"
+      ]
+    },
+    {
+      "pair": "form x image",
+      "check": "damage",
+      "status": "OK",
+      "detail": "Au moins une image montre un dommage compatible.",
+      "evidence_ids": [
+        "ev-image-damage-left-side"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "period",
+      "status": "OK",
+      "detail": "Sinistre dans la periode de validite.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "coverage",
+      "status": "OK",
+      "detail": "Garantie collision_damage presente.",
+      "evidence_ids": [
+        "ev-policy-coverage"
+      ]
+    }
+  ]
 }
