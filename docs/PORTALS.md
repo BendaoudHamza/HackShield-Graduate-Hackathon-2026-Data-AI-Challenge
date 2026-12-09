@@ -41,7 +41,7 @@ npm --prefix frontend run lint
 npm --prefix frontend test
 ```
 
-The task navigation and visible claim statuses draw on the [GOV.UK task list](https://design-system.service.gov.uk/components/task-list/). The motor photograph is served locally from [Unsplash](https://images.unsplash.com/photo-1503376780353-7e6692767b70). The portal uses the existing shadcn components and React Flow, with CSS transitions that respect reduced-motion preferences.
+The task navigation and visible claim statuses draw on the [GOV.UK task list](https://design-system.service.gov.uk/components/task-list/). The login and shared portal headers serve the [AXA vector logo](https://commons.wikimedia.org/wiki/File:AXA_Logo.svg) locally. Navigation and primary actions use AXA blue, with red accents on the login and dashboard. The portal uses the existing shadcn components and React Flow, with CSS transitions that respect reduced-motion preferences.
 
 ## Staff review and detailed analytics
 

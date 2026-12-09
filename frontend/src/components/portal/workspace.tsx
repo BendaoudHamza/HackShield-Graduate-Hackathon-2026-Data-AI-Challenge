@@ -28,7 +28,6 @@ import {
   Menu,
   PanelLeftClose,
   RefreshCw,
-  ShieldCheck,
   UsersRound,
   Wallet,
   X,
@@ -110,21 +109,15 @@ function Login({ done }: { done: () => void }) {
             <i /> Motor insurance
           </span>
           <h1>
-            Your claims,
+            Your claims,{" "}
             <br />
             in one place.
           </h1>
           <p>Submit evidence, track a claim and find your decision.</p>
         </div>
-        <div className="cs-artfoot">
-          <CarFront size={19} /> ClaimShield Motor
-        </div>
       </section>
       <section className="cs-login-form">
         <div>
-          <div className="cs-authmark">
-            <ShieldCheck />
-          </div>
           <span className="cs-overline">Account access</span>
           <h2>Welcome back.</h2>
           <p>Sign in to your ClaimShield workspace.</p>

@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type {
   Evidence,
@@ -94,9 +95,7 @@ export function Status({ value }: { value: string }) {
 export function Brand() {
   return (
     <span className="cs-brand">
-      <span>
-        <ShieldCheck size={23} />
-      </span>
+      <Image src="/portal/axa.svg" alt="AXA" width={40} height={40} unoptimized />
       ClaimShield
     </span>
   );

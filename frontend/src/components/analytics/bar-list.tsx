@@ -28,7 +28,7 @@ export function BarList({
               <span className="tabular-nums text-muted-foreground">{text}</span>
             </div>
             <div className="h-2 rounded-full bg-muted" aria-hidden>
-              <div className="h-2 rounded-full bg-[#428469]" style={{ width: `${width * 100}%`, minWidth: width > 0 ? 4 : 0 }} />
+              <div className="h-2 rounded-full bg-primary" style={{ width: `${width * 100}%`, minWidth: width > 0 ? 4 : 0 }} />
             </div>
           </li>
         );

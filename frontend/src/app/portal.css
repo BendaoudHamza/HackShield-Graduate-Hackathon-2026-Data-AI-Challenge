@@ -8,9 +8,10 @@
 :root {
   --cs-ink: #172b37;
   --cs-sub: #526675;
-  --cs-pine: #103e38;
-  --cs-lime: #d3f38c;
-  --cs-line: #dbe4e2;
+  --cs-blue: #00008f;
+  --cs-red: #ff1721;
+  --cs-tint: #e6ebff;
+  --cs-line: #e3e8f0;
 }
 .cs-app,
 .cs-login,
@@ -25,7 +26,7 @@
 }
 .cs-app :focus-visible,
 .cs-login :focus-visible {
-  outline: 3px solid #289c8b;
+  outline: 3px solid #243bb0;
   outline-offset: 3px;
 }
 .cs-loading {
@@ -43,21 +44,18 @@
   font-weight: 670;
   letter-spacing: -1.2px;
 }
-.cs-brand > span,
-.cs-authmark {
-  display: grid;
-  place-items: center;
-  color: #143a33;
-  background: var(--cs-lime);
-  border-radius: 11px;
-  width: 39px;
-  height: 39px;
+.cs-brand img {
+  flex: none;
+}
+.cs-login-art .cs-brand img {
+  width: clamp(64px, 8vw, 120px);
+  height: auto;
 }
 .cs-login {
   display: grid;
   grid-template-columns: 1.12fr 1fr;
   min-height: 100svh;
-  background: #f9fbf8;
+  background: #f7f9fd;
   padding: 16px;
 }
 .cs-login-art {
@@ -66,8 +64,7 @@
   overflow: hidden;
   border-radius: 20px;
   background:
-    linear-gradient(180deg, #102e32ab 0%, #122b3212 35%, #102d2ce6 84%),
-    url("/portal/motor.jpg") 52% center/cover;
+    linear-gradient(132deg, #080858 0%, #00008f 63%, #1919aa 63%, #3333b8 100%);
   color: white;
   display: flex;
   flex-direction: column;
@@ -88,16 +85,9 @@
 }
 .cs-login-caption p {
   font-size: 17px;
-  color: #eef4eb;
+  color: #f2f5ff;
   max-width: 335px;
   line-height: 1.6;
-}
-.cs-artfoot {
-  border-top: 1px solid #ffffff50;
-  padding-top: 24px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 .cs-overline {
   font-size: 10px;
@@ -110,7 +100,7 @@
 }
 .cs-overline i {
   display: inline-block;
-  background: var(--cs-lime);
+  background: var(--cs-red);
   width: 19px;
   height: 2px;
 }
@@ -122,15 +112,8 @@
 .cs-login-form > div {
   width: min(100%, 370px);
 }
-.cs-authmark {
-  width: 46px;
-  height: 46px;
-  background: #deeadc;
-  color: var(--cs-pine);
-  margin-bottom: 32px;
-}
 .cs-login-form .cs-overline {
-  color: #507165;
+  color: var(--cs-sub);
 }
 .cs-login-form h2 {
   font-size: clamp(38px, 4vw, 62px);
@@ -168,14 +151,14 @@
   min-height: 100svh;
   display: grid;
   grid-template-columns: 236px minmax(0, 1fr);
-  background: #f5f7f4;
+  background: #f5f7fc;
 }
 .cs-sidebar {
   height: 100svh;
   position: sticky;
   top: 0;
-  color: #f3f6f5;
-  background: #123933;
+  color: #f2f5ff;
+  background: #10105c;
   display: flex;
   flex-direction: column;
   padding: 30px 17px 19px;
@@ -191,7 +174,7 @@
   gap: 7px;
 }
 .cs-worklabel .cs-overline {
-  color: #a3c1b5;
+  color: #c7d2ff;
 }
 .cs-worklabel b {
   font-size: 17px;
@@ -209,18 +192,18 @@
   padding: 12px 14px;
   text-align: left;
   border-radius: 8px;
-  color: #ccddd5;
+  color: #e4e9ff;
   font-weight: 520;
 }
 .cs-sidebar nav button:hover {
-  background: #1f4840;
+  background: #282878;
 }
 .cs-sidebar nav .selected {
-  background: var(--cs-lime);
-  color: #193b30;
+  background: var(--cs-tint);
+  color: var(--cs-blue);
 }
 .cs-sidebar nav .selected:hover {
-  background: #c8e986;
+  background: #c7d2ff;
 }
 .cs-profile {
   margin-top: auto;
@@ -236,7 +219,7 @@
   display: block;
 }
 .cs-profile small {
-  color: #b6cec4;
+  color: #c7d2ff;
   text-transform: capitalize;
   font-size: 11px;
 }
@@ -250,8 +233,8 @@
   height: 37px;
   display: grid;
   place-items: center;
-  background: #dce8dc;
-  color: #254e3e;
+  background: #e4e9ff;
+  color: #27396a;
   font-size: 12px;
   font-weight: 650;
   flex: none;
@@ -295,7 +278,7 @@
 }
 .cs-pagehead .cs-overline,
 .cs-mono {
-  color: #687c72;
+  color: var(--cs-sub);
 }
 .cs-app h1 {
   font-size: clamp(32px, 3.4vw, 49px);
@@ -321,8 +304,7 @@
   border-radius: 16px;
   color: white;
   background:
-    linear-gradient(90deg, #102f30 0%, #112f30ee 33%, #132e3066 70%, #122e3015),
-    url("/portal/motor.jpg") right 60% / cover;
+    linear-gradient(132deg, #080858, #00008f 70%, #2020a5 70%, #3232b4);
   overflow: hidden;
 }
 .cs-hero > div {
@@ -330,7 +312,7 @@
   max-width: 550px;
 }
 .cs-hero .cs-overline {
-  color: #d9edcc;
+  color: #e4e9ff;
 }
 .cs-hero h2 {
   font-size: clamp(29px, 3.2vw, 49px);
@@ -340,7 +322,7 @@
   margin: 10px 0;
 }
 .cs-hero p {
-  color: #dce8e3;
+  color: #e4e9ff;
   line-height: 1.55;
   font-size: 14px;
 }
@@ -355,20 +337,20 @@
 }
 .cs-hero button {
   margin-top: 19px;
-  background: var(--cs-lime);
-  color: #173d31;
+  background: var(--cs-tint);
+  color: var(--cs-blue);
   padding: 10px 14px;
 }
 .cs-primary,
 .cs-login .cs-primary {
-  background: #194e40;
+  background: var(--cs-blue);
   color: white;
   border: 0;
   height: 43px;
   padding: 0 19px;
 }
 .cs-primary:hover {
-  background: #24664f;
+  background: #243bb0;
 }
 .cs-stats {
   display: grid;
@@ -456,14 +438,14 @@
 }
 .cs-link,
 .cs-asset > a {
-  color: #28694f;
+  color: var(--cs-blue);
   font-weight: 600;
   font-size: 13px;
 }
 .cs-empty {
   padding: 25px 12px;
   text-align: center;
-  background: #f7f9f6;
+  background: #f5f7fc;
   border-radius: 9px;
   color: var(--cs-sub);
 }
@@ -474,11 +456,11 @@
   align-items: center;
   gap: 12px;
   padding: 13px 0;
-  border-top: 1px solid #eaf0eb;
+  border-top: 1px solid #e3e8f0;
   text-align: left;
 }
 .cs-tool svg:first-child {
-  color: #58806a;
+  color: var(--cs-sub);
 }
 .cs-tool svg:last-child,
 .cs-person > em,
@@ -501,7 +483,7 @@
   font-style: normal;
 }
 .cs-count {
-  background: #eaf0e9;
+  background: #e4e9ff;
   padding: 2px 8px;
   border-radius: 12px;
 }
@@ -557,7 +539,7 @@
 .cs-form textarea,
 .cs-form select,
 .cs-search {
-  border: 1px solid #cdd9d2;
+  border: 1px solid #c8d1e1;
   background: white;
   border-radius: 8px;
   width: 100%;
@@ -568,7 +550,7 @@
 .cs-form input:focus,
 .cs-form textarea:focus,
 .cs-form select:focus {
-  border-color: #327855;
+  border-color: var(--cs-blue);
 }
 .cs-two {
   display: grid;
@@ -581,7 +563,7 @@
   margin-top: 5px;
 }
 .cs-actions span {
-  color: #37704d;
+  color: var(--cs-blue);
 }
 .cs-error {
   padding: 10px;
@@ -593,8 +575,8 @@
   display: grid;
   justify-items: center;
   gap: 6px;
-  border: 1px dashed #8aa99a;
-  background: #f5f9f3;
+  border: 1px dashed #828eaf;
+  background: #f5f7fc;
   padding: 20px;
   border-radius: 10px;
   text-align: center;
@@ -636,7 +618,7 @@
   color: var(--cs-sub);
   font-size: 11px;
   font-weight: 550;
-  background: #f6f8f5;
+  background: #f5f7fc;
 }
 .cs-name {
   text-align: left;
@@ -668,7 +650,7 @@
   text-align: center;
 }
 .cs-bars i {
-  background: #4a826d;
+  background: #243bb0;
   border-radius: 4px 4px 0 0;
 }
 .cs-bars small {
@@ -684,7 +666,7 @@
   padding: 10px;
 }
 .cs-tabs button[aria-current] {
-  border-bottom: 2px solid #326548;
+  border-bottom: 2px solid var(--cs-blue);
   font-weight: 650;
 }
 .cs-kv {
@@ -732,7 +714,7 @@
   padding: 6px;
 }
 .cs-answer {
-  background: #f3f7f0;
+  background: #f5f7fc;
   padding: 16px;
   margin-top: 14px;
   border-radius: 8px;
@@ -810,9 +792,7 @@
     display: none;
   }
   .cs-login-caption p,
-  .cs-artfoot,
-  .cs-login-caption .cs-overline,
-  .cs-authmark {
+  .cs-login-caption .cs-overline {
     display: none;
   }
   .cs-login-form {
@@ -847,7 +827,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: #122a2655;
+    background: #11155155;
     z-index: 4;
   }
   .cs-top {
@@ -912,7 +892,7 @@
 
 .staff-shell {
   min-height: 100svh;
-  background: #f5f7f4;
+  background: #f5f7fc;
   color: var(--cs-ink);
   font:
     14px/1.5 Geist,
@@ -920,7 +900,7 @@
     sans-serif;
 }
 .staff-banner {
-  background: #123933;
+  background: #10105c;
   color: white;
 }
 .staff-banner > div,
@@ -943,7 +923,7 @@
 .staff-register small {
   display: block;
   font-size: 12px;
-  color: #bbd3c8;
+  color: #c7d2ff;
 }
 .staff-nav {
   display: flex;
@@ -956,12 +936,12 @@
   align-items: center;
   gap: 7px;
   padding: 15px 0;
-  color: #50675b;
+  color: var(--cs-sub);
   white-space: nowrap;
 }
 .staff-nav a[aria-current] {
-  box-shadow: inset 0 -3px #366d53;
-  color: #174d37;
+  box-shadow: inset 0 -3px var(--cs-blue);
+  color: var(--cs-blue);
   font-weight: 650;
 }
 .staff-body {
@@ -978,7 +958,7 @@
 }
 .staff-heading p,
 .staff-case p {
-  color: #536b5e;
+  color: var(--cs-sub);
   margin-top: 8px;
 }
 .staff-kicker {
@@ -986,7 +966,7 @@
   text-transform: uppercase;
   letter-spacing: 0.15em;
   font-weight: 700;
-  color: #547261;
+  color: var(--cs-sub);
   margin-bottom: 9px;
 }
 .staff-columns {
@@ -1015,7 +995,7 @@
 }
 .staff-title {
   margin-bottom: 17px;
-  color: #24503e;
+  color: var(--cs-blue);
 }
 .staff-title h2 {
   font-size: 18px;
@@ -1026,7 +1006,7 @@
   margin-left: auto;
   padding: 2px 10px;
   border-radius: 20px;
-  background: #e8f1e7;
+  background: #e4e9ff;
   font-variant-numeric: tabular-nums;
 }
 .staff-case,
@@ -1040,7 +1020,7 @@
 }
 .staff-case small,
 .staff-register small {
-  color: #587066;
+  color: var(--cs-sub);
 }
 .staff-priority {
   font-size: 11px;
@@ -1075,12 +1055,12 @@
 .staff-search input {
   min-width: 0;
   flex: 1;
-  border: 1px solid #c8d8cd;
+  border: 1px solid #c8d1e1;
   border-radius: 8px;
   padding: 9px;
 }
 .staff-search button {
-  background: #194c3b;
+  background: var(--cs-blue);
   color: white;
   border-radius: 8px;
   padding: 0 13px;
@@ -1091,18 +1071,18 @@
   gap: 5px;
   text-align: center;
   padding: 30px;
-  color: #4e695b;
-  background: #f5f8f3;
+  color: var(--cs-sub);
+  background: #f5f7fc;
   border-radius: 9px;
 }
 .staff-clear svg {
   color: #39805a;
 }
 .staff-body th {
-  background: #f5f8f5;
+  background: #f5f7fc;
 }
 .staff-shell :focus-visible {
-  outline: 3px solid #46a28c;
+  outline: 3px solid #243bb0;
   outline-offset: 2px;
 }
 @media (max-width: 700px) {
