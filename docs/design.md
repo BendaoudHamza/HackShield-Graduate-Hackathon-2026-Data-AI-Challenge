@@ -1,0 +1,170 @@
+# VeriClaim: Design
+
+Date: 2026-12-09 · Author: solo builder (team member 2 not coding) · Status: Approved
+
+## 1. Intent
+
+Build VeriClaim, a prototype that processes an automobile insurance claim and outputs an explainable, traceable decision: covered, not covered, human review or fraud review. Every statement in a decision cites evidence that exists.
+
+The point is to win the HackShield Data & AI challenge (AXA GBS internship + cash prize). That means quality you can prove: a complete chain, measured results, airtight traceability, clean code, and an honest report. A system that only runs is not enough.
+
+## 2. Goals, non-goals, anti-goals
+
+**Goals**
+- Pass the 4 synthetic cases exactly (decision, route, fraud risk, required clause citations).
+- Survive perturbations (missing attachment, shifted date, corrupt file, inflated amount) with an explained error state, never a crash.
+- Two real modalities: form + repair document (text/PDF) and damage photos analysed by a YOLO model trained on VehiDE.
+- Blind arbiter: decides from the validated EvidenceStore only, proven by a test that runs it with the raw files removed.
+- Citation validator: 0 decisions with an invalid citation.
+- Measured results: decision accuracy, routing, human-review rate, fraud P/R/F1 + confusion matrix, vision mAP, latency mean/p95, cost per claim, failure rate per agent.
+- Deliverables: fork branch with code + README, test results, `results/example-decision.json`, a PDF report, and a 5–8 min demo (plus a backup video).
+
+**Non-goals (dropped because the build is solo and time is limited)**
+- Audio/Whisper, Supabase, Langfuse, multi-domain classification, a full review portal, LLM-as-judge.
+
+**Anti-goals (a failure even if it runs)**
+- Presenting fraud as proven. Scores are "risk", with signals, and wording never accuses.
+- Any cited ID that does not exist, or an arbiter that touches raw files.
+- Claiming vision quality from the SVG samples (their text gives the answer away).
+- Tuning rules on the same cases used to report results without saying so.
+- Committing secrets, VehiDE images or personal data.
+
+## 3. Constraints
+
+- Hardware: laptop, RTX 4060 (8 GB VRAM), i5 13th gen, 16 GB RAM, Windows.
+- Time: about 24 focused hours. Official deadline: Friday Dec 11, 12:00 PM (the second email says midnight; plan for 12:00).
+- Submission: fork `Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`, branch `BRANCH_<SquadName>` (per the organizer email; this overrides `team-XX` in COLLABORATION.md). Never push to `main`.
+- The jury runs it on its own machines: everything must install from `requirements.txt` and run on CPU. The GPU is only needed for training.
+- No paid API. Any LLM is local and optional, and nothing in the decision depends on it.
+
+## 4. Approaches considered
+
+| Approach | What it is | Trade-off | Verdict |
+|---|---|---|---|
+| **A. Rule-based core + real vision model** | Deterministic Python for validation, extraction, evidence, clauses, consistency, fraud, arbiter, citation validation. YOLO11 fine-tuned on VehiDE for damage type and location. | Most traceable and defensible. Vision is real and measurable. Costs about 1 h of annotation conversion plus 2–3 h of background GPU training. | **Chosen** |
+| B. Vision-language model reads everything | A local VLM (e.g. Qwen2-VL) extracts and possibly decides. | Tight on 8 GB, slow, hallucinates against strict citation rules, hard to measure honestly in 24 h. | Dropped |
+| C. Rules only, no real vision | Image agent just reads the SVG text. | Fastest, but caps the multimodal score (about 14/20) and evaluators will notice. | Kept only as the **fallback inside A** |
+
+Approach A is built so that C is always the fallback: the image agent has a single interface. The SVG reader works from hour one. The YOLO model plugs in behind the same interface and is used whenever its weights exist and the image is a raster photo.
+
+## 5. Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Language | Python 3.11, `venv` | Ultralytics/PyTorch support; simple for the jury |
+| Data models | Pydantic v2 | Typed `ClaimInput`, `Evidence`, `EvidenceStore`, `Decision`; the jury asks to see the schema |
+| Schema check | `jsonschema` | Validate every EvidenceStore against the official `contracts/evidence-store.schema.json` |
+| Documents | `pypdf` + regex | Real PDFs and the `.txt` estimate |
+| SVG fallback | `xml.etree` (stdlib) | Reads SVG title/text with no Cairo dependency on Windows |
+| Vision | `ultralytics` (YOLO11s detection), PyTorch CUDA build | Fast to train on 8 GB, runs on CPU for inference |
+| Clause retrieval | `rank_bm25` + clause-ID lookup | 5 clauses; deterministic, explainable retrieval |
+| CLI | `typer` | `python -m vericlaim run ...`, `evaluate`, `perturb` |
+| Tests | `pytest`, `pytest-cov` | The 4 cases, perturbations, validator, blind arbiter |
+| Demo UI | `streamlit` | One page: claim → evidence → decision → signals |
+| Quality | `ruff` | Lint/format |
+| Data download | Kaggle CLI | VehiDE, token kept local |
+| Optional, last | Ollama + small local model (e.g. qwen2.5:3b) | Rewording the explanation and letter only, after training is finished |
+
+## 6. GPU memory plan (RTX 4060, 8 GB)
+
+| Phase | What uses the GPU | Budget | Settings |
+|---|---|---|---|
+| Training (background, ~2–3 h) | YOLO11s, imgsz 640 | ~5–6 GB | `batch=16` (drop to 8 on out-of-memory), `amp=True`, `workers=4`, `cache=False` (16 GB RAM can't hold the resized dataset; `cache='disk'` is fine), `epochs≈40` with `patience=10` |
+| During training | Nothing else on the GPU | n/a | Pipeline development and tests run on CPU (`device='cpu'`); close games and browsers that use the GPU |
+| Inference / demo | YOLO11s | < 1 GB | GPU if free, CPU otherwise (jury machines) |
+| Optional LLM | Ollama 3B, 4-bit quantised | ~2–3 GB | Only after training is done, never at the same time |
+
+Training runs locally on the laptop (chosen over Kaggle/Colab: the local RTX 4060 is roughly 1.3–2× faster than Kaggle's T4/P100 with 4 CPU cores). Expected ~3–4 min per epoch, ~2–2.5 h total. If the first epoch takes over 5 min, drop to 30 epochs or YOLO11n (about 3× faster, slightly lower mAP). Kaggle stays the backup if the laptop has trouble.
+
+Windows notes: the training script uses `if __name__ == "__main__":`, and the laptop stays plugged in on the performance power plan.
+
+## 7. Architecture
+
+```
+claim (format A or B)
+ └─ Intake & validation ── normalise both formats → ClaimInput; resolve policy; check files exist/readable/type
+ │                         errors: invalid_input, low_quality
+ └─ Orchestrator (plain code, fixed order, per-step status, timing, never stops halfway)
+     ├─ Form agent      → ev-form-*       date, type, declared amount, description, severity words
+     ├─ Document agent  → ev-pdf-*        reference, zone, total, estimate date        (extraction_failed)
+     ├─ Image agent     → ev-image-*      YOLO on photos | SVG reader fallback; zone, damage type, severity
+     └─ Policy agent    → ev-policy-*, ev-contract-c-0X   dates, coverage, deductible, clause text
+ └─ EvidenceStore ── Pydantic + official JSON Schema validation
+ └─ Consistency auditor (rules) → consistency.status / issues
+ └─ Fraud aggregator (weighted signals) → fraud.score / signals
+ └─ Blind arbiter (rules; input = EvidenceStore + clause texts only) → draft Decision
+ └─ Citation validator ── every ev-* in the store, every C-0X in the contract
+ │                         failure → citation_invalid → regenerate (max 2) → needs_human_review
+ └─ Output: results/<claim_id>/decision.json, evidence-store.json, letter.md, trace.json
+```
+
+**Decision precedence (reproduces all 4 expected cases):**
+1. `invalid_input` / unrecoverable extraction → `needs_human_review`.
+2. Incident type excluded (C-02) or not in policy coverage → `not_covered`, `automatic`.
+3. Required evidence missing (C-03: for a collision, at least one photo showing damage **and** a repair estimate) → `undetermined`, `human_review`, fraud `unknown`.
+4. Material contradictions (C-04) or fraud score ≥ 0.50 → `undetermined`, `fraud_review`, fraud `high`, with signals listed and no accusation.
+5. Within policy dates (C-01) and consistent → `covered`, `automatic`, `eligible_amount = estimate − deductible` (C-05).
+
+**Fraud signals (intra-claim, weighted, score capped at 1.0):**
+
+| Signal | Weight |
+|---|---|
+| Estimate dated before the incident | 0.35 |
+| Declared amount > 1.5 × estimate total | 0.30 |
+| Severity words ("major") vs a single moderate damage zone in images | 0.20 |
+| Collision declared but every image shows no damage | 0.15 |
+| Incident within 30 days of the policy start | 0.10 |
+| Declared more than 30 days after the incident (format A only) | 0.10 |
+
+Labels: < 0.25 low · 0.25–0.50 medium (human review) · ≥ 0.50 high (fraud review) · `unknown` when required evidence is missing.
+
+**Relevance rule (builder's call, documented in the report):** amount and date comparisons only run when the document describes the same kind of damage as the claim. In CLM-SYN-004 the body-panel estimate doesn't relate to an engine failure, so it's flagged "not applicable" and not used as a fraud contradiction. That's why case 004 stays low risk.
+
+**Citations:** decisions cite both `ev-*` evidence IDs and clause IDs `C-0X`. Clauses are also stored as `ev-contract-c-0X` evidences, so traceability checks work either way.
+
+## 8. Data and evaluation
+
+- **Development set:** the 4 synthetic cases plus the sample claim. Rules are tuned on these, and the report says so.
+- **Hidden synthetic split:** a seeded generator produces about 60 new claims (covered, excluded, missing evidence, contradictory, edge dates). Each label comes from the scenario template, not from the pipeline, and is never used for tuning. The report discusses the circularity risk.
+- **Perturbation set:** each dev case × {drop attachment, shift date, corrupt file, inflate amount}.
+- **Vision:** VehiDE annotations converted to YOLO format (polygons → boxes); the official val split is divided into val/test with a fixed seed; mAP50 and mAP50-95 reported on test only. Demo claims use VehiDE test photos referenced by path (never committed).
+- **Metrics:** written to `results/metrics.json` and a Markdown table. Cost per claim = €0 compute for the local model, plus a measured CPU time per claim.
+
+## 9. Repo layout
+
+```
+vericlaim/            package: models, intake, agents/, evidence, retrieval, consistency, fraud, arbiter, validator, orchestrator, cli
+training/             vehide_to_yolo.py, train_yolo.py, eval_yolo.py, data.yaml
+eval/                 generate_hidden.py, perturb.py, evaluate.py
+tests/                test_cases.py, test_perturbations.py, test_validator.py, test_blind_arbiter.py, ...
+app/streamlit_app.py
+models/               damage_yolo11s.pt (~20 MB, or a GitHub Release link)
+results/              example-decision.json, metrics.json, vision/, per-claim outputs
+docs/                 design, report source
+```
+`.gitignore` additions: `data/vehide/*` except its README, `runs/`, `.env`, `*.cache`.
+
+## 10. Time plan (about 24 focused hours, plus sleep)
+
+| Block | Work |
+|---|---|
+| 0–1 h | Branch, `.gitignore`, venv, PyTorch CUDA check, **start the VehiDE download immediately** |
+| 1–2 h | VehiDE → YOLO conversion, **start training locally in the background** (as early as possible; ~2–2.5 h) |
+| 2–6 h | Pydantic models, intake (both formats), form/document/SVG agents, EvidenceStore + schema validation (CPU only while training runs) |
+| 6–10 h | Policy/clauses, consistency, fraud, blind arbiter, citation validator, orchestrator, CLI. **Milestone: 4 cases pass** |
+| 10–12 h | Tests: 4 cases, perturbations, fake citation rejection, arbiter with raw files removed |
+| 12–13 h | Plug in the YOLO image agent, run vision eval on the test split |
+| 13–16 h | Hidden split generator, metrics script, latency/cost |
+| 16–18 h | Streamlit demo, letter template |
+| 18–21 h | README, PDF report |
+| 21–23 h | Record the backup demo video, rehearse, scan for secrets |
+| 23–24 h | Buffer, final push, submit |
+
+Commit and push after every block.
+
+## 11. Left to the builder
+
+- Exact VehiDE class names and annotation quirks (check after download).
+- Final YOLO hyperparameters within the GPU budget above.
+- Wording of the explanations and the letter (template-based, French or English; the contract is English).
+- Squad name for the branch.
