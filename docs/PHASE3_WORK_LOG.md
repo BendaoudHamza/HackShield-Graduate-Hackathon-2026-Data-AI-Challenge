@@ -74,3 +74,9 @@ Wait for /health to succeed before running each benchmark. Pass `--example-dir` 
 | Persistence and settings | backend/claimshield/db.py, backend/migrations/versions/0004_fraud.py, 0005_narrative_vectors.py, compose.yaml |
 | Tests and measurement | backend/tests/test_fraud_rules.py, test_fraud_api.py, backend/evaluation/fraud_benchmark.py |
 | Integration and results | fixtures/fraud/, docs/PHASE3.md, docs/PHASE3_WORK_LOG.md, docs/evaluation/phase3-synthetic.json, docs/DEVELOPMENT_PLAN.md |
+
+## Shared branch integration after Phase 3
+
+Fetched the shared team branch and merged the Next.js evidence viewer (abf46d5) and vision agent (8139df1) with the four Phase 3 commits. Merge e57ef74 completed without conflicts. A fresh PostgreSQL database passed the Alembic upgrade and drift check, and all 122 pytest cases passed. The frontend passed its 10 Vitest cases, ESLint, TypeScript check and Next.js production build.
+
+The vision agent emits image_hash.value.sha256 and duplicate_image_match.value.matched_asset_id. The Phase 3 history reader currently consumes hash and evidence-ID references. The two test suites pass independently; connecting these producer fields to historical graph matches remains an integration item.
