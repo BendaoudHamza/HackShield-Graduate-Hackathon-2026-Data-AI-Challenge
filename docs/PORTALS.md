@@ -1,10 +1,12 @@
 # Local motor claims portals
 
-Open **http://localhost:3000** after starting Compose from the repository root.
+From the repository root, run the following with Make and Docker Compose installed. On a fresh checkout, copy `.env.example` to `.env` and set `POSTGRES_PASSWORD` first.
 
 ```sh
-docker compose up -d --build --wait
+make
 ```
+
+Make starts the stack and prints the portal address (normally **http://127.0.0.1:3000**). Use `make status` to inspect services, `make logs` to follow logs and `make stop` to stop the stack while keeping your data.
 
 Next.js sends same-origin requests under `/portal-api` to FastAPI. The API reads and writes local PostgreSQL. Submissions enter the existing worker pipeline. The isolated arbiter, reviewer version checks and customer-letter templates are shared with the investigation services.
 
