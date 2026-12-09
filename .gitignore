@@ -11,3 +11,36 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+
+# --- VeriClaim (team bigote's) ---
+# Python environments and build artefacts
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Runtime data (SQLite databases, uploads, caches)
+var/
+*.db
+*.sqlite3
+
+# VehiDE images are downloaded locally, only the README is versioned
+data/vehide/*
+!data/vehide/README.md
+
+# Model weights and training runs
+models/*.pt
+runs/
+
+# IDE / OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

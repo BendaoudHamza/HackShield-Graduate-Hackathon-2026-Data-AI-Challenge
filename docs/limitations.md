@@ -1,0 +1,12 @@
+# Limitations
+
+Known limits of the prototype. This list is updated as modules are delivered.
+
+- **Synthetic data**: the 4 reference cases and ~40 generated cases follow the authors' assumptions. Performance on real claims is unknown.
+- **Auto domain only**, French-language contract and documents.
+- **Image model**: trained on VehiDE photos. Accuracy can drop on other camera angles, lighting or vehicle types. The SVG pictures of the sample claim are illustrations, not real photos.
+- **No OCR**: scanned PDFs are not read.
+- **LLM dependence**: quality and cost depend on the OpenRouter model chosen. The deterministic fallback is more conservative (more human reviews).
+- **Cost figures** are estimates from LiteLLM's pricing table.
+- **Single-machine deployment**: SQLite, in-process asyncio, no authentication. Not production-ready.
+- **Fraud score** is rule-based and explainable but not calibrated on real fraud data.

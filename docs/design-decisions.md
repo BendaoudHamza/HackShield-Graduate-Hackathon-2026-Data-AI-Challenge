@@ -1,0 +1,19 @@
+# Design decisions
+
+Each entry records a decision, the reason behind it and the alternative we rejected.
+
+| # | Decision | Why | Rejected alternative |
+|---|---|---|---|
+| D1 | Orchestrator in plain Python (asyncio) | deterministic, unit-testable, every branch visible in the trace | agent frameworks (LangGraph, CrewAI): more magic, harder to audit |
+| D2 | Blind arbiter reads only the EvidenceStore | auditable decisions, resists prompt injection in documents | arbiter reading raw files |
+| D3 | Citation validator + max 2 regenerations, then human review | no decision can rest on an evidence that does not exist | trusting LLM citations |
+| D4 | Routing guardrails in code | safety rules must not depend on a prompt | asking the LLM to route |
+| D5 | LiteLLM -> OpenRouter | one API for many models, built-in cost estimation | vendor SDK lock-in |
+| D6 | Deterministic fallback for every LLM agent | runs offline, free CI, robust to provider outages | failing when the LLM is unavailable |
+| D7 | Clause-level chunks + BM25 + bge + reranker | exact clause citations, legal keywords + paraphrases | fixed-size chunks, dense only |
+| D8 | YOLOv8-seg on VehiDE, GPU training (Kaggle) / CPU inference | a damage-specific model, a demo without GPU | generic vision LLM only |
+| D9 | SQLite | no server needed, enough for a single-machine demo | Supabase/Postgres (optional in the kit) |
+| D10 | Light core + optional `ml` extra | API and tests install fast, without PyTorch | one heavy dependency set |
+| D11 | Settings via pydantic-settings, `SecretStr` key, paths resolved against repo root | typed config, no secret leaks, start from any directory | `os.getenv` spread across the code |
+| D12 | `/health` exposes booleans only | never leaks keys or local paths | dumping the config |
+| D13 | Starter-kit files kept in place, starter README moved to `docs/starter-kit/` | comparable evaluation, references stay valid | rewriting kit documents |
