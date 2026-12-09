@@ -9,7 +9,8 @@ only, and only for usable raster photos. Segmentation masks are not produced
 Raster images (JPEG, PNG, WebP):
   - image_quality: resolution, sharpness (Laplacian variance), brightness and
     usable/issue flags. Unusable images return "partial" with "low_quality".
-  - image_hash: SHA-256 of the bytes plus a 64-bit difference hash (dHash).
+  - image_hash: {"hash": SHA-256 of the bytes, "algorithm": "sha256", "dhash": 64-bit
+    difference hash}. hash/algorithm is the shape the backend history index reads.
   - duplicate_image_match: emitted only when a fingerprint index reports an
     earlier image within the Hamming threshold. A duplicate is a reason for
     review, never proof of fraud.
@@ -218,7 +219,7 @@ class VisionAgent:
                 emit("image_quality", {"synthetic": True, "format": "svg", "labels": labels},
                      f"Synthetic illustration labelled: {text}", 1.0, SVG_METHOD, "#title")
             fp = Fingerprint(request.claim_id, request.asset_id, sha, None)
-            emit("image_hash", {"sha256": sha, "dhash": None},
+            emit("image_hash", {"hash": sha, "algorithm": "sha256", "dhash": None},
                  "Exact fingerprint of the SVG file.", 1.0, HASH_METHOD)
             self._check_duplicates(fp, emit)
             if not labels:
@@ -247,7 +248,7 @@ class VisionAgent:
         emit("image_quality", metrics, claim, 1.0, QUALITY_METHOD)
 
         fp = Fingerprint(request.claim_id, request.asset_id, sha, perceptual)
-        emit("image_hash", {"sha256": sha, "dhash": perceptual},
+        emit("image_hash", {"hash": sha, "algorithm": "sha256", "dhash": perceptual},
              "Fingerprint of the image file.", 1.0, HASH_METHOD)
         self._check_duplicates(fp, emit)
         if to_detect is not None:
@@ -304,17 +305,24 @@ class VisionAgent:
         same_claim = other.claim_id == fp.claim_id
         where = "in this claim" if same_claim else f"in claim {other.claim_id}"
         kind = "An identical" if best.distance == 0 else "A near-identical"
+        exact = other.sha256 == fp.sha256
+        similarity = 1.0 if exact else round(1 - best.distance / 64, 4)
         emit(
             "duplicate_image_match",
             {
-                "matched_claim_id": other.claim_id,
-                "matched_asset_id": other.asset_id,
+                # Keys read by the backend history check (docs/PHASE3.md): the
+                # earlier claim and its image_hash observation, plus a similarity.
+                "claim_id": other.claim_id,
+                "evidence_id": evidence_id(other.asset_id, "image_hash"),
+                "similarity": similarity,
+                # Extra context for investigators.
+                "asset_id": other.asset_id,
                 "hamming_distance": best.distance,
-                "exact": other.sha256 == fp.sha256,
+                "exact": exact,
                 "same_claim": same_claim,
                 "match_count": len(matches),
             },
             f"{kind} image was already submitted {where} (asset {other.asset_id}).",
-            1.0 if other.sha256 == fp.sha256 else round(1 - best.distance / 64, 2),
+            similarity,
             HASH_METHOD,
         )
