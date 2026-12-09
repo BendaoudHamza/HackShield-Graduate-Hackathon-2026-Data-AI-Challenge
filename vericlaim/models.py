@@ -38,6 +38,7 @@ class Attachment(BaseModel):
     path: str  # chemin absolu resolu
     declared_type: str | None = None
     exists: bool = True
+    view: str | None = None  # vue de la photo declaree par l'assure (prise de vue guidee), ex. "front_left"
 
 
 class Policy(BaseModel):

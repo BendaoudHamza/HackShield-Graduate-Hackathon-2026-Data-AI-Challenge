@@ -173,3 +173,15 @@ Effet dans le pipeline (dev, diagnostic) : 93.8 % inchange, 0 decision automatiq
 ## Note sur les identifiants de commit (9 decembre 2026)
 
 Les messages de commit de cette branche ont ete reecrits pour retirer une ligne de co-auteur ajoutee automatiquement par l'outil d'assistance. Le contenu des fichiers, l'ordre et les dates des commits sont inchanges (verifie : `git diff` vide entre l'ancienne et la nouvelle tete). Seuls les identifiants ont change ; ils sont mis a jour dans ce journal, le protocole, le README et le rapport. Les empreintes SHA-256 du code gele (`e941056d...`, `68fdae8c...`, `fbb39bdb...`) et du modele vision (`5a6c36fd...`), calculees sur les fichiers, restent valables.
+
+## Phase 5 - ameliorations de la vision (10 decembre 2026, ecrit AVANT toute nouvelle mesure)
+
+Objectifs, fixes avant de mesurer :
+1. **Vue de photo declaree** (prise de vue guidee) : chaque photo peut porter une vue declaree par l'assure (`"view": "front_left"`...). Le controle "zone photo / devis" devient executable. La zone n'etant pas verifiee visuellement, la confiance de la preuve est plafonnee a 0.75. Une vue incompatible avec le devis est une contradiction materielle (revue fraude). Une vue ne transforme jamais une photo sans dommage en photo endommagee.
+2. **Modele de vision v2** : constat fait sur le split tune (train VehiDE) uniquement, avant toute nouvelle evaluation. Changer seulement la regle d'agregation ne fait que deplacer le compromis (AUC photo entre 0.82 et 0.85 pour toutes les regles ; a 15 % de fausses alertes, rappel ~0.63 pour toutes). Cause identifiee : le modele apprend sur des decoupes de la taille d'un dommage, mais juge des zones de grille bien plus grandes. v2 ajoute les zones de grille des photos fit a l'apprentissage. Choix sur tune uniquement : C, regle d'agregation et seuil. **Objectif fixe d'avance : au plus 15 % de fausses alertes sur les pseudo-photos saines de tune**, en maximisant le rappel. Raison : avec la vue declaree, une fausse alerte peut maintenant soutenir une acceptation automatique.
+3. **Dossiers construits a partir de vraies photos VehiDE** (`scripts/generate_vehide_claims.py`) : 4 scenarios (couvert avec vue, couvert sans vue, vue incompatible, photo sans dommage). Les labels sont derives du scenario. Les photos restent locales (non commitees).
+   - dev : 40 dossiers, photos de la partie tune du split train VehiDE, graine 11 ;
+   - test : 100 dossiers, photos de la validation officielle VehiDE, graine 2027.
+   **Jeu test scelle avant toute execution du pipeline dessus** : 203 fichiers, empreinte SHA-256 `58edc00b4ef692381d5ceaec62a2feda89ec5e494fb7c6b5b1d7bb03038269d6` (dev : `f667ce45...`).
+
+Biais declares : la validation officielle VehiDE a deja ete vue une fois (au niveau des metriques agregees, avec le modele v1). Le nouveau modele est choisi sur tune uniquement ; un nouveau passage sur cette validation sera donc presente comme un **second passage**. La vue des photos VehiDE est attribuee par le generateur, puisque VehiDE ne fournit pas le point de vue reel.

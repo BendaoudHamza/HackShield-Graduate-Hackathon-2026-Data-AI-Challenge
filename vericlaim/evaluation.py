@@ -155,7 +155,11 @@ def official_cases() -> list[dict]:
 
 
 def evaluate(split: str, out_dir: Path | None = None) -> dict:
-    sdir = ROOT / "data" / "eval" / split
+    # dossiers construits a partir de vraies photos VehiDE (generes localement, non commites)
+    if split.startswith("vehide-"):
+        sdir = ROOT / "data" / "vehide-claims" / split.removeprefix("vehide-")
+    else:
+        sdir = ROOT / "data" / "eval" / split
     labels = json.loads((sdir / "labels.json").read_text("utf-8"))
     pipe = Pipeline(sdir / "policies.json", DEFAULT_CONTRACT)
     clause_ids = pipe.retriever.ids()

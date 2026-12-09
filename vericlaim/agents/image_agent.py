@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from ..models import Attachment, ErrorState, Evidence, PipelineIssue
-from ..text_utils import extract_zones, has_keyword, normalize, slug
+from ..text_utils import extract_zones, has_keyword, normalize, slug, view_zones
 from ..vision import get_damage_model
 
 # Lexique general du domaine (FR/EN), organise par familles. Recherche en mot entier
@@ -37,6 +37,8 @@ MINOR = ["leger", "legere", "minor", "rayure", "scratch", "eraflure", "superfici
          "petit*"]
 
 MIN_SIDE_PX = 224
+# Une zone issue de la vue DECLAREE n'est pas verifiee visuellement : confiance plafonnee.
+DECLARED_VIEW_MAX_CONF = 0.75
 
 
 def _svg_texts(path: Path) -> tuple[str, str]:
@@ -52,7 +54,7 @@ def _svg_texts(path: Path) -> tuple[str, str]:
     return title, " | ".join(texts)
 
 
-def _analyse_svg(path: Path, eid: str) -> Evidence:
+def _analyse_svg(path: Path, eid: str, view: str | None = None) -> Evidence:
     title, content = _svg_texts(path)
     t = normalize(content)
     if has_keyword(t, NO_DAMAGE):
@@ -64,6 +66,9 @@ def _analyse_svg(path: Path, eid: str) -> Evidence:
         severity, damaged = "unknown", None
 
     zones = sorted(extract_zones(content))
+    zones_source = "image"
+    if not zones and view_zones(view):
+        zones, zones_source = sorted(view_zones(view)), "declared_view"
     if damaged:
         claim = f"L'image {path.name} montre un dommage ({severity}) zone(s) {zones or '?'} : {title}."
     elif damaged is False:
@@ -74,7 +79,8 @@ def _analyse_svg(path: Path, eid: str) -> Evidence:
         evidence_id=eid, source_type="image", source_ref=f"{path.name}#svg-metadata",
         claim=claim, confidence=0.85 if damaged is not None else 0.3,
         attributes={"kind": "image_damage", "damaged": damaged, "severity": severity, "zones": zones,
-                    "method": "svg-metadata", "synthetic": "synthetique" in t},
+                    "method": "svg-metadata", "synthetic": "synthetique" in t, "zones_source": zones_source,
+                    "declared_view": view},
     )
 
 
@@ -100,7 +106,7 @@ def _quality_check(path: Path) -> tuple[bool, str, dict]:
     return True, "ok", metrics
 
 
-def _analyse_photo(path: Path, eid: str) -> tuple[Evidence | None, PipelineIssue | None]:
+def _analyse_photo(path: Path, eid: str, view: str | None = None) -> tuple[Evidence | None, PipelineIssue | None]:
     ok, reason, metrics = _quality_check(path)
     if not ok:
         return None, PipelineIssue(state=ErrorState.LOW_QUALITY, step="image_agent",
@@ -116,14 +122,25 @@ def _analyse_photo(path: Path, eid: str) -> tuple[Evidence | None, PipelineIssue
         ), None
     pred = model.predict(str(path))
     state = "montre un dommage" if pred.damaged else "ne montre pas de dommage notable"
-    side = "" if pred.zones else " ; cote du vehicule non determinable sur la photo"
+    zones, zones_source, conf = list(pred.zones), "image", pred.confidence
+    declared = sorted(view_zones(view))
+    if pred.zones:
+        side = ""
+    elif declared:
+        # prise de vue guidee : le cote vient de la declaration de l'assure, pas de l'image
+        zones, zones_source = declared, "declared_view"
+        conf = min(conf, DECLARED_VIEW_MAX_CONF)
+        side = f" ; vue declaree par l'assure : {view} -> zone(s) {declared}, non verifiee visuellement"
+    else:
+        side = " ; cote du vehicule non determinable sur la photo (aucune vue declaree)"
     return Evidence(
         evidence_id=eid, source_type="image", source_ref=f"{path.name}#{pred.model_name}",
         claim=f"L'image {path.name} {state} (modele VehiDE : {pred.severity}, "
               f"{', '.join(pred.labels) or 'aucune classe'}{side}).",
-        confidence=round(pred.confidence, 3),
+        confidence=round(conf, 3),
         attributes={"kind": "image_damage", "damaged": pred.damaged, "severity": pred.severity,
-                    "zones": pred.zones, "labels": pred.labels, "method": pred.model_name, "quality": metrics},
+                    "zones": zones, "zones_source": zones_source, "declared_view": view,
+                    "labels": pred.labels, "method": pred.model_name, "quality": metrics},
     ), None
 
 
@@ -137,9 +154,9 @@ def run(attachments: list[Attachment]) -> tuple[list[Evidence], list[PipelineIss
         eid = f"ev-image-{slug(path.stem)}"
         try:
             if path.suffix.lower() == ".svg":
-                evidences.append(_analyse_svg(path, eid))
+                evidences.append(_analyse_svg(path, eid, att.view))
             else:
-                ev, issue = _analyse_photo(path, eid)
+                ev, issue = _analyse_photo(path, eid, att.view)
                 if ev:
                     evidences.append(ev)
                 if issue:

@@ -85,6 +85,19 @@ def extract_zones(text: str) -> set[str]:
     return zones
 
 
+def view_zones(view: str | None) -> set[str]:
+    """Zones couvertes par une vue de photo declaree ("front_left", "arriere droite", "left"...).
+
+    Contrairement a extract_zones (qui decrit une piece), une vue de trois-quarts montre
+    reellement deux faces : "front_left" -> {front, left}.
+    """
+    if not view:
+        return set()
+    t = normalize(re.sub(r"[_\-/]+", " ", view))
+    return {z for z, words in _SIDE_WORDS.items()
+            if any(re.search(rf"\b{re.escape(w)}\b", t) for w in words if " " not in w and "-" not in w)}
+
+
 def zones_compatible(a: set[str], b: set[str]) -> bool:
     """Vrai si deux ensembles de zones peuvent decrire le meme dommage."""
     if not a or not b:

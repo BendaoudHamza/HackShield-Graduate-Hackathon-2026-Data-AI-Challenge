@@ -117,6 +117,7 @@ def normalize_claim(
     for item in raw.get("attachments", []) or []:
         rel = item.get("path") if isinstance(item, dict) else item
         declared = item.get("type") if isinstance(item, dict) else None
+        view = (item.get("view") or item.get("vue")) if isinstance(item, dict) else None
         if not rel:
             continue
         p = (base_dir / rel).resolve()
@@ -132,7 +133,8 @@ def normalize_claim(
             issues.append(PipelineIssue(state=ErrorState.INVALID_INPUT, step="intake",
                                         message=f"Fichier trop volumineux : {rel}", source_ref=rel))
             exists = False
-        attachments.append(Attachment(kind=kind, path=str(p), declared_type=declared, exists=exists))
+        attachments.append(Attachment(kind=kind, path=str(p), declared_type=declared, exists=exists,
+                                      view=str(view) if view else None))
 
     if not attachments:
         issues.append(PipelineIssue(state=ErrorState.INVALID_INPUT, step="intake",

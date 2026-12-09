@@ -20,3 +20,5 @@ models/*.pth
 .venv/
 venv/
 *.egg-info/
+# dossiers construits avec de vraies photos VehiDE (generes localement par scripts/generate_vehide_claims.py)
+data/vehide-claims/

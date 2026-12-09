@@ -162,11 +162,12 @@ def materialize(raw: dict, base: Path, tmp: Path, drop_estimate: bool, corrupt_p
         if src.is_file():
             shutil.copy(src, dst)
         if corrupt_photo and kind in (".svg", ".png", ".jpg", ".jpeg") and not any(
-                Path(x).suffix == ".jpg" and "corrompue" in x for x in atts):
+                "corrompue" in (x["path"] if isinstance(x, dict) else x) for x in atts):
             (tmp / "photo-corrompue.jpg").write_bytes(b"\xff\xd8 corrompu")
             atts.append("photo-corrompue.jpg")
             continue
-        atts.append(src.name)
+        # les metadonnees de la piece (type, vue declaree de la photo) sont conservees
+        atts.append({**a, "path": src.name} if isinstance(a, dict) else src.name)
     raw["attachments"] = atts
     if shift_days and raw.get("incident", {}).get("date"):
         d = date.fromisoformat(raw["incident"]["date"]) + timedelta(days=shift_days)
@@ -379,6 +380,8 @@ def render(res: ClaimResult, workdir: Path, raw: dict, expected: dict | None, pe
     # ---- pieces
     with tabs[3]:
         files = sorted(p for p in workdir.iterdir() if p.name != "claim.json")
+        views = {Path(a["path"]).name: a.get("view") for a in raw.get("attachments", [])
+                 if isinstance(a, dict) and a.get("view")}
         if not files:
             st.info("Aucune piece jointe.")
         cols = st.columns(max(1, min(3, len(files))))
@@ -386,6 +389,8 @@ def render(res: ClaimResult, workdir: Path, raw: dict, expected: dict | None, pe
             with cols[i % len(cols)]:
                 with st.container(border=True):
                     st.markdown(f"**{f.name}**")
+                    if f.name in views:
+                        st.caption(f"📐 Vue declaree par l'assure : {views[f.name]}")
                     if f.suffix.lower() in (".svg", ".png", ".jpg", ".jpeg"):
                         show_image(f)
                     elif f.suffix.lower() == ".txt":

@@ -130,6 +130,43 @@ def training_crops(img: Image.Image, scale: float, regions: list[dict], rng: ran
     return pos, labels, neg
 
 
+# --------------------------------------------------------------------------- agregation photo
+
+def _overlap_parents() -> dict[int, list[int]]:
+    """Pour chaque case 3x3 (index 5..13), les quarts 2x2 (index 1..4) qui la recouvrent."""
+    par = {}
+    for j in range(3):
+        for i in range(3):
+            qs = []
+            for qj in range(2):
+                for qi in range(2):
+                    ox = min((i + 1) / 3, (qi + 1) / 2) - max(i / 3, qi / 2)
+                    oy = min((j + 1) / 3, (qj + 1) / 2) - max(j / 3, qj / 2)
+                    if ox > 0 and oy > 0:
+                        qs.append(1 + qj * 2 + qi)
+            par[5 + j * 3 + i] = qs
+    return par
+
+
+_PARENTS = _overlap_parents()
+
+
+def agg_overlap(S: np.ndarray) -> np.ndarray:
+    """Score photo = meilleur accord entre deux zones qui se recoupent (min des deux scores)."""
+    S = np.atleast_2d(S)
+    best = np.minimum(S[:, 1:5].max(axis=1), S[:, 0])
+    for c, qs in _PARENTS.items():
+        best = np.maximum(best, np.minimum(S[:, c], S[:, qs].max(axis=1)))
+    return best
+
+
+AGGREGATIONS = {
+    "max": lambda S: np.atleast_2d(S).max(axis=1),                       # v1 : une seule zone suffit
+    "second": lambda S: np.sort(np.atleast_2d(S), axis=1)[:, -2],        # au moins deux zones
+    "overlap": agg_overlap,                                               # deux zones qui se recoupent
+}
+
+
 # --------------------------------------------------------------------------- tetes lineaires
 
 def softmax(z: np.ndarray) -> np.ndarray:
@@ -180,6 +217,7 @@ class VehideDamageModel:
         self.dtype = LinearHead(z["t_mean"], z["t_scale"], z["t_coef"], z["t_int"])
         self.meta = json.loads(path.with_suffix(".json").read_text("utf-8"))
         self.threshold = float(self.meta["image_threshold"])
+        self.aggregation = self.meta.get("aggregation", "max")  # v1 : "max"
         self.backbone = backbone or Backbone()
 
     def analyse(self, img: Image.Image) -> dict:
@@ -188,13 +226,14 @@ class VehideDamageModel:
         p_dmg = self.damage.proba_binary(feats)
         p_type = self.dtype.proba_multi(feats)
         hit = p_dmg >= self.threshold
-        score = float(p_dmg.max())
+        score = float(AGGREGATIONS[self.aggregation](p_dmg)[0])
+        damaged = score >= self.threshold
         labels: list[str] = []
-        if hit.any():
+        if damaged and hit.any():
             agg = (p_type[hit] * p_dmg[hit, None]).sum(axis=0)
             agg /= agg.sum()
             labels = [CLASS_EN[CLASSES_VI[i]] for i in np.argsort(agg)[::-1] if agg[i] >= 0.2][:3]
-        return {"score": score, "damaged": bool(hit.any()), "labels": labels,
+        return {"score": score, "damaged": bool(damaged), "labels": labels,
                 "fraction": float(hit[1:].mean()), "p_type_full": p_type[0]}
 
     def predict(self, image_path: str) -> DamagePrediction:

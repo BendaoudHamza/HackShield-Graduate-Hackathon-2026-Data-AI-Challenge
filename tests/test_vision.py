@@ -52,6 +52,39 @@ def test_photo_without_damage_is_not_accepted(pipeline, make_claim, tmp_path, fa
     assert d.route == "human_review" and d.decision == "undetermined"
 
 
+def test_declared_view_consistent_enables_zone_check(pipeline, make_claim, tmp_path, fake_model):
+    """Prise de vue guidee : la vue declaree rend le controle de zone executable."""
+    _photo(tmp_path / "photo.jpg")
+    fake_model(FakeModel(damaged=True))
+    res = pipeline.run_file(make_claim(attachments=[{"path": "photo.jpg", "view": "front_left"},
+                                                    "repair-estimate.txt"]))   # devis : aile avant gauche
+    img = next(e for e in res.evidence_store.evidences if e.attributes.get("kind") == "image_damage")
+    assert img.attributes["zones_source"] == "declared_view"
+    assert set(img.attributes["zones"]) == {"front", "left"}
+    assert img.confidence <= 0.75                       # zone non verifiee visuellement : confiance plafonnee
+    assert "non verifiee visuellement" in img.claim
+    assert res.evidence_store.consistency.checks["zone_image_estimate"] == "passed"
+    assert res.decision.decision == "covered" and res.decision.route == "automatic"
+
+
+def test_declared_view_contradicting_estimate_goes_to_fraud_review(pipeline, make_claim, tmp_path, fake_model):
+    _photo(tmp_path / "photo.jpg")
+    fake_model(FakeModel(damaged=True))
+    res = pipeline.run_file(make_claim(attachments=[{"path": "photo.jpg", "view": "rear_right"},
+                                                    "repair-estimate.txt"]))
+    assert res.evidence_store.consistency.checks["zone_image_estimate"] == "failed"
+    assert res.decision.route == "fraud_review"
+    assert "Aucune conclusion de fraude" in res.decision.explanation   # verification, pas accusation
+
+
+def test_declared_view_never_rescues_a_photo_without_damage(pipeline, make_claim, tmp_path, fake_model):
+    _photo(tmp_path / "photo.jpg")
+    fake_model(FakeModel(damaged=False))
+    d = pipeline.run_file(make_claim(attachments=[{"path": "photo.jpg", "view": "front_left"},
+                                                  "repair-estimate.txt"])).decision
+    assert d.route != "automatic"
+
+
 def test_real_vehide_model_if_available():
     pytest.importorskip("torchvision")
     model_path = ROOT / "models" / "vehide_head"
