@@ -1,0 +1,201 @@
+{
+  "process": {
+    "claim_id": "CLM-SYN-001",
+    "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+    "status": "queued",
+    "events_url": "/api/v1/claims/CLM-SYN-001/events"
+  },
+  "events": [
+    {
+      "at": "2026-12-09T03:35:57.360282+00:00",
+      "id": 1,
+      "stage": "queued",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "queued",
+      "claim_id": "CLM-SYN-001",
+      "progress": 0,
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-09T03:35:58.037257+00:00",
+      "id": 2,
+      "stage": "attachment_validation",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "running",
+      "claim_id": "CLM-SYN-001",
+      "progress": 5,
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-09T03:35:58.043627+00:00",
+      "id": 3,
+      "count": 3,
+      "stage": "classified",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "running",
+      "claim_id": "CLM-SYN-001",
+      "progress": 10,
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-09T03:35:58.598118+00:00",
+      "id": 4,
+      "agent": {
+        "errors": [],
+        "status": "success",
+        "asset_id": "3ceffed54b6c4b48a7c3669532d815dc",
+        "attempts": 1,
+        "filename": "claim.json",
+        "duration_ms": 551.57,
+        "source_type": "form"
+      },
+      "stage": "extraction",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "running",
+      "claim_id": "CLM-SYN-001",
+      "progress": 21,
+      "duration_ms": 551.57
+    },
+    {
+      "at": "2026-12-09T03:35:58.601581+00:00",
+      "id": 5,
+      "agent": {
+        "errors": [],
+        "status": "success",
+        "asset_id": "62492ee30a06471b89deab31830b4a21",
+        "attempts": 1,
+        "filename": "repair-estimate.txt",
+        "duration_ms": 552.78,
+        "source_type": "pdf"
+      },
+      "stage": "extraction",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "running",
+      "claim_id": "CLM-SYN-001",
+      "progress": 33,
+      "duration_ms": 552.78
+    },
+    {
+      "at": "2026-12-09T03:35:58.678899+00:00",
+      "id": 6,
+      "agent": {
+        "errors": [],
+        "status": "success",
+        "asset_id": "7fd4662b51ed4a0b848f2c7f43e120de",
+        "attempts": 1,
+        "filename": "damage-left-side.svg",
+        "duration_ms": 629.14,
+        "source_type": "image"
+      },
+      "stage": "extraction",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "running",
+      "claim_id": "CLM-SYN-001",
+      "progress": 45,
+      "duration_ms": 629.14
+    },
+    {
+      "at": "2026-12-09T03:35:58.686625+00:00",
+      "id": 7,
+      "stage": "evidence_validated",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "running",
+      "claim_id": "CLM-SYN-001",
+      "progress": 48,
+      "duration_ms": 649.38
+    },
+    {
+      "at": "2026-12-09T03:35:58.703116+00:00",
+      "id": 8,
+      "mode": "keyword",
+      "stage": "policy_assessed",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "running",
+      "claim_id": "CLM-SYN-001",
+      "progress": 63,
+      "duration_ms": 14.96,
+      "embedding_calls": 0
+    },
+    {
+      "at": "2026-12-09T03:35:58.726055+00:00",
+      "id": 9,
+      "stage": "risk_assessed",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "running",
+      "claim_id": "CLM-SYN-001",
+      "progress": 78,
+      "duration_ms": 21.09,
+      "embedding_calls": 0,
+      "generation_calls": 0
+    },
+    {
+      "at": "2026-12-09T03:35:58.731522+00:00",
+      "id": 10,
+      "stage": "support_audited",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "running",
+      "claim_id": "CLM-SYN-001",
+      "progress": 87,
+      "duration_ms": 3.91
+    },
+    {
+      "at": "2026-12-09T03:35:58.734193+00:00",
+      "id": 11,
+      "stage": "arbitrated",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "running",
+      "claim_id": "CLM-SYN-001",
+      "progress": 95,
+      "duration_ms": 1.16
+    },
+    {
+      "at": "2026-12-09T03:35:58.736019+00:00",
+      "id": 12,
+      "stage": "completed",
+      "job_id": "b09414d795c4432faf71d1aa31a89dc0",
+      "status": "completed",
+      "claim_id": "CLM-SYN-001",
+      "progress": 100,
+      "duration_ms": 698.78
+    }
+  ],
+  "decision": {
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.0,
+    "fraud_signals": [],
+    "confidence": 1.0,
+    "evidence_completeness": 1.0,
+    "needs_human_review": false,
+    "financials": {
+      "repair_amount_eur": 1850.0,
+      "deductible_eur": 300.0,
+      "eligible_amount_eur": 1550.0
+    },
+    "citations": [
+      "ev-processing-intake",
+      "ev-policy-schedule-f8d5090e83a1a7328156",
+      "ev-form-3ceffed54b6c4b48a7c3669532d815dc-policy-id",
+      "ev-form-3ceffed54b6c4b48a7c3669532d815dc-incident-date",
+      "ev-form-3ceffed54b6c4b48a7c3669532d815dc-incident-type",
+      "ev-form-3ceffed54b6c4b48a7c3669532d815dc-incident-description",
+      "ev-contract-432d3031",
+      "ev-image-7fd4662b51ed4a0b848f2c7f43e120de-image-quality",
+      "ev-image-7fd4662b51ed4a0b848f2c7f43e120de-image-hash",
+      "ev-pdf-62492ee30a06471b89deab31830b4a21-repair-amount-eur",
+      "ev-form-3ceffed54b6c4b48a7c3669532d815dc-estimated-amount-eur",
+      "ev-contract-432d3033",
+      "ev-contract-432d3035"
+    ],
+    "applicable_clauses": [
+      "C-01",
+      "C-03",
+      "C-05"
+    ],
+    "explanation": "Collision meets the reviewed terms and supporting evidence requirements.",
+    "missing_documents": [],
+    "recommended_actions": [],
+    "counterfactuals": []
+  }
+}

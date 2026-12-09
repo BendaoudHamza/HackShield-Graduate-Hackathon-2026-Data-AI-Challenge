@@ -84,3 +84,9 @@ This log records each step: what changed, why, the files, the test results and t
 1. Wiring: the orchestrator must construct `FormAgent`, `DocumentAgent` and `VisionAgent` with a loader based on `load_attachment`. `backend/Dockerfile` copies only `claimshield/`, so it also needs `COPY extractors ./extractors`.
 2. Persistent `FingerprintIndex` backed by the `image_fingerprints` table.
 3. `GET /api/v1/claims` for the frontend claim list.
+
+## Phase 4 backend handoff
+
+Developer A wired the three available extraction adapters into the worker, packaged them in Docker, implemented the PostgreSQL fingerprint index, and added the live claim list and detail routes. The teammate can replace the empty live branch of `listClaims()` with the server-side claim-list fetch. The phase guide records the implementation sequence, decisions, four-claim measurements and integration steps.
+
+[Phase 4 guide and work log](PHASE4.md)

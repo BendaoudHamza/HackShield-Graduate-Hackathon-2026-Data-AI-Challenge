@@ -1,0 +1,70 @@
+{
+  "claims": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "decision": "covered",
+      "route": "automatic",
+      "eligible_eur": 1550.0,
+      "latency_ms": 1547.8,
+      "citations": 13,
+      "valid": 13,
+      "clauses": [
+        "C-01",
+        "C-03",
+        "C-05"
+      ]
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "decision": "undetermined",
+      "route": "human_review",
+      "eligible_eur": null,
+      "latency_ms": 783.8,
+      "citations": 8,
+      "valid": 8,
+      "clauses": [
+        "C-01",
+        "C-03"
+      ]
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "eligible_eur": null,
+      "latency_ms": 1024.8,
+      "citations": 13,
+      "valid": 13,
+      "clauses": [
+        "C-01",
+        "C-04"
+      ]
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "decision": "not_covered",
+      "route": "automatic",
+      "eligible_eur": null,
+      "latency_ms": 768.5,
+      "citations": 8,
+      "valid": 8,
+      "clauses": [
+        "C-02"
+      ]
+    }
+  ],
+  "correct": 4,
+  "total": 4,
+  "decision_and_route_accuracy": 1.0,
+  "review_rate": 0.5,
+  "citation_validity": 1.0,
+  "required_clauses_present": true,
+  "mean_latency_ms": 1031.2,
+  "p95_latency_ms": 1547.8,
+  "agent_status_counts": {
+    "form/success": 4,
+    "pdf/success": 3,
+    "image/success": 3
+  },
+  "agent_failure_rate": 0.0
+}
