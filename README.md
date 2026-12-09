@@ -14,8 +14,8 @@ Le sujet et les consignes d'origine du kit sont dans [README_KIT.md](README_KIT.
 
 | Membre | E-mail |
 |---|---|
-| Nawal El-aaraj | _à compléter_ |
-| Khaoula Baadi | _à compléter_ |
+| Nawal El-aaraj | nawal.elaaraj-etu@etu.univh2c.ma |
+| Khaoula Baadi | khaoula.baadi-etu@etu.univh2c.ma |
 
 ## Installation
 
