@@ -82,3 +82,76 @@ def test_late_declaration_is_not_blocking(pipeline, make_claim):
     d = pipeline.run_file(make_claim({"declared_at": "2027-01-20T10:00:00Z"})).decision
     assert d.decision == "covered" and d.route == "automatic"
     assert any("late_declaration" in s for s in d.fraud_signals)
+
+
+# --- extraction structurelle (phase 4)
+from vericlaim.agents.document_agent import find_amount, find_date, find_zone, parse_amount  # noqa: E402
+
+
+@pytest.mark.parametrize("raw,value", [
+    ("1850", 1850), ("1850.00", 1850), ("1 850,00", 1850), ("1.850,00", 1850), ("1,850.00", 1850),
+    ("12 345,6", 12345.6), ("999,5", 999.5), ("2.300", 2300),
+])
+def test_parse_amount_formats(raw, value):
+    assert parse_amount(raw) == value
+
+
+def test_amount_prefers_ttc_over_ht_and_vat():
+    txt = "Main d'oeuvre 400 EUR\nTotal HT : 1 000,00 EUR\nTVA 20 % : 200,00 EUR\nTotal TTC : 1 200,00 EUR"
+    assert find_amount(txt)[0] == 1200
+
+
+def test_amount_currency_before_number():
+    assert find_amount("Somme a regler EUR 730.50")[0] == 730.5
+
+
+def test_amount_fallback_largest_with_low_confidence():
+    value, _, conf = find_amount("Peinture 300 EUR\nCarrosserie 900 EUR")
+    assert value == 900 and conf < 0.7
+
+
+def test_amount_ignores_deposit_only():
+    assert find_amount("Acompte verse : 200 EUR") is None
+
+
+@pytest.mark.parametrize("line,iso", [
+    ("Date : 03/02/2026", "2026-02-03"), ("emis le 1er mars 2026", "2026-03-01"),
+    ("Issued March 4, 2026", "2026-03-04"), ("le 5 sept. 2026", "2026-09-05"), ("2026-07-09", "2026-07-09"),
+])
+def test_date_formats(line, iso):
+    assert find_date(line)[0].isoformat() == iso
+
+
+def test_date_prefers_labelled_line():
+    txt = "Garantie valable jusqu'au 01/01/2028\nDate du document : 10/10/2026"
+    assert find_date(txt)[0].isoformat() == "2026-10-10"
+
+
+def test_zone_fallback_without_label():
+    txt = "DEVIS\nReparation portiere arriere droite\nTotal 500 EUR"
+    _, zones, _, conf = find_zone(txt)
+    assert zones == ["right"] and conf < 0.9  # portiere arriere droite = cote droit
+
+
+def test_image_negation_wins():
+    from vericlaim.agents.image_agent import NO_DAMAGE  # noqa: F401
+    from vericlaim.text_utils import normalize
+
+    t = normalize("Aucun choc visible sur le pare-chocs")
+    assert any(k in t for k in NO_DAMAGE)
+
+
+@pytest.mark.parametrize("text,zones", [
+    ("left rear door", {"left"}),                 # regression CLM-TEST-049
+    ("portiere arriere droite", {"right"}),
+    ("portiere avant gauche", {"left"}),
+    ("pare-chocs arriere gauche", {"left", "rear"}),  # piece de face arriere, cote gauche
+    ("phare avant droit", {"right", "front"}),
+    ("rear bumper", {"rear"}),
+])
+def test_zone_rule_is_symmetric(text, zones):
+    assert extract_zones(text) == zones
+
+
+def test_left_rear_door_vs_rear_bumper_is_a_mismatch():
+    assert not zones_compatible(extract_zones("left rear door"), extract_zones("rear bumper"))

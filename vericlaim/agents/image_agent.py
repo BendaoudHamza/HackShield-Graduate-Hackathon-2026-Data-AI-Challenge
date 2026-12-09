@@ -15,11 +15,25 @@ from ..models import Attachment, ErrorState, Evidence, PipelineIssue
 from ..text_utils import extract_zones, normalize, slug
 from ..vision import get_damage_model
 
-NO_DAMAGE = ["aucun dommage", "sans dommage", "intact", "no damage", "undamaged", "no visible damage",
-             "bon etat"]
-DAMAGE = ["dommage", "damage", "enfonc"]
-SEVERE = ["severe", "major", "majeur", "important", "grave"]
-MINOR = ["leger", "minor", "rayure", "scratch"]
+# Lexique general du domaine (FR/EN), organise par familles. Les negations sont
+# testees EN PREMIER : "no damage", "sans defaut", "rien a signaler" l'emportent.
+NO_DAMAGE = [
+    "aucun dommage", "sans dommage", "pas de dommage", "aucune trace", "aucun choc", "sans defaut",
+    "rien a signaler", "etat normal", "bon etat", "intact", "comme neuf",
+    "no damage", "not damaged", "undamaged", "no visible damage", "no marks", "no dent", "no scratch",
+    "good condition", "perfect condition", "pristine", "looks fine", "like new",
+]
+DAMAGE = [
+    # FR
+    "dommage", "endommag", "enfonc", "bosse", "bossel", "rayure", "raye", "eraflure", "fissur", "felure",
+    "cass", "brise", "deform", "froiss", "choc", "impact", "abim", "arrach", "dechir", "defonc", "ecrase",
+    # EN
+    "damage", "dent", "scratch", "scrape", "crack", "broken", "shatter", "crumpl", "crush", "smash",
+    "deform", "bent", "torn", "impact", "collision mark",
+]
+SEVERE = ["severe", "major", "majeur", "important", "grave", "detruit", "destroyed", "crush", "ecrase",
+          "considerable", "total"]
+MINOR = ["leger", "minor", "rayure", "scratch", "eraflure", "superficiel", "superficial", "small", "petit"]
 
 MIN_SIDE_PX = 224
 

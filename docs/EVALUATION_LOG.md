@@ -77,3 +77,26 @@ Resultats publies tels quels. Ecart dev -> test : 93.8 % -> 53.1 %. Il s'expliqu
 - Tests du module d'evaluation ajoutes (`tests/test_evaluation.py`) : Wilson, cas officiels, couverture des 17 scenarios, **vocabulaires dev/test disjoints**, stabilite de l'empreinte.
 
 Lecture avec les intervalles (test) : exactitude conjointe 0.531 [0.43 ; 0.63], precision des decisions automatiques 0.905 [0.71 ; 0.97] (Wilson), rappel de fraude 0.48 [0.30 ; 0.67] (Wilson), precision de fraude 1.0 [0.76 ; 1.0] (Wilson).
+
+## Phase 4 - ameliorations (mesurees sur dev ; test v1 = diagnostic "deja vu")
+
+Ordre chronologique, verifiable dans l'historique Git :
+
+1. `1eaf485` **Correction de securite** : chaque controle croise (chronologie devis, montant, zone devis/image) indique `passed / failed / not_executed / not_applicable`. Un controle essentiel non execute interdit l'acceptation automatique. Effet sur dev : aucun (93.8 %).
+2. `c36eac3` **Split test-v2 scelle** (graine 4242, 96 dossiers, vocabulaire entierement nouveau et disjoint de dev et de test, verifie par un test), commite **avant** toute modification de l'extraction.
+3. **Extraction structurelle** (`agents/document_agent.py`) : detection de toutes les sommes avec devise, puis classement par sens de ligne (TTC/a payer/du > total > autre ; HT, TVA, acompte exclus ; repli sur la plus grande somme avec confiance 0.6) ; dates numeriques et mois en toutes lettres FR/EN avec priorite a la ligne d'emission ; zone par ligne libellee ou repli sur tout le document (confiance 0.7).
+4. **Lexiques generaux** (images, types d'incident, gravite) organises par familles FR/EN, negations testees en premier.
+5. **Bug de logique des zones** (revele par le diagnostic sur test v1, CLM-TEST-049) : "avant" etait neutralise quand un cote etait precise, mais pas "arriere". "left rear door" donnait {left, rear}, compatible a tort avec un pare-chocs arriere, et une fraude etait acceptee automatiquement. La regle est desormais symetrique.
+
+Mesures avant le passage test-v2 :
+- dev : 93.8 % (inchange), extraction 100 % sur tous les champs SVG/texte/PDF, 0 decision automatique dangereuse ;
+- test v1 (**deja vu, diagnostic uniquement**, pas une mesure de generalisation) : 53.1 % -> 91.7 %, revue humaine 78.1 % -> 52.1 %, decisions automatiques dangereuses 2 -> 0, rappel de fraude 0.48 -> 0.88.
+
+Biais a declarer : l'auteur des regles a aussi ecrit le vocabulaire de test-v2 (avant d'ecrire les regles). Les regles sont structurelles et generales, mais ce biais n'est pas nul.
+
+Non modifie volontairement : le seuil et les poids de fraude ; les photos raster (aucun modele de vision).
+
+## Gel du code avant test-v2
+
+Empreinte SHA-256 du code gele : `68fdae8cdb76b511ae39dd4d0b747d6f2a305efc24e0a090d864222474f03902`
+Ce code est commite et pousse **avant** le passage unique sur test-v2.

@@ -44,6 +44,10 @@ _SIDE_WORDS = {
     "front": ["avant", "front", "capot", "hood", "pare-chocs avant"],
 }
 _LATERAL_WORDS = ["lateral", "laterale", "side", "cote", "portiere", "door"]
+# pieces propres a une face (et non a un cote)
+_FRONT_PARTS = ["pare-chocs", "bumper", "capot", "hood", "calandre", "grille", "phare", "headlight", "bouclier"]
+_REAR_PARTS = ["pare-chocs", "bumper", "coffre", "trunk", "boot", "hayon", "tailgate", "feux", "tail light",
+               "bouclier"]
 
 
 def extract_zones(text: str) -> set[str]:
@@ -61,13 +65,23 @@ def extract_zones(text: str) -> set[str]:
         zones.add("left")
     if has_right:
         zones.add("right")
+    has_front = any(re.search(rf"\b{w}\b", t) for w in _SIDE_WORDS["front"])
+    has_rear = any(re.search(rf"\b{w}\b", t) for w in _SIDE_WORDS["rear"])
     if not (has_left or has_right):
         if any(w in t for w in _LATERAL_WORDS):
             zones.add("side")
-        if any(re.search(rf"\b{w}\b", t) for w in _SIDE_WORDS["front"]):
+        if has_front:
             zones.add("front")
-    if any(re.search(rf"\b{w}\b", t) for w in _SIDE_WORDS["rear"]):
-        zones.add("rear")
+        if has_rear:
+            zones.add("rear")
+    else:
+        # cote precise : "avant"/"arriere" qualifient alors la piece laterale
+        # (portiere avant gauche, left rear door = cote gauche). Regle symetrique.
+        # Seule une piece propre a la face avant/arriere ajoute cette zone.
+        if has_front and any(w in t for w in _FRONT_PARTS):
+            zones.add("front")
+        if has_rear and any(w in t for w in _REAR_PARTS):
+            zones.add("rear")
     return zones
 
 
@@ -87,15 +101,20 @@ def zones_compatible(a: set[str], b: set[str]) -> bool:
 # --------------------------------------------------------------------------- type d'incident
 
 INCIDENT_KEYWORDS = {
-    "collision": ["collision", "choc", "impact", "accroch", "heurt", "crash", "manoeuvre", "accident",
-                  "percut", "embout"],
-    "mechanical_failure": ["panne", "moteur", "engine failure", "mechanical", "breakdown", "boite de vitesse"],
-    "theft": ["vol", "theft", "stolen", "vole"],
-    "glass": ["bris de glace", "pare-brise", "windshield", "glass"],
-    "fire": ["incendie", "fire", "en feu", "brule"],
+    "collision": ["collision", "collid", "choc", "impact", "accroch", "heurt", "crash", "manoeuvre", "accident",
+                  "percut", "embout", "tamponn", "carambol", "sortie de route", "rentre dans", "sideswip",
+                  "rear-end", "rear end", "shunt", "struck", "hit", "bump", "clipped", "scrape", "ran into",
+                  "backed into", "reversed into", "fender"],
+    "mechanical_failure": ["panne", "breakdown", "broke down", "failure", "engine fail", "mechanical",
+                           "boite de vitesse", "gearbox", "embrayage", "clutch", "turbo", "fuite d'huile",
+                           "oil leak", "ne demarre", "will not start", "won't start", "electrique", "electrical",
+                           "batterie", "battery", "alternat", "moteur a lache", "casse moteur"],
+    "theft": ["vol", "vole", "theft", "stolen"],
+    "glass": ["bris de glace", "pare-brise", "windshield", "windscreen"],
+    "fire": ["incendie", "fire", "en feu", "brule", "burnt"],
 }
 # mots courts recherches en mot entier ("feu" ne doit pas matcher "feux arriere")
-_WORD_BOUNDARY = {"fire", "vol", "vole"}
+_WORD_BOUNDARY = {"fire", "vol", "vole", "hit", "bump", "turbo"}
 
 
 def infer_incident_type(text: str) -> str | None:
@@ -109,7 +128,8 @@ def infer_incident_type(text: str) -> str | None:
 
 
 SEVERITY_WORDS = {
-    "severe": ["major", "majeur", "important", "grave", "severe", "total", "destroyed", "detruit"],
+    "severe": ["major", "majeur", "important", "grave", "severe", "total", "destroyed", "detruit", "crushed",
+               "ecrase", "considerable"],
     "minor": ["minor", "leger", "legere", "petit", "rayure", "scratch", "low speed", "faible vitesse"],
 }
 
