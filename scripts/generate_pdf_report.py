@@ -264,9 +264,12 @@ def build_report(output_pdf: Path | None = None) -> Path:
             "• <b>Nuance / Potential Error Boundary Observed:</b> On CLM-SYN-004 (declared mechanical engine failure on a "
             "third-party policy), the starter dataset attaches a sample collision invoice dated 10 days earlier. A naive "
             "date-rule would flag a false-positive fraud review; modeling statutory peril exclusion (C-02) prior to "
-            "collision invoice matching prevented this false positive. Conversely, fine-grained visual overlap in VehiDE "
-            "(e.g., distinguishing <i>rach</i> tear vs. <i>mop_lom</i> dent on heavily deformed bumpers) occasionally maps "
-            "to an adjacent collision damage subclass, though coverage eligibility remains unaffected.",
+            "collision invoice matching prevented this false positive. On real VehiDE photographs, "
+            "<i>qwen/qwen3.8-27b</i> matched <i>mop_lom</i> (CLM-VEH-001), <i>vo_kinh</i> (CLM-VEH-002), "
+            "and <i>rach</i> (CLM-VEH-005) exactly, while showing two instructive zero-shot vision errors: "
+            "a faint surface scratch (<i>tray_son</i> in CLM-VEH-004) was classified as <i>none</i> after "
+            "960px JPEG compression (safely routed to <i>human_review</i> under C-03), and a detached bumper "
+            "(<i>mat_bo_phan</i> in CLM-VEH-006) was mapped to adjacent severe class <i>rach</i>.",
             body,
         )
     )
