@@ -7,6 +7,8 @@ __pycache__/
 venv/
 .pytest_cache/
 .ruff_cache/
+.vericlaim_cache/
+*.egg-info/
 .next/
 node_modules/
 dist/
