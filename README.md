@@ -12,7 +12,7 @@ pip install uv
 uv venv --python 3.12 .venv
 uv pip install --python .venv -e ".[dev]"
 
-# the 4 kit cases -> results/cases/<claim_id>/{decision,evidence_store,trace}.json
+# the 4 kit cases -> results/cases/<claim_id>/{decision,evidence_store,trace}.json + letter_fr.md
 .venv/Scripts/vericlaim run --claims data/synthetic-dataset/claims.json \
     --policies data/synthetic-dataset/policies.json --out results/cases     # Linux/macOS: .venv/bin/vericlaim
 
@@ -23,6 +23,15 @@ uv pip install --python .venv -e ".[dev]"
 .venv/Scripts/vericlaim validate results/cases/CLM-SYN-001/decision.json results/cases/CLM-SYN-001/evidence_store.json
 
 .venv/Scripts/python -m pytest        # 4 kit cases, blind arbiter, citation validator, perturbations
+```
+
+Review UI (reads precomputed files only, so the demo needs no OCR or model at run time):
+
+```sh
+uv pip install --python .venv -e ".[ui,ocr,photos,fixtures]"
+.venv/Scripts/python ui/precompute.py            # kit cases + 11 demo scenarios -> results/cases, results/demo
+.venv/Scripts/python eval/fraud_sensitivity.py   # dashboard data -> results/eval/public4/
+.venv/Scripts/streamlit run ui/app.py            # page 1: claim review, page 2: evaluation dashboard
 ```
 
 | Case | Decision | Route | Fraud risk | Clauses cited | Eligible |

@@ -43,7 +43,7 @@ claim (2 kit layouts) -> ingest/adapters -> validate (types by content, sha256)
 | `tests/` | pytest: 4 kit cases, perturbations, citation validator, blind arbiter, schema | A |
 | `eval/vision/` | VehiDE -> YOLO conversion, Kaggle notebook, fine-tune vs zero-shot metrics | A |
 | `eval/fraud_sensitivity.py` | Weight +/-20 % and threshold sweep -> `results/eval/<split>/fraud_sensitivity.json` | A |
-| `ui/` | Streamlit review UI | A |
+| `ui/` | Streamlit review UI (`app.py`, `review.py`, `dashboard.py`) and `precompute.py` -> `results/demo/` | A |
 | `web/` | Next.js (App Router, TypeScript, Tailwind, shadcn/ui) claim submission UI calling the FastAPI server | A |
 | `data/fixtures/` | Text PDF, scanned PDF (200 / 45 DPI) and truncated PDF generated from the kit's quote (`build_fixtures.py`) | A |
 | `eval/generator/`, `eval/perturb.py` | Synthetic case + perturbation generator, labels | **B** |

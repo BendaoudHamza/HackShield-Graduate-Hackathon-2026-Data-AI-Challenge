@@ -1,0 +1,70 @@
+{
+  "claim_id": "SCN-SCANNED",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-policy-period",
+    "ev-form-incident-type",
+    "ev-policy-coverage",
+    "ev-contract-c-01",
+    "ev-quote-amount",
+    "ev-quote-zone",
+    "ev-image-damage-left-side",
+    "ev-policy-deductible",
+    "ev-contract-c-05",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.7,
+  "needs_human_review": false,
+  "explanation": "Covered collision claim. Eligible amount: repair quote 1850 EUR minus deductible 300 EUR = 1550 EUR. Note: image findings come from the text annotations embedded in the SVG illustration(s) (damage-left-side.svg), not from computer vision.",
+  "explanation_fr": "Sinistre couvert. Montant eligible : devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR. Remarque : les constats sur les images proviennent des annotations textuelles des illustrations SVG (damage-left-side.svg), et non d'une analyse par vision par ordinateur.",
+  "reasons": [
+    {
+      "rule_id": "R6_covered",
+      "statement": "Covered: 'collision' is within the policy coverage (collision_damage) and period.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-contract-c-01"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "rule_id": "R6_damage_supported",
+      "statement": "The damage is supported by two modalities: a related repair quote and a photo showing damage, with no material contradiction.",
+      "evidence_ids": [
+        "ev-quote-amount",
+        "ev-quote-zone",
+        "ev-image-damage-left-side"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "rule_id": "R6_amount",
+      "statement": "Eligible amount = quote 1850 EUR - deductible 300 EUR = 1550 EUR.",
+      "evidence_ids": [
+        "ev-quote-amount",
+        "ev-policy-deductible"
+      ],
+      "clause_ids": [
+        "C-05"
+      ]
+    }
+  ],
+  "error_states": [],
+  "status_messages": [],
+  "pipeline_version": "0.1.0",
+  "run_id": null
+}

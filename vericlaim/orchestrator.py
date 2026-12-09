@@ -26,6 +26,7 @@ from vericlaim.contract.index import ContractIndex
 from vericlaim.contract.reasoner import run_reasoner
 from vericlaim.fraud.aggregator import run_fraud
 from vericlaim.ingest.adapters import ClaimLoadError, LoadedClaim, load_claims, load_policies, now_iso
+from vericlaim.letter.template import render_letter
 from vericlaim.models import Decision, Evidence, EvidenceStore, Policy, Reason, StageResult
 from vericlaim.specialists.document import run_document
 from vericlaim.specialists.form import run_form
@@ -240,6 +241,26 @@ def _git_commit() -> str | None:
         return None
 
 
+def _portable(path) -> str | None:
+    """A path as recorded in run.json: relative to the repository when inside it (no local user paths)."""
+    if path is None:
+        return None
+    p = Path(path).resolve()
+    root = Path(__file__).resolve().parents[1]
+    return p.relative_to(root).as_posix() if p.is_relative_to(root) else p.name
+
+
+def write_result(res: ClaimResult, d: Path) -> None:
+    """decision.json, evidence_store.json, trace.json (docs/PLAN.md §4.2) and the draft letter, LF line endings."""
+    d.mkdir(parents=True, exist_ok=True)
+    files = {"decision.json": res.decision.model_dump_json(indent=2),
+             "evidence_store.json": res.store.model_dump_json(indent=2),
+             "trace.json": json.dumps(res.trace, indent=2),
+             "letter_fr.md": render_letter(res.decision, res.store)}
+    for name, text in files.items():
+        (d / name).write_text(text, encoding="utf-8", newline="\n")
+
+
 def run_batch(claims_path: str | Path, policies_path: str | Path | None, out_dir: str | Path | None = None,
               config: RunConfig | None = None, contract_path: str | Path | None = None) -> list[ClaimResult]:
     config = config or RunConfig()
@@ -268,14 +289,11 @@ def run_batch(claims_path: str | Path, policies_path: str | Path | None, out_dir
     if out_dir:
         out = Path(out_dir)
         for res in results:
-            d = out / res.store.claim_id
-            d.mkdir(parents=True, exist_ok=True)
-            (d / "decision.json").write_text(res.decision.model_dump_json(indent=2), encoding="utf-8")
-            (d / "evidence_store.json").write_text(res.store.model_dump_json(indent=2), encoding="utf-8")
-            (d / "trace.json").write_text(json.dumps(res.trace, indent=2), encoding="utf-8")
+            write_result(res, out / res.store.claim_id)
         (out / "run.json").write_text(json.dumps({
             "pipeline_version": PIPELINE_VERSION, "git_commit": _git_commit(), "started_at": now_iso(),
             "n_claims": len(results), "llm": config.llm, "detector": getattr(detector, "weights", None) and
             str(Path(detector.weights).name), "duplicate_signal": config.duplicate_signal,
-            "claims": str(claims_path), "policies": str(policies_path)}, indent=2), encoding="utf-8")
+            "claims": _portable(claims_path), "policies": _portable(policies_path)}, indent=2), encoding="utf-8",
+            newline="\n")
     return results

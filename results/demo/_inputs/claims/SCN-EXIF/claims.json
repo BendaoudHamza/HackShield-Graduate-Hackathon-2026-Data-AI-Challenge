@@ -1,0 +1,18 @@
+[
+  {
+    "claim_id": "SCN-EXIF",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "../../../../../data/sample-claim/damage-left-side.svg",
+      "../../../../../data/sample-claim/repair-estimate.txt",
+      "../../../../../results/demo/_inputs/exif/photo.jpg"
+    ],
+    "reported_by": "policyholder"
+  }
+]
