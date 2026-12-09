@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from vericlaim.arbiter import validate_citations
 from vericlaim.config import Settings, get_settings
 from vericlaim.orchestrator import process_claim
-from vericlaim.scenarios import run_scenarios
+from vericlaim.scenarios import run_prompt_injection_check, run_scenarios
 from vericlaim.schemas import EvidenceItem, EvidenceStore
 
 
@@ -54,6 +54,99 @@ def _estimate_cost_usd(mode: str, store_chars: int, output_chars: int) -> float:
         out_tokens / 1_000_000
     ) * GEMINI_OUTPUT_PRICE_PER_1M
     return round(cost, 6)
+
+
+def _run_edge_cases(settings: Settings) -> dict:
+    """Evaluate extended synthetic edge cases for error and false-positive analysis."""
+    edge_dir = ROOT / "data" / "edge-cases"
+    default_contract = ROOT / "data" / "synthetic-dataset" / "contracts" / "auto-policy-synthetic.md"
+    if not (edge_dir / "claims.json").exists():
+        return {"dataset_size": 0, "cases": [], "summary": {}, "examples": {}}
+
+    claims = json.loads((edge_dir / "claims.json").read_text(encoding="utf-8"))
+    policies = {p["policy_id"]: p for p in json.loads((edge_dir / "policies.json").read_text(encoding="utf-8"))}
+    expected = {e["claim_id"]: e for e in json.loads((edge_dir / "expected-results.json").read_text(encoding="utf-8"))}
+
+    rows = []
+    for claim in claims:
+        cid = claim["claim_id"]
+        exp = expected[cid]
+        contract_path = edge_dir / claim["contract"] if claim.get("contract") else default_contract
+        claim_payload = {k: v for k, v in claim.items() if k != "contract"}
+        decision, store = process_claim(
+            claim_data=claim_payload,
+            policy_data=policies[claim["policy_id"]],
+            base_dir=edge_dir,
+            contract_md_path=contract_path,
+            settings=settings,
+            source_name="edge-cases/claims.json",
+        )
+        dec_ok = decision.decision == exp["coverage_decision"]
+        rt_ok = decision.route == exp["route"]
+        rk_ok = decision.fraud_risk == exp["fraud_risk"]
+        cits_ok, _ = validate_citations(decision.citations, store)
+        req_ok = all(c in decision.citations for c in exp.get("required_citations", []))
+        false_flag = (
+            (decision.route == "fraud_review" and exp["route"] != "fraud_review")
+            or (decision.fraud_risk in {"medium", "high"} and exp["fraud_risk"] == "low")
+        )
+        rows.append({
+            "claim_id": cid,
+            "category": exp["category"],
+            "scenario": exp["scenario"],
+            "rationale": exp["rationale"],
+            "expected_decision": exp["coverage_decision"],
+            "actual_decision": decision.decision,
+            "decision_ok": dec_ok,
+            "expected_route": exp["route"],
+            "actual_route": decision.route,
+            "route_ok": rt_ok,
+            "expected_fraud_risk": exp["fraud_risk"],
+            "actual_fraud_risk": decision.fraud_risk,
+            "fraud_score": decision.fraud_score,
+            "fraud_signals": decision.fraud_signals,
+            "risk_ok": rk_ok,
+            "required_citations_ok": req_ok,
+            "all_citations_valid": cits_ok,
+            "false_positive_flag": false_flag,
+            "status": decision.status.value,
+            "latency_ms": decision.latency_ms,
+        })
+
+    n = len(rows)
+    correct = [r for r in rows if r["decision_ok"] and r["route_ok"]]
+    errors = [r for r in rows if not (r["decision_ok"] and r["route_ok"])]
+    false_flags = [r for r in rows if r["false_positive_flag"]]
+    negatives = [r for r in rows if r["expected_decision"] != "covered"]
+    false_approvals = [r for r in negatives if r["actual_decision"] == "covered"]
+
+    def brief(r: dict) -> dict:
+        return {
+            "claim_id": r["claim_id"],
+            "category": r["category"],
+            "scenario": r["scenario"],
+            "expected": f"{r['expected_decision']} / {r['expected_route']} ({r['expected_fraud_risk']})",
+            "actual": f"{r['actual_decision']} / {r['actual_route']} ({r['actual_fraud_risk']}, score={r['fraud_score']})",
+            "rationale": r["rationale"],
+        }
+
+    return {
+        "dataset_size": n,
+        "summary": {
+            "decision_accuracy": round(sum(r["decision_ok"] for r in rows) / n, 4) if n else 0.0,
+            "routing_accuracy": round(sum(r["route_ok"] for r in rows) / n, 4) if n else 0.0,
+            "citation_validity_rate": round(sum(r["all_citations_valid"] for r in rows) / n, 4) if n else 0.0,
+            "false_approvals": len(false_approvals),
+            "false_positive_flags": len(false_flags),
+            "errors_count": len(errors),
+        },
+        "examples": {
+            "correct": [brief(r) for r in correct],
+            "errors": [brief(r) for r in errors],
+            "false_positives": [brief(r) for r in false_flags],
+        },
+        "cases": rows,
+    }
 
 
 def run_evaluation(offline: bool = False) -> dict:
@@ -156,6 +249,7 @@ def run_evaluation(offline: bool = False) -> dict:
             }
         )
 
+    offline_settings = Settings(gemini_api_key="", gemini_model="gemini-2.5-flash", project_root=ROOT, offline=True)
     # Perturbation / robustness checks
     broken_claim = dict(claims[0])
     broken_claim["claim_id"] = "CLM-PERTURB-MISSING"
@@ -165,7 +259,7 @@ def run_evaluation(offline: bool = False) -> dict:
         policy_data=policies[broken_claim["policy_id"]],
         base_dir=syn_dir,
         contract_md_path=contract_path,
-        settings=Settings(gemini_api_key="", gemini_model="gemini-2.5-flash", project_root=ROOT, offline=True),
+        settings=offline_settings,
     )
 
     dummy_store = EvidenceStore(
@@ -186,8 +280,10 @@ def run_evaluation(offline: bool = False) -> dict:
         policy_data={},
         base_dir=syn_dir,
         contract_md_path=contract_path,
-        settings=Settings(gemini_api_key="", gemini_model="gemini-2.5-flash", project_root=ROOT, offline=True),
+        settings=offline_settings,
     )
+
+    prompt_injection = run_prompt_injection_check(offline_settings)
 
     n = len(claims)
     precision = tp / (tp + fp) if (tp + fp) else 1.0
@@ -199,14 +295,19 @@ def run_evaluation(offline: bool = False) -> dict:
     negatives = [c for c in per_case if c["expected_decision"] != "covered"]
     false_approvals = sum(c["actual_decision"] == "covered" for c in negatives)
     scenarios = run_scenarios(settings)
+    edge_cases = _run_edge_cases(offline_settings)
     metrics = {
         "scenarios": scenarios,
+        "edge_cases": edge_cases,
         "examples": {
             "correct": [c["claim_id"] for c in per_case if c["decision_ok"] and c["route_ok"]],
             "errors": [c["claim_id"] for c in per_case if not c["decision_ok"] or not c["route_ok"]],
             "false_positive_high_risk": [c["claim_id"] for c in per_case
                 if c["actual_fraud_risk"] == "high" and c["expected_fraud_risk"] != "high"],
-            "sensitivity_example": next(c for c in scenarios if c["scenario"] == "legitimate-oem-repair")
+            "sensitivity_example": next(c for c in scenarios if c["scenario"] == "legitimate-oem-repair"),
+            "edge_correct": edge_cases.get("examples", {}).get("correct", []),
+            "edge_errors": edge_cases.get("examples", {}).get("errors", []),
+            "edge_false_positives": edge_cases.get("examples", {}).get("false_positives", []),
         },
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "mode": mode,
@@ -245,6 +346,8 @@ def run_evaluation(offline: bool = False) -> dict:
             "missing_file_routes_to_human": missing_dec.needs_human_review and missing_dec.route == "human_review",
             "hallucinated_citation_rejected": (not cit_ok_halluc) and ("ev-fake-999" in invalid_halluc),
             "invalid_input_handled": invalid_dec.error_state == "invalid_input" and invalid_dec.needs_human_review,
+            "prompt_injection_blocked": prompt_injection["prompt_injection_blocked"],
+            "prompt_injection_checks": prompt_injection["checks"],
         },
         "cases": per_case,
     }
@@ -293,6 +396,7 @@ def _render_markdown_report(metrics: dict) -> str:
         f"- Fichier manquant -> revue humaine : **{'PASS' if rb['missing_file_routes_to_human'] else 'FAIL'}**",
         f"- Citation inventee rejetee (`citation_invalid`) : **{'PASS' if rb['hallucinated_citation_rejected'] else 'FAIL'}**",
         f"- Dossier entrant invalide (`invalid_input`) : **{'PASS' if rb['invalid_input_handled'] else 'FAIL'}**",
+        f"- Injection de prompt PDF bloquee (`prompt_injection_blocked`) : **{'PASS' if rb['prompt_injection_blocked'] else 'FAIL'}**",
         "",
         "## 5. Detail par Cas",
         "",
@@ -301,9 +405,14 @@ def _render_markdown_report(metrics: dict) -> str:
     ]
     for c in metrics["cases"]:
         cits = ", ".join(c["actual_citations"])
+        fraud_cell = (
+            "N/A (piece manquante)"
+            if c["actual_fraud_risk"] == "unknown"
+            else f"{c['fraud_score']} (`{c['actual_fraud_risk']}`)"
+        )
         lines.append(
             f"| `{c['claim_id']}` | `{c['actual_decision']}` | `{c['actual_route']}` | "
-            f"{c['fraud_score']} (`{c['actual_fraud_risk']}`) | `{cits}` | {c['latency_ms']} |"
+            f"{fraud_cell} | `{cits}` | {c['latency_ms']} |"
         )
     lines.extend(["", "## 6. False approvals and controlled perturbations", "",
                   f"False approvals: {dr['false_approvals']}/{dr['non_coverable_cases']} expected review or denial cases.",
@@ -313,17 +422,71 @@ def _render_markdown_report(metrics: dict) -> str:
     for case in metrics["scenarios"]:
         lines.append(f"| {case['scenario']} | {case['actual_route']} | {case['status']} | {case['points']} | "
                      f"{'PASS' if case['passed'] else 'FAIL'} |")
+
+    ec = metrics.get("edge_cases") or {}
+    if ec.get("cases"):
+        es = ec["summary"]
+        lines.extend([
+            "",
+            f"## 7. Extended Synthetic Edge Cases ({ec['dataset_size']} cases, `data/edge-cases/`)",
+            "",
+            f"- **Decision accuracy** : {es['decision_accuracy'] * 100:.1f} % | **Routing accuracy** : {es['routing_accuracy'] * 100:.1f} % | **Valid citations** : {es['citation_validity_rate'] * 100:.1f} %",
+            f"- **False approvals** : {es['false_approvals']} | **Errors / edge misses** : {es['errors_count']} | **False-positive fraud flags** : {es['false_positive_flags']}",
+            "",
+            "| Case | Category | Expected (dec / route / risk) | Actual (dec / route / risk) | Match |",
+            "| --- | --- | --- | --- | --- |",
+        ])
+        for row in ec["cases"]:
+            actual_risk = "N/A (differe)" if row["actual_fraud_risk"] == "unknown" else f"{row['actual_fraud_risk']} ({row['fraud_score']})"
+            match = "OK" if (row["decision_ok"] and row["route_ok"]) else ("FALSE_FLAG" if row["false_positive_flag"] else "MISS")
+            lines.append(
+                f"| `{row['claim_id']}` | {row['category']} | `{row['expected_decision']}` / `{row['expected_route']}` / `{row['expected_fraud_risk']}` | "
+                f"`{row['actual_decision']}` / `{row['actual_route']}` / {actual_risk} | **{match}** |"
+            )
+
     example = metrics["examples"]["sensitivity_example"]
-    lines.extend(["", "## 7. Examples and limits", "",
-                  f"Correct decision and route: {', '.join(metrics['examples']['correct']) or 'none'}.",
-                  f"Supplied decision/routing errors: {', '.join(metrics['examples']['errors']) or 'none'}.",
-                  f"Supplied high-risk false positives: {', '.join(metrics['examples']['false_positive_high_risk']) or 'none'}.",
-                  f"In the separate legitimate OEM repair scenario the score is {example['points']}/100. "
-                  "The initial EUR 3,000 declaration and EUR 6,500 repair can both be honest. The uncalibrated "
-                  "amount and severity rules can flag this legitimate repair. This is a false alarm by construction.",
-                  "", "Four supplied claims include one labelled high risk. Precision and recall describe these fixtures only. "
-                  "Latency measures one sequential pass on the executing machine. Offline API cost excludes local compute. "
-                  "SVG labels and generated blur cases do not measure visual damage accuracy on VehiDE."])
+    edge_correct = metrics["examples"].get("edge_correct", [])
+    edge_errors = metrics["examples"].get("edge_errors", [])
+    edge_fp = metrics["examples"].get("edge_false_positives", [])
+
+    lines.extend([
+        "",
+        "## 8. Concrete Error & False-Positive Analysis (for Final Report)",
+        "",
+        "### Correct Predictions (examples)",
+        f"- Base synthetic suite: {', '.join(metrics['examples']['correct']) or 'none'}.",
+    ])
+    for item in edge_correct[:4]:
+        lines.append(f"- `{item['claim_id']}` ({item['category']}): {item['scenario']} -> `{item['actual']}`.")
+
+    lines.extend(["", "### Errors / Edge Misses"])
+    if edge_errors:
+        for item in edge_errors:
+            lines.append(
+                f"- `{item['claim_id']}` ({item['category']}): {item['scenario']} — "
+                f"expected `{item['expected']}`, got `{item['actual']}`. ({item['rationale']})"
+            )
+    else:
+        lines.append("- None observed on the current fixtures.")
+
+    lines.extend(["", "### False Positives / False Flags"])
+    if edge_fp:
+        for item in edge_fp:
+            lines.append(
+                f"- `{item['claim_id']}` ({item['category']}): {item['scenario']} — "
+                f"expected `{item['expected']}`, flagged `{item['actual']}`. ({item['rationale']})"
+            )
+    lines.extend([
+        f"- Controlled sensitivity scenario (`legitimate-oem-repair`): score {example['points']}/100. "
+        "An initial EUR 3,000 declaration and EUR 6,500 repair can both be honest; uncalibrated "
+        "amount and severity rules can flag this legitimate repair (false alarm by construction).",
+        "",
+        "### Scope & Limits",
+        "Four supplied claims include one labelled high risk. Precision and recall on the base split describe those fixtures only. "
+        "The 16 extended edge cases (`data/edge-cases/`) deliberately include ambiguous and borderline scenarios to surface concrete edge misses and false flags. "
+        "Latency measures one sequential pass on the executing machine. Offline API cost excludes local compute. "
+        "SVG labels and generated blur cases do not measure visual damage accuracy on VehiDE.",
+    ])
     return "\n".join(lines) + "\n"
 
 
@@ -356,8 +519,9 @@ def main() -> None:
     print(f"Latency mean / p95     : {op['mean_latency_ms']} ms / {op['p95_latency_ms']} ms")
     print(f"Estimated cost / claim : ${op['mean_estimated_cost_usd']:.6f} USD")
     print("Reports generated in results/ and reports/")
-    if not all(c["passed"] for c in metrics["scenarios"]) or not all(
-            c["decision_ok"] and c["route_ok"] and c["all_citations_valid"] for c in metrics["cases"]):
+    if (not metrics["robustness_perturbations"]["prompt_injection_blocked"]
+            or not all(c["passed"] for c in metrics["scenarios"]) or not all(
+            c["decision_ok"] and c["route_ok"] and c["all_citations_valid"] for c in metrics["cases"])):
         raise SystemExit(1)
 
 

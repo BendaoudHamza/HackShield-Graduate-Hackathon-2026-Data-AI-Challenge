@@ -35,49 +35,49 @@
       {
         "step": "ingestion",
         "status": "OK",
-        "elapsed_ms": 0.047,
+        "elapsed_ms": 0.058,
         "event": null,
         "attempt": null
       },
       {
         "step": "routing",
         "status": "OK",
-        "elapsed_ms": 0.022,
+        "elapsed_ms": 0.024,
         "event": null,
         "attempt": null
       },
       {
         "step": "extraction",
         "status": "OK",
-        "elapsed_ms": 3.975,
+        "elapsed_ms": 3.523,
         "event": null,
         "attempt": null
       },
       {
         "step": "policy",
         "status": "OK",
-        "elapsed_ms": 0.711,
+        "elapsed_ms": 0.808,
         "event": null,
         "attempt": null
       },
       {
         "step": "fraud_consistency",
         "status": "OK",
-        "elapsed_ms": 0.093,
+        "elapsed_ms": 0.108,
         "event": null,
         "attempt": null
       },
       {
         "step": "arbitration",
         "status": "OK",
-        "elapsed_ms": 0.332,
+        "elapsed_ms": 0.427,
         "event": null,
         "attempt": 1
       },
       {
         "step": "handoff",
         "status": "OK",
-        "elapsed_ms": 0.02,
+        "elapsed_ms": 0.022,
         "event": null,
         "attempt": null
       }
@@ -96,7 +96,7 @@
       }
     ],
     "error_state": null,
-    "latency_ms": 5.21,
+    "latency_ms": 4.98,
     "mode": "fallback_deterministic"
   },
   {
@@ -124,13 +124,13 @@
     ],
     "confidence": 0.0,
     "needs_human_review": true,
-    "explanation": "Obtenir les justificatifs manquants et un devis exploitable.",
-    "letter_draft": "Dossier CLM-SYN-002 : une verification humaine est necessaire avant toute decision. Obtenir les justificatifs manquants et un devis exploitable.",
+    "explanation": "Obtenir les justificatifs manquants : devis de reparation exploitable.",
+    "letter_draft": "Dossier CLM-SYN-002 : une verification humaine est necessaire avant toute decision. Obtenir les justificatifs manquants : devis de reparation exploitable.",
     "status": "MISSING_DOCUMENT",
     "checklist": [
       {
         "status": "MISSING_DOCUMENT",
-        "action": "Obtenir les justificatifs manquants et un devis exploitable.",
+        "action": "Obtenir les justificatifs manquants : devis de reparation exploitable.",
         "evidence_ids": [
           "ev-check-1"
         ]
@@ -140,63 +140,63 @@
       {
         "step": "ingestion",
         "status": "OK",
-        "elapsed_ms": 0.05,
+        "elapsed_ms": 0.076,
         "event": null,
         "attempt": null
       },
       {
         "step": "routing",
         "status": "OK",
-        "elapsed_ms": 0.026,
+        "elapsed_ms": 0.037,
         "event": null,
         "attempt": null
       },
       {
         "step": "extraction",
         "status": "MISSING_DOCUMENT",
-        "elapsed_ms": 2.928,
+        "elapsed_ms": 2.143,
         "event": null,
         "attempt": null
       },
       {
         "step": "policy",
         "status": "OK",
-        "elapsed_ms": 0.749,
+        "elapsed_ms": 0.7,
         "event": null,
         "attempt": null
       },
       {
         "step": "fraud_consistency",
         "status": "OK",
-        "elapsed_ms": 0.064,
+        "elapsed_ms": 0.077,
         "event": null,
         "attempt": null
       },
       {
         "step": "arbitration",
         "status": "OK",
-        "elapsed_ms": 0.312,
+        "elapsed_ms": 0.486,
         "event": null,
         "attempt": 1
       },
       {
         "step": "handoff",
         "status": "MISSING_DOCUMENT",
-        "elapsed_ms": 0.02,
+        "elapsed_ms": 0.023,
         "event": null,
         "attempt": null
       }
     ],
     "reasoning": [
       {
-        "statement": "Obtenir les justificatifs manquants et un devis exploitable.",
+        "statement": "Obtenir les justificatifs manquants : devis de reparation exploitable.",
         "evidence_ids": [
           "ev-check-1"
         ]
       }
     ],
     "error_state": "needs_human_review",
-    "latency_ms": 4.16,
+    "latency_ms": 3.55,
     "mode": "fallback_deterministic"
   },
   {
@@ -222,9 +222,7 @@
       "C-01",
       "C-04",
       "ev-contract-c-01",
-      "ev-contract-c-04",
-      "ev-check-1",
-      "ev-check-2"
+      "ev-contract-c-04"
     ],
     "evidence_ids": [
       "ev-form-incident-date",
@@ -236,9 +234,7 @@
       "ev-contract-c-01",
       "ev-fraud-timeline",
       "ev-fraud-amount",
-      "ev-contract-c-04",
-      "ev-check-1",
-      "ev-check-2"
+      "ev-contract-c-04"
     ],
     "confidence": 0.0,
     "needs_human_review": true,
@@ -252,8 +248,7 @@
         "evidence_ids": [
           "ev-fraud-timeline",
           "ev-form-incident-date",
-          "ev-pdf-estimate-date",
-          "ev-check-1"
+          "ev-pdf-estimate-date"
         ]
       },
       {
@@ -262,8 +257,7 @@
         "evidence_ids": [
           "ev-fraud-amount",
           "ev-form-estimated-amount",
-          "ev-pdf-estimate-amount",
-          "ev-check-2"
+          "ev-pdf-estimate-amount"
         ]
       }
     ],
@@ -271,49 +265,49 @@
       {
         "step": "ingestion",
         "status": "OK",
-        "elapsed_ms": 0.025,
+        "elapsed_ms": 0.033,
         "event": null,
         "attempt": null
       },
       {
         "step": "routing",
         "status": "OK",
-        "elapsed_ms": 0.015,
+        "elapsed_ms": 0.018,
         "event": null,
         "attempt": null
       },
       {
         "step": "extraction",
         "status": "OK",
-        "elapsed_ms": 3.786,
+        "elapsed_ms": 3.805,
         "event": null,
         "attempt": null
       },
       {
         "step": "policy",
         "status": "OK",
-        "elapsed_ms": 0.717,
+        "elapsed_ms": 0.62,
         "event": null,
         "attempt": null
       },
       {
         "step": "fraud_consistency",
         "status": "CONFLICT_DETECTED",
-        "elapsed_ms": 0.159,
+        "elapsed_ms": 0.154,
         "event": null,
         "attempt": null
       },
       {
         "step": "arbitration",
         "status": "OK",
-        "elapsed_ms": 0.445,
+        "elapsed_ms": 0.472,
         "event": null,
         "attempt": 1
       },
       {
         "step": "handoff",
         "status": "CONFLICT_DETECTED",
-        "elapsed_ms": 0.025,
+        "elapsed_ms": 0.026,
         "event": null,
         "attempt": null
       }
@@ -324,8 +318,7 @@
         "evidence_ids": [
           "ev-fraud-timeline",
           "ev-form-incident-date",
-          "ev-pdf-estimate-date",
-          "ev-check-1"
+          "ev-pdf-estimate-date"
         ]
       },
       {
@@ -333,13 +326,12 @@
         "evidence_ids": [
           "ev-fraud-amount",
           "ev-form-estimated-amount",
-          "ev-pdf-estimate-amount",
-          "ev-check-2"
+          "ev-pdf-estimate-amount"
         ]
       }
     ],
     "error_state": "needs_human_review",
-    "latency_ms": 5.18,
+    "latency_ms": 5.14,
     "mode": "fallback_deterministic"
   },
   {
@@ -373,49 +365,49 @@
       {
         "step": "ingestion",
         "status": "OK",
-        "elapsed_ms": 0.026,
+        "elapsed_ms": 0.029,
         "event": null,
         "attempt": null
       },
       {
         "step": "routing",
         "status": "OK",
-        "elapsed_ms": 0.013,
+        "elapsed_ms": 0.014,
         "event": null,
         "attempt": null
       },
       {
         "step": "extraction",
         "status": "OK",
-        "elapsed_ms": 2.259,
+        "elapsed_ms": 1.686,
         "event": null,
         "attempt": null
       },
       {
         "step": "policy",
         "status": "OK",
-        "elapsed_ms": 0.688,
+        "elapsed_ms": 0.612,
         "event": null,
         "attempt": null
       },
       {
         "step": "fraud_consistency",
         "status": "OK",
-        "elapsed_ms": 0.026,
+        "elapsed_ms": 0.028,
         "event": null,
         "attempt": null
       },
       {
         "step": "arbitration",
         "status": "OK",
-        "elapsed_ms": 0.265,
+        "elapsed_ms": 0.308,
         "event": null,
         "attempt": 1
       },
       {
         "step": "handoff",
         "status": "OK",
-        "elapsed_ms": 0.017,
+        "elapsed_ms": 0.018,
         "event": null,
         "attempt": null
       }
@@ -432,7 +424,7 @@
       }
     ],
     "error_state": null,
-    "latency_ms": 3.3,
+    "latency_ms": 2.7,
     "mode": "fallback_deterministic"
   }
 ]

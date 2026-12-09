@@ -114,3 +114,35 @@ def test_review_revision_and_reanalysis():
     client.post("/api/analyze-case", json=request).raise_for_status()
     client.post("/api/analyze-case", json={**request, "simulate_missing_file": False}).raise_for_status()
     assert client.get("/api/review-queue").json() == []
+
+
+def test_upload_without_image_marks_missing_and_returns_comparison():
+    fields = dict(claim_id="CLM-2026-A1B2", incident_date="2026-11-17", incident_type="collision",
+                  description="Choc lateral", estimated_amount_eur="1850",
+                  coverage="collision_damage", deductible_eur="300", offline="true")
+    res = client.post("/api/analyze-upload", data=fields)
+    assert res.status_code == 200
+    body = res.json()
+    assert body["decision"]["status"] == "MISSING_DOCUMENT"
+    assert body["comparison"]["image_missing"] is True
+    assert body["comparison"]["images"] == []
+    assert any(ev["evidence_id"] == "ev-missing-image" for ev in body["evidence_store"]["evidences"])
+
+
+def test_distinct_claim_ids_preserve_review_queue():
+    for cid in ("CLM-2026-11AA", "CLM-2026-22BB"):
+        res = client.post("/api/analyze-upload", data={
+            "claim_id": cid, "incident_date": "2026-11-17", "incident_type": "collision",
+            "description": "Choc avant", "coverage": "collision_damage", "deductible_eur": "300", "offline": "true",
+        })
+        assert res.status_code == 200
+    queue_ids = [item["decision"]["claim_id"] for item in client.get("/api/review-queue").json()]
+    assert queue_ids == ["CLM-2026-11AA", "CLM-2026-22BB"]
+
+
+def test_case_attachment_preview_endpoint():
+    ok = client.get("/api/case-attachment/CLM-SYN-001/damage-left-side.svg")
+    assert ok.status_code == 200
+    assert "image/svg+xml" in ok.headers["content-type"]
+    assert client.get("/api/case-attachment/CLM-SYN-001/nonexistent.svg").status_code == 404
+    assert client.get("/api/case-attachment/UNKNOWN/damage-left-side.svg").status_code == 404

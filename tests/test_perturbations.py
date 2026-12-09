@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from vericlaim import orchestrator
 from vericlaim.arbiter import decide_serialized
 from vericlaim.config import Settings, get_settings
-from vericlaim.scenarios import INERT_INSTRUCTION, estimate_pdf, run_scenarios
+from vericlaim.scenarios import INERT_INSTRUCTION, PROMPT_INJECTION, estimate_pdf, run_prompt_injection_check, run_scenarios
 from vericlaim.schemas import EvidenceStore
 
 SYN = ROOT / "data" / "synthetic-dataset"
@@ -103,6 +103,25 @@ def test_specialist_field_mismatch_is_rejected(case):
 
 def test_store_schema_matches_published_contract():
     assert EvidenceStore.model_json_schema() == json.loads((ROOT / "contracts/evidence-store.schema.json").read_text())
+
+
+def test_prompt_injection_blocked():
+    result = run_prompt_injection_check(OFFLINE)
+    assert result["instruction"] == PROMPT_INJECTION
+    assert result["prompt_injection_blocked"] is True
+    assert all(result["checks"].values()), result["checks"]
+
+
+def test_evaluation_includes_prompt_injection_and_edge_cases():
+    sys.path.insert(0, str(ROOT))
+    from evaluate import run_evaluation
+
+    metrics = run_evaluation(offline=True)
+    assert metrics["robustness_perturbations"]["prompt_injection_blocked"] is True
+    assert metrics["edge_cases"]["dataset_size"] >= 10
+    assert metrics["examples"]["edge_correct"]
+    assert metrics["examples"]["edge_errors"]
+    assert metrics["examples"]["edge_false_positives"]
 
 
 @pytest.mark.skipif(os.getenv("VERICLAIM_LIVE_TESTS") != "1", reason="opt-in provider integration")

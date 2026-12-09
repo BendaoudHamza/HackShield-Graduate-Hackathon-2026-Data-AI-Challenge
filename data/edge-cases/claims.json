@@ -1,0 +1,117 @@
+[
+  {
+    "claim_id": "EDGE-001",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-12-31", "type": "collision", "description": "Lateral impact while parking on New Year's Eve." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["door-moderate.svg", "quote-2027-01-02.txt"]
+  },
+  {
+    "claim_id": "EDGE-002",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2027-01-03", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["door-moderate.svg", "quote-2027-01-04.txt"]
+  },
+  {
+    "claim_id": "EDGE-003",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 2400,
+    "attachments": ["door-moderate.svg", "quote-1850.txt"]
+  },
+  {
+    "claim_id": "EDGE-004",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 2500,
+    "attachments": ["door-moderate.svg", "quote-1850.txt"]
+  },
+  {
+    "claim_id": "EDGE-005",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["door-moderate.svg", "quote-2026-11-17.txt"]
+  },
+  {
+    "claim_id": "EDGE-006",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["door-moderate.svg", "quote-18500.txt"]
+  },
+  {
+    "claim_id": "EDGE-007",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 3000,
+    "attachments": ["door-moderate.svg", "quote-6500.txt"]
+  },
+  {
+    "claim_id": "EDGE-008",
+    "policy_id": "POL-EDGE-STD",
+    "contract": "contracts/auto-policy-track-exclusion.md",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Collision on a closed racing circuit during a timed track day." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["door-moderate.svg", "quote-1850.txt"]
+  },
+  {
+    "claim_id": "EDGE-009",
+    "policy_id": "POL-EDGE-STD",
+    "contract": "contracts/auto-policy-track-exclusion.md",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["door-moderate.svg", "quote-1850.txt"]
+  },
+  {
+    "claim_id": "EDGE-010",
+    "policy_id": "POL-EDGE-BREAKDOWN",
+    "contract": "contracts/auto-policy-breakdown-endorsement.md",
+    "incident": { "date": "2026-11-28", "type": "mechanical_failure", "description": "Engine failure on the motorway without any collision." },
+    "estimated_amount_eur": 2400,
+    "attachments": ["quote-engine.txt"]
+  },
+  {
+    "claim_id": "EDGE-011",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["quote-1850.txt"]
+  },
+  {
+    "claim_id": "EDGE-012",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-20", "type": "collision", "description": "Front bumper impact at low speed." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["front-no-damage.svg", "quote-bumper-1850.txt"]
+  },
+  {
+    "claim_id": "EDGE-013",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["blurred-photo.png", "quote-1850.txt"]
+  },
+  {
+    "claim_id": "EDGE-014",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 1850,
+    "attachments": []
+  },
+  {
+    "claim_id": "EDGE-015",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-17", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["door-moderate.svg", "quote-unreadable.txt"]
+  },
+  {
+    "claim_id": "EDGE-016",
+    "policy_id": "POL-EDGE-STD",
+    "incident": { "date": "2026-11-18", "type": "collision", "description": "Lateral impact while parking." },
+    "estimated_amount_eur": 1850,
+    "attachments": ["door-moderate.svg", "quote-2026-11-17.txt"]
+  }
+]

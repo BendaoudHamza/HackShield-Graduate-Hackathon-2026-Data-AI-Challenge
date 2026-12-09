@@ -18,6 +18,29 @@ from .routing import classify
 from .policy_retrieval import rank_clauses
 from .schemas import (ClaimInput, DecisionOutput, EvidenceItem, EvidenceStore, GroundedReason,
                       PolicyInput, ReviewItem, StageStatus, TraceEvent)
+from .comparison import MISSING_IMAGE_EVIDENCE_ID
+
+IMAGE_SUFFIXES = {".svg", ".jpg", ".jpeg", ".png", ".webp"}
+
+
+def record_audit_checks(checklist: list[ReviewItem], evidences: list[EvidenceItem]) -> None:
+    """Attach one canonical audit fact to every checklist item, without duplicate findings.
+
+    If the item already cites an audit evidence whose text is the same finding (fraud scorecard
+    entries such as ``ev-fraud-amount``), that evidence is the canonical reference. Otherwise a
+    sequential ``ev-check-N`` audit fact is created.
+    """
+    audit_text = {ev.evidence_id: ev.claim for ev in evidences if ev.source_type == "audit"}
+    created = 0
+    for item in checklist:
+        if any(audit_text.get(ref) == item.action for ref in item.evidence_ids):
+            continue
+        created += 1
+        ref = f"ev-check-{created}"
+        evidences.append(EvidenceItem(evidence_id=ref, source_type="audit", source_ref="pipeline",
+                                      claim=item.action, confidence=1.0, attributes={"sources": item.evidence_ids}))
+        audit_text[ref] = item.action
+        item.evidence_ids = [*item.evidence_ids, ref]
 
 
 def early_review(claim_id, classification, status, action, trace, start, error):
@@ -98,6 +121,14 @@ def process_claim(
 
     # 2. Specialist extractors (Form + Document + Image)
     extraction = run_all_extractors(claim_data, base_dir=base_dir, settings=cfg, source_name=source_name)
+    is_collision = claim.incident.type.lower() == "collision"
+    missing_image_ref = None
+    if is_collision and not extraction.has_image_attachment:
+        # Record the absent photo as an observed fact. No default or sample image is ever substituted.
+        missing_image_ref = MISSING_IMAGE_EVIDENCE_ID
+        extraction.evidences.append(EvidenceItem(
+            evidence_id=missing_image_ref, source_type="audit", source_ref="attachments#image",
+            claim="Aucune photo des dommages n'a ete fournie (piece image manquante).", confidence=1.0))
 
     # 3. Contract reasoner (clauses & policy)
     before = len(checklist)
@@ -106,9 +137,16 @@ def process_claim(
     for issue in extraction.low_quality:
         request("DEGRADED_LOW_CONFIDENCE", issue, [e.evidence_id for e in extraction.evidences
                 if e.source_type == "image" and (e.attributes.get("severity") == "unknown" or e.confidence < 0.65)])
-    if extraction.missing_files or (not extraction.has_estimate_document and claim.incident.type.lower() == "collision"
+    if extraction.missing_files or (not extraction.has_estimate_document and is_collision
                                     and not extraction.errors):
-        request("MISSING_DOCUMENT", "Obtenir les justificatifs manquants et un devis exploitable.")
+        missing = [Path(name).name for name in extraction.missing_files]
+        if is_collision and not extraction.has_estimate_document and not extraction.errors:
+            missing.append("devis de reparation exploitable")
+        if missing_image_ref and not any(Path(name).suffix.lower() in IMAGE_SUFFIXES
+                                         for name in extraction.missing_files):
+            missing.append("photo des dommages")
+        request("MISSING_DOCUMENT", f"Obtenir les justificatifs manquants : {', '.join(dict.fromkeys(missing))}.",
+                [missing_image_ref] if missing_image_ref else [])
     mark("extraction", checklist[before].status if len(checklist) > before else StageStatus.OK)
     before = len(checklist)
     clauses, retrieval = {}, []
@@ -149,11 +187,9 @@ def process_claim(
     if checklist and not fraud.scorecard:
         fraud.risk_level, fraud.score, fraud.base_points, fraud.total_points = "unknown", 0, 0, 0
     # Record observed failures as facts so review reasons can cite missing or invalid inputs.
-    for i, item in enumerate(checklist, 1):
-        ref = f"ev-check-{i}"
-        all_evidences.append(EvidenceItem(evidence_id=ref, source_type="audit", source_ref="pipeline",
-                                          claim=item.action, confidence=1.0, attributes={"sources": item.evidence_ids}))
-        item.evidence_ids = [*item.evidence_ids, ref]
+    # A checklist item that already cites an audit fact with the same finding (e.g. ev-fraud-amount)
+    # reuses that canonical ID instead of duplicating the text under a separate ev-check-N entry.
+    record_audit_checks(checklist, all_evidences)
     mark("fraud_consistency", "CONFLICT_DETECTED" if fraud.scorecard else StageStatus.OK)
 
     # 5. Build validated EvidenceStore (strict boundary before Arbiter)

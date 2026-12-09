@@ -14,6 +14,7 @@ from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from evaluate import run_evaluation, write_reports
 from vericlaim.arbiter import validate_citations
+from vericlaim.comparison import declared_vs_extracted
 from vericlaim.config import Settings, get_settings
 from vericlaim.orchestrator import process_claim
 
@@ -154,7 +156,30 @@ def analyze_case(payload: AnalyzeCaseRequest) -> dict[str, Any]:
         settings=_resolve_settings(payload.offline),
         source_name=entry["source_name"],
     )
-    return analysis_response(decision, store, claim_copy)
+    return analysis_response(decision, store, claim_copy, case_id=payload.case_id)
+
+
+PREVIEW_MEDIA_TYPES = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
+                       ".jpeg": "image/jpeg", ".webp": "image/webp"}
+
+
+@app.get("/api/case-attachment/{case_id}/{filename}")
+def case_attachment(case_id: str, filename: str) -> FileResponse:
+    """Serve an image preview for a prebuilt demo case. Only files listed in that case are served."""
+    entry = _load_prebuilt_cases().get(case_id)
+    if not entry:
+        raise HTTPException(status_code=404, detail="Case not found.")
+    data_root = (ROOT / "data").resolve()
+    for item in entry["claim"].get("attachments", []):
+        rel = item.get("path", "") if isinstance(item, dict) else str(item)
+        if Path(rel).name != filename:
+            continue
+        path = (entry["base_dir"] / rel).resolve()
+        media_type = PREVIEW_MEDIA_TYPES.get(path.suffix.lower())
+        if media_type and path.is_relative_to(data_root) and path.is_file():
+            return FileResponse(path, media_type=media_type,
+                                headers={"Content-Security-Policy": "script-src 'none'"})
+    raise HTTPException(status_code=404, detail="Attachment not available for preview.")
 
 
 @app.post("/api/analyze-upload")
@@ -173,14 +198,22 @@ async def analyze_upload(
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp_path = Path(tmpdir)
         attachments: list[dict[str, str]] = []
+        uploads: list[dict[str, str]] = []
 
+        # Only files actually sent are attached. A missing photo is never replaced by a sample image;
+        # the pipeline records it explicitly as `ev-missing-image`.
         for kind, upload in (("image", image), ("pdf", document)):
             if upload and upload.filename:
                 # Use separate generated basenames even if both uploaded files share a name.
                 suffix = Path(upload.filename).suffix.lower()
                 safe_name = kind + (suffix if suffix in {".svg", ".jpg", ".png", ".jpeg", ".webp", ".pdf", ".txt"} else ".unknown")
-                (tmp_path / safe_name).write_bytes(await upload.read())
+                content = await upload.read()
+                if not content:
+                    continue  # An empty file field is treated as "not provided".
+                (tmp_path / safe_name).write_bytes(content)
                 attachments.append({"type": kind, "path": safe_name})
+                uploads.append({"kind": kind, "stored_as": safe_name,
+                                "original_name": Path(upload.filename).name[:120]})
 
         claim_data = {
             "claim_id": claim_id,
@@ -208,7 +241,7 @@ async def analyze_upload(
             settings=_resolve_settings(offline),
             source_name="custom-upload",
         )
-        return analysis_response(decision, store, claim_data)
+        return analysis_response(decision, store, claim_data, uploads=uploads)
 
 
 @app.post("/api/evaluate")
@@ -228,13 +261,16 @@ def queue_connection():
     return connection
 
 
-def analysis_response(decision, store, claim=None):
+def analysis_response(decision, store, claim=None, *, case_id=None, uploads=None):
     valid, invalid = validate_citations(decision.citations, store)
+    claim = claim or {}
     response = {
         "revision": uuid.uuid4().hex,
-        "inputs": {"incident": (claim or {}).get("incident"), "attachments": [
-            Path(a.get("path", "") if isinstance(a, dict) else a).name for a in (claim or {}).get("attachments", [])
-        ]},
+        "inputs": {"incident": claim.get("incident"), "attachments": [
+            Path(a.get("path", "") if isinstance(a, dict) else a).name for a in claim.get("attachments", [])
+        ], "estimated_amount_eur": claim.get("estimated_amount_eur"), "case_id": case_id,
+            "uploads": uploads or []},
+        "comparison": declared_vs_extracted(store),
         "decision": decision.model_dump(),
         "evidence_store": store.to_contract_dict(),
         "classification": store.classification.model_dump() if store.classification else None,

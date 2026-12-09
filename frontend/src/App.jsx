@@ -9,7 +9,129 @@ import {
   Loader2,
   Code2,
   Globe,
+  RefreshCw,
 } from 'lucide-react';
+
+function generateClaimId() {
+  let suffix = '';
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(2);
+    window.crypto.getRandomValues(bytes);
+    suffix = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  } else {
+    suffix = Math.floor(Math.random() * 0x10000).toString(16).padStart(4, '0').toUpperCase();
+  }
+  return `CLM-2026-${suffix}`;
+}
+
+const I18N = {
+  fr: {
+    topNotice: 'HackShield Graduate Hackathon 2026 — Prototype VeriClaim (données 100 % synthétiques)',
+    apiDocs: 'Documentation API FastAPI',
+    subtitle: 'Tri & Arbitrage Auto',
+    navDemo: 'Dossiers Démo',
+    navUpload: 'Nouveau Dossier',
+    navEval: 'Évaluation & Métriques',
+    navQueue: 'File de revue',
+    localMode: 'MODE LOCAL',
+    apiOffline: 'API HORS LIGNE',
+    localLabel: 'Local',
+    heroTitle: 'VeriClaim — Tri & Arbitrage Traçable des Sinistres Automobiles',
+    heroSub: 'Orchestrateur déterministe · Extraction multimodale · EvidenceStore validé · Arbitre aveugle avec citations vérifiées',
+    selectTestTitle: 'Sélectionner un dossier de test',
+    claimDossier: 'Dossier de sinistre',
+    simMissing: 'Simuler perturbation : devis manquant',
+    analyzing: 'Analyse en cours...',
+    analyzeBtn: 'Analyser le dossier',
+    uploadTitle: 'Tester un nouveau dossier (Gemini Vision + PDF)',
+    claimId: 'ID Dossier',
+    regenId: 'Régénérer ID',
+    incidentDate: "Date de l'incident",
+    incidentType: 'Type de sinistre',
+    declaredAmount: 'Montant estimé déclaré (EUR)',
+    coverage: 'Garantie police',
+    deductible: 'Franchise (EUR)',
+    description: 'Description du sinistre',
+    photoLabel: 'Photo du véhicule (JPG, PNG, SVG)',
+    docLabel: 'Devis de réparation (PDF ou TXT)',
+    extracting: 'Extraction multimodale en cours...',
+    analyzeCustomBtn: 'Analyser ce dossier',
+    benchTitle: 'Benchmark & Métriques (RESULTS_EXPECTATIONS.md)',
+    benchSub: 'Exécute les 4 cas synthétiques obligatoires, 16 cas limites étendus et 4 perturbations (dont injection de prompt PDF), et met à jour results/evaluation-report.md.',
+    evaluating: 'Évaluation en cours...',
+    runBenchBtn: 'Lancer le benchmark',
+    kpiDecisionAcc: 'Exactitude décisions',
+    kpiValidCits: 'Citations valides',
+    kpiLatency: 'Latence moy. / p95',
+    kpiCost: 'Coût estimé / dossier',
+    syntheticDetail: 'Détail par cas synthétique',
+    fraudDetection: 'Détection de fraude (seuil ≥ 0,60)',
+    robustnessTitle: 'Tests de robustesse (Perturbations & Injection)',
+    queueTitle: 'File de revue humaine',
+    refresh: 'Actualiser',
+    loading: 'Chargement...',
+    pendingClaim: 'Dossier en attente',
+    noPending: 'Aucun dossier en attente.',
+    missingFraud: 'N/A (pièce manquante)',
+  },
+  en: {
+    topNotice: 'HackShield Graduate Hackathon 2026 — VeriClaim Prototype (100% synthetic data)',
+    apiDocs: 'FastAPI API Docs',
+    subtitle: 'Auto Triage & Arbitration',
+    navDemo: 'Demo Claims',
+    navUpload: 'New Claim',
+    navEval: 'Evaluation & Metrics',
+    navQueue: 'Review Queue',
+    localMode: 'LOCAL MODE',
+    apiOffline: 'API OFFLINE',
+    localLabel: 'Local',
+    heroTitle: 'VeriClaim — Traceable Auto Claims Triage & Arbitration',
+    heroSub: 'Deterministic orchestrator · Multimodal extraction · Validated EvidenceStore · Blind arbiter with verified citations',
+    selectTestTitle: 'Select a test claim',
+    claimDossier: 'Claim dossier',
+    simMissing: 'Simulate perturbation: missing estimate',
+    analyzing: 'Analyzing...',
+    analyzeBtn: 'Analyze claim',
+    uploadTitle: 'Test a new claim (Gemini Vision + PDF)',
+    claimId: 'Claim ID',
+    regenId: 'Regenerate ID',
+    incidentDate: 'Incident date',
+    incidentType: 'Incident type',
+    declaredAmount: 'Declared estimated amount (EUR)',
+    coverage: 'Policy coverage',
+    deductible: 'Deductible (EUR)',
+    description: 'Incident description',
+    photoLabel: 'Vehicle photo (JPG, PNG, SVG)',
+    docLabel: 'Repair estimate (PDF or TXT)',
+    extracting: 'Multimodal extraction running...',
+    analyzeCustomBtn: 'Analyze this claim',
+    benchTitle: 'Benchmark & Metrics (RESULTS_EXPECTATIONS.md)',
+    benchSub: 'Runs the 4 mandatory synthetic cases, 16 extended edge cases, and 4 perturbations (including PDF prompt injection), and updates results/evaluation-report.md.',
+    evaluating: 'Evaluating...',
+    runBenchBtn: 'Run benchmark',
+    kpiDecisionAcc: 'Decision accuracy',
+    kpiValidCits: 'Valid citations',
+    kpiLatency: 'Mean / p95 latency',
+    kpiCost: 'Est. cost / claim',
+    syntheticDetail: 'Synthetic cases breakdown',
+    fraudDetection: 'Fraud detection (threshold ≥ 0.60)',
+    robustnessTitle: 'Robustness tests (Perturbations & Injection)',
+    queueTitle: 'Human review queue',
+    refresh: 'Refresh',
+    loading: 'Loading...',
+    pendingClaim: 'Pending claim',
+    noPending: 'No pending claims.',
+    missingFraud: 'N/A (missing document)',
+  },
+};
+
+function formatFraudDisplay(score, risk, missingLabel = 'N/A (pièce manquante)') {
+  if (risk === 'unknown') {
+    return missingLabel;
+  }
+  const num = typeof score === 'number' ? score.toFixed(2) : score;
+  return `${num} (${risk})`;
+}
 
 function AxaLogo() {
   return (
@@ -31,15 +153,18 @@ function AxaLogo() {
   );
 }
 
-function ResultPanel({ result, onReviewSaved }) {
+function ResultPanel({ result, onReviewSaved, uploadedImagePreview = null }) {
   const [reviewAction, setReviewAction] = useState('Demander des pieces complementaires');
   const [reviewNote, setReviewNote] = useState('');
   const [reviewMsg, setReviewMsg] = useState('');
   const [showJson, setShowJson] = useState(false);
+  const [highlightedEvidenceId, setHighlightedEvidenceId] = useState(null);
 
   if (!result) return null;
 
   const { decision, evidence_store: store, citations_valid: citsOk, invalid_citations: invalidCits } = result;
+  const highlightedEvidence = store.evidences.find((e) => e.evidence_id === highlightedEvidenceId) || null;
+  const comparison = result.comparison || null;
 
   const decisionBadgeClass =
     decision.decision === 'covered'
@@ -73,9 +198,66 @@ function ResultPanel({ result, onReviewSaved }) {
     }
   }
 
+  function handleCitationClick(e, evidence) {
+    e.preventDefault();
+    setHighlightedEvidenceId(evidence.evidence_id);
+    const row = document.getElementById(`row-${evidence.evidence_id}`);
+    if (row) {
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.focus({ preventScroll: true });
+    }
+  }
+
   function citationLink(ref) {
-    const evidence = store.evidences.find(e => e.evidence_id === ref || e.attributes?.clause_id === ref);
-    return evidence ? <a className="citation-chip" key={ref} href={`#row-${evidence.evidence_id}`}>{ref}</a> : ref;
+    const evidence = store.evidences.find((e) => e.evidence_id === ref || e.attributes?.clause_id === ref);
+    if (!evidence) return <span className="citation-chip" key={ref}>{ref}</span>;
+    const isActive = highlightedEvidenceId === evidence.evidence_id;
+    const preview = `[${evidence.source_type}] ${evidence.claim}`;
+    return (
+      <a
+        className={`citation-chip ${isActive ? 'active' : ''}`}
+        key={ref}
+        href={`#row-${evidence.evidence_id}`}
+        title={preview}
+        onClick={(e) => handleCitationClick(e, evidence)}
+      >
+        {ref}
+      </a>
+    );
+  }
+
+  const comparisonStatusBadge = (status) => {
+    if (status === 'conflict') return <span className="pill danger">Écart</span>;
+    if (status === 'missing') return <span className="pill warn">Manquant</span>;
+    return <span className="pill ok">Cohérent</span>;
+  };
+
+  const formatSideValue = (field, side) => {
+    if (!side) return <span style={{ color: 'var(--muted)' }}>—</span>;
+    const val = field === 'amount' ? `${side.value} EUR` : String(side.value);
+    return (
+      <span>
+        <strong>{val}</strong>{' '}
+        {citationLink(side.evidence_id)}
+      </span>
+    );
+  };
+
+  const previewImages = [];
+  if (uploadedImagePreview) {
+    previewImages.push({
+      src: uploadedImagePreview,
+      label: result.inputs?.uploads?.find((u) => u.kind === 'image')?.original_name || 'Photo téléversée',
+      meta: comparison?.images?.[0] || null,
+    });
+  } else if (result.inputs?.case_id && comparison?.images?.length) {
+    comparison.images.forEach((img) => {
+      previewImages.push({
+        src: `/api/case-attachment/${encodeURIComponent(result.inputs.case_id)}/${encodeURIComponent(img.file)}`,
+        label: img.file,
+        meta: img,
+      });
+    });
   }
 
   return (
@@ -109,7 +291,7 @@ function ResultPanel({ result, onReviewSaved }) {
             <div className="kpi-label">Score fraude</div>
             <div className="kpi-value">
               <span className={`pill ${fraudBadgeClass}`}>
-                {decision.fraud_score.toFixed(2)} ({decision.fraud_risk})
+                {formatFraudDisplay(decision.fraud_score, decision.fraud_risk)}
               </span>
             </div>
           </div>
@@ -124,10 +306,20 @@ function ResultPanel({ result, onReviewSaved }) {
         {citsOk ? (
           <div className="alert ok">
             <CheckCircle2 size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-            <strong>Citations verifiees (100 % presentes dans l&apos;EvidenceStore) :</strong>
+            <strong>Citations verifiees (100 % presentes dans l&apos;EvidenceStore — cliquez pour inspecter) :</strong>
             <div className="citation-list">
               {decision.citations.map(citationLink)}
             </div>
+            {highlightedEvidence && (
+              <div className="citation-preview-box">
+                <strong><code>{highlightedEvidence.evidence_id}</code></strong>{' '}
+                <span className="pill info" style={{ marginRight: 6 }}>{highlightedEvidence.source_type}</span>
+                {highlightedEvidence.source_ref && (
+                  <span style={{ color: 'var(--muted)', marginRight: 8 }}>({highlightedEvidence.source_ref})</span>
+                )}
+                <span>{highlightedEvidence.claim}</span>
+              </div>
+            )}
           </div>
         ) : (
           <div className="alert danger">
@@ -136,9 +328,81 @@ function ResultPanel({ result, onReviewSaved }) {
           </div>
         )}
 
-        {result.inputs && <details><summary>Declaration et pieces recues</summary>
-          <p>{result.inputs.incident?.date} · {result.inputs.incident?.type} · {result.inputs.incident?.description}</p>
-          <p>{result.inputs.attachments.join(', ') || 'Aucune piece jointe'}</p></details>}
+        {(result.inputs || comparison) && (
+          <details open className="comparison-section">
+            <summary>Déclaration &amp; pièces reçues — Déclaré vs. Extrait</summary>
+            {result.inputs && (
+              <p style={{ margin: '10px 0 8px', fontSize: '0.88rem', color: 'var(--muted)' }}>
+                <strong>Incident :</strong> {result.inputs.incident?.date} · {result.inputs.incident?.type} · {result.inputs.incident?.description}
+                {' · '}
+                <strong>Pièces jointes :</strong>{' '}
+                {result.inputs.attachments?.length ? result.inputs.attachments.join(', ') : 'Aucune pièce jointe'}
+              </p>
+            )}
+            {comparison?.image_missing && (
+              <div className="alert warn" style={{ marginBottom: 10 }}>
+                <strong>Image manquante :</strong> aucune photo des dommages n&apos;a été fournie (aucune image par défaut substituée).{' '}
+                {comparison.image_missing_ref && citationLink(comparison.image_missing_ref)}
+              </div>
+            )}
+            <div className={previewImages.length > 0 ? 'comparison-grid' : ''}>
+              {comparison?.rows?.length > 0 && (
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Champ</th>
+                        <th>Déclaré par l&apos;assuré</th>
+                        <th>Extrait du PDF / Image</th>
+                        <th>Statut</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {comparison.rows.map((row) => (
+                        <tr key={row.field}>
+                          <td><strong>{row.label}</strong></td>
+                          <td>{formatSideValue(row.field, row.declared)}</td>
+                          <td>
+                            {row.extracted?.length ? (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                {row.extracted.map((side) => (
+                                  <div key={side.evidence_id}>{formatSideValue(row.field, side)}</div>
+                                ))}
+                              </div>
+                            ) : (
+                              <span style={{ color: 'var(--muted)' }}>Non extrait / absent</span>
+                            )}
+                          </td>
+                          <td>
+                            {comparisonStatusBadge(row.status)}{' '}
+                            {row.conflict_ref && citationLink(row.conflict_ref)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {previewImages.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {previewImages.map((img, idx) => (
+                    <div key={idx} className="image-preview-card">
+                      <img src={img.src} alt={img.label} />
+                      <div style={{ marginTop: 6, fontSize: '0.8rem', color: 'var(--muted)' }}>
+                        <strong>{img.label}</strong>
+                        {img.meta && (
+                          <div>
+                            Zone : {img.meta.zone || '—'} · Gravité : {img.meta.severity || '—'}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </details>
+        )}
         {decision.trace && <details open><summary>Trace de traitement</summary>
           <ol>{decision.trace.map((step, i) => <li key={i}>{step.step} · <strong>{step.status}</strong>
             {' · '}{step.elapsed_ms} ms {step.event} {step.attempt && (' · essai ' + step.attempt)}</li>)}</ol></details>}
@@ -245,7 +509,13 @@ function ResultPanel({ result, onReviewSaved }) {
             </thead>
             <tbody>
               {store.evidences.map((ev) => (
-                <tr key={ev.evidence_id} id={`row-${ev.evidence_id}`} tabIndex={-1}>
+                <tr
+                  key={ev.evidence_id}
+                  id={`row-${ev.evidence_id}`}
+                  tabIndex={-1}
+                  className={highlightedEvidenceId === ev.evidence_id ? 'row-highlighted' : ''}
+                  onClick={() => setHighlightedEvidenceId(ev.evidence_id)}
+                >
                   <td>
                     <code>{ev.evidence_id}</code>
                   </td>
@@ -265,7 +535,7 @@ function ResultPanel({ result, onReviewSaved }) {
   );
 }
 
-function ReviewQueue() {
+function ReviewQueue({ t = I18N.fr }) {
   const [cases, setCases] = useState([]);
   const [selected, setSelected] = useState('');
   const [error, setError] = useState('');
@@ -288,20 +558,22 @@ function ReviewQueue() {
   }
   useEffect(() => { refresh(); }, []);
   const result = cases.find(row => row.decision.claim_id === selected);
-  return <section><div className="card"><h2>File de revue humaine</h2>
-    <button className="btn btn-outline" disabled={loading} onClick={refresh}>Actualiser</button>
+  return <section><div className="card"><h2>{t.queueTitle}</h2>
+    <button className="btn btn-outline" disabled={loading} onClick={refresh}>{t.refresh}</button>
     {error && <p role="alert">{error}</p>}
-    {loading ? <p>Chargement...</p> : cases.length ? <label> Dossier en attente <select value={selected}
+    {loading ? <p>{t.loading}</p> : cases.length ? <label> {t.pendingClaim} <select value={selected}
       onChange={e => setSelected(e.target.value)}>{cases.map(row => <option key={row.decision.claim_id}>
-        {row.decision.claim_id}</option>)}</select></label> : !error && <p>Aucun dossier en attente.</p>}
+        {row.decision.claim_id}</option>)}</select></label> : !error && <p>{t.noPending}</p>}
     </div>{result && <ResultPanel key={result.revision || selected} result={result} onReviewSaved={refresh} />}</section>;
 }
 
 
 export default function App() {
   const [tab, setTab] = useState('demo');
+  const [lang, setLang] = useState('fr');
   const [health, setHealth] = useState(null);
   const [offline, setOffline] = useState(false);
+  const t = I18N[lang];
 
   // Tab 1 state
   const [cases, setCases] = useState([]);
@@ -312,20 +584,27 @@ export default function App() {
   const [demoError, setDemoError] = useState('');
 
   // Tab 2 state
-  const [customForm, setCustomForm] = useState({
-    claim_id: 'CLM-CUSTOM-001',
+  const [customForm, setCustomForm] = useState(() => ({
+    claim_id: generateClaimId(),
     incident_date: '2026-11-17',
     incident_type: 'collision',
     description: 'Choc lateral sur la portiere avant gauche dans un parking.',
     estimated_amount_eur: 1850,
     coverage: 'collision_damage',
     deductible_eur: 300,
-  });
+  }));
   const [uploadImage, setUploadImage] = useState(null);
   const [uploadDoc, setUploadDoc] = useState(null);
   const [uploadLoading, setUploadLoading] = useState(false);
   const [uploadResult, setUploadResult] = useState(null);
+  const [uploadImagePreview, setUploadImagePreview] = useState(null);
   const [uploadError, setUploadError] = useState('');
+
+  useEffect(() => {
+    return () => {
+      if (uploadImagePreview) URL.revokeObjectURL(uploadImagePreview);
+    };
+  }, [uploadImagePreview]);
 
   // Tab 3 state
   const [evalLoading, setEvalLoading] = useState(false);
@@ -382,7 +661,13 @@ export default function App() {
 
       const res = await fetch('/api/analyze-upload', { method: 'POST', body: fd });
       if (!res.ok) throw new Error(`Erreur serveur (${res.status})`);
-      setUploadResult(await res.json());
+      const data = await res.json();
+      setUploadResult(data);
+      setUploadImagePreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return uploadImage ? URL.createObjectURL(uploadImage) : null;
+      });
+      setCustomForm((prev) => ({ ...prev, claim_id: generateClaimId() }));
     } catch (err) {
       setUploadError(err.message);
     } finally {
@@ -412,10 +697,57 @@ export default function App() {
     <div>
       {/* AXA Top Blue Utility Strip */}
       <div className="axa-top-strip">
-        HackShield Graduate Hackathon 2026 — Prototype VeriClaim (donnees 100 % synthetiques) ·
-        <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">
-          Documentation API FastAPI
-        </a>
+        <div className="axa-top-strip-inner">
+          <div className="axa-top-left">
+            <span>{t.topNotice} ·</span>
+            <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">
+              {t.apiDocs}
+            </a>
+          </div>
+
+          <div className="axa-top-right">
+            {health?.status === 'ok' ? (
+              <span className={`pill ${health.has_gemini_key && !offline ? 'ok' : 'warn'}`}>
+                {health.has_gemini_key && !offline
+                  ? `GEMINI (${health.gemini_model})`
+                  : t.localMode}
+              </span>
+            ) : (
+              <span className="pill danger">{t.apiOffline}</span>
+            )}
+
+            {health?.has_gemini_key && (
+              <label className="toggle-label">
+                <input
+                  type="checkbox"
+                  checked={offline}
+                  onChange={(e) => setOffline(e.target.checked)}
+                />
+                {t.localLabel}
+              </label>
+            )}
+
+            <span className="axa-nav-divider" />
+            <div className="lang-toggle" role="group" aria-label="Language switcher">
+              <Globe size={15} />
+              <button
+                type="button"
+                className={`lang-btn ${lang === 'fr' ? 'active' : ''}`}
+                onClick={() => setLang('fr')}
+              >
+                FR
+              </button>
+              <span aria-hidden="true">|</span>
+              <button
+                type="button"
+                className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
+                onClick={() => setLang('en')}
+              >
+                EN
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* AXA White Navigation Bar */}
@@ -426,7 +758,7 @@ export default function App() {
               <AxaLogo />
               <div className="axa-logo-subtitle">
                 <strong>VeriClaim</strong>
-                <span>Tri &amp; Arbitrage Auto</span>
+                <span>{t.subtitle}</span>
               </div>
             </div>
 
@@ -435,75 +767,50 @@ export default function App() {
                 className={`axa-nav-link ${tab === 'demo' ? 'active' : ''}`}
                 onClick={() => setTab('demo')}
               >
-                Dossiers Demo
+                {t.navDemo}
               </button>
               <span className="axa-nav-divider" />
               <button
                 className={`axa-nav-link ${tab === 'upload' ? 'active' : ''}`}
                 onClick={() => setTab('upload')}
               >
-                Nouveau Dossier
+                {t.navUpload}
               </button>
               <span className="axa-nav-divider" />
               <button
                 className={`axa-nav-link ${tab === 'eval' ? 'active' : ''}`}
                 onClick={() => setTab('eval')}
               >
-                Evaluation &amp; Metriques
+                {t.navEval}
               </button>
-              <button className={'axa-nav-link ' + (tab === 'queue' ? 'active' : '')}
-                onClick={() => setTab('queue')}>File de revue</button>
+              <span className="axa-nav-divider" />
+              <button
+                className={`axa-nav-link ${tab === 'queue' ? 'active' : ''}`}
+                onClick={() => setTab('queue')}
+              >
+                {t.navQueue}
+              </button>
             </nav>
-          </div>
-
-          <div className="axa-nav-right">
-            {health?.status === 'ok' ? (
-              <span className={`pill ${health.has_gemini_key && !offline ? 'ok' : 'warn'}`}>
-                {health.has_gemini_key && !offline
-                  ? `GEMINI (${health.gemini_model})`
-                  : 'MODE LOCAL'}
-              </span>
-            ) : (
-              <span className="pill danger">API HORS LIGNE</span>
-            )}
-
-            {health?.has_gemini_key && (
-              <label className="toggle-label">
-                <input
-                  type="checkbox"
-                  checked={offline}
-                  onChange={(e) => setOffline(e.target.checked)}
-                />
-                Local
-              </label>
-            )}
-
-            <span className="axa-nav-divider" />
-            <span className="axa-lang">
-              <Globe size={16} /> FRANCAIS
-            </span>
           </div>
         </div>
       </header>
 
       <main className="app-shell">
-        {tab === 'queue' && <ReviewQueue />}
+        {tab === 'queue' && <ReviewQueue t={t} />}
         <section className="hero-banner">
           <div>
-            <h1>VeriClaim — Tri &amp; Arbitrage Traceable des Sinistres Automobiles</h1>
-            <p>
-              Orchestrateur deterministe · Extraction multimodale · EvidenceStore valide · Arbitre aveugle avec citations verifiees
-            </p>
+            <h1>{t.heroTitle}</h1>
+            <p>{t.heroSub}</p>
           </div>
         </section>
 
       {tab === 'demo' && (
         <div>
           <div className="card">
-            <h2>Selectionner un dossier de test</h2>
+            <h2>{t.selectTestTitle}</h2>
             <div className="controls-row">
               <div className="field">
-                <label>Dossier de sinistre</label>
+                <label>{t.claimDossier}</label>
                 <select value={selectedCaseId} onChange={(e) => setSelectedCaseId(e.target.value)}>
                   {cases.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -519,12 +826,12 @@ export default function App() {
                   checked={simulateMissing}
                   onChange={(e) => setSimulateMissing(e.target.checked)}
                 />
-                Simuler perturbation : devis manquant
+                {t.simMissing}
               </label>
 
               <button className="btn btn-primary" onClick={runDemoAnalysis} disabled={demoLoading}>
                 {demoLoading ? <Loader2 size={17} className="spin" /> : <FileSearch size={17} />}
-                {demoLoading ? 'Analyse en cours...' : 'Analyser le dossier'}
+                {demoLoading ? t.analyzing : t.analyzeBtn}
               </button>
             </div>
             {demoError && (
@@ -541,17 +848,27 @@ export default function App() {
       {tab === 'upload' && (
         <div>
           <form className="card" onSubmit={runCustomUpload}>
-            <h2>Tester un nouveau dossier (Gemini Vision + PDF)</h2>
+            <h2>{t.uploadTitle}</h2>
             <div className="form-grid">
               <div className="field">
-                <label>ID Dossier</label>
-                <input
-                  value={customForm.claim_id}
-                  onChange={(e) => setCustomForm({ ...customForm, claim_id: e.target.value })}
-                />
+                <label>{t.claimId}</label>
+                <div className="input-with-action">
+                  <input
+                    value={customForm.claim_id}
+                    onChange={(e) => setCustomForm({ ...customForm, claim_id: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    title={t.regenId}
+                    onClick={() => setCustomForm((prev) => ({ ...prev, claim_id: generateClaimId() }))}
+                  >
+                    <RefreshCw size={14} /> {t.regenId}
+                  </button>
+                </div>
               </div>
               <div className="field">
-                <label>Date de l&apos;incident</label>
+                <label>{t.incidentDate}</label>
                 <input
                   type="date"
                   value={customForm.incident_date}
@@ -559,7 +876,7 @@ export default function App() {
                 />
               </div>
               <div className="field">
-                <label>Type de sinistre</label>
+                <label>{t.incidentType}</label>
                 <select
                   value={customForm.incident_type}
                   onChange={(e) => setCustomForm({ ...customForm, incident_type: e.target.value })}
@@ -569,7 +886,7 @@ export default function App() {
                 </select>
               </div>
               <div className="field">
-                <label>Montant estime declare (EUR)</label>
+                <label>{t.declaredAmount}</label>
                 <input
                   type="number"
                   value={customForm.estimated_amount_eur}
@@ -579,7 +896,7 @@ export default function App() {
                 />
               </div>
               <div className="field">
-                <label>Garantie police</label>
+                <label>{t.coverage}</label>
                 <select
                   value={customForm.coverage}
                   onChange={(e) => setCustomForm({ ...customForm, coverage: e.target.value })}
@@ -589,7 +906,7 @@ export default function App() {
                 </select>
               </div>
               <div className="field">
-                <label>Franchise (EUR)</label>
+                <label>{t.deductible}</label>
                 <input
                   type="number"
                   value={customForm.deductible_eur}
@@ -601,7 +918,7 @@ export default function App() {
             </div>
 
             <div className="field" style={{ marginBottom: 14 }}>
-              <label>Description du sinistre</label>
+              <label>{t.description}</label>
               <textarea
                 rows={2}
                 value={customForm.description}
@@ -611,7 +928,7 @@ export default function App() {
 
             <div className="form-grid">
               <div className="field">
-                <label>Photo du vehicule (JPG, PNG, SVG)</label>
+                <label>{t.photoLabel}</label>
                 <input
                   type="file"
                   accept=".jpg,.jpeg,.png,.svg,.webp"
@@ -619,7 +936,7 @@ export default function App() {
                 />
               </div>
               <div className="field">
-                <label>Devis de reparation (PDF ou TXT)</label>
+                <label>{t.docLabel}</label>
                 <input
                   type="file"
                   accept=".pdf,.txt"
@@ -630,7 +947,7 @@ export default function App() {
 
             <button type="submit" className="btn btn-primary" disabled={uploadLoading}>
               {uploadLoading ? <Loader2 size={17} /> : <Upload size={17} />}
-              {uploadLoading ? 'Extraction multimodale en cours...' : 'Analyser ce dossier'}
+              {uploadLoading ? t.extracting : t.analyzeCustomBtn}
             </button>
 
             {uploadError && (
@@ -640,7 +957,11 @@ export default function App() {
             )}
           </form>
 
-          <ResultPanel key={uploadResult?.revision} result={uploadResult} />
+          <ResultPanel
+            key={uploadResult?.revision}
+            result={uploadResult}
+            uploadedImagePreview={uploadImagePreview}
+          />
         </div>
       )}
 
@@ -649,14 +970,14 @@ export default function App() {
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <h2 style={{ margin: 0 }}>Benchmark &amp; Metriques (RESULTS_EXPECTATIONS.md)</h2>
+                <h2 style={{ margin: 0 }}>{t.benchTitle}</h2>
                 <p style={{ margin: '4px 0 0', color: 'var(--muted)', fontSize: '0.9rem' }}>
-                  Execute les 4 cas synthetiques obligatoires + 3 perturbations et met a jour results/evaluation-report.md.
+                  {t.benchSub}
                 </p>
               </div>
               <button className="btn btn-primary" onClick={runBenchmark} disabled={evalLoading}>
                 {evalLoading ? <Loader2 size={17} /> : <BarChart3 size={17} />}
-                {evalLoading ? 'Evaluation en cours...' : 'Lancer le benchmark'}
+                {evalLoading ? t.evaluating : t.runBenchBtn}
               </button>
             </div>
             {evalError && (
@@ -670,25 +991,25 @@ export default function App() {
             <div>
               <div className="kpi-grid">
                 <div className="kpi">
-                  <div className="kpi-label">Exactitude decisions</div>
+                  <div className="kpi-label">{t.kpiDecisionAcc}</div>
                   <div className="kpi-value">
                     {(evalMetrics.decision_and_routing.decision_accuracy * 100).toFixed(1)} %
                   </div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Citations valides</div>
+                  <div className="kpi-label">{t.kpiValidCits}</div>
                   <div className="kpi-value">
                     {(evalMetrics.decision_and_routing.citation_existence_rate * 100).toFixed(1)} %
                   </div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Latence moy. / p95</div>
+                  <div className="kpi-label">{t.kpiLatency}</div>
                   <div className="kpi-value" style={{ fontSize: '1.05rem' }}>
                     {evalMetrics.operational.mean_latency_ms} / {evalMetrics.operational.p95_latency_ms} ms
                   </div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Cout estime / dossier</div>
+                  <div className="kpi-label">{t.kpiCost}</div>
                   <div className="kpi-value" style={{ fontSize: '1.05rem' }}>
                     ${evalMetrics.operational.mean_estimated_cost_usd.toFixed(6)}
                   </div>
@@ -696,7 +1017,7 @@ export default function App() {
               </div>
 
               <div className="card">
-                <h3>Detail par cas synthetique</h3>
+                <h3>{t.syntheticDetail}</h3>
                 <div className="table-wrap">
                   <table>
                     <thead>
@@ -715,7 +1036,7 @@ export default function App() {
                           <td><code>{c.claim_id}</code></td>
                           <td>{c.actual_decision}</td>
                           <td>{c.actual_route}</td>
-                          <td>{c.fraud_score} ({c.actual_fraud_risk})</td>
+                          <td>{formatFraudDisplay(c.fraud_score, c.actual_fraud_risk, t.missingFraud)}</td>
                           <td>{c.actual_citations.join(', ')}</td>
                           <td>{c.latency_ms} ms</td>
                         </tr>
@@ -727,14 +1048,78 @@ export default function App() {
 
               <div className="two-col">
                 <div className="card">
-                  <h3>Detection de fraude (seuil &ge; 0.60)</h3>
+                  <h3>{t.fraudDetection}</h3>
                   <pre className="json-view">{JSON.stringify(evalMetrics.fraud_detection, null, 2)}</pre>
                 </div>
                 <div className="card">
-                  <h3>Tests de robustesse (Perturbations)</h3>
-                  <pre className="json-view">{JSON.stringify(evalMetrics.robustness_perturbations, null, 2)}</pre>
+                  <h3>{t.robustnessTitle}</h3>
+                  <div className="robustness-list">
+                    {[
+                      ['missing_file_routes_to_human', 'Fichier manquant → revue humaine'],
+                      ['hallucinated_citation_rejected', 'Citation inventée rejetée'],
+                      ['invalid_input_handled', 'Dossier entrant invalide géré'],
+                      ['prompt_injection_blocked', 'Injection de prompt PDF bloquée (prompt_injection_blocked)'],
+                    ].map(([key, label]) => {
+                      const passed = Boolean(evalMetrics.robustness_perturbations?.[key]);
+                      return (
+                        <div key={key} className="robustness-item">
+                          <span>{label}</span>
+                          <span className={`pill ${passed ? 'ok' : 'danger'}`}>
+                            {passed ? 'PASS' : 'FAIL'}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
+
+              {evalMetrics.edge_cases?.cases?.length > 0 && (
+                <div className="card">
+                  <h3>
+                    Cas limites étendus ({evalMetrics.edge_cases.dataset_size} dossiers — analyse d&apos;erreurs &amp; faux positifs)
+                  </h3>
+                  <p style={{ marginTop: 0, color: 'var(--muted)', fontSize: '0.88rem' }}>
+                    Exactitude décision :{' '}
+                    <strong>{(evalMetrics.edge_cases.summary.decision_accuracy * 100).toFixed(1)} %</strong> ·
+                    Citations valides :{' '}
+                    <strong>{(evalMetrics.edge_cases.summary.citation_validity_rate * 100).toFixed(1)} %</strong> ·
+                    Erreurs / cas limites : <strong>{evalMetrics.edge_cases.summary.errors_count}</strong> ·
+                    Faux drapeaux fraude : <strong>{evalMetrics.edge_cases.summary.false_positive_flags}</strong>
+                  </p>
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Case</th>
+                          <th>Catégorie</th>
+                          <th>Attendu</th>
+                          <th>Observé</th>
+                          <th>Statut</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {evalMetrics.edge_cases.cases.map((row) => {
+                          const ok = row.decision_ok && row.route_ok;
+                          const badgeClass = ok ? 'ok' : row.false_positive_flag ? 'warn' : 'danger';
+                          const badgeLabel = ok ? 'OK' : row.false_positive_flag ? 'FALSE FLAG' : 'MISS';
+                          return (
+                            <tr key={row.claim_id} title={row.rationale}>
+                              <td><code>{row.claim_id}</code></td>
+                              <td>{row.category}</td>
+                              <td>{row.expected_decision} / {row.expected_route}</td>
+                              <td>
+                                {row.actual_decision} / {row.actual_route} ({formatFraudDisplay(row.fraud_score, row.actual_fraud_risk)})
+                              </td>
+                              <td><span className={`pill ${badgeClass}`}>{badgeLabel}</span></td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

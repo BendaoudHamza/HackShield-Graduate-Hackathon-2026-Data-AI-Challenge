@@ -34,49 +34,49 @@
     {
       "step": "ingestion",
       "status": "OK",
-      "elapsed_ms": 0.047,
+      "elapsed_ms": 0.058,
       "event": null,
       "attempt": null
     },
     {
       "step": "routing",
       "status": "OK",
-      "elapsed_ms": 0.022,
+      "elapsed_ms": 0.024,
       "event": null,
       "attempt": null
     },
     {
       "step": "extraction",
       "status": "OK",
-      "elapsed_ms": 3.975,
+      "elapsed_ms": 3.523,
       "event": null,
       "attempt": null
     },
     {
       "step": "policy",
       "status": "OK",
-      "elapsed_ms": 0.711,
+      "elapsed_ms": 0.808,
       "event": null,
       "attempt": null
     },
     {
       "step": "fraud_consistency",
       "status": "OK",
-      "elapsed_ms": 0.093,
+      "elapsed_ms": 0.108,
       "event": null,
       "attempt": null
     },
     {
       "step": "arbitration",
       "status": "OK",
-      "elapsed_ms": 0.332,
+      "elapsed_ms": 0.427,
       "event": null,
       "attempt": 1
     },
     {
       "step": "handoff",
       "status": "OK",
-      "elapsed_ms": 0.02,
+      "elapsed_ms": 0.022,
       "event": null,
       "attempt": null
     }
@@ -95,6 +95,6 @@
     }
   ],
   "error_state": null,
-  "latency_ms": 5.21,
+  "latency_ms": 4.98,
   "mode": "fallback_deterministic"
 }

@@ -264,3 +264,29 @@ def test_perturbation_invalid_input() -> None:
     )
     assert decision.error_state == "invalid_input"
     assert decision.needs_human_review is True
+
+
+def test_audit_entries_are_deduplicated_on_fraud_claim() -> None:
+    """Fraud findings must not be duplicated under separate ev-check-N audit IDs."""
+    claims, policies, _ = _load_synthetic()
+    claim = next(c for c in claims if c["claim_id"] == "CLM-SYN-003")
+    _, store = process_claim(claim, policies[claim["policy_id"]], SYN_DIR, CONTRACT_MD, OFFLINE_SETTINGS)
+    audit_items = [ev for ev in store.evidences if ev.source_type == "audit"]
+    audit_ids = [ev.evidence_id for ev in audit_items]
+    audit_claims = [ev.claim for ev in audit_items]
+    assert "ev-fraud-timeline" in audit_ids
+    assert "ev-fraud-amount" in audit_ids
+    assert not any(eid.startswith("ev-check-") for eid in audit_ids)
+    assert len(audit_claims) == len(set(audit_claims))
+
+
+def test_missing_image_recorded_explicitly_without_mock_substitution(clean_case, tmp_path) -> None:
+    """When no image is provided on a collision claim, never substitute a default image."""
+    claim, policy = clean_case
+    claim["attachments"] = []
+    decision, store = analyze((claim, policy), tmp_path)
+    image_items = [ev for ev in store.evidences if ev.source_type == "image"]
+    assert image_items == []
+    assert any(ev.evidence_id == "ev-missing-image" for ev in store.evidences)
+    assert decision.status.value == "MISSING_DOCUMENT"
+    assert decision.route == "human_review"

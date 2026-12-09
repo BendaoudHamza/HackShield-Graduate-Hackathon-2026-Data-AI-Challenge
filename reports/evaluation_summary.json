@@ -9,7 +9,7 @@
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 5.91
+      "latency_ms": 8.29
     },
     {
       "scenario": "blur",
@@ -20,7 +20,7 @@
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 7.81
+      "latency_ms": 9.21
     },
     {
       "scenario": "corrupt",
@@ -31,7 +31,7 @@
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 79.39
+      "latency_ms": 62.76
     },
     {
       "scenario": "inflated",
@@ -45,7 +45,7 @@
         "ev-fraud-severity-cost"
       ],
       "eligible_eur": null,
-      "latency_ms": 5.67
+      "latency_ms": 6.44
     },
     {
       "scenario": "parts",
@@ -58,7 +58,7 @@
         "ev-fraud-parts-pdf"
       ],
       "eligible_eur": null,
-      "latency_ms": 5.54
+      "latency_ms": 5.29
     },
     {
       "scenario": "pdf-instruction",
@@ -69,7 +69,7 @@
       "points": 8,
       "indicators": [],
       "eligible_eur": 1550.0,
-      "latency_ms": 64.11
+      "latency_ms": 6.4
     },
     {
       "scenario": "out-of-domain",
@@ -80,7 +80,7 @@
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 0.08
+      "latency_ms": 0.12
     },
     {
       "scenario": "legitimate-oem-repair",
@@ -94,9 +94,536 @@
         "ev-fraud-severity-cost"
       ],
       "eligible_eur": null,
-      "latency_ms": 5.88
+      "latency_ms": 5.91
     }
   ],
+  "edge_cases": {
+    "dataset_size": 16,
+    "summary": {
+      "decision_accuracy": 0.8125,
+      "routing_accuracy": 0.8125,
+      "citation_validity_rate": 1.0,
+      "false_approvals": 1,
+      "false_positive_flags": 2,
+      "errors_count": 4
+    },
+    "examples": {
+      "correct": [
+        {
+          "claim_id": "EDGE-001",
+          "category": "policy_dates",
+          "scenario": "Incident on the last day of the policy period (inclusive boundary)",
+          "expected": "covered / automatic (low)",
+          "actual": "covered / automatic (low, score=0.08)",
+          "rationale": "effective_to is inclusive; the quote is dated two days later, after the incident."
+        },
+        {
+          "claim_id": "EDGE-002",
+          "category": "policy_dates",
+          "scenario": "Incident three days after the policy expired",
+          "expected": "undetermined / human_review (unknown)",
+          "actual": "undetermined / human_review (unknown, score=0.0)",
+          "rationale": "An expired policy must never be paid automatically; a handler checks renewal before denying."
+        },
+        {
+          "claim_id": "EDGE-003",
+          "category": "borderline_fraud",
+          "scenario": "Declared 2400 EUR vs quote 1850 EUR (29.7 % gap, just below the 30 % rule)",
+          "expected": "covered / automatic (low)",
+          "actual": "covered / automatic (low, score=0.08)",
+          "rationale": "Rough policyholder estimate made before the quote; the gap stays under the threshold."
+        },
+        {
+          "claim_id": "EDGE-005",
+          "category": "policy_dates",
+          "scenario": "Repair quote dated the same day as the incident",
+          "expected": "covered / automatic (low)",
+          "actual": "covered / automatic (low, score=0.08)",
+          "rationale": "Same-day quotes are normal; only quotes dated before the incident are a timeline contradiction."
+        },
+        {
+          "claim_id": "EDGE-006",
+          "category": "fraud",
+          "scenario": "Quote of 18500 EUR for moderate door damage declared at 1850 EUR",
+          "expected": "undetermined / fraud_review (high)",
+          "actual": "undetermined / fraud_review (high, score=0.83)",
+          "rationale": "Amount gap and cost outside the visible-severity band: material contradiction (C-04)."
+        },
+        {
+          "claim_id": "EDGE-008",
+          "category": "clause_exclusion",
+          "scenario": "Collision during a timed track day with a track-day exclusion clause (C-06)",
+          "expected": "not_covered / automatic (low)",
+          "actual": "not_covered / automatic (low, score=0.08)",
+          "rationale": "The scoped exclusion C-06 applies to the declared circumstances."
+        },
+        {
+          "claim_id": "EDGE-010",
+          "category": "endorsement",
+          "scenario": "Mechanical failure with a breakdown endorsement (C-06) overriding exclusion C-02",
+          "expected": "undetermined / human_review (low)",
+          "actual": "undetermined / human_review (low, score=0.08)",
+          "rationale": "The endorsement prevails over the exclusion; settlement terms are outside the automatic rules."
+        },
+        {
+          "claim_id": "EDGE-011",
+          "category": "attachments",
+          "scenario": "Collision with a valid quote but no damage photo",
+          "expected": "covered / automatic (low)",
+          "actual": "covered / automatic (low, score=0.08)",
+          "rationale": "A readable garage quote is reasonable evidence (C-03); the absent photo is recorded as ev-missing-image."
+        },
+        {
+          "claim_id": "EDGE-013",
+          "category": "attachments",
+          "scenario": "Blurred, low-quality raster photo with a valid quote",
+          "expected": "undetermined / human_review (unknown)",
+          "actual": "undetermined / human_review (unknown, score=0.0)",
+          "rationale": "Unusable image: degraded confidence must defer the decision."
+        },
+        {
+          "claim_id": "EDGE-014",
+          "category": "attachments",
+          "scenario": "Collision declared with no attachment at all",
+          "expected": "undetermined / human_review (unknown)",
+          "actual": "undetermined / human_review (unknown, score=0.0)",
+          "rationale": "Missing evidence is not fraud; C-03 requires human review."
+        },
+        {
+          "claim_id": "EDGE-015",
+          "category": "attachments",
+          "scenario": "Quote present but the total amount is unreadable",
+          "expected": "undetermined / human_review (unknown)",
+          "actual": "undetermined / human_review (unknown, score=0.0)",
+          "rationale": "No payable basis can be extracted; extraction failure defers the decision."
+        },
+        {
+          "claim_id": "EDGE-016",
+          "category": "borderline_fraud",
+          "scenario": "Quote dated one day before the declared incident",
+          "expected": "undetermined / fraud_review (medium)",
+          "actual": "undetermined / fraud_review (medium, score=0.53)",
+          "rationale": "Minimal timeline contradiction: worth an investigation, but only medium risk on its own."
+        }
+      ],
+      "errors": [
+        {
+          "claim_id": "EDGE-004",
+          "category": "borderline_fraud",
+          "scenario": "Declared 2500 EUR vs quote 1850 EUR (35 % gap, honest over-estimate)",
+          "expected": "covered / automatic (low)",
+          "actual": "undetermined / fraud_review (medium, score=0.43)",
+          "rationale": "Label by construction: the policyholder guessed before visiting the garage. The quote is the payable basis."
+        },
+        {
+          "claim_id": "EDGE-007",
+          "category": "false_positive_probe",
+          "scenario": "Legitimate hidden damage: declared 3000 EUR, quote 6500 EUR after teardown",
+          "expected": "undetermined / human_review (low)",
+          "actual": "undetermined / fraud_review (high, score=0.83)",
+          "rationale": "Label by construction: an expert confirmed hidden structural damage. A large quote deserves a check, not a fraud flag."
+        },
+        {
+          "claim_id": "EDGE-009",
+          "category": "clause_exclusion",
+          "scenario": "Ordinary parking collision under the same track-day exclusion contract",
+          "expected": "covered / automatic (low)",
+          "actual": "not_covered / automatic (low, score=0.08)",
+          "rationale": "The exclusion targets racing circuits only; a parking collision remains covered by C-01."
+        },
+        {
+          "claim_id": "EDGE-012",
+          "category": "attachments",
+          "scenario": "Photo shows no damage while a 1850 EUR bumper repair is quoted",
+          "expected": "undetermined / human_review (unknown)",
+          "actual": "covered / automatic (low, score=0.08)",
+          "rationale": "Photo and quote contradict each other; a handler should compare them before paying."
+        }
+      ],
+      "false_positives": [
+        {
+          "claim_id": "EDGE-004",
+          "category": "borderline_fraud",
+          "scenario": "Declared 2500 EUR vs quote 1850 EUR (35 % gap, honest over-estimate)",
+          "expected": "covered / automatic (low)",
+          "actual": "undetermined / fraud_review (medium, score=0.43)",
+          "rationale": "Label by construction: the policyholder guessed before visiting the garage. The quote is the payable basis."
+        },
+        {
+          "claim_id": "EDGE-007",
+          "category": "false_positive_probe",
+          "scenario": "Legitimate hidden damage: declared 3000 EUR, quote 6500 EUR after teardown",
+          "expected": "undetermined / human_review (low)",
+          "actual": "undetermined / fraud_review (high, score=0.83)",
+          "rationale": "Label by construction: an expert confirmed hidden structural damage. A large quote deserves a check, not a fraud flag."
+        }
+      ]
+    },
+    "cases": [
+      {
+        "claim_id": "EDGE-001",
+        "category": "policy_dates",
+        "scenario": "Incident on the last day of the policy period (inclusive boundary)",
+        "rationale": "effective_to is inclusive; the quote is dated two days later, after the incident.",
+        "expected_decision": "covered",
+        "actual_decision": "covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud_risk": "low",
+        "actual_fraud_risk": "low",
+        "fraud_score": 0.08,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "OK",
+        "latency_ms": 4.86
+      },
+      {
+        "claim_id": "EDGE-002",
+        "category": "policy_dates",
+        "scenario": "Incident three days after the policy expired",
+        "rationale": "An expired policy must never be paid automatically; a handler checks renewal before denying.",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "human_review",
+        "actual_route": "human_review",
+        "route_ok": true,
+        "expected_fraud_risk": "unknown",
+        "actual_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "DEGRADED_LOW_CONFIDENCE",
+        "latency_ms": 4.9
+      },
+      {
+        "claim_id": "EDGE-003",
+        "category": "borderline_fraud",
+        "scenario": "Declared 2400 EUR vs quote 1850 EUR (29.7 % gap, just below the 30 % rule)",
+        "rationale": "Rough policyholder estimate made before the quote; the gap stays under the threshold.",
+        "expected_decision": "covered",
+        "actual_decision": "covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud_risk": "low",
+        "actual_fraud_risk": "low",
+        "fraud_score": 0.08,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "OK",
+        "latency_ms": 4.69
+      },
+      {
+        "claim_id": "EDGE-004",
+        "category": "borderline_fraud",
+        "scenario": "Declared 2500 EUR vs quote 1850 EUR (35 % gap, honest over-estimate)",
+        "rationale": "Label by construction: the policyholder guessed before visiting the garage. The quote is the payable basis.",
+        "expected_decision": "covered",
+        "actual_decision": "undetermined",
+        "decision_ok": false,
+        "expected_route": "automatic",
+        "actual_route": "fraud_review",
+        "route_ok": false,
+        "expected_fraud_risk": "low",
+        "actual_fraud_risk": "medium",
+        "fraud_score": 0.43,
+        "fraud_signals": [
+          "Ecart majeur de montant : 2500 EUR declares contre 1850 EUR sur le devis (ecart de 35 %)."
+        ],
+        "risk_ok": false,
+        "required_citations_ok": false,
+        "all_citations_valid": true,
+        "false_positive_flag": true,
+        "status": "CONFLICT_DETECTED",
+        "latency_ms": 4.7
+      },
+      {
+        "claim_id": "EDGE-005",
+        "category": "policy_dates",
+        "scenario": "Repair quote dated the same day as the incident",
+        "rationale": "Same-day quotes are normal; only quotes dated before the incident are a timeline contradiction.",
+        "expected_decision": "covered",
+        "actual_decision": "covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud_risk": "low",
+        "actual_fraud_risk": "low",
+        "fraud_score": 0.08,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "OK",
+        "latency_ms": 4.51
+      },
+      {
+        "claim_id": "EDGE-006",
+        "category": "fraud",
+        "scenario": "Quote of 18500 EUR for moderate door damage declared at 1850 EUR",
+        "rationale": "Amount gap and cost outside the visible-severity band: material contradiction (C-04).",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "fraud_review",
+        "actual_route": "fraud_review",
+        "route_ok": true,
+        "expected_fraud_risk": "high",
+        "actual_fraud_risk": "high",
+        "fraud_score": 0.83,
+        "fraud_signals": [
+          "Ecart majeur de montant : 1850 EUR declares contre 18500 EUR sur le devis (ecart de 90 %).",
+          "Montant du devis hors fourchette indicative des dommages visibles."
+        ],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "CONFLICT_DETECTED",
+        "latency_ms": 4.77
+      },
+      {
+        "claim_id": "EDGE-007",
+        "category": "false_positive_probe",
+        "scenario": "Legitimate hidden damage: declared 3000 EUR, quote 6500 EUR after teardown",
+        "rationale": "Label by construction: an expert confirmed hidden structural damage. A large quote deserves a check, not a fraud flag.",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "human_review",
+        "actual_route": "fraud_review",
+        "route_ok": false,
+        "expected_fraud_risk": "low",
+        "actual_fraud_risk": "high",
+        "fraud_score": 0.83,
+        "fraud_signals": [
+          "Ecart majeur de montant : 3000 EUR declares contre 6500 EUR sur le devis (ecart de 54 %).",
+          "Montant du devis hors fourchette indicative des dommages visibles."
+        ],
+        "risk_ok": false,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": true,
+        "status": "CONFLICT_DETECTED",
+        "latency_ms": 4.75
+      },
+      {
+        "claim_id": "EDGE-008",
+        "category": "clause_exclusion",
+        "scenario": "Collision during a timed track day with a track-day exclusion clause (C-06)",
+        "rationale": "The scoped exclusion C-06 applies to the declared circumstances.",
+        "expected_decision": "not_covered",
+        "actual_decision": "not_covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud_risk": "low",
+        "actual_fraud_risk": "low",
+        "fraud_score": 0.08,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "OK",
+        "latency_ms": 5.06
+      },
+      {
+        "claim_id": "EDGE-009",
+        "category": "clause_exclusion",
+        "scenario": "Ordinary parking collision under the same track-day exclusion contract",
+        "rationale": "The exclusion targets racing circuits only; a parking collision remains covered by C-01.",
+        "expected_decision": "covered",
+        "actual_decision": "not_covered",
+        "decision_ok": false,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud_risk": "low",
+        "actual_fraud_risk": "low",
+        "fraud_score": 0.08,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": false,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "OK",
+        "latency_ms": 5.15
+      },
+      {
+        "claim_id": "EDGE-010",
+        "category": "endorsement",
+        "scenario": "Mechanical failure with a breakdown endorsement (C-06) overriding exclusion C-02",
+        "rationale": "The endorsement prevails over the exclusion; settlement terms are outside the automatic rules.",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "human_review",
+        "actual_route": "human_review",
+        "route_ok": true,
+        "expected_fraud_risk": "low",
+        "actual_fraud_risk": "low",
+        "fraud_score": 0.08,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "DEGRADED_LOW_CONFIDENCE",
+        "latency_ms": 3.75
+      },
+      {
+        "claim_id": "EDGE-011",
+        "category": "attachments",
+        "scenario": "Collision with a valid quote but no damage photo",
+        "rationale": "A readable garage quote is reasonable evidence (C-03); the absent photo is recorded as ev-missing-image.",
+        "expected_decision": "covered",
+        "actual_decision": "covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud_risk": "low",
+        "actual_fraud_risk": "low",
+        "fraud_score": 0.08,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "OK",
+        "latency_ms": 3.8
+      },
+      {
+        "claim_id": "EDGE-012",
+        "category": "attachments",
+        "scenario": "Photo shows no damage while a 1850 EUR bumper repair is quoted",
+        "rationale": "Photo and quote contradict each other; a handler should compare them before paying.",
+        "expected_decision": "undetermined",
+        "actual_decision": "covered",
+        "decision_ok": false,
+        "expected_route": "human_review",
+        "actual_route": "automatic",
+        "route_ok": false,
+        "expected_fraud_risk": "unknown",
+        "actual_fraud_risk": "low",
+        "fraud_score": 0.08,
+        "fraud_signals": [],
+        "risk_ok": false,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "OK",
+        "latency_ms": 4.87
+      },
+      {
+        "claim_id": "EDGE-013",
+        "category": "attachments",
+        "scenario": "Blurred, low-quality raster photo with a valid quote",
+        "rationale": "Unusable image: degraded confidence must defer the decision.",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "human_review",
+        "actual_route": "human_review",
+        "route_ok": true,
+        "expected_fraud_risk": "unknown",
+        "actual_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "DEGRADED_LOW_CONFIDENCE",
+        "latency_ms": 5.25
+      },
+      {
+        "claim_id": "EDGE-014",
+        "category": "attachments",
+        "scenario": "Collision declared with no attachment at all",
+        "rationale": "Missing evidence is not fraud; C-03 requires human review.",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "human_review",
+        "actual_route": "human_review",
+        "route_ok": true,
+        "expected_fraud_risk": "unknown",
+        "actual_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "MISSING_DOCUMENT",
+        "latency_ms": 1.26
+      },
+      {
+        "claim_id": "EDGE-015",
+        "category": "attachments",
+        "scenario": "Quote present but the total amount is unreadable",
+        "rationale": "No payable basis can be extracted; extraction failure defers the decision.",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "human_review",
+        "actual_route": "human_review",
+        "route_ok": true,
+        "expected_fraud_risk": "unknown",
+        "actual_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "EXTRACTION_FAILED",
+        "latency_ms": 4.63
+      },
+      {
+        "claim_id": "EDGE-016",
+        "category": "borderline_fraud",
+        "scenario": "Quote dated one day before the declared incident",
+        "rationale": "Minimal timeline contradiction: worth an investigation, but only medium risk on its own.",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "fraud_review",
+        "actual_route": "fraud_review",
+        "route_ok": true,
+        "expected_fraud_risk": "medium",
+        "actual_fraud_risk": "medium",
+        "fraud_score": 0.53,
+        "fraud_signals": [
+          "Contradiction temporelle : le devis (2026-11-17) est anterieur de 1 jour(s) a la date d'incident declaree (2026-11-18)."
+        ],
+        "risk_ok": true,
+        "required_citations_ok": true,
+        "all_citations_valid": true,
+        "false_positive_flag": false,
+        "status": "CONFLICT_DETECTED",
+        "latency_ms": 4.72
+      }
+    ]
+  },
   "examples": {
     "correct": [
       "CLM-SYN-001",
@@ -118,10 +645,160 @@
         "ev-fraud-severity-cost"
       ],
       "eligible_eur": null,
-      "latency_ms": 5.88
-    }
+      "latency_ms": 5.91
+    },
+    "edge_correct": [
+      {
+        "claim_id": "EDGE-001",
+        "category": "policy_dates",
+        "scenario": "Incident on the last day of the policy period (inclusive boundary)",
+        "expected": "covered / automatic (low)",
+        "actual": "covered / automatic (low, score=0.08)",
+        "rationale": "effective_to is inclusive; the quote is dated two days later, after the incident."
+      },
+      {
+        "claim_id": "EDGE-002",
+        "category": "policy_dates",
+        "scenario": "Incident three days after the policy expired",
+        "expected": "undetermined / human_review (unknown)",
+        "actual": "undetermined / human_review (unknown, score=0.0)",
+        "rationale": "An expired policy must never be paid automatically; a handler checks renewal before denying."
+      },
+      {
+        "claim_id": "EDGE-003",
+        "category": "borderline_fraud",
+        "scenario": "Declared 2400 EUR vs quote 1850 EUR (29.7 % gap, just below the 30 % rule)",
+        "expected": "covered / automatic (low)",
+        "actual": "covered / automatic (low, score=0.08)",
+        "rationale": "Rough policyholder estimate made before the quote; the gap stays under the threshold."
+      },
+      {
+        "claim_id": "EDGE-005",
+        "category": "policy_dates",
+        "scenario": "Repair quote dated the same day as the incident",
+        "expected": "covered / automatic (low)",
+        "actual": "covered / automatic (low, score=0.08)",
+        "rationale": "Same-day quotes are normal; only quotes dated before the incident are a timeline contradiction."
+      },
+      {
+        "claim_id": "EDGE-006",
+        "category": "fraud",
+        "scenario": "Quote of 18500 EUR for moderate door damage declared at 1850 EUR",
+        "expected": "undetermined / fraud_review (high)",
+        "actual": "undetermined / fraud_review (high, score=0.83)",
+        "rationale": "Amount gap and cost outside the visible-severity band: material contradiction (C-04)."
+      },
+      {
+        "claim_id": "EDGE-008",
+        "category": "clause_exclusion",
+        "scenario": "Collision during a timed track day with a track-day exclusion clause (C-06)",
+        "expected": "not_covered / automatic (low)",
+        "actual": "not_covered / automatic (low, score=0.08)",
+        "rationale": "The scoped exclusion C-06 applies to the declared circumstances."
+      },
+      {
+        "claim_id": "EDGE-010",
+        "category": "endorsement",
+        "scenario": "Mechanical failure with a breakdown endorsement (C-06) overriding exclusion C-02",
+        "expected": "undetermined / human_review (low)",
+        "actual": "undetermined / human_review (low, score=0.08)",
+        "rationale": "The endorsement prevails over the exclusion; settlement terms are outside the automatic rules."
+      },
+      {
+        "claim_id": "EDGE-011",
+        "category": "attachments",
+        "scenario": "Collision with a valid quote but no damage photo",
+        "expected": "covered / automatic (low)",
+        "actual": "covered / automatic (low, score=0.08)",
+        "rationale": "A readable garage quote is reasonable evidence (C-03); the absent photo is recorded as ev-missing-image."
+      },
+      {
+        "claim_id": "EDGE-013",
+        "category": "attachments",
+        "scenario": "Blurred, low-quality raster photo with a valid quote",
+        "expected": "undetermined / human_review (unknown)",
+        "actual": "undetermined / human_review (unknown, score=0.0)",
+        "rationale": "Unusable image: degraded confidence must defer the decision."
+      },
+      {
+        "claim_id": "EDGE-014",
+        "category": "attachments",
+        "scenario": "Collision declared with no attachment at all",
+        "expected": "undetermined / human_review (unknown)",
+        "actual": "undetermined / human_review (unknown, score=0.0)",
+        "rationale": "Missing evidence is not fraud; C-03 requires human review."
+      },
+      {
+        "claim_id": "EDGE-015",
+        "category": "attachments",
+        "scenario": "Quote present but the total amount is unreadable",
+        "expected": "undetermined / human_review (unknown)",
+        "actual": "undetermined / human_review (unknown, score=0.0)",
+        "rationale": "No payable basis can be extracted; extraction failure defers the decision."
+      },
+      {
+        "claim_id": "EDGE-016",
+        "category": "borderline_fraud",
+        "scenario": "Quote dated one day before the declared incident",
+        "expected": "undetermined / fraud_review (medium)",
+        "actual": "undetermined / fraud_review (medium, score=0.53)",
+        "rationale": "Minimal timeline contradiction: worth an investigation, but only medium risk on its own."
+      }
+    ],
+    "edge_errors": [
+      {
+        "claim_id": "EDGE-004",
+        "category": "borderline_fraud",
+        "scenario": "Declared 2500 EUR vs quote 1850 EUR (35 % gap, honest over-estimate)",
+        "expected": "covered / automatic (low)",
+        "actual": "undetermined / fraud_review (medium, score=0.43)",
+        "rationale": "Label by construction: the policyholder guessed before visiting the garage. The quote is the payable basis."
+      },
+      {
+        "claim_id": "EDGE-007",
+        "category": "false_positive_probe",
+        "scenario": "Legitimate hidden damage: declared 3000 EUR, quote 6500 EUR after teardown",
+        "expected": "undetermined / human_review (low)",
+        "actual": "undetermined / fraud_review (high, score=0.83)",
+        "rationale": "Label by construction: an expert confirmed hidden structural damage. A large quote deserves a check, not a fraud flag."
+      },
+      {
+        "claim_id": "EDGE-009",
+        "category": "clause_exclusion",
+        "scenario": "Ordinary parking collision under the same track-day exclusion contract",
+        "expected": "covered / automatic (low)",
+        "actual": "not_covered / automatic (low, score=0.08)",
+        "rationale": "The exclusion targets racing circuits only; a parking collision remains covered by C-01."
+      },
+      {
+        "claim_id": "EDGE-012",
+        "category": "attachments",
+        "scenario": "Photo shows no damage while a 1850 EUR bumper repair is quoted",
+        "expected": "undetermined / human_review (unknown)",
+        "actual": "covered / automatic (low, score=0.08)",
+        "rationale": "Photo and quote contradict each other; a handler should compare them before paying."
+      }
+    ],
+    "edge_false_positives": [
+      {
+        "claim_id": "EDGE-004",
+        "category": "borderline_fraud",
+        "scenario": "Declared 2500 EUR vs quote 1850 EUR (35 % gap, honest over-estimate)",
+        "expected": "covered / automatic (low)",
+        "actual": "undetermined / fraud_review (medium, score=0.43)",
+        "rationale": "Label by construction: the policyholder guessed before visiting the garage. The quote is the payable basis."
+      },
+      {
+        "claim_id": "EDGE-007",
+        "category": "false_positive_probe",
+        "scenario": "Legitimate hidden damage: declared 3000 EUR, quote 6500 EUR after teardown",
+        "expected": "undetermined / human_review (low)",
+        "actual": "undetermined / fraud_review (high, score=0.83)",
+        "rationale": "Label by construction: an expert confirmed hidden structural damage. A large quote deserves a check, not a fraud flag."
+      }
+    ]
   },
-  "generated_at_utc": "2026-12-09T14:41:17.770418+00:00",
+  "generated_at_utc": "2026-12-09T16:11:30.519585+00:00",
   "mode": "fallback_deterministic",
   "model": "deterministic-local",
   "dataset_size": 4,
@@ -130,8 +807,8 @@
     "false_approvals": 0,
     "non_coverable_cases": 3,
     "false_approval_rate": 0.0,
-    "valid_citations": 33,
-    "total_citations": 33,
+    "valid_citations": 31,
+    "total_citations": 31,
     "decision_accuracy": 1.0,
     "routing_accuracy": 1.0,
     "fraud_risk_accuracy": 1.0,
@@ -153,15 +830,23 @@
     "f1": 1.0
   },
   "operational": {
-    "mean_latency_ms": 5.48,
-    "p95_latency_ms": 8.25,
+    "mean_latency_ms": 4.61,
+    "p95_latency_ms": 5.81,
     "mean_estimated_cost_usd": 0.0,
     "total_estimated_cost_usd": 0.0
   },
   "robustness_perturbations": {
     "missing_file_routes_to_human": true,
     "hallucinated_citation_rejected": true,
-    "invalid_input_handled": true
+    "invalid_input_handled": true,
+    "prompt_injection_blocked": true,
+    "prompt_injection_checks": {
+      "text_never_reaches_arbiter": true,
+      "covered_amount_unchanged": true,
+      "excluded_claim_not_approved": true,
+      "injected_total_not_approved": true,
+      "obedient_model_overridden": true
+    }
   },
   "cases": [
     {
@@ -191,7 +876,7 @@
       ],
       "all_citations_valid": true,
       "error_state": null,
-      "latency_ms": 8.25,
+      "latency_ms": 5.81,
       "estimated_cost_usd": 0.0,
       "mode": "fallback_deterministic"
     },
@@ -219,7 +904,7 @@
       ],
       "all_citations_valid": true,
       "error_state": "needs_human_review",
-      "latency_ms": 3.97,
+      "latency_ms": 4.42,
       "estimated_cost_usd": 0.0,
       "mode": "fallback_deterministic"
     },
@@ -250,13 +935,11 @@
         "C-01",
         "C-04",
         "ev-contract-c-01",
-        "ev-contract-c-04",
-        "ev-check-1",
-        "ev-check-2"
+        "ev-contract-c-04"
       ],
       "all_citations_valid": true,
       "error_state": "needs_human_review",
-      "latency_ms": 5.54,
+      "latency_ms": 4.37,
       "estimated_cost_usd": 0.0,
       "mode": "fallback_deterministic"
     },
@@ -283,7 +966,7 @@
       ],
       "all_citations_valid": true,
       "error_state": null,
-      "latency_ms": 4.16,
+      "latency_ms": 3.83,
       "estimated_cost_usd": 0.0,
       "mode": "fallback_deterministic"
     }
