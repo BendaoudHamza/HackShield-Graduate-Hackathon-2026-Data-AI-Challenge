@@ -73,3 +73,63 @@ Une implementation locale est acceptable. Les services suivants sont facultatifs
 ## Licence des donnees
 
 Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+
+---
+
+## Prototype Team Nexora-Ai — Installation & Lancement
+
+### Prerequis et installation (`uv`, Python 3.12, Node.js)
+
+```bash
+cp .env.example .env
+uv python install 3.12
+uv sync --dev
+npm --prefix frontend install
+npm --prefix frontend run build
+```
+
+### Activation optionnelle de `FreeLLMAPI` (LLM + Vision + Audio + Embeddings gratuits)
+
+1. Demarrer la passerelle locale `freellmapi` sur le port `3001`.
+2. Configurer `.env` dans ce projet (ne jamais commiter `.env`) :
+   ```dotenv
+   LLM_API_BASE=http://127.0.0.1:3001/v1
+   LLM_API_KEY=votre-cle-unifiee-freellmapi
+   LLM_MODEL=auto
+   VERICLAIM_OFFLINE_MODE=false
+   ```
+3. Verifier la passerelle :
+   ```bash
+   uv run vericlaim probe-llm
+   ```
+Sans `FreeLLMAPI` actif, toute la chaine fonctionne en mode deterministe offline.
+
+### Commandes CLI principales
+
+```bash
+# 1. Executer le dossier de demonstration (CLM-DEMO-001)
+uv run vericlaim run-demo --offline
+
+# 2. Executer les 4 cas obligatoires (CLM-SYN-001..004) et generer results/example-decision.json
+uv run vericlaim run-synthetic --offline --write-example
+
+# 3. Lancer le banc d'evaluation v2.0 (27 cas + OCR + RAG 25 clauses + export JSON/MD/PDF)
+uv run vericlaim eval --offline --export
+
+# 4. Evaluer l'agent de vision sur VehiDE (si telecharge dans data/vehide/)
+uv run vericlaim eval-vehide --limit 30
+
+# 5. Lancer FastAPI + interface Next.js statique sur http://127.0.0.1:8000
+uv run vericlaim serve-api
+
+# (Optionnel en dev) Lancer le serveur Next.js hot-reload sur http://127.0.0.1:3000
+uv run vericlaim serve-ui
+
+# 6. Tests automatises et qualite de code
+uv run pytest
+uv run ruff check .
+uv run mypy src
+npm --prefix frontend run typecheck
+```
+
+Pour l'architecture et le guide de soutenance, voir [docs/ARCHITECTURE_NEXORA.md](docs/ARCHITECTURE_NEXORA.md) et [docs/SOUTENANCE_GUIDE.md](docs/SOUTENANCE_GUIDE.md).
