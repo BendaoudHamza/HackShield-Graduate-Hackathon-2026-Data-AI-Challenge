@@ -52,6 +52,11 @@ class Settings:
             "PROMPT_GUARD_MODEL", "meta-llama/llama-prompt-guard-2-86m"
         )
     )
+    # Score at/above which the Prompt Guard classifier marks a document as an injection attempt.
+    # Kept high so ordinary repair estimates are never flagged; pattern matching still runs.
+    prompt_guard_threshold: float = field(
+        default_factory=lambda: float(os.getenv("PROMPT_GUARD_THRESHOLD", "0.90"))
+    )
     audio_model: str = field(
         default_factory=lambda: os.getenv("AUDIO_MODEL", "whisper-large-v3-turbo")
     )

@@ -280,6 +280,34 @@ class GroqClient:
         )
         return extract_json_object(raw), tel
 
+    def prompt_injection_score(self, *, stage: str, text: str) -> tuple[float, CallTelemetry]:
+        """Score ``text`` with the Prompt Guard classifier: 0 = benign, 1 = injection/jailbreak.
+
+        The classifier replies with a bare probability (e.g. ``0.9993``); a label reply
+        (``BENIGN`` / ``MALICIOUS`` / ``JAILBREAK``) is also accepted. Raises ValueError if the
+        reply is neither, so callers can fall back to pattern matching.
+        """
+        raw, tel = self.chat_completion(
+            stage=stage,
+            model=self.settings.prompt_guard_model,
+            messages=[{"role": "user", "content": text}],
+            json_mode=False,
+            temperature=0.0,
+            max_tokens=16,
+        )
+        reply = raw.strip()
+        num = re.search(r"\d*\.?\d+(?:[eE]-?\d+)?", reply)
+        if num:
+            score = float(num.group(0))
+            if 0.0 <= score <= 1.0:
+                return score, tel
+        upper = reply.upper()
+        if any(label in upper for label in ("MALICIOUS", "JAILBREAK", "INJECTION", "UNSAFE")):
+            return 1.0, tel
+        if any(label in upper for label in ("BENIGN", "SAFE")):
+            return 0.0, tel
+        raise ValueError(f"Unrecognised prompt-guard reply: {reply[:60]!r}")
+
     def vision_json(
         self,
         *,

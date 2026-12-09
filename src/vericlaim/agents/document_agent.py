@@ -89,6 +89,43 @@ def _detect_prompt_injection(text: str) -> list[str]:
     return hits
 
 
+# Prompt Guard reads a short window (512 tokens), so long documents are scored in chunks.
+_GUARD_CHUNK_CHARS = 1500
+_GUARD_MAX_CHUNKS = 3
+
+
+def _classify_prompt_injection(
+    text: str, file_name: str, client: GroqClient
+) -> tuple[float | None, list[str], list[CallTelemetry]]:
+    """Score the document with the cloud Prompt Guard classifier.
+
+    Returns (max score or None if unavailable, hit messages, telemetry). Any failure is
+    swallowed: the regex patterns above remain the always-on first line of defence.
+    """
+    settings = client.settings
+    if not client.is_configured or not settings.prompt_guard_model:
+        return None, [], []
+    chunks = [
+        text[i : i + _GUARD_CHUNK_CHARS]
+        for i in range(0, min(len(text), _GUARD_CHUNK_CHARS * _GUARD_MAX_CHUNKS), _GUARD_CHUNK_CHARS)
+    ]
+    best: float | None = None
+    calls: list[CallTelemetry] = []
+    for n, chunk in enumerate(chunks, start=1):
+        try:
+            score, tel = client.prompt_injection_score(stage=f"prompt_guard:{file_name}#{n}", text=chunk)
+        except (GroqCloudError, ValueError):
+            continue
+        calls.append(tel)
+        best = score if best is None else max(best, score)
+    hits: list[str] = []
+    if best is not None and best >= settings.prompt_guard_threshold:
+        hits.append(
+            f"Prompt-guard classifier flagged document as an injection attempt (score {best:.2f})"
+        )
+    return best, hits, calls
+
+
 def analyze_documents(
     attachments: list[AttachmentSpec], client: GroqClient
 ) -> tuple[list[EvidenceItem], list[ErrorCode], list[CallTelemetry]]:
@@ -137,6 +174,9 @@ def analyze_documents(
             continue
 
         injection_hits = _detect_prompt_injection(raw_text)
+        guard_score, guard_hits, guard_calls = _classify_prompt_injection(raw_text, path.name, client)
+        injection_hits.extend(guard_hits)
+        calls.extend(guard_calls)
         regex_fields = _regex_extract_fields(raw_text)
         llm_fields: dict[str, Any] = {}
 
@@ -191,6 +231,7 @@ def analyze_documents(
                     "zone_raw": zone_raw,
                     "prompt_injection_detected": bool(injection_hits),
                     "prompt_injection_hits": injection_hits,
+                    "prompt_guard_score": guard_score,
                 },
             )
         )

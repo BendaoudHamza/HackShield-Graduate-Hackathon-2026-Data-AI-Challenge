@@ -266,7 +266,7 @@ pip install -e .</pre>
         <div class="arrow">↓</div>
         <div class="row3">
           <div class="box"><b>📷 Vision agent</b><span>Damage zone, severity, damage class from each photo (cloud vision model, photos in parallel)</span></div>
-          <div class="box"><b>📄 Document agent</b><span>Amount, date, zone, reference from estimates; scans for prompt-injection phrases</span></div>
+          <div class="box"><b>📄 Document agent</b><span>Amount, date, zone, reference from estimates; checks for prompt injection (phrase patterns + Prompt Guard classifier)</span></div>
           <div class="box"><b>🎙 Audio agent</b><span>Transcribes voice statements (Whisper) and extracts the damage zone</span></div>
         </div>
         <div class="arrow">↓ <small>(Stage 2: the three run at the same time)</small></div>
@@ -300,6 +300,7 @@ pip install -e .</pre>
         <tr><td>Fast specialist / RAG reranking</td><td><code>openai/gpt-oss-20b</code></td><td>Stages 2 &amp; 4</td></tr>
         <tr><td>Photo analysis</td><td><code>qwen/qwen3.8-27b</code></td><td>Vision agent</td></tr>
         <tr><td>Speech-to-text</td><td><code>whisper-large-v3-turbo</code></td><td>Audio agent</td></tr>
+        <tr><td>Prompt-injection classifier</td><td><code>meta-llama/llama-prompt-guard-2-86m</code></td><td>Document agent</td></tr>
       </table></div>
 
       <h2>Performance details</h2>
@@ -399,7 +400,7 @@ pip install -e .</pre>
         <div class="card"><div class="icon">🔗</div><h3>2. Citation guard</h3><p>Every evidence ID and rule the judge cites must exist. On failure: one retry with feedback, then the claim is escalated to a human. Result: 0% invented references.</p></div>
         <div class="card"><div class="icon">📐</div><h3>3. Strict schema</h3><p>The EvidenceStore is validated against a JSON Schema (Draft 2020-12) before crossing the boundary. Malformed data stops the pipeline.</p></div>
         <div class="card"><div class="icon">🧱</div><h3>4. Code decides the flow</h3><p>Which checks run, retries and routing are plain Python. The AI can't skip a check or override the fraud and confidence thresholds.</p></div>
-        <div class="card"><div class="icon">💉</div><h3>5. Injection defence</h3><p>Documents are scanned with phrase patterns for “ignore your instructions” attacks. Hits become fraud signals, and the text never reaches the judge.</p></div>
+        <div class="card"><div class="icon">💉</div><h3>5. Injection defence</h3><p>Two layers: phrase patterns (always on) plus the cloud Prompt Guard classifier (when the AI key is set). Hits become fraud signals, and the text never reaches the judge.</p></div>
         <div class="card"><div class="icon">🧯</div><h3>Graceful fallback</h3><p>If the cloud AI is unreachable, a deterministic rule-based judge works from the same EvidenceStore. It's marked “fallback” in the technical details.</p></div>
       </div>
       <h2>Website safety</h2>
@@ -458,7 +459,8 @@ python scripts/generate_flow_guide.py</pre>
         <tr><td><code>LLM_FAST_MODEL</code></td><td>openai/gpt-oss-20b</td><td>Fast specialist / RAG model</td></tr>
         <tr><td><code>VISION_LLM_MODEL</code></td><td>qwen/qwen3.8-27b</td><td>Photo analysis model</td></tr>
         <tr><td><code>AUDIO_MODEL</code></td><td>whisper-large-v3-turbo</td><td>Speech-to-text model</td></tr>
-        <tr><td><code>PROMPT_GUARD_MODEL</code></td><td>meta-llama/llama-prompt-guard-2-86m</td><td>Reserved for an injection classifier (not called yet; detection currently uses phrase patterns)</td></tr>
+        <tr><td><code>PROMPT_GUARD_MODEL</code></td><td>meta-llama/llama-prompt-guard-2-86m</td><td>Injection classifier for documents (leave empty to turn it off)</td></tr>
+        <tr><td><code>PROMPT_GUARD_THRESHOLD</code></td><td>0.90</td><td>Classifier score at or above which a document is flagged</td></tr>
         <tr><td><code>VERICLAIM_MAX_PARALLEL</code></td><td>4</td><td>Max AI calls in parallel per claim (1 = sequential)</td></tr>
         <tr><td><code>SUPABASE_*</code>, <code>LANGFUSE_*</code></td><td>(empty)</td><td>Optional persistence / observability hooks</td></tr>
       </table></div>
@@ -524,7 +526,7 @@ docs/                                  PDFs + this guide</pre>
       <div class="tbl"><table>
         <tr><th>Test file</th><th>Covers</th></tr>
         <tr><td><code>tests/test_vericlaim.py</code></td><td>End-to-end pipeline: schema compliance, citation guard, blind arbiter with raw files deleted, the 4 mandatory synthetic cases, stress tests, real-photo triage, API endpoints</td></tr>
-        <tr><td><code>tests/test_performance_and_resilience.py</code></td><td>AI client: fail-fast on bad keys, retries on temporary errors, cache keys, parallel processing keeps a stable order</td></tr>
+        <tr><td><code>tests/test_performance_and_resilience.py</code></td><td>AI client: fail-fast on bad keys, retries on temporary errors, cache keys, parallel processing keeps a stable order, Prompt Guard scoring, fallback and chunking</td></tr>
         <tr><td><code>tests/test_web_ui.py</code></td><td>Website wiring: every element and endpoint exists, every API value has a plain-language label, no CDN, text escaping, check → review → upload flows, upload limits</td></tr>
       </table></div>
       <p>The real-photo test is skipped unless the VehiDE dataset is downloaded.</p>
