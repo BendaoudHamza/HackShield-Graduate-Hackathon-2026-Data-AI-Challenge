@@ -28,6 +28,7 @@ from vericlaim.contract import load_contract
 from vericlaim.facts import extract_facts
 from vericlaim.models import EvidenceStore
 from vericlaim.orchestrator import run_claim
+from vericlaim.traceability import check_support
 from vericlaim.validator import check_citations
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +44,8 @@ SET_NOTES = {
 }
 ROUND1_LAYOUTS = {"fr", "en", "fr_alt"}
 VISION_METRICS = RESULTS_DIR / "vision" / "test_metrics.json"
+VISION_IMAGE_LEVEL = RESULTS_DIR / "vision" / "image_level_metrics.json"
+VISION_LATENCY = RESULTS_DIR / "vision" / "latency_cpu.json"
 ROUTES = ["automatic", "human_review", "fraud_review"]
 
 _DEV_ESTIMATE = {
@@ -142,8 +145,21 @@ def decision_metrics(runs: list[ClaimRun]) -> dict[str, Any]:
     mismatches = []
     tp = fp = fn = tn = 0
     fps, fns, scores = [], [], []
+    support_ok = 0
+    support_failures = []
     for r in runs:
         d, e = r.decision, r.expected
+        sc = check_support(d, r.store)
+        support_ok += sc.supported
+        if not sc.supported:
+            support_failures.append(
+                {
+                    "claim_id": r.claim_id,
+                    "rule": sc.rule,
+                    "unsupported_citations": sc.unsupported_citations,
+                    "missing_required": sc.missing_required,
+                }
+            )
         confusion[e["route"]][d["route"]] += 1
         checks = {
             "decision": d["decision"] == e["coverage_decision"],
@@ -226,6 +242,8 @@ def decision_metrics(runs: list[ClaimRun]) -> dict[str, Any]:
         "invalid_citation_rate": _ratio(invalid, n),
         "required_citation_recall": _ratio(req_present, req_total),
         "cited_evidence_exists_rate": _ratio(ev_exist, ev_cited),
+        "citation_support_rate": _ratio(support_ok, n),
+        "citation_support_failures": support_failures,
         "fraud": {
             "positive_class": "route == fraud_review",
             "precision": precision,
@@ -503,6 +521,7 @@ DECISION_ROWS = [
     ("Invalid-citation rate (must be 0)", "invalid_citation_rate"),
     ("Required-citation recall", "required_citation_recall"),
     ("Cited evidence that exists", "cited_evidence_exists_rate"),
+    ("Citations supporting the conclusion", "citation_support_rate"),
 ]
 
 
@@ -595,6 +614,66 @@ def render_markdown(m: dict[str, Any]) -> str:
             f"![Route confusion](figures/route_confusion_{primary}.png)",
             "",
         ]
+    lines += [
+        "## Citations supporting the conclusion",
+        "",
+        "For every rule R1-R7, `vericlaim/traceability.py` defines the evidence the conclusion depends "
+        "on (e.g. R7 covered: policy period, coverage, incident date and type, estimate amount, deductible "
+        "and a damaged image; R5/R6: the evidence IDs of each fraud signal and consistency issue; R2: "
+        "incident type and policy coverage; R4: the evidence showing what is present, plus C-03). A "
+        "decision passes when (a) every cited `ev-*` is in that supporting set and (b) all required "
+        "evidence and the rule's clauses are cited. Metric only: no decision is changed by it.",
+        "",
+        _table(
+            ["Set", "Decisions", "Supported", "Rate"],
+            [
+                [
+                    _label(s),
+                    v["n"],
+                    v["n"] - len(v["citation_support_failures"]),
+                    _f(v["citation_support_rate"]),
+                ]
+                for s, v in sets.items()
+            ]
+            + (
+                [
+                    [
+                        "perturbations",
+                        m["perturbation_citation_support"]["n"],
+                        m["perturbation_citation_support"]["n"]
+                        - len(m["perturbation_citation_support"]["failures"]),
+                        _f(m["perturbation_citation_support"]["rate"]),
+                    ]
+                ]
+                if m.get("perturbation_citation_support", {}).get("n")
+                else []
+            ),
+        ),
+        "",
+    ]
+    support_fail = [(s, x) for s, v in sets.items() for x in v["citation_support_failures"]] + [
+        ("perturbations", x) for x in m.get("perturbation_citation_support", {}).get("failures", [])
+    ]
+    lines += (
+        [
+            _table(
+                ["Set", "Claim", "Rule", "Unsupported citations", "Missing required"],
+                [
+                    [
+                        _label(s),
+                        x["claim_id"],
+                        x["rule"],
+                        ", ".join(x["unsupported_citations"]) or "-",
+                        ", ".join(x["missing_required"]) or "-",
+                    ]
+                    for s, x in support_fail
+                ],
+            ),
+            "",
+        ]
+        if support_fail
+        else ["Every decision passes both checks.", ""]
+    )
     lines += ["## Fraud review (positive = route `fraud_review`)", ""]
     lines.append(
         _table(
@@ -754,26 +833,7 @@ def render_markdown(m: dict[str, Any]) -> str:
         "",
     ]
 
-    v = m.get("vision")
-    lines += ["## Vision (YOLO11s on the VehiDE test split)", ""]
-    if v:
-        lines += [
-            _table(
-                ["mAP50", "mAP50-95", "Precision", "Recall"],
-                [[v["mAP50"], v["mAP50_95"], v["precision"], v["recall"]]],
-            ),
-            "",
-            _table(
-                ["Class", "AP50", "AP50-95"],
-                [[c, x["ap50"], x["ap50_95"]] for c, x in v.get("per_class", {}).items()],
-            ),
-            "",
-        ]
-    else:
-        lines += [
-            "Not available yet (results/vision/test_metrics.json is written by training/eval_yolo.py).",
-            "",
-        ]
+    lines += _vision_section(m)
 
     mism = [(s, x) for s, v in sets.items() for x in v["mismatches"]]
     lines += ["## Mismatches", ""]
@@ -801,6 +861,93 @@ def render_markdown(m: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _vision_section(m: dict[str, Any]) -> list[str]:
+    v, il, lat = m.get("vision"), m.get("vision_image_level"), m.get("vision_latency")
+    lines = ["## Vision (YOLO11s fine-tuned on VehiDE, test split)", ""]
+    if not v:
+        return [
+            *lines,
+            "Not available (results/vision/test_metrics.json is written by training/eval_yolo.py).",
+            "",
+        ]
+    lines += [
+        "### Box level (strict benchmark)",
+        "",
+        _table(
+            ["Split", "imgsz", "mAP50", "mAP50-95", "Precision", "Recall"],
+            [
+                [
+                    v.get("split", "-"),
+                    v.get("imgsz", "-"),
+                    v["mAP50"],
+                    v["mAP50_95"],
+                    v["precision"],
+                    v["recall"],
+                ]
+            ],
+        ),
+        "",
+        _table(
+            ["Class", "Precision", "Recall", "AP50", "AP50-95"],
+            [
+                [c, x.get("precision", "-"), x.get("recall", "-"), x["ap50"], x["ap50_95"]]
+                for c, x in v.get("per_class", {}).items()
+            ],
+        ),
+        "",
+    ]
+    if il:
+        dp = il["damage_present"]
+        lines += [
+            "### Image level (how the pipeline uses the detector)",
+            "",
+            f"The pipeline asks whether a photo shows damage and of which kinds, not where each box is, so "
+            f"these per-image numbers match its use; mAP50 above is the strict box-level benchmark. "
+            f"Threshold "
+            f"{il['confidence_threshold']}. {il['images_with_ground_truth_damage']} of {il['n_images']} test "
+            f"images have labelled damage, so 'damage present' precision says little about false alarms on "
+            f"undamaged cars.",
+            "",
+            _table(
+                ["Damage present", "Precision", "Recall", "F1", "TP", "FP", "FN", "TN"],
+                [
+                    [
+                        "any detection vs any ground-truth box",
+                        _f(dp["precision"]),
+                        _f(dp["recall"]),
+                        _f(dp["f1"]),
+                        dp["tp"],
+                        dp["fp"],
+                        dp["fn"],
+                        dp["tn"],
+                    ]
+                ],
+            ),
+            "",
+            _table(
+                ["Class present in image", "Images with class", "Precision", "Recall", "F1"],
+                [
+                    [c, x["images_with_class"], _f(x["precision"]), _f(x["recall"]), _f(x["f1"])]
+                    for c, x in il["per_class_presence"].items()
+                ],
+            ),
+            "",
+        ]
+    if lat:
+        lines += [
+            "### CPU inference latency",
+            "",
+            _table(
+                ["Device", "Images (warm)", "Mean ms", "p95 ms", "Torch threads"],
+                [[lat["device"], lat["n_images"], lat["mean_ms"], lat["p95_ms"], lat["torch_threads"]]],
+            ),
+            "",
+            lat.get("note", ""),
+            "",
+        ]
+    return lines
+
+
 LIMITS = [
     "Hidden labels come from templates written against the same contract the rules implement, so high "
     "accuracy shows the rules are implemented as specified, not that they generalise to real claims.",
@@ -816,7 +963,8 @@ LIMITS = [
     "This is not vision; vision quality is reported separately on VehiDE photos.",
     "Estimates are generated in a few text layouts; real PDFs and scans (OCR) are not covered.",
     "Format B has no declaration date, so the late-declaration signal is only exercised on format A.",
-    "Latency is measured on one laptop CPU with warm caches; it excludes YOLO inference.",
+    "Pipeline latency is measured on one laptop CPU with warm caches on SVG claims, so it excludes YOLO "
+    "inference; YOLO CPU latency per photo is reported in the Vision section.",
 ]
 
 
@@ -869,6 +1017,28 @@ def load_baseline(path: Path = BASELINE_V1, hidden_dir: Path = HIDDEN_DIR) -> di
         },
         "extraction": {"n_documents": len(ids), "exact_match": exact},
     }
+
+
+def _support_summary(runs: list[ClaimRun]) -> dict[str, Any]:
+    checks = [check_support(r.decision, r.store) for r in runs]
+    return {
+        "n": len(checks),
+        "rate": _ratio(sum(c.supported for c in checks), len(checks)),
+        "failures": [
+            {
+                "claim_id": c.claim_id,
+                "rule": c.rule,
+                "unsupported_citations": c.unsupported_citations,
+                "missing_required": c.missing_required,
+            }
+            for c in checks
+            if not c.supported
+        ],
+    }
+
+
+def _load_json(path: Path) -> dict[str, Any] | None:
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 def set_name_for(path: Path) -> str:
@@ -960,9 +1130,10 @@ def run_evaluation(
             "operations": ops_metrics(clean),
             "operations_perturbations": ops_metrics(pert_runs) if pert_runs else {"agent_failure_rate": {}},
             "perturbations": perturbation_metrics(rows),
-            "vision": json.loads(VISION_METRICS.read_text(encoding="utf-8"))
-            if VISION_METRICS.is_file()
-            else None,
+            "perturbation_citation_support": _support_summary(pert_runs),
+            "vision": _load_json(VISION_METRICS),
+            "vision_image_level": _load_json(VISION_IMAGE_LEVEL),
+            "vision_latency": _load_json(VISION_LATENCY),
             "limits": LIMITS,
         }
         out_dir.mkdir(parents=True, exist_ok=True)

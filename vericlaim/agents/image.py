@@ -1,4 +1,9 @@
-"""Image agent: damage analysis with a YOLO detector, or an SVG metadata fallback.
+"""Image agent: YOLO damage detection on photos, SVG metadata fallback on illustrations.
+
+Routing: SVG -> SvgMetadataReader; raster (jpg/jpeg/png) -> YoloDamageDetector. A raster photo
+with no model file or no importable ultralytics produces no image evidence and the agent status
+`vision_model_unavailable` (recorded in trace.json); C-03 then sends a collision claim to human
+review because no image shows damage.
 
 The SVG fallback only reads the text embedded in the synthetic illustrations
 (<title>, <desc>, <text>). It is not visual analysis, which is why its confidence
@@ -7,8 +12,9 @@ is capped and every evidence carries `method="svg_text_metadata"`.
 
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Protocol
 
+from vericlaim import vision
 from vericlaim.agents.base import Agent, AgentOutcome, slugify
 from vericlaim.config import DAMAGE_MODEL_PATH
 from vericlaim.lexicon import NO_DAMAGE_PATTERN, ZONE_TERMS, find_terms, normalize_text
@@ -37,36 +43,36 @@ class ImageAnalyzer(Protocol):
 
 
 class YoloDamageDetector:
-    """YOLO11 damage detector trained on VehiDE (models/damage_yolo11s.pt)."""
+    """YOLO11s damage detector fine-tuned on VehiDE (models/damage_yolo11s.pt), CPU by default."""
 
     name = "yolo_damage_detector"
 
     def __init__(self, model_path: Path = DAMAGE_MODEL_PATH) -> None:
         self.model_path = Path(model_path)
-        self._model: Any = None
-
-    def _load(self) -> Any:
-        if self._model is None:
-            if not self.model_path.is_file():
-                raise ModelUnavailable(f"model file not found: {self.model_path.name}")
-            try:
-                from ultralytics import YOLO
-            except ImportError as exc:
-                raise ModelUnavailable("ultralytics is not installed") from exc
-            self._model = YOLO(str(self.model_path))
-        return self._model
 
     def analyze(self, attachment: Attachment, evidence_id: str) -> Evidence:
-        """Detect damage on a raster image."""
-        if not self.model_path.is_file():
-            raise ModelUnavailable(f"model file not found: {self.model_path.name}")
+        """Detect damage regions on a raster photo; one evidence per photo."""
         if attachment.path.suffix.lower() not in RASTER_EXT:
             raise ModelUnavailable(f"not a raster image: {attachment.path.name}")
-        self._load()
-        # TODO(next step): run self._model.predict on attachment.path, map VehiDE classes
-        # (training/classes.json) to damage types, aggregate boxes into zone/severity and
-        # return an Evidence with method="yolo11s", detections and per-box confidences.
-        raise ModelUnavailable("YOLO detection is not implemented yet")
+        try:
+            vision.load_model(self.model_path)
+        except vision.VisionUnavailable as exc:
+            raise ModelUnavailable(str(exc)) from exc
+        try:
+            detections, width, height = vision.detect(attachment.path, self.model_path)
+        except Exception as exc:  # unreadable or corrupt photo
+            raise ImageReadError(
+                f"cannot analyse {attachment.path.name}: {type(exc).__name__}: {exc}"
+            ) from exc
+        attrs = vision.summarize(detections, width, height)
+        return Evidence(
+            evidence_id=evidence_id,
+            source_type="image",
+            source_ref=f"{attachment.path.name}#{vision.METHOD}",
+            claim=f"Photo {attachment.path.name}: {vision.describe(attrs)}.",
+            confidence=round(vision.evidence_confidence(attrs), 4),
+            attributes=attrs,
+        )
 
 
 class SvgMetadataReader:
@@ -149,7 +155,7 @@ class ImageAgent(Agent):
         evidences: list[Evidence] = []
         errors: list[StageError] = []
         notes: list[str] = []
-        used_fallback = False
+        not_analysed: list[str] = []
         seen: set[str] = set()
         for att in images:
             name = att.path.name
@@ -165,10 +171,9 @@ class ImageAgent(Agent):
                 continue
             evidence_id = self._unique_id(f"ev-image-{slugify(att.path.stem)}", seen)
             unavailable: list[str] = []
-            for i, analyzer in enumerate(self.analyzers):
+            for analyzer in self.analyzers:
                 try:
                     evidences.append(analyzer.analyze(att, evidence_id))
-                    used_fallback = used_fallback or i > 0
                     break
                 except ModelUnavailable as exc:
                     unavailable.append(f"{analyzer.name}: {exc}")
@@ -176,20 +181,20 @@ class ImageAgent(Agent):
                     errors.append(StageError(state=ErrorState.LOW_QUALITY, detail=str(exc), source=name))
                     break
             else:
-                detail = f"{name}: no analyzer available ({'; '.join(unavailable)})"
-                errors.append(StageError(state=ErrorState.EXTRACTION_FAILED, detail=detail, source=name))
-            if unavailable:
-                notes.extend(unavailable)
-        detail_parts = [f"{len(evidences)}/{len(images)} images analyzed"]
-        if used_fallback:
-            detail_parts.append("vision model unavailable, using fallback")
+                if att.path.suffix.lower() in RASTER_EXT:
+                    # A photo but no usable vision model: no evidence and no error state; C-03 decides.
+                    not_analysed.append(name)
+                    notes.extend(u for u in unavailable if "not a" not in u)
+                else:
+                    detail = f"{name}: no analyzer available ({'; '.join(unavailable)})"
+                    errors.append(StageError(state=ErrorState.EXTRACTION_FAILED, detail=detail, source=name))
+        methods = sorted({str(e.attributes.get("method")) for e in evidences})
+        detail_parts = [f"{len(evidences)}/{len(images)} images analyzed ({', '.join(methods) or 'none'})"]
+        if not_analysed:
+            detail_parts.append(f"vision model unavailable, photo(s) not analysed: {', '.join(not_analysed)}")
         detail_parts.extend(sorted(set(notes)))
-        return AgentOutcome(
-            evidences=evidences,
-            status="failed" if errors else "ok",
-            detail="; ".join(detail_parts),
-            errors=errors,
-        )
+        status = "failed" if errors else "vision_model_unavailable" if not_analysed else "ok"
+        return AgentOutcome(evidences=evidences, status=status, detail="; ".join(detail_parts), errors=errors)
 
     @staticmethod
     def _unique_id(base: str, seen: set[str]) -> str:

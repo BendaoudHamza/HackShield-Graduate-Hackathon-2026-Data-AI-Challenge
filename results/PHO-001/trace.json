@@ -1,0 +1,150 @@
+{
+  "claim_id": "PHO-001",
+  "source": "data/demo-photo-claims/claims.json",
+  "source_format": "B",
+  "generated_at": "2026-12-09T21:09:59+00:00",
+  "intake": {
+    "status": "ok",
+    "warnings": []
+  },
+  "steps": [
+    {
+      "name": "intake",
+      "status": "ok",
+      "duration_ms": 1.45,
+      "detail": ""
+    },
+    {
+      "name": "agent:form",
+      "status": "ok",
+      "duration_ms": 0.82,
+      "detail": "4 form evidences"
+    },
+    {
+      "name": "agent:document",
+      "status": "ok",
+      "duration_ms": 0.34,
+      "detail": "PHO-001-estimate.txt: 4 fields extracted"
+    },
+    {
+      "name": "agent:image",
+      "status": "ok",
+      "duration_ms": 3451.12,
+      "detail": "1/1 images analyzed (yolo11s)"
+    },
+    {
+      "name": "agent:policy",
+      "status": "ok",
+      "duration_ms": 0.11,
+      "detail": "policy POL-PHO-001"
+    },
+    {
+      "name": "contract",
+      "status": "ok",
+      "duration_ms": 1.78,
+      "detail": ""
+    },
+    {
+      "name": "evidence_store",
+      "status": "ok",
+      "duration_ms": 10.77,
+      "detail": ""
+    },
+    {
+      "name": "consistency",
+      "status": "ok",
+      "duration_ms": 0.1,
+      "detail": ""
+    },
+    {
+      "name": "fraud",
+      "status": "ok",
+      "duration_ms": 0.07,
+      "detail": ""
+    },
+    {
+      "name": "store_validation",
+      "status": "ok",
+      "duration_ms": 1.23,
+      "detail": ""
+    },
+    {
+      "name": "arbiter",
+      "status": "ok",
+      "duration_ms": 0.12,
+      "detail": ""
+    },
+    {
+      "name": "validator",
+      "status": "ok",
+      "duration_ms": 0.04,
+      "detail": ""
+    },
+    {
+      "name": "outputs",
+      "status": "ok",
+      "duration_ms": 23.72,
+      "detail": ""
+    }
+  ],
+  "agents": [
+    {
+      "agent": "form",
+      "status": "ok",
+      "detail": "4 form evidences",
+      "duration_ms": 0.81,
+      "errors": []
+    },
+    {
+      "agent": "document",
+      "status": "ok",
+      "detail": "PHO-001-estimate.txt: 4 fields extracted",
+      "duration_ms": 0.33,
+      "errors": []
+    },
+    {
+      "agent": "image",
+      "status": "ok",
+      "detail": "1/1 images analyzed (yolo11s)",
+      "duration_ms": 3451.09,
+      "errors": []
+    },
+    {
+      "agent": "policy",
+      "status": "ok",
+      "detail": "policy POL-PHO-001",
+      "duration_ms": 0.08,
+      "errors": []
+    }
+  ],
+  "errors": [],
+  "validation": {
+    "regenerations": 0,
+    "forced_review": false,
+    "reports": [
+      {
+        "valid": true,
+        "unknown_evidence": [],
+        "unknown_clauses": [],
+        "malformed": [],
+        "missing_required": []
+      }
+    ]
+  },
+  "vision": {
+    "model_file_present": true,
+    "device": "cpu",
+    "methods_used": [
+      "yolo11s"
+    ],
+    "vision_model_used": true,
+    "vision_model_unavailable": false,
+    "fallback_used": false,
+    "detail": "1/1 images analyzed (yolo11s)",
+    "annotated_images": [
+      "results/PHO-001/vision/02012020_082354image536102_pred.jpg"
+    ]
+  },
+  "evidence_count": 17,
+  "total_duration_ms": 3533.45
+}

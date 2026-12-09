@@ -11,7 +11,8 @@ from pydantic import BaseModel, Field
 
 from vericlaim.models import ClaimInput, ErrorState, Evidence, StageError
 
-AgentStatusValue = Literal["ok", "failed", "skipped"]
+# vision_model_unavailable: the image agent received photos but no vision model could run.
+AgentStatusValue = Literal["ok", "failed", "skipped", "vision_model_unavailable"]
 
 
 class AgentStatus(BaseModel):

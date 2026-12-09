@@ -1,0 +1,218 @@
+{
+  "claim_id": "PHO-003",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-003/incident/date",
+      "claim": "The declared incident date is 2026-10-25.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-10-25"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-003/incident/type",
+      "claim": "The declared incident type is 'collision'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-003/estimated_amount_eur",
+      "claim": "The claimant declares an estimated amount of 700 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 700.0,
+        "declared_amount_eur": 700.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-003/incident/description",
+      "claim": "The claimant describes the incident as: \"Collision while reversing out of a parking space.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "present": true,
+        "text": "Collision while reversing out of a parking space.",
+        "severity_words": [],
+        "severity_hint": null,
+        "zone_tags": []
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "PHO-003-estimate.txt#Montant total TTC",
+      "claim": "The repair estimate states a total of 700 EUR incl. VAT.",
+      "confidence": 0.99,
+      "attributes": {
+        "document": "PHO-003-estimate.txt",
+        "format": "txt",
+        "amount_eur": 700.0,
+        "estimate_amount_eur": 700.0,
+        "includes_vat": true
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "PHO-003-estimate.txt#date",
+      "claim": "The repair estimate is dated 2026-10-27.",
+      "confidence": 0.98,
+      "attributes": {
+        "document": "PHO-003-estimate.txt",
+        "format": "txt",
+        "estimate_date": "2026-10-27"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "PHO-003-estimate.txt#Zone",
+      "claim": "The repair estimate covers the zone: pare-chocs arriere.",
+      "confidence": 0.95,
+      "attributes": {
+        "document": "PHO-003-estimate.txt",
+        "format": "txt",
+        "zone": "pare-chocs arriere",
+        "estimate_zone": "pare-chocs arriere",
+        "zone_tags": [
+          "rear",
+          "bumper"
+        ],
+        "damage_category": "body"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-reference",
+      "source_type": "pdf",
+      "source_ref": "PHO-003-estimate.txt#Reference",
+      "claim": "The repair estimate reference is DEV-PHO-003.",
+      "confidence": 0.98,
+      "attributes": {
+        "document": "PHO-003-estimate.txt",
+        "format": "txt",
+        "reference": "DEV-PHO-003"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-PHO-003",
+      "claim": "Policy POL-PHO-003 is effective from 2026-01-01 to 2026-12-31; the incident date 2026-10-25 is within this period.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "incident_date": "2026-10-25",
+        "incident_within_period": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-PHO-003",
+      "claim": "Policy POL-PHO-003 covers: collision_damage, theft, glass. The coverage 'collision_damage' is included.",
+      "confidence": 1.0,
+      "attributes": {
+        "product": "auto-premium",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "incident_type": "collision",
+        "coverage_key": "collision_damage",
+        "incident_type_covered": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-PHO-003",
+      "claim": "Policy POL-PHO-003 has a deductible of 200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 200.0
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Clause C-02 (Mechanical failure): Mechanical failure without an insured collision is excluded from collision_damage coverage.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-02",
+        "title": "Mechanical failure"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03 (Evidence requirement): The claimant must provide a description of the incident and reasonable evidence of the damage.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review): Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible): When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  },
+  "errors": [
+    {
+      "state": "invalid_input",
+      "detail": "PHO-003-photo-not-provided.jpg: missing",
+      "source": "PHO-003-photo-not-provided.jpg"
+    }
+  ]
+}

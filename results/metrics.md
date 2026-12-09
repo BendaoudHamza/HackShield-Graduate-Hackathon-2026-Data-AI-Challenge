@@ -1,6 +1,6 @@
 # VeriClaim evaluation
 
-Generated 2026-12-09T20:10:25+00:00 · hidden v1 seed 2026, hidden v2 seed 2027 · perturbation seed 2026 · protocol: docs/eval-protocol.md
+Generated 2026-12-09T21:10:41+00:00 · hidden v1 seed 2026, hidden v2 seed 2027 · perturbation seed 2026 · protocol: docs/eval-protocol.md
 
 The dev set (4 synthetic cases + sample claim) was used to build the rules. Hidden splits are generated from scenario templates; labels come from templates based on the same contract the rules implement (circularity risk, see the protocol).
 
@@ -41,6 +41,7 @@ The dev set (4 synthetic cases + sample claim) was used to build the rules. Hidd
 | Invalid-citation rate (must be 0) | 0.0% | 0.0% | 0.0% |
 | Required-citation recall | 100.0% | 100.0% | 100.0% |
 | Cited evidence that exists | 100.0% | 100.0% | 100.0% |
+| Citations supporting the conclusion | 100.0% | 100.0% | 100.0% |
 
 ### Routes on hidden v2
 
@@ -52,6 +53,19 @@ The dev set (4 synthetic cases + sample claim) was used to build the rules. Hidd
 | Precision | 100.0% | 100.0% | 100.0% |  |
 
 ![Route confusion](figures/route_confusion_hidden_v2.png)
+
+## Citations supporting the conclusion
+
+For every rule R1-R7, `vericlaim/traceability.py` defines the evidence the conclusion depends on (e.g. R7 covered: policy period, coverage, incident date and type, estimate amount, deductible and a damaged image; R5/R6: the evidence IDs of each fraud signal and consistency issue; R2: incident type and policy coverage; R4: the evidence showing what is present, plus C-03). A decision passes when (a) every cited `ev-*` is in that supporting set and (b) all required evidence and the rule's clauses are cited. Metric only: no decision is changed by it.
+
+| Set | Decisions | Supported | Rate |
+|---|---|---|---|
+| dev | 5 | 5 | 100.0% |
+| hidden v1 | 70 | 70 | 100.0% |
+| hidden v2 | 70 | 70 | 100.0% |
+| perturbations | 116 | 116 | 100.0% |
+
+Every decision passes both checks.
 
 ## Fraud review (positive = route `fraud_review`)
 
@@ -160,8 +174,8 @@ Bases: 4 dev + 10 seeded claims from data/hidden-eval.
 
 | Metric | Value |
 |---|---|
-| Latency per claim, mean / p95 | 6.55 / 11.64 ms |
-| CPU time per claim (total CPU / claims) | 7.0 ms (1.016 s for 145 claims) |
+| Latency per claim, mean / p95 | 5.67 / 8.72 ms |
+| CPU time per claim (total CPU / claims) | 5.82 ms (0.844 s for 145 claims) |
 | API cost per claim | 0 EUR (local only) |
 | Schema errors | 0 |
 | Citation regenerations / forced reviews | 0 / 0 |
@@ -178,25 +192,65 @@ Bases: 4 dev + 10 seeded claims from data/hidden-eval.
 
 | Step | Mean ms | p95 ms |
 |---|---|---|
-| outputs | 1.743 | 3.1 |
-| intake | 1.72 | 3.08 |
-| evidence_store | 0.762 | 1.39 |
-| store_validation | 0.642 | 0.99 |
-| agent:image | 0.419 | 0.9 |
-| agent:document | 0.259 | 0.6 |
-| agent:form | 0.165 | 0.28 |
-| arbiter | 0.067 | 0.14 |
-| consistency | 0.049 | 0.07 |
+| outputs | 1.647 | 2.43 |
+| intake | 1.412 | 2.18 |
+| evidence_store | 0.662 | 0.85 |
+| store_validation | 0.573 | 0.85 |
+| agent:image | 0.287 | 0.52 |
+| agent:document | 0.225 | 0.4 |
+| agent:form | 0.136 | 0.24 |
+| arbiter | 0.064 | 0.1 |
+| consistency | 0.046 | 0.07 |
 | fraud | 0.036 | 0.05 |
-| agent:policy | 0.028 | 0.05 |
-| validator | 0.018 | 0.03 |
+| agent:policy | 0.022 | 0.03 |
+| validator | 0.015 | 0.02 |
 | contract | 0.0 | 0.0 |
 
 ![Latency per step](figures/latency_per_step.png)
 
-## Vision (YOLO11s on the VehiDE test split)
+## Vision (YOLO11s fine-tuned on VehiDE, test split)
 
-Not available yet (results/vision/test_metrics.json is written by training/eval_yolo.py).
+### Box level (strict benchmark)
+
+| Split | imgsz | mAP50 | mAP50-95 | Precision | Recall |
+|---|---|---|---|---|---|
+| test | 640 | 0.476 | 0.3008 | 0.5653 | 0.4659 |
+
+| Class | Precision | Recall | AP50 | AP50-95 |
+|---|---|---|---|---|
+| scratch | 0.4323 | 0.3045 | 0.298 | 0.1681 |
+| dent | 0.5061 | 0.2823 | 0.3106 | 0.1368 |
+| crack | 0.4318 | 0.2794 | 0.2749 | 0.1676 |
+| missing_part | 0.638 | 0.6226 | 0.6343 | 0.4631 |
+| broken_lamp | 0.6542 | 0.5197 | 0.525 | 0.2948 |
+| puncture | 0.5033 | 0.4612 | 0.451 | 0.267 |
+| broken_glass | 0.7914 | 0.7914 | 0.8382 | 0.6084 |
+
+### Image level (how the pipeline uses the detector)
+
+The pipeline asks whether a photo shows damage and of which kinds, not where each box is, so these per-image numbers match its use; mAP50 above is the strict box-level benchmark. Threshold 0.25. 1161 of 1161 test images have labelled damage, so 'damage present' precision says little about false alarms on undamaged cars.
+
+| Damage present | Precision | Recall | F1 | TP | FP | FN | TN |
+|---|---|---|---|---|---|---|---|
+| any detection vs any ground-truth box | 100.0% | 89.8% | 94.6% | 1042 | 0 | 119 | 0 |
+
+| Class present in image | Images with class | Precision | Recall | F1 |
+|---|---|---|---|---|
+| scratch | 563 | 85.2% | 70.7% | 77.3% |
+| dent | 385 | 86.4% | 49.4% | 62.8% |
+| crack | 325 | 83.1% | 51.4% | 63.5% |
+| missing_part | 199 | 85.2% | 77.9% | 81.4% |
+| broken_lamp | 204 | 88.5% | 67.7% | 76.7% |
+| puncture | 175 | 70.1% | 61.7% | 65.6% |
+| broken_glass | 182 | 93.0% | 87.4% | 90.1% |
+
+### CPU inference latency
+
+| Device | Images (warm) | Mean ms | p95 ms | Torch threads |
+|---|---|---|---|---|
+| cpu | 50 | 85.3 | 105.7 | 8 |
+
+Includes JPEG decoding and resizing of full-resolution VehiDE photos. Measured while a GPU training run was using the same machine, so CPU contention may inflate the numbers.
 
 ## Mismatches
 
@@ -210,4 +264,4 @@ None.
 - Images in all synthetic sets are SVG illustrations read through their embedded text (SVG fallback). This is not vision; vision quality is reported separately on VehiDE photos.
 - Estimates are generated in a few text layouts; real PDFs and scans (OCR) are not covered.
 - Format B has no declaration date, so the late-declaration signal is only exercised on format A.
-- Latency is measured on one laptop CPU with warm caches; it excludes YOLO inference.
+- Pipeline latency is measured on one laptop CPU with warm caches on SVG claims, so it excludes YOLO inference; YOLO CPU latency per photo is reported in the Vision section.

@@ -4,7 +4,9 @@ intake -> agents -> EvidenceStore -> consistency -> fraud -> arbiter -> validato
 
 Every step is timed and wrapped: an exception is recorded as an error state and the pipeline
 continues with a safe default, so the arbiter (which sees store.errors) routes to human review.
-Outputs go to results/<claim_id>/: decision.json, evidence-store.json, trace.json, letter.md.
+Outputs go to results/<claim_id>/: decision.json, evidence-store.json, trace.json, letter.md,
+plus vision/<stem>_pred.jpg (annotated photo) for every photo the YOLO detector analysed
+(gitignored: VehiDE photos show licence plates).
 """
 
 import json
@@ -16,7 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, TypeVar
 
-from vericlaim import letter
+from vericlaim import letter, vision
 from vericlaim.agents import DocumentAgent, FormAgent, ImageAgent, PolicyAgent
 from vericlaim.agents.base import Agent, AgentResult
 from vericlaim.arbiter import decide, review_fallback
@@ -207,7 +209,7 @@ def run_claim(
     trace = _trace(run, cid, claim_path, claim, intake, agent_results, outcome, store)
     result = PipelineResult(claim_id=cid, decision=decision, store=store, trace=trace)
     if out_root is not None:
-        _write_outputs(result, Path(out_root), clauses, run)
+        _write_outputs(result, Path(out_root), clauses, run, claim)
     return result
 
 
@@ -226,10 +228,14 @@ def _vision_summary(store: EvidenceStore, image_status: AgentResult | None) -> d
     detail = image_status.status.detail if image_status else "image agent not run"
     return {
         "model_file_present": DAMAGE_MODEL_PATH.is_file(),
+        "device": vision.device(),
         "methods_used": methods,
         "vision_model_used": any(m.startswith("yolo") for m in methods),
+        "vision_model_unavailable": bool(image_status)
+        and image_status.status.status == "vision_model_unavailable",
         "fallback_used": "svg_text_metadata" in methods,
         "detail": detail,
+        "annotated_images": [],
     }
 
 
@@ -267,7 +273,32 @@ def _trace(
     }
 
 
-def _write_outputs(result: PipelineResult, out_root: Path, clauses: dict[str, Any], run: _Run) -> None:
+def _write_annotated(result: PipelineResult, claim: ClaimInput | None, out_dir: Path) -> dict[str, Path]:
+    """Annotated copy of each photo analysed by the vision model: vision/<stem>_pred.jpg."""
+    if claim is None:
+        return {}
+    sources = {a.path.name: a.path for a in claim.attachments if a.exists and a.readable}
+    written: dict[str, Path] = {}
+    for ev in result.store.evidences:
+        if ev.source_type != "image" or ev.attributes.get("method") != vision.METHOD:
+            continue
+        src = sources.get((ev.source_ref or "").split("#")[0])
+        if src is None:
+            continue
+        dst = out_dir / "vision" / f"{src.stem}_pred.jpg"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(vision.draw_detections(src.read_bytes(), ev.attributes.get("detections") or []))
+        written[f"vision:{src.stem}"] = dst
+    return written
+
+
+def _write_outputs(
+    result: PipelineResult,
+    out_root: Path,
+    clauses: dict[str, Any],
+    run: _Run,
+    claim: ClaimInput | None = None,
+) -> None:
     out_dir = out_root / _safe_dirname(result.claim_id)
     start = time.perf_counter()
     try:
@@ -281,12 +312,14 @@ def _write_outputs(result: PipelineResult, out_root: Path, clauses: dict[str, An
         _dump(files["decision"], result.decision.model_dump(mode="json"))
         _dump(files["evidence_store"], store_to_dict(result.store))
         files["letter"].write_text(letter.render(result.decision, clauses), encoding="utf-8")
+        annotated = _write_annotated(result, claim, out_dir)
+        result.trace["vision"]["annotated_images"] = [_display_path(p) for p in annotated.values()]
         result.trace["steps"].append(
             StepRecord("outputs", "ok", round((time.perf_counter() - start) * 1000, 2)).__dict__
         )
         result.trace["total_duration_ms"] = round((time.perf_counter() - run.started) * 1000, 2)
         _dump(files["trace"], result.trace)
-        result.out_dir, result.files = out_dir, files
+        result.out_dir, result.files = out_dir, {**files, **annotated}
     except OSError as exc:  # report, never crash
         result.trace["steps"].append(StepRecord("outputs", "failed", detail=str(exc)).__dict__)
 

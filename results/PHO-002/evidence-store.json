@@ -1,0 +1,248 @@
+{
+  "claim_id": "PHO-002",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-002/incident/date",
+      "claim": "The declared incident date is 2026-10-20.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-10-20"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-002/incident/type",
+      "claim": "The declared incident type is 'collision'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-002/estimated_amount_eur",
+      "claim": "The claimant declares an estimated amount of 900 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 900.0,
+        "declared_amount_eur": 900.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-002/incident/description",
+      "claim": "The claimant describes the incident as: \"Major damage after a collision in a car park, extensive damage on the side.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "present": true,
+        "text": "Major damage after a collision in a car park, extensive damage on the side.",
+        "severity_words": [
+          "major",
+          "extensive"
+        ],
+        "severity_hint": "major",
+        "zone_tags": [
+          "side"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "PHO-002-estimate.txt#Montant total TTC",
+      "claim": "The repair estimate states a total of 900 EUR incl. VAT.",
+      "confidence": 0.99,
+      "attributes": {
+        "document": "PHO-002-estimate.txt",
+        "format": "txt",
+        "amount_eur": 900.0,
+        "estimate_amount_eur": 900.0,
+        "includes_vat": true
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "PHO-002-estimate.txt#date",
+      "claim": "The repair estimate is dated 2026-10-22.",
+      "confidence": 0.98,
+      "attributes": {
+        "document": "PHO-002-estimate.txt",
+        "format": "txt",
+        "estimate_date": "2026-10-22"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "PHO-002-estimate.txt#Zone",
+      "claim": "The repair estimate covers the zone: portiere avant droite.",
+      "confidence": 0.95,
+      "attributes": {
+        "document": "PHO-002-estimate.txt",
+        "format": "txt",
+        "zone": "portiere avant droite",
+        "estimate_zone": "portiere avant droite",
+        "zone_tags": [
+          "front",
+          "right",
+          "door"
+        ],
+        "damage_category": "body"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-reference",
+      "source_type": "pdf",
+      "source_ref": "PHO-002-estimate.txt#Reference",
+      "claim": "The repair estimate reference is DEV-PHO-002.",
+      "confidence": 0.98,
+      "attributes": {
+        "document": "PHO-002-estimate.txt",
+        "format": "txt",
+        "reference": "DEV-PHO-002"
+      }
+    },
+    {
+      "evidence_id": "ev-image-02012020-103741image730348",
+      "source_type": "image",
+      "source_ref": "02012020_103741image730348.jpg#yolo11s",
+      "claim": "Photo 02012020_103741image730348.jpg: No damage region detected at confidence >= 0.25.",
+      "confidence": 0.5,
+      "attributes": {
+        "method": "yolo11s",
+        "damage_detected": false,
+        "damage_types": [],
+        "n_regions": 0,
+        "max_confidence": null,
+        "total_damage_area_pct": 0,
+        "image_region": null,
+        "image_region_note": "position of the largest box in the photo, not a car part",
+        "severity": "none",
+        "image_size": [
+          1066,
+          600
+        ],
+        "confidence_threshold": 0.25,
+        "detections": []
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-PHO-002",
+      "claim": "Policy POL-PHO-002 is effective from 2026-01-01 to 2026-12-31; the incident date 2026-10-20 is within this period.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "incident_date": "2026-10-20",
+        "incident_within_period": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-PHO-002",
+      "claim": "Policy POL-PHO-002 covers: collision_damage, theft, glass. The coverage 'collision_damage' is included.",
+      "confidence": 1.0,
+      "attributes": {
+        "product": "auto-premium",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "incident_type": "collision",
+        "coverage_key": "collision_damage",
+        "incident_type_covered": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-PHO-002",
+      "claim": "Policy POL-PHO-002 has a deductible of 200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 200.0
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Clause C-02 (Mechanical failure): Mechanical failure without an insured collision is excluded from collision_damage coverage.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-02",
+        "title": "Mechanical failure"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03 (Evidence requirement): The claimant must provide a description of the incident and reasonable evidence of the damage.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review): Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible): When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.35,
+    "signals": [
+      "severity_mismatch (+0.20) [ev-form-description, ev-image-02012020-103741image730348]: Risk indicator: The description uses severity words (major, extensive) while the images show no visible damage.",
+      "collision_no_visible_damage (+0.15) [ev-form-incident-type, ev-image-02012020-103741image730348]: Risk indicator: A collision is declared but none of the submitted images shows visible damage."
+    ]
+  },
+  "consistency": {
+    "status": "ambiguous",
+    "issues": [
+      "[minor] severity_mismatch (ev-form-description, ev-image-02012020-103741image730348): The description uses severity words (major, extensive) while the images show no visible damage.",
+      "[minor] collision_no_visible_damage (ev-form-incident-type, ev-image-02012020-103741image730348): A collision is declared but none of the submitted images shows visible damage."
+    ]
+  },
+  "errors": []
+}

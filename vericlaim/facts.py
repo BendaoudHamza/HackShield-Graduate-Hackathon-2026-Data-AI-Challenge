@@ -28,13 +28,19 @@ FRAUD_MEDIUM = 0.25
 
 @dataclass(frozen=True)
 class ImageFact:
-    """What one image evidence says about visible damage."""
+    """What one image evidence says about visible damage.
+
+    SVG fallback evidence carries `damaged` and a car `zone`; YOLO evidence carries
+    `damage_detected`, `n_regions` and no car zone (a photo position is not a car part), so each
+    photo counts as one damage area for the zone count.
+    """
 
     evidence_id: str
     damaged: bool | None
     severity: str | None
     zone: str | None
     confidence: float
+    n_regions: int | None = None
 
 
 @dataclass(frozen=True)
@@ -157,10 +163,11 @@ def extract_facts(store: EvidenceStore) -> ClaimFacts:
     f.images = [
         ImageFact(
             evidence_id=e.evidence_id,
-            damaged=e.attributes.get("damaged"),
+            damaged=e.attributes.get("damaged", e.attributes.get("damage_detected")),
             severity=e.attributes.get("severity"),
             zone=e.attributes.get("zone"),
             confidence=e.confidence,
+            n_regions=e.attributes.get("n_regions"),
         )
         for e in evs
         if e.source_type == "image"
@@ -280,7 +287,16 @@ def detect_findings(f: ClaimFacts) -> list[Finding]:
     severe_images = [i for i in damaged if i.severity in {"severe", "major"}]
     damaged_zones = {i.zone or i.evidence_id for i in damaged}
     if f.severity_hint == "major" and f.images and len(damaged_zones) <= 1 and not severe_images:
-        shown = f"a single moderate damage zone ({damaged[0].zone})" if damaged else "no visible damage"
+        if not damaged:
+            shown = "no visible damage"
+        elif damaged[0].zone:
+            shown = f"a single moderate damage zone ({damaged[0].zone})"
+        else:
+            regions = damaged[0].n_regions or 1
+            shown = (
+                f"a single photo with {regions} detected region{'s' if regions > 1 else ''} "
+                f"of {damaged[0].severity or 'unknown'} severity"
+            )
         out.append(
             Finding(
                 "severity_mismatch",

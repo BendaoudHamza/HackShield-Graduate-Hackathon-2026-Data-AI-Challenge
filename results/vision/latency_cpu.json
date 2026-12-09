@@ -1,0 +1,14 @@
+{
+  "device": "cpu",
+  "n_images": 50,
+  "warmup_images": 3,
+  "imgsz": 640,
+  "mean_ms": 85.3,
+  "p95_ms": 105.7,
+  "min_ms": 63.3,
+  "max_ms": 113.9,
+  "torch_threads": 8,
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "python": "3.11.9",
+  "note": "Includes JPEG decoding and resizing of full-resolution VehiDE photos. Measured while a GPU training run was using the same machine, so CPU contention may inflate the numbers."
+}

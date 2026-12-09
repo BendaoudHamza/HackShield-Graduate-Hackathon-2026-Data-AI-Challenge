@@ -166,7 +166,7 @@ def test_image_agent_uses_fallback(sample_claim: ClaimInput, tmp_path: Path) -> 
     result = agent.run(sample_claim)
     evs = _by_id(result)
     assert result.status.status == "ok"
-    assert "vision model unavailable, using fallback" in result.status.detail
+    assert "3/3 images analyzed (svg_text_metadata)" in result.status.detail
     assert set(evs) == {
         "ev-image-damage-left-side",
         "ev-image-damage-front-bumper",
@@ -190,7 +190,7 @@ def test_yolo_rejects_svg_even_with_model(tmp_path: Path) -> None:
         YoloDamageDetector(fake_model).analyze(_svg_attachment("damage-left-side.svg"), "ev-image-x")
 
 
-def test_image_agent_raster_without_analyzer_fails(sample_dir_copy: Path, tmp_path: Path) -> None:
+def test_image_agent_photo_without_model_is_vision_unavailable(sample_dir_copy: Path, tmp_path: Path) -> None:
     (sample_dir_copy / "photo.jpg").write_bytes(b"\xff\xd8\xff\xe0fake jpeg")
     data = json.loads((sample_dir_copy / "claim.json").read_text(encoding="utf-8"))
     data["attachments"] = [{"type": "image", "path": "photo.jpg"}]
@@ -198,8 +198,10 @@ def test_image_agent_raster_without_analyzer_fails(sample_dir_copy: Path, tmp_pa
     claim = load_claim(sample_dir_copy / "claim.json").claim
     assert claim is not None
     result = ImageAgent([YoloDamageDetector(tmp_path / "none.pt"), SvgMetadataReader()]).run(claim)
-    assert result.status.status == "failed"
-    assert result.status.errors[0].state == ErrorState.EXTRACTION_FAILED
+    assert result.status.status == "vision_model_unavailable"
+    assert result.evidences == [] and result.status.errors == []
+    assert "photo(s) not analysed: photo.jpg" in result.status.detail
+    assert "model file not found" in result.status.detail
 
 
 def test_image_agent_skipped_without_images(syn_claim: ClaimLoader) -> None:

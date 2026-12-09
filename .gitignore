@@ -24,3 +24,5 @@ participants-email-list*.txt
 htmlcov/
 results/vision/*.jpg
 results/vision/**/*.jpg
+# annotated VehiDE photos (licence plates visible)
+results/*/vision/*.jpg
