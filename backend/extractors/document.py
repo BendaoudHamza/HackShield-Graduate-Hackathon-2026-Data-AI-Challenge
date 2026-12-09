@@ -1,12 +1,13 @@
-"""Document agent: plain-text repair estimates and invoices -> pdf observations.
+"""Document agent: repair estimates and invoices (PDF or plain text) -> pdf observations.
 
 Deterministic, no AI model. The document content is untrusted data: it is only
 matched against fixed label patterns and never interpreted as instructions.
 
 Scope of this version (see limitations in docs/EXTRACTION.md):
+- PDF files with an embedded text layer (PyMuPDF), up to MAX_PDF_PAGES pages;
 - plain-text documents such as data/sample-claim/repair-estimate.txt;
 - "Label: value" lines in French or English;
-- real PDF files are refused with "extraction_failed" until PDF parsing lands.
+- scanned PDFs without text return "low_quality" until OCR lands.
 
 Confidence values are fixed heuristics per extraction rule. They are not
 calibrated probabilities.
@@ -17,6 +18,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+import pymupdf
 from pydantic import ValidationError
 
 from claimshield.agents import AgentRequest, AgentResult, Observation
@@ -24,6 +26,8 @@ from claimshield.agents import AgentRequest, AgentResult, Observation
 from ._common import AssetLoader, Run, load, slug, to_iso_date
 
 EXTRACTION_METHOD = "text_parser"
+PDF_EXTRACTION_METHOD = "pymupdf"
+MAX_PDF_PAGES = 50
 LABELED_CONFIDENCE = 0.95
 KEYWORD_CONFIDENCE = 0.9
 
@@ -100,49 +104,83 @@ def evidence_id(asset_id: str, field: str) -> str:
 
 
 def extract_from_text(request: AgentRequest, text: str, run: Run | None = None) -> AgentResult:
-    """Pure extraction from decoded document text (no asset access)."""
+    """Pure extraction from decoded plain text (no asset access)."""
+    return _extract_lines(request, [(None, text.splitlines())], EXTRACTION_METHOD, run)
+
+
+def extract_from_pdf(request: AgentRequest, content: bytes, run: Run | None = None) -> AgentResult:
+    """Extract from the embedded text layer of a PDF.
+
+    Scanned PDFs without a text layer return low_quality: OCR is not available yet.
+    """
     run = run or Run("document")
-    lines = text.splitlines()
-    if not any(line.strip() for line in lines):
+    try:
+        doc = pymupdf.open(stream=content, filetype="pdf")
+    except Exception:  # PyMuPDF raises several unrelated types for corrupt files
+        return run.fail("invalid_input")
+    with doc:
+        if doc.needs_pass:
+            return run.fail("invalid_input")  # encrypted
+        if doc.page_count > MAX_PDF_PAGES:
+            return run.fail("invalid_input")
+        try:
+            pages = [(no, page.get_text("text").splitlines()) for no, page in enumerate(doc, start=1)]
+        except Exception:
+            return run.fail("extraction_failed")
+    return _extract_lines(request, pages, PDF_EXTRACTION_METHOD, run)
+
+
+def _extract_lines(request: AgentRequest, pages: list[tuple[int | None, list[str]]],
+                   method: str, run: Run | None) -> AgentResult:
+    """Shared rules. `pages` holds (page number or None for plain text, lines)."""
+    run = run or Run("document")
+    lines = [(page, no, line) for page, page_lines in pages for no, line in enumerate(page_lines, start=1)]
+    if not any(line.strip() for _, _, line in lines):
         return run.fail("low_quality")
 
-    def emit(field: str, value, line_no: int, line: str, claim: str, confidence: float) -> None:
+    def emit(field: str, value, at: tuple[int | None, int], line: str, claim: str, confidence: float) -> None:
+        page, line_no = at
+        locator = f"page={page}" if page is not None else f"line={line_no}"
+        attributes = {
+            "field": field,
+            "value": value,
+            "extraction_method": method,
+            "line": line_no,
+            "source_text": line.strip(),
+        }
+        if page is not None:
+            attributes["page"] = page
         try:
             run.evidences.append(Observation(
                 evidence_id=evidence_id(request.asset_id, field),
                 source_type="pdf",
-                source_ref=f"{request.source_ref}#line={line_no}",
+                source_ref=f"{request.source_ref}#{locator}",
                 claim=claim,
                 confidence=confidence,
-                attributes={
-                    "field": field,
-                    "value": value,
-                    "extraction_method": EXTRACTION_METHOD,
-                    "line": line_no,
-                    "source_text": line.strip(),
-                },
+                attributes=attributes,
             ))
         except ValidationError:
             run.error("extraction_failed")
 
     doc_type = None
-    for no, line in enumerate(lines, start=1):
+    for page, no, line in lines:
         norm = _normalize(line)
         for pattern, kind in DOC_TYPES:
             if pattern.search(norm):
                 doc_type = kind
                 label = "repair estimate" if kind == "repair_estimate" else "invoice"
-                emit("document_type", kind, no, line, f"The document is a {label}.", KEYWORD_CONFIDENCE)
+                emit("document_type", kind, (page, no), line, f"The document is a {label}.", KEYWORD_CONFIDENCE)
                 break
         if doc_type:
             break
 
-    totals: list[tuple[int, int | float, int, str]] = []  # (priority, amount, line_no, line)
-    dates: dict[str, tuple[str, int, str]] = {}
-    garage: tuple[str, int, str] | None = None
+    Where = tuple[int | None, int]  # (page, line number)
+    totals: list[tuple[int, int | float, Where, str]] = []  # (priority, amount, where, line)
+    dates: dict[str, tuple[str, Where, str]] = {}
+    garage: tuple[str, Where, str] | None = None
     unreadable_dates = False
 
-    for no, line in enumerate(lines, start=1):
+    for page, no, line in lines:
         if ":" not in line:
             continue
         raw_label, raw_value = line.split(":", 1)
@@ -157,7 +195,7 @@ def extract_from_text(request: AgentRequest, text: str, run: Run | None = None) 
                 if amount is None:
                     run.error("extraction_failed")
                 else:
-                    totals.append((priority, amount, no, line))
+                    totals.append((priority, amount, (page, no), line))
                 continue
 
         date_field = None
@@ -172,29 +210,29 @@ def extract_from_text(request: AgentRequest, text: str, run: Run | None = None) 
             if iso is None:
                 unreadable_dates = True
             elif date_field not in dates:
-                dates[date_field] = (iso, no, line)
+                dates[date_field] = (iso, (page, no), line)
             continue
 
         if GARAGE_LABELS.match(label) and garage is None:
-            garage = (value, no, line)
+            garage = (value, (page, no), line)
 
     if totals:
         best = max(t[0] for t in totals)
         top = [t for t in totals if t[0] == best]
         if len({t[1] for t in top}) == 1:
-            _, amount, no, line = top[0]
-            emit("repair_amount_eur", amount, no, line,
+            _, amount, at, line = top[0]
+            emit("repair_amount_eur", amount, at, line,
                  f"The document states a total of {amount} EUR.", LABELED_CONFIDENCE)
         else:
             run.error("extraction_failed")  # conflicting totals: do not guess
     if unreadable_dates:
         run.error("extraction_failed")
-    for field, (iso, no, line) in dates.items():
+    for field, (iso, at, line) in dates.items():
         label = "estimate date" if field == "estimate_date" else "invoice date"
-        emit(field, iso, no, line, f"The document states the {label}: {iso}.", LABELED_CONFIDENCE)
+        emit(field, iso, at, line, f"The document states the {label}: {iso}.", LABELED_CONFIDENCE)
     if garage:
-        name, no, line = garage
-        emit("garage_name", name, no, line, f"The document names the garage: {name}.", LABELED_CONFIDENCE)
+        name, at, line = garage
+        emit("garage_name", name, at, line, f"The document names the garage: {name}.", LABELED_CONFIDENCE)
 
     return run.finish()
 
@@ -212,8 +250,8 @@ class DocumentAgent:
         content = load(self._loader, request, run)
         if content is None:
             return run.finish()
-        if content.lstrip().startswith(b"%PDF"):
-            return run.fail("extraction_failed")  # PDF parsing not implemented yet
+        if content.lstrip()[:5] == b"%PDF-":
+            return extract_from_pdf(request, content, run)
         text = _decode(content)
         if text is None:
             return run.fail("invalid_input")

@@ -1,6 +1,7 @@
 import asyncio
 from pathlib import Path
 
+import pymupdf
 import pytest
 
 from claimshield.agents import AgentRequest, extract_for_request
@@ -100,9 +101,63 @@ def test_no_recognised_content_fails():
     assert result.status == "failed" and result.errors == ["extraction_failed"]
 
 
-def test_binary_and_pdf_inputs_fail_safely():
+def make_pdf(*pages: list[str], encrypt: bool = False) -> bytes:
+    doc = pymupdf.open()
+    for lines in pages:
+        page = doc.new_page()
+        for i, line in enumerate(lines):
+            page.insert_text((72, 72 + 20 * i), line)
+    kwargs = {}
+    if encrypt:
+        kwargs = {"encryption": pymupdf.PDF_ENCRYPT_AES_256, "user_pw": "u", "owner_pw": "o"}
+    data = doc.tobytes(**kwargs)
+    doc.close()
+    return data
+
+
+def pdf_request():
+    return request(source_ref="repair-estimate.pdf")
+
+
+def test_pdf_estimate_with_page_locator():
+    pdf = make_pdf(
+        ["DEVIS DE REPARATION", "Garage: Atelier Fictif"],
+        ["Date du devis: 2026-11-18", "Total HT: 1541,67 EUR", "Montant total TTC: 1 850,00 EUR"],
+    )
+    result = run(pdf, pdf_request())
+
+    assert result.status == "success"
+    fields = by_field(result)
+    amount = fields["repair_amount_eur"]
+    assert amount.attributes.value == 1850
+    assert amount.source_ref == "repair-estimate.pdf#page=2"
+    assert amount.attributes.model_extra["page"] == 2
+    assert amount.attributes.model_extra["source_text"] == "Montant total TTC: 1 850,00 EUR"
+    assert amount.attributes.extraction_method == "pymupdf"
+    assert fields["document_type"].source_ref == "repair-estimate.pdf#page=1"
+    assert fields["garage_name"].attributes.value == "Atelier Fictif"
+    assert fields["estimate_date"].attributes.value == "2026-11-18"
+
+
+def test_pdf_without_text_layer_is_low_quality():
+    result = run(make_pdf([]), pdf_request())
+    assert result.status == "failed" and result.errors == ["low_quality"]
+
+
+def test_encrypted_pdf_is_refused():
+    result = run(make_pdf(["Devis", "Total TTC: 100 EUR"], encrypt=True), pdf_request())
+    assert result.status == "failed" and result.errors == ["invalid_input"]
+
+
+def test_corrupt_pdf_and_binary_fail_safely():
+    assert run(b"%PDF-1.7\n garbage", pdf_request()).errors == ["invalid_input"]
     assert run(b"\x00\x01\x02").errors == ["invalid_input"]
-    assert run(b"%PDF-1.7\n...").errors == ["extraction_failed"]
+
+
+def test_too_many_pages_is_refused(monkeypatch):
+    monkeypatch.setattr("extractors.document.MAX_PDF_PAGES", 1)
+    result = run(make_pdf(["Devis"], ["Total TTC: 100 EUR"]), pdf_request())
+    assert result.errors == ["invalid_input"]
 
 
 def test_cp1252_document_is_decoded():
