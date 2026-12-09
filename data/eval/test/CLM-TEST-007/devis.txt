@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-900
+Vehicule: modele fictif VC-01
+Pieces: right front door
+TOTAL AMOUNT: 5970.00 EUR
+Issued: 2026-09-08

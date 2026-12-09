@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - FACTURE DE REPARATION
+Reference: DEV-192
+Vehicule: modele fictif VC-01
+Starter motor replacement
+Total TTC : 3 220,00 EUR
+Issued: 2026-06-19

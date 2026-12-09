@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-154
+Vehicule: modele fictif VC-01
+Zone : coffre arriere
+Total HT: 1383.33 EUR
+TVA 20%: 276.67 EUR
+Total TTC: 1660.00 EUR
+Date du devis: 2026-08-22

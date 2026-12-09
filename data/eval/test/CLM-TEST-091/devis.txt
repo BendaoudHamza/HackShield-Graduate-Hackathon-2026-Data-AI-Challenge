@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-477
+Vehicule: modele fictif VC-01
+Repair area: front bumper cover
+Total TTC : 5 960,00 EUR
+Issued: 2026-07-15

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-229
+Vehicule: modele fictif VC-01
+Elements remplaces : hood and front grille
+Total TTC : 660,00 EUR
+Emis le 23 aout 2026

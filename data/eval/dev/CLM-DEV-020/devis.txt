@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-841
+Vehicule: modele fictif VC-01
+Zone : flanc gauche
+Total TTC 740.00 EUR
+Date du devis : 02/09/2026

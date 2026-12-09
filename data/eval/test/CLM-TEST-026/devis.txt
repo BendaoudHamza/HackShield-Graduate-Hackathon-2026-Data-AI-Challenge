@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-588
+Vehicule: modele fictif VC-01
+Pieces: right front door
+Net a payer : 2 950,00 EUR
+Issued: 2026-05-10

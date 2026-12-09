@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-830
+Vehicule: modele fictif VC-01
+Pieces: front end
+Total TTC : 1 870,00 EUR
+Estimate date: 2026-08-09

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - FACTURE DE REPARATION
+Reference: DEV-939
+Vehicule: modele fictif VC-01
+Reparation boite de vitesse
+Total TTC 4360 EUR
+Date du devis: 2026-08-15

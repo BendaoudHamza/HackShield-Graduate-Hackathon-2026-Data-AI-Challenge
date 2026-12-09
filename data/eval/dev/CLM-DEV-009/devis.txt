@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-317
+Vehicule: modele fictif VC-01
+Zone : hayon et feux arriere
+Total HT: 533.33 EUR
+TVA 20%: 106.67 EUR
+Total TTC: 640.00 EUR
+Date of estimate: 2026-05-07

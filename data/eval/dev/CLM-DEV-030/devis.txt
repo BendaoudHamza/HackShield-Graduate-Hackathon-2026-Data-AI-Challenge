@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-634
+Vehicule: modele fictif VC-01
+Parts: jupe arriere
+Total HT: 1125.00 EUR
+TVA 20%: 225.00 EUR
+Total TTC: 1350.00 EUR
+Date of estimate: 2026-07-19

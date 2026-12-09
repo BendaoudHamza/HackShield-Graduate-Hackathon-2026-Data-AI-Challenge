@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-336
+Vehicule: modele fictif VC-01
+Parts: retroviseur et portiere gauche
+Montant total : 3 900,00 euros
+Date : 14/11/2026

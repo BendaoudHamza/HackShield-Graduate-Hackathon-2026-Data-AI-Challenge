@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-999
+Vehicule: modele fictif VC-01
+Pieces: right rear quarter panel
+TOTAL AMOUNT: 8800.00 EUR
+Estimate date: 2026-03-29

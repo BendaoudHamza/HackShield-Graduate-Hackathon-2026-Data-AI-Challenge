@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-454
+Vehicule: modele fictif VC-01
+Repair area: right front door
+Net a payer : 3 890,00 EUR
+Date: 03/07/2026

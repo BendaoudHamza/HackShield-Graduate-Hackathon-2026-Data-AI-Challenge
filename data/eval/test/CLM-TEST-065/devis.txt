@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-134
+Vehicule: modele fictif VC-01
+Damaged area: back bumper
+TOTAL AMOUNT: 2320 EUR
+Estimate date: 2026-05-07

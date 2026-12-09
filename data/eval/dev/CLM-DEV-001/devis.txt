@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-220
+Vehicule: modele fictif VC-01
+Zone: bas de caisse droit
+Total TTC 4430.00 EUR
+Date du devis : 11/11/2026

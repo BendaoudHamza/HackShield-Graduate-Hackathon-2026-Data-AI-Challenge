@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-551
+Vehicule: modele fictif VC-01
+Zones : hayon et feux arriere
+Montant total TTC: 3260.00 EUR
+Date du devis: 2026-08-10

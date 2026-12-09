@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-620
+Vehicule: modele fictif VC-01
+Elements remplaces : rear bumper
+Net a payer : 7 150,00 EUR
+Estimate date: 2026-01-20

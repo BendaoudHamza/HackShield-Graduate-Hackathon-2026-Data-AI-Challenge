@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-514
+Vehicule: modele fictif VC-01
+Parts: hayon et feux arriere
+Total HT: 6125.00 EUR
+TVA 20%: 1225.00 EUR
+Total TTC: 7350.00 EUR
+Date : 31/10/2026

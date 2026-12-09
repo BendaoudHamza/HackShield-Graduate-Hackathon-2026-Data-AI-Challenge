@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-314
+Vehicule: modele fictif VC-01
+Zones : face avant
+Total TTC 5450 EUR
+Date du devis : 12/10/2026

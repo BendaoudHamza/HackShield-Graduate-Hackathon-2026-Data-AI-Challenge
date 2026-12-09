@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-585
+Vehicule: modele fictif VC-01
+Damaged area: rear end
+Total TTC : 3 200,00 EUR
+Issued: 2026-06-20

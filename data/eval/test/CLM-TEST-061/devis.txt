@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-996
+Vehicule: modele fictif VC-01
+Pieces: right front door
+Net a payer : 1 020,00 EUR
+Emis le 15 aout 2026

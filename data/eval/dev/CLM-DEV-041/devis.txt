@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-283
+Vehicule: modele fictif VC-01
+Zones : flanc gauche
+Total HT: 616.67 EUR
+TVA 20%: 123.33 EUR
+Total TTC: 740 EUR
+Date : 19/06/2026

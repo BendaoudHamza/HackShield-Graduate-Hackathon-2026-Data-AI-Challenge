@@ -1,0 +1,1507 @@
+[
+  {
+    "claim_id": "CLM-TEST-001",
+    "policy_id": "POL-TEST-001",
+    "declared_at": "2026-07-02T10:00:00Z",
+    "incident": {
+      "date": "2026-06-27",
+      "description": "Another car crashed into my back bumper at a red light.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 11870,
+    "attachments": [
+      "CLM-TEST-001/photo-dommage.svg",
+      "CLM-TEST-001/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-002",
+    "policy_id": "POL-TEST-002",
+    "declared_at": "2026-09-12T10:00:00Z",
+    "incident": {
+      "date": "2026-09-08",
+      "description": "Low speed impact in traffic, left front door damaged."
+    },
+    "estimated_amount_eur": 3620,
+    "attachments": [
+      "CLM-TEST-002/photo-dommage.svg",
+      "CLM-TEST-002/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-003",
+    "policy_id": "POL-TEST-003",
+    "declared_at": "2026-10-24T10:00:00Z",
+    "incident": {
+      "date": "2026-10-19",
+      "description": "Severe crash, rear tailgate completely destroyed.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 19710,
+    "attachments": [
+      "CLM-TEST-003/photo-dommage.svg",
+      "CLM-TEST-003/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-004",
+    "policy_id": "POL-TEST-004",
+    "declared_at": "2026-02-26T10:00:00Z",
+    "incident": {
+      "date": "2026-02-23",
+      "description": "Collision with a pole while reversing, front end hit.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3450,
+    "attachments": [
+      "CLM-TEST-004/photo-dommage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-005",
+    "policy_id": "POL-TEST-005",
+    "declared_at": "2026-06-13T10:00:00Z",
+    "incident": {
+      "date": "2026-06-09",
+      "description": "Hit by a reversing van, rear left quarter panel dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4310,
+    "attachments": [
+      "CLM-TEST-005/photo-dommage.svg",
+      "CLM-TEST-005/photo-vue-rear.svg",
+      "CLM-TEST-005/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-006",
+    "policy_id": "POL-TEST-006",
+    "declared_at": "2026-03-25T10:00:00Z",
+    "incident": {
+      "date": "2026-03-22",
+      "description": "Low speed impact in traffic, hood and front grille damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2810,
+    "attachments": [
+      "CLM-TEST-006/photo-dommage.svg",
+      "CLM-TEST-006/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-007",
+    "policy_id": "POL-TEST-007",
+    "declared_at": "2026-09-10T10:00:00Z",
+    "incident": {
+      "date": "2026-09-06",
+      "description": "Collision with a pole while reversing, right front door hit."
+    },
+    "estimated_amount_eur": 5970,
+    "attachments": [
+      "CLM-TEST-007/photo-zone-declaree.svg",
+      "CLM-TEST-007/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-008",
+    "policy_id": "POL-TEST-008",
+    "declared_at": "2026-09-23T10:00:00Z",
+    "incident": {
+      "date": "2026-09-21",
+      "description": "Sideswiped by a truck on the highway, damage to left rear door."
+    },
+    "estimated_amount_eur": 1200,
+    "attachments": [
+      "CLM-TEST-008/photo-dommage.jpg",
+      "CLM-TEST-008/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-009",
+    "policy_id": "POL-TEST-009",
+    "declared_at": "2026-07-05T10:00:00Z",
+    "incident": {
+      "date": "2026-07-01",
+      "description": "Lateral impact on the front end while parking.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3830,
+    "attachments": [
+      "CLM-TEST-009/photo-dommage.svg",
+      "CLM-TEST-009/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-010",
+    "policy_id": "POL-TEST-010",
+    "declared_at": "2026-06-26T10:00:00Z",
+    "incident": {
+      "date": "2026-06-24",
+      "description": "Sideswiped by a truck on the highway, damage to passenger side door (right).",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5240,
+    "attachments": [
+      "CLM-TEST-010/photo-dommage.svg",
+      "CLM-TEST-010/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-011",
+    "policy_id": "POL-TEST-011",
+    "declared_at": "2026-01-19T10:00:00Z",
+    "incident": {
+      "date": "2026-01-18",
+      "description": "Hit by a reversing van, rear bumper dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 7150,
+    "attachments": [
+      "CLM-TEST-011/photo-dommage.svg",
+      "CLM-TEST-011/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-012",
+    "policy_id": "POL-TEST-012",
+    "declared_at": "2026-04-27T10:00:00Z",
+    "incident": {
+      "date": "2026-04-23",
+      "description": "Severe crash, front end completely destroyed.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 12680,
+    "attachments": [
+      "CLM-TEST-012/photo-dommage.svg",
+      "CLM-TEST-012/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-013",
+    "policy_id": "POL-TEST-013",
+    "declared_at": "2026-08-23T10:00:00Z",
+    "incident": {
+      "date": "2026-08-23",
+      "description": "Hit by a reversing van, hood and front grille dented."
+    },
+    "estimated_amount_eur": 590,
+    "attachments": [
+      "CLM-TEST-013/photo-dommage.svg",
+      "CLM-TEST-013/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-014",
+    "policy_id": "POL-TEST-014",
+    "declared_at": "2026-07-07T10:00:00Z",
+    "incident": {
+      "date": "2026-07-07",
+      "description": "Sideswiped by a truck on the highway, damage to front bumper.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3140,
+    "attachments": [
+      "CLM-TEST-014/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-015",
+    "policy_id": "POL-TEST-015",
+    "declared_at": "2026-09-01T10:00:00Z",
+    "incident": {
+      "date": "2026-08-28",
+      "description": "Hit by a reversing van, right rear quarter panel dented."
+    },
+    "estimated_amount_eur": 11680,
+    "attachments": [
+      "CLM-TEST-015/photo-dommage.svg",
+      "CLM-TEST-015/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-016",
+    "policy_id": "POL-TEST-016",
+    "declared_at": "2026-07-30T10:00:00Z",
+    "incident": {
+      "date": "2026-07-29",
+      "description": "Sideswiped by a truck on the highway, damage to left rear door.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2770,
+    "attachments": [
+      "CLM-TEST-016/photo-dommage.svg",
+      "CLM-TEST-016/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-017",
+    "policy_id": "POL-TEST-017",
+    "declared_at": "2026-09-24T10:00:00Z",
+    "incident": {
+      "date": "2026-09-23",
+      "description": "Collision with a pole while reversing, rear tailgate hit.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5240,
+    "attachments": [
+      "CLM-TEST-017/photo-dommage.svg",
+      "CLM-TEST-017/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-018",
+    "policy_id": "POL-TEST-018",
+    "declared_at": "2026-02-19T10:00:00Z",
+    "incident": {
+      "date": "2026-02-18",
+      "description": "Low speed impact in traffic, front end damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5110,
+    "attachments": [
+      "CLM-TEST-018/photo-dommage.svg",
+      "CLM-TEST-018/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-019",
+    "policy_id": "POL-TEST-019",
+    "declared_at": "2026-05-10T10:00:00Z",
+    "incident": {
+      "date": "2026-05-08",
+      "description": "Low speed impact in traffic, rear tailgate damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1040,
+    "attachments": [
+      "CLM-TEST-019/photo-dommage.svg",
+      "CLM-TEST-019/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-020",
+    "policy_id": "POL-TEST-020",
+    "declared_at": "2026-06-23T10:00:00Z",
+    "incident": {
+      "date": "2026-06-20",
+      "description": "Another car crashed into my front bumper at a red light.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 6680,
+    "attachments": [
+      "CLM-TEST-020/photo-dommage.svg",
+      "CLM-TEST-020/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-021",
+    "policy_id": "POL-TEST-021",
+    "declared_at": "2026-11-26T10:00:00Z",
+    "incident": {
+      "date": "2026-11-24",
+      "description": "Low speed impact in traffic, left rear door damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 7370,
+    "attachments": [
+      "CLM-TEST-021/photo-dommage.svg",
+      "CLM-TEST-021/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-022",
+    "policy_id": "POL-TEST-022",
+    "declared_at": "2026-06-01T10:00:00Z",
+    "incident": {
+      "date": "2026-05-28",
+      "description": "Sideswiped by a truck on the highway, damage to right rear quarter panel."
+    },
+    "estimated_amount_eur": 4030,
+    "attachments": [
+      "CLM-TEST-022/photo-dommage.svg",
+      "CLM-TEST-022/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-023",
+    "policy_id": "POL-TEST-023",
+    "declared_at": "2026-07-30T10:00:00Z",
+    "incident": {
+      "date": "2026-07-26",
+      "description": "Engine failure without a collision.",
+      "type": "mechanical_failure"
+    },
+    "estimated_amount_eur": 2430,
+    "attachments": [
+      "CLM-TEST-023/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-024",
+    "policy_id": "POL-TEST-024",
+    "declared_at": "2026-07-07T10:00:00Z",
+    "incident": {
+      "date": "2026-07-06",
+      "description": "Mechanical breakdown, the car will not start.",
+      "type": "mechanical_failure"
+    },
+    "estimated_amount_eur": 3020,
+    "attachments": [
+      "CLM-TEST-024/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-025",
+    "policy_id": "POL-TEST-025",
+    "declared_at": "2026-04-02T10:00:00Z",
+    "incident": {
+      "date": "2026-03-28",
+      "description": "Severe crash, right rear quarter panel completely destroyed.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 8800,
+    "attachments": [
+      "CLM-TEST-025/photo-dommage.svg",
+      "CLM-TEST-025/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-026",
+    "policy_id": "POL-TEST-026",
+    "declared_at": "2026-05-14T10:00:00Z",
+    "incident": {
+      "date": "2026-05-09",
+      "description": "Another car crashed into my right front door at a red light."
+    },
+    "estimated_amount_eur": 2950,
+    "attachments": [
+      "CLM-TEST-026/photo-dommage.jpg",
+      "CLM-TEST-026/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-027",
+    "policy_id": "POL-TEST-027",
+    "declared_at": "2026-06-30T10:00:00Z",
+    "incident": {
+      "date": "2026-06-29",
+      "description": "Low speed impact in traffic, right front door damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 15920,
+    "attachments": [
+      "CLM-TEST-027/photo-dommage.svg",
+      "CLM-TEST-027/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-028",
+    "policy_id": "POL-TEST-028",
+    "declared_at": "2026-08-08T10:00:00Z",
+    "incident": {
+      "date": "2026-08-05",
+      "description": "Hit by a reversing van, left front door dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4260,
+    "attachments": [
+      "CLM-TEST-028/photo-dommage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-029",
+    "policy_id": "POL-TEST-029",
+    "declared_at": "2026-05-03T10:00:00Z",
+    "incident": {
+      "date": "2026-04-29",
+      "description": "Lateral impact on the driver side door (left) while parking.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1400,
+    "attachments": [
+      "CLM-TEST-029/photo-dommage.svg",
+      "CLM-TEST-029/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-030",
+    "policy_id": "POL-TEST-030",
+    "declared_at": "2026-10-08T10:00:00Z",
+    "incident": {
+      "date": "2026-10-07",
+      "description": "Lateral impact on the front bumper cover while parking.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 6350,
+    "attachments": [
+      "CLM-TEST-030/photo-dommage.svg",
+      "CLM-TEST-030/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-031",
+    "policy_id": "POL-TEST-031",
+    "declared_at": "2026-04-26T10:00:00Z",
+    "incident": {
+      "date": "2026-04-22",
+      "description": "Major damage to the front end after an alleged overnight incident.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 9010,
+    "attachments": [
+      "CLM-TEST-031/photo-dommage.svg",
+      "CLM-TEST-031/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-032",
+    "policy_id": "POL-TEST-032",
+    "declared_at": "2026-05-31T10:00:00Z",
+    "incident": {
+      "date": "2026-05-30",
+      "description": "Hit by a reversing van, right rear door dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2300,
+    "attachments": [
+      "CLM-TEST-032/photo-dommage.svg",
+      "CLM-TEST-032/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-033",
+    "policy_id": "POL-TEST-033",
+    "declared_at": "2026-10-16T10:00:00Z",
+    "incident": {
+      "date": "2026-10-14",
+      "description": "Sideswiped by a truck on the highway, damage to right front door.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2320,
+    "attachments": [
+      "CLM-TEST-033/photo-dommage.svg",
+      "CLM-TEST-033/photo-vue-front.svg",
+      "CLM-TEST-033/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-034",
+    "policy_id": "POL-TEST-034",
+    "declared_at": "2026-09-10T10:00:00Z",
+    "incident": {
+      "date": "2026-09-09",
+      "description": "Gearbox failure on the motorway, no impact.",
+      "type": "mechanical_failure"
+    },
+    "estimated_amount_eur": 4370,
+    "attachments": [
+      "CLM-TEST-034/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-035",
+    "policy_id": "POL-TEST-035",
+    "declared_at": "2026-09-06T10:00:00Z",
+    "incident": {
+      "date": "2026-09-02",
+      "description": "Another car crashed into my rear tailgate at a red light.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4330,
+    "attachments": [
+      "CLM-TEST-035/photo-dommage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-036",
+    "policy_id": "POL-TEST-036",
+    "declared_at": "2026-08-05T10:00:00Z",
+    "incident": {
+      "date": "2026-08-02",
+      "description": "Low speed impact in traffic, left front door damaged."
+    },
+    "estimated_amount_eur": 18010,
+    "attachments": [
+      "CLM-TEST-036/photo-dommage.svg",
+      "CLM-TEST-036/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-037",
+    "policy_id": "POL-TEST-037",
+    "declared_at": "2026-04-01T10:00:00Z",
+    "incident": {
+      "date": "2026-03-31",
+      "description": "Collision with a pole while reversing, passenger side door (right) hit.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5130,
+    "attachments": [
+      "CLM-TEST-037/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-038",
+    "policy_id": "POL-TEST-038",
+    "declared_at": "2026-09-28T10:00:00Z",
+    "incident": {
+      "date": "2026-09-25",
+      "description": "Another car crashed into my right rear door at a red light.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1310,
+    "attachments": [
+      "CLM-TEST-038/photo-dommage.svg",
+      "CLM-TEST-038/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-039",
+    "policy_id": "POL-TEST-039",
+    "declared_at": "2026-05-09T10:00:00Z",
+    "incident": {
+      "date": "2026-05-07",
+      "description": "Another car crashed into my rear left quarter panel at a red light."
+    },
+    "estimated_amount_eur": 4770,
+    "attachments": [
+      "CLM-TEST-039/photo-dommage.jpg",
+      "CLM-TEST-039/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-040",
+    "policy_id": "POL-TEST-040",
+    "declared_at": "2026-11-14T10:00:00Z",
+    "incident": {
+      "date": "2026-11-11",
+      "description": "Lateral impact on the front bumper cover while parking.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1910,
+    "attachments": [
+      "CLM-TEST-040/photo-dommage.svg",
+      "CLM-TEST-040/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-041",
+    "policy_id": "POL-TEST-041",
+    "declared_at": "2026-03-17T10:00:00Z",
+    "incident": {
+      "date": "2026-03-12",
+      "description": "Low speed impact in traffic, left rear door damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5240,
+    "attachments": [
+      "CLM-TEST-041/photo-dommage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-042",
+    "policy_id": "POL-TEST-042",
+    "declared_at": "2026-08-29T10:00:00Z",
+    "incident": {
+      "date": "2026-08-28",
+      "description": "Hit by a reversing van, back bumper dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 9740,
+    "attachments": [
+      "CLM-TEST-042/photo-dommage.svg",
+      "CLM-TEST-042/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-043",
+    "policy_id": "POL-TEST-043",
+    "declared_at": "2026-10-04T10:00:00Z",
+    "incident": {
+      "date": "2026-10-02",
+      "description": "Lateral impact on the driver side door (left) while parking.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2900,
+    "attachments": [
+      "CLM-TEST-043/photo-dommage.svg",
+      "CLM-TEST-043/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-044",
+    "policy_id": "POL-TEST-044",
+    "declared_at": "2026-05-25T10:00:00Z",
+    "incident": {
+      "date": "2026-04-14",
+      "description": "Lateral impact on the passenger side door (right) while parking.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2890,
+    "attachments": [
+      "CLM-TEST-044/photo-dommage.svg",
+      "CLM-TEST-044/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-045",
+    "policy_id": "POL-TEST-045",
+    "declared_at": "2026-06-21T10:00:00Z",
+    "incident": {
+      "date": "2026-06-17",
+      "description": "Another car crashed into my right front door at a red light.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1220,
+    "attachments": [
+      "CLM-TEST-045/photo-zone-declaree.svg",
+      "CLM-TEST-045/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-046",
+    "policy_id": "POL-TEST-046",
+    "declared_at": "2026-07-31T10:00:00Z",
+    "incident": {
+      "date": "2026-07-31",
+      "description": "Gearbox failure on the motorway, no impact.",
+      "type": "mechanical_failure"
+    },
+    "estimated_amount_eur": 6500,
+    "attachments": [
+      "CLM-TEST-046/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-047",
+    "policy_id": "POL-TEST-047",
+    "declared_at": "2026-07-21T10:00:00Z",
+    "incident": {
+      "date": "2026-07-17",
+      "description": "Hit by a reversing van, right front door dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 9810,
+    "attachments": [
+      "CLM-TEST-047/photo-dommage.svg",
+      "CLM-TEST-047/photo-vue-front.svg",
+      "CLM-TEST-047/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-048",
+    "policy_id": "POL-TEST-048",
+    "declared_at": "2026-11-27T10:00:00Z",
+    "incident": {
+      "date": "2026-11-27",
+      "description": "Low speed impact in traffic, back bumper damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 520,
+    "attachments": [
+      "CLM-TEST-048/photo-dommage.jpg",
+      "CLM-TEST-048/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-049",
+    "policy_id": "POL-TEST-049",
+    "declared_at": "2026-08-30T10:00:00Z",
+    "incident": {
+      "date": "2026-08-29",
+      "description": "Sideswiped by a truck on the highway, damage to left rear door.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 6500,
+    "attachments": [
+      "CLM-TEST-049/photo-dommage.svg",
+      "CLM-TEST-049/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-050",
+    "policy_id": "POL-TEST-050",
+    "declared_at": "2026-06-20T10:00:00Z",
+    "incident": {
+      "date": "2026-06-19",
+      "description": "Hit by a reversing van, rear end dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2880,
+    "attachments": [
+      "CLM-TEST-050/photo-dommage.svg",
+      "CLM-TEST-050/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-051",
+    "policy_id": "POL-TEST-051",
+    "declared_at": "2026-06-22T10:00:00Z",
+    "incident": {
+      "date": "2026-06-17",
+      "description": "Engine failure without a collision.",
+      "type": "mechanical_failure"
+    },
+    "estimated_amount_eur": 3220,
+    "attachments": [
+      "CLM-TEST-051/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-052",
+    "policy_id": "POL-TEST-052",
+    "declared_at": "2026-08-28T10:00:00Z",
+    "incident": {
+      "date": "2026-08-26",
+      "description": "Low speed impact in traffic, hood and front grille damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 660,
+    "attachments": [
+      "CLM-TEST-052/photo-zone-declaree.svg",
+      "CLM-TEST-052/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-053",
+    "policy_id": "POL-TEST-053",
+    "declared_at": "2026-08-09T10:00:00Z",
+    "incident": {
+      "date": "2026-08-04",
+      "description": "Another car crashed into my front end at a red light."
+    },
+    "estimated_amount_eur": 1870,
+    "attachments": [
+      "CLM-TEST-053/photo-dommage.svg",
+      "CLM-TEST-053/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-054",
+    "policy_id": "POL-TEST-054",
+    "declared_at": "2026-06-14T10:00:00Z",
+    "incident": {
+      "date": "2026-06-11",
+      "description": "Lateral impact on the rear tailgate while parking.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3080,
+    "attachments": [
+      "CLM-TEST-054/photo-dommage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-055",
+    "policy_id": "POL-TEST-055",
+    "declared_at": "2026-04-21T10:00:00Z",
+    "incident": {
+      "date": "2026-04-18",
+      "description": "Collision with a pole while reversing, hood and front grille hit.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 15110,
+    "attachments": [
+      "CLM-TEST-055/photo-dommage.svg",
+      "CLM-TEST-055/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-056",
+    "policy_id": "POL-TEST-056",
+    "declared_at": "2026-11-04T10:00:00Z",
+    "incident": {
+      "date": "2026-09-28",
+      "description": "Sideswiped by a truck on the highway, damage to hood and front grille."
+    },
+    "estimated_amount_eur": 6480,
+    "attachments": [
+      "CLM-TEST-056/photo-dommage.svg",
+      "CLM-TEST-056/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-057",
+    "policy_id": "POL-TEST-057",
+    "declared_at": "2026-11-10T10:00:00Z",
+    "incident": {
+      "date": "2026-11-05",
+      "description": "Engine failure without a collision.",
+      "type": "mechanical_failure"
+    },
+    "estimated_amount_eur": 3490,
+    "attachments": [
+      "CLM-TEST-057/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-058",
+    "policy_id": "POL-TEST-058",
+    "declared_at": "2026-07-02T10:00:00Z",
+    "incident": {
+      "date": "2026-06-28",
+      "description": "Lateral impact on the right rear door while parking."
+    },
+    "estimated_amount_eur": 4720,
+    "attachments": [
+      "CLM-TEST-058/photo-dommage.svg",
+      "CLM-TEST-058/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-059",
+    "policy_id": "POL-TEST-059",
+    "declared_at": "2026-09-09T10:00:00Z",
+    "incident": {
+      "date": "2026-09-04",
+      "description": "Collision with a pole while reversing, left front door hit.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5320,
+    "attachments": [
+      "CLM-TEST-059/photo-dommage.jpg",
+      "CLM-TEST-059/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-060",
+    "policy_id": "POL-TEST-060",
+    "declared_at": "2026-08-20T10:00:00Z",
+    "incident": {
+      "date": "2026-08-19",
+      "description": "Low speed impact in traffic, right front door damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1870,
+    "attachments": [
+      "CLM-TEST-060/photo-dommage.jpg",
+      "CLM-TEST-060/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-061",
+    "policy_id": "POL-TEST-061",
+    "declared_at": "2026-08-12T10:00:00Z",
+    "incident": {
+      "date": "2026-08-11",
+      "description": "Sideswiped by a truck on the highway, damage to right front door.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1020,
+    "attachments": [
+      "CLM-TEST-061/photo-dommage.svg",
+      "CLM-TEST-061/photo-vue-front.svg",
+      "CLM-TEST-061/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-062",
+    "policy_id": "POL-TEST-062",
+    "declared_at": "2026-04-02T10:00:00Z",
+    "incident": {
+      "date": "2026-04-01",
+      "description": "Hit by a reversing van, right rear quarter panel dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 7670,
+    "attachments": [
+      "CLM-TEST-062/photo-dommage.svg",
+      "CLM-TEST-062/photo-vue-front.svg",
+      "CLM-TEST-062/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-063",
+    "policy_id": "POL-TEST-063",
+    "declared_at": "2026-06-20T10:00:00Z",
+    "incident": {
+      "date": "2026-06-18",
+      "description": "Low speed impact in traffic, passenger side door (right) damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3910,
+    "attachments": [
+      "CLM-TEST-063/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-064",
+    "policy_id": "POL-TEST-064",
+    "declared_at": "2026-07-18T10:00:00Z",
+    "incident": {
+      "date": "2026-07-16",
+      "description": "Low speed impact in traffic, driver side door (left) damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 6820,
+    "attachments": [
+      "CLM-TEST-064/photo-dommage.svg",
+      "CLM-TEST-064/photo-vue-rear.svg",
+      "CLM-TEST-064/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-065",
+    "policy_id": "POL-TEST-065",
+    "declared_at": "2026-05-04T10:00:00Z",
+    "incident": {
+      "date": "2026-05-03",
+      "description": "Low speed impact in traffic, back bumper damaged."
+    },
+    "estimated_amount_eur": 2320,
+    "attachments": [
+      "CLM-TEST-065/photo-dommage.jpg",
+      "CLM-TEST-065/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-066",
+    "policy_id": "POL-TEST-066",
+    "declared_at": "2026-08-17T10:00:00Z",
+    "incident": {
+      "date": "2026-08-14",
+      "description": "Another car crashed into my driver side door (left) at a red light."
+    },
+    "estimated_amount_eur": 820,
+    "attachments": [
+      "CLM-TEST-066/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-067",
+    "policy_id": "POL-TEST-067",
+    "declared_at": "2026-09-13T10:00:00Z",
+    "incident": {
+      "date": "2026-09-11",
+      "description": "Lateral impact on the driver side door (left) while parking.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4350,
+    "attachments": [
+      "CLM-TEST-067/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-068",
+    "policy_id": "POL-TEST-068",
+    "declared_at": "2026-05-07T10:00:00Z",
+    "incident": {
+      "date": "2026-05-02",
+      "description": "Low speed impact in traffic, left front door damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3040,
+    "attachments": [
+      "CLM-TEST-068/photo-dommage.jpg",
+      "CLM-TEST-068/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-069",
+    "policy_id": "POL-TEST-069",
+    "declared_at": "2026-06-07T10:00:00Z",
+    "incident": {
+      "date": "2026-06-06",
+      "description": "Hit by a reversing van, rear left quarter panel dented."
+    },
+    "estimated_amount_eur": 6090,
+    "attachments": [
+      "CLM-TEST-069/photo-dommage.jpg",
+      "CLM-TEST-069/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-070",
+    "policy_id": "POL-TEST-070",
+    "declared_at": "2026-07-22T10:00:00Z",
+    "incident": {
+      "date": "2026-07-20",
+      "description": "Another car crashed into my passenger side door (right) at a red light.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 8680,
+    "attachments": [
+      "CLM-TEST-070/photo-dommage.svg",
+      "CLM-TEST-070/photo-vue-front.svg",
+      "CLM-TEST-070/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-071",
+    "policy_id": "POL-TEST-071",
+    "declared_at": "2026-11-16T10:00:00Z",
+    "incident": {
+      "date": "2026-11-15",
+      "description": "Collision with a pole while reversing, driver side door (left) hit."
+    },
+    "estimated_amount_eur": 1240,
+    "attachments": [
+      "CLM-TEST-071/photo-dommage.svg",
+      "CLM-TEST-071/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-072",
+    "policy_id": "POL-TEST-072",
+    "declared_at": "2026-07-10T10:00:00Z",
+    "incident": {
+      "date": "2026-07-09",
+      "description": "Sideswiped by a truck on the highway, damage to rear tailgate."
+    },
+    "estimated_amount_eur": 1460,
+    "attachments": [
+      "CLM-TEST-072/photo-dommage.svg",
+      "CLM-TEST-072/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-073",
+    "policy_id": "POL-TEST-073",
+    "declared_at": "2026-05-07T10:00:00Z",
+    "incident": {
+      "date": "2026-05-02",
+      "description": "Another car crashed into my hood and front grille at a red light."
+    },
+    "estimated_amount_eur": 2470,
+    "attachments": [
+      "CLM-TEST-073/photo-dommage.svg",
+      "CLM-TEST-073/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-074",
+    "policy_id": "POL-TEST-074",
+    "declared_at": "2026-09-23T10:00:00Z",
+    "incident": {
+      "date": "2026-09-19",
+      "description": "Collision with a pole while reversing, right rear quarter panel hit."
+    },
+    "estimated_amount_eur": 4050,
+    "attachments": [
+      "CLM-TEST-074/photo-dommage.svg",
+      "CLM-TEST-074/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-075",
+    "policy_id": "POL-TEST-075",
+    "declared_at": "2026-03-14T10:00:00Z",
+    "incident": {
+      "date": "2026-03-10",
+      "description": "Hit by a reversing van, front bumper cover dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2520,
+    "attachments": [
+      "CLM-TEST-075/photo-dommage.svg",
+      "CLM-TEST-075/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-076",
+    "policy_id": "POL-TEST-076",
+    "declared_at": "2026-03-22T10:00:00Z",
+    "incident": {
+      "date": "2026-03-18",
+      "description": "Hit by a reversing van, front bumper cover dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4830,
+    "attachments": [
+      "CLM-TEST-076/photo-dommage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-077",
+    "policy_id": "POL-TEST-077",
+    "declared_at": "2026-11-02T10:00:00Z",
+    "incident": {
+      "date": "2026-11-02",
+      "description": "Sideswiped by a truck on the highway, damage to front bumper.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5470,
+    "attachments": [
+      "CLM-TEST-077/photo-dommage.svg",
+      "CLM-TEST-077/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-078",
+    "policy_id": "POL-TEST-078",
+    "declared_at": "2026-09-17T10:00:00Z",
+    "incident": {
+      "date": "2026-09-13",
+      "description": "Sideswiped by a truck on the highway, damage to left front door."
+    },
+    "estimated_amount_eur": 6930,
+    "attachments": [
+      "CLM-TEST-078/photo-dommage.svg",
+      "CLM-TEST-078/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-079",
+    "policy_id": "POL-TEST-079",
+    "declared_at": "2026-11-18T10:00:00Z",
+    "incident": {
+      "date": "2026-11-17",
+      "description": "Hit by a reversing van, right front door dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4810,
+    "attachments": [
+      "CLM-TEST-079/photo-dommage.svg",
+      "CLM-TEST-079/photo-vue-front.svg",
+      "CLM-TEST-079/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-080",
+    "policy_id": "POL-TEST-080",
+    "declared_at": "2026-07-31T10:00:00Z",
+    "incident": {
+      "date": "2026-06-03",
+      "description": "Sideswiped by a truck on the highway, damage to passenger side door (right).",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4860,
+    "attachments": [
+      "CLM-TEST-080/photo-dommage.svg",
+      "CLM-TEST-080/photo-vue-front.svg",
+      "CLM-TEST-080/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-081",
+    "policy_id": "POL-TEST-081",
+    "declared_at": "2026-09-22T10:00:00Z",
+    "incident": {
+      "date": "2026-09-20",
+      "description": "Another car crashed into my rear tailgate at a red light.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 7460,
+    "attachments": [
+      "CLM-TEST-081/photo-dommage.svg",
+      "CLM-TEST-081/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-082",
+    "policy_id": "POL-TEST-082",
+    "declared_at": "2026-03-20T10:00:00Z",
+    "incident": {
+      "date": "2026-03-20",
+      "description": "Severe crash, left rear door completely destroyed.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 12700,
+    "attachments": [
+      "CLM-TEST-082/photo-dommage.svg",
+      "CLM-TEST-082/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-083",
+    "policy_id": "POL-TEST-083",
+    "declared_at": "2026-05-24T10:00:00Z",
+    "incident": {
+      "date": "2026-05-22",
+      "description": "Sideswiped by a truck on the highway, damage to front bumper cover.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 19270,
+    "attachments": [
+      "CLM-TEST-083/photo-dommage.svg",
+      "CLM-TEST-083/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-084",
+    "policy_id": "POL-TEST-084",
+    "declared_at": "2026-10-04T10:00:00Z",
+    "incident": {
+      "date": "2026-10-03",
+      "description": "Lateral impact on the rear end while parking."
+    },
+    "estimated_amount_eur": 5370,
+    "attachments": [
+      "CLM-TEST-084/photo-dommage.svg",
+      "CLM-TEST-084/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-085",
+    "policy_id": "POL-TEST-085",
+    "declared_at": "2026-10-10T10:00:00Z",
+    "incident": {
+      "date": "2026-10-06",
+      "description": "Low speed impact in traffic, rear bumper damaged.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 6120,
+    "attachments": [
+      "CLM-TEST-085/photo-dommage.svg",
+      "CLM-TEST-085/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-086",
+    "policy_id": "POL-TEST-086",
+    "declared_at": "2026-02-19T10:00:00Z",
+    "incident": {
+      "date": "2026-02-15",
+      "description": "Sideswiped by a truck on the highway, damage to hood and front grille.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2980,
+    "attachments": [
+      "CLM-TEST-086/photo-zone-declaree.svg",
+      "CLM-TEST-086/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-087",
+    "policy_id": "POL-TEST-087",
+    "declared_at": "2026-11-03T10:00:00Z",
+    "incident": {
+      "date": "2026-11-03",
+      "description": "Collision with a pole while reversing, front bumper hit.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3320,
+    "attachments": [
+      "CLM-TEST-087/photo-dommage.svg",
+      "CLM-TEST-087/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-088",
+    "policy_id": "POL-TEST-088",
+    "declared_at": "2026-10-20T10:00:00Z",
+    "incident": {
+      "date": "2026-10-17",
+      "description": "Major damage to the front bumper cover after an alleged overnight incident.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 7350,
+    "attachments": [
+      "CLM-TEST-088/photo-dommage.svg",
+      "CLM-TEST-088/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-089",
+    "policy_id": "POL-TEST-089",
+    "declared_at": "2026-08-31T10:00:00Z",
+    "incident": {
+      "date": "2026-08-26",
+      "description": "Major damage to the rear tailgate after an alleged overnight incident.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 9110,
+    "attachments": [
+      "CLM-TEST-089/photo-dommage.svg",
+      "CLM-TEST-089/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-090",
+    "policy_id": "POL-TEST-090",
+    "declared_at": "2026-11-19T10:00:00Z",
+    "incident": {
+      "date": "2026-10-10",
+      "description": "Another car crashed into my rear end at a red light.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2050,
+    "attachments": [
+      "CLM-TEST-090/photo-dommage.svg",
+      "CLM-TEST-090/photo-vue-front.svg",
+      "CLM-TEST-090/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-091",
+    "policy_id": "POL-TEST-091",
+    "declared_at": "2026-07-14T10:00:00Z",
+    "incident": {
+      "date": "2026-07-09",
+      "description": "Sideswiped by a truck on the highway, damage to front bumper cover."
+    },
+    "estimated_amount_eur": 5960,
+    "attachments": [
+      "CLM-TEST-091/photo-dommage.svg",
+      "CLM-TEST-091/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-092",
+    "policy_id": "POL-TEST-092",
+    "declared_at": "2026-09-30T10:00:00Z",
+    "incident": {
+      "date": "2026-09-27",
+      "description": "Gearbox failure on the motorway, no impact.",
+      "type": "mechanical_failure"
+    },
+    "estimated_amount_eur": 3220,
+    "attachments": [
+      "CLM-TEST-092/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-093",
+    "policy_id": "POL-TEST-093",
+    "declared_at": "2026-04-01T10:00:00Z",
+    "incident": {
+      "date": "2026-03-29",
+      "description": "Sideswiped by a truck on the highway, damage to left front door.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5080,
+    "attachments": [
+      "CLM-TEST-093/photo-dommage.svg",
+      "CLM-TEST-093/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-094",
+    "policy_id": "POL-TEST-094",
+    "declared_at": "2026-08-08T10:00:00Z",
+    "incident": {
+      "date": "2026-08-04",
+      "description": "Sideswiped by a truck on the highway, damage to rear left quarter panel.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 15100,
+    "attachments": [
+      "CLM-TEST-094/photo-dommage.svg",
+      "CLM-TEST-094/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-095",
+    "policy_id": "POL-TEST-095",
+    "declared_at": "2026-10-03T10:00:00Z",
+    "incident": {
+      "date": "2026-10-01",
+      "description": "Low speed impact in traffic, front bumper cover damaged."
+    },
+    "estimated_amount_eur": 4290,
+    "attachments": [
+      "CLM-TEST-095/photo-dommage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TEST-096",
+    "policy_id": "POL-TEST-096",
+    "declared_at": "2026-05-10T10:00:00Z",
+    "incident": {
+      "date": "2026-05-05",
+      "description": "Hit by a reversing van, driver side door (left) dented.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 6780,
+    "attachments": [
+      "CLM-TEST-096/photo-dommage.svg",
+      "CLM-TEST-096/photo-vue-rear.svg",
+      "CLM-TEST-096/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  }
+]

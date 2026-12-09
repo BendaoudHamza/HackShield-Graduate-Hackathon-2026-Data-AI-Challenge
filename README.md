@@ -1,5 +1,59 @@
 # VeriClaim Hackathon
 
+> **Solution de l'equipe AIAC24** (branche `BRANCH_AIAC24`). La documentation du kit de depart suit plus bas.
+
+## Installation et lancement (solution AIAC24)
+
+Prerequis : Python 3.10+. Aucune cle API ni service cloud n'est necessaire.
+
+```powershell
+pip install -r requirements.txt
+
+# les 4 cas synthetiques imposes, avec comparaison a expected-results.json
+python -m vericlaim dataset
+
+# un dossier quelconque (-v affiche l'EvidenceStore complet)
+python -m vericlaim run data/sample-claim/claim.json -v
+python -m vericlaim run data/synthetic-dataset/claims.json --claim-id CLM-SYN-003
+
+# tests automatises (4 cas, perturbations, validateur, arbitre aveugle)
+python -m pytest -q
+```
+
+Les sorties sont ecrites dans `results/` : `example-decision.json`, `synthetic/CLM-SYN-00x.json` (decision, EvidenceStore, clauses retrouvees, trace des etapes), `synthetic-run.txt` et `test-report.txt`.
+
+### Chaine implementee
+
+```text
+claim.json -> intake (validation) -> agents : formulaire | police | image | document
+           -> EvidenceStore (valide contre contracts/evidence-store.schema.json)
+           -> audit de coherence -> score de fraude (signaux ponderes et cites)
+           -> RAG contractuel (TF-IDF sur les clauses) -> arbitre aveugle (EvidenceStore seul)
+           -> validateur de citations (rejet explicite si une citation est inventee) -> decision + projet de lettre
+```
+
+| Module | Role |
+| --- | --- |
+| `vericlaim/intake.py` | Validation du dossier, pieces manquantes ou non supportees (`invalid_input`) |
+| `vericlaim/agents/` | Agents specialises : formulaire, police, image (qualite et dommage), document (devis PDF/texte) |
+| `vericlaim/consistency.py` | Croisement des modalites : dates, montants, zones, gravite |
+| `vericlaim/fraud.py` | Score explicable `1 - (1-base) * prod(1-poids)`, seuil de revue 0.5 |
+| `vericlaim/contract.py` | Decoupage du contrat en clauses et recherche TF-IDF |
+| `vericlaim/arbiter.py` | Decision a partir de l'EvidenceStore uniquement, chaque affirmation cite ses preuves |
+| `vericlaim/validator.py` | Schema JSON, citations existantes, formulations accusatoires interdites |
+| `vericlaim/orchestrator.py` | Orchestrateur deterministe : ordre fixe, retries, etats d'erreur, trace |
+
+### Resultats sur les 4 cas imposes
+
+| Cas | Decision | Route | Fraude | Citations clauses |
+| --- | --- | --- | --- | --- |
+| CLM-SYN-001 | covered (1550 EUR = 1850 - 300) | automatic | 0.05 low | C-01, C-05 |
+| CLM-SYN-002 | undetermined | human_review | unknown | C-03 |
+| CLM-SYN-003 | undetermined | fraud_review | 0.77 high | C-01, C-04 |
+| CLM-SYN-004 | not_covered | automatic | 0.05 low | C-02 |
+
+---
+
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
 
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.

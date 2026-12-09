@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-728
+Vehicule: modele fictif VC-01
+Zone : aile arriere gauche
+Montant total TTC: 7470.00 EUR
+Date : 19/04/2026

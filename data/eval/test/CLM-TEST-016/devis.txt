@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-662
+Vehicule: modele fictif VC-01
+Pieces: left rear door
+Net a payer : 2 770,00 EUR
+Estimate date: 2026-07-18

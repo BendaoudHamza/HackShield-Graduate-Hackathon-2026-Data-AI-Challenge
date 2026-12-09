@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-261
+Vehicule: modele fictif VC-01
+Parts: face avant
+Total HT: 791.67 EUR
+TVA 20%: 158.33 EUR
+Total TTC: 950.00 EUR
+Date du devis: 2026-05-18

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-478
+Vehicule: modele fictif VC-01
+Repair area: rear left quarter panel
+Amount due: 4770 EUR
+Emis le 5 aout 2026

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-831
+Vehicule: modele fictif VC-01
+Damaged area: hood and front grille
+Net a payer : 5 390,00 EUR
+Estimate date: 2026-04-20

@@ -1,0 +1,138 @@
+"""Utilitaires texte bilingues FR/EN (les donnees du depot melangent les deux langues)."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from datetime import date, datetime
+
+
+def normalize(text: str) -> str:
+    """Minuscules, sans accents, espaces simples."""
+    text = unicodedata.normalize("NFKD", text or "")
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", text.lower()).strip()
+
+
+def slug(text: str) -> str:
+    """Identifiant compatible avec le motif ^ev-[a-z0-9-]+$."""
+    s = re.sub(r"[^a-z0-9]+", "-", normalize(text)).strip("-")
+    return s or "x"
+
+
+def parse_date(value: str | None) -> date | None:
+    if not value:
+        return None
+    value = value.strip()
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"):
+        try:
+            return datetime.strptime(value[:10], fmt).date()
+        except ValueError:
+            continue
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).date()
+    except ValueError:
+        return None
+
+
+# --------------------------------------------------------------------------- zones du vehicule
+
+_SIDE_WORDS = {
+    "left": ["gauche", "left"],
+    "right": ["droite", "droit", "right"],
+    "rear": ["arriere", "rear", "back", "coffre", "trunk"],
+    "front": ["avant", "front", "capot", "hood", "pare-chocs avant"],
+}
+_LATERAL_WORDS = ["lateral", "laterale", "side", "cote", "portiere", "door"]
+
+
+def extract_zones(text: str) -> set[str]:
+    """Retourne des zones canoniques parmi {left, right, front, rear, side}.
+
+    Regle : une piece laterale (porte, aile) qualifiee de gauche/droite appartient
+    au cote correspondant, meme si elle est dite 'avant' (ex. portiere avant gauche).
+    'side' signifie un cote non precise (compatible avec left et right).
+    """
+    t = normalize(text)
+    zones: set[str] = set()
+    has_left = any(re.search(rf"\b{w}\b", t) for w in _SIDE_WORDS["left"])
+    has_right = any(re.search(rf"\b{w}\b", t) for w in _SIDE_WORDS["right"])
+    if has_left:
+        zones.add("left")
+    if has_right:
+        zones.add("right")
+    if not (has_left or has_right):
+        if any(w in t for w in _LATERAL_WORDS):
+            zones.add("side")
+        if any(re.search(rf"\b{w}\b", t) for w in _SIDE_WORDS["front"]):
+            zones.add("front")
+    if any(re.search(rf"\b{w}\b", t) for w in _SIDE_WORDS["rear"]):
+        zones.add("rear")
+    return zones
+
+
+def zones_compatible(a: set[str], b: set[str]) -> bool:
+    """Vrai si deux ensembles de zones peuvent decrire le meme dommage."""
+    if not a or not b:
+        return True  # information insuffisante : pas de contradiction affirmee
+    expand = lambda z: z | ({"left", "right"} if "side" in z else set())  # noqa: E731
+    ea, eb = expand(a), expand(b)
+    if "side" in a and (eb & {"left", "right"}):
+        return True
+    if "side" in b and (ea & {"left", "right"}):
+        return True
+    return bool(ea & eb)
+
+
+# --------------------------------------------------------------------------- type d'incident
+
+INCIDENT_KEYWORDS = {
+    "collision": ["collision", "choc", "impact", "accroch", "heurt", "crash", "manoeuvre", "accident",
+                  "percut", "embout"],
+    "mechanical_failure": ["panne", "moteur", "engine failure", "mechanical", "breakdown", "boite de vitesse"],
+    "theft": ["vol", "theft", "stolen", "vole"],
+    "glass": ["bris de glace", "pare-brise", "windshield", "glass"],
+    "fire": ["incendie", "fire", "en feu", "brule"],
+}
+# mots courts recherches en mot entier ("feu" ne doit pas matcher "feux arriere")
+_WORD_BOUNDARY = {"fire", "vol", "vole"}
+
+
+def infer_incident_type(text: str) -> str | None:
+    t = normalize(text)
+    # la panne prime : "engine failure without a collision" mentionne "collision"
+    for itype in ("mechanical_failure", "theft", "glass", "fire", "collision"):
+        for k in INCIDENT_KEYWORDS[itype]:
+            if (re.search(rf"\b{re.escape(k)}\b", t) if k in _WORD_BOUNDARY or len(k) <= 4 else k in t):
+                return itype
+    return None
+
+
+SEVERITY_WORDS = {
+    "severe": ["major", "majeur", "important", "grave", "severe", "total", "destroyed", "detruit"],
+    "minor": ["minor", "leger", "legere", "petit", "rayure", "scratch", "low speed", "faible vitesse"],
+}
+
+
+def text_severity(text: str) -> str | None:
+    t = normalize(text)
+    for level in ("severe", "minor"):
+        if any(w in t for w in SEVERITY_WORDS[level]):
+            return level
+    return None
+
+
+COVERAGE_ALIASES = {
+    "collision_damage": ["collision", "dommages collision", "tous risques", "collision_damage"],
+    "third_party_liability": ["responsabilite civile", "third_party", "tiers"],
+    "theft": ["vol", "theft"],
+    "glass": ["bris de glace", "glass"],
+}
+
+
+def normalize_coverage(value: str) -> str:
+    t = normalize(value)
+    for canon, aliases in COVERAGE_ALIASES.items():
+        if any(a in t for a in aliases):
+            return canon
+    return slug(value).replace("-", "_")

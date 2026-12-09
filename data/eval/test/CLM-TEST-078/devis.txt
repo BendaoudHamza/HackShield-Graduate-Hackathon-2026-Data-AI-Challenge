@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-463
+Vehicule: modele fictif VC-01
+Pieces: left front door
+Net a payer : 6 930,00 EUR
+Date: 13/09/2026

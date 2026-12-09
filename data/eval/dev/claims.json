@@ -1,0 +1,762 @@
+[
+  {
+    "claim_id": "CLM-DEV-001",
+    "policy_id": "POL-DEV-001",
+    "declared_at": "2026-11-21T10:00:00Z",
+    "incident": {
+      "date": "2026-11-17",
+      "description": "Dommages majeurs sur bas de caisse droit apres un accident nocturne.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 16740,
+    "attachments": [
+      "CLM-DEV-001/photo-dommage.svg",
+      "CLM-DEV-001/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-002",
+    "policy_id": "POL-DEV-002",
+    "declared_at": "2026-08-09T10:00:00Z",
+    "incident": {
+      "date": "2026-08-04",
+      "description": "Heurt d'un plot en beton, pare-chocs arriere touche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 29720,
+    "attachments": [
+      "CLM-DEV-002/photo-dommage.svg",
+      "CLM-DEV-002/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-003",
+    "policy_id": "POL-DEV-003",
+    "declared_at": "2026-09-30T10:00:00Z",
+    "incident": {
+      "date": "2026-09-26",
+      "description": "Un vehicule a percute ma voiture au niveau de pare-chocs avant.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5940,
+    "attachments": [
+      "CLM-DEV-003/photo-dommage.svg",
+      "CLM-DEV-003/photo-vue-rear.svg",
+      "CLM-DEV-003/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-004",
+    "policy_id": "POL-DEV-004",
+    "declared_at": "2026-11-08T10:00:00Z",
+    "incident": {
+      "date": "2026-11-07",
+      "description": "Choc sur hayon et feux arriere lors d'une manoeuvre de stationnement.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 9270,
+    "attachments": [
+      "CLM-DEV-004/photo-dommage.svg",
+      "CLM-DEV-004/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-005",
+    "policy_id": "POL-DEV-005",
+    "declared_at": "2026-04-07T10:00:00Z",
+    "incident": {
+      "date": "2026-04-04",
+      "description": "Choc sur aile arriere gauche lors d'une manoeuvre de stationnement.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4920,
+    "attachments": [
+      "CLM-DEV-005/photo-dommage.svg",
+      "CLM-DEV-005/photo-vue-rear.svg",
+      "CLM-DEV-005/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-006",
+    "policy_id": "POL-DEV-006",
+    "declared_at": "2026-08-09T10:00:00Z",
+    "incident": {
+      "date": "2026-08-06",
+      "description": "Ma voiture a ete emboutie a l'arret, portiere avant gauche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3020,
+    "attachments": [
+      "CLM-DEV-006/photo-dommage.svg",
+      "CLM-DEV-006/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-007",
+    "policy_id": "POL-DEV-007",
+    "declared_at": "2026-11-17T10:00:00Z",
+    "incident": {
+      "date": "2026-11-15",
+      "description": "Accident leger en sortie de parking : pare-chocs avant abime.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5790,
+    "attachments": [
+      "CLM-DEV-007/photo-dommage.svg",
+      "CLM-DEV-007/photo-vue-rear.svg",
+      "CLM-DEV-007/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-008",
+    "policy_id": "POL-DEV-008",
+    "declared_at": "2026-08-04T10:00:00Z",
+    "incident": {
+      "date": "2026-08-03",
+      "description": "Un vehicule a percute ma voiture au niveau de face avant.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 9740,
+    "attachments": [
+      "CLM-DEV-008/photo-dommage.svg",
+      "CLM-DEV-008/photo-vue-rear.svg",
+      "CLM-DEV-008/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-009",
+    "policy_id": "POL-DEV-009",
+    "declared_at": "2026-05-27T10:00:00Z",
+    "incident": {
+      "date": "2026-05-23",
+      "description": "Ma voiture a ete emboutie a l'arret, hayon et feux arriere.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 640,
+    "attachments": [
+      "CLM-DEV-009/photo-dommage.svg",
+      "CLM-DEV-009/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-010",
+    "policy_id": "POL-DEV-010",
+    "declared_at": "2026-06-15T10:00:00Z",
+    "incident": {
+      "date": "2026-06-13",
+      "description": "Accident leger en sortie de parking : hayon et feux arriere abime.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2750,
+    "attachments": [
+      "CLM-DEV-010/photo-dommage.svg",
+      "CLM-DEV-010/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-011",
+    "policy_id": "POL-DEV-011",
+    "declared_at": "2026-04-14T10:00:00Z",
+    "incident": {
+      "date": "2026-04-12",
+      "description": "Dommages majeurs sur pare-chocs arriere apres un accident nocturne.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 8110,
+    "attachments": [
+      "CLM-DEV-011/photo-dommage.svg",
+      "CLM-DEV-011/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-012",
+    "policy_id": "POL-DEV-012",
+    "declared_at": "2026-11-16T10:00:00Z",
+    "incident": {
+      "date": "2026-11-11",
+      "description": "Panne moteur sans collision sur autoroute.",
+      "type": "mechanical_failure"
+    },
+    "estimated_amount_eur": 1420,
+    "attachments": [
+      "CLM-DEV-012/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-013",
+    "policy_id": "POL-DEV-013",
+    "declared_at": "2026-08-08T10:00:00Z",
+    "incident": {
+      "date": "2026-08-05",
+      "description": "Heurt d'un plot en beton, hayon et feux arriere touche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3260,
+    "attachments": [
+      "CLM-DEV-013/photo-zone-declaree.svg",
+      "CLM-DEV-013/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-014",
+    "policy_id": "POL-DEV-014",
+    "declared_at": "2026-09-02T10:00:00Z",
+    "incident": {
+      "date": "2026-09-02",
+      "description": "Accrochage avec un autre vehicule au carrefour, impact portiere avant gauche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4850,
+    "attachments": [
+      "CLM-DEV-014/photo-dommage.svg",
+      "CLM-DEV-014/photo-vue-rear.svg",
+      "CLM-DEV-014/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-015",
+    "policy_id": "POL-DEV-015",
+    "declared_at": "2026-05-18T10:00:00Z",
+    "incident": {
+      "date": "2026-05-14",
+      "description": "Choc sur pare-chocs avant lors d'une manoeuvre de stationnement.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 6760,
+    "attachments": [
+      "CLM-DEV-015/photo-dommage.svg",
+      "CLM-DEV-015/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-016",
+    "policy_id": "POL-DEV-016",
+    "declared_at": "2026-06-06T10:00:00Z",
+    "incident": {
+      "date": "2026-06-03",
+      "description": "Un vehicule a percute ma voiture au niveau de flanc droit.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1670,
+    "attachments": [
+      "CLM-DEV-016/photo-dommage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-017",
+    "policy_id": "POL-DEV-017",
+    "declared_at": "2026-10-31T10:00:00Z",
+    "incident": {
+      "date": "2026-10-26",
+      "description": "Heurt d'un plot en beton, hayon et feux arriere touche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 7350,
+    "attachments": [
+      "CLM-DEV-017/photo-dommage.jpg",
+      "CLM-DEV-017/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-018",
+    "policy_id": "POL-DEV-018",
+    "declared_at": "2026-05-18T10:00:00Z",
+    "incident": {
+      "date": "2026-05-18",
+      "description": "Accident leger en sortie de parking : face avant abime.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1000,
+    "attachments": [
+      "CLM-DEV-018/photo-dommage.svg",
+      "CLM-DEV-018/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-019",
+    "policy_id": "POL-DEV-019",
+    "declared_at": "2026-05-18T10:00:00Z",
+    "incident": {
+      "date": "2026-05-17",
+      "description": "Heurt d'un plot en beton, capot et calandre avant touche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 7230,
+    "attachments": [
+      "CLM-DEV-019/photo-dommage.svg",
+      "CLM-DEV-019/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-020",
+    "policy_id": "POL-DEV-020",
+    "declared_at": "2026-09-06T10:00:00Z",
+    "incident": {
+      "date": "2026-09-02",
+      "description": "Accrochage avec un autre vehicule au carrefour, impact flanc gauche."
+    },
+    "estimated_amount_eur": 740,
+    "attachments": [
+      "CLM-DEV-020/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-021",
+    "policy_id": "POL-DEV-021",
+    "declared_at": "2026-04-25T10:00:00Z",
+    "incident": {
+      "date": "2026-04-25",
+      "description": "Choc sur hayon et feux arriere lors d'une manoeuvre de stationnement.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4010,
+    "attachments": [
+      "CLM-DEV-021/photo-dommage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-022",
+    "policy_id": "POL-DEV-022",
+    "declared_at": "2026-11-13T10:00:00Z",
+    "incident": {
+      "date": "2026-11-09",
+      "description": "Accident leger en sortie de parking : retroviseur et portiere gauche abime.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3900,
+    "attachments": [
+      "CLM-DEV-022/photo-dommage.svg",
+      "CLM-DEV-022/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-023",
+    "policy_id": "POL-DEV-023",
+    "declared_at": "2026-10-15T10:00:00Z",
+    "incident": {
+      "date": "2026-10-14",
+      "description": "Ma voiture a ete emboutie a l'arret, pare-chocs avant.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 990,
+    "attachments": [
+      "CLM-DEV-023/photo-zone-declaree.svg",
+      "CLM-DEV-023/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-024",
+    "policy_id": "POL-DEV-024",
+    "declared_at": "2026-10-18T10:00:00Z",
+    "incident": {
+      "date": "2026-10-18",
+      "description": "Degats tres importants sur face avant, vehicule immobilise.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 26110,
+    "attachments": [
+      "CLM-DEV-024/photo-dommage.svg",
+      "CLM-DEV-024/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-025",
+    "policy_id": "POL-DEV-025",
+    "declared_at": "2026-06-11T10:00:00Z",
+    "incident": {
+      "date": "2026-04-28",
+      "description": "Ma voiture a ete emboutie a l'arret, phare avant et pare-chocs avant."
+    },
+    "estimated_amount_eur": 5720,
+    "attachments": [
+      "CLM-DEV-025/photo-dommage.svg",
+      "CLM-DEV-025/photo-vue-rear.svg",
+      "CLM-DEV-025/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-026",
+    "policy_id": "POL-DEV-026",
+    "declared_at": "2026-08-02T10:00:00Z",
+    "incident": {
+      "date": "2026-08-02",
+      "description": "Accident leger en sortie de parking : portiere avant droite abime."
+    },
+    "estimated_amount_eur": 1300,
+    "attachments": [
+      "CLM-DEV-026/photo-dommage.svg",
+      "CLM-DEV-026/photo-vue-front.svg",
+      "CLM-DEV-026/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-027",
+    "policy_id": "POL-DEV-027",
+    "declared_at": "2026-07-21T10:00:00Z",
+    "incident": {
+      "date": "2026-07-21",
+      "description": "Heurt d'un plot en beton, pare-chocs arriere touche."
+    },
+    "estimated_amount_eur": 19140,
+    "attachments": [
+      "CLM-DEV-027/photo-dommage.svg",
+      "CLM-DEV-027/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-028",
+    "policy_id": "POL-DEV-028",
+    "declared_at": "2026-08-09T10:00:00Z",
+    "incident": {
+      "date": "2026-06-23",
+      "description": "Heurt d'un plot en beton, face avant touche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5070,
+    "attachments": [
+      "CLM-DEV-028/photo-dommage.svg",
+      "CLM-DEV-028/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-029",
+    "policy_id": "POL-DEV-029",
+    "declared_at": "2026-11-30T10:00:00Z",
+    "incident": {
+      "date": "2026-11-28",
+      "description": "Un vehicule a percute ma voiture au niveau de jupe arriere.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 6710,
+    "attachments": [
+      "CLM-DEV-029/photo-dommage.svg",
+      "CLM-DEV-029/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-030",
+    "policy_id": "POL-DEV-030",
+    "declared_at": "2026-07-22T10:00:00Z",
+    "incident": {
+      "date": "2026-07-19",
+      "description": "Accident leger en sortie de parking : jupe arriere abime."
+    },
+    "estimated_amount_eur": 1350,
+    "attachments": [
+      "CLM-DEV-030/photo-dommage.svg",
+      "CLM-DEV-030/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-031",
+    "policy_id": "POL-DEV-031",
+    "declared_at": "2026-05-18T10:00:00Z",
+    "incident": {
+      "date": "2026-05-17",
+      "description": "Un vehicule a percute ma voiture au niveau de portiere avant gauche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4340,
+    "attachments": [
+      "CLM-DEV-031/photo-dommage.svg",
+      "CLM-DEV-031/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-032",
+    "policy_id": "POL-DEV-032",
+    "declared_at": "2026-02-14T10:00:00Z",
+    "incident": {
+      "date": "2026-02-10",
+      "description": "Heurt d'un plot en beton, coffre arriere touche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4240,
+    "attachments": [
+      "CLM-DEV-032/photo-dommage.jpg",
+      "CLM-DEV-032/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-033",
+    "policy_id": "POL-DEV-033",
+    "declared_at": "2026-04-17T10:00:00Z",
+    "incident": {
+      "date": "2026-04-14",
+      "description": "Accrochage avec un autre vehicule au carrefour, impact bas de caisse droit."
+    },
+    "estimated_amount_eur": 7250,
+    "attachments": [
+      "CLM-DEV-033/photo-dommage.jpg",
+      "CLM-DEV-033/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-034",
+    "policy_id": "POL-DEV-034",
+    "declared_at": "2026-09-15T10:00:00Z",
+    "incident": {
+      "date": "2026-09-11",
+      "description": "Un vehicule a percute ma voiture au niveau de portiere avant droite.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4820,
+    "attachments": [
+      "CLM-DEV-034/photo-dommage.svg",
+      "CLM-DEV-034/photo-vue-front.svg",
+      "CLM-DEV-034/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-035",
+    "policy_id": "POL-DEV-035",
+    "declared_at": "2026-06-15T10:00:00Z",
+    "incident": {
+      "date": "2026-06-15",
+      "description": "Heurt d'un plot en beton, retroviseur et portiere gauche touche."
+    },
+    "estimated_amount_eur": 4160,
+    "attachments": [
+      "CLM-DEV-035/photo-dommage.svg",
+      "CLM-DEV-035/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-036",
+    "policy_id": "POL-DEV-036",
+    "declared_at": "2026-05-14T10:00:00Z",
+    "incident": {
+      "date": "2026-05-12",
+      "description": "Un vehicule a percute ma voiture au niveau de portiere avant gauche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 4230,
+    "attachments": [
+      "CLM-DEV-036/photo-dommage.svg",
+      "CLM-DEV-036/photo-vue-rear.svg",
+      "CLM-DEV-036/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-037",
+    "policy_id": "POL-DEV-037",
+    "declared_at": "2026-11-16T10:00:00Z",
+    "incident": {
+      "date": "2026-11-11",
+      "description": "Ma voiture a ete emboutie a l'arret, hayon et feux arriere."
+    },
+    "estimated_amount_eur": 3330,
+    "attachments": [
+      "CLM-DEV-037/photo-dommage.svg",
+      "CLM-DEV-037/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-038",
+    "policy_id": "POL-DEV-038",
+    "declared_at": "2026-04-15T10:00:00Z",
+    "incident": {
+      "date": "2026-04-11",
+      "description": "Panne moteur sans collision sur autoroute.",
+      "type": "mechanical_failure"
+    },
+    "estimated_amount_eur": 6810,
+    "attachments": [
+      "CLM-DEV-038/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-039",
+    "policy_id": "POL-DEV-039",
+    "declared_at": "2026-08-19T10:00:00Z",
+    "incident": {
+      "date": "2026-08-18",
+      "description": "Heurt d'un plot en beton, phare avant et pare-chocs avant touche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1660,
+    "attachments": [
+      "CLM-DEV-039/photo-dommage.svg",
+      "CLM-DEV-039/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-040",
+    "policy_id": "POL-DEV-040",
+    "declared_at": "2026-08-30T10:00:00Z",
+    "incident": {
+      "date": "2026-08-27",
+      "description": "Heurt d'un plot en beton, aile arriere droite touche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 3230,
+    "attachments": [
+      "CLM-DEV-040/photo-dommage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-041",
+    "policy_id": "POL-DEV-041",
+    "declared_at": "2026-06-20T10:00:00Z",
+    "incident": {
+      "date": "2026-06-16",
+      "description": "Un vehicule a percute ma voiture au niveau de flanc gauche."
+    },
+    "estimated_amount_eur": 740,
+    "attachments": [
+      "CLM-DEV-041/photo-dommage.svg",
+      "CLM-DEV-041/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-042",
+    "policy_id": "POL-DEV-042",
+    "declared_at": "2026-10-18T10:00:00Z",
+    "incident": {
+      "date": "2026-10-18",
+      "description": "Choc sur hayon et feux arriere lors d'une manoeuvre de stationnement.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 10460,
+    "attachments": [
+      "CLM-DEV-042/photo-dommage.svg",
+      "CLM-DEV-042/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-043",
+    "policy_id": "POL-DEV-043",
+    "declared_at": "2026-04-18T10:00:00Z",
+    "incident": {
+      "date": "2026-04-16",
+      "description": "Accrochage avec un autre vehicule au carrefour, impact aile arriere gauche."
+    },
+    "estimated_amount_eur": 7470,
+    "attachments": [
+      "CLM-DEV-043/photo-dommage.svg",
+      "CLM-DEV-043/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-044",
+    "policy_id": "POL-DEV-044",
+    "declared_at": "2026-10-03T10:00:00Z",
+    "incident": {
+      "date": "2026-10-01",
+      "description": "Accrochage avec un autre vehicule au carrefour, impact hayon et feux arriere.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 2240,
+    "attachments": [
+      "CLM-DEV-044/photo-dommage.svg",
+      "CLM-DEV-044/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-045",
+    "policy_id": "POL-DEV-045",
+    "declared_at": "2026-08-16T10:00:00Z",
+    "incident": {
+      "date": "2026-08-13",
+      "description": "Panne moteur sans collision sur autoroute.",
+      "type": "mechanical_failure"
+    },
+    "estimated_amount_eur": 4360,
+    "attachments": [
+      "CLM-DEV-045/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-046",
+    "policy_id": "POL-DEV-046",
+    "declared_at": "2026-07-20T10:00:00Z",
+    "incident": {
+      "date": "2026-07-18",
+      "description": "Accident leger en sortie de parking : pare-chocs avant abime.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 7000,
+    "attachments": [
+      "CLM-DEV-046/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-047",
+    "policy_id": "POL-DEV-047",
+    "declared_at": "2026-08-11T10:00:00Z",
+    "incident": {
+      "date": "2026-08-10",
+      "description": "Heurt d'un plot en beton, capot et calandre avant touche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 1200,
+    "attachments": [
+      "CLM-DEV-047/photo-dommage.svg",
+      "CLM-DEV-047/photo-vue-rear.svg",
+      "CLM-DEV-047/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-048",
+    "policy_id": "POL-DEV-048",
+    "declared_at": "2026-02-15T10:00:00Z",
+    "incident": {
+      "date": "2026-02-15",
+      "description": "Heurt d'un plot en beton, face avant touche.",
+      "type": "collision"
+    },
+    "estimated_amount_eur": 5000,
+    "attachments": [
+      "CLM-DEV-048/photo-dommage.jpg",
+      "CLM-DEV-048/devis.pdf"
+    ],
+    "reported_by": "policyholder"
+  }
+]

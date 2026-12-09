@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-829
+Vehicule: modele fictif VC-01
+Damaged area: passenger side door (right)
+Total TTC : 2 890,00 EUR
+Estimate date: 2026-05-24

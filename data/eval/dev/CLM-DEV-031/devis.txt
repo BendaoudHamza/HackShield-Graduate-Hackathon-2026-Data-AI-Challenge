@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-367
+Vehicule: modele fictif VC-01
+Zones : portiere avant gauche
+Montant total TTC: 4340 EUR
+Date : 19/05/2026

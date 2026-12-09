@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-500
+Vehicule: modele fictif VC-01
+Elements remplaces : right rear door
+Net a payer : 5 240,00 EUR
+Estimate date: 2026-07-01

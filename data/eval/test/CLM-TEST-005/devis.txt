@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-535
+Vehicule: modele fictif VC-01
+Damaged area: rear left quarter panel
+TOTAL AMOUNT: 4310 EUR
+Emis le 14 juin 2026

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-766
+Vehicule: modele fictif VC-01
+Elements remplaces : front bumper cover
+Total TTC : 2 300,00 EUR
+Estimate date: 2026-06-01

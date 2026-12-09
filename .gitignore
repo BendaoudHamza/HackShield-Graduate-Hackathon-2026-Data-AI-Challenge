@@ -11,3 +11,12 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# Datasets telecharges localement (licence + taille) : ne jamais commiter
+data/vehide/*
+!data/vehide/README.md
+data/eval-hidden/raw/
+models/*.pt
+models/*.pth
+.venv/
+venv/
+*.egg-info/

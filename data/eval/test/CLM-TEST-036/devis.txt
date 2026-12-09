@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-853
+Vehicule: modele fictif VC-01
+Damaged area: left front door
+Net a payer : 7 100,00 EUR
+Date: 02/08/2026

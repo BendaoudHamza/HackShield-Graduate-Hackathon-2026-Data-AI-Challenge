@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-550
+Vehicule: modele fictif VC-01
+Repair area: rear tailgate
+TOTAL AMOUNT: 1460.00 EUR
+Date: 11/07/2026

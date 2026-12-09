@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-427
+Vehicule: modele fictif VC-01
+Elements remplaces : front bumper cover
+Net a payer : 7 350,00 EUR
+Date: 17/10/2026

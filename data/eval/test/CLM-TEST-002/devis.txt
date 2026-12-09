@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-105
+Vehicule: modele fictif VC-01
+Elements remplaces : left front door
+Total TTC : 3 620,00 EUR
+Issued: 2026-09-11

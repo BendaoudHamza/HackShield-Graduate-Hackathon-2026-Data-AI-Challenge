@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-272
+Vehicule: modele fictif VC-01
+Elements remplaces : hood and front grille
+TOTAL AMOUNT: 2470 EUR
+Date: 05/05/2026

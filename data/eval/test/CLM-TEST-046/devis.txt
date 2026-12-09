@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - FACTURE DE REPARATION
+Reference: DEV-466
+Vehicule: modele fictif VC-01
+Engine diagnostics and timing belt replacement
+Net a payer : 6 500,00 EUR
+Estimate date: 2026-08-02

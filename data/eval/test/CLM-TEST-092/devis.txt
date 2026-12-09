@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - FACTURE DE REPARATION
+Reference: DEV-120
+Vehicule: modele fictif VC-01
+Starter motor replacement
+Amount due: 3220 EUR
+Issued: 2026-09-28

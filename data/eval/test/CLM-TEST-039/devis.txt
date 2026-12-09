@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-231
+Vehicule: modele fictif VC-01
+Repair area: rear left quarter panel
+Net a payer : 4 770,00 EUR
+Date: 12/05/2026

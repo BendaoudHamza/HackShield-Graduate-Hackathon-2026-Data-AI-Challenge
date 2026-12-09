@@ -1,0 +1,10 @@
+# Coeur du prototype (100 % local, sans cle API)
+pydantic>=2.6
+jsonschema>=4.20
+pypdf>=4.0
+scikit-learn>=1.3
+numpy>=1.24
+Pillow>=10.0
+
+# Tests
+pytest>=8.0

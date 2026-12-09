@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-691
+Vehicule: modele fictif VC-01
+Pieces: right front door
+Net a payer : 1 220,00 EUR
+Date: 21/06/2026

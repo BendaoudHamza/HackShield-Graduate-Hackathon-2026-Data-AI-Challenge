@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-322
+Vehicule: modele fictif VC-01
+Pieces: back bumper
+TOTAL AMOUNT: 9740 EUR
+Date: 03/09/2026

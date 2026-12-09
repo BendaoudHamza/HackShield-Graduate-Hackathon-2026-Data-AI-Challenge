@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-101
+Vehicule: modele fictif VC-01
+Zone : phare avant et pare-chocs avant
+Total TTC 5720 EUR
+Date : 10/06/2026

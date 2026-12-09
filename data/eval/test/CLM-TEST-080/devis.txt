@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-646
+Vehicule: modele fictif VC-01
+Elements remplaces : passenger side door (right)
+Net a payer : 4 860,00 EUR
+Emis le 30 juillet 2026

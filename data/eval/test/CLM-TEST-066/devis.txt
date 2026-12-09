@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-745
+Vehicule: modele fictif VC-01
+Elements remplaces : driver side door (left)
+Total TTC : 820,00 EUR
+Issued: 2026-08-19

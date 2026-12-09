@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-495
+Vehicule: modele fictif VC-01
+Repair area: back bumper
+Net a payer : 520,00 EUR
+Date: 01/12/2026

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-570
+Vehicule: modele fictif VC-01
+Elements remplaces : rear left quarter panel
+Amount due: 6090.00 EUR
+Issued: 2026-06-07

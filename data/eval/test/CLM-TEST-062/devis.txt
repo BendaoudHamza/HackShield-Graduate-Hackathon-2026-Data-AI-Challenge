@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-308
+Vehicule: modele fictif VC-01
+Elements remplaces : right rear quarter panel
+Total TTC : 6 850,00 EUR
+Estimate date: 2026-04-01

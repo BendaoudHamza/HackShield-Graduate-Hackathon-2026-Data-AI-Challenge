@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-916
+Vehicule: modele fictif VC-01
+Damaged area: rear end
+TOTAL AMOUNT: 2050.00 EUR
+Date: 18/11/2026

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-897
+Vehicule: modele fictif VC-01
+Pieces: front bumper
+Amount due: 3140.00 EUR
+Issued: 2026-07-10

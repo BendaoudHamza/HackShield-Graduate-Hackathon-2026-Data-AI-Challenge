@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-510
+Vehicule: modele fictif VC-01
+Repair area: front end
+Amount due: 9010 EUR
+Date: 24/04/2026

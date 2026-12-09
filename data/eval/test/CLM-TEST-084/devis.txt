@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-790
+Vehicule: modele fictif VC-01
+Elements remplaces : front end
+TOTAL AMOUNT: 5370.00 EUR
+Issued: 2026-10-04

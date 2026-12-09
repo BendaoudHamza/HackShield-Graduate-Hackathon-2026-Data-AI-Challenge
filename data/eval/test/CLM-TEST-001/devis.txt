@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-198
+Vehicule: modele fictif VC-01
+Damaged area: back bumper
+Amount due: 11870.00 EUR
+Issued: 2026-06-29

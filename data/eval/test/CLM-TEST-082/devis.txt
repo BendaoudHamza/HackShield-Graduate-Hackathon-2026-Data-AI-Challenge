@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-946
+Vehicule: modele fictif VC-01
+Repair area: left rear door
+Total TTC : 4 760,00 EUR
+Issued: 2026-03-10

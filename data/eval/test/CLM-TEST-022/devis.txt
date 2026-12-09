@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-916
+Vehicule: modele fictif VC-01
+Elements remplaces : right rear quarter panel
+TOTAL AMOUNT: 4030 EUR
+Emis le 29 mai 2026

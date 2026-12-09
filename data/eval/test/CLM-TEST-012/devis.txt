@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-464
+Vehicule: modele fictif VC-01
+Repair area: front end
+Amount due: 2800 EUR
+Date: 19/04/2026

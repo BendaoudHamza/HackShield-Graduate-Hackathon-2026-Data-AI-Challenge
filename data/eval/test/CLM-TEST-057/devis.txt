@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - FACTURE DE REPARATION
+Reference: DEV-371
+Vehicule: modele fictif VC-01
+Engine diagnostics and timing belt replacement
+TOTAL AMOUNT: 3490.00 EUR
+Issued: 2026-11-05

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - FACTURE DE REPARATION
+Reference: DEV-659
+Vehicule: modele fictif VC-01
+Starter motor replacement
+TOTAL AMOUNT: 2430.00 EUR
+Estimate date: 2026-07-28

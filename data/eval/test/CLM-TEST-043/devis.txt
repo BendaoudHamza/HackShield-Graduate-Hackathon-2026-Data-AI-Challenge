@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-449
+Vehicule: modele fictif VC-01
+Repair area: driver side door (left)
+Amount due: 2900 EUR
+Date: 15/09/2026

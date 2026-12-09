@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-980
+Vehicule: modele fictif VC-01
+Damaged area: right rear door
+Net a payer : 1 310,00 EUR
+Estimate date: 2026-10-01

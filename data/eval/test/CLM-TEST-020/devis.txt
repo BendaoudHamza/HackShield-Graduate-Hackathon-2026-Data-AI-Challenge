@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-843
+Vehicule: modele fictif VC-01
+Pieces: front bumper
+Amount due: 6680 EUR
+Date: 01/06/2026

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-464
+Vehicule: modele fictif VC-01
+Zones : pare-chocs avant
+Total TTC 5790.00 EUR
+Date of estimate: 2026-11-16

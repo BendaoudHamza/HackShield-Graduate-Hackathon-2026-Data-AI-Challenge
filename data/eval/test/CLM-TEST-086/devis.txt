@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-600
+Vehicule: modele fictif VC-01
+Pieces: hood and front grille
+TOTAL AMOUNT: 2980 EUR
+Issued: 2026-02-15

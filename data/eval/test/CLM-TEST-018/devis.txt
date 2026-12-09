@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-574
+Vehicule: modele fictif VC-01
+Elements remplaces : front end
+Total TTC : 5 110,00 EUR
+Emis le 20 fevrier 2026

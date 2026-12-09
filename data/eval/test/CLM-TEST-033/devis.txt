@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - REPAIR ESTIMATE
+Reference: DEV-189
+Vehicule: modele fictif VC-01
+Repair area: right front door
+Total TTC : 2 500,00 EUR
+Emis le 14 octobre 2026
