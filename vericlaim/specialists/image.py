@@ -1,0 +1,133 @@
+"""Image agent.
+
+- SVG (the kit's synthetic illustrations): the <title>/<desc>/<text> annotations are read and recorded with
+  ``method = "svg_annotation"``. This is NOT computer vision and is labelled as such (docs/DECISIONS.md D-05);
+  confidence is capped at ``SVG_CONFIDENCE_CAP``.
+- Raster photos: quality gate (size, blank, blur), then the fine-tuned damage detector if its weights are
+  available. Without weights the photo is recorded as received but unanalysed - it never counts as support.
+"""
+
+from __future__ import annotations
+
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from vericlaim.models import Attachment, Evidence, StageResult
+from vericlaim.textnorm import severity_of, zone_tokens
+
+from .base import AGENT_VERSION, SpecialistOutput, slug
+
+AGENT = f"image_agent@{AGENT_VERSION}"
+SVG_CONFIDENCE_CAP = 0.7
+MIN_SIDE_PX = 200
+MIN_STDDEV = 6.0  # below: blank / uniform image
+MIN_EDGE_VARIANCE = 12.0  # below: too blurry
+
+
+def _svg_annotation(path: Path) -> dict:
+    root = ET.parse(path).getroot()
+    texts = {"title": [], "desc": [], "text": []}
+    for el in root.iter():
+        tag = el.tag.rsplit("}", 1)[-1]
+        if tag in texts and (el.text or "").strip():
+            texts[tag].append(el.text.strip())
+    # Headings such as "DONNEE SYNTHETIQUE - ..." carry no damage information.
+    body = [t for t in texts["title"] + texts["desc"] + texts["text"] if not t.upper().startswith("DONNEE")]
+    joined = " ".join(body)
+    severity = severity_of(joined) or "unknown"
+    return {"annotation_text": joined, "severity": severity, "damage_visible": severity not in ("none", "unknown"),
+            "zones": sorted(zone_tokens(joined))}
+
+
+def _raster_quality(path: Path) -> tuple[bool, str, dict]:
+    from PIL import Image, ImageFilter, ImageStat
+
+    with Image.open(path) as im:
+        im = im.convert("L")
+        w, h = im.size
+        stats = {"width": w, "height": h}
+        if min(w, h) < MIN_SIDE_PX:
+            return False, f"resolution too low ({w}x{h})", stats
+        small = im.resize((512, round(512 * h / w))) if w > 512 else im
+        stats["stddev"] = round(ImageStat.Stat(small).stddev[0], 2)
+        if stats["stddev"] < MIN_STDDEV:
+            return False, "image is blank or uniform", stats
+        stats["edge_variance"] = round(ImageStat.Stat(small.filter(ImageFilter.FIND_EDGES)).var[0], 2)
+        if stats["edge_variance"] < MIN_EDGE_VARIANCE:
+            return False, "image is too blurry", stats
+    return True, "quality ok", stats
+
+
+def run_image(att: Attachment, img_index: int, detector=None) -> SpecialistOutput:
+    ref = Path(att.path).name
+    eid = f"ev-image-{slug(Path(att.path).stem)}"
+    eid = eid if img_index == 1 else f"{eid}-{img_index}"
+
+    def ev(claim: str, attrs: dict, conf: float, method: str, anchor: str, suffix: str = "") -> Evidence:
+        return Evidence(evidence_id=eid + suffix, source_type="image", source_ref=f"{ref}#{anchor}", claim=claim,
+                        confidence=round(conf, 3), produced_by=AGENT, method=method,
+                        attributes={"attachment_id": att.attachment_id, **attrs})
+
+    if not att.exists or not att.readable:
+        state = "invalid_input" if not att.exists else "low_quality"
+        reason = "missing" if not att.exists else "unreadable"
+        return SpecialistOutput(
+            StageResult(stage="image_agent", status="failed", error_state=state, attachment_id=att.attachment_id,
+                        message=f"{ref}: image {reason}"),
+            [ev(f"The image {ref} is {reason} and could not be analysed.",
+                {"readable": False, "reason": reason, "damage_visible": None}, 1.0, "rule", "file")],
+        )
+
+    path = Path(att.resolved_path or "")
+    if att.detected_type == "svg":
+        a = _svg_annotation(path)
+        where = ", ".join(a["zones"]) or "unspecified zone"
+        claim = (f"The SVG illustration {ref} is annotated as showing damage ({a['severity']}, {where})."
+                 if a["damage_visible"] else
+                 f"The SVG illustration {ref} is annotated as showing no notable damage ({where}).")
+        return SpecialistOutput(
+            StageResult(stage="image_agent", status="ok", attachment_id=att.attachment_id,
+                        message=f"{ref}: SVG annotation read (not computer vision)"),
+            [ev(claim + " Source: SVG text annotations, not computer vision.",
+                {**a, "synthetic": True, "readable": True}, SVG_CONFIDENCE_CAP, "svg_annotation", "annotation")],
+        )
+
+    # Raster photo
+    ok, note, stats = _raster_quality(path)
+    if not ok:
+        return SpecialistOutput(
+            StageResult(stage="image_agent", status="degraded", error_state="low_quality",
+                        attachment_id=att.attachment_id, message=f"{ref}: {note}"),
+            [ev(f"The photo {ref} is unusable: {note}.", {"readable": True, "quality_ok": False, "quality": stats,
+                "damage_visible": None}, 0.95, "rule", "quality")],
+        )
+    if detector is None:
+        return SpecialistOutput(
+            StageResult(stage="image_agent", status="skipped", attachment_id=att.attachment_id,
+                        message=f"{ref}: vision model unavailable; photo not analysed"),
+            [ev(f"The photo {ref} was received (quality ok) but not analysed: no vision model available.",
+                {"readable": True, "quality_ok": True, "quality": stats, "damage_visible": None}, 1.0, "rule",
+                "quality")],
+        )
+    try:
+        result = detector.detect(path)
+    except Exception as exc:
+        return SpecialistOutput(
+            StageResult(stage="image_agent", status="failed", error_state="extraction_failed",
+                        attachment_id=att.attachment_id, message=f"{ref}: detector error {type(exc).__name__}"),
+            [ev(f"The photo {ref} could not be analysed by the damage detector.",
+                {"readable": True, "quality_ok": True, "damage_visible": None}, 1.0, "rule", "detector")],
+        )
+    if result["detections"]:
+        classes = sorted({d["class"] for d in result["detections"]})
+        claim = (f"The damage detector finds {len(result['detections'])} damage region(s) on {ref} "
+                 f"({', '.join(classes)}), estimated severity {result['severity']}.")
+    else:
+        claim = f"The damage detector finds no damage on {ref}."
+    return SpecialistOutput(
+        StageResult(stage="image_agent", status="ok", attachment_id=att.attachment_id,
+                    message=f"{ref}: analysed by {result['model']}"),
+        [ev(claim, {"readable": True, "quality_ok": True, "damage_visible": bool(result["detections"]),
+                    "severity": result["severity"], "zones": [], "detections": result["detections"],
+                    "model": result["model"]}, result["confidence"], "vision_model", "detections")],
+    )

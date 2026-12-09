@@ -1,0 +1,11 @@
+{
+  "pipeline_version": "0.1.0",
+  "git_commit": "a2f024b",
+  "started_at": "2026-12-09T17:20:40+01:00",
+  "n_claims": 4,
+  "llm": false,
+  "detector": null,
+  "duplicate_signal": false,
+  "claims": "data/synthetic-dataset/claims.json",
+  "policies": "data/synthetic-dataset/policies.json"
+}

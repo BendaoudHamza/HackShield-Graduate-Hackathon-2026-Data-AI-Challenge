@@ -1,4 +1,52 @@
-# VeriClaim Hackathon
+# VeriClaim - team reLU
+
+Explainable, traceable triage of auto-insurance claims: each claim file becomes a decision (`covered` /
+`not_covered` / `undetermined`), a route (`automatic` / `human_review` / `fraud_review`), an explainable fraud-risk
+score, and a citation (evidence id or contract clause) for every statement. Deterministic, local and free to run by
+default. Design: [docs/PLAN.md](docs/PLAN.md). Kit normalisation choices: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Quick start
+
+```sh
+pip install uv
+uv venv --python 3.12 .venv
+uv pip install --python .venv -e ".[dev]"
+
+# the 4 kit cases -> results/cases/<claim_id>/{decision,evidence_store,trace}.json
+.venv/Scripts/vericlaim run --claims data/synthetic-dataset/claims.json \
+    --policies data/synthetic-dataset/policies.json --out results/cases     # Linux/macOS: .venv/bin/vericlaim
+
+# blind arbiter: decide again from the EvidenceStore JSON alone (no raw files)
+.venv/Scripts/vericlaim arbitrate results/cases/CLM-SYN-003/evidence_store.json
+
+# citation validator (exit code 1 if any citation is invalid)
+.venv/Scripts/vericlaim validate results/cases/CLM-SYN-001/decision.json results/cases/CLM-SYN-001/evidence_store.json
+
+.venv/Scripts/python -m pytest        # 4 kit cases, blind arbiter, citation validator, perturbations
+```
+
+| Case | Decision | Route | Fraud risk | Clauses cited | Eligible |
+|---|---|---|---|---|---|
+| CLM-SYN-001 | covered | automatic | low (0.00) | C-01, C-05 | 1550 EUR (1850 - 300) |
+| CLM-SYN-002 | undetermined | human_review | unknown | C-03 | - |
+| CLM-SYN-003 | undetermined | fraud_review | high (0.87) | C-01, C-04 | - |
+| CLM-SYN-004 | not_covered | automatic | low (0.00) | C-02 | - |
+
+Where to look during a review:
+
+| What | Where |
+|---|---|
+| EvidenceStore schema | `vericlaim/models/evidence.py` (dump validates against `contracts/evidence-store.schema.json`) |
+| Citation validator | `vericlaim/citations/validator.py` |
+| Orchestrator and error states | `vericlaim/orchestrator.py` |
+| Fraud score and signals | `vericlaim/fraud/aggregator.py` |
+| Blind arbiter and decision rules | `vericlaim/arbiter/arbiter.py` |
+| Tests (4 cases + perturbations) | `tests/` |
+
+---
+
+# Starter kit (original README)
+
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
 

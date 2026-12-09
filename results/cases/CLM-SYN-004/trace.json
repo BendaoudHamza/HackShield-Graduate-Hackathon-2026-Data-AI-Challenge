@@ -1,0 +1,95 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "stages": [
+    {
+      "stage": "intake",
+      "status": "ok",
+      "error_state": null,
+      "message": "1 attachment(s) from synthetic_v1",
+      "attachment_id": null,
+      "duration_ms": 0.0,
+      "retries": 0
+    },
+    {
+      "stage": "form_agent",
+      "status": "ok",
+      "error_state": null,
+      "message": "form and policy read",
+      "attachment_id": null,
+      "duration_ms": 0.31,
+      "retries": 0
+    },
+    {
+      "stage": "document_agent",
+      "status": "ok",
+      "error_state": null,
+      "message": "repair-estimate.txt: repair_quote read via text_parse",
+      "attachment_id": "att-1",
+      "duration_ms": 0.53,
+      "retries": 0
+    },
+    {
+      "stage": "contract_reasoner",
+      "status": "ok",
+      "error_state": null,
+      "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+      "attachment_id": null,
+      "duration_ms": 0.56,
+      "retries": 0
+    },
+    {
+      "stage": "consistency_auditor",
+      "status": "ok",
+      "error_state": null,
+      "message": "ambiguous, 3 issue(s)",
+      "attachment_id": null,
+      "duration_ms": 0.08,
+      "retries": 0
+    },
+    {
+      "stage": "fraud_aggregator",
+      "status": "ok",
+      "error_state": null,
+      "message": "score 0.00 (low), 0 signal(s)",
+      "attachment_id": null,
+      "duration_ms": 0.03,
+      "retries": 0
+    },
+    {
+      "stage": "arbiter",
+      "status": "ok",
+      "error_state": null,
+      "message": "not_covered/automatic",
+      "attachment_id": null,
+      "duration_ms": 0.07,
+      "retries": 0
+    },
+    {
+      "stage": "citation_validator",
+      "status": "ok",
+      "error_state": null,
+      "message": "valid (45 checks)",
+      "attachment_id": null,
+      "duration_ms": 0.07,
+      "retries": 0
+    }
+  ],
+  "total_ms": 2.49,
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "checks": {
+      "L1": 27,
+      "L2": 15,
+      "L3": 3
+    },
+    "regenerations": 0
+  },
+  "llm": {
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "regenerations": 0
+  },
+  "cost_eur": 0.0
+}
