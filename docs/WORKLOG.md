@@ -215,3 +215,20 @@ Verification:
 
 - 41 frontend unit tests (9 new), TypeScript, ESLint and `npm run build` pass.
 - Against a disposable Phase 6 compose stack (Gemini disabled, test-only grant, removed afterwards) with the four synthetic claims: the dashboard showed 4 processed claims and a trace ID; `?claim_id=CLM-SYN-003` showed 1; an invalid ID was refused before any request; a frontend server without a token showed "access denied" with the backend trace ID. The token did not appear in the rendered page.
+
+## Step 12: Frontend dependency security upgrade (Developer B)
+
+Goal: close the frontend advisories recorded in docs/PHASE6.md (two critical in tinypool, one high in the PostCSS bundled with Next.js, two moderate in @vitest/mocker and Next.js), on the Node 20 used by the team.
+
+1. **Choice of versions.** Next.js 16.5.1 supports Node ≥ 20.9 and bundles a fixed PostCSS. Vitest 5 requires Node 22, so Vitest 4.1.12 was chosen: it depends on the fixed `@vitest/mocker` 4.1.12 and no longer uses tinypool. `eslint-config-next` follows Next to 16.5.1.
+2. **ESLint.** `eslint-config-next` 16 exports native flat configs. `eslint.config.mjs` now imports them directly, and the unused `@eslint/eslintrc` (FlatCompat) was removed.
+3. **TypeScript.** Next 16 rewrote `tsconfig.json` itself (`jsx: react-jsx` and the `.next/dev/types` include). No application code changed for the upgrade.
+4. **Tooling note.** Debian's npm 9.2 crashes on Vitest 4's peer set (`edgesOut`). The lockfile was produced with `npx -y npm@10 install`.
+
+Verification:
+
+- `npm audit`: 0 vulnerabilities (previously 5), including the production-only audit.
+- 41 unit tests, TypeScript, ESLint and the Turbopack production build pass.
+- Production server (`next start`) against a disposable Phase 6 stack with the four synthetic claims: every page returned 200; in headless Chrome the review server action still records an approval, keeps the reviewer's input after a backend rejection, and reloads after a stale-version conflict; the investigation graph renders all 23 nodes of CLM-SYN-003.
+
+**Fix found while testing (separate commit).** The live CLM-SYN-003 graph has a long evidence column. React Flow's default minimum zoom of 0.5 stopped `fitView` from showing it whole, so the claim node and the indicators opened off-screen. The minimum zoom is now 0.15; the zoom controls restore reading size.

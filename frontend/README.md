@@ -1,6 +1,6 @@
 # ClaimShield AI frontend
 
-Next.js 15 (App Router), TypeScript, Tailwind CSS 4 and shadcn/ui. Requires Node 20 or newer.
+Next.js 16 (App Router, Turbopack), TypeScript, Tailwind CSS 4 and shadcn/ui. Requires Node 20 or newer.
 
 ```sh
 cd frontend
@@ -58,5 +58,5 @@ src/components/ui/        shadcn/ui primitives
 - Chat, customer letters, counterfactuals and additional-file reprocessing from docs/PHASE5.md are not in the UI yet.
 
 - Live mode needs a published evidence snapshot. A claim without one shows "evidence not published yet".
-- `npm audit` reports a PostCSS advisory inside Next.js 15. The fix requires a major Next.js upgrade and is deferred.
-- `vitest` is pinned to v3 because v4+ requires Node 22.
+- `vitest` stays on v4 because v5 requires Node 22. v4.1.12 already carries the fixed `@vitest/mocker` and no longer uses `tinypool`, so `npm audit` reports no vulnerabilities.
+- The npm 9.2 shipped by Debian fails to resolve Vitest 4's peer dependencies (`Cannot read properties of null (reading 'edgesOut')`). Install with npm 10 or newer, for example `npx -y npm@10 install`.
