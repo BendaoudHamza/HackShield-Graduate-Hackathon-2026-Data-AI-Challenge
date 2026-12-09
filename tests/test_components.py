@@ -155,3 +155,37 @@ def test_zone_rule_is_symmetric(text, zones):
 
 def test_left_rear_door_vs_rear_bumper_is_a_mismatch():
     assert not zones_compatible(extract_zones("left rear door"), extract_zones("rear bumper"))
+
+
+# --- bug sous-chaine (test-v2 : "panne" dans "panneau") et famille associee
+from vericlaim.agents.image_agent import DAMAGE, NO_DAMAGE as _NO_DMG  # noqa: E402
+from vericlaim.text_utils import find_keywords, has_keyword  # noqa: E402
+
+
+@pytest.mark.parametrize("text,itype", [
+    ("Choc contre un muret en manoeuvrant, panneau lateral droit abime.", "collision"),  # V2-001
+    ("I misjudged a bollard and scraped the panneau lateral droit.", "collision"),      # V2-079
+    ("Ma voiture electrique a ete percutee au feu rouge.", "collision"),
+    ("Panne electrique, le vehicule ne demarre plus.", "mechanical_failure"),
+    ("Pannes repetees du moteur.", "mechanical_failure"),
+])
+def test_incident_whole_word_matching(text, itype):
+    assert infer_incident_type(text) == itype
+
+
+def test_dent_not_found_in_accident():
+    assert not has_keyword("Photo prise apres l'accident", DAMAGE)
+
+
+def test_choc_not_found_in_pare_chocs():
+    assert not has_keyword("Vue du pare-chocs avant", DAMAGE)
+    assert has_keyword("Choc visible sur le pare-chocs avant", DAMAGE)
+
+
+def test_declared_stems_still_match():
+    assert find_keywords("vehicule percutee et emboutie", ["percut*", "embout*"]) == ["percut*", "embout*"]
+    assert has_keyword("Scratched and dented door", DAMAGE)
+
+
+def test_negation_first():
+    assert has_keyword("Pare-chocs : aucun dommage", _NO_DMG)

@@ -122,3 +122,18 @@ Progression mesuree sur des dossiers jamais vus : test v1 53.1 % -> test-v2 77.1
 - **L'extraction structurelle generalise** : montant 100 %, date 100 % (PDF compris), image SVG 100 % sur un vocabulaire entierement nouveau.
 - **Nouveau defaut revele** : la recherche de mots-cles par sous-chaine reste dangereuse pour les mots de plus de 4 lettres ("panne" dans "panneau"). Correctif : recherche en debut de mot pour tous les mots-cles d'incident.
 - Le balayage montre qu'un seuil de fraude de 0.3 donnerait un meilleur F1 (0.89). Ce n'est **pas** applique : le seuil a ete fixe avant le test, et le choisir sur test-v2 serait du sur-ajustement. Il pourra etre reevalue sur dev puis sur un nouveau split.
+
+## Correctif apres test-v2 : recherche des mots-cles en mot entier
+
+Cause racine des 2 decisions automatiques dangereuses de test-v2 : les mots-cles etaient cherches comme **sous-chaines** ("panne" dans "panneau"). La meme famille de defauts existait ailleurs, trouvee en relisant le code et non sur un split : "dent" dans "acci**dent**", "choc" dans "pare-**choc**s", "brise" dans "pare-**brise**", et "electrique" qui classait en panne la collision d'une voiture electrique.
+
+Correctif general (`text_utils.find_keywords`) : recherche en **mot entier** avec terminaisons usuelles (-s, -e, -es, -d, -ed, -ing) ; une racine doit etre declaree explicitement (`percut*`) ; les mots composes (pare-chocs, pare-brise) sont neutralises avant la recherche. Le correctif s'applique aux types d'incident, a la gravite et au lexique image. 9 tests de non-regression ont ete ajoutes (100 tests au total).
+
+Mesures (**aucun split scelle disponible pour ce correctif**) :
+- dev : 93.8 % (inchange), 0 decision automatique dangereuse ;
+- test v1 (deja vu, diagnostic) : 91.7 %, 0 dangereuse ;
+- test-v2 (deja vu, diagnostic) : 77.1 % -> 79.2 %, decisions automatiques dangereuses **2 -> 0**.
+
+**La mesure officielle de generalisation reste celle de test-v2 avant correctif (77.1 %, code `68fdae8c`).** Les chiffres apres correctif sont des diagnostics sur des donnees deja vues.
+
+Empreinte du code apres correctif : `fbb39bdba27ad939308ca407be698a79220ac2510b17db69fcca89bc6e207e2a`

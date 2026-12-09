@@ -98,46 +98,78 @@ def zones_compatible(a: set[str], b: set[str]) -> bool:
     return bool(ea & eb)
 
 
+# --------------------------------------------------------------------------- mots-cles
+# Recherche en MOT ENTIER (avec terminaisons usuelles -s/-e/-es/-d/-ed/-ing), jamais en
+# sous-chaine : "panne" ne doit pas matcher "panneau", ni "dent" "accident", ni
+# "feu" "feux". Une racine doit etre declaree explicitement avec "*" (percut* -> percutee).
+_COMPOUNDS = {"pare-chocs": "parechocs", "pare chocs": "parechocs", "pare-choc": "parechocs",
+              "pare-brise": "parebrise", "pare brise": "parebrise"}
+_SUFFIX = r"(?:s|es|e|d|ed|ing)?"
+_KW_CACHE: dict[str, re.Pattern] = {}
+
+
+def _kw_text(text: str) -> str:
+    t = normalize(text)
+    for a, b in _COMPOUNDS.items():
+        t = t.replace(a, b)
+    return t
+
+
+def _kw_pattern(k: str) -> re.Pattern:
+    if k not in _KW_CACHE:
+        stem = k.endswith("*")
+        base = re.escape(_kw_text(k.rstrip("*")))
+        tail = r"[a-z]*" if stem else _SUFFIX
+        _KW_CACHE[k] = re.compile(rf"(?<![a-z0-9]){base}{tail}(?![a-z0-9])")
+    return _KW_CACHE[k]
+
+
+def find_keywords(text: str, keywords: list[str]) -> list[str]:
+    """Mots-cles presents dans le texte (mot entier ou racine declaree)."""
+    t = _kw_text(text)
+    return [k for k in keywords if _kw_pattern(k).search(t)]
+
+
+def has_keyword(text: str, keywords: list[str]) -> bool:
+    return bool(find_keywords(text, keywords))
+
+
 # --------------------------------------------------------------------------- type d'incident
 
 INCIDENT_KEYWORDS = {
-    "collision": ["collision", "collid", "choc", "impact", "accroch", "heurt", "crash", "manoeuvre", "accident",
-                  "percut", "embout", "tamponn", "carambol", "sortie de route", "rentre dans", "sideswip",
-                  "rear-end", "rear end", "shunt", "struck", "hit", "bump", "clipped", "scrape", "ran into",
-                  "backed into", "reversed into", "fender"],
-    "mechanical_failure": ["panne", "breakdown", "broke down", "failure", "engine fail", "mechanical",
+    "collision": ["collision", "collid*", "choc", "impact", "accroch*", "heurt*", "crash*", "manoeuvr*",
+                  "accident", "percut*", "embout*", "tamponn*", "carambol*", "sortie de route", "rentre dans",
+                  "sideswip*", "rear-end*", "rear end*", "shunt", "struck", "hit", "bump", "clipped", "scrape",
+                  "ran into", "backed into", "reversed into", "fender"],
+    "mechanical_failure": ["panne", "breakdown", "broke down", "failure", "engine fail*", "mechanical",
                            "boite de vitesse", "gearbox", "embrayage", "clutch", "turbo", "fuite d'huile",
-                           "oil leak", "ne demarre", "will not start", "won't start", "electrique", "electrical",
-                           "batterie", "battery", "alternat", "moteur a lache", "casse moteur"],
+                           "oil leak", "ne demarre", "will not start", "won't start", "probleme electrique",
+                           "panne electrique", "electrical fault", "electrical failure", "batterie", "battery",
+                           "alternat*", "moteur a lache", "casse moteur"],
     "theft": ["vol", "vole", "theft", "stolen"],
     "glass": ["bris de glace", "pare-brise", "windshield", "windscreen"],
     "fire": ["incendie", "fire", "en feu", "brule", "burnt"],
 }
-# mots courts recherches en mot entier ("feu" ne doit pas matcher "feux arriere")
-_WORD_BOUNDARY = {"fire", "vol", "vole", "hit", "bump", "turbo"}
 
 
 def infer_incident_type(text: str) -> str | None:
-    t = normalize(text)
     # la panne prime : "engine failure without a collision" mentionne "collision"
     for itype in ("mechanical_failure", "theft", "glass", "fire", "collision"):
-        for k in INCIDENT_KEYWORDS[itype]:
-            if (re.search(rf"\b{re.escape(k)}\b", t) if k in _WORD_BOUNDARY or len(k) <= 4 else k in t):
-                return itype
+        if has_keyword(text, INCIDENT_KEYWORDS[itype]):
+            return itype
     return None
 
 
 SEVERITY_WORDS = {
-    "severe": ["major", "majeur", "important", "grave", "severe", "total", "destroyed", "detruit", "crushed",
-               "ecrase", "considerable"],
-    "minor": ["minor", "leger", "legere", "petit", "rayure", "scratch", "low speed", "faible vitesse"],
+    "severe": ["major", "majeur", "important", "grave", "severe", "total*", "destroyed", "detruit", "crush*",
+               "ecras*", "considerable*"],
+    "minor": ["minor", "leger", "legere", "petit*", "rayure", "scratch", "low speed", "faible vitesse"],
 }
 
 
 def text_severity(text: str) -> str | None:
-    t = normalize(text)
     for level in ("severe", "minor"):
-        if any(w in t for w in SEVERITY_WORDS[level]):
+        if has_keyword(text, SEVERITY_WORDS[level]):
             return level
     return None
 

@@ -1,5 +1,5 @@
-........................................................................ [ 79%]
-...................                                                      [100%]
+........................................................................ [ 72%]
+............................                                             [100%]
 ============================== warnings summary ===============================
 ..\AppData\Local\Programs\Python\Python310\lib\site-packages\anyio\pytest_plugin.py:14
   C:\Users\izouk\AppData\Local\Programs\Python\Python310\lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
@@ -9,4 +9,4 @@
     from _pytest.python import CallSpec2
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-91 passed, 1 warning in 2.29s
+100 passed, 1 warning in 3.98s

@@ -12,11 +12,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from ..models import Attachment, ErrorState, Evidence, PipelineIssue
-from ..text_utils import extract_zones, normalize, slug
+from ..text_utils import extract_zones, has_keyword, normalize, slug
 from ..vision import get_damage_model
 
-# Lexique general du domaine (FR/EN), organise par familles. Les negations sont
-# testees EN PREMIER : "no damage", "sans defaut", "rien a signaler" l'emportent.
+# Lexique general du domaine (FR/EN), organise par familles. Recherche en mot entier
+# (text_utils.find_keywords) ; "*" = racine declaree. Les negations sont testees EN PREMIER.
 NO_DAMAGE = [
     "aucun dommage", "sans dommage", "pas de dommage", "aucune trace", "aucun choc", "sans defaut",
     "rien a signaler", "etat normal", "bon etat", "intact", "comme neuf",
@@ -25,15 +25,16 @@ NO_DAMAGE = [
 ]
 DAMAGE = [
     # FR
-    "dommage", "endommag", "enfonc", "bosse", "bossel", "rayure", "raye", "eraflure", "fissur", "felure",
-    "cass", "brise", "deform", "froiss", "choc", "impact", "abim", "arrach", "dechir", "defonc", "ecrase",
+    "dommage", "endommag*", "enfonc*", "bosse", "bossel*", "rayure", "raye", "eraflure", "fissur*", "felure",
+    "cass*", "brise", "deform*", "froiss*", "choc", "impact", "abim*", "arrach*", "dechir*", "defonc*", "ecras*",
     # EN
-    "damage", "dent", "scratch", "scrape", "crack", "broken", "shatter", "crumpl", "crush", "smash",
-    "deform", "bent", "torn", "impact", "collision mark",
+    "damage", "dent", "scratch", "scrape", "crack", "broken", "shatter*", "crumpl*", "crush*", "smash*",
+    "bent", "torn", "collision mark",
 ]
-SEVERE = ["severe", "major", "majeur", "important", "grave", "detruit", "destroyed", "crush", "ecrase",
-          "considerable", "total"]
-MINOR = ["leger", "minor", "rayure", "scratch", "eraflure", "superficiel", "superficial", "small", "petit"]
+SEVERE = ["severe", "major", "majeur", "important", "grave", "detruit", "destroyed", "crush*", "ecras*",
+          "considerable*", "total*"]
+MINOR = ["leger", "legere", "minor", "rayure", "scratch", "eraflure", "superficiel*", "superficial", "small",
+         "petit*"]
 
 MIN_SIDE_PX = 224
 
@@ -54,10 +55,10 @@ def _svg_texts(path: Path) -> tuple[str, str]:
 def _analyse_svg(path: Path, eid: str) -> Evidence:
     title, content = _svg_texts(path)
     t = normalize(content)
-    if any(k in t for k in NO_DAMAGE):
+    if has_keyword(t, NO_DAMAGE):
         severity, damaged = "none", False
-    elif any(k in t for k in DAMAGE):
-        severity = "severe" if any(k in t for k in SEVERE) else "minor" if any(k in t for k in MINOR) else "moderate"
+    elif has_keyword(t, DAMAGE):
+        severity = "severe" if has_keyword(t, SEVERE) else "minor" if has_keyword(t, MINOR) else "moderate"
         damaged = True
     else:
         severity, damaged = "unknown", None
