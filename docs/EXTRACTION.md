@@ -105,6 +105,43 @@ SVG files in `data/sample-claim/` are synthetic illustrations. Their `<title>` a
 
 The agent does not compare the audio facts with the form. Both observations go to the EvidenceStore, and the backend's consistency and fraud checks compare them.
 
+## Evaluation
+
+The harness in `backend/extractors/evaluation/` measures the agents. Commands run from `backend/`.
+
+| Tool | What it measures | Provider |
+| --- | --- | --- |
+| `quality_eval` | Response of the photo quality gates to graded blur, darkening, overexposure and downscaling | None (offline) |
+| `vision_eval` | Damage detection against VehiDE VIA annotations: precision, recall and F1 at IoU ≥ 0.5 (class-agnostic, one-to-one), damage type accuracy on matched pairs, image-level damage presence, latency | Gemini, requires `--allow-provider` |
+| `audio_eval` | Word and character error rate, language accuracy, fields dropped by the grounding rule and field agreement, from a manifest of recordings with reference transcripts | Gemini, requires `--allow-provider` |
+
+`vision_eval` and `audio_eval` refuse to run without `--allow-provider`, because every file is sent to Gemini and billed. VehiDE class names are mapped to the evidence damage types in `vehide.py`. The mapping has not been checked against the downloaded dataset. Unmapped classes are counted and reported, never guessed. Image paths come from the annotation file name only, so an annotation cannot point outside the image folder.
+
+### Quality gate calibration (offline)
+
+`python -m extractors.evaluation.quality_eval --limit 30 --output ../docs/evaluation/vision-quality-offline.json`
+
+The base set is 30 **generated** textured scenes, not photographs. The result is a response curve of the gates, not an accuracy. "Too blurry" has no ground truth here.
+
+| Degradation | Level | Median sharpness | Median brightness | Flagged |
+| --- | --- | --- | --- | --- |
+| None | original | 453.7 | 123.6 | 0% |
+| Gaussian blur | radius 1 | 25.9 | 123.3 | 100% |
+| Darken | ×0.3 | 89.2 | 36.5 | 63% |
+| Darken | ×0.5 | 151.9 | 61.3 | 0% |
+| Brighten | ×1.6 | 684.0 | 195.9 | 13% |
+| Brighten | ×2.2 | 647.0 | 234.7 | 73% |
+| Short side | 240 px | 447.8 | 123.6 | 100% |
+| Short side | 320 px | 392.3 | 123.6 | 0% |
+
+Reading:
+
+- The brightness and resolution gates fire where they are set (mean gray 40 and 225, short side 320 px).
+- The blur gate (Laplacian variance 60) flags every scene from a 1 px Gaussian blur. The synthetic scenes have hard edges and strong noise, so their sharpness drops steeply. Real phone photos are smoother to begin with. The gate is probably strict on real photos, as noted in the known limitations, but this run cannot show it.
+- To calibrate on real photos, run the same command with `--images <folder>` (for example the VehiDE images). No provider is called.
+
+No detection or audio accuracy has been measured yet. The datasets are not in the repository (VehiDE needs a Kaggle download) and the runs need approval for provider cost.
+
 ## Status and errors
 
 | Situation | Status | Error code |
@@ -130,7 +167,7 @@ The agent does not compare the audio facts with the form. Both observations go t
 - **Ambiguous dates:** `DD/MM/YYYY` is assumed (European convention). US `MM/DD/YYYY` dates would be misread.
 - **PDF:** only the embedded text layer is read. Scanned PDFs return `low_quality` until OCR (Tesseract) is added. The line order follows PyMuPDF's text order, which can differ from the visual layout in multi-column documents.
 - **PyMuPDF licence:** PyMuPDF is AGPL-3.0 (or commercial). This is acceptable for the hackathon prototype. A product would need a commercial licence or a permissive alternative such as pypdf.
-- **Vision thresholds:** quality thresholds were checked only on generated test scenes, not on real claim photos. They are not calibrated against VehiDE. A soft but usable phone photo may be flagged `blurry`. Measure on real photos before relying on them.
+- **Vision thresholds:** quality thresholds were measured only on generated scenes (see Evaluation), not on real claim photos or VehiDE. A soft but usable phone photo may be flagged `blurry`. Measure on real photos before relying on them.
 - **Damage detection:** the model's self-reported confidence is not calibrated. Detections have not been measured against VehiDE ground truth yet, so no precision or recall is claimed. Segmentation masks are not produced (`mask_ref` is null). Detection order follows box position, but a re-run can still return different detections, so damage evidence IDs are stable only for an identical answer.
 - **Synthetic SVG claims:** the repository's demo images are SVG illustrations. No detector can read them, so they never produce `vehicle_damage`. Coverage then reports `vehicle_damage` as missing (see the open questions in WORKLOG.md).
 - **Audio:** accuracy is not measured. There is no labelled voice set yet, so no word error rate or field accuracy is claimed. Duration and silence checks run only for WAV. Other formats rely on the 8 MiB bound and on the model's `speech_present` flag. Transcripts longer than 1,400 characters are cut in the store, and the full text is not persisted (INTERFACES.md keeps raw content outside the snapshot). Confidence is fixed at 0.8 for the transcript and 0.75 for fields. The grounding rule proves that the words were said, not that they were transcribed correctly.

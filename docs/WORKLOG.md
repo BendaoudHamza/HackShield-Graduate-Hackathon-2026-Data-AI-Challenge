@@ -309,3 +309,19 @@ Verification:
 
 - 75 frontend unit tests (4 new), TypeScript, ESLint and the production build pass.
 - Chrome `--print-to-pdf` against the disposable Phase 6 stack produced 2–3 page A4 PDFs for CLM-SYN-003 and CLM-UI-INTAKE-1. PyMuPDF confirmed every section and the internal and "not proof of fraud" notices are present and the navigation and print button are absent. A first render left most of page 1 empty because the evidence section could not break; long sections may now break between rows.
+
+## Step 19: Evaluation harness (Developer B)
+
+Goal: measure the extraction agents instead of asserting quality, and keep paid provider runs behind an explicit switch.
+
+1. **Metrics** (`evaluation/metrics.py`): IoU, one-to-one greedy box matching, precision/recall/F1, and word and character error rate on normalized text (case, punctuation and Arabic script handled).
+2. **Vision detection** (`vision_eval.py`, `vehide.py`): loads VehiDE VIA annotations, maps its classes to the evidence damage types and counts unmapped ones, then scores any `DamageDetector` class-agnostically at IoU ≥ 0.5, with type accuracy on matched pairs, image-level presence and latency. The CLI refuses to run without `--allow-provider`.
+3. **Audio** (`audio_eval.py`): from a manifest of recordings with reference transcripts, measures WER/CER, language accuracy, fields dropped by quote grounding and expected-field agreement. Paths are confined to the manifest folder. Also gated by `--allow-provider`.
+4. **Quality gates** (`quality_eval.py`): offline response curve of the photo gates to graded blur, darkening, overexposure and downscaling. Results are in `docs/evaluation/vision-quality-offline.json` and summarized in EXTRACTION.md.
+
+Verification:
+
+- 111 extractor tests pass (new tests cover the metrics, VIA loading and path confinement, detector scoring with a fake detector, the provider switch, and the quality harness).
+- The offline calibration on 30 generated scenes: the brightness and resolution gates fire at their thresholds; the blur gate flags every scene from a 1 px blur. These are synthetic scenes, so this is not evidence about real photos.
+
+Not done: no detection or audio accuracy is claimed. VehiDE needs a Kaggle download and the Gemini runs need approval for cost.
