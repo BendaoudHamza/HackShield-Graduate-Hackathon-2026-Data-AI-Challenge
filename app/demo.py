@@ -1,0 +1,437 @@
+"""Logic behind the Streamlit demo (no Streamlit imports, so it can be unit-tested).
+
+- `catalog()`: the claims offered in the sidebar (sample claim, 4 synthetic, a few hidden v2).
+- `degrade()`: a perturbed copy of a claim in a temporary folder; data/ is never written.
+- `run_demo()`: runs the real pipeline and returns plain, display-ready data.
+- `blind_arbiter_proof()`: re-runs arbiter + validator from a copy of evidence-store.json while
+  every file open is blocked, and compares with the pipeline decision.
+- `draw_detections()`: hook for vision-model boxes on raster images.
+"""
+
+import builtins
+import contextlib
+import io
+import json
+import random
+import re
+import shutil
+import sys
+import tempfile
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:  # `streamlit run app/streamlit_app.py` only adds app/
+    sys.path.insert(0, str(REPO_ROOT))
+
+from vericlaim.config import (  # noqa: E402
+    RESULTS_DIR,
+    SAMPLE_CLAIM,
+    SYNTHETIC_CLAIMS,
+    SYNTHETIC_EXPECTED,
+)
+from vericlaim.contract import load_contract  # noqa: E402
+from vericlaim.evidence import EvidenceStoreError, store_to_dict, validate_store_dict  # noqa: E402
+from vericlaim.intake import load_claim  # noqa: E402
+from vericlaim.models import EvidenceStore  # noqa: E402
+from vericlaim.orchestrator import run_claim  # noqa: E402
+from vericlaim.validator import validate_decision  # noqa: E402
+
+HIDDEN_V2_DIR = REPO_ROOT / "data" / "hidden-eval-v2"
+HIDDEN_PICKS = [  # one hidden v2 claim per interesting scenario, first match in the split
+    ("covered_new_estimate_layout", "covered, estimate in a new layout"),
+    ("contradiction_date+amount+severity", "three contradictions"),
+    ("contradiction_amount", "declared amount far above the estimate"),
+    ("outside_policy_period", "incident outside the policy period"),
+    ("missing_estimate", "no repair estimate"),
+    ("mechanical_failure_excluded", "mechanical failure (excluded)"),
+]
+DEGRADATIONS = {
+    "drop_attachment": "Drop an attachment",
+    "shift_date": "Move the incident date out of the policy period",
+    "corrupt_estimate": "Corrupt the repair estimate",
+    "inflate_amount": "Inflate the declared amount x3",
+}
+FRAUD_THRESHOLDS = (0.25, 0.50)
+AGENT_PREFIX = {"form": "ev-form-", "document": "ev-pdf-", "image": "ev-image-", "policy": "ev-policy-"}
+RASTER_EXT = {".jpg", ".jpeg", ".png"}
+
+
+@dataclass(frozen=True)
+class DemoClaim:
+    """A claim offered in the demo."""
+
+    key: str
+    label: str
+    group: str
+    claims_path: Path
+    claim_id: str | None
+    expected: dict[str, Any] | None = None
+
+
+def catalog() -> list[DemoClaim]:
+    """Sample claim, the 4 synthetic claims, then a few hidden v2 claims (when the split exists)."""
+    sample_expected = {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "required_citations": ["C-01"],
+        "note": "policy period unknown in format A, so never auto-accepted (design decision)",
+    }
+    items = [
+        DemoClaim(
+            "CLM-DEMO-001",
+            "CLM-DEMO-001 · sample claim (format A)",
+            "Dev",
+            SAMPLE_CLAIM,
+            None,
+            sample_expected,
+        )
+    ]
+    for e in json.loads(SYNTHETIC_EXPECTED.read_text(encoding="utf-8")):
+        items.append(
+            DemoClaim(
+                e["claim_id"], f"{e['claim_id']} · synthetic", "Dev", SYNTHETIC_CLAIMS, e["claim_id"], e
+            )
+        )
+    labels_file = HIDDEN_V2_DIR / "expected.json"
+    if labels_file.is_file():
+        labels = json.loads(labels_file.read_text(encoding="utf-8"))
+        for scenario, text in HIDDEN_PICKS:
+            e = next((x for x in labels if x["scenario"] == scenario), None)
+            if e:
+                items.append(
+                    DemoClaim(
+                        e["claim_id"],
+                        f"{e['claim_id']} · {text}",
+                        "Hidden v2",
+                        HIDDEN_V2_DIR / "claims.json",
+                        e["claim_id"],
+                        e,
+                    )
+                )
+    return items
+
+
+def get_claim(key: str) -> DemoClaim:
+    return next(c for c in catalog() if c.key == key)
+
+
+# ---------------------------------------------------------------- raw claim records
+
+
+def raw_record(claims_path: Path, claim_id: str | None) -> dict[str, Any] | None:
+    """The claim as written in its JSON file (format A object or one item of a format B array)."""
+    try:
+        data = json.loads(Path(claims_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if isinstance(data, list):
+        return next((c for c in data if isinstance(c, dict) and c.get("claim_id") == claim_id), None)
+    return data if isinstance(data, dict) else None
+
+
+def _attachment_paths(record: dict[str, Any]) -> list[str]:
+    return [a["path"] if isinstance(a, dict) else a for a in record.get("attachments", [])]
+
+
+def _set_attachment_paths(record: dict[str, Any], paths: list[str]) -> None:
+    old = record.get("attachments", [])
+    if old and isinstance(old[0], dict):
+        by_name = {Path(a["path"]).name: a for a in old}
+        record["attachments"] = [{**by_name[Path(p).name], "path": p} for p in paths]
+    else:
+        record["attachments"] = paths
+
+
+def _policy_period(claims_path: Path, record: dict[str, Any]) -> tuple[date | None, date | None]:
+    policy = record.get("policy") if isinstance(record.get("policy"), dict) else None
+    if policy is None and record.get("policy_id"):
+        try:
+            policies = json.loads((Path(claims_path).parent / "policies.json").read_text(encoding="utf-8"))
+            policy = next((p for p in policies if p.get("policy_id") == record["policy_id"]), None)
+        except (OSError, ValueError):
+            policy = None
+    if not policy:
+        return None, None
+    start, end = policy.get("effective_from"), policy.get("effective_to")
+    return (date.fromisoformat(start) if start else None, date.fromisoformat(end) if end else None)
+
+
+def degrade(
+    claim: DemoClaim, options: list[str] | tuple[str, ...], work_dir: Path, seed: int = 2026
+) -> tuple[Path, list[str]]:
+    """Write a perturbed, self-contained copy of the claim under work_dir; return (claims file, notes)."""
+    record = raw_record(claim.claims_path, claim.claim_id)
+    if record is None:
+        raise ValueError(f"claim {claim.key} not found")
+    record = json.loads(json.dumps(record))
+    src_dir = Path(claim.claims_path).parent
+    att_dir = work_dir / "attachments"
+    att_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for rel in _attachment_paths(record):
+        src = (src_dir / rel).resolve()
+        if src.is_file():
+            shutil.copy2(src, att_dir / src.name)
+        paths.append(f"attachments/{Path(rel).name}")
+    _set_attachment_paths(record, paths)
+    notes: list[str] = []
+    rng = random.Random(seed)
+    estimate = next((p for p in paths if p.lower().endswith((".txt", ".pdf"))), None)
+    image = next((p for p in paths if p.lower().endswith((".svg", ".jpg", ".jpeg", ".png"))), None)
+    incident = record.setdefault("incident", {})
+
+    if "drop_attachment" in options:
+        target = estimate or image
+        if target:
+            paths.remove(target)
+            _set_attachment_paths(record, paths)
+            notes.append(f"Dropped attachment {Path(target).name}.")
+            estimate = None if target == estimate else estimate
+        else:
+            notes.append("No attachment to drop.")
+    if "shift_date" in options:
+        start, end = _policy_period(claim.claims_path, record)
+        old = date.fromisoformat(incident["date"])
+        if end:
+            new = end + timedelta(days=30)
+            notes.append(f"Incident date {old} -> {new} (policy period ends {end}).")
+        else:
+            new = old + timedelta(days=200)
+            notes.append(f"Incident date {old} -> {new} (policy period unknown in this claim).")
+        incident["date"] = new.isoformat()
+    if "corrupt_estimate" in options:
+        if estimate:
+            path = work_dir / estimate
+            size = max(256, path.stat().st_size)
+            path.write_bytes(bytes(rng.randrange(256) for _ in range(size)))
+            notes.append(f"Overwrote {Path(estimate).name} with {size} random bytes.")
+        else:
+            notes.append("No repair estimate to corrupt.")
+    if "inflate_amount" in options:
+        holder = record if "estimated_amount_eur" in record else incident
+        amount = holder.get("estimated_amount_eur")
+        if isinstance(amount, int | float):
+            holder["estimated_amount_eur"] = round(amount * 3, 2)
+            notes.append(f"Declared amount {amount:g} -> {holder['estimated_amount_eur']:g} EUR.")
+        else:
+            notes.append("No declared amount to inflate.")
+
+    if isinstance(json.loads(Path(claim.claims_path).read_text(encoding="utf-8")), list):
+        claims_file = work_dir / "claims.json"
+        claims_file.write_text(json.dumps([record], indent=2), encoding="utf-8")
+        policies = src_dir / "policies.json"
+        if policies.is_file():
+            shutil.copy2(policies, work_dir / "policies.json")
+    else:
+        claims_file = work_dir / "claim.json"
+        claims_file.write_text(json.dumps(record, indent=2), encoding="utf-8")
+    return claims_file, notes
+
+
+# ---------------------------------------------------------------- pipeline run
+
+
+def _read_attachments(claims_path: Path, claim_id: str | None) -> list[dict[str, Any]]:
+    res = load_claim(claims_path, claim_id=claim_id)
+    if res.claim is None:
+        return []
+    out = []
+    for a in res.claim.attachments:
+        item: dict[str, Any] = {
+            "name": a.path.name,
+            "kind": a.kind,
+            "suffix": a.path.suffix.lower(),
+            "exists": a.exists,
+            "readable": a.readable,
+            "issue": a.issue,
+            "text": None,
+            "data": None,
+        }
+        if a.exists:
+            raw = a.path.read_bytes()
+            item["size"] = len(raw)
+            if item["suffix"] == ".svg" or item["suffix"] in {".txt", ".md"}:
+                text = raw.decode("utf-8", errors="replace")
+                item["text"] = text
+                item["binary"] = text.count("�") > max(3, len(text) // 50)
+            elif item["suffix"] in RASTER_EXT:
+                item["data"] = raw
+        out.append(item)
+    return out
+
+
+def clause_texts() -> dict[str, dict[str, str]]:
+    return {cid: {"title": c.title, "text": c.text} for cid, c in load_contract().as_dict().items()}
+
+
+def run_demo(key: str, options: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Run the pipeline on a catalog claim (optionally degraded) inside a temporary folder."""
+    claim = get_claim(key)
+    tmp = Path(tempfile.mkdtemp(prefix="vericlaim-demo-"))
+    try:
+        path, notes = (claim.claims_path, [])
+        if options:
+            path, notes = degrade(claim, options, tmp / "input")
+        record = raw_record(path, claim.claim_id)
+        attachments = _read_attachments(path, claim.claim_id)
+        res = run_claim(path, claim_id=claim.claim_id, out_root=tmp / "out")
+        store = store_to_dict(res.store)
+        try:
+            validate_store_dict(store)
+            schema_valid, schema_error = True, None
+        except EvidenceStoreError as exc:
+            schema_valid, schema_error = False, str(exc)
+        letter = res.files["letter"].read_text(encoding="utf-8") if res.files.get("letter") else None
+        return {
+            "key": key,
+            "options": list(options),
+            "degradations": notes,
+            "label": claim.label,
+            "group": claim.group,
+            "expected": None if options else claim.expected,
+            "record": record,
+            "attachments": attachments,
+            "decision": res.decision.model_dump(mode="json"),
+            "store": store,
+            "trace": res.trace,
+            "letter": letter,
+            "schema_valid": schema_valid,
+            "schema_error": schema_error,
+            "clauses": clause_texts(),
+        }
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def agent_evidences(store: dict[str, Any], agent: str) -> list[dict[str, Any]]:
+    prefix = AGENT_PREFIX.get(agent, "\0")
+    return [e for e in store.get("evidences", []) if e["evidence_id"].startswith(prefix)]
+
+
+def agent_method(agent: str, evidences: list[dict[str, Any]]) -> str:
+    """Human-readable method of a specialist (SVG fallback vs vision model for images)."""
+    if agent == "image":
+        methods = {str(e.get("attributes", {}).get("method")) for e in evidences}
+        if any(m.startswith("yolo") for m in methods):
+            return "Vision model (YOLO11s)"
+        if "svg_text_metadata" in methods:
+            return "SVG text fallback (reads embedded text, not vision)"
+        return "No image analysed"
+    return {
+        "form": "Form field parsing",
+        "document": "Rule-based text extraction (labels, amounts, dates)",
+        "policy": "Policy lookup (period, coverage, deductible)",
+    }.get(agent, "-")
+
+
+def risk_band(score: float) -> str:
+    low, high = FRAUD_THRESHOLDS
+    return "low" if score < low else "medium" if score < high else "high"
+
+
+# ---------------------------------------------------------------- blind arbiter
+
+
+@contextlib.contextmanager
+def no_file_access() -> Iterator[list[str]]:
+    """Block builtins.open / io.open for the duration of the block and record every attempt."""
+    attempts: list[str] = []
+    real_open = builtins.open
+
+    def guarded(file: Any, *args: Any, **kwargs: Any) -> Any:
+        attempts.append(str(file))
+        raise PermissionError(f"blind arbiter: file access blocked ({file})")
+
+    builtins.open = guarded  # type: ignore[assignment]
+    io.open = guarded  # type: ignore[assignment]
+    try:
+        yield attempts
+    finally:
+        builtins.open = real_open
+        io.open = real_open
+
+
+def blind_arbiter_proof(store: dict[str, Any], decision: dict[str, Any]) -> dict[str, Any]:
+    """Re-decide from a copy of evidence-store.json alone, with file access blocked, and compare."""
+    clauses = load_contract().as_dict()  # the contract is an arbiter input in the pipeline too
+    with tempfile.TemporaryDirectory(prefix="vericlaim-blind-") as tmp:
+        copy = Path(tmp) / "evidence-store.json"
+        copy.write_text(json.dumps(store), encoding="utf-8")
+        contents = sorted(p.name for p in Path(tmp).iterdir())
+        loaded = EvidenceStore.model_validate_json(copy.read_text(encoding="utf-8"))
+        error = None
+        with no_file_access() as attempts:
+            try:
+                blind = validate_decision(loaded, clauses).decision.model_dump(mode="json")
+            except Exception as exc:  # reported, never hidden
+                blind, error = None, f"{type(exc).__name__}: {exc}"
+    diff = (
+        {
+            k: {"pipeline": decision.get(k), "blind": blind.get(k)}
+            for k in decision
+            if decision.get(k) != blind.get(k)
+        }
+        if blind
+        else {}
+    )
+    return {
+        "identical": blind is not None and not diff,
+        "diff": diff,
+        "file_access_attempts": attempts,
+        "folder_contents": contents,
+        "decision": blind,
+        "error": error,
+    }
+
+
+# ---------------------------------------------------------------- vision hook
+
+
+def draw_detections(image: bytes, detections: list[dict[str, Any]]) -> bytes:
+    """Draw vision-model boxes on a raster image and return PNG bytes.
+
+    Hook for when the YOLO detector fills `attributes["detections"]` on image evidences:
+    each detection is {"bbox": [x1, y1, x2, y2] in pixels, "label": str, "confidence": float}.
+    With no detections the image is returned unchanged (re-encoded as PNG).
+    """
+    from PIL import Image, ImageDraw
+
+    img = Image.open(io.BytesIO(image)).convert("RGB")
+    draw = ImageDraw.Draw(img)
+    width = max(2, round(min(img.size) / 200))
+    for det in detections:
+        x1, y1, x2, y2 = (float(v) for v in det["bbox"])
+        draw.rectangle([x1, y1, x2, y2], outline="#f47230", width=width)
+        label = f"{det.get('label', 'damage')} {float(det.get('confidence', 0)):.2f}"
+        draw.text((x1 + width + 2, max(0, y1 - 12)), label, fill="#f47230")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+# ---------------------------------------------------------------- evaluation tab
+
+IMAGE_LINE = re.compile(r"^!\[(?P<alt>[^\]]*)\]\((?P<src>[^)]+)\)\s*$")
+
+
+def split_markdown_images(markdown: str, base: Path = RESULTS_DIR) -> list[tuple[str, str, Path | None]]:
+    """Split a Markdown report into ("md", text, None) and ("img", alt, path) blocks."""
+    blocks: list[tuple[str, str, Path | None]] = []
+    buf: list[str] = []
+    for line in markdown.splitlines():
+        m = IMAGE_LINE.match(line)
+        if m:
+            if buf:
+                blocks.append(("md", "\n".join(buf), None))
+                buf = []
+            blocks.append(("img", m["alt"], base / m["src"]))
+        else:
+            buf.append(line)
+    if buf:
+        blocks.append(("md", "\n".join(buf), None))
+    return blocks
