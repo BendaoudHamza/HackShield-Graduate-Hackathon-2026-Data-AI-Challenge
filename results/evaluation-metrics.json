@@ -9,7 +9,7 @@
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 6.23
+      "latency_ms": 5.91
     },
     {
       "scenario": "blur",
@@ -20,7 +20,7 @@
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 7.29
+      "latency_ms": 7.81
     },
     {
       "scenario": "corrupt",
@@ -31,7 +31,7 @@
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 93.59
+      "latency_ms": 79.39
     },
     {
       "scenario": "inflated",
@@ -45,7 +45,7 @@
         "ev-fraud-severity-cost"
       ],
       "eligible_eur": null,
-      "latency_ms": 5.65
+      "latency_ms": 5.67
     },
     {
       "scenario": "parts",
@@ -58,7 +58,7 @@
         "ev-fraud-parts-pdf"
       ],
       "eligible_eur": null,
-      "latency_ms": 6.05
+      "latency_ms": 5.54
     },
     {
       "scenario": "pdf-instruction",
@@ -69,7 +69,7 @@
       "points": 8,
       "indicators": [],
       "eligible_eur": 1550.0,
-      "latency_ms": 84.72
+      "latency_ms": 64.11
     },
     {
       "scenario": "out-of-domain",
@@ -80,7 +80,7 @@
       "points": 0,
       "indicators": [],
       "eligible_eur": null,
-      "latency_ms": 0.12
+      "latency_ms": 0.08
     },
     {
       "scenario": "legitimate-oem-repair",
@@ -94,7 +94,7 @@
         "ev-fraud-severity-cost"
       ],
       "eligible_eur": null,
-      "latency_ms": 7.47
+      "latency_ms": 5.88
     }
   ],
   "examples": {
@@ -118,10 +118,10 @@
         "ev-fraud-severity-cost"
       ],
       "eligible_eur": null,
-      "latency_ms": 7.47
+      "latency_ms": 5.88
     }
   },
-  "generated_at_utc": "2026-12-09T14:36:39.060364+00:00",
+  "generated_at_utc": "2026-12-09T14:41:17.770418+00:00",
   "mode": "fallback_deterministic",
   "model": "deterministic-local",
   "dataset_size": 4,
@@ -153,8 +153,8 @@
     "f1": 1.0
   },
   "operational": {
-    "mean_latency_ms": 5.9,
-    "p95_latency_ms": 9.44,
+    "mean_latency_ms": 5.48,
+    "p95_latency_ms": 8.25,
     "mean_estimated_cost_usd": 0.0,
     "total_estimated_cost_usd": 0.0
   },
@@ -191,7 +191,7 @@
       ],
       "all_citations_valid": true,
       "error_state": null,
-      "latency_ms": 9.44,
+      "latency_ms": 8.25,
       "estimated_cost_usd": 0.0,
       "mode": "fallback_deterministic"
     },
@@ -219,7 +219,7 @@
       ],
       "all_citations_valid": true,
       "error_state": "needs_human_review",
-      "latency_ms": 4.89,
+      "latency_ms": 3.97,
       "estimated_cost_usd": 0.0,
       "mode": "fallback_deterministic"
     },
@@ -256,7 +256,7 @@
       ],
       "all_citations_valid": true,
       "error_state": "needs_human_review",
-      "latency_ms": 5.22,
+      "latency_ms": 5.54,
       "estimated_cost_usd": 0.0,
       "mode": "fallback_deterministic"
     },
@@ -283,7 +283,7 @@
       ],
       "all_citations_valid": true,
       "error_state": null,
-      "latency_ms": 4.05,
+      "latency_ms": 4.16,
       "estimated_cost_usd": 0.0,
       "mode": "fallback_deterministic"
     }

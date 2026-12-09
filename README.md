@@ -52,6 +52,21 @@ Les quatre décisions et les quatre routages attendus sont reproduits hors ligne
 
 Le benchmark publie le taux de fausses acceptations avec son dénominateur, les résultats individuels et huit variations contrôlées. Consulter le [rapport complet](reports/evaluation_summary.md) et le [JSON](reports/evaluation_summary.json). Le cas OEM illustre un faux positif sur une réparation légitime. Les quatre cas de référence gardent leurs propres métriques.
 
+### Vérification sur un clone propre
+
+Le 9 décembre 2026, un clone local du commit `f80fffe` a servi à créer un environnement Python 3.11.9 vide et à installer les dépendances avec pip et npm ci (Node 24.11.0). Le contrôle des dépendances, la compilation Vite, la démo CLI et 55 tests ont réussi. Le seul test exclu par défaut sollicite Gemini. Un essai séparé en ligne a rencontré une indisponibilité HTTP 503 et la reprise a également renvoyé le dossier en revue, sans paiement. Les poids NLI et les encodeurs neuronaux facultatifs restent à évaluer. Un essai dans Chrome a suivi une citation du cas 003 puis enregistré une décision motivée dans la file de revue.
+
+| Mesure hors ligne | Résultat |
+| --- | --- |
+| Décisions et routages corrects | 4 sur 4 chacun |
+| Acceptations erronées parmi les dossiers attendus en revue ou refusés | 0 sur 3 |
+| Revue humaine, fraude comprise | 2 sur 4 |
+| Citations résolues | 33 sur 33 |
+| Fraude à risque élevé | 1 vrai positif, 3 vrais négatifs, 0 faux positif, 0 faux négatif |
+| Latence moyenne / p95, une passe des quatre dossiers | 5,48 ms / 8,25 ms |
+| Coût fournisseur hors ligne | 0 USD par dossier |
+| Variations contrôlées avec le comportement attendu | 8 sur 8, dont un faux signal de risque sur réparation légitime |
+
 ## Modifications Made to Starter Project
 
 | Module existant | Extension intégrée |
