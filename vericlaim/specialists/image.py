@@ -5,6 +5,9 @@
   confidence is capped at ``SVG_CONFIDENCE_CAP``.
 - Raster photos: quality gate (size, blank, blur), then the fine-tuned damage detector if its weights are
   available. Without weights the photo is recorded as received but unanalysed - it never counts as support.
+
+Every image evidence carries ``source`` ("annotation" | "vision" | "none") and ``vision`` (bool) so that the
+explanation, the letter and the UI can say where an image finding comes from (D-17).
 """
 
 from __future__ import annotations
@@ -64,9 +67,11 @@ def run_image(att: Attachment, img_index: int, detector=None) -> SpecialistOutpu
     eid = eid if img_index == 1 else f"{eid}-{img_index}"
 
     def ev(claim: str, attrs: dict, conf: float, method: str, anchor: str, suffix: str = "") -> Evidence:
+        source = {"svg_annotation": "annotation", "vision_model": "vision"}.get(method, "none")
         return Evidence(evidence_id=eid + suffix, source_type="image", source_ref=f"{ref}#{anchor}", claim=claim,
                         confidence=round(conf, 3), produced_by=AGENT, method=method,
-                        attributes={"attachment_id": att.attachment_id, **attrs})
+                        attributes={"attachment_id": att.attachment_id, "source": source,
+                                    "vision": source == "vision", **attrs})
 
     if not att.exists or not att.readable:
         state = "invalid_input" if not att.exists else "low_quality"

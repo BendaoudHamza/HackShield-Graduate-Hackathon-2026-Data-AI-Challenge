@@ -22,8 +22,8 @@
   ],
   "confidence": 0.7,
   "needs_human_review": false,
-  "explanation": "Covered collision claim. Eligible amount: repair quote 1850 EUR minus deductible 300 EUR = 1550 EUR.",
-  "explanation_fr": "Sinistre couvert. Montant eligible : devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
+  "explanation": "Covered collision claim. Eligible amount: repair quote 1850 EUR minus deductible 300 EUR = 1550 EUR. Note: image findings come from the text annotations embedded in the SVG illustration(s) (damage-left-side.svg), not from computer vision.",
+  "explanation_fr": "Sinistre couvert. Montant eligible : devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR. Remarque : les constats sur les images proviennent des annotations textuelles des illustrations SVG (damage-left-side.svg), et non d'une analyse par vision par ordinateur.",
   "reasons": [
     {
       "rule_id": "R6_covered",

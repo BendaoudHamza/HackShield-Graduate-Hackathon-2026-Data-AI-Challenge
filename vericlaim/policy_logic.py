@@ -102,5 +102,17 @@ def quote_amounts(store: EvidenceStore) -> list[Evidence]:
     return [e for p in relevant_quotes(store) if (e := store.get(f"{p}-amount")) is not None]
 
 
+def annotation_images(store: EvidenceStore, ids) -> list[Evidence]:
+    """Image evidence among ``ids`` that comes from SVG text annotations, not computer vision (D-17)."""
+    evs = [store.get(i) for i in ids]
+    return [e for e in evs if e and e.source_type == "image" and e.attributes.get("source") == "annotation"]
+
+
+ANNOTATION_NOTE_EN = ("Note: image findings come from the text annotations embedded in the SVG illustration(s) "
+                      "({refs}), not from computer vision.")
+ANNOTATION_NOTE_FR = ("Remarque : les constats sur les images proviennent des annotations textuelles des "
+                      "illustrations SVG ({refs}), et non d'une analyse par vision par ordinateur.")
+
+
 def damage_images(store: EvidenceStore) -> list[Evidence]:
     return [e for e in store.by_source("image") if e.attributes.get("damage_visible") is True]

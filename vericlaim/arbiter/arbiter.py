@@ -9,7 +9,16 @@ taken from the contract evidence retrieved for that need - never hardcoded.
 from __future__ import annotations
 
 from vericlaim.models import Decision, Evidence, EvidenceStore, Reason
-from vericlaim.policy_logic import clause_for, coverage_status, damage_images, date_conflicts, quote_amounts
+from vericlaim.policy_logic import (
+    ANNOTATION_NOTE_EN,
+    ANNOTATION_NOTE_FR,
+    annotation_images,
+    clause_for,
+    coverage_status,
+    damage_images,
+    date_conflicts,
+    quote_amounts,
+)
 
 PIPELINE_VERSION = "0.1.0"
 LOW_CONFIDENCE = 0.6
@@ -48,6 +57,10 @@ class _Builder:
         errors = list(dict.fromkeys(s.error_state for s in store.stage_results if s.error_state))
         if route != "automatic" and "needs_human_review" not in errors:
             errors.append("needs_human_review")
+        if annotated := annotation_images(store, ev_ids):  # D-17: never let an annotation pass for vision
+            refs = ", ".join(sorted({e.source_ref.split("#")[0] for e in annotated}))
+            explanation = f"{explanation} {ANNOTATION_NOTE_EN.format(refs=refs)}"
+            explanation_fr = f"{explanation_fr} {ANNOTATION_NOTE_FR.format(refs=refs)}"
         return Decision(
             claim_id=store.claim_id, decision=decision, route=route, fraud_score=store.fraud.score,
             fraud_risk=store.fraud.risk_level, fraud_signals=list(store.fraud.signals), eligible_amount_eur=eligible,

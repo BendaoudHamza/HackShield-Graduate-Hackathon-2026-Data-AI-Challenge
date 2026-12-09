@@ -27,8 +27,8 @@
   ],
   "confidence": 0.63,
   "needs_human_review": true,
-  "explanation": "Material contradictions found (fraud score 0.87). The file is sent to fraud review; this is a review signal, not a finding of fraud.",
-  "explanation_fr": "Contradictions importantes detectees (score 0.87). Le dossier est transmis en revue fraude ; il s'agit d'un signal de controle, pas d'une conclusion de fraude.",
+  "explanation": "Material contradictions found (fraud score 0.87). The file is sent to fraud review; this is a review signal, not a finding of fraud. Note: image findings come from the text annotations embedded in the SVG illustration(s) (damage-left-side.svg), not from computer vision.",
+  "explanation_fr": "Contradictions importantes detectees (score 0.87). Le dossier est transmis en revue fraude ; il s'agit d'un signal de controle, pas d'une conclusion de fraude. Remarque : les constats sur les images proviennent des annotations textuelles des illustrations SVG (damage-left-side.svg), et non d'une analyse par vision par ordinateur.",
   "reasons": [
     {
       "rule_id": "R3_signal",

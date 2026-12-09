@@ -1,7 +1,7 @@
 {
   "pipeline_version": "0.1.0",
-  "git_commit": "5e11d7b",
-  "started_at": "2026-12-09T18:06:36+01:00",
+  "git_commit": "cd90124",
+  "started_at": "2026-12-09T18:08:10+01:00",
   "n_claims": 4,
   "llm": false,
   "detector": null,
