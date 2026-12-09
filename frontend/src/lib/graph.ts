@@ -50,9 +50,15 @@ export interface FlowEdge {
   animated: boolean;
   data: { kind: string; basis: string };
   style: Record<string, string | number>;
+  labelStyle: Record<string, string | number>;
+  labelBgStyle: Record<string, string | number>;
 }
 
 const MAX_LABEL = 60;
+// The backend spaces columns 280 px apart for 200 px nodes. Tightening the
+// horizontal gap lets fitView zoom in further, so labels stay readable. The
+// column order and vertical layout are unchanged.
+export const X_SCALE = 0.82;
 
 export function shortLabel(label: string): string {
   return label.length > MAX_LABEL ? label.slice(0, MAX_LABEL - 1) + "…" : label;
@@ -71,14 +77,16 @@ export function toFlow(graph: InvestigationGraph, selectedId: string | null = nu
     const selected = n.id === selectedId;
     return {
       id: n.id,
-      position: n.position,
+      position: { x: Math.round(n.position.x * X_SCALE), y: n.position.y },
       data: { label: shortLabel(n.data.label), kind: n.data.kind },
       style: {
         border: `${selected ? 3 : 1.5}px solid ${s.color}`,
         background: s.background,
+        color: "#0f172a", // explicit: never inherit a light text colour from a dark theme
         borderRadius: 8,
-        fontSize: 11,
-        width: 200,
+        fontSize: 13,
+        lineHeight: 1.25,
+        width: 210,
       },
     };
   });
@@ -90,9 +98,12 @@ export function toFlow(graph: InvestigationGraph, selectedId: string | null = nu
       id: e.id,
       source: e.source,
       target: e.target,
-      label: e.data.kind === "references" ? undefined : s.label,
+      // Only rare, decisive links get a text label; the legend explains the rest.
+      label: e.data.kind === "matches" || e.data.kind === "potential_duplicate" ? s.label : undefined,
       animated: s.animated,
       data: e.data,
+      labelStyle: { fill: "#0f172a", fontSize: 10 },
+      labelBgStyle: { fill: "#ffffff", fillOpacity: 0.9 },
       style: {
         stroke: s.color,
         strokeWidth: e.id === selectedId || connected.has(e.id) ? 2.5 : 1.5,

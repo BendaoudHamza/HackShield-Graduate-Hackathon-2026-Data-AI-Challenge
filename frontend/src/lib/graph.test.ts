@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { describeSelection, kindCounts, kindStyle, nodeDetails, shortLabel, toFlow } from "./graph";
+import { X_SCALE, describeSelection, kindCounts, kindStyle, nodeDetails, shortLabel, toFlow } from "./graph";
 import type { InvestigationGraph } from "./types";
 
 const ROOT = path.resolve(__dirname, "../../..");
@@ -17,7 +17,11 @@ describe("toFlow on the shared Phase 3 fixture", () => {
   it("keeps every node, edge and backend position", () => {
     expect(flow.nodes).toHaveLength(graph.nodes.length);
     expect(flow.edges).toHaveLength(graph.edges.length);
-    expect(flow.nodes[0].position).toEqual(graph.nodes[0].position);
+    // Column order and rows are preserved; only the horizontal gap is tightened.
+    flow.nodes.forEach((n, i) => {
+      expect(n.position.y).toBe(graph.nodes[i].position.y);
+      expect(n.position.x).toBe(Math.round(graph.nodes[i].position.x * X_SCALE));
+    });
   });
 
   it("styles the potential duplicate edge as animated red", () => {
@@ -27,8 +31,14 @@ describe("toFlow on the shared Phase 3 fixture", () => {
     expect(dup.label).toBe("Potential duplicate");
   });
 
-  it("hides the label of plain reference edges", () => {
-    expect(flow.edges.filter((e) => e.data.kind === "references").every((e) => e.label === undefined)).toBe(true);
+  it("sets explicit dark text so nodes stay readable under a dark OS theme", () => {
+    expect(flow.nodes.every((n) => n.style.color === "#0f172a")).toBe(true);
+    expect(flow.edges.every((e) => e.labelStyle.fill === "#0f172a")).toBe(true);
+  });
+
+  it("labels only matches and potential duplicates", () => {
+    const labelled = new Set(flow.edges.filter((e) => e.label).map((e) => e.data.kind));
+    expect(labelled).toEqual(new Set(["matches", "potential_duplicate"]));
   });
 
   it("dims edges unrelated to the selection", () => {
