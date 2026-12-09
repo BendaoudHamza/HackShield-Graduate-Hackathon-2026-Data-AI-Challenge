@@ -247,3 +247,35 @@ export interface ChatTurn {
   response: ChatResponse;
   validation?: string;
 }
+
+// POST /api/v1/claims/{id}/counterfactuals (docs/PHASE5.md). Hypothetical only:
+// settlement_authorized is always false. Decimal amounts arrive as strings.
+export interface CoverageAssessment {
+  decision: "covered" | "not_covered" | "undetermined";
+  route?: string;
+  reason: string;
+  citations: string[];
+  applicable_clauses: string[];
+  missing: string[];
+  calculation: Record<string, string | number | null>;
+}
+
+export interface CounterfactualResult {
+  version: number;
+  baseline: CoverageAssessment;
+  baseline_route: string;
+  review_action: string;
+  blocking_conditions: {
+    missing: string[];
+    unreliable_assets: string[];
+    contradictions: string[];
+    risk_band: string | null;
+    risk_status: string | null;
+  };
+  verification_steps: JsonValue[];
+  verified_inputs: Record<string, string[]>;
+  signal_support: { type: string; evidence_ids: string[] }[];
+  assumptions: Record<string, JsonValue>;
+  hypothetical_coverage: CoverageAssessment;
+  settlement_authorized: false;
+}

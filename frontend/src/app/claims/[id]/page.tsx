@@ -5,6 +5,7 @@ import { EvidenceCard } from "@/components/evidence/evidence-card";
 import { ConsistencyPanel } from "@/components/evidence/consistency-panel";
 import { DecisionSummary } from "@/components/decision/decision-summary";
 import { ReviewForm, type CitationOption } from "@/components/decision/review-form";
+import { SimulatorPanel } from "@/components/decision/simulator-panel";
 import { VersionHistory } from "@/components/decision/version-history";
 import { ProcessingTimeline } from "@/components/timeline/processing-timeline";
 import { ChatPanel } from "@/components/investigation/chat-panel";
@@ -21,6 +22,7 @@ import {
   getHistory,
   getInvestigationGraph,
   getRecordedEvents,
+  getRecordedSimulation,
   getReview,
   getVersionEvidence,
 } from "@/lib/api";
@@ -47,7 +49,7 @@ export default async function ClaimPage({
   const { id } = await params;
   const { tab } = await searchParams;
   const claimId = decodeURIComponent(id);
-  const [result, fraud, graph, review, history, recorded, chat] = await Promise.all([
+  const [result, fraud, graph, review, history, recorded, chat, recordedSimulation] = await Promise.all([
     getEvidenceStore(claimId),
     getFraudAssessment(claimId),
     getInvestigationGraph(claimId),
@@ -55,6 +57,7 @@ export default async function ClaimPage({
     getHistory(claimId),
     getRecordedEvents(claimId),
     getChat(claimId),
+    getRecordedSimulation(claimId),
   ]);
   // Citations must come from the packet the current decision version was made from.
   const packet = review.ok ? await getVersionEvidence(claimId, review.data.version) : null;
@@ -164,7 +167,15 @@ export default async function ClaimPage({
         <TabsContent value="decision">
           {review.ok ? (
             <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-              <DecisionSummary review={review.data} packet={byId} />
+              <div className="space-y-4">
+                <DecisionSummary review={review.data} packet={byId} />
+                <SimulatorPanel
+                  claimId={claimId}
+                  evidences={packetEvidence}
+                  recorded={recordedSimulation}
+                  readOnly={!live}
+                />
+              </div>
               <aside className="space-y-4">
                 <ReviewForm
                   claimId={claimId}

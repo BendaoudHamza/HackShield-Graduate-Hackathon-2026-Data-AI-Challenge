@@ -12,6 +12,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { dispositionOf, type ReviewInput } from "./review";
+import type { ScenarioBody } from "./simulator";
 import type { ProcessingEvent } from "./timeline";
 import type {
   Analytics,
@@ -19,6 +20,7 @@ import type {
   ChatResponse,
   ChatTurn,
   ClaimSummary,
+  CounterfactualResult,
   Decision,
   DecisionVersion,
   EvidenceStore,
@@ -246,7 +248,8 @@ async function send<T>(urlPath: string, body: BodyInit, json: boolean): Promise<
     if (res.ok) return { ok: true, status: res.status, data: (await res.json()) as T };
     if (res.status === 401 || res.status === 403) return { ok: false, reason: "forbidden" };
     const detail = (await res.json().catch(() => ({})))?.detail;
-    return { ok: false, reason: typeof detail === "string" ? detail : res.status >= 500 ? "unavailable" : `http_${res.status}` };
+    if (typeof detail === "string") return { ok: false, reason: detail };
+    return { ok: false, reason: res.status === 422 ? "schema_invalid" : res.status >= 500 ? "unavailable" : `http_${res.status}` };
   } catch {
     return { ok: false, reason: "unavailable" };
   }
@@ -326,4 +329,18 @@ export async function getChat(claimId: string): Promise<Fetched<ChatTurn[]>> {
 export async function askChat(claimId: string, question: string, language: ChatLanguage | null): Promise<Sent<ChatResponse>> {
   if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
   return send<ChatResponse>(claimPath(claimId, "chat"), JSON.stringify(language ? { question, language } : { question }), true);
+}
+
+// ---- Coverage simulator (POST /claims/{id}/counterfactuals) ----
+
+export async function simulate(claimId: string, body: ScenarioBody): Promise<Sent<CounterfactualResult>> {
+  if (!CLAIM_ID.test(claimId)) return { ok: false, reason: "invalid" };
+  return send<CounterfactualResult>(claimPath(claimId, "counterfactuals"), JSON.stringify(body), true);
+}
+
+// Mock mode: the recorded Phase 5 simulation, for the claim it was recorded on.
+export async function getRecordedSimulation(claimId: string): Promise<CounterfactualResult | null> {
+  if (BACKEND_URL || !MOCK_CLAIMS[claimId]) return null;
+  const recorded = await readMock<{ chat: { response: { claim_id: string } }; counterfactual: CounterfactualResult }>(MOCK_QUEUE);
+  return recorded.chat.response.claim_id === claimId ? recorded.counterfactual : null;
 }
