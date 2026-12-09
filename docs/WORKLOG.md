@@ -95,9 +95,23 @@ This log records each step: what changed, why, the files, the test results and t
 - **Tests:** 14 new tests with a fake detector and a fake workflow: detections to evidence, negative observation, no vehicle, unavailable and invalid model, rejected boxes, no call on bad photos or SVGs, box conversion and sorting, schema enums, EXIF stripping and downscale. No live Gemini call is made in tests.
 - **Not measured:** no live accuracy figure yet, and no VehiDE evaluation. Precision and recall must come from a labelled split before any claim about detection quality.
 
+## Step 7: Audio agent (voice declaration, multilingual)
+
+- **What:** `backend/extractors/audio.py`. The recording is checked locally, then Gemini returns a structured declaration: verbatim transcript, language, English description, date, location and incident type.
+- **Why:** audio is the fourth modality. A spoken account can confirm or contradict the written form, for example on the date or the place.
+- **Choices:**
+  - **Grounding:** every extracted fact needs a quote that is found in the transcript. Otherwise the fact is dropped (`schema_invalid`).
+  - **Multilingual:** the transcript stays in the original language and script (Darija, Arabic, French). The description is normalized to English because backend rules match English text. The original words stay in `source_text`.
+  - Relative dates are never turned into calendar dates.
+  - Silent, too short, corrupt and oversize files are rejected before any model call, which saves cost and avoids hallucinated transcripts.
+  - Shared `_llm.call_structured` now serves both damage detection and audio: one place for provider access and failure classification.
+  - The `media` and `image_url` content blocks were checked offline against `langchain_google_genai._convert_to_parts`. They become Gemini inline-data parts with the right MIME type and the full bytes.
+- **Tests:** 26 new tests with a fake workflow and generated WAV files: Darija declaration, ungrounded quote, relative date, no invented facts, spoken instructions kept as data, truncation, bad language tag, no speech, model unavailable and invalid, silent, short, corrupt, oversize and unknown files never sent, format sniffing, Arabic quote matching. No live call.
+- **Not measured:** transcription and field accuracy need a labelled voice set (for example Common Voice clips plus scripted synthetic declarations).
+
 ## Open questions for Developer A
 
-1. Wiring: the orchestrator must construct `FormAgent`, `DocumentAgent` and `VisionAgent` with a loader based on `load_attachment`. `backend/Dockerfile` copies only `claimshield/`, so it also needs `COPY extractors ./extractors`.
+1. Wiring: the orchestrator must construct `FormAgent`, `DocumentAgent`, `VisionAgent` and `AudioAgent` with a loader based on `load_attachment`. `backend/Dockerfile` copies only `claimshield/`, so it also needs `COPY extractors ./extractors`.
 2. Persistent `FingerprintIndex` backed by the `image_fingerprints` table.
 3. `GET /api/v1/claims` for the frontend claim list.
 4. **Synthetic demo images:** the public cases attach SVG illustrations. No detector can produce `vehicle_damage` from them, so CLM-SYN-001 cannot be settled automatically by coverage. Options: (a) accept SVG labels as damage evidence through an explicit, documented rule; (b) add real photos (VehiDE) to the demo cases; (c) document the route to review. Option (a) would need agreement, because the SVGs state the location but not the severity.
