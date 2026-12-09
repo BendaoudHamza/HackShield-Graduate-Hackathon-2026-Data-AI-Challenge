@@ -176,7 +176,11 @@ export default async function ClaimPage({
           {review.ok ? (
             <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
               <div className="space-y-4">
-                <DecisionSummary review={review.data} packet={byId} />
+                <DecisionSummary
+                  review={review.data}
+                  packet={byId}
+                  signals={fraud.ok ? fraud.data.signal_details : undefined}
+                />
                 <SimulatorPanel
                   claimId={claimId}
                   evidences={packetEvidence}

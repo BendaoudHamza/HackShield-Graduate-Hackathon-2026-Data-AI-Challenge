@@ -342,3 +342,19 @@ Verification:
 Coordination (backend owner): to enable OCR in the pipeline, `claimshield/pipeline/adapter.py` would build `DocumentAgent(loader, reader=GeminiPageReader())` from `extractors.ocr`. This sends scanned pages to Gemini, so it is the owner's call; I have not changed the adapter.
 
 Not done from the original Step 20 list: damage segmentation masks and a damage map in the UI. Masks need a segmentation model (VehiDE training or a provider), and boxes are already shown.
+
+## Step 21: End-to-end run and demo script (Developer B)
+
+Goal: run the whole system on the public cases and on degraded inputs, through the API and the UI, and record what it does.
+
+1. **Scenarios** (`backend/extractors/evaluation/pipeline_scenarios.py`): nine variants of CLM-SYN-001 (real photo, blurred photo, scanned estimate, amount mismatch, corrupt PDF, prompt injection, reused photo, no estimate, mechanical failure) plus the four public cases. It reports agent outcomes, decision, route, missing documents and risk; it does not score against expected results.
+2. **Results** in `docs/evaluation/end-to-end.md`: every run completed; degraded inputs became `low_quality`, missing documents or a refused upload; the amount mismatch raised an elevated risk and fraud review; injection text changed nothing. A fresh stack gave identical results.
+3. **UI pass:** headless Chrome over 63 pages (3 top pages, 12 claims × 5 tabs and report): all 200, no console errors, token never in the HTML.
+4. **Fix:** the decision tab showed risk indicators as raw IDs. `describeSignals` (`lib/review.ts`) now shows the risk report's description, type and severity, keeping the ID if the report does not list it.
+5. **Demo script** in `docs/DEMO.md`.
+
+Verification:
+
+- 77 frontend unit tests (2 new), TypeScript, ESLint and the production build pass. The decision tab of E2E-04, CLM-SYN-003 and CLM-SYN-004 shows the described indicators.
+
+Questions for the backend owner (in `docs/evaluation/end-to-end.md`): whether a reused photo alone should be a review reason (today it is only a graph edge), and enabling OCR in the adapter.
