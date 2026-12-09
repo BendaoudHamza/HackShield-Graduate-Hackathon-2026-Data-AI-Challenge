@@ -16,6 +16,7 @@ from extractors.audio import AudioAgent
 from extractors.damage import GeminiDamageDetector
 from extractors.form import FormAgent
 from extractors.document import DocumentAgent
+from extractors.ocr import GeminiPageReader
 from extractors.vision import VisionAgent
 from ..agents import AgentMetrics, AgentRequest, AgentResult, extract_for_request
 from ..db import engine
@@ -75,7 +76,7 @@ async def extract(request, content):
                 loader, Fingerprints(db), detector=GeminiDamageDetector()
             )
         elif request.source_type == "pdf":
-            adapter = DocumentAgent(loader)
+            adapter = DocumentAgent(loader, reader=GeminiPageReader())
         else:
             adapter = AudioAgent(loader)
         result = await extract_for_request(adapter, request)

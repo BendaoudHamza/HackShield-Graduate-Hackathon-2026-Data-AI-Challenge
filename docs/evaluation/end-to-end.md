@@ -36,3 +36,9 @@ One problem was found and fixed: the decision tab listed risk indicators by raw 
 
 1. **Photo reuse alone raises no risk indicator.** The vision agent reports an exact `duplicate_image_match` and the graph shows a "matches" edge, but `fraud/history.py` raises `potential_duplicate` only when the vehicle, incident date and estimate all match. The forms here carry no vehicle identifier, so E2E-07 stays low risk. Is a reused photo across claims meant to be a review reason on its own?
 2. **OCR is not enabled in the pipeline.** E2E-03 would read the scanned estimate with `DocumentAgent(loader, reader=GeminiPageReader())` (Step 20).
+
+### Backend follow-up
+
+The pipeline now supplies the document agent with its Gemini OCR reader. PDFs with a text layer continue through the existing parser. A regression test passes a synthetic scanned estimate through the pipeline adapter with a mock reader and checks the amount, extraction method and source page. This check uses no live model calls.
+
+Cross-claim photo reuse currently creates a graph match and adds zero risk points on its own. The proposed review rule is to send an unexplained exact match across distinct incidents to human review for provenance verification. Known shared attachments and perceptual similarity alone would remain informational. This proposal requires agreement before changing routing.

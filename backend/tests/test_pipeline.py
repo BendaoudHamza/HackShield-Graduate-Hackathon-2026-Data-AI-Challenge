@@ -298,3 +298,16 @@ def test_merged_vision_adapter_keeps_numbered_detections(stack, monkeypatch):
     assert [e.evidence_id for e in result.evidences if e.attributes.field == "vehicle_damage"] == [
         "ev-image-photo-01-vehicle-damage-1", "ev-image-photo-01-vehicle-damage-2"
     ]
+
+
+def test_pipeline_reads_scanned_estimate_with_page_citation(monkeypatch):
+    from claimshield.pipeline import adapter
+    from extractors.tests.test_ocr import ESTIMATE_PAGES, FakeReader, request, scanned_pdf, transcript
+
+    reader = FakeReader(transcript(*ESTIMATE_PAGES))
+    monkeypatch.setattr(adapter, "GeminiPageReader", lambda: reader)
+    result = asyncio.run(adapter.extract(request(), scanned_pdf()))
+    amount = next(e for e in result.evidences if e.attributes.field == "repair_amount_eur")
+    assert amount.attributes.value == 1850
+    assert amount.attributes.extraction_method == "gemini_ocr"
+    assert amount.source_ref == "repair-estimate-scan.pdf#page=2"
