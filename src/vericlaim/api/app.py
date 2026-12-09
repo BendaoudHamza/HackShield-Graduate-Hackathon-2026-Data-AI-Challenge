@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import OrderedDict
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import json
@@ -17,7 +16,9 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
+from vericlaim import __version__
 from vericlaim.agents.intake_agent import normalize_claim_payload
+from vericlaim.api.run_store import RunStore, summarize
 from vericlaim.config import get_settings
 from vericlaim.evaluation.runner import (
     build_vehide_sample_cases,
@@ -33,9 +34,9 @@ DEMO_WORK_DIR.mkdir(parents=True, exist_ok=True)
 
 _ORCHESTRATOR = VeriClaimOrchestrator()
 _CATALOG_CACHE: dict[str, dict[str, Any]] = {}
-# Bounded in-memory run history (oldest runs evicted first) so a long demo can't exhaust memory
-_RUN_HISTORY: "OrderedDict[str, dict[str, Any]]" = OrderedDict()
+# Bounded run history (oldest evicted first), mirrored to disk so the review queue survives restarts
 MAX_RUN_HISTORY = 200
+_RUNS = RunStore(get_settings().runs_dir, max_runs=MAX_RUN_HISTORY)
 MAX_UPLOAD_FILES = 12
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024  # per file
 
@@ -49,15 +50,13 @@ async def _lifespan(_: FastAPI):
 app = FastAPI(
     title="VeriClaim API — Squad leekan",
     description="Multimodal Auto Insurance Claim Triage, Fraud Scoring & Blind Arbitration",
-    version="0.1.0",
+    version=__version__,
     lifespan=_lifespan,
 )
 
 
 def _remember_run(run_id: str, record: dict[str, Any]) -> None:
-    _RUN_HISTORY[run_id] = record
-    while len(_RUN_HISTORY) > MAX_RUN_HISTORY:
-        _RUN_HISTORY.popitem(last=False)
+    _RUNS.add(record)
 
 
 def _normalize(raw_claim: dict[str, Any], base_dir: Path):
@@ -177,6 +176,9 @@ def health_check() -> dict[str, Any]:
     return {
         "status": "ok",
         "squad": "leekan",
+        "version": __version__,
+        "saved_runs": len(_RUNS),
+        "runs_persisted": settings.runs_dir is not None,
         "zero_local_ml_models": True,
         "groq_configured": bool(settings.api_key),
         "models": {
@@ -349,26 +351,37 @@ async def upload_and_run_custom_claim(
 
 @app.get("/api/review-queue")
 def get_review_queue() -> dict[str, Any]:
-    items = [
-        rec
-        for rec in reversed(list(_RUN_HISTORY.values()))
-        if rec["decision"].get("needs_human_review")
-    ]
+    items = [rec for rec in _RUNS.newest_first() if rec["decision"].get("needs_human_review")]
     return {"items": items}
 
 
 @app.post("/api/review-queue/{run_id}")
 def submit_human_review(run_id: str, req: ReviewDispositionRequest) -> dict[str, Any]:
-    if run_id not in _RUN_HISTORY:
-        raise HTTPException(status_code=404, detail="Run ID not found")
     disposition = {
         "action": req.action,
-        "reviewer": req.reviewer,
-        "notes": req.notes,
+        "reviewer": req.reviewer.strip()[:120] or "Claims Adjuster",
+        "notes": req.notes.strip()[:2000],
         "decided_at": datetime.now(timezone.utc).isoformat(),
     }
-    _RUN_HISTORY[run_id]["decision"]["human_review_disposition"] = disposition
-    return _RUN_HISTORY[run_id]
+    rec = _RUNS.update_review(run_id, disposition)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="Run ID not found")
+    return rec
+
+
+@app.get("/api/runs")
+def list_runs(limit: int = Query(20, ge=1, le=MAX_RUN_HISTORY)) -> dict[str, Any]:
+    """Most recent checks first, as small summaries (open one with /api/runs/{run_id})."""
+    runs = _RUNS.newest_first()
+    return {"total": len(runs), "items": [summarize(r) for r in runs[:limit]]}
+
+
+@app.get("/api/runs/{run_id}")
+def get_run(run_id: str) -> dict[str, Any]:
+    rec = _RUNS.get(run_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="Run ID not found")
+    return rec
 
 
 @app.get("/api/evaluation")

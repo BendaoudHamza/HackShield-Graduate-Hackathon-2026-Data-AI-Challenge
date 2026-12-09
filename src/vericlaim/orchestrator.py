@@ -52,7 +52,22 @@ def _dedupe_errors(errors: list[ErrorCode]) -> list[ErrorCode]:
     return seen
 
 
-def _build_telemetry(total_ms: float, calls: list[CallTelemetry]) -> PipelineTelemetry:
+class _StageClock:
+    """Records wall-clock milliseconds per named stage, in order."""
+
+    def __init__(self) -> None:
+        self.timings: dict[str, float] = {}
+        self._last = time.perf_counter()
+
+    def lap(self, stage: str) -> None:
+        now = time.perf_counter()
+        self.timings[stage] = round((now - self._last) * 1000.0, 2)
+        self._last = now
+
+
+def _build_telemetry(
+    total_ms: float, calls: list[CallTelemetry], stage_timings_ms: dict[str, float] | None = None
+) -> PipelineTelemetry:
     p_tok = sum(c.prompt_tokens for c in calls)
     c_tok = sum(c.completion_tokens for c in calls)
     cost = round(sum(c.estimated_cost_usd for c in calls), 7)
@@ -63,6 +78,7 @@ def _build_telemetry(total_ms: float, calls: list[CallTelemetry]) -> PipelineTel
         total_prompt_tokens=p_tok,
         total_completion_tokens=c_tok,
         total_estimated_cost_usd=cost,
+        stage_timings_ms=dict(stage_timings_ms or {}),
         calls=calls,
     )
 
@@ -89,6 +105,7 @@ class VeriClaimOrchestrator:
         """Stages 1-4: Intake -> Specialist Agents -> Fraud/Consistency -> Contract RAG -> Validated EvidenceStore."""
         all_errors: list[ErrorCode] = []
         all_calls: list[CallTelemetry] = []
+        clock = _StageClock()
 
         # Stage 1: Deterministic Intake & Form Validation
         norm_claim, intake_errs, _ = normalize_claim_payload(
@@ -98,6 +115,7 @@ class VeriClaimOrchestrator:
 
         form_evs, form_errs, _ = extract_form_evidences(norm_claim)
         all_errors.extend(form_errs)
+        clock.lap("intake")
 
         # Stage 2: Multimodal Specialist Extraction (Images, Documents/PDFs, Audio).
         # The three specialists are independent (each reads only its own modality), so they run
@@ -115,11 +133,13 @@ class VeriClaimOrchestrator:
             all_calls.extend(calls)
 
         specialist_evidences = form_evs + img_evs + doc_evs + aud_evs
+        clock.lap("specialists")
 
         # Stage 3: Explainable Cross-Modal Fraud & Consistency Evaluation
         fraud_summary, consistency_summary, diagnostics = evaluate_fraud_and_consistency(
             specialist_evidences, _dedupe_errors(all_errors)
         )
+        clock.lap("fraud")
 
         # Stage 4: Hybrid Lexical + Cloud Reranked Contract RAG
         contract_evs, _, rag_calls = retrieve_applicable_clauses(
@@ -131,6 +151,7 @@ class VeriClaimOrchestrator:
             contract_path=self.contract_path,
         )
         all_calls.extend(rag_calls)
+        clock.lap("rag")
 
         store = EvidenceStore(
             claim_id=norm_claim.claim_id,
@@ -141,6 +162,8 @@ class VeriClaimOrchestrator:
         )
         # Strict JSON Schema gate before crossing the EvidenceStore boundary
         validate_evidence_store(store, self.settings.schema_path)
+        clock.lap("schema_gate")
+        diagnostics = {**diagnostics, "stage_timings_ms": clock.timings}
         return store, _dedupe_errors(all_errors), all_calls, diagnostics
 
     def arbitrate_evidence_store(
@@ -149,12 +172,15 @@ class VeriClaimOrchestrator:
         prior_errors: list[ErrorCode] | None = None,
         prior_calls: list[CallTelemetry] | None = None,
         t_start: float | None = None,
+        stage_timings_ms: dict[str, float] | None = None,
     ) -> ClaimDecision:
         """Stages 5-6: Blind Arbiter (receives ONLY EvidenceStore) -> Citation & Payout Guard -> Letter."""
         t0 = t_start if t_start is not None else time.perf_counter()
         errors = list(prior_errors or [])
         calls = list(prior_calls or [])
         allowed_clauses = set(self.clauses_index.keys()) | extract_store_clause_ids(store)
+        clock = _StageClock()
+        clock.timings.update(stage_timings_ms or {})
 
         # Stage 5: Blind Arbiter + Citation Validation with 1 Controlled Retry
         verified_cites: VerifiedCitations | None = None
@@ -192,6 +218,8 @@ class VeriClaimOrchestrator:
                     f"Arbiter output rejected due to invalid citation ({first_err}); "
                     f"escalated to human review."
                 )
+
+        clock.lap("arbiter")
 
         # Stage 6: Deterministic Safety Guards (never let LLM override mandatory safety/error routing)
         decision = raw_out.decision
@@ -249,6 +277,7 @@ class VeriClaimOrchestrator:
             explanation=explanation,
         )
 
+        clock.lap("guards_and_letter")
         total_ms = (time.perf_counter() - t0) * 1000.0
         return ClaimDecision(
             claim_id=store.claim_id,
@@ -266,16 +295,20 @@ class VeriClaimOrchestrator:
             explanation=explanation,
             draft_letter=draft_letter,
             blind_arbiter_verified=True,
-            telemetry=_build_telemetry(total_ms, calls),
+            telemetry=_build_telemetry(total_ms, calls, clock.timings),
         )
 
     def process_claim(
         self, raw_claim: dict[str, Any], base_dir: Path
     ) -> tuple[EvidenceStore, ClaimDecision]:
         t0 = time.perf_counter()
-        store, errors, calls, _ = self.build_evidence_store(raw_claim, base_dir=base_dir)
+        store, errors, calls, diagnostics = self.build_evidence_store(raw_claim, base_dir=base_dir)
         decision = self.arbitrate_evidence_store(
-            store, prior_errors=errors, prior_calls=calls, t_start=t0
+            store,
+            prior_errors=errors,
+            prior_calls=calls,
+            t_start=t0,
+            stage_timings_ms=diagnostics.get("stage_timings_ms"),
         )
         return store, decision
 

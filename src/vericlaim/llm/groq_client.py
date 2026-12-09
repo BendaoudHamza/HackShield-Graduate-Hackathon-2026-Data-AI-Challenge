@@ -344,22 +344,76 @@ class GroqClient:
         return extract_json_object(raw), tel
 
     def transcribe_audio(self, audio_path: Path) -> tuple[str, CallTelemetry]:
+        """Transcribe a voice statement with Whisper, using the same disk cache and retry policy
+        as chat calls. The cache is keyed on the audio file's SHA-256, so re-checking the same
+        claim never re-uploads the recording."""
+        t_start = time.perf_counter()
+        model = self.settings.audio_model
+        try:
+            audio_bytes = audio_path.read_bytes()
+        except OSError as exc:
+            raise GroqCloudError(f"Audio file unreadable: {audio_path.name}: {exc}") from exc
+
+        cache_file = self._cache_path(
+            {"v": "1", "kind": "audio", "model": model, "sha256": hashlib.sha256(audio_bytes).hexdigest()}
+        )
+        if self.settings.use_cache and cache_file.exists():
+            try:
+                cached = json.loads(cache_file.read_text(encoding="utf-8"))
+                ms = round((time.perf_counter() - t_start) * 1000.0, 2)
+                return str(cached["text"]), CallTelemetry(
+                    stage="audio_transcription",
+                    model=model,
+                    latency_ms=ms,
+                    api_latency_ms=float(cached.get("api_latency_ms", ms)),
+                    cached=True,
+                )
+            except (json.JSONDecodeError, KeyError, OSError):
+                pass  # corrupt cache entry: transcribe again
+
         if not self.is_configured:
             raise GroqCloudError("GROQ_API_KEY is not configured for audio transcription")
-        t0 = time.perf_counter()
-        try:
-            with open(audio_path, "rb") as fp:
-                files = {"file": (audio_path.name, fp, "application/octet-stream")}
-                data = {"model": self.settings.audio_model, "response_format": "json"}
-                resp = self._client().post("/audio/transcriptions", data=data, files=files)
-            resp.raise_for_status()
-            text = str(resp.json().get("text", "")).strip()
-        except (httpx.HTTPError, ValueError, OSError) as exc:
-            raise GroqCloudError(f"Audio transcription failed for {audio_path.name}: {exc}") from exc
-        ms = round((time.perf_counter() - t0) * 1000.0, 2)
-        return text, CallTelemetry(
-            stage="audio_transcription",
-            model=self.settings.audio_model,
-            latency_ms=ms,
-            api_latency_ms=ms,
+
+        http = self._client()
+        last_err = "no attempt made"
+        for attempt in range(_MAX_ATTEMPTS):
+            t_req = time.perf_counter()
+            try:
+                resp = http.post(
+                    "/audio/transcriptions",
+                    data={"model": model, "response_format": "json"},
+                    files={"file": (audio_path.name, audio_bytes, "application/octet-stream")},
+                )
+            except httpx.HTTPError as exc:
+                last_err = f"{type(exc).__name__}: {exc}"
+                time.sleep(0.75 * (attempt + 1))
+                continue
+            if resp.status_code in _RETRYABLE_STATUS:
+                last_err = f"HTTP {resp.status_code}"
+                try:
+                    retry_after = float(resp.headers.get("retry-after", ""))
+                except ValueError:
+                    retry_after = 1.5 * (attempt + 1)
+                time.sleep(min(retry_after, 12.0))
+                continue
+            if resp.status_code >= 400:
+                raise GroqCloudError(
+                    f"Audio transcription rejected for {audio_path.name}: HTTP {resp.status_code} {resp.text[:200]}"
+                )
+            try:
+                text = str(resp.json().get("text", "")).strip()
+            except ValueError as exc:
+                last_err = f"malformed response: {exc}"
+                continue
+            api_ms = round((time.perf_counter() - t_req) * 1000.0, 2)
+            if self.settings.use_cache:
+                self._write_cache_atomic(cache_file, {"text": text, "api_latency_ms": api_ms})
+            return text, CallTelemetry(
+                stage="audio_transcription",
+                model=model,
+                latency_ms=round((time.perf_counter() - t_start) * 1000.0, 2),
+                api_latency_ms=api_ms,
+            )
+        raise GroqCloudError(
+            f"Audio transcription failed after {_MAX_ATTEMPTS} attempts for {audio_path.name}: {last_err}"
         )

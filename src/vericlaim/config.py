@@ -33,6 +33,12 @@ class Settings:
     default_policies_path: Path = PROJECT_ROOT / "data" / "synthetic-dataset" / "policies.json"
     cache_dir: Path = PROJECT_ROOT / ".vericlaim_cache"
     results_dir: Path = PROJECT_ROOT / "results"
+    # Saved run history (review queue + recent checks). Set VERICLAIM_RUNS_DIR=off to keep it in memory only.
+    runs_dir: Path | None = field(
+        default_factory=lambda: None
+        if os.getenv("VERICLAIM_RUNS_DIR", "").strip().lower() in {"off", "none", "memory"}
+        else Path(os.getenv("VERICLAIM_RUNS_DIR") or PROJECT_ROOT / ".vericlaim_runs")
+    )
 
     groq_base_url: str = "https://api.groq.com/openai/v1"
     api_key: str = field(
