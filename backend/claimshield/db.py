@@ -1,3 +1,5 @@
+from decimal import Decimal
+from sqlalchemy import Numeric
 import os
 from datetime import datetime
 from functools import lru_cache
@@ -151,3 +153,21 @@ class InvestigationEvent(Base):
     kind: Mapped[str]
     detail: Mapped[dict] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now()"))
+
+
+class ModelInvocation(Base):
+    __tablename__ = "model_invocations"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=text("now()"))
+    claim_id: Mapped[str | None] = mapped_column(index=True)
+    job_id: Mapped[str | None]
+    trace_id: Mapped[str]
+    agent: Mapped[str]
+    operation: Mapped[str]
+    model: Mapped[str]
+    attempt: Mapped[int]
+    status: Mapped[str]
+    duration_ms: Mapped[float | None]
+    input_tokens: Mapped[int | None]
+    output_tokens: Mapped[int | None]
+    cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(20,10))
