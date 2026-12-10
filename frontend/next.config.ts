@@ -6,6 +6,8 @@ const API_URL = process.env.VERICLAIM_API_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // keep the dev badge away from the sidebar footer (AXA credit)
+  devIndicators: { position: "bottom-right" },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
