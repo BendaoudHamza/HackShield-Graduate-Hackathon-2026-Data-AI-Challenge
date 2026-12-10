@@ -32,8 +32,8 @@ def test_validator_rejects_a_decision_hiding_the_annotation_source(kit_results):
 class _FakeDetector:
     def detect(self, _path):
         return {"detections": [{"class": "dent", "confidence": 0.8, "box_xyxy": [0, 0, 50, 50],
-                                "area_fraction": 0.05}], "severity": "moderate", "confidence": 0.8,
-                "model": "fake.pt"}
+                                "area_fraction": 0.05, "threshold": 0.4}], "support": "strong",
+                "model": "fake.pt", "model_sha256": "0" * 64, "imgsz": 640}
 
 
 def _photo(tmp_path):
@@ -51,8 +51,9 @@ def _photo(tmp_path):
 
 def test_raster_detector_evidence_is_labelled_vision(tmp_path):
     out = run_image(_photo(tmp_path), 1, _FakeDetector())
-    (e,) = out.evidences
-    assert (e.attributes["source"], e.attributes["vision"], e.method) == ("vision", True, "vision_model")
+    assert len(out.evidences) == 2  # the photo, then one evidence per detection
+    for e in out.evidences:
+        assert (e.attributes["source"], e.attributes["vision"], e.method) == ("vision", True, "vision_model")
 
 
 def test_raster_without_detector_is_not_vision(tmp_path):

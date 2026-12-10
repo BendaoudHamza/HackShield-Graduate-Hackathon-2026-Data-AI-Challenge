@@ -115,4 +115,13 @@ ANNOTATION_NOTE_FR = ("Remarque : les constats sur les images proviennent des an
 
 
 def damage_images(store: EvidenceStore) -> list[Evidence]:
-    return [e for e in store.by_source("image") if e.attributes.get("damage_visible") is True]
+    """Photos that count as the photo modality of D-14. Vision photos with scratch-only detections
+    (``support == "weak"``) show damage but do not count."""
+    return [e for e in store.by_source("image") if e.attributes.get("damage_visible") is True
+            and e.attributes.get("support") != "weak"]
+
+
+def weak_damage_images(store: EvidenceStore) -> list[Evidence]:
+    """Vision photos whose only detections above threshold are weak classes (scratch)."""
+    return [e for e in store.by_source("image") if e.attributes.get("damage_visible") is True
+            and e.attributes.get("support") == "weak"]

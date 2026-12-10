@@ -111,7 +111,7 @@ def _fallback_decision(store: EvidenceStore, rejected: Decision, report: Validat
 def run_claim(loaded: LoadedClaim | ClaimLoadError, policies: dict[str, Policy], index: ContractIndex,
               config: RunConfig | None = None, detector=None,
               history_hashes: dict[str, str] | None = None,
-              photo_history: list[dict] | None = None) -> ClaimResult:
+              photo_history: list[dict] | None = None, detector_reason: str | None = None) -> ClaimResult:
     config = config or RunConfig()
     t_start = time.perf_counter()
     stages: list[StageResult] = []
@@ -154,7 +154,7 @@ def run_claim(loaded: LoadedClaim | ClaimLoadError, policies: dict[str, Policy],
                 jobs.append(("document_agent", run_document, (att, doc_n)))
             elif kind == "image":
                 img_n += 1
-                jobs.append(("image_agent", run_image, (att, img_n, detector)))
+                jobs.append(("image_agent", run_image, (att, img_n, detector, detector_reason)))
             else:
                 why = loaded.notes.get(att.attachment_id) or "unsupported file type"
                 stages.append(StageResult(stage="intake", status="degraded", error_state="invalid_input",
@@ -266,16 +266,16 @@ def run_batch(claims_path: str | Path, policies_path: str | Path | None, out_dir
     config = config or RunConfig()
     index = ContractIndex(contract_path) if contract_path else ContractIndex()
     policies = load_policies(policies_path)
-    detector = None
+    detector, detector_reason = None, "vision disabled by configuration"
     if config.use_detector:
-        from vericlaim.specialists.vision_yolo import load_detector
+        from vericlaim.specialists.vision_yolo import load_detector_checked
 
-        detector = load_detector()
+        detector, detector_reason = load_detector_checked()
     history: dict[str, str] = {}
     photo_history: list[dict] = []  # claim history for cross-claim signals (D-08, D-20)
     results = []
     for loaded in load_claims(claims_path):
-        res = run_claim(loaded, policies, index, config, detector, history, photo_history)
+        res = run_claim(loaded, policies, index, config, detector, history, photo_history, detector_reason)
         results.append(res)
         if isinstance(loaded, LoadedClaim):
             sha_of = {a.attachment_id: a.sha256 for a in loaded.claim.attachments}
@@ -293,7 +293,8 @@ def run_batch(claims_path: str | Path, policies_path: str | Path | None, out_dir
         (out / "run.json").write_text(json.dumps({
             "pipeline_version": PIPELINE_VERSION, "git_commit": _git_commit(), "started_at": now_iso(),
             "n_claims": len(results), "llm": config.llm, "detector": getattr(detector, "weights", None) and
-            str(Path(detector.weights).name), "duplicate_signal": config.duplicate_signal,
+            str(Path(detector.weights).name), "detector_sha256": getattr(detector, "sha256", None),
+            "detector_status": detector_reason, "duplicate_signal": config.duplicate_signal,
             "claims": _portable(claims_path), "policies": _portable(policies_path)}, indent=2), encoding="utf-8",
             newline="\n")
     return results

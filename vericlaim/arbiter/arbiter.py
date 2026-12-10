@@ -18,6 +18,7 @@ from vericlaim.policy_logic import (
     damage_images,
     date_conflicts,
     quote_amounts,
+    weak_damage_images,
 )
 
 PIPELINE_VERSION = "0.1.0"
@@ -147,7 +148,10 @@ def arbitrate(store: EvidenceStore) -> Decision:
     missing = []
     if not amounts:
         missing.append("a readable repair quote related to the declared loss")
-    if not images:
+    if not images and (weak := weak_damage_images(store)):
+        missing.append("a photo with strong damage evidence (the detector found only scratches on "
+                       f"{', '.join(e.source_ref.split('#')[0] for e in weak)}, which is weak evidence)")
+    elif not images:
         missing.append("a photo showing the declared damage")
     if desc is None or not desc.attributes.get("has_description"):
         missing.append("an incident description")

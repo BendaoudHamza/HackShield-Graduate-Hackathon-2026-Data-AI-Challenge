@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date
 
 from vericlaim.models import ConsistencyIssue, ConsistencyReport, Evidence, EvidenceStore, StageResult
-from vericlaim.policy_logic import damage_images, document_prefixes, relevant_quotes
+from vericlaim.policy_logic import damage_images, document_prefixes, relevant_quotes, weak_damage_images
 from vericlaim.specialists.base import AGENT_VERSION
 from vericlaim.textnorm import BODYWORK_ZONES, SEVERITY_RANK, zones_conflict
 
@@ -139,7 +139,9 @@ def run_auditor(store: EvidenceStore) -> tuple[list[Evidence], ConsistencyReport
         add("missing", "minor", "No readable repair quote related to the declared loss was provided.",
             ["ev-form-attachments"])
     if not images:
-        add("missing", "minor", "No photo showing the declared damage was provided.",
+        add("missing", "minor", "No photo with strong damage evidence was provided (the detector found only "
+            "scratches, which is weak evidence)." if weak_damage_images(view) else
+            "No photo showing the declared damage was provided.",
             [e.evidence_id for e in view.by_source("image")] or ["ev-form-attachments"])
 
     for e in view.evidences:

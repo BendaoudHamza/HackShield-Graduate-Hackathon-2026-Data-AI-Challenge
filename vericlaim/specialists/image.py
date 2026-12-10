@@ -3,8 +3,12 @@
 - SVG (the kit's synthetic illustrations): the <title>/<desc>/<text> annotations are read and recorded with
   ``method = "svg_annotation"``. This is NOT computer vision and is labelled as such (docs/DECISIONS.md D-05);
   confidence is capped at ``SVG_CONFIDENCE_CAP``.
-- Raster photos: quality gate (size, blank, blur), then the fine-tuned damage detector if its weights are
-  available. Without weights the photo is recorded as received but unanalysed - it never counts as support.
+- Raster photos: EXIF/pHash metadata, quality gate (size, blank, blur), then the fine-tuned damage detector
+  (``vision_yolo``) if it loaded. Without it the photo is recorded as received but not analysed, with the reason
+  (weights missing, hash mismatch, ultralytics not installed, vision disabled) - it never counts as support.
+  With it: one photo evidence with ``support`` = strong | weak | none and one evidence per kept detection.
+  Only ``strong`` support satisfies the photo modality of D-14; scratch-only (``weak``) and ``none`` do not, and
+  ``none`` is missing support, not a contradiction (D-10).
 
 Every image evidence carries ``source`` ("annotation" | "vision" | "none") and ``vision`` (bool) so that the
 explanation, the letter and the UI can say where an image finding comes from (D-17).
@@ -85,7 +89,8 @@ def _raster_quality(path: Path) -> tuple[bool, str, dict]:
     return True, "quality ok", stats
 
 
-def run_image(att: Attachment, img_index: int, detector=None) -> SpecialistOutput:
+def run_image(att: Attachment, img_index: int, detector=None,
+              unavailable_reason: str | None = None) -> SpecialistOutput:
     ref = Path(att.path).name
     eid = f"ev-image-{slug(Path(att.path).stem)}"
     eid = eid if img_index == 1 else f"{eid}-{img_index}"
@@ -136,12 +141,13 @@ def run_image(att: Attachment, img_index: int, detector=None) -> SpecialistOutpu
                 "damage_visible": None}, 0.95, "rule", "quality")],
         )
     if detector is None:
+        why = unavailable_reason or "no vision model loaded"
         return SpecialistOutput(
             StageResult(stage="image_agent", status="skipped", attachment_id=att.attachment_id,
-                        message=f"{ref}: vision model unavailable; photo not analysed"),
-            [ev(f"The photo {ref} was received (quality ok) but not analysed: no vision model available.",
-                {"readable": True, "quality_ok": True, "quality": stats, "damage_visible": None}, 1.0, "rule",
-                "quality")],
+                        message=f"{ref}: photo not analysed ({why})"),
+            [ev(f"The photo {ref} was received (quality ok) but not analysed: {why}.",
+                {"readable": True, "quality_ok": True, "quality": stats, "damage_visible": None,
+                 "not_analysed_reason": why}, 1.0, "rule", "quality")],
         )
     try:
         result = detector.detect(path)
@@ -152,16 +158,43 @@ def run_image(att: Attachment, img_index: int, detector=None) -> SpecialistOutpu
             [ev(f"The photo {ref} could not be analysed by the damage detector.",
                 {"readable": True, "quality_ok": True, "damage_visible": None}, 1.0, "rule", "detector")],
         )
-    if result["detections"]:
-        classes = sorted({d["class"] for d in result["detections"]})
-        claim = (f"The damage detector finds {len(result['detections'])} damage region(s) on {ref} "
-                 f"({', '.join(classes)}), estimated severity {result['severity']}.")
+    return _vision_output(att, ref, eid, ev, result)
+
+
+def _vision_output(att: Attachment, ref: str, eid: str, ev, result: dict) -> SpecialistOutput:
+    """One photo-level evidence (support level, D-10/D-14) plus one evidence per kept detection.
+
+    Detection evidence carries no ``damage_visible``, ``phash`` or ``capture_date``: support, photo reuse and date
+    checks stay one per photo. No zone and no severity are taken from the detector.
+    """
+    dets, support = result["detections"], result["support"]
+    model = {"model": result["model"], "model_sha256": result["model_sha256"]}
+    det_evs = [Evidence(
+        evidence_id=f"{eid}-det-{k}", source_type="image", source_ref=f"{ref}#detection-{k}",
+        claim=(f"Detection {k} on {ref}: {d['class']} (confidence {d['confidence']:.3f}, class threshold "
+               f"{d['threshold']:.2f})."),
+        confidence=d["confidence"], produced_by=AGENT, method="vision_model",
+        attributes={"attachment_id": att.attachment_id, "source": "vision", "vision": True, "photo_evidence": eid,
+                    "class": d["class"], "box_xyxy": d["box_xyxy"], "area_fraction": d["area_fraction"],
+                    "threshold": d["threshold"], **model})
+        for k, d in enumerate(dets, 1)]
+    classes = ", ".join(sorted({d["class"] for d in dets}))
+    if support == "strong":
+        claim = f"The damage detector finds {len(dets)} damage region(s) above threshold on {ref} ({classes})."
+        conf = max(d["confidence"] for d in dets)
+    elif support == "weak":
+        claim = (f"The damage detector finds only {classes} on {ref} ({len(dets)} region(s) above threshold). "
+                 "This is weak evidence: it does not count as photo support for an automatic decision.")
+        conf = max(d["confidence"] for d in dets)
     else:
-        claim = f"The damage detector finds no damage on {ref}."
+        claim = (f"The damage detector finds no damage above threshold on {ref}. This is missing photo support, "
+                 "not a contradiction.")
+        conf = 0.6  # absence of detections is weak evidence
+    photo = ev(claim, {"readable": True, "quality_ok": True, "damage_visible": bool(dets), "support": support,
+                       "zones": [], "detection_evidence": [e.evidence_id for e in det_evs], **model},
+               conf, "vision_model", "detections")
     return SpecialistOutput(
         StageResult(stage="image_agent", status="ok", attachment_id=att.attachment_id,
-                    message=f"{ref}: analysed by {result['model']}"),
-        [ev(claim, {"readable": True, "quality_ok": True, "damage_visible": bool(result["detections"]),
-                    "severity": result["severity"], "zones": [], "detections": result["detections"],
-                    "model": result["model"]}, result["confidence"], "vision_model", "detections")],
+                    message=f"{ref}: analysed by {result['model']} ({support} support, {len(dets)} detection(s))"),
+        [photo, *det_evs],
     )
