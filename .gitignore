@@ -15,6 +15,10 @@ participants-email-list*.txt
 data/vehide/*
 !data/vehide/README.md
 
+# Real car-damage test photos stay local (see data/car-damage-photos/README.md)
+data/car-damage-photos/*
+!data/car-damage-photos/README.md
+
 # Model weights stay local
 *.pt
 *.safetensors
