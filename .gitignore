@@ -18,3 +18,7 @@ data/vehide/*
 
 # local caches (VLM answers keyed by image hash)
 .cache/
+
+# OCR benchmark corpus (regenerated: python -m backend.multimodal.ocr.benchmark generate)
+data/ocr-bench/
+data/ocr-bench-heldout/

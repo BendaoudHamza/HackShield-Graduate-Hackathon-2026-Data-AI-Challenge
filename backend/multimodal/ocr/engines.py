@@ -41,8 +41,20 @@ class OCRUnavailable(RuntimeError):
 def _rapidocr():
     try:
         from rapidocr_onnxruntime import RapidOCR  # Apache-2.0, PP-OCR models in ONNX
+        from rapidocr_onnxruntime.utils import infer_engine
     except ImportError as exc:
         raise OCRUnavailable("rapidocr-onnxruntime non installe.") from exc
+    # rapidocr 1.4 disables onnxruntime's CPU memory arena; with variable input
+    # shapes (every page/line differs) this made inference ~13x slower here
+    # (measured: 15.1 s vs 1.1 s for 4 detection passes). Re-enable it.
+    original = infer_engine.OrtInferSession._init_sess_opts
+    if not getattr(original, "_mm_patched", False):
+        def _with_arena(config):
+            opts = original(config)
+            opts.enable_cpu_mem_arena = True
+            return opts
+        _with_arena._mm_patched = True  # type: ignore[attr-defined]
+        infer_engine.OrtInferSession._init_sess_opts = staticmethod(_with_arena)
     return RapidOCR()
 
 

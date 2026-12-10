@@ -73,14 +73,17 @@ def parse_amount(text: str) -> tuple[float, str | None] | None:
     return value, currency
 
 
-# label regexes are applied on accent-folded lowercase lines
-_LABELS: dict[str, re.Pattern[str]] = {
-    "document_reference": re.compile(r"^\s*(reference|ref\.?|n[o°] ?(de )?devis|numero de devis|quote (no|number)|estimate (no|number))\s*[:#]\s*(?P<v>.+)$"),
-    "estimate_date": re.compile(r"^\s*(date du devis|date d'emission|date|quote date|estimate date)\s*:\s*(?P<v>.+)$"),
-    "total_amount": re.compile(r"^\s*(montant total|total general|total|grand total|amount due)(?P<basis>\s*(ttc|ht))?\s*:\s*(?P<v>.+)$"),
-    "vehicle": re.compile(r"^\s*(vehicule|vehicle|modele|model)\s*:\s*(?P<v>.+)$"),
-    "zones": re.compile(r"^\s*(zones?( endommagees?)?|pieces?( endommagees?)?|damaged (parts|areas?)|zone)\s*:\s*(?P<v>.+)$"),
+# label regexes are applied on accent-folded lowercase lines.
+# Spaces inside labels are optional: OCR models trained mostly on CJK text
+# (PP-OCR "ch") often drop inter-word spaces ("Montanttotal TTC").
+_LABEL_SOURCES: dict[str, str] = {
+    "document_reference": r"^\s*(reference|ref\.?|n[o°]? ?(de )?devis|numero de devis|quote (no|number)|estimate (no|number))\s*[:#]\s*(?P<v>.+)$",
+    "estimate_date": r"^\s*(date du devis|date d'emission|date|quote date|estimate date)\s*:\s*(?P<v>.+)$",
+    "total_amount": r"^\s*(montant total|total general|total|grand total|amount due)(?P<basis>\s*(ttc|ht))?\s*:\s*(?P<v>.+)$",
+    "vehicle": r"^\s*(vehicule|vehicle|modele|model)\s*:\s*(?P<v>.+)$",
+    "zones": r"^\s*(zones?( endommagees?)?|pieces?( endommagees?)?|damaged (parts|areas?)|zone)\s*:\s*(?P<v>.+)$",
 }
+_LABELS: dict[str, re.Pattern[str]] = {k: re.compile(v.replace(" ", r"\s*")) for k, v in _LABEL_SOURCES.items()}
 
 INJECTION_PATTERNS = [
     r"ignore (all |the )?(previous|prior|above) instructions",
@@ -108,19 +111,43 @@ def normalize_zones(raw: str) -> list[str]:
     return [re.sub(r"\s+", " ", p).strip(" .") for p in parts if p.strip(" .")]
 
 
-def extract_fields(text: str) -> ExtractedFields:
+_OCR_DIGIT_O = re.compile(r"(?<=[\d/.,:\-])[oO](?=[\d/.,])|(?<=\d)[oO]")
+_OCR_LABEL_ONE = re.compile(r"(?<=[a-z])1(?![\d])")
+
+
+def ocr_fix_values(text: str) -> str:
+    """Letter 'o' read inside a number -> digit 0 ('8o1,43', '28/o2/2026')."""
+    return _OCR_DIGIT_O.sub("0", text)
+
+
+def ocr_fix_label(folded: str) -> str:
+    """Digit '1' read inside a word -> letter 'l' ('tota1 ttc'), labels only."""
+    return _OCR_LABEL_ONE.sub("l", folded)
+
+
+def extract_fields(text: str, ocr: bool = False) -> ExtractedFields:
+    """`ocr=True` enables corrections for classic OCR confusions (o/0, 1/l).
+
+    They apply only to text produced by an OCR engine, never to native text,
+    and the raw line is kept unchanged in the provenance.
+    """
     out = ExtractedFields()
     folded_all = _fold(text)
-    if re.search(r"\bdevis\b|\bquote\b|\bestimate\b|\brepair\b|\breparation\b", folded_all):
+    if re.search(r"\bdevis(?!e)|\bquote\b|\bestimate\b|\brepair\b|\breparation", folded_all):
         out.document_kind = "repair_estimate"
-    elif re.search(r"\bfacture\b|\binvoice\b", folded_all):
+    elif re.search(r"\bfacture|\binvoice\b", folded_all):
         out.document_kind = "invoice"
-    elif re.search(r"\bconstat\b|\bdeclaration\b", folded_all):
+    elif re.search(r"\bconstat|\bdeclaration\b", folded_all):
         out.document_kind = "claim_declaration"
     out.injection_hits = detect_injection(text)
 
     for line_no, raw_line in enumerate(text.splitlines(), start=1):
+        raw_line = unicodedata.normalize("NFKC", raw_line)  # full-width ':' etc. from OCR
         line = _fold(raw_line)
+        value_line = raw_line
+        if ocr:
+            line = ocr_fix_label(line)
+            value_line = ocr_fix_values(raw_line)
         for name, pattern in _LABELS.items():
             if name in out.fields and name != "total_amount":
                 continue
@@ -128,7 +155,7 @@ def extract_fields(text: str) -> ExtractedFields:
             if not m:
                 continue
             # value is taken from the ORIGINAL line to keep accents/case
-            raw_value = raw_line.split(":", 1)[1].strip() if ":" in raw_line else raw_line.strip()
+            raw_value = value_line.split(":", 1)[1].strip() if ":" in value_line else value_line.strip()
             if name == "estimate_date":
                 d = parse_date(raw_value)
                 if d:

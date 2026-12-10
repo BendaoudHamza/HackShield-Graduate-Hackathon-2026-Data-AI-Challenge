@@ -60,6 +60,44 @@ Les photos et les illustrations sans zone marquée gardent l'analyse libre voté
 
 Le cohérence-agent doit lire « portière, côté non déterminable » comme **compatible** avec une déclaration « portière avant gauche », et non comme une contradiction.
 
+## Benchmark OCR (routeur document)
+
+Commandes :
+
+```
+python -m backend.multimodal.ocr.benchmark generate            # corpus de réglage (graine 20261209)
+python -m backend.multimodal.ocr.benchmark generate --heldout  # corpus de contrôle (graine 20261210)
+python -m backend.multimodal.ocr.benchmark run [--heldout]
+```
+
+**Corpus.** Les données du hackathon ne contiennent qu'un seul devis, au format texte. Les devis réels contiendraient des données personnelles. Chaque corpus est donc généré, avec une graine fixe, à partir de valeurs **fictives** :
+
+- 20 devis, chacun en 7 dégradations : propre, basse résolution, flou, bruit, inclinaison, JPEG, photo ;
+- soit 140 pages ;
+- moitié en PDF scanné, moitié en image.
+
+Les fichiers attendus (`expected-*.json`) ne sont jamais lus. Les corpus ne sont pas versionnés : ils sont régénérés par commande.
+
+**Moteur.** RapidOCR (PP-OCRv4 en ONNX, sur CPU, licence Apache-2.0). Deux correctifs ont été mesurés :
+
+1. **Vitesse.** rapidocr 1.4 désactive l'arena mémoire d'onnxruntime, ce qui rendait chaque page 13 fois plus lente ici. Après réactivation : 13 s → 1,5 s par page.
+2. **Confusions de lecture.** Le modèle « ch » colle les mots et confond `o`/`0` et `1`/`l`. La lecture des champs tolère donc les espaces absents. Les corrections `o`/`0` et `1`/`l` ne s'appliquent qu'au texte issu de l'OCR, et la ligne brute est conservée dans la provenance.
+
+**Résultats** (OCR seul, aucun appel LLM, coût nul, CPU i7-13620H) :
+
+| Corpus | Pages | 4 champs justes | CER sans espaces | CER | WER | Latence moy. / p95 |
+|---|---|---|---|---|---|---|
+| Réglage (a servi à concevoir les corrections) | 140 | 96,4 % | 5,4 % | 15,0 % | 83,8 % | 1,8 s / 2,2 s |
+| **Contrôle** (généré après, jamais utilisé pour régler) | 140 | **100 %** | 5,7 % | 15,2 % | 82,8 % | 2,1 s / 2,7 s |
+
+Lecture honnête de ces chiffres :
+
+- Le WER est élevé parce que le modèle supprime les espaces et les accents. Les **champs métier**, eux, sont extraits correctement.
+- Sur le corpus de réglage, les échecs restants concernent tous la dégradation « bruit ».
+- Un corpus synthétique reste plus simple que de vrais devis (mises en page, tampons, écriture manuscrite). La prochaine étape est un modèle de reconnaissance latin (accents et espaces conservés), à comparer sur ces mêmes corpus.
+
+Les résultats complets, page par page, sont dans `results/multimodal/ocr_benchmark*.json`.
+
 ## Sécurité
 
 - **SVG** : `defusedxml` (pas de DTD ni d'entités). Suppression de `script`, `foreignObject`, `style`, des `href` externes, des `on*` et de `url(...)` externes. **Le texte (`text`, `title`, `desc`) est retiré** pour que l'analyse ne lise pas la réponse dans les métadonnées.

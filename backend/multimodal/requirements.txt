@@ -10,7 +10,7 @@ pillow>=13.0
 pypdfium2>=5.15      # native PDF text + rendering (Apache-2.0 / BSD-3)
 pypdf>=7.3
 openai>=3.66         # Responses API + Structured Outputs (optional at runtime)
-# P1 (OCR router): rapidocr-onnxruntime>=1.4  (Apache-2.0)
+rapidocr-onnxruntime>=1.4  # OCR router, PP-OCRv4 ONNX on CPU (Apache-2.0); pulls opencv-python too
 # dev / tests
 pytest>=9.2
 reportlab>=5.1       # generates test PDFs

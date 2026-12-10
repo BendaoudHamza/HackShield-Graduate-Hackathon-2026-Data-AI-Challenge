@@ -244,7 +244,7 @@ def analyze_document(f: ClaimFile, usage: Usage) -> tuple[ExtractedFields | None
             conf = float(np.mean([r.mean_confidence for r in results])) if results else 0.0
             artifact.update(text=text[:20000], ocr_mean_confidence=round(conf, 4),
                             ocr_lines=[[l.text, round(l.confidence, 3), [round(c, 1) for c in l.bbox]] for r in results for l in r.lines][:500])
-            fields, engine = extract_fields(text), "rapidocr"
+            fields, engine = extract_fields(text, ocr=True), "rapidocr"
             for fv in fields.fields.values():
                 fv.method, fv.confidence = "ocr+regex", min(fv.confidence, conf)
             if conf < MIN_OCR_CONFIDENCE:
