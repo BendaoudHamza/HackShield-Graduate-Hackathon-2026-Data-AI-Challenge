@@ -6,7 +6,7 @@ import { useFetch, useFocusHeading } from '../hooks';
 import { CLIENT_TEXTS, eurLang, type ClientTexts, type Lang } from '../i18n';
 import { navigate } from '../router';
 import type { ClientView } from '../types';
-import { DemoClaimLinks } from './ClientHome';
+import { DemoClaimsPanel } from './ClientHome';
 
 const STATUS_TAG: Record<ClientView['status'], 'green' | 'blue' | 'gray' | 'warm-gray'> = {
   covered: 'green',
@@ -119,7 +119,7 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
           </Button>
         </div>
         <div style={{ marginTop: '1.5rem', maxWidth: '28rem' }}>
-          <DemoClaimLinks lang={lang} />
+          <DemoClaimsPanel lang={lang} title={t.loadDemo} help={t.loadDemoHelp} />
         </div>
       </>
     );
@@ -181,15 +181,11 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
         )}
       </Column>
       <Column sm={4} md={8} lg={5}>
-        <aside className="vc-card" aria-labelledby="other-demo">
-          <h2 className="vc-subtitle" id="other-demo">
-            {t.otherDemo}
-          </h2>
-          <DemoClaimLinks lang={lang} current={claimRef} />
+        <DemoClaimsPanel lang={lang} title={t.otherDemo} current={claimRef}>
           <Button kind="ghost" size="md" renderIcon={Add} onClick={() => navigate('client')} style={{ marginTop: '0.5rem' }}>
             {t.newClaim}
           </Button>
-        </aside>
+        </DemoClaimsPanel>
       </Column>
     </Grid>
   );

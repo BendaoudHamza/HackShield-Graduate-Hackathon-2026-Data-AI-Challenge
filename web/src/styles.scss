@@ -849,3 +849,24 @@ html {
     padding: 0 $spacing-03;
   }
 }
+
+// Demo claims panel: a collapsed accordion with the demo-data tag in its title.
+.vc-demo-panel {
+  background: var(--cds-layer-01);
+  margin-bottom: $spacing-03;
+}
+
+.vc-accordion-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-03;
+}
+
+.vc-demo-panel .cds--accordion__content {
+  padding-inline-end: $spacing-05;
+}
+
+.vc-demo-panel .cds--accordion__title {
+  padding-inline-end: $spacing-03;
+}

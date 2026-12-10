@@ -1,4 +1,6 @@
 import {
+  Accordion,
+  AccordionItem,
   Button,
   Column,
   DatePicker,
@@ -113,6 +115,47 @@ export function DemoClaimLinks({ lang, current }: { lang: Lang; current?: string
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Demo claims in a collapsed accordion (closed on every page load), with the demo-data tag in its
+ * title. Same list as the cards it replaces; "children" adds extra actions under the list.
+ */
+export function DemoClaimsPanel({
+  lang,
+  title,
+  help,
+  current,
+  children,
+}: {
+  lang: Lang;
+  title: string;
+  help?: string;
+  current?: string | null;
+  children?: React.ReactNode;
+}) {
+  const t = CLIENT_TEXTS[lang];
+  return (
+    <Accordion align="start" className="vc-demo-panel" key={current ?? 'none'}>
+      <AccordionItem
+        open={false}
+        title={
+          <span className="vc-accordion-title">
+            <span>{title}</span>
+            <DemoDataTag text={t.demoData} />
+          </span>
+        }
+      >
+        {help && (
+          <p className="vc-helper" style={{ marginBottom: '1rem' }}>
+            {help}
+          </p>
+        )}
+        <DemoClaimLinks lang={lang} current={current} />
+        {children}
+      </AccordionItem>
+    </Accordion>
   );
 }
 
@@ -483,18 +526,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
       </Column>
 
       <Column sm={4} md={8} lg={5}>
-        <aside className="vc-card" aria-labelledby="demo-title">
-          <div className="vc-spread" style={{ marginBottom: '0.5rem' }}>
-            <h2 className="vc-subtitle" id="demo-title" style={{ margin: 0 }}>
-              {t.loadDemo}
-            </h2>
-            <DemoDataTag text={t.demoData} />
-          </div>
-          <p className="vc-helper" style={{ marginBottom: '1rem' }}>
-            {t.loadDemoHelp}
-          </p>
-          <DemoClaimLinks lang={lang} />
-        </aside>
+        <DemoClaimsPanel lang={lang} title={t.loadDemo} help={t.loadDemoHelp} />
         <ProcessedLocally text={t.processedLocally} />
       </Column>
     </Grid>
