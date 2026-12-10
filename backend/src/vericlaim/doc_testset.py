@@ -538,8 +538,13 @@ def build_cases(seed: int = 7, repo_root: Path | None = None) -> list[TestCase]:
 def write_cases(cases: list[TestCase], folder: Path) -> None:
     """Save the test documents and their answers in a folder, to open and look at them."""
     folder.mkdir(parents=True, exist_ok=True)
+    repo_root = folder.parents[2]
+    files = {}
     for case in cases:
-        (folder / f"{case.name}__{case.file_name}").write_bytes(case.content)
-    truths = {c.name: {"file": f"{c.name}__{c.file_name}", "note": c.note, "tags": c.tags, "truth": c.truth}
-              for c in cases}
+        if case.note.startswith("data/") and (repo_root / case.note).is_file():
+            files[case.name] = f"../../../{case.note}"  # a repo file (e.g. a hackathon PDF): not copied again
+            continue
+        files[case.name] = f"{case.name}__{case.file_name}"
+        (folder / files[case.name]).write_bytes(case.content)
+    truths = {c.name: {"file": files[c.name], "note": c.note, "tags": c.tags, "truth": c.truth} for c in cases}
     (folder / "truth.json").write_text(json.dumps(truths, ensure_ascii=False, indent=2), encoding="utf-8")

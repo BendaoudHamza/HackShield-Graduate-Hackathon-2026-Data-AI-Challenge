@@ -179,8 +179,8 @@ def main(argv: list[str] | None = None) -> int:
     write_cases(cases, folder)
     report = evaluate(cases, OllamaClient(settings), settings)
     print_report(report)
-    out = {"model": settings.document_model, "dpi": settings.document_dpi, "summary": summary(report),
-           "documents": report}
+    out = {"model": settings.document_model, "dpi": settings.document_dpi, "seed": args.seed,
+           "summary": summary(report), "documents": report}
     (folder / "report.json").write_text(json.dumps(out, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     print(f"\ndocuments, truth and report.json written to {folder.relative_to(settings.repo_root)}/")
     return 0
