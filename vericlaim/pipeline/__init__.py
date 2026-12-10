@@ -11,7 +11,7 @@ from vericlaim.pipeline.orchestrator import (
     process_claim,
     process_file,
 )
-from vericlaim.pipeline.output import OutputError, OutputPaths, save_result, save_results
+from vericlaim.pipeline.output import OutputError, OutputPaths, save_decision, save_result, save_results
 from vericlaim.pipeline.store import (
     CONSISTENCY_NOT_ASSESSED,
     FRAUD_NOT_ASSESSED,
@@ -32,6 +32,7 @@ __all__ = [
     "is_provisional",
     "process_claim",
     "process_file",
+    "save_decision",
     "save_result",
     "save_results",
 ]

@@ -260,12 +260,12 @@ def write_estimate(root: Path, case: Case, incident: date, estimate: Estimate) -
         target.write_text(
             "DOCUMENT SYNTHETIQUE - ACCES ATELIER\nReference: DEV-H017\n"
             "Le portail de service est ferme pendant les inventaires.\n",
-            encoding="utf-8",
+            encoding="utf-8", newline="\n",
         )
     else:
         pages = estimate_pages(case, incident, estimate)
         if estimate.format == "text":
-            target.write_text("\n".join(pages[0]) + "\n", encoding="utf-8")
+            target.write_text("\n".join(pages[0]) + "\n", encoding="utf-8", newline="\n")
         else:
             write_pdf(target, pages, scanned=estimate.format == "scan")
     return path
@@ -336,7 +336,7 @@ def write_photo(root: Path, number: int, photo: Photo) -> Path:
 '''
     view_slug = photo.replace("_", "-")
     path = Path("attachments") / f"hold-{number:03d}-view-{view_slug}.svg"
-    (root / path).write_text(svg, encoding="utf-8")
+    (root / path).write_text(svg, encoding="utf-8", newline="\n")
     return path
 
 
@@ -439,12 +439,12 @@ def generate(root: Path) -> None:
 
     for name, payload in (("policies.json", policies), ("claims.json", claims), ("labels.json", labels)):
         path = Path(name)
-        (root / path).write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        (root / path).write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         files.append(path)
-    (root / "README.md").write_text(README, encoding="utf-8")
+    (root / "README.md").write_text(README, encoding="utf-8", newline="\n")
     files.append(Path("README.md"))
-    manifest = "".join(f"{sha256((root / path).read_bytes()).hexdigest()}  {path.as_posix()}\n" for path in sorted(files))
-    (root / "MANIFEST.sha256").write_text(manifest, encoding="utf-8")
+    manifest = "".join(f"{sha256((root / path).read_bytes()).hexdigest()}  {path.as_posix()}\n" for path in sorted(files, key=lambda p: p.as_posix()))
+    (root / "MANIFEST.sha256").write_text(manifest, encoding="utf-8", newline="\n")
 
 
 def main() -> None:

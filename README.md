@@ -115,4 +115,8 @@ python -m vericlaim.contract --bm25-only                                      # 
 
 Les regles de couverture (dates de police, garantie, exclusion C-02, preuves manquantes C-03, franchise C-05) sont deterministes et ne lisent que l'EvidenceStore. La recherche hybride (BM25 + `BAAI/bge-small-en-v1.5`, fusion RRF, en memoire) fournit et verifie le texte exact de chaque clause. Le modele (~130 Mo) est telecharge une fois puis mis en cache ; sans lui, la recherche passe en BM25 seul et le signale. La clause C-04 (revue fraude) est decidee apres l'analyse fraude/coherence.
 
+### Decision aveugle et validation des citations (Task 06)
+
+`vericlaim.adjudicator.decide(store)` decide a partir de l'EvidenceStore seul (aucune lecture de fichier, d'image ou du contrat ; teste avec les pieces jointes supprimees et `open` desactive). Regles par priorite : exclusion C-02, hors periode ou garantie absente (C-01), preuve manquante C-03 (revue humaine, risque `unknown`), score >= 0.60 ou contradiction materielle C-04 (revue fraude), score moyen / ambiguite / confiance < 0.70 (revue humaine), sinon `covered` avec `devis - franchise`. Chaque decision porte une explication structuree `{statement, kind, cites}` ; le validateur `vericlaim.citations` rejette les identifiants inventes (`ev-fake-999`) et les identifiants reels mais hors sujet, et la decision refusee est ecrite dans `decision.rejected.json` (`citation_invalid`). Un signal de fraude n'est jamais presente comme une preuve.
+
 Le paquet `vericlaim/` contient les contrats de donnees partages (`vericlaim/models/`) et la validation de l'EvidenceStore contre le schema officiel (`vericlaim/validation.py`). Voir [docs/contracts.md](docs/contracts.md).

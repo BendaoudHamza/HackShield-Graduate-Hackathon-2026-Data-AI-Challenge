@@ -2,19 +2,24 @@
 
 from vericlaim.models.claim import Attachment, Claim, ClaimPolicyRef, Incident, Policy
 from vericlaim.models.decision import (
+    CitationProblem,
+    CitationProblemCode,
     ConsistencyIssue,
     ConsistencyResult,
     CoverageDecision,
     CoverageResult,
     Decision,
     ErrorState,
+    ExplanationStatement,
     FraudResult,
     FraudRisk,
     FraudSignal,
     IssueSeverity,
     Outcome,
+    RejectedDecision,
     ReviewReason,
     Route,
+    StatementKind,
 )
 from vericlaim.models.intake import (
     AttachmentCheck,
@@ -57,6 +62,8 @@ __all__ = [
     "AttachmentCheck",
     "AttachmentKind",
     "AttachmentStatus",
+    "CitationProblem",
+    "CitationProblemCode",
     "Claim",
     "ClaimPolicyRef",
     "ConsistencyAssessment",
@@ -68,6 +75,7 @@ __all__ = [
     "Decision",
     "ErrorState",
     "Evidence",
+    "ExplanationStatement",
     "EvidenceStatus",
     "EvidenceStore",
     "FraudAssessment",
@@ -82,8 +90,10 @@ __all__ = [
     "IssueSeverity",
     "Outcome",
     "Policy",
+    "RejectedDecision",
     "RequiredItem",
     "ReviewReason",
     "Route",
     "SourceType",
+    "StatementKind",
 ]

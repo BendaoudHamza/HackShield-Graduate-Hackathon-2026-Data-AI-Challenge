@@ -1,7 +1,9 @@
 """Write processing outputs under ``runs/<claim_id>/`` (gitignored).
 
 * ``evidence-store.json``: the validated EvidenceStore (only when there is one);
-* ``result.json``: the processing result, step log included.
+* ``result.json``: the processing result, step log included;
+* ``decision.json`` or ``decision.rejected.json``: the adjudicator's validated
+  decision, or the decision the citation validator refused (``save_decision``).
 
 Files are written atomically (temporary file, then rename). When the new run
 has no valid store, any earlier evidence store and downstream decision files
@@ -21,6 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from vericlaim.models.decision import Decision, RejectedDecision
 from vericlaim.models.processing import ProcessingResult, StepRecord, StepStatus
 
 STORE_FILE = "evidence-store.json"
@@ -99,6 +102,25 @@ def save_result(result: ProcessingResult, runs_dir: str | Path, *, dir_name: str
     if failure:
         raise OutputError(f"cannot write outputs in {directory}: {failure}")
     return OutputPaths(directory=directory, result=directory / RESULT_FILE, evidence_store=store_path)
+
+
+def save_decision(record: Decision | RejectedDecision, directory: str | Path) -> Path:
+    """Write ``decision.json`` (validated) or ``decision.rejected.json`` (``citation_invalid``).
+
+    The other file is removed, so a folder never shows a stale decision next to
+    a newer rejection, or the reverse. Raises ``OutputError``.
+    """
+    directory = Path(directory)
+    accepted = isinstance(record, Decision)
+    target = directory / (DECISION_FILE if accepted else REJECTED_DECISION_FILE)
+    stale = directory / (REJECTED_DECISION_FILE if accepted else DECISION_FILE)
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        _write_json(target, record.model_dump(mode="json", exclude_none=True))
+        stale.unlink(missing_ok=True)
+    except OSError as exc:
+        raise OutputError(f"cannot write {target}: {exc}") from exc
+    return target
 
 
 def save_results(results: Iterable[ProcessingResult], runs_dir: str | Path) -> list[OutputPaths | OutputError]:
