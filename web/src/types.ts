@@ -1,0 +1,213 @@
+// Shapes returned by the local API (api/main.py, api/views.py).
+
+export type Decision = 'covered' | 'not_covered' | 'undetermined';
+export type Route = 'automatic' | 'human_review' | 'fraud_review';
+
+export interface Policy {
+  policy_id: string;
+  product: string;
+  effective_from: string;
+  effective_to: string;
+  coverage: string[];
+  deductible_eur: number;
+}
+
+export interface ClaimItem {
+  claim_ref: string;
+  label: string;
+  group: string;
+  incident_date: string | null;
+  declared_amount_eur: number | null;
+}
+
+export interface Current {
+  decision: Decision;
+  route: Route | 'human_decision' | 'documents_requested';
+  by: 'system' | 'handler';
+}
+
+export interface QueueRow extends ClaimItem {
+  claim_id: string;
+  decision: Decision;
+  route: Route;
+  eligible_amount_eur: number | null;
+  needs_human_decision: boolean;
+  current: Current;
+  incident_kind: string;
+}
+
+export type ClientStatus = 'covered' | 'not_covered' | 'documents_requested' | 'additional_check';
+
+export interface ClientView {
+  claim_id: string;
+  status: ClientStatus;
+  title: string;
+  message: string;
+  policy_clause: string | null;
+  payable_amount_eur: number | null;
+  documents_needed: string[];
+  next_steps: string[];
+  steps: { label: string; state: 'complete' | 'current' | 'incomplete' }[];
+  incident: { date: string | null; kind: string; declared_amount_eur: number | null };
+  reviewed_by_a_person: boolean;
+  notice: string;
+  letter: string;
+}
+
+export interface Attachment {
+  name: string;
+  kind: string;
+  suffix: string;
+  exists: boolean;
+  readable: boolean;
+  issue: string | null;
+  text: string | null;
+  size: number | null;
+  binary: boolean;
+  url: string;
+}
+
+export interface Check {
+  label: string;
+  status: 'pass' | 'fail' | 'warning' | 'unknown';
+  detail: string;
+}
+
+export interface RiskIndicator {
+  name: string;
+  label: string;
+  weight: number;
+  weight_text: string;
+  detail: string;
+}
+
+export interface AuditEntry {
+  claim_id: string;
+  claim_ref: string;
+  who: string;
+  when: string;
+  action: 'approve' | 'override' | 'request_documents';
+  previous_decision: Decision;
+  pipeline_decision: { decision: Decision; route: Route };
+  new_decision: Decision;
+  reason: string;
+}
+
+export interface HandlerView {
+  claim_id: string;
+  claim_ref: string;
+  summary: {
+    who: string;
+    what: string;
+    when: string | null;
+    declared_amount_eur: number | null;
+    estimate_amount_eur: number | null;
+    deductible_eur: number | null;
+    policy: string | null;
+    policy_period: string | null;
+    description: string | null;
+  };
+  attachments: Attachment[];
+  evidences: { source: string; text: string; confidence: number; evidence_id: string }[];
+  checks: Check[];
+  risk: {
+    score: number;
+    band: 'low' | 'medium' | 'high';
+    thresholds: { medium: number; high: number };
+    indicators: RiskIndicator[];
+    note: string;
+  };
+  decision: {
+    decision: Decision;
+    decision_label: string;
+    route: Route;
+    route_label: string;
+    eligible_amount_eur: number | null;
+    explanation: string;
+    explanation_source: 'llm' | 'template';
+    template_explanation: string;
+    needs_human_decision: boolean;
+  };
+  current: Current;
+  audit_log: AuditEntry[];
+  technical: {
+    rule_fired: string;
+    citations: string[];
+    error_states: string[];
+    confidence: number;
+  };
+}
+
+export interface Evidence {
+  evidence_id: string;
+  source_type: 'form' | 'pdf' | 'image' | 'contract';
+  source_ref: string;
+  claim: string;
+  confidence: number;
+  attributes: Record<string, unknown>;
+}
+
+export interface Store {
+  claim_id: string;
+  evidences: Evidence[];
+  consistency: { score: number; issues: string[] };
+  errors: { stage?: string; detail?: string; [k: string]: unknown }[];
+  [k: string]: unknown;
+}
+
+export interface PipelineDecision {
+  claim_id: string;
+  decision: Decision;
+  route: Route;
+  rule_fired: string;
+  citations: string[];
+  explanation: string;
+  eligible_amount_eur: number | null;
+  fraud_score: number;
+  fraud_signals: unknown[];
+  confidence: number;
+  error_states: string[];
+  [k: string]: unknown;
+}
+
+export interface Clause {
+  clause_id: string;
+  title: string;
+  text: string;
+  [k: string]: unknown;
+}
+
+export interface RunResult {
+  key: string;
+  claim_ref: string;
+  options: string[];
+  degradations: string[];
+  label: string;
+  group: string;
+  expected: Record<string, unknown> | null;
+  record: Record<string, unknown> | null;
+  attachments: Attachment[];
+  decision: PipelineDecision;
+  store: Store;
+  trace: Record<string, unknown>;
+  letter: string | null;
+  writer: Record<string, unknown> | null;
+  explanation_natural: string | null;
+  letter_natural: string | null;
+  schema_valid: boolean;
+  schema_error: string | null;
+  clauses: Record<string, Clause> | Clause[];
+  citation_support: {
+    supported: boolean;
+    rule: string;
+    unsupported_citations: string[];
+    missing_required: string[];
+  };
+  agents: { agent: string; method: string }[];
+  fraud_thresholds: { medium: number; high: number };
+}
+
+export interface BlindProof {
+  identical: boolean;
+  [k: string]: unknown;
+}

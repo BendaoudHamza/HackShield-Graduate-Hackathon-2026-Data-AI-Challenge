@@ -396,6 +396,26 @@ def create_app(
             headers=headers,
         )
 
+    @app.get("/api/demo-photo")
+    def demo_photo() -> Response:
+        """A demo photo for the claim wizard: PHO-001's VehiDE photo, stamp blurred, no boxes.
+
+        404 when the VehiDE images are not on this machine (they are never committed).
+        """
+        claim = rt.get("PHO-001")
+        loaded = load_claim(claim.claims_path, claim_id=claim.claim_id)
+        photo = next(
+            (
+                a.path
+                for a in (loaded.claim.attachments if loaded.claim else [])
+                if a.exists and a.path.suffix.lower() in {".jpg", ".jpeg", ".png"}
+            ),
+            None,
+        )
+        if photo is None:
+            raise HTTPException(404, "The demo photo needs the VehiDE images (see data/vehide/README.md).")
+        return Response(demo.draw_detections(photo.read_bytes(), []), media_type="image/jpeg")
+
     @app.post("/api/blind-proof")
     def blind(req: BlindRequest) -> dict[str, Any]:
         options = tuple(k for k, on in req.degrade.items() if on)

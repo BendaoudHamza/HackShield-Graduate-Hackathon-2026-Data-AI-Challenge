@@ -154,6 +154,22 @@ def test_handler_view_has_the_not_proof_note(client: TestClient) -> None:
     }
 
 
+@pytest.mark.parametrize("cid", [*SYN_IDS, "CLM-DEMO-001"])
+def test_handler_explanation_is_plain_language(client: TestClient, cid: str) -> None:
+    view = client.get(f"/api/claims/{cid}/handler-view").json()
+    text = view["decision"]["explanation"]
+    assert text and not re.search(r"\bC-\d{2}\b|\bev-|\bR\d_|score \d", text), text
+    assert view["technical"]["citations"], "the exact citations stay in the technical details"
+
+
+def test_demo_photo_is_blurred_or_explained(client: TestClient) -> None:
+    res = client.get("/api/demo-photo")
+    if PHO_001_PHOTO.is_file():
+        assert res.status_code == 200 and res.content[:2] == b"\xff\xd8"
+    else:
+        assert res.status_code == 404 and "VehiDE" in res.json()["detail"]
+
+
 # ---------------------------------------------------------------- handler actions and audit log
 
 
