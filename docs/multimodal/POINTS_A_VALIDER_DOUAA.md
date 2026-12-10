@@ -56,3 +56,12 @@ Corrigé de mon côté :
 18. **OpenAI.** `CORE_HANDOFF.md` demande de passer par `backend.providers.openai`. Mon `vlm.py` utilise le SDK directement, avec Structured Outputs, vote ×3 et cache. Je peux migrer après la fusion si tu le confirmes.
 19. **Langue.** Tes textes de décision, de preuve et de lettre sont en anglais. L'interface est en français. **Lesquels traduis-tu ?**
 20. **CORS.** `CORS_ALLOWED_ORIGINS` vaut `localhost:5173` par défaut. Le frontend passe par le proxy Next et n'en a pas besoin. À garder seulement pour un autre client.
+
+## Réponses de Douaa (10/12/2026)
+
+- **SVG (points 1 et 14) : rasterisation sécurisée en PNG.** C'est ce que fait déjà `backend.multimodal.vision.svg` : nettoyage (scripts, `foreignObject`, liens externes, `on*` et texte retirés), puis rendu resvg sans réseau. Cette fonction peut servir à l'upload pour convertir le SVG en PNG avant stockage.
+- **Zones `unknown` : aucune contradiction automatique.** « Portière, côté non déterminable » est compatible avec « portière avant gauche ».
+- **Branchement des agents (points 12 et 13) : pris en charge par Codex** côté backend, sur une branche `integration/deepvision`. Le point d'entrée `backend/multimodal/integrated_app.py` peut servir de référence ou être supprimé ensuite.
+- **Répartition :** Ibtissam se charge de la connexion du frontend, des tests Playwright, de l'AudioAgent et des résultats VehiDE.
+
+Restent ouverts : 15 (jeton de revue côté serveur Next), 16 (préfixe des identifiants), 17 (émetteur des événements), 18 (migration OpenAI), 19 (langue des textes).
