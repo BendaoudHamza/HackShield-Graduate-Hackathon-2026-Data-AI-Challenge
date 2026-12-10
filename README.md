@@ -501,6 +501,34 @@ synthetic image is an SVG, whose text reader is capped at 0.6.
     licence-plate stamp blurred ([docs/privacy.md](docs/privacy.md)).
 - **No personal data and no secrets** are in the repository.
 
+## Licences
+
+Checked on 2026-12-10 from the installed package metadata, `node_modules/*/package.json`, the local
+model cards and `ollama show qwen2.5:3b --license`. Full table (name, version, licence, link, how
+we use it): [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+- **No LICENSE file for this repository**, on purpose: the base repository belongs to the hackathon
+  organisers, so the team does not choose its licence.
+- **Ultralytics (AGPL-3.0)** and our weights derived from it (`models/damage_yolo11s.pt`): fine for
+  this open prototype; a closed production service needs an Ultralytics Enterprise licence or a
+  detector under a permissive licence.
+- **Qwen2.5 3B: Qwen Research License**, non-commercial only (as `ollama show` reports). It is
+  optional and never decides; production would use a model under Apache-2.0.
+- **VehiDE (Apache 2.0)**: attribution given here and in [models/README.md](models/README.md);
+  images are never committed; a few test photos appear in the screenshots with the plate stamp
+  blurred.
+- **Voice:** faster-whisper and CTranslate2 are MIT; the `Systran/faster-whisper-small` model card
+  says MIT (the original `openai/whisper-small` card says Apache-2.0); PyAV bundles FFmpeg (LGPL).
+- **Everything else is permissive:**
+  - Python: FastAPI, pydantic, jsonschema and typer are MIT; uvicorn, starlette, httpx, pypdf,
+    pandas, torch and numpy are BSD; python-multipart, rank_bm25, Streamlit and OpenCV are
+    Apache-2.0; Pillow is MIT-CMU.
+  - Web: React, Vite and Sass are MIT; the Carbon packages and TypeScript are Apache-2.0; d3 is
+    ISC; IBM Plex is under the SIL Open Font License 1.1.
+  - Ollama is MIT according to its repository; it is installed separately.
+- **Partner logos** (AXA, Centrale Casablanca, SecDojo) are trademarks of their owners, shown
+  unmodified only as event credit.
+
 ## Models and services
 
 | Item | Detail |
