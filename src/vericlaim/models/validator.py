@@ -29,15 +29,22 @@ def _load_schema(schema_path: Path) -> dict[str, Any]:
         return json.load(fp)
 
 
+@lru_cache(maxsize=2)
+def _get_validator(schema_path: Path) -> jsonschema.Draft202012Validator:
+    """Compile the schema once; validators are reusable and thread-safe for iter_errors."""
+    schema = _load_schema(schema_path)
+    jsonschema.Draft202012Validator.check_schema(schema)
+    return jsonschema.Draft202012Validator(schema)
+
+
 def validate_evidence_store(store: EvidenceStore, schema_path: Path | None = None) -> None:
     """Validate an EvidenceStore against the official Draft 2020-12 JSON Schema.
 
     Raises jsonschema.ValidationError on any mismatch.
     """
     target_path = schema_path or get_settings().schema_path
-    schema = _load_schema(target_path)
     payload = store.to_contract_dict()
-    validator = jsonschema.Draft202012Validator(schema)
+    validator = _get_validator(target_path)
     errors = sorted(validator.iter_errors(payload), key=lambda e: list(e.path))
     if errors:
         first = errors[0]

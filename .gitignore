@@ -8,6 +8,7 @@ venv/
 .pytest_cache/
 .ruff_cache/
 .vericlaim_cache/
+.vericlaim_runs/
 *.egg-info/
 .next/
 node_modules/

@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 import hashlib
 import io
@@ -283,21 +284,32 @@ def analyze_images(
     errors: list[ErrorCode] = []
     calls: list[CallTelemetry] = []
 
+    image_paths: list[Path] = []
     for att in attachments:
         if att.type != "image":
             continue
         path = Path(att.resolved_path) if att.resolved_path else Path(att.path)
-        if not path.exists():
-            continue
+        if path.exists():
+            image_paths.append(path)
+
+    def _one(path: Path) -> tuple[EvidenceItem, list[ErrorCode], CallTelemetry | None]:
         if path.suffix.lower() == ".svg":
             ev, errs = _analyze_svg(path)
-            evidences.append(ev)
-            errors.extend(errs)
-        else:
-            ev, errs, tel = _analyze_raster_photo(path, client)
-            evidences.append(ev)
-            errors.extend(errs)
-            if tel:
-                calls.append(tel)
+            return ev, errs, None
+        return _analyze_raster_photo(path, client)
+
+    # Raster photos each need a cloud vision call: analyze them concurrently, keep input order.
+    workers = min(len(image_paths), client.settings.max_parallel_calls)
+    if workers > 1 and any(p.suffix.lower() != ".svg" for p in image_paths):
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="vision") as pool:
+            outputs = list(pool.map(_one, image_paths))
+    else:
+        outputs = [_one(p) for p in image_paths]
+
+    for ev, errs, tel in outputs:
+        evidences.append(ev)
+        errors.extend(errs)
+        if tel:
+            calls.append(tel)
 
     return evidences, errors, calls

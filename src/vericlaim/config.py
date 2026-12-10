@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -32,6 +33,12 @@ class Settings:
     default_policies_path: Path = PROJECT_ROOT / "data" / "synthetic-dataset" / "policies.json"
     cache_dir: Path = PROJECT_ROOT / ".vericlaim_cache"
     results_dir: Path = PROJECT_ROOT / "results"
+    # Saved run history (review queue + recent checks). Set VERICLAIM_RUNS_DIR=off to keep it in memory only.
+    runs_dir: Path | None = field(
+        default_factory=lambda: None
+        if os.getenv("VERICLAIM_RUNS_DIR", "").strip().lower() in {"off", "none", "memory"}
+        else Path(os.getenv("VERICLAIM_RUNS_DIR") or PROJECT_ROOT / ".vericlaim_runs")
+    )
 
     groq_base_url: str = "https://api.groq.com/openai/v1"
     api_key: str = field(
@@ -51,6 +58,11 @@ class Settings:
             "PROMPT_GUARD_MODEL", "meta-llama/llama-prompt-guard-2-86m"
         )
     )
+    # Score at/above which the Prompt Guard classifier marks a document as an injection attempt.
+    # Kept high so ordinary repair estimates are never flagged; pattern matching still runs.
+    prompt_guard_threshold: float = field(
+        default_factory=lambda: float(os.getenv("PROMPT_GUARD_THRESHOLD", "0.90"))
+    )
     audio_model: str = field(
         default_factory=lambda: os.getenv("AUDIO_MODEL", "whisper-large-v3-turbo")
     )
@@ -58,9 +70,15 @@ class Settings:
     fraud_review_threshold: float = 0.50
     min_auto_confidence: float = 0.70
     use_cache: bool = True
+    # Parallelism for independent specialist calls (image/document/audio agents, multiple photos)
+    max_parallel_calls: int = field(
+        default_factory=lambda: max(1, int(os.getenv("VERICLAIM_MAX_PARALLEL", "4")))
+    )
 
 
+@lru_cache(maxsize=1)
 def get_settings() -> Settings:
+    """Process-wide Settings singleton (env/.env is read once; Settings is frozen)."""
     return Settings()
 
 

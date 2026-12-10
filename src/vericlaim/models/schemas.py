@@ -98,6 +98,9 @@ class PipelineTelemetry(BaseModel):
     total_prompt_tokens: int = 0
     total_completion_tokens: int = 0
     total_estimated_cost_usd: float = 0.0
+    # Wall-clock time per pipeline stage, in execution order (intake, specialists, fraud, rag,
+    # schema_gate, arbiter, guards_and_letter)
+    stage_timings_ms: dict[str, float] = Field(default_factory=dict)
     calls: list[CallTelemetry] = Field(default_factory=list)
 
 
