@@ -52,6 +52,16 @@ class OfficialClaimsInterfaceTests(unittest.TestCase):
                 self.assertIn("Pourquoi cette décision", texts(at))
                 self.assertEqual(len(at.get("download_button")), 1, "the JSON download must be offered")
 
+    def test_mode_title_and_french_formatting(self):
+        at = AppTest.from_file(APP, default_timeout=60).run()
+        self.assertEqual(at.subheader[0].value, "Dossier officiel CLM-SYN-001")
+        constats = " ".join(at.dataframe[0].value["Constat"])
+        self.assertIn("datée du 17/11/2026", constats)
+        self.assertIn("1 850 €", constats)
+        self.assertIn("dommages collision", constats)
+        self.assertNotIn("2026-11-17", constats)
+        self.assertNotIn("1850 EUR", constats)
+
     def test_status_band_and_reasons_follow_the_design(self):
         at = AppTest.from_file(APP, default_timeout=60).run()
         at.selectbox(key="claim").select(at.selectbox(key="claim").options[2]).run()
@@ -76,6 +86,7 @@ class NewClaimInterfaceTests(unittest.TestCase):
             at.file_uploader(key="new_uploads").upload(name, content)
         at.button(key="analyse").click().run()
         self.assertFalse(at.exception)
+        self.assertEqual(at.subheader[0].value, "Nouveau dossier · résultat de ton analyse")
         return at
 
     def test_form_invites_before_analysis(self):

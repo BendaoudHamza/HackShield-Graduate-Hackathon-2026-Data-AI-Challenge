@@ -9,6 +9,7 @@ image checks and draft letter. Everything runs locally.
 
 from datetime import date
 import json
+import re
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -123,6 +124,24 @@ def analyse_custom(form: dict, uploads: list, samples: list[str]) -> dict:
 def clean(text: str) -> str:
     """Show uploaded files by their own name, not by their temporary folder."""
     return text.replace("../uploads/", "")
+
+
+COVERAGES = {"collision_damage": "dommages collision", "third_party_liability": "responsabilité civile",
+             "theft": "vol", "glass": "bris de glace"}
+
+
+def french(text: str) -> str:
+    """Display-only French formatting: 2026-11-17 -> 17/11/2026, 1850 EUR -> 1 850 €, 136.9 -> 136,9.
+
+    The evidence store keeps its original text; only what the screen shows changes.
+    """
+    text = clean(text)
+    text = re.sub(r"\b(\d{4})-(\d{2})-(\d{2})\b", r"\3/\2/\1", text)
+    text = re.sub(r"\b(\d+(?:\.\d+)?) EUR\b", lambda m: euros(float(m.group(1))), text)
+    text = re.sub(r"(?<=\d)\.(?=\d)", ",", text)
+    for code, label in COVERAGES.items():
+        text = re.sub(rf"\b{code}\b", label, text)
+    return text
 
 
 def euros(amount) -> str:
@@ -277,8 +296,10 @@ def show_result(result: dict) -> None:
                 deductible = facts["ev-policy-terms"]["attributes"]["deductible_eur"]
                 st.markdown(f"Devis **{euros(estimate)}** − franchise **{euros(deductible)}** :blue-badge[C-05] "
                             f"= **{euros(amount)} pris en charge**")
-            # Columns stack on a phone; a wrapping horizontal row with stretched heights overlapped there.
-            decision_col, route_col, risk_col, amount_col = st.columns(4)
+            # A 2 x 2 grid: four columns truncated "Revue humaine" in a narrow window;
+            # columns still stack on a phone.
+            decision_col, route_col = st.columns(2)
+            risk_col, amount_col = st.columns(2)
             decision_col.metric("Décision", DECISIONS.get(decision["decision"], decision["decision"]), border=True)
             route_col.metric("Route", ROUTES.get(decision["route"], decision["route"]), border=True)
             risk_col.metric(
@@ -296,7 +317,7 @@ def show_result(result: dict) -> None:
         with st.container(border=True):
             st.markdown("**Pourquoi cette décision**")
             for index, (text, evidence_ids) in enumerate(reasons(result), start=1):
-                st.markdown(f"**{index}.** {clean(text)}  \n{badges(evidence_ids)}")
+                st.markdown(f"**{index}.** {french(text)}  \n{badges(evidence_ids)}")
             if key == "fraud_review":
                 st.caption("Un score élevé n'accuse personne : selon la clause C-04, un signal de fraude n'est pas une "
                            "preuve. Il demande seulement une vérification humaine.")
@@ -321,7 +342,7 @@ def show_result(result: dict) -> None:
                     "Citée": "● oui" if fact["evidence_id"] in decision["citations"] else "○",
                     "Identifiant": fact["evidence_id"],
                     "Type": SOURCE_TYPES.get(fact["source_type"], fact["source_type"]),
-                    "Constat": clean(fact["claim"]),
+                    "Constat": french(fact["claim"]),
                     "Source": clean(fact.get("source_ref", "")),
                     "Confiance": number(fact["confidence"]),
                 }
@@ -345,7 +366,7 @@ def show_result(result: dict) -> None:
                         "Règle": RULES.get(rule["rule_id"], rule["rule_id"]),
                         "Poids": number(rule["weight"]),
                         "État": "● Déclenchée" if rule["fired"] else "○ Non déclenchée",
-                        "Motif": rule["reason"] or "",
+                        "Motif": french(rule["reason"] or ""),
                         "Preuves": ", ".join(rule["evidence_ids"]) if rule["fired"] else "",
                     }
                     for rule in rules
@@ -436,6 +457,7 @@ if mode == "Nouveau dossier":
             f"{euros(int(amount))} déclarés · police {policy_id}"
         )
     if st.session_state.custom_result:
+        st.subheader("Nouveau dossier · résultat de ton analyse", anchor=False)
         st.info(
             st.session_state.get("custom_inputs", ""),
             title="Résultat de la dernière analyse",
@@ -448,5 +470,6 @@ if mode == "Nouveau dossier":
 else:
     claim_id = st.selectbox("Dossier officiel", list(OFFICIAL), format_func=lambda c: f"{c} · {OFFICIAL[c]}", key="claim")
     official = analyse_official(claim_id)
+    st.subheader(f"Dossier officiel {claim_id}", anchor=False)
     st.caption(case_summary(official))
     show_result(official)
