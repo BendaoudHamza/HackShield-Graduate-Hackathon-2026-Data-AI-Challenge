@@ -13,6 +13,8 @@ export type ReviewQueueItem = Schemas["ReviewQueueItem"];
 export type ReviewRecord = Schemas["ReviewRecord"];
 export type FraudSignal = Schemas["FraudSignal"];
 export type AllowedAttachment = Schemas["AllowedAttachment"];
+export type EvidenceRelation = Schemas["EvidenceRelation"];
+export type AgentEventType = Schemas["AgentEventType"];
 
 /**
  * Why a call did not return data. The UI shows each case differently and never
@@ -94,6 +96,7 @@ export const api = {
   evidence: (id: string) => request<EvidenceStore>(`/claims/${encodeURIComponent(id)}/evidence`),
   events: (id: string) => request<AgentEvent[]>(`/claims/${encodeURIComponent(id)}/events`),
   results: (id: string) => request<AgentResult[]>(`/claims/${encodeURIComponent(id)}/results`),
+  relations: (id: string) => request<EvidenceRelation[]>(`/claims/${encodeURIComponent(id)}/relations`),
   decision: (id: string) => request<DecisionResult>(`/claims/${encodeURIComponent(id)}/decision`),
   fraudSignals: (id: string) => request<FraudSignal[]>(`/claims/${encodeURIComponent(id)}/fraud-signals`),
   letter: (id: string) => request<Schemas["LetterDraft"]>(`/claims/${encodeURIComponent(id)}/letter`),
