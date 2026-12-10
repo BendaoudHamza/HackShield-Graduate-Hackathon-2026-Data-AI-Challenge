@@ -115,7 +115,7 @@ export const api = {
 
 /* ---- multimodal analysis routes (backend/multimodal/router.py) ---------------- */
 
-export type MultimodalAgentName = "vision" | "document";
+export type MultimodalAgentName = "vision" | "document" | "audio";
 
 export interface MultimodalCapabilities {
   openai_vision: boolean;
@@ -124,6 +124,8 @@ export interface MultimodalCapabilities {
   document_model: string | null;
   vlm_votes: number;
   rapidocr: boolean;
+  openai_audio?: boolean;
+  audio_model?: string | null;
   max_upload_bytes: number;
   accepted: Record<MultimodalAgentName, string[]>;
 }

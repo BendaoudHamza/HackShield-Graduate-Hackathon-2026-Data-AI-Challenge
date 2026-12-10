@@ -309,7 +309,7 @@ export default function EvaluationLabPage() {
             items={[
               "Précision, rappel et F1 de la détection de fraude : aucun jeu étiqueté n'est disponible.",
               "Fausses alertes de la vision sur des véhicules intacts, et gravité des dommages.",
-              "Déclaration vocale : l'agent audio n'est pas encore branché.",
+              "Déclaration vocale : l'agent audio transcrit et cite les faits énoncés, mais sa précision n'est pas mesurée (un seul enregistrement synthétique de test).",
               "Coût en dollars : il n'est affiché que si des prix sont configurés.",
               "Performance de bout en bout avec les agents multimodaux branchés dans le pipeline de décision : en cours d'intégration.",
             ]}
