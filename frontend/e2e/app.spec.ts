@@ -378,3 +378,25 @@ test.describe("interface en français", () => {
     await expect(page.getByText(/Votre sinistre est couvert\. A sentence/)).toHaveCount(0);
   });
 });
+
+test.describe("analyse vocale", () => {
+  test("transcription horodatée, faits énoncés cités à leur instant, aucune analyse de la personne", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    const calls = await mockApi(page);
+    await page.goto("/lab/audio");
+    await expect(page.getByRole("note")).toContainText("Aucune analyse de la personne");
+    await page.locator('input[type="file"]').setInputFiles("../tests/multimodal/fixtures/declaration-vocale-synthetique.wav");
+    await expect(page.getByRole("heading", { name: "Faits énoncés" })).toBeVisible();
+    const post = calls.find((c) => c.path === "/multimodal/analyze/audio");
+    expect(post?.headers["x-filename"]).toBe("declaration-vocale-synthetique.wav");
+    await expect(page.getByText("La déclaration vocale énonce la date du 17/11/2026.")).toBeVisible();
+    await expect(page.getByText(/La déclaration vocale énonce un montant de 1\s850,00 €\./)).toBeVisible();
+    await expect(page.getByRole("button", { name: /écouter 0:07\.0/ })).toBeVisible();
+    const segments = page.locator("section").filter({ has: page.getByRole("heading", { name: "Transcription horodatée" }) });
+    await expect(segments.getByRole("button")).toHaveCount(4);
+    await expect(segments.getByText("cité", { exact: true })).toHaveCount(2);
+    await expect(page.locator("main")).not.toContainText(/émotion détectée|stress détecté|mensonge|sincère à|crédibilité de/i);
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+});

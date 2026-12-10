@@ -11,6 +11,8 @@
   "document_model": "gpt-6.2-sol",
   "vlm_votes": 3,
   "rapidocr": true,
+  "openai_audio": true,
+  "audio_model": "whisper-1",
   "max_upload_bytes": 20971520,
   "accepted": {
    "vision": [
@@ -25,6 +27,9 @@
     "png",
     "text",
     "webp"
+   ],
+   "audio": [
+    "audio"
    ]
   }
  },
@@ -2175,5 +2180,121 @@
   "latency_mean_ms": 2.9066750139463693,
   "latency_p95_ms": 3.7400000146590173,
   "source": "official-axa-synthetic-cases-runtime"
+ },
+ "analyze_audio": {
+  "result": {
+   "agent_name": "audio",
+   "claim_id": "SANDBOX",
+   "status": "success",
+   "evidences": [
+    {
+     "evidence_id": "ev-audio-declaration-vocale-synthetique-transcript",
+     "source_type": "audio",
+     "source_ref": "declaration-vocale-synthetique.wav#t=0.00,21.59",
+     "claim": "Transcription de la déclaration vocale declaration-vocale-synthetique.wav (4 segments horodatés, 22 s).",
+     "confidence": 0.768,
+     "attributes": {
+      "source_id": "att-upload-2e6419c2d37b",
+      "source_sha256": "2e6419c2d37ba2208d40eb5fd48a31ea831d245a7302da855b116b7862fadd61",
+      "transcript": "Bonjour. Ceci est une déclaration de sinistre fictive, créée pour les tests. L'accident a eu lieu le 17 novembre 2026, sur un parking. En me garant, j'ai heurté un poteau avec la portière avant-gauche. Le garage estime les réparations à 1850 euros.",
+      "language_code": "fr",
+      "transcription_confidence": 0.768,
+      "start_ms": 0,
+      "end_ms": 21590
+     }
+    },
+    {
+     "evidence_id": "ev-audio-declaration-vocale-synthetique-incident-date",
+     "source_type": "audio",
+     "source_ref": "declaration-vocale-synthetique.wav#t=7.00,12.40",
+     "claim": "La déclaration vocale énonce la date du 17/11/2026.",
+     "confidence": 0.768,
+     "attributes": {
+      "source_id": "att-upload-2e6419c2d37b",
+      "source_sha256": "2e6419c2d37ba2208d40eb5fd48a31ea831d245a7302da855b116b7862fadd61",
+      "transcript": "L'accident a eu lieu le 17 novembre 2026, sur un parking.",
+      "language_code": "fr",
+      "transcription_confidence": 0.768,
+      "start_ms": 7000,
+      "end_ms": 12399,
+      "incident_date": "2026-11-17"
+     }
+    },
+    {
+     "evidence_id": "ev-audio-declaration-vocale-synthetique-amount",
+     "source_type": "audio",
+     "source_ref": "declaration-vocale-synthetique.wav#t=17.00,21.00",
+     "claim": "La déclaration vocale énonce un montant de 1 850,00 €.",
+     "confidence": 0.768,
+     "attributes": {
+      "source_id": "att-upload-2e6419c2d37b",
+      "source_sha256": "2e6419c2d37ba2208d40eb5fd48a31ea831d245a7302da855b116b7862fadd61",
+      "transcript": "Le garage estime les réparations à 1850 euros.",
+      "language_code": "fr",
+      "transcription_confidence": 0.768,
+      "start_ms": 17000,
+      "end_ms": 21000,
+      "amount_eur": 1850.0
+     }
+    }
+   ],
+   "relations": [],
+   "errors": [],
+   "metrics": {
+    "latency_ms": 9.93,
+    "attempts": 1,
+    "model": "whisper-1",
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "estimated_cost_usd": 0.0
+   }
+  },
+  "artifacts": {
+   "audio": [
+    {
+     "file": "declaration-vocale-synthetique.wav",
+     "file_id": "att-upload-2e6419c2d37b",
+     "model": "whisper-1",
+     "language_code": "fr",
+     "duration_s": 21.59,
+     "timestamps": true,
+     "segments": [
+      {
+       "start_s": 0.0,
+       "end_s": 7.0,
+       "text": "Bonjour. Ceci est une déclaration de sinistre fictive, créée pour les tests.",
+       "confidence": 0.768
+      },
+      {
+       "start_s": 7.0,
+       "end_s": 12.399999618530273,
+       "text": "L'accident a eu lieu le 17 novembre 2026, sur un parking.",
+       "confidence": 0.768
+      },
+      {
+       "start_s": 12.399999618530273,
+       "end_s": 17.0,
+       "text": "En me garant, j'ai heurté un poteau avec la portière avant-gauche.",
+       "confidence": 0.768
+      },
+      {
+       "start_s": 17.0,
+       "end_s": 21.0,
+       "text": "Le garage estime les réparations à 1850 euros.",
+       "confidence": 0.768
+      }
+     ],
+     "latency_ms": 2.12
+    }
+   ],
+   "configured": true,
+   "engines_tried": [
+    "openai:audio:whisper-1(cache)"
+   ],
+   "llm_calls": 0
+  },
+  "preview_png_base64": null,
+  "detected_kind": "audio",
+  "filename": "declaration-vocale-synthetique.wav"
  }
 }

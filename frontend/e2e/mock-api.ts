@@ -65,6 +65,7 @@ export async function mockApi(page: Page, mode: ApiMode = "online", overrides: R
     if (path === "/multimodal/measurements") return json(route, api.measurements);
     if (path === "/multimodal/analyze/document" && method === "POST") return json(route, api.analyze_document);
     if (path === "/multimodal/analyze/vision" && method === "POST") return json(route, api.analyze_vision);
+    if (path === "/multimodal/analyze/audio" && method === "POST") return json(route, api.analyze_audio);
 
     if (mode === "core_missing") {
       return json(route, { detail: "API de décision non démarrée" }, 503, { "x-vericlaim-service": "multimodal-dev" });
