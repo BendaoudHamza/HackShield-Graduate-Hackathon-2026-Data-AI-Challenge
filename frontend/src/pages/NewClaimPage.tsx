@@ -1,7 +1,3 @@
-/**
- * Nouveau dossier : drag & drop de la déclaration JSON + multi-upload des pièces,
- * bouton de chargement du dossier de démonstration, gestion des erreurs 415/422/413 — i18n + RTL.
- */
 import { useCallback, useRef, useState, type DragEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -55,7 +51,6 @@ export default function NewClaimPage() {
   const formInputRef = useRef<HTMLInputElement>(null);
   const attInputRef = useRef<HTMLInputElement>(null);
 
-  // ------------------------------------------------------------- helpers
   const addAttachments = useCallback(
     (files: FileList | File[]) => {
       const accepted: AttachmentItem[] = [];
@@ -92,7 +87,6 @@ export default function NewClaimPage() {
     [t],
   );
 
-  // ----------------------------------------------------------- handlers
   const onFormDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDraggingForm(false);
@@ -180,22 +174,21 @@ export default function NewClaimPage() {
   const busy = submitting || demoLoading;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-100">{t('new.title')}</h1>
-        <p className="mt-1 text-sm text-slate-400">{t('new.subtitle')}</p>
+        <h1 className="text-3xl font-bold tracking-tight ">{t('new.title')}</h1>
+        <p className="mt-2 text-sm font-medium text-slate-400">{t('new.subtitle')}</p>
       </div>
 
-      {/* Zone déclaration JSON */}
-      <section className="card" aria-label={t('new.formAria')}>
-        <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-300">
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl shadow-black/20">
+        <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
           <FileJson className="h-4 w-4 text-indigo-400" />
           {t('new.formTitle')}
         </h2>
         <p className="mb-4 text-xs text-slate-500">
-          {t('new.formDescPrefix')} <code className="text-indigo-300">claim.json</code>{' '}
-          {t('new.formDescFields')} <code>claim_id</code>, <code>incident</code>,{' '}
-          <code>policy</code>.
+          {t('new.formDescPrefix')} <code className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-indigo-300">claim.json</code>{' '}
+          {t('new.formDescFields')} <code className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">claim_id</code>, <code className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">incident</code>,{' '}
+          <code className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">policy</code>.
         </p>
         <div
           role="button"
@@ -211,17 +204,17 @@ export default function NewClaimPage() {
           }}
           onDragLeave={() => setDraggingForm(false)}
           onDrop={onFormDrop}
-          className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition ${
+          className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-all duration-200 ${
             draggingForm
-              ? 'border-indigo-400 bg-indigo-500/10'
-              : 'border-slate-700 bg-slate-900/40 hover:border-indigo-500/60'
+              ? 'border-indigo-500 bg-indigo-500/10'
+              : 'border-slate-700 bg-slate-950/50 hover:border-indigo-500/50 hover:bg-indigo-500/5'
           }`}
         >
-          <UploadCloud className="h-8 w-8 text-indigo-400" />
+          <UploadCloud className="h-10 w-10 text-indigo-400" />
           {formFile ? (
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex items-center gap-3 text-sm">
               {fileIcon(formFile.name)}
-              <span className="font-medium text-slate-200">{formFile.name}</span>
+              <span className="font-semibold text-slate-200">{formFile.name}</span>
               <span className="text-slate-500">({fmtBytes(formFile.size)})</span>
               <button
                 type="button"
@@ -230,7 +223,7 @@ export default function NewClaimPage() {
                   setFormFile(null);
                   if (formInputRef.current) formInputRef.current.value = '';
                 }}
-                className="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-rose-300"
+                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-rose-400"
                 aria-label={t('new.removeForm')}
               >
                 <X className="h-4 w-4" />
@@ -238,7 +231,7 @@ export default function NewClaimPage() {
             </div>
           ) : (
             <>
-              <p className="text-sm text-slate-300">{t('new.dropzone')}</p>
+              <p className="text-sm font-medium text-slate-300">{t('new.dropzone')}</p>
               <p className="text-xs text-slate-500">{t('new.dropzoneFmt')}</p>
             </>
           )}
@@ -252,9 +245,8 @@ export default function NewClaimPage() {
         </div>
       </section>
 
-      {/* Zone pièces jointes */}
-      <section className="card" aria-label={t('new.attAria')}>
-        <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-300">
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl shadow-black/20">
+        <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
           <Paperclip className="h-4 w-4 text-indigo-400" />
           {t('new.attTitle')}
         </h2>
@@ -273,14 +265,14 @@ export default function NewClaimPage() {
           }}
           onDragLeave={() => setDraggingAtt(false)}
           onDrop={onAttDrop}
-          className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-6 text-center transition ${
+          className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-all duration-200 ${
             draggingAtt
-              ? 'border-indigo-400 bg-indigo-500/10'
-              : 'border-slate-700 bg-slate-900/40 hover:border-indigo-500/60'
+              ? 'border-indigo-500 bg-indigo-500/10'
+              : 'border-slate-700 bg-slate-950/50 hover:border-indigo-500/50 hover:bg-indigo-500/5'
           }`}
         >
-          <UploadCloud className="h-6 w-6 text-slate-400" />
-          <p className="text-sm text-slate-300">{t('new.attDropzone')}</p>
+          <UploadCloud className="h-8 w-8 text-slate-400" />
+          <p className="text-sm font-medium text-slate-300">{t('new.attDropzone')}</p>
           <input
             ref={attInputRef}
             type="file"
@@ -295,26 +287,26 @@ export default function NewClaimPage() {
         </div>
 
         {attachments.length > 0 && (
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-5 space-y-2.5">
             {attachments.map((a) => (
               <li
                 key={a.id}
-                className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-925 px-3 py-2"
+                className="group flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/50 px-4 py-3 transition-colors hover:border-slate-700"
               >
                 {fileIcon(a.file.name)}
-                <span className="min-w-0 flex-1 truncate text-sm text-slate-200">{a.file.name}</span>
-                <span className="text-xs tabular-nums text-slate-500">{fmtBytes(a.file.size)}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-200">{a.file.name}</span>
+                <span className="text-xs font-mono tabular-nums text-slate-500">{fmtBytes(a.file.size)}</span>
                 <button
                   type="button"
                   onClick={() => removeAttachment(a.id)}
-                  className="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-rose-300"
+                  className="rounded-lg p-1.5 text-slate-500 opacity-0 transition-all group-hover:opacity-100 hover:bg-slate-800 hover:text-rose-400"
                   aria-label={t('new.removeAtt', { n: a.file.name })}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </li>
             ))}
-            <li className="pt-1 text-xs text-slate-500">
+            <li className="pt-2 text-xs font-medium text-slate-500">
               {t('new.count', {
                 n: attachments.length,
                 s: fmtBytes(attachments.reduce((sum, a) => sum + a.file.size, 0)),
@@ -324,15 +316,14 @@ export default function NewClaimPage() {
         )}
       </section>
 
-      {/* Erreurs */}
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4">
+        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 backdrop-blur-sm">
           <div className="flex items-start gap-3">
             <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-rose-200">{error.message}</p>
+              <p className="text-sm font-semibold text-rose-200">{error.message}</p>
               {error.details && (
-                <pre className="mt-2 max-h-40 overflow-y-auto rounded-lg bg-slate-950 p-3 text-xs text-rose-300">
+                <pre className="mt-2 max-h-40 overflow-y-auto rounded-lg bg-slate-950/80 p-3 text-xs font-mono text-rose-300 ring-1 ring-inset ring-rose-500/20">
                   {error.details}
                 </pre>
               )}
@@ -341,13 +332,12 @@ export default function NewClaimPage() {
         </div>
       )}
 
-      {/* Actions */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pt-2">
         <button
           type="button"
           onClick={loadDemo}
           disabled={busy}
-          className="btn-secondary"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/50 px-5 py-3 text-sm font-semibold text-slate-200 shadow-sm transition-all duration-200 hover:bg-slate-700/50 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70 disabled:hover:scale-100"
           title={t('new.demoTooltip')}
         >
           {demoLoading ? (
@@ -362,7 +352,12 @@ export default function NewClaimPage() {
             </>
           )}
         </button>
-        <button type="button" onClick={submit} disabled={busy} className="btn-primary px-6">
+        <button 
+          type="button" 
+          onClick={submit} 
+          disabled={busy} 
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition-all duration-200 hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70 disabled:hover:scale-100"
+        >
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -378,7 +373,7 @@ export default function NewClaimPage() {
       </div>
 
       {busy && (
-        <div className="flex items-center justify-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-sm text-slate-400">
+        <div className="flex items-center justify-center gap-3 rounded-xl border border-indigo-500/20 bg-indigo-950/30 px-4 py-3 text-sm font-medium text-indigo-300 backdrop-blur-sm">
           <PageLoaderSimple />
         </div>
       )}

@@ -102,7 +102,14 @@ export default function DashboardPage() {
         title={t('dash.unavailable')}
         description={error ?? t('dash.unavailableDesc')}
         action={
-          <button type="button" className="btn-primary" onClick={() => window.location.reload()}>
+          <button 
+            type="button" 
+            className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98]" 
+            onClick={() => window.location.reload()}
+          >
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
             {t('common.retry')}
           </button>
         }
@@ -122,27 +129,30 @@ export default function DashboardPage() {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* En-tête */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">{t('dash.title')}</h1>
-          <p className="mt-1 text-sm text-slate-400">{t('dash.subtitle')}</p>
+          <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r  bg-clip-text ">
+            {t('dash.title')}
+          </h1>
+          <p className="mt-1 text-sm font-medium text-slate-400">{t('dash.subtitle')}</p>
         </div>
         {health && (
           <div className="flex flex-wrap items-center gap-2" title={`v${health.version}`}>
             <Badge color={health.status === 'ok' ? 'emerald' : 'rose'}>
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${health.status === 'ok' ? 'bg-emerald-400' : 'bg-rose-400'}`}
-              />
+              <span className={`relative flex h-2 w-2 mr-1.5 ${health.status === 'ok' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${health.status === 'ok' ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${health.status === 'ok' ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+              </span>
               {health.status === 'ok' ? t('dash.apiOk') : t('dash.apiDegraded')}
             </Badge>
             <Badge color={health.models.fraud ? 'emerald' : 'rose'} title={t('dash.modelFraudTip')}>
-              <Cpu className="h-3 w-3" />
+              <Cpu className="h-3.5 w-3.5 mr-1.5" />
               {t('dash.modelFraud', { s: health.models.fraud ? t('dash.loaded') : t('dash.absent') })}
             </Badge>
             <Badge color={health.models.damage ? 'emerald' : 'rose'} title={t('dash.modelDamageTip')}>
-              <Cpu className="h-3 w-3" />
+              <Cpu className="h-3.5 w-3.5 mr-1.5" />
               {t('dash.modelDamage', { s: health.models.damage ? t('dash.loaded') : t('dash.absent') })}
             </Badge>
           </div>
@@ -150,7 +160,7 @@ export default function DashboardPage() {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title={t('dash.kpiTotal')}
           value={stats.total_claims.toLocaleString('fr-FR')}
@@ -207,15 +217,16 @@ export default function DashboardPage() {
       </div>
 
       {/* Graphiques */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className="card" aria-label={t('dash.decisionChartAria')}>
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-300">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="group relative overflow-hidden rounded-2xl border border-slate-800/60 bg-slate-900/50 p-6 shadow-xl shadow-black/20 backdrop-blur-xl transition-all duration-300 hover:border-slate-700/60 hover:bg-slate-900/70" aria-label={t('dash.decisionChartAria')}>
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+          <h2 className="relative mb-6 text-sm font-semibold uppercase tracking-wider text-slate-400">
             {t('dash.chartDecisions')}
           </h2>
           {decisionData.length === 0 ? (
             <p className="py-12 text-center text-sm text-slate-500">{t('dash.noDecisions')}</p>
           ) : (
-            <div className="h-72">
+            <div className="relative h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -224,13 +235,13 @@ export default function DashboardPage() {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    innerRadius={55}
-                    outerRadius={90}
+                    innerRadius={60}
+                    outerRadius={95}
                     paddingAngle={3}
                     strokeWidth={0}
                   >
                     {decisionData.map((entry) => (
-                      <Cell key={entry.code} fill={DECISION_COLORS[entry.code] ?? '#64748b'} />
+                      <Cell key={entry.code} fill={DECISION_COLORS[entry.code] ?? '#64748b'} className="transition-opacity duration-200 hover:opacity-80" />
                     ))}
                   </Pie>
                   <Tooltip
@@ -244,14 +255,15 @@ export default function DashboardPage() {
           )}
         </section>
 
-        <section className="card" aria-label={t('dash.statusChartAria')}>
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-300">
+        <section className="group relative overflow-hidden rounded-2xl border border-slate-800/60 bg-slate-900/50 p-6 shadow-xl shadow-black/20 backdrop-blur-xl transition-all duration-300 hover:border-slate-700/60 hover:bg-slate-900/70" aria-label={t('dash.statusChartAria')}>
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+          <h2 className="relative mb-6 text-sm font-semibold uppercase tracking-wider text-slate-400">
             {t('dash.chartStatuses')}
           </h2>
           {statusData.length === 0 ? (
             <p className="py-12 text-center text-sm text-slate-500">{t('dash.noClaimsChart')}</p>
           ) : (
-            <div className="h-72">
+            <div className="relative h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={statusData} margin={{ top: 8, right: 8, left: -18, bottom: 8 }}>
                   <CartesianGrid stroke={chart.grid} strokeDasharray="3 3" vertical={false} />
@@ -273,7 +285,7 @@ export default function DashboardPage() {
                   />
                   <Bar dataKey="value" radius={[6, 6, 0, 0]} maxBarSize={56}>
                     {statusData.map((entry) => (
-                      <Cell key={entry.code} fill={STATUS_COLORS[entry.code] ?? '#64748b'} />
+                      <Cell key={entry.code} fill={STATUS_COLORS[entry.code] ?? '#64748b'} className="transition-opacity duration-200 hover:opacity-80" />
                     ))}
                   </Bar>
                 </BarChart>
@@ -284,16 +296,19 @@ export default function DashboardPage() {
       </div>
 
       {/* Derniers dossiers */}
-      <section className="card" aria-label={t('dash.recent')}>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-300">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-800/60 bg-slate-900/50 p-6 shadow-xl shadow-black/20 backdrop-blur-xl" aria-label={t('dash.recent')}>
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
             {t('dash.recent')}
           </h2>
           <Link
             to="/claims"
-            className="text-sm font-medium text-indigo-300 transition hover:text-indigo-200"
+            className="group flex items-center gap-1 text-sm font-medium text-indigo-400 transition-colors hover:text-indigo-300"
           >
             {t('dash.viewAll')}
+            <svg className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
           </Link>
         </div>
         {recent.length === 0 ? (
@@ -302,28 +317,38 @@ export default function DashboardPage() {
             title={t('dash.emptyTitle')}
             description={t('dash.emptyDesc')}
             action={
-              <Link to="/claims/new" className="btn-primary">
+              <Link to="/claims/new" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98]">
                 {t('dash.create')}
               </Link>
             }
           />
         ) : (
-          <ul className="divide-y divide-slate-800">
+          <ul className="space-y-3">
             {recent.map((c) => (
               <li key={c.claim_id}>
                 <Link
                   to={`/claims/${encodeURIComponent(c.claim_id)}`}
-                  className="flex flex-wrap items-center gap-3 rounded-lg px-2 py-3 transition hover:bg-slate-800/50"
+                  className="group flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-slate-800/50 bg-slate-950/30 p-4 transition-all duration-200 hover:border-indigo-500/30 hover:bg-slate-800/50 hover:shadow-lg hover:shadow-indigo-500/5"
                 >
-                  <span className="font-mono text-sm font-medium text-indigo-300">{c.claim_id}</span>
-                  <DecisionBadge decision={c.decision} />
-                  <FraudScoreBadge score={c.fraud_score} />
-                  <span className="ms-auto flex items-center gap-2 text-xs text-slate-500">
-                    <Activity className="h-3.5 w-3.5" />
-                    {labels.status(c.status)}
-                    <span aria-hidden>·</span>
-                    <Clock className="h-3.5 w-3.5" />
-                    {fmtDateTime(c.created_at)}
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <span className="truncate font-mono text-xs font-semibold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-md">
+                      {c.claim_id}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <DecisionBadge decision={c.decision} />
+                      <FraudScoreBadge score={c.fraud_score} />
+                    </div>
+                  </div>
+                  <span className="flex items-center gap-3 text-xs font-medium text-slate-500 transition-colors group-hover:text-slate-400 sm:justify-end">
+                    <span className="flex items-center gap-1.5">
+                      <Activity className="h-3.5 w-3.5 text-slate-600 transition-colors group-hover:text-indigo-400" />
+                      {labels.status(c.status)}
+                    </span>
+                    <span className="hidden h-3 w-px bg-slate-800 sm:block" aria-hidden />
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-slate-600 transition-colors group-hover:text-indigo-400" />
+                      {fmtDateTime(c.created_at)}
+                    </span>
                   </span>
                 </Link>
               </li>
@@ -333,13 +358,17 @@ export default function DashboardPage() {
       </section>
 
       {/* Rappel pédagogique */}
-      <div className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-3 text-sm text-slate-400">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
-        <p>
-          <span className="font-medium text-slate-200">{t('dash.reminderLabel')}</span>{' '}
-          {t('dash.reminder')}
-        </p>
-        <Bot className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />
+      <div className="flex items-start gap-4 rounded-2xl border border-indigo-500/20 p-5 shadow-lg shadow-indigo-600/10 backdrop-blur-md transition-all duration-300 hover:border-indigo-500/30">
+        <div className="mt-0.5 rounded-full bg-indigo-500/10 p-2">
+          <ShieldCheck className="h-5 w-5 text-indigo-400" />
+        </div>
+        <div className="flex-1">
+          <p className="text-sm leading-relaxed text-slate-300">
+            <span className="font-semibold text-white">{t('dash.reminderLabel')}</span>{' '}
+            <span className="text-slate-400">{t('dash.reminder')}</span>
+          </p>
+        </div>
+        <Bot className="mt-1 h-5 w-5 shrink-0 text-slate-600" aria-hidden />
       </div>
     </div>
   );

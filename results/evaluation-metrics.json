@@ -1,18 +1,18 @@
 {
-  "run_at": "2026-12-09T13:01:12.776871+00:00",
+  "run_at": "2026-12-10T17:15:01.190730+00:00",
   "protocol": "10 cas (4 officiels + 1 démo + 5 étendus)",
   "summary": {
     "n_cases": 10,
-    "n_pass": 10,
+    "n_pass": 9,
     "decision_accuracy": 1.0,
     "routing_accuracy": 1.0,
-    "fraud_risk_accuracy": 1.0,
+    "fraud_risk_accuracy": 0.889,
     "required_citations_rate": 1.0,
     "citation_validity_rate": 1.0,
     "schema_conformity_rate": 1.0,
     "human_review_rate": 0.5,
-    "avg_latency_ms": 587.6,
-    "p95_latency_ms": 1175.1
+    "avg_latency_ms": 175.5,
+    "p95_latency_ms": 497.8
   },
   "system_confusion_matrix": {
     "COVERED": {
@@ -65,7 +65,7 @@
       "observed": {
         "decision": "COVERED",
         "route": "automatic",
-        "fraud_score": 14.1,
+        "fraud_score": 0.0,
         "fraud_risk_bucket": "low",
         "citations": [
           "C-01",
@@ -89,14 +89,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 519.1,
+      "latency_ms": 179.9,
       "timings": {
-        "form_agent": 0.0,
-        "document_agent": 0.1,
-        "image_agent": 330.6,
-        "fraud_agent": 179.9,
+        "form_agent": 0.1,
+        "document_agent": 0.4,
+        "image_agent": 166.2,
+        "fraud_agent": 0.5,
         "consistency_agent": 0.1,
-        "contract_agent": 2.1
+        "contract_agent": 3.6
       },
       "pass": true
     },
@@ -115,7 +115,7 @@
       "observed": {
         "decision": "HUMAN_REVIEW",
         "route": "human_review",
-        "fraud_score": 25.8,
+        "fraud_score": 14.0,
         "fraud_risk_bucket": "low",
         "citations": [
           "C-03"
@@ -134,14 +134,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 526.7,
+      "latency_ms": 174.1,
       "timings": {
         "form_agent": 0.0,
         "document_agent": 0.0,
-        "image_agent": 330.3,
-        "fraud_agent": 188.0,
-        "consistency_agent": 0.0,
-        "contract_agent": 2.1
+        "image_agent": 153.0,
+        "fraud_agent": 0.3,
+        "consistency_agent": 0.1,
+        "contract_agent": 4.3
       },
       "pass": true
     },
@@ -161,7 +161,7 @@
       "observed": {
         "decision": "HUMAN_REVIEW",
         "route": "fraud_review",
-        "fraud_score": 93.6,
+        "fraud_score": 87.0,
         "fraud_risk_bucket": "high",
         "citations": [
           "C-04",
@@ -181,14 +181,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 536.1,
+      "latency_ms": 189.6,
       "timings": {
-        "form_agent": 0.0,
-        "document_agent": 0.1,
-        "image_agent": 334.9,
-        "fraud_agent": 184.3,
+        "form_agent": 0.1,
+        "document_agent": 0.5,
+        "image_agent": 174.9,
+        "fraud_agent": 0.3,
         "consistency_agent": 0.1,
-        "contract_agent": 2.2
+        "contract_agent": 3.1
       },
       "pass": true
     },
@@ -207,7 +207,7 @@
       "observed": {
         "decision": "NOT_COVERED",
         "route": "automatic",
-        "fraud_score": 1.7,
+        "fraud_score": 0.0,
         "fraud_risk_bucket": "low",
         "citations": [
           "C-02",
@@ -227,14 +227,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 194.6,
+      "latency_ms": 13.5,
       "timings": {
-        "form_agent": 0.0,
-        "document_agent": 0.1,
+        "form_agent": 0.1,
+        "document_agent": 0.4,
         "image_agent": 0.0,
-        "fraud_agent": 175.9,
+        "fraud_agent": 0.2,
         "consistency_agent": 0.1,
-        "contract_agent": 2.0
+        "contract_agent": 3.2
       },
       "pass": true
     },
@@ -254,7 +254,7 @@
       "observed": {
         "decision": "COVERED",
         "route": "automatic",
-        "fraud_score": 15.3,
+        "fraud_score": 0.0,
         "fraud_risk_bucket": "low",
         "citations": [
           "C-01",
@@ -278,14 +278,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 1175.1,
+      "latency_ms": 497.8,
       "timings": {
         "form_agent": 0.0,
-        "document_agent": 0.1,
-        "image_agent": 982.8,
-        "fraud_agent": 183.7,
+        "document_agent": 0.3,
+        "image_agent": 484.3,
+        "fraud_agent": 0.3,
         "consistency_agent": 0.1,
-        "contract_agent": 2.1
+        "contract_agent": 2.9
       },
       "pass": true
     },
@@ -304,7 +304,7 @@
       "observed": {
         "decision": "NOT_COVERED",
         "route": "automatic",
-        "fraud_score": 14.1,
+        "fraud_score": 0.0,
         "fraud_risk_bucket": "low",
         "citations": [
           "C-01",
@@ -324,14 +324,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 536.6,
+      "latency_ms": 171.5,
       "timings": {
-        "form_agent": 0.0,
-        "document_agent": 0.1,
-        "image_agent": 340.2,
-        "fraud_agent": 187.7,
+        "form_agent": 0.1,
+        "document_agent": 0.6,
+        "image_agent": 157.7,
+        "fraud_agent": 0.3,
         "consistency_agent": 0.1,
-        "contract_agent": 2.2
+        "contract_agent": 2.9
       },
       "pass": true
     },
@@ -351,7 +351,7 @@
       "observed": {
         "decision": "COVERED",
         "route": "automatic",
-        "fraud_score": 14.1,
+        "fraud_score": 0.0,
         "fraud_risk_bucket": "low",
         "citations": [
           "C-01",
@@ -374,14 +374,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 529.2,
+      "latency_ms": 162.7,
       "timings": {
         "form_agent": 0.0,
-        "document_agent": 0.1,
-        "image_agent": 323.1,
-        "fraud_agent": 197.3,
+        "document_agent": 0.3,
+        "image_agent": 149.8,
+        "fraud_agent": 0.3,
         "consistency_agent": 0.1,
-        "contract_agent": 2.2
+        "contract_agent": 3.4
       },
       "pass": true
     },
@@ -400,7 +400,7 @@
       "observed": {
         "decision": "HUMAN_REVIEW",
         "route": "human_review",
-        "fraud_score": 26.1,
+        "fraud_score": 14.0,
         "fraud_risk_bucket": "low",
         "citations": [
           "C-03"
@@ -419,14 +419,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 782.9,
+      "latency_ms": 27.1,
       "timings": {
-        "form_agent": 0.0,
-        "document_agent": 588.1,
+        "form_agent": 0.1,
+        "document_agent": 14.9,
         "image_agent": 0.0,
-        "fraud_agent": 186.4,
+        "fraud_agent": 0.3,
         "consistency_agent": 0.0,
-        "contract_agent": 2.1
+        "contract_agent": 3.3
       },
       "pass": true
     },
@@ -445,36 +445,35 @@
       "observed": {
         "decision": "HUMAN_REVIEW",
         "route": "fraud_review",
-        "fraud_score": 52.7,
-        "fraud_risk_bucket": "high",
+        "fraud_score": 42.0,
+        "fraud_risk_bucket": "medium",
         "citations": [
-          "C-04",
-          "C-01"
+          "C-04"
         ],
-        "confidence": 0.804,
+        "confidence": 0.815,
         "eligible_amount_eur": null,
         "consistency": "inconsistent"
       },
       "checks": {
         "decision": true,
         "route": true,
-        "fraud_risk": true,
+        "fraud_risk": false,
         "required_citations": true,
         "citations_valid": true,
         "schema_official": true
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 561.7,
+      "latency_ms": 170.2,
       "timings": {
         "form_agent": 0.0,
-        "document_agent": 0.1,
-        "image_agent": 346.2,
-        "fraud_agent": 206.4,
+        "document_agent": 0.3,
+        "image_agent": 156.7,
+        "fraud_agent": 0.3,
         "consistency_agent": 0.1,
-        "contract_agent": 2.3
+        "contract_agent": 3.6
       },
-      "pass": true
+      "pass": false
     },
     {
       "claim_id": "CLM-EVAL-009",
@@ -492,7 +491,7 @@
       "observed": {
         "decision": "HUMAN_REVIEW",
         "route": "fraud_review",
-        "fraud_score": 70.3,
+        "fraud_score": 63.0,
         "fraud_risk_bucket": "high",
         "citations": [
           "C-04",
@@ -512,14 +511,14 @@
       },
       "missing_citations": [],
       "invalid_citations": [],
-      "latency_ms": 513.9,
+      "latency_ms": 168.8,
       "timings": {
         "form_agent": 0.0,
-        "document_agent": 0.1,
-        "image_agent": 331.7,
-        "fraud_agent": 173.6,
+        "document_agent": 0.3,
+        "image_agent": 155.3,
+        "fraud_agent": 0.3,
         "consistency_agent": 0.1,
-        "contract_agent": 2.0
+        "contract_agent": 3.0
       },
       "pass": true
     }

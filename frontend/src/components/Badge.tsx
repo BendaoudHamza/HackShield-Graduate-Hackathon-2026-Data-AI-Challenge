@@ -1,4 +1,3 @@
-/** Badge générique coloré. */
 export type BadgeColor =
   | 'slate'
   | 'indigo'
@@ -9,13 +8,13 @@ export type BadgeColor =
   | 'sky';
 
 const COLOR_CLASSES: Record<BadgeColor, string> = {
-  slate: 'bg-slate-800/80 text-slate-300 border-slate-700',
-  indigo: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40',
-  emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-  rose: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
-  amber: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-  violet: 'bg-violet-500/15 text-violet-300 border-violet-500/40',
-  sky: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+  slate: 'bg-slate-800/60 text-slate-300 ring-1 ring-inset ring-slate-700/60',
+  indigo: 'bg-indigo-500/10 text-indigo-300 ring-1 ring-inset ring-indigo-500/30',
+  emerald: 'bg-emerald-500/10 text-emerald-300 ring-1 ring-inset ring-emerald-500/30',
+  rose: 'bg-rose-500/10 text-rose-300 ring-1 ring-inset ring-rose-500/30',
+  amber: 'bg-amber-500/10 text-amber-300 ring-1 ring-inset ring-amber-500/30',
+  violet: 'bg-violet-500/10 text-violet-300 ring-1 ring-inset ring-violet-500/30',
+  sky: 'bg-sky-500/10 text-sky-300 ring-1 ring-inset ring-sky-500/30',
 };
 
 export function Badge({
@@ -32,7 +31,7 @@ export function Badge({
   return (
     <span
       title={title}
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${COLOR_CLASSES[color]} ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium backdrop-blur-sm transition-colors duration-200 ${COLOR_CLASSES[color]} ${className}`}
     >
       {children}
     </span>

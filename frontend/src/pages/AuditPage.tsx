@@ -1,4 +1,3 @@
-/** Journal d'audit global : filtres, table paginée, payload JSON repliable — i18n + RTL. */
 import { useCallback, useEffect, useState } from 'react';
 import { History, RefreshCw, TriangleAlert } from 'lucide-react';
 import { api, ApiError } from '../api';
@@ -48,22 +47,23 @@ export default function AuditPage() {
 
   useEffect(() => {
     load({ claimId: claimIdFilter, level: levelFilter });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [claimIdFilter, levelFilter]);
+  }, [claimIdFilter, levelFilter, load]);
 
   const totalPages = Math.max(1, Math.ceil(events.length / PAGE_SIZE));
   const pageItems = events.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">{t('audit.title')}</h1>
-          <p className="mt-1 text-sm text-slate-400">{t('audit.subtitle')}</p>
+          <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text ">
+            {t('audit.title')}
+          </h1>
+          <p className="mt-1 text-sm font-medium text-slate-400">{t('audit.subtitle')}</p>
         </div>
         <button
           type="button"
-          className="btn-secondary"
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-700/50 bg-slate-800/50 px-4 py-2.5 text-sm font-semibold text-slate-200 shadow-sm transition-all duration-200 hover:bg-slate-700/50 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100"
           onClick={() => load({ claimId: claimIdFilter, level: levelFilter })}
           disabled={loading}
         >
@@ -72,10 +72,9 @@ export default function AuditPage() {
         </button>
       </div>
 
-      {/* Filtres */}
-      <div className="card-plain grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-800/60 bg-slate-900/50 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:grid-cols-3">
         <div className="sm:col-span-2">
-          <label htmlFor="audit-claim" className="label">
+          <label htmlFor="audit-claim" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
             {t('audit.claimLabel')}
           </label>
           <input
@@ -87,11 +86,11 @@ export default function AuditPage() {
               setClaimIdFilter(e.target.value);
             }}
             placeholder={t('audit.claimPh')}
-            className="field"
+            className="w-full rounded-xl border border-slate-700/50 bg-slate-950/50 px-3 py-2.5 text-sm text-slate-200 placeholder-slate-500 outline-none transition-all duration-200 focus:border-indigo-500/50 focus:bg-slate-950/80 focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
         <div>
-          <label htmlFor="audit-level" className="label">
+          <label htmlFor="audit-level" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
             {t('audit.level')}
           </label>
           <select
@@ -101,7 +100,7 @@ export default function AuditPage() {
               setPage(1);
               setLevelFilter(e.target.value);
             }}
-            className="field"
+            className="w-full rounded-xl border border-slate-700/50 bg-slate-950/50 px-3 py-2.5 text-sm text-slate-200 outline-none transition-all duration-200 focus:border-indigo-500/50 focus:bg-slate-950/80 focus:ring-2 focus:ring-indigo-500/20"
           >
             <option value="">{t('audit.allLevels')}</option>
             {['info', 'warning', 'error'].map((code) => (
@@ -113,12 +112,13 @@ export default function AuditPage() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="card-plain overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-slate-800/60 bg-slate-900/50 shadow-xl shadow-black/20 backdrop-blur-xl">
         {loading && events.length === 0 ? (
-          <PageLoader label={t('audit.loading')} />
+          <div className="flex min-h-[400px] items-center justify-center">
+            <PageLoader label={t('audit.loading')} />
+          </div>
         ) : error && events.length === 0 ? (
-          <div className="p-6">
+          <div className="p-8">
             <EmptyState
               icon={TriangleAlert}
               title={t('audit.unavailable')}
@@ -126,7 +126,7 @@ export default function AuditPage() {
               action={
                 <button
                   type="button"
-                  className="btn-primary"
+                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition-all duration-200 hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98]"
                   onClick={() => load({ claimId: claimIdFilter, level: levelFilter })}
                 >
                   {t('common.retry')}
@@ -135,7 +135,7 @@ export default function AuditPage() {
             />
           </div>
         ) : events.length === 0 ? (
-          <div className="p-6">
+          <div className="p-8">
             <EmptyState
               icon={History}
               title={t('audit.noEvents')}
@@ -147,27 +147,33 @@ export default function AuditPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-sm">
                 <thead>
-                  <tr className="border-b border-slate-800 text-start text-xs uppercase tracking-wide text-slate-500">
-                    <th className="px-4 py-3 font-medium">{t('audit.thTs')}</th>
-                    <th className="px-4 py-3 font-medium">{t('audit.thClaim')}</th>
-                    <th className="px-4 py-3 font-medium">{t('audit.thActor')}</th>
-                    <th className="px-4 py-3 font-medium">{t('audit.thEvent')}</th>
-                    <th className="px-4 py-3 font-medium">{t('audit.thLevel')}</th>
-                    <th className="px-4 py-3 font-medium">{t('audit.thDetails')}</th>
+                  <tr className="border-b border-slate-800/60 bg-slate-950/30 text-start text-xs uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-4 font-semibold">{t('audit.thTs')}</th>
+                    <th className="px-6 py-4 font-semibold">{t('audit.thClaim')}</th>
+                    <th className="px-6 py-4 font-semibold">{t('audit.thActor')}</th>
+                    <th className="px-6 py-4 font-semibold">{t('audit.thEvent')}</th>
+                    <th className="px-6 py-4 font-semibold">{t('audit.thLevel')}</th>
+                    <th className="px-6 py-4 font-semibold">{t('audit.thDetails')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-slate-800/60">
                   {pageItems.map((ev, i) => (
-                    <tr key={`${ev.ts}-${i}`} className="align-top transition hover:bg-slate-800/40">
-                      <td className="whitespace-nowrap px-4 py-3 text-slate-400">
+                    <tr key={`${ev.ts}-${i}`} className="group align-top transition-colors duration-200 hover:bg-indigo-500/5">
+                      <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-400">
                         {fmtDateTime(ev.ts)}
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-indigo-300">
-                        {ev.claim_id ?? '—'}
+                      <td className="px-6 py-4">
+                        {ev.claim_id ? (
+                          <span className="inline-flex items-center rounded-md bg-indigo-500/10 px-2 py-1 font-mono text-xs font-semibold text-indigo-400 ring-1 ring-inset ring-indigo-500/20">
+                            {ev.claim_id}
+                          </span>
+                        ) : (
+                          <span className="text-slate-600">—</span>
+                        )}
                       </td>
-                      <td className="px-4 py-3 text-slate-300">{ev.actor}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-100">{ev.event}</td>
-                      <td className="px-4 py-3">
+                      <td className="px-6 py-4 text-sm font-medium text-slate-300">{ev.actor}</td>
+                      <td className="px-6 py-4 font-mono text-xs font-medium text-slate-200">{ev.event}</td>
+                      <td className="px-6 py-4">
                         <Badge
                           color={
                             ev.level === 'error' ? 'rose' : ev.level === 'warning' ? 'amber' : 'sky'
@@ -176,13 +182,16 @@ export default function AuditPage() {
                           {labels.level(ev.level)}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-6 py-4">
                         {ev.payload && Object.keys(ev.payload).length > 0 ? (
-                          <details>
-                            <summary className="cursor-pointer text-xs text-slate-400 transition hover:text-slate-200">
+                          <details className="group/details">
+                            <summary className="cursor-pointer list-none text-xs font-medium text-slate-400 transition-colors hover:text-indigo-400 flex items-center gap-1.5">
+                              <svg className="h-3 w-3 transition-transform group-open/details:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                              </svg>
                               {t('audit.payload', { n: Object.keys(ev.payload).length })}
                             </summary>
-                            <pre className="mt-2 max-h-56 overflow-y-auto rounded-lg bg-slate-950 p-3 text-xs text-slate-300">
+                            <pre className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/80 p-3 text-xs font-mono text-slate-300">
                               {JSON.stringify(ev.payload, null, 2)}
                             </pre>
                           </details>
@@ -195,7 +204,7 @@ export default function AuditPage() {
                 </tbody>
               </table>
             </div>
-            <div className="border-t border-slate-800 px-4">
+            <div className="border-t border-slate-800/60 bg-slate-950/20 px-6 py-4">
               <Pagination
                 page={page}
                 pageSize={PAGE_SIZE}
@@ -207,7 +216,7 @@ export default function AuditPage() {
         )}
       </div>
 
-      <p className="text-xs text-slate-500">{t('audit.footer')}</p>
+      <p className="text-center text-xs font-medium text-slate-600">{t('audit.footer')}</p>
     </div>
   );
 }

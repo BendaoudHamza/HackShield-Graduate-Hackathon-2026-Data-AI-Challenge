@@ -1,8 +1,3 @@
-/**
- * Aperçu d'une pièce image via blob authentifié (l'endpoint exige le Bearer,
- * donc fetch → blob → URL.createObjectURL — jamais de <img src> direct).
- * Affiche l'overlay bbox (rect rouge) si une zone est fournie.
- */
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api';
 import { Spinner } from './Spinner';
@@ -19,9 +14,7 @@ export function DocImage({
 }: {
   claimId: string;
   docId: string;
-  /** [x, y, w, h] en pixels image */
   bbox?: number[] | null;
-  /** dimensions de l'image analysée, pour convertir la bbox en % */
   width?: number;
   height?: number;
   alt: string;
@@ -58,9 +51,14 @@ export function DocImage({
   if (error) {
     return (
       <div
-        className={`flex min-h-40 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 p-4 text-xs text-slate-500 ${className}`}
+        className={`flex min-h-40 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm font-medium text-rose-300 backdrop-blur-sm ${className}`}
       >
-        {error}
+        <div className="flex flex-col items-center gap-2">
+          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          {error}
+        </div>
       </div>
     );
   }
@@ -68,9 +66,9 @@ export function DocImage({
   if (!url) {
     return (
       <div
-        className={`flex min-h-40 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 ${className}`}
+        className={`flex min-h-40 items-center justify-center rounded-xl border border-slate-800/60 bg-slate-900/50 backdrop-blur-sm ${className}`}
       >
-        <Spinner ariaLabel="Chargement de l’image" />
+        <Spinner ariaLabel="Chargement de l'image" />
       </div>
     );
   }
@@ -79,25 +77,41 @@ export function DocImage({
     overlay && !!bbox && bbox.length === 4 && bbox[2] > 0 && bbox[3] > 0 && !!width && !!height;
 
   return (
-    <div className={`relative overflow-hidden rounded-lg border border-slate-800 bg-slate-925 ${className}`}>
-      <img src={url} alt={alt} className="h-auto w-full" loading="lazy" />
+    <div className={`group relative overflow-hidden rounded-xl border border-slate-800/60 bg-slate-950/40 shadow-lg shadow-black/20 transition-all duration-300 hover:border-slate-700/60 ${className}`}>
+      <img 
+        src={url} 
+        alt={alt} 
+        className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02]" 
+        loading="lazy" 
+      />
       {hasBbox && (
-        <div
-          className="pointer-events-none absolute rounded border-2 border-rose-500 bg-rose-500/10"
-          style={{
-            left: `${(bbox![0] / width) * 100}%`,
-            top: `${(bbox![1] / height) * 100}%`,
-            width: `${(bbox![2] / width) * 100}%`,
-            height: `${(bbox![3] / height) * 100}%`,
-          }}
-          aria-label="Zone de dommage détectée"
-        />
+        <>
+          <div
+            className="pointer-events-none absolute rounded-lg border-2 border-rose-500/80 bg-rose-500/10 shadow-lg shadow-rose-500/20 transition-opacity duration-300"
+            style={{
+              left: `${(bbox![0] / width) * 100}%`,
+              top: `${(bbox![1] / height) * 100}%`,
+              width: `${(bbox![2] / width) * 100}%`,
+              height: `${(bbox![3] / height) * 100}%`,
+            }}
+            aria-label="Zone de dommage détectée"
+          />
+          <div
+            className="pointer-events-none absolute rounded-lg border border-rose-400/40 bg-rose-400/5 animate-pulse"
+            style={{
+              left: `${(bbox![0] / width) * 100}%`,
+              top: `${(bbox![1] / height) * 100}%`,
+              width: `${(bbox![2] / width) * 100}%`,
+              height: `${(bbox![3] / height) * 100}%`,
+            }}
+            aria-hidden
+          />
+        </>
       )}
     </div>
   );
 }
 
-/** Variante sans overlay pour la liste des documents. */
 export function DocThumb({ claimId, docId, alt }: { claimId: string; docId: string; alt: string }) {
   return <DocImage claimId={claimId} docId={docId} alt={alt} overlay={false} />;
 }

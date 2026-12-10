@@ -1,6 +1,3 @@
-/**
- * Toasts maison (aucune lib externe) : provider léger + hook useToast.
- */
 import {
   createContext,
   useCallback,
@@ -26,11 +23,11 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-const KIND_STYLES: Record<ToastKind, { border: string; icon: ReactNode }> = {
-  success: { border: 'border-emerald-500/60', icon: <CheckCircle2 className="h-5 w-5 text-emerald-400" /> },
-  error: { border: 'border-rose-500/60', icon: <XCircle className="h-5 w-5 text-rose-400" /> },
-  warning: { border: 'border-amber-500/60', icon: <AlertTriangle className="h-5 w-5 text-amber-400" /> },
-  info: { border: 'border-indigo-500/60', icon: <Info className="h-5 w-5 text-indigo-400" /> },
+const KIND_STYLES: Record<ToastKind, { bg: string; border: string; icon: ReactNode }> = {
+  success: { bg: 'bg-emerald-500/10', border: 'border-emerald-500/30', icon: <CheckCircle2 className="h-5 w-5 text-emerald-400" /> },
+  error: { bg: 'bg-rose-500/10', border: 'border-rose-500/30', icon: <XCircle className="h-5 w-5 text-rose-400" /> },
+  warning: { bg: 'bg-amber-500/10', border: 'border-amber-500/30', icon: <AlertTriangle className="h-5 w-5 text-amber-400" /> },
+  info: { bg: 'bg-indigo-500/10', border: 'border-indigo-500/30', icon: <Info className="h-5 w-5 text-indigo-400" /> },
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -57,23 +54,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed bottom-4 end-4 z-[100] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"
+        className="pointer-events-none fixed bottom-4 end-4 z-[100] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3"
       >
         {toasts.map((t) => (
           <div
             key={t.id}
             role="status"
-            className={`pointer-events-auto flex items-start gap-3 rounded-xl border ${
-              KIND_STYLES[t.kind].border
-            } bg-slate-900 px-4 py-3 shadow-lg shadow-slate-900/15 dark:shadow-black/40`}
+            className={`pointer-events-auto flex items-start gap-3 rounded-xl border ${KIND_STYLES[t.kind].border} ${KIND_STYLES[t.kind].bg} px-4 py-3.5 shadow-2xl shadow-black/30 backdrop-blur-xl ring-1 ring-white/5 transition-all duration-300 hover:scale-[1.01]`}
           >
-            {KIND_STYLES[t.kind].icon}
-            <p className="flex-1 text-sm text-slate-100">{t.message}</p>
+            <div className="shrink-0 pt-0.5">
+              {KIND_STYLES[t.kind].icon}
+            </div>
+            <p className="flex-1 text-sm font-medium text-slate-100">{t.message}</p>
             <button
               type="button"
               onClick={() => remove(t.id)}
               aria-label="Fermer la notification"
-              className="rounded p-0.5 text-slate-400 transition hover:text-slate-200"
+              className="shrink-0 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-800/50 hover:text-slate-200"
             >
               <X className="h-4 w-4" />
             </button>
@@ -87,7 +84,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext);
   if (!ctx) {
-    // Utilisable hors provider (fallback silencieux)
     return { push: () => undefined };
   }
   return ctx;

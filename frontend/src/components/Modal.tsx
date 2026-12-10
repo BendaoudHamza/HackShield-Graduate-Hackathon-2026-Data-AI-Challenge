@@ -1,4 +1,3 @@
-/** Modale maison accessible (fermeture par Échap et clic hors cadre). */
 import { useEffect, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
@@ -28,7 +27,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-opacity"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -36,21 +35,21 @@ export function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 shadow-2xl">
-        <header className="flex items-center justify-between border-b border-slate-800 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-100">{title}</h2>
+      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-800/60 bg-slate-900/95 shadow-2xl shadow-black/50 backdrop-blur-xl ring-1 ring-white/5">
+        <header className="flex items-center justify-between border-b border-slate-800/60 px-6 py-4">
+          <h2 className="text-base font-semibold text-slate-100">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fermer la fenêtre"
-            className="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
+            className="rounded-xl p-2 text-slate-400 transition-all duration-200 hover:bg-slate-800 hover:text-slate-100"
           >
             <X className="h-4 w-4" />
           </button>
         </header>
-        <div className="max-h-[60vh] overflow-y-auto px-5 py-4">{children}</div>
+        <div className="max-h-[60vh] overflow-y-auto px-6 py-5">{children}</div>
         {footer && (
-          <footer className="flex flex-wrap justify-end gap-2 border-t border-slate-800 px-5 py-3">
+          <footer className="flex flex-wrap justify-end gap-3 border-t border-slate-800/60 bg-slate-950/40 px-6 py-4">
             {footer}
           </footer>
         )}

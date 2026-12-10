@@ -1,4 +1,3 @@
-/** Badges métier : statut du dossier, décision, routage, score de fraude (i18n). */
 import { Badge, type BadgeColor } from './Badge';
 import { fraudScoreColor } from '../utils';
 import { useLabels, useT } from '../i18n';
@@ -57,7 +56,6 @@ export function RouteBadge({ route }: { route: string | null | undefined }) {
   );
 }
 
-/** Badge du score de fraude : <30 vert, 30-45 orange, ≥45 rouge. */
 export function FraudScoreBadge({
   score,
   showLabel = true,

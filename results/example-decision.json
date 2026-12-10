@@ -2,9 +2,10 @@
   "claim_id": "CLM-SYN-001",
   "decision": "covered",
   "route": "automatic",
-  "fraud_score": 0.14,
+  "fraud_score": 0.0,
   "fraud_signals": [
-    "Aucune incohérence détectée entre la déclaration, les documents et les images ; le score reflète uniquement le modèle tabulaire et n'est pas une preuve de fraude."
+    "Aucune incohérence détectée entre la déclaration, les documents et les images ; le score reflète uniquement le modèle tabulaire et n'est pas une preuve de fraude.",
+    "Modèle ML indisponible : score basé uniquement sur les règles."
   ],
   "eligible_amount_eur": 1550.0,
   "citations": [
