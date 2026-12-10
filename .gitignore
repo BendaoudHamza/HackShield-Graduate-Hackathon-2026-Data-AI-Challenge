@@ -35,3 +35,4 @@ results/eval/hidden/*
 !results/eval/hidden/metrics.json
 !results/eval/hidden/per_case.csv
 !results/eval/hidden/run.json
+!results/eval/hidden/field_extraction.json

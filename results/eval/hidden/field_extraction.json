@@ -1,0 +1,55 @@
+{
+  "overall": {
+    "n": 414,
+    "exact": 414,
+    "exact_match": 1.0
+  },
+  "by_field": {
+    "incident_date": {
+      "n": 154,
+      "exact": 154,
+      "exact_match": 1.0
+    },
+    "quote_amount_eur": {
+      "n": 130,
+      "exact": 130,
+      "exact_match": 1.0
+    },
+    "quote_date": {
+      "n": 130,
+      "exact": 130,
+      "exact_match": 1.0
+    }
+  },
+  "by_kind": {
+    "form": {
+      "n": 154,
+      "exact": 154,
+      "exact_match": 1.0
+    },
+    "text": {
+      "n": 260,
+      "exact": 260,
+      "exact_match": 1.0
+    }
+  },
+  "by_kind_and_field": {
+    "form|incident_date": {
+      "n": 154,
+      "exact": 154,
+      "exact_match": 1.0
+    },
+    "text|quote_amount_eur": {
+      "n": 130,
+      "exact": 130,
+      "exact_match": 1.0
+    },
+    "text|quote_date": {
+      "n": 130,
+      "exact": 130,
+      "exact_match": 1.0
+    }
+  },
+  "misses": [],
+  "n_cases_with_fields": 154
+}
