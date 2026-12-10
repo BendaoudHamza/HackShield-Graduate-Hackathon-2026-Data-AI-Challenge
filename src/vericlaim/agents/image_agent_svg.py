@@ -43,6 +43,15 @@ class VehicleViewKind(str, Enum):
     UNKNOWN = "unknown"
 
 
+class Severity(str, Enum):
+    """Damage severity graded from the damaged area."""
+
+    NONE = "none"
+    LIGHT = "light"
+    MODERATE = "moderate"
+    SEVERE = "severe"
+
+
 class BBox(BaseModel):
     """An axis-aligned bounding box in canvas coordinates."""
 
@@ -245,7 +254,40 @@ class DamageFinding(BaseModel):
     zone: str
     bbox: BBox
     area_ratio: float
+    severity: Severity = Severity.NONE
     fill: str | None = None
+
+
+_SEVERITY_BANDS: tuple[tuple[float, Severity], ...] = (
+    (0.01, Severity.NONE),
+    (0.04, Severity.LIGHT),
+    (0.12, Severity.MODERATE),
+)
+
+_SEVERITY_ORDER: dict[Severity, int] = {
+    Severity.NONE: 0,
+    Severity.LIGHT: 1,
+    Severity.MODERATE: 2,
+    Severity.SEVERE: 3,
+}
+
+
+def severity_from_ratio(ratio: float) -> Severity:
+    """Grade severity from the damaged-area / body-area ratio.
+
+    Bands: under 1 % none, under 4 % light, under 12 % moderate, otherwise severe.
+    """
+    for threshold, severity in _SEVERITY_BANDS:
+        if ratio < threshold:
+            return severity
+    return Severity.SEVERE
+
+
+def overall_severity(findings: list[DamageFinding]) -> Severity:
+    """The most severe finding of a view (``none`` when the view is clear)."""
+    if not findings:
+        return Severity.NONE
+    return max(findings, key=lambda finding: _SEVERITY_ORDER[finding.severity]).severity
 
 
 def _hex_rgb(fill: str | None) -> tuple[float, float, float] | None:
@@ -345,11 +387,13 @@ def damage_findings(drawing: VehicleDrawing) -> list[DamageFinding]:
             continue
         if canvas_area > 0 and shape.bbox.area / canvas_area > 0.5:
             continue
+        ratio = shape.bbox.area / body_area
         findings.append(
             DamageFinding(
                 zone=infer_zone(drawing, shape.bbox),
                 bbox=shape.bbox,
-                area_ratio=round(shape.bbox.area / body_area, 4),
+                area_ratio=round(ratio, 4),
+                severity=severity_from_ratio(ratio),
                 fill=shape.fill,
             )
         )
