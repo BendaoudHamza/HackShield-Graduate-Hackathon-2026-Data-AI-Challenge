@@ -9,7 +9,12 @@ import cv2
 import numpy as np
 
 MIN_SIDE = int(os.getenv("MM_IMG_MIN_SIDE", "224"))
-BLUR_THRESHOLD = float(os.getenv("MM_IMG_BLUR_THRESHOLD", "60"))  # variance of Laplacian @ 1024px
+# Sharpness = 90th percentile of the Laplacian variance over an 8x8 tile grid @ 1024px.
+# A whole-image variance falsely flagged sharp close-ups of smooth panels as blurry
+# (9/149 usable VehiDE dev photos). Threshold calibrated on the VehiDE DEV split only:
+# sharp photos min 27.7, the same photos blurred (sigma ~4 @ 1024px) max 9.0 -> 15.
+BLUR_THRESHOLD = float(os.getenv("MM_IMG_BLUR_THRESHOLD", "15"))
+TILE_GRID = 8
 DARK_THRESHOLD = float(os.getenv("MM_IMG_DARK_THRESHOLD", "35"))
 BRIGHT_THRESHOLD = float(os.getenv("MM_IMG_BRIGHT_THRESHOLD", "235"))
 LOW_CONTRAST_THRESHOLD = float(os.getenv("MM_IMG_LOW_CONTRAST", "12"))
@@ -42,7 +47,11 @@ def assess(img_rgb: np.ndarray) -> ImageQuality:
     # normalise sharpness to a 1024px long side so the threshold is resolution independent
     scale = 1024 / max(h, w)
     g = cv2.resize(gray, (max(1, int(w * scale)), max(1, int(h * scale))), interpolation=cv2.INTER_AREA)
-    sharpness = float(cv2.Laplacian(g, cv2.CV_64F).var())
+    lap = cv2.Laplacian(g, cv2.CV_64F)
+    th, tw = max(1, lap.shape[0] // TILE_GRID), max(1, lap.shape[1] // TILE_GRID)
+    tiles = [lap[i * th:(i + 1) * th, j * tw:(j + 1) * tw].var()
+             for i in range(TILE_GRID) for j in range(TILE_GRID) if lap[i * th:(i + 1) * th, j * tw:(j + 1) * tw].size]
+    sharpness = float(np.percentile(tiles, 90)) if tiles else float(lap.var())
     brightness = float(gray.mean())
     contrast = float(gray.std())
     small = cv2.resize(img_rgb, (128, 128), interpolation=cv2.INTER_NEAREST)

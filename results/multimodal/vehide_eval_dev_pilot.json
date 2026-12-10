@@ -1,0 +1,729 @@
+{
+ "benchmark": "vehide-vision",
+ "split": "dev",
+ "images": 10,
+ "protocol": "dev from official train (calibration only); test from official validation (final metrics only)",
+ "seed": 20261209,
+ "model": "gpt-6.2-sol",
+ "votes": 3,
+ "wall_time_s": 249.5,
+ "workers": 4,
+ "notes": [
+  "Every VehiDE image is damaged: image-level false alarms are not measurable on this set.",
+  "Ground-truth boxes are the bounding boxes of VehiDE polygons; severity has no ground truth."
+ ],
+ "summary": {
+  "images": 10,
+  "gt_instances": 26,
+  "pred_boxes": 17,
+  "image_damage_recall": 0.7,
+  "iou50": {
+   "tp": 8,
+   "precision": 0.4706,
+   "recall": 0.3077,
+   "f1": 0.3721,
+   "mean_iou_matched": 0.7625
+  },
+  "iou30": {
+   "tp": 10,
+   "precision": 0.5882,
+   "recall": 0.3846,
+   "f1": 0.4651,
+   "mean_iou_matched": 0.7026
+  },
+  "ap50": 0.2698,
+  "type_accuracy_strict": 0.4286,
+  "type_accuracy_tolerant": 0.7,
+  "type_confusion": {
+   "scratch": {
+    "scratch": 3,
+    "crack": 1,
+    "other": 1
+   },
+   "broken_lamp": {
+    "broken": 2
+   },
+   "broken_glass": {
+    "broken": 1
+   },
+   "dent": {
+    "deformation": 1,
+    "scratch": 1
+   }
+  },
+  "latency_ms_mean": 96812.8,
+  "latency_ms_p95": 145405.8,
+  "llm_calls": 53,
+  "prompt_tokens": 37221,
+  "completion_tokens": 8478,
+  "cost_usd_total": null,
+  "errors": {
+   "extraction_failed": 2,
+   "low_quality": 1,
+   "timeout": 2
+  }
+ },
+ "rows": [
+  {
+   "image": "02012020_084059image416447.jpg",
+   "gt": [
+    {
+     "class": "scratch",
+     "bbox": [
+      0.002,
+      0.2599,
+      0.9405,
+      0.67
+     ]
+    }
+   ],
+   "pred": [
+    {
+     "bbox": [
+      0.0,
+      0.26,
+      0.88,
+      0.4
+     ],
+     "damage_type": "scratch",
+     "severity": "minor",
+     "zone": "unknown",
+     "confidence": 0.96
+    },
+    {
+     "bbox": [
+      0.0,
+      0.425,
+      0.936,
+      0.666
+     ],
+     "damage_type": "scratch",
+     "severity": "minor",
+     "zone": "unknown",
+     "confidence": 0.97
+    }
+   ],
+   "agent_damage": true,
+   "agent_evidence": "ev-image-02012020-084059image416447-damage",
+   "agent_confidence": 0.97,
+   "vlm_vote": {
+    "votes": 2,
+    "agree": 2,
+    "cached": false
+   },
+   "errors": [],
+   "image_quality": true,
+   "latency_ms": 143876.0,
+   "llm_calls": 7,
+   "prompt_tokens": 7482,
+   "completion_tokens": 753,
+   "cost_usd": null,
+   "cached": false
+  },
+  {
+   "image": "02012020_111606image357716.jpg",
+   "gt": [
+    {
+     "class": "scratch",
+     "bbox": [
+      0.2406,
+      0.3267,
+      0.3165,
+      0.3578
+     ]
+    },
+    {
+     "class": "broken_lamp",
+     "bbox": [
+      0.1954,
+      0.08,
+      0.4737,
+      0.295
+     ]
+    },
+    {
+     "class": "dent",
+     "bbox": [
+      0.3393,
+      0.7421,
+      0.4707,
+      0.836
+     ]
+    },
+    {
+     "class": "scratch",
+     "bbox": [
+      0.5169,
+      0.6402,
+      0.6042,
+      0.7083
+     ]
+    },
+    {
+     "class": "scratch",
+     "bbox": [
+      0.5188,
+      0.7235,
+      0.6106,
+      0.7698
+     ]
+    },
+    {
+     "class": "dent",
+     "bbox": [
+      0.3477,
+      0.3843,
+      0.5933,
+      0.7004
+     ]
+    },
+    {
+     "class": "scratch",
+     "bbox": [
+      0.186,
+      0.4001,
+      0.3269,
+      0.5648
+     ]
+    },
+    {
+     "class": "dent",
+     "bbox": [
+      0.1448,
+      0.5483,
+      0.2029,
+      0.6746
+     ]
+    },
+    {
+     "class": "scratch",
+     "bbox": [
+      0.191,
+      0.672,
+      0.3348,
+      0.8333
+     ]
+    }
+   ],
+   "pred": [
+    {
+     "bbox": [
+      0.194,
+      0.08,
+      0.447,
+      0.273
+     ],
+     "damage_type": "broken",
+     "severity": "moderate",
+     "zone": "other",
+     "confidence": 0.99
+    },
+    {
+     "bbox": [
+      0.186,
+      0.307,
+      0.481,
+      0.635
+     ],
+     "damage_type": "scratch",
+     "severity": "moderate",
+     "zone": "rear_bumper",
+     "confidence": 0.92
+    },
+    {
+     "bbox": [
+      0.516,
+      0.642,
+      0.571,
+      0.751
+     ],
+     "damage_type": "crack",
+     "severity": "moderate",
+     "zone": "rear_bumper",
+     "confidence": 0.88
+    },
+    {
+     "bbox": [
+      0.272,
+      0.662,
+      0.634,
+      0.834
+     ],
+     "damage_type": "deformation",
+     "severity": "moderate",
+     "zone": "rear_bumper",
+     "confidence": 0.8
+    }
+   ],
+   "agent_damage": true,
+   "agent_evidence": "ev-image-02012020-111606image357716-damage",
+   "agent_confidence": 0.99,
+   "vlm_vote": {
+    "votes": 1,
+    "agree": 1,
+    "cached": false
+   },
+   "errors": [],
+   "image_quality": true,
+   "latency_ms": 143891.6,
+   "llm_calls": 7,
+   "prompt_tokens": 3741,
+   "completion_tokens": 657,
+   "cost_usd": null,
+   "cached": false
+  },
+  {
+   "image": "02012020_135445image389546.jpg",
+   "gt": [
+    {
+     "class": "broken_glass",
+     "bbox": [
+      0.4062,
+      0.29,
+      0.9125,
+      0.715
+     ]
+    },
+    {
+     "class": "dent",
+     "bbox": [
+      0.0475,
+      0.19,
+      0.62,
+      0.8833
+     ]
+    }
+   ],
+   "pred": [
+    {
+     "bbox": [
+      0.12,
+      0.19,
+      0.46,
+      0.88
+     ],
+     "damage_type": "deformation",
+     "severity": "severe",
+     "zone": "other",
+     "confidence": 0.98
+    },
+    {
+     "bbox": [
+      0.38,
+      0.28,
+      0.91,
+      0.72
+     ],
+     "damage_type": "broken",
+     "severity": "severe",
+     "zone": "other",
+     "confidence": 0.99
+    },
+    {
+     "bbox": [
+      0.28,
+      0.17,
+      0.66,
+      0.34
+     ],
+     "damage_type": "deformation",
+     "severity": "moderate",
+     "zone": "roof",
+     "confidence": 0.89
+    }
+   ],
+   "agent_damage": true,
+   "agent_evidence": "ev-image-02012020-135445image389546-damage",
+   "agent_confidence": 0.99,
+   "vlm_vote": {
+    "votes": 3,
+    "agree": 3,
+    "cached": false
+   },
+   "errors": [],
+   "image_quality": true,
+   "latency_ms": 90247.1,
+   "llm_calls": 4,
+   "prompt_tokens": 4110,
+   "completion_tokens": 1808,
+   "cost_usd": null,
+   "cached": false
+  },
+  {
+   "image": "02012020_160820image234933.jpg",
+   "gt": [
+    {
+     "class": "scratch",
+     "bbox": [
+      0.0,
+      0.22,
+      0.9988,
+      0.5167
+     ]
+    }
+   ],
+   "pred": [
+    {
+     "bbox": [
+      0.0,
+      0.23,
+      1.0,
+      0.48
+     ],
+     "damage_type": "scratch",
+     "severity": "moderate",
+     "zone": "other",
+     "confidence": 0.94
+    }
+   ],
+   "agent_damage": true,
+   "agent_evidence": "ev-image-02012020-160820image234933-damage",
+   "agent_confidence": 0.94,
+   "vlm_vote": {
+    "votes": 3,
+    "agree": 3,
+    "cached": false
+   },
+   "errors": [],
+   "image_quality": true,
+   "latency_ms": 55322.2,
+   "llm_calls": 3,
+   "prompt_tokens": 4110,
+   "completion_tokens": 766,
+   "cost_usd": null,
+   "cached": false
+  },
+  {
+   "image": "02022020_092743image489814.jpg",
+   "gt": [
+    {
+     "class": "missing_part",
+     "bbox": [
+      0.4281,
+      0.5483,
+      0.9092,
+      0.748
+     ]
+    },
+    {
+     "class": "missing_part",
+     "bbox": [
+      0.4256,
+      0.0007,
+      0.5928,
+      0.1177
+     ]
+    },
+    {
+     "class": "scratch",
+     "bbox": [
+      0.2192,
+      0.373,
+      0.3056,
+      0.4332
+     ]
+    },
+    {
+     "class": "scratch",
+     "bbox": [
+      0.4008,
+      0.1944,
+      0.4449,
+      0.2394
+     ]
+    },
+    {
+     "class": "crack",
+     "bbox": [
+      0.3641,
+      0.6634,
+      0.3884,
+      0.6832
+     ]
+    }
+   ],
+   "pred": [],
+   "agent_damage": false,
+   "agent_evidence": null,
+   "agent_confidence": null,
+   "vlm_vote": {},
+   "errors": [
+    "timeout",
+    "extraction_failed"
+   ],
+   "image_quality": true,
+   "latency_ms": 161185.6,
+   "llm_calls": 9,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "cost_usd": 0.0,
+   "cached": false
+  },
+  {
+   "image": "02112020_145306image642776.jpg",
+   "gt": [
+    {
+     "class": "broken_glass",
+     "bbox": [
+      0.0,
+      0.0,
+      0.9985,
+      0.9993
+     ]
+    }
+   ],
+   "pred": [],
+   "agent_damage": false,
+   "agent_evidence": null,
+   "agent_confidence": null,
+   "vlm_vote": {},
+   "errors": [
+    "timeout",
+    "extraction_failed"
+   ],
+   "image_quality": true,
+   "latency_ms": 145405.8,
+   "llm_calls": 9,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "cost_usd": 0.0,
+   "cached": false
+  },
+  {
+   "image": "03012020_082001image542552.jpg",
+   "gt": [
+    {
+     "class": "scratch",
+     "bbox": [
+      0.3279,
+      0.5198,
+      0.6582,
+      0.7328
+     ]
+    },
+    {
+     "class": "scratch",
+     "bbox": [
+      0.318,
+      0.2454,
+      0.5134,
+      0.5642
+     ]
+    }
+   ],
+   "pred": [],
+   "agent_damage": false,
+   "agent_evidence": "ev-image-03012020-082001image542552-quality",
+   "agent_confidence": 0.9,
+   "vlm_vote": {},
+   "errors": [
+    "low_quality"
+   ],
+   "image_quality": false,
+   "latency_ms": 298.6,
+   "llm_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "cost_usd": 0.0,
+   "cached": false
+  },
+  {
+   "image": "03012020_090745image334200.jpg",
+   "gt": [
+    {
+     "class": "scratch",
+     "bbox": [
+      0.5165,
+      0.5319,
+      0.6562,
+      0.6993
+     ]
+    },
+    {
+     "class": "scratch",
+     "bbox": [
+      0.1428,
+      0.1266,
+      0.1759,
+      0.1708
+     ]
+    },
+    {
+     "class": "scratch",
+     "bbox": [
+      0.3192,
+      0.201,
+      0.6373,
+      0.4763
+     ]
+    }
+   ],
+   "pred": [
+    {
+     "bbox": [
+      0.519,
+      0.534,
+      0.655,
+      0.696
+     ],
+     "damage_type": "scratch",
+     "severity": "moderate",
+     "zone": "other",
+     "confidence": 0.98
+    },
+    {
+     "bbox": [
+      0.474,
+      0.0,
+      0.743,
+      0.149
+     ],
+     "damage_type": "scratch",
+     "severity": "moderate",
+     "zone": "other",
+     "confidence": 0.86
+    },
+    {
+     "bbox": [
+      0.441,
+      0.339,
+      0.619,
+      0.475
+     ],
+     "damage_type": "scratch",
+     "severity": "minor",
+     "zone": "other",
+     "confidence": 0.9
+    },
+    {
+     "bbox": [
+      0.147,
+      0.133,
+      0.175,
+      0.172
+     ],
+     "damage_type": "other",
+     "severity": "minor",
+     "zone": "other",
+     "confidence": 0.92
+    }
+   ],
+   "agent_damage": true,
+   "agent_evidence": "ev-image-03012020-090745image334200-damage",
+   "agent_confidence": 0.98,
+   "vlm_vote": {
+    "votes": 3,
+    "agree": 3,
+    "cached": false
+   },
+   "errors": [],
+   "image_quality": true,
+   "latency_ms": 105318.7,
+   "llm_calls": 5,
+   "prompt_tokens": 9558,
+   "completion_tokens": 2328,
+   "cost_usd": null,
+   "cached": false
+  },
+  {
+   "image": "03012020_093322image551062.jpg",
+   "gt": [
+    {
+     "class": "broken_lamp",
+     "bbox": [
+      0.4363,
+      0.08,
+      0.6188,
+      0.8883
+     ]
+    }
+   ],
+   "pred": [
+    {
+     "bbox": [
+      0.383,
+      0.081,
+      0.707,
+      0.997
+     ],
+     "damage_type": "broken",
+     "severity": "moderate",
+     "zone": "other",
+     "confidence": 0.97
+    }
+   ],
+   "agent_damage": true,
+   "agent_evidence": "ev-image-03012020-093322image551062-damage",
+   "agent_confidence": 0.97,
+   "vlm_vote": {
+    "votes": 3,
+    "agree": 3,
+    "cached": false
+   },
+   "errors": [],
+   "image_quality": true,
+   "latency_ms": 90698.0,
+   "llm_calls": 6,
+   "prompt_tokens": 4110,
+   "completion_tokens": 737,
+   "cost_usd": null,
+   "cached": false
+  },
+  {
+   "image": "03012020_100803image448724.jpg",
+   "gt": [
+    {
+     "class": "dent",
+     "bbox": [
+      0.6512,
+      0.4483,
+      0.7113,
+      0.5167
+     ]
+    }
+   ],
+   "pred": [
+    {
+     "bbox": [
+      0.649,
+      0.459,
+      0.706,
+      0.514
+     ],
+     "damage_type": "scratch",
+     "severity": "minor",
+     "zone": "other",
+     "confidence": 0.93
+    },
+    {
+     "bbox": [
+      0.268,
+      0.878,
+      0.561,
+      0.97
+     ],
+     "damage_type": "scratch",
+     "severity": "moderate",
+     "zone": "front_bumper",
+     "confidence": 0.94
+    }
+   ],
+   "agent_damage": true,
+   "agent_evidence": "ev-image-03012020-100803image448724-damage",
+   "agent_confidence": 0.94,
+   "vlm_vote": {
+    "votes": 3,
+    "agree": 3,
+    "cached": false
+   },
+   "errors": [],
+   "image_quality": true,
+   "latency_ms": 31884.7,
+   "llm_calls": 3,
+   "prompt_tokens": 4110,
+   "completion_tokens": 1429,
+   "cost_usd": null,
+   "cached": false
+  }
+ ]
+}

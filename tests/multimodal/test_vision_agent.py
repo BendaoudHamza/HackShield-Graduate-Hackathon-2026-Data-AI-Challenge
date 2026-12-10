@@ -97,18 +97,38 @@ def test_blank_image_is_low_quality(tmp_path):
     assert r.evidences[0].attributes["image_quality"] == "unusable"
 
 
+def _scene() -> np.ndarray:
+    import cv2
+
+    img = np.full((600, 800, 3), 200, np.uint8)
+    rng = np.random.default_rng(0)
+    for _ in range(40):
+        x, y = rng.integers(0, 760), rng.integers(0, 560)
+        cv2.rectangle(img, (int(x), int(y)), (int(x + rng.integers(20, 200)), int(y + rng.integers(20, 120))),
+                      tuple(int(c) for c in rng.integers(0, 255, 3)), -1)
+    cv2.putText(img, "PARE-CHOCS", (80, 300), cv2.FONT_HERSHEY_SIMPLEX, 2, (20, 20, 20), 4)
+    return img
+
+
 def test_blurry_photo_is_low_quality(tmp_path):
     import cv2
 
-    rng = np.random.default_rng(0)
-    img = rng.integers(0, 255, (600, 800, 3)).astype(np.uint8)
-    # realistic defocus; NB: extreme blur + contrast stretching creates banding
-    # edges that fool the Laplacian measure (documented limitation)
-    img = cv2.GaussianBlur(img, (0, 0), 8)
-    img = cv2.normalize(img, None, 0, 255, cv2.NORM_MINMAX)
-    r = _run(png_file(tmp_path / "blur.png", img))
+    r = _run(png_file(tmp_path / "blur.png", cv2.GaussianBlur(_scene(), (0, 0), 3)))
     assert "blurry" in r.artifacts["images"][0]["quality"]["issues"]
     assert r.status == "failure"
+
+
+def test_sharp_closeup_with_smooth_areas_is_not_blurry():
+    """Regression: a sharp scratch on a large smooth panel (VehiDE close-ups) was flagged blurry."""
+    import cv2
+
+    from backend.multimodal.vision import quality
+
+    img = np.full((1512, 2016, 3), 175, np.uint8)  # smooth panel
+    cv2.line(img, (600, 1100), (1300, 800), (240, 240, 240), 6)  # one sharp scratch
+    cv2.line(img, (0, 1300), (2016, 1000), (90, 90, 90), 3)  # panel edge
+    q = quality.assess(img)
+    assert "blurry" not in q.issues, q
 
 
 def test_photo_without_llm_abstains(tmp_path):
