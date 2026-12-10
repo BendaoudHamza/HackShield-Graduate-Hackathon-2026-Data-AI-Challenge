@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { DECISION, DecisionView, EvidenceList, ROUTE } from "@/components/claim-views";
 import { ApiNotice, Button, Empty, Loading, PageHeader, Panel, Tone } from "@/components/ui";
-import { api, type DecisionResult, type ReviewQueueItem } from "@/lib/api/client";
+import { api, reviewIdentity, type DecisionResult, type ReviewQueueItem } from "@/lib/api/client";
 
 const fmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" });
 const ACTION_LABEL = { confirm: "Décision confirmée", override: "Décision modifiée", request_documents: "Pièces demandées" } as const;
@@ -22,7 +22,9 @@ type Action = "confirm" | "override" | "request_documents";
 function ReviewForm({ item, decision }: { item: ReviewQueueItem; decision: DecisionResult | undefined }) {
   const qc = useQueryClient();
   const [action, setAction] = useState<Action>("confirm");
-  const [reviewer, setReviewer] = useState("");
+  // the server imposes this identity on every review action; it is shown, not typed
+  const identity = useQuery({ queryKey: ["review-identity"], queryFn: reviewIdentity, staleTime: Infinity });
+  const reviewer = identity.data?.reviewer_id ?? "";
   const [reason, setReason] = useState("");
   const [override, setOverride] = useState<{ decision: DecisionResult["decision"]; eligible: string }>({
     decision: decision?.decision ?? "undetermined",
@@ -60,7 +62,7 @@ function ReviewForm({ item, decision }: { item: ReviewQueueItem; decision: Decis
 
   const needsDecision = action !== "request_documents";
   const valid =
-    reviewer.trim() && reason.trim().length >= 5 && (!needsDecision || decision) && (action !== "request_documents" || docs.trim());
+    identity.data?.configured && reviewer && reason.trim().length >= 5 && (!needsDecision || decision) && (action !== "request_documents" || docs.trim());
   const field = "mt-1 w-full rounded-md border border-line-strong bg-panel px-3 py-2 text-sm text-ink";
 
   return (
@@ -119,10 +121,13 @@ function ReviewForm({ item, decision }: { item: ReviewQueueItem; decision: Decis
           <textarea rows={3} className={field} value={docs} onChange={(e) => setDocs(e.target.value)} placeholder="Devis de réparation détaillé" />
         </label>
       )}
-      <label className="block text-sm text-ink-soft">
-        Identifiant du gestionnaire
-        <input className={field} value={reviewer} onChange={(e) => setReviewer(e.target.value)} autoComplete="username" />
-      </label>
+      <p className="text-sm text-ink-soft">
+        Gestionnaire : <span className="font-mono text-ink">{reviewer || "…"}</span>
+        <span className="block text-xs text-ink-faint">Identité fixée par le serveur de l&apos;interface, qui détient seul le jeton de revue.</span>
+      </p>
+      {identity.data && !identity.data.configured && (
+        <p className="text-sm text-alert" role="alert">Le jeton de revue n&apos;est pas configuré sur le serveur : aucune action ne peut être enregistrée.</p>
+      )}
       <label className="block text-sm text-ink-soft">
         Motif (obligatoire, conservé dans l&apos;historique)
         <textarea rows={3} className={field} value={reason} onChange={(e) => setReason(e.target.value)} />

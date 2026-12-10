@@ -193,3 +193,14 @@ export interface Measurements {
 }
 
 export const measurements = () => request<Measurements>("/multimodal/measurements");
+
+/** Identity under which the Next.js server records review actions (the token stays on the server). */
+export interface ReviewIdentity {
+  reviewer_id: string;
+  configured: boolean;
+}
+export async function reviewIdentity(): Promise<ReviewIdentity> {
+  const res = await fetch("/api/review/identity", { cache: "no-store" });
+  if (!res.ok) throw new ApiError("server", res.status, "Identité de revue indisponible");
+  return (await res.json()) as ReviewIdentity;
+}
