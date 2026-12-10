@@ -1,0 +1,20 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "decision": "not_covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_signals": [],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-type",
+    "ev-policy-coverage",
+    "C-02",
+    "ev-form-incident-date",
+    "ev-pdf-estimate-amount",
+    "ev-pdf-estimate-date"
+  ],
+  "confidence": 0.99,
+  "needs_human_review": false,
+  "explanation": "En date du 2026-11-28, le sinistre déclaré est de type mechanical_failure. La police POL-SYN-AUTO-004 (auto-basic) ne couvre que la responsabilité civile tierce et exclut explicitement les pannes mécaniques sans collision (clause C-02). Le montant déclaré est de 3100 EUR, le devis de réparation indique 1850 EUR TTC daté du 2026-11-18, et la franchise est de 0 EUR. En conséquence, le sinistre n’est pas pris en charge.",
+  "error_state": null
+}

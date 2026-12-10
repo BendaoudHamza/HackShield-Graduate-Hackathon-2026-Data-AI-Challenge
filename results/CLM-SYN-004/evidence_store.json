@@ -1,0 +1,131 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json[CLM-SYN-004]#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-28.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-28"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json[CLM-SYN-004]#/incident/type",
+      "claim": "Le type de sinistre declare est : mechanical_failure.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "mechanical_failure"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-description",
+      "source_type": "form",
+      "source_ref": "claims.json[CLM-SYN-004]#/incident/description",
+      "claim": "Description declaree : Engine failure without a collision.",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Engine failure without a collision."
+      }
+    },
+    {
+      "evidence_id": "ev-form-amount-declared",
+      "source_type": "form",
+      "source_ref": "claims.json[CLM-SYN-004]#/estimated_amount_eur",
+      "claim": "Le montant estime declare est de 3100 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "declared_amount_eur": 3100.0
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004/coverage",
+      "claim": "La police POL-SYN-AUTO-004 (auto-basic) couvre : third_party_liability.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-004",
+        "product": "auto-basic",
+        "coverage": [
+          "third_party_liability"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004/deductible_eur",
+      "claim": "La franchise de la police est de 0 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 0.0
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004/effective_from..effective_to",
+      "claim": "La police est valide du 2026-01-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis est date du 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "Le devis concerne la zone : aile avant gauche et portiere avant gauche.",
+      "confidence": 0.95,
+      "attributes": {
+        "zone": "aile avant gauche et portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-ref",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Reference",
+      "claim": "Le devis porte la reference DEV-001.",
+      "confidence": 1.0,
+      "attributes": {
+        "reference": "DEV-001"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": []
+  },
+  "consistency": {
+    "status": "ambiguous",
+    "issues": [
+      "Photo absente."
+    ]
+  }
+}

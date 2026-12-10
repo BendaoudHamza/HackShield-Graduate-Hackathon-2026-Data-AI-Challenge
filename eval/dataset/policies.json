@@ -1,0 +1,62 @@
+[
+  {
+    "policy_id": "P-STD",
+    "product": "auto-eval",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "P-D500",
+    "product": "auto-eval",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "P-D0",
+    "product": "auto-eval",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "P-TPL",
+    "product": "auto-eval",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "third_party_liability"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "P-OLD",
+    "product": "auto-eval",
+    "effective_from": "2025-01-01",
+    "effective_to": "2025-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "P-LATE",
+    "product": "auto-eval",
+    "effective_from": "2026-09-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300
+  }
+]

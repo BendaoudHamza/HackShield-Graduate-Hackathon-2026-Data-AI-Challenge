@@ -1,0 +1,26 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_score": 1.0,
+  "fraud_signals": [
+    "Ecart a verifier : 9800 EUR declares pour un devis de 1850 EUR.",
+    "Devis date du 2026-11-18, avant le sinistre declare le 2026-11-25."
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-amount-declared",
+    "ev-form-incident-date",
+    "ev-pdf-estimate-amount",
+    "ev-pdf-estimate-date",
+    "C-01",
+    "C-04",
+    "ev-policy-deductible",
+    "ev-policy-period",
+    "ev-pdf-estimate-ref"
+  ],
+  "confidence": 0.5,
+  "needs_human_review": true,
+  "explanation": "Selon les éléments fournis, le sinistre déclaré le 2026-11-25 est de type collision avec un montant déclaré de 9800 EUR. La police POL-SYN-AUTO-003 prévoit une franchise de 750 EUR et est valide du 2026-06-01 au 2026-12-31. Le devis de réparation, référence DEV-001, indique un montant de 1850 EUR TTC et est daté du 2026-11-18, soit avant la date du sinistre déclaré. Cette différence de montant et la chronologie du devis constituent des contradictions importantes à vérifier.",
+  "error_state": "needs_human_review"
+}

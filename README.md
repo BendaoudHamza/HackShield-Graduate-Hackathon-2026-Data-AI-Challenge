@@ -1,75 +1,58 @@
-# VeriClaim Hackathon
+# VeriClaim - Arbitrage traçable de sinistres automobiles
+*HackShield Graduate Hackathon 2026 - Data & AI - Équipe **Ctrl+win** (Soumya LAAOUINA, Ilhame EL METTICHI)*
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+VeriClaim analyse un dossier de sinistre auto (formulaire, devis, image, police), applique des règles métier explicites (période de validité, exclusions, franchise), calcule un score de fraude explicable et produit une décision qui cite ses preuves. Les cas ambigus ou suspects sont envoyés à un humain.
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+**Principe : le code décide, le LLM rédige.** Décision, route et montant sont fixés par des règles déterministes. Le LLM ne voit que l'EvidenceStore, les clauses et le verdict, et rédige l'explication. Une citation inexistante est rejetée et le dossier passe en revue humaine.
 
-## Demarrage rapide
+## Installation et lancement rapide
 
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
+**Windows** : double-cliquez sur `run_app.bat`
+**Mac / Linux** : `bash run_app.sh`
 
-## Travail demande aux equipes
+Chaque script crée l'environnement virtuel, installe les dépendances (`requirements.txt`) et lance l'interface Streamlit.
 
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
-
-Le prototype doit au minimum :
-
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
-
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
-
-## Dataset principal recommande
-
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
-
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
-
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
-
-
-
-## Principes non negociables
-
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
-
-## Structure
-
-```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+### Installation manuelle (si le script ne fonctionne pas)
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows  (source .venv/bin/activate sous Mac/Linux)
+pip install -r requirements.txt
+streamlit run app.py
 ```
 
-## Services optionnels
+Clé API (facultative) : copier `env.example` en `.env` et renseigner `GROQ_API_KEY`. Sans clé, le projet fonctionne avec une explication par gabarit ; seule l'analyse de vraies photos exige la clé. Ne jamais committer `.env`.
 
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
+## Lancement
+| Commande | Rôle |
+| --- | --- |
+| `streamlit run app.py` | Interface (analyse des dossiers, analyse d'image) |
+| `python run.py` | Traite les 4 dossiers du défi et affiche les métriques |
+| `python run.py CLM-SYN-001` | Un seul dossier |
+| `python -m pytest -q` | 62 tests |
+| `python eval/build_cases.py` puis `python eval/evaluate.py` | Évaluation sur 35 cas (`--llm` pour la version avec LLM) |
 
-## Licence des donnees
+## Résultats (10 décembre 2026)
+- 4 dossiers du défi : décision, route, risque et citations 4/4.
+- 62 tests passent. Latence : environ 2 s par dossier avec LLM.
+- Jeu de test propre (35 cas, `eval/`) : décision 31/35, aucune citation inventée, **rappel fraude 0,11** (point faible), 2 décisions automatiques fausses (EV-24, EV-28). Détails dans `eval/README.md` et le rapport.
 
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+## Structure
+```text
+src/vericlaim/   schemas, loader, agents (form, policy, document, image), rules,
+                 fraud, garde_fou, arbiter, pipeline, orchestrator, validation, llm
+app.py           interface Streamlit
+run.py           exécution des 4 dossiers + métriques
+tests/           62 tests
+eval/            jeu de 35 cas, protocole et résultats
+results/         evidence_store.json et decision.json de chaque dossier
+data/            dossiers synthétiques fournis
+docs/            rapport et présentation (PDF)
+```
+Documents du kit organisateur : `BRIEF.md`, `ARCHITECTURE.md`, `DATASETS.md`, `EVALUATION.md`, `SUBMISSION.md`.
+
+## Limites
+- Prototype : un humain valide toute décision sensible.
+- Poids et seuils de fraude réglés à la main sur 4 cas, non calibrés.
+- Un signal de fraude est un point à vérifier, jamais une preuve.
+- Données synthétiques uniquement ; les images SVG sont lues via leurs annotations, la vision n'est pas évaluée.
+- Les clauses du contrat sont retrouvées par identifiant (C-01 à C-05), sans recherche sémantique.

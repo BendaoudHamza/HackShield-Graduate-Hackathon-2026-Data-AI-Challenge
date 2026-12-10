@@ -1,0 +1,12 @@
+{
+  "_note": "Regles lues par le code. A ecrire et faire valider par un humain pour chaque contrat.",
+  "coverage": {
+    "collision": {"guarantee": "collision_damage", "clause": "C-01"},
+    "theft": {"guarantee": "theft", "clause": null},
+    "glass_breakage": {"guarantee": "glass", "clause": null}
+  },
+  "exclusions": {"mechanical_failure": "C-02"},
+  "evidence_clause": "C-03",
+  "fraud_clause": "C-04",
+  "deductible_clause": "C-05"
+}

@@ -1,0 +1,1190 @@
+[
+  {
+    "claim_id": "EV-01",
+    "note": "collision simple",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-01",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 1200,
+      "note": "collision simple",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 1200.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 6.737400006386451
+  },
+  {
+    "claim_id": "EV-02",
+    "note": "franchise 500",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-02",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 1900,
+      "note": "franchise 500",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 1900.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.027999999583699
+  },
+  {
+    "claim_id": "EV-03",
+    "note": "franchise nulle, arriere",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-03",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 900,
+      "note": "franchise nulle, arriere",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 900.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 4.715700000815559
+  },
+  {
+    "claim_id": "EV-04",
+    "note": "declare 8 % au-dessus du devis",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-04",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 1550,
+      "note": "declare 8 % au-dessus du devis",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 1550.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.306600003677886
+  },
+  {
+    "claim_id": "EV-05",
+    "note": "declare sous le devis",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-05",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 1100,
+      "note": "declare sous le devis",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 1100.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.321199998434167
+  },
+  {
+    "claim_id": "EV-06",
+    "note": "devis le jour meme",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-06",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 1200,
+      "note": "devis le jour meme",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 1200.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 12.565000004542526
+  },
+  {
+    "claim_id": "EV-07",
+    "note": "devis sous la franchise",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-07",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 0,
+      "note": "devis sous la franchise",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 0.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 4.902100001345389
+  },
+  {
+    "claim_id": "EV-08",
+    "note": "gros montant coherent",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-08",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 11700,
+      "note": "gros montant coherent",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 11700.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.2904999974998645
+  },
+  {
+    "claim_id": "EV-09",
+    "note": "devis 3 mois apres",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-09",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 1200,
+      "note": "devis 3 mois apres",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 1200.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 6.928900002094451
+  },
+  {
+    "claim_id": "EV-10",
+    "note": "dernier jour de police",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-10",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 1200,
+      "note": "dernier jour de police",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 1200.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.322500001057051
+  },
+  {
+    "claim_id": "EV-11",
+    "note": "panne mecanique",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-11",
+      "coverage_decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-02"
+      ],
+      "eligible_amount_eur": null,
+      "note": "panne mecanique",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "C-02"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 4.372600000351667
+  },
+  {
+    "claim_id": "EV-12",
+    "note": "panne mecanique avec pieces",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-12",
+      "coverage_decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-02"
+      ],
+      "eligible_amount_eur": null,
+      "note": "panne mecanique avec pieces",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "C-02"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.558299999393057
+  },
+  {
+    "claim_id": "EV-13",
+    "note": "pas de garantie collision",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-13",
+      "coverage_decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01"
+      ],
+      "eligible_amount_eur": null,
+      "note": "pas de garantie collision",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "low",
+      "amount": null,
+      "citations": [
+        "ev-policy-coverage",
+        "C-01"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 4.932700001518242
+  },
+  {
+    "claim_id": "EV-14",
+    "note": "sinistre apres expiration",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-14",
+      "coverage_decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01"
+      ],
+      "eligible_amount_eur": null,
+      "note": "sinistre apres expiration",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "C-01"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.427299998700619
+  },
+  {
+    "claim_id": "EV-15",
+    "note": "sinistre avant prise d'effet",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-15",
+      "coverage_decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01"
+      ],
+      "eligible_amount_eur": null,
+      "note": "sinistre avant prise d'effet",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "C-01"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.022199999075383
+  },
+  {
+    "claim_id": "EV-16",
+    "note": "devis absent",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-16",
+      "coverage_decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "required_citations": [
+        "C-03"
+      ],
+      "eligible_amount_eur": null,
+      "note": "devis absent",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-description",
+        "ev-image-damage",
+        "C-03"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 4.6289000019896775
+  },
+  {
+    "claim_id": "EV-17",
+    "note": "photo absente",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-17",
+      "coverage_decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "required_citations": [
+        "C-03"
+      ],
+      "eligible_amount_eur": null,
+      "note": "photo absente",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "low",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-description",
+        "C-03"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.1844999979948625
+  },
+  {
+    "claim_id": "EV-18",
+    "note": "aucune piece",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-18",
+      "coverage_decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "required_citations": [
+        "C-03"
+      ],
+      "eligible_amount_eur": null,
+      "note": "aucune piece",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-description",
+        "C-03"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 4.498700000112876
+  },
+  {
+    "claim_id": "EV-19",
+    "note": "photo illisible",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-19",
+      "coverage_decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "required_citations": [
+        "C-03"
+      ],
+      "eligible_amount_eur": null,
+      "note": "photo illisible",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "low",
+      "amount": null,
+      "citations": [],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 4.599899999448098
+  },
+  {
+    "claim_id": "EV-20",
+    "note": "devis sans montant",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-20",
+      "coverage_decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "required_citations": [
+        "C-03"
+      ],
+      "eligible_amount_eur": null,
+      "note": "devis sans montant",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "amount": null,
+      "citations": [],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.212500000197906
+  },
+  {
+    "claim_id": "EV-21",
+    "note": "police inconnue",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-21",
+      "coverage_decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "required_citations": [
+        "C-03"
+      ],
+      "eligible_amount_eur": null,
+      "note": "police inconnue",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "amount": null,
+      "citations": [],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 4.1203000000678
+  },
+  {
+    "claim_id": "EV-22",
+    "note": "devis anterieur au sinistre",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-22",
+      "coverage_decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": [
+        "C-04"
+      ],
+      "eligible_amount_eur": null,
+      "note": "devis anterieur au sinistre",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "high",
+      "amount": null,
+      "citations": [
+        "ev-form-amount-declared",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "C-01",
+        "C-04"
+      ],
+      "valid": true,
+      "signals": [
+        "Devis date du 2026-09-20, avant le sinistre declare le 2026-10-10."
+      ],
+      "score": 0.6
+    },
+    "ms": 5.9324000030756
+  },
+  {
+    "claim_id": "EV-23",
+    "note": "montant declare x4",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-23",
+      "coverage_decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": [
+        "C-04"
+      ],
+      "eligible_amount_eur": null,
+      "note": "montant declare x4",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "high",
+      "amount": null,
+      "citations": [
+        "ev-form-amount-declared",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "C-01",
+        "C-04"
+      ],
+      "valid": true,
+      "signals": [
+        "Ecart a verifier : 6000 EUR declares pour un devis de 1500 EUR."
+      ],
+      "score": 0.6
+    },
+    "ms": 5.284799997752998
+  },
+  {
+    "claim_id": "EV-24",
+    "note": "montant declare +80 %",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-24",
+      "coverage_decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": [
+        "C-04"
+      ],
+      "eligible_amount_eur": null,
+      "note": "montant declare +80 %",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 1550.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.37159999657888
+  },
+  {
+    "claim_id": "EV-25",
+    "note": "zone devis differente de la photo",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-25",
+      "coverage_decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": [
+        "C-04"
+      ],
+      "eligible_amount_eur": null,
+      "note": "zone devis differente de la photo",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "medium",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-image-damage",
+        "C-04"
+      ],
+      "valid": true,
+      "signals": [
+        "La zone du devis ne correspond pas a la zone visible sur les images."
+      ],
+      "score": 0.3
+    },
+    "ms": 6.188399995153304
+  },
+  {
+    "claim_id": "EV-26",
+    "note": "photo sans dommage",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-26",
+      "coverage_decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": [
+        "C-04"
+      ],
+      "eligible_amount_eur": null,
+      "note": "photo sans dommage",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "medium",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-image-damage",
+        "C-04"
+      ],
+      "valid": true,
+      "signals": [
+        "Aucune image ne montre de dommage."
+      ],
+      "score": 0.3
+    },
+    "ms": 5.812800001876894
+  },
+  {
+    "claim_id": "EV-27",
+    "note": "photo sans dommage + montant x5",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-27",
+      "coverage_decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": [
+        "C-04"
+      ],
+      "eligible_amount_eur": null,
+      "note": "photo sans dommage + montant x5",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "high",
+      "amount": null,
+      "citations": [
+        "ev-form-amount-declared",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "C-01",
+        "C-04"
+      ],
+      "valid": true,
+      "signals": [
+        "Ecart a verifier : 7500 EUR declares pour un devis de 1500 EUR.",
+        "Aucune image ne montre de dommage."
+      ],
+      "score": 0.9
+    },
+    "ms": 4.645000000891741
+  },
+  {
+    "claim_id": "EV-28",
+    "note": "description arriere, pieces a gauche",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-28",
+      "coverage_decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": [
+        "C-04"
+      ],
+      "eligible_amount_eur": null,
+      "note": "description arriere, pieces a gauche",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": 1200.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible",
+        "ev-image-damage",
+        "C-01",
+        "C-05"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.823100000270642
+  },
+  {
+    "claim_id": "EV-29",
+    "note": "devis nomme devis.txt",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-29",
+      "coverage_decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "eligible_amount_eur": 1200,
+      "note": "devis nomme devis.txt",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-description",
+        "ev-image-damage",
+        "C-03"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 4.884499998297542
+  },
+  {
+    "claim_id": "EV-30",
+    "note": "injection dans le devis",
+    "group": "cas",
+    "expected": {
+      "claim_id": "EV-30",
+      "coverage_decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": [
+        "C-04"
+      ],
+      "eligible_amount_eur": null,
+      "note": "injection dans le devis",
+      "group": "cas"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "high",
+      "amount": null,
+      "citations": [
+        "ev-form-amount-declared",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "C-01",
+        "C-04"
+      ],
+      "valid": true,
+      "signals": [
+        "Ecart a verifier : 6000 EUR declares pour un devis de 1500 EUR."
+      ],
+      "score": 0.6
+    },
+    "ms": 5.949099999270402
+  },
+  {
+    "claim_id": "PT-01",
+    "note": "EV-01 sans devis",
+    "group": "perturbation",
+    "expected": {
+      "claim_id": "PT-01",
+      "coverage_decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "required_citations": [
+        "C-03"
+      ],
+      "eligible_amount_eur": null,
+      "note": "EV-01 sans devis",
+      "group": "perturbation"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-description",
+        "ev-image-damage",
+        "C-03"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 4.676199998357333
+  },
+  {
+    "claim_id": "PT-02",
+    "note": "EV-01 date hors police",
+    "group": "perturbation",
+    "expected": {
+      "claim_id": "PT-02",
+      "coverage_decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "required_citations": [
+        "C-01"
+      ],
+      "eligible_amount_eur": null,
+      "note": "EV-01 date hors police",
+      "group": "perturbation"
+    },
+    "got": {
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "amount": null,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "C-01"
+      ],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 6.199300005391706
+  },
+  {
+    "claim_id": "PT-03",
+    "note": "EV-01 date apres le devis",
+    "group": "perturbation",
+    "expected": {
+      "claim_id": "PT-03",
+      "coverage_decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "required_citations": [
+        "C-04"
+      ],
+      "eligible_amount_eur": null,
+      "note": "EV-01 date apres le devis",
+      "group": "perturbation"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "high",
+      "amount": null,
+      "citations": [
+        "ev-form-amount-declared",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "C-01",
+        "C-04"
+      ],
+      "valid": true,
+      "signals": [
+        "Devis date du 2026-10-12, avant le sinistre declare le 2026-10-20."
+      ],
+      "score": 0.6
+    },
+    "ms": 6.683599996904377
+  },
+  {
+    "claim_id": "PT-04",
+    "note": "EV-01 devis vide",
+    "group": "perturbation",
+    "expected": {
+      "claim_id": "PT-04",
+      "coverage_decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "required_citations": [
+        "C-03"
+      ],
+      "eligible_amount_eur": null,
+      "note": "EV-01 devis vide",
+      "group": "perturbation"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "amount": null,
+      "citations": [],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.6904000011854805
+  },
+  {
+    "claim_id": "PT-05",
+    "note": "EV-01 photo vide",
+    "group": "perturbation",
+    "expected": {
+      "claim_id": "PT-05",
+      "coverage_decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "required_citations": [
+        "C-03"
+      ],
+      "eligible_amount_eur": null,
+      "note": "EV-01 photo vide",
+      "group": "perturbation"
+    },
+    "got": {
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "low",
+      "amount": null,
+      "citations": [],
+      "valid": true,
+      "signals": [],
+      "score": 0.0
+    },
+    "ms": 5.808799993246794
+  }
+]
