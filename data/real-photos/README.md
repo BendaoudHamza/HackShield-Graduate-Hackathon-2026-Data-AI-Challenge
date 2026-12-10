@@ -30,7 +30,7 @@ The kit's damage pictures are SVG drawings, which the image agent rightly refuse
 
 ## Design choices
 
-- **Source and licence**: selected by the image workstream from free photo sites. The first six photos come from [Pexels](https://www.pexels.com/) (Pexels licence: free to use and modify, attribution not required). The source of the five photos added later (`damaged-side-door-dent`, `damaged-fender-paint-chip`, `damaged-windshield-*`) is **to be confirmed**: some may come from Wikimedia Commons, whose CC BY-SA licence requires naming the author.
+- **Source and licence**: all 11 photos come from [Pexels](https://www.pexels.com/), selected by the image workstream. Pexels licence: free to use and modify, attribution not required.
 - **No personal data**: the three readable licence plates and the stickers behind one windshield (which can carry a plate number) were blurred before the photos were added to the repository.
 - The quality thresholds and the detection threshold were fixed before these photos were seen, and were **not** tuned on them: 11 photos are too few to tune anything.
 

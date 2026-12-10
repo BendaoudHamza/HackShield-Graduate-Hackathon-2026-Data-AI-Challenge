@@ -47,7 +47,7 @@ Relative paths are resolved against the **repository root**, not the current dir
 
 | Variable | Default | Required | Role |
 |---|---|---|---|
-| `RAG_USE_DENSE` | `true` | no | Use bge embeddings + reranker **if** the `ml` extra is installed. `false` = BM25 only. |
+| `RAG_USE_DENSE` | `false` | no | `false` = BM25 only, the evaluated mode. `true` = add bge embeddings + reranker **if** the `ml` extra is installed (optional, not evaluated: see [limitations.md](limitations.md)). |
 | `RAG_DENSE_MODEL` | `BAAI/bge-small-en-v1.5` | no | Sentence-transformers bi-encoder (multilingual option: `BAAI/bge-m3`). |
 | `RAG_RERANKER_MODEL` | `BAAI/bge-reranker-base` | no | Cross-encoder reranker (multilingual option: `BAAI/bge-reranker-v2-m3`). |
 

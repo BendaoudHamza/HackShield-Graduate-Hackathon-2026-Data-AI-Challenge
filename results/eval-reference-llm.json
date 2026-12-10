@@ -1,0 +1,250 @@
+{
+  "config": {
+    "split": "reference",
+    "dataset": "data/synthetic-dataset",
+    "seed": null,
+    "mode": "llm",
+    "model": "openrouter/openai/gpt-4o-mini",
+    "retrieval": "bm25",
+    "fault": "none",
+    "commit": "fcfbf6f89055",
+    "started_at": "2026-12-10T16:29:02+00:00"
+  },
+  "metrics": {
+    "cases": 4,
+    "crashed": 0,
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "risk_accuracy": 1.0,
+    "risk_cases": 4,
+    "clause_recall": 0.25,
+    "amount_accuracy": 1.0,
+    "amount_cases": 1,
+    "exact_match": 0.25,
+    "route_rates": {
+      "automatic": 0.5,
+      "human_review": 0.25,
+      "fraud_review": 0.25
+    },
+    "fraud": {
+      "positive": "fraud_review",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "route_confusion": {
+      "automatic": {
+        "automatic": 2,
+        "human_review": 0,
+        "fraud_review": 0
+      },
+      "human_review": {
+        "automatic": 0,
+        "human_review": 1,
+        "fraud_review": 0
+      },
+      "fraud_review": {
+        "automatic": 0,
+        "human_review": 0,
+        "fraud_review": 1
+      }
+    },
+    "decision_confusion": {
+      "covered": {
+        "covered": 1,
+        "not_covered": 0,
+        "undetermined": 0,
+        "none": 0
+      },
+      "not_covered": {
+        "covered": 0,
+        "not_covered": 1,
+        "undetermined": 0,
+        "none": 0
+      },
+      "undetermined": {
+        "covered": 0,
+        "not_covered": 0,
+        "undetermined": 2,
+        "none": 0
+      },
+      "none": {
+        "covered": 0,
+        "not_covered": 0,
+        "undetermined": 0,
+        "none": 0
+      }
+    },
+    "cited_ids": 14,
+    "unknown_cited_ids": 0,
+    "valid_citation_rate": 1.0,
+    "decisions_with_invalid_citation": 0,
+    "clause_support_rate": 0.25,
+    "regenerations": 5,
+    "unsafe_payments": 0,
+    "latency_ms": {
+      "mean": 14168.643825001709,
+      "p50": 11006.27489999897,
+      "p95": 22477.95820000465,
+      "max": 22477.95820000465
+    },
+    "cost_usd_mean": 0.0011696249999999999,
+    "cost_usd_total": 0.0046784999999999995,
+    "tokens_mean": 8281.0,
+    "step_failures": {},
+    "error_states": {
+      "citation_invalid": 2,
+      "low_quality": 3
+    },
+    "per_perturbation": {
+      "reference": {
+        "cases": 4,
+        "exact": 0.25,
+        "decision": 1.0,
+        "route": 1.0
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "perturbation": "reference",
+      "crashed": false,
+      "expected_decision": "covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "expected_amount": 1550.0,
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [
+        "C-05"
+      ],
+      "amount": 1550.0,
+      "fraud_score": 0.0,
+      "confidence": 1.0,
+      "cited_ids": 6,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": false,
+      "regenerations": 1,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "llm",
+      "latency_ms": 22477.95820000465,
+      "cost_usd": 0.0011547000000000003,
+      "tokens": 7199
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "perturbation": "reference",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "human_review",
+      "expected_risk": "unknown",
+      "required_clauses": [
+        "C-03"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "clauses": [],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 0.5,
+      "cited_ids": 1,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": false,
+      "regenerations": 2,
+      "error_states": [
+        "low_quality",
+        "citation_invalid"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "llm",
+      "latency_ms": 11006.27489999897,
+      "cost_usd": 0.0011312999999999998,
+      "tokens": 9317
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "perturbation": "reference",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "expected_risk": "high",
+      "required_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "high",
+      "clauses": [],
+      "amount": null,
+      "fraud_score": 0.7277,
+      "confidence": 0.5,
+      "cited_ids": 5,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": false,
+      "regenerations": 2,
+      "error_states": [
+        "low_quality",
+        "citation_invalid"
+      ],
+      "failed_steps": [],
+      "guardrails": [
+        "fraud_review_on_contradictions"
+      ],
+      "arbiter_method": "llm",
+      "latency_ms": 15185.340100004396,
+      "cost_usd": 0.00160335,
+      "tokens": 12020
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "perturbation": "reference",
+      "crashed": false,
+      "expected_decision": "not_covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-02"
+      ],
+      "expected_amount": null,
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [
+        "C-02"
+      ],
+      "amount": null,
+      "fraud_score": 0.15,
+      "confidence": 0.95,
+      "cited_ids": 2,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "llm",
+      "latency_ms": 8005.002099998819,
+      "cost_usd": 0.00078915,
+      "tokens": 4588
+    }
+  ]
+}

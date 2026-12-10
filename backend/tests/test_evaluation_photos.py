@@ -6,10 +6,11 @@ import asyncio
 import json
 from pathlib import Path
 
-from PIL import Image
-
 from vericlaim.agents.image import Detection, QualityReport
 from vericlaim.evaluation.photos import PHOTOS_DIR, evaluate_photos, outcome_of
+
+#: Start of every JPEG file (checked without an imaging library, so `[dev]` is enough).
+JPEG_MAGIC = b"\xff\xd8\xff"
 
 
 def test_outcomes() -> None:
@@ -25,15 +26,14 @@ def test_committed_photos_match_their_labels() -> None:
     labels = json.loads((PHOTOS_DIR / "labels.json").read_text("utf-8"))
     assert {v["expected"] for v in labels.values()} == {"damage", "no-damage"}
     for name in labels:
-        with Image.open(PHOTOS_DIR / name) as image:
-            assert image.format == "JPEG"
+        assert (PHOTOS_DIR / name).read_bytes()[:3] == JPEG_MAGIC
     assert sorted(p.name for p in PHOTOS_DIR.glob("*.jpg")) == sorted(labels)
 
 
 def test_report_with_a_fake_detector(tmp_path: Path) -> None:
     """Outcomes and counts, without the YOLO weights."""
     for name in ("dent.jpg", "clean.jpg", "dark.jpg"):
-        Image.new("RGB", (100, 100)).save(tmp_path / name)
+        (tmp_path / name).write_bytes(JPEG_MAGIC + bytes(64))
     (tmp_path / "labels.json").write_text(
         json.dumps(
             {

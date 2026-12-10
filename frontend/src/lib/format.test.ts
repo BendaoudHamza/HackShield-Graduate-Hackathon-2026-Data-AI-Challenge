@@ -1,5 +1,14 @@
-import type { ClaimTrace, Evidence } from "../api/types";
-import { countEvidences, formatDate, formatEur, formatPct, traceCost, traceDuration, traceTokens } from "./format";
+import type { ClaimTrace, Evidence, ReportInfo } from "../api/types";
+import {
+  countEvidences,
+  formatDate,
+  formatEur,
+  formatPct,
+  pickDefaultReport,
+  traceCost,
+  traceDuration,
+  traceTokens,
+} from "./format";
 
 // Intl uses a narrow no-break space as the French thousands separator.
 const norm = (s: string) => s.replace(/[  ]/g, " ");
@@ -45,5 +54,26 @@ describe("format", () => {
     expect(traceDuration(trace)).toBe(1250);
     expect(traceTokens(trace)).toBe(200);
     expect(traceCost(trace)).toBeCloseTo(0.003);
+  });
+});
+
+describe("pickDefaultReport", () => {
+  const report = (name: string, over: Partial<ReportInfo>): ReportInfo => ({
+    name, split: "hidden", mode: "rules", fault: "none", blind: false, cases: 40,
+    decision_accuracy: 1, routing_accuracy: 1, exact_match: 1, unsafe_payments: 0, ...over,
+  });
+
+  it("opens the official blind run, not a blind fault run listed first", () => {
+    const reports = [
+      report("blind-eval-hidden-llm-llm_down", { blind: true, mode: "llm", fault: "llm_down" }),
+      report("blind-eval-hidden-rules", { blind: true }),
+      report("eval-hidden-rules", {}),
+    ];
+    expect(pickDefaultReport(reports)).toBe("blind-eval-hidden-rules");
+  });
+
+  it("falls back to the first report, or null when there is none", () => {
+    expect(pickDefaultReport([report("eval-dev-rules", { split: "dev" })])).toBe("eval-dev-rules");
+    expect(pickDefaultReport([])).toBeNull();
   });
 });

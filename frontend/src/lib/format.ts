@@ -2,6 +2,7 @@
 
 import type {
   ClaimTrace,
+  ReportInfo,
   ConsistencyStatus,
   CoverageDecision,
   ErrorState,
@@ -151,4 +152,14 @@ export function numberAttr(evidence: Evidence | undefined, key: string): number 
 export function stringAttr(evidence: Evidence | undefined, key: string): string | null {
   const value = evidence?.attributes[key];
   return typeof value === "string" ? value : null;
+}
+
+/**
+ * Default evaluation report: the official frozen blind run (hidden split, no fault, rules mode),
+ * else any blind hidden run, else the first one (D54).
+ */
+export function pickDefaultReport(reports: ReportInfo[]): string | null {
+  const blindHidden = reports.filter((r) => r.blind && r.split === "hidden");
+  const official = blindHidden.find((r) => r.fault === "none" && r.mode === "rules");
+  return (official ?? blindHidden[0] ?? reports[0])?.name ?? null;
 }

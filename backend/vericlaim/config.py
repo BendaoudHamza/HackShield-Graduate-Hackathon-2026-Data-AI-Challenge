@@ -73,8 +73,11 @@ class Settings(BaseSettings):
 
     # --- RAG -----------------------------------------------------------------------------
     rag_use_dense: bool = Field(
-        default=True,
-        description="Use bge embeddings + reranker when the 'ml' extra is installed.",
+        default=False,
+        description=(
+            "Use bge embeddings + reranker when the 'ml' extra is installed. Off by default: "
+            "the reported numbers are BM25-only and the hybrid mode is not evaluated."
+        ),
     )
     rag_dense_model: str = Field(
         default="BAAI/bge-small-en-v1.5", description="Sentence-transformers bi-encoder."

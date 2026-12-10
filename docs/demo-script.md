@@ -15,8 +15,8 @@ cd frontend; npm run dev
 ```
 
 - Open http://localhost:5173: the header must show **API OK**. Note the LLM pill ("actif" or "mode déterministe") and say which mode the demo uses.
-- **Pick the mode in advance.** The default for the demo is deterministic (`LLM_ENABLED=false` in `.env`): instant, free, identical to the reported numbers. Mention that the LLM arbiter exists and runs under the same validator.
-- Run the 4 demo cases once so the "Dossiers" table is filled. Rerunning during the demo is fine.
+- **Pick the mode in advance.** The default for the demo is deterministic (`LLM_ENABLED=false` and `RAG_USE_DENSE=false` in `.env`): instant, free, identical to the reported numbers. Mention that the LLM arbiter exists and runs under the same validator. Do not demo with `RAG_USE_DENSE=true`: CLM-SYN-001 then goes to human review (see [limitations.md](limitations.md)).
+- Run the 4 demo cases once so the "Dossiers" table is filled. The first analysis after startup loads the models (up to 30 s); the next ones take about 1 s. Rerunning during the demo is fine.
 - **Warm up the image model** (the first photo takes about 9 s to load the model, then about 0.3 s): in "Nouveau dossier" submit `CLM-DEMO-PHOTO`, policy `POL-SYN-AUTO-001`, collision on 17/11/2026, files `data/real-photos/damaged-front-scrape-bw.jpg` + `data/sample-claim/repair-estimate.txt`. Expected: covered, automatic, 1 550 EUR, two `scratch` image evidences. Keep this claim open in a tab.
 - Have ready for the degraded case: `data/real-photos/clean-blue-coupe.jpg` + `data/sample-claim/repair-estimate.txt`.
 - Keep a browser tab open on `results/README.md` (backup numbers) and one on http://127.0.0.1:8000/docs.

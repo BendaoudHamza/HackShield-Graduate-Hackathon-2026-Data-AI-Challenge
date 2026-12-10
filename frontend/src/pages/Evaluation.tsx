@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { CaseOutcome, EvalReport, ReportInfo } from "../api/types";
 import { Badge, Card, DecisionBadge, ErrorBox, Icon, Kpi, Loading, RouteBadge } from "../components/ui";
-import { formatEur, formatMs, formatPct, formatScore, ROUTE_LABEL } from "../lib/format";
+import { formatEur, formatMs, formatPct, formatScore, pickDefaultReport, ROUTE_LABEL } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 
 const ROUTES = ["automatic", "human_review", "fraud_review"] as const;
@@ -13,10 +13,6 @@ function reportLabel(r: ReportInfo): string {
   return `${r.blind ? "Officiel (aveugle) · " : ""}${parts.join(" · ")} — ${r.cases} cas`;
 }
 
-/** Default report: the frozen blind run of the hidden split, else the first one. */
-function pickDefault(reports: ReportInfo[]): string | null {
-  return (reports.find((r) => r.blind && r.split === "hidden") ?? reports[0])?.name ?? null;
-}
 
 function Confusion({ matrix }: { matrix: Record<string, Record<string, number>> }) {
   const max = Math.max(1, ...ROUTES.flatMap((e) => ROUTES.map((p) => matrix[e]?.[p] ?? 0)));
@@ -107,7 +103,7 @@ export default function Evaluation() {
   const reports = useAsync(() => api.reports());
   const [name, setName] = useState<string | null>(null);
   useEffect(() => {
-    if (reports.data && name === null) setName(pickDefault(reports.data));
+    if (reports.data && name === null) setName(pickDefaultReport(reports.data));
   }, [reports.data, name]);
   const report = useAsync<EvalReport | null>(() => (name ? api.report(name) : Promise.resolve(null)), [name]);
   const info = reports.data?.find((r) => r.name === name);

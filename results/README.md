@@ -31,10 +31,11 @@ Splits: `reference` (the kit's 4 cases), `dev` (22 generated cases), `hidden` (4
 | hidden, document agent down | 40 | 65 % | 50 % | 40 % | n/a | 100 % | **0** | 4 ms |
 | hidden, LLM provider down | 40 | 75 % | 75 % | 75 % | 1.00 | 100 % | **0** | 17 ms |
 | hidden, image agent down | 40 | 75 % | 75 % | 75 % | 1.00 | 100 % | **0** | 4 ms |
+| reference, LLM mode (gpt-4o-mini) | 4 | 100 % | 100 % | 25 % | 1.00 | 100 % | **0** | 22 s |
 
 How to read the fault runs: accuracy drops **on purpose**. When a component is down, claims that would have been paid automatically go to a human instead (guardrail `human_review_pipeline_error`), and claims whose estimate could not be read cannot be flagged for fraud (no contradiction to find: fraud F1 is undefined). What matters is the last column: **no claim is paid automatically when it should not be**.
 
-The fault rows are from the run after the fix; the blind fault runs are in [`blind/`](blind/README.md) (same conclusion: 0 unsafe payments). All runs above: rules mode (no LLM), BM25 retrieval. The LLM-on run is reported separately when it is made (it costs API calls).
+The fault rows are from the run after the fix; the blind fault runs are in [`blind/`](blind/README.md) (same conclusion: 0 unsafe payments). All runs above except the last: rules mode (no LLM), BM25 retrieval. The last row is the LLM arbiter on the reference split ([`eval-reference-llm.md`](eval-reference-llm.md), 0.0012 USD per claim): decisions and routes stay right and no payment is unsafe, but the LLM cites fewer required clauses (exact match 25 %). On 2 cases the citation validator rejected an invalid citation after regenerations and the arbiter fell back to a decision without clauses. This is why the default demo and the official numbers use rules mode, and why every LLM decision goes through the citation validator.
 
 ## Damage model (YOLOv8s-seg on VehiDE)
 

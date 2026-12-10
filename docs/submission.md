@@ -23,10 +23,10 @@ Image workstream: training metrics in [results/README.md](../results/README.md#d
 
 | Question | Answer |
 |---|---|
-| Repository and install | this repository; [README.md](../README.md) quick start (conda env `vericlaim`, Python 3.11; Node.js 20+ for the UI) |
+| Repository and install | this repository; [README.md](../README.md) quick start (conda env `vericlaim`, Python 3.11; Node.js 20.19+ or 22+ for the UI) |
 | Launch command / URL | `uvicorn vericlaim.api.main:app` → http://127.0.0.1:8000/docs; `npm run dev` in `frontend/` → http://localhost:5173 |
 | Models and external services | LLM via OpenRouter (`openrouter/openai/gpt-4o-mini` by default, optional: `LLM_ENABLED=false` runs fully deterministic); BM25 + optional bge-small / bge-reranker (local); YOLOv8s-seg trained on VehiDE (local; mask mAP50 0.42; weights shared out of band, see [models/README.md](../models/README.md)). No other service |
-| Test set and numbers | hidden split, 40 generated cases, seed never used in development: decision 100 %, route 100 %, exact match **92.5 % (blind)**, fraud F1 1.00, valid citations 100 %, 0 unsafe payments |
+| Test set and numbers | hidden split, 40 generated cases, seed never used in development: decision 100 %, route 100 %, exact match **92.5 % (blind)**, fraud F1 1.00, valid citations 100 %, 0 unsafe payments (rules mode). LLM arbiter on the 4 reference cases: decision and route 100 %, exact match 25 % (fewer clauses cited), 0 unsafe payments, 0.0012 USD per claim ([results/eval-reference-llm.md](../results/eval-reference-llm.md)) |
 | Known limits and estimated cost | [docs/limitations.md](limitations.md); rules mode costs 0 USD; LLM mode: up to 3 calls per claim (document reading, arbiter, letter; more if a citation is regenerated), cost recorded per claim in the trace |
 
 ## Common test sequence (EVALUATOR_GUIDE.md)
@@ -50,11 +50,12 @@ Perturbed tests (remove a file, change a date, unreadable file): covered by the 
 
 ## Final checks before handing in
 
-- [ ] `cd backend; pytest` → all pass; `ruff check .` and `ruff format --check .` clean
-- [ ] `cd frontend; npm test; npm run build` → pass
-- [ ] `python -m vericlaim.evaluation all` reproduces `results/` (rules mode is deterministic)
+- [x] `cd backend; pytest` → all pass; `ruff check .` and `ruff format --check .` clean
+- [x] `cd frontend; npm test; npm run build` → pass
+- [x] `python -m vericlaim.evaluation all` reproduces `results/` (rules mode is deterministic; checked from a clean copy of the tracked files)
 - [x] YOLO training metrics in `results/` (`yolo-vehide-summary.json`, notebook in `notebooks/`)
 - [x] Real photos checked: `python -m vericlaim.evaluation.photos` (11 photos: 8 correct, 0 missed, 0 false alarm, 3 rejected as low quality)
 - [ ] YOLO weights copied to `models/` on the demo machine
-- [ ] no `.env`, key or personal data tracked
+- [x] no `.env`, key or personal data tracked (only fake test keys; plates and stickers blurred)
+- [ ] `.env` of the demo machine: `LLM_ENABLED=false`, `RAG_USE_DENSE=false`
 - [ ] presentation rehearsed under 8 minutes
