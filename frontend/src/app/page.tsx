@@ -8,7 +8,7 @@ import Link from "next/link";
 import { CarScan } from "@/components/car-scan";
 import { EvidenceChain, type ChainNode, type NodeState } from "@/components/evidence-chain";
 import { KpiTile } from "@/components/kpi-tile";
-import { StatusRow, type StatusVariant } from "@/components/status";
+import { Status, StatusRow, type StatusVariant } from "@/components/status";
 import { StateBadge, ms, pct } from "@/components/ui";
 import { ApiError, api, measurements, multimodal, type ClaimSummary } from "@/lib/api/client";
 
@@ -103,7 +103,7 @@ function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: 
 }
 
 function Waiting({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-[14px] border border-dashed border-axa/20 bg-white/40 px-4 py-6 text-center text-sm text-ink-faint">{children}</p>;
+  return <p className="rounded-[14px] border border-dashed border-line-strong bg-panel/40 px-4 py-6 text-center text-sm text-ink-faint">{children}</p>;
 }
 
 export default function DashboardPage() {
@@ -129,13 +129,15 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* Brand hero: what VeriClaim does, told by an animated car */}
-      <section className="glass-axa relative overflow-hidden rounded-[22px] text-white">
-        <span aria-hidden className="absolute inset-y-0 right-[38%] hidden w-px rotate-[18deg] bg-axa-red/70 lg:block" />
-        <div className="grid items-center gap-4 px-6 py-7 md:px-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <section className="glass-axa hud-corners relative overflow-hidden rounded-[22px] text-white">
+        <div className="grid items-center gap-4 px-6 py-7 md:px-9 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div className="relative">
-            <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-white/70">
+            <p className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-white/70">
               <Image src="/axa-logo.png" alt="" width={20} height={20} className="rounded-[3px]" priority />
               AXA HackShield 2026 · DeepVision
+              <Status variant={d.caps.isSuccess ? "live" : d.caps.isPending ? "checking" : "down"} className="ml-1 normal-case tracking-normal">
+                {d.caps.isSuccess ? "salle de contrôle en direct" : d.caps.isPending ? "connexion" : "analyse hors ligne"}
+              </Status>
             </p>
             <h1 className="mt-3 text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
               Chaque sinistre devient une chaîne de preuves.
@@ -145,13 +147,25 @@ export default function DashboardPage() {
               preuves.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              <Link href="/claims/new" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-axa hover:bg-white/90">
+              <Link href="/claims/new" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-axa-deep hover:bg-white/90">
                 Déclarer un sinistre <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link href="/lab/vision" className="inline-flex items-center gap-2 rounded-full border border-white/35 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10">
                 Tester l&apos;analyse visuelle
               </Link>
             </div>
+            <dl className="mt-6 grid max-w-xl grid-cols-3 gap-2 font-mono text-[0.72rem]">
+              {[
+                ["vision", caps?.vision_model ?? (d.caps.isSuccess ? "OpenCV" : "—")],
+                ["ocr", caps ? (caps.rapidocr ? "RapidOCR local" : "absent") : "—"],
+                ["décision", d.health.isSuccess ? "en ligne" : d.health.isPending ? "…" : "hors ligne"],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-md border border-white/12 bg-night/40 px-2.5 py-1.5">
+                  <dt className="uppercase tracking-[0.12em] text-white/45">{k}</dt>
+                  <dd className="mt-0.5 truncate text-[#3ad6ee]">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
           <CarScan className="relative w-full max-w-[560px] justify-self-center" />
         </div>

@@ -56,7 +56,8 @@ function FilePreview({ file, onRemove, problem }: { file: File; onRemove: () => 
 
 export default function NewClaimPage() {
   const allowed = useQuery({ queryKey: ["allowed"], queryFn: api.allowedAttachments, retry: false });
-  const [claimId] = useState(newClaimId);
+  // generated on first submit (client only): a render-time random id breaks hydration
+  const [claimId, setClaimId] = useState<string | null>(null);
   const [form, setForm] = useState({ policy_id: "", date: "", type: "collision", description: "", amount: "" });
   const [files, setFiles] = useState<File[]>([]);
   const [steps, setSteps] = useState<Step[]>([]);
@@ -100,14 +101,16 @@ export default function NewClaimPage() {
       { label: "Lancement de l'analyse", state: "todo" },
     ];
     setSteps(plan);
+    const id = claimId ?? newClaimId(); // a retry keeps the same id
+    setClaimId(id);
     let i = 0;
     try {
       setStep(i, { state: "running" });
       await api.createClaim({
-        claim_id: claimId,
+        claim_id: id,
         domain: "auto",
         form_data: {
-          claim_id: claimId,
+          claim_id: id,
           policy_id: form.policy_id.trim(),
           incident: { date: form.date, type: form.type, description: form.description.trim() },
           ...(form.amount ? { estimated_amount_eur: Number(form.amount) } : {}),
@@ -118,11 +121,11 @@ export default function NewClaimPage() {
       setStep(i++, { state: "done" });
       for (const f of files) {
         setStep(i, { state: "running" });
-        await api.uploadAttachment(claimId, f);
+        await api.uploadAttachment(id, f);
         setStep(i++, { state: "done" });
       }
       setStep(i, { state: "running" });
-      const run = await api.process(claimId);
+      const run = await api.process(id);
       setStep(i, { state: "done", detail: `exécution ${run.run_id}` });
     } catch (err) {
       setStep(i, { state: "error", detail: err instanceof ApiError ? err.message : String(err) });
@@ -141,7 +144,7 @@ export default function NewClaimPage() {
         intro="Renseignez les circonstances et joignez vos pièces. Le dossier est ensuite analysé, et toute conclusion renverra aux pièces sur lesquelles elle s'appuie."
       />
       <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Panel title="Circonstances" aside={<span className="font-mono">{claimId}</span>}>
+        <Panel title="Circonstances" aside={<span className="font-mono">{claimId ?? "numéro attribué à l'envoi"}</span>}>
           <div className="space-y-4">
             <label className="block text-sm text-ink-soft">
               Numéro de police
@@ -220,7 +223,7 @@ export default function NewClaimPage() {
             )}
             {Boolean(error) && <div className="mb-4"><ApiNotice error={error} what="l'enregistrement de ce dossier" /></div>}
             {done ? (
-              <Link href={`/claims/${encodeURIComponent(claimId)}`}>
+              <Link href={`/claims/${encodeURIComponent(claimId ?? "")}`}>
                 <Button type="button">Suivre le dossier {claimId}</Button>
               </Link>
             ) : (

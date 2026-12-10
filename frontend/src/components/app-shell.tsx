@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-backdrop min-h-screen lg:grid lg:grid-cols-[15.5rem_1fr]">
-      <aside className="relative hidden flex-col gap-8 bg-[linear-gradient(180deg,var(--color-axa),var(--color-axa-deep))] px-3 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="relative hidden flex-col gap-8 border-r border-line bg-[linear-gradient(180deg,rgb(0_0_143/55%),var(--color-night)_55%)] px-3 py-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-axa-red" />
         {brand}
         {nav}
@@ -121,7 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="relative flex items-center justify-between bg-axa px-4 py-3 lg:hidden">
+      <div className="relative flex items-center justify-between border-b border-line bg-night px-4 py-3 lg:hidden">
         {brand}
         <button
           onClick={() => setOpen((o) => !o)}
@@ -132,7 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
-      {open && <div className="bg-axa px-3 pb-6 lg:hidden">{nav}</div>}
+      {open && <div className="border-b border-line bg-night px-3 pb-6 lg:hidden">{nav}</div>}
 
       <main id="contenu" className="mx-auto w-full max-w-6xl px-5 py-8 lg:px-10 lg:py-10">
         {children}

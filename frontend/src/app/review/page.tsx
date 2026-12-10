@@ -85,7 +85,7 @@ function ReviewForm({ item, decision }: { item: ReviewQueueItem; decision: Decis
               key={v}
               className={clsx(
                 "cursor-pointer rounded-md border px-3 py-1.5 text-sm",
-                action === v ? "border-ink bg-ink text-white" : "border-line-strong text-ink hover:bg-paper",
+                action === v ? "border-axa-sky bg-axa text-white" : "border-line-strong text-ink hover:bg-paper",
               )}
             >
               <input type="radio" name="action" value={v} checked={action === v} onChange={() => setAction(v)} className="sr-only" />
