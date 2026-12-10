@@ -58,6 +58,9 @@ export default function ClaimPage({ params }: { params: Promise<{ claimId: strin
           status.data ? (
             <div className="flex flex-wrap items-center gap-3">
               <StateBadge state={status.data.state} />
+              <Link href={`/claims/${encodeURIComponent(id)}/decision`} className="text-sm text-evidence underline-offset-2 hover:underline">
+                Décision détaillée
+              </Link>
               <a href="#graphe" className="text-sm text-evidence underline-offset-2 hover:underline">
                 Graphe des preuves
               </a>
