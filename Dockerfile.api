@@ -1,17 +1,31 @@
-# FastAPI backend: vericlaim pipeline + API + EXIF/photo-reuse signals.
-# OCR (scanned PDFs) and YOLO (damage detection) are not in this image: those documents are reported as
-# extraction_failed / no vision signal, which the pipeline already handles.
+# FastAPI backend: the full vericlaim pipeline, with OCR for scanned PDFs (RapidOCR) and the fine-tuned damage
+# detector (YOLO, CPU) on raster photos. GET /health reports whether both are available.
+# VehiDE-trained weights: non-commercial research / education use only (models/MODEL_CARD.md).
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
+# OpenCV (pulled in by RapidOCR) needs libGL and GLib at import time
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
+
+# CPU-only PyTorch first, so ultralytics does not pull the CUDA wheels (same versions as the dev environment)
+RUN pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
 
 COPY pyproject.toml ./
 COPY vericlaim ./vericlaim
-RUN pip install ".[api,photos]"
+RUN pip install ".[api,photos,ocr,vision]"
+
+# Detector weights, their recorded SHA-256 and the frozen per-class thresholds (D-24)
+COPY models/vehide_yolo26s.pt models/weights.sha256 models/MODEL_CARD.md /app/models/
+COPY config/vision_thresholds.yaml /app/config/vision_thresholds.yaml
+# vision_yolo resolves models/ and config/ from the source tree: import vericlaim from /app, not site-packages
+ENV PYTHONPATH=/app
 
 # Contract and policies the pipeline reads at runtime (kit synthetic data)
 COPY data/synthetic-dataset/contracts /app/data/synthetic-dataset/contracts
