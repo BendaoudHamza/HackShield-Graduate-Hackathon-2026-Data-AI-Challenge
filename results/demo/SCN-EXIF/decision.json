@@ -14,7 +14,7 @@
     "ev-contract-c-04",
     "C-04"
   ],
-  "confidence": 0.8,
+  "confidence": 0.48,
   "needs_human_review": true,
   "explanation": "Sent to human review: medium fraud risk (score 0.40).",
   "explanation_fr": "Dossier transmis en revue humaine : verification necessaire avant decision.",
@@ -34,9 +34,7 @@
   "error_states": [
     "needs_human_review"
   ],
-  "status_messages": [
-    "image_agent: photo.jpg: vision model unavailable; photo not analysed"
-  ],
+  "status_messages": [],
   "pipeline_version": "0.1.0",
   "run_id": null
 }

@@ -363,7 +363,7 @@
       "error_state": null,
       "message": "form and policy read",
       "attachment_id": null,
-      "duration_ms": 0.23,
+      "duration_ms": 0.22,
       "retries": 0
     },
     {
@@ -372,7 +372,7 @@
       "error_state": null,
       "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
       "attachment_id": "att-1",
-      "duration_ms": 1.01,
+      "duration_ms": 0.76,
       "retries": 0
     },
     {
@@ -381,7 +381,7 @@
       "error_state": "extraction_failed",
       "message": "repair-estimate-scanned-lowdpi.pdf: fields not found: amount, zone",
       "attachment_id": "att-2",
-      "duration_ms": 1593.79,
+      "duration_ms": 1358.15,
       "retries": 0
     },
     {
@@ -390,7 +390,7 @@
       "error_state": null,
       "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
       "attachment_id": null,
-      "duration_ms": 1.05,
+      "duration_ms": 0.92,
       "retries": 0
     },
     {
@@ -426,7 +426,7 @@
       "error_state": null,
       "message": "valid (28 checks)",
       "attachment_id": null,
-      "duration_ms": 0.13,
+      "duration_ms": 0.14,
       "retries": 0
     }
   ]

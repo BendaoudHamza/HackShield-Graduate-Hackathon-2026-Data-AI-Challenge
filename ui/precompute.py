@@ -7,7 +7,10 @@
 Each scenario runs in its own batch, so claim history (cross-claim signals) only spans the claims of that scenario.
 Generated inputs (photos, edited quotes) go to results/demo/_inputs/; existing fixtures are referenced in place.
 
-Usage: python ui/precompute.py        (needs the ocr, photos and fixtures extras for every scenario)
+Raster photos go through the damage detector (D-24), so the outputs record what it found; the script stops if the
+detector cannot be loaded, rather than writing "not analysed" outputs.
+
+Usage: python ui/precompute.py        (needs the ocr, photos, fixtures and vision extras)
 """
 
 from __future__ import annotations
@@ -149,7 +152,7 @@ def run_scenario(sc: dict, base: dict) -> list[dict]:
         claims.append(c)
     (work / "claims.json").write_text(json.dumps(claims, indent=2), encoding="utf-8", newline="\n")
     results = run_batch(work / "claims.json", KIT / "policies.json", None,
-                        RunConfig(use_detector=False, duplicate_signal=sc.get("history", False)))
+                        RunConfig(duplicate_signal=sc.get("history", False)))
     out = []
     for res in results:
         write_result(res, DEMO / res.store.claim_id)
@@ -161,11 +164,14 @@ def run_scenario(sc: dict, base: dict) -> list[dict]:
 
 
 def main() -> None:
+    from vericlaim.specialists.vision_yolo import load_detector_checked
+
+    if load_detector_checked()[0] is None:
+        sys.exit(f"precompute needs the damage detector: {load_detector_checked()[1]}")
     if DEMO.exists():
         shutil.rmtree(DEMO)
     index = []
-    for res in run_batch(KIT / "claims.json", KIT / "policies.json", ROOT / "results" / "cases",
-                         RunConfig(use_detector=False)):
+    for res in run_batch(KIT / "claims.json", KIT / "policies.json", ROOT / "results" / "cases", RunConfig()):
         cid = res.store.claim_id
         title, expected = KIT_CASES[cid]
         index.append({"claim_id": cid, "group": "kit", "scenario": None, "title": title, "change": None,

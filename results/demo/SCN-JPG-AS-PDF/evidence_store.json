@@ -171,27 +171,26 @@
     {
       "evidence_id": "ev-image-repair-estimate-2",
       "source_type": "image",
-      "source_ref": "repair-estimate.pdf#quality",
-      "claim": "The photo repair-estimate.pdf was received (quality ok) but not analysed: no vision model available.",
-      "confidence": 1.0,
+      "source_ref": "repair-estimate.pdf#detections",
+      "claim": "The damage detector finds no damage above threshold on repair-estimate.pdf. This is missing photo support, not a contradiction.",
+      "confidence": 0.6,
       "attributes": {
         "attachment_id": "att-2",
-        "source": "none",
-        "vision": false,
+        "source": "vision",
+        "vision": true,
         "phash": "b89cc383cee3983c",
         "capture_date": null,
         "readable": true,
         "quality_ok": true,
-        "quality": {
-          "width": 640,
-          "height": 480,
-          "stddev": 37.63,
-          "edge_variance": 666.09
-        },
-        "damage_visible": null
+        "damage_visible": false,
+        "support": "none",
+        "zones": [],
+        "detection_evidence": [],
+        "model": "vehide_yolo26s.pt",
+        "model_sha256": "159275888315d45e1d2c9354f7b6330471df2aa3400e382b02aed75c7120cdfb"
       },
       "produced_by": "image_agent@0.1",
-      "method": "rule"
+      "method": "vision_model"
     },
     {
       "evidence_id": "ev-contract-c-01",
@@ -366,7 +365,7 @@
       "error_state": null,
       "message": "form and policy read",
       "attachment_id": null,
-      "duration_ms": 0.29,
+      "duration_ms": 0.22,
       "retries": 0
     },
     {
@@ -384,16 +383,16 @@
       "error_state": null,
       "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
       "attachment_id": "att-1",
-      "duration_ms": 0.96,
+      "duration_ms": 0.66,
       "retries": 0
     },
     {
       "stage": "image_agent",
-      "status": "skipped",
+      "status": "ok",
       "error_state": null,
-      "message": "repair-estimate.pdf: vision model unavailable; photo not analysed",
+      "message": "repair-estimate.pdf: analysed by vehide_yolo26s.pt (none support, 0 detection(s))",
       "attachment_id": "att-2",
-      "duration_ms": 244.01,
+      "duration_ms": 1718.69,
       "retries": 0
     },
     {
@@ -402,7 +401,7 @@
       "error_state": null,
       "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
       "attachment_id": null,
-      "duration_ms": 0.77,
+      "duration_ms": 1.13,
       "retries": 0
     },
     {
@@ -411,7 +410,7 @@
       "error_state": null,
       "message": "ambiguous, 1 issue(s)",
       "attachment_id": null,
-      "duration_ms": 0.07,
+      "duration_ms": 0.1,
       "retries": 0
     },
     {
@@ -420,7 +419,7 @@
       "error_state": null,
       "message": "score 0.00 (unknown), 0 signal(s)",
       "attachment_id": null,
-      "duration_ms": 0.04,
+      "duration_ms": 0.06,
       "retries": 0
     },
     {
@@ -429,7 +428,7 @@
       "error_state": null,
       "message": "undetermined/human_review",
       "attachment_id": null,
-      "duration_ms": 0.13,
+      "duration_ms": 0.16,
       "retries": 0
     },
     {
@@ -438,7 +437,7 @@
       "error_state": null,
       "message": "valid (30 checks)",
       "attachment_id": null,
-      "duration_ms": 0.11,
+      "duration_ms": 0.14,
       "retries": 0
     }
   ]

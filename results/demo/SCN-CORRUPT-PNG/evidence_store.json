@@ -412,7 +412,7 @@
       "error_state": null,
       "message": "form and policy read",
       "attachment_id": null,
-      "duration_ms": 0.22,
+      "duration_ms": 0.36,
       "retries": 0
     },
     {
@@ -421,7 +421,7 @@
       "error_state": "low_quality",
       "message": "damage-left-side.png: image unreadable",
       "attachment_id": "att-1",
-      "duration_ms": 0.07,
+      "duration_ms": 0.09,
       "retries": 0
     },
     {
@@ -430,7 +430,7 @@
       "error_state": null,
       "message": "repair-estimate.txt: repair_quote read via text_parse",
       "attachment_id": "att-2",
-      "duration_ms": 0.41,
+      "duration_ms": 0.59,
       "retries": 0
     },
     {
@@ -439,7 +439,7 @@
       "error_state": null,
       "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
       "attachment_id": null,
-      "duration_ms": 0.63,
+      "duration_ms": 0.68,
       "retries": 0
     },
     {
@@ -475,7 +475,7 @@
       "error_state": null,
       "message": "valid (30 checks)",
       "attachment_id": null,
-      "duration_ms": 0.09,
+      "duration_ms": 0.1,
       "retries": 0
     }
   ]

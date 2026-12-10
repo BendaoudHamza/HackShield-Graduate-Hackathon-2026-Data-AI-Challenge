@@ -1,10 +1,12 @@
 {
   "pipeline_version": "0.1.0",
-  "git_commit": "42548ec",
-  "started_at": "2026-12-09T19:15:35+01:00",
+  "git_commit": "1dcc561",
+  "started_at": "2026-12-10T11:30:48+01:00",
   "n_claims": 4,
   "llm": false,
-  "detector": null,
+  "detector": "vehide_yolo26s.pt",
+  "detector_sha256": "159275888315d45e1d2c9354f7b6330471df2aa3400e382b02aed75c7120cdfb",
+  "detector_status": "loaded",
   "duplicate_signal": false,
   "claims": "data/synthetic-dataset/claims.json",
   "policies": "data/synthetic-dataset/policies.json"

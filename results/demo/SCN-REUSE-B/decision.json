@@ -22,7 +22,7 @@
     "C-04",
     "C-01"
   ],
-  "confidence": 0.9,
+  "confidence": 0.54,
   "needs_human_review": true,
   "explanation": "Material contradictions found (fraud score 0.82). The file is sent to fraud review; this is a review signal, not a finding of fraud.",
   "explanation_fr": "Contradictions importantes detectees (score 0.82). Le dossier est transmis en revue fraude ; il s'agit d'un signal de controle, pas d'une conclusion de fraude.",
@@ -75,9 +75,7 @@
   "error_states": [
     "needs_human_review"
   ],
-  "status_messages": [
-    "image_agent: b.jpg: vision model unavailable; photo not analysed"
-  ],
+  "status_messages": [],
   "pipeline_version": "0.1.0",
   "run_id": null
 }

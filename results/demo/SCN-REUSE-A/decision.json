@@ -64,9 +64,7 @@
     }
   ],
   "error_states": [],
-  "status_messages": [
-    "image_agent: a.jpg: vision model unavailable; photo not analysed"
-  ],
+  "status_messages": [],
   "pipeline_version": "0.1.0",
   "run_id": null
 }
