@@ -20,6 +20,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tag,
 } from '@carbon/react';
 import { DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
 import { useFetch, useFocusHeading } from '../hooks';
@@ -151,12 +152,18 @@ export default function Evaluation() {
     { group: 'AP50-95', key: cls.replace('_', ' '), value: s.ap50_95 },
   ]);
 
-  // Model comparison (validation, best epoch).
+  // Detector comparison on the VehiDE TEST split only. A run still training shows no number at all
+  // (never a partial-epoch value); a finished run without test metrics yet shows "pending".
   const models: Any[] = res.data?.model_comparison?.models ?? [];
-  const modelData = models.flatMap((x) => [
-    { group: 'mAP50', key: x.label + (x.status !== 'complete' ? ` (${x.epochs_done}/${x.epochs_planned} epochs)` : ''), value: x.val.mAP50 },
-    { group: 'mAP50-95', key: x.label + (x.status !== 'complete' ? ` (${x.epochs_done}/${x.epochs_planned} epochs)` : ''), value: x.val.mAP50_95 },
+  const training = (x: Any) => x.status !== 'complete';
+  const tested = models.filter((x) => !training(x) && x.test);
+  const modelData = tested.flatMap((x) => [
+    { group: 'mAP50', key: x.label, value: x.test.mAP50 },
+    { group: 'mAP50-95', key: x.label, value: x.test.mAP50_95 },
   ]);
+  const testCell = (x: Any, key: string) => (training(x) ? '-' : x.test ? Number(x.test[key]).toFixed(3) : 'pending');
+  const modelStatus = (x: Any) =>
+    training(x) ? 'Training in progress' : x.test ? 'Complete, tested' : 'Complete, test-split numbers pending';
 
   const heatOptions: HeatmapChartOptions = {
     ...base,
@@ -195,7 +202,7 @@ export default function Evaluation() {
   };
   const modelOptions: BarChartOptions = {
     ...base,
-    title: 'Detector comparison (validation, best epoch)',
+    title: 'Detector comparison (VehiDE test split)',
     axes: {
       left: { mapsTo: 'value', title: 'mAP', domain: [0, 0.6] },
       bottom: { mapsTo: 'key', scaleType: ScaleTypes.LABELS, title: 'Model', truncation: noTruncate },
@@ -275,19 +282,40 @@ export default function Evaluation() {
         <Column sm={4} md={8} lg={16}>
           <ChartCard
             title="Detector comparison"
-            description={res.data?.model_comparison?.note ?? 'Validation metrics of the trained detectors.'}
+            description="Test-split metrics (VehiDE test half, never used for training or model choice). A model appears in the chart once its test numbers are computed."
           >
-            <GroupedBarChart data={modelData} options={modelOptions} />
+            {modelData.length > 0 && <GroupedBarChart data={modelData} options={modelOptions} />}
+            <ul className="vc-model-status" aria-label="Detector status">
+              {models.map((x) => (
+                <li key={x.run}>
+                  <strong>{x.label}</strong>
+                  {x.shipped && (
+                    <Tag size="sm" type="blue">
+                      Shipped
+                    </Tag>
+                  )}
+                  {training(x) ? (
+                    <Tag size="sm" type="warm-gray">
+                      Training in progress
+                    </Tag>
+                  ) : !x.test ? (
+                    <Tag size="sm" type="cool-gray">
+                      Test numbers pending
+                    </Tag>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
             <DataView
-              caption="Detector comparison"
-              columns={['Model', 'Status', 'Epochs', 'Val mAP50', 'Val mAP50-95', 'Test mAP50', 'Shipped']}
+              caption="Detector comparison, VehiDE test split"
+              columns={['Model', 'Status', 'Test mAP50', 'Test mAP50-95', 'Test precision', 'Test recall', 'Shipped']}
               rows={models.map((x) => [
                 x.label,
-                x.status,
-                `${x.epochs_done}/${x.epochs_planned}`,
-                x.val.mAP50,
-                x.val.mAP50_95,
-                x.test?.mAP50 ?? '-',
+                modelStatus(x),
+                testCell(x, 'mAP50'),
+                testCell(x, 'mAP50_95'),
+                testCell(x, 'precision'),
+                testCell(x, 'recall'),
                 x.shipped ? 'yes' : 'no',
               ])}
             />

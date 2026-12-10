@@ -31,7 +31,7 @@ import {
 } from '@carbon/icons-react';
 import { useState } from 'react';
 import { api } from '../api';
-import { DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
+import { AiLabel, DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
 import { eur, humanDateTime, sentence } from '../format';
 import { useEscape, useFetch, useFocusHeading } from '../hooks';
 import { href } from '../router';
@@ -320,15 +320,24 @@ export default function HandlerClaim({ claimRef }: { claimRef: string }) {
             </section>
 
             <section className="vc-card" aria-labelledby="photos-title">
-              <h2 className="vc-subtitle" id="photos-title">
-                Photos
-              </h2>
+              <div className="vc-heading-row">
+                <h2 className="vc-subtitle" id="photos-title">
+                  Photos
+                </h2>
+                {v.photo_model && (
+                  <AiLabel
+                    title="Photo damage detection"
+                    text={`${v.photo_model}. Detections are indicators for the handler, not proof and not a decision.`}
+                  />
+                )}
+              </div>
               {photos.length === 0 ? (
                 <p className="vc-helper">No readable photo was sent.</p>
               ) : (
                 <>
                   <p className="vc-helper" style={{ marginBottom: '1rem' }}>
-                    Licence plates and timestamps are blurred. Boxes show the damage the image model found.
+                    Licence plates and timestamps are blurred.
+                    {v.photo_model ? ' Boxes show the damage the detector found: indicators, not proof.' : ''}
                   </p>
                   <div className="vc-photos">
                     {photos.map((p) => (
@@ -394,10 +403,18 @@ export default function HandlerClaim({ claimRef }: { claimRef: string }) {
                 <span className="vc-helper">{v.decision.route_label}</span>
                 {v.decision.eligible_amount_eur !== null && <span>Payable: {eur(v.decision.eligible_amount_eur)}</span>}
               </div>
-              <p style={{ maxWidth: '48rem' }}>{v.decision.explanation}</p>
+              <p className="vc-helper" style={{ marginBottom: '0.75rem' }}>
+                Decision made by explicit rules, not by AI.
+              </p>
+              <div className="vc-heading-row">
+                <p style={{ maxWidth: '48rem' }}>{v.decision.explanation}</p>
+                {v.decision.explanation_source === 'llm' && (
+                  <AiLabel title="Explanation text" text="Qwen2.5 3B, validated by the citation checker. The decision itself comes from the rules." />
+                )}
+              </div>
               <p className="vc-helper" style={{ marginTop: '0.75rem' }}>
                 {v.decision.explanation_source === 'llm'
-                  ? 'Explanation written by a local language model (Qwen) and checked against the cited evidence.'
+                  ? 'Explanation rephrased by the local language model and checked against the cited evidence.'
                   : 'Explanation from the rule-based template (the optional language model was not used).'}
               </p>
               {v.decision.route === 'fraud_review' && (
@@ -408,7 +425,7 @@ export default function HandlerClaim({ claimRef }: { claimRef: string }) {
             </section>
 
             <Accordion align="start">
-              <AccordionItem title="Show technical details">
+              <AccordionItem title="Technical details">
                 <dl className="vc-dl" style={{ marginBottom: '1rem' }}>
                   <dt>Rule fired</dt>
                   <dd>

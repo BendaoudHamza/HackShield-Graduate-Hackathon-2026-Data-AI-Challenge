@@ -25,13 +25,15 @@ CLIENT_KEYS = {
     "status",
     "title",
     "message",
-    "policy_clause",
+    "policy_clauses",
     "payable_amount_eur",
     "documents_needed",
     "next_steps",
     "steps",
     "incident",
     "reviewed_by_a_person",
+    "photo_findings",
+    "letter_source",
     "notice",
     "letter",
 }
@@ -143,7 +145,9 @@ def test_client_view_in_french(client: TestClient) -> None:
     assert check["title"] == "Vérification complémentaire par notre équipe"
     assert all(d and not d.startswith(("Your", "Photos of", "Any ")) for d in check["documents_needed"])
     covered = client.get("/api/claims/CLM-SYN-001/client-view?lang=fr").json()
-    assert "1 550,00 EUR" in covered["message"] and covered["policy_clause"] == "Franchise"
+    assert "1 550,00 EUR" in covered["message"]
+    assert covered["policy_clauses"] == ["Dommages collision", "Franchise"]
+    assert "« Dommages collision » et « Franchise »" in covered["letter"]
     assert covered["incident"]["date"] == "17 nov. 2026"
     not_covered = client.get("/api/claims/CLM-SYN-004/client-view?lang=fr").json()
     assert not_covered["message"] == "Votre contrat ne couvre pas une panne mécanique."
@@ -154,11 +158,37 @@ def test_client_view_of_a_covered_claim_shows_the_payable_amount(client: TestCli
     view = client.get("/api/claims/CLM-SYN-001/client-view").json()
     assert (view["status"], view["payable_amount_eur"]) == ("covered", 1550)
     assert "1 550.00 EUR" in view["message"] and "300.00 EUR" in view["message"]
+    assert view["policy_clauses"] == ["Collision damage", "Deductible"]
+
+
+def test_a_check_never_names_a_clause(client: TestClient) -> None:
+    """A fraud or human review cites internal clauses (C-03, C-04): the client sees none of them."""
+    for ref in ("CLM-SYN-002", "CLM-SYN-003"):
+        view = client.get(f"/api/claims/{ref}/client-view").json()
+        assert view["status"] == "additional_check" and view["policy_clauses"] == []
+
+
+def test_claim_titles_describe_the_incident(client: TestClient) -> None:
+    """One FR/EN title table derived from incident type and description (no outcome, no suspicion)."""
+    titles = {c["claim_ref"]: c["title"] for c in client.get("/api/claims").json()}
+    assert titles["CLM-SYN-001"] == {
+        "fr": "Choc latéral lors d'un stationnement",
+        "en": "Side impact while parking",
+    }
+    assert titles["CLM-SYN-002"] == {"fr": "Choc avant à faible vitesse", "en": "Low-speed front impact"}
+    assert titles["CLM-SYN-003"] == {
+        "fr": "Dégâts importants après un incident de nuit",
+        "en": "Major damage after an overnight incident",
+    }
+    assert titles["CLM-SYN-004"] == {"fr": "Panne moteur", "en": "Engine failure"}
+    banned = re.compile(r"présum|alleged|fraud|suspic|soup[cç]on|contradiction|covered|couvert|exclu", re.I)
+    for title in titles.values():
+        assert not any(banned.search(t) for t in title.values()), title
 
 
 def test_not_covered_names_the_clause_title_not_its_code(client: TestClient) -> None:
     view = client.get("/api/claims/CLM-SYN-004/client-view").json()
-    assert view["status"] == "not_covered" and view["policy_clause"]
+    assert view["status"] == "not_covered" and view["policy_clauses"] == ["Mechanical failure"]
     _assert_client_safe(view)
 
 

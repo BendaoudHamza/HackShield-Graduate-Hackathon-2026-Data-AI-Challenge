@@ -7,10 +7,13 @@ from typing import Annotated, Any
 
 import typer
 
+from vericlaim import APP_NAME
 from vericlaim.config import REPO_ROOT, RESULTS_DIR, SYNTHETIC_CLAIMS, SYNTHETIC_EXPECTED
 from vericlaim.orchestrator import PipelineResult, run_claim
 
-app = typer.Typer(add_completion=False, no_args_is_help=True, help="VeriClaim: explainable claim decisions.")
+app = typer.Typer(
+    add_completion=False, no_args_is_help=True, help=f"{APP_NAME}: explainable claim decisions."
+)
 
 OutOption = Annotated[Path, typer.Option("--out", help="Output root directory.")]
 LlmOption = Annotated[
@@ -216,7 +219,7 @@ def serve(
     from api.main import create_app
 
     url = f"http://127.0.0.1:{port}/"
-    typer.echo(f"VeriClaim web app: {url}  (API docs: {url}api/docs). Local only; Ctrl+C to stop.")
+    typer.echo(f"{APP_NAME} web app: {url}  (API docs: {url}api/docs). Local only; Ctrl+C to stop.")
     if browser:
         threading.Timer(2.0, webbrowser.open, args=(url,)).start()
     uvicorn.run(create_app(warm_vision=True), host="127.0.0.1", port=port, log_level="warning")

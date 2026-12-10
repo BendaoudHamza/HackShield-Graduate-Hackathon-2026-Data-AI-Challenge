@@ -26,8 +26,8 @@ import { DemoDataTag, PageHeading, ProcessedLocally } from '../components/common
 import { isoDate } from '../format';
 import { useFetch, useFocusHeading } from '../hooks';
 import { CLIENT_TEXTS, dateLang, eurLang, type ClientTexts, type Lang } from '../i18n';
-import { navigate } from '../router';
-import type { Policy } from '../types';
+import { href, navigate } from '../router';
+import type { ClaimItem, Policy } from '../types';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_FILES = 6;
@@ -78,7 +78,7 @@ function demoQuote(f: Form): File {
   const text = [
     'DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION',
     'Reference: DEV-WEB-DEMO',
-    'Vehicule: modele fictif VC-02',
+    'Vehicule: VC-02 (fictif)',
     'Zone: pare-chocs arriere',
     `Montant total TTC: ${f.amount === '' ? DEMO.amount : f.amount} EUR`,
     `Date du devis: ${isoDate(issued)}`,
@@ -97,21 +97,22 @@ function Preview({ file, label }: { file: File; label: string }) {
   );
 }
 
-export function DemoClaimButtons({ t, current }: { t: ClientTexts; current?: string | null }) {
+/** Demo claims as links: the incident title (from the API's one FR/EN table), then the claim number in grey. */
+export function DemoClaimLinks({ lang, current }: { lang: Lang; current?: string | null }) {
+  const t = CLIENT_TEXTS[lang];
+  const claims = useFetch<ClaimItem[]>('/api/claims');
+  const titles = new Map((claims.data ?? []).map((c) => [c.claim_ref, c.title[lang]]));
   return (
-    <>
+    <ul className="vc-demo-links">
       {DEMO_CLAIMS.map((ref) => (
-        <Button
-          key={ref}
-          kind={ref === current ? 'primary' : 'tertiary'}
-          size="md"
-          aria-current={ref === current ? 'page' : undefined}
-          onClick={() => navigate('client', 'claim', ref)}
-        >
-          {t.demoClaims[ref]} ({ref})
-        </Button>
+        <li key={ref}>
+          <a href={href('client', 'claim', ref)} aria-current={ref === current ? 'page' : undefined}>
+            <span className="vc-demo-links__title">{titles.get(ref) ?? t.claimNo(ref)}</span>
+            {titles.has(ref) && <span className="vc-demo-links__ref">{t.claimNo(ref)}</span>}
+          </a>
+        </li>
       ))}
-    </>
+    </ul>
   );
 }
 
@@ -492,9 +493,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
           <p className="vc-helper" style={{ marginBottom: '1rem' }}>
             {t.loadDemoHelp}
           </p>
-          <div className="vc-demo-buttons">
-            <DemoClaimButtons t={t} />
-          </div>
+          <DemoClaimLinks lang={lang} />
         </aside>
         <ProcessedLocally text={t.processedLocally} />
       </Column>

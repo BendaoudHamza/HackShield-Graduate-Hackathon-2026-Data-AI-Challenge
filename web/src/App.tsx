@@ -1,7 +1,9 @@
-import { ContentSwitcher, Grid, Column, Header, HeaderName, SkipToContent, Switch } from '@carbon/react';
+import { Grid, Column, Header, HeaderGlobalBar, HeaderName, SkipToContent } from '@carbon/react';
 import { useEffect, useState } from 'react';
-import { CLIENT_TEXTS, loadLang, saveLang, type Lang } from './i18n';
-import { href, navigate, useRoute } from './router';
+import { APP_NAME } from './brand';
+import { CLIENT_TEXTS, SHELL_TEXTS, loadLang, saveLang, type Lang, type Space } from './i18n';
+import { href, useRoute } from './router';
+import { LanguageToggle, PartnerFooter, SpaceSwitcher } from './components/Shell';
 import ClientHome from './pages/ClientHome';
 import ClientClaim from './pages/ClientClaim';
 import HandlerQueue from './pages/HandlerQueue';
@@ -10,14 +12,10 @@ import AuditClaim from './pages/AuditClaim';
 import Evaluation from './pages/Evaluation';
 import HowItWorks from './pages/HowItWorks';
 
-type Role = 'client' | 'handler' | 'audit';
-const ROLES: { id: Role; label: string }[] = [
-  { id: 'client', label: 'Client' },
-  { id: 'handler', label: 'Claims handler' },
-  { id: 'audit', label: 'Technical audit' },
-];
+const SPACES: Space[] = ['client', 'handler', 'audit'];
 
-const SUBNAV: Record<Role, { label: string; parts: string[]; match: (p: string[]) => boolean }[]> = {
+// Handler and audit pages are in English; the client pages follow the language toggle.
+const SUBNAV: Record<Space, { label: string; parts: string[]; match: (p: string[]) => boolean }[]> = {
   client: [
     { label: 'File a claim', parts: ['client'], match: (p) => p.length <= 1 },
     { label: 'My claim', parts: ['client', 'claim'], match: (p) => p[1] === 'claim' },
@@ -30,12 +28,6 @@ const SUBNAV: Record<Role, { label: string; parts: string[]; match: (p: string[]
   ],
 };
 
-const TITLES: Record<Role, string> = {
-  client: 'Client portal',
-  handler: 'Claims handler workspace',
-  audit: 'Technical audit',
-};
-
 function lastClientClaim(): string | null {
   try {
     return window.localStorage.getItem('vc.lastClaim');
@@ -44,12 +36,12 @@ function lastClientClaim(): string | null {
   }
 }
 
-function Page({ role, parts, lang }: { role: Role; parts: string[]; lang: Lang }) {
-  if (role === 'client') {
+function Page({ space, parts, lang }: { space: Space; parts: string[]; lang: Lang }) {
+  if (space === 'client') {
     if (parts[1] === 'claim') return <ClientClaim claimRef={parts[2] ?? lastClientClaim()} lang={lang} />;
     return <ClientHome lang={lang} />;
   }
-  if (role === 'handler') {
+  if (space === 'handler') {
     if (parts[1] === 'claim' && parts[2]) return <HandlerClaim claimRef={parts[2]} />;
     return <HandlerQueue />;
   }
@@ -60,93 +52,64 @@ function Page({ role, parts, lang }: { role: Role; parts: string[]; lang: Lang }
 
 export default function App() {
   const parts = useRoute();
-  const role: Role = (ROLES.find((r) => r.id === parts[0])?.id ?? 'client') as Role;
-  const roleIndex = ROLES.findIndex((r) => r.id === role);
+  const space: Space = SPACES.find((s) => s === parts[0]) ?? 'client'; // default landing: client space
   const [lang, setLang] = useState<Lang>(loadLang);
-  const pageLang = role === 'client' ? lang : 'en';
+  const pageLang = space === 'client' ? lang : 'en';
+  const shell = SHELL_TEXTS[lang];
 
   useEffect(() => {
-    document.title = `${TITLES[role]} · VeriClaim prototype`;
+    document.title = `${shell.pageTitles[space]} · ${APP_NAME}`;
     document.documentElement.lang = pageLang;
-  }, [role, pageLang]);
+  }, [space, pageLang, shell]);
 
   const subnav =
-    role === 'client'
+    space === 'client'
       ? SUBNAV.client.map((item, i) => ({ ...item, label: i === 0 ? CLIENT_TEXTS[lang].fileClaim : CLIENT_TEXTS[lang].myClaim }))
-      : SUBNAV[role];
+      : SUBNAV[space];
 
   return (
     <>
-      <Header aria-label="VeriClaim prototype" className="vc-header">
-        <SkipToContent href="#main-content" />
+      <div lang={lang}>
+      <Header aria-label={APP_NAME} className="vc-header">
+        <SkipToContent href="#main-content">{shell.skip}</SkipToContent>
         <HeaderName href="#/" prefix="">
-          <span className="vc-header__name">VeriClaim</span>
+          <span className="vc-header__name">{APP_NAME}</span>
         </HeaderName>
-        <span className="vc-header__subtitle" lang="en">Prototype · AXA HackShield Challenge 2026 · team Exit code</span>
-      </Header>
-
-      <div className="vc-rolebar">
-        <span className="vc-rolebar__label" id="role-label" lang="en">
-          View as
-        </span>
-        <div className="vc-rolebar__switcher" lang="en">
-          <ContentSwitcher
-            aria-labelledby="role-label"
-            selectedIndex={roleIndex}
-            size="md"
-            onChange={(e: { index?: number; name?: string | number }) => {
-              const next = ROLES[e.index ?? 0];
-              if (next && next.id !== role) navigate(next.id);
+        <HeaderGlobalBar className="vc-header__actions">
+          <LanguageToggle
+            lang={lang}
+            onChange={(next) => {
+              setLang(next);
+              saveLang(next);
             }}
-          >
-            {ROLES.map((r) => (
-              <Switch key={r.id} name={r.id} text={r.label} />
-            ))}
-          </ContentSwitcher>
-        </div>
-        <span className="vc-rolebar__note" lang="en">Demo only: there is no real login. Every view uses demo data.</span>
-        {role === 'client' && (
-          <div className="vc-rolebar__lang">
-            <span className="vc-rolebar__label" id="lang-label" lang="en">
-              Language / Langue
-            </span>
-            <ContentSwitcher
-              aria-labelledby="lang-label"
-              size="sm"
-              selectedIndex={lang === 'fr' ? 0 : 1}
-              onChange={(e: { index?: number }) => {
-                const next: Lang = e.index === 1 ? 'en' : 'fr';
-                setLang(next);
-                saveLang(next);
-              }}
-            >
-              <Switch name="fr" text="Français" lang="fr" />
-              <Switch name="en" text="English" lang="en" />
-            </ContentSwitcher>
-          </div>
-        )}
+          />
+          <SpaceSwitcher space={space} lang={lang} />
+        </HeaderGlobalBar>
+      </Header>
       </div>
 
-      <nav className="vc-subnav" aria-label={`${TITLES[role]} pages`}>
+      <nav className="vc-subnav" aria-label={shell.pageTitles[space]} lang={pageLang}>
         {subnav.map((item) => (
-          <a key={item.label} href={href(...item.parts)} aria-current={item.match(parts.slice(0)) && parts[0] === role ? 'page' : undefined}>
+          <a key={item.label} href={href(...item.parts)} aria-current={item.match(parts) && parts[0] === space ? 'page' : undefined}>
             {item.label}
           </a>
         ))}
+        {space !== 'client' && lang === 'fr' && (
+          <span className="vc-subnav__note" lang="fr">
+            {shell.englishOnly}
+          </span>
+        )}
       </nav>
 
-      <main id="main-content" className="vc-main" tabIndex={-1}>
+      <main id="main-content" className="vc-main" tabIndex={-1} lang={pageLang}>
         <Grid>
           <Column sm={4} md={8} lg={16}>
-            <Page role={role} parts={parts[0] === role ? parts : [role]} lang={lang} />
+            <Page space={space} parts={parts[0] === space ? parts : [space]} lang={lang} />
           </Column>
         </Grid>
       </main>
 
-      <footer className="vc-footer" lang="en">
-        VeriClaim is a student prototype built for the AXA HackShield Challenge 2026 by team Exit code. It is not an
-        AXA product and makes no real decisions. Every claim shown is demo data.
-      </footer>
+      <PartnerFooter lang={lang} />
     </>
   );
 }

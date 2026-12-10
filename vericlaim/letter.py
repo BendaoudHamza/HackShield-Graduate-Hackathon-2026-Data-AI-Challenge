@@ -1,10 +1,11 @@
 """Template-based draft letter for each outcome: neutral wording, cites clauses, never accuses."""
 
+from vericlaim import APP_NAME
 from vericlaim.models import Clause, Decision
 
 HEADER = (
     "# Claim {claim_id}: draft decision letter\n\n"
-    "> DRAFT generated automatically by VeriClaim. It must be reviewed before it is sent.\n\n"
+    "> DRAFT generated automatically by " + APP_NAME + ". It must be reviewed before it is sent.\n\n"
     "Dear policyholder,\n\n"
 )
 FOOTER = (

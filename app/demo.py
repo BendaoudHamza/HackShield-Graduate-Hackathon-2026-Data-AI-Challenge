@@ -19,7 +19,7 @@ import shutil
 import sys
 import tempfile
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -28,6 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:  # `streamlit run app/streamlit_app.py` only adds app/
     sys.path.insert(0, str(REPO_ROOT))
 
+from api import i18n  # noqa: E402
 from vericlaim import vision  # noqa: E402
 from vericlaim.agents.image import RASTER_EXT  # noqa: E402
 from vericlaim.config import (  # noqa: E402
@@ -47,19 +48,15 @@ from vericlaim.validator import validate_decision  # noqa: E402
 
 HIDDEN_V2_DIR = REPO_ROOT / "data" / "hidden-eval-v2"
 PHOTO_DIR = REPO_ROOT / "data" / "demo-photo-claims"
-PHOTO_LABELS = {
-    "PHO-001": "VehiDE photo, clear dent",
-    "PHO-002": "VehiDE photo, small scratch but 'major' words",
-    "PHO-003": "photo missing",
-}
 HIDDEN_PICKS = [  # one hidden v2 claim per interesting scenario, first match in the split
-    ("covered_new_estimate_layout", "covered, estimate in a new layout"),
-    ("contradiction_date+amount+severity", "three contradictions"),
-    ("contradiction_amount", "declared amount far above the estimate"),
-    ("outside_policy_period", "incident outside the policy period"),
-    ("missing_estimate", "no repair estimate"),
-    ("mechanical_failure_excluded", "mechanical failure (excluded)"),
+    "covered_new_estimate_layout",
+    "contradiction_date+amount+severity",
+    "contradiction_amount",
+    "outside_policy_period",
+    "missing_estimate",
+    "mechanical_failure_excluded",
 ]
+PHOTO_SUFFIXES = (".jpg", ".jpeg", ".png")
 DEGRADATIONS = {
     "drop_attachment": "Drop an attachment",
     "shift_date": "Move the incident date out of the policy period",
@@ -80,6 +77,26 @@ class DemoClaim:
     claims_path: Path
     claim_id: str | None
     expected: dict[str, Any] | None = None
+    title: dict[str, str] = field(default_factory=dict)  # {"fr", "en"}: the declared incident
+
+
+def claim_title(claims_path: Path, claim_id: str | None) -> dict[str, str]:
+    """Incident title (api/i18n.py INCIDENT_TITLES); "(with photo)" when a real photo is attached."""
+    record = raw_record(claims_path, claim_id) or {}
+    incident = record.get("incident") or {}
+    base = Path(claims_path).parent
+    with_photo = any(
+        p.lower().endswith(PHOTO_SUFFIXES) and (base / p).is_file() for p in _attachment_paths(record)
+    )
+    return i18n.claim_title(incident.get("type"), incident.get("description"), with_photo)
+
+
+def make_claim(
+    key: str, group: str, claims_path: Path, claim_id: str | None, expected: dict[str, Any] | None = None
+) -> DemoClaim:
+    """A catalog entry whose label and title come from the claim's own incident data."""
+    title = claim_title(claims_path, claim_id)
+    return DemoClaim(key, f"{key} · {title['en']}", group, claims_path, claim_id, expected, title)
 
 
 def catalog() -> list[DemoClaim]:
@@ -91,43 +108,21 @@ def catalog() -> list[DemoClaim]:
         "required_citations": ["C-01"],
         "note": "policy period unknown in format A, so never auto-accepted (design decision)",
     }
-    items = [
-        DemoClaim(
-            "CLM-DEMO-001",
-            "CLM-DEMO-001 · sample claim (format A)",
-            "Dev",
-            SAMPLE_CLAIM,
-            None,
-            sample_expected,
-        )
-    ]
+    items = [make_claim("CLM-DEMO-001", "Dev", SAMPLE_CLAIM, None, sample_expected)]
     for e in json.loads(SYNTHETIC_EXPECTED.read_text(encoding="utf-8")):
-        items.append(
-            DemoClaim(
-                e["claim_id"], f"{e['claim_id']} · synthetic", "Dev", SYNTHETIC_CLAIMS, e["claim_id"], e
-            )
-        )
-    photo_labels = PHOTO_DIR / "expected.json"
-    if photo_labels.is_file():
-        for e in json.loads(photo_labels.read_text(encoding="utf-8")):
-            cid = e["claim_id"]
-            label = f"{cid} · {PHOTO_LABELS.get(cid, e['scenario'])}"
-            items.append(DemoClaim(cid, label, "Photos", PHOTO_DIR / "claims.json", cid, e))
-    labels_file = HIDDEN_V2_DIR / "expected.json"
-    if labels_file.is_file():
-        labels = json.loads(labels_file.read_text(encoding="utf-8"))
-        for scenario, text in HIDDEN_PICKS:
+        items.append(make_claim(e["claim_id"], "Dev", SYNTHETIC_CLAIMS, e["claim_id"], e))
+    photo_expected = PHOTO_DIR / "expected.json"
+    if photo_expected.is_file():
+        for e in json.loads(photo_expected.read_text(encoding="utf-8")):
+            items.append(make_claim(e["claim_id"], "Photos", PHOTO_DIR / "claims.json", e["claim_id"], e))
+    hidden_expected = HIDDEN_V2_DIR / "expected.json"
+    if hidden_expected.is_file():
+        labels = json.loads(hidden_expected.read_text(encoding="utf-8"))
+        for scenario in HIDDEN_PICKS:
             e = next((x for x in labels if x["scenario"] == scenario), None)
             if e:
                 items.append(
-                    DemoClaim(
-                        e["claim_id"],
-                        f"{e['claim_id']} · {text}",
-                        "Hidden v2",
-                        HIDDEN_V2_DIR / "claims.json",
-                        e["claim_id"],
-                        e,
-                    )
+                    make_claim(e["claim_id"], "Hidden v2", HIDDEN_V2_DIR / "claims.json", e["claim_id"], e)
                 )
     return items
 

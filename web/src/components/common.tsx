@@ -1,4 +1,4 @@
-import { InlineNotification, Loading, Tag } from '@carbon/react';
+import { AILabel, AILabelContent, InlineNotification, Loading, Tag } from '@carbon/react';
 import { Information } from '@carbon/icons-react';
 import type { ReactNode } from 'react';
 
@@ -45,5 +45,30 @@ export function PageHeading({
     <h1 className="vc-page-title" tabIndex={-1} ref={headingRef}>
       {children}
     </h1>
+  );
+}
+
+/**
+ * Carbon AI label: only where an AI model produced the content next to it (photo detection, a letter
+ * rewritten by the optional language model). Never on the decision itself, which comes from rules.
+ */
+export function AiLabel({ text, lang = 'en', title }: { text: string; lang?: 'en' | 'fr'; title?: string }) {
+  const ai = lang === 'fr' ? 'IA' : 'AI';
+  return (
+    <AILabel
+      autoAlign
+      size="xs"
+      aiText={ai}
+      aria-label={lang === 'fr' ? 'IA : afficher les informations' : 'AI: show information'}
+      className="vc-ai-label"
+    >
+      <AILabelContent>
+        <div className="vc-ai-label__content" lang={lang}>
+          <p className="vc-ai-label__kicker">{ai}</p>
+          {title && <p className="vc-ai-label__title">{title}</p>}
+          <p>{text}</p>
+        </div>
+      </AILabelContent>
+    </AILabel>
   );
 }

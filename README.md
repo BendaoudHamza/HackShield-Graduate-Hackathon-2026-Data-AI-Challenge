@@ -80,11 +80,13 @@ Notes:
 
 `python -m vericlaim serve` starts a local web app built on IBM's Carbon Design System. It is a
 student prototype for the AXA HackShield Challenge 2026, not an AXA product, and it only shows demo
-data. A role switcher at the top changes the view (demo only, there is no login):
+data. The space switcher at the top right (user icon, "Espace client") opens a panel with the three
+spaces; it is marked "Demo — no sign-in" and has no login form. The FR / EN toggle sits next to it.
+Direct links still work (`#/client`, `#/handler`, `#/audit`); the default landing page is the client space:
 
 | View | For | What it shows |
 |---|---|---|
-| **Client** (French by default, English switch) | Policyholders | "File a claim" wizard (what happened, photos, repair quote, review), then "My claim": progress, result card (covered with the amount after the deductible, not covered with the clause title, or "Additional check by our team" with the documents that would help), draft letter |
+| **Client** (French by default, English switch) | Policyholders | "File a claim" wizard (what happened, photos, repair quote, review), demo claims listed by what happened (claim number in grey), then "My claim": progress, result card (covered with the amount after the deductible and every policy clause that applies, not covered with the clause title, or "Additional check by our team" with the documents that would help), draft letter. Plain language only |
 | **Claims handler** | Claims staff | Queue (filter by route, search, sort, "awaiting human decision" count) and a claim page: summary, blurred photos with detection boxes, repair quote, "What the system checked", risk indicators, decision and explanation, Approve / Override / Request documents with a required reason, audit log |
 | **Technical audit** | The jury | The pipeline in the demo order (claim, specialist outputs, EvidenceStore, consistency and fraud, decision with clickable citations, validator, blind arbiter proof, writer, letter and trace) with the degraded cases; an Evaluation page with charts and table views; "How it works" |
 
@@ -93,6 +95,16 @@ Rules the app enforces (tested in [tests/test_api.py](tests/test_api.py)):
 - The client view is a **whitelist projection** ([api/views.py](api/views.py), texts in
   [api/i18n.py](api/i18n.py)): no fraud score, risk indicator, rule code, evidence ID or suspicion
   wording, in English or French. A fraud review reads "Additional check by our team".
+- Client pages use plain language only: [tests/test_client_wording.py](tests/test_client_wording.py)
+  scans every client string (API texts and the client pages of `web/src`, FR and EN) for technical
+  words such as score, model, agent, YOLO, pipeline, citation, JSON, fraud, risk or clause codes.
+- An **AI label** (Carbon `AILabel`) marks only AI-made content: the photo damage detection, and a
+  letter or explanation rephrased by the optional Qwen writer. The decision itself has none: it
+  comes from explicit rules.
+- Claim titles ("Side impact while parking") come from one FR/EN table derived from the declared
+  incident ([api/i18n.py](api/i18n.py) `INCIDENT_TITLES`): never the outcome, never a suspicion.
+- The app name lives in one place, [vericlaim/brand.json](vericlaim/brand.json) (header, page titles,
+  footer, letter template, API title).
 - Handlers always see "Risk indicators, not proof of fraud". Nothing is rejected automatically.
 - Every handler action needs a reason and is appended to `runtime/audit_log.jsonl` (who, when,
   previous decision, new decision, reason). It never changes the pipeline outputs.
@@ -100,9 +112,20 @@ Rules the app enforces (tested in [tests/test_api.py](tests/test_api.py)):
   under generated names in `runtime/claims/` (gitignored); attachments are served only from known
   claim folders, and photos only blurred.
 
-![Client result, French](docs/screenshots/client-result-syn003-1280x800.png)
+### Screenshots
 
-More screenshots: [docs/screenshots/](docs/screenshots/). Stack: FastAPI 0.166 + uvicorn 0.56
+| | |
+|---|---|
+| ![Client home](docs/screenshots/client-wizard-1280x800.png) Client home: claim wizard and demo claims | ![Covered result](docs/screenshots/client-result-pho001-1280x800.png) Covered result: amount, photo finding with AI label, clauses |
+| ![Additional check](docs/screenshots/client-result-syn003-1280x800.png) Fraud review as the client sees it: "Additional check by our team" | ![Space switcher](docs/screenshots/header-panel-1280x800.png) Space switcher (demo, no sign-in) |
+| ![Handler queue](docs/screenshots/handler-queue-1280x800.png) Handler queue | ![Handler claim](docs/screenshots/handler-detail-syn003-1280x800.png) Handler claim page |
+| ![Evaluation](docs/screenshots/evaluation-1280x800.png) Evaluation (tables folded under each chart) | |
+
+Every page also at 800 px wide, and the audit and how-it-works pages: [docs/screenshots/](docs/screenshots/).
+The blue footer credits the event partners (AXA, Centrale Casablanca, SecDojo): an event credit, not
+the app's brand.
+
+Stack: FastAPI 0.166 + uvicorn 0.56
 (API, [api/](api/)), React 19, TypeScript 5.9, Vite 8, `@carbon/react` 1.122, `@carbon/styles`
 1.121, `@carbon/charts-react` 1.27, IBM Plex from local packages ([web/](web/), exact versions in
 `web/package-lock.json`). To change the front-end: `cd web && npm ci && npm run build` (Node 18+),

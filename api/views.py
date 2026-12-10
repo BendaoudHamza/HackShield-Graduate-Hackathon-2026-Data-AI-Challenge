@@ -15,6 +15,7 @@ from datetime import date
 from typing import Any
 
 from api import i18n
+from vericlaim import vision
 from vericlaim.facts import (
     FRAUD_HIGH,
     FRAUD_MEDIUM,
@@ -39,6 +40,7 @@ RISK_LABELS = {
     "early_incident": "The incident happened shortly after the policy started",
     "late_declaration": "The claim was declared more than 30 days after the incident",
 }
+PHOTO_MODEL_NAME = "YOLO11s damage detector, trained on VehiDE photos (models/damage_yolo11s.pt)"
 SOURCE_LABELS = {"form": "Claim form", "pdf": "Repair quote", "image": "Photo", "contract": "Policy"}
 ROUTE_LABELS = {
     "automatic": "Decided automatically",
@@ -145,6 +147,33 @@ def _clause_title(clauses: dict[str, Clause], cid: str, lang: i18n.Lang = "en") 
     return i18n.CLAUSE_TITLES_FR.get(cid, clause.title) if lang == "fr" else clause.title
 
 
+def _cited_titles(decision: dict[str, Any], clauses: dict[str, Clause], lang: i18n.Lang) -> list[str]:
+    """Titles of the policy clauses the decision cites, in order (C-01 + C-05 -> collision, deductible)."""
+    ids = [c for c in decision.get("citations", []) if re.fullmatch(r"C-\d{2}", c)]
+    titles = [_clause_title(clauses, cid, lang) for cid in dict.fromkeys(ids)]
+    return [t for t in titles if t]
+
+
+def photo_findings(store: dict[str, Any], lang: i18n.Lang) -> str | None:
+    """'What your photo shows: a dent.' when the photo detector saw damage on a real photo, else None.
+
+    Only damage that was seen is ever described: "nothing visible" could read as a reason for a check.
+    """
+    kinds: list[str] = []
+    for e in store["evidences"]:
+        attrs = e.get("attributes") or {}
+        if (
+            e.get("source_type") == "image"
+            and attrs.get("method") == vision.METHOD
+            and attrs.get("damage_detected")
+        ):
+            kinds += [k for k in attrs.get("damage_types", []) if k in i18n.DAMAGE_WORDS[lang]]
+    if not kinds:
+        return None
+    words = [i18n.DAMAGE_WORDS[lang][k] for k in dict.fromkeys(kinds)]
+    return i18n.text(lang, "photo_shows", kinds=i18n.join_plain(lang, words))
+
+
 def _kind(f: ClaimFacts, lang: i18n.Lang, fallback: str) -> str:
     return i18n.INCIDENT_LABELS[lang].get(f.incident_type_norm or "", i18n.text(lang, fallback))
 
@@ -182,7 +211,7 @@ def client_view(
     current = human_decision(result, audit)
     pipeline_covered = decision["decision"] == "covered"
     payable = decision["eligible_amount_eur"] if pipeline_covered else None
-    clause_title: str | None = None
+    clause_titles: list[str] = []
     docs: list[str] = []
     next_steps: list[str] = []
     if current["decision"] == "covered":
@@ -204,13 +233,15 @@ def client_view(
                 deductible=i18n.fmt_eur(f.deductible or 0, lang),
             )
             next_steps = i18n.lines(lang, "covered_next")
-        clause_title = _clause_title(clauses, "C-05", lang)
+        if pipeline_covered:
+            clause_titles = _cited_titles(decision, clauses, lang)
     elif current["decision"] == "not_covered":
         status, title = "not_covered", i18n.text(lang, "not_covered_title")
         if current["by"] == "handler" and decision["decision"] != "not_covered":
             message = i18n.text(lang, "not_covered_by_handler")
         else:
             message, clause_title = _not_covered_message(f, decision["rule_fired"], clauses, lang)
+            clause_titles = _cited_titles(decision, clauses, lang) or ([clause_title] if clause_title else [])
         next_steps = i18n.lines(lang, "not_covered_next")
     elif current["route"] == "documents_requested":
         status, title = "documents_requested", i18n.text(lang, "documents_title")
@@ -237,7 +268,7 @@ def client_view(
         "status": status,
         "title": title,
         "message": message,
-        "policy_clause": clause_title,
+        "policy_clauses": clause_titles,
         "payable_amount_eur": payable,
         "documents_needed": [i18n.document(lang, d) for d in docs],
         "next_steps": next_steps,
@@ -248,6 +279,11 @@ def client_view(
             "declared_amount_eur": f.declared_amount,
         },
         "reviewed_by_a_person": current["by"] == "handler",
+        # Shown with an AI label; never on a pending check, so it cannot hint at a check's reason.
+        "photo_findings": photo_findings(store, lang) if status != "additional_check" else None,
+        # The client letter is always built from the fixed templates above (the optional LLM writer
+        # only rephrases the handler's explanation). The page shows an AI label only for "ai".
+        "letter_source": "template",
         "notice": i18n.text(lang, "notice"),
     }
     view["letter"] = _client_letter(view, lang)
@@ -263,8 +299,9 @@ def _client_letter(view: dict[str, Any], lang: i18n.Lang = "en") -> str:
         f"{view['title']}.",
         view["message"],
     ]
-    if view["policy_clause"]:
-        parts.append(i18n.text(lang, "letter_clause", clause=view["policy_clause"]))
+    if view["policy_clauses"]:
+        key = "letter_clauses" if len(view["policy_clauses"]) > 1 else "letter_clause"
+        parts.append(i18n.text(lang, key, clauses=i18n.join(lang, view["policy_clauses"])))
     if view["documents_needed"]:
         parts += ["", i18n.text(lang, "letter_documents"), *(f"- {d}" for d in view["documents_needed"])]
     if view["next_steps"]:
@@ -456,6 +493,10 @@ def handler_view(
             ),
         },
         "attachments": result.get("attachments", []),
+        # Set when the photo damage detector (an AI model) read a real photo: the page labels it as AI.
+        "photo_model": PHOTO_MODEL_NAME
+        if any((e.get("attributes") or {}).get("method") == vision.METHOD for e in store["evidences"])
+        else None,
         "evidences": [
             {
                 "source": SOURCE_LABELS.get(e["source_type"], e["source_type"]),

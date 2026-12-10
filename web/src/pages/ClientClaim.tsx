@@ -1,12 +1,12 @@
 import { Accordion, AccordionItem, Button, Column, Grid, Tag } from '@carbon/react';
 import { Add, CheckmarkFilled, CircleDash, InProgress } from '@carbon/icons-react';
 import { useEffect } from 'react';
-import { DemoDataTag, ErrorBlock, LoadingBlock, PageHeading, ProcessedLocally } from '../components/common';
+import { AiLabel, DemoDataTag, ErrorBlock, LoadingBlock, PageHeading, ProcessedLocally } from '../components/common';
 import { useFetch, useFocusHeading } from '../hooks';
 import { CLIENT_TEXTS, eurLang, type ClientTexts, type Lang } from '../i18n';
 import { navigate } from '../router';
 import type { ClientView } from '../types';
-import { DemoClaimButtons } from './ClientHome';
+import { DemoClaimLinks } from './ClientHome';
 
 const STATUS_TAG: Record<ClientView['status'], 'green' | 'blue' | 'gray' | 'warm-gray'> = {
   covered: 'green',
@@ -40,10 +40,23 @@ function ResultCard({ view, t, lang }: { view: ClientView; t: ClientTexts; lang:
         </p>
       )}
       <p style={{ marginTop: '1rem', maxWidth: '44rem' }}>{view.message}</p>
-      {view.policy_clause && (
-        <p className="vc-helper" style={{ marginTop: '0.75rem' }}>
-          {t.clauseApplies} <strong>{view.policy_clause}</strong>
-        </p>
+      {view.photo_findings && (
+        <div className="vc-heading-row" style={{ marginTop: '0.75rem' }}>
+          <p>{view.photo_findings}</p>
+          <AiLabel lang={lang} text={t.aiPhoto} />
+        </div>
+      )}
+      {view.policy_clauses.length > 0 && (
+        <div style={{ marginTop: '1rem' }}>
+          <h3 className="vc-helper" id="clauses-title">
+            {view.policy_clauses.length > 1 ? t.clausesApply : t.clauseApplies}
+          </h3>
+          <ul className="vc-clauses" aria-labelledby="clauses-title">
+            {view.policy_clauses.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+        </div>
       )}
       {view.reviewed_by_a_person && (
         <p className="vc-helper" style={{ marginTop: '0.75rem' }}>
@@ -104,7 +117,9 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
           <Button renderIcon={Add} onClick={() => navigate('client')}>
             {t.fileClaim}
           </Button>
-          <DemoClaimButtons t={t} />
+        </div>
+        <div style={{ marginTop: '1.5rem', maxWidth: '28rem' }}>
+          <DemoClaimLinks lang={lang} />
         </div>
       </>
     );
@@ -148,8 +163,14 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
 
             <ResultCard view={v} t={t} lang={lang} />
 
-            <Accordion align="start">
+            <Accordion align="start" key={claimRef}>
               <AccordionItem title={t.letterPreview}>
+                {v.letter_source === 'ai' && (
+                  <div className="vc-heading-row" style={{ marginBottom: '0.5rem' }}>
+                    <p className="vc-helper">{t.aiLetterShort}</p>
+                    <AiLabel lang={lang} text={t.aiLetter} />
+                  </div>
+                )}
                 <pre className="vc-letter" aria-label={t.letter}>
                   {v.letter}
                 </pre>
@@ -164,12 +185,10 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
           <h2 className="vc-subtitle" id="other-demo">
             {t.otherDemo}
           </h2>
-          <div className="vc-demo-buttons">
-            <DemoClaimButtons t={t} current={claimRef} />
-            <Button kind="ghost" size="md" renderIcon={Add} onClick={() => navigate('client')}>
-              {t.newClaim}
-            </Button>
-          </div>
+          <DemoClaimLinks lang={lang} current={claimRef} />
+          <Button kind="ghost" size="md" renderIcon={Add} onClick={() => navigate('client')} style={{ marginTop: '0.5rem' }}>
+            {t.newClaim}
+          </Button>
         </aside>
       </Column>
     </Grid>

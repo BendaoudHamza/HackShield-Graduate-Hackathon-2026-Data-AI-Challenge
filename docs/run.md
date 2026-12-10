@@ -39,7 +39,7 @@ itself makes no outside request). Options: `--port 8080`, `--no-browser`. It
 listens on 127.0.0.1 only. The image model is loaded once at start-up (a few seconds, CPU).
 
 - **No Node.js needed to run it.** The built front-end is committed in `web/dist`.
-- **Three views**, chosen with the role switcher (demo only, no login): Client (claim wizard and
+- **Three spaces**, chosen with the space switcher at the top right (demo only, no sign-in): Client (claim wizard and
   "My claim", French by default), Claims handler (queue, claim page, actions with a required reason,
   audit log) and Technical audit (pipeline walkthrough, degraded cases, evaluation, how it works).
 - **Demo state** (submitted claims and the handler audit log) goes to `runtime/` (gitignored).

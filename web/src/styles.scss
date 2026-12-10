@@ -72,48 +72,163 @@ body {
   font-weight: 600;
 }
 
-.vc-header__subtitle {
+.vc-header__actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  padding-inline-end: $spacing-03;
+}
+
+// Language toggle (FR / EN) in the header.
+.vc-lang {
+  display: inline-flex;
+  border: 1px solid var(--cds-border-strong-01);
+}
+
+.vc-lang__button {
   @include type.type-style('label-01');
-  color: var(--cds-text-secondary);
-  padding-inline-start: $spacing-05;
-  display: none;
-  @include breakpoint(md) {
-    display: block;
+  min-width: 2.25rem;
+  height: 2rem;
+  padding: 0 $spacing-03;
+  border: 0;
+  background: transparent;
+  color: var(--cds-text-primary);
+  cursor: pointer;
+  &:hover {
+    background: var(--cds-layer-hover-01);
+  }
+  &[aria-pressed='true'] {
+    background: $vc-primary;
+    color: #fff;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: 1px;
   }
 }
 
-.vc-rolebar {
-  margin-top: 3rem;
-  background: var(--cds-layer-01);
-  border-bottom: 1px solid var(--cds-border-subtle-01);
-  padding: $spacing-03 $spacing-05;
-  display: flex;
-  flex-wrap: wrap;
+// Space switcher: text + user icon on the right of the header, opens a HeaderPanel.
+.vc-space-button {
+  @include type.type-style('body-compact-01');
+  display: inline-flex;
   align-items: center;
-  gap: $spacing-03 $spacing-05;
+  gap: $spacing-03;
+  height: 3rem;
+  padding: 0 $spacing-04;
+  border: 0;
+  border-inline-start: 1px solid var(--cds-border-subtle-01);
+  background: transparent;
+  color: var(--cds-text-primary);
+  cursor: pointer;
+  svg {
+    fill: currentColor;
+    flex: none;
+  }
+  &:hover {
+    background: var(--cds-layer-hover-01);
+  }
+  &[aria-expanded='true'] {
+    background: var(--cds-layer-selected-01);
+    .vc-space-button__chevron {
+      transform: rotate(180deg);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
 }
 
-.vc-rolebar__label {
-  @include type.type-style('label-01');
-  color: var(--cds-text-secondary);
+.vc-space-button__text {
+  white-space: nowrap;
 }
 
-.vc-rolebar__switcher {
-  min-width: 18rem;
-  max-width: 32rem;
-  flex: 1 1 22rem;
+.cds--header-panel.vc-space-panel {
+  background: var(--cds-layer-01);
+  color: var(--cds-text-primary);
+  border-inline-start: 1px solid var(--cds-border-subtle-01);
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+  bottom: auto;
+  &.cds--header-panel--expanded {
+    width: 20rem;
+    max-width: 100vw;
+  }
 }
 
-.vc-rolebar__note {
+.vc-space-panel__head {
+  padding: $spacing-05 $spacing-05 $spacing-03;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-03;
+}
+
+.vc-space-panel__title {
+  @include type.type-style('heading-compact-01');
+}
+
+.vc-space-panel__list {
+  list-style: none;
+  padding: 0 0 $spacing-03;
+  a {
+    display: block;
+    padding: $spacing-04 $spacing-05;
+    color: var(--cds-text-primary);
+    text-decoration: none;
+    border-inline-start: 3px solid transparent;
+    &:hover {
+      background: var(--cds-layer-hover-01);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--cds-focus);
+      outline-offset: -2px;
+    }
+    &[aria-current='page'] {
+      border-inline-start-color: $vc-primary;
+      background: var(--cds-layer-selected-01);
+    }
+  }
+}
+
+.vc-space-panel__name {
+  @include type.type-style('heading-compact-01');
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  svg {
+    fill: $vc-primary;
+  }
+}
+
+.vc-space-panel__description {
   @include type.type-style('helper-text-01');
   color: var(--cds-text-secondary);
+  display: block;
+  margin-top: $spacing-02;
+}
+
+@media (max-width: 41.98rem) {
+  .vc-space-button__text {
+    @include type.type-style('label-01');
+  }
 }
 
 .vc-subnav {
+  margin-top: 3rem; // below the fixed Carbon header
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: $spacing-02;
   padding: $spacing-03 $spacing-05 0;
+  background: var(--cds-layer-01);
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+}
+
+.vc-subnav__note {
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+  margin-inline-start: auto;
+  padding: $spacing-03 0;
 }
 
 .vc-subnav a {
@@ -407,11 +522,72 @@ body {
   background: var(--cds-highlight) !important;
 }
 
+// Event partners credit: white logos only ever sit on the AXA blue. White text on #00008F is 15:1.
 .vc-footer {
-  border-top: 1px solid var(--cds-border-subtle-01);
-  padding: $spacing-05;
-  @include type.type-style('helper-text-01');
-  color: var(--cds-text-secondary);
+  background: $vc-primary;
+  color: #fff;
+  padding: $spacing-05 $spacing-06;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-04 $spacing-07;
+}
+
+.vc-footer__logos {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  li {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.vc-footer__times {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1.125rem;
+  padding: 0 $spacing-04;
+}
+
+// Same visible height (about 30px): the AXA and Centrale files have transparent padding around
+// the mark, so each image gets its own box height. Width follows (no distortion, no cropping).
+.vc-partner {
+  display: block;
+  width: auto;
+}
+.vc-partner--axa {
+  height: 44px; // mark is 89 of 132 px tall -> about 30px visible
+  margin: -7px 0;
+}
+.vc-partner--centrale {
+  height: 31px; // mark is 1727 of 1774 px tall
+}
+.vc-partner--secdojo {
+  height: 28px; // wordmark, no padding
+}
+
+.vc-footer__text {
+  @include type.type-style('body-compact-01');
+  color: #fff;
+  flex: 1 1 22rem;
+  max-width: 48rem;
+}
+
+.vc-footer__name {
+  font-weight: 600;
+}
+
+// At narrow widths the text wraps under the logos.
+@media (max-width: 66rem) {
+  .vc-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .vc-footer__text {
+    flex: none;
+  }
 }
 
 .vc-sr-only {
@@ -491,16 +667,6 @@ body {
   margin-bottom: $spacing-04;
 }
 
-.vc-rolebar__lang {
-  display: flex;
-  align-items: center;
-  gap: $spacing-03;
-  margin-inline-start: auto;
-  .cds--content-switcher {
-    width: 13rem;
-  }
-}
-
 // Wide tables scroll inside their container instead of widening the page.
 .cds--data-table-container,
 .cds--data-table-content {
@@ -511,4 +677,100 @@ body {
 .cds--data-table td code {
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+// Heading or text followed by an AI label.
+.vc-heading-row {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-03;
+  .vc-subtitle {
+    margin-bottom: $spacing-04;
+  }
+}
+
+.vc-ai-label__content {
+  max-width: 18rem;
+  p + p {
+    margin-top: $spacing-03;
+  }
+}
+
+.vc-ai-label__kicker {
+  @include type.type-style('label-01');
+  color: var(--cds-text-secondary);
+}
+
+.vc-ai-label__title {
+  @include type.type-style('heading-compact-01');
+}
+
+// Demo claims: incident title, then the claim number in grey.
+.vc-demo-links {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: $spacing-02;
+  a {
+    display: block;
+    padding: $spacing-04;
+    background: var(--cds-layer-02);
+    border-inline-start: 3px solid transparent;
+    color: var(--cds-text-primary);
+    text-decoration: none;
+    &:hover {
+      background: var(--cds-layer-hover-02);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--cds-focus);
+      outline-offset: -2px;
+    }
+    &[aria-current='page'] {
+      border-inline-start-color: $vc-primary;
+      background: var(--cds-layer-selected-01);
+    }
+  }
+}
+
+.vc-demo-links__title {
+  @include type.type-style('body-compact-01');
+  display: block;
+  color: $vc-primary;
+  font-weight: 600;
+}
+
+.vc-demo-links__ref {
+  @include type.type-style('helper-text-01');
+  display: block;
+  color: var(--cds-text-secondary);
+  margin-top: $spacing-01;
+}
+
+.vc-clauses {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-03;
+  margin-top: $spacing-02;
+  li {
+    @include type.type-style('body-compact-01');
+    font-weight: 600;
+    padding: $spacing-02 $spacing-04;
+    background: var(--cds-layer-02);
+    border-inline-start: 3px solid $vc-primary;
+  }
+}
+
+.vc-model-status {
+  list-style: none;
+  padding: 0;
+  margin: $spacing-04 0;
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-03;
+    padding: $spacing-02 0;
+  }
 }

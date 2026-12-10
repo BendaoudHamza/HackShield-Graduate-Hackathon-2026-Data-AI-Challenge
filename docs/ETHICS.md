@@ -170,6 +170,7 @@ the citations, the validator report, the blind arbiter proof and the trace. Degr
 temporary copy and never write to `data/` or `results/`
 (`test_degraded_runs_never_write_to_data_or_results`).
 
-**Limits.** There is no real login: the role switcher is a demo device, and anyone with access to
-the machine can open every view. A real deployment would need authentication, per-role access
-control on the API and a tamper-evident audit store.
+**Limits.** There is no real login: the space switcher is a demo device (marked "Demo — no
+sign-in"), and anyone with access to the machine can open every space. A real deployment would put
+the handler and audit spaces behind the insurer's company sign-in (SSO) with role-based access, add
+per-role access control on the API and a tamper-evident audit store.

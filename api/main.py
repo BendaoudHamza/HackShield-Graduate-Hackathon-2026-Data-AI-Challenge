@@ -21,6 +21,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
+from vericlaim import APP_NAME
 from vericlaim.config import REPO_ROOT, RESULTS_DIR
 
 sys.path.insert(0, str(REPO_ROOT / "app"))
@@ -114,11 +115,7 @@ class Runtime:
         for folder in sorted(self.claims_dir.iterdir()):
             claims = folder / "claims.json"
             if folder.is_dir() and claims.is_file():
-                out.append(
-                    demo.DemoClaim(
-                        folder.name, f"{folder.name} · submitted", "Submitted", claims, folder.name
-                    )
-                )
+                out.append(demo.make_claim(folder.name, "Submitted", claims, folder.name))
         return out
 
     def get(self, ref: str) -> demo.DemoClaim:
@@ -210,7 +207,7 @@ def create_app(
     """Build the app; `runtime_dir` holds submissions and the audit log (tests use a temp folder)."""
     rt = Runtime(runtime_dir or RUNTIME_DIR)
     clauses = load_contract().as_dict()
-    app = FastAPI(title="VeriClaim", docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
+    app = FastAPI(title=APP_NAME, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
     app.state.runtime = rt
     app.add_middleware(
         CORSMiddleware, allow_origins=DEV_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"]
@@ -230,7 +227,7 @@ def create_app(
     def claims() -> list[dict[str, Any]]:
         out = []
         for c in [*demo.catalog(), *rt.submitted()]:
-            item = {"claim_ref": c.key, "label": c.label, "group": c.group}
+            item = {"claim_ref": c.key, "label": c.label, "title": c.title, "group": c.group}
             record = demo.raw_record(c.claims_path, c.claim_id) or {}
             incident = record.get("incident") or {}
             item["incident_date"] = incident.get("date")
@@ -449,7 +446,7 @@ def create_app(
         @app.get("/", response_class=HTMLResponse)
         def not_built() -> str:
             return (
-                "<!doctype html><title>VeriClaim</title><p>The web front-end is not built. Run "
+                f"<!doctype html><title>{APP_NAME}</title><p>The web front-end is not built. Run "
                 "<code>npm ci && npm run build</code> in <code>web/</code>, or use the API at "
                 "<a href='/api/docs'>/api/docs</a>.</p>"
             )

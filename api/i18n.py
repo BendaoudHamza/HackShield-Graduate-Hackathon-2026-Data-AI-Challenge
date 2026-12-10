@@ -5,6 +5,8 @@ Every string here is a fixed, plain-language template: none mentions a score, a 
 rule code or an evidence ID, and the client-view leak test runs on both languages.
 """
 
+import re
+import unicodedata
 from datetime import date
 from typing import Literal
 
@@ -20,7 +22,11 @@ TEXTS: dict[Lang, dict[str, str | list[str]]] = {
             "We checked your claim against your policy and the repair is covered. We pay {payable}: the "
             "repair cost we can accept ({base}) minus your deductible ({deductible})."
         ),
-        "covered_next": ["You will receive the payment by bank transfer.", "Keep your repair invoice."],
+        "covered_next": [
+            "You will receive the payment by bank transfer, usually within a few working days.",
+            "Keep your repair invoice.",
+        ],
+        "photo_shows": "What your photo shows: {kinds}.",
         "not_covered_title": "Your claim is not covered",
         "not_covered_by_handler": (
             "A member of our claims team reviewed your claim. It is not covered by your policy."
@@ -60,7 +66,8 @@ TEXTS: dict[Lang, dict[str, str | list[str]]] = {
         "notice": "Your files are processed locally in this prototype. Demo data only.",
         "letter_head": "Draft letter (prototype, demo data)",
         "letter_greeting": "Dear policyholder,",
-        "letter_clause": "The part of your policy that applies is: {clause}.",
+        "letter_clause": "The part of your policy that applies is: {clauses}.",
+        "letter_clauses": "The parts of your policy that apply are: {clauses}.",
         "letter_documents": "Documents that would help:",
         "letter_next": "What happens next:",
         "letter_reference": "Your claim reference: {claim_id}.",
@@ -77,7 +84,11 @@ TEXTS: dict[Lang, dict[str, str | list[str]]] = {
             "Nous avons vérifié votre dossier par rapport à votre contrat : la réparation est couverte. "
             "Nous versons {payable} : le coût de réparation retenu ({base}) moins votre franchise ({deductible})."
         ),
-        "covered_next": ["Vous recevrez le paiement par virement.", "Conservez votre facture de réparation."],
+        "covered_next": [
+            "Vous recevrez le paiement par virement, en général sous quelques jours ouvrés.",
+            "Conservez votre facture de réparation.",
+        ],
+        "photo_shows": "Ce que montre votre photo : {kinds}.",
         "not_covered_title": "Votre sinistre n'est pas couvert",
         "not_covered_by_handler": (
             "Un membre de notre équipe sinistres a examiné votre dossier. Il n'est pas couvert par votre contrat."
@@ -118,7 +129,8 @@ TEXTS: dict[Lang, dict[str, str | list[str]]] = {
         "notice": "Vos fichiers sont traités localement dans ce prototype. Données de démonstration uniquement.",
         "letter_head": "Projet de courrier (prototype, données de démonstration)",
         "letter_greeting": "Madame, Monsieur,",
-        "letter_clause": "La clause de votre contrat qui s'applique : {clause}.",
+        "letter_clause": "La clause de votre contrat qui s'applique : {clauses}.",
+        "letter_clauses": "Les clauses de votre contrat qui s'appliquent : {clauses}.",
         "letter_documents": "Documents utiles :",
         "letter_next": "Prochaines étapes :",
         "letter_reference": "Référence de votre dossier : {claim_id}.",
@@ -156,6 +168,140 @@ INCIDENT_LABELS: dict[Lang, dict[str, str]] = {
     },
 }
 
+# Short claim titles shown in every claim list (client demo loader, handler queue, audit selector).
+# One table, derived from the declared incident: the first row whose type and description pattern
+# match wins (the description is lower-cased and accent-free before matching). A title describes the
+# INCIDENT as declared, never the outcome and never a suspicion.
+INCIDENT_TITLES: list[tuple[str | None, str, str, str]] = [
+    # (incident type or None for any, description regex, French, English)
+    ("mechanical_failure", r"engine|moteur", "Panne moteur", "Engine failure"),
+    ("mechanical_failure", r"gearbox|boite de vitesses", "Panne de boîte de vitesses", "Gearbox failure"),
+    (
+        None,
+        r"accrochage .*parking|scrape .*car park",
+        "Accrochage latéral sur un parking",
+        "Side scrape in a car park",
+    ),
+    (
+        None,
+        r"(lateral|side|choc lateral).*(parking|stationnement)",
+        "Choc latéral lors d'un stationnement",
+        "Side impact while parking",
+    ),
+    (
+        None,
+        r"front impact at low speed|choc avant a faible vitesse",
+        "Choc avant à faible vitesse",
+        "Low-speed front impact",
+    ),
+    (
+        None,
+        r"overnight|de nuit",
+        "Dégâts importants après un incident de nuit",
+        "Major damage after an overnight incident",
+    ),
+    (None, r"rear-end|choc arriere", "Choc arrière à un feu rouge", "Rear-end contact at a traffic light"),
+    (
+        None,
+        r"traffic light.*dent|feu rouge.*enfonce",
+        "Choc à un feu rouge, panneau enfoncé",
+        "Hit at a traffic light, dented panel",
+    ),
+    (
+        None,
+        r"car park.*side|parking.*cote",
+        "Dégâts importants sur le côté après une collision sur un parking",
+        "Major side damage after a collision in a car park",
+    ),
+    (
+        None,
+        r"reversing|marche arriere",
+        "Collision en marche arrière en quittant une place",
+        "Collision while reversing out of a parking space",
+    ),
+    (None, r"roundabout|rond-point", "Accrochage dans un rond-point", "Side contact in a roundabout"),
+    (
+        None,
+        r"severe impact.*side|choc important.*cote",
+        "Choc important sur le côté du véhicule",
+        "Severe impact on the side of the vehicle",
+    ),
+    (
+        None,
+        r"muret|low wall",
+        "Choc avant contre un muret en manœuvre",
+        "Front impact against a low wall while manoeuvring",
+    ),
+]
+# Fallback when no row matches (a claim typed in the web form): the incident type alone.
+INCIDENT_TYPE_TITLES: dict[str, tuple[str, str]] = {
+    "collision": ("Collision", "Collision"),
+    "glass": ("Bris de glace", "Glass damage"),
+    "glass_breakage": ("Bris de glace", "Glass damage"),
+    "theft": ("Vol", "Theft"),
+    "vandalism": ("Vandalisme", "Vandalism"),
+    "hail": ("Dégâts de grêle", "Hail damage"),
+    "mechanical_failure": ("Panne mécanique", "Mechanical failure"),
+    "breakdown": ("Panne", "Breakdown"),
+    "engine_failure": ("Panne moteur", "Engine failure"),
+    "third_party": ("Dommages causés à un tiers", "Damage to a third party"),
+}
+WITH_PHOTO = {"fr": " (avec photo)", "en": " (with photo)"}
+DEFAULT_TITLE = {"fr": "Sinistre automobile", "en": "Car insurance claim"}
+
+
+def _fold(value: str) -> str:
+    return unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode().lower()
+
+
+def claim_title(
+    incident_type: str | None, description: str | None, with_photo: bool = False
+) -> dict[str, str]:
+    """{"fr": ..., "en": ...} title of a claim, from its declared incident (see INCIDENT_TITLES)."""
+    kind, text_ = _fold(incident_type or ""), _fold(description or "")
+    title = dict(DEFAULT_TITLE)
+    for row_type, pattern, fr, en in INCIDENT_TITLES:
+        if (row_type is None or row_type == kind) and re.search(pattern, text_):
+            title = {"fr": fr, "en": en}
+            break
+    else:
+        if kind in INCIDENT_TYPE_TITLES:
+            fr, en = INCIDENT_TYPE_TITLES[kind]
+            title = {"fr": fr, "en": en}
+    if with_photo:
+        title = {lang: value + WITH_PHOTO[lang] for lang, value in title.items()}
+    return title
+
+
+# Damage seen on a photo, in plain words (the detector's class names are the keys).
+DAMAGE_WORDS: dict[Lang, dict[str, str]] = {
+    "en": {
+        "scratch": "a scratch",
+        "dent": "a dent",
+        "crack": "a cracked panel",
+        "missing_part": "a missing part",
+        "broken_lamp": "a broken light",
+        "puncture": "a hole in a panel",
+        "broken_glass": "broken glass",
+    },
+    "fr": {
+        "scratch": "une rayure",
+        "dent": "une bosse",
+        "crack": "un élément fendu",
+        "missing_part": "une pièce manquante",
+        "broken_lamp": "un feu cassé",
+        "puncture": "un élément percé",
+        "broken_glass": "une vitre brisée",
+    },
+}
+
+
+def join_plain(lang: Lang, items: list[str]) -> str:
+    """'a', 'a and b', 'a, b and c' (French: 'et'), without quotes."""
+    word = " et " if lang == "fr" else " and "
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + word + items[-1]
+
+
 # Documents a client may be asked for (English text is the key).
 DOCUMENTS_FR = {
     "A short description of what happened": "Une courte description de ce qui s'est passé",
@@ -188,7 +334,7 @@ DOCUMENTS_FR = {
 
 # Client-facing clause titles (the contract is written in English).
 CLAUSE_TITLES_FR = {
-    "C-01": "Dommages de collision",
+    "C-01": "Dommages collision",
     "C-02": "Panne mécanique",
     "C-03": "Justificatifs",
     "C-05": "Franchise",
@@ -224,6 +370,13 @@ def lines(lang: Lang, key: str) -> list[str]:
 
 def document(lang: Lang, english: str) -> str:
     return DOCUMENTS_FR.get(english, english) if lang == "fr" else english
+
+
+def join(lang: Lang, items: list[str]) -> str:
+    """'A', 'A and B', 'A, B and C' (French: 'et'), with each title in quotes."""
+    quoted = [f"« {i} »" if lang == "fr" else f'"{i}"' for i in items]
+    word = " et " if lang == "fr" else " and "
+    return quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + word + quoted[-1]
 
 
 def fmt_date(value: date | None, lang: Lang) -> str | None:

@@ -96,7 +96,7 @@ export default function HandlerQueue() {
       id: r.claim_ref,
       claim_ref: r.claim_ref,
       incident_date: r.incident_date ?? '',
-      incident_kind: sentence(r.incident_kind),
+      incident_kind: r.title?.en ?? sentence(r.incident_kind),
       declared_amount_eur: r.declared_amount_eur ?? 0,
       route: ROUTE_TAG[r.route].text,
       decision: DECISION_TEXT[r.decision],
@@ -193,7 +193,7 @@ export default function HandlerQueue() {
                             <Link href={href('handler', 'claim', r.claim_ref)}>{r.claim_ref}</Link>
                           </TableCell>
                           <TableCell>{humanDate(r.incident_date)}</TableCell>
-                          <TableCell>{sentence(r.incident_kind)}</TableCell>
+                          <TableCell>{r.title?.en ?? sentence(r.incident_kind)}</TableCell>
                           <TableCell>{eur(r.declared_amount_eur)}</TableCell>
                           <TableCell>
                             <Tag type={ROUTE_TAG[r.route].type} size="sm">

@@ -65,7 +65,7 @@ const en = {
   addDemoPhoto: 'Add the demo photo',
   loadingDemoPhoto: 'Loading the demo photo',
   demoPhotoMissing: 'Demo photo not available',
-  demoPhotoMissingText: 'It needs the VehiDE images on this computer. You can add your own JPG or PNG instead.',
+  demoPhotoMissingText: 'The demo photo is not available on this computer. You can add your own JPG or PNG photo instead.',
   photoNotAdded: 'Photo not added',
   noPhoto: 'No photo yet. You can still continue: we will ask for photos later if we need them.',
   remove: (name: string) => `Remove ${name}`,
@@ -89,13 +89,7 @@ const en = {
   sending: 'Sending and checking your claim...',
   loadDemo: 'Load a demo claim',
   loadDemoHelp: 'See what a policyholder sees for claims that were already sent.',
-  demoClaims: {
-    'CLM-SYN-001': 'Rear-end collision',
-    'CLM-SYN-002': 'Claim with missing documents',
-    'CLM-SYN-003': 'Large side damage',
-    'CLM-SYN-004': 'Engine breakdown',
-    'PHO-001': 'Dented panel with a photo',
-  } as Record<string, string>,
+  claimNo: (ref: string) => `Claim no. ${ref}`,
   otherDemo: 'Other demo claims',
   newClaim: 'File a new claim',
   noClaim: 'You have not sent a claim in this demo yet. File one, or open a demo claim.',
@@ -107,6 +101,10 @@ const en = {
   status: { covered: 'Covered', not_covered: 'Not covered', additional_check: 'Being reviewed', documents_requested: 'Documents needed' } as Record<string, string>,
   amountWePay: 'Amount we pay',
   clauseApplies: 'The part of your policy that applies:',
+  clausesApply: 'The parts of your policy that apply:',
+  aiPhoto: 'Photo analysis assisted by AI. A claims handler can always review it.',
+  aiLetter: 'Text rephrased by AI from the checked facts of your claim.',
+  aiLetterShort: 'Rephrased by AI',
   reviewedByPerson: 'A member of our claims team reviewed this claim.',
   documentsHelp: 'Documents that would help',
   nextSteps: 'What happens next',
@@ -164,7 +162,7 @@ const fr: ClientTexts = {
   addDemoPhoto: 'Ajouter la photo de démo',
   loadingDemoPhoto: 'Chargement de la photo de démo',
   demoPhotoMissing: 'Photo de démo indisponible',
-  demoPhotoMissingText: 'Elle nécessite les images VehiDE sur cet ordinateur. Vous pouvez ajouter votre propre JPG ou PNG.',
+  demoPhotoMissingText: "La photo de démo n'est pas disponible sur cet ordinateur. Vous pouvez ajouter votre propre photo JPG ou PNG.",
   photoNotAdded: 'Photo non ajoutée',
   noPhoto: "Pas encore de photo. Vous pouvez continuer : nous vous en demanderons plus tard si besoin.",
   remove: (name) => `Retirer ${name}`,
@@ -188,13 +186,7 @@ const fr: ClientTexts = {
   sending: 'Envoi et vérification de votre déclaration...',
   loadDemo: 'Charger un dossier de démo',
   loadDemoHelp: 'Voyez ce que voit un assuré pour des dossiers déjà envoyés.',
-  demoClaims: {
-    'CLM-SYN-001': 'Collision par l’arrière',
-    'CLM-SYN-002': 'Dossier avec documents manquants',
-    'CLM-SYN-003': 'Dommage latéral important',
-    'CLM-SYN-004': 'Panne moteur',
-    'PHO-001': 'Panneau enfoncé, avec photo',
-  },
+  claimNo: (ref) => `Dossier n° ${ref}`,
   otherDemo: 'Autres dossiers de démo',
   newClaim: 'Nouvelle déclaration',
   noClaim: "Vous n'avez pas encore envoyé de déclaration dans cette démo. Déclarez un sinistre ou ouvrez un dossier de démo.",
@@ -206,6 +198,10 @@ const fr: ClientTexts = {
   status: { covered: 'Couvert', not_covered: 'Non couvert', additional_check: "En cours d'examen", documents_requested: 'Documents demandés' },
   amountWePay: 'Montant versé',
   clauseApplies: 'Clause de votre contrat qui s’applique :',
+  clausesApply: 'Clauses de votre contrat qui s’appliquent :',
+  aiPhoto: 'Analyse de la photo assistée par IA. Un gestionnaire peut toujours la revoir.',
+  aiLetter: 'Texte reformulé par IA à partir des éléments vérifiés de votre dossier',
+  aiLetterShort: 'Reformulé par IA',
   reviewedByPerson: 'Un membre de notre équipe sinistres a examiné ce dossier.',
   documentsHelp: 'Documents utiles',
   nextSteps: 'Prochaines étapes',
@@ -217,6 +213,47 @@ const fr: ClientTexts = {
 };
 
 export const CLIENT_TEXTS: Record<Lang, ClientTexts> = { en, fr };
+
+// App shell (header, space switcher, footer): follows the language toggle in every space.
+export type Space = 'client' | 'handler' | 'audit';
+
+const shellEn = {
+  spaces: {
+    client: { name: 'Client space', description: 'File and follow a claim' },
+    handler: { name: 'Claims handler', description: 'Work through pending claims' },
+    audit: { name: 'Technical audit', description: 'Metrics, traceability and evaluation' },
+  } as Record<Space, { name: string; description: string }>,
+  switchSpace: 'Choose a space',
+  openSpaces: (current: string) => `Space: ${current}. Choose another space`,
+  noSignIn: 'Demo — no sign-in',
+  skip: 'Skip to main content',
+  englishOnly: 'This space is in English.',
+  language: 'Language',
+  credit: 'Built for the HackShield Graduate Hackathon 2026 — prototype, not an AXA product',
+  partners: 'Event partners',
+  pageTitles: { client: 'Client space', handler: 'Claims handler', audit: 'Technical audit' } as Record<Space, string>,
+};
+
+export type ShellTexts = typeof shellEn;
+
+const shellFr: ShellTexts = {
+  spaces: {
+    client: { name: 'Espace client', description: 'Déclarer et suivre un sinistre' },
+    handler: { name: 'Espace gestionnaire', description: 'Traiter les dossiers en attente' },
+    audit: { name: 'Audit technique', description: 'Mesures, traçabilité et évaluation' },
+  },
+  switchSpace: 'Choisir un espace',
+  openSpaces: (current) => `Espace : ${current}. Choisir un autre espace`,
+  noSignIn: 'Démo — sans authentification',
+  skip: 'Aller au contenu principal',
+  englishOnly: 'Cet espace est en anglais.',
+  language: 'Langue',
+  credit: 'Réalisé pour le HackShield Graduate Hackathon 2026 — prototype, pas un produit AXA',
+  partners: "Partenaires de l'événement",
+  pageTitles: { client: 'Espace client', handler: 'Espace gestionnaire', audit: 'Audit technique' },
+};
+
+export const SHELL_TEXTS: Record<Lang, ShellTexts> = { en: shellEn, fr: shellFr };
 
 export function eurLang(value: number | null | undefined, lang: Lang): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '-';

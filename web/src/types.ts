@@ -15,6 +15,8 @@ export interface Policy {
 export interface ClaimItem {
   claim_ref: string;
   label: string;
+  /** Short incident title (one FR/EN table in api/i18n.py), never the outcome. */
+  title: { fr: string; en: string };
   group: string;
   incident_date: string | null;
   declared_amount_eur: number | null;
@@ -43,13 +45,15 @@ export interface ClientView {
   status: ClientStatus;
   title: string;
   message: string;
-  policy_clause: string | null;
+  policy_clauses: string[];
   payable_amount_eur: number | null;
   documents_needed: string[];
   next_steps: string[];
   steps: { label: string; state: 'complete' | 'current' | 'incomplete' }[];
   incident: { date: string | null; kind: string; declared_amount_eur: number | null };
   reviewed_by_a_person: boolean;
+  photo_findings: string | null;
+  letter_source: 'template' | 'ai';
   notice: string;
   letter: string;
 }
@@ -108,6 +112,7 @@ export interface HandlerView {
     description: string | null;
   };
   attachments: Attachment[];
+  photo_model: string | null;
   evidences: { source: string; text: string; confidence: number; evidence_id: string }[];
   checks: Check[];
   risk: {

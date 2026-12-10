@@ -26,7 +26,7 @@ import {
 import { CheckmarkFilled, ErrorFilled, Launch, Play } from '@carbon/icons-react';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
-import { DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
+import { AiLabel, DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
 import { eur } from '../format';
 import { useEscape, useFetch, useFocusHeading } from '../hooks';
 import { href, navigate } from '../router';
@@ -288,7 +288,7 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
               onChange={(e) => navigate('audit', 'claim', e.target.value)}
               disabled={claims.loading}
             >
-              {(claims.data ?? [{ claim_ref: claimRef, label: claimRef, group: '' } as ClaimItem]).map((c) => (
+              {(claims.data ?? [{ claim_ref: claimRef, label: claimRef, title: { fr: claimRef, en: claimRef }, group: '' } as ClaimItem]).map((c) => (
                 <SelectItem key={c.claim_ref} value={c.claim_ref} text={c.label} />
               ))}
             </Select>
@@ -383,7 +383,12 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                 return (
                   <div className="vc-kpi" key={a.agent}>
                     <div className="vc-spread">
-                      <strong style={{ textTransform: 'capitalize' }}>{a.agent} agent</strong>
+                      <span className="vc-heading-row">
+                        <strong style={{ textTransform: 'capitalize' }}>{a.agent} agent</strong>
+                        {a.agent === 'image' && /yolo/i.test(a.method) && (
+                          <AiLabel title="Photo damage detection" text="YOLO11s trained on VehiDE photos. Detections are indicators, not proof; the decision comes from the rules." />
+                        )}
+                      </span>
                       <Tag size="sm" type={t?.status === 'ok' ? 'green' : 'warm-gray'}>
                         {t?.status ?? '-'}
                       </Tag>
@@ -575,7 +580,10 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                 <p style={{ marginTop: '0.5rem' }}>{d.explanation}</p>
               </Column>
               <Column sm={4} md={4} lg={8}>
-                <h3 className="vc-helper">Local language model{writer?.model ? ` (${writer.model})` : ''}</h3>
+                <div className="vc-heading-row">
+                  <h3 className="vc-helper">Local language model{writer?.model ? ` (${writer.model})` : ''}</h3>
+                  {r.explanation_natural && <AiLabel title="Explanation text" text="Qwen2.5 3B, validated by the citation checker." />}
+                </div>
                 {r.explanation_natural ? (
                   <p style={{ marginTop: '0.5rem' }}>{r.explanation_natural}</p>
                 ) : (
@@ -600,9 +608,10 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
           <Section n={9} title="Draft letter and trace" id="s9">
             <Grid narrow>
               <Column sm={4} md={8} lg={8}>
-                <h3 className="vc-helper" style={{ marginBottom: '0.5rem' }}>
-                  Draft letter
-                </h3>
+                <div className="vc-heading-row" style={{ marginBottom: '0.5rem' }}>
+                  <h3 className="vc-helper">Draft letter</h3>
+                  {r.letter_natural && <AiLabel title="Letter text" text="Qwen2.5 3B, validated by the citation checker." />}
+                </div>
                 <pre className="vc-letter">{r.letter_natural ?? r.letter ?? 'No letter written.'}</pre>
               </Column>
               <Column sm={4} md={8} lg={8}>
