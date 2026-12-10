@@ -22,3 +22,6 @@ data/vehide/*.json
 runs/
 notebooks/.ipynb_checkpoints/
 data/vehide_yolo/
+
+# Journal des revues humaines (contient des noms de gestionnaires)
+results/reviews.jsonl

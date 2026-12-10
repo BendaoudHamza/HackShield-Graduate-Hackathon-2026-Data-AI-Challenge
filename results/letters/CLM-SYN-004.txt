@@ -1,0 +1,16 @@
+PROJET DE LETTRE - a valider par un gestionnaire
+
+Dossier CLM-SYN-004
+
+Madame, Monsieur,
+
+Nous avons examine votre declaration de sinistre. Apres analyse de votre contrat, nous ne sommes malheureusement pas en mesure de la prendre en charge.
+
+Motif : Un sinistre de type 'mechanical_failure' ne releve d'aucune garantie dommages. Clause C-02 (Mechanical failure) : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.
+Clauses du contrat concernees : C-02.
+
+Vous pouvez contester cette decision ou nous transmettre tout element utile en repondant a ce courrier.
+
+Veuillez agreer, Madame, Monsieur, nos salutations distinguees.
+
+Le service sinistres

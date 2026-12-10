@@ -1,3 +1,8 @@
-"""Point d'entree : python -m vericlaim  (a completer : lance les 4 cas synthetiques)."""
+"""Point d'entree : python -m vericlaim [--no-dense] [--no-write]
+
+Execute les 4 dossiers synthetiques de bout en bout et ecrit les resultats dans results/.
+"""
+from evaluation.run_synthetic import main
+
 if __name__ == "__main__":
-    print("VeriClaim - structure en place. Pipeline a implementer.")
+    raise SystemExit(main())

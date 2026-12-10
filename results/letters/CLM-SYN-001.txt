@@ -1,0 +1,17 @@
+PROJET DE LETTRE - a valider par un gestionnaire
+
+Dossier CLM-SYN-001
+
+Madame, Monsieur,
+
+Nous avons examine votre declaration de sinistre et nous avons le plaisir de vous confirmer sa prise en charge.
+Le montant pris en charge s'eleve a 1550.00 EUR, franchise contractuelle deduite.
+
+Motif : Collision couverte par la garantie 'collision_damage'. Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.
+Clauses du contrat concernees : C-01, C-05.
+
+Vous pouvez contester cette decision ou nous transmettre tout element utile en repondant a ce courrier.
+
+Veuillez agreer, Madame, Monsieur, nos salutations distinguees.
+
+Le service sinistres
