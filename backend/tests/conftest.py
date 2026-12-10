@@ -55,3 +55,117 @@ def estimate_pdf() -> bytes:
                  "Total TTC: 1 850,00 EUR"]:
         pdf.cell(0, 10, line, new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())
+
+
+def scene(seed: int, size=(1200, 900), quality: int = 90):
+    """Make a test photo with a clear structure (coloured blocks), as JPEG bytes. The same seed always gives the
+    same picture and different seeds give unrelated pictures, so perceptual hashes behave like on real photos
+    (random noise does not).
+    """
+    import random
+
+    from PIL import Image, ImageDraw
+
+    rng = random.Random(seed)
+    img = Image.new("RGB", size, tuple(rng.randrange(256) for _ in range(3)))
+    draw = ImageDraw.Draw(img)
+    for _ in range(12):
+        x, y = rng.randrange(size[0]), rng.randrange(size[1])
+        draw.rectangle([x, y, x + rng.randrange(80, 500), y + rng.randrange(80, 400)],
+                       fill=tuple(rng.randrange(256) for _ in range(3)))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=quality)
+    return buf.getvalue()
+
+
+class FakeDetector:
+    """Returns fixed boxes, and remembers the minimum score it was asked for."""
+
+    name = "fake-detector"
+
+    def __init__(self, detections=(), error: Exception | None = None):
+        self.detections = list(detections)
+        self.error = error
+        self.min_scores: list[float] = []
+
+    def detect(self, image, min_score):
+        """Return the fixed boxes scoring at least min_score, or raise the configured error."""
+        self.min_scores.append(min_score)
+        if self.error:
+            raise self.error
+        return [d for d in self.detections if d.score >= min_score]
+
+
+def box(damage_type: str, score: float):
+    """A damage box with a fixed position, for the fake detector."""
+    from vericlaim.agents.detector import Detection
+
+    return Detection(damage_type=damage_type, score=score, box=(10.0, 20.0, 300.0, 400.0))
+
+
+# --------------------------------------------------------------------------- Postgres (vericlaim_test database)
+
+
+def _test_db_ready() -> bool:
+    """Create the vericlaim_test database if needed. Returns False when Postgres is not running, so the database
+    tests are skipped.
+    """
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.engine import make_url
+    from sqlalchemy.exc import OperationalError
+
+    from vericlaim.config import get_settings
+
+    url = make_url(get_settings().database_url)
+    admin = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    try:
+        with admin.connect() as conn:
+            if not conn.execute(text("select 1 from pg_database where datname = :n"), {"n": url.database}).scalar():
+                conn.execute(text(f'create database "{url.database}"'))
+        return True
+    except OperationalError:
+        return False
+    finally:
+        admin.dispose()
+
+
+POSTGRES_READY = _test_db_ready()
+needs_postgres = pytest.mark.skipif(not POSTGRES_READY, reason="Postgres not reachable")
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    """A test client for the API, on an empty test database, that saves uploaded files in a temporary folder.
+    """
+    from fastapi.testclient import TestClient
+
+    from vericlaim.api import app
+    from vericlaim.config import get_settings
+    from vericlaim.db import init_db
+
+    monkeypatch.setattr(type(get_settings()), "uploads_dir", property(lambda self: tmp_path / "uploads"))
+    init_db(reset=True)
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture()
+def loaded(client):
+    """The same test client, with the synthetic dataset loaded in the database."""
+    from vericlaim.config import get_settings
+    from vericlaim.db import new_session
+    from vericlaim.store import load_dataset
+
+    with new_session() as session:
+        load_dataset(session, get_settings())
+    return client
+
+
+def query(sql: str):
+    """Run a SQL query on the test database and return all the rows."""
+    from sqlalchemy import text
+
+    from vericlaim.db import get_engine
+
+    with get_engine().connect() as conn:
+        return conn.execute(text(sql)).all()

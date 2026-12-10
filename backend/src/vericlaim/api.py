@@ -19,6 +19,8 @@ from sqlalchemy.orm import Session
 
 from vericlaim.config import get_settings
 from vericlaim.db import AttachmentFileRow, ClaimRow, get_session, init_db, new_session
+from vericlaim.evidence import Evidence
+from vericlaim.evidence_store import load_evidences, load_runs
 from vericlaim.intake import COVERAGE_FOR_TYPE, FileCheck, IncidentType, check_file, validate_claim
 from vericlaim.store import load_policies, save_claim, seed_policies
 
@@ -85,6 +87,23 @@ def _claim_out(session: Session, row: ClaimRow) -> ClaimOut:
                                    note=files[p].quality_note) for p in row.attachments if p in files],
         created_at=row.created_at,
     )
+
+
+class AgentRunOut(BaseModel):
+    """One run of a step 2 agent on a claim: ok or error, which model, how many records."""
+    agent: str
+    status: str
+    model: str | None
+    evidence_count: int
+    errors: list[str]
+    ran_at: datetime
+
+
+class EvidencesOut(BaseModel):
+    """The evidence records of a claim (contracts/evidence-store.schema.json) and the agent runs behind them."""
+    claim_id: str
+    evidences: list[Evidence]
+    runs: list[AgentRunOut]
 
 
 async def _read_upload(upload: UploadFile) -> bytes:
@@ -204,3 +223,13 @@ def get_claim(claim_id: str, session: SessionDep) -> ClaimOut:
     if row is None:
         raise HTTPException(status_code=404, detail="claim not found")
     return _claim_out(session, row)
+
+
+@app.get("/claims/{claim_id}/evidences", response_model=EvidencesOut)
+def get_evidences(claim_id: str, session: SessionDep) -> EvidencesOut:
+    """Return the evidence records the step 2 agents wrote for a claim. Error 404 if the claim does not exist."""
+    if session.get(ClaimRow, claim_id) is None:
+        raise HTTPException(status_code=404, detail="claim not found")
+    runs = [AgentRunOut(agent=r.agent, status=r.status, model=r.model, evidence_count=r.evidence_count,
+                        errors=list(r.errors), ran_at=r.ran_at) for r in load_runs(session, claim_id)]
+    return EvidencesOut(claim_id=claim_id, evidences=load_evidences(session, claim_id), runs=runs)

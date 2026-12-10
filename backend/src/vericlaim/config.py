@@ -23,6 +23,15 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
     max_file_bytes: int = 25 * 1024 * 1024
 
+    # Step 2, image agent. The values are explained in backend/README.md ("Step 2: image agent").
+    damage_model_path: Path = _REPO_ROOT / "models" / "damage_best.pt"
+    damage_conf_possible: float = 0.25  # a box under this score is ignored
+    damage_conf_confirmed: float = 0.5  # from this score a box counts as damage, below it as "possible damage"
+    clear_confidence: float = 0.5  # how much a "no damage visible" record is trusted
+    svg_confidence: float = 0.5  # how much a record read from an SVG drawing's text is trusted
+    phash_reused_max: int = 5  # pHash distance (bits out of 64) up to which a photo counts as reused
+    phash_similar_max: int = 10  # up to this distance it is only "similar" (a note for the reviewer)
+
     @property
     def dataset_dir(self) -> Path:
         """Folder of the synthetic dataset (policies.json and claims.json)."""

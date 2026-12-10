@@ -1,4 +1,4 @@
-"""Postgres tables for step 1 (intake + validation).
+"""Postgres tables for step 1 (intake + validation) and the step 2 agents.
 
 claims             one row per claim, the claims.json fields flattened into columns,
                    plus the result of step 1 (status, error_state, validation_errors,
@@ -7,6 +7,8 @@ policies           data/synthetic-dataset/policies.json, one row per policy
 attachment_files   the bytes of every file a claim lists in `attachments`, keyed by
                    the same path, so later steps can read files from Postgres alone
 claims_json        a view that returns each claim in the exact claims.json shape
+evidences          the facts found by the step 2 agents (contracts/evidence-store.schema.json), one row per record
+agent_runs         one row each time an agent runs on a claim: ok or error, which model, how many records
 """
 
 from __future__ import annotations
@@ -16,7 +18,22 @@ from datetime import date, datetime
 from functools import lru_cache
 from typing import Any
 
-from sqlalchemy import ARRAY, BigInteger, Date, DateTime, Engine, Numeric, Text, create_engine, func, text
+from sqlalchemy import (
+    ARRAY,
+    BigInteger,
+    Date,
+    DateTime,
+    Engine,
+    Float,
+    ForeignKey,
+    Identity,
+    Integer,
+    Numeric,
+    Text,
+    create_engine,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
@@ -76,6 +93,36 @@ class AttachmentFileRow(Base):
     sha256: Mapped[str] = mapped_column(Text, nullable=False)
     size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
     content: Mapped[bytes] = mapped_column(nullable=False)
+    phash: Mapped[str | None] = mapped_column(Text)  # perceptual hash of a photo, set by the image agent
+
+
+class EvidenceRow(Base):
+    """Table `evidences`: one row per evidence record. An agent that runs again replaces its own records."""
+    __tablename__ = "evidences"
+
+    claim_id: Mapped[str] = mapped_column(Text, ForeignKey("claims.claim_id", ondelete="CASCADE"), primary_key=True)
+    evidence_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    agent: Mapped[str] = mapped_column(Text, nullable=False)  # image_agent, ...
+    source_type: Mapped[str] = mapped_column(Text, nullable=False)
+    source_ref: Mapped[str | None] = mapped_column(Text)
+    claim: Mapped[str] = mapped_column(Text, nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    attributes: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AgentRunRow(Base):
+    """Table `agent_runs`: one row each time an agent runs on a claim."""
+    __tablename__ = "agent_runs"
+
+    run_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(Text, ForeignKey("claims.claim_id", ondelete="CASCADE"), nullable=False)
+    agent: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False)  # ok | error
+    model: Mapped[str | None] = mapped_column(Text)
+    evidence_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    errors: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
+    ran_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 CLAIMS_JSON_VIEW = """
@@ -122,6 +169,8 @@ def init_db(reset: bool = False) -> None:
             conn.execute(text("drop view if exists claims_json"))
             Base.metadata.drop_all(conn)
         Base.metadata.create_all(conn)
+        # create_all never changes a table that already exists: add the step 2 column to older databases.
+        conn.execute(text("alter table attachment_files add column if not exists phash text"))
         conn.execute(text(CLAIMS_JSON_VIEW))
 
 

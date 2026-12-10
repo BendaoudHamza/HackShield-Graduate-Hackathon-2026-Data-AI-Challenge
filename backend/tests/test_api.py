@@ -4,67 +4,10 @@ from __future__ import annotations
 
 import json
 
-import pytest
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
-from sqlalchemy.exc import OperationalError
+from conftest import DATASET, estimate_pdf, needs_postgres, photo
+from conftest import query as _query
 
-from conftest import DATASET, estimate_pdf, photo
-from vericlaim.config import get_settings
-
-
-def _test_db_ready() -> bool:
-    """Create the vericlaim_test database if needed. Returns False when Postgres is not running, so these tests
-    are skipped.
-    """
-    url = make_url(get_settings().database_url)
-    admin = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
-    try:
-        with admin.connect() as conn:
-            if not conn.execute(text("select 1 from pg_database where datname = :n"), {"n": url.database}).scalar():
-                conn.execute(text(f'create database "{url.database}"'))
-        return True
-    except OperationalError:
-        return False
-    finally:
-        admin.dispose()
-
-
-pytestmark = pytest.mark.skipif(not _test_db_ready(), reason="Postgres not reachable")
-
-
-@pytest.fixture()
-def client(tmp_path, monkeypatch):
-    """A test client for the API, on an empty test database, that saves uploaded files in a temporary folder.
-    """
-    from fastapi.testclient import TestClient
-
-    from vericlaim.api import app
-    from vericlaim.db import init_db
-
-    monkeypatch.setattr(type(get_settings()), "uploads_dir", property(lambda self: tmp_path / "uploads"))
-    init_db(reset=True)
-    with TestClient(app) as c:
-        yield c
-
-
-@pytest.fixture()
-def loaded(client):
-    """The same test client, with the synthetic dataset loaded in the database."""
-    from vericlaim.db import new_session
-    from vericlaim.store import load_dataset
-
-    with new_session() as session:
-        load_dataset(session, get_settings())
-    return client
-
-
-def _query(sql: str):
-    """Run a SQL query on the test database and return all the rows."""
-    from vericlaim.db import get_engine
-
-    with get_engine().connect() as conn:
-        return conn.execute(text(sql)).all()
+pytestmark = needs_postgres
 
 
 def test_dataset_is_in_postgres_in_the_claims_json_shape(loaded):
