@@ -1,0 +1,38 @@
+# Python 3.10 - 3.12 recommended (3.12 tested on Windows). rapidocr_onnxruntime has no wheel for 3.13+;
+# on 3.13 the code falls back to the `rapidocr` package (pip install rapidocr onnxruntime).
+# Web
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+cryptography>=42.0          # self-signed TLS certificate
+# Local inference (CPU works; install the CUDA wheel of torch for a GPU)
+torch>=2.2
+transformers>=4.40
+huggingface_hub>=0.23       # only for the one-time scripts/download_models.py
+ultralytics>=8.2            # YOLOv8/YOLO11 segmentation
+opencv-python-headless>=4.9
+pillow>=10.3
+numpy>=1.26
+# Documents
+pymupdf>=1.24               # PDF text extraction
+rapidocr_onnxruntime>=1.2.3 # local OCR, no binary needed (Windows OK) - reads the constat layout (latest is 1.2.3)
+pytesseract>=0.3.10         # optional 2nd OCR engine (Tesseract binary, auto-detected on Windows)
+# Fraud second opinion
+tabpfn>=2.0                 # TabPFN v2 (weights via scripts/download_models.py)
+scikit-learn>=1.3,<1.8      # fallback model + TabPFN dependency (1.8 breaks current tabpfn)
+# PDF report (dossier de decision + rapport d'evaluation)
+reportlab>=4.0
+# Contracts / validation
+jsonschema>=4.21
+# Tests
+pytest>=8.0
+httpx>=0.27
+# Optional: audio declaration transcription (python scripts/download_models.py --whisper)
+# faster-whisper>=1.0
+# Optional: dense leg of the hybrid contract RAG (python scripts/download_models.py --embeddings)
+# sentence-transformers>=3.0
+# Optional: RF-DETR models of AutoScan AI (checkpoints from Google Drive -> models/rfdetr/)
+# rfdetr>=1.6
+# Optional: Qwen3-VL constat LoRA on an NVIDIA GPU
+# peft>=0.14
+# bitsandbytes>=0.45

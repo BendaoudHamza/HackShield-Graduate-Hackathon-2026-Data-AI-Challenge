@@ -1,0 +1,21 @@
+{
+  "_doc": "Poids des categories (somme 100) et penalites par gravite. Modifiable sans toucher au code.",
+  "weights": {
+    "documents": 10, "constat": 20, "dates": 15, "identity": 10,
+    "devis": 15, "visual": 10, "contract": 10, "financial": 10
+  },
+  "severity_penalty": {"critical": 1.0, "major": 0.5, "minor": 0.15, "info": 0.0},
+  "status_thresholds": {"verified_min_score": 80, "high_risk_max_score": 40},
+  "rules": {
+    "constat_required_when_third_party": true,
+    "constat_required_always": false,
+    "estimate_required_for": ["collision", "glass", "vandalism"],
+    "photo_required": true,
+    "estimate_late_days": 90,
+    "amount_tolerance": 0.10,
+    "math_tolerance": 0.01,
+    "min_photo_confidence": 0.35,
+    "min_photo_confidence_single_model": 0.50,
+    "signature_check_severity": "minor"
+  }
+}

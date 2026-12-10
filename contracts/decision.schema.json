@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VeriClaim Decision (sortie de l'arbitre apres verification des citations)",
+  "type": "object",
+  "required": ["claim_id", "decision", "route", "fraud_risk", "citations", "confidence", "needs_human_review", "explanation", "status"],
+  "properties": {
+    "claim_id": {"type": "string"},
+    "decision": {"enum": ["covered", "not_covered", "undetermined"]},
+    "route": {"enum": ["automatic", "human_review", "fraud_review"]},
+    "status": {"enum": ["ok", "invalid_input", "low_quality", "extraction_failed", "citation_invalid", "invalid_output"]},
+    "fraud_score": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "fraud_risk": {"enum": ["low", "medium", "high", "unknown"]},
+    "fraud_signals": {"type": "array", "items": {"type": "string"}},
+    "eligible_amount_eur": {"type": ["number", "null"], "minimum": 0},
+    "citations": {"type": "array", "items": {"type": "string", "pattern": "^(ev-[a-z0-9-]+|C-[0-9]{2})$"}},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "needs_human_review": {"type": "boolean"},
+    "explanation": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {"if": {"properties": {"route": {"const": "automatic"}}}, "then": {"properties": {"needs_human_review": {"const": false}, "citations": {"minItems": 1}}}},
+    {"if": {"properties": {"route": {"enum": ["human_review", "fraud_review"]}}}, "then": {"properties": {"needs_human_review": {"const": true}}}},
+    {"if": {"properties": {"decision": {"const": "covered"}}}, "then": {"required": ["eligible_amount_eur"], "properties": {"eligible_amount_eur": {"type": "number"}}}}
+  ]
+}
