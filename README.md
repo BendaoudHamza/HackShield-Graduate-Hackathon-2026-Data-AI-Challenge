@@ -10,7 +10,7 @@ default. Design: [docs/PLAN.md](docs/PLAN.md). Kit normalisation choices: [docs/
 ```sh
 pip install uv
 uv venv --python 3.12 .venv
-uv pip install --python .venv -e ".[dev]"
+uv pip install --python .venv -e ".[dev,api]"      # api: FastAPI, needed by tests/test_api.py and test_failure_points.py
 uv pip install --python .venv -e ".[vision]"   # optional: damage detector on raster photos (ultralytics, CPU)
 
 # the 4 kit cases -> results/cases/<claim_id>/{decision,evidence_store,trace}.json + letter_fr.md
@@ -46,6 +46,49 @@ uv pip install --python .venv -e ".[ui,ocr,photos,fixtures]"
 | CLM-SYN-002 | undetermined | human_review | unknown | C-03 | - |
 | CLM-SYN-003 | undetermined | fraud_review | high (0.87) | C-01, C-04 | - |
 | CLM-SYN-004 | not_covered | automatic | low (0.00) | C-02 | - |
+
+Demo script (the five steps of `SUBMISSION.md`): [docs/DEMO.md](docs/DEMO.md).
+
+## Evaluation
+
+Protocol, labels and every number: [eval/PROTOCOL.md](eval/PROTOCOL.md). The labels are written by hand from the
+policy, never by running the pipeline; the hidden split was generated after the `rules-freeze` tag and run once.
+
+```sh
+uv pip install --python .venv -e ".[dev,ocr,fixtures]"   # OCR and PDF fixtures for the document perturbations
+
+# kit (regression) and dev (the only split used for tuning)
+.venv/Scripts/python -m eval.run_eval --claims data/synthetic-dataset \
+    --labels data/synthetic-dataset/expected-results.json --out results/eval/public4
+.venv/Scripts/python -m eval.run_eval --claims eval/splits/dev --out results/eval/dev
+
+# hidden: case files are not committed, regenerate them (labels are identical to eval/splits/hidden/labels.json;
+# only created_at in MANIFEST.json changes: `git checkout eval/splits` restores it, same for docpert below)
+.venv/Scripts/python -m eval.generator.generate --split hidden --seed 20261210 --base-draws 12 --pert-draws 6 \
+    --variant-draws 8 --out eval/splits/hidden
+.venv/Scripts/python -m eval.run_eval --claims eval/splits/hidden --out results/eval/hidden
+
+# document perturbations: text PDF, 200 / 45 DPI scans, truncated PDF (case files regenerated too)
+.venv/Scripts/python -m eval.doc_perturbations --seed 20261211 --draws 6 --out eval/splits/docpert
+.venv/Scripts/python -m eval.run_eval --claims eval/splits/docpert --out results/eval/docpert
+
+# field extraction exact match, ablations, figures
+.venv/Scripts/python -m eval.field_extraction --labels eval/splits/dev/labels.json --outputs results/eval/dev
+.venv/Scripts/python -m eval.ablations
+.venv/Scripts/python -m eval.figures results/eval/dev
+```
+
+| Split | Cases | Decision | Route | Ambiguous to review | Citation validity | Required citations | Fraud P / R |
+|---|---:|---:|---:|---:|---:|---:|---|
+| public4 (kit) | 4 | 100% | 100% | 100% | 100% | 100% | 100% / 100% |
+| dev | 54 | 100% | 100% | 100% | 100% | 100% | 100% / 100% |
+| hidden | 184 | 100% | 100% | 100% | 100% | 95% (labels v1), 100% (labels v2, D-26) | 100% / 100% |
+| docpert | 24 | 100% | 100% | 100% | 100% | 100% | no fraud case |
+
+These numbers show that the pipeline follows the policy it was built from, on synthetic claims; they do not show that
+it generalises to real claims (PROTOCOL section 3). Field extraction is exact on `.txt` quotes, but a 45 DPI scan reads
+1 amount in 6 (all six go to human review). Cost per claim is 0 EUR (no LLM stage). Vision: fine-tuned YOLO26s mAP50
+0.503 on the VehiDE test split vs 0.008 zero-shot (VehiDE images: non-commercial research and education only).
 
 Where to look during a review:
 
