@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import type { EvidenceGraph } from "@/lib/evidence-graph";
+import { FrText } from "./fr-text";
 
 /** Text version of the graph: every link, readable without the canvas (mobile, screen readers, print). */
 export function EvidenceLinks({ graph }: { graph: EvidenceGraph }) {
@@ -28,7 +29,11 @@ export function EvidenceLinks({ graph }: { graph: EvidenceGraph }) {
                 <td className={clsx("py-2 pr-3 font-mono text-xs", from?.kind === "missing" ? "text-excluded" : "text-evidence")}>{from?.title}</td>
                 <td className="py-2 pr-3 text-ink">
                   {e.label}
-                  {e.explanation && <span className="block text-xs text-ink-faint">{e.explanation}</span>}
+                  {e.explanation && (
+                    <span className="block text-xs text-ink-faint">
+                      <FrText text={e.explanation} />
+                    </span>
+                  )}
                 </td>
                 <td className={clsx("py-2 pr-3 text-xs", to?.kind === "missing" ? "text-excluded" : "text-ink")}>{to?.title}</td>
                 <td className="py-2 text-xs text-ink-faint">

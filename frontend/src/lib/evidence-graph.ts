@@ -77,6 +77,7 @@ export const SIGNAL_LABEL: Record<string, string> = {
 };
 
 export const DECISION_NODE_ID = "decision";
+const SOURCE_FR: Record<string, string> = { form: "formulaire", pdf: "document", image: "image", audio: "déclaration vocale" };
 const clauseIdOf = (e: Evidence) => {
   const attrs = (e.attributes ?? {}) as Record<string, unknown>;
   return typeof attrs.clause_id === "string" ? attrs.clause_id : null;
@@ -104,7 +105,7 @@ export function buildEvidenceGraph(input: {
       kind: isClause ? "clause" : "evidence",
       column: isClause ? 1 : 0,
       title: isClause && clauseIdOf(e) ? `Clause ${clauseIdOf(e)}` : e.evidence_id,
-      subtitle: isClause ? e.evidence_id : e.source_type,
+      subtitle: isClause ? e.evidence_id : SOURCE_FR[e.source_type] ?? e.source_type,
       detail: e.claim,
       sourceType: e.source_type,
       sourceRef: e.source_ref,

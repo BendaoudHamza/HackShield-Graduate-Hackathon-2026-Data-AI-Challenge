@@ -11,6 +11,7 @@ import { KpiTile } from "@/components/kpi-tile";
 import { Status, StatusRow, type StatusVariant } from "@/components/status";
 import { StateBadge, ms, pct } from "@/components/ui";
 import { ApiError, api, measurements, multimodal, type ClaimSummary } from "@/lib/api/client";
+import { FrText } from "@/components/fr-text";
 
 const fmt = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 const AGENT_STATUS: Record<string, { label: string; cls: string }> = {
@@ -296,7 +297,7 @@ export default function DashboardPage() {
                       {q.route === "fraud_review" ? "revue fraude" : "revue humaine"}
                     </span>
                   </p>
-                  <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{q.reasons[0]}</p>
+                  <p className="mt-1 line-clamp-2 text-sm text-ink-soft"><FrText text={q.reasons[0]} /></p>
                 </li>
               ))}
             </ul>

@@ -24,6 +24,7 @@ import {
   type GraphNode,
 } from "@/lib/evidence-graph";
 import { pct } from "./ui";
+import { FrText } from "./fr-text";
 
 type FlowNode = Node<{ node: GraphNode; dimmed: boolean }, "evidenceNode">;
 type LabelNode = Node<{ label: string }, "columnLabel">;
@@ -195,7 +196,9 @@ export default function EvidenceGraphView({ graph }: { graph: EvidenceGraph }) {
         <div className="rounded-md border border-line bg-paper px-4 py-3 text-sm" role="status" aria-live="polite">
           <p className={clsx("font-semibold", current.kind === "evidence" ? "font-mono text-evidence" : "text-ink")}>{current.title}</p>
           <p className="text-xs text-ink-faint">{current.subtitle}</p>
-          <p className="mt-1.5 text-ink">{current.detail}</p>
+          <p className="mt-1.5 text-ink">
+            <FrText text={current.detail} quote={current.kind === "clause"} />
+          </p>
           {current.sourceRef && <p className="mt-1 font-mono text-xs text-ink-faint [overflow-wrap:anywhere]">{current.sourceRef}</p>}
         </div>
       )}

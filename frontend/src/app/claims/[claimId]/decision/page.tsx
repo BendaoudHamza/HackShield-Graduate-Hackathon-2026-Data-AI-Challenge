@@ -9,6 +9,8 @@ import { DECISION, ROUTE } from "@/components/claim-views";
 import { ApiNotice, EvidenceChip, KeyValue, Loading, PageHeader, Panel, StateBadge, Tone, pct } from "@/components/ui";
 import { api, type ContractClause, type Evidence } from "@/lib/api/client";
 import { SIGNAL_LABEL } from "@/lib/evidence-graph";
+import { FrText } from "@/components/fr-text";
+import { clauseTitleFr, fr } from "@/lib/fr";
 
 const RISK_FR: Record<string, string> = { high: "élevé", medium: "moyen", low: "faible" };
 const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
@@ -43,7 +45,7 @@ export default function DecisionPage({ params }: { params: Promise<{ claimId: st
     const isClause = /^C-\d+$/i.test(ref);
     const clause = clauseById.get(ref);
     const found = isClause ? contractClauseIds.has(ref) || !!clause : !!ev;
-    return { ref, isClause, found, text: isClause ? clause?.title ?? clause?.text : ev?.claim, sourceRef: isClause ? clause?.source_ref : ev?.source_ref };
+    return { ref, isClause, found, text: isClause ? clauseTitleFr(clause?.title) || fr(clause?.text) : fr(ev?.claim), sourceRef: isClause ? clause?.source_ref : ev?.source_ref };
   });
   const valid = citations.filter((c) => c.found).length;
 
@@ -88,7 +90,7 @@ export default function DecisionPage({ params }: { params: Promise<{ claimId: st
                   items={[
                     ["Montant éligible", d.eligible_amount_eur == null ? "aucun" : eur.format(d.eligible_amount_eur)],
                     ["Confiance", pct(d.confidence)],
-                    ["Explication d'origine", d.explanation],
+                    ["Explication", <FrText key="x" text={d.explanation} />],
                   ]}
                 />
               </div>
@@ -129,13 +131,15 @@ export default function DecisionPage({ params }: { params: Promise<{ claimId: st
               <ol className="space-y-3">
                 {(d.assertions ?? []).map((a) => (
                   <li key={a.assertion_id} className="rounded-md border border-line px-4 py-3">
-                    <p className="text-ink">{a.text}</p>
+                    <p className="text-ink">
+                      <FrText text={a.text} />
+                    </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {(a.evidence_ids ?? []).map((e) => (
-                        <EvidenceChip key={e} id={e} href={`/claims/${encodeURIComponent(id)}#${e}`} title={byId.get(e)?.claim} />
+                        <EvidenceChip key={e} id={e} href={`/claims/${encodeURIComponent(id)}#${e}`} title={fr(byId.get(e)?.claim)} />
                       ))}
                       {(a.clause_ids ?? []).map((c) => (
-                        <span key={c} className="rounded-[var(--radius-chip)] border border-line-strong px-1.5 py-0.5 font-mono text-[0.78rem] text-ink" title={clauseById.get(c)?.text}>
+                        <span key={c} className="rounded-[var(--radius-chip)] border border-line-strong px-1.5 py-0.5 font-mono text-[0.78rem] text-ink" title={fr(clauseById.get(c)?.text)}>
                           {c}
                         </span>
                       ))}
@@ -175,9 +179,11 @@ export default function DecisionPage({ params }: { params: Promise<{ claimId: st
                 {(clauses.data ?? []).map((c) => (
                   <li key={c.clause_id}>
                     <p className="font-medium text-ink">
-                      <span className="font-mono text-sm">{c.clause_id}</span> · {c.title}
+                      <span className="font-mono text-sm">{c.clause_id}</span> · {clauseTitleFr(c.title)}
                     </p>
-                    <blockquote className="mt-1 border-l-2 border-line-strong pl-3 text-sm text-ink-soft">{c.text}</blockquote>
+                    <blockquote className="mt-1 border-l-2 border-line-strong pl-3 text-sm text-ink-soft">
+                      <FrText text={c.text} quote />
+                    </blockquote>
                     <p className="mt-0.5 font-mono text-xs text-ink-faint">{c.source_ref}</p>
                   </li>
                 ))}

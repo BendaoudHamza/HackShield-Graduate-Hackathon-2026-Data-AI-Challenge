@@ -10,6 +10,7 @@ import { EvidenceLinks } from "@/components/evidence-links";
 import { ApiNotice, KeyValue, Loading, PageHeader, Panel, StateBadge } from "@/components/ui";
 import { api } from "@/lib/api/client";
 import { buildEvidenceGraph } from "@/lib/evidence-graph";
+import { FrText } from "@/components/fr-text";
 
 // React Flow ships in its own bundle, loaded only when a claim page shows a graph.
 const EvidenceGraphView = dynamic(() => import("@/components/evidence-graph"), {
@@ -93,7 +94,11 @@ export default function ClaimPage({ params }: { params: Promise<{ claimId: strin
                     <div className="mt-5 rounded-md border border-alert/30 bg-alert-tint px-4 py-3 text-sm">
                       <p className="font-medium text-alert">Incohérences relevées</p>
                       <ul className="mt-1 list-disc pl-5 text-ink-soft">
-                        {evidence.data.consistency.issues?.map((i) => <li key={i}>{i}</li>)}
+                        {evidence.data.consistency.issues?.map((i) => (
+                          <li key={i}>
+                            <FrText text={i} />
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   )}
@@ -121,8 +126,12 @@ export default function ClaimPage({ params }: { params: Promise<{ claimId: strin
               {letter.isError && <ApiNotice error={letter.error} what="la lettre" />}
               {letter.data && (
                 <article>
-                  <p className="font-medium text-ink">{letter.data.subject}</p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-ink-soft">{letter.data.body}</p>
+                  <p className="font-medium text-ink">
+                    <FrText text={letter.data.subject} />
+                  </p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-ink-soft">
+                    <FrText text={letter.data.body} />
+                  </p>
                   <p className="mt-3 text-xs text-ink-faint">Brouillon généré, à valider par un gestionnaire avant tout envoi.</p>
                 </article>
               )}

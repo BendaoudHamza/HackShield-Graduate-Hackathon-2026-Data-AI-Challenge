@@ -9,6 +9,7 @@ import { Suspense, useMemo } from "react";
 import { ApiNotice, Empty, EvidenceChip, Loading, PageHeader, Panel, StateBadge, Tone } from "@/components/ui";
 import { api, type FraudAssessmentResponse } from "@/lib/api/client";
 import { SIGNAL_LABEL } from "@/lib/evidence-graph";
+import { FrText } from "@/components/fr-text";
 
 const FOLLOWED = 20;
 const RISK: Record<string, { label: string; tone: "excluded" | "alert" | "covered" | "neutral" }> = {
@@ -64,7 +65,7 @@ function Detail({ a }: { a: FraudAssessmentResponse }) {
       </div>
       {a.reason && (
         <p className="text-sm text-ink-soft">
-          Motif d&apos;origine : <span className="text-ink">{a.reason}</span>
+          Motif : <span className="text-ink"><FrText text={a.reason} /></span>
         </p>
       )}
       {signals.length === 0 ? (
@@ -80,7 +81,7 @@ function Detail({ a }: { a: FraudAssessmentResponse }) {
                 <span className="text-xs text-ink-faint">{s.is_deterministic ? "règle déterministe" : "estimation probabiliste"}</span>
               </div>
               <p className="mt-1 text-sm text-ink-soft">
-                {s.explanation}
+                <FrText text={s.explanation} />
                 <span className="ml-1 font-mono text-xs text-ink-faint">({s.code})</span>
               </p>
               {(s.evidence_ids?.length ?? 0) > 0 && (

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { DECISION, DecisionView, EvidenceList, ROUTE } from "@/components/claim-views";
 import { ApiNotice, Button, Empty, Loading, PageHeader, Panel, Tone } from "@/components/ui";
 import { api, reviewIdentity, type DecisionResult, type ReviewQueueItem } from "@/lib/api/client";
+import { FrText } from "@/components/fr-text";
 
 const fmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" });
 const ACTION_LABEL = { confirm: "Décision confirmée", override: "Décision modifiée", request_documents: "Pièces demandées" } as const;
@@ -157,7 +158,9 @@ function ReviewDetail({ item }: { item: ReviewQueueItem }) {
       <Panel title="Motifs de la mise en revue" aside={<Link className="text-evidence underline" href={`/claims/${encodeURIComponent(item.claim_id)}`}>Ouvrir le dossier</Link>}>
         <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
           {item.reasons.map((r) => (
-            <li key={r}>{r}</li>
+            <li key={r}>
+              <FrText text={r} />
+            </li>
           ))}
         </ul>
         {item.fraud_signals && item.fraud_signals.length > 0 && (
@@ -170,7 +173,9 @@ function ReviewDetail({ item }: { item: ReviewQueueItem }) {
                     <Tone tone={s.risk_level === "high" ? "excluded" : s.risk_level === "medium" ? "alert" : "neutral"}>{s.code}</Tone>
                     <span className="text-xs text-ink-faint">contribution {Math.round(s.contribution * 100)} %</span>
                   </div>
-                  <p className="mt-1 text-ink-soft">{s.explanation}</p>
+                  <p className="mt-1 text-ink-soft">
+                    <FrText text={s.explanation} />
+                  </p>
                 </li>
               ))}
             </ul>
