@@ -260,3 +260,60 @@ test.describe("laboratoires d'analyse", () => {
     await expectNoHorizontalScroll(page);
   });
 });
+
+test.describe("signaux de risque", () => {
+  test("répartition, tri par indicateur et détail des signaux avec leurs preuves", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/fraud");
+    await expect(page.getByRole("heading", { name: "Signaux de risque" })).toBeVisible();
+    await expect(page.getByRole("note")).toContainText("Aucune accusation automatique");
+    const split = page.getByLabel("Répartition par niveau de risque");
+    await expect(split).toContainText(/Risque élevé\s*1/);
+    await expect(split).toContainText(/Risque faible\s*2/);
+    await expect(split).toContainText(/Non évaluable\s*1/);
+    // highest indicator first, selected by default
+    const table = page.getByRole("table", { name: "Indicateur de risque par dossier" });
+    await expect(table.getByRole("row").nth(1)).toContainText("CLM-SYN-003");
+    await expect(page.getByRole("heading", { name: "Signaux de CLM-SYN-003" })).toBeVisible();
+    await expect(page.getByText("Devis antérieur au sinistre")).toBeVisible();
+    await expect(page.getByText("Écart important de montant")).toBeVisible();
+    await expect(page.getByRole("link", { name: "ev-pdf-estimate-date" })).toHaveAttribute("href", "/claims/CLM-SYN-003#ev-pdf-estimate-date");
+    // a claim without enough evidence is "non évaluable", with the engine's own reason
+    await table.getByRole("button", { name: "CLM-SYN-002" }).click();
+    await expect(page).toHaveURL(/\/fraud\?claim=CLM-SYN-002$/);
+    await expect(page.getByText(/Motif d'origine/)).toContainText("Insufficient evidence");
+    await expect(page.locator("main")).not.toContainText(/fraude (confirmée|avérée|prouvée)/i);
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("décision détaillée", () => {
+  test("dossier couvert (CLM-SYN-001) : montant, citations vérifiées, clauses et devis non cité", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/claims/CLM-SYN-001");
+    await page.getByRole("link", { name: "Décision détaillée" }).click();
+    await expect(page).toHaveURL(/\/claims\/CLM-SYN-001\/decision$/);
+    await expect(page.getByRole("heading", { name: "Décision détaillée · CLM-SYN-001" })).toBeVisible();
+    await expect(page.getByText("Couvert", { exact: true })).toBeVisible();
+    const amount = page.locator("section").filter({ has: page.getByRole("heading", { name: "Calcul du montant" }) });
+    await expect(amount).toContainText(/Montant éligible \(décision\)\s*1\s550,00\s€/);
+    await expect(amount).toContainText(/Écart devis − éligible\s*300,00\s€/);
+    await expect(amount).toContainText("ne cite pas ev-pdf-estimate-amount");
+    await expect(page.getByText("4/4 vérifiées")).toBeVisible();
+    await expect(page.getByText("C-05 · Deductible")).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("citation inventée : signalée comme introuvable dans le contrôle des citations", async ({ page }) => {
+    const decision = { ...fixtures.claim["CLM-SYN-001"].decision };
+    decision.citations = [...decision.citations, "ev-invented-999"];
+    await mockApi(page, "online", { "/claims/CLM-SYN-001/decision": decision });
+    await page.goto("/claims/CLM-SYN-001/decision");
+    await expect(page.getByText("4/5 vérifiées")).toBeVisible();
+    await expect(page.getByText("Absente de l'EvidenceStore et des clauses du dossier.")).toBeVisible();
+  });
+});

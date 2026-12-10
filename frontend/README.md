@@ -41,7 +41,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 npm run test:e2e
 ```
 
-- 17 scénarios, exécutés en **desktop et en mobile** (Pixel 7), soit 34 tests : vue d'ensemble, liste des dossiers, dossier couvert (CLM-SYN-001) avec ses citations, dossier en revue fraude (CLM-SYN-003), dossier inconnu, déclaration (validation, pièce refusée, envoi complet), revue humaine (file prioritaire, demande de pièces, authentification non configurée), API de décision non démarrée, serveur injoignable, labs document et vision, graphe des preuves (dont une citation inventée, qui doit rester visible) et centre de contrôle des agents. Chaque page vérifie aussi l'absence de défilement horizontal.
+- 21 scénarios, exécutés en **desktop et en mobile** (Pixel 7), soit 42 tests : vue d'ensemble, liste des dossiers, dossier couvert (CLM-SYN-001) avec ses citations, dossier en revue fraude (CLM-SYN-003), dossier inconnu, déclaration (validation, pièce refusée, envoi complet), revue humaine (file prioritaire, demande de pièces, authentification non configurée), API de décision non démarrée, serveur injoignable, labs document et vision, graphe des preuves (dont une citation inventée, qui doit rester visible), centre de contrôle des agents, signaux de risque et décision détaillée. Chaque page vérifie aussi l'absence de défilement horizontal.
 - L'API est **simulée dans le navigateur** (`e2e/mock-api.ts`) à partir de **vraies réponses** de l'API cœur et du routeur multimodal, enregistrées dans `e2e/fixtures/api.json` pour les 4 dossiers officiels synthétiques. Les tests ne dépendent donc ni de MongoDB ni d'OpenAI, et n'envoient aucune requête hors du navigateur.
 - Ils utilisent le Google Chrome installé sur la machine. Pour utiliser le Chromium de Playwright à la place : `npx playwright install chromium`, puis `$env:PW_CHANNEL=""`.
 - Le serveur de développement est réutilisé s'il tourne déjà sur le port 3001. Sinon, il est lancé automatiquement.
@@ -80,3 +80,16 @@ REVIEW_API_TOKEN=<même valeur que REVIEW_API_TOKEN dans le .env de l'API>
 ```
 
 Sans jeton, la page de revue l'indique et désactive l'enregistrement des actions.
+
+## Signaux de risque et décision détaillée
+
+- **Signaux de risque** (`/fraud`). La page montre la répartition des dossiers par niveau de risque (élevé, moyen, faible, non évaluable) et les dossiers triés par indicateur. Pour chaque dossier, elle détaille les signaux : libellé, contribution, règle déterministe ou estimation, et preuves cliquables. Un dossier sans assez de preuves est affiché « non évaluable », avec le motif d'origine du moteur. Un rappel permanent indique qu'un indicateur élevé n'est jamais une fraude établie.
+- **Décision détaillée** (`/claims/<id>/decision`). La page présente :
+  - le verdict ;
+  - le calcul du montant : montant déclaré, montant du devis et montant éligible, chacun avec sa preuve, ainsi que l'écart affiché comme une soustraction de valeurs réelles ;
+  - le raisonnement, affirmation par affirmation ;
+  - le **contrôle des citations** : chaque citation est recherchée dans l'EvidenceStore et dans les clauses, et une citation introuvable est signalée ;
+  - le texte intégral des clauses appliquées ;
+  - l'indicateur de risque.
+
+  Si le montant éligible dépend du devis alors que la décision ne le cite pas, la page l'indique. C'est le cas aujourd'hui de CLM-SYN-001.

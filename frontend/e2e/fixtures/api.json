@@ -764,7 +764,30 @@
      "attributes": {}
     }
    ],
-   "fraud-signals": []
+   "fraud-signals": [],
+   "fraud-assessment": {
+    "claim_id": "CLM-SYN-001",
+    "risk_level": "low",
+    "score": 0.1,
+    "signals": [],
+    "reason": null
+   },
+   "clauses": [
+    {
+     "clause_id": "C-01",
+     "title": "Collision damage",
+     "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+     "source_ref": "auto-policy-synthetic.md#C-01",
+     "score": null
+    },
+    {
+     "clause_id": "C-05",
+     "title": "Deductible",
+     "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+     "source_ref": "auto-policy-synthetic.md#C-05",
+     "score": null
+    }
+   ]
   },
   "CLM-SYN-002": {
    "status": {
@@ -970,7 +993,23 @@
      "attributes": {}
     }
    ],
-   "fraud-signals": []
+   "fraud-signals": [],
+   "fraud-assessment": {
+    "claim_id": "CLM-SYN-002",
+    "risk_level": "unknown",
+    "score": null,
+    "signals": [],
+    "reason": "Insufficient evidence to estimate fraud risk."
+   },
+   "clauses": [
+    {
+     "clause_id": "C-03",
+     "title": "Evidence requirement",
+     "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+     "source_ref": "auto-policy-synthetic.md#C-03",
+     "score": null
+    }
+   ]
   },
   "CLM-SYN-003": {
    "status": {
@@ -1290,6 +1329,54 @@
      "explanation": "Declared and estimate amounts differ by 7950.00 EUR (429.7%).",
      "is_deterministic": true
     }
+   ],
+   "fraud-assessment": {
+    "claim_id": "CLM-SYN-003",
+    "risk_level": "high",
+    "score": 0.95,
+    "signals": [
+     {
+      "signal_id": "fraud-estimate-before-incident",
+      "code": "estimate_before_incident",
+      "risk_level": "high",
+      "contribution": 0.5,
+      "evidence_ids": [
+       "ev-form-incident-date",
+       "ev-pdf-estimate-date"
+      ],
+      "explanation": "The repair estimate predates the declared incident.",
+      "is_deterministic": true
+     },
+     {
+      "signal_id": "fraud-material-amount-mismatch",
+      "code": "material_amount_mismatch",
+      "risk_level": "high",
+      "contribution": 0.5,
+      "evidence_ids": [
+       "ev-form-declared-amount",
+       "ev-pdf-estimate-amount"
+      ],
+      "explanation": "Declared and estimate amounts differ by 7950.00 EUR (429.7%).",
+      "is_deterministic": true
+     }
+    ],
+    "reason": null
+   },
+   "clauses": [
+    {
+     "clause_id": "C-01",
+     "title": "Collision damage",
+     "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+     "source_ref": "auto-policy-synthetic.md#C-01",
+     "score": null
+    },
+    {
+     "clause_id": "C-04",
+     "title": "Fraud review",
+     "text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+     "source_ref": "auto-policy-synthetic.md#C-04",
+     "score": null
+    }
    ]
   },
   "CLM-SYN-004": {
@@ -1543,7 +1630,23 @@
      "attributes": {}
     }
    ],
-   "fraud-signals": []
+   "fraud-signals": [],
+   "fraud-assessment": {
+    "claim_id": "CLM-SYN-004",
+    "risk_level": "low",
+    "score": 0.1,
+    "signals": [],
+    "reason": null
+   },
+   "clauses": [
+    {
+     "clause_id": "C-02",
+     "title": "Mechanical failure",
+     "text": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+     "source_ref": "auto-policy-synthetic.md#C-02",
+     "score": null
+    }
+   ]
   }
  },
  "analyze_document": {
