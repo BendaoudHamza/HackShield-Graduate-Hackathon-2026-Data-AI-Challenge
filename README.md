@@ -87,4 +87,14 @@ python -m pytest -q
 
 Aucune cle API n'est necessaire : sans `LLM_API_KEY`, le projet fonctionne en mode hors ligne. Copier `.env.example` vers `.env` pour configurer un fournisseur.
 
+### OCR (optionnel) : Tesseract
+
+Les PDF scannes (pages sans texte numerique) sont lus avec Tesseract. `pytesseract` est installe par `requirements.txt`, mais le moteur Tesseract est un programme separe :
+
+- Windows : installer le build UB Mannheim (https://github.com/UB-Mannheim/tesseract/wiki) en cochant la langue **French** ; si `tesseract` n'est pas dans le `PATH`, renseigner `TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe` dans `.env`.
+- macOS : `brew install tesseract tesseract-lang` ; Debian/Ubuntu : `sudo apt install tesseract-ocr tesseract-ocr-fra`.
+- Verification : `tesseract --list-langs` doit afficher `fra` et `eng`.
+
+Sans Tesseract, tout fonctionne : un PDF scanne est signale `extraction_failed` avec la raison, et le test OCR reel est ignore (`skipped`).
+
 Le paquet `vericlaim/` contient les contrats de donnees partages (`vericlaim/models/`) et la validation de l'EvidenceStore contre le schema officiel (`vericlaim/validation.py`). Voir [docs/contracts.md](docs/contracts.md).

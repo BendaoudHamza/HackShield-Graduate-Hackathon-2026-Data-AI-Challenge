@@ -19,11 +19,18 @@ DATA_DIR = REPO_ROOT / "data"
 EVIDENCE_STORE_SCHEMA_PATH = CONTRACTS_DIR / "evidence-store.schema.json"
 
 
+DEFAULT_OCR_LANG = "fra+eng"  # the synthetic estimates are in French
+DEFAULT_OCR_MIN_CHARS = 20  # a PDF page with less digital text than this is treated as scanned
+
+
 @dataclass(frozen=True)
 class Settings:
     llm_api_key: str | None
     llm_model: str | None
     runs_dir: Path
+    tesseract_cmd: str | None = None  # path to the Tesseract executable; None = look it up on PATH
+    ocr_lang: str = DEFAULT_OCR_LANG
+    ocr_min_chars: int = DEFAULT_OCR_MIN_CHARS
 
     @property
     def offline(self) -> bool:
@@ -37,8 +44,15 @@ def get_settings() -> Settings:
     runs_dir = Path(os.getenv("VERICLAIM_RUNS_DIR") or REPO_ROOT / "runs")
     if not runs_dir.is_absolute():
         runs_dir = REPO_ROOT / runs_dir
+    try:
+        ocr_min_chars = max(0, int(os.getenv("VERICLAIM_OCR_MIN_CHARS") or DEFAULT_OCR_MIN_CHARS))
+    except ValueError:
+        ocr_min_chars = DEFAULT_OCR_MIN_CHARS
     return Settings(
         llm_api_key=os.getenv("LLM_API_KEY") or None,
         llm_model=os.getenv("LLM_MODEL") or None,
         runs_dir=runs_dir,
+        tesseract_cmd=os.getenv("TESSERACT_CMD") or None,
+        ocr_lang=os.getenv("VERICLAIM_OCR_LANG") or DEFAULT_OCR_LANG,
+        ocr_min_chars=ocr_min_chars,
     )

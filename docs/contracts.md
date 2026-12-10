@@ -77,7 +77,9 @@ evidences = form_policy.run(intake) + document.run(intake)  # both: run(IntakeRe
 - Ids never collide between the two agents (`ev-form-*`/`ev-policy-*` vs `ev-pdf-*`).
 - Confidence (PDF 8-C): 1.0 for form and policy-registry facts and for certain
   absences (`status: missing`); 0.99 for regex matches on labelled fields; 0.0
-  with `status: extraction_failed` and a `reason` when extraction fails.
+  with `status: extraction_failed` and a `reason` when extraction fails. Facts read
+  through OCR take the mean Tesseract confidence, capped at 0.99, and
+  `status: low_quality` below 0.6.
 - A failed required estimate field keeps its normal id (e.g. `ev-pdf-estimate-date`)
   with `status: extraction_failed`; always check `Evidence.status` before using a value.
 - Sources: form facts point into the original claim JSON
@@ -85,7 +87,17 @@ evidences = form_policy.run(intake) + document.run(intake)  # both: run(IntakeRe
   `policy-registry#<policy_id>/<field>`; document facts to the attachment path as
   written in the claim plus the label (`repair-estimate.txt#Montant total TTC`,
   `estimate.pdf#page=1&field=Montant total TTC`).
-- Text: `.txt` decoded as UTF-8, then CP1252; `.pdf` via PyMuPDF. No OCR, no LLM.
+- Text: `.txt` decoded as UTF-8, then CP1252; `.pdf` via PyMuPDF. No LLM.
+- OCR fallback (Task 03.1): a PDF page with fewer than `VERICLAIM_OCR_MIN_CHARS`
+  (default 20) characters of digital text is rendered at 300 dpi and read with
+  Tesseract (`VERICLAIM_OCR_LANG`, default `fra+eng`; executable from
+  `TESSERACT_CMD` or `PATH`). OCR never runs when digital text is usable, nor on
+  `.txt` or image attachments. Ids do not change; the evidences add
+  `extraction_method` (`pymupdf`, `ocr:tesseract`, `pymupdf+ocr:tesseract`),
+  `ocr_pages`, `ocr_confidence`, and `ocr_warning` when OCR failed on a page but
+  other pages had text. A scanned PDF that OCR cannot read (Tesseract missing,
+  error, nothing recognised) gives `ev-pdf-document` with
+  `status: extraction_failed` and the reason; nothing is guessed.
 - The document agent checks the content: a document without an estimate title
   or labelled estimate field yields only `ev-pdf-document` with
   `document_type: unknown` and `status: extraction_failed`.
