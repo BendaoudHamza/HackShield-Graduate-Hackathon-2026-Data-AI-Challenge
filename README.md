@@ -9,7 +9,8 @@ VehiDE dataset; everything else is deterministic code.
 
 The original hackathon brief is in [docs/hackathon-kit.md](docs/hackathon-kit.md) and [BRIEF.md](BRIEF.md).
 
-See the [technical report in French (PDF)](docs/rapport-vericlaim.pdf), the
+See the [technical report in French (PDF)](docs/rapport-vericlaim.pdf) (an [English report with the full
+metrics](docs/report-en.pdf) is also available), the
 [four public claim results](results/per-claim-synthetic-dataset.json) and the
 [submission checklist](SUBMISSION.md) for the verified results and limitations.
 
