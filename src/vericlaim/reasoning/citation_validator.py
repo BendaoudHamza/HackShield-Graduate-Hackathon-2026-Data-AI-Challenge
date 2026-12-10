@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from vericlaim.contracts.evidence import EvidenceStore
 from vericlaim.contracts.errors import ErrorState
 from vericlaim.reasoning.clauses import ClauseRegistry
+from vericlaim.reasoning.retrieval import tokenize
 
 
 class CitationLevel(str, Enum):
@@ -62,10 +63,16 @@ class CitationValidator:
     def validate(
         self,
         citations: list[str],
+        decision_text: str = "",
         min_evidence: int = 1,
         min_clauses: int = 0,
     ) -> CitationCheck:
-        """Check existence, identifier format and minimum citation counts."""
+        """Check existence, format, minimum counts and textual support.
+
+        When ``decision_text`` is provided, every cited evidence entry must be
+        referenced by at least one shared content token; this catches decisions that
+        cite identifiers decoratively without using them.
+        """
         issues: list[CitationIssue] = []
         evidence_count = 0
         clause_count = 0
@@ -136,6 +143,32 @@ class CitationValidator:
                     ),
                 )
             )
+
+        if decision_text:
+            decision_tokens = set(tokenize(decision_text))
+            for citation in citations:
+                if not citation.startswith("ev-"):
+                    continue
+                entry = self.store.get(citation)
+                if entry is None:
+                    continue
+                attribute_text = " ".join(
+                    str(value) for value in entry.attributes.values()
+                )
+                evidence_tokens = set(
+                    tokenize(f"{entry.claim} {attribute_text}")
+                )
+                if decision_tokens.isdisjoint(evidence_tokens):
+                    issues.append(
+                        CitationIssue(
+                            citation=citation,
+                            level=CitationLevel.SUPPORT,
+                            message=(
+                                "la decision ne reprend pas la preuve "
+                                f"{citation}"
+                            ),
+                        )
+                    )
 
         return CitationCheck(
             valid=not issues,
