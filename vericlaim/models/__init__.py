@@ -33,6 +33,7 @@ from vericlaim.models.intake import (
 )
 from vericlaim.models.processing import (
     AttachmentSummary,
+    DecisionStatus,
     MissingInformation,
     ProcessingIssue,
     ProcessingResult,
@@ -73,6 +74,7 @@ __all__ = [
     "CoverageDecision",
     "CoverageResult",
     "Decision",
+    "DecisionStatus",
     "ErrorState",
     "Evidence",
     "ExplanationStatement",

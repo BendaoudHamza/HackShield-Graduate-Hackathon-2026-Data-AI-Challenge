@@ -651,7 +651,7 @@ def test_contract_cli_accepts_attachments_under_allowed_root(tmp_path):
 
 
 def test_pipeline_cli_contract_flag():
-    proc = _run("vericlaim.pipeline", "data/synthetic-dataset/claims.json", "--contract", "--no-save")
+    proc = _run("vericlaim.pipeline", "data/synthetic-dataset/claims.json", "--extract-only", "--contract", "--no-save")
     assert proc.returncode == 0, proc.stderr
     lines = {line.split()[0]: line.split() for line in proc.stdout.splitlines() if line.startswith("CLM-")}
     assert [lines[c][3] for c in ("CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004")] == [

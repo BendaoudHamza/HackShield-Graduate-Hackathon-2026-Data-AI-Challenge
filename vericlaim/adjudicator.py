@@ -82,8 +82,7 @@ from vericlaim.models.decision import (
     Route,
     StatementKind,
 )
-from vericlaim.models.evidence import ConsistencyStatus, EvidenceStatus, EvidenceStore, SourceType
-from vericlaim.pipeline.store import is_provisional
+from vericlaim.models.evidence import ConsistencyStatus, EvidenceStatus, EvidenceStore, SourceType, is_provisional
 
 NOT_PROOF = "a signal for review, not proof of fraud"
 

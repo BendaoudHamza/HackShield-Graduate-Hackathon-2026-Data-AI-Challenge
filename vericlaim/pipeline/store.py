@@ -15,9 +15,9 @@ from typing import Any
 from pydantic import ValidationError
 
 from vericlaim.models.evidence import ConsistencyStatus, Evidence, EvidenceStore
+from vericlaim.models.evidence import NOT_ASSESSED_PREFIX, is_provisional  # noqa: F401 (re-exported here)
 from vericlaim.validation import schema_errors
 
-NOT_ASSESSED_PREFIX = "not_assessed:"
 FRAUD_NOT_ASSESSED = "not_assessed: fraud aggregator not run"
 CONSISTENCY_NOT_ASSESSED = "not_assessed: consistency analysis not run"
 PROVISIONAL_FRAUD_SCORE = 0.0  # placeholder required by the schema, NOT a computed low-risk score
@@ -29,12 +29,6 @@ def provisional_fraud_block() -> dict[str, Any]:
 
 def provisional_consistency_block() -> dict[str, Any]:
     return {"status": ConsistencyStatus.AMBIGUOUS.value, "issues": [CONSISTENCY_NOT_ASSESSED]}
-
-
-def is_provisional(store: EvidenceStore) -> bool:
-    """True while the fraud or consistency block is still a placeholder."""
-    markers = [*store.fraud.signals, *store.consistency.issues]
-    return any(str(m).startswith(NOT_ASSESSED_PREFIX) for m in markers)
 
 
 def evidence_to_dict(evidence: Evidence) -> dict[str, Any]:

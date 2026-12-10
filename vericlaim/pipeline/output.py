@@ -5,9 +5,10 @@
 * ``decision.json`` or ``decision.rejected.json``: the adjudicator's validated
   decision, or the decision the citation validator refused (``save_decision``).
 
-Files are written atomically (temporary file, then rename). When the new run
-has no valid store, any earlier evidence store and downstream decision files
-are removed.
+Files are written atomically (temporary file, then rename). A run never leaves
+an older output next to its own: with no valid store, the earlier store and
+decision files are removed; with a store but no decision (analysis off or
+failed), the earlier decision files are removed.
 """
 
 from __future__ import annotations
@@ -42,6 +43,7 @@ class OutputPaths:
     directory: Path
     result: Path
     evidence_store: Path | None
+    decision: Path | None = None  # decision.json or decision.rejected.json, when the run produced one
 
 
 def output_dir_name(result: ProcessingResult) -> str:
@@ -78,14 +80,19 @@ def save_result(result: ProcessingResult, runs_dir: str | Path, *, dir_name: str
 
     start = time.perf_counter()
     store_path: Path | None = None
+    decision_path: Path | None = None
     failure: str | None = None
     try:
         directory.mkdir(parents=True, exist_ok=True)
         if result.evidence_store is not None:
             store_path = directory / STORE_FILE
             _write_json(store_path, result.evidence_store.to_json_dict())
+        record = result.decision or result.rejected_decision
+        if store_path is not None and record is not None:
+            decision_path = save_decision(record, directory)
         else:
-            for filename in (STORE_FILE, DECISION_FILE, REJECTED_DECISION_FILE):
+            stale = (DECISION_FILE, REJECTED_DECISION_FILE) + (() if store_path else (STORE_FILE,))
+            for filename in stale:
                 (directory / filename).unlink(missing_ok=True)
     except OSError as exc:
         failure = f"{type(exc).__name__}: {exc}"
@@ -93,7 +100,8 @@ def save_result(result: ProcessingResult, runs_dir: str | Path, *, dir_name: str
     result.steps.append(StepRecord(
         name=STEP_OUTPUT, status=StepStatus.FAILED if failure else StepStatus.OK,
         duration_ms=round((time.perf_counter() - start) * 1000, 3),
-        message=failure or f"{directory.name}/{STORE_FILE if store_path else '(no valid store)'}",
+        message=failure or f"{directory.name}/{STORE_FILE if store_path else '(no valid store)'}"
+                           + (f" + {decision_path.name}" if decision_path else ""),
     ))
     try:
         _write_json(directory / RESULT_FILE, result.to_json_dict())
@@ -101,7 +109,8 @@ def save_result(result: ProcessingResult, runs_dir: str | Path, *, dir_name: str
         raise OutputError(f"cannot write {directory / RESULT_FILE}: {exc}") from exc
     if failure:
         raise OutputError(f"cannot write outputs in {directory}: {failure}")
-    return OutputPaths(directory=directory, result=directory / RESULT_FILE, evidence_store=store_path)
+    return OutputPaths(directory=directory, result=directory / RESULT_FILE, evidence_store=store_path,
+                       decision=decision_path)
 
 
 def save_decision(record: Decision | RejectedDecision, directory: str | Path) -> Path:

@@ -104,33 +104,57 @@ evidences = form_policy.run(intake) + document.run(intake)  # both: run(IntakeRe
   `document_type: unknown` and `status: extraction_failed`.
 - Agents do not judge contradictions: two different values are two evidences.
 
-## Orchestrator (`vericlaim.pipeline`, Task 04)
+## Orchestrator (`vericlaim.pipeline`, Tasks 04 and 09)
 
 ```python
 from vericlaim.pipeline import Orchestrator, save_results
 
-results = Orchestrator().process_file("data/synthetic-dataset/claims.json")  # one ProcessingResult per claim
-result = Orchestrator().process_claim(raw_dict, base_dir=upload_dir)        # or an IntakeResult
-store = result.evidence_store  # validated EvidenceStore, or None when not usable
-save_results(results, "runs")  # runs/<claim_id>/evidence-store.json + result.json
+pipeline = Orchestrator.full()  # full pipeline (Task 09); Orchestrator() stops at the store (Task 04)
+results = pipeline.process_file("data/synthetic-dataset/claims.json")  # one ProcessingResult per claim
+result = pipeline.process_claim(raw_dict, base_dir=upload_dir)        # or an IntakeResult
+store = result.evidence_store  # validated EvidenceStore (assessed when analysis ran), or None
+decision = result.decision     # validated Decision, or None (see decision_status)
+save_results(results, "runs")  # runs/<claim_id>/evidence-store.json + result.json + decision.json
 ```
 
-CLI: `python -m vericlaim.pipeline <claims.json> [--runs-dir DIR] [--no-save] [-v]`.
-Deterministic and offline: no LLM, no network.
+CLI: `python -m vericlaim.pipeline <claims.json> [--policies FILE] [--allowed-root DIR] [--runs-dir DIR]
+[--no-save] [--extract-only [--contract]] [-v]`. The full pipeline is the default; `--extract-only`
+gives the Task 04 output. Deterministic and offline: no LLM, no network.
+
+**Full pipeline (Task 09).** `Orchestrator.full()` adds the image agent
+(`image_analysis`), contract analysis (`contract_analysis`) and, with
+`analysis=True`, four steps on the validated store: `consistency_audit`,
+`fraud_scoring` (the store's blocks are replaced, `analysis_complete: true`),
+`adjudication` (blind adjudicator) and `citation_validation`.
+
+- `decision_status`: `decided` (validated decision in `result.decision`,
+  written to `decision.json`), `citation_invalid` (`result.rejected_decision`,
+  written to `decision.rejected.json`, error state `citation_invalid`),
+  `refused` (the adjudicator refused the store), `not_run` (analysis off,
+  invalid input, no valid store, or an assessment step failed).
+- A failing analysis step is recorded (`failed`, error, status `partial`) and
+  the later steps are `skipped`; the extracted evidence is kept. If consistency
+  or fraud fails, the store stays provisional and nothing is decided.
+- `error_states` add `needs_human_review` (decision routed to review) and
+  `citation_invalid`; extraction states are carried into the decision.
+- Saving never leaves an older output beside a new one: a run without a
+  decision removes earlier `decision*.json` files.
+- `results/example-decision.json` is CLM-SYN-001's decision from the pipeline;
+  `tests/test_cases.py` fails if it drifts.
 
 - Steps, in order: `claim_loading` (file entry only), `intake`,
   `form_policy_extraction`, `document_extraction`, `image_analysis`,
   `evidence_collection`, `store_assembly`, `model_validation`,
   `schema_validation`, then `output_persistence` when saved. Each has a status
   (`ok` / `failed` / `skipped`), a duration and a message.
-- `image_analysis` is `skipped: image agent not implemented` until an image
-  `Extractor` is passed as `image_extractor`; no image evidence is invented.
+- `image_analysis` is `skipped: image agent not implemented` unless an image
+  `Extractor` is passed as `image_extractor` (`Orchestrator.full()` does); no image evidence is invented.
 - `processing_status`: `completed` (store valid; the claim may still have gaps),
   `partial` (store valid but an extraction step failed; other evidence kept),
   `invalid_input` (intake rejected the claim; nothing extracted), `store_invalid`
   (the store broke the model or schema; kept only as `rejected_store` for
   diagnosis, never passed on), `failed` (unexpected error, e.g. intake crashed).
-- **Provisional blocks.** Until fraud and consistency run, every store has
+- **Provisional blocks.** Until fraud and consistency run (extract-only mode), every store has
   `fraud = {score: 0.0, signals: ["not_assessed: fraud aggregator not run"]}` and
   `consistency = {status: "ambiguous", issues: ["not_assessed: consistency analysis not run"]}`,
   and the result says `analysis_complete: false`. The 0.0 is a schema placeholder,
@@ -144,9 +168,9 @@ Deterministic and offline: no LLM, no network.
   OCR warnings and the skipped image step; `errors` keep step failures and
   validation errors; `error_states` use the ARCHITECTURE.md names.
 - Extractors are injectable (`Extractor(name, run)`), as is the intake service.
-- Contract analysis is opt-in: `Orchestrator(contract_analyzer=ContractAnalyzer.default())` or
-  `--contract` adds a `contract_analysis` step after validation (see below). Without it the
-  pipeline output is exactly the Task 04 output.
+- In extract-only mode, contract analysis is opt-in:
+  `Orchestrator(contract_analyzer=ContractAnalyzer.default())` or `--extract-only --contract`
+  adds a `contract_analysis` step after validation (see below).
 
 ## Contract analysis (`vericlaim.contract`, Task 05)
 
