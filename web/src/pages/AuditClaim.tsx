@@ -204,7 +204,7 @@ function EvidenceTable({ evidences, cited, highlight }: { evidences: Evidence[];
               />
             </TableToolbarContent>
           </TableToolbar>
-          <Table {...getTableProps()} size="sm" aria-label="EvidenceStore">
+          <Table {...getTableProps()} size="sm" aria-label="EvidenceStore" className="vc-stack-table">
             <TableHead>
               <TableRow>
                 {th.map((h) => {
@@ -229,14 +229,16 @@ function EvidenceTable({ evidences, cited, highlight }: { evidences: Evidence[];
                     className={highlight === row.id ? 'vc-highlight' : undefined}
                     tabIndex={highlight === row.id ? -1 : undefined}
                   >
-                    <TableCell>
-                      <code>{v.evidence_id}</code>
-                      <div className="vc-helper">{refOf.get(row.id)}</div>
+                    <TableCell data-label="Evidence ID">
+                      <div>
+                        <code>{v.evidence_id}</code>
+                        <div className="vc-helper">{refOf.get(row.id)}</div>
+                      </div>
                     </TableCell>
-                    <TableCell>{v.source}</TableCell>
-                    <TableCell>{v.claim}</TableCell>
-                    <TableCell>{Number(v.confidence).toFixed(2)}</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Source">{v.source}</TableCell>
+                    <TableCell data-label="Statement">{v.claim}</TableCell>
+                    <TableCell data-label="Confidence">{Number(v.confidence).toFixed(2)}</TableCell>
+                    <TableCell data-label="Cited" className={v.cited ? undefined : 'vc-stack-table__empty'}>
                       {v.cited ? (
                         <Tag type="blue" size="sm">
                           Cited

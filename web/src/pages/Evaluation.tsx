@@ -21,8 +21,8 @@ import {
   TableHeader,
   TableRow,
 } from '@carbon/react';
-import { DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
-import { useFetch, useFocusHeading } from '../hooks';
+import { DemoDataTag, ErrorBlock, LoadingBlock, PageHeading, ScrollBox } from '../components/common';
+import { useFetch, useFocusHeading, usePhone } from '../hooks';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -56,6 +56,7 @@ function DataView({ caption, columns, rows }: { caption: string; columns: string
   return (
     <Accordion align="start" size="sm">
       <AccordionItem title="Show the data as a table">
+        <ScrollBox label={caption}>
         <Table size="sm" aria-label={caption}>
           <TableHead>
             <TableRow>
@@ -74,6 +75,7 @@ function DataView({ caption, columns, rows }: { caption: string; columns: string
             ))}
           </TableBody>
         </Table>
+        </ScrollBox>
       </AccordionItem>
     </Accordion>
   );
@@ -154,6 +156,11 @@ function VoiceCard({ audio }: { audio: Any }) {
 export default function Evaluation() {
   const res = useFetch<MetricsResponse>('/api/metrics');
   const headingRef = useFocusHeading(null);
+  // Phones: legends under the chart, a little less height.
+  const phone = usePhone();
+  const chartBase = phone ? { ...base, height: '300px', legend: { ...base.legend, position: 'bottom' as Any } } : base;
+  // On phones the card heading above names the chart; Carbon would cut its own title at this width.
+  const chartTitle = (t: string) => (phone ? undefined : t);
   const m = res.data?.metrics;
 
   if (res.loading) return <LoadingBlock label="Loading the evaluation results..." />;
@@ -221,8 +228,8 @@ export default function Evaluation() {
   const f3 = (v: number) => v.toFixed(3);
 
   const heatOptions: HeatmapChartOptions = {
-    ...base,
-    title: 'Route confusion, hidden set v2',
+    ...chartBase,
+    title: chartTitle('Route confusion, hidden set v2'),
     axes: {
       bottom: { title: 'Predicted route', mapsTo: 'key', scaleType: ScaleTypes.LABELS },
       left: { title: 'Expected route', mapsTo: 'group', scaleType: ScaleTypes.LABELS },
@@ -230,17 +237,17 @@ export default function Evaluation() {
     heatmap: { colorLegend: { title: 'Claims' } },
   };
   const histOptions: HistogramChartOptions = {
-    ...base,
-    title: 'Fraud score distribution, hidden set v2',
+    ...chartBase,
+    title: chartTitle('Fraud score distribution, hidden set v2'),
     axes: {
       bottom: { title: 'Fraud risk score', mapsTo: 'value', bins: Array.from({ length: 21 }, (_, i) => i / 20), limitDomainToBins: true, thresholds },
       left: { title: 'Claims', scaleType: ScaleTypes.LINEAR, stacked: true, binned: true },
     },
   };
   const latencyOptions: BarChartOptions = {
-    ...base,
+    ...chartBase,
     height: '420px',
-    title: 'Mean latency per pipeline step (ms)',
+    title: chartTitle('Mean latency per pipeline step (ms)'),
     axes: {
       left: { mapsTo: 'key', scaleType: ScaleTypes.LABELS, title: 'Step' },
       bottom: { mapsTo: 'value', title: 'Milliseconds (mean)' },
@@ -248,26 +255,26 @@ export default function Evaluation() {
     legend: { enabled: false },
   };
   const apOptions: BarChartOptions = {
-    ...base,
-    title: 'Average precision per damage class (VehiDE test split)',
+    ...chartBase,
+    title: chartTitle('Average precision per damage class (VehiDE test split)'),
     axes: {
       left: { mapsTo: 'value', title: 'Average precision', domain: [0, 1] },
       bottom: { mapsTo: 'key', scaleType: ScaleTypes.LABELS, title: 'Damage class', truncation: noTruncate },
     },
   };
   const accuracyOptions: BarChartOptions = {
-    ...base,
+    ...chartBase,
     height: '360px',
-    title: 'mAP50 per damage class, VehiDE test split',
+    title: chartTitle('mAP50 per damage class, VehiDE test split'),
     axes: {
       left: { mapsTo: 'value', title: 'mAP50', domain: [0, 1] },
       bottom: { mapsTo: 'key', scaleType: ScaleTypes.LABELS, title: 'Damage class', truncation: noTruncate },
     },
   };
   const cpuOptions: BarChartOptions = {
-    ...base,
+    ...chartBase,
     height: '360px',
-    title: 'CPU time per photo (seconds)',
+    title: chartTitle('CPU time per photo (seconds)'),
     axes: {
       left: { mapsTo: 'value', title: 'Seconds per photo', domain: [0, 0.6] },
       bottom: { mapsTo: 'key', scaleType: ScaleTypes.LABELS, title: 'Model', truncation: noTruncate },

@@ -96,11 +96,14 @@ export default function App() {
       </div>
 
       <nav className="vc-subnav" aria-label={shell.pageTitles[space]} lang={pageLang}>
-        {subnav.map((item) => (
-          <a key={item.label} href={href(...item.parts)} aria-current={item.match(parts) && parts[0] === space ? 'page' : undefined}>
-            {item.label}
-          </a>
-        ))}
+        {/* The tabs scroll sideways when they do not fit (phones); they never wrap. */}
+        <div className="vc-subnav__tabs">
+          {subnav.map((item) => (
+            <a key={item.label} href={href(...item.parts)} aria-current={item.match(parts) && parts[0] === space ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </div>
         {space !== 'client' && lang === 'fr' && (
           <span className="vc-subnav__note" lang="fr">
             {shell.englishOnly}

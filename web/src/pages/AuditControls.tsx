@@ -98,8 +98,10 @@ export function AuditControls({
   useEffect(() => {
     const el = liveRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
+    // The header is 64 px, taller on phones (its partner-logo row): measure it.
+    const header = Math.round(document.querySelector('.vc-header')?.getBoundingClientRect().height ?? 64);
     const io = new IntersectionObserver(([e]) => setPinned(!e.isIntersecting && e.boundingClientRect.top < 0), {
-      rootMargin: '-64px 0px 0px 0px',
+      rootMargin: `-${header}px 0px 0px 0px`,
     });
     io.observe(el);
     return () => io.disconnect();
@@ -107,7 +109,7 @@ export function AuditControls({
   // While the bar is pinned, focused elements scroll into view below it, never under it.
   useEffect(() => {
     const root = document.documentElement;
-    root.style.scrollPaddingTop = pinned ? '9rem' : '';
+    root.style.scrollPaddingTop = pinned ? 'calc(var(--vc-header-h) + 5rem)' : '';
     return () => {
       root.style.scrollPaddingTop = '';
     };
@@ -299,8 +301,8 @@ export function AuditControls({
               Degraded copy
             </Tag>
           )}
-          {liveItems(d).map(([k, v]) => (
-            <span key={k}>
+          {liveItems(d).map(([k, v], i) => (
+            <span key={k} className={i >= 2 ? 'vc-live-bar__extra' : undefined}>
               <span className="vc-live-bar__key">{k}</span> {v}
             </span>
           ))}

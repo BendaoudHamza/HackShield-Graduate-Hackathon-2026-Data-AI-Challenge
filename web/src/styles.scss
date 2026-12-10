@@ -38,6 +38,7 @@ $vc-danger: #ff1721;
   --cds-background-brand: #{$vc-primary};
   --vc-danger: #{$vc-danger};
   --vc-primary: #{$vc-primary};
+  --vc-header-h: 4rem; // 6.5rem on phones (second row with the partner logos)
 }
 
 // Headings that receive focus programmatically after navigation: no visible box.
@@ -61,7 +62,8 @@ body {
 // Header on AXA blue (the partner logos are white). White text and icons: 15:1 on #00008F.
 // Focus inside the header is white so it stays visible on the blue.
 // Bar heights: header 64px (Carbon's default is 48px), page tabs 56px.
-$vc-header-h: 4rem;
+$vc-header-h: var(--vc-header-h);
+$vc-header-row: 4rem;
 $vc-subnav-h: 3.5rem;
 
 html {
@@ -257,7 +259,7 @@ html {
   display: inline-flex;
   align-items: center;
   gap: $spacing-03;
-  height: $vc-header-h;
+  height: $vc-header-row;
   padding: 0 $spacing-05;
   border: 0;
   border-inline-start: 1px solid rgba(255, 255, 255, 0.4);
@@ -382,8 +384,19 @@ html {
   overflow-wrap: anywhere;
 }
 
+.vc-subnav__tabs {
+  display: flex;
+  gap: $spacing-02;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
 .vc-subnav a {
   @include type.type-style('body-compact-02'); // 16px
+  flex: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   height: $vc-subnav-h;
@@ -496,6 +509,7 @@ html {
   padding-inline-start: $spacing-06;
   li {
     margin-bottom: $spacing-03;
+    line-height: 1.4; // Carbon's reset sets 1: wrapped lines would touch
   }
 }
 
@@ -2008,4 +2022,362 @@ html {
 
 .vc-live-bar__key {
   color: var(--cds-text-secondary);
+}
+
+// Wide content scrolls in its own box; on phones a one-line hint says so.
+.vc-scroll-x {
+  overflow-x: auto;
+  max-width: 100%;
+
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: 2px;
+  }
+}
+
+.vc-scroll-x__hint {
+  display: none;
+}
+
+// ------------------------------------------------------------------------------------------------
+// Phones (below 672 px). Checked on iPhone 13 (390), Pixel 7 (412) and 360 px, FR and EN: no
+// sideways scroll of the page, touch targets of 44 px or more, text of 14 px or more.
+@media (max-width: 41.98rem) {
+  :root {
+    --vc-header-h: 6.5rem;
+  }
+
+  // Header: V mark left, language and space icon right; partner logos on a slim second row.
+  .vc-header.cds--header {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .vc-header .cds--header__name {
+    height: $vc-header-row;
+  }
+  .vc-header .cds--header__global {
+    flex: 1 1 auto;
+    height: $vc-header-row;
+  }
+  .vc-partners {
+    order: 3;
+    flex: 0 0 100%;
+    height: 2.5rem;
+    justify-content: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  .vc-partners__divider {
+    display: none;
+  }
+  .vc-partners__times {
+    padding: 0 $spacing-03;
+  }
+  .vc-partner--axa {
+    height: 32px;
+    margin: -5px 0;
+  }
+  .vc-partner--centrale {
+    height: 30px;
+  }
+  .vc-partner--secdojo {
+    height: 15px;
+  }
+  .vc-lang .vc-lang__button {
+    inline-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+  }
+  .vc-space-button {
+    min-inline-size: 3rem;
+    justify-content: center;
+    padding: 0 $spacing-04;
+  }
+
+  // Page tabs: one row that scrolls sideways; the English-only note on its own line below.
+  .vc-subnav {
+    padding: 0;
+  }
+  .vc-subnav__tabs {
+    flex: 1 1 100%;
+  }
+  .vc-subnav a {
+    padding-inline: $spacing-04;
+  }
+  .vc-subnav__note {
+    padding: 0 $spacing-04 $spacing-03;
+  }
+
+  .vc-main {
+    padding-top: $spacing-05;
+  }
+  // Accordion content uses the full width (Carbon indents it and keeps 25% free on the right).
+  .vc-main .cds--accordion__content {
+    padding-inline: 0;
+    margin-inline-start: 0;
+  }
+  .cds--header-panel.vc-space-panel.cds--header-panel--expanded {
+    width: 100%;
+  }
+  // Carbon's narrow subgrid hangs 16 px into the page margin: on phones that is the screen edge.
+  .vc-main .cds--subgrid--narrow {
+    margin-inline: 0;
+  }
+  .vc-card {
+    padding: $spacing-05;
+  }
+  .vc-main img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  // Text: 14 px minimum (Carbon's 12 px labels and helper texts included).
+  .vc-main,
+  .vc-assistant,
+  .vc-space-panel,
+  .vc-live-bar {
+    .cds--label,
+    .cds--form__helper-text,
+    .cds--form-requirement,
+    .vc-helper,
+    .vc-kpi__label,
+    .vc-space-panel__description,
+    .vc-assistant__note,
+    .vc-md-note,
+    .cds--progress-label,
+    .vc-agent__facts,
+    .cds--ai-label__text,
+    .vc-notice,
+    figcaption,
+    .cds--cc--legend .legend-item p,
+    dt {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      letter-spacing: 0.16px;
+    }
+  }
+  .vc-footer,
+  .vc-subnav__note {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  // Touch targets: 48 px fields and buttons, 44 px icon buttons.
+  .vc-main,
+  .vc-assistant,
+  .vc-launcher {
+    .cds--btn {
+      min-block-size: 3rem;
+      align-items: center;
+      padding-block: 0;
+    }
+    .cds--btn--icon-only {
+      min-inline-size: 3rem;
+    }
+    .cds--text-input,
+    .cds--text-area,
+    .cds--date-picker__input,
+    .cds--select-input,
+    .cds--number input[type='number'],
+    .cds--search-input {
+      min-block-size: 3rem;
+    }
+    .cds--number__control-btn {
+      min-inline-size: 3rem;
+    }
+    .cds--search {
+      block-size: 3rem;
+    }
+    .cds--list-box {
+      block-size: 3rem;
+      max-block-size: 3rem;
+    }
+    .cds--list-box__selection,
+    .cds--list-box__menu-icon {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+    }
+    .cds--accordion__heading {
+      min-block-size: 3rem;
+    }
+    .cds--link:not(.cds--link--inline) {
+      min-block-size: 2.75rem;
+      align-items: center;
+    }
+    .cds--toggletip-button,
+    .cds--ai-label__button,
+    .cds--copy-btn {
+      position: relative;
+      // 44 px hit area around a small icon, without moving the layout
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 50% auto auto 50%;
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+        transform: translate(-50%, -50%);
+      }
+    }
+    // Content switchers (queue filter, writer): two per row, never truncated.
+    .cds--content-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      block-size: auto;
+    }
+    .cds--content-switcher-btn {
+      min-block-size: 3rem;
+      white-space: normal;
+    }
+  }
+
+  // Wizard: compact steps (the current one spelled out), full-width buttons, primary first.
+  .vc-progress .cds--progress.cds--progress--space-equal .cds--progress-step {
+    flex: 0 0 3rem;
+    min-inline-size: 0;
+  }
+  .vc-progress .cds--progress.cds--progress--space-equal .cds--progress-step--current {
+    flex: 1 1 auto;
+  }
+  .vc-progress .cds--progress-step:not(.cds--progress-step--current) .cds--progress-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .vc-progress .cds--progress-step--current .cds--progress-label {
+    max-inline-size: none;
+    overflow: visible;
+    white-space: normal;
+  }
+  .vc-wizard-actions {
+    flex-direction: column-reverse;
+    .cds--btn {
+      inline-size: 100%;
+      max-inline-size: none;
+    }
+  }
+  .vc-handler-actions .cds--btn,
+  .vc-full-phone {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  // Label / value lists: the label above its value, so long values get the full width.
+  .vc-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    dd {
+      margin-bottom: $spacing-04;
+    }
+  }
+
+  // KPI tiles: two per row.
+  .vc-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $spacing-03;
+  }
+  .vc-kpi {
+    padding: $spacing-04;
+    .vc-kpi__value {
+      @include type.type-style('heading-04');
+    }
+  }
+
+  // Tables: one card per row, "label: value" lines (EvidenceStore, claims queue).
+  .cds--data-table.vc-stack-table {
+    thead {
+      display: none;
+    }
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+    tr {
+      block-size: auto;
+      margin-block-end: $spacing-03;
+      padding: $spacing-03 0;
+      border: 1px solid var(--cds-border-subtle-01);
+      background: var(--cds-layer-01);
+    }
+    tr td,
+    tr:hover td {
+      display: grid;
+      grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+      gap: $spacing-03;
+      align-items: start;
+      block-size: auto;
+      padding: $spacing-02 $spacing-04;
+      border: 0;
+      background: transparent;
+      overflow-wrap: anywhere;
+    }
+    td > * {
+      justify-self: start;
+    }
+    td::before {
+      content: attr(data-label);
+      @include type.type-style('label-02');
+      color: var(--cds-text-secondary);
+    }
+    td.vc-stack-table__empty {
+      display: none;
+    }
+    tr.vc-highlight {
+      border-color: var(--cds-border-interactive);
+      td {
+        background: var(--cds-highlight) !important;
+      }
+    }
+  }
+  .cds--data-table-container:has(.vc-stack-table) .cds--data-table-content {
+    overflow-x: visible;
+  }
+
+  .vc-scroll-x__hint {
+    display: block;
+    @include type.type-style('helper-text-02');
+    color: var(--cds-text-secondary);
+    margin-top: $spacing-02;
+  }
+
+  // Audit: the pinned result stays small (status, route, amount).
+  .vc-live-bar {
+    padding: $spacing-02 $spacing-04;
+    gap: $spacing-02 $spacing-04;
+  }
+  .vc-live-bar__extra {
+    display: none;
+  }
+
+  // Charts: 44 px toolbar buttons.
+  // (!important: the Carbon Charts stylesheet is loaded after this one, with the same specificity)
+  .cds--cc--toolbar .cds--overflow-menu__trigger {
+    inline-size: 2.75rem !important;
+    min-inline-size: 2.75rem !important;
+    max-inline-size: none !important;
+    block-size: 2.75rem !important;
+  }
+
+  // Assistant sheet: follows the visual viewport (the keyboard never hides the message box).
+  .vc-assistant:not(.vc-assistant--minimised) {
+    inset: var(--vc-vv-top, 0) 0 auto;
+    block-size: var(--vc-vv-h, 100%);
+  }
+  .vc-assistant__body {
+    overflow-y: auto;
+  }
+}
+
+// Short sheets (phone keyboard open): the help line goes, the messages take what is left.
+@media (max-width: 44.99rem) {
+  .vc-assistant[data-short='true'] .vc-assistant__body {
+    .vc-chat__help {
+      display: none;
+    }
+    .vc-chat__log {
+      min-height: 4rem;
+    }
+  }
 }

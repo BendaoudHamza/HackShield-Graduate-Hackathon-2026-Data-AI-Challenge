@@ -95,3 +95,20 @@ export function AiLabel({ text, lang = 'en', title }: { text: string; lang?: 'en
     </AILabel>
   );
 }
+
+/**
+ * Wide content (tables, code) that scrolls sideways inside its own box, never the page. Shadows at the
+ * edges show there is more; on phones a one-line hint says so. Focusable so keyboards can scroll it.
+ */
+export function ScrollBox({ label, hint = 'Swipe sideways to see every column.', children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <>
+      <div className="vc-scroll-x" role="region" aria-label={label} tabIndex={0}>
+        {children}
+      </div>
+      <p className="vc-scroll-x__hint" aria-hidden="true">
+        {hint}
+      </p>
+    </>
+  );
+}

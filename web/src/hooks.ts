@@ -61,3 +61,18 @@ export function useEscape(open: boolean, close: () => void): void {
     return () => document.removeEventListener('keydown', onKey, true);
   }, [open, close]);
 }
+
+/** Phone layout (below Carbon's md breakpoint, 672 px), kept in sync with the CSS media queries. */
+export const PHONE_QUERY = '(max-width: 41.98rem)';
+
+export function usePhone(): boolean {
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE_QUERY);
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return phone;
+}

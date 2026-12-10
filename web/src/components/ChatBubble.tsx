@@ -211,6 +211,26 @@ export function AssistantPanel({
     box?.focus();
   }, [state]);
 
+  // Phones: the sheet follows the visual viewport, so the message box stays above the on-screen
+  // keyboard (iOS does not shrink the layout viewport when the keyboard opens).
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = root.current;
+    if (state !== 'open' || !vv || !el) return;
+    const fit = () => {
+      el.style.setProperty('--vc-vv-h', `${vv.height}px`);
+      el.style.setProperty('--vc-vv-top', `${vv.offsetTop}px`);
+      el.dataset.short = vv.height < 544 ? 'true' : 'false'; // keyboard up: drop the help line
+    };
+    fit();
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    return () => {
+      vv.removeEventListener('resize', fit);
+      vv.removeEventListener('scroll', fit);
+    };
+  }, [state]);
+
   if (state === 'closed') return null;
   const minimised = state === 'minimised';
   return (

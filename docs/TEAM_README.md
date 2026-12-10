@@ -330,6 +330,17 @@ Every page also at 800 px wide, and the audit and how-it-works pages: [docs/scre
 The header (AXA blue, 64 px; [at 1920 px](screenshots/header-1920.png)) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to
 the app name: an event credit, not the app's brand.
 
+**Phones.** Every page at 390 px (iPhone 13), French and English, is in
+[docs/screenshots/mobile/](screenshots/mobile) (`<page>-fr.png`, `<page>-en.png`). The pages were checked on
+iPhone 13 (390 px), Pixel 7 (412 px) and a 360 px screen, in French and English. Below 672 px:
+- **Header.** The V mark sits left, the language toggle and the space icon right. The partner logos move to a slim second row in the same AXA blue, so the header is 104 px tall.
+- **Tabs.** The page tabs scroll sideways rather than wrap. "Cet espace est en anglais" stays on its own line.
+- **Page width.** The page never scrolls sideways. The claims queue and the EvidenceStore become one card per row (label: value). The evaluation's data tables scroll inside their own box, with a "swipe sideways" hint. The raw JSON wraps.
+- **Touch and text.** Fields and buttons are 48 px tall, icon buttons at least 44 px, text at least 14 px. Buttons are full width where it helps: the wizard (primary first) and the handler decision.
+- **Evaluation.** KPI tiles are 2 per row, chart legends sit below the charts, and the chart's own title gives way to the card heading.
+- **Audit.** The pinned live result shows only status, route and amount.
+- **Assistant sheet.** It follows the visual viewport, so the message box stays above the phone keyboard.
+
 Stack: FastAPI 0.166 + uvicorn 0.56
 (API, [api/](../api)), React 19, TypeScript 5.9, Vite 8, `@carbon/react` 1.122, `@carbon/styles`
 1.121, `@carbon/charts-react` 1.27, IBM Plex from local packages ([web/](../web), exact versions in

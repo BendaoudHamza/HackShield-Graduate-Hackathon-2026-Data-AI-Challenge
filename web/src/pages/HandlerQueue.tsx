@@ -75,6 +75,7 @@ const HEADERS = [
   { key: 'decision', header: 'System decision', sortable: false },
   { key: 'status', header: 'Status', sortable: false },
 ];
+const LABEL = Object.fromEntries(HEADERS.map((h) => [h.key, h.header])) as Record<string, string>;
 
 export default function HandlerQueue() {
   const queue = useFetch<QueueRow[]>('/api/claims/queue');
@@ -167,7 +168,7 @@ export default function HandlerQueue() {
                     />
                   </TableToolbarContent>
                 </TableToolbar>
-                <Table {...getTableProps()} aria-label="Claims queue" size="md">
+                <Table {...getTableProps()} aria-label="Claims queue" size="md" className="vc-stack-table">
                   <TableHead>
                     <TableRow>
                       {headers.map((h) => {
@@ -189,19 +190,19 @@ export default function HandlerQueue() {
                       const { key, ...rowProps } = getRowProps({ row });
                       return (
                         <TableRow key={key} {...rowProps}>
-                          <TableCell>
+                          <TableCell data-label={LABEL.claim_ref}>
                             <Link href={href('handler', 'claim', r.claim_ref)}>{r.claim_ref}</Link>
                           </TableCell>
-                          <TableCell>{humanDate(r.incident_date)}</TableCell>
-                          <TableCell>{r.title?.en ?? sentence(r.incident_kind)}</TableCell>
-                          <TableCell>{eur(r.declared_amount_eur)}</TableCell>
-                          <TableCell>
+                          <TableCell data-label={LABEL.incident_date}>{humanDate(r.incident_date)}</TableCell>
+                          <TableCell data-label={LABEL.incident_kind}>{r.title?.en ?? sentence(r.incident_kind)}</TableCell>
+                          <TableCell data-label={LABEL.declared_amount_eur}>{eur(r.declared_amount_eur)}</TableCell>
+                          <TableCell data-label={LABEL.route}>
                             <Tag type={ROUTE_TAG[r.route].type} size="sm">
                               {ROUTE_TAG[r.route].text}
                             </Tag>
                           </TableCell>
-                          <TableCell>{DECISION_TEXT[r.decision]}</TableCell>
-                          <TableCell>
+                          <TableCell data-label={LABEL.decision}>{DECISION_TEXT[r.decision]}</TableCell>
+                          <TableCell data-label={LABEL.status}>
                             <StatusTag row={r} />
                           </TableCell>
                         </TableRow>
