@@ -1,0 +1,165 @@
+{
+  "metadata": {
+    "split": "test-split",
+    "pipeline": "real",
+    "mode": "local",
+    "threshold": 0.5,
+    "timestamp": "2026-12-10T18:53:10+00:00",
+    "git_commit": "1a6bc2fe5297ba0dd232512ae24e0ef1104fcf62",
+    "n_claims": 16
+  },
+  "n_claims": 16,
+  "routing": {
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "human_review_rate": 0.4375,
+    "abstention_rate": 0.4375,
+    "per_route": {
+      "automatic": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "human_review": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "route_confusion": {
+      "automatic": {
+        "automatic": 9,
+        "human_review": 0,
+        "fraud_review": 0,
+        "failed": 0
+      },
+      "human_review": {
+        "automatic": 0,
+        "human_review": 3,
+        "fraud_review": 0,
+        "failed": 0
+      },
+      "fraud_review": {
+        "automatic": 0,
+        "human_review": 0,
+        "fraud_review": 4,
+        "failed": 0
+      }
+    }
+  },
+  "traceability": {
+    "invalid_citation_rate": 0.0,
+    "invalid_citations": [],
+    "required_citation_recall": 1.0,
+    "decisions_without_evidence_citation": 0,
+    "claims_without_evidence_citation": []
+  },
+  "fraud": {
+    "n_labelled": 13,
+    "threshold": 0.5,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "confusion": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 9
+    },
+    "score_distribution": {
+      "fraud": {
+        "min": 0.62,
+        "mean": 0.62,
+        "max": 0.62
+      },
+      "not_fraud": {
+        "min": 0.05,
+        "mean": 0.05,
+        "max": 0.05
+      }
+    },
+    "false_positives": [],
+    "false_negatives": [],
+    "threshold_sweep": [
+      {
+        "threshold": 0.1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "threshold": 0.2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "threshold": 0.3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "threshold": 0.4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "threshold": 0.6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "threshold": 0.7,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      {
+        "threshold": 0.8,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      {
+        "threshold": 0.9,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      }
+    ]
+  },
+  "amounts": {
+    "n": 7,
+    "eligible_amount_exact_match": 1.0
+  },
+  "operations": {
+    "latency_ms": {
+      "mean": 154.18,
+      "p50": 20.97,
+      "p95": 2201.41
+    },
+    "failure_rate": 0.0,
+    "failures": [],
+    "status_counts": {
+      "invalid_input": 0,
+      "low_quality": 0,
+      "extraction_failed": 0,
+      "citation_invalid": 0,
+      "needs_human_review": 7,
+      "exception": 0,
+      "ok": 9
+    },
+    "estimated_cost_eur_per_claim": 0.0
+  }
+}

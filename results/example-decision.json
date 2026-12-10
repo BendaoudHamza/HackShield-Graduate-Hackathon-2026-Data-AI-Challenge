@@ -1,0 +1,21 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.05,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-policy-period",
+    "ev-policy-coverage",
+    "ev-form-declared-amount",
+    "ev-pdf-repair-estimate-amount",
+    "ev-policy-deductible",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.99,
+  "needs_human_review": false,
+  "explanation": "Collision within the policy period. Eligible amount: 1850 EUR (lower of declared and estimate) minus 300 EUR deductible = 1550 EUR. Clauses: C-01 Collision damage; C-05 Deductible."
+}

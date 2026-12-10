@@ -130,11 +130,13 @@ def _to_evidence(path: Path, r: VisionResult, meta: dict, mock: bool) -> list[Ev
     base = f"ev-image-{_slug(path.stem)}"
     extra = {"meta": meta, **({"mock": True} if mock else {})}
     findings = [
-        ("area", f"The damage is on the {r.damaged_area.replace('_', ' ')} of the vehicle.",
+        ("area", f"The damage is on the {r.damaged_area.replace('_', ' ')} of the vehicle."
+         if r.damaged_area != "unknown" else "The damaged area could not be determined from the image.",
          {"damaged_area": r.damaged_area}),
         ("damage-type", f"The damage type is {r.damage_type.replace('_', ' ')}.",
          {"damage_type": r.damage_type}),
-        ("severity", f"The damage severity is {r.severity}.", {"severity": r.severity}),
+        ("severity", f"The damage severity is {r.severity}." if r.severity != "unknown"
+         else "The damage severity could not be determined from the image.", {"severity": r.severity}),
     ]
     return [
         Evidence(evidence_id=f"{base}-{suffix}", source_type="image", source_ref=str(path),
