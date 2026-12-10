@@ -1,0 +1,5 @@
+pydantic>=2
+litellm
+cairosvg
+python-dotenv
+pytest
