@@ -13,6 +13,10 @@ export type ReviewQueueItem = Schemas["ReviewQueueItem"];
 export type ReviewRecord = Schemas["ReviewRecord"];
 export type FraudSignal = Schemas["FraudSignal"];
 export type AllowedAttachment = Schemas["AllowedAttachment"];
+export type EvidenceRelation = Schemas["EvidenceRelation"];
+export type FraudAssessmentResponse = Schemas["FraudAssessmentResponse"];
+export type ContractClause = Schemas["ContractClause"];
+export type AgentEventType = Schemas["AgentEventType"];
 
 /**
  * Why a call did not return data. The UI shows each case differently and never
@@ -94,6 +98,9 @@ export const api = {
   evidence: (id: string) => request<EvidenceStore>(`/claims/${encodeURIComponent(id)}/evidence`),
   events: (id: string) => request<AgentEvent[]>(`/claims/${encodeURIComponent(id)}/events`),
   results: (id: string) => request<AgentResult[]>(`/claims/${encodeURIComponent(id)}/results`),
+  relations: (id: string) => request<EvidenceRelation[]>(`/claims/${encodeURIComponent(id)}/relations`),
+  fraudAssessment: (id: string) => request<FraudAssessmentResponse>(`/claims/${encodeURIComponent(id)}/fraud-assessment`),
+  clauses: (id: string) => request<ContractClause[]>(`/claims/${encodeURIComponent(id)}/clauses`),
   decision: (id: string) => request<DecisionResult>(`/claims/${encodeURIComponent(id)}/decision`),
   fraudSignals: (id: string) => request<FraudSignal[]>(`/claims/${encodeURIComponent(id)}/fraud-signals`),
   letter: (id: string) => request<Schemas["LetterDraft"]>(`/claims/${encodeURIComponent(id)}/letter`),
@@ -108,7 +115,7 @@ export const api = {
 
 /* ---- multimodal analysis routes (backend/multimodal/router.py) ---------------- */
 
-export type MultimodalAgentName = "vision" | "document";
+export type MultimodalAgentName = "vision" | "document" | "audio";
 
 export interface MultimodalCapabilities {
   openai_vision: boolean;
@@ -117,6 +124,8 @@ export interface MultimodalCapabilities {
   document_model: string | null;
   vlm_votes: number;
   rapidocr: boolean;
+  openai_audio?: boolean;
+  audio_model?: string | null;
   max_upload_bytes: number;
   accepted: Record<MultimodalAgentName, string[]>;
 }
@@ -178,11 +187,53 @@ export interface VisionFinding {
   confidence: number;
 }
 
+export interface VehideBoxScores {
+  tp: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  mean_iou_matched: number;
+}
+
+/** Summary of the VehiDE photo benchmark (results/multimodal/vehide_eval_test.json, aggregates only). */
+export interface VehideSummary {
+  benchmark: string;
+  split: string;
+  images: number;
+  protocol: string;
+  seed: number;
+  model: string;
+  votes: number;
+  wall_time_s: number;
+  workers: number;
+  notes: string[];
+  summary: {
+    images: number;
+    gt_instances: number;
+    pred_boxes: number;
+    image_damage_recall: number;
+    iou50: VehideBoxScores;
+    iou30: VehideBoxScores;
+    ap50: number;
+    type_accuracy_strict: number;
+    type_accuracy_tolerant: number;
+    type_confusion: Record<string, Record<string, number>>;
+    latency_ms_mean: number;
+    latency_ms_p95: number;
+    llm_calls: number;
+    prompt_tokens: number;
+    completion_tokens: number;
+    cost_usd_total: number | null;
+    errors: Record<string, number>;
+  };
+}
+
 export interface Measurements {
   source: string;
   cases: CaseMeasure[];
   ocr_benchmark: Partial<Record<"tuning" | "heldout", OcrBenchmark>>;
   vision_findings: VisionFinding[];
+  vehide?: VehideSummary | null;
   vlm_stability: {
     model?: string;
     single_call_runs?: Record<string, { calls: number; answered: number; damage_detected: number; mean_latency_s: number | null; mean_tokens: number | null }>;
@@ -190,3 +241,14 @@ export interface Measurements {
 }
 
 export const measurements = () => request<Measurements>("/multimodal/measurements");
+
+/** Identity under which the Next.js server records review actions (the token stays on the server). */
+export interface ReviewIdentity {
+  reviewer_id: string;
+  configured: boolean;
+}
+export async function reviewIdentity(): Promise<ReviewIdentity> {
+  const res = await fetch("/api/review/identity", { cache: "no-store" });
+  if (!res.ok) throw new ApiError("server", res.status, "Identité de revue indisponible");
+  return (await res.json()) as ReviewIdentity;
+}

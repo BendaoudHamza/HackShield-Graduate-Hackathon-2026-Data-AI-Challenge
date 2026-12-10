@@ -100,7 +100,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 24.07,
+        "latency_ms": 10.98,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -116,7 +116,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 0.01,
+        "latency_ms": 0.0,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -154,7 +154,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 333.56,
+        "latency_ms": 131.59,
         "attempts": 1,
         "model": "gpt-6.2-sol",
         "prompt_tokens": null,
@@ -203,7 +203,7 @@
           "quality": {
             "width": 1200,
             "height": 700,
-            "sharpness": 194.57,
+            "sharpness": 460.47,
             "brightness": 218.76,
             "contrast": 43.05,
             "unique_color_ratio": 0.0034,
@@ -252,7 +252,7 @@
             "agreement": "agree",
             "vlm_vote": "3/3"
           },
-          "latency_ms": 330.4
+          "latency_ms": 128.93
         }
       ],
       "cost_known": true,
@@ -374,5 +374,5 @@
       }
     }
   ],
-  "total_latency_ms": 360.27
+  "total_latency_ms": 145.02
 }

@@ -134,15 +134,28 @@ test.describe("revue humaine", () => {
     await queue.getByRole("button", { name: /CLM-SYN-002/ }).click();
     await page.getByText("Demander des pièces").click();
     await page.getByLabel("Pièces demandées (une par ligne)").fill("Devis de réparation détaillé");
-    await page.getByLabel("Identifiant du gestionnaire").fill("gestionnaire-demo");
+    // the identity is imposed by the server: shown, never typed
+    await expect(page.getByLabel("Identifiant du gestionnaire")).toHaveCount(0);
+    await expect(page.getByText(/^Gestionnaire :/)).toContainText("reviewer-demo");
     await page.getByLabel(/Motif/).fill("Le devis de réparation manque au dossier.");
     await page.getByRole("button", { name: "Envoyer la demande" }).click();
     await expect(page.getByText(/Pièces demandées et enregistrée \(rev-e2e-0001\)/)).toBeVisible();
     const post = calls.find((c) => c.method === "POST" && c.path === "/reviews/CLM-SYN-002/request-documents");
     expect(JSON.parse(post?.body ?? "{}")).toMatchObject({
-      reviewer_id: "gestionnaire-demo",
+      reviewer_id: "reviewer-demo",
       requested_documents: ["Devis de réparation détaillé"],
     });
+    // the browser never carries the review token
+    expect(Object.keys(post?.headers ?? {}).filter((h) => h.startsWith("x-review"))).toEqual([]);
+  });
+
+  test("jeton de revue absent du serveur : aucune action possible, message explicite", async ({ page }) => {
+    await mockApi(page, "online", { "@review-identity": { reviewer_id: "reviewer-demo", configured: false } });
+    await page.goto("/review");
+    await page.getByRole("button", { name: /CLM-SYN-002/ }).click();
+    await page.getByLabel(/Motif/).fill("Contrôle du dossier par le gestionnaire.");
+    await expect(page.getByText("Le jeton de revue n'est pas configuré sur le serveur")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Confirmer", exact: true })).toBeDisabled();
   });
 
   test("authentification de revue non configurée : erreur explicite", async ({ page }) => {
@@ -168,6 +181,62 @@ test.describe("API indisponible", () => {
   });
 });
 
+test.describe("graphe des preuves", () => {
+  test("revue fraude (CLM-SYN-003) : signaux, preuves qui les fondent et décision reliés", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/claims/CLM-SYN-003");
+    const panel = page.locator("#graphe");
+    await expect(panel.getByRole("heading", { name: "Graphe des preuves" })).toBeVisible();
+    await expect(panel).toContainText("9 nœuds · 11 liens");
+    await expect(panel.locator(".react-flow__node")).toHaveCount(9 + 4); // + 4 column labels
+    await expect(panel.locator(".react-flow__node").filter({ hasText: "Devis antérieur au sinistre" })).toBeVisible();
+    await expect(panel.locator(".react-flow__node").filter({ hasText: "Décision : Non déterminé" })).toBeVisible();
+    // clicking a node shows its detail, taken from the EvidenceStore
+    await panel.locator(".react-flow__node").filter({ hasText: "ev-pdf-estimate-date" }).click();
+    await expect(panel.getByRole("status")).toContainText("Date du devis : 18/11/2026.");
+    // text version of the graph
+    await panel.getByText("Liste des liens (11)").click();
+    const links = panel.getByRole("table", { name: /Liens entre preuves/ });
+    await expect(links.getByRole("row").filter({ hasText: "fonde le signal" })).toHaveCount(4);
+    await expect(links.getByRole("row").filter({ hasText: "pris en compte" })).toHaveCount(2);
+    await expect(panel).not.toContainText(/fraude (confirmée|avérée|prouvée)/i);
+    expect(errors).toEqual([]);
+  });
+
+  test("citation inventée : l'identifiant absent de l'EvidenceStore est signalé, pas masqué", async ({ page }) => {
+    const decision = { ...fixtures.claim["CLM-SYN-001"].decision };
+    decision.citations = [...decision.citations, "ev-invented-999"];
+    await mockApi(page, "online", { "/claims/CLM-SYN-001/decision": decision });
+    await page.goto("/claims/CLM-SYN-001");
+    const panel = page.locator("#graphe");
+    await expect(panel.getByRole("alert")).toContainText("Identifiants cités absents de l'EvidenceStore : ev-invented-999");
+    await expect(panel.locator(".react-flow__node").filter({ hasText: "ev-invented-999" })).toContainText("absente de l'EvidenceStore");
+  });
+});
+
+test.describe("centre de contrôle des agents", () => {
+  test("agents observés, agents silencieux et exécution d'un dossier", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/command");
+    await expect(page.getByRole("heading", { name: "Centre de contrôle des agents" })).toBeVisible();
+    const agents = page.getByRole("table", { name: "État des agents sur les dossiers suivis" });
+    await expect(agents.getByRole("row").filter({ hasText: "deterministic_pipeline" })).toContainText("4 succès");
+    // an agent that never reported is shown as such, never as "OK"
+    for (const name of ["form", "document", "vision", "audio"]) {
+      await expect(agents.getByRole("row").filter({ hasText: new RegExp(`^${name}`) })).toContainText("aucun événement reçu");
+    }
+    await page.getByRole("button", { name: /CLM-SYN-003/ }).click();
+    await expect(page).toHaveURL(/\/command\?claim=CLM-SYN-003$/);
+    await expect(page.getByRole("heading", { name: "Exécution de CLM-SYN-003" })).toBeVisible();
+    await expect(page.getByRole("region", { name: /Exécution run-/ })).toContainText("coordinator");
+    await expect(page.getByRole("link", { name: "Graphe des preuves" }).last()).toHaveAttribute("href", "/claims/CLM-SYN-003#graphe");
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe("laboratoires d'analyse", () => {
   test("analyse documentaire : champs extraits du devis avec leur provenance", async ({ page }) => {
     const calls = await mockApi(page);
@@ -189,5 +258,145 @@ test.describe("laboratoires d'analyse", () => {
     const imageEvidence = fixtures.analyze_vision.result.evidences[0].evidence_id;
     await expect(page.getByText(imageEvidence).first()).toBeVisible();
     await expectNoHorizontalScroll(page);
+  });
+});
+
+test.describe("signaux de risque", () => {
+  test("répartition, tri par indicateur et détail des signaux avec leurs preuves", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/fraud");
+    await expect(page.getByRole("heading", { name: "Signaux de risque" })).toBeVisible();
+    await expect(page.getByRole("note")).toContainText("Aucune accusation automatique");
+    const split = page.getByLabel("Répartition par niveau de risque");
+    await expect(split).toContainText(/Risque élevé\s*1/);
+    await expect(split).toContainText(/Risque faible\s*2/);
+    await expect(split).toContainText(/Non évaluable\s*1/);
+    // highest indicator first, selected by default
+    const table = page.getByRole("table", { name: "Indicateur de risque par dossier" });
+    await expect(table.getByRole("row").nth(1)).toContainText("CLM-SYN-003");
+    await expect(page.getByRole("heading", { name: "Signaux de CLM-SYN-003" })).toBeVisible();
+    await expect(page.getByText("Devis antérieur au sinistre")).toBeVisible();
+    await expect(page.getByText("Écart important de montant")).toBeVisible();
+    await expect(page.getByRole("link", { name: "ev-pdf-estimate-date" })).toHaveAttribute("href", "/claims/CLM-SYN-003#ev-pdf-estimate-date");
+    // a claim without enough evidence is "non évaluable", with the engine's own reason
+    await table.getByRole("button", { name: "CLM-SYN-002" }).click();
+    await expect(page).toHaveURL(/\/fraud\?claim=CLM-SYN-002$/);
+    const motif = page.getByText(/^Motif :/);
+    await expect(motif).toContainText("Preuves insuffisantes pour estimer le risque.");
+    // the engine's original text stays available
+    await expect(motif.locator("[title]")).toHaveAttribute("title", /Insufficient evidence to estimate fraud risk\./);
+    await expect(page.locator("main")).not.toContainText(/fraude (confirmée|avérée|prouvée)/i);
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("décision détaillée", () => {
+  test("dossier couvert (CLM-SYN-001) : montant, citations vérifiées, clauses et devis non cité", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/claims/CLM-SYN-001");
+    await page.getByRole("link", { name: "Décision détaillée" }).click();
+    await expect(page).toHaveURL(/\/claims\/CLM-SYN-001\/decision$/);
+    await expect(page.getByRole("heading", { name: "Décision détaillée · CLM-SYN-001" })).toBeVisible();
+    await expect(page.getByText("Couvert", { exact: true })).toBeVisible();
+    const amount = page.locator("section").filter({ has: page.getByRole("heading", { name: "Calcul du montant" }) });
+    await expect(amount).toContainText(/Montant éligible \(décision\)\s*1\s550,00\s€/);
+    await expect(amount).toContainText(/Écart devis − éligible\s*300,00\s€/);
+    await expect(amount).toContainText("ne cite pas ev-pdf-estimate-amount");
+    await expect(page.getByText("4/4 vérifiées")).toBeVisible();
+    await expect(page.getByText("C-05 · Franchise")).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("citation inventée : signalée comme introuvable dans le contrôle des citations", async ({ page }) => {
+    const decision = { ...fixtures.claim["CLM-SYN-001"].decision };
+    decision.citations = [...decision.citations, "ev-invented-999"];
+    await mockApi(page, "online", { "/claims/CLM-SYN-001/decision": decision });
+    await page.goto("/claims/CLM-SYN-001/decision");
+    await expect(page.getByText("4/5 vérifiées")).toBeVisible();
+    await expect(page.getByText("Absente de l'EvidenceStore et des clauses du dossier.")).toBeVisible();
+  });
+});
+
+test.describe("laboratoire d'évaluation", () => {
+  test("mesures réelles de la décision, de l'OCR et de la vision, avec leurs limites", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/lab/evaluation");
+    await expect(page.getByRole("heading", { name: "Laboratoire d'évaluation" })).toBeVisible();
+    const decision = page.locator("section").filter({ has: page.getByRole("heading", { name: "Décision et routage" }) });
+    await expect(decision).toContainText(/Décisions exactes\s*100 %/);
+    await expect(decision).toContainText("ce n'est pas un jeu de test indépendant");
+    const ocr = page.getByRole("table", { name: "Benchmark OCR par corpus" });
+    await expect(ocr.getByRole("row").filter({ hasText: "Contrôle" })).toContainText("100,0 %");
+    const vehide = page.locator("section").filter({ has: page.getByRole("heading", { name: "Vision sur photos réelles (VehiDE)" }) });
+    await expect(vehide).toContainText("88,7 %");
+    await expect(vehide).toContainText("0,41");
+    await expect(vehide).toContainText("Images sans détection : 34");
+    await expect(vehide).toContainText("non calculé");
+    await expect(page.getByText("portière (côté et avant/arrière non déterminable)").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ce qui n'est pas mesuré" })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("mesures absentes : message explicite au lieu de chiffres inventés", async ({ page }) => {
+    await mockApi(page, "online", {
+      "/multimodal/measurements": { source: "vide", cases: [], ocr_benchmark: {}, vision_findings: [], vehide: null, vlm_stability: null },
+    });
+    await page.goto("/lab/evaluation");
+    await expect(page.getByText("Aucun benchmark OCR n'a encore été exécuté sur ce serveur.")).toBeVisible();
+    await expect(page.getByText("L'évaluation VehiDE n'a pas encore été exécutée sur ce serveur.")).toBeVisible();
+  });
+});
+
+test.describe("interface en français", () => {
+  test("textes du moteur traduits, valeurs techniques et citations d'origine conservées", async ({ page }) => {
+    await mockApi(page);
+    await page.goto("/claims/CLM-SYN-003");
+    const evidence = page.locator("section").filter({ has: page.getByRole("heading", { name: "Preuves (EvidenceStore)" }) });
+    await expect(evidence).toContainText("Montant déclaré : 9 800 €.");
+    await expect(evidence).toContainText("Date du devis : 18/11/2026.");
+    await expect(evidence).not.toContainText("Declared amount is");
+    // identifiers and source references are technical values: unchanged
+    await expect(evidence.getByText("ev-pdf-estimate-amount", { exact: true })).toBeVisible();
+    await expect(evidence).toContainText("repair-estimate.txt#Montant total TTC");
+    // contract clauses are quotations: translation AND original text
+    await expect(evidence).toContainText("Un signal de fraude ne constitue pas, à lui seul, une preuve de fraude.");
+    await expect(evidence.locator("q").filter({ hasText: "A fraud signal is not, by itself, proof of fraud." })).toHaveCount(1);
+    await expect(page.getByText("Incohérences relevées").locator("..")).toContainText("Le devis de réparation est antérieur au sinistre déclaré.");
+  });
+
+  test("texte inconnu du moteur : affiché tel quel, jamais à moitié traduit", async ({ page }) => {
+    const decision = { ...fixtures.claim["CLM-SYN-001"].decision, explanation: "Your claim is covered. A sentence the interface does not know." };
+    await mockApi(page, "online", { "/claims/CLM-SYN-001/decision": decision });
+    await page.goto("/claims/CLM-SYN-001/decision");
+    await expect(page.getByText("Your claim is covered. A sentence the interface does not know.")).toBeVisible();
+    await expect(page.getByText(/Votre sinistre est couvert\. A sentence/)).toHaveCount(0);
+  });
+});
+
+test.describe("analyse vocale", () => {
+  test("transcription horodatée, faits énoncés cités à leur instant, aucune analyse de la personne", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    const calls = await mockApi(page);
+    await page.goto("/lab/audio");
+    await expect(page.getByRole("note")).toContainText("Aucune analyse de la personne");
+    await page.locator('input[type="file"]').setInputFiles("../tests/multimodal/fixtures/declaration-vocale-synthetique.wav");
+    await expect(page.getByRole("heading", { name: "Faits énoncés" })).toBeVisible();
+    const post = calls.find((c) => c.path === "/multimodal/analyze/audio");
+    expect(post?.headers["x-filename"]).toBe("declaration-vocale-synthetique.wav");
+    await expect(page.getByText("La déclaration vocale énonce la date du 17/11/2026.")).toBeVisible();
+    await expect(page.getByText(/La déclaration vocale énonce un montant de 1\s850,00 €\./)).toBeVisible();
+    await expect(page.getByRole("button", { name: /écouter 0:07\.0/ })).toBeVisible();
+    const segments = page.locator("section").filter({ has: page.getByRole("heading", { name: "Transcription horodatée" }) });
+    await expect(segments.getByRole("button")).toHaveCount(4);
+    await expect(segments.getByText("cité", { exact: true })).toHaveCount(2);
+    await expect(page.locator("main")).not.toContainText(/émotion détectée|stress détecté|mensonge|sincère à|crédibilité de/i);
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
   });
 });

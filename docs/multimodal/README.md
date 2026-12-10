@@ -154,6 +154,18 @@ Lecture honnête de ces chiffres :
 
 Résultats complets, image par image : `results/multimodal/vehide_eval_test.json` (pilote de 10 images : `vehide_eval_dev_pilot.json`).
 
+## Agent audio (transcription horodatée)
+
+Le module est `backend/multimodal/audio/`. L'agent `AudioAgent` implémente `SpecialistAgent`, et sa page de démonstration est `/lab/audio`.
+
+- **Transcription** : OpenAI, avec le modèle indiqué dans `OPENAI_MODEL_AUDIO` (`whisper-1` fournit des **segments horodatés**). Si un modèle ne les fournit pas, l'agent produit une transcription simple et l'indique. Sans configuration, il s'abstient (`provider_unavailable`). Un cache par contenu (`.cache/multimodal-audio/`) rend les exécutions reproductibles et gratuites.
+- **Preuves produites** :
+  - `ev-audio-<clé>-transcript` : le texte, la langue, une confiance technique et le début et la fin, avec un locator `t=<début>,<fin>` en secondes ;
+  - `ev-audio-<clé>-incident-date` et `ev-audio-<clé>-amount` : seulement si la date ou le montant sont **dits explicitement**. Ils sont cités au segment exact, par exemple `declaration.wav#t=7.00,12.40`. Si plusieurs valeurs différentes sont énoncées, l'agent n'en retient aucune (`needs_human_review`).
+- **Jamais produit** : aucune émotion, aucun stress, aucun ton, aucune hésitation, aucune crédibilité ni « détection de mensonge ». Un test le vérifie. Le texte transcrit est traité comme non fiable et n'est jamais envoyé à un modèle de langage par cet agent.
+- **Attributs** : ceux du contrat `AudioAttributes` du cœur (`transcript`, `language_code`, `incident_date`, `amount_eur`, `transcription_confidence`, `start_ms`, `end_ms`), plus `source_id` et `source_sha256`. Un test vérifie leur conformité au modèle officiel.
+- **Test réel** sur un enregistrement synthétique de 22 s (voix Windows, contenu fictif, `tests/multimodal/fixtures/`) : français détecté, 4 segments, date 17/11/2026 citée à 7,0–12,4 s, montant 1 850 € cité à 17,0–21,0 s, en 11 à 15 s avec `whisper-1`. Ce test ne mesure pas la précision : il n'existe pas de corpus audio étiqueté.
+
 ## Sécurité
 
 - **SVG** : `defusedxml` (pas de DTD ni d'entités). Suppression de `script`, `foreignObject`, `style`, des `href` externes, des `on*` et de `url(...)` externes. **Le texte (`text`, `title`, `desc`) est retiré** pour que l'analyse ne lise pas la réponse dans les métadonnées.

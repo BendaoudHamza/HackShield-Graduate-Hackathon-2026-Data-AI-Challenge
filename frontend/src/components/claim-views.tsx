@@ -2,6 +2,7 @@
 
 import type { DecisionResult, Evidence, EvidenceStore } from "@/lib/api/client";
 import { EvidenceChip, KeyValue, Tone, pct } from "./ui";
+import { FrText } from "./fr-text";
 
 const SOURCE_LABEL: Record<string, string> = {
   form: "Formulaire",
@@ -46,7 +47,9 @@ export function EvidenceList({ store }: { store: EvidenceStore }) {
                   <EvidenceChip id={e.evidence_id} />
                   <span className="text-xs text-ink-faint">confiance {pct(e.confidence)}</span>
                 </div>
-                <p className="mt-1 text-sm text-ink">{e.claim}</p>
+                <p className="mt-1 text-sm text-ink">
+                  <FrText text={e.claim} quote={e.source_type === "contract"} />
+                </p>
                 {e.source_ref && <p className="mt-0.5 font-mono text-xs text-ink-faint">{e.source_ref}</p>}
               </li>
             ))}
@@ -66,7 +69,9 @@ export function DecisionView({ decision, evidenceIds }: { decision: DecisionResu
         <span className="text-sm text-ink-soft">{ROUTE[decision.route]}</span>
         {decision.needs_human_review && <Tone tone="alert">Revue humaine requise</Tone>}
       </div>
-      <p className="text-ink">{decision.explanation}</p>
+      <p className="text-ink">
+        <FrText text={decision.explanation} />
+      </p>
       <KeyValue
         items={[
           ["Montant éligible", decision.eligible_amount_eur == null ? "—" : `${decision.eligible_amount_eur.toLocaleString("fr-FR")} EUR`],
@@ -110,7 +115,9 @@ export function DecisionView({ decision, evidenceIds }: { decision: DecisionResu
           <ol className="space-y-2">
             {decision.assertions.map((a) => (
               <li key={a.assertion_id} className="rounded-md border border-line px-3 py-2 text-sm">
-                <p className="text-ink">{a.text}</p>
+                <p className="text-ink">
+                  <FrText text={a.text} />
+                </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {a.evidence_ids?.map((id) => <EvidenceChip key={id} id={id} href={evidenceAnchor(id)} />)}
                   {a.clause_ids?.map((id) => (

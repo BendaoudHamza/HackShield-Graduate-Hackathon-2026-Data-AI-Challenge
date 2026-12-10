@@ -100,7 +100,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 37.92,
+        "latency_ms": 8.51,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -212,7 +212,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 22.48,
+        "latency_ms": 6.87,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -228,7 +228,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 0.01,
+        "latency_ms": 0.0,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -302,7 +302,7 @@
           },
           "injection_hits": [],
           "engine": "txt-regex",
-          "latency_ms": 1.78
+          "latency_ms": 0.28
         }
       ],
       "cost_known": true,
@@ -503,5 +503,5 @@
       }
     }
   ],
-  "total_latency_ms": 64.03
+  "total_latency_ms": 16.6
 }

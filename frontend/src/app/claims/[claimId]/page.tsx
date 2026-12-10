@@ -1,13 +1,24 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { use } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { use, useEffect, useMemo, useRef } from "react";
+import { AgentTimeline } from "@/components/agent-timeline";
 import { DecisionView, EvidenceList } from "@/components/claim-views";
-import { ApiNotice, KeyValue, Loading, PageHeader, Panel, StateBadge, Tone, ms } from "@/components/ui";
+import { EvidenceLinks } from "@/components/evidence-links";
+import { ApiNotice, KeyValue, Loading, PageHeader, Panel, StateBadge } from "@/components/ui";
 import { api } from "@/lib/api/client";
+import { buildEvidenceGraph } from "@/lib/evidence-graph";
+import { FrText } from "@/components/fr-text";
+
+// React Flow ships in its own bundle, loaded only when a claim page shows a graph.
+const EvidenceGraphView = dynamic(() => import("@/components/evidence-graph"), {
+  ssr: false,
+  loading: () => <Loading label="Chargement du graphe" />,
+});
 
 const fmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "medium" });
-const EVENT_LABEL = { pending: "en attente", started: "démarré", retrying: "nouvelle tentative", completed: "terminé", failed: "échec", skipped: "ignoré" } as const;
 
 export default function ClaimPage({ params }: { params: Promise<{ claimId: string }> }) {
   const { claimId } = use(params);
@@ -22,11 +33,45 @@ export default function ClaimPage({ params }: { params: Promise<{ claimId: strin
   const decision = useQuery({ queryKey: ["decision", id], queryFn: () => api.decision(id), enabled: !!settled });
   const events = useQuery({ queryKey: ["events", id], queryFn: () => api.events(id), refetchInterval: settled ? false : 3_000 });
   const letter = useQuery({ queryKey: ["letter", id], queryFn: () => api.letter(id), enabled: !!settled });
+  const results = useQuery({ queryKey: ["results", id], queryFn: () => api.results(id), enabled: !!settled });
+  const relations = useQuery({ queryKey: ["relations", id], queryFn: () => api.relations(id), enabled: !!settled });
+  const signals = useQuery({ queryKey: ["fraud-signals", id], queryFn: () => api.fraudSignals(id), enabled: !!settled });
   const evidenceIds = new Set(evidence.data?.evidences?.map((e) => e.evidence_id) ?? []);
+  const graph = useMemo(
+    () => buildEvidenceGraph({ store: evidence.data, relations: relations.data, decision: decision.data, signals: signals.data }),
+    [evidence.data, relations.data, decision.data, signals.data],
+  );
+  const graphReady = evidence.isSuccess && decision.isSuccess && !relations.isPending && !signals.isPending;
+  // the graph appears after the data loads: honour a #graphe link once it exists
+  const scrolledToGraph = useRef(false);
+  useEffect(() => {
+    if (graphReady && !scrolledToGraph.current && window.location.hash === "#graphe") {
+      scrolledToGraph.current = true;
+      document.getElementById("graphe")?.scrollIntoView({ block: "start" });
+    }
+  }, [graphReady]);
 
   return (
     <>
-      <PageHeader title={`Dossier ${id}`} actions={status.data ? <StateBadge state={status.data.state} /> : undefined} />
+      <PageHeader
+        title={`Dossier ${id}`}
+        actions={
+          status.data ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <StateBadge state={status.data.state} />
+              <Link href={`/claims/${encodeURIComponent(id)}/decision`} className="text-sm text-evidence underline-offset-2 hover:underline">
+                Décision détaillée
+              </Link>
+              <a href="#graphe" className="text-sm text-evidence underline-offset-2 hover:underline">
+                Graphe des preuves
+              </a>
+              <Link href={`/command?claim=${encodeURIComponent(id)}`} className="text-sm text-evidence underline-offset-2 hover:underline">
+                Centre de contrôle
+              </Link>
+            </div>
+          ) : undefined
+        }
+      />
       {status.isPending && <Loading label="Lecture de l'état du dossier" />}
       {status.isError && <ApiNotice error={status.error} what={`le dossier ${id}`} />}
 
@@ -49,7 +94,11 @@ export default function ClaimPage({ params }: { params: Promise<{ claimId: strin
                     <div className="mt-5 rounded-md border border-alert/30 bg-alert-tint px-4 py-3 text-sm">
                       <p className="font-medium text-alert">Incohérences relevées</p>
                       <ul className="mt-1 list-disc pl-5 text-ink-soft">
-                        {evidence.data.consistency.issues?.map((i) => <li key={i}>{i}</li>)}
+                        {evidence.data.consistency.issues?.map((i) => (
+                          <li key={i}>
+                            <FrText text={i} />
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   )}
@@ -71,29 +120,18 @@ export default function ClaimPage({ params }: { params: Promise<{ claimId: strin
             <Panel title="Exécution des agents">
               {events.isPending && <Loading />}
               {events.isError && <ApiNotice error={events.error} what="le journal d'exécution" />}
-              {events.data && events.data.length === 0 && <p className="text-sm text-ink-soft">Aucun événement enregistré.</p>}
-              {events.data && events.data.length > 0 && (
-                <ol className="space-y-1.5 text-sm">
-                  {events.data.map((ev) => (
-                    <li key={ev.event_id} className="flex flex-wrap items-center gap-x-2">
-                      <span className="w-24 font-medium text-ink">{ev.agent_name}</span>
-                      <Tone tone={ev.event_type === "failed" ? "excluded" : ev.event_type === "completed" ? "covered" : ev.event_type === "retrying" ? "alert" : "neutral"}>
-                        {EVENT_LABEL[ev.event_type]}
-                      </Tone>
-                      {ev.attempt > 1 && <span className="text-xs text-ink-faint">tentative {ev.attempt}</span>}
-                      {ev.latency_ms != null && <span className="text-xs text-ink-faint">{ms(ev.latency_ms)}</span>}
-                      {ev.error_code && <span className="text-xs text-excluded">{ev.error_code}</span>}
-                    </li>
-                  ))}
-                </ol>
-              )}
+              {events.data && <AgentTimeline events={events.data} results={results.data} />}
             </Panel>
             <Panel title="Projet de lettre">
               {letter.isError && <ApiNotice error={letter.error} what="la lettre" />}
               {letter.data && (
                 <article>
-                  <p className="font-medium text-ink">{letter.data.subject}</p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-ink-soft">{letter.data.body}</p>
+                  <p className="font-medium text-ink">
+                    <FrText text={letter.data.subject} />
+                  </p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-ink-soft">
+                    <FrText text={letter.data.body} />
+                  </p>
                   <p className="mt-3 text-xs text-ink-faint">Brouillon généré, à valider par un gestionnaire avant tout envoi.</p>
                 </article>
               )}
@@ -101,6 +139,39 @@ export default function ClaimPage({ params }: { params: Promise<{ claimId: strin
             </Panel>
           </div>
         </div>
+      )}
+
+      {settled && (
+        <section id="graphe" className="mt-6 scroll-mt-6">
+          <Panel
+            title="Graphe des preuves"
+            aside={graphReady ? `${graph.nodes.length} nœuds · ${graph.edges.length} liens` : undefined}
+          >
+            <p className="mb-4 text-sm text-ink-soft">
+              Chaque lien vient des données du dossier : relations enregistrées, citations de la décision et preuves sur
+              lesquelles reposent les signaux de risque. Un signal de risque n&apos;est jamais une fraude établie.
+            </p>
+            {(evidence.isError || decision.isError) && <ApiNotice error={evidence.error ?? decision.error} what="le graphe des preuves" />}
+            {relations.isError && <ApiNotice error={relations.error} what="les relations entre preuves" />}
+            {!graphReady && !evidence.isError && !decision.isError && <Loading label="Construction du graphe" />}
+            {graphReady && (
+              <>
+                {graph.missing.length > 0 && (
+                  <p className="mb-4 rounded-md border border-excluded/40 bg-excluded-tint px-4 py-2 text-sm text-excluded" role="alert">
+                    Identifiants cités absents de l&apos;EvidenceStore : {graph.missing.join(", ")}
+                  </p>
+                )}
+                <EvidenceGraphView graph={graph} />
+                <details className="mt-5">
+                  <summary className="cursor-pointer text-sm text-ink-soft">Liste des liens ({graph.edges.length})</summary>
+                  <div className="mt-3">
+                    <EvidenceLinks graph={graph} />
+                  </div>
+                </details>
+              </>
+            )}
+          </Panel>
+        </section>
       )}
     </>
   );

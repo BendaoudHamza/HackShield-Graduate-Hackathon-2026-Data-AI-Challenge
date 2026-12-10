@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from backend.multimodal.agents import DocumentAgent, FormAgent, VisionAgent
+from backend.multimodal.agents import AudioAgent, DocumentAgent, FormAgent, VisionAgent
 from backend.multimodal.common.security import UnsafePathError, check_file, resolve_within, slug
 from backend.multimodal.compat import AgentInput, AttachmentRef
 from backend.multimodal.contracts import REPO_ROOT, err
@@ -56,7 +56,7 @@ def run_claim(form: dict[str, Any], form_path: Path) -> dict[str, Any]:
     agent_input, routing_errors = build_agent_input(form, form_path)
     form_ref = form_path.name
     reports = [FormAgent(form_ref_base=form_ref).report(agent_input),
-               DocumentAgent().report(agent_input), VisionAgent().report(agent_input)]
+               DocumentAgent().report(agent_input), VisionAgent().report(agent_input), AudioAgent().report(agent_input)]
     return {
         "claim_id": agent_input.claim_id,
         "run_id": agent_input.run_id,

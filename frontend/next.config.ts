@@ -14,7 +14,10 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    return [{ source: "/api/v1/:path*", destination: `${API_URL}/api/v1/:path*` }];
+    // "fallback": tried only after every route of the app, dynamic ones included.
+    // The review routes are served by app/api/v1/reviews/[...path]/route.ts, which
+    // adds the review token on the server; everything else is proxied as is.
+    return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/api/v1/:path*", destination: `${API_URL}/api/v1/:path*` }] };
   },
   async headers() {
     return [

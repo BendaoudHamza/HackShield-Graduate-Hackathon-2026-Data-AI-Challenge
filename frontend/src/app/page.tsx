@@ -11,6 +11,7 @@ import { KpiTile } from "@/components/kpi-tile";
 import { Status, StatusRow, type StatusVariant } from "@/components/status";
 import { StateBadge, ms, pct } from "@/components/ui";
 import { ApiError, api, measurements, multimodal, type ClaimSummary } from "@/lib/api/client";
+import { FrText } from "@/components/fr-text";
 
 const fmt = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 const AGENT_STATUS: Record<string, { label: string; cls: string }> = {
@@ -69,7 +70,15 @@ function buildChain(d: ReturnType<typeof useDashboardData>): { nodes: ChainNode[
       y: 172,
       href: "/lab/vision",
     },
-    { id: "audio", label: "Audio", detail: "Transcription horodatée", state: "planned", x: 200, y: 252 },
+    {
+      id: "audio",
+      label: "Audio",
+      detail: c?.openai_audio ? `Transcription horodatée · ${c.audio_model}` : "Transcription horodatée",
+      state: c && !c.openai_audio ? "planned" : mm,
+      x: 200,
+      y: 252,
+      href: "/lab/audio",
+    },
     { id: "store", label: "EvidenceStore", detail: "Preuves validées et citables", state: core, x: 400, y: 110, w: 150, h: 120, emphasis: "store" },
     { id: "contract", label: "Contrat", detail: "Clauses retrouvées et citées", state: core, x: 600, y: 52 },
     { id: "fraud", label: "Fraude", detail: "Signaux expliqués", state: core, x: 600, y: 141 },
@@ -296,7 +305,7 @@ export default function DashboardPage() {
                       {q.route === "fraud_review" ? "revue fraude" : "revue humaine"}
                     </span>
                   </p>
-                  <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{q.reasons[0]}</p>
+                  <p className="mt-1 line-clamp-2 text-sm text-ink-soft"><FrText text={q.reasons[0]} /></p>
                 </li>
               ))}
             </ul>
