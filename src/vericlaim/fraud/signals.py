@@ -13,6 +13,7 @@ import datetime as dt
 from pydantic import BaseModel, ConfigDict, Field
 
 from vericlaim.agents.common import fold_text
+from vericlaim.agents.zones import zones_in_text
 from vericlaim.contracts.claim import Policy
 from vericlaim.contracts.evidence import EvidenceStore
 
@@ -281,6 +282,69 @@ def signal_report_delay(store: EvidenceStore) -> FraudSignal:
         evidence_ids=[incident_id, declared_id],
         explanation=(
             f"Le sinistre a ete declare {days} jours apres les faits."
+        ),
+    )
+
+
+def _image_zones(store: EvidenceStore) -> tuple[set[str], list[str]]:
+    zones: set[str] = set()
+    identifiers: list[str] = []
+    for entry in store.evidences:
+        if entry.source_type.value != "image":
+            continue
+        zone = entry.attributes.get("zone")
+        if isinstance(zone, str) and zone and zone != "unknown":
+            zones.add(zone)
+            identifiers.append(entry.evidence_id)
+    return zones, identifiers
+
+
+def signal_zone_mismatch(store: EvidenceStore) -> FraudSignal:
+    """Declared damage zone vs zones detected on the damage photos."""
+    signal_id = "zone_mismatch"
+    image_zones, image_ids = _image_zones(store)
+    if not image_zones:
+        return _not_triggered(
+            signal_id,
+            ZONE_WEIGHT,
+            "Aucune zone detectee sur les photos: comparaison impossible.",
+        )
+
+    estimate_id = "ev-pdf-estimate-zone"
+    estimate_zone = store.attribute(estimate_id, "zone")
+    declared = zones_in_text(str(estimate_zone)) if estimate_zone else set()
+    declared_ids = [estimate_id] if declared else []
+
+    if not declared:
+        description_id = "ev-form-incident-description"
+        description = store.attribute(description_id, "description")
+        declared = zones_in_text(str(description)) if description else set()
+        declared_ids = [description_id] if declared else []
+
+    if not declared:
+        return _not_triggered(
+            signal_id,
+            ZONE_WEIGHT,
+            "Aucune zone declaree a comparer aux photos.",
+        )
+    if declared & image_zones:
+        return _not_triggered(
+            signal_id,
+            ZONE_WEIGHT,
+            "Les zones declarees correspondent aux zones detectees.",
+        )
+    return FraudSignal(
+        signal_id=signal_id,
+        triggered=True,
+        strength=1.0,
+        weight=ZONE_WEIGHT,
+        evidence_ids=[*declared_ids, *image_ids],
+        explanation=(
+            "Les zones declarees ("
+            + ", ".join(sorted(declared))
+            + ") ne correspondent pas aux zones detectees sur les photos ("
+            + ", ".join(sorted(image_zones))
+            + ")."
         ),
     )
 

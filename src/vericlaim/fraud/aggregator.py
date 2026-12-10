@@ -20,6 +20,7 @@ from vericlaim.fraud.signals import (
     signal_report_delay,
     signal_severity_amount_mismatch,
     signal_unverified_circumstances,
+    signal_zone_mismatch,
 )
 
 BASE_SCORE = 0.05
@@ -79,17 +80,79 @@ def aggregate(signals: list[FraudSignal]) -> tuple[float, str]:
     return score, band_for(score)
 
 
+_INCIDENT_COVERAGE = {
+    "collision": "collision_damage",
+    "theft": "theft",
+    "glass": "glass",
+}
+
+
+def _incident_type(store: EvidenceStore) -> str:
+    return str(
+        store.attribute("ev-form-incident-type", "incident_type") or ""
+    ).lower()
+
+
+def incident_covered(store: EvidenceStore, policy: Policy | None) -> bool:
+    """Whether the declared incident type falls inside the policy's coverage."""
+    incident_type = _incident_type(store)
+    if not incident_type:
+        return True
+    coverage: list[str] = []
+    if policy is not None:
+        coverage = list(policy.coverage)
+    else:
+        raw = store.attribute("ev-policy-coverage", "coverage")
+        if isinstance(raw, list):
+            coverage = [str(item) for item in raw]
+    if not coverage:
+        return True
+    expected = _INCIDENT_COVERAGE.get(incident_type, incident_type)
+    return expected in coverage
+
+
+def _has_estimate(store: EvidenceStore) -> bool:
+    return any(
+        entry.evidence_id.startswith("ev-pdf-estimate-")
+        for entry in store.evidences
+    )
+
+
 def assess_fraud(
     store: EvidenceStore,
     policy: Policy | None = None,
 ) -> FraudAssessment:
-    """Assess the fraud risk of a claim from its structured evidence."""
+    """Assess the fraud risk of a claim from its structured evidence.
+
+    Signals only apply to covered incident types: for a claim outside the policy's
+    scope the payout question is settled by coverage, and a fraud score would be
+    meaningless. A covered collision claim without a repair estimate is assessed as
+    insufficient data — missing evidence is a review matter, not a fraud conclusion.
+    """
+    if not incident_covered(store, policy):
+        return FraudAssessment(
+            score=BASE_SCORE,
+            status=FraudStatus.NOT_APPLICABLE,
+            band="low",
+            signals=[],
+        )
+
     signals = [
         signal_amount_mismatch(store),
         signal_severity_amount_mismatch(store),
         signal_unverified_circumstances(store),
         signal_backdating(store, policy),
         signal_report_delay(store),
+        signal_zone_mismatch(store),
     ]
     score, band = aggregate(signals)
+
+    is_collision = _incident_type(store) == "collision"
+    if is_collision and not _has_estimate(store):
+        return FraudAssessment(
+            score=score,
+            status=FraudStatus.INSUFFICIENT_DATA,
+            band="unknown",
+            signals=signals,
+        )
     return FraudAssessment(score=score, band=band, signals=signals)
