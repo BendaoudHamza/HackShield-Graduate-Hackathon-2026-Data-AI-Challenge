@@ -60,6 +60,8 @@ async def show(title: str, claim: dict, policy: dict, base: Path) -> None:
           f"(confidence {d.confidence}, status {r.status})")
     print(f"   Citations: {', '.join(d.citations) or '(none)'}")
     print(f"   Explanation: {d.explanation}")
+    print("\n5. Draft letter")
+    print(r.letter or "Draft withheld pending human review.")
 
 
 async def main(split: str, ids: list[str]) -> None:
@@ -73,7 +75,7 @@ async def main(split: str, ids: list[str]) -> None:
     claim, policy = _load(split, "CLM-SYN-001")
     broken = copy.deepcopy(claim)
     broken["attachments"] = ["../sample-claim/damage-left-side.svg", "../sample-claim/deleted-estimate.txt"]
-    await show("5. Degraded case: CLM-SYN-001 with its repair estimate deleted", broken, policy, base)
+    await show("Degraded case: CLM-SYN-001 with its repair estimate deleted", broken, policy, base)
 
 
 if __name__ == "__main__":
