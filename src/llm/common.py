@@ -7,6 +7,7 @@ from pydantic import TypeAdapter
 from src.schemas import EvidenceCandidate
 
 _EVIDENCE_CANDIDATES = TypeAdapter(list[EvidenceCandidate])
+_EVIDENCE_CANDIDATE = TypeAdapter(EvidenceCandidate)
 
 
 def response_text(response: object) -> str:
@@ -22,14 +23,28 @@ def response_text(response: object) -> str:
     return content
 
 
-def parse_evidence_candidates(response: str) -> list[EvidenceCandidate]:
-    """Parse and validate a model's JSON array of evidence candidates."""
+# Now am returning one evidence per attachements so this one commented for now
+# def parse_evidence_candidates(response: str) -> list[EvidenceCandidate]:
+#     """Parse and validate a model's JSON array of evidence candidates."""
+#     try:
+#         payload = json.loads(response)
+#     except json.JSONDecodeError as error:
+#         raise ValueError("Analyzer response must be valid JSON.") from error
+
+#     if not isinstance(payload, list):
+#         raise ValueError("Analyzer response must be a JSON array.")
+
+#     return _EVIDENCE_CANDIDATES.validate_python(payload)
+
+
+def parse_evidence_candidate(response: str) -> EvidenceCandidate | None:
+    """Parse one model evidence object, or null when none is supported."""
     try:
         payload = json.loads(response)
     except json.JSONDecodeError as error:
         raise ValueError("Analyzer response must be valid JSON.") from error
 
-    if not isinstance(payload, list):
-        raise ValueError("Analyzer response must be a JSON array.")
+    if payload is None:
+        return None
 
-    return _EVIDENCE_CANDIDATES.validate_python(payload)
+    return _EVIDENCE_CANDIDATE.validate_python(payload)

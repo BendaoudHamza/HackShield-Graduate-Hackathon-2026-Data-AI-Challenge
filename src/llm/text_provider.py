@@ -4,7 +4,7 @@ import os
 
 from litellm import completion
 
-from src.llm.common import parse_evidence_candidates, response_text
+from src.llm.common import parse_evidence_candidate, response_text
 from src.prompts import get_text_modality_sys_prompt
 from src.schemas import EvidenceCandidate, SourceType
 
@@ -43,7 +43,7 @@ class TextAnalyzer:
         source_ref: str = "claim text",
         *,
         source_type: SourceType,
-    ) -> list[EvidenceCandidate]:
+    ) -> EvidenceCandidate | None:
         """Analyze text and return validated, source-grounded evidence."""
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Text to analyze must be a non-empty string.")
@@ -51,10 +51,10 @@ class TextAnalyzer:
         user_message = (
             f"Source type: {source_type}\n"
             f"Source reference: {source_ref}\n\n"
-            "Attachment text:\n"
+            "Source text:\n"
             f"{text}"
         )
-        return parse_evidence_candidates(self.complete(user_message))
+        return parse_evidence_candidate(self.complete(user_message))
 
     def complete(self, user_message: str) -> str:
         """Return the raw text completion using this instance's system prompt."""
