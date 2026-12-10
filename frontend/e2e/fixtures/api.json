@@ -1757,7 +1757,7 @@
      "evidence_id": "ev-pdf-estimate-amount",
      "source_type": "pdf",
      "source_ref": "repair-estimate.txt#Montant total TTC",
-     "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+     "claim": "Le devis de réparation indique un montant total de 1850 EUR TTC.",
      "confidence": 0.99,
      "attributes": {
       "document_type": "repair_estimate",
@@ -1777,7 +1777,7 @@
      "evidence_id": "ev-pdf-estimate-date",
      "source_type": "pdf",
      "source_ref": "repair-estimate.txt#Date du devis",
-     "claim": "Le devis de reparation est date du 2026-11-18.",
+     "claim": "Le devis de réparation est daté du 2026-11-18.",
      "confidence": 0.99,
      "attributes": {
       "document_type": "repair_estimate",
@@ -1795,7 +1795,7 @@
      "evidence_id": "ev-pdf-estimate-reference",
      "source_type": "pdf",
      "source_ref": "repair-estimate.txt#Reference",
-     "claim": "Le devis de reparation porte la reference DEV-001.",
+     "claim": "Le devis de réparation porte la référence DEV-001.",
      "confidence": 0.99,
      "attributes": {
       "document_type": "repair_estimate",
@@ -1813,7 +1813,7 @@
      "evidence_id": "ev-pdf-vehicle",
      "source_type": "pdf",
      "source_ref": "repair-estimate.txt#Vehicule",
-     "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+     "claim": "Le devis de réparation concerne le véhicule : modele fictif VC-01.",
      "confidence": 0.99,
      "attributes": {
       "document_type": "repair_estimate",
@@ -1831,7 +1831,7 @@
      "evidence_id": "ev-pdf-damaged-zones",
      "source_type": "pdf",
      "source_ref": "repair-estimate.txt#Zone",
-     "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+     "claim": "Le devis de réparation mentionne les zones : aile avant gauche, portiere avant gauche.",
      "confidence": 0.99,
      "attributes": {
       "document_type": "repair_estimate",
@@ -1852,7 +1852,7 @@
    "relations": [],
    "errors": [],
    "metrics": {
-    "latency_ms": 26.1,
+    "latency_ms": 7.47,
     "attempts": 1,
     "model": null,
     "prompt_tokens": null,
@@ -1909,7 +1909,7 @@
      },
      "injection_hits": [],
      "engine": "txt-regex",
-     "latency_ms": 10.4
+     "latency_ms": 0.38
     }
    ],
    "cost_known": true,
