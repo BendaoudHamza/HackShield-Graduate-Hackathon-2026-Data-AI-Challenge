@@ -8,6 +8,8 @@ La chaîne est pilotée par du code déterministe ; l'arbitre ne lit que l'Evide
 |---|---|---|
 | DATA_GIRLS | Nawal El-aaraj, Khaoula Baadi | `BRANCH_DATA_GIRLS` |
 
+Rapport de la phase 1 : [Rapport_DATA_GIRLS.pdf](report/Rapport_DATA_GIRLS.pdf)
+
 Le sujet et les consignes d'origine du hackathon sont dans [README_KIT.md](README_KIT.md).
 
 ## Sommaire
@@ -28,39 +30,7 @@ Le sujet et les consignes d'origine du hackathon sont dans [README_KIT.md](READM
 
 ## Architecture
 
-```text
- dossier JSON + pièces jointes
-        │
-        ▼
- ┌──────────────┐  dossier invalide : invalid_input ─────────────────┐
- │  validation  │                                                     │
- └──────┬───────┘                                                     │
-        ▼                                                             │
- ┌─────────────────────────────────────────────┐  low_quality         │
- │ agents : formulaire │ devis │ images        │  extraction_failed   │
- └──────┬──────────────────────────────────────┘                      │
-        ▼                                                             ▼
- ┌──────────────────────────────────────────────────────────────────────┐
- │ EvidenceStore (preuves ev-*, statut des agents, erreurs)             │
- └──────┬───────────────────────────────────────────────────────────────┘
-        ▼
- ┌─────────────┐   ┌──────────┐   ┌─────────────────────┐
- │  cohérence  │──►│  fraude  │──►│ clauses (BM25)      │
- └─────────────┘   └──────────┘   └──────────┬──────────┘
-                                             ▼
-                              contrôle du schéma JSON de l'EvidenceStore
-                                             ▼
-                                 ┌──────────────────────┐
-                                 │   arbitre aveugle    │  lit uniquement l'EvidenceStore
-                                 └──────────┬───────────┘
-                                            ▼
-                                 ┌──────────────────────┐
-                                 │ contrôle des         │  citation absente : citation_invalid,
-                                 │ citations            │  passage en human_review
-                                 └──────────┬───────────┘
-                                            ▼
-                         décision + projet de lettre (CLI, API, démo)
-```
+![Architecture de VeriClaim](docs/Architecture_de_VeriClaim.png)
 
 L'orchestrateur ([vericlaim/pipeline.py](vericlaim/pipeline.py)) est du code déterministe : l'ordre des étapes est fixe, un agent en panne inattendue est relancé une fois (2 tentatives au plus), puis l'EvidenceStore est vérifié avec [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json) avant d'être transmis à l'arbitre.
 
@@ -132,6 +102,10 @@ Les erreurs restent visibles dans `errors` (EvidenceStore et décision) et dans 
 .
 ├── README.md                    ce document
 ├── README_KIT.md                sujet et consignes d'origine du hackathon
+├── report/
+│   └── Rapport_DATA_GIRLS.pdf   rapport de la phase 1
+├── docs/
+│   └── Architecture_de_VeriClaim.png   schéma d'architecture
 ├── BRIEF.md, ARCHITECTURE.md…   documents du kit (sujet, évaluation, rendu)
 ├── SUBMISSION.md                checklist de rendu
 ├── requirements.txt             dépendances Python
