@@ -38,6 +38,24 @@ def load_case(path: str) -> dict:
 
 
 @st.cache_data
+def load_claim(row: dict) -> dict | None:
+    """The incoming claim entry for an index row, with its attachments resolved: {"claim", "files": [(name, path)]}.
+
+    Kit cases come from data/synthetic-dataset/claims.json, demo scenarios from the claims.json that
+    ui/precompute.py wrote for them. Attachment paths are relative to that file's folder."""
+    src = (ROOT / "data" / "synthetic-dataset" / "claims.json" if row.get("group") == "kit"
+           else ROOT / "results" / "demo" / "_inputs" / "claims" / str(row.get("scenario")) / "claims.json")
+    if not src.is_file():
+        return None
+    claim = next((c for c in json.loads(src.read_text(encoding="utf-8")) if c.get("claim_id") == row["claim_id"]),
+                 None)
+    if claim is None:
+        return None
+    files = [(Path(a).name, str((src.parent / a).resolve())) for a in claim.get("attachments", [])]
+    return {"claim": claim, "files": files}
+
+
+@st.cache_data
 def load_eval() -> dict[str, dict[str, object]]:
     """{split: {file stem: parsed JSON}} for every results/eval/<split>/*.json."""
     out: dict[str, dict[str, object]] = {}

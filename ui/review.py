@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
-from ui_data import DECISION_LABEL, ROUTE_LABEL, load_case, load_index
+from ui_data import DECISION_LABEL, ROUTE_LABEL, load_case, load_claim, load_index
 
 BANNER = {  # route -> (streamlit box, icon); the label always says the route in words
     "automatic": (st.success, ":material/check_circle:"),
@@ -36,8 +38,30 @@ d, store, trace = case["decision"], case["store"], case["trace"]
 evidence = {e["evidence_id"]: e for e in store["evidences"]}
 cited = set(d["citations"])
 
-# --- decision banner --------------------------------------------------------------------------------------------
+# --- incoming claim (what the pipeline received) ----------------------------------------------------------------
 st.title(f"Claim {d['claim_id']}")
+incoming = load_claim(row)
+if incoming:
+    with st.expander(f"Incoming claim - form and {len(incoming['files'])} attachment(s)"):
+        st.json({k: v for k, v in incoming["claim"].items() if k != "attachments"}, expanded=True)
+        for name, path in incoming["files"]:
+            p = Path(path)
+            st.markdown(f"**{name}**")
+            if not p.is_file():
+                st.caption("file not found")
+                continue
+            data = p.read_bytes()
+            if p.suffix.lower() == ".txt":
+                st.code(data.decode("utf-8", errors="replace"), language=None)
+            elif p.suffix.lower() in (".svg", ".png", ".jpg", ".jpeg"):
+                try:
+                    st.image(data.decode("utf-8") if p.suffix.lower() == ".svg" else data, width=320)
+                except Exception:  # corrupted image: show it as the pipeline saw it, unreadable
+                    st.caption(f"cannot be displayed ({len(data)} bytes)")
+            else:
+                st.caption(f"{p.suffix.lstrip('.').upper() or 'binary'} file, {len(data):,} bytes")
+
+# --- decision banner --------------------------------------------------------------------------------------------
 box, icon = BANNER[d["route"]]
 box(f"**{DECISION_LABEL[d['decision']]} - {ROUTE_LABEL[d['route']]}**", icon=icon)
 m = st.columns(5)
