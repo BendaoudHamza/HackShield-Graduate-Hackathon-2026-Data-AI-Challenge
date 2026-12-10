@@ -98,6 +98,59 @@ Lecture honnête de ces chiffres :
 
 Les résultats complets, page par page, sont dans `results/multimodal/ocr_benchmark*.json`.
 
+## Évaluation vision sur VehiDE (photos réelles)
+
+Commandes :
+
+```
+python -m backend.multimodal.vision.vehide split                           # splits figés (graine 20261209)
+python -m backend.multimodal.vision.evaluate_vehide --split test --votes 3 --workers 4
+```
+
+**Protocole.** VehiDE contient des photos réelles de véhicules endommagés, annotées par polygones et classées en 7 types de dommage. Le jeu de données n'est pas versionné (licence et volume) : il est téléchargé localement dans `data/vehide/`. Deux splits sont figés avec une graine fixe :
+
+- **dev** : 150 images tirées du *train* officiel. Il a servi uniquement au réglage, par exemple le seuil de netteté par tuiles (15).
+- **test** : 300 images tirées de la *validation* officielle. Il sert uniquement à la mesure finale, et rien n'a été réglé dessus.
+
+Les boîtes de référence sont les rectangles englobants des polygones VehiDE. L'appariement prédiction/référence ignore le type de dommage et retient le meilleur recouvrement (IoU). Le type de dommage est ensuite comparé sur les paires appariées avec un IoU ≥ 0,3. La correspondance entre les classes VehiDE et notre vocabulaire a été fixée avant le calcul des scores (`TOLERANT` dans `evaluate_vehide.py`).
+
+**Résultats** (split test, 300 photos, 678 dommages annotés, gpt-6.2-sol, 3 votes par image) :
+
+| Mesure | Résultat |
+|---|---|
+| Images où un dommage est détecté | **88,7 %** (266 sur 300) |
+| Localisation, IoU ≥ 0,5 | précision 44,9 %, rappel 37,8 %, **F1 0,41** (IoU moyen des paires 0,76) |
+| Localisation, IoU ≥ 0,3 | précision 59,0 %, rappel 49,6 %, **F1 0,54** |
+| AP@0,5 | 0,24 |
+| Type de dommage, strict (rayure, bosse, fissure) | **58,6 %** |
+| Type de dommage, tolérant (types proches acceptés) | **83,0 %** |
+| Latence moyenne / p95 par image | 98 s / 243 s (3 votes, 4 images en parallèle) |
+| Appels et jetons | 1 162 appels, 1,75 M jetons en entrée, 0,32 M en sortie |
+
+**Les 34 images sans détection** ne sont pas des dommages manqués par le modèle :
+
+- 28 images n'ont reçu aucune réponse du modèle (15 service indisponible, 13 délais dépassés) ; l'agent s'est alors abstenu avec `extraction_failed` ;
+- 6 images ont été refusées en amont pour qualité insuffisante (`low_quality`).
+
+Sur les 266 images qui ont reçu une réponse, un dommage a été détecté à chaque fois.
+
+Lecture honnête de ces chiffres :
+
+- **Pas de mesure des fausses alertes au niveau de l'image** : toutes les images VehiDE sont endommagées. Il faudrait un jeu de véhicules intacts pour mesurer la spécificité.
+- **La gravité n'est pas évaluée** : VehiDE n'a pas de vérité terrain de gravité. Les seuils de gravité restent donc fixés a priori.
+- **La localisation reste le point faible** : le modèle trouve le dommage, mais ses boîtes recouvrent mal celles de VehiDE, en particulier pour les nombreux petits dommages d'une même image (rappel des boîtes 38 % à IoU 0,5).
+- **Confusions de type les plus fréquentes** :
+  - bosse annoncée comme « déformation » (30 cas) ;
+  - vitre cassée annoncée comme « fissure » (28 cas) ;
+  - fissure annoncée comme « déformation » (15 cas).
+
+  Ce sont des types voisins, d'où l'écart entre le score strict et le score tolérant.
+- **Coût en dollars non calculé** : aucun prix n'est configuré (`MM_PRICE_*`), donc il n'est pas inventé.
+- **Latence** : elle reflète trois appels votés par image et la file d'attente du fournisseur. Ce n'est pas un temps d'inférence unitaire. Les 28 abstentions montrent qu'en production il faudrait un délai et une stratégie de reprise adaptés.
+- **Piste d'amélioration** : un détecteur YOLO entraîné sur le split dev de VehiDE (export prêt : `python -m backend.multimodal.vision.vehide yolo`) pour localiser, le modèle de langage ne faisant que nommer le dommage, comme pour l'option 1.
+
+Résultats complets, image par image : `results/multimodal/vehide_eval_test.json` (pilote de 10 images : `vehide_eval_dev_pilot.json`).
+
 ## Sécurité
 
 - **SVG** : `defusedxml` (pas de DTD ni d'entités). Suppression de `script`, `foreignObject`, `style`, des `href` externes, des `on*` et de `url(...)` externes. **Le texte (`text`, `title`, `desc`) est retiré** pour que l'analyse ne lise pas la réponse dans les métadonnées.
@@ -108,10 +161,10 @@ Les résultats complets, page par page, sont dans `results/multimodal/ocr_benchm
 ## Limites connues (à ce stade)
 
 - **Sans clé OpenAI**, la vision repose sur une heuristique de couleur qui ne vaut que pour les illustrations à aplats de couleur. Elle donne une boîte, un masque et une gravité, mais **pas le nom de la pièce** (`zone = unknown`). Elle est désactivée sur les photos réelles.
-- Les seuils de gravité (3 % et 15 % de la surface du véhicule) sont **provisoires**. Ils ont été fixés a priori et seront recalibrés sur un split de développement VehiDE.
-- La mesure de netteté (variance du Laplacien) peut être trompée par des contours artificiels, par exemple les effets de bande d'une image très compressée.
-- RapidOCR n'est pas encore installé (P1). Les PDF scannés aboutissent donc à `provider_unavailable` tant que ni l'OCR ni OpenAI ne sont configurés.
-- Aucune métrique de vision sur VehiDE n'a encore été mesurée.
+- Les seuils de gravité (3 % et 15 % de la surface du véhicule) sont **provisoires**. Ils ont été fixés a priori, et VehiDE ne permet pas de les recalibrer, faute de vérité terrain de gravité.
+- La mesure de netteté (variance du Laplacien, calculée par tuiles) peut être trompée par des contours artificiels, par exemple les effets de bande d'une image très compressée.
+- Sans RapidOCR installé ni OpenAI configuré, les PDF scannés aboutissent à `provider_unavailable`.
+- Sur photos réelles, la localisation des dommages reste approximative (F1 0,41 à IoU 0,5 sur VehiDE) : voir la section précédente.
 
 ## Frontend (Next.js 16, TypeScript, Tailwind 4)
 
