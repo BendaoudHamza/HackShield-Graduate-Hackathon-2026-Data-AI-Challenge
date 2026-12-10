@@ -68,6 +68,18 @@ illustrations SVG du kit et signale les photos en `low_quality`.
    os.environ["KAGGLE_API_TOKEN"] = getpass("Jeton Kaggle : ")
    ```
 
+   Telechargement de VehiDE dans `/content/vehide` et montage de Google Drive
+   (necessaire pour le dossier `project=/content/drive/...` de l'etape 3) :
+
+   ```bash
+   !kaggle datasets download -d hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection -p /content/vehide --unzip
+   ```
+
+   ```python
+   from google.colab import drive
+   drive.mount("/content/drive")
+   ```
+
 2. **Conversion** (les images sont dans `image/image/` et `validation/validation/`,
    trouvees automatiquement par le script) :
 
@@ -88,6 +100,11 @@ illustrations SVG du kit et signale les photos en `low_quality`.
    !yolo detect val model=/content/drive/MyDrive/vericlaim_runs/vehide_n/weights/best.pt data=/content/vehide_yolo/vehide.yaml
    ```
 
+5. **Recuperation des poids** : le fichier
+   `/content/drive/MyDrive/vericlaim_runs/vehide_n/weights/best.pt` de l'etape 4 est renomme
+   `damage_yolo.pt`, place dans `models/` en local et partage par le lien indique dans la
+   section Resultats.
+
 ## Protocole
 
 | Element | Choix |
@@ -97,7 +114,7 @@ illustrations SVG du kit et signale les photos en `low_quality`.
 | Split | Fichiers fournis `0Train_via_annos.json` / `0Val_via_annos.json` ; sans fichier de validation, separation 85 % / 15 % avec la graine 42 |
 | Volume | 11 607 images d'entrainement et 2 322 de validation, apres exclusion automatique de 16 images corrompues |
 | Modele de depart | `yolov8n.pt` pre-entraine sur COCO (fine-tuning complet) |
-| Hyperparametres | 20 epochs, `imgsz` 640, `batch` 32, optimiseur AdamW (choix automatique d'ultralytics), `seed` 42, mode deterministe |
+| Hyperparametres | 20 epochs, `imgsz` 640, `batch` 32, `patience` 8, optimiseur AdamW (choix automatique d'ultralytics), `seed` 42, mode deterministe |
 | Materiel | GPU Tesla T4 (Google Colab), duree totale 1 h 19 |
 | Selection | Meilleur poids sur le split de validation (`best.pt`) |
 | Metriques | mAP50, mAP50-95, precision, recall sur le split de validation ; temps d'inference par image |
