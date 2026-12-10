@@ -41,6 +41,8 @@ Run `pytest` and `ruff check .` before every push. Both must pass.
 $env:VERICLAIM_LIVE_LLM = "1"; pytest -m live -v; Remove-Item Env:VERICLAIM_LIVE_LLM
 ```
 
+The real bge models are tested the same way, after `pip install -e ".[dev,ml]"`: `$env:VERICLAIM_LIVE_ML = "1"`.
+
 ## 3. Team workflow
 
 - Work on the team branch `BRANCH_Bigote's`. Quote it in PowerShell because of the apostrophe: `git push origin "BRANCH_Bigote's"`.

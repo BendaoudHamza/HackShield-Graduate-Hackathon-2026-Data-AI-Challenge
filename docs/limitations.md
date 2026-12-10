@@ -6,6 +6,7 @@ Known limits of the prototype. This list is updated as modules are delivered.
 - **Auto domain only**, French-language contract and documents.
 - **Image model**: trained on VehiDE photos. Accuracy can drop on other camera angles, lighting or vehicle types. The SVG pictures of the sample claim are illustrations, not real photos.
 - **No OCR**: scanned PDFs are not read.
+- **Contract retrieval in BM25-only mode**: small margins on plain collisions, no understanding of negation, and almost no match between French claims and the English contract. Hybrid mode (`ml` extra) reduces these issues; a multilingual bge model is needed for French.
 - **LLM dependence**: quality and cost depend on the OpenRouter model chosen. The deterministic fallback is more conservative (more human reviews).
 - **Cost figures** are estimates from LiteLLM's pricing table.
 - **Single-machine deployment**: SQLite, in-process asyncio, no authentication. Not production-ready.

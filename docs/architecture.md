@@ -26,7 +26,7 @@
 | `schemas` | Pydantic models, conformance to `contracts/evidence-store.schema.json` *(implemented)* |
 | `agents` | 10 single-purpose agents (see `backend/vericlaim/agents/README.md`) |
 | `orchestrator` | deterministic asyncio pipeline, timeouts, retries, error states, guardrails |
-| `rag` | clause-level chunks, BM25 + bge embeddings (RRF), reranker |
+| `rag` | clause-level chunks, BM25 + bge embeddings (RRF), reranker *(implemented)* |
 | `llm` | LiteLLM client, structured output, cost tracking, deterministic fallback *(implemented)* |
 | `storage` | SQLite persistence |
 | `tracing` | per-claim steps, latency, tokens, cost *(implemented)* |

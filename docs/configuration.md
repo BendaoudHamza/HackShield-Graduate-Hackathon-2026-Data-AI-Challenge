@@ -43,6 +43,16 @@ Relative paths are resolved against the **repository root**, not the current dir
 | `DB_PATH` | `var/vericlaim.db` | no | SQLite database, created on demand (git-ignored). |
 | `YOLO_WEIGHTS_PATH` | `models/vehide-yolov8-seg.pt` | no | YOLOv8-seg VehiDE weights. If missing, the image agent runs in degraded mode. |
 
+### RAG (contract retrieval)
+
+| Variable | Default | Required | Role |
+|---|---|---|---|
+| `RAG_USE_DENSE` | `true` | no | Use bge embeddings + reranker **if** the `ml` extra is installed. `false` = BM25 only. |
+| `RAG_DENSE_MODEL` | `BAAI/bge-small-en-v1.5` | no | Sentence-transformers bi-encoder (multilingual option: `BAAI/bge-m3`). |
+| `RAG_RERANKER_MODEL` | `BAAI/bge-reranker-base` | no | Cross-encoder reranker (multilingual option: `BAAI/bge-reranker-v2-m3`). |
+
+The models download to the Hugging Face cache on first use. If they cannot be loaded, retrieval falls back to BM25 automatically (see `backend/vericlaim/rag/README.md`).
+
 ### API
 
 | Variable | Default | Required | Role |

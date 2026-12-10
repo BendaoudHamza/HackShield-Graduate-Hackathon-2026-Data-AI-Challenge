@@ -71,6 +71,18 @@ class Settings(BaseSettings):
         description="YOLOv8-seg VehiDE weights (optional: image agent degrades without them).",
     )
 
+    # --- RAG -----------------------------------------------------------------------------
+    rag_use_dense: bool = Field(
+        default=True,
+        description="Use bge embeddings + reranker when the 'ml' extra is installed.",
+    )
+    rag_dense_model: str = Field(
+        default="BAAI/bge-small-en-v1.5", description="Sentence-transformers bi-encoder."
+    )
+    rag_reranker_model: str = Field(
+        default="BAAI/bge-reranker-base", description="Sentence-transformers cross-encoder."
+    )
+
     # --- API -----------------------------------------------------------------------------
     cors_origins: str = Field(
         default="http://localhost:5173,http://127.0.0.1:5173",

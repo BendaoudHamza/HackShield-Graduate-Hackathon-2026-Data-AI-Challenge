@@ -1,6 +1,6 @@
 # backend/tests
 
-> Status: smoke, schema, tracing and LLM client tests implemented (51 offline tests + 1 opt-in live test).
+> Status: smoke, schema, tracing, LLM client and RAG tests implemented (76 offline tests + 2 opt-in live tests).
 
 ## Purpose
 
@@ -20,10 +20,13 @@ Automated pytest checks of the backend: configuration, API, and later each agent
 | `test_tracing.py` | step latency, `failed`/`timeout` capture with re-raise, fallback/error/skip fields, usage accumulation, message truncation, isolation of parallel steps (`asyncio.gather`) |
 | `test_llm_client.py` | scripted fake provider: parsing, call parameters, code fences, repair retry, output error, transient retries, timeouts, non-retryable 401, key redaction, disabled/keyless behavior, sync and async fallbacks, usage attached to the trace; **live** OpenRouter test (opt-in) |
 
-Live tests are marked `@pytest.mark.live` and skipped unless `VERICLAIM_LIVE_LLM=1`:
+| `test_rag.py` | clause chunking of the real contract, malformed contracts, tokenization and stemming, BM25 top hit for the 4 cases (C-01/C-01/C-01/C-02) and for finding queries (C-03/C-04/C-05), empty results for unrelated queries, hybrid retrieval across languages and reranking (fake models), evidences valid against the official schema, BM25 fallback when models cannot load; **live** test with the real bge models (opt-in) |
+
+Live tests are marked `@pytest.mark.live` and skipped unless their variable is set:
 
 ```powershell
-$env:VERICLAIM_LIVE_LLM = "1"; pytest -m live -v; Remove-Item Env:VERICLAIM_LIVE_LLM
+$env:VERICLAIM_LIVE_LLM = "1"; pytest -m live -v; Remove-Item Env:VERICLAIM_LIVE_LLM   # OpenRouter
+$env:VERICLAIM_LIVE_ML = "1"; pytest -m live -v; Remove-Item Env:VERICLAIM_LIVE_ML     # bge models (ml extra)
 ```
 
 Tests build `Settings(_env_file=None, ...)`, so they **do not depend on the developer's local `.env`**.

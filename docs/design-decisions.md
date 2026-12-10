@@ -25,3 +25,7 @@ Each entry records a decision, the reason behind it and the alternative we rejec
 | D19 | Fallback function supplied by the caller; `structured_or_fallback` never raises on LLM errors | each agent owns its deterministic rule; the pipeline degrades instead of crashing | a global generic fallback |
 | D20 | Trace step context in a `ContextVar`; the LLM client reports usage to it automatically | no tracer plumbing in agents; parallel tasks stay isolated | passing a tracer to every function |
 | D21 | Dependency injection (`completion_fn`, `cost_fn`, `sleep_fn`, `clock`) | fast, offline, deterministic tests without patching | `unittest.mock.patch` on litellm |
+| D22 | BM25 indexes the clause title twice (field boosting) | C-02 mentions "collision" only to exclude it; without boosting it outranked C-01 (0.54 vs 0.47) | plain title + body |
+| D23 | Incident query = incident type + policy coverage codes + description | coverage codes use the contract's vocabulary; widens the margin of the right clause | description only |
+| D24 | In RRF, a ranker votes only for documents it retrieved (no BM25 vote without term overlap) | zero BM25 scores have an arbitrary order that biased the fusion (bug caught by a test) | textbook RRF over all documents |
+| D25 | Dense + reranker optional, with automatic BM25 fallback; small English bge models by default | light install still works; the contract is English; CPU inference | mandatory heavy multilingual models |
