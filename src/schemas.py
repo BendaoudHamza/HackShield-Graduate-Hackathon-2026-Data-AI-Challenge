@@ -5,6 +5,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+SourceType = Literal["form", "image", "pdf", "audio", "contract"]
+
 
 # ----- Claim File Schema -----
 class ClaimAttachment(BaseModel):
@@ -57,7 +59,7 @@ class Evidence(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     evidence_id: str = Field(pattern=r"^ev-[a-z0-9-]+$")
-    source_type: Literal["form", "image", "pdf", "audio", "contract"]
+    source_type: SourceType
     source_ref: str | None = None
     claim: str
     confidence: float = Field(ge=0, le=1)
@@ -67,7 +69,7 @@ class Evidence(BaseModel):
 class FraudAssessment(BaseModel):
     """Explainable fraud-risk score and associated signals."""
 
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="forbid")
 
     score: float = Field(ge=0, le=1)
     signals: list[str]
@@ -76,10 +78,19 @@ class FraudAssessment(BaseModel):
 class ConsistencyCheck(BaseModel):
     """Consistency status and any issues detected in the claim."""
 
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="forbid")
 
     status: Literal["consistent", "ambiguous", "inconsistent"]
     issues: list[str]
+
+
+class AggregatorAssessment(BaseModel):
+    """Only the model-generated fraud and consistency assessments."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    fraud: FraudAssessment
+    consistency: ConsistencyCheck
 
 
 class EvidenceStore(BaseModel):
@@ -92,3 +103,17 @@ class EvidenceStore(BaseModel):
     evidences: list[Evidence]
     fraud: FraudAssessment
     consistency: ConsistencyCheck
+
+
+# ----- Analyzer Evidence Candidate -----
+class EvidenceCandidate(BaseModel):
+    """Evidence returned by a modality analyzer before source validation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    evidence_id: str = Field(pattern=r"^ev-[a-z0-9]+(?:-[a-z0-9]+)+$")
+    source_type: SourceType
+    source_ref: str = Field(min_length=1)
+    claim: str = Field(min_length=1)
+    confidence: float = Field(ge=0, le=1)
+    attributes: dict[str, Any] = Field(default_factory=dict)

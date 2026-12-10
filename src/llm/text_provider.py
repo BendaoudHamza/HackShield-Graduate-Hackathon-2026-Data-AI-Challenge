@@ -6,13 +6,10 @@ from litellm import completion
 
 from src.llm.common import parse_evidence_candidates, response_text
 from src.prompts import get_text_modality_sys_prompt
-from src.schemas import EvidenceCandidate
+from src.schemas import EvidenceCandidate, SourceType
 
-DEFAULT_MODEL = "groq/llama-3.1-8b-instant"
-ALLOWED_MODELS = (
-    "groq/llama-3.1-8b-instant",
-    "groq/llama-3.3-70b-versatile",
-)
+DEFAULT_MODEL = "groq/openai/gpt-oss-20b"
+ALLOWED_MODELS = ("groq/openai/gpt-oss-20b",)
 
 
 class TextAnalyzer:
@@ -41,27 +38,35 @@ class TextAnalyzer:
         self.sys_prompt = sys_prompt or get_text_modality_sys_prompt()
 
     def analyze(
-        self, text: str, source_ref: str = "claim text"
+        self,
+        text: str,
+        source_ref: str = "claim text",
+        *,
+        source_type: SourceType,
     ) -> list[EvidenceCandidate]:
         """Analyze text and return validated, source-grounded evidence."""
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Text to analyze must be a non-empty string.")
+
+        user_message = (
+            f"Source type: {source_type}\n"
+            f"Source reference: {source_ref}\n\n"
+            "Attachment text:\n"
+            f"{text}"
+        )
+        return parse_evidence_candidates(self.complete(user_message))
+
+    def complete(self, user_message: str) -> str:
+        """Return the raw text completion using this instance's system prompt."""
+        if not user_message.strip():
+            raise ValueError("The user message must be a non-empty string.")
 
         response = completion(
             model=self.model,
             api_key=self.api_key,
             messages=[
                 {"role": "system", "content": self.sys_prompt},
-                {
-                    "role": "user",
-                    "content": (
-                        f"Source: {source_ref}\n"
-                        "Extract relevant facts and possible contradictions "
-                        "from this claim material. Do not decide coverage or "
-                        "whether fraud occurred.\n\n"
-                        f"{text}"
-                    ),
-                },
+                {"role": "user", "content": user_message},
             ],
         )
-        return parse_evidence_candidates(response_text(response))
+        return response_text(response)

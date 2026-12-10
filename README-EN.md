@@ -15,16 +15,6 @@ This repository is the starter kit for teams. It contains the challenge brief, r
 7. Follow [COLLABORATION.md](COLLABORATION.md) for branch workflow and access details.
 8. Use [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md) for required results and metrics.
 
-## Reading the demo claim inputs
-
-The initial reader loads `data/sample-claim/claim.json` and every file listed in its `attachments` field. From the repository root, run:
-
-```bash
-python3 scripts/read_claim_inputs.py
-```
-
-The reader checks that the manifest is valid and that the referenced attachments exist and can be read. It does not analyze images or extract document contents yet. `expected-evidence-store.json` is reference output for later comparison, not an input to the claim-processing pipeline.
-
 ## Team task
 
 Build a prototype that transforms an automobile claim file into a usable and verifiable decision.

@@ -1,7 +1,6 @@
 """Load the sample claim manifest and all files referenced by it."""
 
 import json
-import sys
 from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +40,9 @@ def load_claim_inputs(
 
         attachment_type = attachment.get("type")
         relative_path = attachment.get("path")
-        if not isinstance(attachment_type, str) or not isinstance(relative_path, str):
+        if not isinstance(attachment_type, str) or not isinstance(
+            relative_path, str
+        ):
             raise ValueError(
                 f"Attachment {index} must have string type and path fields."
             )
@@ -58,25 +59,3 @@ def load_claim_inputs(
         loaded_attachments.append((attachment, attachment_path, content))
 
     return claim, loaded_attachments
-
-
-def main() -> int:
-    try:
-        claim, attachments = load_claim_inputs(DEFAULT_MANIFEST)
-    except (OSError, json.JSONDecodeError, ValueError) as error:
-        print(f"Input loading failed: {error}", file=sys.stderr)
-        return 1
-
-    print(
-        f"Claim manifest read successfully: {DEFAULT_MANIFEST.relative_to(REPOSITORY_ROOT)}"
-    )
-    print(f"Claim ID: {claim['claim_id']}")
-    print("Attachments read successfully:")
-    for attachment, path, content in attachments:
-        print(f"  - {attachment['type']}: {path.name} ({len(content)} bytes)")
-    print(f"All inputs read successfully ({len(attachments)} attachments).")
-    return 0
-
-
-if __name__ == "__main__":
-    main()
