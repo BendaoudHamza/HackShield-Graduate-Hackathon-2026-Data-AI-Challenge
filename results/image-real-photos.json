@@ -1,0 +1,163 @@
+{
+  "threshold": 0.25,
+  "weights_available": true,
+  "photos": [
+    {
+      "photo": "clean-blue-coupe.jpg",
+      "expected": "no-damage",
+      "outcome": "correct",
+      "detections": [],
+      "error_states": [],
+      "messages": []
+    },
+    {
+      "photo": "clean-white-hatchback.jpg",
+      "expected": "no-damage",
+      "outcome": "correct",
+      "detections": [],
+      "error_states": [],
+      "messages": []
+    },
+    {
+      "photo": "damaged-fender-paint-chip.jpg",
+      "expected": "damage",
+      "outcome": "rejected",
+      "detections": [],
+      "error_states": [
+        "low_quality"
+      ],
+      "messages": [
+        "damaged-fender-paint-chip.jpg: image is too blurry (laplacian variance 43)"
+      ]
+    },
+    {
+      "photo": "damaged-front-fender.jpg",
+      "expected": "damage",
+      "outcome": "rejected",
+      "detections": [],
+      "error_states": [
+        "low_quality"
+      ],
+      "messages": [
+        "damaged-front-fender.jpg: image is too blurry (laplacian variance 34)"
+      ]
+    },
+    {
+      "photo": "damaged-front-scrape-bw.jpg",
+      "expected": "damage",
+      "outcome": "correct",
+      "detections": [
+        {
+          "evidence_id": "ev-image-damaged-front-scrape-bw-scratch-1",
+          "damage_class": "scratch",
+          "confidence": 0.74
+        },
+        {
+          "evidence_id": "ev-image-damaged-front-scrape-bw-scratch-2",
+          "damage_class": "scratch",
+          "confidence": 0.42
+        }
+      ],
+      "error_states": [],
+      "messages": []
+    },
+    {
+      "photo": "damaged-old-green-suv.jpg",
+      "expected": "damage",
+      "outcome": "correct",
+      "detections": [
+        {
+          "evidence_id": "ev-image-damaged-old-green-suv-scratch-1",
+          "damage_class": "scratch",
+          "confidence": 0.31
+        }
+      ],
+      "error_states": [],
+      "messages": []
+    },
+    {
+      "photo": "damaged-rear-bumper-night.jpg",
+      "expected": "damage",
+      "outcome": "rejected",
+      "detections": [],
+      "error_states": [
+        "low_quality"
+      ],
+      "messages": [
+        "damaged-rear-bumper-night.jpg: brightness 15 is outside the usable range"
+      ]
+    },
+    {
+      "photo": "damaged-side-door-dent.jpg",
+      "expected": "damage",
+      "outcome": "correct",
+      "detections": [
+        {
+          "evidence_id": "ev-image-damaged-side-door-dent-dent-1",
+          "damage_class": "dent",
+          "confidence": 0.6
+        },
+        {
+          "evidence_id": "ev-image-damaged-side-door-dent-broken-glass-2",
+          "damage_class": "broken-glass",
+          "confidence": 0.31
+        },
+        {
+          "evidence_id": "ev-image-damaged-side-door-dent-dent-3",
+          "damage_class": "dent",
+          "confidence": 0.3
+        }
+      ],
+      "error_states": [],
+      "messages": []
+    },
+    {
+      "photo": "damaged-windshield-closeup.jpg",
+      "expected": "damage",
+      "outcome": "correct",
+      "detections": [
+        {
+          "evidence_id": "ev-image-damaged-windshield-closeup-broken-glass-1",
+          "damage_class": "broken-glass",
+          "confidence": 0.86
+        }
+      ],
+      "error_states": [],
+      "messages": []
+    },
+    {
+      "photo": "damaged-windshield-inside.jpg",
+      "expected": "damage",
+      "outcome": "correct",
+      "detections": [
+        {
+          "evidence_id": "ev-image-damaged-windshield-inside-broken-glass-1",
+          "damage_class": "broken-glass",
+          "confidence": 0.85
+        }
+      ],
+      "error_states": [],
+      "messages": []
+    },
+    {
+      "photo": "damaged-windshield-outside.jpg",
+      "expected": "damage",
+      "outcome": "correct",
+      "detections": [
+        {
+          "evidence_id": "ev-image-damaged-windshield-outside-broken-glass-1",
+          "damage_class": "broken-glass",
+          "confidence": 0.88
+        }
+      ],
+      "error_states": [],
+      "messages": []
+    }
+  ],
+  "counts": {
+    "correct": 8,
+    "missed": 0,
+    "false_alarm": 0,
+    "rejected": 3
+  }
+}

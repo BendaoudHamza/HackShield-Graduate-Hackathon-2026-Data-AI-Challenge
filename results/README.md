@@ -15,6 +15,8 @@ Versioned outputs used in the submission and the defense: decisions of the refer
 | `eval-<split>-<mode>[-<fault>].{json,md}` | evaluation reports (latest run) |
 | [`blind/`](blind/README.md) | **official blind run** of the hidden split, frozen |
 | `yolo-vehide-summary.json` | training summary of the damage model (notebook `notebooks/train_vehide_yolov8_seg.ipynb`) |
+| `image-real-photos.{json,md}` | image agent on 11 real photos (`data/real-photos/`) |
+| `image-detection-example.jpg` | the masks found on one real photo (figure for the presentation) |
 
 Splits: `reference` (the kit's 4 cases), `dev` (22 generated cases), `hidden` (40 generated cases, seed never used in development). Mode: `rules` (no LLM) or `llm`. Faults: `document_down`, `llm_down`, `image_down`.
 
@@ -50,6 +52,10 @@ Trained by the image workstream on a Kaggle T4 GPU: `yolov8s-seg` checkpoint, 64
 | **all classes** | mAP50 **0.42** | mAP50-95 **0.23** |
 
 Boxes: mAP50 0.45, mAP50-95 0.28. Inference: 4.8 ms per image on a T4. The checkpoint was selected on the same validation split (no separate test split) and validation mAP was still rising at epoch 20. These numbers measure the detector alone: the claim-level evaluation above has no real photos (the kit only has SVG drawings), so image evidences do not contribute to it.
+
+On 11 real photos ([image-real-photos.md](image-real-photos.md)): 8 correct (both undamaged cars give a `no-damage` evidence; the 3 broken windshields are found as broken glass at 0.85–0.88; a pushed-in door as a dent at 0.60; scrapes as scratches), 0 missed, 0 false alarm, and 3 photos refused by the quality check (one night shot too dark, two close-ups with a shallow depth of field) instead of producing a wrong "no damage". Thresholds were fixed before these photos were seen.
+
+![Detection example](image-detection-example.jpg)
 
 ## How it works
 

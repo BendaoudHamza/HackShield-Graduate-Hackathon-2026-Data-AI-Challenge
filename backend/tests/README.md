@@ -1,6 +1,6 @@
 # backend/tests
 
-> Status: smoke, schema, tracing, LLM client, RAG, input-agent, analysis-agent, decision, image, orchestrator, storage, claim API, reference API and evaluation tests implemented (265 offline tests + 2 opt-in live tests).
+> Status: smoke, schema, tracing, LLM client, RAG, input-agent, analysis-agent, decision, image, orchestrator, storage, claim API, reference API and evaluation tests implemented (268 offline tests + 2 opt-in live tests).
 
 ## Purpose
 
@@ -26,6 +26,7 @@ Automated pytest checks of the backend: configuration, API, and later each agent
 | `test_orchestrator.py` | full pipeline on the 4 cases + sample (expected results, no error, schema-valid store); one trace step per stage; structured signals of case 003; **failure isolation**: crashing agent, timeout, broken image agent (no automatic payment), injected image evidences merged, duplicate ids; invalid claim, missing attachment, unknown policy, pipeline crash; `citation_invalid` end to end with a scripted LLM (3 attempts in the trace); `results/example-decision.json` format |
 | `test_image_agent.py` | image agent (image workstream): SVG drawings are `low_quality`, missing weights give `extraction_failed` without inventing damage, one evidence per detection with the agreed ids and attributes, `-no-damage` evidence, threshold, quality checks, detector crash, unique ids; VehiDE codes translated to English (code kept in `source_class`); model loaded once per weights file; corrupt weights give `extraction_failed` |
 | `test_evaluation.py` | generator determinism, mix and unique ids, label consistency per perturbation, committed splits reproducible, attachments exist, dev/hidden disjoint; percentile, precision/recall/F1, outcome flags, crashed cases kept; reference split exact; **every fault gives 0 unsafe payments**; commit read from `.git` files |
+| `test_evaluation_photos.py` | real-photo evaluation: outcome rules (correct, missed, false alarm, rejected), committed photos match `labels.json`, report and counts with a fake detector (no weights needed) |
 | `test_storage.py` | database and schema version created, lossless round trip, index columns, latest vs history of re-runs, unknown claims, duplicate trace refused, unusable path → `StorageError` |
 | `test_api_claims.py` | `/cases`, running each case, every read endpoint after runs, 404s, upload of a claim with its files, upload without the estimate (review), synthetic-format upload, invalid JSON, rejected claim (422 + stored), too many files (413), file-name sanitizing, **storage failure does not change the decision** (`stored: false`, reads 503), no local path in responses |
 | `test_api_reference.py` | `/policies` content; `/evaluation/reports` index (blind reports prefixed `blind-`, frozen 92.5 % exact match) and detail; unknown or path-like report names give 404; no local path in responses |

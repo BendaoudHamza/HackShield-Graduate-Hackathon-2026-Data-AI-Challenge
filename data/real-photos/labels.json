@@ -1,0 +1,13 @@
+{
+  "clean-blue-coupe.jpg": {"expected": "no-damage", "note": "side view, undamaged coupe"},
+  "clean-white-hatchback.jpg": {"expected": "no-damage", "note": "front three-quarter view, undamaged hatchback"},
+  "damaged-fender-paint-chip.jpg": {"expected": "damage", "note": "close-up of a black rear fender with a chipped paint patch; shallow depth of field"},
+  "damaged-front-fender.jpg": {"expected": "damage", "note": "front fender torn open next to the headlight; shallow depth of field"},
+  "damaged-front-scrape-bw.jpg": {"expected": "damage", "note": "black-and-white, deep scrapes on the front bumper and fender"},
+  "damaged-old-green-suv.jpg": {"expected": "damage", "note": "old SUV, scratched paint and broken front bumper"},
+  "damaged-rear-bumper-night.jpg": {"expected": "damage", "note": "rear bumper with peeled paint, photographed at night"},
+  "damaged-side-door-dent.jpg": {"expected": "damage", "note": "silver estate, front door pushed in, side window replaced by plastic film"},
+  "damaged-windshield-closeup.jpg": {"expected": "damage", "note": "close-up of a windshield with a star-shaped impact"},
+  "damaged-windshield-inside.jpg": {"expected": "damage", "note": "shattered windshield seen from the driver seat; window stickers blurred"},
+  "damaged-windshield-outside.jpg": {"expected": "damage", "note": "windshield shattered on the driver side, seen from outside"}
+}

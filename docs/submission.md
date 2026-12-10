@@ -2,7 +2,7 @@
 
 Where the jury finds each item asked for in [SUBMISSION.md](../SUBMISSION.md) and [EVALUATOR_GUIDE.md](../EVALUATOR_GUIDE.md), and how to check it. Team bigote's (Alae Azzaoui, Labib Layachi), advanced level.
 
-Items marked **TO COMPLETE** wait for the image workstream (YOLO weights file and real photos). Training metrics are in [results/README.md](../results/README.md#damage-model-yolov8s-seg-on-vehide).
+Image workstream: training metrics in [results/README.md](../results/README.md#damage-model-yolov8s-seg-on-vehide), real-photo check in [results/image-real-photos.md](../results/image-real-photos.md). The weights file is shared out of band ([models/README.md](../models/README.md)).
 
 ## Deliverables (SUBMISSION.md)
 
@@ -54,6 +54,7 @@ Perturbed tests (remove a file, change a date, unreadable file): covered by the 
 - [ ] `cd frontend; npm test; npm run build` → pass
 - [ ] `python -m vericlaim.evaluation all` reproduces `results/` (rules mode is deterministic)
 - [x] YOLO training metrics in `results/` (`yolo-vehide-summary.json`, notebook in `notebooks/`)
-- [ ] **TO COMPLETE**: YOLO weights copied to `models/` on the demo machine (download link in [models/README.md](../models/README.md) if published), real photos checked with `python -m vericlaim.agents.check_image`
+- [x] Real photos checked: `python -m vericlaim.evaluation.photos` (11 photos: 8 correct, 0 missed, 0 false alarm, 3 rejected as low quality)
+- [ ] YOLO weights copied to `models/` on the demo machine
 - [ ] no `.env`, key or personal data tracked
 - [ ] presentation rehearsed under 8 minutes

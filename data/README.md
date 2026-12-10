@@ -13,6 +13,7 @@ Input data of the project. Everything here is **synthetic** or public. Never add
 | `sample-claim/` | one demo claim: `claim.json`, damage pictures (SVG), repair estimate, expected EvidenceStore |
 | `synthetic-dataset/` | `claims.json`, `policies.json`, `contracts/auto-policy-synthetic.md` (clauses C-01…), `expected-results.json` (4 reference cases) |
 | `vehide/` | instructions to download VehiDE locally (images are git-ignored) |
+| `real-photos/` | 6 real car photos from Pexels (licence plates blurred) with expected labels, to check the image agent |
 
 ## How it works
 
