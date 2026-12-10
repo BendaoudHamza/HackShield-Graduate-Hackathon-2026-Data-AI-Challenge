@@ -1,0 +1,59 @@
+{
+  "claim_id": "DEV-025",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_score": 0.6,
+  "fraud_risk": "high",
+  "fraud_signals": [
+    "quote_predates_incident: The repair quote is dated 2026-08-18, 33 day(s) before the declared incident (2026-09-20)."
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-quote-date",
+    "ev-form-incident-date",
+    "ev-policy-period",
+    "ev-form-incident-type",
+    "ev-policy-coverage",
+    "ev-contract-c-01",
+    "ev-contract-c-04",
+    "C-04",
+    "C-01"
+  ],
+  "confidence": 0.891,
+  "needs_human_review": true,
+  "explanation": "Material contradictions found (fraud score 0.60). The file is sent to fraud review; this is a review signal, not a finding of fraud.",
+  "explanation_fr": "Contradictions importantes detectees (score 0.60). Le dossier est transmis en revue fraude ; il s'agit d'un signal de controle, pas d'une conclusion de fraude.",
+  "reasons": [
+    {
+      "rule_id": "R3_signal",
+      "statement": "The repair quote is dated 2026-08-18, 33 day(s) before the declared incident (2026-09-20). (signal 'quote_predates_incident', contribution 0.60).",
+      "evidence_ids": [
+        "ev-quote-date",
+        "ev-form-incident-date"
+      ],
+      "clause_ids": [
+        "C-04"
+      ]
+    },
+    {
+      "rule_id": "R3_consistency",
+      "statement": "The consistency of the reported damage with the declared event is not established (coverage condition).",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-contract-c-01"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    }
+  ],
+  "error_states": [
+    "needs_human_review"
+  ],
+  "status_messages": [],
+  "pipeline_version": "0.1.0",
+  "run_id": null
+}

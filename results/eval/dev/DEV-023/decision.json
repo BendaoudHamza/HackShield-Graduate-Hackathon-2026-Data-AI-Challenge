@@ -1,0 +1,66 @@
+{
+  "claim_id": "DEV-023",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_score": 0.4,
+  "fraud_risk": "medium",
+  "fraud_signals": [
+    "quote_long_after_incident: The repair quote is dated 2026-11-17, 376 days after the declared incident (2025-11-06); the declared date is not supported by the document."
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-quote-date",
+    "ev-form-incident-date",
+    "ev-policy-period",
+    "ev-contract-c-01",
+    "ev-contract-c-04",
+    "C-04",
+    "C-01"
+  ],
+  "confidence": 0.842,
+  "needs_human_review": true,
+  "explanation": "The declared incident date is contradicted by the documents and would place the claim outside the policy period. The file is sent to fraud review; this is a review signal, not a finding of fraud.",
+  "explanation_fr": "La date declaree du sinistre est contredite par les pieces et placerait le sinistre hors de la periode de garantie. Le dossier est transmis en revue fraude ; il s'agit d'un signal de controle, pas d'une conclusion de fraude.",
+  "reasons": [
+    {
+      "rule_id": "R1a_date_conflict",
+      "statement": "The repair quote is dated 2026-11-17, 376 days after the declared incident (2025-11-06); the declared date is not supported by the document.",
+      "evidence_ids": [
+        "ev-quote-date",
+        "ev-form-incident-date"
+      ],
+      "clause_ids": [
+        "C-04"
+      ]
+    },
+    {
+      "rule_id": "R1a_period",
+      "statement": "The declared incident date 2025-11-06 is outside the policy period 2026-01-01..2026-12-31, but that date is contradicted by the documents, so the policy-period condition cannot be decided on it.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-contract-c-01"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "rule_id": "R1a_signal",
+      "statement": "The repair quote is dated 2026-11-17, 376 days after the declared incident (2025-11-06); the declared date is not supported by the document. (signal 'quote_long_after_incident', contribution 0.40).",
+      "evidence_ids": [
+        "ev-quote-date",
+        "ev-form-incident-date"
+      ],
+      "clause_ids": [
+        "C-04"
+      ]
+    }
+  ],
+  "error_states": [
+    "needs_human_review"
+  ],
+  "status_messages": [],
+  "pipeline_version": "0.1.0",
+  "run_id": null
+}

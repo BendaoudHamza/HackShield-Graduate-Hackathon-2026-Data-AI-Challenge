@@ -1,0 +1,494 @@
+{
+  "claim_id": "DEV-042",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/date",
+      "claim": "The declared incident date is 2026-05-01.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-05-01"
+      },
+      "produced_by": "form_agent@0.1",
+      "method": "form_field"
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/type",
+      "claim": "The declared incident type is 'collision'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision"
+      },
+      "produced_by": "form_agent@0.1",
+      "method": "form_field"
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/description",
+      "claim": "The claimant describes the incident as: \"Lateral impact while parking.\".",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Lateral impact while parking.",
+        "zones": [
+          "side"
+        ],
+        "severity": "moderate",
+        "has_description": true
+      },
+      "produced_by": "form_agent@0.1",
+      "method": "form_field"
+    },
+    {
+      "evidence_id": "ev-form-attachments",
+      "source_type": "form",
+      "source_ref": "claim.json#/attachments",
+      "claim": "The claim lists 2 attachment(s).",
+      "confidence": 1.0,
+      "attributes": {
+        "attachments": [
+          {
+            "attachment_id": "att-1",
+            "path": "files/DEV-042/images/damage-left-side.svg",
+            "detected_type": "raster",
+            "exists": true,
+            "readable": false,
+            "sha256": "5831eddbd00167e84244be4aac07696b47542456ef63b9c499780c421a3a9437"
+          },
+          {
+            "attachment_id": "att-2",
+            "path": "files/DEV-042/documents/quote.txt",
+            "detected_type": "text",
+            "exists": true,
+            "readable": true,
+            "sha256": "2023e7b7fb4f4f786c3cc9947fc4ad2f74450bd2e95543e8e22da561c5451528"
+          }
+        ]
+      },
+      "produced_by": "form_agent@0.1",
+      "method": "form_field"
+    },
+    {
+      "evidence_id": "ev-form-estimated-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/estimated_amount_eur",
+      "claim": "The claimant estimates the loss at 1080 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 1080.0
+      },
+      "produced_by": "form_agent@0.1",
+      "method": "form_field"
+    },
+    {
+      "evidence_id": "ev-form-declared-at",
+      "source_type": "form",
+      "source_ref": "claim.json#/declared_at",
+      "claim": "The claim was declared on 2026-05-02.",
+      "confidence": 1.0,
+      "attributes": {
+        "declared_at": "2026-05-02T09:00:00+00:00"
+      },
+      "produced_by": "form_agent@0.1",
+      "method": "form_field"
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "form",
+      "source_ref": "policies.json#POL-SYN-AUTO-001/effective_from..effective_to",
+      "claim": "Policy POL-SYN-AUTO-001 is effective from 2026-01-01 to 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      },
+      "produced_by": "form_agent@0.1",
+      "method": "policy_record"
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "form",
+      "source_ref": "policies.json#POL-SYN-AUTO-001/coverage",
+      "claim": "Policy POL-SYN-AUTO-001 (auto-premium) covers: collision_damage, theft, glass.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "product": "auto-premium"
+      },
+      "produced_by": "form_agent@0.1",
+      "method": "policy_record"
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "form",
+      "source_ref": "policies.json#POL-SYN-AUTO-001/deductible_eur",
+      "claim": "The policy deductible is 300 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "deductible_eur": 300.0
+      },
+      "produced_by": "form_agent@0.1",
+      "method": "policy_record"
+    },
+    {
+      "evidence_id": "ev-image-damage-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#file",
+      "claim": "The image damage-left-side.svg is unreadable and could not be analysed.",
+      "confidence": 1.0,
+      "attributes": {
+        "attachment_id": "att-1",
+        "source": "none",
+        "vision": false,
+        "readable": false,
+        "reason": "unreadable",
+        "damage_visible": null
+      },
+      "produced_by": "image_agent@0.1",
+      "method": "rule"
+    },
+    {
+      "evidence_id": "ev-quote-document",
+      "source_type": "pdf",
+      "source_ref": "quote.txt#header",
+      "claim": "quote.txt is a repair quote (reference DEV-DEV-042).",
+      "confidence": 0.99,
+      "attributes": {
+        "attachment_id": "att-2",
+        "readable": true,
+        "document_kind": "repair_quote",
+        "reference": "DEV-DEV-042",
+        "vehicle": "modele fictif VC-01",
+        "extraction_method": "text_parse"
+      },
+      "produced_by": "document_agent@0.1",
+      "method": "text_parse"
+    },
+    {
+      "evidence_id": "ev-quote-amount",
+      "source_type": "pdf",
+      "source_ref": "quote.txt#amount",
+      "claim": "The repair quote states a total of 1080 EUR.",
+      "confidence": 0.99,
+      "attributes": {
+        "attachment_id": "att-2",
+        "amount_eur": 1080.0,
+        "document_kind": "repair_quote"
+      },
+      "produced_by": "document_agent@0.1",
+      "method": "text_parse"
+    },
+    {
+      "evidence_id": "ev-quote-date",
+      "source_type": "pdf",
+      "source_ref": "quote.txt#date",
+      "claim": "The repair quote is dated 2026-05-02.",
+      "confidence": 0.99,
+      "attributes": {
+        "attachment_id": "att-2",
+        "document_date": "2026-05-02",
+        "document_kind": "repair_quote"
+      },
+      "produced_by": "document_agent@0.1",
+      "method": "text_parse"
+    },
+    {
+      "evidence_id": "ev-quote-zone",
+      "source_type": "pdf",
+      "source_ref": "quote.txt#zone",
+      "claim": "The repair quote concerns: aile avant gauche et portiere avant gauche.",
+      "confidence": 0.941,
+      "attributes": {
+        "attachment_id": "att-2",
+        "zones": [
+          "front",
+          "left",
+          "side"
+        ],
+        "zone_text": "aile avant gauche et portiere avant gauche",
+        "document_kind": "repair_quote"
+      },
+      "produced_by": "document_agent@0.1",
+      "method": "text_parse"
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 0.95,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "text_sha256": "38c11f9325ee2fe44803ab7f60c59efafa3c84637c8d6575d6d1160b83067732",
+        "contract": "auto-policy-synthetic.md",
+        "needs": [
+          "coverage"
+        ],
+        "queries": {
+          "coverage": "collision damage covered incident between policy effective dates damage consistent declared event"
+        },
+        "bm25_scores": {
+          "coverage": 6.413
+        }
+      },
+      "produced_by": "contract_reasoner@0.1",
+      "method": "retrieval"
+    },
+    {
+      "evidence_id": "ev-contract-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Clause C-02 (Mechanical failure): Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+      "confidence": 0.95,
+      "attributes": {
+        "clause_id": "C-02",
+        "title": "Mechanical failure",
+        "text": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "text_sha256": "04c9b91fc903ff835e3cc82f3129673d20b19a6b115d3e2a9728423f8c1d0dec",
+        "contract": "auto-policy-synthetic.md",
+        "needs": [
+          "exclusion"
+        ],
+        "queries": {
+          "exclusion": "collision excluded from coverage"
+        },
+        "bm25_scores": {
+          "exclusion": 3.051
+        },
+        "exclusion_applies": false,
+        "excluded_subject": null,
+        "incident_type": "collision"
+      },
+      "produced_by": "contract_reasoner@0.1",
+      "method": "retrieval"
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03 (Evidence requirement): The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 0.95,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement",
+        "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "text_sha256": "a8b15808bf3050d43d9df4faf96761be59d0c3f4f73bb6edb1551f691f301937",
+        "contract": "auto-policy-synthetic.md",
+        "needs": [
+          "evidence"
+        ],
+        "queries": {
+          "evidence": "claimant must provide description incident reasonable evidence damage missing evidence"
+        },
+        "bm25_scores": {
+          "evidence": 9.446
+        }
+      },
+      "produced_by": "contract_reasoner@0.1",
+      "method": "retrieval"
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review): Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 0.95,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review",
+        "text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "text_sha256": "7734a7d0338a5a8b09ab4acf87f30b791f793e6ac548da56f83fbad0f2794941",
+        "contract": "auto-policy-synthetic.md",
+        "needs": [
+          "fraud"
+        ],
+        "queries": {
+          "fraud": "material contradictions declared date damage description repair estimate history fraud review"
+        },
+        "bm25_scores": {
+          "fraud": 6.119
+        }
+      },
+      "produced_by": "contract_reasoner@0.1",
+      "method": "retrieval"
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible): When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 0.95,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "text_sha256": "3b6099323cee9374a04c6582846aab47d714b4b6b39a1f899883b70e86237fdb",
+        "contract": "auto-policy-synthetic.md",
+        "needs": [
+          "deductible"
+        ],
+        "queries": {
+          "deductible": "deductible subtracted eligible repair amount covered claim accepted"
+        },
+        "bm25_scores": {
+          "deductible": 8.804
+        }
+      },
+      "produced_by": "contract_reasoner@0.1",
+      "method": "retrieval"
+    },
+    {
+      "evidence_id": "ev-audit-relevance-quote",
+      "source_type": "pdf",
+      "source_ref": "quote.txt#relevance",
+      "claim": "Relevant document: the document concerns the declared type of loss.",
+      "confidence": 0.9,
+      "attributes": {
+        "prefix": "ev-quote",
+        "relevant": true,
+        "reason": "the document concerns the declared type of loss",
+        "based_on": [
+          "ev-quote-document",
+          "ev-quote-zone",
+          "ev-form-incident-type"
+        ]
+      },
+      "produced_by": "consistency_auditor@0.1",
+      "method": "rule"
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": [],
+    "risk_level": "low",
+    "assessable": true,
+    "signal_details": [],
+    "thresholds": {
+      "medium": 0.25,
+      "high": 0.5
+    }
+  },
+  "consistency": {
+    "status": "ambiguous",
+    "issues": [
+      "No photo showing the declared damage was provided.",
+      "Unusable attachment: The image damage-left-side.svg is unreadable and could not be analysed."
+    ],
+    "issue_details": [
+      {
+        "issue_id": "iss-01-missing",
+        "kind": "missing",
+        "materiality": "minor",
+        "description": "No photo showing the declared damage was provided.",
+        "evidence_ids": [
+          "ev-image-damage-left-side"
+        ]
+      },
+      {
+        "issue_id": "iss-02-quality",
+        "kind": "quality",
+        "materiality": "minor",
+        "description": "Unusable attachment: The image damage-left-side.svg is unreadable and could not be analysed.",
+        "evidence_ids": [
+          "ev-image-damage-left-side"
+        ]
+      }
+    ]
+  },
+  "stage_results": [
+    {
+      "stage": "intake",
+      "status": "ok",
+      "error_state": null,
+      "message": "2 attachment(s) from synthetic_v1",
+      "attachment_id": null,
+      "duration_ms": 0.0,
+      "retries": 0
+    },
+    {
+      "stage": "form_agent",
+      "status": "ok",
+      "error_state": null,
+      "message": "form and policy read",
+      "attachment_id": null,
+      "duration_ms": 0.13,
+      "retries": 0
+    },
+    {
+      "stage": "image_agent",
+      "status": "failed",
+      "error_state": "low_quality",
+      "message": "damage-left-side.svg: image unreadable",
+      "attachment_id": "att-1",
+      "duration_ms": 0.02,
+      "retries": 0
+    },
+    {
+      "stage": "document_agent",
+      "status": "ok",
+      "error_state": null,
+      "message": "quote.txt: repair_quote read via text_parse",
+      "attachment_id": "att-2",
+      "duration_ms": 0.19,
+      "retries": 0
+    },
+    {
+      "stage": "contract_reasoner",
+      "status": "ok",
+      "error_state": null,
+      "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+      "attachment_id": null,
+      "duration_ms": 0.31,
+      "retries": 0
+    },
+    {
+      "stage": "consistency_auditor",
+      "status": "ok",
+      "error_state": null,
+      "message": "ambiguous, 2 issue(s)",
+      "attachment_id": null,
+      "duration_ms": 0.04,
+      "retries": 0
+    },
+    {
+      "stage": "fraud_aggregator",
+      "status": "ok",
+      "error_state": null,
+      "message": "score 0.00 (low), 0 signal(s)",
+      "attachment_id": null,
+      "duration_ms": 0.02,
+      "retries": 0
+    },
+    {
+      "stage": "arbiter",
+      "status": "ok",
+      "error_state": null,
+      "message": "undetermined/human_review",
+      "attachment_id": null,
+      "duration_ms": 0.05,
+      "retries": 0
+    },
+    {
+      "stage": "citation_validator",
+      "status": "ok",
+      "error_state": null,
+      "message": "valid (30 checks)",
+      "attachment_id": null,
+      "duration_ms": 0.05,
+      "retries": 0
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+claim_id,scenario,perturbation,expected_decision,predicted_decision,expected_route,predicted_route,fraud_score,eligible_expected,eligible_predicted,citation_valid,citations_ok,expected_errors,predicted_errors,total_ms
+CLM-SYN-001,,,covered,covered,automatic,automatic,0.0,,1550.0,True,True,,,3.56
+CLM-SYN-002,,,undetermined,undetermined,human_review,human_review,0.0,,,True,True,,needs_human_review,1.16
+CLM-SYN-003,,,undetermined,undetermined,fraud_review,fraud_review,0.872,,,True,True,,needs_human_review,1.76
+CLM-SYN-004,,,not_covered,not_covered,automatic,automatic,0.0,,,True,True,,,1.21
