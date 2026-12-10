@@ -1,0 +1,192 @@
+{
+  "claim_id": "HO-005",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-02.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-02"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/type",
+      "claim": "Le type d'incident declare est : collision.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision",
+        "inferred": false
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/description",
+      "claim": "La description declaree du sinistre est : \"Lateral impact on the front left door at a crossroad.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Lateral impact on the front left door at a crossroad."
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/estimated_amount_eur",
+      "claim": "Le montant declare par l'assure est de 2000 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 2000.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-attachments",
+      "source_type": "form",
+      "source_ref": "claim.json#/attachments",
+      "claim": "Le dossier contient 1 image(s) et 1 document(s) disponibles.",
+      "confidence": 1.0,
+      "attributes": {
+        "images": 1,
+        "documents": 1,
+        "missing": []
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-001#coverage",
+      "claim": "La police POL-SYN-AUTO-001 couvre les garanties : collision_damage, theft, glass.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-001#period",
+      "claim": "La police POL-SYN-AUTO-001 est valable du 2026-01-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-001#deductible",
+      "claim": "La franchise de la police POL-SYN-AUTO-001 est de 300 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 300.0
+      }
+    },
+    {
+      "evidence_id": "ev-img-damage-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#svg-metadata-fallback",
+      "claim": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche.",
+      "confidence": 0.6,
+      "attributes": {
+        "zone": "portiere avant gauche",
+        "damage_detected": true,
+        "severity": "moderate",
+        "method": "svg-metadata-fallback"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "bm25": 8.64,
+        "query": "collision damage covered effective dates consistent declared event"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03 (Evidence requirement) : The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement",
+        "bm25": 6.932,
+        "query": "missing evidence description damage human review"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible) : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "bm25": 10.775,
+        "query": "deductible subtracted covered claim accepted repair amount"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": [
+      "Aucun signal de fraude detecte."
+    ],
+    "details": [],
+    "level": "unknown"
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  },
+  "errors": [
+    "extraction_failed: document_agent:estimate-ho-005-illisible.txt - aucun montant total TTC trouve dans estimate-ho-005-illisible.txt"
+  ],
+  "agents": [
+    {
+      "agent": "form_agent",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 0.12
+    },
+    {
+      "agent": "image_agent:damage-left-side.svg",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 1.11
+    },
+    {
+      "agent": "document_agent:estimate-ho-005-illisible.txt",
+      "status": "extraction_failed",
+      "message": "aucun montant total TTC trouve dans estimate-ho-005-illisible.txt",
+      "attempts": 1,
+      "latency_ms": 13.26
+    },
+    {
+      "agent": "contract_rag",
+      "status": "ok",
+      "message": "",
+      "attempts": 1,
+      "latency_ms": 1.41
+    }
+  ]
+}

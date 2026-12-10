@@ -1,0 +1,39 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "decision": "not_covered",
+  "route": "automatic",
+  "fraud_score": 0.61,
+  "fraud_risk": "low",
+  "fraud_signals": [
+    {
+      "code": "DATE_ESTIMATE_BEFORE_INCIDENT",
+      "weight": 0.4,
+      "explanation": "le devis est date du 2026-11-18, avant le sinistre declare du 2026-11-28",
+      "evidence_ids": [
+        "ev-pdf-estimate-date",
+        "ev-form-incident-date"
+      ]
+    },
+    {
+      "code": "AMOUNT_MISMATCH",
+      "weight": 0.35,
+      "explanation": "le montant declare (3100 EUR) s'ecarte de 68% du devis (1850 EUR)",
+      "evidence_ids": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount"
+      ]
+    }
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-type",
+    "ev-policy-coverage",
+    "C-02"
+  ],
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "explanation": "Le sinistre declare est une panne mecanique sans collision, exclue de la garantie dommages collision (clause C-02).",
+  "letter_draft": "Objet : votre dossier de sinistre CLM-SYN-004\n\nMadame, Monsieur,\n\nApres examen de votre dossier, nous ne pouvons pas donner une suite favorable a votre demande. Motif : Le sinistre declare est une panne mecanique sans collision, exclue de la garantie dommages collision (clause C-02).\n\nNous restons a votre disposition pour toute question.\n\nLe service sinistres\n\nPROJET GENERE AUTOMATIQUEMENT - A VALIDER PAR UN GESTIONNAIRE",
+  "errors": [],
+  "latency_ms": 55.82
+}

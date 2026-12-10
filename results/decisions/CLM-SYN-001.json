@@ -1,0 +1,23 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-pdf-estimate-amount",
+    "ev-policy-deductible",
+    "ev-img-damage-left-side",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.6,
+  "needs_human_review": false,
+  "explanation": "Collision couverte (clause C-01). Montant eligible : devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR (clause C-05).",
+  "letter_draft": "Objet : votre dossier de sinistre CLM-SYN-001\n\nMadame, Monsieur,\n\nNous avons le plaisir de vous informer que votre sinistre est pris en charge. Le montant retenu s'eleve a 1550 EUR, franchise contractuelle deduite.\n\nNous restons a votre disposition pour toute question.\n\nLe service sinistres\n\nPROJET GENERE AUTOMATIQUEMENT - A VALIDER PAR UN GESTIONNAIRE",
+  "errors": [],
+  "latency_ms": 47.41
+}

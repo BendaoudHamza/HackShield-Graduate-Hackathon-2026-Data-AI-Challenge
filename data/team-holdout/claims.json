@@ -1,0 +1,74 @@
+[
+  {
+    "claim_id": "HO-001",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": { "date": "2026-10-10", "type": "collision", "description": "Lateral impact on the front left door while parking." },
+    "estimated_amount_eur": 2400,
+    "attachments": ["../sample-claim/damage-left-side.svg", "estimate-ho-001.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HO-002",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": { "date": "2026-10-20", "type": "collision", "description": "Front impact at low speed, front bumper damaged." },
+    "estimated_amount_eur": 4200,
+    "attachments": ["../sample-claim/damage-front-bumper.svg", "estimate-ho-002.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HO-003",
+    "policy_id": "POL-SYN-AUTO-004",
+    "incident": { "date": "2026-10-25", "type": "collision", "description": "Lateral impact against a pole in a car park." },
+    "estimated_amount_eur": 1900,
+    "attachments": ["../sample-claim/damage-left-side.svg", "estimate-ho-003.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HO-004",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": { "date": "2026-05-15", "type": "collision", "description": "Lateral impact on the left side in a narrow street." },
+    "estimated_amount_eur": 2100,
+    "attachments": ["../sample-claim/damage-left-side.svg", "estimate-ho-004.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HO-005",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": { "date": "2026-11-02", "type": "collision", "description": "Lateral impact on the front left door at a crossroad." },
+    "estimated_amount_eur": 2000,
+    "attachments": ["../sample-claim/damage-left-side.svg", "estimate-ho-005-illisible.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HO-006",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": { "date": "2026-11-05", "type": "collision", "description": "Lateral impact on the front left door in a car park." },
+    "estimated_amount_eur": 1600,
+    "attachments": ["../sample-claim/damage-photo-missing.svg", "estimate-ho-006.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HO-007",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": { "date": "2026-13-45", "type": "collision", "description": "Lateral impact on the front left door while reversing." },
+    "estimated_amount_eur": 1500,
+    "attachments": ["../sample-claim/damage-left-side.svg", "estimate-ho-007.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HO-008",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": { "date": "2026-11-11", "type": "collision", "description": "Alleged impact overnight, no witness." },
+    "estimated_amount_eur": 7900,
+    "attachments": ["../sample-claim/damage-left-side.svg", "estimate-ho-008.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HO-009",
+    "policy_id": "POL-SYN-AUTO-999",
+    "incident": { "date": "2026-11-14", "type": "collision", "description": "Lateral impact on the front left door in a car park." },
+    "estimated_amount_eur": 1700,
+    "attachments": ["../sample-claim/damage-left-side.svg", "estimate-ho-009.txt"],
+    "reported_by": "policyholder"
+  }
+]

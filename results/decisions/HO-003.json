@@ -1,0 +1,20 @@
+{
+  "claim_id": "HO-003",
+  "decision": "not_covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-type",
+    "ev-policy-coverage",
+    "C-01"
+  ],
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "explanation": "La police ne comprend pas la garantie dommages collision (clause C-01).",
+  "letter_draft": "Objet : votre dossier de sinistre HO-003\n\nMadame, Monsieur,\n\nApres examen de votre dossier, nous ne pouvons pas donner une suite favorable a votre demande. Motif : La police ne comprend pas la garantie dommages collision (clause C-01).\n\nNous restons a votre disposition pour toute question.\n\nLe service sinistres\n\nPROJET GENERE AUTOMATIQUEMENT - A VALIDER PAR UN GESTIONNAIRE",
+  "errors": [],
+  "latency_ms": 65.1
+}

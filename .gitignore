@@ -11,3 +11,17 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# Donnees VehiDE (jamais sur GitHub)
+data/vehide/*
+!data/vehide/README.md
+# Poids des modeles
+*.pt
+*.pth
+*.onnx
+# Environnements Python
+venv/
+.venv/
+# Donnees VehiDE converties et sorties d'entrainement
+data/vehide_yolo/
+runs/
+training/results/*batch*.jpg

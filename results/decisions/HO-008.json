@@ -1,0 +1,50 @@
+{
+  "claim_id": "HO-008",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_score": 0.473,
+  "fraud_risk": "medium",
+  "fraud_signals": [
+    {
+      "code": "AMOUNT_MISMATCH",
+      "weight": 0.35,
+      "explanation": "le montant declare (7900 EUR) s'ecarte de 229% du devis (2400 EUR)",
+      "evidence_ids": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount"
+      ]
+    },
+    {
+      "code": "HIGH_AMOUNT",
+      "weight": 0.1,
+      "explanation": "le montant declare (7900 EUR) depasse 5000 EUR",
+      "evidence_ids": [
+        "ev-form-declared-amount"
+      ]
+    },
+    {
+      "code": "VAGUE_NARRATIVE",
+      "weight": 0.1,
+      "explanation": "la description reste imprecise (alleged, overnight)",
+      "evidence_ids": [
+        "ev-form-description"
+      ]
+    }
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-declared-amount",
+    "ev-pdf-estimate-amount",
+    "ev-form-description",
+    "C-01",
+    "C-04"
+  ],
+  "confidence": 0.99,
+  "needs_human_review": true,
+  "explanation": "Score de risque 0.47, statut de coherence : inconsistent. Signaux : AMOUNT_MISMATCH (le montant declare (7900 EUR) s'ecarte de 229% du devis (2400 EUR)) ; HIGH_AMOUNT (le montant declare (7900 EUR) depasse 5000 EUR) ; VAGUE_NARRATIVE (la description reste imprecise (alleged, overnight)). Un signal n'est pas une preuve de fraude : une verification complementaire par un gestionnaire est necessaire (clause C-04).",
+  "letter_draft": "Objet : votre dossier de sinistre HO-008\n\nMadame, Monsieur,\n\nVotre dossier necessite une verification complementaire avant toute decision. Cette etape est habituelle lorsque certaines informations doivent etre confirmees et ne remet pas en cause votre bonne foi. Un gestionnaire pourra vous contacter pour obtenir des precisions.\n\nNous restons a votre disposition pour toute question.\n\nLe service sinistres\n\nPROJET GENERE AUTOMATIQUEMENT - A VALIDER PAR UN GESTIONNAIRE",
+  "errors": [
+    "needs_human_review"
+  ],
+  "latency_ms": 50.26
+}
