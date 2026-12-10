@@ -20,7 +20,7 @@ import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from vericlaim.schemas import ClaimTrace, ErrorState, LLMUsage, StepStatus, TraceStep
 
@@ -124,6 +124,7 @@ class Tracer:
         self.trace_id = trace_id or f"tr-{uuid.uuid4().hex[:12]}"
         self.started_at = _utcnow()
         self._clock = clock
+        self._start_clock = clock()
         self._steps: list[TraceStep] = []
         self._finished_at: datetime | None = None
 
@@ -156,9 +157,14 @@ class Tracer:
         return list(self._steps)
 
     def finish(self) -> ClaimTrace:
-        """Close the trace (first call sets ``finished_at``) and return it."""
+        """Close the trace (first call sets ``finished_at``) and return it.
+
+        ``finished_at`` is ``started_at`` plus the elapsed monotonic time, so the duration is
+        precise even where the wall clock is coarse (about 15 ms on Windows).
+        """
         if self._finished_at is None:
-            self._finished_at = _utcnow()
+            elapsed = max(self._clock() - self._start_clock, 0.0)
+            self._finished_at = self.started_at + timedelta(seconds=elapsed)
         return ClaimTrace(
             trace_id=self.trace_id,
             claim_id=self.claim_id,

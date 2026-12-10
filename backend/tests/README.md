@@ -1,6 +1,6 @@
 # backend/tests
 
-> Status: smoke, schema, tracing, LLM client, RAG, input-agent, analysis-agent and decision tests implemented (167 offline tests + 2 opt-in live tests).
+> Status: smoke, schema, tracing, LLM client, RAG, input-agent, analysis-agent, decision, orchestrator, storage and claim API tests implemented (219 offline tests + 2 opt-in live tests).
 
 ## Purpose
 
@@ -23,6 +23,9 @@ Automated pytest checks of the backend: configuration, API, and later each agent
 | `test_agents_input.py` | intake (4 cases + sample accepted; invalid claim rejected; missing file and unknown policy flagged), classifier (kinds, absence evidences, SVG not raster, unknown types), form (exact values, policy period, coverage normalization), document (regex on the real estimate, FR/EN number formats, grounded LLM extraction, **hallucinated amount rejected**, corrupted/empty/incomplete documents), contract (required clauses per case, no-hit error), and the merge of all outputs into a schema-valid store for the 4 cases |
 | `test_agents_analysis.py` | consistency status, fraud risk and signal codes for the 4 cases; case 003 details (values, cited evidences, exact noisy-OR score, no accusatory wording); case 004 unrelated estimate not compared; C-04 triggered only for suspicious claims; schema-valid blocks; each rule in isolation (amount tolerance/minor/under-declared, declaration dates, images without damage, recent policy); noisy-OR and risk thresholds |
 | `test_agents_decision.py` | the 4 cases give exactly the expected coverage, route, fraud risk and clauses (`expected-results.json`), 1550 EUR for case 001, every clause backed by a cited evidence; blind arbiter prompt (no paths, no raw text); citation validator (invented ids, unknown or uncited clauses, wrong amount); LLM arbiter with fakes (valid answer, regeneration, `citation_invalid` after 2 regenerations, rule fallback on LLM error); each guardrail, exclusion kept automatic, guardrails silent on the reference cases; template letters per route (no "fraude"), checked LLM rewrite |
+| `test_orchestrator.py` | full pipeline on the 4 cases + sample (expected results, no error, schema-valid store); one trace step per stage; structured signals of case 003; **failure isolation**: crashing agent, timeout, broken image agent (no automatic payment), injected image evidences merged, duplicate ids; invalid claim, missing attachment, unknown policy, pipeline crash; `citation_invalid` end to end with a scripted LLM (3 attempts in the trace); `results/example-decision.json` format |
+| `test_storage.py` | database and schema version created, lossless round trip, index columns, latest vs history of re-runs, unknown claims, duplicate trace refused, unusable path → `StorageError` |
+| `test_api_claims.py` | `/cases`, running each case, every read endpoint after runs, 404s, upload of a claim with its files, upload without the estimate (review), synthetic-format upload, invalid JSON, rejected claim (422 + stored), too many files (413), file-name sanitizing, **storage failure does not change the decision** (`stored: false`, reads 503), no local path in responses |
 
 Live tests are marked `@pytest.mark.live` and skipped unless their variable is set:
 

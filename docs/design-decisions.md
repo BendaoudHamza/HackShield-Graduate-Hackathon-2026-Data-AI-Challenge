@@ -42,3 +42,9 @@ Each entry records a decision, the reason behind it and the alternative we rejec
 | D36 | A clear contractual exclusion is decided before fraud (stays `automatic`, `not_covered`) | investigating a claim that is not covered anyway wastes reviewer time; matches case 004 | fraud first for every claim |
 | D37 | Guardrails only tighten the route; a rerouted decision becomes `undetermined`, loses its amount and gets a cited "Guardrail:" statement | the reason is auditable; no unpaid amount is shown as granted | silently changing the route |
 | D38 | Template letter always produced; an LLM rewrite is kept only if it adds no evidence id and keeps every amount | the letter exists without an LLM and cannot contradict the decision | free LLM letter |
+| D39 | Each agent runs in a guarded step (timeout, exception caught) with a cautious fallback output | one failing agent never stops the claim, and its failure is visible in the trace | `gather(return_exceptions=True)` without per-agent fallback |
+| D40 | Contract retrieval runs after fraud, not in parallel with the extractors | its queries depend on the analysis (C-04 only for suspicious claims); BM25 costs milliseconds | two retrieval rounds |
+| D41 | Pipeline errors (`invalid_input`, `extraction_failed`) block an automatic payment | a payment must never rely on a silently missing evidence | ignoring errors once a decision exists |
+| D42 | SQLite stores the full `ClaimResult` as JSON plus a few index columns; runs are append-only | lossless audit, history of re-runs, no ORM or server | one normalized table per model |
+| D43 | Pipeline and database created lazily by the API | fast, side-effect-free start and `/health`; tests inject their own | loading models at import time |
+| D44 | `finished_at` = start + monotonic elapsed time | Windows wall clock has ~15 ms resolution, which showed 0 ms runs | wall-clock end time |

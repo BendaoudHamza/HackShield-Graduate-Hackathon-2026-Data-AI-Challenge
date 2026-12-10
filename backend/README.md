@@ -1,6 +1,6 @@
 # backend
 
-> Status: skeleton in place (configuration, `/health`, smoke tests). Agents and pipeline are added module by module.
+> Status: end-to-end pipeline implemented and tested (agents, orchestrator, SQLite storage, API). Only the image agent (M6) is missing; its step is skipped until it is installed.
 
 ## Purpose
 
@@ -48,6 +48,7 @@ conda activate vericlaim
 cd backend
 pip install -e ".[dev]"          # add ,ml for the image/embedding agents: ".[dev,ml]"
 pytest
+python -m vericlaim.orchestrator          # run the 4 reference cases + the sample claim
 uvicorn vericlaim.api.main:app --reload   # http://127.0.0.1:8000/health and /docs
 ruff check .
 ```

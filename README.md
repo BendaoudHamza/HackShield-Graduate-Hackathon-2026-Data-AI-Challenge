@@ -59,10 +59,11 @@ Without an API key (or with `LLM_ENABLED=false`) VeriClaim runs in deterministic
 ```powershell
 cd backend
 pytest                                        # tests
+python -m vericlaim.orchestrator              # the 4 reference cases + the sample claim
 uvicorn vericlaim.api.main:app --reload       # API on http://127.0.0.1:8000
 ```
 
-Check `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/docs`.
+Check `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/docs`, then run a case with `POST /cases/CLM-SYN-001/run`. Example output: [results/example-decision.json](results/example-decision.json).
 
 ## Expected results (reference cases)
 

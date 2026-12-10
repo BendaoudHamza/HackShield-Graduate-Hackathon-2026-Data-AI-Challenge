@@ -1,4 +1,4 @@
-"""FastAPI application factory and the ``/health`` endpoint.
+"""FastAPI application factory, the ``/health`` endpoint and the claim routes.
 
 Run locally with::
 
@@ -12,7 +12,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from vericlaim import __version__
+from vericlaim.api.claims import router as claims_router
+from vericlaim.api.services import Services
 from vericlaim.config import Settings, get_settings
+from vericlaim.orchestrator import Pipeline
+from vericlaim.storage import ClaimRepository
 
 
 class LLMStatus(BaseModel):
@@ -65,11 +69,18 @@ def build_health(settings: Settings) -> HealthResponse:
     )
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    pipeline: Pipeline | None = None,
+    repository: ClaimRepository | None = None,
+) -> FastAPI:
     """Build the FastAPI application.
 
     Args:
         settings: Optional settings override (used by tests); defaults to :func:`get_settings`.
+        pipeline: Optional pipeline override (tests); created on the first claim otherwise.
+        repository: Optional repository override (tests); opened on first use otherwise.
 
     Returns:
         A configured :class:`fastapi.FastAPI` instance.
@@ -93,6 +104,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Liveness/readiness probe. Never returns secrets or filesystem paths."""
         return build_health(cfg)
 
+    app.state.services = Services(cfg, pipeline=pipeline, repository=repository)
+    app.include_router(claims_router)
     return app
 
 

@@ -35,7 +35,7 @@ The agents of the pipeline. Each one has a narrow job and a typed contract. Spec
 - `rule_based_decision(store)` → `Decision` (deterministic reference)
 - `await arbitrate(store, llm=None)` → `ArbiterResult(decision, rule_decision, method, attempts, citation_problems, output)`
 - `validate_citations(decision, store)` → `CitationReport(valid, problems, unknown_evidence_ids, unknown_clause_ids)`
-- `apply_guardrails(decision, store, reference=None)` → `GuardrailResult(decision, applied)`
+- `apply_guardrails(decision, store, reference=None, errors=())` → `GuardrailResult(decision, applied)`
 - `template_letter(decision)` → `Letter`; `await write_letter(decision, llm=None)` → `(Letter, "template" | "llm")`
 
 Results on the reference cases (input agents → consistency → fraud):
@@ -121,7 +121,7 @@ ev-contract-c-01  ev-contract-c-02  ev-contract-c-05
 - **guardrails** run after the arbiter and can only make the route more cautious:
   - contradictions or high fraud risk → `fraud_review` (unless the claim is `not_covered` by a clear exclusion);
   - policy missing → `human_review`;
-  - an `automatic` `covered` decision with missing evidence, ambiguity, no clause or confidence below 0.6 → `human_review`;
+  - an `automatic` `covered` decision with missing evidence, ambiguity, no clause, confidence below 0.6 or a pipeline error (`invalid_input` / `extraction_failed` passed in `errors` by the orchestrator) → `human_review`;
   - LLM coverage different from the rule-based coverage → `human_review`.
 
   A rerouted decision becomes `undetermined`, loses its amount and gets a cited "Guardrail: …" statement. `fraud_risk` is always recomputed from the store.

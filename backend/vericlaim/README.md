@@ -1,6 +1,6 @@
 # vericlaim (package)
 
-> Status: `config.py`, `api/` (health), `schemas/`, `llm/`, `tracing/`, `rag/` and the input agents (`intake`, `classifier`, `form`, `document`, `contract`) the analysis agents (`consistency`, `fraud`) and the decision agents (`arbiter`, citation validator, guardrails, `writer`) are implemented. `orchestrator/` and `storage/` are still skeletons.
+> Status: `config.py`, `api/` (health), `schemas/`, `llm/`, `tracing/`, `rag/` and the input agents (`intake`, `classifier`, `form`, `document`, `contract`) the analysis agents (`consistency`, `fraud`) the decision agents (`arbiter`, citation validator, guardrails, `writer`), `orchestrator/`, `storage/` and the claim endpoints of `api/` are implemented. Only the image agent (M6) is missing.
 
 ## Purpose
 

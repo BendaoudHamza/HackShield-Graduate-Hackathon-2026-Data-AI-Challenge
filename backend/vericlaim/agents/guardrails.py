@@ -7,7 +7,8 @@ is visible in the decision itself. Rules, by priority:
 1. ``fraud_review`` when the fraud risk is high or the claim is inconsistent - unless the claim
    is declined by a clear exclusion (nothing would be paid);
 2. ``human_review`` when the policy is unknown, or when a payment is proposed while the repair
-   estimate is missing, the claim is ambiguous, no clause is cited or confidence is low;
+   estimate is missing, the claim is ambiguous, no clause is cited, confidence is low or an
+   agent failed (``invalid_input`` / ``extraction_failed`` reported by the orchestrator);
 3. ``human_review`` when the LLM arbiter disagrees with the rule-based reference;
 4. the ``fraud_risk`` field is always recomputed from the store.
 """
@@ -15,14 +16,26 @@ is visible in the decision itself. Rules, by priority:
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 
 from pydantic import Field
 
 from vericlaim.agents.arbiter import store_fraud_risk
-from vericlaim.schemas import Decision, EvidenceStore, Route, Statement, StrictModel
+from vericlaim.schemas import (
+    Decision,
+    ErrorRecord,
+    ErrorState,
+    EvidenceStore,
+    Route,
+    Statement,
+    StrictModel,
+)
 
 #: Below this confidence an automatic payment is sent to a human.
 MIN_AUTOMATIC_CONFIDENCE = 0.6
+
+#: Pipeline errors that make an automatic payment unsafe (some evidence may be missing).
+BLOCKING_ERROR_STATES: frozenset[ErrorState] = frozenset({"invalid_input", "extraction_failed"})
 
 _IDS_IN_TEXT = re.compile(r"ev-[a-z0-9-]+")
 
@@ -60,7 +73,10 @@ def _reroute(decision: Decision, route: Route, reason: str, ids: list[str]) -> D
 
 
 def apply_guardrails(
-    decision: Decision, store: EvidenceStore, reference: Decision | None = None
+    decision: Decision,
+    store: EvidenceStore,
+    reference: Decision | None = None,
+    errors: Sequence[ErrorRecord] = (),
 ) -> GuardrailResult:
     """Apply the deterministic guardrails to ``decision``.
 
@@ -69,7 +85,10 @@ def apply_guardrails(
         store: The EvidenceStore the decision is based on.
         reference: Rule-based decision; when given and the coverage differs, the claim goes to
             human review (LLM/rules disagreement).
+        errors: Errors raised by the agents before the arbiter; a blocking one
+            (:data:`BLOCKING_ERROR_STATES`) prevents an automatic payment.
     """
+    blocking = [e for e in errors if e.state in BLOCKING_ERROR_STATES]
     applied: list[str] = []
     risk = store_fraud_risk(store)
     current = decision.model_copy(update={"fraud_risk": risk})
@@ -121,6 +140,11 @@ def apply_guardrails(
             reasons.append(
                 ("low_confidence", f"confidence {current.confidence:.2f} is below "
                  f"{MIN_AUTOMATIC_CONFIDENCE}", _fallback_ids(store, "ev-form-incident-date"))
+            )  # fmt: skip
+        if blocking:
+            reasons.append(
+                ("pipeline_error", f"{blocking[0].source} reported '{blocking[0].state}'",
+                 _fallback_ids(store, "ev-form-attachment-inventory"))
             )  # fmt: skip
         if reasons:
             code, text, ids = reasons[0]
