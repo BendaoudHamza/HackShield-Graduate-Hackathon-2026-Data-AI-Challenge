@@ -21,7 +21,11 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from vericlaim.agents.common import fold_text
+from vericlaim.agents.common import fold_text, unique_evidence_id
+from vericlaim.agents.zones import canonical_zone, zone_display
+from vericlaim.contracts.claim import Attachment, AttachmentKind
+from vericlaim.contracts.evidence import Evidence, SourceType
+from vericlaim.contracts.errors import ErrorState, ValidationIssue
 
 _SVG_NS = "{http://www.w3.org/2000/svg}"
 _NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?")
@@ -398,3 +402,214 @@ def damage_findings(drawing: VehicleDrawing) -> list[DamageFinding]:
             )
         )
     return findings
+
+
+_NONE_MARKERS = (
+    "aucun dommage",
+    "sans dommage",
+    "aucun choc",
+    "intact",
+    "no damage",
+    "undamaged",
+)
+
+_DAMAGE_MARKERS = (
+    "dommage",
+    "choc",
+    "impact",
+    "damage",
+    "casse",
+    "rayure",
+    "bosse",
+    "enfonce",
+)
+
+
+class LabelClaim(BaseModel):
+    """A damage-related statement printed on the drawing."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    zone: str | None = None
+    kind: str
+    text: str
+
+
+def parse_label_claims(labels: list[str]) -> list[LabelClaim]:
+    """Classify printed labels as damage, no-damage, or neutral statements."""
+    claims: list[LabelClaim] = []
+    for label in labels:
+        folded = fold_text(label)
+        zone = canonical_zone(folded)
+        if any(marker in folded for marker in _NONE_MARKERS):
+            claims.append(LabelClaim(zone=zone, kind="none", text=label))
+        elif any(marker in folded for marker in _DAMAGE_MARKERS):
+            claims.append(LabelClaim(zone=zone, kind="damage", text=label))
+    return claims
+
+
+class ImageResult(BaseModel):
+    """The outcome of assessing one vector drawing."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    attachment: str
+    view: VehicleViewKind = VehicleViewKind.UNKNOWN
+    findings: list[DamageFinding] = Field(default_factory=list)
+    label_claims: list[LabelClaim] = Field(default_factory=list)
+    severity: Severity = Severity.NONE
+    confidence: float = 0.0
+    evidence: list[Evidence] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+    issues: list[ValidationIssue] = Field(default_factory=list)
+
+
+def _image_evidence(
+    drawing: VehicleDrawing,
+    attachment: str,
+    findings: list[DamageFinding],
+    confidence: float,
+    taken: set[str],
+) -> list[Evidence]:
+    items: list[Evidence] = []
+    view = drawing.view.value
+
+    def add(
+        base: str,
+        claim: str,
+        attributes: dict[str, object],
+    ) -> None:
+        evidence_id = unique_evidence_id(base, taken)
+        taken.add(evidence_id)
+        items.append(
+            Evidence(
+                evidence_id=evidence_id,
+                source_type=SourceType.IMAGE,
+                source_ref=f"{attachment}#{attributes.get('zone', 'view')}",
+                claim=claim,
+                confidence=confidence,
+                attributes=attributes,
+            )
+        )
+
+    if findings:
+        for finding in findings:
+            slug = finding.zone.replace("_", "-")
+            add(
+                f"ev-image-{view}-{slug}",
+                (
+                    f"L'image {attachment} montre un dommage de gravite "
+                    f"{finding.severity.value} sur {zone_display(finding.zone)}."
+                ),
+                {
+                    "view": view,
+                    "zone": finding.zone,
+                    "severity": finding.severity.value,
+                    "area_ratio": finding.area_ratio,
+                },
+            )
+    else:
+        add(
+            f"ev-image-{view}-clear",
+            (
+                f"La vue {view} de l'image {attachment} ne montre pas de "
+                "dommage notable."
+            ),
+            {"view": view, "severity": "none"},
+        )
+    return items
+
+
+def assess_drawing(
+    drawing: VehicleDrawing,
+    attachment: str,
+    taken: set[str],
+) -> ImageResult:
+    """Assess a parsed drawing and reconcile geometry with printed labels.
+
+    Geometry is authoritative: a printed claim that contradicts the detected regions
+    is reported, lowers the confidence and is surfaced as a consistency note; it never
+    silently overrides the analysis.
+    """
+    findings = damage_findings(drawing)
+    claims = parse_label_claims(drawing.labels)
+    none_claims = [claim for claim in claims if claim.kind == "none"]
+    damage_claims = [claim for claim in claims if claim.kind == "damage"]
+
+    notes: list[str] = []
+    confidence = 0.85
+
+    if findings and none_claims:
+        confidence = 0.6
+        notes.append(
+            f"contradiction dans {attachment}: une region de dommage est "
+            f"detectee alors que le document indique "
+            f"{none_claims[0].text!r}."
+        )
+    elif findings:
+        confidence = 0.9
+        located = [claim.zone for claim in damage_claims if claim.zone]
+        if located:
+            if findings[0].zone in located:
+                confidence = 0.93
+            else:
+                notes.append(
+                    f"zone annoncee ({located[0]}) differente de la zone "
+                    f"detectee ({findings[0].zone}) dans {attachment}."
+                )
+    elif none_claims:
+        confidence = 0.9
+    elif damage_claims:
+        confidence = 0.6
+        notes.append(
+            f"contradiction dans {attachment}: un dommage est annonce "
+            "sans region detectee sur le dessin."
+        )
+
+    severity = overall_severity(findings)
+    evidence = _image_evidence(drawing, attachment, findings, confidence, taken)
+    return ImageResult(
+        attachment=attachment,
+        view=drawing.view,
+        findings=findings,
+        label_claims=claims,
+        severity=severity,
+        confidence=confidence,
+        evidence=evidence,
+        notes=notes,
+    )
+
+
+def process_vector_image(attachment: Attachment, taken: set[str]) -> ImageResult:
+    """Assess a vector (SVG) damage photo.
+
+    Unreadable drawings produce a ``low_quality`` issue; the rest of the claim is
+    unaffected.
+    """
+    if attachment.kind is not AttachmentKind.IMAGE:
+        return ImageResult(
+            attachment=attachment.relative_path,
+            issues=[
+                ValidationIssue(
+                    state=ErrorState.EXTRACTION_FAILED,
+                    code="image_type_unsupported",
+                    message=f"{attachment.relative_path} is not an image",
+                    attachment=attachment.relative_path,
+                )
+            ],
+        )
+    try:
+        drawing = parse_svg(attachment.path)
+    except (ET.ParseError, OSError, ValueError) as exc:
+        return ImageResult(
+            attachment=attachment.relative_path,
+            issues=[
+                ValidationIssue(
+                    state=ErrorState.LOW_QUALITY,
+                    code="image_unreadable",
+                    message=f"{attachment.relative_path} cannot be analysed: {exc}",
+                    attachment=attachment.relative_path,
+                )
+            ],
+        )
+    return assess_drawing(drawing, attachment.relative_path, taken)
