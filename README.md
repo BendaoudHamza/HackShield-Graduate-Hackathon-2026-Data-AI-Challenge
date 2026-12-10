@@ -102,7 +102,7 @@ python -m vericlaim run data/synthetic-dataset/claims.json
 | Cas | Decision | Routage | Risque fraude | Clauses citees | Montant |
 | --- | --- | --- | --- | --- | --- |
 | `CLM-SYN-001` | `covered` | automatique | faible (0,00) | C-01, C-05 | 1550 EUR (1850 - franchise 300) |
-| `CLM-SYN-002` | `undetermined` | revue humaine | `unknown` | C-03 (photo manquante) | - |
+| `CLM-SYN-002` | `undetermined` | revue humaine | `unknown` | C-03 (devis manquant) | - |
 | `CLM-SYN-003` | `undetermined` | revue fraude | eleve (0,65) | C-01, C-04 | - |
 | `CLM-SYN-004` | `not_covered` | automatique | faible (0,00) | C-02 (exclusion mecanique) | - |
 
@@ -155,9 +155,17 @@ python -m pytest -q
 
 La suite couvre les 4 cas d'acceptation, toutes les perturbations, l'arbitre aveugle avec les pieces supprimees et tout acces fichier ou reseau rendu impossible, le rejet des citations inventees et hors sujet, l'OCR, le held-out et le CLI.
 
-### Interface web
+### Interface web (revue et metriques)
 
-L'API FastAPI et le portail HTML de revue et de metriques sont en cours d'integration (issue #8). Leur commande de lancement sera ajoutee ici une fois la branche fusionnee.
+```powershell
+python -m vericlaim.api                     # lance le portail sur http://127.0.0.1:8000
+python -m vericlaim.api --port 8080 --runs-dir runs
+```
+
+Le backend FastAPI ([vericlaim/api](vericlaim/api)) sert un portail HTML/JS/CSS autonome ([vericlaim/api/ui/index.html](vericlaim/api/ui/index.html), sans Node ni CDN, 100 % hors ligne) :
+
+- **Revue des dossiers** : liste des sinistres, flux visuel du pipeline avec frontiere aveugle, jauge de risque de fraude, explications structurees a citations cliquables (surlignage dans l'EvidenceStore, texte exact des clauses et apercu des pieces), perturbations en un clic (`POST /claims/{id}/perturb` : devis anti-date, echange d'image, PDF corrompu, citation inventee ou hors sujet avec bandeau rouge `citation_invalid`, reinitialisation) et formulaire de revue humaine persiste dans `runs/<claim_id>/review.json` (`POST /claims/{id}/review`).
+- **Evaluation et metriques** : onglet alimente par `GET /metrics` ([results/metrics.json](results/metrics.json)) et `GET /metrics/charts/*.png`, sans aucun chiffre code en dur.
 
 ## Architecture
 
@@ -205,6 +213,7 @@ claims.json + polices + pieces jointes
 | arbitre | [vericlaim/adjudicator.py](vericlaim/adjudicator.py) | Fonction pure de l'EvidenceStore, regles de priorite 1 a 7 |
 | citations | [vericlaim/citations.py](vericlaim/citations.py) | Verifie que chaque citation existe et soutient le type d'affirmation qui la porte |
 | orchestrateur | [vericlaim/pipeline](vericlaim/pipeline) | Enchaine les etapes, enregistre statuts, etats d'erreur et sorties |
+| portail web | [vericlaim/api](vericlaim/api) | API FastAPI locale et portail HTML autonome de revue, perturbations et metriques |
 
 Etats d'erreur d'[ARCHITECTURE.md](ARCHITECTURE.md) produits : `invalid_input`, `low_quality`, `extraction_failed`, `citation_invalid`, `needs_human_review`.
 
@@ -252,7 +261,7 @@ Exclusions volontaires :
 
 - **Pas de LLM cloud dans le chemin critique.** Une decision d'assurance doit etre reproductible et ne jamais citer une preuve inventee. Les regles donnent 100 % de decisions correctes sur le held-out, pour 0 EUR et sans fuite de donnees. `LLM_API_KEY` reste prevu mais n'est utilise par aucune etape.
 - **Pas de PyTorch entraine ni de YOLO / fine-tuning.** Il n'y a pas d'images reelles annotees dans le perimetre synthetique, donc un detecteur entraine ne serait pas mesurable honnetement ici. Seul `sentence-transformers` (optionnel) tire PyTorch pour le modele d'embedding.
-- **Pas de React / Next.js.** L'interface prevue est un fichier HTML unique servi par FastAPI (issue #8) : rien a compiler, et la demonstration reste hors ligne.
+- **Pas de React / Next.js.** L'interface est un fichier HTML unique servi par FastAPI ([vericlaim/api/ui/index.html](vericlaim/api/ui/index.html)) : rien a compiler, aucun appel reseau et la demonstration reste hors ligne.
 - **Pas de base vectorielle (ChromaDB, FAISS), de LangChain/LangGraph, de Supabase, de Langfuse ni de microservices.** Ils n'apportent rien a l'echelle de 5 clauses et d'un traitement local, et ajouteraient des dependances et des secrets.
 - **Pas de lettre de sortie generee.** Le livrable est la decision structuree et citee ; une lettre redigee par un LLM aurait reintroduit un texte non verifie.
 
@@ -298,7 +307,7 @@ Mesures sur un portable Windows 11, CPU, mode hors ligne :
 
 - **Donnees du depot** : uniquement synthetiques. Elles comprennent le kit du hackathon ([data/sample-claim](data/sample-claim), [data/synthetic-dataset](data/synthetic-dataset)), le held-out genere par l'equipe ([data/heldout](data/heldout)) et deux devis PDF de demonstration ([data/team-fixtures](data/team-fixtures)). Aucune donnee personnelle reelle, aucun secret.
 - **Jeux externes** : **aucun n'est utilise ni redistribue.** VehiDE (Apache 2.0 selon sa page, voir [data/vehide/README.md](data/vehide/README.md)) et CarDD ont ete etudies mais pas integres : le perimetre retenu est synthetique et l'agent image travaille sur des SVG.
-- **Logiciels** : Pydantic (MIT), jsonschema (MIT), python-dotenv (BSD-3), NumPy (BSD-3), rank_bm25 (Apache 2.0), pytesseract et Tesseract (Apache 2.0), matplotlib (licence PSF), pytest (MIT), sentence-transformers (Apache 2.0) et `BAAI/bge-small-en-v1.5` (MIT), en option. **PyMuPDF est sous AGPL-3.0** : c'est acceptable pour un prototype open source, mais un usage commercial ferme demanderait une licence commerciale Artifex ou un remplacement (par exemple pypdf).
+- **Logiciels** : Pydantic (MIT), jsonschema (MIT), python-dotenv (BSD-3), NumPy (BSD-3), rank_bm25 (Apache 2.0), pytesseract et Tesseract (Apache 2.0), matplotlib (licence PSF), FastAPI (MIT), Uvicorn (BSD-3), httpx (BSD-3), pytest (MIT), sentence-transformers (Apache 2.0) et `BAAI/bge-small-en-v1.5` (MIT), en option. **PyMuPDF est sous AGPL-3.0** : c'est acceptable pour un prototype open source, mais un usage commercial ferme demanderait une licence commerciale Artifex ou un remplacement (par exemple pypdf).
 
 ## Limites connues
 
