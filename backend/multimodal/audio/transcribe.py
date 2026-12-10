@@ -17,6 +17,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from backend.multimodal.common.env import getenv
+from backend.multimodal.common import llm
 from backend.multimodal.common.llm import LLMUnavailable
 from backend.multimodal.contracts import Usage
 
@@ -69,7 +70,8 @@ def _cache_path(data: bytes, model: str) -> Path:
 
 
 def audio_configured() -> bool:
-    return bool(getenv("OPENAI_API_KEY")) and bool(getenv("OPENAI_MODEL_AUDIO"))
+    """Same rule as the other agents (key + OPENAI_MODEL_AUDIO, and the global AI switch when the core defines it)."""
+    return llm.llm_configured("AUDIO")
 
 
 def _language(raw: object) -> str | None:
@@ -81,8 +83,8 @@ def _language(raw: object) -> str | None:
 
 def transcribe(path: Path, filename: str, usage: Usage) -> Transcript:
     model = getenv("OPENAI_MODEL_AUDIO")
-    if not getenv("OPENAI_API_KEY") or not model:
-        raise LLMUnavailable("Transcription non configurée (OPENAI_API_KEY / OPENAI_MODEL_AUDIO).")
+    if not audio_configured() or not model:
+        raise LLMUnavailable("Transcription non configurée ou IA désactivée (OPENAI_MODEL_AUDIO).")
     try:
         from openai import APIConnectionError, APITimeoutError, BadRequestError, OpenAI, RateLimitError
     except ImportError as exc:  # pragma: no cover
