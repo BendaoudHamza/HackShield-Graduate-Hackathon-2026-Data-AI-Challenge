@@ -55,13 +55,13 @@ class EvidenceAggregator:
 
     def __init__(
         self,
-        claim: Claim,
-        evidences: list[Evidence],
+        claim: Claim | None = None,
+        evidences: list[Evidence] | None = None,
         text_analyzer: TextCompleter | None = None,
         policy_index: PolicyIndex | None = None,
     ) -> None:
         self.claim = claim
-        self.evidences = evidences
+        self.evidences = evidences or []
         self.text_analyzer = text_analyzer or TextAnalyzer(
             sys_prompt=get_aggregator_sys_prompt()
         )
@@ -69,14 +69,27 @@ class EvidenceAggregator:
 
     def _retrieve_internal_policy(self) -> list[RetrievedPolicy]:
         """Find local policy records and clauses related to the claim policy."""
+        if self.claim is None:
+            raise ValueError("A claim is required before aggregation.")
         return self.policy_index.retrieve(
             query=self.claim.policy.model_dump(),
             top_k=POLICY_RETRIEVAL_TOP_K,
         )
 
     # Inject (claim, evidences, internal policy, user provided policy) and return model response
-    def aggregate(self) -> AggregatorAssessment:
+    def aggregate(
+        self,
+        claim: Claim | None = None,
+        evidences: list[Evidence] | None = None,
+    ) -> AggregatorAssessment:
         """Assess the claim and evidence against retrieved policy candidates."""
+        if claim is not None:
+            self.claim = claim
+        if evidences is not None:
+            self.evidences = evidences
+        if self.claim is None:
+            raise ValueError("A claim is required before aggregation.")
+
         retrieved_policy = self._retrieve_internal_policy()
         user_message = json.dumps(
             {
@@ -108,6 +121,8 @@ class EvidenceAggregator:
             output_path: Path = Path(
                 REPOSITORY_ROOT / "data" / "output" / "evidence-store.json",
             )
+        if self.claim is None:
+            raise ValueError("A claim is required to build an EvidenceStore.")
         store = EvidenceStore(
             claim_id=self.claim.claim_id,
             domain=self.claim.domain,

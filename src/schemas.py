@@ -24,7 +24,7 @@ class Incident(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     date: date
-    location: str
+    location: str | None = None
     description: str
     estimated_amount_eur: float = Field(ge=0)
 
@@ -35,7 +35,7 @@ class Policy(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     policy_id: str
-    coverage: str
+    coverage: str | list[str]
     deductible_eur: float = Field(ge=0)
 
 
@@ -46,7 +46,7 @@ class Claim(BaseModel):
 
     claim_id: str
     domain: Literal["auto"]
-    declared_at: datetime
+    declared_at: datetime | None = None
     incident: Incident
     policy: Policy
     attachments: list[ClaimAttachment]
