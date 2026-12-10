@@ -26,3 +26,5 @@ results/vision/*.jpg
 results/vision/**/*.jpg
 # annotated VehiDE photos (licence plates visible)
 results/*/vision/*.jpg
+# web app runtime state (submitted demo claims, handler audit log)
+runtime/

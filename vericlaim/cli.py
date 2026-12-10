@@ -198,3 +198,25 @@ def run_all(
     typer.echo(f"\n{passed}/{len(rows)} cases match expected-results.json")
     if passed != len(rows):
         raise typer.Exit(code=1)
+
+
+@app.command()
+def serve(
+    port: Annotated[int, typer.Option("--port", help="Port on 127.0.0.1.")] = 8000,
+    browser: Annotated[bool, typer.Option("--browser/--no-browser", help="Open the web app.")] = True,
+) -> None:
+    """Start the web app (Carbon front-end at /, API at /api) on 127.0.0.1 only."""
+    import sys
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    sys.path.insert(0, str(REPO_ROOT))  # the api/ package lives next to vericlaim/
+    from api.main import create_app
+
+    url = f"http://127.0.0.1:{port}/"
+    typer.echo(f"VeriClaim web app: {url}  (API docs: {url}api/docs). Local only; Ctrl+C to stop.")
+    if browser:
+        threading.Timer(2.0, webbrowser.open, args=(url,)).start()
+    uvicorn.run(create_app(warm_vision=True), host="127.0.0.1", port=port, log_level="warning")

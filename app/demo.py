@@ -297,7 +297,12 @@ def run_demo(key: str, options: tuple[str, ...] = (), llm: bool = False) -> dict
 
     `llm` also runs the optional natural-language writer (local Ollama); the decision is unchanged.
     """
-    claim = get_claim(key)
+    return run_demo_claim(get_claim(key), options, llm)
+
+
+def run_demo_claim(claim: DemoClaim, options: tuple[str, ...] = (), llm: bool = False) -> dict[str, Any]:
+    """`run_demo` for any DemoClaim (catalog or submitted in the web app); outputs go to a temp folder."""
+    key = claim.key
     tmp = Path(tempfile.mkdtemp(prefix="vericlaim-demo-"))
     try:
         path, notes = (claim.claims_path, [])

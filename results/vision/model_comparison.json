@@ -1,0 +1,62 @@
+{
+  "note": "Validation metrics are the best epoch (by mAP50-95) on the VehiDE validation half, from each run's training log; only the shipped model has test-split metrics.",
+  "models": [
+    {
+      "run": "yolo11s",
+      "label": "YOLO11s @ 640",
+      "model": "runs\\vehide\\yolo11s\\weights\\last",
+      "imgsz": 640,
+      "epochs_done": 40,
+      "epochs_planned": 40,
+      "status": "complete",
+      "shipped": true,
+      "best_epoch": 40,
+      "val": {
+        "mAP50": 0.489,
+        "mAP50_95": 0.3148,
+        "precision": 0.6029,
+        "recall": 0.4651
+      },
+      "test": {
+        "mAP50": 0.476,
+        "mAP50_95": 0.3008,
+        "precision": 0.5653,
+        "recall": 0.4659
+      }
+    },
+    {
+      "run": "yolo11m_896",
+      "label": "YOLO11m @ 896",
+      "model": "runs\\vehide\\yolo11m_896\\weights\\last",
+      "imgsz": 896,
+      "epochs_done": 40,
+      "epochs_planned": 40,
+      "status": "complete",
+      "shipped": false,
+      "best_epoch": 40,
+      "val": {
+        "mAP50": 0.4879,
+        "mAP50_95": 0.3079,
+        "precision": 0.5606,
+        "recall": 0.486
+      }
+    },
+    {
+      "run": "yolo11s_896",
+      "label": "YOLO11s @ 896",
+      "model": "runs\\vehide\\yolo11s_896\\weights\\last",
+      "imgsz": 896,
+      "epochs_done": 15,
+      "epochs_planned": 40,
+      "status": "in progress",
+      "shipped": false,
+      "best_epoch": 15,
+      "val": {
+        "mAP50": 0.3821,
+        "mAP50_95": 0.2216,
+        "precision": 0.4799,
+        "recall": 0.3817
+      }
+    }
+  ]
+}
