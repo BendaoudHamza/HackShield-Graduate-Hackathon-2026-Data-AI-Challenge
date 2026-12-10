@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -172,6 +173,51 @@ def test_outputs_follow_nonzero_citation_rate_cost_and_offline_flag(metrics):
         assert "unverified" in html.lower()
 
 
+@pytest.mark.parametrize(("extra", "label"), [(1, "item"), (2, "items")])
+def test_slide_counts_additional_unmeasured_items(metrics, extra, label):
+    metrics["error_analysis"]["unmeasured_errors"] = [f"Limitation {i}" for i in range(3 + extra)]
+    slides = render_slides_html(metrics)
+    assert f"{extra} more unmeasured {label} in the report." in slides
+    assert "Limitation 2" in slides
+    assert "Limitation 3" not in slides
+
+
+def test_optional_citation_mismatches_follow_heldout_metrics(metrics):
+    errors = metrics["error_analysis"]
+    false_positive = errors["false_positives"].pop()
+    false_negative = errors["false_negatives"].pop()
+    assert "Untuned Citation Completeness" not in render_report_html(metrics)
+    assert "Untuned rule-6 citations" not in render_slides_html(metrics)
+
+    metrics["citation_mismatches"] = [{
+        "claim_id": "CLM-TEST-CIT", "expected_citations": ["C-03", "C-04"],
+        "predicted_citations": ["ev-form-description", "ev-pdf-estimate-zones"],
+        "note": "Missing clauses <C-03 & C-04>",
+    }]
+    heldout = metrics["splits"]["heldout"]
+    report = render_report_html(metrics)
+    for token in ("Untuned Citation Completeness", "CLM-TEST-CIT", "C-03, C-04",
+                  "ev-form-description, ev-pdf-estimate-zones", "Missing clauses &lt;C-03 &amp; C-04&gt;"):
+        assert token in report
+    assert "citation exact accuracy" not in report
+
+    heldout["citation_exact_accuracy"] = 31 / 32
+    assert "31/32 = 96.88%" in render_report_html(metrics)
+    slides = render_slides_html(metrics)
+    referrals = slides.split("What the referrals missed or overflagged")[1].split("Synthetic scope")[0]
+    assert "Untuned rule-6 citations · 1/32 held-out cases" in referrals
+    assert "CLM-TEST-CIT" in referrals
+
+    for kind, case in (("false_positives", false_positive), ("false_negatives", false_negative)):
+        errors[kind].append(case)
+        assert "Untuned rule-6 citations" not in render_slides_html(metrics)
+        errors[kind].clear()
+
+    metrics["citation_mismatches"].clear()
+    assert "Untuned Citation Completeness" not in render_report_html(metrics)
+    assert "Untuned rule-6 citations" not in render_slides_html(metrics)
+
+
 def test_build_pdfs_geometry_content_and_metadata(tmp_path, metrics_path, metrics):
     report, slides = build_pdfs(metrics_path, tmp_path / "out")
     assert report.name == "VeriClaim_Report.pdf"
@@ -197,7 +243,8 @@ def test_build_pdfs_geometry_content_and_metadata(tmp_path, metrics_path, metric
         assert pdf.metadata["creationDate"] == pdf.metadata["modDate"] == ""
         numbers, limitations = (" ".join(page.get_text().split()) for page in pdf)
         for token in ("Evaluation Numbers & Multimodal Ablation", "93.75%", "84.38%", "+6.25 pp",
-                      "Precision 75%", "Recall 60%", "0%", "Page 1 of 2"):
+                      "4/5 ablation-sensitive cases", "2/5 without images", "Precision 75%",
+                      "Recall 60%", "0%", "Page 1 of 2"):
             assert token in numbers
         for token in ("Honest Limits, Cost/Latency & Defense Readiness", "19.38 ms", "163.62 ms",
                       "€0.00", "CLM-TEST-FP", "CLM-TEST-FN", "Glare on wet panels", "Page 2 of 2"):
@@ -221,6 +268,8 @@ def test_png_charts_are_embedded_and_missing_charts_are_optional(tmp_path, metri
 
     report, slides = build_pdfs(metrics_path, tmp_path / "present", charts_dir=charts)
     assert 'src="data:image/png;base64,' in render_report_html(metrics, charts_dir=charts)
+    assert "<figcaption>Image ablation</figcaption>" in render_report_html(metrics, charts_dir=charts)
+    assert "<figcaption>" not in render_slides_html(metrics, charts_dir=charts)
     with pymupdf.open(report) as pdf:
         assert sum(len(page.get_images()) for page in pdf) == 1
         assert any("Optional charts unavailable" in page.get_text() for page in pdf)
@@ -253,6 +302,50 @@ def test_build_is_byte_identical(tmp_path, metrics_path):
     for one, two in zip(first, second, strict=True):
         assert one.read_bytes() == two.read_bytes()
         assert one.with_suffix(".html").read_bytes() == two.with_suffix(".html").read_bytes()
+
+
+def test_repository_pdfs_match_evaluation_outputs(tmp_path):
+    project = Path(__file__).resolve().parents[1]
+    metrics_path = project / "results" / "metrics.json"
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    meta = metrics["metadata"]
+    manifest = project / "data" / "heldout" / "MANIFEST.sha256"
+    assert meta["heldout_manifest_sha256"] == sha256(manifest.read_bytes()).hexdigest()
+    assert set(metrics["charts"]) == {"confusion_matrix", "threshold_sweep", "image_ablation", "latency_breakdown"}
+    assert all((metrics_path.parent / path).is_file() for path in metrics["charts"].values())
+    fresh_report, fresh_slides = build_pdfs(metrics_path, tmp_path)
+
+    def snapshot(pdf):
+        # Compare visible content without depending on PDF object encoding.
+        flags = pymupdf.TEXTFLAGS_TEXT & ~pymupdf.TEXT_PRESERVE_LIGATURES
+        return [(
+            " ".join(page.get_text(flags=flags).split()),
+            [image["digest"] for image in page.get_image_info(hashes=True)],
+        ) for page in pdf]
+
+    with pymupdf.open(project / "report" / fresh_report.name) as report, pymupdf.open(fresh_report) as fresh:
+        assert report.is_pdf and not report.is_repaired
+        pages = snapshot(report)
+        assert pages == snapshot(fresh)
+        assert len({digest for _, images in pages for digest in images}) == 4
+        text = " ".join(text for text, _ in pages)
+        assert meta["git_commit"] in text
+        assert meta["heldout_manifest_sha256"] in text
+        for mismatch in metrics["citation_mismatches"]:
+            assert mismatch["claim_id"] in text
+
+    with pymupdf.open(project / "report" / fresh_slides.name) as slides, pymupdf.open(fresh_slides) as fresh:
+        assert slides.is_pdf and not slides.is_repaired
+        assert len(slides) == 2
+        assert all(page.rect == pymupdf.Rect(0, 0, 960, 540) for page in slides)
+        assert snapshot(slides) == snapshot(fresh)
+        chart, = slides[0].get_image_info()
+        bounds = pymupdf.Rect(chart["bbox"])
+        assert (bounds.x0 + bounds.x1) / 2 == pytest.approx(slides[0].rect.width / 2, abs=1)
+        assert bounds.height >= 145
+        citation_line = next(line for line in slides[1].get_text().splitlines() if "Untuned rule-6 citations" in line)
+        assert all(case["claim_id"] in citation_line for case in metrics["citation_mismatches"])
+        assert "avoid leakage." in citation_line
 
 
 def test_cli_writes_both_pdfs_and_htmls(tmp_path, metrics_path):

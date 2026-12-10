@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "generated_at": "2026-12-10T19:36:25.318748+00:00",
-    "git_commit": "0c9ec00096c9247c438cc0117a9ba40ac832c165",
+    "generated_at": "2026-12-10T19:51:42.780623+00:00",
+    "git_commit": "e95224b2ea928b6cec949106483b0aecf1592c6f",
     "heldout_manifest_sha256": "fb6535caa21ee6adfa7ff55155199bac5a27b599aee4f9e263f184cc9cce6ca9",
     "heldout_commit": "8cb0da9f406bfd4c61eb7ae7941b39d97e25562e",
     "pipeline_version": "0.1.0",
@@ -58,9 +58,9 @@
       },
       "unadjudicated_count": 0,
       "latency_ms": {
-        "p50": 684.527,
-        "p95": 741.992,
-        "mean": 531.34
+        "p50": 499.482,
+        "p95": 658.957,
+        "mean": 422.631
       },
       "stage_failures": {
         "citation_validation": 0
@@ -115,9 +115,9 @@
       },
       "unadjudicated_count": 0,
       "latency_ms": {
-        "p50": 603.857,
-        "p95": 3037.911,
-        "mean": 1132.811
+        "p50": 508.394,
+        "p95": 688.124,
+        "mean": 534.401
       },
       "stage_failures": {
         "citation_validation": 0
@@ -320,7 +320,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 751.064703999873,
+        "latency_ms": 686.2988529974245,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -357,7 +357,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 690.5804759990133,
+        "latency_ms": 504.020443000627,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -414,7 +414,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 678.4743169991998,
+        "latency_ms": 494.9437340001168,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 1,
@@ -461,7 +461,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 5.240030001004925,
+        "latency_ms": 5.259667999780504,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-02": 1
@@ -515,7 +515,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 612.6026720012305,
+        "latency_ms": 524.7201469974243,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -568,7 +568,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 570.2038249983161,
+        "latency_ms": 495.3152540001611,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -621,7 +621,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 681.4189769975201,
+        "latency_ms": 536.0842920017603,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -674,7 +674,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 599.6015619966784,
+        "latency_ms": 480.1610409995192,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -727,7 +727,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 646.0583029984264,
+        "latency_ms": 607.2436939975887,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -780,7 +780,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 586.979928000801,
+        "latency_ms": 469.69699200053583,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -833,7 +833,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 564.4507729994075,
+        "latency_ms": 521.9859389981139,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -888,7 +888,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 590.65869099868,
+        "latency_ms": 614.4010850002815,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -933,7 +933,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 10.074376998090884,
+        "latency_ms": 13.764260002062656,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-02": 1
@@ -977,7 +977,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 7.713334001891781,
+        "latency_ms": 10.185217000980629,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-02": 1
@@ -1023,7 +1023,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 540.7397079980001,
+        "latency_ms": 498.72352999955183,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2
@@ -1068,7 +1068,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 601.1255919984251,
+        "latency_ms": 535.5144290006137,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2
@@ -1104,7 +1104,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 557.2419380005158,
+        "latency_ms": 506.6195279978274,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1150,7 +1150,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 11.681277999741724,
+        "latency_ms": 9.591308000381105,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1188,7 +1188,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 547.1568670000124,
+        "latency_ms": 501.83128400021815,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1226,7 +1226,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 550.8381740000914,
+        "latency_ms": 621.3417470025888,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1264,7 +1264,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 557.3326160010765,
+        "latency_ms": 597.4590570003784,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1318,7 +1318,7 @@
         "extraction_exact": true,
         "ocr_dependent": true,
         "image_ablation_sensitive": false,
-        "latency_ms": 2421.5452530006587,
+        "latency_ms": 2241.3057570011006,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1370,7 +1370,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 565.5658739997307,
+        "latency_ms": 769.7460650015273,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1424,7 +1424,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 643.0423270030587,
+        "latency_ms": 458.90015800250694,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1477,7 +1477,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 3065.803206001874,
+        "latency_ms": 478.88094700101647,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1531,7 +1531,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 1289.3209920002846,
+        "latency_ms": 565.4478169999493,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1584,7 +1584,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 8412.512247999985,
+        "latency_ms": 518.4389839996584,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1638,7 +1638,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 1067.8606430010404,
+        "latency_ms": 479.52091499973903,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1694,7 +1694,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 542.0496350016037,
+        "latency_ms": 526.9883890032361,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1748,7 +1748,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": true,
-        "latency_ms": 606.5891220023332,
+        "latency_ms": 491.58081299901824,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1801,7 +1801,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": true,
-        "latency_ms": 2046.0533109981043,
+        "latency_ms": 481.0196159996849,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1847,7 +1847,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": true,
-        "latency_ms": 3015.089407999767,
+        "latency_ms": 462.04849000059767,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1884,7 +1884,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 1997.4611949983228,
+        "latency_ms": 521.3698320003459,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1930,7 +1930,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 677.0113589991524,
+        "latency_ms": 481.00955599875306,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -1983,7 +1983,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 1008.4426539979177,
+        "latency_ms": 510.16885100034415,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2028,7 +2028,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 655.739761001314,
+        "latency_ms": 569.7588469993207,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2083,7 +2083,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 5.428518001281191,
+        "latency_ms": 8.311572000820888,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2136,7 +2136,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 12.65028800116852,
+        "latency_ms": 7.521296000049915,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2189,7 +2189,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 11.435549000452738,
+        "latency_ms": 7.263368999701925,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2242,7 +2242,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 6.724439001118299,
+        "latency_ms": 14.180776001012418,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2295,7 +2295,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 7.282700997166103,
+        "latency_ms": 12.140975002694177,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2348,7 +2348,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 5.6900199997471645,
+        "latency_ms": 6.343313001707429,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2401,7 +2401,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 16.056058997492073,
+        "latency_ms": 7.774252000672277,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2456,7 +2456,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 11.022065998986363,
+        "latency_ms": 15.796879000845365,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2501,7 +2501,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 7.162963000155287,
+        "latency_ms": 8.845119999023154,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-02": 1
@@ -2545,7 +2545,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 4.965644999174401,
+        "latency_ms": 5.991401001665508,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-02": 1
@@ -2591,7 +2591,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 15.379944001324475,
+        "latency_ms": 7.107113000529353,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2
@@ -2636,7 +2636,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 7.570552999823121,
+        "latency_ms": 6.8157679997966625,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2
@@ -2672,7 +2672,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 6.146010997326812,
+        "latency_ms": 13.90959499985911,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2718,7 +2718,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 7.085287001245888,
+        "latency_ms": 10.141843999008415,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2756,7 +2756,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 4.5185239978309255,
+        "latency_ms": 5.174984002223937,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2794,7 +2794,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 4.618172999471426,
+        "latency_ms": 4.466169000806985,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2832,7 +2832,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 12.342082998657133,
+        "latency_ms": 6.729527998686535,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2886,7 +2886,7 @@
         "extraction_exact": true,
         "ocr_dependent": true,
         "image_ablation_sensitive": false,
-        "latency_ms": 1550.4979840006854,
+        "latency_ms": 1609.9463930004276,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2938,7 +2938,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 10.010182999394601,
+        "latency_ms": 7.322416000533849,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -2992,7 +2992,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 5.827901000884594,
+        "latency_ms": 5.689610999979777,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3045,7 +3045,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 15.108973999303998,
+        "latency_ms": 15.29080399996019,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3099,7 +3099,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 10.279247999278596,
+        "latency_ms": 10.482375997526105,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3152,7 +3152,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 7.943583997985115,
+        "latency_ms": 7.3519539982953575,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3206,7 +3206,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 5.756157999712741,
+        "latency_ms": 5.682785998942563,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3259,7 +3259,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 10.852989998966223,
+        "latency_ms": 15.471130998776061,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3312,7 +3312,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": true,
-        "latency_ms": 11.550605999218533,
+        "latency_ms": 7.7044239988026675,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3365,7 +3365,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": true,
-        "latency_ms": 10.190678000071784,
+        "latency_ms": 7.950461000291398,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3417,7 +3417,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": true,
-        "latency_ms": 5.607949999102857,
+        "latency_ms": 5.7716160008567385,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3454,7 +3454,7 @@
         "extraction_exact": null,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 4.265760999260237,
+        "latency_ms": 4.362940999271814,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3500,7 +3500,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 13.573271997302072,
+        "latency_ms": 16.583791002631187,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3553,7 +3553,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 10.864987001696136,
+        "latency_ms": 10.461133999342564,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
@@ -3598,7 +3598,7 @@
         "extraction_exact": true,
         "ocr_dependent": false,
         "image_ablation_sensitive": false,
-        "latency_ms": 6.7878920017392375,
+        "latency_ms": 5.801613999210531,
         "stage_failures": [],
         "retrieval_ranks": {
           "ev-contract-c-01": 2,
