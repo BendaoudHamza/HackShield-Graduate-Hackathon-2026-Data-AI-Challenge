@@ -20,7 +20,16 @@ import {
   TableToolbarSearch,
   Tag,
 } from '@carbon/react';
-import { CheckmarkFilled, ChevronDown, ChevronUp, ErrorFilled, Launch, Play } from '@carbon/icons-react';
+import {
+  CheckmarkFilled,
+  ChevronDown,
+  ChevronUp,
+  CircleDash,
+  ErrorFilled,
+  Launch,
+  Play,
+  WarningAltFilled,
+} from '@carbon/icons-react';
 import { Fragment, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { api } from '../api';
 import {
@@ -41,6 +50,8 @@ import { AuditControls, CONFIDENCE_HELP, expectedText, obtainedText } from './Au
 import { ROUTE_TAG } from './HandlerQueue';
 
 const SOURCE_TEXT: Record<string, string> = { form: 'Form', pdf: 'Document', image: 'Image', contract: 'Contract' };
+/** The demo claim with a voice statement, linked from the audio card of claims without one. */
+const VOICE_DEMO = 'PHO-AUD-001';
 const CITATION = /(ev-[\w-]+(?:#\d+)?|\bC-\d{2}\b)/g;
 const AGENT_PREFIX: Record<string, string> = {
   form: 'ev-form-',
@@ -56,6 +67,17 @@ const AGENT_NAME: Record<string, string> = {
   policy: 'Policy',
   audio: 'Audio',
 };
+/** A voice statement was attached but could not be transcribed (the audio agent records why on its
+ * quality evidence: "low" = unreadable file, "unavailable" = no speech-to-text / rejected). */
+const AUDIO_FAILED = new Set(['low', 'unavailable']);
+function voiceFailed(evidences: Evidence[]): boolean {
+  return evidences.some(
+    (e) => e.evidence_id.startsWith('ev-audio-') && AUDIO_FAILED.has(String(e.attributes.audio_quality ?? '')),
+  );
+}
+/** "no voice statement" is the normal case for most claims: said neutrally, never as a warning. */
+const noVoice = (name: string, status: string) => name.endsWith('audio') && status === 'skipped';
+
 const formatMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms.toFixed(1)} ms`);
 
 function Section({ n, title, children, id }: { n: number; title: string; children: React.ReactNode; id: string }) {
@@ -473,8 +495,10 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                 const t = traceAgents.find((x) => x.agent === a.agent);
                 const n = r.store.evidences.filter((e) => e.evidence_id.startsWith(AGENT_PREFIX[a.agent] ?? '\0')).length;
                 const skipped = !t || t.status === 'skipped';
+                const ready = a.agent === 'audio' && skipped; // no recording in this claim: not a problem
+                const failedVoice = a.agent === 'audio' && !skipped && voiceFailed(r.store.evidences);
                 return (
-                  <li className={`vc-kpi vc-agent${skipped ? ' vc-agent--skipped' : ''}`} key={a.agent}>
+                  <li className={`vc-kpi vc-agent${skipped && !ready ? ' vc-agent--skipped' : ''}`} key={a.agent}>
                     <div className="vc-agent__head">
                       <span className="vc-heading-row">
                         <h3 className="vc-agent__name">{AGENT_NAME[a.agent] ?? a.agent} agent</h3>
@@ -485,9 +509,13 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                           <AiLabel title="Voice transcription" text="faster-whisper speech-to-text, run locally. The transcript is an indicator; the decision comes from the rules." />
                         )}
                       </span>
-                      {skipped ? (
+                      {ready ? null : skipped ? (
                         <Tag size="sm" type="gray">
                           {t?.detail ? `Skipped — ${t.detail}` : 'Skipped'}
+                        </Tag>
+                      ) : failedVoice ? (
+                        <Tag size="sm" type="warm-gray" renderIcon={WarningAltFilled}>
+                          statement not usable
                         </Tag>
                       ) : (
                         <Tag size="sm" type={t.status === 'ok' ? 'green' : 'warm-gray'}>
@@ -495,6 +523,16 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                         </Tag>
                       )}
                     </div>
+                    {ready && (
+                      <div className="vc-agent__ready">
+                        <p>
+                          <CircleDash size={16} aria-hidden="true" /> Ready — no voice statement in this claim
+                        </p>
+                        {claimRef !== VOICE_DEMO && (
+                          <Link href={href('audit', 'claim', VOICE_DEMO)}>See a claim with a voice statement ({VOICE_DEMO})</Link>
+                        )}
+                      </div>
+                    )}
                     {!skipped && (
                       <dl className="vc-agent__facts">
                         <dt>Method</dt>
@@ -740,7 +778,9 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                 <ol className="vc-checklist" aria-label="Pipeline trace, in order">
                   {steps.map((s) => (
                     <li key={s.name}>
-                      {s.status === 'ok' ? (
+                      {noVoice(s.name, s.status) ? (
+                        <CircleDash size={16} style={{ fill: 'var(--cds-icon-secondary)' }} aria-hidden="true" />
+                      ) : s.status === 'ok' && !(s.name === 'agent:audio' && voiceFailed(r.store.evidences)) ? (
                         <CheckmarkFilled size={16} style={{ fill: 'var(--cds-support-success)' }} aria-hidden="true" />
                       ) : (
                         <ErrorFilled size={16} style={{ fill: 'var(--cds-support-warning)' }} aria-hidden="true" />
@@ -749,7 +789,8 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                         <div className="vc-spread">
                           <code>{s.name}</code>
                           <span className="vc-helper">
-                            {s.duration_ms.toFixed(1)} ms{s.status !== 'ok' ? ` · ${s.status}` : ''}
+                            {s.duration_ms.toFixed(1)} ms
+                            {s.status !== 'ok' && !noVoice(s.name, s.status) ? ` · ${s.status}` : ''}
                           </span>
                         </div>
                         {s.detail && <div className="vc-helper">{s.detail}</div>}

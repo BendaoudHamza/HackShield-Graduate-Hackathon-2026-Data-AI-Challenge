@@ -895,6 +895,27 @@ html {
   }
 }
 
+.vc-agent__ready {
+  @include type.type-style('body-compact-01');
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+
+  p {
+    @include type.type-style('body-compact-01');
+    display: flex;
+    align-items: flex-start;
+    gap: $spacing-03;
+    color: var(--cds-text-secondary);
+  }
+
+  svg {
+    flex: none;
+    margin-top: 1px;
+    fill: var(--cds-icon-secondary);
+  }
+}
+
 .vc-agent__name {
   @include type.type-style('heading-compact-01');
   margin: 0;

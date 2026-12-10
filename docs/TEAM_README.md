@@ -110,8 +110,9 @@ applied, and any difference from the expectation, is listed under "Degradations 
 Nothing on the page restates a rule.
 
 The rest of the page: the raw claim JSON wraps at the card width (first 12 lines, "Show more" below,
-copy button inside the block); section 2 shows all five agents, the audio agent marked "Skipped — no
-voice statement" when there is none; the decision's confidence has an "i" tip (it is the lowest
+copy button inside the block); section 2 shows all five agents. Without a recording the audio card says "Ready — no voice
+statement in this claim" (neutral, with a link to PHO-AUD-001, which has one); it warns only when a
+recording was attached but could not be used; the decision's confidence has an "i" tip (it is the lowest
 confidence among the cited evidences, not a calibrated probability); the draft letter, here and on the
 client page, is rendered from its Markdown by a small safe renderer
 ([web/src/components/Markdown.tsx](../web/src/components/Markdown.tsx), React elements only, no HTML).
