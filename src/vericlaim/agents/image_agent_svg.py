@@ -13,6 +13,7 @@ interpreted; the shipped drawings do not use them.
 
 from __future__ import annotations
 
+import colorsys
 import re
 import xml.etree.ElementTree as ET
 from enum import Enum
@@ -234,3 +235,122 @@ def parse_svg(path: Path) -> VehicleDrawing:
         shapes=shapes,
         body=_select_body(shapes, width, height),
     )
+
+
+class DamageFinding(BaseModel):
+    """A damage region detected from the drawing's geometry."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    zone: str
+    bbox: BBox
+    area_ratio: float
+    fill: str | None = None
+
+
+def _hex_rgb(fill: str | None) -> tuple[float, float, float] | None:
+    """Parse ``#rgb``/``#rrggbb`` into floats in [0, 1]."""
+    if not fill:
+        return None
+    text = fill.strip().lstrip("#")
+    if len(text) == 3:
+        text = "".join(character * 2 for character in text)
+    if len(text) != 6:
+        return None
+    try:
+        return tuple(int(text[index:index + 2], 16) / 255.0 for index in (0, 2, 4))
+    except ValueError:
+        return None
+
+
+def is_alert_fill(fill: str | None) -> bool:
+    """Whether a fill belongs to the red/orange alert band.
+
+    Damage overlays in the drawings use saturated red tones; the vehicle body and
+    background use low-saturation greys, blues and beiges.
+    """
+    rgb = _hex_rgb(fill)
+    if rgb is None:
+        return False
+    hue, saturation, value = colorsys.rgb_to_hsv(*rgb)
+    if saturation < 0.45 or value < 0.35:
+        return False
+    hue_degrees = hue * 360.0
+    return hue_degrees <= 25.0 or hue_degrees >= 335.0
+
+
+def infer_zone(drawing: VehicleDrawing, bbox: BBox) -> str:
+    """Map a damage region to a canonical zone using the view orientation."""
+    body = drawing.body
+    if body is None:
+        return "unknown"
+    body_box = body.bbox
+    centre_x, centre_y = bbox.center
+    x_fraction = (centre_x - body_box.x) / max(body_box.width, 1e-6)
+    y_fraction = (centre_y - body_box.y) / max(body_box.height, 1e-6)
+
+    if drawing.view is VehicleViewKind.SIDE:
+        if y_fraction < 0.35:
+            return "roof"
+        if x_fraction < 0.25:
+            return "front_left_fender"
+        if x_fraction < 0.55:
+            return "front_left_door"
+        if x_fraction < 0.80:
+            return "rear_left_door"
+        return "rear_left_quarter"
+
+    if drawing.view is VehicleViewKind.FRONT:
+        if y_fraction < 0.30:
+            return "hood"
+        if y_fraction < 0.50:
+            return "windshield"
+        if x_fraction < 0.20:
+            return "front_left_fender"
+        if x_fraction > 0.80:
+            return "front_right_fender"
+        return "front_bumper"
+
+    if drawing.view is VehicleViewKind.REAR:
+        if y_fraction < 0.35:
+            return "trunk"
+        if x_fraction < 0.20:
+            return "rear_left_quarter"
+        if x_fraction > 0.80:
+            return "rear_right_quarter"
+        return "rear_bumper"
+
+    return "unknown"
+
+
+def damage_findings(drawing: VehicleDrawing) -> list[DamageFinding]:
+    """Detect alert-coloured damage overlays and label their zones.
+
+    A shape is treated as a damage overlay when its fill is in the alert band, it is
+    translucent (overlays are drawn on top of the vehicle), and it does not cover half
+    the canvas (which would mark a background rather than a damage region).
+    """
+    body = drawing.body
+    if body is None:
+        return []
+    canvas_area = drawing.width * drawing.height
+    body_area = max(body.bbox.area, 1e-6)
+    findings: list[DamageFinding] = []
+    for shape in drawing.shapes:
+        if shape is body:
+            continue
+        if not is_alert_fill(shape.fill):
+            continue
+        if shape.fill_opacity > 0.9:
+            continue
+        if canvas_area > 0 and shape.bbox.area / canvas_area > 0.5:
+            continue
+        findings.append(
+            DamageFinding(
+                zone=infer_zone(drawing, shape.bbox),
+                bbox=shape.bbox,
+                area_ratio=round(shape.bbox.area / body_area, 4),
+                fill=shape.fill,
+            )
+        )
+    return findings
