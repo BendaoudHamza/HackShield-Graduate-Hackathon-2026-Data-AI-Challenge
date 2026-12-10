@@ -247,3 +247,64 @@ def audit_zones(store: EvidenceStore) -> list[AuditFinding]:
             )
         )
     return findings
+
+
+def audit_required_evidence(store: EvidenceStore) -> list[AuditFinding]:
+    """Evidence minimum for a collision claim: a repair estimate and a damage photo.
+
+    Missing evidence is a warning, not an inconsistency: the policy's evidence clause
+    requires human review, not a fraud conclusion. Other incident types (mechanical
+    failure, theft, ...) are not covered by this rule.
+    """
+    findings: list[AuditFinding] = []
+    incident_type = str(
+        _attribute(store, "ev-form-incident-type", "incident_type") or ""
+    ).lower()
+    coverage = _attribute(store, "ev-policy-coverage", "coverage")
+    coverage_list = [str(item) for item in coverage] if isinstance(coverage, list) else []
+    is_collision = "collision" in incident_type or "collision_damage" in coverage_list
+
+    has_estimate = any(
+        entry.evidence_id.startswith("ev-pdf-estimate-")
+        for entry in store.evidences
+    )
+    has_image = any(entry.source_type.value == "image" for entry in store.evidences)
+
+    if is_collision and not has_estimate:
+        findings.append(
+            AuditFinding(
+                code="missing_repair_estimate",
+                severity=AuditSeverity.WARNING,
+                message=(
+                    "Aucun devis de reparation n'est fourni pour un sinistre de "
+                    "type collision."
+                ),
+            )
+        )
+    if is_collision and not has_image:
+        findings.append(
+            AuditFinding(
+                code="missing_damage_photo",
+                severity=AuditSeverity.WARNING,
+                message="Aucune photo de dommage n'est fournie pour ce sinistre.",
+            )
+        )
+    return findings
+
+
+def audit_store(store: EvidenceStore) -> AuditReport:
+    """Run every consistency check against an evidence store."""
+    findings: list[AuditFinding] = []
+    findings.extend(audit_dates(store))
+    findings.extend(audit_amounts(store))
+    findings.extend(audit_zones(store))
+    findings.extend(audit_required_evidence(store))
+    return AuditReport(findings=findings)
+
+
+def apply_audit(store: EvidenceStore, report: AuditReport) -> EvidenceStore:
+    """Return a copy of the store with its consistency section replaced."""
+    updated = store.model_copy(deep=True)
+    updated.consistency.status = report.status
+    updated.consistency.issues = report.issue_strings()
+    return updated
