@@ -1,0 +1,317 @@
+{
+  "overall": {
+    "n": 72,
+    "exact": 51,
+    "exact_match": 0.7083
+  },
+  "by_field": {
+    "incident_date": {
+      "n": 24,
+      "exact": 24,
+      "exact_match": 1.0
+    },
+    "quote_amount_eur": {
+      "n": 24,
+      "exact": 13,
+      "exact_match": 0.5417
+    },
+    "quote_date": {
+      "n": 24,
+      "exact": 14,
+      "exact_match": 0.5833
+    }
+  },
+  "by_kind": {
+    "form": {
+      "n": 24,
+      "exact": 24,
+      "exact_match": 1.0
+    },
+    "pdf_scanned": {
+      "n": 24,
+      "exact": 15,
+      "exact_match": 0.625
+    },
+    "pdf_text": {
+      "n": 12,
+      "exact": 12,
+      "exact_match": 1.0
+    },
+    "pdf_text (unreadable)": {
+      "n": 12,
+      "exact": 0,
+      "exact_match": 0.0
+    }
+  },
+  "by_kind_and_field": {
+    "form|incident_date": {
+      "n": 24,
+      "exact": 24,
+      "exact_match": 1.0
+    },
+    "pdf_scanned|quote_amount_eur": {
+      "n": 12,
+      "exact": 7,
+      "exact_match": 0.5833
+    },
+    "pdf_scanned|quote_date": {
+      "n": 12,
+      "exact": 8,
+      "exact_match": 0.6667
+    },
+    "pdf_text (unreadable)|quote_amount_eur": {
+      "n": 6,
+      "exact": 0,
+      "exact_match": 0.0
+    },
+    "pdf_text (unreadable)|quote_date": {
+      "n": 6,
+      "exact": 0,
+      "exact_match": 0.0
+    },
+    "pdf_text|quote_amount_eur": {
+      "n": 6,
+      "exact": 6,
+      "exact_match": 1.0
+    },
+    "pdf_text|quote_date": {
+      "n": 6,
+      "exact": 6,
+      "exact_match": 1.0
+    }
+  },
+  "by_perturbation_quote_fields": {
+    "pdf_text|quote_amount_eur": {
+      "n": 6,
+      "exact": 6,
+      "exact_match": 1.0
+    },
+    "pdf_text|quote_date": {
+      "n": 6,
+      "exact": 6,
+      "exact_match": 1.0
+    },
+    "scan_200dpi|quote_amount_eur": {
+      "n": 6,
+      "exact": 6,
+      "exact_match": 1.0
+    },
+    "scan_200dpi|quote_date": {
+      "n": 6,
+      "exact": 6,
+      "exact_match": 1.0
+    },
+    "scan_45dpi|quote_amount_eur": {
+      "n": 6,
+      "exact": 1,
+      "exact_match": 0.1667
+    },
+    "scan_45dpi|quote_date": {
+      "n": 6,
+      "exact": 2,
+      "exact_match": 0.3333
+    },
+    "truncated_pdf|quote_amount_eur": {
+      "n": 6,
+      "exact": 0,
+      "exact_match": 0.0
+    },
+    "truncated_pdf|quote_date": {
+      "n": 6,
+      "exact": 0,
+      "exact_match": 0.0
+    }
+  },
+  "misses": [
+    {
+      "claim_id": "DOC-013",
+      "field": "quote_amount_eur",
+      "kind": "pdf_scanned",
+      "perturbation": "scan_45dpi",
+      "expected": 2550.0,
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-013",
+      "field": "quote_date",
+      "kind": "pdf_scanned",
+      "perturbation": "scan_45dpi",
+      "expected": "2026-06-23",
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-015",
+      "field": "quote_amount_eur",
+      "kind": "pdf_scanned",
+      "perturbation": "scan_45dpi",
+      "expected": 2130.0,
+      "predicted": 2120.0,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-015",
+      "field": "quote_date",
+      "kind": "pdf_scanned",
+      "perturbation": "scan_45dpi",
+      "expected": "2026-07-17",
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-016",
+      "field": "quote_amount_eur",
+      "kind": "pdf_scanned",
+      "perturbation": "scan_45dpi",
+      "expected": 1820.0,
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-016",
+      "field": "quote_date",
+      "kind": "pdf_scanned",
+      "perturbation": "scan_45dpi",
+      "expected": "2026-09-01",
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-017",
+      "field": "quote_amount_eur",
+      "kind": "pdf_scanned",
+      "perturbation": "scan_45dpi",
+      "expected": 1980.0,
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-017",
+      "field": "quote_date",
+      "kind": "pdf_scanned",
+      "perturbation": "scan_45dpi",
+      "expected": "2026-09-28",
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-018",
+      "field": "quote_amount_eur",
+      "kind": "pdf_scanned",
+      "perturbation": "scan_45dpi",
+      "expected": 1640.0,
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-019",
+      "field": "quote_amount_eur",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": 3760.0,
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-019",
+      "field": "quote_date",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": "2026-07-29",
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-020",
+      "field": "quote_amount_eur",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": 2330.0,
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-020",
+      "field": "quote_date",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": "2026-06-13",
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-021",
+      "field": "quote_amount_eur",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": 2910.0,
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-021",
+      "field": "quote_date",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": "2026-08-25",
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-022",
+      "field": "quote_amount_eur",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": 990.0,
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-022",
+      "field": "quote_date",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": "2026-07-28",
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-023",
+      "field": "quote_amount_eur",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": 3920.0,
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-023",
+      "field": "quote_date",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": "2026-08-16",
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-024",
+      "field": "quote_amount_eur",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": 2120.0,
+      "predicted": null,
+      "match": false
+    },
+    {
+      "claim_id": "DOC-024",
+      "field": "quote_date",
+      "kind": "pdf_text (unreadable)",
+      "perturbation": "truncated_pdf",
+      "expected": "2026-05-14",
+      "predicted": null,
+      "match": false
+    }
+  ],
+  "n_cases_with_fields": 24
+}

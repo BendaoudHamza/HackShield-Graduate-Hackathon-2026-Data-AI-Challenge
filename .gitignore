@@ -36,3 +36,12 @@ results/eval/hidden/*
 !results/eval/hidden/per_case.csv
 !results/eval/hidden/run.json
 !results/eval/hidden/field_extraction.json
+# Document-perturbation split (eval/doc_perturbations.py): scans are regenerated, only labels, manifest and metrics kept
+eval/splits/docpert/*
+!eval/splits/docpert/labels.json
+!eval/splits/docpert/MANIFEST.json
+results/eval/docpert/*
+!results/eval/docpert/metrics.json
+!results/eval/docpert/per_case.csv
+!results/eval/docpert/run.json
+!results/eval/docpert/field_extraction.json

@@ -72,24 +72,29 @@ def compute(labels: list[dict], outputs: Path) -> dict:
         qkind = quote_kind(evs)
         for name, exp in fields.items():
             got = predicted(evs, name)
-            rows.append({"claim_id": lab["claim_id"], "field": name, "kind": "form" if name == "incident_date"
-                         else qkind, "expected": exp, "predicted": got, "match": same(name, exp, got)})
+            rows.append({"claim_id": lab["claim_id"], "field": name,
+                         "kind": "form" if name == "incident_date" else qkind,
+                         "perturbation": lab.get("perturbation"), "expected": exp, "predicted": got,
+                         "match": same(name, exp, got)})
 
     def rate(group: list[dict]) -> dict:
         n = len(group)
         ok = sum(r["match"] for r in group)
         return {"n": n, "exact": ok, "exact_match": round(ok / n, 4) if n else None}
 
-    by_field, by_kind, by_both = defaultdict(list), defaultdict(list), defaultdict(list)
+    by_field, by_kind, by_both, by_pert = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list)
     for r in rows:
         by_field[r["field"]].append(r)
         by_kind[r["kind"]].append(r)
         by_both[f"{r['kind']}|{r['field']}"].append(r)
+        if r["field"] != "incident_date":  # the form field does not depend on the document perturbation
+            by_pert[f"{r['perturbation'] or 'none'}|{r['field']}"].append(r)
     return {
         "overall": rate(rows),
         "by_field": {k: rate(v) for k, v in sorted(by_field.items())},
         "by_kind": {k: rate(v) for k, v in sorted(by_kind.items())},
         "by_kind_and_field": {k: rate(v) for k, v in sorted(by_both.items())},
+        "by_perturbation_quote_fields": {k: rate(v) for k, v in sorted(by_pert.items())},
         "misses": [r for r in rows if not r["match"]],
         "n_cases_with_fields": len({r["claim_id"] for r in rows}),
     }
