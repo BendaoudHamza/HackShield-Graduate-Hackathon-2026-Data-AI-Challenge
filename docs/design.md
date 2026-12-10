@@ -260,4 +260,4 @@ Approved after the Step 3 review (2026-12-09). The arbiter's full precedence is 
 - VehiDE class names: 7 classes in `training/classes.json` (polygons converted to boxes, `training/vehide_to_yolo.py`).
 - YOLO hyperparameters: YOLO11s, imgsz 640, 40 epochs, batch 16, AdamW, seed 42 ([models/README.md](../models/README.md)); two larger configurations were trained and compared on the same test split and not kept.
 - Wording: template-based; the pipeline letter in English, the client letter and texts in French or English (`api/i18n.py`), never accusing.
-- Team "Exit code", branch `BRANCH_ExitCode`.
+- Team "Exit code", branch `BRANCH_Exit-Code`.

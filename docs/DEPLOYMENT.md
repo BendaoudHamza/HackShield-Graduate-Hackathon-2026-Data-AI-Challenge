@@ -43,7 +43,7 @@ the allowed regions were spaincentral, belgiumcentral, polandcentral, italynorth
 
 ## Update after new commits
 
-`git pull --rebase origin BRANCH_ExitCode`, then run `deploy.ps1` again with the same options: it builds
+`git pull --rebase origin BRANCH_Exit-Code`, then run `deploy.ps1` again with the same options: it builds
 and pushes a new image and updates the app (a new revision; the previous one stays in the portal).
 
 ## Checks after deployment

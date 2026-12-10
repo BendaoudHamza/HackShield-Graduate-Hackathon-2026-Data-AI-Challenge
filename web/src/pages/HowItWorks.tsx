@@ -14,7 +14,7 @@ import { PageHeading } from '../components/common';
 import { useFocusHeading } from '../hooks';
 import { href } from '../router';
 
-const REPO = 'https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/blob/BRANCH_ExitCode';
+const REPO = 'https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/blob/BRANCH_Exit-Code';
 
 type Kind = 'deterministic' | 'probabilistic' | 'optional';
 const STAGES: { name: string; what: string; kind: Kind; blind?: boolean }[] = [

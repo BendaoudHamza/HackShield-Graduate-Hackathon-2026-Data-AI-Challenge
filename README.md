@@ -1,4 +1,9 @@
-**Deliverables:** [results/metrics.md](results/metrics.md) (evaluation) ·
+**Deliverables:**
+
+- Rapport technique (PDF, FR): [docs/VeriClaim_Rapport_ExitCode.pdf](docs/VeriClaim_Rapport_ExitCode.pdf)
+- Online demo, no installation needed: https://vericlaim.happyriver-905cb280.spaincentral.azurecontainerapps.io/
+
+[results/metrics.md](results/metrics.md) (evaluation) ·
 [results/example-decision.json](results/example-decision.json) (a decision with its citations) ·
 [SUBMISSION.md](SUBMISSION.md) (checklist, each item mapped to its evidence) ·
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (hosting). **Quick start:** `pip install -r requirements.txt`
@@ -23,7 +28,7 @@ is a local web app (client, claims handler and technical audit spaces, FR/EN, ph
 also be deployed to Azure Container Apps ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 - **Team:** Exit code
-- **Branch:** `BRANCH_ExitCode` on [Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge](https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge)
+- **Branch:** `BRANCH_Exit-Code` on [Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge](https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge)
 - **Team members:** Mustapha Hamdaoui Alaoui and Yassir Drissi
 - **Organizers' original README:** on the [`main` branch](https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/blob/main/README.md)
 - **Defence Q&A:** [docs/DEFENCE.md](docs/DEFENCE.md) · **Responsible AI:** [docs/ETHICS.md](docs/ETHICS.md) · **Submission checklist:** [SUBMISSION.md](SUBMISSION.md)
@@ -41,7 +46,7 @@ minutes on our test machine.
 **Windows (PowerShell)**
 
 ```powershell
-git clone -b BRANCH_ExitCode https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
+git clone -b BRANCH_Exit-Code https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
 cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -56,7 +61,7 @@ python -m venv .venv
 **macOS / Linux**
 
 ```bash
-git clone -b BRANCH_ExitCode https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
+git clone -b BRANCH_Exit-Code https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
 cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
@@ -327,7 +332,7 @@ euros. Dates comme hier, le 14 octobre." / its English version).
 
 ### Screenshots
 
-Screenshots of every page (desktop and phone, French and English) are in the PDF report (added before the deadline); to see the app itself, run `python -m vericlaim serve`. The header (AXA blue, 64 px) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to the app name: an event credit, not the app's brand.
+Screenshots of every page (desktop and phone, French and English) are in the PDF report ([docs/VeriClaim_Rapport_ExitCode.pdf](docs/VeriClaim_Rapport_ExitCode.pdf)); to try the app without installing anything, open the [online demo](https://vericlaim.happyriver-905cb280.spaincentral.azurecontainerapps.io/); to see the app itself, run `python -m vericlaim serve`. The header (AXA blue, 64 px) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to the app name: an event credit, not the app's brand.
 
 **Phones.** The pages were checked on iPhone 13 (390 px), Pixel 7 (412 px) and a 360 px screen, in French and English. Below 672 px:
 - **Header.** The V mark sits left, the language toggle and the space icon right. The partner logos move to a slim second row in the same AXA blue, so the header is 104 px tall.

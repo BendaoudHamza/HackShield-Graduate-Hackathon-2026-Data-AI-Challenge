@@ -1,14 +1,16 @@
 # Checklist de rendu
 
 Filled in by team **Exit code**: Yassir Drissi and Mustapha Hamdaoui Alaoui. Branch
-`BRANCH_ExitCode` on the organizers' fork. The organizers' items are kept as written; each one is
+`BRANCH_Exit-Code` on the organizers' fork. The organizers' items are kept as written; each one is
 followed by where it is in the repository.
 
 - **Run it (one command, after `pip install -r requirements.txt` in a Python 3.11 venv):**
   `python -m vericlaim serve` opens the web app on http://127.0.0.1:8000.
   `python -m vericlaim run-all` runs the 4 synthetic cases (4/4). Details: [README.md](README.md#quick-start).
-- Report: added before the deadline
-- Final tag: v2.0-final
+- Report (PDF, FR): [docs/VeriClaim_Rapport_ExitCode.pdf](docs/VeriClaim_Rapport_ExitCode.pdf)
+- Online demo, no installation needed: https://vericlaim.happyriver-905cb280.spaincentral.azurecontainerapps.io/
+- Branch: `BRANCH_Exit-Code`
+- Final tag: v2.1-final
 
 ## A remettre
 
@@ -29,7 +31,7 @@ followed by where it is in the repository.
 - [x] limites, cout, latence et risques ;
   → [README.md](README.md#limits) (limits), [README.md](README.md#latency-and-cost) (latency, 0 EUR API cost, sequential vs parallel), [docs/ETHICS.md](docs/ETHICS.md) (risks, biases), [docs/DEFENCE.md](docs/DEFENCE.md#5-what-did-you-measure-and-which-errors-remain-unmeasured) (unmeasured errors)
 - [ ] presentation de 5 a 8 minutes ;
-  → given at the defence; the report is added before the deadline
+  → given at the defence; report [docs/VeriClaim_Rapport_ExitCode.pdf](docs/VeriClaim_Rapport_ExitCode.pdf)
 - [x] aucune donnee personnelle ni secret dans le depot.
   → synthetic data only (claims, hidden splits, text-to-speech voice clips), VehiDE images never committed, plate stamp blurred in every displayed or written photo, no `.env` / `kaggle.json`: [docs/privacy.md](docs/privacy.md), [docs/ETHICS.md](docs/ETHICS.md#3-privacy); licences of every dependency, model and dataset: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
 
@@ -74,7 +76,7 @@ All five are answered, each with the code or test that proves it, in [docs/DEFEN
 
 | Requirement | Where |
 |---|---|
-| Branch `BRANCH_<SquadName>` on the organizers' fork, never push to `main` (organizer email) | `BRANCH_ExitCode` |
+| Branch `BRANCH_<SquadName>` on the organizers' fork, never push to `main` (organizer email) | `BRANCH_Exit-Code` |
 | `results/example-decision.json` ([RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md)) | [results/example-decision.json](results/example-decision.json): claim id, decision, route, fraud risk and score, cited evidence, confidence |
 | The 4 minimum test cases (SYN-001 covered + deductible, SYN-002 human review, SYN-003 fraud review without accusation, SYN-004 not covered citing the exclusion) | [tests/test_cases.py](tests/test_cases.py); 4/4 in [results/synthetic_results.json](results/synthetic_results.json) (SYN-004 cites C-02) |
 | Metrics to report: decision and routing, fraud, extraction and evidence, operations | [results/metrics.md](results/metrics.md) |
