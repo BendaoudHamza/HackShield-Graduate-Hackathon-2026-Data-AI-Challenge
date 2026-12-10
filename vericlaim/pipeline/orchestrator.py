@@ -7,7 +7,11 @@ coordinates existing components through their public interfaces:
 * extraction: ``form_policy.run`` and ``document.run`` (Task 03; the document
   agent handles PDF text and the scanned-PDF OCR fallback itself);
 * image analysis: no agent yet. The step is recorded as skipped, and an
-  image extractor can be plugged in later with the same ``Extractor`` shape.
+  image extractor can be plugged in later with the same ``Extractor`` shape;
+* contract analysis (Task 05, opt-in): ``contract_analyzer`` runs coverage
+  rules and clause retrieval on the validated store and appends the
+  ``ev-contract-c-0x`` evidences. Off by default, so the default pipeline is
+  unchanged; enable it with ``ContractAnalyzer.default()`` or ``--contract``.
 
 Every component can be replaced (dependency injection) so tests can simulate
 failures that the synthetic data never produces. One failing extractor never
@@ -29,6 +33,7 @@ from vericlaim.agents import document, form_policy
 from vericlaim.agents.common import slug
 from vericlaim.agents.estimate import LABEL_TEXT, REQUIRED_FIELDS
 from vericlaim.config import DATA_DIR, Settings, get_settings
+from vericlaim.contract.analysis import ContractAnalyzer
 from vericlaim.intake import ClaimFileError, intake_claim, load_claim_file, load_policies, required_items
 from vericlaim.intake.loader import display_path
 from vericlaim.models.claim import Policy
@@ -65,6 +70,7 @@ STEP_COLLECTION = "evidence_collection"
 STEP_ASSEMBLY = "store_assembly"
 STEP_MODEL = "model_validation"
 STEP_SCHEMA = "schema_validation"
+STEP_CONTRACT = "contract_analysis"
 
 IMAGE_AGENT_SKIPPED = "skipped: image agent not implemented"
 
@@ -136,6 +142,7 @@ class Orchestrator:
     * ``intake``: intake service with ``intake_claim``'s keyword interface;
     * ``extractors``: extraction steps, run in order on every processable claim;
     * ``image_extractor``: the future image agent; ``None`` records the step as skipped;
+    * ``contract_analyzer``: Task 05 contract analysis on the validated store; ``None`` = not run;
     * ``allowed_root``: attachments must stay inside this directory (intake rule).
     """
 
@@ -147,6 +154,7 @@ class Orchestrator:
         intake: IntakeService = intake_claim,
         extractors: Iterable[Extractor] | None = None,
         image_extractor: Extractor | None = None,
+        contract_analyzer: ContractAnalyzer | None = None,
         allowed_root: str | Path = DATA_DIR,
     ):
         self.settings = settings or get_settings()
@@ -154,6 +162,7 @@ class Orchestrator:
         self.intake = intake
         self.extractors = list(extractors) if extractors is not None else default_extractors(self.settings)
         self.image_extractor = image_extractor
+        self.contract_analyzer = contract_analyzer
         self.allowed_root = Path(allowed_root)
 
     @property
@@ -261,6 +270,15 @@ class Orchestrator:
         missing = self._missing_information(intake, evidences, failed_steps)
         store, rejected, store_errors = self._assemble_and_validate(intake, evidences, steps)
         errors += store_errors
+        if self.contract_analyzer is not None:
+            if store is None:
+                steps.record(STEP_CONTRACT, StepStatus.SKIPPED, message="no valid EvidenceStore to analyse")
+            else:
+                store, contract_issues, contract_failure = self._analyse_contract(store, steps)
+                warnings += contract_issues
+                if contract_failure:
+                    errors.append(ProcessingIssue(source=STEP_CONTRACT, code="step_failed", message=contract_failure))
+                    failed_steps[STEP_CONTRACT] = contract_failure
 
         if store is None:
             status = ProcessingStatus.STORE_INVALID
@@ -269,7 +287,7 @@ class Orchestrator:
         else:
             status = ProcessingStatus.COMPLETED
         error_states = list(intake.error_states)
-        if failed_steps or any(e.status == EvidenceStatus.EXTRACTION_FAILED for e in evidences):
+        if set(failed_steps) - {STEP_CONTRACT} or any(e.status == EvidenceStatus.EXTRACTION_FAILED for e in evidences):
             error_states.append(ErrorState.EXTRACTION_FAILED)
         if any(e.status == EvidenceStatus.LOW_QUALITY for e in evidences):
             error_states.append(ErrorState.LOW_QUALITY)
@@ -277,7 +295,7 @@ class Orchestrator:
         result = ProcessingResult(
             claim_id=intake.claim_id, source_ref=intake.source_ref, intake_status=intake.status,
             processing_status=status, analysis_complete=False, evidence_store=store,
-            evidence_count=len(evidences), attachments=self._attachments(intake), missing_information=missing,
+            evidence_count=len(store.evidences) if store is not None else len(evidences), attachments=self._attachments(intake), missing_information=missing,
             warnings=warnings, errors=errors, error_states=_dedupe(error_states), steps=steps.records,
             rejected_store=rejected, intake=intake,
         )
@@ -336,6 +354,26 @@ class Orchestrator:
         return model.store, None, errors
 
     # --- Reporting helpers -----------------------------------------------------------
+
+    def _analyse_contract(self, store: Any, steps: _Steps) -> tuple[Any, list[ProcessingIssue], str | None]:
+        """Returns (store to keep, warnings, failure message or None). A failure keeps the extraction store."""
+        def run() -> Any:
+            enriched, analysis = self.contract_analyzer.apply(store)
+            problems = check_schema(enriched.to_json_dict())
+            if problems:
+                raise ValueError("enriched store breaks the official schema: " + "; ".join(problems))
+            return enriched, analysis
+        ok, value, ms = steps.run(STEP_CONTRACT, run)
+        if not ok:
+            steps.record(STEP_CONTRACT, StepStatus.FAILED, ms, _describe(value))
+            return store, [], _describe(value)
+        enriched, analysis = value
+        clauses = ", ".join(analysis.coverage.applicable_clauses) or "none"
+        steps.record(STEP_CONTRACT, StepStatus.OK, ms,
+                     f"{len(analysis.evidences)} clause evidence(s) ({clauses}), retrieval {analysis.retrieval_mode}")
+        issues = [ProcessingIssue(source=STEP_CONTRACT, code=w.split(":", 1)[0], message=w.split(":", 1)[-1].strip())
+                  for w in analysis.warnings]
+        return enriched, issues, None
 
     @staticmethod
     def _evidence_warnings(evidences: list[Evidence]) -> list[ProcessingIssue]:
@@ -404,7 +442,7 @@ class Orchestrator:
     def _finish_invalid(self, intake: IntakeResult, steps: _Steps) -> ProcessingResult:
         reason = f"intake status {intake.status.value}: extraction not run"
         names = [*(e.name for e in self.extractors), STEP_IMAGE, STEP_COLLECTION, STEP_ASSEMBLY, STEP_MODEL,
-                 STEP_SCHEMA]
+                 STEP_SCHEMA, *self._optional_steps()]
         steps.skip_all(names, reason)
         log.info("[%s] processing invalid_input: %d intake error(s)", steps.label, len(intake.errors))
         return ProcessingResult(
@@ -419,7 +457,7 @@ class Orchestrator:
                 exc: BaseException) -> ProcessingResult:
         done = {s.name for s in steps.records}
         names = [n for n in [*(e.name for e in self.extractors), STEP_IMAGE, STEP_COLLECTION, STEP_ASSEMBLY,
-                             STEP_MODEL, STEP_SCHEMA] if n not in done]
+                             STEP_MODEL, STEP_SCHEMA, *self._optional_steps()] if n not in done]
         steps.skip_all(names, f"pipeline stopped after {source} failed")
         log.error("[%s] processing failed at %s: %s", steps.label, source, _describe(exc))
         return ProcessingResult(
@@ -427,6 +465,9 @@ class Orchestrator:
             errors=[ProcessingIssue(source=source, code="step_failed", message=_describe(exc))],
             steps=steps.records,
         )
+
+    def _optional_steps(self) -> list[str]:
+        return [STEP_CONTRACT] if self.contract_analyzer is not None else []
 
     def _safely(self, claim_id: str | None, source_ref: str, steps: _Steps,
                 fn: Callable[[], ProcessingResult]) -> ProcessingResult:

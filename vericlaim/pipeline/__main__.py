@@ -1,6 +1,9 @@
 """Command line: process a claim file and write ``runs/<claim_id>/`` outputs.
 
-    python -m vericlaim.pipeline data/synthetic-dataset/claims.json [--runs-dir DIR] [--no-save] [-v]
+    python -m vericlaim.pipeline data/synthetic-dataset/claims.json [--contract] [--runs-dir DIR] [--no-save] [-v]
+
+``--contract`` adds the Task 05 contract analysis (coverage rules + clause
+retrieval) and its ``ev-contract-c-0x`` evidences to each store.
 
 Exit code: 0 when every claim was processed (completed, partial or rejected as
 invalid input) and saved; 1 when a claim failed, its store was invalid, or an
@@ -16,6 +19,7 @@ import sys
 from pathlib import Path
 
 from vericlaim.config import get_settings
+from vericlaim.contract import ContractAnalyzer, ContractFileError
 from vericlaim.intake import DEFAULT_POLICIES_PATH, PolicyFileError, load_policies
 from vericlaim.intake.loader import display_path
 from vericlaim.models.processing import ProcessingStatus
@@ -32,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--policies", type=Path, default=DEFAULT_POLICIES_PATH, help="policy registry JSON")
     parser.add_argument("--runs-dir", type=Path, default=None, help="output folder (default: VERICLAIM_RUNS_DIR or runs/)")
     parser.add_argument("--no-save", action="store_true", help="do not write runs/ outputs")
+    parser.add_argument("--contract", action="store_true",
+                        help="also run contract analysis (coverage rules + clause retrieval, Task 05)")
     parser.add_argument("-v", "--verbose", action="store_true", help="log every step")
     args = parser.parse_args(argv)
 
@@ -44,7 +50,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"setup error: {exc}", file=sys.stderr)
         return 2
 
-    results = Orchestrator(policies=policies, settings=settings).process_file(args.claims)
+    analyzer = None
+    if args.contract:
+        try:
+            analyzer = ContractAnalyzer.default(settings)
+        except ContractFileError as exc:
+            print(f"setup error: {exc}", file=sys.stderr)
+            return 2
+    results = Orchestrator(policies=policies, settings=settings, contract_analyzer=analyzer).process_file(args.claims)
     outputs = [None] * len(results) if args.no_save else save_results(results, args.runs_dir or settings.runs_dir)
 
     print(f"{'claim':<16} {'intake':<16} {'processing':<14} {'evid.':>5} {'miss.':>5} {'warn.':>5} {'err.':>5}  output")

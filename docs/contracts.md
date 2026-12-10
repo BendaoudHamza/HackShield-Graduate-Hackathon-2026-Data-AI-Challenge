@@ -12,7 +12,7 @@ EvidenceStore; the Pydantic models mirror it and add no field.
 | `Evidence`, `EvidenceStore` | `models/evidence.py` | extraction agents, contract RAG | every downstream step |
 | `FraudResult`, `FraudSignal` | `models/decision.py` | fraud aggregator | adjudicator; `.to_store()` fills `EvidenceStore.fraud` |
 | `ConsistencyResult`, `ConsistencyIssue` | `models/decision.py` | consistency auditor | adjudicator; `.to_store()` fills `EvidenceStore.consistency` |
-| `CoverageResult` | `models/decision.py` | coverage rules | adjudicator |
+| `CoverageResult` | `models/decision.py` | coverage rules (`vericlaim.contract.assess_coverage`, Task 05) | adjudicator |
 | `Decision` | `models/decision.py` | blind adjudicator | outputs, UI, evaluation |
 | `ErrorState` | `models/decision.py` | any step | outputs, UI |
 
@@ -40,7 +40,7 @@ EvidenceStore; the Pydantic models mirror it and add no field.
 Pattern enforced by the schema: `^ev-[a-z0-9-]+$`. Convention: one fact per id,
 `ev-<source>-<subject>[-<qualifier>]`, as in
 `data/sample-claim/expected-evidence-store.json`. The ids below are the ones the
-agents actually emit (Task 03); image and contract ids are reserved for later tasks.
+agents actually emit (Task 03) and contract analysis (Task 05); image ids are reserved for a later task.
 
 | Id | Fact | Agent |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ agents actually emit (Task 03); image and contract ids are reserved for later ta
 | `ev-pdf-document[-d<n>]` | what the n-th document is, or why it could not be read | document |
 | `ev-pdf-estimate-<field>[-d<n>][-v<k>]` | estimate field: `amount`, `date`, `zones`, `reference`, `vehicle` | document |
 | `ev-image-<view>-damage` / `ev-image-<view>-clear` | damage seen (or not) in one view | image (later) |
-| `ev-contract-c-0x` | an applied contract clause | contract RAG (later) |
+| `ev-contract-c-0x` | an applicable contract clause, with its exact text | contract analysis (Task 05) |
 
 `-d<n>` marks the n-th usable document (n > 1); `-v<k>` the k-th distinct value
 of a field inside one document (k > 1). Facts that judge the claim (e.g. "policy
@@ -143,6 +143,52 @@ Deterministic and offline: no LLM, no network.
   OCR warnings and the skipped image step; `errors` keep step failures and
   validation errors; `error_states` use the ARCHITECTURE.md names.
 - Extractors are injectable (`Extractor(name, run)`), as is the intake service.
+- Contract analysis is opt-in: `Orchestrator(contract_analyzer=ContractAnalyzer.default())` or
+  `--contract` adds a `contract_analysis` step after validation (see below). Without it the
+  pipeline output is exactly the Task 04 output.
+
+## Contract analysis (`vericlaim.contract`, Task 05)
+
+```python
+from vericlaim.contract import ContractAnalyzer, assess_coverage
+
+coverage = assess_coverage(store)                      # CoverageResult, from the store only
+analyzer = ContractAnalyzer.default()                  # real contract + hybrid retriever (cached)
+enriched, analysis = analyzer.apply(store)             # new store + ev-contract-c-0x evidences
+```
+
+CLI: `python -m vericlaim.contract [claims.json] [--top-k 3] [--bm25-only] [--json OUT]`
+evaluates clause selection and retrieval against `expected-results.json`.
+
+- **Clauses:** `data/synthetic-dataset/contracts/auto-policy-synthetic.md` is split on
+  `## Clause C-xx - Title`; one unit per whole clause, text kept verbatim.
+  `source_ref`: `<contract path>#clause-c-0x`.
+- **Rules decide, retrieval cites.** Coverage rules read only the EvidenceStore (blind) and
+  never the claim id:
+  - C-01 for a collision claim (governing guarantee `collision_damage`, policy dates,
+    also when it fails: outside the dates or guarantee absent);
+  - C-02 when the incident type is `mechanical_failure` (`exclusion_applies`);
+  - C-03 when a required item is missing (`ev-form-missing-description` /
+    `-damage-photo` / `-repair-estimate`) or a document gave no readable estimate amount;
+  - C-05 when the contract side allows cover (guarantee present, within dates, not excluded)
+    and a deductible is known; the adjudicator still decides acceptance;
+  - C-04 (fraud review) is **not** decided here: it needs fraud and consistency results.
+    Later steps add it with `clause_evidence(index, "C-04", reason, evidence_ids)`.
+  - A policy only named on the claim form (not in the registry) gives `policy_found: false`
+    and an unknown period; an unknown incident type gives `guarantee_present: null`. These are
+    noted in `CoverageResult.notes`, never guessed.
+- **Contract evidence:** `ev-contract-c-0x`, `source_type: contract`, confidence 1.0,
+  `claim` = clause id, title and exact text; attributes `clause_id`, `title`, `text`,
+  `applies_because`, `basis_evidence_ids`, `retrieval` (`purpose`, `query`, `mode`, `top_k`,
+  `rank`, `score`; `rank: null` when retrieval missed it). Appended after the extraction
+  evidences; fraud and consistency blocks are left untouched (still provisional).
+- **Retrieval:** BM25 (`rank_bm25`) + dense (`BAAI/bge-small-en-v1.5`, sentence-transformers,
+  CPU, NumPy matrix) fused by reciprocal-rank fusion (k = 60); fused ties broken by dense score,
+  then BM25 score, then clause order. Queries are built from store facts (incident type +
+  description, missing items, deductible). Model from `VERICLAIM_EMBEDDING_MODEL`
+  (`none` = BM25 only); loaded from the local cache first, downloaded once otherwise.
+- **Warnings:** `retrieval_bm25_only` (dense unavailable or disabled, with the reason) and
+  `clause_not_retrieved` (a rule-selected clause outside the top k: still cited).
 
 ## Decision record
 

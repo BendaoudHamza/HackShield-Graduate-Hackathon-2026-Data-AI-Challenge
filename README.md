@@ -105,4 +105,14 @@ Les PDF scannes (pages sans texte numerique) sont lus avec Tesseract. `pytessera
 
 Sans Tesseract, tout fonctionne : un PDF scanne est signale `extraction_failed` avec la raison, et le test OCR reel est ignore (`skipped`).
 
+### Contrat : clauses et regles de couverture (Task 05)
+
+```powershell
+python -m vericlaim.pipeline data/synthetic-dataset/claims.json --contract   # ajoute les preuves ev-contract-c-0x
+python -m vericlaim.contract                                                  # evaluation sur les 4 cas (recall@k)
+python -m vericlaim.contract --bm25-only                                      # sans modele d'embedding
+```
+
+Les regles de couverture (dates de police, garantie, exclusion C-02, preuves manquantes C-03, franchise C-05) sont deterministes et ne lisent que l'EvidenceStore. La recherche hybride (BM25 + `BAAI/bge-small-en-v1.5`, fusion RRF, en memoire) fournit et verifie le texte exact de chaque clause. Le modele (~130 Mo) est telecharge une fois puis mis en cache ; sans lui, la recherche passe en BM25 seul et le signale. La clause C-04 (revue fraude) est decidee apres l'analyse fraude/coherence.
+
 Le paquet `vericlaim/` contient les contrats de donnees partages (`vericlaim/models/`) et la validation de l'EvidenceStore contre le schema officiel (`vericlaim/validation.py`). Voir [docs/contracts.md](docs/contracts.md).
