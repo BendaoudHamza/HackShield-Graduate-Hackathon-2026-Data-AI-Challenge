@@ -111,6 +111,13 @@ class EvidenceStore(BaseModel):
                 return evidence
         return None
 
+    def attribute(self, evidence_id: str, name: str) -> object | None:
+        """Read one attribute of one evidence entry, or ``None`` when absent."""
+        entry = self.get(evidence_id)
+        if entry is None:
+            return None
+        return entry.attributes.get(name)
+
     def with_evidence(self, *items: Evidence) -> "EvidenceStore":
         """Return a new store with ``items`` appended, re-validating identifiers."""
         return EvidenceStore(
