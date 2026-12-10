@@ -98,12 +98,14 @@ python -m vericlaim.rag "deductible eligible repair amount"
 
 The queries and decision rules target this five-clause English policy. A new policy
 needs a review of its terms, identifiers and rules. This example runs a single claim
-with simulated image analysis. On Apple Silicon, the first line helps Python find Homebrew Cairo.
+with simulated image analysis:
 
 ```bash
-export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib:/usr/local/lib:/usr/lib
-LITELLM_LOCAL_MODEL_COST_MAP=True VERICLAIM_MOCK=1 python -m vericlaim.demo CLM-SYN-001
+VERICLAIM_MOCK=1 python -m vericlaim.demo CLM-SYN-001
 ```
+
+Optional, only if needed: on macOS with Homebrew, `export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib` helps
+Python find Cairo; with no network, `LITELLM_LOCAL_MODEL_COST_MAP=True` stops litellm from downloading its price table.
 
 ### Decision rules
 

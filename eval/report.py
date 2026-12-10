@@ -25,6 +25,7 @@ def render(m: dict) -> str:
         ("Invalid citation rate (target 0)", _pct(tr["invalid_citation_rate"])),
         ("Required citation recall", _pct(tr["required_citation_recall"])),
         ("Decisions without evidence citation", str(tr["decisions_without_evidence_citation"])),
+        ("Fraud risk level accuracy (low / high / unknown)", _pct(fr.get("risk_accuracy"))),
         (f"Fraud precision / recall / F1 @ {fr['threshold']}",
          f"{_pct(fr['precision'])} / {_pct(fr['recall'])} / {_pct(fr['f1'])} (n={fr['n_labelled']})"),
         ("Eligible amount exact match", f"{_pct(m['amounts']['eligible_amount_exact_match'])} (n={m['amounts']['n']})"),
