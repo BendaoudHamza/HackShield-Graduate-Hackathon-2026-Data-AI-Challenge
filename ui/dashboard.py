@@ -9,6 +9,8 @@ from ui_data import load_eval
 
 SEQ_BLUE = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]  # one hue, light -> dark (magnitude)
 BAR = "#257de0"
+SERIES = ["#257de0", "#f47230"]  # categorical slots 1-2 (blue, orange), fixed order
+ROUTES = ["automatic", "human_review", "fraud_review"]
 HEAT_METRICS = {"n_flips": "Decision flips vs frozen", "recall": "Fraud recall", "precision": "Fraud precision",
                 "f1": "Fraud F1", "fraud_review_rate": "Fraud review rate", "human_review_rate": "Human review rate"}
 
@@ -90,6 +92,121 @@ def fraud_sensitivity(rep: dict) -> None:
         st.caption("No setting changes any decision.")
 
 
+def _pct(x) -> str:
+    return "-" if x is None else f"{x * 100:.1f} %"
+
+
+def _two_series(field: str, a: str, b: str) -> alt.Color:
+    """Two categorical slots in fixed order (blue, orange); a legend always names them."""
+    return alt.Color(f"{field}:N", title=None, scale=alt.Scale(domain=[a, b], range=SERIES),
+                     legend=alt.Legend(orient="top"))
+
+
+def metrics_view(rep: dict, run: dict | None) -> None:
+    """eval/run_eval.py output (eval/metrics.py compute()). Missing keys show as '-', never crash."""
+    st.header("Pipeline metrics")
+    fraud = rep.get("fraud") or {}
+    lat = rep.get("latency_ms") or {}
+    info = [f"{rep.get('n_cases', '-')} case(s), {rep.get('answered', '-')} answered"]
+    if run:
+        info += [f"commit {run.get('git_commit', '-')}", f"LLM {'on' if run.get('llm') else 'off'}",
+                 f"detector: {run.get('detector_status') or run.get('detector') or '-'}"]
+    st.caption(" · ".join(info) + ". A fraud route is a review signal, never proof of fraud.")
+
+    tiles = [("Decision accuracy", _pct(rep.get("decision_accuracy"))),
+             ("Route accuracy", _pct(rep.get("route_accuracy"))),
+             ("Human review rate", _pct(rep.get("human_review_rate"))),
+             ("Ambiguous → review", _pct(rep.get("ambiguous_routed_to_review"))),
+             ("Citation validity", _pct(rep.get("citation_validity_rate"))),
+             ("Required citations found", _pct(rep.get("required_citation_recall"))),
+             ("Eligible amount exact", _pct(rep.get("eligible_amount_accuracy"))),
+             ("Error state recall", _pct(rep.get("error_state_recall"))),
+             ("Fraud precision", _pct(fraud.get("precision"))),
+             ("Fraud recall", _pct(fraud.get("recall"))),
+             ("Latency mean / p95 (ms)",
+              " / ".join("-" if v is None else f"{v:.1f}" for v in (lat.get("mean"), lat.get("p95")))),
+             ("Cost per claim", f"{_fmt(rep.get('cost_eur_per_claim'))} EUR")]
+    for i in range(0, len(tiles), 4):
+        for col, (label, value) in zip(st.columns(4), tiles[i:i + 4], strict=False):
+            col.metric(label, value)
+
+    wrong = rep.get("wrong_decisions") or []
+    if wrong:
+        st.subheader(f"Wrong decisions ({len(wrong)})")
+        st.dataframe(pd.DataFrame(wrong), hide_index=True, width="stretch")
+    elif "wrong_decisions" in rep:
+        st.success("Every decision and route matches its label on this split.", icon=":material/check_circle:")
+
+    routing = rep.get("routing") or {}
+    if routing.get("matrix"):
+        st.subheader("Routes: expected × predicted")
+        cm = pd.DataFrame([{"expected": t, "predicted": p, "cases": n}
+                           for t, row in routing["matrix"].items() for p, n in row.items()])
+        top = max(1, int(cm["cases"].max()))
+        base_cm = alt.Chart(cm).encode(x=alt.X("predicted:N", sort=ROUTES, title="Predicted route",
+                                               axis=alt.Axis(labelAngle=0)),
+                                       y=alt.Y("expected:N", sort=ROUTES, title="Expected route"))
+        cells = base_cm.mark_rect(stroke="white", strokeWidth=2, cornerRadius=2).encode(
+            color=alt.Color("cases:Q", title="Cases", scale=alt.Scale(range=SEQ_BLUE, domain=[0, top])),
+            tooltip=["expected", "predicted", "cases"])
+        labels = base_cm.mark_text(fontSize=14).encode(
+            text="cases:Q",
+            color=alt.condition(alt.datum.cases > top / 2, alt.value("white"), alt.value("#191919")))
+        st.altair_chart((cells + labels).properties(height=180), width="stretch")
+        per_route = routing.get("per_route") or {}
+        if per_route:
+            with st.expander("Table: precision / recall per route"):
+                st.dataframe(pd.DataFrame([{"route": r, **v} for r, v in per_route.items()]),
+                             hide_index=True, width="stretch")
+
+    curve, hist = fraud.get("threshold_curve") or [], fraud.get("score_histogram") or {}
+    if curve or hist:
+        st.subheader("Fraud score")
+        left, right = st.columns(2)
+        if curve:
+            c = pd.DataFrame([{"threshold": p["threshold"], "measure": m, "value": p[m.lower()]}
+                              for p in curve for m in ("Precision", "Recall")])
+            left.altair_chart(alt.Chart(c).mark_line(point=alt.OverlayMarkDef(size=64), strokeWidth=2).encode(
+                x=alt.X("threshold:Q", title="Score threshold (score ≥ t)"),
+                y=alt.Y("value:Q", title=None, scale=alt.Scale(domain=[0, 1])),
+                color=_two_series("measure", "Precision", "Recall"),
+                strokeDash=alt.StrokeDash("measure:N", legend=None,
+                                          scale=alt.Scale(domain=["Precision", "Recall"], range=[[1, 0], [6, 3]])),
+                tooltip=["threshold", "measure", alt.Tooltip("value:Q", format=".2f")]), width="stretch")
+            left.caption("Precision and recall if every score ≥ t were sent to fraud review. "
+                         "No precision point where no case scores ≥ t (undefined).")
+        if hist:
+            names = {"fraud": "Fraud scenario", "not_fraud": "Not fraud"}
+            h = pd.DataFrame([{"bucket": f"{i / 10:.1f}", "label": names.get(k, k), "cases": n}
+                              for k, counts in hist.items() for i, n in enumerate(counts)])
+            right.altair_chart(alt.Chart(h).mark_bar(cornerRadiusEnd=4, size=8).encode(
+                x=alt.X("bucket:O", title="Fraud score bucket", axis=alt.Axis(labelAngle=0)), xOffset="label:N",
+                y=alt.Y("cases:Q", title="Cases", axis=alt.Axis(tickMinStep=1)),
+                color=_two_series("label", "Fraud scenario", "Not fraud"),
+                tooltip=["bucket", "label", "cases"]), width="stretch")
+            right.caption("Score distribution by label (bucket 0.3 = scores 0.3 to 0.4).")
+        fp, fn = rep.get("false_positives") or [], rep.get("false_negatives") or []
+        st.caption(f"False positives: {', '.join(fp) or 'none'} · false negatives: {', '.join(fn) or 'none'}")
+
+    for key, title in (("by_scenario", "By scenario"), ("by_perturbation", "By perturbation")):
+        groups = rep.get(key) or {}
+        if groups:
+            with st.expander(f"Table: {title.lower()} ({len(groups)})"):
+                st.dataframe(pd.DataFrame([{key.removeprefix("by_"): g, **v} for g, v in groups.items()]),
+                             hide_index=True, width="stretch")
+    stages = rep.get("stages") or {}
+    if stages:
+        with st.expander(f"Table: pipeline stages ({len(stages)})"):
+            st.dataframe(pd.DataFrame([{"stage": s, **v} for s, v in stages.items()]),
+                         hide_index=True, width="stretch")
+    cases = rep.get("cases") or []
+    if cases:
+        with st.expander(f"Table: per case ({len(cases)})"):
+            st.dataframe(pd.DataFrame([{k: ";".join(map(str, v)) if isinstance(v, list) else v
+                                        for k, v in c.items() if k != "stages"} for c in cases]),
+                         hide_index=True, width="stretch")
+
+
 def generic(name: str, data) -> None:
     st.header(name.replace("_", " ").capitalize())
     if isinstance(data, dict):
@@ -102,7 +219,11 @@ def generic(name: str, data) -> None:
         st.json(data, expanded=False)
 
 
+if "metrics" in files:  # eval/run_eval.py; its run.json (run_batch provenance) is shown in the caption
+    metrics_view(files["metrics"], files.get("run"))
 for name, data in files.items():
+    if name in ("metrics", "run") and "metrics" in files:
+        continue
     if name == "fraud_sensitivity":
         fraud_sensitivity(data)
     else:
