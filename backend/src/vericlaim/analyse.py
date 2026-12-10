@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from vericlaim.agents.detector import DamageDetector, YoloDamageDetector
 from vericlaim.agents.image_agent import AgentConfig, analyse_images
+from vericlaim.agents.panels import PanelLocator, YoloPanelLocator
 from vericlaim.config import get_settings
 from vericlaim.db import AgentRunRow, ClaimRow, init_db, new_session
 from vericlaim.evidence_store import claim_images, claims_to_analyse, earlier_photos, save_agent_result
@@ -19,11 +20,13 @@ from vericlaim.evidence_store import claim_images, claims_to_analyse, earlier_ph
 IMAGE_AGENT = "image_agent"
 
 
-def run_image_agent(session: Session, claim: ClaimRow, detector: DamageDetector, config: AgentConfig) -> AgentRunRow:
-    """Analyse one claim's images and store the result. Never raises because of a photo or the model."""
-    report = analyse_images(claim_images(session, claim), detector, earlier_photos(session, claim), config)
+def run_image_agent(session: Session, claim: ClaimRow, detector: DamageDetector, config: AgentConfig,
+                    locator: PanelLocator | None = None) -> AgentRunRow:
+    """Analyse one claim's images and store the result. Never raises because of a photo or a model."""
+    report = analyse_images(claim_images(session, claim), detector, earlier_photos(session, claim), config, locator)
+    model = f"{detector.name} + {locator.name}" if locator else detector.name
     return save_agent_result(session, claim.claim_id, IMAGE_AGENT, report.evidences, report.errors,
-                             model=detector.name, hashes=report.hashes)
+                             model=model, hashes=report.hashes)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
 
     settings = get_settings()
     detector = YoloDamageDetector(settings.damage_model_path)
+    locator = YoloPanelLocator(settings.panel_model_path)
     config = AgentConfig.from_settings(settings)
     init_db()
     with new_session() as session:
@@ -43,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1 if args.claim else 0
         print(f"{'claim_id':<18} {'status':<7} records")
         for claim in claims:
-            run = run_image_agent(session, claim, detector, config)
+            run = run_image_agent(session, claim, detector, config, locator)
             print(f"{claim.claim_id:<18} {run.status:<7} {run.evidence_count}")
             for error in run.errors:
                 print(f"    ! {error}")

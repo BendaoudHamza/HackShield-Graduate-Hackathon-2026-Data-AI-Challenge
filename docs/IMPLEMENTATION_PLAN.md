@@ -81,7 +81,7 @@ Five layers, as in the official brief and `ARCHITECTURE.md`. The orchestrator is
 **car-damage-yolo11m-ft** (image agent)
 - YOLO11m (20.1M parameters) fine-tuned on CarDD, with undamaged cars added as negatives. Card results: CarDD test mAP50 0.899, mAP50-95 0.838, false alarms on clean cars 4.0% (75.0% for the base model).
 - Load: `YOLO(hf_hub_download("shanexf/car-damage-yolo11m-ft", "damage_best.pt"))`, then `predict(img, conf=0.25)`. Each box becomes one `ev-image-*` record with its class, box and score as confidence.
-- It finds the **type** of damage, not the **part**. To check "left door" against the story and the estimate, add a car-parts model (the car-parts dataset from the brief) and match damage boxes to part boxes by overlap.
+- It finds the **type** of damage, not the **part**. The part comes from a second model: [car-parts-segmentation-m](https://huggingface.co/mitbersh/car-parts-segmentation-m) (YOLO26m on the Humans in the Loop car-parts photos, 33 classes with left/right, card gives no licence) outlines the panels, and each damage box takes the panel covering most of it (`panel`, `side` on the record; backend/README.md).
 - It was trained on photos. On the repo's SVG drawings, expect few or no boxes; the vision LLM covers those.
 - License: the card gives none and says use must respect the CarDD licence agreement (research use). Fine for the hackathon; cite it in the slides and do not commit the weights.
 

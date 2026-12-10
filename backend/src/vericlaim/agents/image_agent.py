@@ -1,6 +1,7 @@
 """Step 2, image agent: turn a claim's photos into ev-image-* evidence records.
 
-    real photo   -> damage model: one record per box (level "damage" or "possible"), or one "clear" record
+    real photo   -> damage model: one record per box (level "damage" or "possible"), or one "clear" record;
+                    parts model: the panel each box is on, and its side (right fender, front bumper...)
     SVG drawing  -> its text (temporary shortcut for the synthetic dataset)
     pHash        -> "reused" / "similar" (photo of an earlier claim), "duplicate" (same photo twice in this claim)
 
@@ -19,6 +20,7 @@ from typing import TYPE_CHECKING, Literal
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from vericlaim.agents.detector import DamageDetector, Detection
+from vericlaim.agents.panels import PanelHit, PanelLocator
 from vericlaim.agents.photo_hash import HASH_BITS, KnownPhoto, PhotoMatch, closest_match, photo_hash
 from vericlaim.agents.svg_reader import read_svg
 from vericlaim.evidence import Evidence, evidence_id
@@ -62,13 +64,15 @@ class AgentConfig:
     svg_confidence: float = 0.5
     reused_max: int = 5
     similar_max: int = 10
+    panel_min_share: float = 0.5
 
     @classmethod
     def from_settings(cls, settings: Settings) -> AgentConfig:
         """Read the thresholds from the backend settings (VERICLAIM_* environment variables)."""
         return cls(conf_possible=settings.damage_conf_possible, conf_confirmed=settings.damage_conf_confirmed,
                    clear_confidence=settings.clear_confidence, svg_confidence=settings.svg_confidence,
-                   reused_max=settings.phash_reused_max, similar_max=settings.phash_similar_max)
+                   reused_max=settings.phash_reused_max, similar_max=settings.phash_similar_max,
+                   panel_min_share=settings.panel_min_share)
 
 
 @dataclass
@@ -89,8 +93,10 @@ class ImageReport:
 
 
 def analyse_images(files: Iterable[ImageFile], detector: DamageDetector, earlier: Iterable[KnownPhoto],
-                   config: AgentConfig) -> ImageReport:
-    """Analyse the images of one claim. `earlier` holds the photos of earlier claims, to find reused photos."""
+                   config: AgentConfig, locator: PanelLocator | None = None) -> ImageReport:
+    """Analyse the images of one claim. `earlier` holds the photos of earlier claims, to find reused photos.
+    Without a `locator`, the damage records do not say which panel the damage is on.
+    """
     report = ImageReport()
     earlier = list(earlier)
     seen: list[KnownPhoto] = []  # photos of this claim analysed so far, to find duplicates
@@ -100,7 +106,7 @@ def analyse_images(files: Iterable[ImageFile], detector: DamageDetector, earlier
         if file.kind == "svg":
             _analyse_svg(file, config, report)
         else:
-            _analyse_photo(file, detector, earlier, seen, config, report)
+            _analyse_photo(file, detector, locator, earlier, seen, config, report)
     return report
 
 
@@ -118,9 +124,10 @@ def _analyse_svg(file: ImageFile, config: AgentConfig, report: ImageReport) -> N
                                     attributes=attributes))
 
 
-def _analyse_photo(file: ImageFile, detector: DamageDetector, earlier: list[KnownPhoto], seen: list[KnownPhoto],
-                   config: AgentConfig, report: ImageReport) -> None:
-    """Hash the photo (reused / duplicate checks), then run the damage model on it."""
+def _analyse_photo(file: ImageFile, detector: DamageDetector, locator: PanelLocator | None,
+                   earlier: list[KnownPhoto], seen: list[KnownPhoto], config: AgentConfig,
+                   report: ImageReport) -> None:
+    """Hash the photo (reused / duplicate checks), run the damage model on it, then the panel model on its boxes."""
     try:
         image = _open_rgb(file.content)
     except _BAD_IMAGE as exc:
@@ -137,7 +144,14 @@ def _analyse_photo(file: ImageFile, detector: DamageDetector, earlier: list[Know
     except Exception as exc:  # noqa: BLE001 - any model failure becomes an error record (pipeline rule 5)
         report.fail(file, f"the damage model failed ({type(exc).__name__}: {exc})")
         return
-    report.evidences.extend(_damage_records(file, detections, detector.name, image.size, config))
+    hits = None
+    if detections and locator is not None:
+        try:
+            hits = locator.locate(image, [d.box for d in detections])
+        except Exception as exc:  # noqa: BLE001 - the damage records stay, without their panel
+            report.errors.append(f"{file.path}: the panel model failed ({type(exc).__name__}: {exc})")
+    report.evidences.extend(_damage_records(file, detections, detector.name, image.size, config, hits,
+                                            locator.name if hits is not None else None))
 
 
 def _open_rgb(content: bytes) -> Image.Image:
@@ -147,26 +161,42 @@ def _open_rgb(content: bytes) -> Image.Image:
 
 
 def _damage_records(file: ImageFile, detections: list[Detection], model: str, size: tuple[int, int],
-                    config: AgentConfig) -> list[Evidence]:
-    """One record per box, numbered per damage type. No box at all gives one "clear" record."""
+                    config: AgentConfig, hits: list[PanelHit | None] | None = None,
+                    panel_model: str | None = None) -> list[Evidence]:
+    """One record per box, numbered per damage type. No box at all gives one "clear" record. `hits` holds the
+    panel under each box when the panel model ran; a panel covering less than `panel_min_share` of the box is
+    not trusted, and the record then has `panel` = None.
+    """
     common = {"method": "yolo", "model": model, "image_size": list(size)}
     if not detections:
         return [_record(file, "clear", claim=f"No damage is visible on the {file.label}.",
                         confidence=config.clear_confidence, attributes={**common, "level": "clear"})]
     numbers: Counter[str] = Counter()
     records = []
-    for det in detections:
+    for i, det in enumerate(detections):
         numbers[det.damage_type] += 1
         confirmed = det.score >= config.conf_confirmed
         verb = "shows" if confirmed else "may show"
         words = _DAMAGE_WORDS.get(det.damage_type, det.damage_type.replace("_", " "))
-        records.append(_record(
-            file, det.damage_type, numbers[det.damage_type],
-            claim=f"The {file.label} {verb} {words}.", confidence=det.score,
-            attributes={**common, "level": "damage" if confirmed else "possible", "damage_type": det.damage_type,
-                        "box_px": list(det.box)},
-        ))
+        attributes = {**common, "level": "damage" if confirmed else "possible", "damage_type": det.damage_type,
+                      "box_px": list(det.box)}
+        if hits is not None:
+            hit = hits[i] if hits[i] is not None and hits[i].share >= config.panel_min_share else None
+            attributes.update(_panel_attributes(hit, panel_model))
+            if hit is not None:
+                words += f" on the {f'{hit.side} ' if hit.side else ''}{hit.panel.replace('-', ' ')}"
+        records.append(_record(file, det.damage_type, numbers[det.damage_type],
+                               claim=f"The {file.label} {verb} {words}.", confidence=det.score,
+                               attributes=attributes))
     return records
+
+
+def _panel_attributes(hit: PanelHit | None, panel_model: str | None) -> dict:
+    """The panel attributes of a damage record: the panel, its side and how far to trust them, or `panel` = None."""
+    if hit is None:
+        return {"panel": None, "panel_model": panel_model}
+    return {"panel": hit.panel, "side": hit.side, "panel_share": hit.share, "panel_score": hit.score,
+            "panel_model": panel_model}
 
 
 def _hash_records(file: ImageFile, phash: str, earlier: list[KnownPhoto], seen: list[KnownPhoto],

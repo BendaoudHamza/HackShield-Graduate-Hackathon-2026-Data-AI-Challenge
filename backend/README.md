@@ -3,7 +3,8 @@
 ```text
 (1) Intake + validation | Pydantic schema, dates, required files present
                         | invalid_input -> HUMAN
-(2) Image agent         | damage model on photos, pHash for reused photos -> ev-image-* evidence
+(2) Image agent         | damage model on photos, parts model for the panel and side, pHash for reused photos
+                        | -> ev-image-* evidence
 ```
 
 FastAPI + Pydantic v2 + SQLAlchemy 2 + Postgres 16.
@@ -25,12 +26,16 @@ uv run pytest                         # all tests (database tests use vericlaim_
 uv run ruff check src tests           # lint, including McCabe complexity (max 10)
 ```
 
-Step 2 needs the damage model weights in `models/damage_best.pt` (40.5 MB, ignored by git):
+Step 2 needs two model weights in `models/` (ignored by git): the damage model (40.5 MB) and the parts model
+(54.6 MB).
 
 ```bash
 mkdir -p ../models && curl -L -o ../models/damage_best.pt \
   https://huggingface.co/shanexf/car-damage-yolo11m-ft/resolve/0f389e0277d4c92bdeb97f69f6c5a17a76325a02/damage_best.pt
 # sha256: c3897968f77c7624a32a269ea6c8d92100f14d4383743f8be353de2f92e2d3e1
+curl -L -o ../models/parts_segmentation.pt \
+  https://huggingface.co/mitbersh/car-parts-segmentation-m/resolve/0b9acbc20393a9c8d19a81405e9ba682b5eb3a69/parts_segmentation.pt
+# sha256: df8fb1aef65a91c32796205d56104c92d00cf863ed650f65437608d477ff400b
 ```
 
 `vericlaim-load` can be run again at any time (`--reset` drops the tables first, and with them the
@@ -133,6 +138,8 @@ replaces the agent's records for that claim. Each run is logged in `agent_runs`.
 | Input | What happens | Records |
 |---|---|---|
 | Real photo (`damage_closeup`, `whole_car`) | damage model [car-damage-yolo11m-ft](https://huggingface.co/shanexf/car-damage-yolo11m-ft): dent, scratch, crack, shattered_glass, broken_lamp, flat_tire | one per box: `ev-image-<slot>-<type>-<n>`, `level` = `damage` (score >= 0.5) or `possible` (0.25 to 0.5), confidence = score. No box >= 0.25: `ev-image-<slot>-clear`, confidence 0.5 |
+| Each damage box | parts model [car-parts-segmentation-m](https://huggingface.co/mitbersh/car-parts-segmentation-m) (YOLO26m, 21 panels, left/right on the 12 paired ones) outlines the panels; the box takes the panel covering most of it | on each damage record: `panel` (fender, front-bumper...), `side` (left, right, or null for a panel without a pair), `panel_share` (share of the box on it), `panel_score`; the sentence says "a dent on the right fender". `panel` = null when no panel covers half the box |
+| The parts model fails | the damage records are kept, without `panel` | run status `error` |
 | Photo marked low quality only because it is too small (short side < 640 px) | analysed like any photo | the same records, each with `photo_quality` = `low` and `quality_note` |
 | Photo too dark, blank or unreadable at intake | skipped | none |
 | `number_plate` photo | skipped (shows no damage) | none |
@@ -140,11 +147,16 @@ replaces the agent's records for that claim. Each run is logged in `agent_runs`.
 | Any photo | pHash (64 bits) compared with the photos of earlier claims | `-reused` (<= 5 bits differ, fraud signal `attachment_reused`), `-similar` (6 to 10, a note), `-duplicate` (same photo twice in this claim, a note) |
 | A photo or the model fails | the claim continues | `ev-image-<slot>-error`, run status `error` |
 
-v1 does not say **where** the damage is: a car-parts model is planned for v2. Severity is not estimated.
+Left and right are the car's own, as seen from the driver's seat. The parts model infers the side from how the car
+is turned in the photo. Measured on the Ultralytics Carparts-seg test photos (a different source from its training
+photos), it gave the right side for 409 of 437 labelled parts it found (94%): doors 125 of 127, headlights 118 of
+121, but mirrors 125 of 138 and tail-lights 41 of 51. It found no matching part for 654 others (many photos there are
+rotated or small) and then gives no side. Each record's confidence stays the damage score. Severity is not
+estimated.
 
 Settings (`VERICLAIM_` environment variables): `DAMAGE_MODEL_PATH`, `DAMAGE_CONF_POSSIBLE` (0.25),
 `DAMAGE_CONF_CONFIRMED` (0.5), `CLEAR_CONFIDENCE` (0.5), `SVG_CONFIDENCE` (0.5), `PHASH_REUSED_MAX` (5),
-`PHASH_SIMILAR_MAX` (10).
+`PHASH_SIMILAR_MAX` (10), `PANEL_MODEL_PATH`, `PANEL_MIN_SHARE` (0.5).
 
 Tables: **`evidences`** (`claim_id`, `evidence_id`, `agent`, `source_type`, `source_ref`, `claim`, `confidence`,
 `attributes`), **`agent_runs`** (`claim_id`, `agent`, `status`, `model`, `evidence_count`, `errors`, `ran_at`), and
@@ -242,6 +254,7 @@ src/vericlaim/
   agents/
     image_agent.py   step 2 rules: boxes, clear, SVG text, reused / similar / duplicate, errors (no database)
     detector.py      the damage model behind a small interface (a fake one is used in tests)
+    panels.py        the parts model: the panel and side under each damage box
     photo_hash.py    pHash and closest match
     svg_reader.py    the SVG text shortcut
   documents.py  step 2 for documents: NuExtract3 through Ollama, checks, document_extractions, evidences

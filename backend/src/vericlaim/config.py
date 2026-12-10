@@ -25,6 +25,8 @@ class Settings(BaseSettings):
 
     # Step 2, image agent. The values are explained in backend/README.md ("Step 2: image agent").
     damage_model_path: Path = _REPO_ROOT / "models" / "damage_best.pt"
+    panel_model_path: Path = _REPO_ROOT / "models" / "parts_segmentation.pt"
+    panel_min_share: float = 0.5  # a damage box is "on" a panel when the panel covers at least this share of it
     damage_conf_possible: float = 0.25  # a box under this score is ignored
     damage_conf_confirmed: float = 0.5  # from this score a box counts as damage, below it as "possible damage"
     clear_confidence: float = 0.5  # how much a "no damage visible" record is trusted

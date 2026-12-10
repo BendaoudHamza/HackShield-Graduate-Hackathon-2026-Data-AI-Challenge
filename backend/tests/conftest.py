@@ -98,6 +98,24 @@ class FakeDetector:
         return [d for d in self.detections if d.score >= min_score]
 
 
+class FakeLocator:
+    """Puts every box on the same fixed panel (or on none), and remembers the boxes it was given."""
+
+    name = "fake-locator"
+
+    def __init__(self, hit=None, error: Exception | None = None):
+        self.hit = hit
+        self.error = error
+        self.boxes: list[list] = []
+
+    def locate(self, image, boxes):
+        """Return the fixed panel for each box, or raise the configured error."""
+        self.boxes.append(list(boxes))
+        if self.error:
+            raise self.error
+        return [self.hit for _ in boxes]
+
+
 def box(damage_type: str, score: float):
     """A damage box with a fixed position, for the fake detector."""
     from vericlaim.agents.detector import Detection

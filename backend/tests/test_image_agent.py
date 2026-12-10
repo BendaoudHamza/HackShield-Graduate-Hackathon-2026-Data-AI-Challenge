@@ -8,8 +8,9 @@ import re
 import pytest
 from PIL import Image
 
-from conftest import REPO, FakeDetector, box, scene
+from conftest import REPO, FakeDetector, FakeLocator, box, scene
 from vericlaim.agents.image_agent import AgentConfig, ImageFile, analyse_images
+from vericlaim.agents.panels import PanelHit
 from vericlaim.agents.photo_hash import KnownPhoto, photo_hash
 from vericlaim.evidence import EVIDENCE_ID_PATTERN
 
@@ -39,6 +40,44 @@ def test_one_record_per_box_with_two_levels():
     assert first.attributes["box_px"] == [10.0, 20.0, 300.0, 400.0]
     assert detector.min_scores == [0.25]
     assert report.errors == []
+
+
+def test_each_box_says_which_panel_it_is_on():
+    """The panel model gets every box of the photo, and each record names the panel in its sentence."""
+    locator = FakeLocator(PanelHit(panel="fender", side="right", share=0.86, score=0.89))
+    report = analyse_images([jpeg("whole_car")], FakeDetector([box("crack", 0.92), box("dent", 0.31)]), [], CONFIG,
+                            locator)
+    crack, dent = by_id(report)["ev-image-whole-car-crack-1"], by_id(report)["ev-image-whole-car-dent-1"]
+    assert crack.claim == "The whole-car photo shows a crack on the right fender."
+    assert dent.claim == "The whole-car photo may show a dent on the right fender."
+    assert {k: crack.attributes[k] for k in ("panel", "side", "panel_share", "panel_score", "panel_model")} == {
+        "panel": "fender", "side": "right", "panel_share": 0.86, "panel_score": 0.89, "panel_model": "fake-locator"}
+    assert crack.confidence == 0.92  # the record's confidence stays the damage score
+    assert locator.boxes == [[(10.0, 20.0, 300.0, 400.0)] * 2] and report.errors == []
+
+
+def test_a_panel_under_less_than_half_the_box_is_not_trusted():
+    report = analyse_images([jpeg("whole_car")], FakeDetector([box("dent", 0.9)]), [], CONFIG,
+                            FakeLocator(PanelHit(panel="headlight", side="left", share=0.4, score=0.95)))
+    (record,) = report.evidences
+    assert record.attributes["panel"] is None and "side" not in record.attributes
+    assert record.claim == "The whole-car photo shows a dent."
+
+
+def test_a_failing_panel_model_keeps_the_damage_records():
+    """The damage records stay, without a panel, and the error is reported (the run status becomes 'error')."""
+    report = analyse_images([jpeg("whole_car")], FakeDetector([box("dent", 0.9)]), [], CONFIG,
+                            FakeLocator(error=FileNotFoundError("panel model weights not found")))
+    (record,) = report.evidences
+    assert record.evidence_id == "ev-image-whole-car-dent-1" and "panel" not in record.attributes
+    assert report.errors == ["data/uploads/CLM-T/whole_car.jpg: the panel model failed "
+                             "(FileNotFoundError: panel model weights not found)"]
+
+
+def test_the_panel_model_only_runs_on_photos_with_damage():
+    locator = FakeLocator(PanelHit(panel="hood", side=None, share=1.0, score=0.9))
+    report = analyse_images([jpeg("whole_car")], FakeDetector(), [], CONFIG, locator)
+    assert [e.evidence_id for e in report.evidences] == ["ev-image-whole-car-clear"] and locator.boxes == []
 
 
 def test_no_box_gives_one_clear_record():
