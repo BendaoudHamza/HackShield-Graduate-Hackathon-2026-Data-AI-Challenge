@@ -1,0 +1,193 @@
+import { expect, test, type Page } from "@playwright/test";
+import { fixtures, mockApi } from "./mock-api";
+
+const DATA = "../data/sample-claim";
+
+/** Fails the test on any uncaught page error (React crash, hydration error...). */
+function trackPageErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  return errors;
+}
+
+async function expectNoHorizontalScroll(page: Page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow, "la page ne doit pas défiler horizontalement").toBeLessThanOrEqual(1);
+}
+
+test.describe("pages principales (API en ligne)", () => {
+  test("vue d'ensemble : chargement, navigation et absence de débordement", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/");
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.getByText("API de décision non démarrée")).toHaveCount(0);
+    await expect(page.getByText("Serveur injoignable")).toHaveCount(0);
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("liste des dossiers : les 4 dossiers officiels et leur état", async ({ page }) => {
+    await mockApi(page);
+    await page.goto("/claims");
+    await expect(page.getByRole("heading", { name: "Tous les dossiers" })).toBeVisible();
+    const table = page.getByRole("table", { name: "Dossiers de sinistre" });
+    for (const c of fixtures.claims) await expect(table.getByRole("link", { name: c.claim_id })).toBeVisible();
+    await expect(table.getByRole("row").filter({ hasText: "CLM-SYN-003" })).toContainText("Revue fraude");
+    await expect(table.getByRole("row").filter({ hasText: "CLM-SYN-002" })).toContainText("Revue humaine");
+    await expectNoHorizontalScroll(page);
+  });
+
+  test("dossier couvert (CLM-SYN-001) : décision, preuves citées et lettre", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/claims");
+    await page.getByRole("link", { name: "CLM-SYN-001" }).click();
+    await expect(page).toHaveURL(/\/claims\/CLM-SYN-001$/);
+    await expect(page.getByRole("heading", { name: "Dossier CLM-SYN-001" })).toBeVisible();
+    await expect(page.getByText("Couvert", { exact: true }).first()).toBeVisible();
+    // every citation of the decision is displayed and exists in the EvidenceStore
+    const stored = new Set(fixtures.claim["CLM-SYN-001"].evidence.evidences.map((e) => e.evidence_id));
+    for (const id of ["ev-form-incident-date", "ev-pdf-estimate-amount"]) {
+      expect(stored.has(id)).toBe(true);
+      await expect(page.getByText(id, { exact: true }).first()).toBeVisible();
+    }
+    await expect(page.getByText("Projet de lettre")).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("dossier en revue fraude (CLM-SYN-003) : jamais présenté comme une fraude confirmée", async ({ page }) => {
+    await mockApi(page);
+    await page.goto("/claims/CLM-SYN-003");
+    await expect(page.getByRole("heading", { name: "Dossier CLM-SYN-003" })).toBeVisible();
+    await expect(page.getByText("Revue fraude").first()).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/fraude (confirmée|avérée|prouvée)/i);
+  });
+
+  test("dossier inconnu : message 404 explicite, sans données inventées", async ({ page }) => {
+    await mockApi(page);
+    await page.goto("/claims/CLM-INCONNU-999");
+    await expect(page.getByText("Introuvable").first()).toBeVisible();
+  });
+});
+
+test.describe("déclaration d'un sinistre", () => {
+  test("validation : champs obligatoires signalés, rien n'est envoyé", async ({ page }) => {
+    const calls = await mockApi(page);
+    await page.goto("/claims/new");
+    await page.getByRole("button", { name: "Envoyer le dossier" }).click();
+    await expect(page.getByText("Indiquez le numéro de police.")).toBeVisible();
+    await expect(page.getByText("Indiquez la date du sinistre.")).toBeVisible();
+    expect(calls.filter((c) => c.method === "POST")).toEqual([]);
+  });
+
+  test("pièce refusée par le serveur : l'envoi est bloqué", async ({ page }) => {
+    const calls = await mockApi(page);
+    await page.goto("/claims/new");
+    await page.getByLabel("Numéro de police").fill("POL-SYN-AUTO-001");
+    await page.getByLabel("Date du sinistre").fill("2026-11-17");
+    await page.getByLabel("Que s'est-il passé ?").fill("Lateral impact while parking.");
+    await page.locator('input[type="file"]').setInputFiles(`${DATA}/damage-left-side.svg`);
+    await expect(page.getByText("Type de fichier non accepté par le serveur")).toBeVisible();
+    await page.getByRole("button", { name: "Envoyer le dossier" }).click();
+    await expect(page.getByText("Retirez les pièces refusées.")).toBeVisible();
+    expect(calls.filter((c) => c.method === "POST")).toEqual([]);
+  });
+
+  test("envoi complet : création, téléversement binaire, puis lancement de l'analyse", async ({ page }) => {
+    const calls = await mockApi(page);
+    await page.goto("/claims/new");
+    await page.getByLabel("Numéro de police").fill("POL-SYN-AUTO-001");
+    await page.getByLabel("Date du sinistre").fill("2026-11-17");
+    await page.getByLabel("Que s'est-il passé ?").fill("Lateral impact while parking.");
+    await page.getByLabel("Montant estimé des dégâts (EUR, facultatif)").fill("1850");
+    await page.locator('input[type="file"]').setInputFiles(`${DATA}/repair-estimate.txt`);
+    await page.getByRole("button", { name: "Envoyer le dossier" }).click();
+    await expect(page.getByText("exécution run-e2e-mock")).toBeVisible();
+
+    const posts = calls.filter((c) => c.method === "POST");
+    expect(posts.map((c) => c.path.replace(/CLM-[\w-]+/, "{id}"))).toEqual([
+      "/claims",
+      "/claims/{id}/attachments",
+      "/claims/{id}/process",
+    ]);
+    const created = JSON.parse(posts[0].body ?? "{}");
+    expect(created.domain).toBe("auto");
+    expect(created.form_data).toMatchObject({
+      policy_id: "POL-SYN-AUTO-001",
+      incident: { date: "2026-11-17", type: "collision" },
+      estimated_amount_eur: 1850,
+      attachments: ["repair-estimate.txt"],
+    });
+    expect(posts[1].headers["content-type"]).toBe("application/octet-stream");
+    expect(posts[1].headers["x-filename"]).toBe("repair-estimate.txt");
+  });
+});
+
+test.describe("revue humaine", () => {
+  test("file d'attente : la revue fraude passe en premier, demande de pièces enregistrée", async ({ page }) => {
+    const calls = await mockApi(page);
+    await page.goto("/review");
+    const queue = page.getByRole("list").filter({ hasText: "CLM-SYN-002" });
+    await expect(queue.getByRole("button").first()).toContainText("CLM-SYN-003");
+    await queue.getByRole("button", { name: /CLM-SYN-002/ }).click();
+    await page.getByText("Demander des pièces").click();
+    await page.getByLabel("Pièces demandées (une par ligne)").fill("Devis de réparation détaillé");
+    await page.getByLabel("Identifiant du gestionnaire").fill("gestionnaire-demo");
+    await page.getByLabel(/Motif/).fill("Le devis de réparation manque au dossier.");
+    await page.getByRole("button", { name: "Envoyer la demande" }).click();
+    await expect(page.getByText(/Pièces demandées et enregistrée \(rev-e2e-0001\)/)).toBeVisible();
+    const post = calls.find((c) => c.method === "POST" && c.path === "/reviews/CLM-SYN-002/request-documents");
+    expect(JSON.parse(post?.body ?? "{}")).toMatchObject({
+      reviewer_id: "gestionnaire-demo",
+      requested_documents: ["Devis de réparation détaillé"],
+    });
+  });
+
+  test("authentification de revue non configurée : erreur explicite", async ({ page }) => {
+    await mockApi(page, "review_unconfigured");
+    await page.goto("/review");
+    await expect(page.getByText("review authentication is not configured").first()).toBeVisible();
+  });
+});
+
+test.describe("API indisponible", () => {
+  test("API de décision non démarrée : message dédié, rien d'inventé", async ({ page }) => {
+    await mockApi(page, "core_missing");
+    await page.goto("/claims");
+    await expect(page.getByText("API de décision non démarrée")).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
+  });
+
+  test("serveur injoignable : message dédié", async ({ page }) => {
+    await mockApi(page, "offline");
+    await page.goto("/claims");
+    await expect(page.getByText("Serveur injoignable")).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
+  });
+});
+
+test.describe("laboratoires d'analyse", () => {
+  test("analyse documentaire : champs extraits du devis avec leur provenance", async ({ page }) => {
+    const calls = await mockApi(page);
+    await page.goto("/lab/document");
+    await page.locator('input[type="file"]').setInputFiles(`${DATA}/repair-estimate.txt`);
+    await expect(page.getByRole("heading", { name: "Champs extraits" })).toBeVisible();
+    await expect(page.getByText("ev-pdf-estimate-amount").first()).toBeVisible();
+    const post = calls.find((c) => c.path === "/multimodal/analyze/document");
+    expect(post?.headers["x-filename"]).toBe("repair-estimate.txt");
+    await expectNoHorizontalScroll(page);
+  });
+
+  test("analyse visuelle : SVG nettoyé, constat et preuve image", async ({ page }) => {
+    await mockApi(page);
+    await page.goto("/lab/vision");
+    await page.locator('input[type="file"]').setInputFiles(`${DATA}/damage-left-side.svg`);
+    await expect(page.getByRole("heading", { name: "Constats" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nettoyage du SVG" })).toBeVisible();
+    const imageEvidence = fixtures.analyze_vision.result.evidences[0].evidence_id;
+    await expect(page.getByText(imageEvidence).first()).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+});
