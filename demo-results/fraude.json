@@ -257,5 +257,5 @@
     "image_anomalies": [],
     "explanation": "Le devis est antérieur au sinistre déclaré (devis du 18/11/2026, sinistre du 25/11/2026). Le montant déclaré présente un écart important avec le devis (9 800 EUR déclarés, 1 850 EUR au devis). La clause C-04 prévoit une revue."
   },
-  "elapsed_ms": 5.1
+  "elapsed_ms": 5.3
 }
