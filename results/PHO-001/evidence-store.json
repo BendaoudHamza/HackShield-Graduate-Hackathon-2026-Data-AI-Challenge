@@ -1,0 +1,250 @@
+{
+  "claim_id": "PHO-001",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-001/incident/date",
+      "claim": "The declared incident date is 2026-10-14.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-10-14"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-001/incident/type",
+      "claim": "The declared incident type is 'collision'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-001/estimated_amount_eur",
+      "claim": "The claimant declares an estimated amount of 1200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 1200.0,
+        "declared_amount_eur": 1200.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#PHO-001/incident/description",
+      "claim": "The claimant describes the incident as: \"Hit by another car at a traffic light; one panel is dented.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "present": true,
+        "text": "Hit by another car at a traffic light; one panel is dented.",
+        "severity_words": [],
+        "severity_hint": null,
+        "zone_tags": []
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "PHO-001-estimate.txt#Montant total TTC",
+      "claim": "The repair estimate states a total of 1200 EUR incl. VAT.",
+      "confidence": 0.99,
+      "attributes": {
+        "document": "PHO-001-estimate.txt",
+        "format": "txt",
+        "amount_eur": 1200.0,
+        "estimate_amount_eur": 1200.0,
+        "includes_vat": true
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "PHO-001-estimate.txt#date",
+      "claim": "The repair estimate is dated 2026-10-16.",
+      "confidence": 0.98,
+      "attributes": {
+        "document": "PHO-001-estimate.txt",
+        "format": "txt",
+        "estimate_date": "2026-10-16"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "PHO-001-estimate.txt#Zone",
+      "claim": "The repair estimate covers the zone: pare-chocs arriere.",
+      "confidence": 0.95,
+      "attributes": {
+        "document": "PHO-001-estimate.txt",
+        "format": "txt",
+        "zone": "pare-chocs arriere",
+        "estimate_zone": "pare-chocs arriere",
+        "zone_tags": [
+          "rear",
+          "bumper"
+        ],
+        "damage_category": "body"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-reference",
+      "source_type": "pdf",
+      "source_ref": "PHO-001-estimate.txt#Reference",
+      "claim": "The repair estimate reference is DEV-PHO-001.",
+      "confidence": 0.98,
+      "attributes": {
+        "document": "PHO-001-estimate.txt",
+        "format": "txt",
+        "reference": "DEV-PHO-001"
+      }
+    },
+    {
+      "evidence_id": "ev-image-02012020-082354image536102",
+      "source_type": "image",
+      "source_ref": "02012020_082354image536102.jpg#yolo11s",
+      "claim": "Photo 02012020_082354image536102.jpg: 1 damage region detected (dent 0.74), severity moderate.",
+      "confidence": 0.7443,
+      "attributes": {
+        "method": "yolo11s",
+        "damage_detected": true,
+        "damage_types": [
+          "dent"
+        ],
+        "n_regions": 1,
+        "max_confidence": 0.7443,
+        "total_damage_area_pct": 16.49,
+        "image_region": "center-bottom",
+        "image_region_note": "position of the largest box in the photo, not a car part",
+        "severity": "moderate",
+        "image_size": [
+          800,
+          600
+        ],
+        "confidence_threshold": 0.25,
+        "detections": [
+          {
+            "class": "dent",
+            "confidence": 0.7443,
+            "box": [
+              249.3,
+              208.0,
+              613.3,
+              425.4
+            ],
+            "area_pct": 16.49
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-PHO-001",
+      "claim": "Policy POL-PHO-001 is effective from 2026-01-01 to 2026-12-31; the incident date 2026-10-14 is within this period.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "incident_date": "2026-10-14",
+        "incident_within_period": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-PHO-001",
+      "claim": "Policy POL-PHO-001 covers: collision_damage, theft, glass. The coverage 'collision_damage' is included.",
+      "confidence": 1.0,
+      "attributes": {
+        "product": "auto-premium",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "incident_type": "collision",
+        "coverage_key": "collision_damage",
+        "incident_type_covered": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-PHO-001",
+      "claim": "Policy POL-PHO-001 has a deductible of 200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 200.0
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Clause C-02 (Mechanical failure): Mechanical failure without an insured collision is excluded from collision_damage coverage.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-02",
+        "title": "Mechanical failure"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03 (Evidence requirement): The claimant must provide a description of the incident and reasonable evidence of the damage.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review): Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible): When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  },
+  "errors": []
+}

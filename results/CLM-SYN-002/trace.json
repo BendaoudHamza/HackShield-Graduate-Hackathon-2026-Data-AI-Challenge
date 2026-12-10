@@ -1,0 +1,165 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "source": "data/synthetic-dataset/claims.json",
+  "source_format": "B",
+  "generated_at": "2026-12-10T04:19:55+00:00",
+  "intake": {
+    "status": "ok",
+    "warnings": []
+  },
+  "steps": [
+    {
+      "name": "intake",
+      "status": "ok",
+      "duration_ms": 1.94,
+      "detail": ""
+    },
+    {
+      "name": "agent:form",
+      "status": "ok",
+      "duration_ms": 0.12,
+      "detail": "4 form evidences"
+    },
+    {
+      "name": "agent:document",
+      "status": "skipped",
+      "duration_ms": 0.01,
+      "detail": "no document attachment"
+    },
+    {
+      "name": "agent:image",
+      "status": "ok",
+      "duration_ms": 0.25,
+      "detail": "1/1 images analyzed (svg_text_metadata)"
+    },
+    {
+      "name": "agent:policy",
+      "status": "ok",
+      "duration_ms": 0.02,
+      "detail": "policy POL-SYN-AUTO-002"
+    },
+    {
+      "name": "contract",
+      "status": "ok",
+      "duration_ms": 0.0,
+      "detail": ""
+    },
+    {
+      "name": "evidence_store",
+      "status": "ok",
+      "duration_ms": 0.49,
+      "detail": ""
+    },
+    {
+      "name": "consistency",
+      "status": "ok",
+      "duration_ms": 0.05,
+      "detail": ""
+    },
+    {
+      "name": "fraud",
+      "status": "ok",
+      "duration_ms": 0.04,
+      "detail": ""
+    },
+    {
+      "name": "store_validation",
+      "status": "ok",
+      "duration_ms": 0.45,
+      "detail": ""
+    },
+    {
+      "name": "arbiter",
+      "status": "ok",
+      "duration_ms": 0.07,
+      "detail": ""
+    },
+    {
+      "name": "validator",
+      "status": "ok",
+      "duration_ms": 0.01,
+      "detail": ""
+    },
+    {
+      "name": "outputs",
+      "status": "ok",
+      "duration_ms": 1.8,
+      "detail": ""
+    }
+  ],
+  "agents": [
+    {
+      "agent": "form",
+      "status": "ok",
+      "detail": "4 form evidences",
+      "duration_ms": 0.11,
+      "errors": [],
+      "metrics": {}
+    },
+    {
+      "agent": "document",
+      "status": "skipped",
+      "detail": "no document attachment",
+      "duration_ms": 0.0,
+      "errors": [],
+      "metrics": {}
+    },
+    {
+      "agent": "image",
+      "status": "ok",
+      "detail": "1/1 images analyzed (svg_text_metadata)",
+      "duration_ms": 0.24,
+      "errors": [],
+      "metrics": {}
+    },
+    {
+      "agent": "policy",
+      "status": "ok",
+      "detail": "policy POL-SYN-AUTO-002",
+      "duration_ms": 0.02,
+      "errors": [],
+      "metrics": {}
+    }
+  ],
+  "errors": [],
+  "validation": {
+    "regenerations": 0,
+    "forced_review": false,
+    "reports": [
+      {
+        "valid": true,
+        "unknown_evidence": [],
+        "unknown_clauses": [],
+        "malformed": [],
+        "missing_required": []
+      }
+    ]
+  },
+  "vision": {
+    "model_file_present": true,
+    "device": "cpu",
+    "methods_used": [
+      "svg_text_metadata"
+    ],
+    "vision_model_used": false,
+    "vision_model_unavailable": false,
+    "fallback_used": true,
+    "detail": "1/1 images analyzed (svg_text_metadata)",
+    "timing": {},
+    "annotated_images": []
+  },
+  "evidence_count": 13,
+  "total_duration_ms": 5.76,
+  "writer": {
+    "enabled": false,
+    "model": null,
+    "num_gpu": null,
+    "language": null,
+    "attempts": 0,
+    "regenerations": 0,
+    "outcome": "disabled",
+    "reasons": [],
+    "reason": "disabled (VERICLAIM_LLM is not 'ollama'); template text used",
+    "latency_ms": 0.0
+  }
+}

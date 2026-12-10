@@ -1,0 +1,57 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "decision": "undetermined",
+  "coverage_decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_score": 0.85,
+  "fraud_risk": "high",
+  "fraud_signals": [
+    {
+      "name": "estimate_before_incident",
+      "weight": 0.35,
+      "evidence_ids": [
+        "ev-pdf-estimate-date",
+        "ev-form-incident-date"
+      ],
+      "description": "Risk indicator: The repair estimate is dated 2026-11-18, before the declared incident date 2026-11-25."
+    },
+    {
+      "name": "amount_gap",
+      "weight": 0.3,
+      "evidence_ids": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount"
+      ],
+      "description": "Risk indicator: The declared amount (9800 EUR) is 5.3x the repair estimate total (1850 EUR), above the 1.5x threshold."
+    },
+    {
+      "name": "severity_mismatch",
+      "weight": 0.2,
+      "evidence_ids": [
+        "ev-form-description",
+        "ev-image-damage-left-side"
+      ],
+      "description": "Risk indicator: The description uses severity words (major) while the images show a single moderate damage zone (portiere avant gauche)."
+    }
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-pdf-estimate-date",
+    "ev-form-incident-date",
+    "ev-form-declared-amount",
+    "ev-pdf-estimate-amount",
+    "ev-form-description",
+    "ev-image-damage-left-side",
+    "ev-contract-c-01",
+    "ev-contract-c-04",
+    "C-01",
+    "C-04"
+  ],
+  "confidence": 0.6,
+  "needs_human_review": true,
+  "explanation": "The evidence shows material contradictions and a high risk score (score 0.85; indicators: estimate_before_incident, amount_gap, severity_mismatch) between the declared facts and the documents. C-01 (Collision damage) requires the damage to be consistent with the declared event, and C-04 (Fraud review) requires a fraud review. These are risk indicators only, not a conclusion about the claimant.",
+  "rule_fired": "R5_fraud_review",
+  "error_states": [
+    "needs_human_review"
+  ]
+}

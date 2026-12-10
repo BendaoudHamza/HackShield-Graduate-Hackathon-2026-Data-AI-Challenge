@@ -1,0 +1,12 @@
+DEVIS DE REPARATION - DONNEE SYNTHETIQUE
+Ref.         | DEV-1142
+Date         | 1 aout 2026
+Zone         | capot
+----------------------------------------------------
+Designation               | Qte | Montant (EUR)
+Pieces                    |   1 | 1 513,88
+Main d'oeuvre et peinture |   1 | 1 238,62
+----------------------------------------------------
+Total HT                  |     | 2 752,50
+TVA 20%                   |     | 550,50
+Total TTC                 |     | 3 303,00

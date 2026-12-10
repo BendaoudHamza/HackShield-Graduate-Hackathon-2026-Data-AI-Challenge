@@ -1,0 +1,2511 @@
+// Carbon g10 theme with the VeriClaim accent (#00008F). Fonts come from the local
+// @ibm/plex-* packages (imported in main.tsx), so Carbon's own @font-face is turned off:
+// no request leaves the machine.
+@use '@carbon/styles/scss/config' with (
+  $css--font-face: false
+);
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/theme' with (
+  $theme: themes.$g10
+);
+@use '@carbon/styles';
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/type';
+@use '@carbon/styles/scss/breakpoint' as *;
+
+$vc-primary: #00008f;
+$vc-primary-hover: #00006e;
+$vc-primary-active: #00004d;
+// Danger accent: used only for non-text marks (borders, icons) of danger states, where
+// its 3.9:1 contrast on white meets the 3:1 rule for graphics. Never shown to clients.
+$vc-danger: #ff1721;
+
+:root,
+.cds--g10,
+.cds--white {
+  --cds-button-primary: #{$vc-primary};
+  --cds-button-primary-hover: #{$vc-primary-hover};
+  --cds-button-primary-active: #{$vc-primary-active};
+  --cds-button-tertiary: #{$vc-primary};
+  --cds-button-tertiary-hover: #{$vc-primary-hover};
+  --cds-button-tertiary-active: #{$vc-primary-active};
+  --cds-link-primary: #{$vc-primary};
+  --cds-link-primary-hover: #{$vc-primary-hover};
+  --cds-interactive: #{$vc-primary};
+  --cds-focus: #{$vc-primary};
+  --cds-border-interactive: #{$vc-primary};
+  --cds-icon-interactive: #{$vc-primary};
+  --cds-background-brand: #{$vc-primary};
+  --vc-danger: #{$vc-danger};
+  --vc-primary: #{$vc-primary};
+  --vc-header-h: 4rem; // 6.5rem on phones (second row with the partner logos)
+}
+
+// Headings that receive focus programmatically after navigation: no visible box.
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+// Selected content switcher item uses the accent instead of Carbon's near-black.
+.cds--content-switcher-btn.cds--content-switcher--selected {
+  background-color: $vc-primary;
+  &::after {
+    background-color: $vc-primary;
+  }
+}
+
+body {
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+// Header on AXA blue (the partner logos are white). White text and icons: 15:1 on #00008F.
+// Focus inside the header is white so it stays visible on the blue.
+// Bar heights: header 64px (Carbon's default is 48px), page tabs 56px.
+$vc-header-h: var(--vc-header-h);
+$vc-header-row: 4rem;
+$vc-subnav-h: 3.5rem;
+
+html {
+  scroll-padding-top: $vc-header-h; // anchors land below the fixed header
+}
+
+.vc-header.cds--header {
+  --cds-focus: #fff;
+  height: $vc-header-h;
+  background: $vc-primary;
+  border-bottom: 1px solid $vc-primary;
+  color: #fff;
+}
+
+.vc-header .cds--header__name {
+  height: 100%;
+  color: #fff;
+  padding-inline: $spacing-06 $spacing-05;
+  &:focus {
+    border-color: #fff;
+  }
+}
+
+.vc-header .cds--header__global {
+  height: 100%;
+}
+
+// App logo (web/src/assets/brand): the white wordmark, 32 px tall; below 672 px the V mark alone.
+.vc-header__logo {
+  display: flex;
+  align-items: center;
+}
+.vc-header__logo img {
+  display: block;
+  block-size: 2rem; // 32 px; the wordmark PNG has almost no margin
+  inline-size: auto;
+}
+
+.vc-header :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+.vc-partners {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+}
+
+.vc-partners__divider {
+  width: 1px;
+  height: 2rem;
+  background: rgba(255, 255, 255, 0.5);
+  margin-inline-end: $spacing-05;
+}
+
+.vc-partners__logos {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  li {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.vc-partners__times {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1rem;
+  padding: 0 $spacing-04;
+}
+
+// Balanced by eye, all centred in the 64px header. Width follows the height (no distortion).
+.vc-partner {
+  display: block;
+  width: auto;
+}
+.vc-partner--axa {
+  height: 48px; // mark is 89 of 132 px of the file -> about 32px visible
+  margin: -8px 0;
+}
+.vc-partner--centrale {
+  height: 44px; // mostly swoosh: taller so "Centrale" stays readable
+}
+.vc-partner--secdojo {
+  height: 26px; // wordmark, no padding
+}
+
+.vc-partners__caption {
+  font-size: 0.875rem; // 14px
+  line-height: 1.25;
+  letter-spacing: 0.16px;
+  color: #fff;
+  margin-inline-start: $spacing-05;
+  white-space: nowrap;
+}
+
+// 800px and below: logos stay, the caption goes.
+@media (max-width: 50rem) {
+  .vc-partners__caption {
+    display: none;
+  }
+}
+
+// Phones: smaller logos and icon-only space button, so nothing overlaps the switcher.
+// 800px and below the wordmark is wider than the old typed name was: smaller logos so the
+// partners never reach the language toggle (checked down to 673 px with "Espace gestionnaire").
+@media (max-width: 50rem) {
+  .vc-header .cds--header__name {
+    padding-inline: $spacing-04 $spacing-03;
+  }
+  .vc-header__logo img {
+    block-size: 1.625rem; // 26 px
+  }
+  .vc-partners__divider {
+    margin-inline-end: $spacing-03;
+  }
+  .vc-partners__times {
+    padding: 0 $spacing-02;
+  }
+  .vc-partner--axa {
+    height: 36px;
+    margin: -6px 0;
+  }
+  .vc-partner--centrale {
+    height: 34px;
+  }
+  .vc-partner--secdojo {
+    height: 18px;
+  }
+}
+
+@media (max-width: 41.99rem) {
+  // Below 672 px the V mark alone (<picture> source). Its PNG is square with a transparent band
+  // above and below the V (art is ~63% of the height): a 50 px box with -9 px margins shows a
+  // ~32 px mark without changing the bar height. After the 50rem block so it wins.
+  .vc-header__logo img {
+    block-size: 3.125rem;
+    margin-block: -0.5625rem;
+  }
+}
+
+// Below 720 px the space button shows its icon only (it keeps its accessible name), so the
+// wordmark and logos fit next to the language toggle in the handler space.
+@media (max-width: 45rem) {
+  .vc-space-button__text {
+    display: none;
+  }
+}
+
+.vc-header__actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  padding-inline-end: $spacing-03;
+}
+
+// Language toggle (FR / EN) in the header.
+.vc-lang {
+  display: inline-flex;
+  border: 1px solid #fff;
+}
+
+.vc-lang__button {
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-width: 2.75rem;
+  height: 2.5rem;
+  padding: 0 $spacing-03;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  &:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  &[aria-pressed='true'] {
+    background: #fff;
+    color: $vc-primary;
+  }
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+// Space switcher: text + user icon on the right of the header, opens a HeaderPanel.
+.vc-space-button {
+  @include type.type-style('body-compact-02'); // 16px
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-03;
+  height: $vc-header-row;
+  padding: 0 $spacing-05;
+  border: 0;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  svg {
+    fill: currentColor;
+    flex: none;
+  }
+  &:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  &[aria-expanded='true'] {
+    background: rgba(255, 255, 255, 0.24);
+    .vc-space-button__chevron {
+      transform: rotate(180deg);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+  }
+}
+
+.vc-space-button__text {
+  white-space: nowrap;
+}
+
+.cds--header-panel.vc-space-panel {
+  --cds-focus: #{$vc-primary};
+  background: var(--cds-layer-01);
+  color: var(--cds-text-primary);
+  border-inline-start: 1px solid var(--cds-border-subtle-01);
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+  inset-block-start: $vc-header-h; // below the taller header
+  bottom: auto;
+  &.cds--header-panel--expanded {
+    width: 20rem;
+    max-width: 100vw;
+  }
+}
+
+.vc-space-panel__head {
+  padding: $spacing-05 $spacing-05 $spacing-03;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-03;
+}
+
+.vc-space-panel__title {
+  @include type.type-style('heading-compact-01');
+}
+
+.vc-space-panel__list {
+  list-style: none;
+  padding: 0 0 $spacing-03;
+  a {
+    display: block;
+    padding: $spacing-04 $spacing-05;
+    color: var(--cds-text-primary);
+    text-decoration: none;
+    border-inline-start: 3px solid transparent;
+    &:hover {
+      background: var(--cds-layer-hover-01);
+    }
+    &:focus-visible {
+      outline: 2px solid $vc-primary;
+      outline-offset: -2px;
+    }
+    &[aria-current='page'] {
+      border-inline-start-color: $vc-primary;
+      background: var(--cds-layer-selected-01);
+    }
+  }
+}
+
+.vc-space-panel__name {
+  @include type.type-style('heading-compact-01');
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  svg {
+    fill: $vc-primary;
+  }
+}
+
+.vc-space-panel__description {
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+  display: block;
+  margin-top: $spacing-02;
+}
+
+@media (max-width: 41.98rem) {
+  .vc-space-button__text {
+    @include type.type-style('label-01');
+  }
+}
+
+.vc-subnav {
+  margin-top: $vc-header-h; // below the fixed Carbon header
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-02;
+  min-height: $vc-subnav-h;
+  padding: 0 $spacing-05;
+  background: var(--cds-layer-01);
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+}
+
+// "This space is in English" (French UI, handler and audit spaces): its own line under the tabs,
+// aligned with the first tab's text, so it wraps instead of ever being cut at the right edge.
+.vc-subnav__note {
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+  flex: 1 0 100%;
+  min-width: 0;
+  padding: 0 $spacing-05 $spacing-03;
+  overflow-wrap: anywhere;
+}
+
+.vc-subnav__tabs {
+  display: flex;
+  gap: $spacing-02;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.vc-subnav a {
+  @include type.type-style('body-compact-02'); // 16px
+  flex: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  height: $vc-subnav-h;
+  padding: 3px $spacing-05 0; // top padding balances the 3px underline
+  color: var(--cds-text-secondary);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+
+  &:hover {
+    color: var(--cds-text-primary);
+    background: var(--cds-layer-hover-01);
+  }
+  &:focus {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
+  &[aria-current='page'] {
+    color: var(--cds-text-primary);
+    border-bottom-color: $vc-primary;
+    font-weight: 600;
+  }
+}
+
+.vc-main {
+  padding: $spacing-06 0 $spacing-10;
+}
+
+.vc-page-title {
+  @include type.type-style('heading-05');
+  margin-bottom: $spacing-03;
+}
+
+.vc-lead {
+  @include type.type-style('body-01');
+  color: var(--cds-text-secondary);
+  max-width: 44rem;
+  margin-bottom: $spacing-06;
+}
+
+.vc-section-title {
+  @include type.type-style('heading-03');
+  margin-bottom: $spacing-05;
+}
+
+.vc-subtitle {
+  @include type.type-style('heading-02');
+  margin-bottom: $spacing-04;
+}
+
+.vc-card {
+  background: var(--cds-layer-01);
+  padding: $spacing-06;
+  margin-bottom: $spacing-05;
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.vc-card--accent {
+  border-top: 3px solid $vc-primary;
+}
+
+.vc-card--attention {
+  border-top: 3px solid var(--cds-support-warning);
+}
+
+.vc-card--danger {
+  border-left: 4px solid $vc-danger;
+}
+
+.vc-muted {
+  color: var(--cds-text-secondary);
+}
+
+.vc-helper {
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+}
+
+.vc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-03;
+  align-items: center;
+}
+
+.vc-spread {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-03;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vc-notice {
+  display: flex;
+  gap: $spacing-03;
+  align-items: flex-start;
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+  margin: $spacing-04 0;
+}
+
+.vc-amount {
+  @include type.type-style('heading-06');
+  color: $vc-primary;
+  margin: $spacing-04 0;
+}
+
+.vc-list {
+  list-style: disc;
+  padding-inline-start: $spacing-06;
+  li {
+    margin-bottom: $spacing-03;
+    line-height: 1.4; // Carbon's reset sets 1: wrapped lines would touch
+  }
+}
+
+.vc-dl {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: $spacing-03 $spacing-06;
+  dt {
+    @include type.type-style('label-01');
+    color: var(--cds-text-secondary);
+    padding-top: 2px;
+  }
+  dd {
+    @include type.type-style('body-compact-01');
+    overflow-wrap: anywhere;
+  }
+}
+
+// Draft letters, rendered from Markdown (components/Markdown.tsx) on a sheet of "paper".
+.vc-letter-doc {
+  @include type.type-style('body-01');
+  max-width: 46rem;
+  background: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle-01);
+  border-top: 4px solid var(--vc-primary);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+  padding: $spacing-06 $spacing-07;
+  overflow-wrap: anywhere;
+  > * + * {
+    margin-top: $spacing-04;
+  }
+  > p,
+  .vc-md-list li {
+    @include type.type-style('body-02');
+  }
+  .vc-md-h1 {
+    @include type.type-style('heading-03');
+  }
+  .vc-md-h2 {
+    @include type.type-style('heading-02');
+    margin-top: $spacing-06;
+    padding-top: $spacing-04;
+    border-top: 1px solid var(--cds-border-subtle-01);
+  }
+  .vc-md-h3 {
+    @include type.type-style('heading-01');
+  }
+  .vc-md-note {
+    @include type.type-style('helper-text-01');
+    color: var(--cds-text-secondary);
+    background: var(--cds-field-01);
+    border-left: 3px solid var(--cds-support-warning);
+    padding: $spacing-03 $spacing-04;
+  }
+  .vc-md-list {
+    padding-left: $spacing-06;
+    list-style: disc;
+    li + li {
+      margin-top: $spacing-02;
+    }
+  }
+  ol.vc-md-list {
+    list-style: decimal;
+  }
+  strong {
+    font-weight: 600;
+  }
+  em {
+    font-style: italic;
+  }
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8125rem;
+    background: var(--cds-field-01);
+    padding: 0 $spacing-02;
+    border-radius: 2px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 41.98rem) {
+  .vc-letter-doc {
+    padding: $spacing-05;
+  }
+}
+
+// Raw JSON (audit section 1): wraps at the card width, so the page never scrolls sideways and there is
+// no inner scrollbar; collapsed to ~12 lines with a fade, "Show more" below.
+.vc-json__frame {
+  position: relative;
+  background: var(--cds-layer-02);
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.vc-json__code {
+  margin: 0;
+  padding: $spacing-05 3.5rem $spacing-05 $spacing-05;
+  font-family: 'IBM Plex Mono', monospace;
+  @include type.type-style('code-01');
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.vc-json__frame--collapsed {
+  // 12 lines of code-01 (1rem each) plus the top padding
+  max-height: calc(12rem + #{$spacing-05});
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4rem;
+    background: linear-gradient(to bottom, transparent, var(--cds-layer-02));
+    pointer-events: none;
+  }
+}
+
+.vc-json__copy {
+  position: absolute;
+  top: $spacing-02;
+  right: $spacing-02;
+  z-index: 1;
+
+  .cds--copy-btn {
+    background: var(--cds-layer-02);
+  }
+}
+
+.vc-json__more.cds--btn {
+  margin-top: $spacing-02;
+}
+
+// Audit trace timeline (Gantt-style): one row per step, bars placed at their real start and end.
+.vc-gantt {
+  margin: 0 0 $spacing-05;
+  figcaption {
+    margin-bottom: $spacing-03;
+  }
+}
+
+.vc-gantt__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vc-gantt__row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: $spacing-03;
+  min-height: 1.25rem;
+}
+
+.vc-gantt__name {
+  @include type.type-style('code-01');
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vc-gantt__track {
+  position: relative;
+  height: 0.75rem;
+  background: var(--cds-layer-02);
+}
+
+.vc-gantt__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  background: var(--cds-border-strong-01);
+}
+
+.vc-gantt__row--agent .vc-gantt__bar {
+  background: var(--vc-primary);
+}
+
+.vc-gantt__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-left: calc(9rem + #{$spacing-03});
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+}
+
+.vc-inline-info {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-02;
+}
+
+.vc-infotip .cds--toggletip-content p {
+  max-width: 18rem;
+}
+
+.vc-pre {
+  white-space: pre-wrap;
+  font-family: 'IBM Plex Mono', monospace;
+  @include type.type-style('code-01');
+  background: var(--cds-field-01);
+  padding: $spacing-04;
+  max-height: 20rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.vc-wizard-actions {
+  display: flex;
+  gap: $spacing-03;
+  margin-top: $spacing-07;
+  flex-wrap: wrap;
+}
+
+.vc-progress {
+  margin-bottom: $spacing-07;
+  overflow-x: auto;
+}
+
+.vc-form-stack > * + * {
+  margin-top: $spacing-06;
+}
+
+.vc-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: $spacing-04;
+  margin-top: $spacing-05;
+}
+
+.vc-preview {
+  margin: 0;
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    background: var(--cds-layer-02);
+    border: 1px solid var(--cds-border-subtle-01);
+  }
+  figcaption {
+    @include type.type-style('helper-text-01');
+    color: var(--cds-text-secondary);
+    overflow-wrap: anywhere;
+    margin-top: $spacing-02;
+  }
+}
+
+.vc-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: $spacing-05;
+}
+
+.vc-photo {
+  margin: 0;
+  img {
+    width: 100%;
+    max-height: 18rem;
+    object-fit: contain;
+    background: var(--cds-layer-02);
+    border: 1px solid var(--cds-border-subtle-01);
+    display: block;
+  }
+  figcaption {
+    @include type.type-style('helper-text-01');
+    color: var(--cds-text-secondary);
+    margin-top: $spacing-02;
+  }
+}
+
+.vc-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-02;
+  margin: $spacing-05 0 $spacing-06;
+  list-style: none;
+  padding: 0;
+}
+
+.vc-timeline li {
+  flex: 1 1 10rem;
+  border-top: 4px solid var(--cds-border-subtle-01);
+  padding-top: $spacing-03;
+  display: flex;
+  gap: $spacing-03;
+  align-items: flex-start;
+  @include type.type-style('body-compact-01');
+}
+
+.vc-timeline li[data-state='complete'] {
+  border-top-color: $vc-primary;
+}
+
+.vc-timeline li[data-state='current'] {
+  border-top-color: var(--cds-support-warning);
+}
+
+.vc-checklist {
+  list-style: none;
+  padding: 0;
+  li {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: $spacing-03;
+    padding: $spacing-03 0;
+    border-bottom: 1px solid var(--cds-border-subtle-01);
+  }
+}
+
+.vc-demo-buttons {
+  display: grid;
+  gap: $spacing-03;
+}
+
+.vc-demo-buttons .cds--btn {
+  max-width: none;
+  width: 100%;
+}
+
+.vc-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: $spacing-04;
+  margin-bottom: $spacing-07;
+}
+
+.vc-kpi {
+  background: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle-01);
+  padding: $spacing-05;
+  .vc-kpi__value {
+    @include type.type-style('heading-05');
+    color: var(--cds-text-primary);
+  }
+  .vc-kpi__label {
+    @include type.type-style('label-01');
+    color: var(--cds-text-secondary);
+    margin-top: $spacing-02;
+  }
+}
+
+// Audit section 2: the five specialist agents, 5 across on wide screens, wrapping below.
+.vc-agents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: $spacing-04;
+
+  @media (min-width: 82rem) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.vc-agent {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+  min-width: 0;
+}
+
+.vc-agent--skipped {
+  background: var(--cds-layer-02);
+  border-style: dashed;
+}
+
+.vc-agent__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-03;
+
+  .cds--tag {
+    margin: 0;
+    max-width: 100%;
+  }
+}
+
+.vc-agent__ready {
+  @include type.type-style('body-compact-01');
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+
+  p {
+    @include type.type-style('body-compact-01');
+    display: flex;
+    align-items: flex-start;
+    gap: $spacing-03;
+    color: var(--cds-text-secondary);
+  }
+
+  svg {
+    flex: none;
+    margin-top: 1px;
+    fill: var(--cds-icon-secondary);
+  }
+}
+
+.vc-agent__name {
+  @include type.type-style('heading-compact-01');
+  margin: 0;
+}
+
+.vc-agent__facts {
+  display: grid;
+  gap: $spacing-01;
+  margin: 0;
+  @include type.type-style('helper-text-01');
+  dt {
+    color: var(--cds-text-secondary);
+  }
+  dd {
+    color: var(--cds-text-primary);
+    margin: 0 0 $spacing-03;
+    overflow-wrap: anywhere;
+  }
+}
+
+.vc-highlight td {
+  background: var(--cds-highlight) !important;
+}
+
+// One small grey line at the bottom of every page (the partner logos are in the header).
+.vc-footer {
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+  border-top: 1px solid var(--cds-border-subtle-01);
+  padding: $spacing-04 $spacing-05;
+}
+
+.vc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.vc-risk-bar {
+  position: relative;
+  height: 0.75rem;
+  background: var(--cds-layer-accent-01);
+  margin: $spacing-04 0 $spacing-02;
+}
+
+.vc-risk-bar__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--cds-border-strong-01);
+}
+
+.vc-risk-bar__mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--cds-text-primary);
+}
+
+.vc-risk-scale {
+  position: relative;
+  height: 1.25rem;
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+  span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+.vc-pipeline {
+  list-style: none;
+  padding: 0;
+}
+
+.vc-pipeline__stage {
+  position: relative;
+  border: 1px solid var(--cds-border-subtle-01);
+  border-left: 3px solid var(--vc-primary);
+  background: var(--cds-layer-01);
+  padding: $spacing-04 $spacing-05;
+  margin-bottom: $spacing-07;
+}
+
+.vc-pipeline__stage--blind {
+  border-left-color: var(--cds-support-success);
+  background: var(--cds-layer-02);
+}
+
+.vc-pipeline__arrow {
+  position: absolute;
+  left: 50%;
+  bottom: -1.75rem;
+  transform: translateX(-50%);
+  fill: var(--cds-icon-secondary);
+}
+
+.vc-card .cds--cc--chart-wrapper,
+.vc-card .cds--chart-holder {
+  margin-bottom: $spacing-04;
+}
+
+// Wide tables scroll inside their container instead of widening the page.
+.cds--data-table-container,
+.cds--data-table-content {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.cds--data-table td code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+// Heading or text followed by an AI label.
+.vc-heading-row {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-03;
+  .vc-subtitle {
+    margin-bottom: $spacing-04;
+  }
+}
+
+.vc-ai-label__content {
+  max-width: 18rem;
+  p + p {
+    margin-top: $spacing-03;
+  }
+}
+
+.vc-ai-label__kicker {
+  @include type.type-style('label-01');
+  color: var(--cds-text-secondary);
+}
+
+.vc-ai-label__title {
+  @include type.type-style('heading-compact-01');
+}
+
+// Demo claims: incident title, then the claim number in grey.
+.vc-demo-links {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: $spacing-02;
+  a {
+    display: block;
+    padding: $spacing-04;
+    background: var(--cds-layer-02);
+    border-inline-start: 3px solid transparent;
+    color: var(--cds-text-primary);
+    text-decoration: none;
+    &:hover {
+      background: var(--cds-layer-hover-02);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--cds-focus);
+      outline-offset: -2px;
+    }
+    &[aria-current='page'] {
+      border-inline-start-color: $vc-primary;
+      background: var(--cds-layer-selected-01);
+    }
+  }
+}
+
+.vc-demo-links__title {
+  @include type.type-style('body-compact-01');
+  display: block;
+  color: $vc-primary;
+  font-weight: 600;
+}
+
+.vc-demo-links__ref {
+  @include type.type-style('helper-text-01');
+  display: block;
+  color: var(--cds-text-secondary);
+  margin-top: $spacing-01;
+}
+
+.vc-clauses {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-03;
+  margin-top: $spacing-02;
+  li {
+    @include type.type-style('body-compact-01');
+    font-weight: 600;
+    padding: $spacing-02 $spacing-04;
+    background: var(--cds-layer-02);
+    border-inline-start: 3px solid $vc-primary;
+  }
+}
+
+.vc-decision {
+  @include type.type-style('body-01');
+  max-width: 60rem;
+  margin-bottom: $spacing-05;
+  padding-inline-start: $spacing-04;
+  border-inline-start: 3px solid $vc-primary;
+}
+
+// Small phones: the logos shrink further (never cropped) and the separators go.
+@media (max-width: 30rem) {
+  .vc-header .cds--header__name {
+    padding-inline: $spacing-03 $spacing-02;
+  }
+  .vc-partners__times {
+    display: none;
+  }
+  .vc-partners__logos {
+    gap: $spacing-03;
+  }
+  .vc-partner--axa {
+    height: 30px;
+    margin: -5px 0;
+  }
+  .vc-partner--centrale {
+    height: 28px;
+  }
+  .vc-partner--secdojo {
+    height: 13px;
+  }
+  .vc-subnav {
+    padding: 0 $spacing-03;
+  }
+  .vc-subnav a {
+    padding-inline: $spacing-04;
+  }
+  .vc-lang__button {
+    min-width: 2rem;
+    padding: 0 $spacing-02;
+  }
+  .vc-header__actions {
+    gap: $spacing-02;
+    padding-inline-end: 0;
+  }
+  .vc-space-button {
+    padding: 0 $spacing-03;
+  }
+  .vc-space-button__chevron {
+    display: none; // icon only: the user icon alone opens the panel
+  }
+}
+
+// Demo claims panel: a collapsed accordion with the demo-data tag in its title.
+.vc-demo-panel {
+  background: var(--cds-layer-01);
+  margin-bottom: $spacing-03;
+}
+
+.vc-accordion-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-03;
+}
+
+.vc-demo-panel .cds--accordion__content {
+  padding-inline-end: $spacing-05;
+}
+
+.vc-demo-panel .cds--accordion__title {
+  padding-inline-end: $spacing-03;
+}
+
+// Client space: the chat assistant (conversation) ------------------------------------------------
+.vc-assistant-hint {
+  margin-bottom: $spacing-05;
+}
+
+.vc-chat__help {
+  margin-bottom: $spacing-04;
+}
+
+.vc-chat__log {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+  max-height: 26rem;
+  min-height: 12rem;
+  overflow-y: auto;
+  padding: $spacing-05;
+  margin-bottom: $spacing-05;
+  background: var(--cds-background);
+  border: 1px solid var(--cds-border-subtle-01);
+
+  &:focus {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
+}
+
+.vc-bubble {
+  max-width: 85%;
+  padding: $spacing-04 $spacing-05;
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.vc-bubble--assistant {
+  align-self: flex-start;
+  background: var(--cds-layer-01);
+  border-left: 3px solid $vc-primary;
+}
+
+.vc-bubble--client {
+  align-self: flex-end;
+  background: var(--cds-layer-accent-01);
+}
+
+.vc-bubble__who {
+  @include type.type-style('label-01');
+  display: block;
+  color: var(--cds-text-secondary);
+  margin-bottom: $spacing-02;
+}
+
+.vc-bubble__text {
+  @include type.type-style('body-01');
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.vc-bubble__ai {
+  @include type.type-style('helper-text-01');
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  margin-top: $spacing-03;
+  color: var(--cds-text-secondary);
+}
+
+.vc-chat__event {
+  @include type.type-style('helper-text-01');
+  align-self: center;
+  color: var(--cds-text-secondary);
+  text-align: center;
+}
+
+.vc-chat__quick,
+.vc-chat__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-03;
+  margin-bottom: $spacing-05;
+}
+
+.vc-chat__input {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-03;
+  margin-top: $spacing-03;
+
+  .cds--form-item {
+    flex: 1;
+    min-width: 0;
+  }
+
+  flex-wrap: wrap;
+
+  > .cds--btn,
+  > .cds--popover-container,
+  > .cds--icon-tooltip {
+    margin-top: 1.5rem; // aligned with the input under its label
+    flex-shrink: 0;
+  }
+}
+
+// Voice: microphone next to the chat box, recording timer, "transcribed by AI" label.
+.vc-mic__status {
+  flex-basis: 100%;
+  order: 10;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.vc-mic__recording {
+  @include type.type-style('body-compact-01');
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  color: var(--cds-support-error);
+  font-variant-numeric: tabular-nums;
+}
+
+.vc-chat__dictated {
+  @include type.type-style('helper-text-01');
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  margin-top: $spacing-03;
+  color: var(--cds-text-secondary);
+}
+
+.vc-bubble__dictated {
+  @include type.type-style('helper-text-01');
+  display: inline-block;
+  margin-top: $spacing-02;
+  color: var(--cds-text-secondary);
+  font-style: italic;
+}
+
+.vc-voice {
+  margin-top: $spacing-07;
+  padding-top: $spacing-05;
+  border-top: 1px solid var(--cds-border-subtle-01);
+
+  .vc-card > & {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+.vc-voice__title {
+  @include type.type-style('heading-compact-02');
+  margin-bottom: $spacing-03;
+}
+
+.vc-voice__ready {
+  margin-top: $spacing-04;
+
+  audio {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    margin-top: $spacing-03;
+  }
+}
+
+@include breakpoint-down(md) {
+  .vc-bubble {
+    max-width: 95%;
+  }
+
+  .vc-chat__input {
+    flex-direction: column;
+    align-items: stretch;
+
+    > .cds--btn,
+    > .cds--popover-container,
+    > .cds--icon-tooltip {
+      margin-top: 0;
+    }
+  }
+}
+
+// Summary in the assistant panel ("Voir ma déclaration")
+.vc-draft__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vc-draft__ai {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-02;
+  color: var(--cds-text-primary);
+}
+
+// Client space: floating assistant (launcher, panel, live form) ---------------------------------
+// Room under the form so the launcher never hides "Suivant" / "Envoyer".
+.vc-client-page {
+  padding-bottom: 6rem;
+}
+
+.vc-launcher {
+  position: fixed;
+  right: $spacing-06;
+  bottom: $spacing-06;
+  z-index: 8100; // above page content, below Carbon's header menus and modals
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: $spacing-03;
+}
+
+.vc-launcher__button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: $vc-primary;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+  cursor: pointer;
+
+  img {
+    inline-size: 1.75rem;
+    block-size: auto;
+  }
+
+  &:hover {
+    background: #000072;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: 2px;
+    box-shadow: inset 0 0 0 2px #fff;
+  }
+}
+
+.vc-launcher__dot {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--cds-support-success);
+}
+
+.vc-launcher__tip {
+  @include type.type-style('body-compact-01');
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  max-inline-size: 16rem;
+  padding: $spacing-03 $spacing-03 $spacing-03 $spacing-05;
+  background: var(--cds-background-inverse);
+  color: var(--cds-text-inverse);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: 1.25rem;
+    bottom: -0.375rem;
+    border-inline: 0.375rem solid transparent;
+    border-block-start: 0.375rem solid var(--cds-background-inverse);
+  }
+}
+
+.vc-launcher__tip-close {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: $spacing-02;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus-inverse);
+  }
+}
+
+.vc-assistant {
+  position: fixed;
+  right: $spacing-06;
+  bottom: $spacing-06;
+  z-index: 8100;
+  display: flex;
+  flex-direction: column;
+  inline-size: 25rem;
+  block-size: min(37.5rem, 80vh);
+  background: var(--cds-layer-01);
+  border-top: 3px solid $vc-primary;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.vc-assistant--minimised {
+  block-size: auto;
+}
+
+.vc-assistant__header {
+  display: flex;
+  align-items: center;
+  gap: $spacing-02;
+  min-block-size: 3rem;
+  padding-inline: $spacing-05 $spacing-02;
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+}
+
+.vc-assistant__title {
+  @include type.type-style('heading-compact-01');
+  margin: 0;
+  white-space: nowrap;
+}
+
+.vc-assistant__actions {
+  display: flex;
+  margin-inline-start: auto;
+}
+
+.vc-assistant__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  padding: $spacing-03 $spacing-04 $spacing-02;
+
+  .vc-chat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .vc-chat__help {
+    margin-bottom: $spacing-03;
+  }
+
+  // The message list is the main area of the panel.
+  .vc-chat__log {
+    flex: 1;
+    gap: $spacing-03;
+    max-height: none;
+    min-height: 6rem;
+    margin-bottom: $spacing-03;
+    padding: $spacing-03;
+  }
+
+  .vc-bubble {
+    max-width: 90%;
+    padding: $spacing-02 $spacing-04;
+  }
+
+  .vc-bubble__text {
+    @include type.type-style('body-compact-01');
+  }
+
+  // Quick replies and file buttons: one compact wrapping row.
+  .vc-chat__quick {
+    gap: $spacing-02;
+    margin-bottom: $spacing-03;
+
+    .cds--btn:not(:has(.cds--btn__icon)) {
+      padding-inline: $spacing-04;
+    }
+  }
+
+  // A long list of answers: one type-ahead picker and its Confirm button on one row.
+  .vc-chat__pick {
+    display: flex;
+    align-items: flex-end;
+    gap: $spacing-03;
+    margin-bottom: $spacing-03;
+
+    .cds--list-box__wrapper {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    // Options are two lines (number, then its description): let them grow.
+    .cds--list-box__menu-item,
+    .cds--list-box__menu-item__option {
+      block-size: auto;
+    }
+
+    .cds--list-box__menu-item__option {
+      padding-block: $spacing-02;
+      white-space: normal; // the description wraps instead of being cut off
+    }
+
+    .cds--list-box__menu {
+      max-block-size: 16rem;
+    }
+
+    .cds--btn {
+      flex: none;
+      padding-inline: $spacing-05;
+    }
+  }
+
+  // One row at every width: the message box takes the width, then the mic and send icons.
+  .vc-chat__input {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-02;
+    margin-top: 0;
+
+    > .cds--form-item,
+    > .cds--text-input-wrapper {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    > .cds--btn,
+    > .cds--popover-container,
+    > .cds--icon-tooltip {
+      margin-top: 0;
+      flex-shrink: 0;
+    }
+  }
+
+  .vc-chat__dictated {
+    margin-top: $spacing-02;
+  }
+}
+
+.vc-assistant__summary-wrap {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+
+  .vc-voice {
+    margin-top: $spacing-05;
+  }
+}
+
+.vc-assistant__subtitle {
+  @include type.type-style('heading-compact-01');
+  margin-bottom: $spacing-03;
+}
+
+.vc-assistant__summary-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 40%) 1fr;
+  gap: $spacing-03;
+  padding: $spacing-03 0;
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+
+  dt {
+    @include type.type-style('label-01');
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-02;
+    color: var(--cds-text-secondary);
+  }
+
+  dd {
+    @include type.type-style('body-compact-01');
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+// Slim footer: summary toggle, "Vérifier et envoyer", one short line.
+.vc-assistant__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-02;
+  padding-top: $spacing-02;
+  border-top: 1px solid var(--cds-border-subtle-01);
+
+  .cds--btn:not(:has(.cds--btn__icon)) {
+    padding-inline: $spacing-04;
+  }
+}
+
+.vc-assistant__note {
+  @include type.type-style('helper-text-01');
+  margin-top: $spacing-01;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vc-assistant__info {
+
+  .cds--toggletip-content p {
+    max-inline-size: 18rem;
+  }
+}
+
+// Below 720 px the panel is a full-screen sheet.
+@media (max-width: 44.99rem) {
+  .vc-launcher {
+    right: $spacing-05;
+    bottom: $spacing-05;
+  }
+
+  .vc-assistant {
+    inset: 0;
+    inline-size: auto;
+    block-size: 100%;
+    border-top: 0;
+    box-shadow: none;
+    z-index: 9000; // over the header
+  }
+
+  .vc-assistant--minimised {
+    inset: auto 0 0;
+    block-size: auto;
+    border-top: 3px solid $vc-primary;
+    box-shadow: 0 -2px 8px rgb(0 0 0 / 25%);
+  }
+
+  .vc-assistant__header .cds--tag {
+    display: none; // the demo tag is repeated in the chat help on small screens
+  }
+}
+
+// A field the assistant just filled: light-blue background for about 1.5 s.
+.vc-filled {
+  animation: vc-filled 1.5s ease-out;
+}
+
+@keyframes vc-filled {
+  0%,
+  60% {
+    background-color: var(--cds-highlight, #e5f6ff);
+    box-shadow: 0 0 0 $spacing-03 var(--cds-highlight, #e5f6ff);
+  }
+
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 $spacing-03 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-filled {
+    animation: none;
+    background-color: var(--cds-highlight, #e5f6ff);
+    box-shadow: 0 0 0 $spacing-03 var(--cds-highlight, #e5f6ff);
+  }
+}
+
+// Handler: transcript of the chat, collapsed
+.vc-transcript {
+  margin-top: $spacing-05;
+}
+
+.vc-transcript .cds--accordion__content {
+  padding-inline-end: $spacing-05;
+}
+
+.vc-transcript__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+}
+
+.vc-transcript__item {
+  padding: $spacing-03 $spacing-04;
+  border-left: 3px solid var(--cds-border-subtle-01);
+  background: var(--cds-layer-02);
+}
+
+.vc-transcript__item--client {
+  border-left-color: $vc-primary;
+}
+
+.vc-transcript__item--event {
+  background: transparent;
+}
+
+.vc-transcript__who {
+  @include type.type-style('label-01');
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  color: var(--cds-text-secondary);
+}
+
+.vc-transcript__text {
+  @include type.type-style('body-compact-01');
+  display: block;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+// Handler: voice statement card (player, note, transcript with timestamps).
+.vc-voice-handler {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+
+  audio {
+    width: 100%;
+    max-width: 28rem;
+  }
+
+  .cds--inline-notification {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+.vc-voice-handler__segments li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: $spacing-03;
+  padding: $spacing-02 0;
+}
+
+.vc-voice-handler__time {
+  font-variant-numeric: tabular-nums;
+}
+
+// Picker options: the value, then a short grey description.
+.vc-chat__pick-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.vc-chat__pick-note {
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+}
+
+// Form policy field: same two-line options as the chat picker; the demo tag sits next to the label.
+.vc-label-with-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-03;
+
+  .cds--tag {
+    margin: 0;
+  }
+}
+
+.vc-policy-pick {
+  .cds--list-box__menu-item,
+  .cds--list-box__menu-item__option {
+    block-size: auto;
+  }
+
+  .cds--list-box__menu-item__option {
+    padding-block: $spacing-03;
+    white-space: normal;
+  }
+
+  .cds--list-box__menu {
+    max-block-size: 20rem;
+  }
+}
+
+// Contract picker groups (form and chat): the formula header is a disabled list item, shown as a
+// heading (not greyed out); the options under it are indented.
+.vc-policy-pick,
+.vc-chat__pick {
+  .cds--list-box__menu-item:has(.vc-pick-group) {
+    cursor: default;
+    background: var(--cds-layer-02);
+
+    &:hover {
+      background: var(--cds-layer-02);
+    }
+
+    .cds--list-box__menu-item__option {
+      color: var(--cds-text-primary);
+      cursor: default;
+      border-top-color: var(--cds-border-subtle-01);
+    }
+  }
+
+  .cds--list-box__menu-item:has(.vc-pick-group) + .cds--list-box__menu-item .cds--list-box__menu-item__option {
+    border-top-color: transparent;
+  }
+
+  .vc-pick-option {
+    padding-inline-start: $spacing-04;
+  }
+}
+
+.vc-pick-group {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-01;
+}
+
+// Carbon greys out every descendant of a disabled item ([disabled] *): the header keeps readable text.
+.cds--list-box__menu-item[disabled] .vc-pick-group,
+.cds--list-box__menu-item[disabled] .vc-pick-group * {
+  cursor: default;
+}
+
+.cds--list-box__menu-item[disabled] .vc-pick-group__name {
+  @include type.type-style('heading-compact-01');
+  color: var(--cds-text-primary);
+}
+
+.cds--list-box__menu-item[disabled] .vc-pick-group__covers {
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+}
+
+.vc-policy-pick__chosen {
+  display: block;
+  margin-bottom: $spacing-02;
+  color: var(--cds-text-primary);
+}
+
+// ---------------------------------------------------------------- technical audit: control panel
+.vc-audit-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $spacing-05;
+  margin-bottom: $spacing-05;
+
+  > .vc-card {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 66rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vc-audit-writer {
+  margin-top: $spacing-06;
+
+  .cds--content-switcher {
+    max-width: 20rem;
+  }
+
+  .vc-helper {
+    margin-top: $spacing-03;
+  }
+}
+
+.vc-audit-writer__switch {
+  display: inline-block;
+  width: 100%;
+  max-width: 20rem;
+}
+
+.vc-live__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: $spacing-03;
+  min-height: 2rem;
+
+  .vc-subtitle {
+    margin: 0;
+  }
+}
+
+.vc-live__running .cds--inline-loading {
+  min-height: 0;
+}
+
+.vc-live__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-03;
+  min-height: 2rem;
+  margin: $spacing-03 0;
+
+  .cds--tag {
+    margin: 0;
+  }
+}
+
+.vc-live__list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: $spacing-03 $spacing-05;
+  margin: 0;
+
+  > div {
+    display: contents;
+  }
+
+  dt {
+    @include type.type-style('label-01');
+    color: var(--cds-text-secondary);
+    align-self: center;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.vc-degrade__note {
+  margin: $spacing-03 0 $spacing-05;
+}
+
+.vc-degrade-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $spacing-05;
+
+  @media (min-width: 42rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 82rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  > li {
+    display: flex;
+  }
+}
+
+.vc-degrade-tile.cds--tile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+  min-height: 0;
+  padding: $spacing-05;
+  background: var(--cds-layer-02);
+  border: 1px solid var(--cds-border-subtle-02);
+}
+
+.vc-degrade-tile--on.cds--tile {
+  border-color: var(--cds-border-interactive);
+  box-shadow: inset 3px 0 0 var(--cds-border-interactive);
+}
+
+.vc-degrade-tile__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: $spacing-03;
+
+  .cds--toggle {
+    flex: none;
+  }
+}
+
+.vc-degrade-tile__title {
+  @include type.type-style('heading-compact-01');
+  margin: 0;
+}
+
+.vc-degrade-tile__help {
+  @include type.type-style('body-compact-01');
+  color: var(--cds-text-secondary);
+  flex: 1;
+}
+
+.vc-degrade-tile__expected {
+  display: block;
+  margin-top: $spacing-03;
+  color: var(--cds-text-primary);
+}
+
+// Exactly one reserved line: "Obtained: —" is replaced in place after a run, so nothing below moves.
+// The full text (and any difference) is in the title and in the "Degradations applied" row of section 1.
+.vc-degrade-tile__result {
+  @include type.type-style('body-compact-01');
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  height: calc(1.125rem + #{$spacing-03} + 1px);
+  margin: 0;
+  padding-top: $spacing-03;
+  border-top: 1px solid var(--cds-border-subtle-02);
+
+  svg {
+    flex: none;
+  }
+}
+
+.vc-degrade-tile__result--empty {
+  color: var(--cds-text-secondary);
+}
+
+.vc-degrade-tile__obtained {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vc-icon-success {
+  fill: var(--cds-support-success);
+}
+
+.vc-icon-warning {
+  fill: var(--cds-support-warning);
+
+  // the exclamation mark inside the triangle
+  [data-icon-path='inner-path'] {
+    fill: #000;
+    opacity: 1;
+  }
+}
+
+// Compact copy of the live result, pinned under the header once the card has scrolled away.
+.vc-live-bar {
+  position: fixed;
+  top: $vc-header-h;
+  left: 0;
+  right: 0;
+  z-index: 8050;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-02 $spacing-05;
+  padding: $spacing-03 $spacing-05;
+  background: var(--cds-layer-01);
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
+  @include type.type-style('body-compact-01');
+
+  .cds--tag {
+    margin: 0;
+  }
+
+  .cds--inline-loading {
+    width: auto;
+    min-height: 0;
+  }
+}
+
+.vc-live-bar__key {
+  color: var(--cds-text-secondary);
+}
+
+// Wide content scrolls in its own box; on phones a one-line hint says so.
+.vc-scroll-x {
+  overflow-x: auto;
+  max-width: 100%;
+
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: 2px;
+  }
+}
+
+.vc-scroll-x__hint {
+  display: none;
+}
+
+// ------------------------------------------------------------------------------------------------
+// Phones (below 672 px). Checked on iPhone 13 (390), Pixel 7 (412) and 360 px, FR and EN: no
+// sideways scroll of the page, touch targets of 44 px or more, text of 14 px or more.
+@media (max-width: 41.98rem) {
+  :root {
+    --vc-header-h: 6.5rem;
+  }
+
+  // Header: V mark left, language and space icon right; partner logos on a slim second row.
+  .vc-header.cds--header {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .vc-header .cds--header__name {
+    height: $vc-header-row;
+  }
+  .vc-header .cds--header__global {
+    flex: 1 1 auto;
+    height: $vc-header-row;
+  }
+  .vc-partners {
+    order: 3;
+    flex: 0 0 100%;
+    height: 2.5rem;
+    justify-content: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  .vc-partners__divider {
+    display: none;
+  }
+  .vc-partners__times {
+    padding: 0 $spacing-03;
+  }
+  .vc-partner--axa {
+    height: 32px;
+    margin: -5px 0;
+  }
+  .vc-partner--centrale {
+    height: 30px;
+  }
+  .vc-partner--secdojo {
+    height: 15px;
+  }
+  .vc-lang .vc-lang__button {
+    inline-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+  }
+  .vc-space-button {
+    min-inline-size: 3rem;
+    justify-content: center;
+    padding: 0 $spacing-04;
+  }
+
+  // Page tabs: one row that scrolls sideways; the English-only note on its own line below.
+  .vc-subnav {
+    padding: 0;
+  }
+  .vc-subnav__tabs {
+    flex: 1 1 100%;
+  }
+  .vc-subnav a {
+    padding-inline: $spacing-04;
+  }
+  .vc-subnav__note {
+    padding: 0 $spacing-04 $spacing-03;
+  }
+
+  .vc-main {
+    padding-top: $spacing-05;
+  }
+  // Accordion content uses the full width (Carbon indents it and keeps 25% free on the right).
+  .vc-main .cds--accordion__content {
+    padding-inline: 0;
+    margin-inline-start: 0;
+  }
+  .cds--header-panel.vc-space-panel.cds--header-panel--expanded {
+    width: 100%;
+  }
+  // Carbon's narrow subgrid hangs 16 px into the page margin: on phones that is the screen edge.
+  .vc-main .cds--subgrid--narrow {
+    margin-inline: 0;
+  }
+  .vc-card {
+    padding: $spacing-05;
+  }
+  .vc-main img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  // Text: 14 px minimum (Carbon's 12 px labels and helper texts included).
+  .vc-main,
+  .vc-assistant,
+  .vc-space-panel,
+  .vc-live-bar {
+    .cds--label,
+    .cds--form__helper-text,
+    .cds--form-requirement,
+    .vc-helper,
+    .vc-kpi__label,
+    .vc-space-panel__description,
+    .vc-assistant__note,
+    .vc-md-note,
+    .cds--progress-label,
+    .vc-agent__facts,
+    .cds--ai-label__text,
+    .vc-notice,
+    .vc-chat__pick-note,
+    .vc-pick-group__covers,
+    figcaption,
+    .cds--cc--legend .legend-item p,
+    dt {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      letter-spacing: 0.16px;
+    }
+  }
+  .vc-footer,
+  .vc-subnav__note {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  // Touch targets: 48 px fields and buttons, 44 px icon buttons.
+  .vc-main,
+  .vc-assistant,
+  .vc-launcher {
+    .cds--btn {
+      min-block-size: 3rem;
+      align-items: center;
+      padding-block: 0;
+    }
+    .cds--btn--icon-only {
+      min-inline-size: 3rem;
+    }
+    .cds--text-input,
+    .cds--text-area,
+    .cds--date-picker__input,
+    .cds--select-input,
+    .cds--number input[type='number'],
+    .cds--search-input {
+      min-block-size: 3rem;
+    }
+    .cds--number__control-btn {
+      min-inline-size: 3rem;
+    }
+    .cds--search {
+      block-size: 3rem;
+    }
+    .cds--list-box {
+      block-size: 3rem;
+      max-block-size: 3rem;
+    }
+    .cds--list-box__selection,
+    .cds--list-box__menu-icon {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+    }
+    .cds--accordion__heading {
+      min-block-size: 3rem;
+    }
+    .cds--link:not(.cds--link--inline) {
+      min-block-size: 2.75rem;
+      align-items: center;
+    }
+    .cds--toggletip-button,
+    .cds--ai-label__button,
+    .cds--copy-btn {
+      position: relative;
+      // 44 px hit area around a small icon, without moving the layout
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 50% auto auto 50%;
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+        transform: translate(-50%, -50%);
+      }
+    }
+    // Content switchers (queue filter, writer): two per row, never truncated.
+    .cds--content-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      block-size: auto;
+    }
+    .cds--content-switcher-btn {
+      min-block-size: 3rem;
+      white-space: normal;
+    }
+  }
+
+  // Wizard: compact steps (the current one spelled out), full-width buttons, primary first.
+  .vc-progress .cds--progress.cds--progress--space-equal .cds--progress-step {
+    flex: 0 0 3rem;
+    min-inline-size: 0;
+  }
+  .vc-progress .cds--progress.cds--progress--space-equal .cds--progress-step--current {
+    flex: 1 1 auto;
+  }
+  .vc-progress .cds--progress-step:not(.cds--progress-step--current) .cds--progress-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .vc-progress .cds--progress-step--current .cds--progress-label {
+    max-inline-size: none;
+    overflow: visible;
+    white-space: normal;
+  }
+  .vc-wizard-actions {
+    flex-direction: column-reverse;
+    .cds--btn {
+      inline-size: 100%;
+      max-inline-size: none;
+    }
+  }
+  .vc-handler-actions .cds--btn,
+  .vc-full-phone {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  // Label / value lists: the label above its value, so long values get the full width.
+  .vc-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    dd {
+      margin-bottom: $spacing-04;
+    }
+  }
+
+  // KPI tiles: two per row.
+  .vc-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $spacing-03;
+  }
+  .vc-kpi {
+    padding: $spacing-04;
+    .vc-kpi__value {
+      @include type.type-style('heading-04');
+    }
+  }
+
+  // Tables: one card per row, "label: value" lines (EvidenceStore, claims queue).
+  .cds--data-table.vc-stack-table {
+    thead {
+      display: none;
+    }
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+    tr {
+      block-size: auto;
+      margin-block-end: $spacing-03;
+      padding: $spacing-03 0;
+      border: 1px solid var(--cds-border-subtle-01);
+      background: var(--cds-layer-01);
+    }
+    tr td,
+    tr:hover td {
+      display: grid;
+      grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+      gap: $spacing-03;
+      align-items: start;
+      block-size: auto;
+      padding: $spacing-02 $spacing-04;
+      border: 0;
+      background: transparent;
+      overflow-wrap: anywhere;
+    }
+    td > * {
+      justify-self: start;
+    }
+    td::before {
+      content: attr(data-label);
+      @include type.type-style('label-02');
+      color: var(--cds-text-secondary);
+    }
+    td.vc-stack-table__empty {
+      display: none;
+    }
+    tr.vc-highlight {
+      border-color: var(--cds-border-interactive);
+      td {
+        background: var(--cds-highlight) !important;
+      }
+    }
+  }
+  .cds--data-table-container:has(.vc-stack-table) .cds--data-table-content {
+    overflow-x: visible;
+  }
+
+  .vc-scroll-x__hint {
+    display: block;
+    @include type.type-style('helper-text-02');
+    color: var(--cds-text-secondary);
+    margin-top: $spacing-02;
+  }
+
+  // Audit: the pinned result stays small (status, route, amount).
+  .vc-live-bar {
+    padding: $spacing-02 $spacing-04;
+    gap: $spacing-02 $spacing-04;
+  }
+  .vc-live-bar__extra {
+    display: none;
+  }
+
+  // Charts: 44 px toolbar buttons.
+  // (!important: the Carbon Charts stylesheet is loaded after this one, with the same specificity)
+  .cds--cc--toolbar .cds--overflow-menu__trigger {
+    inline-size: 2.75rem !important;
+    min-inline-size: 2.75rem !important;
+    max-inline-size: none !important;
+    block-size: 2.75rem !important;
+  }
+
+  // Assistant sheet: follows the visual viewport (the keyboard never hides the message box).
+  .vc-assistant:not(.vc-assistant--minimised) {
+    inset: var(--vc-vv-top, 0) 0 auto;
+    block-size: var(--vc-vv-h, 100%);
+  }
+  .vc-assistant__body {
+    overflow-y: auto;
+  }
+}
+
+// Short sheets (phone keyboard open): the help line goes, the messages take what is left.
+@media (max-width: 44.99rem) {
+  .vc-assistant[data-short='true'] .vc-assistant__body {
+    .vc-chat__help {
+      display: none;
+    }
+    .vc-chat__log {
+      min-height: 4rem;
+    }
+  }
+}

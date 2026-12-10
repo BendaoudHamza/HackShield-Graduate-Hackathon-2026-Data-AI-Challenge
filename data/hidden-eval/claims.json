@@ -1,0 +1,1056 @@
+[
+  {
+    "claim_id": "HID-001",
+    "policy_id": "POL-HID-001",
+    "incident": {
+      "date": "2026-08-15",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 550.0,
+    "attachments": [
+      "attachments/HID-001-photo1.svg",
+      "attachments/HID-001-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-002",
+    "policy_id": "POL-HID-002",
+    "incident": {
+      "date": "2026-10-07",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 4349.0,
+    "attachments": [
+      "attachments/HID-002-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-003",
+    "policy_id": "POL-HID-003",
+    "incident": {
+      "date": "2026-08-02",
+      "type": "collision",
+      "description": "Major damage after a collision at night."
+    },
+    "estimated_amount_eur": 6241.0,
+    "attachments": [
+      "attachments/HID-003-photo1.svg",
+      "attachments/HID-003-photo2.svg",
+      "attachments/HID-003-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-004",
+    "policy_id": "POL-HID-004",
+    "incident": {
+      "date": "2026-11-07",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 2873.0,
+    "attachments": [
+      "attachments/HID-004-photo1.svg",
+      "attachments/HID-004-photo2.svg",
+      "attachments/HID-004-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-005",
+    "policy_id": "POL-HID-005",
+    "incident": {
+      "date": "2026-11-11",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 2965.0,
+    "attachments": [
+      "attachments/HID-005-photo1.svg",
+      "attachments/HID-005-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-006",
+    "policy_id": "POL-HID-006",
+    "incident": {
+      "date": "2026-03-15",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 4844.0,
+    "attachments": [
+      "attachments/HID-006-photo1.svg",
+      "attachments/HID-006-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-007",
+    "policy_id": "POL-HID-007",
+    "incident": {
+      "date": "2026-04-29",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2390.0,
+    "attachments": [
+      "attachments/HID-007-photo1.svg",
+      "attachments/HID-007-photo2.svg",
+      "attachments/HID-007-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-008",
+    "policy_id": "POL-HID-008",
+    "incident": {
+      "date": "2026-07-05",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 1768.0,
+    "attachments": [
+      "attachments/HID-008-photo1.svg",
+      "attachments/HID-008-photo2.svg",
+      "attachments/HID-008-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-009",
+    "policy_id": "POL-HID-009",
+    "incident": {
+      "date": "2026-11-12",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 4866.0,
+    "attachments": [
+      "attachments/HID-009-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-010",
+    "policy_id": "POL-HID-010",
+    "incident": {
+      "date": "2026-06-17",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2057.0,
+    "attachments": [
+      "attachments/HID-010-photo1.svg",
+      "attachments/HID-010-photo2.svg",
+      "attachments/HID-010-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-011",
+    "policy_id": "POL-HID-011",
+    "incident": {
+      "date": "2026-05-28",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 2807.0,
+    "attachments": [
+      "attachments/HID-011-photo1.svg",
+      "attachments/HID-011-photo2.svg",
+      "attachments/HID-011-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-012",
+    "policy_id": "POL-HID-012",
+    "incident": {
+      "date": "2026-07-31",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 4608.0,
+    "attachments": [
+      "attachments/HID-012-photo1.svg",
+      "attachments/HID-012-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-013",
+    "policy_id": "POL-HID-013",
+    "incident": {
+      "date": "2026-10-21",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 1543.0,
+    "attachments": [
+      "attachments/HID-013-photo1.svg",
+      "attachments/HID-013-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-014",
+    "policy_id": "POL-HID-014",
+    "incident": {
+      "date": "2026-06-19",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 14584.0,
+    "attachments": [
+      "attachments/HID-014-photo1.svg",
+      "attachments/HID-014-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-015",
+    "policy_id": "POL-HID-015",
+    "incident": {
+      "date": "2026-11-15",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 5924.0,
+    "attachments": [
+      "attachments/HID-015-photo1.svg",
+      "attachments/HID-015-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-016",
+    "policy_id": "POL-HID-016",
+    "incident": {
+      "date": "2026-05-07",
+      "type": "mechanical_failure",
+      "description": "Engine failure on the motorway without any collision."
+    },
+    "estimated_amount_eur": 3992.9,
+    "attachments": [
+      "attachments/HID-016-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-017",
+    "policy_id": "POL-HID-017",
+    "incident": {
+      "date": "2026-09-16",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 5464.0,
+    "attachments": [
+      "attachments/HID-017-photo1.svg",
+      "attachments/HID-017-photo2.svg",
+      "attachments/HID-017-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-018",
+    "policy_id": "POL-HID-018",
+    "incident": {
+      "date": "2026-06-15",
+      "type": "mechanical_failure",
+      "description": "Engine failure on the motorway without any collision."
+    },
+    "estimated_amount_eur": 4431.0,
+    "attachments": [
+      "attachments/HID-018-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-019",
+    "policy_id": "POL-HID-019",
+    "incident": {
+      "date": "2026-07-30",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 2261.0,
+    "attachments": [
+      "attachments/HID-019-photo1.svg",
+      "attachments/HID-019-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-020",
+    "policy_id": "POL-HID-020",
+    "incident": {
+      "date": "2026-04-25",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 3464.0,
+    "attachments": [
+      "attachments/HID-020-photo1.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-021",
+    "policy_id": "POL-HID-021",
+    "incident": {
+      "date": "2026-04-25",
+      "type": "collision",
+      "description": "Major damage reported after an overnight incident."
+    },
+    "estimated_amount_eur": 12105.0,
+    "attachments": [
+      "attachments/HID-021-photo1.svg",
+      "attachments/HID-021-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-022",
+    "policy_id": "POL-HID-022",
+    "incident": {
+      "date": "2026-10-28",
+      "type": "mechanical_failure",
+      "description": "Panne de boite de vitesses sans choc."
+    },
+    "estimated_amount_eur": 2495.0,
+    "attachments": [
+      "attachments/HID-022-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-023",
+    "policy_id": "POL-HID-023",
+    "incident": {
+      "date": "2026-05-19",
+      "type": "collision",
+      "description": "Major damage reported after an overnight incident."
+    },
+    "estimated_amount_eur": 1599.0,
+    "attachments": [
+      "attachments/HID-023-photo1.svg",
+      "attachments/HID-023-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-024",
+    "policy_id": "POL-HID-024",
+    "incident": {
+      "date": "2026-11-07",
+      "type": "mechanical_failure",
+      "description": "Engine failure on the motorway without any collision."
+    },
+    "estimated_amount_eur": 3481.0,
+    "attachments": [
+      "attachments/HID-024-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-025",
+    "policy_id": "POL-HID-025",
+    "incident": {
+      "date": "2026-08-28",
+      "type": "collision",
+      "description": "Dommages importants apres un choc en stationnement."
+    },
+    "estimated_amount_eur": 5025.0,
+    "attachments": [
+      "attachments/HID-025-photo1.svg",
+      "attachments/HID-025-photo2.svg",
+      "attachments/HID-025-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-026",
+    "policy_id": "POL-HID-026",
+    "incident": {
+      "date": "2026-11-05",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 2327.0,
+    "attachments": [
+      "attachments/HID-026-photo1.svg",
+      "attachments/HID-026-photo2.svg",
+      "attachments/HID-026-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-027",
+    "policy_id": "POL-HID-027",
+    "incident": {
+      "date": "2026-11-28",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3746.0,
+    "attachments": [
+      "attachments/HID-027-photo1.svg",
+      "attachments/HID-027-photo2.svg",
+      "attachments/HID-027-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-028",
+    "policy_id": "POL-HID-028",
+    "incident": {
+      "date": "2026-07-09",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 3574.0,
+    "attachments": [
+      "attachments/HID-028-photo1.svg",
+      "attachments/HID-028-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-029",
+    "policy_id": "POL-HID-029",
+    "incident": {
+      "date": "2026-06-28",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 1945.0,
+    "attachments": [
+      "attachments/HID-029-photo1.svg",
+      "attachments/HID-029-photo2.svg",
+      "attachments/HID-029-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-030",
+    "policy_id": "POL-HID-030",
+    "incident": {
+      "date": "2026-02-12",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 3354.0,
+    "attachments": [
+      "attachments/HID-030-photo1.svg",
+      "attachments/HID-030-photo2.svg",
+      "attachments/HID-030-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-031",
+    "policy_id": "POL-HID-031",
+    "incident": {
+      "date": "2026-09-22",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 3102.0,
+    "attachments": [
+      "attachments/HID-031-photo1.svg",
+      "attachments/HID-031-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-032",
+    "policy_id": "POL-HID-032",
+    "incident": {
+      "date": "2026-02-10",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 5170.0,
+    "attachments": [
+      "attachments/HID-032-photo1.svg",
+      "attachments/HID-032-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-033",
+    "policy_id": "POL-HID-033",
+    "incident": {
+      "date": "2026-05-27",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 4329.0,
+    "attachments": [
+      "attachments/HID-033-photo1.svg",
+      "attachments/HID-033-photo2.svg",
+      "attachments/HID-033-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-034",
+    "policy_id": "POL-HID-034",
+    "incident": {
+      "date": "2026-11-22",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 2381.0,
+    "attachments": [
+      "attachments/HID-034-photo1.svg",
+      "attachments/HID-034-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-035",
+    "policy_id": "POL-HID-035",
+    "incident": {
+      "date": "2026-06-16",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 737.0,
+    "attachments": [
+      "attachments/HID-035-photo1.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-036",
+    "policy_id": "POL-HID-036",
+    "incident": {
+      "date": "2026-09-30",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2018.0,
+    "attachments": [
+      "attachments/HID-036-photo1.svg",
+      "attachments/HID-036-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-037",
+    "policy_id": "POL-HID-037",
+    "incident": {
+      "date": "2026-09-24",
+      "type": "collision",
+      "description": "Severe impact reported on the side of the vehicle."
+    },
+    "estimated_amount_eur": 3622.0,
+    "attachments": [
+      "attachments/HID-037-photo1.svg",
+      "attachments/HID-037-photo2.svg",
+      "attachments/HID-037-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-038",
+    "policy_id": "POL-HID-038",
+    "incident": {
+      "date": "2026-11-27",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 1913.0,
+    "attachments": [
+      "attachments/HID-038-photo1.svg",
+      "attachments/HID-038-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-039",
+    "policy_id": "POL-HID-039",
+    "incident": {
+      "date": "2026-03-21",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 14500.0,
+    "attachments": [
+      "attachments/HID-039-photo1.svg",
+      "attachments/HID-039-photo2.svg",
+      "attachments/HID-039-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-040",
+    "policy_id": "POL-HID-040",
+    "incident": {
+      "date": "2026-06-05",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2895.0,
+    "attachments": [
+      "attachments/HID-040-photo1.svg",
+      "attachments/HID-040-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-041",
+    "policy_id": "POL-HID-041",
+    "incident": {
+      "date": "2026-08-19",
+      "type": "theft",
+      "description": "Vehicle stolen from a residential car park."
+    },
+    "estimated_amount_eur": 17048.5,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-042",
+    "policy_id": "POL-HID-042",
+    "incident": {
+      "date": "2026-04-02",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 6568.0,
+    "attachments": [
+      "attachments/HID-042-photo1.svg",
+      "attachments/HID-042-photo2.svg",
+      "attachments/HID-042-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-043",
+    "policy_id": "POL-HID-043",
+    "incident": {
+      "date": "2026-04-01",
+      "type": "collision",
+      "description": "Dommages importants apres un choc en stationnement."
+    },
+    "estimated_amount_eur": 1630.0,
+    "attachments": [
+      "attachments/HID-043-photo1.svg",
+      "attachments/HID-043-photo2.svg",
+      "attachments/HID-043-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-044",
+    "policy_id": "POL-HID-044",
+    "incident": {
+      "date": "2026-04-18",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 4020.0,
+    "attachments": [
+      "attachments/HID-044-photo1.svg",
+      "attachments/HID-044-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-045",
+    "policy_id": "POL-HID-045",
+    "incident": {
+      "date": "2026-11-11",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 1310.0,
+    "attachments": [
+      "attachments/HID-045-photo1.svg",
+      "attachments/HID-045-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-046",
+    "policy_id": "POL-HID-046",
+    "incident": {
+      "date": "2026-11-25",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 6481.0,
+    "attachments": [
+      "attachments/HID-046-photo1.svg",
+      "attachments/HID-046-photo2.svg",
+      "attachments/HID-046-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-047",
+    "policy_id": "POL-HID-047",
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 4457.0,
+    "attachments": [
+      "attachments/HID-047-photo1.svg",
+      "attachments/HID-047-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-048",
+    "policy_id": "POL-HID-048",
+    "incident": {
+      "date": "2026-06-24",
+      "type": "mechanical_failure",
+      "description": "Panne de boite de vitesses sans choc."
+    },
+    "estimated_amount_eur": 2796.5,
+    "attachments": [
+      "attachments/HID-048-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-049",
+    "policy_id": "POL-HID-049",
+    "incident": {
+      "date": "2026-10-22",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 840.0,
+    "attachments": [
+      "attachments/HID-049-photo1.svg",
+      "attachments/HID-049-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-050",
+    "policy_id": "POL-HID-050",
+    "incident": {
+      "date": "2026-03-05",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 1227.0,
+    "attachments": [
+      "attachments/HID-050-photo1.svg",
+      "attachments/HID-050-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-051",
+    "policy_id": "POL-HID-051",
+    "incident": {
+      "date": "2026-04-03",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 2416.0,
+    "attachments": [
+      "attachments/HID-051-photo1.svg",
+      "attachments/HID-051-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-052",
+    "policy_id": "POL-HID-052",
+    "incident": {
+      "date": "2026-04-19",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 2443.0,
+    "attachments": [
+      "attachments/HID-052-photo1.svg",
+      "attachments/HID-052-photo2.svg",
+      "attachments/HID-052-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-053",
+    "policy_id": "POL-HID-053",
+    "incident": {
+      "date": "2026-02-24",
+      "type": "mechanical_failure",
+      "description": "Engine failure on the motorway without any collision."
+    },
+    "estimated_amount_eur": 767.0,
+    "attachments": [
+      "attachments/HID-053-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-054",
+    "policy_id": "POL-HID-054",
+    "incident": {
+      "date": "2026-07-24",
+      "type": "collision",
+      "description": "Severe impact reported on the side of the vehicle."
+    },
+    "estimated_amount_eur": 5572.0,
+    "attachments": [
+      "attachments/HID-054-photo1.svg",
+      "attachments/HID-054-photo2.svg",
+      "attachments/HID-054-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-055",
+    "policy_id": "POL-HID-055",
+    "incident": {
+      "date": "2026-04-22",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 1953.0,
+    "attachments": [
+      "attachments/HID-055-photo1.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-056",
+    "policy_id": "POL-HID-056",
+    "incident": {
+      "date": "2026-02-02",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 2732.0,
+    "attachments": [
+      "attachments/HID-056-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-057",
+    "policy_id": "POL-HID-057",
+    "incident": {
+      "date": "2026-02-18",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 1670.0,
+    "attachments": [
+      "attachments/HID-057-photo1.svg",
+      "attachments/HID-057-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-058",
+    "policy_id": "POL-HID-058",
+    "incident": {
+      "date": "2026-11-25",
+      "type": "collision",
+      "description": "Dommages importants apres un choc en stationnement."
+    },
+    "estimated_amount_eur": 6762.0,
+    "attachments": [
+      "attachments/HID-058-photo1.svg",
+      "attachments/HID-058-photo2.svg",
+      "attachments/HID-058-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-059",
+    "policy_id": "POL-HID-059",
+    "incident": {
+      "date": "2026-06-09",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 4950.0,
+    "attachments": [
+      "attachments/HID-059-photo1.svg",
+      "attachments/HID-059-photo2.svg",
+      "attachments/HID-059-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-060",
+    "policy_id": "POL-HID-060",
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 4248.0,
+    "attachments": [
+      "attachments/HID-060-photo1.svg",
+      "attachments/HID-060-photo2.svg",
+      "attachments/HID-060-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-061",
+    "policy_id": "POL-HID-061",
+    "incident": {
+      "date": "2026-02-08",
+      "type": "theft",
+      "description": "Vehicle stolen from a residential car park."
+    },
+    "estimated_amount_eur": 5376.0,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-062",
+    "policy_id": "POL-HID-062",
+    "incident": {
+      "date": "2026-03-14",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 4018.0,
+    "attachments": [
+      "attachments/HID-062-photo1.svg",
+      "attachments/HID-062-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-063",
+    "policy_id": "POL-HID-063",
+    "incident": {
+      "date": "2026-10-26",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 4471.0,
+    "attachments": [
+      "attachments/HID-063-photo1.svg",
+      "attachments/HID-063-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-064",
+    "policy_id": "POL-HID-064",
+    "incident": {
+      "date": "2026-10-28",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 3811.0,
+    "attachments": [
+      "attachments/HID-064-photo1.svg",
+      "attachments/HID-064-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-065",
+    "policy_id": "POL-HID-065",
+    "incident": {
+      "date": "2026-03-27",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 6929.0,
+    "attachments": [
+      "attachments/HID-065-photo1.svg",
+      "attachments/HID-065-photo2.svg",
+      "attachments/HID-065-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-066",
+    "policy_id": "POL-HID-066",
+    "incident": {
+      "date": "2026-11-03",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 976.0,
+    "attachments": [
+      "attachments/HID-066-photo1.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-067",
+    "policy_id": "POL-HID-067",
+    "incident": {
+      "date": "2026-11-04",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 19802.0,
+    "attachments": [
+      "attachments/HID-067-photo1.svg",
+      "attachments/HID-067-photo2.svg",
+      "attachments/HID-067-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-068",
+    "policy_id": "POL-HID-068",
+    "incident": {
+      "date": "2026-04-30",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 3059.0,
+    "attachments": [
+      "attachments/HID-068-photo1.svg",
+      "attachments/HID-068-photo2.svg",
+      "attachments/HID-068-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-069",
+    "policy_id": "POL-HID-069",
+    "incident": {
+      "date": "2026-07-11",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 812.0,
+    "attachments": [
+      "attachments/HID-069-photo1.svg",
+      "attachments/HID-069-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HID-070",
+    "policy_id": "POL-HID-070",
+    "incident": {
+      "date": "2026-07-20",
+      "type": "theft",
+      "description": "Vehicle stolen from a residential car park."
+    },
+    "estimated_amount_eur": 9865.9,
+    "attachments": [],
+    "reported_by": "policyholder"
+  }
+]

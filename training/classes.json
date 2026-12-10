@@ -1,0 +1,13 @@
+{
+  "source": "VehiDE (Kaggle: hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection), field regions[].class",
+  "note": "YOLO class ids are ordered by instance count in 0Train_via_annos.json. English names are translations of the Vietnamese labels.",
+  "classes": [
+    { "id": 0, "vi": "tray_son",    "vi_full": "trầy sơn",        "en": "scratch",      "description": "Scratched paint" },
+    { "id": 1, "vi": "mop_lom",     "vi_full": "móp lõm",          "en": "dent",         "description": "Dent / deformed panel" },
+    { "id": 2, "vi": "rach",        "vi_full": "rách",                  "en": "crack",        "description": "Torn or cracked panel (often plastic bumper)" },
+    { "id": 3, "vi": "mat_bo_phan", "vi_full": "mất bộ phận", "en": "missing_part", "description": "Missing part" },
+    { "id": 4, "vi": "be_den",      "vi_full": "bể đèn",      "en": "broken_lamp",  "description": "Broken headlight or tail light" },
+    { "id": 5, "vi": "thung",       "vi_full": "thủng",                 "en": "puncture",     "description": "Hole / puncture through a panel" },
+    { "id": 6, "vi": "vo_kinh",     "vi_full": "vỡ kính",          "en": "broken_glass", "description": "Shattered window or windshield glass" }
+  ]
+}

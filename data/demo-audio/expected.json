@@ -1,0 +1,52 @@
+[
+  {
+    "claim_id": "PHO-AUD-001",
+    "scenario": "voice_consistent",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1000.0,
+    "voice_clip": "clip1-fr-consistent-synthetic.wav",
+    "expected_audio_mismatches": [],
+    "rule_note": "Same claim as PHO-001 with a synthetic voice statement that agrees with the form (date said as 'hier soir', not compared without a declaration date; 1 200 EUR). If the transcription mishears the amount, the claim goes to human review: reported as a transcription miss, not relabelled."
+  },
+  {
+    "claim_id": "PHO-AUD-002",
+    "scenario": "voice_amount_mismatch",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "voice_clip": "clip2-fr-amount-synthetic.wav",
+    "expected_audio_mismatches": [
+      "amount"
+    ],
+    "rule_note": "The voice statement says 3 000 EUR, the form 1 200 EUR: audio_amount_mismatch (minor, no fraud weight), R6 human review under C-04, never a fraud review."
+  },
+  {
+    "claim_id": "PHO-AUD-003",
+    "scenario": "voice_severity_mismatch",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "voice_clip": "clip3-fr-severity-synthetic.wav",
+    "expected_audio_mismatches": [
+      "severity"
+    ],
+    "rule_note": "The voice statement says the damage is very important ('tres importants') while the photo shows one dent: audio_severity_mismatch (minor, no fraud weight), R6 human review under C-04."
+  }
+]

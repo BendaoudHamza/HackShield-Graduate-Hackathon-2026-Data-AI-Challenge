@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-2337
+Vehicule: modele fictif VC-02
+Zone: portiere arriere gauche et aile avant droite
+Montant total TTC: 2150 EUR
+Date du devis: 2026-11-07

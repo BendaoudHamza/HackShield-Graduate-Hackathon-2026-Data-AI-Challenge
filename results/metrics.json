@@ -1,0 +1,5641 @@
+{
+  "generated_at": "2026-12-10T04:20:16+00:00",
+  "config": {
+    "hidden_sets": {
+      "hidden_v1": {
+        "dir": "data/hidden-eval",
+        "seed": 2026
+      },
+      "hidden_v2": {
+        "dir": "data/hidden-eval-v2",
+        "seed": 2027
+      }
+    },
+    "perturbation_seed": 2026,
+    "perturbation_bases": "4 dev + 10 seeded claims from data/hidden-eval",
+    "hidden_limit": null,
+    "perturb_n_hidden": 10
+  },
+  "primary_set": "hidden_v2",
+  "baseline_v1": {
+    "source": "results/eval_v1/metrics.json",
+    "generated_at": "2026-12-09T19:38:51+00:00",
+    "decisions": {
+      "n": 70,
+      "decision_accuracy": 0.9571,
+      "route_accuracy": 0.9571,
+      "fraud_risk_accuracy": 0.9571,
+      "all_fields_match": 0.9571,
+      "human_review_rate": 0.4429,
+      "expected_human_review_rate": 0.4,
+      "eligible_amount_exact_match": 0.88,
+      "invalid_citation_rate": 0.0,
+      "required_citation_recall": 0.9439,
+      "cited_evidence_exists_rate": 1.0,
+      "citation_support_rate": null,
+      "fraud": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "tn": 58
+        }
+      },
+      "mismatches": [
+        "HID-007",
+        "HID-012",
+        "HID-027"
+      ]
+    },
+    "extraction": {
+      "n_documents": 63,
+      "exact_match": {
+        "amount": 0.9524,
+        "date": 0.9524,
+        "zone": 0.9524
+      }
+    }
+  },
+  "decisions": {
+    "dev": {
+      "n": 5,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "fraud_risk_accuracy": 1.0,
+      "all_fields_match": 1.0,
+      "route_confusion": {
+        "automatic": {
+          "automatic": 2,
+          "human_review": 0,
+          "fraud_review": 0
+        },
+        "human_review": {
+          "automatic": 0,
+          "human_review": 2,
+          "fraud_review": 0
+        },
+        "fraud_review": {
+          "automatic": 0,
+          "human_review": 0,
+          "fraud_review": 1
+        }
+      },
+      "per_route": {
+        "automatic": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 2
+        },
+        "human_review": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 2
+        },
+        "fraud_review": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        }
+      },
+      "human_review_rate": 0.6,
+      "expected_human_review_rate": 0.6,
+      "eligible_amount_exact_match": 1.0,
+      "eligible_amount_cases": 1,
+      "invalid_citation_rate": 0.0,
+      "required_citation_recall": 1.0,
+      "cited_evidence_exists_rate": 1.0,
+      "citation_support_rate": 1.0,
+      "citation_support_failures": [],
+      "fraud": {
+        "positive_class": "route == fraud_review",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 4
+        },
+        "false_positives": [],
+        "false_negatives": [],
+        "scores": [
+          {
+            "claim_id": "CLM-SYN-001",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "CLM-SYN-002",
+            "score": 0.15,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "CLM-SYN-003",
+            "score": 0.85,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "CLM-SYN-004",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "CLM-DEMO-001",
+            "score": 0.0,
+            "expected_positive": false
+          }
+        ]
+      },
+      "mismatches": []
+    },
+    "hidden_v1": {
+      "n": 70,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "fraud_risk_accuracy": 1.0,
+      "all_fields_match": 1.0,
+      "route_confusion": {
+        "automatic": {
+          "automatic": 42,
+          "human_review": 0,
+          "fraud_review": 0
+        },
+        "human_review": {
+          "automatic": 0,
+          "human_review": 16,
+          "fraud_review": 0
+        },
+        "fraud_review": {
+          "automatic": 0,
+          "human_review": 0,
+          "fraud_review": 12
+        }
+      },
+      "per_route": {
+        "automatic": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 42
+        },
+        "human_review": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 16
+        },
+        "fraud_review": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 12
+        }
+      },
+      "human_review_rate": 0.4,
+      "expected_human_review_rate": 0.4,
+      "eligible_amount_exact_match": 1.0,
+      "eligible_amount_cases": 25,
+      "invalid_citation_rate": 0.0,
+      "required_citation_recall": 1.0,
+      "cited_evidence_exists_rate": 1.0,
+      "citation_support_rate": 1.0,
+      "citation_support_failures": [],
+      "fraud": {
+        "positive_class": "route == fraud_review",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "tn": 58
+        },
+        "false_positives": [],
+        "false_negatives": [],
+        "scores": [
+          {
+            "claim_id": "HID-001",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-002",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-003",
+            "score": 0.5,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-004",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-005",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-006",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-007",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-008",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-009",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-010",
+            "score": 0.1,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-011",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-012",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-013",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-014",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-015",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-016",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-017",
+            "score": 0.15,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-018",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-019",
+            "score": 0.15,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-020",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-021",
+            "score": 0.85,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-022",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-023",
+            "score": 0.2,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-024",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-025",
+            "score": 0.55,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-026",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-027",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-028",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-029",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-030",
+            "score": 0.35,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-031",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-032",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-033",
+            "score": 0.15,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-034",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-035",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-036",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-037",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-038",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-039",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-040",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-041",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-042",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-043",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-044",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-045",
+            "score": 0.1,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-046",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-047",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-048",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-049",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-050",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-051",
+            "score": 0.35,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-052",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-053",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-054",
+            "score": 0.2,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-055",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-056",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-057",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-058",
+            "score": 0.2,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-059",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-060",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-061",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-062",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-063",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-064",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-065",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-066",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-067",
+            "score": 0.65,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-068",
+            "score": 0.35,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HID-069",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HID-070",
+            "score": 0.0,
+            "expected_positive": false
+          }
+        ]
+      },
+      "mismatches": []
+    },
+    "hidden_v2": {
+      "n": 70,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "fraud_risk_accuracy": 1.0,
+      "all_fields_match": 1.0,
+      "route_confusion": {
+        "automatic": {
+          "automatic": 42,
+          "human_review": 0,
+          "fraud_review": 0
+        },
+        "human_review": {
+          "automatic": 0,
+          "human_review": 16,
+          "fraud_review": 0
+        },
+        "fraud_review": {
+          "automatic": 0,
+          "human_review": 0,
+          "fraud_review": 12
+        }
+      },
+      "per_route": {
+        "automatic": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 42
+        },
+        "human_review": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 16
+        },
+        "fraud_review": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 12
+        }
+      },
+      "human_review_rate": 0.4,
+      "expected_human_review_rate": 0.4,
+      "eligible_amount_exact_match": 1.0,
+      "eligible_amount_cases": 25,
+      "invalid_citation_rate": 0.0,
+      "required_citation_recall": 1.0,
+      "cited_evidence_exists_rate": 1.0,
+      "citation_support_rate": 1.0,
+      "citation_support_failures": [],
+      "fraud": {
+        "positive_class": "route == fraud_review",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "tn": 58
+        },
+        "false_positives": [],
+        "false_negatives": [],
+        "scores": [
+          {
+            "claim_id": "HV2-001",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-002",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-003",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-004",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-005",
+            "score": 0.1,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-006",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-007",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-008",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-009",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-010",
+            "score": 0.2,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-011",
+            "score": 0.15,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-012",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-013",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-014",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-015",
+            "score": 0.35,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-016",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-017",
+            "score": 0.55,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-018",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-019",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-020",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-021",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-022",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-023",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-024",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-025",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-026",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-027",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-028",
+            "score": 0.65,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-029",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-030",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-031",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-032",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-033",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-034",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-035",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-036",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-037",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-038",
+            "score": 0.85,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-039",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-040",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-041",
+            "score": 0.35,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-042",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-043",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-044",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-045",
+            "score": 0.3,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-046",
+            "score": 0.15,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-047",
+            "score": 0.5,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-048",
+            "score": 0.2,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-049",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-050",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-051",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-052",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-053",
+            "score": 0.15,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-054",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-055",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-056",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-057",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-058",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-059",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-060",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-061",
+            "score": 0.2,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-062",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-063",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-064",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-065",
+            "score": 0.1,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-066",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-067",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-068",
+            "score": 0.0,
+            "expected_positive": false
+          },
+          {
+            "claim_id": "HV2-069",
+            "score": 0.35,
+            "expected_positive": true
+          },
+          {
+            "claim_id": "HV2-070",
+            "score": 0.0,
+            "expected_positive": false
+          }
+        ]
+      },
+      "mismatches": []
+    }
+  },
+  "extraction": {
+    "dev": {
+      "n_documents": 4,
+      "exact_match": {
+        "amount": 1.0,
+        "date": 1.0,
+        "zone": 1.0
+      },
+      "by_layout": {
+        "fr": {
+          "n": 4,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        }
+      },
+      "misses": []
+    },
+    "hidden_v1": {
+      "n_documents": 63,
+      "exact_match": {
+        "amount": 1.0,
+        "date": 1.0,
+        "zone": 0.9524
+      },
+      "by_layout": {
+        "en": {
+          "n": 11,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "fr": {
+          "n": 27,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "fr_alt": {
+          "n": 22,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "unusual": {
+          "n": 3,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 0.0
+        }
+      },
+      "misses": [
+        {
+          "claim_id": "HID-007",
+          "layout": "unusual",
+          "expected": {
+            "amount": 2295.0,
+            "date": "2026-05-05",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 2295.0,
+            "date": "2026-05-05",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HID-012",
+          "layout": "unusual",
+          "expected": {
+            "amount": 4499.0,
+            "date": "2026-08-05",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 4499.0,
+            "date": "2026-08-05",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HID-027",
+          "layout": "unusual",
+          "expected": {
+            "amount": 3798.25,
+            "date": "2026-12-02",
+            "zone": "pare-chocs arriere"
+          },
+          "got": {
+            "amount": 3798.25,
+            "date": "2026-12-02",
+            "zone": null
+          }
+        }
+      ]
+    },
+    "hidden_v2": {
+      "n_documents": 64,
+      "exact_match": {
+        "amount": 1.0,
+        "date": 1.0,
+        "zone": 0.4375
+      },
+      "by_layout": {
+        "en": {
+          "n": 7,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "en_garage": {
+          "n": 12,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 0.0
+        },
+        "fr": {
+          "n": 10,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "fr_alt": {
+          "n": 11,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 1.0
+        },
+        "fr_letter": {
+          "n": 8,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 0.0
+        },
+        "table": {
+          "n": 11,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 0.0
+        },
+        "unusual": {
+          "n": 5,
+          "amount": 1.0,
+          "date": 1.0,
+          "zone": 0.0
+        }
+      },
+      "misses": [
+        {
+          "claim_id": "HV2-001",
+          "layout": "table",
+          "expected": {
+            "amount": 4469.0,
+            "date": "2026-07-19",
+            "zone": "portiere arriere gauche"
+          },
+          "got": {
+            "amount": 4469.0,
+            "date": "2026-07-19",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-003",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 1650.0,
+            "date": "2026-10-15",
+            "zone": "portiere avant droite"
+          },
+          "got": {
+            "amount": 1650.0,
+            "date": "2026-10-15",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-004",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 1943.9,
+            "date": "2026-05-30",
+            "zone": "pare-chocs avant"
+          },
+          "got": {
+            "amount": 1943.9,
+            "date": "2026-05-30",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-006",
+          "layout": "table",
+          "expected": {
+            "amount": 3303.0,
+            "date": "2026-08-01",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 3303.0,
+            "date": "2026-08-01",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-007",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 4902.0,
+            "date": "2026-03-11",
+            "zone": "pare-chocs arriere"
+          },
+          "got": {
+            "amount": 4902.0,
+            "date": "2026-03-11",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-010",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 4282.0,
+            "date": "2026-05-31",
+            "zone": "aile avant droite et portiere avant droite"
+          },
+          "got": {
+            "amount": 4282.0,
+            "date": "2026-05-31",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-013",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 554.0,
+            "date": "2026-04-06",
+            "zone": "pare-brise"
+          },
+          "got": {
+            "amount": 554.0,
+            "date": "2026-04-06",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-014",
+          "layout": "table",
+          "expected": {
+            "amount": 5438.0,
+            "date": "2026-07-04",
+            "zone": "pare-chocs avant"
+          },
+          "got": {
+            "amount": 5438.0,
+            "date": "2026-07-04",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-018",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 2580.25,
+            "date": "2026-06-16",
+            "zone": "hayon"
+          },
+          "got": {
+            "amount": 2580.25,
+            "date": "2026-06-16",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-019",
+          "layout": "table",
+          "expected": {
+            "amount": 4621.0,
+            "date": "2026-11-16",
+            "zone": "aile avant droite"
+          },
+          "got": {
+            "amount": 4621.0,
+            "date": "2026-11-16",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-020",
+          "layout": "unusual",
+          "expected": {
+            "amount": 2491.0,
+            "date": "2026-06-16",
+            "zone": "portiere arriere gauche"
+          },
+          "got": {
+            "amount": 2491.0,
+            "date": "2026-06-16",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-021",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 868.5,
+            "date": "2026-05-17",
+            "zone": "aile avant gauche et pare-chocs avant"
+          },
+          "got": {
+            "amount": 868.5,
+            "date": "2026-05-17",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-022",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 5500.0,
+            "date": "2026-06-13",
+            "zone": "circuit de refroidissement moteur"
+          },
+          "got": {
+            "amount": 5500.0,
+            "date": "2026-06-13",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-023",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 1430.0,
+            "date": "2026-06-04",
+            "zone": "aile avant gauche"
+          },
+          "got": {
+            "amount": 1430.0,
+            "date": "2026-06-04",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-024",
+          "layout": "table",
+          "expected": {
+            "amount": 1795.0,
+            "date": "2026-11-02",
+            "zone": "pare-chocs avant"
+          },
+          "got": {
+            "amount": 1795.0,
+            "date": "2026-11-02",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-026",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 5294.9,
+            "date": "2026-10-01",
+            "zone": "pare-chocs arriere"
+          },
+          "got": {
+            "amount": 5294.9,
+            "date": "2026-10-01",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-027",
+          "layout": "unusual",
+          "expected": {
+            "amount": 5582.0,
+            "date": "2026-09-21",
+            "zone": "aile arriere droite"
+          },
+          "got": {
+            "amount": 5582.0,
+            "date": "2026-09-21",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-031",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 4460.0,
+            "date": "2026-04-17",
+            "zone": "aile arriere droite"
+          },
+          "got": {
+            "amount": 4460.0,
+            "date": "2026-04-17",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-032",
+          "layout": "table",
+          "expected": {
+            "amount": 3306.0,
+            "date": "2026-02-12",
+            "zone": "aile avant droite"
+          },
+          "got": {
+            "amount": 3306.0,
+            "date": "2026-02-12",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-035",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 2666.0,
+            "date": "2026-05-11",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 2666.0,
+            "date": "2026-05-11",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-036",
+          "layout": "table",
+          "expected": {
+            "amount": 455.0,
+            "date": "2026-05-17",
+            "zone": "pare-brise"
+          },
+          "got": {
+            "amount": 455.0,
+            "date": "2026-05-17",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-042",
+          "layout": "table",
+          "expected": {
+            "amount": 5846.0,
+            "date": "2026-02-19",
+            "zone": "aile arriere droite"
+          },
+          "got": {
+            "amount": 5846.0,
+            "date": "2026-02-19",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-049",
+          "layout": "table",
+          "expected": {
+            "amount": 1975.0,
+            "date": "2026-07-30",
+            "zone": "portiere arriere gauche"
+          },
+          "got": {
+            "amount": 1975.0,
+            "date": "2026-07-30",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-050",
+          "layout": "unusual",
+          "expected": {
+            "amount": 1228.0,
+            "date": "2026-08-19",
+            "zone": "aile arriere droite"
+          },
+          "got": {
+            "amount": 1228.0,
+            "date": "2026-08-19",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-054",
+          "layout": "unusual",
+          "expected": {
+            "amount": 1981.0,
+            "date": "2026-06-06",
+            "zone": "moteur"
+          },
+          "got": {
+            "amount": 1981.0,
+            "date": "2026-06-06",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-056",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 4861.0,
+            "date": "2026-05-08",
+            "zone": "pare-chocs arriere"
+          },
+          "got": {
+            "amount": 4861.0,
+            "date": "2026-05-08",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-057",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 2560.9,
+            "date": "2026-11-06",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 2560.9,
+            "date": "2026-11-06",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-058",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 1349.25,
+            "date": "2026-10-23",
+            "zone": "aile avant gauche"
+          },
+          "got": {
+            "amount": 1349.25,
+            "date": "2026-10-23",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-059",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 3044.0,
+            "date": "2026-08-08",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 3044.0,
+            "date": "2026-08-08",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-061",
+          "layout": "fr_letter",
+          "expected": {
+            "amount": 5580.0,
+            "date": "2026-04-16",
+            "zone": "portiere avant droite"
+          },
+          "got": {
+            "amount": 5580.0,
+            "date": "2026-04-16",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-064",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 931.0,
+            "date": "2026-07-05",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 931.0,
+            "date": "2026-07-05",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-065",
+          "layout": "table",
+          "expected": {
+            "amount": 2013.0,
+            "date": "2026-09-04",
+            "zone": "pare-chocs arriere"
+          },
+          "got": {
+            "amount": 2013.0,
+            "date": "2026-09-04",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-066",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 3073.0,
+            "date": "2026-11-29",
+            "zone": "aile avant gauche"
+          },
+          "got": {
+            "amount": 3073.0,
+            "date": "2026-11-29",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-067",
+          "layout": "table",
+          "expected": {
+            "amount": 5909.5,
+            "date": "2026-04-24",
+            "zone": "boite de vitesses"
+          },
+          "got": {
+            "amount": 5909.5,
+            "date": "2026-04-24",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-068",
+          "layout": "en_garage",
+          "expected": {
+            "amount": 499.0,
+            "date": "2026-08-16",
+            "zone": "portiere avant droite"
+          },
+          "got": {
+            "amount": 499.0,
+            "date": "2026-08-16",
+            "zone": null
+          }
+        },
+        {
+          "claim_id": "HV2-070",
+          "layout": "unusual",
+          "expected": {
+            "amount": 4551.0,
+            "date": "2026-10-28",
+            "zone": "capot"
+          },
+          "got": {
+            "amount": 4551.0,
+            "date": "2026-10-28",
+            "zone": null
+          }
+        }
+      ]
+    }
+  },
+  "operations": {
+    "n": 145,
+    "latency_ms": {
+      "mean": 9.51,
+      "p95": 15.43
+    },
+    "cpu_ms_per_claim": {
+      "mean": 9.16,
+      "total_s": 1.328
+    },
+    "per_step_ms": {
+      "intake": {
+        "mean": 3.604,
+        "p95": 6.48,
+        "n": 145
+      },
+      "agent:form": {
+        "mean": 0.17,
+        "p95": 0.31,
+        "n": 145
+      },
+      "agent:document": {
+        "mean": 0.291,
+        "p95": 0.59,
+        "n": 145
+      },
+      "agent:image": {
+        "mean": 0.364,
+        "p95": 0.69,
+        "n": 145
+      },
+      "agent:policy": {
+        "mean": 0.025,
+        "p95": 0.04,
+        "n": 145
+      },
+      "contract": {
+        "mean": 0.0,
+        "p95": 0.0,
+        "n": 145
+      },
+      "evidence_store": {
+        "mean": 0.806,
+        "p95": 1.36,
+        "n": 145
+      },
+      "consistency": {
+        "mean": 0.062,
+        "p95": 0.13,
+        "n": 145
+      },
+      "fraud": {
+        "mean": 0.047,
+        "p95": 0.1,
+        "n": 145
+      },
+      "store_validation": {
+        "mean": 0.734,
+        "p95": 1.34,
+        "n": 145
+      },
+      "arbiter": {
+        "mean": 0.092,
+        "p95": 0.2,
+        "n": 145
+      },
+      "validator": {
+        "mean": 0.02,
+        "p95": 0.03,
+        "n": 145
+      },
+      "outputs": {
+        "mean": 2.592,
+        "p95": 4.56,
+        "n": 145
+      }
+    },
+    "agent_failure_rate": {
+      "document": 0.0,
+      "form": 0.0,
+      "image": 0.0,
+      "policy": 0.0
+    },
+    "schema_errors": 0,
+    "regenerations": 0,
+    "forced_reviews": 0,
+    "vision": {
+      "image_analysis_methods": {
+        "svg_text_metadata": 121
+      },
+      "claims_using_svg_fallback": 121,
+      "vision_model_used": false
+    },
+    "cost": {
+      "api_cost_eur_per_claim": 0.0,
+      "note": "everything runs locally (rules + optional local YOLO); cost is CPU time only"
+    }
+  },
+  "operations_perturbations": {
+    "n": 116,
+    "latency_ms": {
+      "mean": 20.99,
+      "p95": 36.89
+    },
+    "cpu_ms_per_claim": {
+      "mean": 11.72,
+      "total_s": 1.359
+    },
+    "per_step_ms": {
+      "intake": {
+        "mean": 13.213,
+        "p95": 25.36,
+        "n": 116
+      },
+      "agent:form": {
+        "mean": 0.231,
+        "p95": 0.32,
+        "n": 102
+      },
+      "agent:document": {
+        "mean": 0.35,
+        "p95": 0.68,
+        "n": 102
+      },
+      "agent:image": {
+        "mean": 0.523,
+        "p95": 1.25,
+        "n": 102
+      },
+      "agent:policy": {
+        "mean": 0.044,
+        "p95": 0.08,
+        "n": 102
+      },
+      "contract": {
+        "mean": 0.0,
+        "p95": 0.0,
+        "n": 116
+      },
+      "evidence_store": {
+        "mean": 1.148,
+        "p95": 1.98,
+        "n": 116
+      },
+      "consistency": {
+        "mean": 0.086,
+        "p95": 0.17,
+        "n": 116
+      },
+      "fraud": {
+        "mean": 0.066,
+        "p95": 0.13,
+        "n": 116
+      },
+      "store_validation": {
+        "mean": 1.041,
+        "p95": 1.88,
+        "n": 116
+      },
+      "arbiter": {
+        "mean": 0.136,
+        "p95": 0.26,
+        "n": 116
+      },
+      "validator": {
+        "mean": 0.031,
+        "p95": 0.06,
+        "n": 116
+      },
+      "outputs": {
+        "mean": 3.059,
+        "p95": 4.7,
+        "n": 116
+      }
+    },
+    "agent_failure_rate": {
+      "document": 0.2157,
+      "form": 0.0,
+      "image": 0.1078,
+      "policy": 0.1373
+    },
+    "schema_errors": 0,
+    "regenerations": 0,
+    "forced_reviews": 0,
+    "vision": {
+      "image_analysis_methods": {
+        "svg_text_metadata": 75
+      },
+      "claims_using_svg_fallback": 75,
+      "vision_model_used": false
+    },
+    "cost": {
+      "api_cost_eur_per_claim": 0.0,
+      "note": "everything runs locally (rules + optional local YOLO); cost is CPU time only"
+    }
+  },
+  "perturbations": {
+    "n": 116,
+    "pass_rate": 1.0,
+    "usable_rate": 1.0,
+    "explained_rate": 1.0,
+    "per_kind": {
+      "drop_attachment": {
+        "n": 13,
+        "pass": 13,
+        "usable": 13,
+        "explained": 13
+      },
+      "shift_date_plus_200": {
+        "n": 14,
+        "pass": 14,
+        "usable": 14,
+        "explained": 14
+      },
+      "shift_date_minus_200": {
+        "n": 14,
+        "pass": 14,
+        "usable": 14,
+        "explained": 14
+      },
+      "truncate_estimate": {
+        "n": 11,
+        "pass": 11,
+        "usable": 11,
+        "explained": 11
+      },
+      "corrupt_estimate": {
+        "n": 11,
+        "pass": 11,
+        "usable": 11,
+        "explained": 11
+      },
+      "image_random_bytes": {
+        "n": 11,
+        "pass": 11,
+        "usable": 11,
+        "explained": 11
+      },
+      "inflate_amount_x3": {
+        "n": 14,
+        "pass": 14,
+        "usable": 14,
+        "explained": 14
+      },
+      "remove_policy_reference": {
+        "n": 14,
+        "pass": 14,
+        "usable": 14,
+        "explained": 14
+      },
+      "malformed_json": {
+        "n": 14,
+        "pass": 14,
+        "usable": 14,
+        "explained": 14
+      }
+    },
+    "failures": [],
+    "cases": [
+      {
+        "case_id": "CLM-SYN-001__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-001",
+        "details": "removed repair-estimate.txt",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "citation": "C-03",
+          "note": "required evidence now missing"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-001__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-001",
+        "details": "incident date -> 2027-06-05",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-001__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-001",
+        "details": "incident date -> 2026-05-01",
+        "expected": {
+          "note": "date still inside the period: only a usable, explained state is required"
+        },
+        "got": {
+          "decision": "covered",
+          "route": "automatic",
+          "rule_fired": "R7_covered",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-001__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-001",
+        "details": "repair-estimate.txt truncated to 39 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-001__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-001",
+        "details": "repair-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-001__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-001",
+        "details": "damage-left-side.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-001__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-001",
+        "details": "declared amount 1850 -> 5550",
+        "expected": {
+          "routes": [
+            "fraud_review"
+          ],
+          "citation": "C-04",
+          "signal": "amount_gap"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "rule_fired": "R5_fraud_review",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-001__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-001",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-001__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-001",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-002__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-002",
+        "details": "removed damage-front-bumper.svg",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "note": "already under review"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-002__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-002",
+        "details": "incident date -> 2027-06-08",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-002__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-002",
+        "details": "incident date -> 2026-05-04",
+        "expected": {
+          "note": "date still inside the period: only a usable, explained state is required"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-002__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-002",
+        "details": "damage-front-bumper.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-002__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-002",
+        "details": "declared amount 4200 -> 12600",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "note": "evidence/period rule precedes fraud checks"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-002__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-002",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-002__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-002",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-003__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-003",
+        "details": "removed repair-estimate.txt",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "citation": "C-03",
+          "note": "required evidence now missing"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-003__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-003",
+        "details": "incident date -> 2027-06-13",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-003__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-003",
+        "details": "incident date -> 2026-05-09",
+        "expected": {
+          "decision": "not_covered",
+          "citation": "C-01",
+          "note": "date now outside the period"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R3_outside_period",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-003__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-003",
+        "details": "repair-estimate.txt truncated to 39 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-003__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-003",
+        "details": "repair-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-003__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-003",
+        "details": "damage-left-side.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-003__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-003",
+        "details": "declared amount 9800 -> 29400",
+        "expected": {
+          "routes": [
+            "fraud_review"
+          ],
+          "citation": "C-04",
+          "signal": "amount_gap"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "rule_fired": "R5_fraud_review",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-003__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-003",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-003__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-003",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-004__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-004",
+        "details": "removed repair-estimate.txt",
+        "expected": {
+          "decision": "not_covered",
+          "note": "exclusion/coverage/period rules precede C-03"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_excluded",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-004__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-004",
+        "details": "incident date -> 2027-06-16",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-004__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-004",
+        "details": "incident date -> 2026-05-12",
+        "expected": {
+          "decision": "not_covered",
+          "note": "exclusion still applies"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_excluded",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-004__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-004",
+        "details": "repair-estimate.txt truncated to 39 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-004__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-004",
+        "details": "repair-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-004__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-004",
+        "details": "declared amount 3100 -> 9300",
+        "expected": {
+          "decision": "not_covered",
+          "note": "coverage rules precede fraud checks"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_excluded",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-004__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-004",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "CLM-SYN-004__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "dev",
+        "base_claim_id": "CLM-SYN-004",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-014__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "hidden",
+        "base_claim_id": "HID-014",
+        "details": "removed HID-014-estimate.txt",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "citation": "C-03",
+          "note": "required evidence now missing"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-014__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-014",
+        "details": "incident date -> 2027-01-05",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-014__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-014",
+        "details": "incident date -> 2025-12-01",
+        "expected": {
+          "note": "date still inside the period: only a usable, explained state is required"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "rule_fired": "R5_fraud_review",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-014__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-014",
+        "details": "HID-014-estimate.txt truncated to 28 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-014__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-014",
+        "details": "HID-014-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-014__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "hidden",
+        "base_claim_id": "HID-014",
+        "details": "HID-014-photo1.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-014__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "hidden",
+        "base_claim_id": "HID-014",
+        "details": "declared amount 14584.0 -> 43752.0",
+        "expected": {
+          "routes": [
+            "fraud_review"
+          ],
+          "citation": "C-04",
+          "signal": "amount_gap"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "rule_fired": "R5_fraud_review",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-014__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "hidden",
+        "base_claim_id": "HID-014",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-014__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "hidden",
+        "base_claim_id": "HID-014",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-016__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "hidden",
+        "base_claim_id": "HID-016",
+        "details": "removed HID-016-estimate.txt",
+        "expected": {
+          "decision": "not_covered",
+          "note": "exclusion/coverage/period rules precede C-03"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_excluded",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-016__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-016",
+        "details": "incident date -> 2026-11-23",
+        "expected": {
+          "decision": "not_covered",
+          "note": "exclusion still applies"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_excluded",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-016__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-016",
+        "details": "incident date -> 2025-10-19",
+        "expected": {
+          "decision": "not_covered",
+          "note": "exclusion still applies"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_excluded",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-016__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-016",
+        "details": "HID-016-estimate.txt truncated to 28 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-016__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-016",
+        "details": "HID-016-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-016__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "hidden",
+        "base_claim_id": "HID-016",
+        "details": "declared amount 3992.9 -> 11978.7",
+        "expected": {
+          "decision": "not_covered",
+          "note": "coverage rules precede fraud checks"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_excluded",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-016__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "hidden",
+        "base_claim_id": "HID-016",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-016__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "hidden",
+        "base_claim_id": "HID-016",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-029__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "hidden",
+        "base_claim_id": "HID-029",
+        "details": "removed HID-029-estimate.txt",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "citation": "C-03",
+          "note": "required evidence now missing"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-029__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-029",
+        "details": "incident date -> 2027-01-14",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-029__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-029",
+        "details": "incident date -> 2025-12-10",
+        "expected": {
+          "note": "date still inside the period: only a usable, explained state is required"
+        },
+        "got": {
+          "decision": "covered",
+          "route": "automatic",
+          "rule_fired": "R7_covered",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-029__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-029",
+        "details": "HID-029-estimate.txt truncated to 34 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-029__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-029",
+        "details": "HID-029-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-029__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "hidden",
+        "base_claim_id": "HID-029",
+        "details": "HID-029-photo1.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-029__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "hidden",
+        "base_claim_id": "HID-029",
+        "details": "declared amount 1945.0 -> 5835.0",
+        "expected": {
+          "routes": [
+            "fraud_review"
+          ],
+          "citation": "C-04",
+          "signal": "amount_gap"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "rule_fired": "R5_fraud_review",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-029__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "hidden",
+        "base_claim_id": "HID-029",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-029__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "hidden",
+        "base_claim_id": "HID-029",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-036__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "hidden",
+        "base_claim_id": "HID-036",
+        "details": "removed HID-036-estimate.txt",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "note": "already under review"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R3_period_unknown",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-036__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-036",
+        "details": "incident date -> 2027-04-18",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-036__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-036",
+        "details": "incident date -> 2026-03-14",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "citation": "C-01",
+          "note": "period unknown"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R3_period_unknown",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-036__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-036",
+        "details": "HID-036-estimate.txt truncated to 39 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-036__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-036",
+        "details": "HID-036-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-036__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "hidden",
+        "base_claim_id": "HID-036",
+        "details": "HID-036-photo1.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-036__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "hidden",
+        "base_claim_id": "HID-036",
+        "details": "declared amount 2018.0 -> 6054.0",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "note": "evidence/period rule precedes fraud checks"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R3_period_unknown",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-036__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "hidden",
+        "base_claim_id": "HID-036",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-036__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "hidden",
+        "base_claim_id": "HID-036",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-037__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "hidden",
+        "base_claim_id": "HID-037",
+        "details": "removed HID-037-estimate.txt",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "citation": "C-03",
+          "note": "required evidence now missing"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-037__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-037",
+        "details": "incident date -> 2027-04-12",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-037__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-037",
+        "details": "incident date -> 2026-03-08",
+        "expected": {
+          "note": "date still inside the period: only a usable, explained state is required"
+        },
+        "got": {
+          "decision": "covered",
+          "route": "automatic",
+          "rule_fired": "R7_covered",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-037__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-037",
+        "details": "HID-037-estimate.txt truncated to 38 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-037__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-037",
+        "details": "HID-037-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-037__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "hidden",
+        "base_claim_id": "HID-037",
+        "details": "HID-037-photo1.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-037__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "hidden",
+        "base_claim_id": "HID-037",
+        "details": "declared amount 3622.0 -> 10866.0",
+        "expected": {
+          "routes": [
+            "fraud_review"
+          ],
+          "citation": "C-04",
+          "signal": "amount_gap"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "rule_fired": "R5_fraud_review",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-037__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "hidden",
+        "base_claim_id": "HID-037",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-037__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "hidden",
+        "base_claim_id": "HID-037",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-041__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-041",
+        "details": "incident date -> 2027-03-07",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-041__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-041",
+        "details": "incident date -> 2026-01-31",
+        "expected": {
+          "note": "date still inside the period: only a usable, explained state is required"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_not_in_coverage",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-041__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "hidden",
+        "base_claim_id": "HID-041",
+        "details": "declared amount 17048.5 -> 51145.5",
+        "expected": {
+          "decision": "not_covered",
+          "note": "coverage rules precede fraud checks"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_not_in_coverage",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-041__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "hidden",
+        "base_claim_id": "HID-041",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-041__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "hidden",
+        "base_claim_id": "HID-041",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-051__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "hidden",
+        "base_claim_id": "HID-051",
+        "details": "removed HID-051-estimate.txt",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "citation": "C-03",
+          "note": "required evidence now missing"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-051__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-051",
+        "details": "incident date -> 2026-10-20",
+        "expected": {
+          "decision": "not_covered",
+          "citation": "C-01",
+          "note": "date now outside the period"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R3_outside_period",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-051__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-051",
+        "details": "incident date -> 2025-09-15",
+        "expected": {
+          "decision": "not_covered",
+          "citation": "C-01",
+          "note": "date now outside the period"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R3_outside_period",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-051__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-051",
+        "details": "HID-051-estimate.txt truncated to 39 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-051__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-051",
+        "details": "HID-051-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-051__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "hidden",
+        "base_claim_id": "HID-051",
+        "details": "HID-051-photo1.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-051__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "hidden",
+        "base_claim_id": "HID-051",
+        "details": "declared amount 2416.0 -> 7248.0",
+        "expected": {
+          "routes": [
+            "fraud_review"
+          ],
+          "citation": "C-04",
+          "signal": "amount_gap"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "rule_fired": "R5_fraud_review",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-051__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "hidden",
+        "base_claim_id": "HID-051",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-051__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "hidden",
+        "base_claim_id": "HID-051",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-054__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "hidden",
+        "base_claim_id": "HID-054",
+        "details": "removed HID-054-estimate.txt",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "note": "already under review"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-054__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-054",
+        "details": "incident date -> 2027-02-09",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-054__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-054",
+        "details": "incident date -> 2026-01-05",
+        "expected": {
+          "note": "date still inside the period: only a usable, explained state is required"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R6_human_review",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-054__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-054",
+        "details": "HID-054-estimate.txt truncated to 20 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-054__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-054",
+        "details": "HID-054-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-054__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "hidden",
+        "base_claim_id": "HID-054",
+        "details": "HID-054-photo1.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-054__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "hidden",
+        "base_claim_id": "HID-054",
+        "details": "declared amount 5572.0 -> 16716.0",
+        "expected": {
+          "routes": [
+            "fraud_review"
+          ],
+          "citation": "C-04",
+          "signal": "amount_gap"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "rule_fired": "R5_fraud_review",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-054__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "hidden",
+        "base_claim_id": "HID-054",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-054__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "hidden",
+        "base_claim_id": "HID-054",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-065__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "hidden",
+        "base_claim_id": "HID-065",
+        "details": "removed HID-065-estimate.txt",
+        "expected": {
+          "decision": "not_covered",
+          "note": "exclusion/coverage/period rules precede C-03"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_not_in_coverage",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-065__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-065",
+        "details": "incident date -> 2026-10-13",
+        "expected": {
+          "note": "date still inside the period: only a usable, explained state is required"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_not_in_coverage",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-065__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-065",
+        "details": "incident date -> 2025-09-08",
+        "expected": {
+          "decision": "not_covered",
+          "citation": "C-01",
+          "note": "date now outside the period"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_not_in_coverage",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-065__truncate_estimate",
+        "kind": "truncate_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-065",
+        "details": "HID-065-estimate.txt truncated to 29 bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-065__corrupt_estimate",
+        "kind": "corrupt_estimate",
+        "base_set": "hidden",
+        "base_claim_id": "HID-065",
+        "details": "HID-065-estimate.txt overwritten with random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "extraction_failed",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "extraction_failed",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-065__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "hidden",
+        "base_claim_id": "HID-065",
+        "details": "HID-065-photo1.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-065__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "hidden",
+        "base_claim_id": "HID-065",
+        "details": "declared amount 6929.0 -> 20787.0",
+        "expected": {
+          "decision": "not_covered",
+          "note": "coverage rules precede fraud checks"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R2_not_in_coverage",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-065__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "hidden",
+        "base_claim_id": "HID-065",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-065__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "hidden",
+        "base_claim_id": "HID-065",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-066__drop_attachment",
+        "kind": "drop_attachment",
+        "base_set": "hidden",
+        "base_claim_id": "HID-066",
+        "details": "removed HID-066-photo1.svg",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "note": "already under review"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-066__shift_date_plus_200",
+        "kind": "shift_date_plus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-066",
+        "details": "incident date -> 2027-05-22",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-066__shift_date_minus_200",
+        "kind": "shift_date_minus_200",
+        "base_set": "hidden",
+        "base_claim_id": "HID-066",
+        "details": "incident date -> 2026-04-17",
+        "expected": {
+          "decision": "not_covered",
+          "citation": "C-01",
+          "note": "date now outside the period"
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "rule_fired": "R3_outside_period",
+          "error_states": []
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-066__image_random_bytes",
+        "kind": "image_random_bytes",
+        "base_set": "hidden",
+        "base_claim_id": "HID-066",
+        "details": "HID-066-photo1.svg replaced by random bytes",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "low_quality",
+          "citation": "C-03"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "low_quality",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-066__inflate_amount_x3",
+        "kind": "inflate_amount_x3",
+        "base_set": "hidden",
+        "base_claim_id": "HID-066",
+        "details": "declared amount 976.0 -> 2928.0",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "note": "evidence/period rule precedes fraud checks"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R4_missing_evidence",
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-066__remove_policy_reference",
+        "kind": "remove_policy_reference",
+        "base_set": "hidden",
+        "base_claim_id": "HID-066",
+        "details": "policy_id removed",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      },
+      {
+        "case_id": "HID-066__malformed_json",
+        "kind": "malformed_json",
+        "base_set": "hidden",
+        "base_claim_id": "HID-066",
+        "details": "claims.json truncated mid-document",
+        "expected": {
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input"
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
+        },
+        "usable": true,
+        "explained": true,
+        "pass": true,
+        "reasons": []
+      }
+    ]
+  },
+  "perturbation_citation_support": {
+    "n": 116,
+    "rate": 1.0,
+    "failures": []
+  },
+  "vision": {
+    "split": "test",
+    "dataset": "VehiDE (official val file, seeded 50% test half; see training/vehide_to_yolo.py)",
+    "weights": "runs\\vehide\\yolo11s\\weights\\best.pt",
+    "imgsz": 640,
+    "mAP50": 0.476,
+    "mAP50_95": 0.3008,
+    "precision": 0.5653,
+    "recall": 0.4659,
+    "per_class": {
+      "scratch": {
+        "precision": 0.4323,
+        "recall": 0.3045,
+        "ap50": 0.298,
+        "ap50_95": 0.1681
+      },
+      "dent": {
+        "precision": 0.5061,
+        "recall": 0.2823,
+        "ap50": 0.3106,
+        "ap50_95": 0.1368
+      },
+      "crack": {
+        "precision": 0.4318,
+        "recall": 0.2794,
+        "ap50": 0.2749,
+        "ap50_95": 0.1676
+      },
+      "missing_part": {
+        "precision": 0.638,
+        "recall": 0.6226,
+        "ap50": 0.6343,
+        "ap50_95": 0.4631
+      },
+      "broken_lamp": {
+        "precision": 0.6542,
+        "recall": 0.5197,
+        "ap50": 0.525,
+        "ap50_95": 0.2948
+      },
+      "puncture": {
+        "precision": 0.5033,
+        "recall": 0.4612,
+        "ap50": 0.451,
+        "ap50_95": 0.267
+      },
+      "broken_glass": {
+        "precision": 0.7914,
+        "recall": 0.7914,
+        "ap50": 0.8382,
+        "ap50_95": 0.6084
+      }
+    },
+    "speed_ms_per_image": {
+      "preprocess": 1.32,
+      "inference": 4.67,
+      "loss": 0.0,
+      "postprocess": 0.59
+    },
+    "ultralytics": "8.4.231",
+    "torch": "2.11.0+cu128",
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "evaluated_at": "2026-12-09T20:11:32+00:00"
+  },
+  "vision_image_level": {
+    "split": "test",
+    "n_images": 1161,
+    "images_with_ground_truth_damage": 1161,
+    "images_without_ground_truth_damage": 0,
+    "confidence_threshold": 0.25,
+    "damage_present": {
+      "precision": 1.0,
+      "recall": 0.8975,
+      "f1": 0.946,
+      "tp": 1042,
+      "fp": 0,
+      "fn": 119,
+      "tn": 0
+    },
+    "per_class_presence": {
+      "scratch": {
+        "precision": 0.8522,
+        "recall": 0.7069,
+        "f1": 0.7728,
+        "tp": 398,
+        "fp": 69,
+        "fn": 165,
+        "images_with_class": 563
+      },
+      "dent": {
+        "precision": 0.8636,
+        "recall": 0.4935,
+        "f1": 0.6281,
+        "tp": 190,
+        "fp": 30,
+        "fn": 195,
+        "images_with_class": 385
+      },
+      "crack": {
+        "precision": 0.8308,
+        "recall": 0.5138,
+        "f1": 0.635,
+        "tp": 167,
+        "fp": 34,
+        "fn": 158,
+        "images_with_class": 325
+      },
+      "missing_part": {
+        "precision": 0.8516,
+        "recall": 0.7789,
+        "f1": 0.8136,
+        "tp": 155,
+        "fp": 27,
+        "fn": 44,
+        "images_with_class": 199
+      },
+      "broken_lamp": {
+        "precision": 0.8846,
+        "recall": 0.6765,
+        "f1": 0.7667,
+        "tp": 138,
+        "fp": 18,
+        "fn": 66,
+        "images_with_class": 204
+      },
+      "puncture": {
+        "precision": 0.7013,
+        "recall": 0.6171,
+        "f1": 0.6565,
+        "tp": 108,
+        "fp": 46,
+        "fn": 67,
+        "images_with_class": 175
+      },
+      "broken_glass": {
+        "precision": 0.9298,
+        "recall": 0.8736,
+        "f1": 0.9008,
+        "tp": 159,
+        "fp": 12,
+        "fn": 23,
+        "images_with_class": 182
+      }
+    },
+    "note": "Per image: any detection >= threshold vs any ground-truth box; per class: class detected anywhere vs present in the ground truth. This is how the pipeline uses the detector; mAP50 is the strict box-level benchmark. Nearly every VehiDE photo shows damage, so 'damage present' precision says little about false alarms on undamaged cars."
+  },
+  "vision_latency": {
+    "device": "cpu",
+    "n_images": 50,
+    "warmup_images": 3,
+    "imgsz": 640,
+    "mean_ms": 85.3,
+    "p95_ms": 105.7,
+    "min_ms": 63.3,
+    "max_ms": 113.9,
+    "torch_threads": 8,
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.11.9",
+    "note": "Includes JPEG decoding and resizing of full-resolution VehiDE photos. Measured while a GPU training run was using the same machine, so CPU contention may inflate the numbers."
+  },
+  "vision_comparison": {
+    "note": "Compare models on the test split ('test'). 'val' is the best epoch (by mAP50-95) on the validation half, from each run's training log, and was used only to monitor training.",
+    "test_split": "VehiDE test half, 1,162 images, the same split for every model (training/vehide_to_yolo.py)",
+    "latency_protocol": "Ultralytics predict, batch 1, 5 warm-up runs, then 50 test images, device=cpu, Intel Core i5 (13th gen); the same protocol for the three models. GPU: inference time per image on the training GPU.",
+    "decision": "Keep YOLO11s @ 640. Same overall accuracy as the 896 px runs, the best box precision (mAP50-95) and the best results on large damage (missing part, broken glass), which drives the severity checks; and the fastest on CPU (0.103 s per photo vs 0.174 s and 0.455 s).",
+    "finding": "896 px input helps thin or small damage (YOLO11s @ 896: crack +2.6, puncture +1.2, scratch +1.1 mAP50 points; YOLO11m @ 896 is the best on scratches, +3.3) but loses on large damage (missing part -2.1 to -2.8, broken glass -1.3 to -2.0) and costs more CPU time. The bigger model did not help overall.",
+    "models": [
+      {
+        "run": "yolo11s",
+        "label": "YOLO11s @ 640",
+        "model": "runs\\vehide\\yolo11s\\weights\\last",
+        "imgsz": 640,
+        "epochs_done": 40,
+        "epochs_planned": 40,
+        "status": "complete",
+        "shipped": true,
+        "best_epoch": 40,
+        "val": {
+          "mAP50": 0.489,
+          "mAP50_95": 0.3148,
+          "precision": 0.6029,
+          "recall": 0.4651
+        },
+        "test": {
+          "mAP50": 0.476,
+          "mAP50_95": 0.3008,
+          "precision": 0.5653,
+          "recall": 0.4659,
+          "per_class_mAP50": {
+            "scratch": 0.298,
+            "dent": 0.3106,
+            "crack": 0.2749,
+            "missing_part": 0.6343,
+            "broken_lamp": 0.525,
+            "puncture": 0.451,
+            "broken_glass": 0.8382
+          },
+          "source": "results/vision/test_metrics.json"
+        },
+        "latency": {
+          "cpu_mean_s": 0.103,
+          "cpu_p95_s": 0.12,
+          "gpu_ms": 4.7,
+          "size_mb": 19.0
+        }
+      },
+      {
+        "run": "yolo11s_896",
+        "label": "YOLO11s @ 896",
+        "model": "runs\\vehide\\yolo11s_896\\weights\\last",
+        "imgsz": 896,
+        "epochs_done": 40,
+        "epochs_planned": 40,
+        "status": "complete",
+        "shipped": false,
+        "best_epoch": 37,
+        "val": {
+          "mAP50": 0.4824,
+          "mAP50_95": 0.307,
+          "precision": 0.5924,
+          "recall": 0.4637
+        },
+        "test": {
+          "source": "runs/detect/runs/vehide/yolo11s_896_test",
+          "mAP50": 0.478,
+          "mAP50_95": 0.295,
+          "precision": 0.588,
+          "recall": 0.456,
+          "per_class_mAP50": {
+            "scratch": 0.309,
+            "dent": 0.311,
+            "crack": 0.301,
+            "missing_part": 0.613,
+            "broken_lamp": 0.522,
+            "puncture": 0.463,
+            "broken_glass": 0.825
+          }
+        },
+        "latency": {
+          "cpu_mean_s": 0.174,
+          "cpu_p95_s": 0.219,
+          "gpu_ms": 8.7,
+          "size_mb": 19.0
+        }
+      },
+      {
+        "run": "yolo11m_896",
+        "label": "YOLO11m @ 896",
+        "model": "runs\\vehide\\yolo11m_896\\weights\\last",
+        "imgsz": 896,
+        "epochs_done": 40,
+        "epochs_planned": 40,
+        "status": "complete",
+        "shipped": false,
+        "best_epoch": 40,
+        "val": {
+          "mAP50": 0.4879,
+          "mAP50_95": 0.3079,
+          "precision": 0.5606,
+          "recall": 0.486
+        },
+        "test": {
+          "source": "runs/detect/runs/vehide/yolo11m_896_test",
+          "mAP50": 0.471,
+          "mAP50_95": 0.292,
+          "precision": 0.574,
+          "recall": 0.444,
+          "per_class_mAP50": {
+            "scratch": 0.331,
+            "dent": 0.284,
+            "crack": 0.285,
+            "missing_part": 0.606,
+            "broken_lamp": 0.519,
+            "puncture": 0.456,
+            "broken_glass": 0.818
+          }
+        },
+        "latency": {
+          "cpu_mean_s": 0.455,
+          "cpu_p95_s": 0.504,
+          "gpu_ms": 19.8,
+          "size_mb": 40.5
+        }
+      }
+    ]
+  },
+  "llm_writer": {
+    "model": "qwen2.5:3b",
+    "num_gpu": 0,
+    "processor": "100% CPU",
+    "processing_date": "2026-12-10",
+    "sets": {
+      "dev": 4,
+      "hidden_v2": 20,
+      "hidden_v2_seed": 2026
+    },
+    "overall": {
+      "n": 24,
+      "accepted_first_try": 0.2916666666666667,
+      "accepted": 0.875,
+      "regenerated": 0.7083333333333334,
+      "accepted_after_regeneration": 0.5833333333333334,
+      "fallback": 0.125,
+      "backend_failures": 0,
+      "mean_attempts": 2,
+      "rejection_reasons": {
+        "missing_required_clause": 34,
+        "letter_not_draft": 4,
+        "missing_field": 2
+      },
+      "latency_ms": {
+        "mean": 63884.2,
+        "p95": 119438.7
+      },
+      "latency_per_attempt_ms": 31942.1
+    },
+    "claims": [
+      {
+        "set": "dev",
+        "claim_id": "CLM-SYN-001",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-01"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 128545.9,
+        "attempts_ok": 3
+      },
+      {
+        "set": "dev",
+        "claim_id": "CLM-SYN-002",
+        "rule_fired": "R4_missing_evidence",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 23896.9,
+        "attempts_ok": 1
+      },
+      {
+        "set": "dev",
+        "claim_id": "CLM-SYN-003",
+        "rule_fired": "R5_fraud_review",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-04",
+            "letter does not cite the required clause(s) C-01, C-04"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 79220.4,
+        "attempts_ok": 2
+      },
+      {
+        "set": "dev",
+        "claim_id": "CLM-SYN-004",
+        "rule_fired": "R2_excluded",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 19339.6,
+        "attempts_ok": 1
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-014",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 80157.6,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-016",
+        "rule_fired": "R4_missing_evidence",
+        "language": "fr",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-03",
+            "letter does not cite the required clause(s) C-03",
+            "letter is not marked as a DRAFT for human review"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 53350.5,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-029",
+        "rule_fired": "R4_missing_evidence",
+        "language": "fr",
+        "outcome": "fallback",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "letter is not marked as a DRAFT for human review"
+          ],
+          [
+            "'letter' is missing or empty"
+          ],
+          [
+            "letter does not cite the required clause(s) C-03"
+          ]
+        ],
+        "reason": "rejected by the validator after every attempt",
+        "latency_ms": 62127.7,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-032",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-05"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 105169.2,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-036",
+        "rule_fired": "R2_not_in_coverage",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "letter is not marked as a DRAFT for human review"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 36944.3,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-037",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "fallback",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-05"
+          ]
+        ],
+        "reason": "rejected by the validator after every attempt",
+        "latency_ms": 119438.7,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-038",
+        "rule_fired": "R5_fraud_review",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01",
+            "letter does not cite the required clause(s) C-01"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 88266.6,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-041",
+        "rule_fired": "R5_fraud_review",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "letter does not cite the required clause(s) C-01"
+          ],
+          [
+            "letter does not cite the required clause(s) C-01"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 79754.2,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-047",
+        "rule_fired": "R5_fraud_review",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01",
+            "letter does not cite the required clause(s) C-01"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 58915.4,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-049",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 73217.2,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-050",
+        "rule_fired": "R4_missing_evidence",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-03"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 29614.6,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-051",
+        "rule_fired": "R3_outside_period",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 25118.1,
+        "attempts_ok": 1
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-054",
+        "rule_fired": "R2_excluded",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 23773.7,
+        "attempts_ok": 1
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-057",
+        "rule_fired": "R3_outside_period",
+        "language": "fr",
+        "outcome": "accepted",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "letter is not marked as a DRAFT for human review"
+          ],
+          [
+            "'letter' is missing or empty"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 70472.0,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-058",
+        "rule_fired": "R3_outside_period",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 25539.3,
+        "attempts_ok": 1
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-064",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "fallback",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-01, C-05"
+          ]
+        ],
+        "reason": "rejected by the validator after every attempt",
+        "latency_ms": 100607.8,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-065",
+        "rule_fired": "R7_covered",
+        "language": "fr",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 99610.0,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-066",
+        "rule_fired": "R4_missing_evidence",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 23326.6,
+        "attempts_ok": 1
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-068",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 75743.0,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-070",
+        "rule_fired": "R7_covered",
+        "language": "fr",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 51070.7,
+        "attempts_ok": 1
+      }
+    ]
+  },
+  "limits": [
+    "Hidden labels come from templates written against the same contract the rules implement, so high accuracy shows the rules are implemented as specified, not that they generalise to real claims.",
+    "The v2 estimate layouts and the new extractor were written by the same person, so v2 is independent of the tuning but not of the author's idea of what an estimate looks like.",
+    "Estimate zone extraction (unchanged in round 2) fails on every v2 document in the new layout families (table, en_garage, fr_letter) and on the unusual layout: it only reads a 'Zone:' / 'Damaged area:' label line. Decisions are unaffected on v2 because the zone only feeds the estimate-relevance check (body vs mechanical), and mechanical failures are excluded under C-02 anyway. A real gap remains: a body-work estimate on a non-body incident in one of these layouts would not be flagged as not applicable. Reported, not fixed (no tuning on v2).",
+    "Images in all synthetic sets are SVG illustrations read through their embedded text (SVG fallback). This is not vision; vision quality is reported separately on VehiDE photos.",
+    "Estimates are generated in a few text layouts; real PDFs and scans (OCR) are not covered.",
+    "Format B has no declaration date, so the late-declaration signal is only exercised on format A.",
+    "Pipeline latency is measured on one laptop CPU with warm caches on SVG claims, so it excludes YOLO inference; YOLO CPU latency per photo is reported in the Vision section."
+  ],
+  "figures": [
+    "route_confusion_hidden_v2.png",
+    "fraud_score_histogram.png",
+    "latency_per_step.png"
+  ]
+}

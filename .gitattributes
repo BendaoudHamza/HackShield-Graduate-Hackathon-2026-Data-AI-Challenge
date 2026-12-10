@@ -1,0 +1,3 @@
+# The frozen hidden split is compared byte-for-byte with the generator output (tests/test_eval.py).
+data/hidden-eval/** text eol=lf
+data/hidden-eval-v2/** text eol=lf

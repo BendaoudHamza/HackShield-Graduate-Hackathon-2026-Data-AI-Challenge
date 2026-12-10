@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-4903
+Vehicule: modele fictif VC-02
+Zone: capot
+Montant total TTC: 3695.25 EUR
+Date du devis: 2026-03-14

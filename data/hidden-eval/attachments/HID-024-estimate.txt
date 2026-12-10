@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-9820
+Vehicule: modele fictif VC-02
+Zone: boite de vitesses
+Montant total TTC: 3481 EUR
+Date du devis: 2026-11-17

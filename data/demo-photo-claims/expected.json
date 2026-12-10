@@ -1,0 +1,43 @@
+[
+  {
+    "claim_id": "PHO-001",
+    "scenario": "photo_clear_dent_covered",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1000.0,
+    "rule_note": "Photo with one large dent (ground truth). The detector should find damage, so C-03 is met; dates in period, amounts match: R7 covered, 1200 - 200 deductible = 1000 EUR."
+  },
+  {
+    "claim_id": "PHO-002",
+    "scenario": "photo_major_words_small_scratch",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "Description uses severity words (major, extensive) but the photo shows one small scratch (ground truth, 1.4 % of the photo): severity_mismatch (+0.20, minor issue), R6 human review under C-04. If the detector misses the scratch, C-03 (no image showing damage) applies instead; that would be reported as a miss, not relabelled."
+  },
+  {
+    "claim_id": "PHO-003",
+    "scenario": "photo_missing",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "error_state": "invalid_input",
+    "rule_note": "The referenced photo does not exist: intake flags it, the image agent records invalid_input, R1 routes to human review citing C-03."
+  }
+]

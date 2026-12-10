@@ -1,0 +1,42 @@
+[
+  {
+    "id": "clip1",
+    "file": "clip1-fr-consistent-synthetic.wav",
+    "lang": "fr",
+    "voice": "Microsoft Hortense Desktop",
+    "text": "Hier soir une voiture m'a percuté à un feu rouge, un panneau est enfoncé, le devis est de mille deux cents euros.",
+    "case": "Consistent with PHO-001",
+    "expected_mismatches": []
+  },
+  {
+    "id": "clip2",
+    "file": "clip2-fr-amount-synthetic.wav",
+    "lang": "fr",
+    "voice": "Microsoft Hortense Desktop",
+    "text": "Hier soir une voiture m'a percuté à un feu rouge, un panneau est enfoncé, le devis est de trois mille euros.",
+    "case": "Contradicts PHO-001 on the amount (3 000 EUR said, 1 200 EUR declared)",
+    "expected_mismatches": [
+      "amount"
+    ]
+  },
+  {
+    "id": "clip3",
+    "file": "clip3-fr-severity-synthetic.wav",
+    "lang": "fr",
+    "voice": "Microsoft Hortense Desktop",
+    "text": "Hier soir une voiture m'a percuté à un feu rouge. Les dégâts sont très importants, le devis est de mille deux cents euros.",
+    "case": "Says the damage is very important while the photo shows one small dent",
+    "expected_mismatches": [
+      "severity"
+    ]
+  },
+  {
+    "id": "clip4",
+    "file": "clip4-en-consistent-synthetic.wav",
+    "lang": "en",
+    "voice": "Microsoft Zira Desktop",
+    "text": "Yesterday evening another car hit me at a traffic light. One panel is dented and the repair quote is one thousand two hundred euros.",
+    "case": "Consistent with PHO-001, in English",
+    "expected_mismatches": []
+  }
+]

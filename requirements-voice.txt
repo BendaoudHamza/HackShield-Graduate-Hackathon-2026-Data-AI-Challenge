@@ -1,0 +1,9 @@
+# Optional: speech-to-text for the chat microphone and the voice statement (vericlaim/chat/voice.py).
+# Install after requirements.txt, with the venv's Python:
+#   .\.venv\Scripts\python.exe -m pip install -r requirements-voice.txt   (Windows)
+#   .venv/bin/python -m pip install -r requirements-voice.txt               (macOS / Linux)
+# Runs on CPU (int8, Whisper "small", ~460 MB) or, when a CUDA GPU is usable, on the GPU (float16,
+# Whisper "medium", ~1.5 GB; on Windows the CUDA 12 / cuDNN 9 DLLs of an installed PyTorch are used).
+# The model downloads once to the local Hugging Face cache on first use; it is never committed.
+# Without this package the app hides every voice control.
+faster-whisper==1.2.1

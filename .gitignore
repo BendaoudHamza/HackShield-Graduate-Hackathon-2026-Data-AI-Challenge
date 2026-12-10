@@ -6,8 +6,25 @@ __pycache__/
 .next/
 node_modules/
 data/raw/
+data/vehide/*
+!data/vehide/README.md
+datasets/
+runs/
+*.cache
+.venv/
+models/*.onnx
+/*.pt
+kaggle.json
 *.log
 participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+.coverage
+htmlcov/
+results/vision/*.jpg
+results/vision/**/*.jpg
+# annotated VehiDE photos (licence plates visible)
+results/*/vision/*.jpg
+# web app runtime state (submitted demo claims, handler audit log)
+runtime/

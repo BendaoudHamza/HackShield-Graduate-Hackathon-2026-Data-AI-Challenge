@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "coverage_decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "ev-policy-period",
+    "ev-policy-coverage",
+    "ev-pdf-estimate-amount",
+    "ev-form-declared-amount",
+    "ev-policy-deductible",
+    "ev-image-damage-left-side",
+    "ev-contract-c-01",
+    "ev-contract-c-05",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.6,
+  "needs_human_review": false,
+  "explanation": "Covered: the incident date 2026-11-17 (ev-form-incident-date) is within the policy period 2026-01-01 to 2026-12-31 (ev-policy-period), 'collision_damage' is covered (ev-policy-coverage) and the evidence is consistent (C-01 (Collision damage)). Eligible amount = min(estimate 1850 EUR (ev-pdf-estimate-amount), declared 1850 EUR (ev-form-declared-amount)) - deductible 300 EUR (ev-policy-deductible) = 1550 EUR (C-05 (Deductible)).",
+  "rule_fired": "R7_covered",
+  "error_states": []
+}

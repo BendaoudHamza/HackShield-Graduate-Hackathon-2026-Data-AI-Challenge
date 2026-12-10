@@ -1,0 +1,50 @@
+[
+  {
+    "claim_id": "PHO-AUD-001",
+    "policy_id": "POL-PHO-AUD",
+    "incident": {
+      "date": "2026-10-14",
+      "type": "collision",
+      "description": "Hit by another car at a traffic light; one panel is dented."
+    },
+    "estimated_amount_eur": 1200,
+    "attachments": [
+      "../vehide/validation/validation/02012020_082354image536102.jpg",
+      "attachments/PHO-AUD-estimate.txt",
+      "clip1-fr-consistent-synthetic.wav"
+    ],
+    "reported_by": "policyholder (synthetic voice, demo data)"
+  },
+  {
+    "claim_id": "PHO-AUD-002",
+    "policy_id": "POL-PHO-AUD",
+    "incident": {
+      "date": "2026-10-14",
+      "type": "collision",
+      "description": "Hit by another car at a traffic light; one panel is dented."
+    },
+    "estimated_amount_eur": 1200,
+    "attachments": [
+      "../vehide/validation/validation/02012020_082354image536102.jpg",
+      "attachments/PHO-AUD-estimate.txt",
+      "clip2-fr-amount-synthetic.wav"
+    ],
+    "reported_by": "policyholder (synthetic voice, demo data)"
+  },
+  {
+    "claim_id": "PHO-AUD-003",
+    "policy_id": "POL-PHO-AUD",
+    "incident": {
+      "date": "2026-10-14",
+      "type": "collision",
+      "description": "Hit by another car at a traffic light; one panel is dented."
+    },
+    "estimated_amount_eur": 1200,
+    "attachments": [
+      "../vehide/validation/validation/02012020_082354image536102.jpg",
+      "attachments/PHO-AUD-estimate.txt",
+      "clip3-fr-severity-synthetic.wav"
+    ],
+    "reported_by": "policyholder (synthetic voice, demo data)"
+  }
+]

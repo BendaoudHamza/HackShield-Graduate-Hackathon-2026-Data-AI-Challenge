@@ -1,0 +1,1369 @@
+[
+  {
+    "claim_id": "HV2-001",
+    "scenario": "contradiction_amount",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "material, score 0.3",
+    "ground_truth": {
+      "estimate_amount_eur": 4469.0,
+      "estimate_date": "2026-07-19",
+      "estimate_zone": "portiere arriere gauche",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-002",
+    "scenario": "contradiction_amount",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "material, score 0.3",
+    "ground_truth": {
+      "estimate_amount_eur": 2345.25,
+      "estimate_date": "2026-11-20",
+      "estimate_zone": "hayon",
+      "estimate_layout": "fr"
+    }
+  },
+  {
+    "claim_id": "HV2-003",
+    "scenario": "unknown_policy_period",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-01 cannot be verified",
+    "ground_truth": {
+      "estimate_amount_eur": 1650.0,
+      "estimate_date": "2026-10-15",
+      "estimate_zone": "portiere avant droite",
+      "estimate_layout": "fr_letter"
+    }
+  },
+  {
+    "claim_id": "HV2-004",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1443.9,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 1943.9,
+      "estimate_date": "2026-05-30",
+      "estimate_zone": "pare-chocs avant",
+      "estimate_layout": "fr_letter"
+    }
+  },
+  {
+    "claim_id": "HV2-005",
+    "scenario": "borderline_early_incident",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2945.25,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 3695.25,
+      "estimate_date": "2026-03-14",
+      "estimate_zone": "capot",
+      "estimate_layout": "fr"
+    }
+  },
+  {
+    "claim_id": "HV2-006",
+    "scenario": "unknown_policy_period",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-01 cannot be verified",
+    "ground_truth": {
+      "estimate_amount_eur": 3303.0,
+      "estimate_date": "2026-08-01",
+      "estimate_zone": "capot",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-007",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 4171.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 4902.0,
+      "estimate_date": "2026-03-11",
+      "estimate_zone": "pare-chocs arriere",
+      "estimate_layout": "fr_letter"
+    }
+  },
+  {
+    "claim_id": "HV2-008",
+    "scenario": "outside_policy_period",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-01 period",
+    "ground_truth": {
+      "estimate_amount_eur": 4658.5,
+      "estimate_date": "2026-04-19",
+      "estimate_zone": "aile avant droite et portiere avant droite",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-009",
+    "scenario": "borderline_deductible_above_amount",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "rule_note": "eligible floored at 0",
+    "ground_truth": {
+      "estimate_amount_eur": 564.0,
+      "estimate_date": "2026-05-11",
+      "estimate_zone": "aile avant droite et portiere avant droite",
+      "estimate_layout": "en"
+    }
+  },
+  {
+    "claim_id": "HV2-010",
+    "scenario": "contradiction_severity",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "minor only, score 0.2",
+    "ground_truth": {
+      "estimate_amount_eur": 4282.0,
+      "estimate_date": "2026-05-31",
+      "estimate_zone": "aile avant droite et portiere avant droite",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-011",
+    "scenario": "images_show_no_damage",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-03 no photo showing damage",
+    "ground_truth": {
+      "estimate_amount_eur": 5994.9,
+      "estimate_date": "2026-10-16",
+      "estimate_zone": "aile avant droite",
+      "estimate_layout": "fr"
+    }
+  },
+  {
+    "claim_id": "HV2-012",
+    "scenario": "mechanical_failure_excluded",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-02 exclusion",
+    "ground_truth": {
+      "estimate_amount_eur": 5370.0,
+      "estimate_date": "2026-05-13",
+      "estimate_zone": "aile avant droite",
+      "estimate_layout": "fr"
+    }
+  },
+  {
+    "claim_id": "HV2-013",
+    "scenario": "not_in_coverage",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "incident type not in policy coverage",
+    "ground_truth": {
+      "estimate_amount_eur": 554.0,
+      "estimate_date": "2026-04-06",
+      "estimate_zone": "pare-brise",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-014",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 4863.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 5438.0,
+      "estimate_date": "2026-07-04",
+      "estimate_zone": "pare-chocs avant",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-015",
+    "scenario": "contradiction_date",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "material, score 0.35",
+    "ground_truth": {
+      "estimate_amount_eur": 2813.9,
+      "estimate_date": "2026-09-21",
+      "estimate_zone": "portiere arriere gauche",
+      "estimate_layout": "fr"
+    }
+  },
+  {
+    "claim_id": "HV2-016",
+    "scenario": "missing_estimate",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-03 no estimate",
+    "ground_truth": {
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "estimate_zone": null,
+      "estimate_layout": null
+    }
+  },
+  {
+    "claim_id": "HV2-017",
+    "scenario": "contradiction_date+severity",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "material, score 0.55",
+    "ground_truth": {
+      "estimate_amount_eur": 709.0,
+      "estimate_date": "2026-03-16",
+      "estimate_zone": "portiere arriere gauche",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-018",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2071.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 2580.25,
+      "estimate_date": "2026-06-16",
+      "estimate_zone": "hayon",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-019",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 4621.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 4621.0,
+      "estimate_date": "2026-11-16",
+      "estimate_zone": "aile avant droite",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-020",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1939.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 2491.0,
+      "estimate_date": "2026-06-16",
+      "estimate_zone": "portiere arriere gauche",
+      "estimate_layout": "unusual"
+    }
+  },
+  {
+    "claim_id": "HV2-021",
+    "scenario": "borderline_severe_words_two_zones",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 568.5,
+    "rule_note": "",
+    "ground_truth": {
+      "estimate_amount_eur": 868.5,
+      "estimate_date": "2026-05-17",
+      "estimate_zone": "aile avant gauche et pare-chocs avant",
+      "estimate_layout": "fr_letter"
+    }
+  },
+  {
+    "claim_id": "HV2-022",
+    "scenario": "mechanical_failure_excluded",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-02 exclusion",
+    "ground_truth": {
+      "estimate_amount_eur": 5500.0,
+      "estimate_date": "2026-06-13",
+      "estimate_zone": "circuit de refroidissement moteur",
+      "estimate_layout": "fr_letter"
+    }
+  },
+  {
+    "claim_id": "HV2-023",
+    "scenario": "contradiction_amount",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "material, score 0.3",
+    "ground_truth": {
+      "estimate_amount_eur": 1430.0,
+      "estimate_date": "2026-06-04",
+      "estimate_zone": "aile avant gauche",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-024",
+    "scenario": "covered_new_estimate_layout",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1645.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 1795.0,
+      "estimate_date": "2026-11-02",
+      "estimate_zone": "pare-chocs avant",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-025",
+    "scenario": "missing_estimate",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-03 no estimate",
+    "ground_truth": {
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "estimate_zone": null,
+      "estimate_layout": null
+    }
+  },
+  {
+    "claim_id": "HV2-026",
+    "scenario": "outside_policy_period",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-01 period",
+    "ground_truth": {
+      "estimate_amount_eur": 5294.9,
+      "estimate_date": "2026-10-01",
+      "estimate_zone": "pare-chocs arriere",
+      "estimate_layout": "fr_letter"
+    }
+  },
+  {
+    "claim_id": "HV2-027",
+    "scenario": "outside_policy_period",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-01 period",
+    "ground_truth": {
+      "estimate_amount_eur": 5582.0,
+      "estimate_date": "2026-09-21",
+      "estimate_zone": "aile arriere droite",
+      "estimate_layout": "unusual"
+    }
+  },
+  {
+    "claim_id": "HV2-028",
+    "scenario": "contradiction_date+amount",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "material, score 0.65",
+    "ground_truth": {
+      "estimate_amount_eur": 2026.25,
+      "estimate_date": "2026-02-19",
+      "estimate_zone": "aile avant gauche",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-029",
+    "scenario": "missing_damage_image",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-03 no photo",
+    "ground_truth": {
+      "estimate_amount_eur": 928.5,
+      "estimate_date": "2026-10-25",
+      "estimate_zone": "capot",
+      "estimate_layout": "en"
+    }
+  },
+  {
+    "claim_id": "HV2-030",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2430.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 2686.25,
+      "estimate_date": "2026-03-17",
+      "estimate_zone": "pare-chocs arriere",
+      "estimate_layout": "en"
+    }
+  },
+  {
+    "claim_id": "HV2-031",
+    "scenario": "mechanical_failure_excluded",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-02 exclusion",
+    "ground_truth": {
+      "estimate_amount_eur": 4460.0,
+      "estimate_date": "2026-04-17",
+      "estimate_zone": "aile arriere droite",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-032",
+    "scenario": "covered_new_estimate_layout",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2282.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 3306.0,
+      "estimate_date": "2026-02-12",
+      "estimate_zone": "aile avant droite",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-033",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 4768.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 5597.0,
+      "estimate_date": "2026-11-11",
+      "estimate_zone": "aile avant gauche",
+      "estimate_layout": "fr"
+    }
+  },
+  {
+    "claim_id": "HV2-034",
+    "scenario": "borderline_amount_ratio_1.6",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "gap > 1.5x, score 0.30",
+    "ground_truth": {
+      "estimate_amount_eur": 2589.0,
+      "estimate_date": "2026-02-15",
+      "estimate_zone": "capot",
+      "estimate_layout": "en"
+    }
+  },
+  {
+    "claim_id": "HV2-035",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2516.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 2666.0,
+      "estimate_date": "2026-05-11",
+      "estimate_zone": "capot",
+      "estimate_layout": "fr_letter"
+    }
+  },
+  {
+    "claim_id": "HV2-036",
+    "scenario": "not_in_coverage",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "incident type not in policy coverage",
+    "ground_truth": {
+      "estimate_amount_eur": 455.0,
+      "estimate_date": "2026-05-17",
+      "estimate_zone": "pare-brise",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-037",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 5798.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 5967.0,
+      "estimate_date": "2026-04-04",
+      "estimate_zone": "aile arriere droite",
+      "estimate_layout": "en"
+    }
+  },
+  {
+    "claim_id": "HV2-038",
+    "scenario": "contradiction_date+amount+severity",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "material, score 0.85",
+    "ground_truth": {
+      "estimate_amount_eur": 2532.5,
+      "estimate_date": "2026-11-04",
+      "estimate_zone": "pare-chocs avant",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-039",
+    "scenario": "not_in_coverage",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "incident type not in policy coverage",
+    "ground_truth": {
+      "estimate_amount_eur": 1011.0,
+      "estimate_date": "2026-09-23",
+      "estimate_zone": "pare-brise",
+      "estimate_layout": "fr"
+    }
+  },
+  {
+    "claim_id": "HV2-040",
+    "scenario": "missing_estimate",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-03 no estimate",
+    "ground_truth": {
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "estimate_zone": null,
+      "estimate_layout": null
+    }
+  },
+  {
+    "claim_id": "HV2-041",
+    "scenario": "contradiction_date",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "material, score 0.35",
+    "ground_truth": {
+      "estimate_amount_eur": 4907.25,
+      "estimate_date": "2026-08-13",
+      "estimate_zone": "aile arriere droite",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-042",
+    "scenario": "mechanical_failure_excluded",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-02 exclusion",
+    "ground_truth": {
+      "estimate_amount_eur": 5846.0,
+      "estimate_date": "2026-02-19",
+      "estimate_zone": "aile arriere droite",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-043",
+    "scenario": "missing_estimate",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-03 no estimate",
+    "ground_truth": {
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "estimate_zone": null,
+      "estimate_layout": null
+    }
+  },
+  {
+    "claim_id": "HV2-044",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 4652.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 4952.0,
+      "estimate_date": "2026-05-22",
+      "estimate_zone": "hayon",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-045",
+    "scenario": "borderline_amount_ratio_1.6",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "gap > 1.5x, score 0.30",
+    "ground_truth": {
+      "estimate_amount_eur": 2828.0,
+      "estimate_date": "2026-03-23",
+      "estimate_zone": "capot",
+      "estimate_layout": "en"
+    }
+  },
+  {
+    "claim_id": "HV2-046",
+    "scenario": "images_show_no_damage",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-03 no photo showing damage",
+    "ground_truth": {
+      "estimate_amount_eur": 1196.0,
+      "estimate_date": "2026-12-03",
+      "estimate_zone": "pare-chocs avant",
+      "estimate_layout": "en"
+    }
+  },
+  {
+    "claim_id": "HV2-047",
+    "scenario": "contradiction_amount+severity",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "material, score 0.5",
+    "ground_truth": {
+      "estimate_amount_eur": 3858.0,
+      "estimate_date": "2026-07-12",
+      "estimate_zone": "aile arriere droite",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-048",
+    "scenario": "contradiction_severity",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "minor only, score 0.2",
+    "ground_truth": {
+      "estimate_amount_eur": 5248.25,
+      "estimate_date": "2026-07-10",
+      "estimate_zone": "portiere arriere gauche",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-049",
+    "scenario": "borderline_amount_ratio_1.4",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1475.0,
+    "rule_note": "",
+    "ground_truth": {
+      "estimate_amount_eur": 1975.0,
+      "estimate_date": "2026-07-30",
+      "estimate_zone": "portiere arriere gauche",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-050",
+    "scenario": "missing_damage_image",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-03 no photo",
+    "ground_truth": {
+      "estimate_amount_eur": 1228.0,
+      "estimate_date": "2026-08-19",
+      "estimate_zone": "aile arriere droite",
+      "estimate_layout": "unusual"
+    }
+  },
+  {
+    "claim_id": "HV2-051",
+    "scenario": "outside_policy_period",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-01 period",
+    "ground_truth": {
+      "estimate_amount_eur": 3711.0,
+      "estimate_date": "2026-06-29",
+      "estimate_zone": "hayon",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-052",
+    "scenario": "borderline_severe_words_two_zones",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2000.0,
+    "rule_note": "",
+    "ground_truth": {
+      "estimate_amount_eur": 2150.0,
+      "estimate_date": "2026-11-07",
+      "estimate_zone": "portiere arriere gauche et aile avant droite",
+      "estimate_layout": "fr"
+    }
+  },
+  {
+    "claim_id": "HV2-053",
+    "scenario": "images_show_no_damage",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-03 no photo showing damage",
+    "ground_truth": {
+      "estimate_amount_eur": 3916.25,
+      "estimate_date": "2026-07-06",
+      "estimate_zone": "aile avant droite",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-054",
+    "scenario": "mechanical_failure_excluded",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-02 exclusion",
+    "ground_truth": {
+      "estimate_amount_eur": 1981.0,
+      "estimate_date": "2026-06-06",
+      "estimate_zone": "moteur",
+      "estimate_layout": "unusual"
+    }
+  },
+  {
+    "claim_id": "HV2-055",
+    "scenario": "not_in_coverage",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "incident type not in policy coverage",
+    "ground_truth": {
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "estimate_zone": null,
+      "estimate_layout": null
+    }
+  },
+  {
+    "claim_id": "HV2-056",
+    "scenario": "covered_new_estimate_layout",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 4711.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 4861.0,
+      "estimate_date": "2026-05-08",
+      "estimate_zone": "pare-chocs arriere",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-057",
+    "scenario": "outside_policy_period",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-01 period",
+    "ground_truth": {
+      "estimate_amount_eur": 2560.9,
+      "estimate_date": "2026-11-06",
+      "estimate_zone": "capot",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-058",
+    "scenario": "outside_policy_period",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-01 period",
+    "ground_truth": {
+      "estimate_amount_eur": 1349.25,
+      "estimate_date": "2026-10-23",
+      "estimate_zone": "aile avant gauche",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-059",
+    "scenario": "borderline_amount_ratio_1.4",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2894.0,
+    "rule_note": "",
+    "ground_truth": {
+      "estimate_amount_eur": 3044.0,
+      "estimate_date": "2026-08-08",
+      "estimate_zone": "capot",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-060",
+    "scenario": "unknown_policy_period",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-01 cannot be verified",
+    "ground_truth": {
+      "estimate_amount_eur": 2914.0,
+      "estimate_date": "2026-08-26",
+      "estimate_zone": "hayon",
+      "estimate_layout": "fr_alt"
+    }
+  },
+  {
+    "claim_id": "HV2-061",
+    "scenario": "contradiction_severity",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "minor only, score 0.2",
+    "ground_truth": {
+      "estimate_amount_eur": 5580.0,
+      "estimate_date": "2026-04-16",
+      "estimate_zone": "portiere avant droite",
+      "estimate_layout": "fr_letter"
+    }
+  },
+  {
+    "claim_id": "HV2-062",
+    "scenario": "borderline_estimate_same_day",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 3165.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 3937.0,
+      "estimate_date": "2026-05-10",
+      "estimate_zone": "hayon",
+      "estimate_layout": "fr"
+    }
+  },
+  {
+    "claim_id": "HV2-063",
+    "scenario": "not_in_coverage",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "incident type not in policy coverage",
+    "ground_truth": {
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "estimate_zone": null,
+      "estimate_layout": null
+    }
+  },
+  {
+    "claim_id": "HV2-064",
+    "scenario": "borderline_estimate_same_day",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 111.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 931.0,
+      "estimate_date": "2026-07-05",
+      "estimate_zone": "capot",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-065",
+    "scenario": "borderline_early_incident",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1713.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 2013.0,
+      "estimate_date": "2026-09-04",
+      "estimate_zone": "pare-chocs arriere",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-066",
+    "scenario": "missing_damage_image",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-03 no photo",
+    "ground_truth": {
+      "estimate_amount_eur": 3073.0,
+      "estimate_date": "2026-11-29",
+      "estimate_zone": "aile avant gauche",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-067",
+    "scenario": "mechanical_failure_excluded",
+    "decision": "not_covered",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "C-02 exclusion",
+    "ground_truth": {
+      "estimate_amount_eur": 5909.5,
+      "estimate_date": "2026-04-24",
+      "estimate_zone": "boite de vitesses",
+      "estimate_layout": "table"
+    }
+  },
+  {
+    "claim_id": "HV2-068",
+    "scenario": "borderline_deductible_above_amount",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "rule_note": "eligible floored at 0",
+    "ground_truth": {
+      "estimate_amount_eur": 499.0,
+      "estimate_date": "2026-08-16",
+      "estimate_zone": "portiere avant droite",
+      "estimate_layout": "en_garage"
+    }
+  },
+  {
+    "claim_id": "HV2-069",
+    "scenario": "contradiction_date",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "rule_note": "material, score 0.35",
+    "ground_truth": {
+      "estimate_amount_eur": 4731.5,
+      "estimate_date": "2026-03-11",
+      "estimate_zone": "hayon",
+      "estimate_layout": "fr"
+    }
+  },
+  {
+    "claim_id": "HV2-070",
+    "scenario": "covered_clean",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 3797.0,
+    "rule_note": "C-01 met, C-05 deductible",
+    "ground_truth": {
+      "estimate_amount_eur": 4551.0,
+      "estimate_date": "2026-10-28",
+      "estimate_zone": "capot",
+      "estimate_layout": "unusual"
+    }
+  }
+]

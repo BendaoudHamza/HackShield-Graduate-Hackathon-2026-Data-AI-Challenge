@@ -1,0 +1,82 @@
+{
+  "split": "test",
+  "n_images": 1161,
+  "images_with_ground_truth_damage": 1161,
+  "images_without_ground_truth_damage": 0,
+  "confidence_threshold": 0.25,
+  "damage_present": {
+    "precision": 1.0,
+    "recall": 0.8975,
+    "f1": 0.946,
+    "tp": 1042,
+    "fp": 0,
+    "fn": 119,
+    "tn": 0
+  },
+  "per_class_presence": {
+    "scratch": {
+      "precision": 0.8522,
+      "recall": 0.7069,
+      "f1": 0.7728,
+      "tp": 398,
+      "fp": 69,
+      "fn": 165,
+      "images_with_class": 563
+    },
+    "dent": {
+      "precision": 0.8636,
+      "recall": 0.4935,
+      "f1": 0.6281,
+      "tp": 190,
+      "fp": 30,
+      "fn": 195,
+      "images_with_class": 385
+    },
+    "crack": {
+      "precision": 0.8308,
+      "recall": 0.5138,
+      "f1": 0.635,
+      "tp": 167,
+      "fp": 34,
+      "fn": 158,
+      "images_with_class": 325
+    },
+    "missing_part": {
+      "precision": 0.8516,
+      "recall": 0.7789,
+      "f1": 0.8136,
+      "tp": 155,
+      "fp": 27,
+      "fn": 44,
+      "images_with_class": 199
+    },
+    "broken_lamp": {
+      "precision": 0.8846,
+      "recall": 0.6765,
+      "f1": 0.7667,
+      "tp": 138,
+      "fp": 18,
+      "fn": 66,
+      "images_with_class": 204
+    },
+    "puncture": {
+      "precision": 0.7013,
+      "recall": 0.6171,
+      "f1": 0.6565,
+      "tp": 108,
+      "fp": 46,
+      "fn": 67,
+      "images_with_class": 175
+    },
+    "broken_glass": {
+      "precision": 0.9298,
+      "recall": 0.8736,
+      "f1": 0.9008,
+      "tp": 159,
+      "fp": 12,
+      "fn": 23,
+      "images_with_class": 182
+    }
+  },
+  "note": "Per image: any detection >= threshold vs any ground-truth box; per class: class detected anywhere vs present in the ground truth. This is how the pipeline uses the detector; mAP50 is the strict box-level benchmark. Nearly every VehiDE photo shows damage, so 'damage present' precision says little about false alarms on undamaged cars."
+}

@@ -1,0 +1,826 @@
+[
+  {
+    "policy_id": "POL-HID-001",
+    "product": "auto-premium",
+    "effective_from": "2025-10-12",
+    "effective_to": "2026-10-11",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 1000
+  },
+  {
+    "policy_id": "POL-HID-002",
+    "product": "auto-premium",
+    "effective_from": "2026-06-15",
+    "effective_to": "2027-06-14",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-003",
+    "product": "auto-standard",
+    "effective_from": "2026-03-30",
+    "effective_to": "2027-03-29",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-HID-004",
+    "product": "auto-premium",
+    "effective_from": "2026-05-03",
+    "effective_to": "2027-05-02",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-005",
+    "product": "auto-premium",
+    "effective_from": "2025-10-31",
+    "effective_to": "2026-10-30",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-006",
+    "product": "auto-basic",
+    "effective_from": "2025-10-05",
+    "effective_to": "2026-10-04",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-007",
+    "product": "auto-premium",
+    "effective_from": "2025-12-12",
+    "effective_to": "2026-12-11",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-008",
+    "product": "auto-standard",
+    "effective_from": "2026-08-02",
+    "effective_to": "2027-08-01",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-009",
+    "product": "auto-basic",
+    "effective_from": "2025-12-22",
+    "effective_to": "2026-12-21",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-010",
+    "product": "auto-basic",
+    "effective_from": "2026-05-31",
+    "effective_to": "2027-05-30",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-011",
+    "product": "auto-standard",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-012",
+    "product": "auto-basic",
+    "effective_from": "2026-05-19",
+    "effective_to": "2027-05-18",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-013",
+    "product": "auto-premium",
+    "effective_from": "2026-07-14",
+    "effective_to": "2027-07-13",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-014",
+    "product": "auto-basic",
+    "effective_from": "2025-09-18",
+    "effective_to": "2026-09-17",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-HID-015",
+    "product": "auto-standard",
+    "effective_from": "2026-01-23",
+    "effective_to": "2027-01-22",
+    "coverage": [
+      "third_party_liability"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-016",
+    "product": "auto-standard",
+    "effective_from": "2025-08-21",
+    "effective_to": "2026-08-20",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-017",
+    "product": "auto-basic",
+    "effective_from": "2026-03-06",
+    "effective_to": "2027-03-05",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-018",
+    "product": "auto-standard",
+    "effective_from": "2025-08-22",
+    "effective_to": "2026-08-21",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-019",
+    "product": "auto-premium",
+    "effective_from": "2025-11-03",
+    "effective_to": "2026-11-02",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-020",
+    "product": "auto-standard",
+    "effective_from": "2025-09-28",
+    "effective_to": "2026-09-27",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-021",
+    "product": "auto-basic",
+    "effective_from": "2025-06-12",
+    "effective_to": "2026-06-11",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-022",
+    "product": "auto-standard",
+    "effective_from": "2025-12-04",
+    "effective_to": "2026-12-03",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-023",
+    "product": "auto-premium",
+    "effective_from": "2025-08-13",
+    "effective_to": "2026-08-12",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-024",
+    "product": "auto-basic",
+    "effective_from": "2026-06-07",
+    "effective_to": "2027-06-06",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-025",
+    "product": "auto-standard",
+    "effective_from": "2026-04-11",
+    "effective_to": "2027-04-10",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-HID-026",
+    "product": "auto-standard",
+    "effective_from": "2025-08-13",
+    "effective_to": "2026-08-12",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-HID-027",
+    "product": "auto-premium",
+    "effective_from": "2026-04-26",
+    "effective_to": "2027-04-25",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-028",
+    "product": "auto-premium",
+    "effective_from": "2026-04-28",
+    "effective_to": "2027-04-27",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-029",
+    "product": "auto-standard",
+    "effective_from": "2025-10-25",
+    "effective_to": "2026-10-24",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-030",
+    "product": "auto-premium",
+    "effective_from": "2025-06-29",
+    "effective_to": "2026-06-28",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-031",
+    "product": "auto-premium",
+    "effective_from": "2026-01-12",
+    "effective_to": "2027-01-11",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-032",
+    "product": "auto-premium",
+    "effective_from": "2025-11-19",
+    "effective_to": "2026-11-18",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-033",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-034",
+    "product": "auto-premium",
+    "effective_from": "2026-02-02",
+    "effective_to": "2027-02-01",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-035",
+    "product": "auto-premium",
+    "effective_from": "2026-02-06",
+    "effective_to": "2027-02-05",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-036",
+    "product": "auto-basic",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-037",
+    "product": "auto-premium",
+    "effective_from": "2026-01-22",
+    "effective_to": "2027-01-21",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-HID-038",
+    "product": "auto-premium",
+    "effective_from": "2027-02-16",
+    "effective_to": "2028-02-15",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-039",
+    "product": "auto-standard",
+    "effective_from": "2025-11-02",
+    "effective_to": "2026-11-01",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-HID-040",
+    "product": "auto-basic",
+    "effective_from": "2025-09-14",
+    "effective_to": "2026-09-13",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-041",
+    "product": "auto-standard",
+    "effective_from": "2026-01-22",
+    "effective_to": "2027-01-21",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-042",
+    "product": "auto-premium",
+    "effective_from": "2025-08-22",
+    "effective_to": "2026-08-21",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-043",
+    "product": "auto-standard",
+    "effective_from": "2025-12-22",
+    "effective_to": "2026-12-21",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-044",
+    "product": "auto-premium",
+    "effective_from": "2025-06-28",
+    "effective_to": "2026-06-27",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-045",
+    "product": "auto-standard",
+    "effective_from": "2026-10-23",
+    "effective_to": "2027-10-22",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-046",
+    "product": "auto-basic",
+    "effective_from": "2026-12-10",
+    "effective_to": "2027-12-09",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-HID-047",
+    "product": "auto-premium",
+    "effective_from": "2026-06-03",
+    "effective_to": "2027-06-02",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-HID-048",
+    "product": "auto-premium",
+    "effective_from": "2026-01-06",
+    "effective_to": "2027-01-05",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-049",
+    "product": "auto-basic",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-050",
+    "product": "auto-standard",
+    "effective_from": "2025-08-21",
+    "effective_to": "2026-08-20",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-051",
+    "product": "auto-standard",
+    "effective_from": "2025-09-18",
+    "effective_to": "2026-09-17",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-052",
+    "product": "auto-premium",
+    "effective_from": "2026-07-03",
+    "effective_to": "2027-07-02",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-053",
+    "product": "auto-standard",
+    "effective_from": "2025-12-02",
+    "effective_to": "2026-12-01",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-HID-054",
+    "product": "auto-basic",
+    "effective_from": "2025-11-22",
+    "effective_to": "2026-11-21",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-055",
+    "product": "auto-basic",
+    "effective_from": "2025-06-06",
+    "effective_to": "2026-06-05",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-056",
+    "product": "auto-basic",
+    "effective_from": "2025-05-27",
+    "effective_to": "2026-05-26",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-057",
+    "product": "auto-standard",
+    "effective_from": "2025-07-25",
+    "effective_to": "2026-07-24",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-058",
+    "product": "auto-standard",
+    "effective_from": "2026-08-30",
+    "effective_to": "2027-08-29",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-059",
+    "product": "auto-premium",
+    "effective_from": "2026-03-23",
+    "effective_to": "2027-03-22",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HID-060",
+    "product": "auto-premium",
+    "effective_from": "2026-01-20",
+    "effective_to": "2027-01-19",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-061",
+    "product": "auto-basic",
+    "effective_from": "2025-11-11",
+    "effective_to": "2026-11-10",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-HID-062",
+    "product": "auto-standard",
+    "effective_from": "2025-11-18",
+    "effective_to": "2026-11-17",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HID-063",
+    "product": "auto-premium",
+    "effective_from": "2026-07-06",
+    "effective_to": "2027-07-05",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-064",
+    "product": "auto-standard",
+    "effective_from": "2026-07-10",
+    "effective_to": "2027-07-09",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-065",
+    "product": "auto-standard",
+    "effective_from": "2025-11-05",
+    "effective_to": "2026-11-04",
+    "coverage": [
+      "third_party_liability"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HID-066",
+    "product": "auto-premium",
+    "effective_from": "2026-06-09",
+    "effective_to": "2027-06-08",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-067",
+    "product": "auto-basic",
+    "effective_from": "2026-06-01",
+    "effective_to": "2027-05-31",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-068",
+    "product": "auto-standard",
+    "effective_from": "2026-02-24",
+    "effective_to": "2027-02-23",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HID-069",
+    "product": "auto-standard",
+    "effective_from": "2025-12-27",
+    "effective_to": "2026-12-26",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 1000
+  },
+  {
+    "policy_id": "POL-HID-070",
+    "product": "auto-premium",
+    "effective_from": "2025-12-24",
+    "effective_to": "2026-12-23",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 0
+  }
+]

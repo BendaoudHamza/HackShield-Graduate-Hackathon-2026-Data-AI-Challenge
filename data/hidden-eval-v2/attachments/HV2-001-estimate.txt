@@ -1,0 +1,12 @@
+DEVIS DE REPARATION - DONNEE SYNTHETIQUE
+Ref.         | DEV-7658
+Date         | 19 juillet 2026
+Zone         | portiere arriere gauche
+----------------------------------------------------
+Designation               | Qte | Montant (EUR)
+Pieces                    |   1 | 2 048,29
+Main d'oeuvre et peinture |   1 | 1 675,88
+----------------------------------------------------
+Total HT                  |     | 3 724,17
+TVA 20%                   |     | 744,83
+Total TTC                 |     | 4 469,00

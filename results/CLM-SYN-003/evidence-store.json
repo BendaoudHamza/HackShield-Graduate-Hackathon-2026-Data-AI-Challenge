@@ -1,0 +1,242 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-003/incident/date",
+      "claim": "The declared incident date is 2026-11-25.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-25"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-003/incident/type",
+      "claim": "The declared incident type is 'collision'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-003/estimated_amount_eur",
+      "claim": "The claimant declares an estimated amount of 9800 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 9800.0,
+        "declared_amount_eur": 9800.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-003/incident/description",
+      "claim": "The claimant describes the incident as: \"Major damage reported after an alleged overnight incident.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "present": true,
+        "text": "Major damage reported after an alleged overnight incident.",
+        "severity_words": [
+          "major"
+        ],
+        "severity_hint": "major",
+        "zone_tags": []
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "The repair estimate states a total of 1850 EUR incl. VAT.",
+      "confidence": 0.99,
+      "attributes": {
+        "document": "repair-estimate.txt",
+        "format": "txt",
+        "amount_eur": 1850.0,
+        "estimate_amount_eur": 1850.0,
+        "includes_vat": true
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#date",
+      "claim": "The repair estimate is dated 2026-11-18.",
+      "confidence": 0.98,
+      "attributes": {
+        "document": "repair-estimate.txt",
+        "format": "txt",
+        "estimate_date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "The repair estimate covers the zone: aile avant gauche et portiere avant gauche.",
+      "confidence": 0.95,
+      "attributes": {
+        "document": "repair-estimate.txt",
+        "format": "txt",
+        "zone": "aile avant gauche et portiere avant gauche",
+        "estimate_zone": "aile avant gauche et portiere avant gauche",
+        "zone_tags": [
+          "front",
+          "left",
+          "door",
+          "wing"
+        ],
+        "damage_category": "body"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-reference",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Reference",
+      "claim": "The repair estimate reference is DEV-001.",
+      "confidence": 0.98,
+      "attributes": {
+        "document": "repair-estimate.txt",
+        "format": "txt",
+        "reference": "DEV-001"
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#metadata",
+      "claim": "Embedded SVG text of damage-left-side.svg indicates damage on zone 'portiere avant gauche' (text metadata, not vision).",
+      "confidence": 0.6,
+      "attributes": {
+        "method": "svg_text_metadata",
+        "zone": "portiere avant gauche",
+        "zone_tags": [
+          "front",
+          "left",
+          "side",
+          "door"
+        ],
+        "severity": "moderate",
+        "damaged": true,
+        "title": "Illustration synthetique d'un dommage lateral"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-003",
+      "claim": "Policy POL-SYN-AUTO-003 is effective from 2026-06-01 to 2026-12-31; the incident date 2026-11-25 is within this period.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-12-31",
+        "incident_date": "2026-11-25",
+        "incident_within_period": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-003",
+      "claim": "Policy POL-SYN-AUTO-003 covers: collision_damage. The coverage 'collision_damage' is included.",
+      "confidence": 1.0,
+      "attributes": {
+        "product": "auto-standard",
+        "coverage": [
+          "collision_damage"
+        ],
+        "incident_type": "collision",
+        "coverage_key": "collision_damage",
+        "incident_type_covered": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-003",
+      "claim": "Policy POL-SYN-AUTO-003 has a deductible of 750 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 750.0
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Clause C-02 (Mechanical failure): Mechanical failure without an insured collision is excluded from collision_damage coverage.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-02",
+        "title": "Mechanical failure"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03 (Evidence requirement): The claimant must provide a description of the incident and reasonable evidence of the damage.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review): Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible): When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.85,
+    "signals": [
+      "estimate_before_incident (+0.35) [ev-pdf-estimate-date, ev-form-incident-date]: Risk indicator: The repair estimate is dated 2026-11-18, before the declared incident date 2026-11-25.",
+      "amount_gap (+0.30) [ev-form-declared-amount, ev-pdf-estimate-amount]: Risk indicator: The declared amount (9800 EUR) is 5.3x the repair estimate total (1850 EUR), above the 1.5x threshold.",
+      "severity_mismatch (+0.20) [ev-form-description, ev-image-damage-left-side]: Risk indicator: The description uses severity words (major) while the images show a single moderate damage zone (portiere avant gauche)."
+    ]
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "issues": [
+      "[material] estimate_before_incident (ev-pdf-estimate-date, ev-form-incident-date): The repair estimate is dated 2026-11-18, before the declared incident date 2026-11-25.",
+      "[material] amount_gap (ev-form-declared-amount, ev-pdf-estimate-amount): The declared amount (9800 EUR) is 5.3x the repair estimate total (1850 EUR), above the 1.5x threshold.",
+      "[minor] severity_mismatch (ev-form-description, ev-image-damage-left-side): The description uses severity words (major) while the images show a single moderate damage zone (portiere avant gauche)."
+    ]
+  },
+  "errors": []
+}

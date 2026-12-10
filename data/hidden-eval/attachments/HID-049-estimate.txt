@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-5573
+Vehicule: modele fictif VC-02
+Zone: aile avant droite
+Montant total TTC: 985 EUR
+Date du devis: 2026-10-25

@@ -1,0 +1,1070 @@
+[
+  {
+    "claim_id": "HV2-001",
+    "policy_id": "POL-HV2-001",
+    "incident": {
+      "date": "2026-07-10",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 8198.0,
+    "attachments": [
+      "attachments/HV2-001-photo1.svg",
+      "attachments/HV2-001-photo2.svg",
+      "attachments/HV2-001-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-002",
+    "policy_id": "POL-HV2-002",
+    "incident": {
+      "date": "2026-11-16",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 6512.0,
+    "attachments": [
+      "attachments/HV2-002-photo1.svg",
+      "attachments/HV2-002-photo2.svg",
+      "attachments/HV2-002-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-003",
+    "policy_id": "POL-HV2-003",
+    "incident": {
+      "date": "2026-10-14",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 1486.0,
+    "attachments": [
+      "attachments/HV2-003-photo1.svg",
+      "attachments/HV2-003-photo2.svg",
+      "attachments/HV2-003-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-004",
+    "policy_id": "POL-HV2-004",
+    "incident": {
+      "date": "2026-05-24",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 2233.0,
+    "attachments": [
+      "attachments/HV2-004-photo1.svg",
+      "attachments/HV2-004-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-005",
+    "policy_id": "POL-HV2-005",
+    "incident": {
+      "date": "2026-03-08",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 3753.0,
+    "attachments": [
+      "attachments/HV2-005-photo1.svg",
+      "attachments/HV2-005-photo2.svg",
+      "attachments/HV2-005-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-006",
+    "policy_id": "POL-HV2-006",
+    "incident": {
+      "date": "2026-07-23",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 3307.0,
+    "attachments": [
+      "attachments/HV2-006-photo1.svg",
+      "attachments/HV2-006-photo2.svg",
+      "attachments/HV2-006-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-007",
+    "policy_id": "POL-HV2-007",
+    "incident": {
+      "date": "2026-03-04",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 4471.0,
+    "attachments": [
+      "attachments/HV2-007-photo1.svg",
+      "attachments/HV2-007-photo2.svg",
+      "attachments/HV2-007-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-008",
+    "policy_id": "POL-HV2-008",
+    "incident": {
+      "date": "2026-04-11",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 4932.0,
+    "attachments": [
+      "attachments/HV2-008-photo1.svg",
+      "attachments/HV2-008-photo2.svg",
+      "attachments/HV2-008-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-009",
+    "policy_id": "POL-HV2-009",
+    "incident": {
+      "date": "2026-05-04",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 564.0,
+    "attachments": [
+      "attachments/HV2-009-photo1.svg",
+      "attachments/HV2-009-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-010",
+    "policy_id": "POL-HV2-010",
+    "incident": {
+      "date": "2026-05-27",
+      "type": "collision",
+      "description": "Major damage reported after an overnight incident."
+    },
+    "estimated_amount_eur": 3949.0,
+    "attachments": [
+      "attachments/HV2-010-photo1.svg",
+      "attachments/HV2-010-photo2.svg",
+      "attachments/HV2-010-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-011",
+    "policy_id": "POL-HV2-011",
+    "incident": {
+      "date": "2026-10-15",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 6439.0,
+    "attachments": [
+      "attachments/HV2-011-photo1.svg",
+      "attachments/HV2-011-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-012",
+    "policy_id": "POL-HV2-012",
+    "incident": {
+      "date": "2026-05-11",
+      "type": "mechanical_failure",
+      "description": "Panne de boite de vitesses sans choc."
+    },
+    "estimated_amount_eur": 5370.0,
+    "attachments": [
+      "attachments/HV2-012-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-013",
+    "policy_id": "POL-HV2-013",
+    "incident": {
+      "date": "2026-04-02",
+      "type": "glass",
+      "description": "Windscreen cracked by a stone on the motorway."
+    },
+    "estimated_amount_eur": 554.0,
+    "attachments": [
+      "attachments/HV2-013-photo1.svg",
+      "attachments/HV2-013-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-014",
+    "policy_id": "POL-HV2-014",
+    "incident": {
+      "date": "2026-06-29",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 5363.0,
+    "attachments": [
+      "attachments/HV2-014-photo1.svg",
+      "attachments/HV2-014-photo2.svg",
+      "attachments/HV2-014-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-015",
+    "policy_id": "POL-HV2-015",
+    "incident": {
+      "date": "2026-10-13",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2691.0,
+    "attachments": [
+      "attachments/HV2-015-photo1.svg",
+      "attachments/HV2-015-photo2.svg",
+      "attachments/HV2-015-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-016",
+    "policy_id": "POL-HV2-016",
+    "incident": {
+      "date": "2026-08-27",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 5376.0,
+    "attachments": [
+      "attachments/HV2-016-photo1.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-017",
+    "policy_id": "POL-HV2-017",
+    "incident": {
+      "date": "2026-04-05",
+      "type": "collision",
+      "description": "Dommages importants apres un choc en stationnement."
+    },
+    "estimated_amount_eur": 740.0,
+    "attachments": [
+      "attachments/HV2-017-photo1.svg",
+      "attachments/HV2-017-photo2.svg",
+      "attachments/HV2-017-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-018",
+    "policy_id": "POL-HV2-018",
+    "incident": {
+      "date": "2026-06-09",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 2371.0,
+    "attachments": [
+      "attachments/HV2-018-photo1.svg",
+      "attachments/HV2-018-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-019",
+    "policy_id": "POL-HV2-019",
+    "incident": {
+      "date": "2026-11-15",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 4947.0,
+    "attachments": [
+      "attachments/HV2-019-photo1.svg",
+      "attachments/HV2-019-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-020",
+    "policy_id": "POL-HV2-020",
+    "incident": {
+      "date": "2026-06-14",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 2239.0,
+    "attachments": [
+      "attachments/HV2-020-photo1.svg",
+      "attachments/HV2-020-photo2.svg",
+      "attachments/HV2-020-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-021",
+    "policy_id": "POL-HV2-021",
+    "incident": {
+      "date": "2026-05-11",
+      "type": "collision",
+      "description": "Major damage reported after an overnight incident."
+    },
+    "estimated_amount_eur": 875.0,
+    "attachments": [
+      "attachments/HV2-021-photo1.svg",
+      "attachments/HV2-021-photo2.svg",
+      "attachments/HV2-021-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-022",
+    "policy_id": "POL-HV2-022",
+    "incident": {
+      "date": "2026-06-10",
+      "type": "mechanical_failure",
+      "description": "Overheating engine, no collision involved."
+    },
+    "estimated_amount_eur": 5500.0,
+    "attachments": [
+      "attachments/HV2-022-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-023",
+    "policy_id": "POL-HV2-023",
+    "incident": {
+      "date": "2026-06-02",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 5584.0,
+    "attachments": [
+      "attachments/HV2-023-photo1.svg",
+      "attachments/HV2-023-photo2.svg",
+      "attachments/HV2-023-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-024",
+    "policy_id": "POL-HV2-024",
+    "incident": {
+      "date": "2026-10-30",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 1971.0,
+    "attachments": [
+      "attachments/HV2-024-photo1.svg",
+      "attachments/HV2-024-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-025",
+    "policy_id": "POL-HV2-025",
+    "incident": {
+      "date": "2026-05-13",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 3367.0,
+    "attachments": [
+      "attachments/HV2-025-photo1.svg",
+      "attachments/HV2-025-photo2.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-026",
+    "policy_id": "POL-HV2-026",
+    "incident": {
+      "date": "2026-09-24",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 6040.0,
+    "attachments": [
+      "attachments/HV2-026-photo1.svg",
+      "attachments/HV2-026-photo2.svg",
+      "attachments/HV2-026-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-027",
+    "policy_id": "POL-HV2-027",
+    "incident": {
+      "date": "2026-09-13",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 6004.0,
+    "attachments": [
+      "attachments/HV2-027-photo1.svg",
+      "attachments/HV2-027-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-028",
+    "policy_id": "POL-HV2-028",
+    "incident": {
+      "date": "2026-03-03",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 5575.0,
+    "attachments": [
+      "attachments/HV2-028-photo1.svg",
+      "attachments/HV2-028-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-029",
+    "policy_id": "POL-HV2-029",
+    "incident": {
+      "date": "2026-10-19",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 1079.0,
+    "attachments": [
+      "attachments/HV2-029-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-030",
+    "policy_id": "POL-HV2-030",
+    "incident": {
+      "date": "2026-03-12",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 2430.0,
+    "attachments": [
+      "attachments/HV2-030-photo1.svg",
+      "attachments/HV2-030-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-031",
+    "policy_id": "POL-HV2-031",
+    "incident": {
+      "date": "2026-04-14",
+      "type": "mechanical_failure",
+      "description": "Overheating engine, no collision involved."
+    },
+    "estimated_amount_eur": 4460.0,
+    "attachments": [
+      "attachments/HV2-031-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-032",
+    "policy_id": "POL-HV2-032",
+    "incident": {
+      "date": "2026-02-07",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 3032.0,
+    "attachments": [
+      "attachments/HV2-032-photo1.svg",
+      "attachments/HV2-032-photo2.svg",
+      "attachments/HV2-032-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-033",
+    "policy_id": "POL-HV2-033",
+    "incident": {
+      "date": "2026-11-03",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 4768.0,
+    "attachments": [
+      "attachments/HV2-033-photo1.svg",
+      "attachments/HV2-033-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-034",
+    "policy_id": "POL-HV2-034",
+    "incident": {
+      "date": "2026-02-05",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 4142.0,
+    "attachments": [
+      "attachments/HV2-034-photo1.svg",
+      "attachments/HV2-034-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-035",
+    "policy_id": "POL-HV2-035",
+    "incident": {
+      "date": "2026-05-10",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2963.0,
+    "attachments": [
+      "attachments/HV2-035-photo1.svg",
+      "attachments/HV2-035-photo2.svg",
+      "attachments/HV2-035-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-036",
+    "policy_id": "POL-HV2-036",
+    "incident": {
+      "date": "2026-05-15",
+      "type": "glass",
+      "description": "Windscreen cracked by a stone on the motorway."
+    },
+    "estimated_amount_eur": 455.0,
+    "attachments": [
+      "attachments/HV2-036-photo1.svg",
+      "attachments/HV2-036-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-037",
+    "policy_id": "POL-HV2-037",
+    "incident": {
+      "date": "2026-03-28",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 5798.0,
+    "attachments": [
+      "attachments/HV2-037-photo1.svg",
+      "attachments/HV2-037-photo2.svg",
+      "attachments/HV2-037-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-038",
+    "policy_id": "POL-HV2-038",
+    "incident": {
+      "date": "2026-11-18",
+      "type": "collision",
+      "description": "Severe impact reported on the side of the vehicle."
+    },
+    "estimated_amount_eur": 6008.0,
+    "attachments": [
+      "attachments/HV2-038-photo1.svg",
+      "attachments/HV2-038-photo2.svg",
+      "attachments/HV2-038-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-039",
+    "policy_id": "POL-HV2-039",
+    "incident": {
+      "date": "2026-09-19",
+      "type": "glass",
+      "description": "Windscreen cracked by a stone on the motorway."
+    },
+    "estimated_amount_eur": 1011.0,
+    "attachments": [
+      "attachments/HV2-039-photo1.svg",
+      "attachments/HV2-039-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-040",
+    "policy_id": "POL-HV2-040",
+    "incident": {
+      "date": "2026-07-24",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 2798.0,
+    "attachments": [
+      "attachments/HV2-040-photo1.svg",
+      "attachments/HV2-040-photo2.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-041",
+    "policy_id": "POL-HV2-041",
+    "incident": {
+      "date": "2026-08-30",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 5321.0,
+    "attachments": [
+      "attachments/HV2-041-photo1.svg",
+      "attachments/HV2-041-photo2.svg",
+      "attachments/HV2-041-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-042",
+    "policy_id": "POL-HV2-042",
+    "incident": {
+      "date": "2026-02-10",
+      "type": "mechanical_failure",
+      "description": "Engine failure on the motorway without any collision."
+    },
+    "estimated_amount_eur": 5846.0,
+    "attachments": [
+      "attachments/HV2-042-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-043",
+    "policy_id": "POL-HV2-043",
+    "incident": {
+      "date": "2026-04-19",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 4936.0,
+    "attachments": [
+      "attachments/HV2-043-photo1.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-044",
+    "policy_id": "POL-HV2-044",
+    "incident": {
+      "date": "2026-05-20",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 5732.0,
+    "attachments": [
+      "attachments/HV2-044-photo1.svg",
+      "attachments/HV2-044-photo2.svg",
+      "attachments/HV2-044-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-045",
+    "policy_id": "POL-HV2-045",
+    "incident": {
+      "date": "2026-03-22",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 4525.0,
+    "attachments": [
+      "attachments/HV2-045-photo1.svg",
+      "attachments/HV2-045-photo2.svg",
+      "attachments/HV2-045-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-046",
+    "policy_id": "POL-HV2-046",
+    "incident": {
+      "date": "2026-11-24",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 1154.0,
+    "attachments": [
+      "attachments/HV2-046-photo1.svg",
+      "attachments/HV2-046-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-047",
+    "policy_id": "POL-HV2-047",
+    "incident": {
+      "date": "2026-07-09",
+      "type": "collision",
+      "description": "Major damage reported after an overnight incident."
+    },
+    "estimated_amount_eur": 14215.0,
+    "attachments": [
+      "attachments/HV2-047-photo1.svg",
+      "attachments/HV2-047-photo2.svg",
+      "attachments/HV2-047-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-048",
+    "policy_id": "POL-HV2-048",
+    "incident": {
+      "date": "2026-07-07",
+      "type": "collision",
+      "description": "Dommages importants apres un choc en stationnement."
+    },
+    "estimated_amount_eur": 4792.0,
+    "attachments": [
+      "attachments/HV2-048-photo1.svg",
+      "attachments/HV2-048-photo2.svg",
+      "attachments/HV2-048-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-049",
+    "policy_id": "POL-HV2-049",
+    "incident": {
+      "date": "2026-07-24",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 2765.0,
+    "attachments": [
+      "attachments/HV2-049-photo1.svg",
+      "attachments/HV2-049-photo2.svg",
+      "attachments/HV2-049-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-050",
+    "policy_id": "POL-HV2-050",
+    "incident": {
+      "date": "2026-08-10",
+      "type": "collision",
+      "description": "Contact with a pole while reversing."
+    },
+    "estimated_amount_eur": 1176.0,
+    "attachments": [
+      "attachments/HV2-050-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-051",
+    "policy_id": "POL-HV2-051",
+    "incident": {
+      "date": "2026-06-20",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 3668.0,
+    "attachments": [
+      "attachments/HV2-051-photo1.svg",
+      "attachments/HV2-051-photo2.svg",
+      "attachments/HV2-051-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-052",
+    "policy_id": "POL-HV2-052",
+    "incident": {
+      "date": "2026-10-30",
+      "type": "collision",
+      "description": "Major damage reported after an overnight incident."
+    },
+    "estimated_amount_eur": 2208.0,
+    "attachments": [
+      "attachments/HV2-052-photo1.svg",
+      "attachments/HV2-052-photo2.svg",
+      "attachments/HV2-052-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-053",
+    "policy_id": "POL-HV2-053",
+    "incident": {
+      "date": "2026-07-03",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 4306.0,
+    "attachments": [
+      "attachments/HV2-053-photo1.svg",
+      "attachments/HV2-053-photo2.svg",
+      "attachments/HV2-053-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-054",
+    "policy_id": "POL-HV2-054",
+    "incident": {
+      "date": "2026-05-27",
+      "type": "mechanical_failure",
+      "description": "Engine failure on the motorway without any collision."
+    },
+    "estimated_amount_eur": 1981.0,
+    "attachments": [
+      "attachments/HV2-054-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-055",
+    "policy_id": "POL-HV2-055",
+    "incident": {
+      "date": "2026-04-26",
+      "type": "theft",
+      "description": "Vehicle stolen from a residential car park."
+    },
+    "estimated_amount_eur": 14810.0,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-056",
+    "policy_id": "POL-HV2-056",
+    "incident": {
+      "date": "2026-05-06",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 4987.0,
+    "attachments": [
+      "attachments/HV2-056-photo1.svg",
+      "attachments/HV2-056-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-057",
+    "policy_id": "POL-HV2-057",
+    "incident": {
+      "date": "2026-10-27",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 2616.0,
+    "attachments": [
+      "attachments/HV2-057-photo1.svg",
+      "attachments/HV2-057-photo2.svg",
+      "attachments/HV2-057-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-058",
+    "policy_id": "POL-HV2-058",
+    "incident": {
+      "date": "2026-10-13",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 1353.0,
+    "attachments": [
+      "attachments/HV2-058-photo1.svg",
+      "attachments/HV2-058-photo2.svg",
+      "attachments/HV2-058-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-059",
+    "policy_id": "POL-HV2-059",
+    "incident": {
+      "date": "2026-08-02",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 4262.0,
+    "attachments": [
+      "attachments/HV2-059-photo1.svg",
+      "attachments/HV2-059-photo2.svg",
+      "attachments/HV2-059-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-060",
+    "policy_id": "POL-HV2-060",
+    "incident": {
+      "date": "2026-08-17",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 3383.0,
+    "attachments": [
+      "attachments/HV2-060-photo1.svg",
+      "attachments/HV2-060-photo2.svg",
+      "attachments/HV2-060-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-061",
+    "policy_id": "POL-HV2-061",
+    "incident": {
+      "date": "2026-04-09",
+      "type": "collision",
+      "description": "Dommages importants apres un choc en stationnement."
+    },
+    "estimated_amount_eur": 6017.0,
+    "attachments": [
+      "attachments/HV2-061-photo1.svg",
+      "attachments/HV2-061-photo2.svg",
+      "attachments/HV2-061-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-062",
+    "policy_id": "POL-HV2-062",
+    "incident": {
+      "date": "2026-05-10",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3465.0,
+    "attachments": [
+      "attachments/HV2-062-photo1.svg",
+      "attachments/HV2-062-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-063",
+    "policy_id": "POL-HV2-063",
+    "incident": {
+      "date": "2026-08-01",
+      "type": "theft",
+      "description": "Vehicle stolen from a residential car park."
+    },
+    "estimated_amount_eur": 15928.0,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-064",
+    "policy_id": "POL-HV2-064",
+    "incident": {
+      "date": "2026-07-05",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 861.0,
+    "attachments": [
+      "attachments/HV2-064-photo1.svg",
+      "attachments/HV2-064-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-065",
+    "policy_id": "POL-HV2-065",
+    "incident": {
+      "date": "2026-08-31",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 2283.0,
+    "attachments": [
+      "attachments/HV2-065-photo1.svg",
+      "attachments/HV2-065-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-066",
+    "policy_id": "POL-HV2-066",
+    "incident": {
+      "date": "2026-11-27",
+      "type": "collision",
+      "description": "Rear-end contact at a traffic light."
+    },
+    "estimated_amount_eur": 3461.0,
+    "attachments": [
+      "attachments/HV2-066-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-067",
+    "policy_id": "POL-HV2-067",
+    "incident": {
+      "date": "2026-04-14",
+      "type": "mechanical_failure",
+      "description": "Engine failure on the motorway without any collision."
+    },
+    "estimated_amount_eur": 5909.5,
+    "attachments": [
+      "attachments/HV2-067-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-068",
+    "policy_id": "POL-HV2-068",
+    "incident": {
+      "date": "2026-08-09",
+      "type": "collision",
+      "description": "Side contact with another car in a roundabout."
+    },
+    "estimated_amount_eur": 499.0,
+    "attachments": [
+      "attachments/HV2-068-photo1.svg",
+      "attachments/HV2-068-photo2.svg",
+      "attachments/HV2-068-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-069",
+    "policy_id": "POL-HV2-069",
+    "incident": {
+      "date": "2026-03-29",
+      "type": "collision",
+      "description": "Choc avant contre un muret en manoeuvre."
+    },
+    "estimated_amount_eur": 5106.0,
+    "attachments": [
+      "attachments/HV2-069-photo1.svg",
+      "attachments/HV2-069-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "HV2-070",
+    "policy_id": "POL-HV2-070",
+    "incident": {
+      "date": "2026-10-21",
+      "type": "collision",
+      "description": "Accrochage lateral sur un parking."
+    },
+    "estimated_amount_eur": 4297.0,
+    "attachments": [
+      "attachments/HV2-070-photo1.svg",
+      "attachments/HV2-070-photo2.svg",
+      "attachments/HV2-070-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

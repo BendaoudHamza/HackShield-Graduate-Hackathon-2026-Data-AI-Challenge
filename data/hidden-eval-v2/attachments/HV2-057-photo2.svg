@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Vue synthetique sans dommage notable</title>
+  <desc id="desc">Vehicule avec une carrosserie intacte.</desc>
+  <rect width="1200" height="700" fill="#f3f0e9"/>
+  <rect y="530" width="1200" height="170" fill="#cbd5dc"/>
+  <path d="M190 460 L270 300 Q300 250 380 245 L800 245 Q880 250 930 325 L1010 460 Z" fill="#f7f8f9" stroke="#243746" stroke-width="12"/>
+  <circle cx="350" cy="470" r="70" fill="#243746"/><circle cx="850" cy="470" r="70" fill="#243746"/>
+  <text x="55" y="80" font-family="sans-serif" font-size="34" font-weight="700" fill="#243746">DONNEE SYNTHETIQUE - VUE GENERALE</text>
+  <text x="55" y="125" font-family="sans-serif" font-size="24" fill="#425563">Carrosserie arriere : aucun dommage notable</text>
+</svg>

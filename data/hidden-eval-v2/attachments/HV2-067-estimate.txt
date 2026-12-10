@@ -1,0 +1,12 @@
+DEVIS DE REPARATION - DONNEE SYNTHETIQUE
+Ref.         | DEV-5842
+Date         | 24 avril 2026
+Zone         | boite de vitesses
+----------------------------------------------------
+Designation               | Qte | Montant (EUR)
+Pieces                    |   1 | 2 708,52
+Main d'oeuvre et peinture |   1 | 2 216,06
+----------------------------------------------------
+Total HT                  |     | 4 924,58
+TVA 20%                   |     | 984,92
+Total TTC                 |     | 5 909,50

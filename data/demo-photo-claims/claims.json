@@ -1,0 +1,47 @@
+[
+  {
+    "claim_id": "PHO-001",
+    "policy_id": "POL-PHO-001",
+    "incident": {
+      "date": "2026-10-14",
+      "type": "collision",
+      "description": "Hit by another car at a traffic light; one panel is dented."
+    },
+    "estimated_amount_eur": 1200,
+    "attachments": [
+      "../vehide/validation/validation/02012020_082354image536102.jpg",
+      "attachments/PHO-001-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "PHO-002",
+    "policy_id": "POL-PHO-002",
+    "incident": {
+      "date": "2026-10-20",
+      "type": "collision",
+      "description": "Major damage after a collision in a car park, extensive damage on the side."
+    },
+    "estimated_amount_eur": 900,
+    "attachments": [
+      "../vehide/validation/validation/02012020_103741image730348.jpg",
+      "attachments/PHO-002-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "PHO-003",
+    "policy_id": "POL-PHO-003",
+    "incident": {
+      "date": "2026-10-25",
+      "type": "collision",
+      "description": "Collision while reversing out of a parking space."
+    },
+    "estimated_amount_eur": 700,
+    "attachments": [
+      "attachments/PHO-003-photo-not-provided.jpg",
+      "attachments/PHO-003-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

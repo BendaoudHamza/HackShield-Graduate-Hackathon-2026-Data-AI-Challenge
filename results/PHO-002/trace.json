@@ -1,0 +1,185 @@
+{
+  "claim_id": "PHO-002",
+  "source": "data/demo-photo-claims/claims.json",
+  "source_format": "B",
+  "generated_at": "2026-12-10T04:20:09+00:00",
+  "intake": {
+    "status": "ok",
+    "warnings": []
+  },
+  "steps": [
+    {
+      "name": "intake",
+      "status": "ok",
+      "duration_ms": 15.03,
+      "detail": ""
+    },
+    {
+      "name": "agent:form",
+      "status": "ok",
+      "duration_ms": 0.91,
+      "detail": "4 form evidences"
+    },
+    {
+      "name": "agent:document",
+      "status": "ok",
+      "duration_ms": 0.68,
+      "detail": "PHO-002-estimate.txt: 4 fields extracted"
+    },
+    {
+      "name": "agent:image",
+      "status": "ok",
+      "duration_ms": 4482.35,
+      "detail": "1/1 images analyzed (yolo11s)"
+    },
+    {
+      "name": "agent:policy",
+      "status": "ok",
+      "duration_ms": 0.06,
+      "detail": "policy POL-PHO-002"
+    },
+    {
+      "name": "contract",
+      "status": "ok",
+      "duration_ms": 1.1,
+      "detail": ""
+    },
+    {
+      "name": "evidence_store",
+      "status": "ok",
+      "duration_ms": 10.16,
+      "detail": ""
+    },
+    {
+      "name": "consistency",
+      "status": "ok",
+      "duration_ms": 0.12,
+      "detail": ""
+    },
+    {
+      "name": "fraud",
+      "status": "ok",
+      "duration_ms": 0.07,
+      "detail": ""
+    },
+    {
+      "name": "store_validation",
+      "status": "ok",
+      "duration_ms": 0.73,
+      "detail": ""
+    },
+    {
+      "name": "arbiter",
+      "status": "ok",
+      "duration_ms": 0.13,
+      "detail": ""
+    },
+    {
+      "name": "validator",
+      "status": "ok",
+      "duration_ms": 0.26,
+      "detail": ""
+    },
+    {
+      "name": "outputs",
+      "status": "ok",
+      "duration_ms": 74.66,
+      "detail": ""
+    }
+  ],
+  "agents": [
+    {
+      "agent": "form",
+      "status": "ok",
+      "detail": "4 form evidences",
+      "duration_ms": 0.9,
+      "errors": [],
+      "metrics": {}
+    },
+    {
+      "agent": "document",
+      "status": "ok",
+      "detail": "PHO-002-estimate.txt: 4 fields extracted",
+      "duration_ms": 0.67,
+      "errors": [],
+      "metrics": {}
+    },
+    {
+      "agent": "image",
+      "status": "ok",
+      "detail": "1/1 images analyzed (yolo11s)",
+      "duration_ms": 4482.32,
+      "errors": [],
+      "metrics": {
+        "model_preloaded": false,
+        "model_load_ms": 4320.2,
+        "inference_ms": {
+          "02012020_103741image730348.jpg": 161.7
+        },
+        "inference_ms_total": 161.7
+      }
+    },
+    {
+      "agent": "policy",
+      "status": "ok",
+      "detail": "policy POL-PHO-002",
+      "duration_ms": 0.05,
+      "errors": [],
+      "metrics": {}
+    }
+  ],
+  "errors": [],
+  "validation": {
+    "regenerations": 0,
+    "forced_review": false,
+    "reports": [
+      {
+        "valid": true,
+        "unknown_evidence": [],
+        "unknown_clauses": [],
+        "malformed": [],
+        "missing_required": []
+      }
+    ]
+  },
+  "vision": {
+    "model_file_present": true,
+    "device": "cpu",
+    "methods_used": [
+      "yolo11s"
+    ],
+    "vision_model_used": true,
+    "vision_model_unavailable": false,
+    "fallback_used": false,
+    "detail": "1/1 images analyzed (yolo11s)",
+    "timing": {
+      "model_preloaded": false,
+      "model_load_ms": 4320.2,
+      "inference_ms": {
+        "02012020_103741image730348.jpg": 161.7
+      },
+      "inference_ms_total": 161.7,
+      "process_model_load": {
+        "load_ms": 2207.2,
+        "warmup_ms": 2112.8
+      }
+    },
+    "annotated_images": [
+      "results/PHO-002/vision/02012020_103741image730348_pred.jpg"
+    ]
+  },
+  "evidence_count": 17,
+  "total_duration_ms": 4591.8,
+  "writer": {
+    "enabled": false,
+    "model": null,
+    "num_gpu": null,
+    "language": null,
+    "attempts": 0,
+    "regenerations": 0,
+    "outcome": "disabled",
+    "reasons": [],
+    "reason": "disabled (VERICLAIM_LLM is not 'ollama'); template text used",
+    "latency_ms": 0.0
+  }
+}

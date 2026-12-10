@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-9023
+Vehicule: modele fictif VC-02
+Zone: pare-chocs arriere
+Montant total TTC: 2128.50 EUR
+Date du devis: 2026-08-05

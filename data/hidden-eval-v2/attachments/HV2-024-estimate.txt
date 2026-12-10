@@ -1,0 +1,12 @@
+DEVIS DE REPARATION - DONNEE SYNTHETIQUE
+Ref.         | DEV-7838
+Date         | 2 novembre 2026
+Zone         | pare-chocs avant
+----------------------------------------------------
+Designation               | Qte | Montant (EUR)
+Pieces                    |   1 | 822,71
+Main d'oeuvre et peinture |   1 | 673,12
+----------------------------------------------------
+Total HT                  |     | 1 495,83
+TVA 20%                   |     | 299,17
+Total TTC                 |     | 1 795,00
