@@ -15,10 +15,14 @@ import datetime as dt
 import re
 import unicodedata
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from vericlaim.agents.common import format_amount, json_number, unique_evidence_id
+from vericlaim.contracts.claim import Attachment, AttachmentKind
 from vericlaim.contracts.evidence import Evidence, SourceType
+from vericlaim.contracts.errors import ErrorState, ValidationIssue
 
 _NUMBER_RE = re.compile(r"(?P<num>\d[\d\s.,]*\d|\d)")
 
@@ -250,3 +254,127 @@ def estimate_evidence(
             fields.field_confidence.get("vehicle", 0.9),
         )
     return items
+
+
+def extract_pdf_text(path: Path) -> tuple[str, list[str]]:
+    """Extract the text layer of a PDF.
+
+    Returns the text and notes. A PDF without a text layer (typically a scan) yields
+    empty text and a ``no_text_layer`` note; the caller turns that into an
+    ``extraction_failed`` issue. Reading failures of any origin are reported the same
+    way instead of aborting the pipeline.
+    """
+    from pypdf import PdfReader
+
+    try:
+        reader = PdfReader(str(path))
+        pages = [page.extract_text() or "" for page in reader.pages]
+    except Exception as exc:  # pypdf raises several unrelated error types
+        return "", [f"unreadable_pdf: {exc}"]
+    text = "\n".join(pages).strip()
+    notes: list[str] = []
+    if not text:
+        notes.append("no_text_layer")
+    return text, notes
+
+
+class DocumentResult(BaseModel):
+    """The outcome of processing one document attachment."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    attachment: str
+    fields: EstimateFields = Field(default_factory=EstimateFields)
+    evidence: list[Evidence] = Field(default_factory=list)
+    issues: list[ValidationIssue] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+def _issue(
+    state: ErrorState,
+    code: str,
+    message: str,
+    attachment: str,
+) -> ValidationIssue:
+    return ValidationIssue(state=state, code=code, message=message, attachment=attachment)
+
+
+def process_estimate(attachment: Attachment, taken: set[str]) -> DocumentResult:
+    """Extract a repair estimate from a text document or a PDF.
+
+    Unreadable files and PDFs without a text layer produce ``extraction_failed``
+    issues; the rest of the claim is unaffected.
+    """
+    reference = attachment.relative_path
+
+    if attachment.kind is AttachmentKind.DOCUMENT:
+        try:
+            text = attachment.path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            return DocumentResult(
+                attachment=reference,
+                issues=[
+                    _issue(
+                        ErrorState.EXTRACTION_FAILED,
+                        "estimate_unreadable",
+                        f"{reference} cannot be read: {exc}",
+                        reference,
+                    )
+                ],
+            )
+        notes: list[str] = []
+    elif attachment.kind is AttachmentKind.PDF:
+        text, notes = extract_pdf_text(attachment.path)
+        if not text:
+            detail = "; ".join(notes) or "empty document"
+            return DocumentResult(
+                attachment=reference,
+                notes=notes,
+                issues=[
+                    _issue(
+                        ErrorState.EXTRACTION_FAILED,
+                        "pdf_without_text_layer",
+                        f"{reference} has no extractable text layer ({detail})",
+                        reference,
+                    )
+                ],
+            )
+    else:
+        return DocumentResult(
+            attachment=reference,
+            issues=[
+                _issue(
+                    ErrorState.EXTRACTION_FAILED,
+                    "document_type_unsupported",
+                    f"{reference} is not a supported estimate document",
+                    reference,
+                )
+            ],
+        )
+
+    fields = parse_estimate_text(text)
+    issues: list[ValidationIssue] = []
+    if fields.is_empty:
+        issues.append(
+            _issue(
+                ErrorState.EXTRACTION_FAILED,
+                "estimate_fields_missing",
+                f"{reference}: no estimate field could be extracted",
+                reference,
+            )
+        )
+        return DocumentResult(
+            attachment=reference,
+            fields=fields,
+            notes=notes,
+            issues=issues,
+        )
+
+    evidence = estimate_evidence(fields, reference, taken)
+    return DocumentResult(
+        attachment=reference,
+        fields=fields,
+        evidence=evidence,
+        notes=notes,
+        issues=issues,
+    )
