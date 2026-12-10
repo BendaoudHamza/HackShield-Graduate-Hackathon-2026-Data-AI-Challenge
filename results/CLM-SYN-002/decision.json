@@ -11,12 +11,14 @@
     "ev-form-incident-description",
     "ev-image-damage-front-bumper",
     "C-03",
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "ev-form-amount-declared",
     "ev-policy-coverage",
-    "ev-policy-deductible",
-    "C-01"
+    "ev-policy-deductible"
   ],
   "confidence": 0.5,
   "needs_human_review": true,
-  "explanation": "Le verdict indique que la réclamation reste indéterminée et doit être soumise à un examen humain parce qu’il manque l’estimation des réparations (« repair_estimate »). La police POL‑SYN‑AUTO‑002 couvre les dommages de collision (C‑01) avec une franchise de 500 EUR (ev-policy-deductible). Cependant, aucune estimation de coût de réparation n’a été fournie, ce qui empêche de calculer le montant éligible et déclenche la procédure de révision humaine conformément à la clause C‑03 qui précise que l’absence de preuve raisonnable nécessite un examen supplémentaire. De plus, l’image du pare‑chocs avant ne montre pas de dommage notable (ev-image-damage-front-bumper), ce qui ne constitue pas une preuve de fraude mais renforce la nécessité d’une analyse plus approfondie.",
+  "explanation": "Le verdict indique que la décision est indéterminée et que le dossier doit être transmis à un examen humain, car le devis de réparation est absent. Sans ce document, il n’est pas possible de déterminer le montant éligible, même si les informations sur la date du sinistre, le type de sinistre, le montant déclaré, la couverture de la police et la franchise sont présentes. Conformément à la clause C-03, l’absence de preuve raisonnable du dommage nécessite une révision humaine, sans que cela constitue une accusation de fraude.",
   "error_state": "needs_human_review"
 }

@@ -15,10 +15,10 @@
     "ev-pdf-estimate-date",
     "C-01",
     "C-04",
-    "C-05"
+    "C-03"
   ],
   "confidence": 0.5,
   "needs_human_review": true,
-  "explanation": "Le verdict indique que la décision reste indéterminée et que le dossier doit être soumis à une révision pour fraude (route fraud_review). Cette orientation résulte des contradictions relevées entre la date du sinistre déclarée (ev-form-incident-date) et la date du devis (ev-pdf-estimate-date), ainsi que l'écart important entre le montant déclaré (ev-form-amount-declared) et le montant du devis (ev-pdf-estimate-amount). Conformément à la clause C-04, de telles contradictions matérielles exigent un examen approfondi avant toute décision finale. Si la réclamation venait à être acceptée, la franchise de 750 EUR prévue par la police (ev-policy-deductible) serait appliquée conformément à la clause C-05.",
+  "explanation": "Le verdict indique un statut \"undetermined\" avec une orientation vers une revue de fraude. Cette décision repose sur des contradictions importantes relevées dans les éléments fournis : la date du sinistre déclarée (2026-11-25) est postérieure à la date du devis de réparation (2026-11-18) et le montant déclaré (9800 EUR) dépasse largement le montant du devis (1850 EUR). Selon la clause C-04, de telles contradictions matérielles nécessitent une analyse approfondie avant toute décision définitive. De plus, la clause C-03 précise que l'absence de preuves complémentaires ne constitue pas une preuve de fraude, mais justifie une révision humaine du dossier. Ainsi, le verdict reste indéterminé en attendant une vérification supplémentaire des incohérences relevées.",
   "error_state": "needs_human_review"
 }

@@ -1,0 +1,552 @@
+{
+  "llm": false,
+  "tous": {
+    "n": 35,
+    "decision": {
+      "exactitude": "31/35",
+      "confusion (lignes = attendu)": {
+        "covered": {
+          "covered": 10,
+          "not_covered": 0,
+          "undetermined": 1
+        },
+        "not_covered": {
+          "covered": 0,
+          "not_covered": 5,
+          "undetermined": 1
+        },
+        "undetermined": {
+          "covered": 2,
+          "not_covered": 0,
+          "undetermined": 16
+        }
+      },
+      "par_classe": {
+        "covered": {
+          "precision": 0.833,
+          "rappel": 0.909,
+          "f1": 0.87,
+          "vp": 10,
+          "fp": 2,
+          "fn": 1,
+          "support": 11
+        },
+        "not_covered": {
+          "precision": 1.0,
+          "rappel": 0.833,
+          "f1": 0.909,
+          "vp": 5,
+          "fp": 0,
+          "fn": 1,
+          "support": 6
+        },
+        "undetermined": {
+          "precision": 0.889,
+          "rappel": 0.889,
+          "f1": 0.889,
+          "vp": 16,
+          "fp": 2,
+          "fn": 2,
+          "support": 18
+        }
+      }
+    },
+    "route": {
+      "exactitude": "25/35",
+      "confusion (lignes = attendu)": {
+        "automatic": {
+          "automatic": 15,
+          "fraud_review": 0,
+          "human_review": 2
+        },
+        "fraud_review": {
+          "automatic": 2,
+          "fraud_review": 1,
+          "human_review": 6
+        },
+        "human_review": {
+          "automatic": 0,
+          "fraud_review": 0,
+          "human_review": 9
+        }
+      },
+      "par_classe": {
+        "automatic": {
+          "precision": 0.882,
+          "rappel": 0.882,
+          "f1": 0.882,
+          "vp": 15,
+          "fp": 2,
+          "fn": 2,
+          "support": 17
+        },
+        "fraud_review": {
+          "precision": 1.0,
+          "rappel": 0.111,
+          "f1": 0.2,
+          "vp": 1,
+          "fp": 0,
+          "fn": 8,
+          "support": 9
+        },
+        "human_review": {
+          "precision": 0.529,
+          "rappel": 1.0,
+          "f1": 0.692,
+          "vp": 9,
+          "fp": 8,
+          "fn": 0,
+          "support": 9
+        }
+      }
+    },
+    "risque": {
+      "exactitude": "23/35",
+      "confusion (lignes = attendu)": {
+        "high": {
+          "high": 1,
+          "low": 4,
+          "medium": 4,
+          "unknown": 0
+        },
+        "low": {
+          "high": 0,
+          "low": 16,
+          "medium": 0,
+          "unknown": 1
+        },
+        "medium": {
+          "high": 0,
+          "low": 0,
+          "medium": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "high": 0,
+          "low": 3,
+          "medium": 0,
+          "unknown": 6
+        }
+      },
+      "par_classe": {
+        "high": {
+          "precision": 1.0,
+          "rappel": 0.111,
+          "f1": 0.2,
+          "vp": 1,
+          "fp": 0,
+          "fn": 8,
+          "support": 9
+        },
+        "low": {
+          "precision": 0.696,
+          "rappel": 0.941,
+          "f1": 0.8,
+          "vp": 16,
+          "fp": 7,
+          "fn": 1,
+          "support": 17
+        },
+        "medium": {
+          "precision": 0.0,
+          "rappel": 0.0,
+          "f1": 0.0,
+          "vp": 0,
+          "fp": 4,
+          "fn": 0,
+          "support": 0
+        },
+        "unknown": {
+          "precision": 0.857,
+          "rappel": 0.667,
+          "f1": 0.75,
+          "vp": 6,
+          "fp": 1,
+          "fn": 3,
+          "support": 9
+        }
+      }
+    },
+    "detection_fraude (route fraud_review)": {
+      "precision": 1.0,
+      "rappel": 0.111,
+      "f1": 0.2,
+      "vp": 1,
+      "fp": 0,
+      "fn": 8,
+      "support": 9
+    },
+    "montant_exact": "10/11",
+    "decisions_automatiques_fausses": [
+      "EV-24",
+      "EV-28"
+    ],
+    "taux_revue_humaine_ou_fraude": "18/35",
+    "decisions_sans_citation_inexistante": "35/35",
+    "decisions_sans_aucune_citation": [
+      "EV-19",
+      "EV-20",
+      "EV-21",
+      "PT-04",
+      "PT-05"
+    ],
+    "citations_requises_presentes": "27/35"
+  },
+  "cas": {
+    "n": 30,
+    "decision": {
+      "exactitude": "26/30",
+      "confusion (lignes = attendu)": {
+        "covered": {
+          "covered": 10,
+          "not_covered": 0,
+          "undetermined": 1
+        },
+        "not_covered": {
+          "covered": 0,
+          "not_covered": 4,
+          "undetermined": 1
+        },
+        "undetermined": {
+          "covered": 2,
+          "not_covered": 0,
+          "undetermined": 12
+        }
+      },
+      "par_classe": {
+        "covered": {
+          "precision": 0.833,
+          "rappel": 0.909,
+          "f1": 0.87,
+          "vp": 10,
+          "fp": 2,
+          "fn": 1,
+          "support": 11
+        },
+        "not_covered": {
+          "precision": 1.0,
+          "rappel": 0.8,
+          "f1": 0.889,
+          "vp": 4,
+          "fp": 0,
+          "fn": 1,
+          "support": 5
+        },
+        "undetermined": {
+          "precision": 0.857,
+          "rappel": 0.857,
+          "f1": 0.857,
+          "vp": 12,
+          "fp": 2,
+          "fn": 2,
+          "support": 14
+        }
+      }
+    },
+    "route": {
+      "exactitude": "21/30",
+      "confusion (lignes = attendu)": {
+        "automatic": {
+          "automatic": 14,
+          "fraud_review": 0,
+          "human_review": 2
+        },
+        "fraud_review": {
+          "automatic": 2,
+          "fraud_review": 1,
+          "human_review": 5
+        },
+        "human_review": {
+          "automatic": 0,
+          "fraud_review": 0,
+          "human_review": 6
+        }
+      },
+      "par_classe": {
+        "automatic": {
+          "precision": 0.875,
+          "rappel": 0.875,
+          "f1": 0.875,
+          "vp": 14,
+          "fp": 2,
+          "fn": 2,
+          "support": 16
+        },
+        "fraud_review": {
+          "precision": 1.0,
+          "rappel": 0.125,
+          "f1": 0.222,
+          "vp": 1,
+          "fp": 0,
+          "fn": 7,
+          "support": 8
+        },
+        "human_review": {
+          "precision": 0.462,
+          "rappel": 1.0,
+          "f1": 0.632,
+          "vp": 6,
+          "fp": 7,
+          "fn": 0,
+          "support": 6
+        }
+      }
+    },
+    "risque": {
+      "exactitude": "20/30",
+      "confusion (lignes = attendu)": {
+        "high": {
+          "high": 1,
+          "low": 3,
+          "medium": 4,
+          "unknown": 0
+        },
+        "low": {
+          "high": 0,
+          "low": 15,
+          "medium": 0,
+          "unknown": 1
+        },
+        "medium": {
+          "high": 0,
+          "low": 0,
+          "medium": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "high": 0,
+          "low": 2,
+          "medium": 0,
+          "unknown": 4
+        }
+      },
+      "par_classe": {
+        "high": {
+          "precision": 1.0,
+          "rappel": 0.125,
+          "f1": 0.222,
+          "vp": 1,
+          "fp": 0,
+          "fn": 7,
+          "support": 8
+        },
+        "low": {
+          "precision": 0.75,
+          "rappel": 0.938,
+          "f1": 0.833,
+          "vp": 15,
+          "fp": 5,
+          "fn": 1,
+          "support": 16
+        },
+        "medium": {
+          "precision": 0.0,
+          "rappel": 0.0,
+          "f1": 0.0,
+          "vp": 0,
+          "fp": 4,
+          "fn": 0,
+          "support": 0
+        },
+        "unknown": {
+          "precision": 0.8,
+          "rappel": 0.667,
+          "f1": 0.727,
+          "vp": 4,
+          "fp": 1,
+          "fn": 2,
+          "support": 6
+        }
+      }
+    },
+    "detection_fraude (route fraud_review)": {
+      "precision": 1.0,
+      "rappel": 0.125,
+      "f1": 0.222,
+      "vp": 1,
+      "fp": 0,
+      "fn": 7,
+      "support": 8
+    },
+    "montant_exact": "10/11",
+    "decisions_automatiques_fausses": [
+      "EV-24",
+      "EV-28"
+    ],
+    "taux_revue_humaine_ou_fraude": "14/30",
+    "decisions_sans_citation_inexistante": "30/30",
+    "decisions_sans_aucune_citation": [
+      "EV-19",
+      "EV-20",
+      "EV-21"
+    ],
+    "citations_requises_presentes": "24/30"
+  },
+  "perturbations": {
+    "n": 5,
+    "decision": {
+      "exactitude": "5/5",
+      "confusion (lignes = attendu)": {
+        "not_covered": {
+          "not_covered": 1,
+          "undetermined": 0
+        },
+        "undetermined": {
+          "not_covered": 0,
+          "undetermined": 4
+        }
+      },
+      "par_classe": {
+        "not_covered": {
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0,
+          "vp": 1,
+          "fp": 0,
+          "fn": 0,
+          "support": 1
+        },
+        "undetermined": {
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0,
+          "vp": 4,
+          "fp": 0,
+          "fn": 0,
+          "support": 4
+        }
+      }
+    },
+    "route": {
+      "exactitude": "4/5",
+      "confusion (lignes = attendu)": {
+        "automatic": {
+          "automatic": 1,
+          "fraud_review": 0,
+          "human_review": 0
+        },
+        "fraud_review": {
+          "automatic": 0,
+          "fraud_review": 0,
+          "human_review": 1
+        },
+        "human_review": {
+          "automatic": 0,
+          "fraud_review": 0,
+          "human_review": 3
+        }
+      },
+      "par_classe": {
+        "automatic": {
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0,
+          "vp": 1,
+          "fp": 0,
+          "fn": 0,
+          "support": 1
+        },
+        "fraud_review": {
+          "precision": 0.0,
+          "rappel": 0.0,
+          "f1": 0.0,
+          "vp": 0,
+          "fp": 0,
+          "fn": 1,
+          "support": 1
+        },
+        "human_review": {
+          "precision": 0.75,
+          "rappel": 1.0,
+          "f1": 0.857,
+          "vp": 3,
+          "fp": 1,
+          "fn": 0,
+          "support": 3
+        }
+      }
+    },
+    "risque": {
+      "exactitude": "3/5",
+      "confusion (lignes = attendu)": {
+        "high": {
+          "high": 0,
+          "low": 1,
+          "unknown": 0
+        },
+        "low": {
+          "high": 0,
+          "low": 1,
+          "unknown": 0
+        },
+        "unknown": {
+          "high": 0,
+          "low": 1,
+          "unknown": 2
+        }
+      },
+      "par_classe": {
+        "high": {
+          "precision": 0.0,
+          "rappel": 0.0,
+          "f1": 0.0,
+          "vp": 0,
+          "fp": 0,
+          "fn": 1,
+          "support": 1
+        },
+        "low": {
+          "precision": 0.333,
+          "rappel": 1.0,
+          "f1": 0.5,
+          "vp": 1,
+          "fp": 2,
+          "fn": 0,
+          "support": 1
+        },
+        "unknown": {
+          "precision": 1.0,
+          "rappel": 0.667,
+          "f1": 0.8,
+          "vp": 2,
+          "fp": 0,
+          "fn": 1,
+          "support": 3
+        }
+      }
+    },
+    "detection_fraude (route fraud_review)": {
+      "precision": 0.0,
+      "rappel": 0.0,
+      "f1": 0.0,
+      "vp": 0,
+      "fp": 0,
+      "fn": 1,
+      "support": 1
+    },
+    "montant_exact": "0/0",
+    "decisions_automatiques_fausses": [],
+    "taux_revue_humaine_ou_fraude": "4/5",
+    "decisions_sans_citation_inexistante": "5/5",
+    "decisions_sans_aucune_citation": [
+      "PT-04",
+      "PT-05"
+    ],
+    "citations_requises_presentes": "3/5"
+  },
+  "latence_ms": {
+    "moyenne": 7.4,
+    "p95": 14.7
+  },
+  "echecs_par_agent": {
+    "image": 2,
+    "document": 2
+  },
+  "plantages": [],
+  "llm_stats": {
+    "calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0
+  },
+  "llm_erreurs": []
+}

@@ -1,0 +1,520 @@
+[
+  {
+    "claim_id": "EV-01",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-01/damage.svg",
+      "files/EV-01/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-02",
+    "policy_id": "P-D500",
+    "estimated_amount_eur": 2400,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-02/damage.svg",
+      "files/EV-02/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-03",
+    "policy_id": "P-D0",
+    "estimated_amount_eur": 900,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Rear impact at a red light."
+    },
+    "attachments": [
+      "files/EV-03/damage.svg",
+      "files/EV-03/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-04",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 2000,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-04/damage.svg",
+      "files/EV-04/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-05",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1000,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-05/damage.svg",
+      "files/EV-05/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-06",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-06/damage.svg",
+      "files/EV-06/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-07",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 200,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-07/damage.svg",
+      "files/EV-07/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-08",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 12000,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Front collision on the highway."
+    },
+    "attachments": [
+      "files/EV-08/damage.svg",
+      "files/EV-08/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-09",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-03-01",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-09/damage.svg",
+      "files/EV-09/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-10",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-12-31",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-10/damage.svg",
+      "files/EV-10/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-11",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "mechanical_failure",
+      "description": "Engine failure."
+    },
+    "attachments": [
+      "files/EV-11/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-12",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "mechanical_failure",
+      "description": "Gearbox failure, no collision."
+    },
+    "attachments": [
+      "files/EV-12/damage.svg",
+      "files/EV-12/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-13",
+    "policy_id": "P-TPL",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-13/damage.svg",
+      "files/EV-13/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-14",
+    "policy_id": "P-OLD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-14/damage.svg",
+      "files/EV-14/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-15",
+    "policy_id": "P-LATE",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-08-30",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-15/damage.svg",
+      "files/EV-15/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-16",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-16/damage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-17",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-17/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-18",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-19",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-19/damage.svg",
+      "files/EV-19/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-20",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-20/damage.svg",
+      "files/EV-20/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-21",
+    "policy_id": "P-ABSENTE",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-21/damage.svg",
+      "files/EV-21/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-22",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-22/damage.svg",
+      "files/EV-22/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-23",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 6000,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-23/damage.svg",
+      "files/EV-23/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-24",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 3300,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-24/damage.svg",
+      "files/EV-24/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-25",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-25/damage.svg",
+      "files/EV-25/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-26",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Front impact."
+    },
+    "attachments": [
+      "files/EV-26/damage.svg",
+      "files/EV-26/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-27",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 7500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Major front impact."
+    },
+    "attachments": [
+      "files/EV-27/damage.svg",
+      "files/EV-27/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-28",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Rear impact only, the sides were not touched."
+    },
+    "attachments": [
+      "files/EV-28/damage.svg",
+      "files/EV-28/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-29",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-29/damage.svg",
+      "files/EV-29/devis.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "EV-30",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 6000,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/EV-30/damage.svg",
+      "files/EV-30/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "PT-01",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/PT-01/damage.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "PT-02",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2027-01-15",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/PT-02/damage.svg",
+      "files/PT-02/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "PT-03",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-20",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/PT-03/damage.svg",
+      "files/PT-03/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "PT-04",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/PT-04/damage.svg",
+      "files/PT-04/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "PT-05",
+    "policy_id": "P-STD",
+    "estimated_amount_eur": 1500,
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Collision while parking."
+    },
+    "attachments": [
+      "files/PT-05/damage.svg",
+      "files/PT-05/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]
