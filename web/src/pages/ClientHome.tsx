@@ -724,6 +724,8 @@ export default function ClientHome({ lang }: { lang: Lang }) {
         panel={{
           error: chatError,
           demoPhotoMissing: demoPhotoState === 'missing',
+          policies: policies.data ?? [],
+          defaultPolicy: form.policyId || DEMO.policyId,
           onSend: chatSend,
           onFiles: (kind, files) => void chatFiles(kind, files),
           onDemoPhoto: () => void chatDemoPhoto(),

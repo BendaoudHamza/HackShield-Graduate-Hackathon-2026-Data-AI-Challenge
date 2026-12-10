@@ -136,6 +136,12 @@ bubble** on the client pages only (not the handler or audit spaces):
   header; the message box takes the full width with small microphone and send icons (the send
   button is labelled "Répondre" for screen readers); quick replies and file buttons share one
   compact row; the footer keeps "Voir ma déclaration", "Vérifier et envoyer" and one short line.
+- **Short and long answer lists.** Up to 4 suggested answers are buttons (Oui/Non, the 4 incident
+  types, "Pas de photo"). A longer list is one type-ahead picker with a "Confirmer" button: the 7
+  demo contracts ("Votre contrat", each with a short grey description such as "Auto premium,
+  2026", the form's contract pre-selected, POL-SYN-AUTO-001 by default) and the damaged parts. A
+  number typed in the picker or in the message box is checked the same way; an unknown number is
+  asked again.
 - **Live form.** The chat and the form edit the same draft. Each field the assistant fills is
   written into the form at once, with a light-blue background for about 1.5 s, and announced to
   screen readers ("Rempli par l'assistant : Montant demandé."). The client can type in the form

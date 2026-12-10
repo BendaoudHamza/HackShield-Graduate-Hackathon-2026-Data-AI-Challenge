@@ -1,14 +1,92 @@
 // Chat assistant of the client space: the conversation (messages, quick replies, files, microphone).
 // It only renders the state the API returns; ClientHome owns the shared draft and the floating panel
 // around it is components/ChatBubble.tsx.
-import { Button, IconButton, InlineLoading, InlineNotification, TextInput } from '@carbon/react';
+import { Button, ComboBox, IconButton, InlineLoading, InlineNotification, TextInput } from '@carbon/react';
 import { Document, Image as ImageIcon, Send, Upload } from '@carbon/icons-react';
 import { useEffect, useRef, useState } from 'react';
 import { AiLabel } from '../components/common';
 import { MicButton } from '../components/voice';
 import { CHAT_TEXTS, CLIENT_TEXTS, type Lang } from '../i18n';
-import type { ChatState } from '../types';
+import type { ChatState, Policy } from '../types';
 import { MAX_PHOTOS, PHOTO_EXT, QUOTE_EXT } from './claimDraft';
+
+/** Up to this many suggested answers are buttons; a longer list is one picker with a Confirm button. */
+export const MAX_REPLY_BUTTONS = 4;
+
+/** A short plain description of a demo policy, e.g. "Auto premium, 2026". */
+export function policyNote(p: Policy): string {
+  const product = p.product.replace(/-/g, ' ');
+  const from = p.effective_from.slice(0, 4);
+  const to = p.effective_to.slice(0, 4);
+  return `${product.charAt(0).toUpperCase()}${product.slice(1)}, ${from === to ? from : `${from}–${to}`}`;
+}
+
+/**
+ * A long list of suggested answers (the 7 demo policies, the damaged parts) as one type-ahead
+ * ComboBox and a Confirm button. Typing a value that is not in the list still works: it is sent
+ * as typed and the conversation checks it like any other answer.
+ */
+function AnswerPicker({
+  lang,
+  slot,
+  options,
+  notes,
+  initial,
+  busy,
+  onPick,
+}: {
+  lang: Lang;
+  slot: string;
+  options: string[];
+  notes: Record<string, string>;
+  initial: string | null;
+  busy: boolean;
+  onPick: (value: string) => void;
+}) {
+  const c = CHAT_TEXTS[lang];
+  const isPolicy = slot === 'policy_id';
+  const start = initial && options.includes(initial) ? initial : null;
+  const [value, setValue] = useState(start ?? '');
+  const answer = value.trim();
+  return (
+    <form
+      className="vc-chat__pick"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (answer && !busy) onPick(answer);
+      }}
+    >
+      <ComboBox<string>
+        id={`chat-pick-${slot}`}
+        size="sm"
+        direction="top"
+        titleText={isPolicy ? c.pickPolicy : c.pickAnswer}
+        placeholder={isPolicy ? c.pickPolicyPlaceholder : c.pickPlaceholder}
+        items={options}
+        initialSelectedItem={start ?? undefined}
+        itemToString={(item) => item ?? ''}
+        itemToElement={(item) => (
+          <span className="vc-chat__pick-item">
+            <span>{item}</span>
+            {notes[item] && <span className="vc-chat__pick-note">{notes[item]}</span>}
+          </span>
+        )}
+        shouldFilterItem={({ item, inputValue }) =>
+          !inputValue || options.includes(inputValue) || item.toLowerCase().includes(inputValue.toLowerCase())
+        }
+        allowCustomValue
+        onChange={({ selectedItem }) => {
+          if (selectedItem) setValue(selectedItem);
+        }}
+        onInputChange={(text) => setValue(text)}
+        disabled={busy}
+      />
+      <Button type="submit" kind="primary" size="sm" disabled={busy || !answer}>
+        {c.confirm}
+      </Button>
+    </form>
+  );
+}
 
 export interface ChatPanelProps {
   lang: Lang;
@@ -17,6 +95,10 @@ export interface ChatPanelProps {
   error: string | null;
   demoPhotoMissing: boolean;
   voice: boolean;
+  /** The demo policies (for the short descriptions in the policy picker). */
+  policies: Policy[];
+  /** The policy already chosen in the form, pre-selected in the picker. */
+  defaultPolicy: string;
   onSend: (text: string, dictated: boolean) => void;
   onFiles: (kind: 'photo' | 'quote', files: File[]) => void;
   onDemoPhoto: () => void;
@@ -30,6 +112,8 @@ export function ChatPanel({
   error,
   demoPhotoMissing,
   voice,
+  policies,
+  defaultPolicy,
   onSend,
   onFiles,
   onDemoPhoto,
@@ -65,7 +149,12 @@ export function ChatPanel({
   const photos = chat?.draft.photos.length ?? 0;
   // The intro shows until the first answer; then it is the "i" toggletip in the panel header.
   const answered = !!chat?.transcript.some((m) => m.role === 'client');
-  const hasActions = !!chat && (chat.quick_replies.length > 0 || slot === 'photos' || slot === 'quote');
+  const replies = chat?.quick_replies ?? [];
+  const picker = replies.length > MAX_REPLY_BUTTONS; // a long list: one picker instead of the buttons
+  const buttons = picker ? [] : replies;
+  const hasActions = !!chat && (buttons.length > 0 || slot === 'photos' || slot === 'quote');
+  const notes: Record<string, string> =
+    slot === 'policy_id' ? Object.fromEntries(policies.map((p) => [p.policy_id, policyNote(p)])) : {};
 
   return (
     <div className="vc-chat">
@@ -98,9 +187,21 @@ export function ChatPanel({
         )}
       </ol>
 
+      {chat && picker && (
+        <AnswerPicker
+          key={`${slot}-${count}`}
+          lang={lang}
+          slot={slot ?? ''}
+          options={replies}
+          notes={notes}
+          initial={slot === 'policy_id' ? defaultPolicy : null}
+          busy={busy}
+          onPick={(v) => send(v)}
+        />
+      )}
       {hasActions && (
         <div className="vc-chat__quick" role="group" aria-label={c.quickReplies}>
-          {chat.quick_replies.map((q) => (
+          {buttons.map((q) => (
             <Button key={q} kind="tertiary" size="sm" onClick={() => send(q)} disabled={busy}>
               {q}
             </Button>

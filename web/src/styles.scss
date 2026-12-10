@@ -1304,6 +1304,38 @@ html {
     }
   }
 
+  // A long list of answers: one type-ahead picker and its Confirm button on one row.
+  .vc-chat__pick {
+    display: flex;
+    align-items: flex-end;
+    gap: $spacing-03;
+    margin-bottom: $spacing-03;
+
+    .cds--list-box__wrapper {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    // Options are two lines (number, then its description): let them grow.
+    .cds--list-box__menu-item,
+    .cds--list-box__menu-item__option {
+      block-size: auto;
+    }
+
+    .cds--list-box__menu-item__option {
+      padding-block: $spacing-02;
+    }
+
+    .cds--list-box__menu {
+      max-block-size: 16rem;
+    }
+
+    .cds--btn {
+      flex: none;
+      padding-inline: $spacing-05;
+    }
+  }
+
   // One row at every width: the message box takes the width, then the mic and send icons.
   .vc-chat__input {
     flex-direction: row;
@@ -1525,4 +1557,17 @@ html {
 
 .vc-voice-handler__time {
   font-variant-numeric: tabular-nums;
+}
+
+// Picker options: the value, then a short grey description.
+.vc-chat__pick-item {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: $spacing-03;
+  align-items: baseline;
+}
+
+.vc-chat__pick-note {
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
 }

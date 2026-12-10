@@ -60,3 +60,19 @@ def test_form_leaves_room_for_the_launcher_and_full_screen_on_small_screens() ->
     assert re.search(r"\.vc-client-page \{\s*padding-bottom: 6rem;", STYLES)
     assert "@media (max-width: 44.99rem)" in STYLES  # below 720 px: full-screen sheet
     assert ".vc-filled" in STYLES and "1.5s" in STYLES  # field filled by the assistant, highlighted
+
+
+def test_long_answer_lists_are_one_picker_with_a_confirm_button() -> None:
+    chat = (SRC / "pages" / "ChatAssistant.tsx").read_text(encoding="utf-8")
+    assert "MAX_REPLY_BUTTONS = 4" in chat  # Oui/Non, the 4 incident types, "Pas de photo" stay buttons
+    assert "replies.length > MAX_REPLY_BUTTONS" in chat and "<ComboBox<string>" in chat
+    assert "allowCustomValue" in chat  # a typed number is sent as typed and checked by the chat
+    assert "initial={slot === 'policy_id' ? defaultPolicy : null}" in chat
+    assert "defaultPolicy: form.policyId || DEMO.policyId" in HOME  # the form's policy, else the demo one
+    for text in (
+        "pickPolicy: 'Votre contrat'",
+        "pickPolicy: 'Your policy'",
+        "pickPolicyPlaceholder: 'Choisir ou taper un numéro…'",
+        "confirm: 'Confirmer'",
+    ):
+        assert text in I18N, text
