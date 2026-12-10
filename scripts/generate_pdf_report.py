@@ -63,8 +63,9 @@ def table(rows: list[list[str]], widths: list[float]) -> Table:
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, 0), SOFT),
-                ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.HexColor("#d1d5db")),
-                ("LINEBELOW", (0, 1), (-1, -1), 0.4, LINE),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#d1d5db")),
+                ("BOX", (0, 0), (-1, -1), 0.8, colors.HexColor("#9ca3af")),
+                ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.HexColor("#9ca3af")),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("TOPPADDING", (0, 0), (-1, -1), 5),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
