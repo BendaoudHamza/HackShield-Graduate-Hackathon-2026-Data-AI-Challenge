@@ -35,26 +35,61 @@ EvidenceStore; the Pydantic models mirror it and add no field.
   both ids. Nothing is merged or deleted.
 - Policy facts use `source_type: "contract"` (the schema has no `policy` type).
 
-## Evidence id naming (proposal, to confirm with the team)
+## Evidence id naming
 
-Pattern enforced by the schema: `^ev-[a-z0-9-]+$`. Proposed convention, one
-fact per id, following `data/sample-claim/expected-evidence-store.json`:
-`ev-<source>-<subject>[-<qualifier>]`.
+Pattern enforced by the schema: `^ev-[a-z0-9-]+$`. Convention: one fact per id,
+`ev-<source>-<subject>[-<qualifier>]`, as in
+`data/sample-claim/expected-evidence-store.json`. The ids below are the ones the
+agents actually emit (Task 03); image and contract ids are reserved for later tasks.
 
-| Id | Fact |
-| --- | --- |
-| `ev-form-incident-date` / `-type` / `-description` | claim form fields |
-| `ev-form-declared-amount` | declared amount |
-| `ev-form-missing-<doc>` | a required document is absent |
-| `ev-pdf-estimate-amount` / `-date` / `-zones` | repair estimate fields |
-| `ev-image-<view>-damage` / `ev-image-<view>-clear` | damage seen (or not) in one view |
-| `ev-policy-active-on-date` / `-coverage` / `-deductible` | policy facts |
-| `ev-contract-c-0x` | an applied contract clause |
+| Id | Fact | Agent |
+| --- | --- | --- |
+| `ev-form-incident-date` / `-incident-type` / `-description` | claim form fields | form/policy |
+| `ev-form-declared-amount` | declared estimated amount | form/policy |
+| `ev-form-incident-location` / `-declared-at` / `-reported-by` | optional form fields, only when present | form/policy |
+| `ev-form-missing-<item>` | required item absent (`repair-estimate`, `damage-photo`, `description`, `incident-type`) | form/policy |
+| `ev-policy-reference` / `-product` / `-effective-from` / `-effective-to` / `-coverage` / `-deductible` | policy facts | form/policy |
+| `ev-policy-missing-effective-period` | policy dates unavailable (embedded policy only) | form/policy |
+| `ev-form-policy-deductible` | claimant-stated deductible that contradicts the registry | form/policy |
+| `ev-pdf-document[-d<n>]` | what the n-th document is, or why it could not be read | document |
+| `ev-pdf-estimate-<field>[-d<n>][-v<k>]` | estimate field: `amount`, `date`, `zones`, `reference`, `vehicle` | document |
+| `ev-image-<view>-damage` / `ev-image-<view>-clear` | damage seen (or not) in one view | image (later) |
+| `ev-contract-c-0x` | an applied contract clause | contract RAG (later) |
+
+`-d<n>` marks the n-th usable document (n > 1); `-v<k>` the k-th distinct value
+of a field inside one document (k > 1). Facts that judge the claim (e.g. "policy
+active on the incident date") are not extracted facts: coverage rules derive them.
 
 Open point: the team fixture on `team-vericlaim`
 (`data/team-fixtures/clm-syn-001-evidence.json`) uses coarser ids
-(`ev-form-incident`, `ev-pdf-estimate`, `ev-contract-policy`). It validates
-against these models; only the naming convention differs.
+(`ev-form-incident`, `ev-pdf-estimate`, `ev-contract-policy`) that hold two facts
+each. It validates against the models, but must be renamed to this convention.
+
+## Extraction agents (`vericlaim.agents`)
+
+```python
+from vericlaim.agents import document, form_policy
+
+evidences = form_policy.run(intake) + document.run(intake)  # both: run(IntakeResult) -> list[Evidence]
+```
+
+- Both raise `IntakeNotProcessableError` when `intake.can_proceed` is false.
+- Ids never collide between the two agents (`ev-form-*`/`ev-policy-*` vs `ev-pdf-*`).
+- Confidence (PDF 8-C): 1.0 for form and policy-registry facts and for certain
+  absences (`status: missing`); 0.99 for regex matches on labelled fields; 0.0
+  with `status: extraction_failed` and a `reason` when extraction fails.
+- A failed required estimate field keeps its normal id (e.g. `ev-pdf-estimate-date`)
+  with `status: extraction_failed`; always check `Evidence.status` before using a value.
+- Sources: form facts point into the original claim JSON
+  (`data/synthetic-dataset/claims.json#/0/incident/date`); policy facts to
+  `policy-registry#<policy_id>/<field>`; document facts to the attachment path as
+  written in the claim plus the label (`repair-estimate.txt#Montant total TTC`,
+  `estimate.pdf#page=1&field=Montant total TTC`).
+- Text: `.txt` decoded as UTF-8, then CP1252; `.pdf` via PyMuPDF. No OCR, no LLM.
+- The document agent checks the content: a document without an estimate title
+  or labelled estimate field yields only `ev-pdf-document` with
+  `document_type: unknown` and `status: extraction_failed`.
+- Agents do not judge contradictions: two different values are two evidences.
 
 ## Decision record
 
