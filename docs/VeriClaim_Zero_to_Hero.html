@@ -342,7 +342,7 @@
   <p>Writing a file can be interrupted halfway (crash, Ctrl-C), leaving a corrupt file. We write to a temporary file first, then <code>os.replace()</code> it into place, which the operating system does in one step. A reader sees either the old file or the new one, never half of one. Used by both the cache and the run history.</p>
 
   <h2>Tests (pytest)</h2>
-  <p>Small programs that check the real program. <code>pytest</code> finds every <code>test_*.py</code> file in <code>tests/</code>. We have 59 tests covering schemas, the 4 official cases, stress tests, the API, the website page, the docs pages and the v0.2.0 upgrades. One is skipped unless the VehiDE dataset is downloaded.</p>
+  <p>Small programs that check the real program. <code>pytest</code> finds every <code>test_*.py</code> file in <code>tests/</code>. We have 63 tests covering schemas, the 4 official cases, stress tests, the API, the website page, the docs pages and the v0.2.0 upgrades. One is skipped unless the VehiDE dataset is downloaded.</p>
 </section>
 
 <!-- ============================================================ DATA -->
@@ -728,7 +728,8 @@ for attempt in 1..N:
   <ul>
     <li><b>Everything is escaped</b> (<code>esc()</code>) before display: claim text could contain HTML, and we treat it as hostile.</li>
     <li><b>Lookup tables</b> (<code>DECISION</code>, <code>ROUTE</code>, <code>ERRORS</code>, <code>SOURCE</code>) translate codes into plain words; tests check every code has a label.</li>
-    <li>Ring gauges for confidence and fraud, a stepper for progress, a "Where the time went" bar from <code>stage_timings_ms</code>, and a <b>Recent checks</b> strip from <code>/api/runs</code>.</li>
+    <li>A claims workspace: list on the left (status and fraud score per claim from <code>/api/runs</code>), the claim and its result on the right, details in tabs, and a "Where the time went" bar from <code>stage_timings_ms</code>.</li>
+    <li><b>Hash routing</b> (<code>#/claims/CLM-SYN-001/&lt;run_id&gt;</code>): links reopen an exact result and the back button works.</li>
     <li>Follows the system light/dark theme and respects "reduce motion".</li>
   </ul>
 </section>
@@ -774,7 +775,7 @@ for attempt in 1..N:
 pytest -q
 python -m vericlaim.cli run-claim data/sample-claim/claim.json
 uvicorn vericlaim.api.app:app --port 8000</pre>
-    <p>Open <code>http://127.0.0.1:8000</code>, run all 4 SYN claims, then each stress test. Restart the server and check the <b>Recent checks</b> are still there.</p></div>
+    <p>Open <code>http://127.0.0.1:8000</code>, press <b>Check all</b>, then try each stress test from the menu next to <b>Run check</b>. Restart the server and check the claim statuses are still there.</p></div>
 
   <div class="ex"><h3>2 · Tune the fraud threshold</h3><div class="meta">⏱ 15 min · <code>config.py</code></div>
     <p>Set the fraud review threshold to 0.30, run <code>python -m vericlaim.cli evaluate</code>, and compare precision and recall in <code>results/evaluation-summary.json</code>. Put it back to 0.50. Write down which case changed and why.</p></div>
@@ -804,7 +805,7 @@ uvicorn vericlaim.api.app:app --port 8000</pre>
   <ol class="steps">
     <li><b>0:00 The problem (30 s).</b> "Claims are slow to check by hand, and a plain chatbot invents facts and can be manipulated."</li>
     <li><b>0:30 Happy path (60 s).</b> Run CLM-SYN-001. Show the verdict, €1,550, then open <i>Why this decision</i> and click an evidence tag.</li>
-    <li><b>1:30 Fraud (60 s).</b> Run CLM-SYN-003. Show the 0.96 fraud ring and the three contradictions. Say: "We don't accuse; we escalate."</li>
+    <li><b>1:30 Fraud (60 s).</b> Run CLM-SYN-003. Show the 0.96 fraud risk and the three contradictions. Say: "We don't accuse; we escalate."</li>
     <li><b>2:30 Attack (60 s).</b> Run SYN-001 with the prompt-injection stress test. Show it is detected and sent to fraud review.</li>
     <li><b>3:30 Human in the loop (45 s).</b> Open <i>Needs review</i>, approve one with a note.</li>
     <li><b>4:15 Proof (45 s).</b> Open <i>Test results</i>: accuracy, citation validity 100%, cost per claim. Mention the blind test that deletes files.</li>

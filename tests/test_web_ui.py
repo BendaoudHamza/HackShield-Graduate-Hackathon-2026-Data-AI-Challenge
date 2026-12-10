@@ -199,3 +199,38 @@ def test_evaluation_endpoint_shape(client: TestClient) -> None:
     for key in ("decision_accuracy", "route_accuracy", "valid_citation_rate", "human_review_rate", "fraud_metrics", "latency_ms", "cost_usd"):
         assert key in m
     assert s["official_cases"]
+
+
+# ---------- Claim workspace features ----------
+
+
+def test_status_filter_covers_every_decision() -> None:
+    select = re.search(r'<select[^>]*id="status-filter"[^>]*>(.*?)</select>', PAGE, re.S)
+    assert select, "status filter not found"
+    options = set(re.findall(r'<option value="([a-z_]+)"', select.group(1)))
+    decisions = _literal_values(ClaimDecision.model_fields["decision"].annotation)
+    assert decisions | {"all", "unchecked"} == options
+
+
+def test_check_all_and_deep_links_are_wired() -> None:
+    assert "function runAll()" in SCRIPT and "/api/run/${encodeURIComponent(c.claim_id)}" in SCRIPT
+    # A copied link (#/claims/<claim>/<run>) must reopen that exact run
+    assert "#/claims/${encodeURIComponent(current)}/${encodeURIComponent(record.run_id)}" in SCRIPT
+    assert "split('/')[3]" in SCRIPT
+
+
+def test_deep_linked_run_is_fetchable(client: TestClient) -> None:
+    rec = client.post("/api/run/CLM-SYN-001", json={"perturbation": "none"}).json()
+    again = client.get(f"/api/runs/{rec['run_id']}").json()
+    assert again["decision"]["eligible_amount_eur"] == rec["decision"]["eligible_amount_eur"]
+    summary = client.get("/api/runs?limit=5").json()["items"][0]
+    # The claim list groups runs by source claim and shows the fraud score
+    assert {"source_claim_id", "perturbation", "decision", "fraud_score"} <= set(summary)
+
+
+def test_payout_breakdown_reads_the_estimate_and_deductible(client: TestClient) -> None:
+    rec = client.post("/api/run/CLM-SYN-001", json={"perturbation": "none"}).json()
+    evs = {e["evidence_id"]: e for e in rec["evidence_store"]["evidences"]}
+    estimate = next(e["attributes"]["amount_eur"] for e in evs.values() if e["source_type"] == "pdf" and e["attributes"].get("amount_eur") is not None)
+    deductible = evs["ev-form-policy-coverage"]["attributes"]["deductible_eur"]
+    assert rec["decision"]["eligible_amount_eur"] == estimate - deductible  # what the page shows as "Payable"

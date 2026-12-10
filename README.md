@@ -80,12 +80,13 @@ Follow [data/vehide/README.md](data/vehide/README.md) to extract the Apache 2.0 
 ```bash
 uvicorn vericlaim.api.app:app --host 127.0.0.1 --port 8000
 ```
-Open **`http://127.0.0.1:8000`** in your browser. The portal has four tabs, written in plain language so non-specialists can use it:
-1. **Check a claim:** pick a sample claim (`CLM-DEMO-001`, `CLM-SYN-001..004`, and `CLM-VEH-001..006` when VehiDE is present) or upload your own photos, estimates and audio. The result opens with a clear verdict (Covered / Not covered / Can't decide yet), the payable amount and what happens next, followed by expandable sections: *Why this decision* (explanation with clickable evidence/clause tags), *Warnings and risk checks*, *Evidence found* (filterable `EvidenceStore`), *Files*, *Draft letter*, and *Technical details* (pipeline, per-call latency/tokens/cost, raw JSON).
-   - **Optional stress test:** inject a missing estimate, a pre-dated invoice, a corrupted photo or a PDF prompt-injection attack with one click.
-2. **Needs review:** the human / fraud review queue. Approve, decline or request more documents, with reviewer name and notes.
-3. **Test results:** benchmark accuracy, routing, fraud F1, citation validity, latency, cost and stress-test outcomes.
-4. **Help:** a three-step guide and a glossary of every term on screen.
+Open **`http://127.0.0.1:8000`** in your browser. The portal is a claims workspace with four pages in the sidebar, written in plain language so non-specialists can use it:
+1. **Claims:** the claim list on the left (`CLM-DEMO-001`, `CLM-SYN-001..004`, and `CLM-VEH-001..006` when VehiDE is present, plus your uploads), each with its last status and fraud score; search, a status filter and **Check all**. On the right, the selected claim and its result: the outcome, the payable amount with its breakdown (repair estimate − deductible), what happens next, and whether it matches the expected answer. Details are in tabs: *Overview* (explanation with clickable evidence/clause IDs, warnings, policy clauses), *Evidence* (filterable `EvidenceStore` table), *Claim & files*, *Letter* (copy / download) and *Technical* (time per stage, per-call latency/tokens/cost, safety checks, raw JSON). **New claim** uploads your own photos, estimates and audio.
+   - **Stress tests:** the menu next to **Run check** injects a missing estimate, a pre-dated invoice, a corrupted photo or a PDF prompt-injection attack.
+   - **Copy link** reopens an exact result (`#/claims/<claim>/<run>`); **Print / PDF** prints a clean report. Keyboard: `R` run, `J`/`K` next/previous, `/` search.
+2. **Review queue:** the human / fraud review queue with Open / Done / All filters. Approve, decline or request documents, with reviewer name and notes.
+3. **Benchmark:** accuracy, routing, fraud F1, citation validity, latency, cost, per-claim results and stress-test outcomes.
+4. **Help:** the four steps, keyboard shortcuts and a glossary of every term on screen.
 
 The page is a single self-contained HTML file (no CDN), follows the system light/dark theme, and escapes all claim text before display.
 
@@ -96,7 +97,7 @@ The page is a single self-contained HTML file (no CDN), follows the system light
 - **Audio:** Whisper transcripts are cached by file hash and retried on temporary errors, like every other AI call.
 - **Prompt Guard** is wired into document injection detection (threshold `PROMPT_GUARD_THRESHOLD`, default 0.90); the score is kept on the evidence.
 - **Amount parsing:** repair estimates written as `1,850.00 EUR`, `1.850,00` or `1 850,00 €` are now read as 1850 (previously `1,850.00` became 1.85).
-- **Portal redesign:** recent checks strip, score rings, progress stepper, letter download, dark mode.
+- **Portal redesign:** a claims workspace (claim list + detail with tabs), status filter and "Check all", payout breakdown, shareable result links, print / PDF, review queue with Open / Done filters, keyboard shortcuts, dark mode.
 - **Docs:** [Team Guide](docs/VeriClaim_Guide.html) (how to use it) and [Zero to Hero](docs/VeriClaim_Zero_to_Hero.html) (how every part works, with real traces, maths, exercises and a demo script). Both open offline, or at `/guide` and `/learn` while the server runs.
 
 ### B. Run CLI on a Single Claim or Full Evaluation Suite
