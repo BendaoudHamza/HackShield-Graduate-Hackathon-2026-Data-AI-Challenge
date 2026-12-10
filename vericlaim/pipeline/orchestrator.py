@@ -1,4 +1,4 @@
-"""Orchestrator: intake -> extraction agents -> one validated EvidenceStore per claim (Task 04).
+"""Orchestrator: intake -> extraction -> EvidenceStore -> analysis -> decision (Tasks 04 and 09).
 
 Deterministic, offline Python: no LLM, no network. The orchestrator only
 coordinates existing components through their public interfaces:
@@ -6,12 +6,19 @@ coordinates existing components through their public interfaces:
 * intake: ``vericlaim.intake.intake_claim`` (Task 02);
 * extraction: ``form_policy.run`` and ``document.run`` (Task 03; the document
   agent handles PDF text and the scanned-PDF OCR fallback itself);
-* image analysis: no agent yet. The step is recorded as skipped, and an
-  image extractor can be plugged in later with the same ``Extractor`` shape;
-* contract analysis (Task 05, opt-in): ``contract_analyzer`` runs coverage
-  rules and clause retrieval on the validated store and appends the
-  ``ev-contract-c-0x`` evidences. Off by default, so the default pipeline is
-  unchanged; enable it with ``ContractAnalyzer.default()`` or ``--contract``.
+* image analysis (Task 12): ``image_extractor``; without one the step is
+  recorded as skipped;
+* contract analysis (Task 05): ``contract_analyzer`` runs coverage rules and
+  clause retrieval on the validated store and appends ``ev-contract-c-0x``;
+* analysis (Task 09, ``analysis=True``): consistency audit (Task 07), fraud
+  scoring (Task 08), then the blind adjudicator and the typed citation
+  validator (Task 06). The store's provisional blocks are replaced
+  (``analysis_complete``) and the result carries the decision, or the
+  ``citation_invalid`` rejection.
+
+``Orchestrator.full()`` builds the complete pipeline (image agent, contract
+analysis, analysis). A bare ``Orchestrator()`` stops at the validated store
+(Task 04 behaviour), which the extraction tests rely on.
 
 Every component can be replaced (dependency injection) so tests can simulate
 failures that the synthetic data never produces. One failing extractor never
@@ -24,21 +31,24 @@ import logging
 import re
 import time
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 from typing import Any
 
+from vericlaim.adjudicator import AdjudicationRefused, adjudicate, check_decision
 from vericlaim.agents import document, form_policy
 from vericlaim.agents.common import slug
 from vericlaim.agents.estimate import LABEL_TEXT, REQUIRED_FIELDS
 from vericlaim.config import DATA_DIR, Settings, get_settings
+from vericlaim.consistency import audit_consistency
 from vericlaim.contract.analysis import ContractAnalyzer
+from vericlaim.fraud import replace_assessments, score_fraud
 from vericlaim.intake import ClaimFileError, intake_claim, load_claim_file, load_policies, required_items
 from vericlaim.intake.loader import display_path
 from vericlaim.models.claim import Policy
-from vericlaim.models.decision import ErrorState
-from vericlaim.models.evidence import Evidence, EvidenceStatus
+from vericlaim.models.decision import Decision, ErrorState, RejectedDecision
+from vericlaim.models.evidence import Evidence, EvidenceStatus, EvidenceStore
 from vericlaim.models.intake import (
     AttachmentKind,
     AttachmentStatus,
@@ -50,6 +60,7 @@ from vericlaim.models.intake import (
 )
 from vericlaim.models.processing import (
     AttachmentSummary,
+    DecisionStatus,
     MissingInformation,
     ProcessingIssue,
     ProcessingResult,
@@ -71,6 +82,11 @@ STEP_ASSEMBLY = "store_assembly"
 STEP_MODEL = "model_validation"
 STEP_SCHEMA = "schema_validation"
 STEP_CONTRACT = "contract_analysis"
+STEP_CONSISTENCY = "consistency_audit"
+STEP_FRAUD = "fraud_scoring"
+STEP_ADJUDICATION = "adjudication"
+STEP_CITATIONS = "citation_validation"
+ANALYSIS_STEPS = [STEP_CONSISTENCY, STEP_FRAUD, STEP_ADJUDICATION, STEP_CITATIONS]
 
 IMAGE_AGENT_SKIPPED = "skipped: image agent not implemented"
 
@@ -132,6 +148,20 @@ def _dedupe(states: Iterable[ErrorState]) -> list[ErrorState]:
     return list(dict.fromkeys(states))
 
 
+@dataclass
+class _Analysis:
+    """Outcome of the analysis steps (consistency, fraud, adjudication, citation check) for one store."""
+
+    store: EvidenceStore
+    complete: bool = False  # consistency and fraud both ran: the store's blocks are real
+    status: DecisionStatus = DecisionStatus.NOT_RUN
+    decision: Decision | None = None
+    rejected: RejectedDecision | None = None
+    errors: list[ProcessingIssue] = field(default_factory=list)
+    failed: dict[str, str] = field(default_factory=dict)
+    error_states: list[ErrorState] = field(default_factory=list)
+
+
 class Orchestrator:
     """Coordinates intake and extraction and assembles one EvidenceStore per claim.
 
@@ -141,9 +171,10 @@ class Orchestrator:
     * ``settings``: OCR and output settings (``get_settings()``);
     * ``intake``: intake service with ``intake_claim``'s keyword interface;
     * ``extractors``: extraction steps, run in order on every processable claim;
-    * ``image_extractor``: the future image agent; ``None`` records the step as skipped;
+    * ``image_extractor``: the image agent step; ``None`` records the step as skipped;
     * ``contract_analyzer``: Task 05 contract analysis on the validated store; ``None`` = not run;
-    * ``allowed_root``: attachments must stay inside this directory (intake rule).
+    * ``allowed_root``: attachments must stay inside this directory (intake rule);
+    * ``analysis``: run consistency, fraud, the adjudicator and the citation validator.
     """
 
     def __init__(
@@ -156,6 +187,7 @@ class Orchestrator:
         image_extractor: Extractor | None = None,
         contract_analyzer: ContractAnalyzer | None = None,
         allowed_root: str | Path = DATA_DIR,
+        analysis: bool = False,
     ):
         self.settings = settings or get_settings()
         self._policies = policies
@@ -164,6 +196,27 @@ class Orchestrator:
         self.image_extractor = image_extractor
         self.contract_analyzer = contract_analyzer
         self.allowed_root = Path(allowed_root)
+        self.analysis = analysis
+
+    @classmethod
+    def full(
+        cls,
+        *,
+        policies: Mapping[str, Policy] | None = None,
+        settings: Settings | None = None,
+        contract_analyzer: ContractAnalyzer | None = None,
+        allowed_root: str | Path = DATA_DIR,
+    ) -> Orchestrator:
+        """The complete pipeline: extraction + image agent, contract analysis, analysis and decision.
+
+        Raises ``ContractFileError`` when the contract cannot be read (a setup error).
+        """
+        from vericlaim.agents import image  # the image agent imports this module, so it is loaded here
+
+        settings = settings or get_settings()
+        return cls(policies=policies, settings=settings, image_extractor=image.extractor(settings),
+                   contract_analyzer=contract_analyzer or ContractAnalyzer.default(settings),
+                   allowed_root=allowed_root, analysis=True)
 
     @property
     def policies(self) -> Mapping[str, Policy]:
@@ -280,27 +333,103 @@ class Orchestrator:
                     errors.append(ProcessingIssue(source=STEP_CONTRACT, code="step_failed", message=contract_failure))
                     failed_steps[STEP_CONTRACT] = contract_failure
 
-        if store is None:
-            status = ProcessingStatus.STORE_INVALID
-        elif failed_steps:
-            status = ProcessingStatus.PARTIAL
-        else:
-            status = ProcessingStatus.COMPLETED
         error_states = list(intake.error_states)
         if set(failed_steps) - {STEP_CONTRACT} or any(e.status == EvidenceStatus.EXTRACTION_FAILED for e in evidences):
             error_states.append(ErrorState.EXTRACTION_FAILED)
         if any(e.status == EvidenceStatus.LOW_QUALITY for e in evidences):
             error_states.append(ErrorState.LOW_QUALITY)
 
+        analysis = _Analysis(store) if store is not None else None
+        if self.analysis:
+            if store is None:
+                steps.skip_all(ANALYSIS_STEPS, "no valid EvidenceStore to analyse")
+            else:
+                analysis = self._analyse(store, steps, _dedupe(error_states))
+                store = analysis.store
+                errors += analysis.errors
+                failed_steps.update(analysis.failed)
+                error_states += analysis.error_states
+
+        if store is None:
+            status = ProcessingStatus.STORE_INVALID
+        elif failed_steps:
+            status = ProcessingStatus.PARTIAL
+        else:
+            status = ProcessingStatus.COMPLETED
+
         result = ProcessingResult(
             claim_id=intake.claim_id, source_ref=intake.source_ref, intake_status=intake.status,
-            processing_status=status, analysis_complete=False, evidence_store=store,
-            evidence_count=len(store.evidences) if store is not None else len(evidences), attachments=self._attachments(intake), missing_information=missing,
+            processing_status=status, analysis_complete=bool(analysis and analysis.complete),
+            decision_status=analysis.status if analysis else DecisionStatus.NOT_RUN, evidence_store=store,
+            evidence_count=len(store.evidences) if store is not None else len(evidences),
+            attachments=self._attachments(intake), missing_information=missing,
             warnings=warnings, errors=errors, error_states=_dedupe(error_states), steps=steps.records,
             rejected_store=rejected, intake=intake,
+            decision=analysis.decision if analysis else None, rejected_decision=analysis.rejected if analysis else None,
         )
-        log.info("[%s] processing %s: %d evidence(s), %d missing item(s), %d warning(s), %d error(s)",
-                 steps.label, status.value, len(evidences), len(missing), len(warnings), len(errors))
+        log.info("[%s] processing %s: %d evidence(s), %d missing item(s), %d warning(s), %d error(s), decision %s",
+                 steps.label, status.value, len(evidences), len(missing), len(warnings), len(errors),
+                 result.decision_status.value)
+        return result
+
+    def _analyse(self, store: EvidenceStore, steps: _Steps, error_states: list[ErrorState]) -> _Analysis:
+        """Consistency -> fraud -> adjudication -> citation check. A failing step stops the later ones.
+
+        The adjudicator reads only the assessed store; extraction error states are carried into the decision.
+        """
+        result = _Analysis(store)
+
+        def fail(name: str, ms: float, message: str, later: list[str], code: str = "step_failed") -> _Analysis:
+            steps.record(name, StepStatus.FAILED, ms, message)
+            result.errors.append(ProcessingIssue(source=name, code=code, message=message))
+            result.failed[name] = message
+            steps.skip_all(later, f"{name} failed")
+            return result
+
+        ok, consistency, ms = steps.run(STEP_CONSISTENCY, lambda: audit_consistency(store))
+        if not ok:
+            return fail(STEP_CONSISTENCY, ms, _describe(consistency), ANALYSIS_STEPS[1:])
+        steps.record(STEP_CONSISTENCY, StepStatus.OK, ms,
+                     f"{consistency.status.value}, {len(consistency.issues)} issue(s)")
+
+        def assess() -> tuple[Any, EvidenceStore]:
+            fraud = score_fraud(store, consistency)
+            assessed = replace_assessments(store, consistency, fraud)
+            problems = check_schema(assessed.to_json_dict())
+            if problems:
+                raise ValueError("assessed store breaks the official schema: " + "; ".join(problems))
+            return fraud, assessed
+
+        ok, value, ms = steps.run(STEP_FRAUD, assess)
+        if not ok:
+            return fail(STEP_FRAUD, ms, _describe(value), ANALYSIS_STEPS[2:])
+        fraud, assessed = value
+        steps.record(STEP_FRAUD, StepStatus.OK, ms,
+                     f"score {fraud.score:g} ({fraud.risk.value}), {len(fraud.signals)} signal(s)")
+        result.store, result.complete = assessed, True
+
+        ok, decision, ms = steps.run(STEP_ADJUDICATION, lambda: adjudicate(assessed, error_states=error_states))
+        if not ok:
+            refused = isinstance(decision, AdjudicationRefused)
+            if refused:
+                result.status = DecisionStatus.REFUSED
+            return fail(STEP_ADJUDICATION, ms, _describe(decision), [STEP_CITATIONS],
+                        "adjudication_refused" if refused else "step_failed")
+        steps.record(STEP_ADJUDICATION, StepStatus.OK, ms, f"{decision.decision.value} / {decision.route.value}, "
+                                                           f"fraud risk {decision.fraud_risk.value}")
+
+        clauses = self.contract_analyzer.index.ids if self.contract_analyzer is not None else None
+        ok, outcome, ms = steps.run(STEP_CITATIONS, lambda: check_decision(decision, assessed, clauses))
+        if not ok:
+            return fail(STEP_CITATIONS, ms, _describe(outcome), [])
+        if not outcome.accepted:
+            result.status, result.rejected = DecisionStatus.CITATION_INVALID, outcome.rejected
+            result.error_states.append(ErrorState.CITATION_INVALID)
+            message = "; ".join(p.message for p in outcome.rejected.problems)
+            return fail(STEP_CITATIONS, ms, message, [], ErrorState.CITATION_INVALID.value)
+        steps.record(STEP_CITATIONS, StepStatus.OK, ms, f"{len(decision.citations)} citation(s) valid")
+        result.status, result.decision = DecisionStatus.DECIDED, decision
+        result.error_states += decision.error_states
         return result
 
     def _steps_to_run(self) -> list[Extractor | None]:
@@ -467,7 +596,8 @@ class Orchestrator:
         )
 
     def _optional_steps(self) -> list[str]:
-        return [STEP_CONTRACT] if self.contract_analyzer is not None else []
+        return [*([STEP_CONTRACT] if self.contract_analyzer is not None else []),
+                *(ANALYSIS_STEPS if self.analysis else [])]
 
     def _safely(self, claim_id: str | None, source_ref: str, steps: _Steps,
                 fn: Callable[[], ProcessingResult]) -> ProcessingResult:

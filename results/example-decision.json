@@ -1,0 +1,48 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "outcome": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "C-01",
+    "ev-form-incident-date",
+    "ev-policy-effective-from",
+    "ev-policy-effective-to",
+    "ev-form-incident-type",
+    "ev-policy-coverage",
+    "C-05",
+    "ev-pdf-estimate-amount",
+    "ev-policy-deductible"
+  ],
+  "confidence": 0.99,
+  "needs_human_review": false,
+  "explanation": "The incident on 2026-11-17 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,850 EUR minus the 300 EUR deductible = 1,550 EUR (C-05).",
+  "reasoning": [
+    {
+      "statement": "The incident on 2026-11-17 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01).",
+      "kind": "coverage",
+      "cites": [
+        "C-01",
+        "ev-form-incident-date",
+        "ev-policy-effective-from",
+        "ev-policy-effective-to",
+        "ev-form-incident-type",
+        "ev-policy-coverage"
+      ]
+    },
+    {
+      "statement": "Eligible amount: the repair estimate of 1,850 EUR minus the 300 EUR deductible = 1,550 EUR (C-05).",
+      "kind": "amount",
+      "cites": [
+        "C-05",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible"
+      ]
+    }
+  ],
+  "error_states": []
+}

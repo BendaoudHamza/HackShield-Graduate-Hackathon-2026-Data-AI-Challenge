@@ -614,14 +614,16 @@ def test_write_failure_is_reported(tmp_path, synthetic):
     assert isinstance(outcome, OutputError)
 
 
-def test_cli_processes_and_saves(tmp_path, capsys):
-    code = cli_main([str(CLAIMS_FILE), "--runs-dir", str(tmp_path / "runs")])
+def test_cli_extract_only_processes_and_saves(tmp_path, capsys):
+    code = cli_main([str(CLAIMS_FILE), "--extract-only", "--runs-dir", str(tmp_path / "runs")])
     out = capsys.readouterr().out
     assert code == 0 and "4/4 claim(s) processed" in out and "analysis_complete=false" in out
     assert sorted(p.name for p in (tmp_path / "runs").iterdir()) == [f"CLM-SYN-00{n}" for n in range(1, 5)]
+    assert not list((tmp_path / "runs").glob("*/decision*.json"))
 
 
-def test_cli_accepts_attachments_under_allowed_root(tmp_path):
+def test_cli_accepts_attachments_under_allowed_root(tmp_path, monkeypatch):
+    monkeypatch.setenv("VERICLAIM_EMBEDDING_MODEL", "none")
     claims = tmp_path / "claim.json"
     claims.write_text(json.dumps(raw_claim(*folder(tmp_path))), encoding="utf-8")
     runs = tmp_path / "runs"
@@ -639,10 +641,12 @@ def test_cli_setup_error(tmp_path, capsys):
 
 def test_cli_as_module_offline(tmp_path):
     env = {k: v for k, v in os.environ.items() if k not in ("LLM_API_KEY", "LLM_MODEL")}
+    env["VERICLAIM_EMBEDDING_MODEL"] = "none"
     proc = subprocess.run([sys.executable, "-m", "vericlaim.pipeline", str(SAMPLE_FILE), "--runs-dir",
                            str(tmp_path / "runs")], cwd=REPO_ROOT, env=env, capture_output=True, text=True, timeout=120)
     assert proc.returncode == 0, proc.stderr
-    assert "CLM-DEMO-001" in proc.stdout and (tmp_path / "runs" / "CLM-DEMO-001" / "evidence-store.json").exists()
+    run = tmp_path / "runs" / "CLM-DEMO-001"
+    assert "CLM-DEMO-001" in proc.stdout and (run / "evidence-store.json").exists() and (run / "decision.json").exists()
 
 
 # --- H. Synthetic claims ------------------------------------------------------------------------------------

@@ -20,6 +20,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 EVIDENCE_ID_PATTERN = r"^ev-[a-z0-9-]+$"
+# Placeholder marker in the fraud / consistency blocks before those analyses run (pipeline Task 04).
+NOT_ASSESSED_PREFIX = "not_assessed:"
 
 
 class _Strict(BaseModel):
@@ -125,3 +127,9 @@ class EvidenceStore(_Strict):
     def to_json_dict(self) -> dict[str, Any]:
         """Serialise for the official schema (omits ``None``: the schema has no nullable field)."""
         return self.model_dump(mode="json", exclude_none=True)
+
+
+def is_provisional(store: EvidenceStore) -> bool:
+    """True while the fraud or consistency block is still a ``not_assessed`` placeholder."""
+    markers = [*store.fraud.signals, *store.consistency.issues]
+    return any(str(m).startswith(NOT_ASSESSED_PREFIX) for m in markers)

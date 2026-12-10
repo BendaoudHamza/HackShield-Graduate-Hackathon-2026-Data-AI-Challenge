@@ -87,13 +87,15 @@ python -m pytest -q
 
 Aucune cle API n'est necessaire : sans `LLM_API_KEY`, le projet fonctionne en mode hors ligne. Copier `.env.example` vers `.env` pour configurer un fournisseur.
 
-### Lancer le pipeline (Task 04)
+### Lancer le pipeline complet (Task 09)
 
 ```powershell
-python -m vericlaim.pipeline data/synthetic-dataset/claims.json
+python -m vericlaim.pipeline data/synthetic-dataset/claims.json                  # pipeline complet + decision
+python -m vericlaim.pipeline data/heldout/claims.json --policies data/heldout/policies.json
+python -m vericlaim.pipeline data/synthetic-dataset/claims.json --extract-only   # EvidenceStore seul (Task 04)
 ```
 
-Chaque sinistre produit `runs/<claim_id>/evidence-store.json` (EvidenceStore valide) et `result.json` (statuts, etapes, informations manquantes, avertissements). Hors ligne, sans cle API. La fraude et la coherence ne sont pas encore analysees : leurs blocs sont provisoires (`analysis_complete: false`).
+Chaque sinistre produit dans `runs/<claim_id>/` : `evidence-store.json` (EvidenceStore valide, blocs fraude et coherence calcules), `result.json` (statuts, etapes, informations manquantes, avertissements, `decision_status`) et `decision.json` (decision validee) ou `decision.rejected.json` (citation invalide). Etapes : intake, formulaire/police, document (PDF + OCR), image, contrat, coherence, fraude, decision aveugle, validation des citations. Hors ligne, sans cle API. Exemple : [results/example-decision.json](results/example-decision.json) (CLM-SYN-001, `covered`, 1550 EUR).
 
 ### OCR (optionnel) : Tesseract
 
