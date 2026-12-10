@@ -17,3 +17,8 @@ Known limits of the prototype. This list is updated as modules are delivered.
 - **Rule-based arbiter tied to the kit's contract**: it knows clauses C-01 to C-05. With another contract the LLM arbiter adapts, but its disagreements with the rules go to human review.
 - **Fraud score** is rule-based and explainable but not calibrated on real fraud data. Weights and thresholds are expert choices, fixed before the hidden evaluation.
 - **Consistency checks** cover amounts, dates, document relevance (bodywork vs mechanical, keyword-based) and images without damage. They do not compare damage locations semantically (for example "front impact" vs a rear-bumper estimate).
+
+## Future improvements
+
+- **Chatbot for claim handlers**: a read-only assistant on the claim page to ask "why was it refused?", "which clause applies?" or "why human review?". It would answer only from the decision, the cited clauses and the EvidenceStore, could not change a decision or an amount, would give template answers when the LLM is off, and would be tested against prompt injection like the agents.
+- **Similar-claim search**: show past claims close to the current one, to help the handler and to flag repeated patterns.
