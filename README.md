@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/vericlaim-logo-dark.svg">
+  <img src="assets/vericlaim-logo.svg" alt="VeriClaim" height="48">
+</picture>
+
 # VeriClaim - team reLU
 
 Explainable, traceable triage of auto-insurance claims: each claim file becomes a decision (`covered` /
