@@ -12,20 +12,10 @@ from pathlib import Path
 from vericlaim import arbiter, fraud
 from vericlaim.agents import estimate_agent, form_agent, image_agent
 from vericlaim.models import AgentError, Consistency, Decision, EvidenceStore, Fraud, PipelineResult
+from vericlaim.validation import validate_inputs
 
 IMAGE_EXTS = {".svg", ".png", ".jpg", ".jpeg"}
 ESTIMATE_EXTS = {".txt", ".pdf"}
-
-
-def _validate(claim: dict, policy: dict) -> list[str]:
-    """Problems that make the claim unprocessable (invalid_input)."""
-    problems = [f"missing field: {k}" for k in ("claim_id", "policy_id", "incident", "estimated_amount_eur",
-                                                "attachments") if k not in claim]
-    if not problems:
-        problems += [f"missing field: incident.{k}" for k in ("date", "type") if k not in claim["incident"]]
-        if policy.get("policy_id") != claim["policy_id"]:
-            problems.append("policy does not match the claim's policy_id")
-    return problems
 
 
 async def _specialist(path: Path, claim: dict):
@@ -38,8 +28,8 @@ async def _specialist(path: Path, claim: dict):
 
 
 async def process_claim(claim: dict, policy: dict, base_dir: Path) -> PipelineResult:
-    cid = str(claim.get("claim_id", "unknown"))
-    problems = _validate(claim, policy)
+    cid = str(claim.get("claim_id", "unknown")) if isinstance(claim, dict) else "unknown"
+    problems = validate_inputs(claim, policy)
     if problems:
         store = EvidenceStore(claim_id=cid, evidences=[], fraud=Fraud(score=0),
                               consistency=Consistency(status="ambiguous", issues=problems))
@@ -91,5 +81,6 @@ if __name__ == "__main__":
         sys.exit("usage: python -m vericlaim.orchestrator data/synthetic-dataset CLM-SYN-001")
     base = Path(sys.argv[1])
     claim = next(c for c in json.loads((base / "claims.json").read_text()) if c["claim_id"] == sys.argv[2])
-    policy = next(p for p in json.loads((base / "policies.json").read_text()) if p["policy_id"] == claim["policy_id"])
+    policies = json.loads((base / "policies.json").read_text())
+    policy = next((p for p in policies if p.get("policy_id") == claim.get("policy_id")), {})
     print(json.dumps(asyncio.run(process_claim(claim, policy, base)).model_dump(), indent=2, ensure_ascii=False))
