@@ -56,7 +56,17 @@ Nom de l'équipe : **à confirmer** → branche finale : `BRANCH________________
 | F9 | documenter les **choix techniques, les limites, la latence et le coût estimé**. | [ ] |
 | F10 | (souhaité) produire un **projet de lettre** de sortie. | [ ] |
 
-Niveau visé : **intermédiaire** (deux modalités, EvidenceStore, RAG contractuel avec citations, score de fraude, revue humaine), avec des éléments du niveau avancé (arbitre aveugle, tableau de métriques).
+Niveau visé : **avancé** (BRIEF.md), en plus de tout le niveau intermédiaire :
+
+| # | Élément du niveau avancé | Vérifié |
+| --- | --- | --- |
+| A1 | **Chaîne multimodale** : images + formulaire + devis (audio optionnel), conflits entre modalités détectés | [ ] |
+| A2 | **Orchestration parallèle** des agents spécialistes (coordinateur = code) | [ ] |
+| A3 | **Arbitre aveugle** aux pièces brutes, prouvé par un test (pièces supprimées) | [ ] |
+| A4 | **Portail de revue** humaine (dossier, preuves, décision, score, validation/correction) | [ ] |
+| A5 | **Tableau de bord d'évaluation** (métriques des 4 cas, perturbations, vision) | [ ] |
+
+Démonstration exigée (BRIEF.md) : un dossier **normal** et un dossier **ambigu ou suspect**, en affichant **les preuves utilisées, la décision, le score de fraude et les limites connues**.
 
 ### États d'erreur minimaux (ARCHITECTURE)
 

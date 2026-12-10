@@ -25,7 +25,7 @@ from pathlib import Path
 from evaluation.perturbations import build_perturbations, check
 from evaluation.run_synthetic import compare, load_synthetic
 from vericlaim.agents import arbiter as arbiter_mod
-from vericlaim.agents.contract_agent import clause_ids
+from vericlaim.agents.contract_agent import clause_ids, get_retriever
 from vericlaim.config import FRAUD_REVIEW_THRESHOLD, RESULTS_DIR, SYNTHETIC_DIR
 from vericlaim.orchestrator import process_claim
 from vericlaim.validators.citations import decide_with_validation, validate_citations
@@ -52,6 +52,8 @@ def _read_json(path: Path):
 def compute(use_dense: bool = True, repeat: int = 5) -> dict:
     claims, policies, expected = load_synthetic()
     cids = clause_ids()
+    # Chargement du modele dense une seule fois AVANT de chronometrer (cout de demarrage, pas par dossier).
+    get_retriever(use_dense=use_dense)
 
     # --- 4 cas synthetiques (repetes pour mesurer la latence) -----------------------
     runs = [[process_claim(c, policies, SYNTHETIC_DIR, use_dense=use_dense) for c in claims] for _ in range(repeat)]
