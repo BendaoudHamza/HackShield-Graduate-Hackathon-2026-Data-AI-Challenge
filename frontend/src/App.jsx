@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -251,6 +251,13 @@ function ResultPanel({ result, onReviewSaved, uploadedImagePreview = null, missi
   const [reviewMsg, setReviewMsg] = useState('');
   const [showJson, setShowJson] = useState(false);
   const [highlightedEvidenceId, setHighlightedEvidenceId] = useState(null);
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    if (result && panelRef.current) {
+      panelRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [result]);
 
   if (!result) return null;
 
@@ -357,7 +364,7 @@ function ResultPanel({ result, onReviewSaved, uploadedImagePreview = null, missi
   }
 
   return (
-    <div>
+    <div ref={panelRef} style={{ scrollMarginTop: 92 }}>
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <h2 style={{ margin: 0, fontSize: 19 }}>
