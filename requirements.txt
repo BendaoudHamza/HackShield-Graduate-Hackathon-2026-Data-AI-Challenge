@@ -19,3 +19,13 @@ shapely>=2.0
 ultralytics>=8.3
 # torch / torchvision : installer d'abord la version CPU (voir README) :
 # pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# --- Contrat : recherche hybride (BM25 + dense, proposes par la fiche) ---
+rank-bm25>=0.2.2
+sentence-transformers>=3.0   # optionnel : sans lui (ou hors ligne), BM25 seul
+
+# --- Portail de revue humaine et tableau de bord ---
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+httpx>=0.27          # pour les tests du portail (TestClient)
