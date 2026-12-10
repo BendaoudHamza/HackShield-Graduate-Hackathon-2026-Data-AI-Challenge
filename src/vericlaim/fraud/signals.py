@@ -8,9 +8,12 @@ weighted signals into a review score.
 
 from __future__ import annotations
 
+import datetime as dt
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from vericlaim.agents.common import fold_text
+from vericlaim.contracts.claim import Policy
 from vericlaim.contracts.evidence import EvidenceStore
 
 
@@ -151,6 +154,133 @@ def signal_severity_amount_mismatch(store: EvidenceStore) -> FraudSignal:
         explanation=(
             f"La gravite declaree ({severity}) ne correspond pas a l'ordre de "
             f"grandeur du devis ({band})."
+        ),
+    )
+
+
+_CIRCUMSTANCE_MARKERS = (
+    "alleged",
+    "overnight",
+    "unverified",
+    "not verified",
+    "no witness",
+    "sans temoin",
+    "sans témoin",
+    "nuit",
+    "tardive",
+)
+
+
+def signal_unverified_circumstances(store: EvidenceStore) -> FraudSignal:
+    """Circumstances that are hard to verify (alleged, overnight, no witness)."""
+    signal_id = "unverified_circumstances"
+    description_id = "ev-form-incident-description"
+    description = store.attribute(description_id, "description")
+    folded = fold_text(str(description)) if description else ""
+    matches = [marker for marker in _CIRCUMSTANCE_MARKERS if marker in folded]
+    if not matches:
+        return _not_triggered(
+            signal_id,
+            CIRCUMSTANCES_WEIGHT,
+            "Aucune circonstance difficile a verifier n'est mentionnee.",
+        )
+    return FraudSignal(
+        signal_id=signal_id,
+        triggered=True,
+        strength=round(min(1.0, 0.5 * len(matches)), 4),
+        weight=CIRCUMSTANCES_WEIGHT,
+        evidence_ids=[description_id],
+        explanation=(
+            "Circonstances peu verifiables mentionnees: "
+            + ", ".join(matches)
+            + "."
+        ),
+    )
+
+
+def _date_attribute(
+    store: EvidenceStore, evidence_id: str, name: str
+) -> dt.date | None:
+    value = store.attribute(evidence_id, name)
+    if isinstance(value, str):
+        try:
+            return dt.date.fromisoformat(value)
+        except ValueError:
+            return None
+    return None
+
+
+def _datetime_attribute(
+    store: EvidenceStore, evidence_id: str, name: str
+) -> dt.datetime | None:
+    value = store.attribute(evidence_id, name)
+    if isinstance(value, str):
+        try:
+            return dt.datetime.fromisoformat(value)
+        except ValueError:
+            return None
+    return None
+
+
+def signal_backdating(store: EvidenceStore, policy: Policy | None) -> FraudSignal:
+    """Incident close to the policy's start date (possible policy purchase after loss)."""
+    signal_id = "backdating"
+    incident_id = "ev-form-incident-date"
+    incident = _date_attribute(store, incident_id, "incident_date")
+    if policy is None or incident is None:
+        return _not_triggered(
+            signal_id,
+            BACKDATING_WEIGHT,
+            "Police ou date du sinistre absente: non evaluable.",
+        )
+    days = (incident - policy.effective_from).days
+    if days < 0 or days >= 7:
+        return _not_triggered(
+            signal_id,
+            BACKDATING_WEIGHT,
+            "Le sinistre n'est pas proche de la date d'effet de la police.",
+        )
+    return FraudSignal(
+        signal_id=signal_id,
+        triggered=True,
+        strength=round(1.0 - days / 7.0, 4),
+        weight=BACKDATING_WEIGHT,
+        evidence_ids=[incident_id, "ev-policy-effective-dates"],
+        explanation=(
+            f"Le sinistre survient {days} jour(s) apres la date d'effet de la "
+            "police."
+        ),
+    )
+
+
+def signal_report_delay(store: EvidenceStore) -> FraudSignal:
+    """Late declaration relative to the incident date."""
+    signal_id = "report_delay"
+    incident_id = "ev-form-incident-date"
+    declared_id = "ev-form-declared-at"
+    incident = _date_attribute(store, incident_id, "incident_date")
+    declared = _datetime_attribute(store, declared_id, "declared_at")
+    if incident is None or declared is None:
+        return _not_triggered(
+            signal_id,
+            REPORT_DELAY_WEIGHT,
+            "Date de declaration absente: non evaluable.",
+        )
+    days = (declared.date() - incident).days
+    if days <= 14:
+        return _not_triggered(
+            signal_id,
+            REPORT_DELAY_WEIGHT,
+            "La declaration est intervenue dans un delai normal.",
+        )
+    return FraudSignal(
+        signal_id=signal_id,
+        triggered=True,
+        strength=round(min(1.0, (days - 14) / 30.0), 4),
+        weight=REPORT_DELAY_WEIGHT,
+        evidence_ids=[incident_id, declared_id],
+        explanation=(
+            f"Le sinistre a ete declare {days} jours apres les faits."
         ),
     )
 
