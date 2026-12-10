@@ -8,7 +8,7 @@ La chaîne est pilotée par du code déterministe ; l'arbitre ne lit que l'Evide
 |---|---|---|
 | DATA_GIRLS | Nawal El-aaraj, Khaoula Baadi | `BRANCH_DATA_GIRLS` |
 
-Rapport de la phase 1 : [Rapport_DATA_GIRLS.pdf](report/Rapport_DATA_GIRLS.pdf)
+Rapport de la phase 1 : [Rapport_DATA_GIRLS_public.pdf](report/Rapport_DATA_GIRLS_public.pdf)
 
 Le sujet et les consignes d'origine du hackathon sont dans [README_KIT.md](README_KIT.md).
 
@@ -16,23 +16,66 @@ Le sujet et les consignes d'origine du hackathon sont dans [README_KIT.md](READM
 
 1. [Architecture](#architecture)
 2. [Structure du dépôt](#structure-du-dépôt)
-3. [Démarrage rapide (5 minutes)](#démarrage-rapide-5-minutes)
-4. [Utilisation](#utilisation)
-5. [Résultats attendus sur les 4 cas fournis](#résultats-attendus-sur-les-4-cas-fournis)
-6. [Analyse d'un dossier personnalisé](#analyse-dun-dossier-personnalisé)
-7. [Modèle de détection des dommages (optionnel)](#modèle-de-détection-des-dommages-optionnel)
-8. [Score de fraude](#score-de-fraude)
-9. [Format de sortie](#format-de-sortie)
-10. [Tests et évaluation](#tests-et-évaluation)
-11. [Données et licences](#données-et-licences)
-12. [Limites connues](#limites-connues)
-13. [Dépannage](#dépannage)
+3. [Fonctionnement de la chaîne](#fonctionnement-de-la-chaîne)
+4. [Démarrage rapide (5 minutes)](#démarrage-rapide-5-minutes)
+5. [Utilisation](#utilisation)
+6. [Résultats attendus sur les 4 cas fournis](#résultats-attendus-sur-les-4-cas-fournis)
+7. [Analyse d'un dossier personnalisé](#analyse-dun-dossier-personnalisé)
+8. [Modèle de détection des dommages (optionnel)](#modèle-de-détection-des-dommages-optionnel)
+9. [Score de fraude](#score-de-fraude)
+10. [Format de sortie](#format-de-sortie)
+11. [Tests et évaluation](#tests-et-évaluation)
+12. [Données et licences](#données-et-licences)
+13. [Limites connues](#limites-connues)
+14. [Dépannage](#dépannage)
 
 ## Architecture
 
 ![Architecture de VeriClaim](docs/Architecture_de_VeriClaim.png)
 
 L'orchestrateur ([vericlaim/pipeline.py](vericlaim/pipeline.py)) est du code déterministe : l'ordre des étapes est fixe, un agent en panne inattendue est relancé une fois (2 tentatives au plus), puis l'EvidenceStore est vérifié avec [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json) avant d'être transmis à l'arbitre.
+
+## Structure du dépôt
+
+```text
+.
+├── README.md                    ce document
+├── README_KIT.md                sujet et consignes d'origine du hackathon
+├── report/
+│   └── Rapport_DATA_GIRLS_public.pdf   rapport de la phase 1
+├── docs/
+│   └── Architecture_de_VeriClaim.png   schéma d'architecture
+├── BRIEF.md, ARCHITECTURE.md…   documents du kit (sujet, évaluation, rendu)
+├── SUBMISSION.md                checklist de rendu
+├── requirements.txt             dépendances Python
+├── contracts/
+│   └── evidence-store.schema.json   schéma JSON de l'EvidenceStore
+├── vericlaim/                   logique métier
+│   ├── __main__.py              ligne de commande
+│   ├── pipeline.py              orchestrateur déterministe
+│   ├── validation.py            validation et normalisation du dossier
+│   ├── agents/                  agents formulaire, devis, image
+│   ├── consistency.py           auditeur de cohérence
+│   ├── fraud.py                 score de fraude explicable
+│   ├── contract_rag.py          recherche BM25 des clauses
+│   ├── arbiter.py               arbitre, contrôle des citations, lettre
+│   └── models.py                modèles pydantic
+├── api/main.py                  API FastAPI
+├── scripts/
+│   ├── demo.py                  démonstration commentée
+│   └── evaluate.py              évaluation et métriques
+├── tests/                       26 tests pytest
+├── data/
+│   ├── sample-claim/            dossier de démonstration du kit (SVG, devis)
+│   ├── synthetic-dataset/       4 dossiers, polices, contrat, attendus
+│   ├── team-holdout/            9 dossiers de l'équipe, devis, attendus
+│   └── vehide/                  emplacement local de VehiDE (non versionné)
+├── results/                     sorties de scripts/evaluate.py
+├── training/                    conversion VehiDE, entraînement YOLO, courbes
+└── models/                      poids du détecteur (non versionnés)
+```
+
+## Fonctionnement de la chaîne
 
 ### Rôle de chaque dossier et module
 
@@ -95,46 +138,6 @@ Les erreurs restent visibles dans `errors` (EvidenceStore et décision) et dans 
 | `citation_invalid` | Citation absente de l'EvidenceStore | Passage forcé en `human_review` |
 | `needs_human_review` | Toute route autre que `automatic` | Le dossier attend un gestionnaire |
 | `error` | Panne inattendue d'un agent | Un nouvel essai, puis erreur visible |
-
-## Structure du dépôt
-
-```text
-.
-├── README.md                    ce document
-├── README_KIT.md                sujet et consignes d'origine du hackathon
-├── report/
-│   └── Rapport_DATA_GIRLS.pdf   rapport de la phase 1
-├── docs/
-│   └── Architecture_de_VeriClaim.png   schéma d'architecture
-├── BRIEF.md, ARCHITECTURE.md…   documents du kit (sujet, évaluation, rendu)
-├── SUBMISSION.md                checklist de rendu
-├── requirements.txt             dépendances Python
-├── contracts/
-│   └── evidence-store.schema.json   schéma JSON de l'EvidenceStore
-├── vericlaim/                   logique métier
-│   ├── __main__.py              ligne de commande
-│   ├── pipeline.py              orchestrateur déterministe
-│   ├── validation.py            validation et normalisation du dossier
-│   ├── agents/                  agents formulaire, devis, image
-│   ├── consistency.py           auditeur de cohérence
-│   ├── fraud.py                 score de fraude explicable
-│   ├── contract_rag.py          recherche BM25 des clauses
-│   ├── arbiter.py               arbitre, contrôle des citations, lettre
-│   └── models.py                modèles pydantic
-├── api/main.py                  API FastAPI
-├── scripts/
-│   ├── demo.py                  démonstration commentée
-│   └── evaluate.py              évaluation et métriques
-├── tests/                       26 tests pytest
-├── data/
-│   ├── sample-claim/            dossier de démonstration du kit (SVG, devis)
-│   ├── synthetic-dataset/       4 dossiers, polices, contrat, attendus
-│   ├── team-holdout/            9 dossiers de l'équipe, devis, attendus
-│   └── vehide/                  emplacement local de VehiDE (non versionné)
-├── results/                     sorties de scripts/evaluate.py
-├── training/                    conversion VehiDE, entraînement YOLO, courbes
-└── models/                      poids du détecteur (non versionnés)
-```
 
 ## Démarrage rapide (5 minutes)
 
