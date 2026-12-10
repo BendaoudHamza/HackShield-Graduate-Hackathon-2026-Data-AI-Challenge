@@ -1,4 +1,4 @@
-"""Specialist agents: intake, classifier, extractors, fraud, consistency, arbiter, writer."""
+"""Specialist agents: intake, classifier, extractors, image, fraud, consistency, arbiter, writer."""
 
 from vericlaim.agents.arbiter import (
     ArbiterResult,
@@ -19,6 +19,7 @@ from vericlaim.agents.document import DocumentFacts, run_document_agent
 from vericlaim.agents.form import normalize_coverage, run_form_agent
 from vericlaim.agents.fraud import FraudResult, noisy_or, risk_level, run_fraud_agent
 from vericlaim.agents.guardrails import GuardrailResult, apply_guardrails
+from vericlaim.agents.image import run_image_agent
 from vericlaim.agents.intake import (
     IntakeResult,
     load_sample_claim,
@@ -58,5 +59,6 @@ __all__ = [
     "run_document_agent",
     "run_form_agent",
     "run_fraud_agent",
+    "run_image_agent",
     "run_intake",
 ]
