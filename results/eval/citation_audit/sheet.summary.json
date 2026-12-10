@@ -1,0 +1,20 @@
+{
+  "statements": 43,
+  "cases": 20,
+  "A": {
+    "filled": 43,
+    "yes": 31,
+    "partly": 12,
+    "no": 0,
+    "supported_rate": 0.7209
+  },
+  "B": {
+    "filled": 0,
+    "yes": 0,
+    "partly": 0,
+    "no": 0,
+    "supported_rate": null
+  },
+  "agreement": null,
+  "disagreements": []
+}

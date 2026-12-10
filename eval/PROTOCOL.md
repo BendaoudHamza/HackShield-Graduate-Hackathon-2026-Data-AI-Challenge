@@ -248,6 +248,24 @@ names): mAP50 0.008, mAP50-95 0.003.
 The evaluation runs above keep the detector off (the kit's photos are SVG illustrations). CPU latency of the detector:
 83.9 ms mean, 95.3 ms p95 per image (`eval/vision/latency.json`).
 
+**Citation support audit** (`results/eval/citation_audit/`, 20 cases, 43 statements, one row per decision reason).
+The validator checks only that cited ids exist; this audit checks that the cited evidence backs the statement. Reviewer
+A: **31 of 43 fully supported (72%), 12 partly, 0 not supported.** A's grades were drafted from an assisted first
+reading of the sheet and accepted by A, so they are not an independent read; B grades separately, without seeing A's
+column, and the agreement is reported once B is done. The 12 `partly` rows are four statement patterns, each a
+statement with one fact whose evidence is not cited in that row:
+
+| Pattern | Rows | What is missing |
+|---|---:|---|
+| `R6_damage_supported` ("... with no material contradiction") | 6 | no consistency evidence is cited for "no material contradiction" |
+| `R3_consistency` ("consistency ... not established") | 3 | the cited evidence (dates, cover) does not show why; that evidence is cited in the `R3_signal` rows |
+| `R1a_period` ("... contradicted by the documents") | 2 | the quote date is cited in the sibling `R1a_date_conflict` row, not in this one |
+| `R0_invalid_input` ("form invalid or policy unavailable") | 1 | generic: does not say which of the two applies |
+
+No statement cites evidence that contradicts it, and no number in a statement differs from its evidence (amounts,
+dates, day counts and eligible amounts were checked). Fixing the four patterns (cite the missing evidence in the same
+reason) is a v2 change and is not made here.
+
 **Cost per claim: 0 EUR.** No stage calls an LLM or a paid API; every run above reports `cost_eur_per_claim` 0.
 
 **Limits.** No LLM stage exists, so "LLM unavailable" cannot be tested and an LLM's cost is not measured. The splits
@@ -261,7 +279,7 @@ are synthetic and built from the same policy as the code (section 3). The OCR mi
 | Perturbations: truncated PDF, 45 DPI scan. Covered as base scenarios: date outside the policy, quote after the incident, inflated amount | the protocol lists 12 perturbations | A (taken over from B) | done: `docpert` split (section 3.2). LLM unavailable: a limit, no LLM stage |
 | Field extraction exact match (quote amount, quote date, incident date) from `expected_fields` | PLAN 6.3 | A (taken over from B) | done (section 7) |
 | 1.6x amount-gap citation (C-01 vs C-04) | v1 required-citation recall 95% | A | done: labels v2, D-26 (section 7) |
-| Citation support audit (20 cases, manual) | the validator checks existence, not support | A and B | sheet ready (`results/eval/citation_audit/`); grades by A, then B, then `--summarise` |
+| Citation support audit (20 cases, manual) | the validator checks existence, not support | A and B | A done: 31/43 statements fully supported (72%), 12 partly, 0 not supported (see section 7); B's independent grades pending |
 | Vision mAP50, mAP50-95 and per-class AP, fine-tuned vs zero-shot | needs the Kaggle run | A | done (`eval/vision/results/detector_metrics.json`) |
 | Ablations: without the relevance gate, exclusion-first ordering | PLAN 6.3 | A | done (`279f956`) |
 | Cost per claim | PLAN 6.3 | A | 0 EUR (no LLM stage) |
