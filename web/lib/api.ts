@@ -2,8 +2,8 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 export const CLAIMS_PATH = "/claims";
 
-// Claim IDs from the kit's synthetic data. Replace with a list from the API once one exists.
-export const CLAIM_IDS = ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004", "CLM-DEMO-001"] as const;
+// Same rule as the API (vericlaim/api.py CLAIM_ID_RE): the ID names the upload folder, so it is checked before sending.
+export const CLAIM_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 
 export type StageStatus = "ok" | "degraded" | "failed" | "skipped";
 

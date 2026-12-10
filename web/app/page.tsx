@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CLAIM_IDS, submitClaim, type SubmitResponse } from "@/lib/api";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CLAIM_ID_PATTERN, submitClaim, type SubmitResponse } from "@/lib/api";
 import { X } from "lucide-react";
 import { PipelineResult } from "@/components/pipeline-result";
 
@@ -56,7 +55,7 @@ export default function Home() {
   const [result, setResult] = useState<SubmitResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const canSubmit = claimId.trim() !== "" && claimForm !== null && !submitting;
+  const canSubmit = CLAIM_ID_PATTERN.test(claimId.trim()) && claimForm !== null && !submitting;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -95,18 +94,21 @@ export default function Home() {
           <CardContent className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="claim-id">Claim ID</Label>
-              <Select value={claimId} onValueChange={(value) => setClaimId(value ?? "")}>
-                <SelectTrigger id="claim-id" className="w-full">
-                  <SelectValue placeholder="Select a claim ID" />
-                </SelectTrigger>
-                <SelectContent>
-                  {CLAIM_IDS.map((id) => (
-                    <SelectItem key={id} value={id}>
-                      {id}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Input
+                id="claim-id"
+                value={claimId}
+                onChange={(e) => setClaimId(e.target.value)}
+                placeholder="e.g. CLM-SYN-001"
+                maxLength={64}
+                autoComplete="off"
+                aria-invalid={claimId !== "" && !CLAIM_ID_PATTERN.test(claimId.trim())}
+                required
+              />
+              {claimId !== "" && !CLAIM_ID_PATTERN.test(claimId.trim()) && (
+                <p className="text-xs text-red-600">
+                  Use 1 to 64 letters, digits, &quot;-&quot; or &quot;_&quot;, starting with a letter or digit.
+                </p>
+              )}
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="claim-form">Claim form</Label>
