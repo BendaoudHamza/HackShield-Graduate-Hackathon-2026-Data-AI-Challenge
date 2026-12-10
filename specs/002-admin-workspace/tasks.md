@@ -1,0 +1,32 @@
+# Tasks: 002 Admin workspace, phase A
+
+- [ ] T001 Write failing tests tests/test_clauses.py: split titles, texts and order; refuse no clause and a repeated id (AC2, AC3)
+- [ ] T002 Implement src/vericlaim/clauses.py::parse_contract until T001 passes
+- [ ] T003 Add ContractVersionRow, ClauseRow, policies.contract_version, agent_runs.seconds in src/vericlaim/db.py
+- [ ] T004 Write failing test: version 1 loaded by load_dataset, not twice (AC2)
+- [ ] T005 Implement clauses.py::store_contract and load_default_contract; call it from store.load_dataset
+- [ ] T006 [P] save_agent_result(seconds=); time the image agent (analyse.py) and the document agent (documents.py)
+- [ ] T007 Write failing tests tests/test_admin_api.py: claims list and filter, claim detail, 404 (AC6, AC7)
+- [ ] T008 Implement admin_api.py reads for claims; include the router in api.py
+- [ ] T009 Write failing tests: file bytes, safety headers, path of another claim (AC8)
+- [ ] T010 Implement the file route
+- [ ] T011 Write failing tests: policies list, add policy, 409, 422, 403 (AC5)
+- [ ] T012 Implement the policy routes
+- [ ] T013 Write failing tests: contract versions, clauses, upload, 400, 409, 403 (AC4)
+- [ ] T014 Implement the contract routes; load version 1 at API start
+- [ ] T015 Write failing tests: re-run image agent with the fake detector, 422, 403; operations figures (AC9, AC10)
+- [ ] T016 Implement re-run and operations
+- [ ] T017 Write failing test: reset leaves the 4 synthetic claims, version 1, 4 policies; 403 (AC11)
+- [ ] T018 Implement reset-demo
+- [ ] T019 Read the Next.js 16 docs for app routes, dynamic params and client components
+- [ ] T020 [P] frontend/src/admin/api.ts and role.ts: typed client with the role header, role kept in the browser
+- [ ] T021 Role picker (/admin) and the workspace layout with the role's navigation
+- [ ] T022 Claims list (/admin/claims)
+- [ ] T023 Claim page (/admin/claims/[id]) with photo boxes, documents, records, runs, re-run (Admin)
+- [ ] T024 [P] Policies page with the add form; contract page with versions, clauses and upload
+- [ ] T025 [P] Operations page with figures, re-run and reset
+- [ ] T026 npm run lint and npm run build pass (AC13)
+- [ ] T027 Screenshots of each page against a running API (AC12)
+- [ ] T028 README: the workspace, the roles, "no authentication" in known limits
+- [ ] T029 Run the full pytest suite (the four-case test arrives with the arbiter): all pass (AC1)
+- [ ] T030 Run vericlaim-verify and write specs/002-admin-workspace/verify.md
