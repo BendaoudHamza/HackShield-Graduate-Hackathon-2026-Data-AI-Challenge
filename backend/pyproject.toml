@@ -17,6 +17,8 @@ dependencies = [
     "ultralytics>=8.4.233",
     "huggingface-hub>=2.7.0",
     "imagehash>=4.3.2",
+    "httpx>=0.27",
+    "pypdfium2>=4.30",
 ]
 
 [dependency-groups]
@@ -25,11 +27,14 @@ dev = [
     "httpx>=0.27",
     "fpdf2>=2.8",
     "ruff>=0.17.7",
+    "jsonschema>=4.26.0",
 ]
 
 [project.scripts]
 vericlaim-load = "vericlaim.load_data:main"
 vericlaim-analyse = "vericlaim.analyse:main"
+vericlaim-extract = "vericlaim.documents:main"
+vericlaim-eval-documents = "vericlaim.doc_eval:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -41,6 +46,7 @@ packages = ["src/vericlaim"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["model: uses the real document model in Ollama (skipped when it is not running)"]
 
 [tool.ruff]
 line-length = 120

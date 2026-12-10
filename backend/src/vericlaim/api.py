@@ -11,14 +11,15 @@ from datetime import date, datetime
 from pathlib import PurePosixPath
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from vericlaim.config import get_settings
-from vericlaim.db import AttachmentFileRow, ClaimRow, get_session, init_db, new_session
+from vericlaim.db import AttachmentFileRow, ClaimRow, DocumentExtractionRow, get_session, init_db, new_session
+from vericlaim.documents import extract_claim_in_background, warm_up_in_background
 from vericlaim.evidence import Evidence
 from vericlaim.evidence_store import load_evidences, load_runs
 from vericlaim.intake import COVERAGE_FOR_TYPE, FileCheck, IncidentType, check_file, validate_claim
@@ -28,13 +29,16 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    """Runs once when the server starts: create the tables if needed, and load policies.json if the policies
-    table is empty.
+    """Runs once when the server starts: create the tables if needed, load policies.json if the policies table
+    is empty, and start loading the document model in the background (so the first claim is not slow).
     """
+    settings = get_settings()
     init_db()
     with new_session() as session:
         if not load_policies(session):
-            seed_policies(session, get_settings().dataset_dir / "policies.json")
+            seed_policies(session, settings.dataset_dir / "policies.json")
+    if settings.warm_up_model:
+        warm_up_in_background(settings)
     yield
 
 
@@ -156,6 +160,7 @@ async def check_one_file(file: Annotated[UploadFile, File()]) -> FileCheck:
 @app.post("/claims", response_model=ClaimOut, status_code=201)
 async def send_claim(
     session: SessionDep,
+    background: BackgroundTasks,
     policy_id: Annotated[str, Form()],
     incident_date: Annotated[str, Form()],
     incident_type: Annotated[str, Form()],
@@ -172,6 +177,7 @@ async def send_claim(
 ) -> ClaimOut:
     """Used by the 'Send my claim' button: save the files in data/uploads/<claim_id>/, run step 1 on the claim,
     store it in Postgres, and return the result. A claim with errors is stored too, for a person to review.
+    After the answer is sent, its documents are read by the document model (see GET /claims/{id}/documents).
     """
     settings = get_settings()
     # Each file is saved under its slot name, so the path says what it is (damage_closeup.jpg ...).
@@ -213,6 +219,8 @@ async def send_claim(
     result = validate_claim(raw, load_policies(session), {p: f[0] for p, f in files.items()},
                             settings.effective_today())
     row = save_claim(session, claim_id, raw, result, files)
+    if settings.extract_on_submit:
+        background.add_task(extract_claim_in_background, claim_id)  # runs after the answer is sent
     return _claim_out(session, row)
 
 
@@ -233,3 +241,53 @@ def get_evidences(claim_id: str, session: SessionDep) -> EvidencesOut:
     runs = [AgentRunOut(agent=r.agent, status=r.status, model=r.model, evidence_count=r.evidence_count,
                         errors=list(r.errors), ran_at=r.ran_at) for r in load_runs(session, claim_id)]
     return EvidencesOut(claim_id=claim_id, evidences=load_evidences(session, claim_id), runs=runs)
+
+
+class DocumentOut(BaseModel):
+    """What the document model read in one document of a claim (a row of document_extractions)."""
+
+    path: str
+    status: str
+    error: str | None
+    declared_type: str | None
+    document_type: str | None
+    document_date: date | None
+    incident_date: date | None
+    reference: str | None
+    issuer: str | None
+    vehicle_plate: str | None
+    damage_zone: str | None
+    damaged_parts: list[str]
+    total_excl_tax: float | None
+    vat: float | None
+    total_incl_tax: float | None
+    currency: str | None
+    rules_agree: bool | None
+    confidence: float
+    failed_checks: list[str]
+    seconds: float
+    model: str
+
+
+@app.get("/claims/{claim_id}/documents", response_model=list[DocumentOut])
+def get_claim_documents(claim_id: str, session: SessionDep) -> list[DocumentOut]:
+    """What was read in each document of a claim. An empty list means the documents are not read yet (reading
+    starts right after the claim is sent and takes a few seconds per document). Error 404 if no such claim.
+    """
+    if session.get(ClaimRow, claim_id) is None:
+        raise HTTPException(status_code=404, detail="claim not found")
+    rows = session.scalars(select(DocumentExtractionRow).where(DocumentExtractionRow.claim_id == claim_id)
+                           .order_by(DocumentExtractionRow.path))
+    return [
+        DocumentOut(
+            path=r.path, status=r.status, error=r.error, declared_type=r.declared_type,
+            document_type=r.document_type,
+            document_date=r.document_date, incident_date=r.incident_date, reference=r.reference, issuer=r.issuer,
+            vehicle_plate=r.vehicle_plate, damage_zone=r.damage_zone, damaged_parts=list(r.damaged_parts),
+            total_excl_tax=r.total_excl_tax, vat=r.vat, total_incl_tax=r.total_incl_tax, currency=r.currency,
+            rules_agree=r.rules_agree, confidence=float(r.confidence),
+            failed_checks=[c["name"] for c in r.checks if c.get("ok") is False], seconds=float(r.seconds),
+            model=r.model,
+        )
+        for r in rows
+    ]

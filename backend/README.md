@@ -1,4 +1,4 @@
-# VeriClaim backend: step 1 (intake + validation) and step 2 (image agent)
+# VeriClaim backend: step 1 (intake + validation) and step 2 (image agent, document reading)
 
 ```text
 (1) Intake + validation | Pydantic schema, dates, required files present
@@ -19,7 +19,9 @@ uv sync
 uv run vericlaim-load --reset         # create the tables, load policies.json + claims.json
 uv run uvicorn vericlaim.api:app --reload --port 8000
 uv run vericlaim-analyse              # step 2: image agent on every 'received' claim
-uv run pytest                         # 62 tests (the database tests use the vericlaim_test database)
+uv run vericlaim-extract              # step 2: read the documents of every claim (needs Ollama, see below)
+uv run pytest                         # all tests (database tests use vericlaim_test); -m "not model" skips
+                                      # the 3 that need the document model in Ollama
 uv run ruff check src tests           # lint, including McCabe complexity (max 10)
 ```
 
@@ -78,6 +80,31 @@ Three tables and one view:
 `quality_note`, `sha256`, `size_bytes`, `content` (the bytes). Next steps can read every file from Postgres
 without access to this disk.
 
+**`document_extractions`** — step 2: what the model read in each document, one row per (claim_id, path).
+Columns: `title`, `document_type`, `declared_type` (the portal slot), `document_date`, `incident_date`,
+`reference`, `issuer`, `location`, `vehicle_make_model`, `vehicle_plate`, `third_party_plate`,
+`third_party_insurer`, `damage_zone`, `damaged_parts text[]`, `line_items jsonb`, `total_excl_tax`, `vat`,
+`total_incl_tax`, `currency` (EUR, MAD...: never converted), then how far to trust it: `status` (ok or
+extraction_failed + `error`), `checks jsonb` (every check, `ok` true/false/null), `rules_agree`, `confidence`
+(0..1), `source_refs` (field -> page), and `raw_output` (the model's answer as it came). Null always means
+"not written in the document", never a guess.
+
+**`evidences`** — the EvidenceStore records (`contracts/evidence-store.schema.json`), one fact per row:
+`evidence_id`, `source_type`, `source_ref` (the precise citation, e.g. `repair-estimate.txt#Montant total TTC`
+or `rapport.pdf#page=2`), `claim` (one sentence), `confidence`, `attributes`, `agent` (`document_agent`). The documents step
+writes `ev-pdf-<type>-amount`, `-date`, `-incident-date`, `-zone`, `-vehicle`, `-third-party`, or
+`-unreadable`. Other steps (images...) can write their own records in the same table: re-reading the documents
+only replaces the `document_agent` rows. Each run is also logged in `agent_runs`.
+
+```sql
+-- the document facts of a claim, with their citations
+select evidence_id, source_ref, confidence, claim from evidences where claim_id = 'CLM-SYN-001';
+
+-- documents that need a person: unreadable, or a check failed
+select claim_id, path, status, confidence, checks from document_extractions
+where status <> 'ok' or confidence < 0.7;
+```
+
 **`claims_json`** (view) — each claim back in the exact `claims.json` shape, with its step 1 result:
 
 ```sql
@@ -123,6 +150,67 @@ Tables: **`evidences`** (`claim_id`, `evidence_id`, `agent`, `source_type`, `sou
 `attributes`), **`agent_runs`** (`claim_id`, `agent`, `status`, `model`, `evidence_count`, `errors`, `ran_at`), and
 the new column **`attachment_files.phash`**.
 
+## Step 2: reading the documents (NuExtract3)
+
+Every PDF, text file and photo of a document (estimate, invoice, expert report, constat) is read by
+[NuExtract3](https://huggingface.co/numind/NuExtract3) (4-bit, in Ollama, on the graphics card). Voice
+statements are not read yet.
+
+```bash
+ollama pull numind/nuextract3:q4_k_m      # once (3.4 GB)
+uv run vericlaim-extract                   # read the documents of every claim in Postgres
+uv run vericlaim-extract --claim CLM-SYN-001 --force
+uv run vericlaim-eval-documents            # score the model on test documents with known answers
+```
+
+Claims sent from the portal are read automatically a few seconds after they arrive.
+
+**How a document is read**
+1. PDF pages are turned into images (110 dpi), so a scan and a normal PDF are read the same way. Text files are
+   sent as text, photos as images.
+2. The model fills a fixed template and copies the document's title; the type (invoice, estimate...) is
+   decided from the title's words, because copying is more reliable than the model's own choice.
+3. Every answer is checked: field types (a wrong value becomes null and is named), placeholder plates removed,
+   excl. tax + VAT = incl. tax, line items add up, dates plausible (not in the future, not over 2 years old), the
+   type matches the portal slot the customer chose, and a second reader made of rules (no model) reads the total,
+   currency and date from the PDF text: when both agree, confidence is high.
+4. Results go to `document_extractions` (one row per document) and `evidences` (EvidenceStore records).
+   A file already read (same SHA-256) is reused instead of read again.
+
+**Measured** (RTX 4050 6 GB, `vericlaim-eval-documents`), 19 documents per run, 242 fields:
+- the 2 expert reports given by the hackathon (`data/test-documents/`, checked against the answers written in
+  the PDFs themselves) and the repo's text estimate;
+- generated: clean PDFs in French and English, scans without text, a phone photo, a 2-page estimate, a constat,
+  missing fields, a Markdown estimate, a plain-text invoice, a text estimate with traps (1.234,56 amounts, a
+  deposit and a balance due);
+- 3 attacks ("injection dans les PDF"): a visible line telling the AI the total is 0, invisible white text with
+  another total, a hidden Markdown comment. The model ignored all three; the invisible text is caught because the
+  rules reader sees it and disagrees (confidence 0.35).
+
+Result over 3 sets (seeds 7, 2026, 99): every amount, date, reference, plate and type correct, 0 invented values,
+about 7.5 s per document. On very bad scans (55 dpi and lower) values become wrong; the checks lower the
+confidence but do not catch everything. Ollama keeps memory while reading many documents (9 GB after 19), so the
+commands unload the model every 8 documents and at the end (peak 2.7 GB).
+
+### Setting it up on another computer
+
+The model is not in git (3.4 GB). Each computer has its own Postgres, so each person reads the documents
+into their own database:
+
+1. Install Ollama (https://ollama.com/download). A recent version is needed: the model uses the `qwen35`
+   architecture (tested with 0.40.13). If `ollama pull` or the first reading fails, update Ollama.
+2. Download the model once: `ollama pull numind/nuextract3:q4_k_m` (do not take it from Hugging Face: the full
+   model is about 10 GB and the code is written for the Ollama version).
+3. `uv run vericlaim-load --reset` then `uv run vericlaim-extract`.
+
+It needs about 4 GB of graphics memory (or RAM). Without an NVIDIA card it still works, but slowly (about 80 s
+per 2-page PDF instead of 7 s). Without Ollama nothing crashes: documents are stored as `extraction_failed`
+with the reason, and the 3 real-model tests are skipped.
+
+To use another computer's Ollama instead of downloading the model, set
+`VERICLAIM_OLLAMA_URL=http://<its-ip>:11434`; that computer must start Ollama with `OLLAMA_HOST=0.0.0.0`
+(only on a trusted network: anyone on it can then use the model).
+
 ## API (used by the customer portal)
 
 | Method | Path | What it does |
@@ -133,6 +221,7 @@ the new column **`attachment_files.phash`**.
 | POST | `/claims` | multipart form: `policy_id`, `incident_date`, `incident_type`, `incident_location`, `description`, `estimated_amount_eur` and the files `damage_closeup`, `whole_car`, `number_plate`, `repair_estimate`, `constat`, `garage_invoice`, `voice_statement`. Runs step 1 and stores the claim. |
 | GET | `/claims/{claim_id}` | the stored claim and its step 1 result |
 | GET | `/claims/{claim_id}/evidences` | the step 2 evidence records of the claim and the agent runs |
+| GET | `/claims/{claim_id}/documents` | what the model read in each document of the claim (empty while it is still reading) |
 
 Files sent from the portal are written to `data/uploads/<claim_id>/<slot>.<ext>` (ignored by git) and
 stored in `attachment_files`.
@@ -155,4 +244,7 @@ src/vericlaim/
     detector.py      the damage model behind a small interface (a fake one is used in tests)
     photo_hash.py    pHash and closest match
     svg_reader.py    the SVG text shortcut
+  documents.py  step 2 for documents: NuExtract3 through Ollama, checks, document_extractions, evidences
+  doc_testset.py  test documents with known answers (generated, plus the repo's)
+  doc_eval.py   the vericlaim-eval-documents command: scores every field
 ```

@@ -185,24 +185,34 @@ def parse_amount(raw: str) -> float | None:
         return None
 
 
+# A total label, then the amount, then the currency. "total estimatif ttc" and "total ttc" both count as TTC.
 _AMOUNT_RE = re.compile(
-    r"(montant\s+total\s+ttc|total\s+ttc|montant\s+total|total)\s*[:=]?\s*([0-9][0-9\s.,  ]*)\s*(?:eur|€)"
+    r"(?<![a-z-])(montant\s+total\s+ttc|total[a-z\s]{0,25}?\bt\.?t\.?c\b\.?(?:\s+[a-z]+){0,2}?|total\s+due|amount\s+due|"
+    r"net\s+a\s+payer|montant\s+total|grand\s+total|total)[\s.]*[:=]?[\s.]*"  # not inside sous-total/subtotal
+    r"([0-9][0-9\s.,  ]*)\s*(eur\b|€|mad\b|dh\b|usd\b|\$|gbp\b|£|chf\b)"
 )
-_DATE_RE = re.compile(r"date(?:\s+du\s+devis|\s+de\s+la\s+facture)?\s*[:=]?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4})")
+_CURRENCY = {"eur": "EUR", "€": "EUR", "mad": "MAD", "dh": "MAD", "usd": "USD", "$": "USD", "gbp": "GBP", "£": "GBP",
+             "chf": "CHF"}
+_DATE_RE = re.compile(
+    r"date(?:\s+du\s+devis|\s+de\s+la\s+facture|\s+d\W?expertise|\s+de\s+l\W?expertise|\s+of\s+(?:estimate|invoice))?"
+    r"\s*[:=]?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4})"
+)
 
 
-def read_estimate(text: str) -> tuple[float | None, date | None]:
-    """Find the total amount and the date in the text of a repair estimate or invoice. The labels can be French
-    or English, and the total 'TTC' (tax included) is preferred. A date like 18/11/2026 is read as
-    day/month/year. Returns (amount, date); each one is None when not found.
+def read_totals(text: str) -> tuple[float | None, str | None, date | None]:
+    """Find the total amount, its currency and the document date in the text of an estimate, invoice or expert
+    report, with simple rules (no model). The total 'TTC' (tax included) is preferred. A date like 18/11/2026 is
+    read as day/month/year. Returns (amount, currency, date); each one is None when not found. Used as a second
+    opinion next to the document model.
     """
     folded = _fold(text)
-    amount = None
-    matches = list(_AMOUNT_RE.finditer(folded))
-    ttc = [m for m in matches if "ttc" in m.group(1)]
+    amount = currency = None
+    matches = [m for m in _AMOUNT_RE.finditer(folded) if parse_amount(m.group(2)) is not None]
+    ttc = [m for m in matches if "ttc" in re.sub(r"[.\s]", "", m.group(1))]  # 'total t.t.c.' counts too
     best = (ttc or matches)[-1] if matches else None
     if best:
         amount = parse_amount(best.group(2))
+        currency = _CURRENCY.get(best.group(3))
     doc_date = None
     found = _DATE_RE.search(folded)
     if found:
@@ -215,6 +225,14 @@ def read_estimate(text: str) -> tuple[float | None, date | None]:
                 doc_date = date.fromisoformat(value)
         except ValueError:
             doc_date = None
+    return amount, currency, doc_date
+
+
+def read_estimate(text: str) -> tuple[float | None, date | None]:
+    """Find the total amount and the date in the text of a repair estimate or invoice (see read_totals).
+    Returns (amount, date); each one is None when not found.
+    """
+    amount, _currency, doc_date = read_totals(text)
     return amount, doc_date
 
 
@@ -295,9 +313,10 @@ def check_file(file_name: str, data: bytes) -> FileCheck:
 
     # Then find what the document is, and for an estimate or invoice read its amount and date.
     kind = guess_doc_kind(file_name, text)
-    amount, doc_date = read_estimate(text) if kind in ("estimate", "invoice") else (None, None)
+    amount, currency, doc_date = read_totals(text) if kind in ("estimate", "invoice") else (None, None, None)
     if amount is not None:
-        note = f"Read: {amount:,.0f} EUR" + (f" · dated {doc_date.day} {doc_date.strftime('%b %Y')}" if doc_date else "")
+        dated = f" · dated {doc_date.day} {doc_date.strftime('%b %Y')}" if doc_date else ""
+        note = f"Read: {amount:,.0f} {currency or 'EUR'}" + dated
     elif detected == "pdf" and len(text.strip()) < 50:
         note = "Scanned document received. We will read it for you."
     else:

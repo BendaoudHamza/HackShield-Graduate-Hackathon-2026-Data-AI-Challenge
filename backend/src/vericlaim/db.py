@@ -1,4 +1,4 @@
-"""Postgres tables for step 1 (intake + validation) and the step 2 agents.
+"""Postgres tables for step 1 (intake + validation) and the step 2 agents (images, documents).
 
 claims             one row per claim, the claims.json fields flattened into columns,
                    plus the result of step 1 (status, error_state, validation_errors,
@@ -6,6 +6,7 @@ claims             one row per claim, the claims.json fields flattened into colu
 policies           data/synthetic-dataset/policies.json, one row per policy
 attachment_files   the bytes of every file a claim lists in `attachments`, keyed by
                    the same path, so later steps can read files from Postgres alone
+document_extractions  step 2: the fields read in each document by the document model
 claims_json        a view that returns each claim in the exact claims.json shape
 evidences          the facts found by the step 2 agents (contracts/evidence-store.schema.json), one row per record
 agent_runs         one row each time an agent runs on a claim: ok or error, which model, how many records
@@ -21,6 +22,7 @@ from typing import Any
 from sqlalchemy import (
     ARRAY,
     BigInteger,
+    Boolean,
     Date,
     DateTime,
     Engine,
@@ -123,6 +125,55 @@ class AgentRunRow(Base):
     evidence_count: Mapped[int] = mapped_column(Integer, nullable=False)
     errors: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
     ran_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+
+class DocumentExtractionRow(Base):
+    """Table `document_extractions`: what the document model read in one document of one claim (step 2).
+    One row per (claim_id, path). Each field has its own column; null means 'not written in the document'.
+    `checks` lists every check run on the answer, `raw_output` keeps the model's answer as it came.
+    """
+
+    __tablename__ = "document_extractions"
+
+    claim_id: Mapped[str] = mapped_column(Text, ForeignKey("claims.claim_id", ondelete="CASCADE"), primary_key=True)
+    path: Mapped[str] = mapped_column(Text, primary_key=True)  # same text as in claims.attachments
+    sha256: Mapped[str] = mapped_column(Text, nullable=False, index=True)
+    status: Mapped[str] = mapped_column(Text, nullable=False)  # ok | extraction_failed
+    error: Mapped[str | None] = mapped_column(Text)
+    # what was read
+    declared_type: Mapped[str | None] = mapped_column(Text)  # the portal slot the customer chose, null for the dataset
+    title: Mapped[str | None] = mapped_column(Text)  # the heading, copied exactly; document_type is decided from it
+    source_refs: Mapped[dict[str, str]] = mapped_column(JSONB, nullable=False, default=dict)  # field -> page/label
+    document_type: Mapped[str | None] = mapped_column(Text)  # repair_estimate|invoice|expert_report|constat|other
+    document_date: Mapped[date | None] = mapped_column(Date)
+    incident_date: Mapped[date | None] = mapped_column(Date)
+    reference: Mapped[str | None] = mapped_column(Text)
+    issuer: Mapped[str | None] = mapped_column(Text)
+    location: Mapped[str | None] = mapped_column(Text)
+    vehicle_make_model: Mapped[str | None] = mapped_column(Text)
+    vehicle_plate: Mapped[str | None] = mapped_column(Text)
+    third_party_plate: Mapped[str | None] = mapped_column(Text)
+    third_party_insurer: Mapped[str | None] = mapped_column(Text)
+    damage_zone: Mapped[str | None] = mapped_column(Text)
+    damaged_parts: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
+    line_items: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
+    total_excl_tax: Mapped[float | None] = mapped_column(Numeric)
+    vat: Mapped[float | None] = mapped_column(Numeric)
+    total_incl_tax: Mapped[float | None] = mapped_column(Numeric)
+    currency: Mapped[str | None] = mapped_column(Text)  # ISO code: EUR, MAD, USD...
+    # how much to trust it
+    checks: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
+    rules_agree: Mapped[bool | None] = mapped_column(Boolean)  # the rules reader read the same total/date
+    confidence: Mapped[float] = mapped_column(Numeric, nullable=False)  # 0..1, see documents.confidence_score
+    raw_output: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # how it was read
+    input_kind: Mapped[str | None] = mapped_column(Text)  # text | pdf_pages | image
+    pages: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    seconds: Mapped[float] = mapped_column(Numeric, nullable=False, default=0)
+    model: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(),
+                                                 onupdate=func.now())
 
 
 CLAIMS_JSON_VIEW = """

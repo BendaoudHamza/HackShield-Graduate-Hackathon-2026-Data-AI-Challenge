@@ -11,6 +11,8 @@ import pytest
 os.environ.setdefault("VERICLAIM_DATABASE_URL",
                       "postgresql+psycopg://vericlaim:vericlaim@localhost:5432/vericlaim_test")
 os.environ["VERICLAIM_TODAY"] = "2026-12-10"
+os.environ.setdefault("VERICLAIM_WARM_UP_MODEL", "false")
+os.environ.setdefault("VERICLAIM_EXTRACT_ON_SUBMIT", "false")
 
 from vericlaim.intake import Policy  # noqa: E402
 

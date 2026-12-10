@@ -1,0 +1,17 @@
+{
+  "_source": "Values written in the PDF itself: page 1 (header, vehicle) and page 2, section 5 'Points de contrôle pour le modèle' (Vérité terrain synthétique).",
+  "document_type": "expert_report",
+  "document_date": "2026-12-10",
+  "incident_date": "2026-12-09",
+  "reference": "TEST-MA-0001",
+  "location": "Casablanca",
+  "vehicle_make_model": "Dacia Dokker",
+  "vehicle_plate": null,
+  "damage_zone": "avant gauche",
+  "damaged_parts": ["pare-chocs avant", "optique avant gauche", "aile avant gauche", "capot"],
+  "line_items_count": 6,
+  "total_excl_tax": 4940.0,
+  "vat": 988.0,
+  "total_incl_tax": 5928.0,
+  "currency": "MAD"
+}

@@ -2,6 +2,7 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: vericlaim-postgres
+    restart: unless-stopped  # start again after a reboot
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-vericlaim}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vericlaim}

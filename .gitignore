@@ -30,3 +30,6 @@ models/
 
 # Files uploaded through the customer portal (also stored in Postgres)
 data/uploads/
+
+# Test documents made by vericlaim-eval-documents (can be made again)
+data/test-documents/generated/

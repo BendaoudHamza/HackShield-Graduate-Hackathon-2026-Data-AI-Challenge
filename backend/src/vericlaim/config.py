@@ -32,6 +32,17 @@ class Settings(BaseSettings):
     phash_reused_max: int = 5  # pHash distance (bits out of 64) up to which a photo counts as reused
     phash_similar_max: int = 10  # up to this distance it is only "similar" (a note for the reviewer)
 
+    # Document reading (step 2) with NuExtract3, served by Ollama.
+    ollama_url: str = "http://localhost:11434"
+    document_model: str = "numind/nuextract3:q4_k_m"
+    document_dpi: int = 110  # PDF pages are turned into images at this resolution
+    document_max_pages: int = 6  # longer documents: only the first pages are read
+    document_timeout_s: float = 300
+    document_context: int = 16384  # tokens; one page image is about 1,200 tokens at 110 dpi
+    document_keep_alive: str = "5m"  # how long Ollama keeps the model in the graphics card after a call
+    extract_on_submit: bool = True  # read the documents of a claim right after it is sent from the portal
+    warm_up_model: bool = True  # load the model when the API starts, so the first customer does not wait
+
     @property
     def dataset_dir(self) -> Path:
         """Folder of the synthetic dataset (policies.json and claims.json)."""
