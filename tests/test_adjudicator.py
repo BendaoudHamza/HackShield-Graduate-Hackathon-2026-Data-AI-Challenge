@@ -760,3 +760,51 @@ def test_blind_with_attachments_removed_and_file_access_raising(tmp_path, no_io,
     finally:
         monkeypatch.undo()
     assert outcome.accepted and outcome.decision == reference
+
+
+def test_skipped_raster_photo_routes_to_human_review():
+    store = assessed(with_facts(
+        fact("ev-image-photo-skipped", confidence=0.0, status="skipped", method="offline_no_vision_llm"),
+    ))
+    outcome = decide(store)
+    assert outcome.accepted
+    decision = outcome.decision
+    assert decision.decision == CoverageDecision.UNDETERMINED
+    assert decision.route == "human_review"
+    assert decision.needs_human_review is True
+    assert decision.review_reason == ReviewReason.MISSING_EVIDENCE
+    assert "ev-image-photo-skipped" in decision.citations
+    assert StatementKind.UNVERIFIED in kinds(decision)
+
+
+def test_low_confidence_estimate_date_and_zones_route_to_human_review():
+    for field_fact in (
+        fact("ev-pdf-estimate-date", confidence=0.65, estimate_date="2026-11-18"),
+        fact("ev-pdf-estimate-zones", confidence=0.65, zones=["portiere avant gauche"]),
+    ):
+        store = assessed(with_facts(field_fact))
+        outcome = decide(store)
+        assert outcome.accepted
+        decision = outcome.decision
+        assert decision.decision == CoverageDecision.UNDETERMINED
+        assert decision.route == "human_review"
+        assert decision.review_reason == ReviewReason.LOW_CONFIDENCE
+        assert field_fact.evidence_id in decision.citations
+
+
+def test_unverified_still_rejects_ok_image_citation():
+    store = assessed(with_facts(
+        fact("ev-image-left-side-damage", confidence=0.90, damaged=True, view="left_side",
+             zones=["portiere avant gauche"]),
+    ))
+    statement = ExplanationStatement(
+        statement="Photo unverified.", kind=StatementKind.UNVERIFIED, cites=["ev-image-left-side-damage"],
+    )
+    bogus = Decision(
+        claim_id=store.claim_id, decision=CoverageDecision.UNDETERMINED, outcome="human_review",
+        route="human_review", fraud_score=0.0, fraud_risk=FraudRisk.LOW, citations=["ev-image-left-side-damage"],
+        confidence=0.9, needs_human_review=True, review_reason=ReviewReason.MISSING_EVIDENCE,
+        explanation=statement.statement, reasoning=[statement],
+    )
+    report = validate_citations(bogus, store)
+    assert not report.valid and CitationProblemCode.IRRELEVANT in report.codes()

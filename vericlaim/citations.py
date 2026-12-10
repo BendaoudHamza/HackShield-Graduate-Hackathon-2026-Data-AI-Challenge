@@ -46,7 +46,7 @@ from vericlaim.models.decision import (
     Route,
     StatementKind,
 )
-from vericlaim.models.evidence import EvidenceStatus, EvidenceStore
+from vericlaim.models.evidence import EvidenceStatus, EvidenceStore, SourceType
 
 # Clauses the deterministic rules know. A caller may pass the parsed contract's ids instead.
 RULE_CLAUSES = frozenset({CLAUSE_COLLISION, CLAUSE_MECHANICAL_EXCLUSION, CLAUSE_EVIDENCE,
@@ -174,8 +174,11 @@ def _issue_evidence(cite: str, store: EvidenceStore) -> bool:
 
 
 def _coverage_fact(cite: str, store: EvidenceStore) -> bool:
+    evidence = store.get(cite)
     return (cite.startswith(("ev-policy-", "ev-form-incident-", "ev-form-missing-"))
-            or DOCUMENT.fullmatch(cite) is not None or _ESTIMATE_AMOUNT.fullmatch(cite) is not None)
+            or DOCUMENT.fullmatch(cite) is not None or _ESTIMATE_AMOUNT.fullmatch(cite) is not None
+            or (evidence is not None and evidence.source_type == SourceType.IMAGE
+                and evidence.status == EvidenceStatus.SKIPPED))
 
 
 ESTIMATE_AMOUNT_NEED = _pattern("ev-pdf-estimate-amount", _ESTIMATE_AMOUNT)

@@ -49,7 +49,15 @@ from vericlaim.citations import (
     parse_signal,
     validate_citations,
 )
-from vericlaim.consistency import _ESTIMATE_AMOUNT, _ESTIMATE_DATE, _attribute, _date_value, _number_value, _usable
+from vericlaim.consistency import (
+    _ESTIMATE_AMOUNT,
+    _ESTIMATE_DATE,
+    _ESTIMATE_ZONES,
+    _attribute,
+    _date_value,
+    _number_value,
+    _usable,
+)
 from vericlaim.contract.coverage import (
     CLAUSE_COLLISION,
     CLAUSE_DEDUCTIBLE,
@@ -74,7 +82,7 @@ from vericlaim.models.decision import (
     Route,
     StatementKind,
 )
-from vericlaim.models.evidence import ConsistencyStatus, EvidenceStatus, EvidenceStore
+from vericlaim.models.evidence import ConsistencyStatus, EvidenceStatus, EvidenceStore, SourceType
 from vericlaim.pipeline.store import is_provisional
 
 NOT_PROOF = "a signal for review, not proof of fraud"
@@ -221,7 +229,9 @@ def _fraud_statement(facts: _Facts, reasons: _Reasons, band: FraudRisk) -> None:
 
 def _key_evidence_ids(facts: _Facts) -> list[str]:
     ids = [INCIDENT_DATE, INCIDENT_TYPE, POLICY_FROM, POLICY_TO, POLICY_COVERAGE, POLICY_DEDUCTIBLE]
-    ids += [e.evidence_id for e in facts.store.evidences if _ESTIMATE_AMOUNT.fullmatch(e.evidence_id)]
+    ids += [e.evidence_id for e in facts.store.evidences
+            if (_ESTIMATE_AMOUNT.fullmatch(e.evidence_id) or _ESTIMATE_DATE.fullmatch(e.evidence_id)
+                or _ESTIMATE_ZONES.fullmatch(e.evidence_id))]
     return facts.present(*ids)
 
 
@@ -281,6 +291,10 @@ def _unverified(facts: _Facts) -> list[tuple[str, list[str]]]:
         reason = ("The estimate amounts disagree, so the eligible amount cannot be computed." if amounts else
                   "No usable repair estimate amount is recorded, so the eligible amount cannot be computed.")
         gaps.append((reason, ids or facts.present("ev-pdf-document", "ev-form-missing-repair-estimate")))
+    images = store.by_source(SourceType.IMAGE)
+    skipped_images = [e.evidence_id for e in images if e.status == EvidenceStatus.SKIPPED]
+    if skipped_images and not any(_usable(e) for e in images):
+        gaps.append(("The damage photo was skipped offline and requires visual human review.", skipped_images))
     return gaps
 
 
