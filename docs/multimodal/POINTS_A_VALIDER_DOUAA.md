@@ -32,3 +32,27 @@ En attendant la fusion, `backend/multimodal/compat.py` reproduit les modèles de
 9. **Coût.** Quand aucun prix n'est configuré, `estimated_cost_usd` vaut `null` (inconnu). Sans appel LLM, il vaut `0.0`.
 10. **Relations.** Mes agents renvoient `relations: []` pour l'instant. Les contradictions entre modalités relèvent de ton auditeur. Je peux ajouter des relations `supports` entre la zone du devis et la zone vue sur l'image si tu le souhaites.
 11. **CLM-SYN-003.** `expected-results.json` exige C-01 **et** C-04, alors que `EVALUATOR_GUIDE.md` ne cite que C-04.
+
+## Intégration locale avec `feature/douaa-core` (94bc79d), 10/12/2026
+
+Fusion testée dans une branche locale jetable, sans modifier ton code. Résultat : **135 tests passent** (les tiens avec MongoDB réel, plus les miens).
+Lancement : `python -m uvicorn backend.multimodal.integrated_app:app --port 8000`. Ce module appelle ton `create_app()` tel quel et y ajoute seulement le router `/api/v1/multimodal`.
+
+Corrigé de mon côté :
+- `AgentInput.domain` est obligatoire chez toi : mes agents et mes tests le fournissent désormais.
+- Mon module chargeait `.env` dans l'environnement du processus, et mes tests vidaient les variables `OPENAI_MODEL_*` pour tout le processus. Cela faisait échouer ton test `test_capability_routing_is_explicit_and_economical` quand les deux suites tournaient ensemble. C'est corrigé : `.env` est lu sans être injecté.
+
+### Bloquant pour la démonstration de bout en bout
+
+12. **Mes agents ne sont pas appelés.** `execute_claim_graph` → `run_synthetic_claim` produit les preuves lui-même. Aucun `FormAgent`, `DocumentAgent` ni `VisionAgent` n'est invoqué, et rien ne permet de les enregistrer. **Où veux-tu les brancher ?** Je propose un nœud LangGraph `specialists` avant `_analyze`, qui appelle `analyze(AgentInput)` pour chaque agent et fusionne les `AgentResult` dans l'EvidenceStore.
+13. **Les pièces téléversées sont ignorées.** `_resolve_attachment` résout `form_data.attachments` dans `data/synthetic-dataset/`. Un dossier déclaré depuis le frontend avec un devis téléversé échoue donc avec « attachment reference is outside the trusted synthetic data root ». Testé avec `repair-estimate.txt`. Il faudrait construire les `AttachmentRef` à partir des pièces enregistrées (`attachment_ids`, `var/uploads`).
+14. **SVG toujours refusé** (point 1) : `/attachments/allowed` ne liste pas `.svg`, et `uploads.py` rejette tout contenu `<svg`. Les pièces `damage-*.svg` des dossiers officiels ne peuvent donc pas être téléversées.
+15. **Revue humaine depuis le navigateur.** `/reviews/*` exige `x-review-token` et `x-reviewer-id`. Je ne veux pas mettre le jeton dans le navigateur. Je propose que le serveur Next l'ajoute côté serveur (proxy), à partir d'une variable d'environnement. **Es-tu d'accord ?** Quelle valeur de `x-reviewer-id` pour la démonstration ?
+
+### À confirmer
+
+16. **Préfixe des identifiants.** `CORE_HANDOFF.md` demande `ev-<agent>-<concept>`, mais ton propre pipeline et `expected-evidence-store.json` utilisent `ev-pdf-…`. Je garde `ev-pdf-…` et `ev-image-…` sauf avis contraire (point 4).
+17. **Événements.** `CORE_HANDOFF.md` dit que les agents émettent `pending`, `started`, `completed`, alors que la section Persistance dit que le coordinateur les enregistre. Mes agents n'émettent rien (point 7). **Qui les émet ?**
+18. **OpenAI.** `CORE_HANDOFF.md` demande de passer par `backend.providers.openai`. Mon `vlm.py` utilise le SDK directement, avec Structured Outputs, vote ×3 et cache. Je peux migrer après la fusion si tu le confirmes.
+19. **Langue.** Tes textes de décision, de preuve et de lettre sont en anglais. L'interface est en français. **Lesquels traduis-tu ?**
+20. **CORS.** `CORS_ALLOWED_ORIGINS` vaut `localhost:5173` par défaut. Le frontend passe par le proxy Next et n'en a pas besoin. À garder seulement pour un autre client.
