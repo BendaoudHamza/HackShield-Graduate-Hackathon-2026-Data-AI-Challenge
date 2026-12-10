@@ -56,8 +56,9 @@ expected labels exactly.
 - **Ultralytics training mosaics.** The plots `results/vision/test_val_batch*.jpg`, produced by
   the training run, are gitignored and **never used in the report or slides**, because their
   stamps are not blurred.
-- **No API calls.** Nothing is sent to an external service: no LLM, no cloud API. Everything runs
-  locally, and the cost is 0 EUR per claim.
+- **No API calls.** Nothing is sent to an external service: no cloud LLM, no cloud API. The optional
+  explanation writer uses a local Ollama server on the same machine. Everything runs locally, and
+  the cost is 0 EUR per claim.
 - **No secrets.** There are no secrets or personal data in the repository: no `kaggle.json`, no
   `.env`.
 
@@ -74,6 +75,19 @@ expected labels exactly.
   evidence and the clause, including the eligible-amount calculation.
 - **Trace.** `trace.json` records every step, its status and timing, every error, and which image
   method was used (YOLO or SVG text).
+- **Hallucination controls for the optional LLM writer** ([vericlaim/writer.py](../vericlaim/writer.py)):
+  - it is off by default and never decides: it rewrites the final decision, and the canonical
+    explanation stays the deterministic template;
+  - it sees only the decision fields, the cited evidences and the cited clause texts, never a raw
+    file or the claim form;
+  - temperature 0 and a fixed seed;
+  - every output is validated: only the decision's own citation IDs, the rule's required clauses
+    present, every number and date found in its input, no accusatory wording ("fraudulent",
+    "proven", "guilty", "frauduleux", "fraude avérée"), the letter marked DRAFT;
+  - a rejected text is regenerated with the reasons at most twice, then the template is used, and
+    `trace.json` records the attempts, the reasons and the outcome;
+  - what it cannot catch: a non-numeric statement not supported by the evidence (e.g. a damage
+    location). That is why its text is a draft for a human and is shown next to the template.
 - **Drafts.** Every letter starts with "DRAFT generated automatically by VeriClaim. It must be
   reviewed before it is sent."
 - **Limits are documented.** The SVG images of the synthetic claims are read as text, not by

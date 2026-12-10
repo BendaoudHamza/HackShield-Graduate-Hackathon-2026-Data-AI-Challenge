@@ -58,3 +58,19 @@ The photo claims (`PHO-*`) need the VehiDE images locally; see [data/demo-photo-
 Inference runs on CPU by default. To use a GPU, set `VERICLAIM_DEVICE` (for example
 `$env:VERICLAIM_DEVICE = "0"` in PowerShell, or `VERICLAIM_DEVICE=0` in bash). With the variable
 unset, the code, the tests and the app never touch the GPU.
+
+## Optional: natural-language explanation (local LLM)
+
+Off by default; the decision never depends on it. Needs [Ollama](https://ollama.com) running locally.
+
+```bash
+ollama pull qwen2.5:3b
+python -m vericlaim run --claim data/sample-claim/claim.json --llm    # or VERICLAIM_LLM=ollama
+python -m eval.llm_writer_eval                                         # measure: results/llm_writer_metrics.json
+ollama ps                                                              # PROCESSOR should read 100% CPU
+```
+
+It runs on CPU (`VERICLAIM_LLM_NUM_GPU=0`, the default). To use the GPU when nothing else is training,
+set `VERICLAIM_LLM_NUM_GPU=99` (number of layers offloaded). In the demo app, turn on
+"Natural-language explanation (Qwen2.5, local)" in the sidebar. If Ollama is not running, the
+template text is kept and `trace.json` (`writer.reason`) says why.

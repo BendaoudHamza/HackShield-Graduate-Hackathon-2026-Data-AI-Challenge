@@ -49,9 +49,9 @@ def warm_vision() -> dict:
 
 
 @st.cache_data(max_entries=64, show_spinner="Running the pipeline...")
-def cached_run(key: str, options: tuple[str, ...]) -> dict:
-    """Pipeline result for a claim and degradation options (cached per session server)."""
-    return demo.run_demo(key, options)
+def cached_run(key: str, options: tuple[str, ...], llm: bool = False) -> dict:
+    """Pipeline result for a claim, degradation options and writer switch (cached per server)."""
+    return demo.run_demo(key, options, llm=llm)
 
 
 @st.cache_data(max_entries=8)
@@ -68,6 +68,41 @@ def badge(mapping: dict[str, str], value: str | None) -> str:
 def fmt_eur(v: float | None) -> str:
     """Amount as '1 550.00 EUR', '-' when missing."""
     return "-" if v is None else f"{v:,.2f} EUR".replace(",", " ")
+
+
+def writer_badge(writer: dict) -> str:
+    """Validator badge for the optional LLM writer: accepted / regenerated N times / fell back."""
+    if writer.get("outcome") == "accepted":
+        n = writer.get("regenerations", 0)
+        return ":green-badge[accepted]" if n == 0 else f":green-badge[accepted, regenerated {n} time(s)]"
+    if writer.get("outcome") == "fallback":
+        return ":orange-badge[fell back to the template]"
+    return ":gray-badge[writer off]"
+
+
+def writer_view(result: dict, template: str) -> None:
+    """Template explanation and validated LLM explanation side by side (the decision is the same)."""
+    writer = result.get("writer") or {}
+    left, right = st.columns(2)
+    with left:
+        st.caption("Template (canonical, deterministic)")
+        st.markdown(template)
+    with right:
+        st.caption(f"{writer.get('model') or 'LLM'} (local, CPU) behind the citation validator")
+        st.markdown(
+            f"{writer_badge(writer)} :gray-badge[{writer.get('latency_ms', 0) / 1000:.1f} s] "
+            f":gray-badge[{writer.get('attempts', 0)} attempt(s)]"
+        )
+        if result.get("explanation_natural"):
+            st.markdown(result["explanation_natural"])
+            with st.expander("Draft letter (LLM, for human review)"):
+                st.markdown(result.get("letter_natural") or "")
+        else:
+            st.info(f"Template text used: {writer.get('reason') or 'no validated LLM text'}.")
+        rejected = [r for attempt in writer.get("reasons", []) for r in attempt]
+        if rejected:
+            with st.expander(f"Validator rejections ({len(rejected)})"):
+                st.markdown("\n".join(f"- {r}" for r in rejected))
 
 
 # ---------------------------------------------------------------- sidebar
@@ -87,6 +122,14 @@ with st.sidebar:
     st.subheader("Degrade this claim")
     st.caption("Runs on a perturbed temporary copy; the original files are never modified.")
     options = tuple(k for k, text in demo.DEGRADATIONS.items() if st.toggle(text, key=DEGRADE_KEYS[k]))
+    st.subheader("Explanation writer")
+    use_llm = st.toggle(
+        "Natural-language explanation (Qwen2.5, local)",
+        key="llm_writer",
+        help="Optional. A local LLM (Ollama, CPU) rewrites the final decision into plain language, behind "
+        "the citation validator. It never changes the decision. Needs `ollama serve` with qwen2.5:3b; "
+        "about 40 s per attempt on CPU.",
+    )
     st.divider()
     if vision_state.get("status") == "ready":
         load_s, warm_ms = vision_state.get("load_ms", 0) / 1000, vision_state.get("warmup_ms", 0)
@@ -101,7 +144,7 @@ with st.sidebar:
         "with the plate stamp blurred."
     )
 
-result = cached_run(claim_key, options)
+result = cached_run(claim_key, options, use_llm)
 decision, store, trace = result["decision"], result["store"], result["trace"]
 evidence_by_id = {e["evidence_id"]: e for e in store["evidences"]}
 citation_key = f"citation_{claim_key}_{'-'.join(options) or 'clean'}"
@@ -397,7 +440,10 @@ with walkthrough:
             f":blue-badge[rule {decision['rule_fired']}] {badge(RISK_BADGE, decision['fraud_risk'])}"
             + "".join(f" :red-badge[{s}]" for s in decision["error_states"])
         )
-        st.markdown(decision["explanation"])
+        if use_llm:
+            writer_view(result, decision["explanation"])
+        else:
+            st.markdown(decision["explanation"])
         citation = st.pills(
             "Citations (select one to inspect it)", decision["citations"], key=citation_key, width="stretch"
         )

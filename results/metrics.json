@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T03:24:25+00:00",
+  "generated_at": "2026-12-10T04:20:16+00:00",
   "config": {
     "hidden_sets": {
       "hidden_v1": {
@@ -1645,37 +1645,37 @@
   "operations": {
     "n": 145,
     "latency_ms": {
-      "mean": 7.93,
-      "p95": 10.79
+      "mean": 9.51,
+      "p95": 15.43
     },
     "cpu_ms_per_claim": {
-      "mean": 7.76,
-      "total_s": 1.125
+      "mean": 9.16,
+      "total_s": 1.328
     },
     "per_step_ms": {
       "intake": {
-        "mean": 2.934,
-        "p95": 4.52,
+        "mean": 3.604,
+        "p95": 6.48,
         "n": 145
       },
       "agent:form": {
-        "mean": 0.147,
-        "p95": 0.21,
+        "mean": 0.17,
+        "p95": 0.31,
         "n": 145
       },
       "agent:document": {
-        "mean": 0.244,
-        "p95": 0.39,
+        "mean": 0.291,
+        "p95": 0.59,
         "n": 145
       },
       "agent:image": {
-        "mean": 0.333,
-        "p95": 0.73,
+        "mean": 0.364,
+        "p95": 0.69,
         "n": 145
       },
       "agent:policy": {
-        "mean": 0.027,
-        "p95": 0.05,
+        "mean": 0.025,
+        "p95": 0.04,
         "n": 145
       },
       "contract": {
@@ -1684,38 +1684,38 @@
         "n": 145
       },
       "evidence_store": {
-        "mean": 0.709,
-        "p95": 0.98,
+        "mean": 0.806,
+        "p95": 1.36,
         "n": 145
       },
       "consistency": {
-        "mean": 0.052,
-        "p95": 0.08,
+        "mean": 0.062,
+        "p95": 0.13,
         "n": 145
       },
       "fraud": {
-        "mean": 0.038,
-        "p95": 0.06,
+        "mean": 0.047,
+        "p95": 0.1,
         "n": 145
       },
       "store_validation": {
-        "mean": 0.593,
-        "p95": 0.82,
+        "mean": 0.734,
+        "p95": 1.34,
         "n": 145
       },
       "arbiter": {
-        "mean": 0.08,
-        "p95": 0.14,
+        "mean": 0.092,
+        "p95": 0.2,
         "n": 145
       },
       "validator": {
-        "mean": 0.017,
-        "p95": 0.02,
+        "mean": 0.02,
+        "p95": 0.03,
         "n": 145
       },
       "outputs": {
-        "mean": 2.18,
-        "p95": 3.29,
+        "mean": 2.592,
+        "p95": 4.56,
         "n": 145
       }
     },
@@ -1743,37 +1743,37 @@
   "operations_perturbations": {
     "n": 116,
     "latency_ms": {
-      "mean": 20.02,
-      "p95": 32.53
+      "mean": 20.99,
+      "p95": 36.89
     },
     "cpu_ms_per_claim": {
-      "mean": 9.97,
-      "total_s": 1.156
+      "mean": 11.72,
+      "total_s": 1.359
     },
     "per_step_ms": {
       "intake": {
-        "mean": 14.08,
-        "p95": 23.61,
+        "mean": 13.213,
+        "p95": 25.36,
         "n": 116
       },
       "agent:form": {
-        "mean": 0.199,
-        "p95": 0.31,
+        "mean": 0.231,
+        "p95": 0.32,
         "n": 102
       },
       "agent:document": {
-        "mean": 0.288,
-        "p95": 0.6,
+        "mean": 0.35,
+        "p95": 0.68,
         "n": 102
       },
       "agent:image": {
-        "mean": 0.413,
-        "p95": 1.0,
+        "mean": 0.523,
+        "p95": 1.25,
         "n": 102
       },
       "agent:policy": {
-        "mean": 0.031,
-        "p95": 0.05,
+        "mean": 0.044,
+        "p95": 0.08,
         "n": 102
       },
       "contract": {
@@ -1782,38 +1782,38 @@
         "n": 116
       },
       "evidence_store": {
-        "mean": 0.913,
-        "p95": 1.64,
+        "mean": 1.148,
+        "p95": 1.98,
         "n": 116
       },
       "consistency": {
-        "mean": 0.063,
-        "p95": 0.11,
-        "n": 116
-      },
-      "fraud": {
-        "mean": 0.049,
-        "p95": 0.1,
-        "n": 116
-      },
-      "store_validation": {
-        "mean": 0.787,
-        "p95": 1.53,
-        "n": 116
-      },
-      "arbiter": {
-        "mean": 0.094,
+        "mean": 0.086,
         "p95": 0.17,
         "n": 116
       },
+      "fraud": {
+        "mean": 0.066,
+        "p95": 0.13,
+        "n": 116
+      },
+      "store_validation": {
+        "mean": 1.041,
+        "p95": 1.88,
+        "n": 116
+      },
+      "arbiter": {
+        "mean": 0.136,
+        "p95": 0.26,
+        "n": 116
+      },
       "validator": {
-        "mean": 0.023,
-        "p95": 0.04,
+        "mean": 0.031,
+        "p95": 0.06,
         "n": 116
       },
       "outputs": {
-        "mean": 2.321,
-        "p95": 3.78,
+        "mean": 3.059,
+        "p95": 4.7,
         "n": 116
       }
     },
@@ -5013,6 +5013,490 @@
     "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
     "python": "3.11.9",
     "note": "Includes JPEG decoding and resizing of full-resolution VehiDE photos. Measured while a GPU training run was using the same machine, so CPU contention may inflate the numbers."
+  },
+  "llm_writer": {
+    "model": "qwen2.5:3b",
+    "num_gpu": 0,
+    "processor": "100% CPU",
+    "processing_date": "2026-12-10",
+    "sets": {
+      "dev": 4,
+      "hidden_v2": 20,
+      "hidden_v2_seed": 2026
+    },
+    "overall": {
+      "n": 24,
+      "accepted_first_try": 0.2916666666666667,
+      "accepted": 0.875,
+      "regenerated": 0.7083333333333334,
+      "accepted_after_regeneration": 0.5833333333333334,
+      "fallback": 0.125,
+      "backend_failures": 0,
+      "mean_attempts": 2,
+      "rejection_reasons": {
+        "missing_required_clause": 34,
+        "letter_not_draft": 4,
+        "missing_field": 2
+      },
+      "latency_ms": {
+        "mean": 63884.2,
+        "p95": 119438.7
+      },
+      "latency_per_attempt_ms": 31942.1
+    },
+    "claims": [
+      {
+        "set": "dev",
+        "claim_id": "CLM-SYN-001",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-01"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 128545.9,
+        "attempts_ok": 3
+      },
+      {
+        "set": "dev",
+        "claim_id": "CLM-SYN-002",
+        "rule_fired": "R4_missing_evidence",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 23896.9,
+        "attempts_ok": 1
+      },
+      {
+        "set": "dev",
+        "claim_id": "CLM-SYN-003",
+        "rule_fired": "R5_fraud_review",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-04",
+            "letter does not cite the required clause(s) C-01, C-04"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 79220.4,
+        "attempts_ok": 2
+      },
+      {
+        "set": "dev",
+        "claim_id": "CLM-SYN-004",
+        "rule_fired": "R2_excluded",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 19339.6,
+        "attempts_ok": 1
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-014",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 80157.6,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-016",
+        "rule_fired": "R4_missing_evidence",
+        "language": "fr",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-03",
+            "letter does not cite the required clause(s) C-03",
+            "letter is not marked as a DRAFT for human review"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 53350.5,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-029",
+        "rule_fired": "R4_missing_evidence",
+        "language": "fr",
+        "outcome": "fallback",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "letter is not marked as a DRAFT for human review"
+          ],
+          [
+            "'letter' is missing or empty"
+          ],
+          [
+            "letter does not cite the required clause(s) C-03"
+          ]
+        ],
+        "reason": "rejected by the validator after every attempt",
+        "latency_ms": 62127.7,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-032",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-05"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 105169.2,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-036",
+        "rule_fired": "R2_not_in_coverage",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "letter is not marked as a DRAFT for human review"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 36944.3,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-037",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "fallback",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-05"
+          ]
+        ],
+        "reason": "rejected by the validator after every attempt",
+        "latency_ms": 119438.7,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-038",
+        "rule_fired": "R5_fraud_review",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01",
+            "letter does not cite the required clause(s) C-01"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 88266.6,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-041",
+        "rule_fired": "R5_fraud_review",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "letter does not cite the required clause(s) C-01"
+          ],
+          [
+            "letter does not cite the required clause(s) C-01"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 79754.2,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-047",
+        "rule_fired": "R5_fraud_review",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01",
+            "letter does not cite the required clause(s) C-01"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 58915.4,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-049",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 73217.2,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-050",
+        "rule_fired": "R4_missing_evidence",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-03"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 29614.6,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-051",
+        "rule_fired": "R3_outside_period",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 25118.1,
+        "attempts_ok": 1
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-054",
+        "rule_fired": "R2_excluded",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 23773.7,
+        "attempts_ok": 1
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-057",
+        "rule_fired": "R3_outside_period",
+        "language": "fr",
+        "outcome": "accepted",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "letter is not marked as a DRAFT for human review"
+          ],
+          [
+            "'letter' is missing or empty"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 70472.0,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-058",
+        "rule_fired": "R3_outside_period",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 25539.3,
+        "attempts_ok": 1
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-064",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "fallback",
+        "attempts": 3,
+        "regenerations": 2,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          [
+            "letter does not cite the required clause(s) C-01, C-05"
+          ]
+        ],
+        "reason": "rejected by the validator after every attempt",
+        "latency_ms": 100607.8,
+        "attempts_ok": 3
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-065",
+        "rule_fired": "R7_covered",
+        "language": "fr",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 99610.0,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-066",
+        "rule_fired": "R4_missing_evidence",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 23326.6,
+        "attempts_ok": 1
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-068",
+        "rule_fired": "R7_covered",
+        "language": "en",
+        "outcome": "accepted",
+        "attempts": 2,
+        "regenerations": 1,
+        "reasons": [
+          [
+            "explanation does not cite the required clause(s) C-01, C-05",
+            "letter does not cite the required clause(s) C-01, C-05"
+          ],
+          []
+        ],
+        "reason": null,
+        "latency_ms": 75743.0,
+        "attempts_ok": 2
+      },
+      {
+        "set": "hidden_v2",
+        "claim_id": "HV2-070",
+        "rule_fired": "R7_covered",
+        "language": "fr",
+        "outcome": "accepted",
+        "attempts": 1,
+        "regenerations": 0,
+        "reasons": [
+          []
+        ],
+        "reason": null,
+        "latency_ms": 51070.7,
+        "attempts_ok": 1
+      }
+    ]
   },
   "limits": [
     "Hidden labels come from templates written against the same contract the rules implement, so high accuracy shows the rules are implemented as specified, not that they generalise to real claims.",

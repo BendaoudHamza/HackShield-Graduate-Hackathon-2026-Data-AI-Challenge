@@ -38,6 +38,7 @@ from vericlaim.models import (
     StageError,
 )
 from vericlaim.validator import MAX_REGENERATIONS, ValidationOutcome, validate_decision
+from vericlaim.writer import Backend, WriterResult, render_letter, write_natural
 
 T = TypeVar("T")
 
@@ -62,6 +63,7 @@ class PipelineResult:
     trace: dict[str, Any]
     out_dir: Path | None = None
     files: dict[str, Path] = field(default_factory=dict)
+    writer: WriterResult | None = None
 
 
 def default_agents() -> list[Agent]:
@@ -114,10 +116,14 @@ def run_claim(
     agents: list[Agent] | None = None,
     contract: Contract | None = None,
     processing_date: date | None = None,
+    llm: bool | None = None,
+    llm_backend: Backend | None = None,
 ) -> PipelineResult:
     """Process one claim end to end; never raises for bad input. `out_root=None` skips writing files.
 
     `processing_date` (default: today) is the date future incident dates are checked against.
+    `llm` turns the optional natural-language writer on or off (None: `VERICLAIM_LLM=ollama`); it
+    runs after the decision is final and never changes it. `llm_backend` replaces Ollama (tests).
     """
     claim_path = Path(claim_path)
     run = _Run()
@@ -221,8 +227,18 @@ def run_claim(
         )
     decision = outcome.decision
 
+    # 9. Optional natural-language writer: after the decision is final, from the decision, the
+    # cited evidences and clauses only. It handles its own failures (never an error state here).
+    writer_start = time.perf_counter()
+    written = write_natural(decision, store, clauses, backend=llm_backend, enabled=llm)
+    if written.enabled:
+        run.steps.append(
+            StepRecord("writer", written.outcome, round((time.perf_counter() - writer_start) * 1000, 2))
+        )
+
     trace = _trace(run, cid, claim_path, claim, intake, agent_results, outcome, store)
-    result = PipelineResult(claim_id=cid, decision=decision, store=store, trace=trace)
+    trace["writer"] = written.to_trace()
+    result = PipelineResult(claim_id=cid, decision=decision, store=store, trace=trace, writer=written)
     if out_root is not None:
         _write_outputs(result, Path(out_root), clauses, run, claim)
     return result
@@ -333,7 +349,18 @@ def _write_outputs(
             "letter": out_dir / "letter.md",
             "trace": out_dir / "trace.json",
         }
-        _dump(files["decision"], result.decision.model_dump(mode="json"))
+        decision_data = result.decision.model_dump(mode="json")
+        natural_letter = out_dir / "letter_natural.md"
+        written = result.writer
+        if written is not None and written.accepted:
+            # Optional extra fields; every canonical field above is unchanged.
+            decision_data["explanation_natural"] = written.explanation
+            decision_data["letter_natural"] = written.letter
+            natural_letter.write_text(render_letter(result.decision, written), encoding="utf-8")
+            files["letter_natural"] = natural_letter
+        elif natural_letter.exists():  # never leave a stale LLM letter next to a new decision
+            natural_letter.unlink()
+        _dump(files["decision"], decision_data)
         _dump(files["evidence_store"], store_to_dict(result.store))
         files["letter"].write_text(letter.render(result.decision, clauses), encoding="utf-8")
         try:  # annotated photos are optional: a failure is recorded, the decision files stay

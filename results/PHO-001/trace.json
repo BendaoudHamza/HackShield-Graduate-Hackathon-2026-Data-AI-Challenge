@@ -2,7 +2,7 @@
   "claim_id": "PHO-001",
   "source": "data/demo-photo-claims/claims.json",
   "source_format": "B",
-  "generated_at": "2026-12-10T03:24:14+00:00",
+  "generated_at": "2026-12-10T04:20:02+00:00",
   "intake": {
     "status": "ok",
     "warnings": []
@@ -11,61 +11,61 @@
     {
       "name": "intake",
       "status": "ok",
-      "duration_ms": 3.96,
+      "duration_ms": 3.15,
       "detail": ""
     },
     {
       "name": "agent:form",
       "status": "ok",
-      "duration_ms": 0.99,
+      "duration_ms": 0.85,
       "detail": "4 form evidences"
     },
     {
       "name": "agent:document",
       "status": "ok",
-      "duration_ms": 0.48,
+      "duration_ms": 0.37,
       "detail": "PHO-001-estimate.txt: 4 fields extracted"
     },
     {
       "name": "agent:image",
       "status": "ok",
-      "duration_ms": 5326.82,
+      "duration_ms": 6092.1,
       "detail": "1/1 images analyzed (yolo11s)"
     },
     {
       "name": "agent:policy",
       "status": "ok",
-      "duration_ms": 0.05,
+      "duration_ms": 0.04,
       "detail": "policy POL-PHO-001"
     },
     {
       "name": "contract",
       "status": "ok",
-      "duration_ms": 0.77,
+      "duration_ms": 0.71,
       "detail": ""
     },
     {
       "name": "evidence_store",
       "status": "ok",
-      "duration_ms": 21.41,
+      "duration_ms": 13.22,
       "detail": ""
     },
     {
       "name": "consistency",
       "status": "ok",
-      "duration_ms": 0.13,
+      "duration_ms": 0.12,
       "detail": ""
     },
     {
       "name": "fraud",
       "status": "ok",
-      "duration_ms": 0.1,
+      "duration_ms": 0.08,
       "detail": ""
     },
     {
       "name": "store_validation",
       "status": "ok",
-      "duration_ms": 1.62,
+      "duration_ms": 1.31,
       "detail": ""
     },
     {
@@ -77,13 +77,13 @@
     {
       "name": "validator",
       "status": "ok",
-      "duration_ms": 0.67,
+      "duration_ms": 0.29,
       "detail": ""
     },
     {
       "name": "outputs",
       "status": "ok",
-      "duration_ms": 44.45,
+      "duration_ms": 39.23,
       "detail": ""
     }
   ],
@@ -92,7 +92,7 @@
       "agent": "form",
       "status": "ok",
       "detail": "4 form evidences",
-      "duration_ms": 0.97,
+      "duration_ms": 0.84,
       "errors": [],
       "metrics": {}
     },
@@ -100,7 +100,7 @@
       "agent": "document",
       "status": "ok",
       "detail": "PHO-001-estimate.txt: 4 fields extracted",
-      "duration_ms": 0.48,
+      "duration_ms": 0.36,
       "errors": [],
       "metrics": {}
     },
@@ -108,15 +108,15 @@
       "agent": "image",
       "status": "ok",
       "detail": "1/1 images analyzed (yolo11s)",
-      "duration_ms": 5326.8,
+      "duration_ms": 6092.08,
       "errors": [],
       "metrics": {
         "model_preloaded": false,
-        "model_load_ms": 5107.8,
+        "model_load_ms": 5899.7,
         "inference_ms": {
-          "02012020_082354image536102.jpg": 218.5
+          "02012020_082354image536102.jpg": 192.1
         },
-        "inference_ms_total": 218.5
+        "inference_ms_total": 192.1
       }
     },
     {
@@ -154,14 +154,14 @@
     "detail": "1/1 images analyzed (yolo11s)",
     "timing": {
       "model_preloaded": false,
-      "model_load_ms": 5107.8,
+      "model_load_ms": 5899.7,
       "inference_ms": {
-        "02012020_082354image536102.jpg": 218.5
+        "02012020_082354image536102.jpg": 192.1
       },
-      "inference_ms_total": 218.5,
+      "inference_ms_total": 192.1,
       "process_model_load": {
-        "load_ms": 2412.9,
-        "warmup_ms": 2694.8
+        "load_ms": 3677.4,
+        "warmup_ms": 2222.1
       }
     },
     "annotated_images": [
@@ -169,5 +169,17 @@
     ]
   },
   "evidence_count": 17,
-  "total_duration_ms": 5402.79
+  "total_duration_ms": 6154.56,
+  "writer": {
+    "enabled": false,
+    "model": null,
+    "num_gpu": null,
+    "language": null,
+    "attempts": 0,
+    "regenerations": 0,
+    "outcome": "disabled",
+    "reasons": [],
+    "reason": "disabled (VERICLAIM_LLM is not 'ollama'); template text used",
+    "latency_ms": 0.0
+  }
 }

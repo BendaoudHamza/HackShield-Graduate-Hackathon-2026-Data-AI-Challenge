@@ -19,7 +19,19 @@ Everything else is deterministic rules and parsers:
 - the consistency audit and the fraud score;
 - the arbiter, the validator and the letter templates.
 
-There is **no LLM anywhere**. The same EvidenceStore always gives the same decision.
+There is **no LLM in the decision path**. The same EvidenceStore always gives the same decision.
+
+**The optional LLM never decides.** When enabled (`--llm`, off by default), a local Qwen2.5 3B
+([vericlaim/writer.py](../vericlaim/writer.py)) only **rewrites the final decision** into plain
+language, after the arbiter and the citation validator have finished. It sees the decision fields,
+the cited evidences and the cited clause texts, nothing else (same blindness as the arbiter). Its
+text is checked by a validator (every `[ev-*]` / `[C-0X]` must be a citation of the decision, the
+rule's required clauses must appear, every number and date must be in its input, no accusatory
+wording, the letter must be marked DRAFT); a rejected text is regenerated with the reasons at most
+twice, then the template is kept. It goes only to the optional `explanation_natural` /
+`letter_natural` outputs: `decision.explanation`, the route, the amounts, the citations and the
+fraud score are identical with the writer on or off
+(`tests/test_writer.py::test_decision_is_identical_with_the_writer_on_or_off`).
 
 | Proof | Where |
 |---|---|
@@ -76,9 +88,12 @@ conclusion ([vericlaim/traceability.py](../vericlaim/traceability.py)).
 | Regeneration fixes a bad draft | `tests/test_validator.py::test_regeneration_can_fix_the_draft` |
 | Measured | Invalid-citation rate 0.0% on dev, hidden v1 and hidden v2. Cited evidence that exists: 100%. Citations supporting the conclusion: 100% (dev 5/5, v1 70/70, v2 70/70, perturbations 116/116). Regenerations and forced reviews on clean sets: 0 / 0 |
 
-Today the regeneration loop matters only in theory: the rule-based arbiter returns the same draft
-every time, so a persistent invalid citation ends in forced human review. The loop exists for a
-future non-deterministic (LLM) writer and is tested with an injected fake citation.
+For decisions the regeneration loop matters only in theory: the rule-based arbiter returns the same
+draft every time, so a persistent invalid citation ends in forced human review. It matters for the
+optional LLM explanation writer, whose texts are checked the same way (invented IDs, missing required
+clauses) plus numbers, dates and wording, regenerated with the reasons at most twice, then replaced by
+the template (`tests/test_writer.py`; rates in
+[results/metrics.md](../results/metrics.md#explanation-writer-optional-llm)).
 
 ## 4. Which cases must go to a human?
 

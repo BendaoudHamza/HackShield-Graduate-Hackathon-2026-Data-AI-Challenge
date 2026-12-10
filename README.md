@@ -6,8 +6,10 @@ fraud review), gives a fraud-risk score with named indicators, and writes a draf
 specialist agents write their findings into a schema-validated **EvidenceStore**. A **blind
 arbiter** decides from that store only, using fixed rules R1 to R7 that cite contract clauses. A
 **citation validator** rejects any decision that cites evidence or a clause that does not exist.
-Everything runs locally on CPU, with no LLM and no external API. The only learned component is a
-YOLO11s damage detector fine-tuned on VehiDE.
+Everything runs locally on CPU, with no external API and no LLM in the decision path. The only learned
+component that feeds the decision is a YOLO11s damage detector fine-tuned on VehiDE. An optional local
+LLM (Qwen2.5 3B) can rewrite the final decision in plain language, behind the citation validator; it
+is off by default and never changes the decision.
 
 - **Team:** Exit code
 - **Branch:** `BRANCH_ExitCode` on [Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge](https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge)
@@ -125,6 +127,8 @@ Design document and decisions: [docs/design.md](docs/design.md).
 | Intake, form / document / policy agents, SVG text reader, contract retrieval (BM25), consistency, fraud score, arbiter, validator, letter | **Deterministic**: rules and parsers, same input → same output |
 
 There is **no LLM anywhere in the decision path**. The arbiter is a pure function `decide(store, clauses)`.
+The optional explanation writer runs only after the decision is final and only adds text fields
+(see [Models and services](#models-and-services)).
 The detector's output enters the decision only as an `ev-image-*` evidence, with its confidence, like
 any other evidence.
 
@@ -228,7 +232,7 @@ Figures: [route confusion (v2)](results/figures/route_confusion_hidden_v2.png) �
 | YOLO per photo, benchmark, mean / p95 | 85.3 / 105.7 ms | 50 VehiDE test photos after 3 warm-up runs, CPU, imgsz 640, 8 threads, includes JPEG decode ([results/vision/latency_cpu.json](results/vision/latency_cpu.json)) |
 | Demo app, once at start | ~1.5 s model load + ~1.2 s warm-up | `st.cache_resource`; recorded in `trace.json` under `vision.timing` |
 | Demo app, per photo after warm-up | ~110–150 ms inference; ~140–250 ms for a whole photo claim | PHO-001 / PHO-002 |
-| API cost per claim | **0 EUR** | no external API, no LLM |
+| API cost per claim | **0 EUR** | no external API; the optional LLM writer is local (Ollama) |
 
 All YOLO and app figures were measured on one laptop CPU (Intel, 8 torch threads) **while a GPU
 training run was using the same machine**, so they may be pessimistic.
@@ -324,7 +328,7 @@ synthetic image is an SVG, whose text reader is capped at 0.6.
 |---|---|
 | Damage detector | Ultralytics **YOLO11s**, COCO-pretrained, fine-tuned on VehiDE (7 classes, imgsz 640, 40 epochs): [models/damage_yolo11s.pt](models/damage_yolo11s.pt), card in [models/README.md](models/README.md) |
 | Contract retrieval | BM25 (`rank_bm25`), local |
-| LLM | **None** |
+| LLM (optional, off by default) | **Qwen2.5 3B** (`qwen2.5:3b`, Q4) through a local [Ollama](https://ollama.com) server, **CPU only by default**. Rewrites the final decision into `explanation_natural` and a draft `letter_natural.md`; never decides. Enable with `--llm` (or `VERICLAIM_LLM=ollama`, or the app toggle "Natural-language explanation"). Settings: `VERICLAIM_LLM_MODEL` (default `qwen2.5:3b`), `VERICLAIM_LLM_NUM_GPU` (Ollama `num_gpu`: GPU layers; default `0` = CPU only, set e.g. `99` to run on the GPU when no training is running), `VERICLAIM_LLM_URL` (default `http://localhost:11434`). Temperature 0, fixed seed, 60 s timeout per call. Every output is validated (citation IDs, required clauses, numbers and dates present in the input, forbidden wording, DRAFT marking), regenerated at most twice with the reasons, else the template is kept. Measured in [results/metrics.md](results/metrics.md#explanation-writer-optional-llm) |
 | External APIs / cloud services | **None**: everything runs locally |
 
 ## Limits
@@ -349,9 +353,16 @@ synthetic image is an SVG, whose text reader is capped at 0.6.
   to real claims.
 - **Languages: French and English only.** Lexicons and estimate parsers cover only these; real PDFs
   and scans (OCR) are not covered.
-- **Regeneration is a no-op today.** The validator's regeneration loop only matters if a
-  non-deterministic (LLM) writer is added. With the rule-based arbiter, a regeneration returns the
-  same draft, and an invalid citation ends in forced human review.
+- **Decision regeneration is a no-op; text regeneration is not.** With the rule-based arbiter, a
+  decision regeneration returns the same draft, so an invalid decision citation ends in forced human
+  review. Regeneration does matter for the optional LLM writer: a rejected text is regenerated with
+  the validator's reasons (at most twice), then the template is kept.
+- **The LLM writer's facts are checked only partly.** The validator checks IDs, required clauses,
+  numbers, dates and wording, not every non-numeric statement (e.g. a damage location the evidence
+  does not state). The LLM text is a draft for a human, never the canonical explanation. On this
+  laptop's CPU it takes about 32 s per attempt (64 s per claim on average, p95 119 s); 29% of texts
+  pass on the first try, 88% after regeneration, 12% fall back to the template (mostly a missing
+  required clause), measured on 24 claims.
 - **Late declaration is only tested on format A.** Format B has no declaration date.
 - **Numeric dates are read day first.** `05/01/2026` is 5 January. A US-style `01/15/2026` is
   rejected (no month 15), but `01/05/2026` meant as 5 January is read as 1 May.

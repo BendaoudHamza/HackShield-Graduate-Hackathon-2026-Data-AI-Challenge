@@ -1,6 +1,6 @@
 # VeriClaim evaluation
 
-Generated 2026-12-10T03:24:25+00:00 · hidden v1 seed 2026, hidden v2 seed 2027 · perturbation seed 2026 · protocol: docs/eval-protocol.md
+Generated 2026-12-10T04:20:16+00:00 · hidden v1 seed 2026, hidden v2 seed 2027 · perturbation seed 2026 · protocol: docs/eval-protocol.md
 
 The dev set (4 synthetic cases + sample claim) was used to build the rules. Hidden splits are generated from scenario templates; labels come from templates based on the same contract the rules implement (circularity risk, see the protocol).
 
@@ -174,8 +174,8 @@ Bases: 4 dev + 10 seeded claims from data/hidden-eval.
 
 | Metric | Value |
 |---|---|
-| Latency per claim, mean / p95 | 7.93 / 10.79 ms |
-| CPU time per claim (total CPU / claims) | 7.76 ms (1.125 s for 145 claims) |
+| Latency per claim, mean / p95 | 9.51 / 15.43 ms |
+| CPU time per claim (total CPU / claims) | 9.16 ms (1.328 s for 145 claims) |
 | API cost per claim | 0 EUR (local only) |
 | Schema errors | 0 |
 | Citation regenerations / forced reviews | 0 / 0 |
@@ -192,18 +192,18 @@ Bases: 4 dev + 10 seeded claims from data/hidden-eval.
 
 | Step | Mean ms | p95 ms |
 |---|---|---|
-| intake | 2.934 | 4.52 |
-| outputs | 2.18 | 3.29 |
-| evidence_store | 0.709 | 0.98 |
-| store_validation | 0.593 | 0.82 |
-| agent:image | 0.333 | 0.73 |
-| agent:document | 0.244 | 0.39 |
-| agent:form | 0.147 | 0.21 |
-| arbiter | 0.08 | 0.14 |
-| consistency | 0.052 | 0.08 |
-| fraud | 0.038 | 0.06 |
-| agent:policy | 0.027 | 0.05 |
-| validator | 0.017 | 0.02 |
+| intake | 3.604 | 6.48 |
+| outputs | 2.592 | 4.56 |
+| evidence_store | 0.806 | 1.36 |
+| store_validation | 0.734 | 1.34 |
+| agent:image | 0.364 | 0.69 |
+| agent:document | 0.291 | 0.59 |
+| agent:form | 0.17 | 0.31 |
+| arbiter | 0.092 | 0.2 |
+| consistency | 0.062 | 0.13 |
+| fraud | 0.047 | 0.1 |
+| agent:policy | 0.025 | 0.04 |
+| validator | 0.02 | 0.03 |
 | contract | 0.0 | 0.0 |
 
 ![Latency per step](figures/latency_per_step.png)
@@ -251,6 +251,24 @@ The pipeline asks whether a photo shows damage and of which kinds, not where eac
 | cpu | 50 | 85.3 | 105.7 | 8 |
 
 Includes JPEG decoding and resizing of full-resolution VehiDE photos. Measured while a GPU training run was using the same machine, so CPU contention may inflate the numbers.
+
+## Explanation writer (optional LLM)
+
+A local LLM (qwen2.5:3b, Ollama, `num_gpu=0`, processor reported by `ollama ps`: 100% CPU) rewrites the **final** decision into a short explanation and a draft letter. It never changes the decision: `decision.explanation` stays the template, and the LLM text goes to the optional `explanation_natural` / `letter_natural` fields only after the validator accepts it (citation IDs, required clauses, numbers and dates present in the input, forbidden wording, DRAFT marking; at most 2 regenerations, then the template). Measured on the 4 dev cases and 20 hidden-v2 claims (seed 2026), outside `evaluate`; nothing in the decision metrics above depends on it.
+
+| Metric | Value |
+|---|---|
+| Claims | 24 |
+| Accepted on the first try | 29.2% |
+| Accepted after regeneration | 58.3% |
+| Regenerated at least once | 70.8% |
+| Fell back to the template | 12.5% |
+| Backend failures (timeout, unreachable) | 0 |
+| Mean attempts per claim | 2.00 |
+| Writer latency per claim, mean / p95 | 63.9 s / 119.4 s |
+| Latency per attempt (CPU) | 31.9 s |
+
+Rejection reasons (all attempts): `missing_required_clause` 34, `letter_not_draft` 4, `missing_field` 2.
 
 ## Mismatches
 

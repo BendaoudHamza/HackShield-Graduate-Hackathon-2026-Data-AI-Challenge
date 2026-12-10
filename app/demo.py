@@ -292,8 +292,11 @@ def clause_texts() -> dict[str, dict[str, str]]:
     return {cid: {"title": c.title, "text": c.text} for cid, c in load_contract().as_dict().items()}
 
 
-def run_demo(key: str, options: tuple[str, ...] = ()) -> dict[str, Any]:
-    """Run the pipeline on a catalog claim (optionally degraded) inside a temporary folder."""
+def run_demo(key: str, options: tuple[str, ...] = (), llm: bool = False) -> dict[str, Any]:
+    """Run the pipeline on a catalog claim (optionally degraded) inside a temporary folder.
+
+    `llm` also runs the optional natural-language writer (local Ollama); the decision is unchanged.
+    """
     claim = get_claim(key)
     tmp = Path(tempfile.mkdtemp(prefix="vericlaim-demo-"))
     try:
@@ -302,7 +305,7 @@ def run_demo(key: str, options: tuple[str, ...] = ()) -> dict[str, Any]:
             path, notes = degrade(claim, options, tmp / "input")
         record = raw_record(path, claim.claim_id)
         attachments = _read_attachments(path, claim.claim_id)
-        res = run_claim(path, claim_id=claim.claim_id, out_root=tmp / "out")
+        res = run_claim(path, claim_id=claim.claim_id, out_root=tmp / "out", llm=llm)
         store = store_to_dict(res.store)
         try:
             validate_store_dict(store)
@@ -323,6 +326,9 @@ def run_demo(key: str, options: tuple[str, ...] = ()) -> dict[str, Any]:
             "store": store,
             "trace": res.trace,
             "letter": letter,
+            "writer": res.trace.get("writer", {}),
+            "explanation_natural": res.writer.explanation if res.writer else None,
+            "letter_natural": res.writer.letter if res.writer else None,
             "schema_valid": schema_valid,
             "schema_error": schema_error,
             "clauses": clause_texts(),

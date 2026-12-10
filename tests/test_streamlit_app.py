@@ -198,3 +198,38 @@ def test_markdown_images_are_split_out() -> None:
     blocks = demo.split_markdown_images(md, base=Path("results"))
     assert [b[0] for b in blocks] == ["md", "img", "md"]
     assert blocks[1][1:] == ("Route confusion", Path("results/figures/a.png"))
+
+
+class _FakeOllama:
+    """Stands in for OllamaBackend in the app test: a valid answer citing the decision's clauses."""
+
+    model = "fake-qwen"
+    gpu_layers = 0
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        pass
+
+    def __call__(self, messages: list[dict[str, str]]) -> str:
+        import json
+
+        payload = json.loads(messages[1]["content"].split("\n\nBoth")[0])
+        cites = " ".join(f"[{c}]" for c in payload["decision"]["citations"] if c.startswith("C-"))
+        return json.dumps(
+            {"explanation": f"Plain-language text {cites}.", "letter": f"DRAFT. Dear policyholder {cites}."}
+        )
+
+
+def test_llm_toggle_shows_template_and_llm_side_by_side(monkeypatch: pytest.MonkeyPatch) -> None:
+    import vericlaim.writer
+
+    monkeypatch.setattr(vericlaim.writer, "OllamaBackend", _FakeOllama)
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.run()
+    at.selectbox(key="claim_key").select("CLM-SYN-001")
+    at.toggle(key="llm_writer").set_value(True).run()
+    assert not at.exception, at.exception
+    md = _markdown(at)
+    assert "Plain-language text [C-01] [C-05]." in md
+    assert ":green-badge[accepted]" in md
+    assert any("Template (canonical" in c.value for c in at.caption)
+    assert _metric(at, "Eligible amount") == "1 550.00 EUR"  # the decision is unchanged

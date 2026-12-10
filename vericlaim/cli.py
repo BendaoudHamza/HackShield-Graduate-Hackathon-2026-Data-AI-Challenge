@@ -13,6 +13,14 @@ from vericlaim.orchestrator import PipelineResult, run_claim
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="VeriClaim: explainable claim decisions.")
 
 OutOption = Annotated[Path, typer.Option("--out", help="Output root directory.")]
+LlmOption = Annotated[
+    bool,
+    typer.Option(
+        "--llm",
+        help="Also write a natural-language explanation with the local LLM (Ollama, CPU by default). "
+        "Optional: never changes the decision. Same as VERICLAIM_LLM=ollama.",
+    ),
+]
 
 
 def _summary(result: PipelineResult) -> str:
@@ -29,6 +37,12 @@ def _summary(result: PipelineResult) -> str:
         f"errors      {', '.join(d.error_states) or '-'}",
         f"explanation {d.explanation}",
     ]
+    w = result.writer
+    if w is not None and w.enabled:
+        lines.append(
+            f"llm writer  {w.outcome} ({w.model}, {w.regenerations} regeneration(s), "
+            f"{w.latency_ms / 1000:.1f} s)" + (f": {w.reason}" if w.reason else "")
+        )
     if result.out_dir:
         lines.append(f"outputs     {result.out_dir}")
     return "\n".join(lines)
@@ -42,13 +56,14 @@ def run(
     ] = None,
     claim_id: Annotated[str | None, typer.Option("--claim-id", help="Claim to select in a dataset.")] = None,
     out: OutOption = RESULTS_DIR,
+    llm: LlmOption = False,
 ) -> None:
     """Run the pipeline on one claim and write results/<claim_id>/."""
     if (claim is None) == (dataset is None):
         raise typer.BadParameter("give exactly one of --claim or --dataset")
     if dataset is not None and claim_id is None:
         raise typer.BadParameter("--dataset needs --claim-id")
-    result = run_claim(claim or dataset, claim_id=claim_id, out_root=out)  # type: ignore[arg-type]
+    result = run_claim(claim or dataset, claim_id=claim_id, out_root=out, llm=llm or None)  # type: ignore[arg-type]
     typer.echo(_summary(result))
     _fail_if_outputs_missing(result)
 
@@ -164,12 +179,13 @@ def run_all(
     dataset: Annotated[Path, typer.Option("--dataset", help="Synthetic claims array.")] = SYNTHETIC_CLAIMS,
     expected: Annotated[Path, typer.Option("--expected", help="Expected results.")] = SYNTHETIC_EXPECTED,
     out: OutOption = RESULTS_DIR,
+    llm: LlmOption = False,
 ) -> None:
     """Run every synthetic claim, compare with expected-results.json and write a summary."""
     expected_rows = json.loads(Path(expected).read_text(encoding="utf-8"))
     rows: list[dict[str, Any]] = []
     for exp in expected_rows:
-        result = run_claim(dataset, claim_id=exp["claim_id"], out_root=out)
+        result = run_claim(dataset, claim_id=exp["claim_id"], out_root=out, llm=llm or None)
         _fail_if_outputs_missing(result)
         rows.append(compare(result, exp))
         if exp["claim_id"] == "CLM-SYN-001" and result.files.get("decision"):

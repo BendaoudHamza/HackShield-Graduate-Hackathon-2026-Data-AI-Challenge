@@ -46,6 +46,7 @@ ROUND1_LAYOUTS = {"fr", "en", "fr_alt"}
 VISION_METRICS = RESULTS_DIR / "vision" / "test_metrics.json"
 VISION_IMAGE_LEVEL = RESULTS_DIR / "vision" / "image_level_metrics.json"
 VISION_LATENCY = RESULTS_DIR / "vision" / "latency_cpu.json"
+LLM_WRITER_METRICS = RESULTS_DIR / "llm_writer_metrics.json"  # written by eval/llm_writer_eval.py
 ROUTES = ["automatic", "human_review", "fraud_review"]
 
 _DEV_ESTIMATE = {
@@ -88,7 +89,10 @@ def _run(
 ) -> ClaimRun:
     clause_ids = set(load_contract().all_clause_ids())
     cpu0 = time.process_time()
-    res = run_claim(claims_path, claim_id=claim_id, out_root=out, processing_date=EVAL_PROCESSING_DATE)
+    # The optional LLM writer never runs here (llm=False): it has its own measurement script.
+    res = run_claim(
+        claims_path, claim_id=claim_id, out_root=out, processing_date=EVAL_PROCESSING_DATE, llm=False
+    )
     cpu = time.process_time() - cpu0
     report = check_citations(res.decision, res.store, clause_ids)
     return ClaimRun(
@@ -834,6 +838,7 @@ def render_markdown(m: dict[str, Any]) -> str:
     ]
 
     lines += _vision_section(m)
+    lines += _writer_section(m.get("llm_writer"))
 
     mism = [(s, x) for s, v in sets.items() for x in v["mismatches"]]
     lines += ["## Mismatches", ""]
@@ -859,6 +864,48 @@ def render_markdown(m: dict[str, Any]) -> str:
         lines.append("None.")
     lines += ["", "## Limits", "", *(f"- {x}" for x in m["limits"]), ""]
     return "\n".join(lines)
+
+
+def _writer_section(w: dict[str, Any] | None) -> list[str]:
+    """Explanation writer (optional LLM): read from results/llm_writer_metrics.json, never re-run here."""
+    lines = ["## Explanation writer (optional LLM)", ""]
+    if not w:
+        return [*lines, "Not measured (run `python -m eval.llm_writer_eval` with Ollama running).", ""]
+    o = w["overall"]
+    lines += [
+        f"A local LLM ({w['model']}, Ollama, `num_gpu={w['num_gpu']}`, processor reported by `ollama ps`: "
+        f"{w['processor']}) rewrites the **final** decision into a short explanation and a draft letter. "
+        "It never changes the decision: `decision.explanation` stays the template, and the LLM text goes to "
+        "the optional `explanation_natural` / `letter_natural` fields only after the validator accepts it "
+        "(citation IDs, required clauses, numbers and dates present in the input, forbidden wording, DRAFT "
+        "marking; at most 2 regenerations, then the template). Measured on the 4 dev cases and "
+        f"{w['sets']['hidden_v2']} hidden-v2 claims (seed {w['sets']['hidden_v2_seed']}), outside "
+        "`evaluate`; nothing in the decision metrics above depends on it.",
+        "",
+        _table(
+            ["Metric", "Value"],
+            [
+                ["Claims", o["n"]],
+                ["Accepted on the first try", _f(o["accepted_first_try"])],
+                ["Accepted after regeneration", _f(o["accepted_after_regeneration"])],
+                ["Regenerated at least once", _f(o["regenerated"])],
+                ["Fell back to the template", _f(o["fallback"])],
+                ["Backend failures (timeout, unreachable)", o["backend_failures"]],
+                ["Mean attempts per claim", f"{o['mean_attempts']:.2f}"],
+                [
+                    "Writer latency per claim, mean / p95",
+                    f"{o['latency_ms']['mean'] / 1000:.1f} s / {o['latency_ms']['p95'] / 1000:.1f} s",
+                ],
+                ["Latency per attempt (CPU)", f"{o['latency_per_attempt_ms'] / 1000:.1f} s"],
+            ],
+        ),
+        "",
+        "Rejection reasons (all attempts): "
+        + (", ".join(f"`{k}` {v}" for k, v in o["rejection_reasons"].items()) or "none")
+        + ".",
+        "",
+    ]
+    return lines
 
 
 def _vision_section(m: dict[str, Any]) -> list[str]:
@@ -1134,6 +1181,7 @@ def run_evaluation(
             "vision": _load_json(VISION_METRICS),
             "vision_image_level": _load_json(VISION_IMAGE_LEVEL),
             "vision_latency": _load_json(VISION_LATENCY),
+            "llm_writer": _load_json(LLM_WRITER_METRICS),
             "limits": LIMITS,
         }
         out_dir.mkdir(parents=True, exist_ok=True)
