@@ -37,7 +37,7 @@ Texte à dire à l'oral devant le jury, écran par écran, avec le minutage et l
 | CLM-SYN-001 | Collision couverte, traitement automatique. Devis de 1 850 €, franchise de 300 €, montant éligible de 1 550 €. Clauses C-01 et C-05. Risque faible. |
 | CLM-SYN-002 | Revue humaine. Pas de devis, et un choc avant déclaré alors que la vue du pare-chocs avant n'indique aucun dommage notable. Clauses C-03 et C-01. |
 | CLM-SYN-003 | Montant déclaré de 9 800 € contre un devis de 1 850 €. Devis daté du 18 novembre, sinistre déclaré le 25 novembre. Score de fraude de 0,9, revue fraude. Clauses C-01 et C-04. |
-| Tests | 50 tests automatiques, dont 10 sur l'interface ; 4 cas officiels sur 4, 9 perturbations sur 9. |
+| Tests | 54 tests automatiques, dont 11 sur l'interface ; 4 cas officiels sur 4, 9 perturbations sur 9. |
 | Fraude | 240 dossiers de test générés : précision 0,70, rappel 0,68 au seuil 0,5 ; 14 % des dossiers honnêtes envoyés en revue. |
 | VehiDE | 40 photos, 117 annotations, 149 prédictions. 1 correspondance à IoU 0,30, zéro à IoU 0,50. |
 
@@ -153,7 +153,7 @@ Si `python -m tools.fraud_benchmark` affiche d'autres chiffres, dire ceux de l'�
 >
 > Le dossier incomplet est aussi recoupé avec son image : / le client déclare un choc avant, / mais la vue du pare-chocs avant n'indique aucun dommage. / Le gestionnaire reçoit les deux motifs. //
 >
-> Cinquante tests automatiques passent, / et neuf dossiers volontairement abîmés / donnent le comportement attendu. »
+> Cinquante-quatre tests automatiques passent, / et neuf dossiers volontairement abîmés / donnent le comportement attendu. »
 
 *Pointer la ligne Fraude.*
 
@@ -190,7 +190,7 @@ Si `python -m tools.fraud_benchmark` affiche d'autres chiffres, dire ceux de l'�
 | 1:30, entrée dans Arbitrage 001 | Sauter la phrase sur les annotations de l'image | Laisser le jury lire le registre, deux secondes de plus |
 | 2:45, entrée dans Fraude 003 | Sauter « Le score additionne quatre règles lisibles » | Rien à ajouter, garder les pauses |
 | 4:05, entrée dans Courriers | Montrer seulement le courrier 003 | Lire la phrase d'ouverture du courrier 003 |
-| 4:50, entrée dans Évaluation | Sauter le passage sur les cinquante tests | Pointer un `evidence_id` cité et son texte |
+| 4:50, entrée dans Évaluation | Sauter le passage sur les cinquante-quatre tests | Pointer un `evidence_id` cité et son texte |
 | 6:30, conclusion | Garder uniquement la première et la dernière phrase | Rien à ajouter |
 
 **Ne jamais couper** : le passage VehiDE avec ses chiffres, la phrase « un score élevé n'accuse personne », et « ces dossiers sont construits par nous ».
