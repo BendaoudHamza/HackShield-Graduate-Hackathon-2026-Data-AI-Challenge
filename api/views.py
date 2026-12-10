@@ -68,8 +68,9 @@ EXTRA_CHECK_DOCUMENTS = [
 ]
 
 
-_CLAUSE_REF = re.compile(r"\b(C-\d{2}) \(([^)]+)\)")
+_CLAUSE_REF = re.compile(r"\b(?:[Tt]he )?(C-\d{2}) \(([^)]+)\)")
 _BARE_CLAUSE = re.compile(r"\(?\b(C-\d{2})\b\)?")
+_EVIDENCE_GROUP = re.compile(r"\s*[\[(][^\[\]()]*\bev-[^\[\]()]*[\])]")
 _EVIDENCE_REF = re.compile(r"\s*[\[(]?\bev-[\w-]+(?:#\d+)?[\])]?")
 _SCORE_REF = re.compile(r"\s*\((?:score|risk score) [^)]*\)")
 
@@ -82,10 +83,12 @@ def plain_text(text: str, titles: dict[str, str] | None = None) -> str:
     titles = titles or {}
     text = _CLAUSE_REF.sub(lambda m: f'the "{m.group(2)}" clause', text)
     text = _SCORE_REF.sub("", text)
+    text = _EVIDENCE_GROUP.sub("", text)
     text = _EVIDENCE_REF.sub("", text)
     text = _BARE_CLAUSE.sub(
         lambda m: f'the "{titles[m.group(1)]}" clause' if m.group(1) in titles else "the policy", text
     )
+    text = re.sub(r"'?\b([a-z]+(?:_[a-z]+)+)\b'?", lambda m: m.group(1).replace("_", " "), text)
     text = re.sub(r"\s+([.,;:])", r"\1", re.sub(r" {2,}", " ", text)).strip()
     return re.sub(r"(^|[.!?]\s+)the ", lambda m: f"{m.group(1)}The ", text)
 

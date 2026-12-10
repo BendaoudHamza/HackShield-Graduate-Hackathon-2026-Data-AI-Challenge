@@ -21,7 +21,7 @@ const SUBNAV: Record<Role, { label: string; parts: string[]; match: (p: string[]
     { label: 'File a claim', parts: ['client'], match: (p) => p.length <= 1 },
     { label: 'My claim', parts: ['client', 'claim'], match: (p) => p[1] === 'claim' },
   ],
-  handler: [{ label: 'Claims queue', parts: ['handler'], match: (p) => p.length <= 1 }],
+  handler: [{ label: 'Claims queue', parts: ['handler'], match: () => true }],
   audit: [
     { label: 'Claim audit', parts: ['audit'], match: (p) => p.length <= 1 || p[1] === 'claim' },
     { label: 'Evaluation', parts: ['audit', 'evaluation'], match: (p) => p[1] === 'evaluation' },
