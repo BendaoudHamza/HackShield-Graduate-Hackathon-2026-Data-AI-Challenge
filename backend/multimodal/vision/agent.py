@@ -31,7 +31,10 @@ from backend.multimodal.vision import opencv_detector, quality, svg, vlm
 
 VERSION = "vision-agent/0.3.0"
 SEVERITY_ORDER = {"unknown": -1, "none": 0, "minor": 1, "moderate": 2, "severe": 3}
-SEVERITY_FR = {"none": "aucun", "minor": "leger", "moderate": "modere", "severe": "important", "unknown": "de gravite indeterminee"}
+SEVERITY_FR = {"none": "aucun", "minor": "léger", "moderate": "modéré", "severe": "important", "unknown": "de gravité indéterminée"}
+# quality codes stay in the attributes; sentences use French labels
+ISSUE_FR = {"too_small": "trop petite", "blurry": "floue", "too_dark": "trop sombre", "overexposed": "surexposée",
+            "no_content": "sans contenu", "low_contrast": "contraste faible"}
 IOU_AGREE = 0.3
 # Baseline confidence of the colour heuristic alone (no learned model): kept low on purpose.
 OPENCV_ONLY_CONFIDENCE = 0.6
@@ -274,10 +277,10 @@ def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[Agen
     if not q.usable:
         evidences.append(Evidence(
             evidence_id=f"ev-image-{key}-quality", source_type="image", source_ref=f.ref("full"),
-            claim=f"L'image {name} est inexploitable pour l'analyse des dommages ({', '.join(q.issues)}).",
+            claim=f"L'image {name} est inexploitable pour l'analyse des dommages ({', '.join(ISSUE_FR.get(i, i) for i in q.issues)}).",
             confidence=0.9, attributes={**base_attrs, "image_quality": "unusable", "quality_issues": q.issues},
         ))
-        errors.append(err("low_quality", f"Image inexploitable: {', '.join(q.issues)}.", name))
+        errors.append(err("low_quality", f"Image inexploitable : {', '.join(ISSUE_FR.get(i, i) for i in q.issues)}.", name))
         return evidences, errors, art
 
     usage.engines_tried.append("opencv")
@@ -302,15 +305,15 @@ def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[Agen
             errors.append(err(exc.code, str(exc), name, exc.retryable))
     else:
         art["vlm"] = None
-        art["vlm_note"] = "OpenAI vision non configure: analyse limitee a l'heuristique OpenCV."
+        art["vlm_note"] = "Vision OpenAI non configurée : analyse limitée à l'heuristique OpenCV."
 
     if vres is not None and not vres.vehicle_present:
         evidences.append(Evidence(
             evidence_id=f"ev-image-{key}-out-of-domain", source_type="image", source_ref=f.ref("full"),
-            claim=f"L'image {name} ne montre pas de vehicule identifiable.",
+            claim=f"L'image {name} ne montre pas de véhicule identifiable.",
             confidence=0.8, attributes={**base_attrs, "image_quality": "out_of_domain", "view": vres.view},
         ))
-        errors.append(err("low_quality", "Image hors domaine (aucun vehicule).", name))
+        errors.append(err("low_quality", "Image hors domaine (aucun véhicule).", name))
         return evidences, errors, art
 
     if fused is None:
@@ -321,7 +324,7 @@ def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[Agen
         fused["vlm_vote"] = f"{votes.agree}/{votes.votes}"
     art["fused"] = fused
     if fused.get("damage") is None:
-        errors.append(err("extraction_failed", f"Aucune methode d'analyse applicable: {fused.get('note')}", name))
+        errors.append(err("extraction_failed", f"Aucune méthode d'analyse applicable : {fused.get('note')}", name))
         return evidences, errors, art
 
     attrs: dict[str, Any] = {**base_attrs, "analysis_method": fused["method"],
@@ -347,7 +350,7 @@ def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[Agen
             attrs["damage_area_ratio"] = det.regions[0].area_ratio_vehicle
             attrs["mask_polygon_normalized"] = det.regions[0].polygon
         zone_txt = fused.get("zone_raw") or (fused["zone"] if fused["zone"] != "unknown" else None)
-        where = f"sur la zone '{zone_txt}'" if zone_txt else f"({fused.get('position_hint', 'zone non identifiee')})"
+        where = f"sur la zone « {zone_txt} »" if zone_txt else f"({fused.get('position_hint', 'zone non identifiée')})"
         bbox = fused["bbox"]
         evidences.append(Evidence(
             evidence_id=f"ev-image-{key}-damage", source_type="image",
@@ -366,7 +369,7 @@ def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[Agen
             confidence=round(fused["confidence"], 4), attributes=attrs,
         ))
     if fused.get("agreement") == "disagree":
-        errors.append(err("low_quality", "Desaccord entre le modele de vision et l'heuristique OpenCV; confiance reduite.", name))
+        errors.append(err("low_quality", "Désaccord entre le modèle de vision et l'heuristique OpenCV ; confiance réduite.", name))
     return evidences, errors, art
 
 

@@ -132,7 +132,7 @@ def finalize(
             if not ev.source_ref:
                 raise jsonschema.ValidationError("source_ref manquant (provenance obligatoire)")
         except jsonschema.ValidationError as exc:
-            errors.append(err("extraction_failed", f"Preuve rejetee: {exc.message}", ev.source_ref))
+            errors.append(err("extraction_failed", f"Preuve rejetée : {exc.message}", ev.source_ref))
             continue
         base, n = ev.evidence_id, 2
         while ev.evidence_id in seen:

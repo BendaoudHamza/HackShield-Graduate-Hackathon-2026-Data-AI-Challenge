@@ -89,6 +89,15 @@ const nodeTypes = { evidenceNode: EvidenceNode, columnLabel: ColumnLabel };
 
 export default function EvidenceGraphView({ graph }: { graph: EvidenceGraph }) {
   const [selected, setSelected] = useState<string | null>(null);
+  // evidence linked to nothing is hidden by default: with real agents a claim easily has
+  // a dozen isolated facts, which shrink the useful part of the graph to nothing
+  const [showUnlinked, setShowUnlinked] = useState(false);
+  const connected = useMemo(() => new Set(graph.edges.flatMap((e) => [e.source, e.target])), [graph.edges]);
+  const unlinked = graph.edges.length ? graph.nodes.filter((n) => !connected.has(n.id) && n.kind !== "decision") : [];
+  const view: EvidenceGraph = useMemo(
+    () => (showUnlinked || !graph.edges.length ? graph : { ...graph, nodes: graph.nodes.filter((n) => connected.has(n.id) || n.kind === "decision") }),
+    [graph, connected, showUnlinked],
+  );
   const linked = useMemo(() => {
     if (!selected) return null;
     const ids = new Set([selected]);
@@ -96,19 +105,19 @@ export default function EvidenceGraphView({ graph }: { graph: EvidenceGraph }) {
     return ids;
   }, [graph.edges, selected]);
 
-  const pos = useMemo(() => layoutColumns(graph), [graph]);
-  const columns = useMemo(() => [...new Set(graph.nodes.map((n) => n.column))].sort(), [graph.nodes]);
+  const pos = useMemo(() => layoutColumns(view), [view]);
+  const columns = useMemo(() => [...new Set(view.nodes.map((n) => n.column))].sort(), [view.nodes]);
 
   const top = Math.min(0, ...[...pos.values()].map((p) => p.y));
   const labels: LabelNode[] = columns.map((c) => ({
     id: `label:${c}`,
     type: "columnLabel",
     position: { x: c * 300, y: top - 48 },
-    data: { label: c === 2 && !graph.nodes.some((n) => n.kind === "signal") ? COLUMN_TITLE[3] : (COLUMN_TITLE[c] ?? "") },
+    data: { label: c === 2 && !view.nodes.some((n) => n.kind === "signal") ? COLUMN_TITLE[3] : (COLUMN_TITLE[c] ?? "") },
     selectable: false,
     focusable: false,
   }));
-  const nodes: (FlowNode | LabelNode)[] = [...labels, ...graph.nodes.map((n): FlowNode => ({
+  const nodes: (FlowNode | LabelNode)[] = [...labels, ...view.nodes.map((n): FlowNode => ({
     id: n.id,
     type: "evidenceNode",
     position: pos.get(n.id) ?? { x: 0, y: 0 },
@@ -144,12 +153,33 @@ export default function EvidenceGraphView({ graph }: { graph: EvidenceGraph }) {
 
   return (
     <div className="space-y-4">
+      {unlinked.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-soft">
+          <p>
+            {showUnlinked
+              ? `Toutes les preuves sont affichées, dont ${unlinked.length} reliée${unlinked.length > 1 ? "s" : ""} à rien.`
+              : `${unlinked.length} preuve${unlinked.length > 1 ? "s" : ""} non reliée${unlinked.length > 1 ? "s" : ""} masquée${unlinked.length > 1 ? "s" : ""} : elles restent listées dans l'EvidenceStore.`}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSelected(null);
+              setShowUnlinked((v) => !v);
+            }}
+            className="rounded-md border border-line-strong px-3 py-1 text-xs text-ink hover:bg-paper"
+            aria-pressed={showUnlinked}
+          >
+            {showUnlinked ? "Masquer les preuves non reliées" : `Afficher les ${unlinked.length} preuves non reliées`}
+          </button>
+        </div>
+      )}
       <div
         className="h-[26rem] overflow-hidden rounded-[var(--radius-panel)] border border-line bg-night sm:h-[32rem]"
         role="figure"
         aria-label="Graphe des preuves : cliquez sur un nœud pour isoler ses liens"
       >
         <ReactFlow
+          key={showUnlinked ? "all" : "linked"}
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}

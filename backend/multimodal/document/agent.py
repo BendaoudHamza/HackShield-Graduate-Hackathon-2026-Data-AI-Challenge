@@ -173,7 +173,7 @@ def _evidences_for(fields: ExtractedFields, f: ClaimFile, engine: str, quality: 
     # injection-suspected documents keep their facts but at reduced confidence
     penalty = 0.6 if fields.injection_hits else 1.0
     out: list[Evidence] = []
-    label = "Le devis de reparation" if doc_type == "repair_estimate" else "Le document"
+    label = "Le devis de réparation" if doc_type == "repair_estimate" else "Le document"
 
     def add(eid: str, fv: FieldValue, claim: str, **extra: Any) -> None:
         out.append(Evidence(evidence_id=eid, source_type="pdf", source_ref=f.ref(_locator(fv)), claim=claim,
@@ -185,13 +185,13 @@ def _evidences_for(fields: ExtractedFields, f: ClaimFile, engine: str, quality: 
         add("ev-pdf-estimate-amount", fv, f"{label} indique un montant total de {v['amount']:g} {v['currency']}{basis}.",
             amount_eur=v["amount"] if v["currency"] == "EUR" else None, currency=v["currency"], tax_basis=v.get("tax_basis"))
     if (fv := fields.fields.get("estimate_date")) is not None:
-        add("ev-pdf-estimate-date", fv, f"{label} est date du {fv.value}.", estimate_date=fv.value)
+        add("ev-pdf-estimate-date", fv, f"{label} est daté du {fv.value}.", estimate_date=fv.value)
     if (fv := fields.fields.get("document_reference")) is not None:
-        add("ev-pdf-estimate-reference", fv, f"{label} porte la reference {fv.value}.", document_reference=fv.value)
+        add("ev-pdf-estimate-reference", fv, f"{label} porte la référence {fv.value}.", document_reference=fv.value)
     if (fv := fields.fields.get("vehicle")) is not None:
-        add("ev-pdf-vehicle", fv, f"{label} concerne le vehicule: {fv.value}.", vehicle_model=fv.value)
+        add("ev-pdf-vehicle", fv, f"{label} concerne le véhicule : {fv.value}.", vehicle_model=fv.value)
     if (fv := fields.fields.get("zones")) is not None:
-        add("ev-pdf-damaged-zones", fv, f"{label} mentionne les zones: {', '.join(fv.value)}.", zones=fv.value)
+        add("ev-pdf-damaged-zones", fv, f"{label} mentionne les zones : {', '.join(fv.value)}.", zones=fv.value)
     return out
 
 
@@ -220,7 +220,7 @@ def analyze_document(f: ClaimFile, usage: Usage) -> tuple[ExtractedFields | None
         try:
             texts, _, n_pages = _pdf_pages(f.path)
         except Exception as exc:
-            return None, "pdfium-text", [err("invalid_input", f"PDF illisible ou corrompu: {type(exc).__name__}", f.original_name)], artifact
+            return None, "pdfium-text", [err("invalid_input", f"PDF illisible ou corrompu : {type(exc).__name__}", f.original_name)], artifact
         artifact["pages"] = n_pages
         chars = [len(t.strip()) for t in texts]
         native = bool(chars) and min(chars) >= MIN_TEXT_CHARS_PER_PAGE
@@ -253,7 +253,7 @@ def analyze_document(f: ClaimFile, usage: Usage) -> tuple[ExtractedFields | None
         except ocr.OCRUnavailable as exc:
             errors.append(err("provider_unavailable", str(exc), f.original_name))
         except Exception as exc:
-            errors.append(err("extraction_failed", f"Echec OCR: {type(exc).__name__}", f.original_name))
+            errors.append(err("extraction_failed", f"Échec de l'OCR : {type(exc).__name__}", f.original_name))
 
     # LLM fallback when required fields are still missing ------------------------
     needs_fallback = fields is None or bool(_missing_required(fields)) or any(e.code == "low_quality" for e in errors)
@@ -292,7 +292,7 @@ def analyze_document(f: ClaimFile, usage: Usage) -> tuple[ExtractedFields | None
         missing = _missing_required(fields)
         if missing:
             artifact["missing_fields"] = missing
-            errors.append(err("extraction_failed", f"Champs requis non trouves: {', '.join(missing)}.", f.original_name))
+            errors.append(err("extraction_failed", f"Champs requis non trouvés : {', '.join(missing)}.", f.original_name))
     return fields, engine, errors, artifact
 
 
