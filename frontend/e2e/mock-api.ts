@@ -43,7 +43,7 @@ const REVIEW_QUEUE = [
   },
 ];
 
-export async function mockApi(page: Page, mode: ApiMode = "online"): Promise<Recorded[]> {
+export async function mockApi(page: Page, mode: ApiMode = "online", overrides: Record<string, unknown> = {}): Promise<Recorded[]> {
   const calls: Recorded[] = [];
 
   await page.route("**/api/v1/**", async (route: Route, request: Request) => {
@@ -53,6 +53,7 @@ export async function mockApi(page: Page, mode: ApiMode = "online"): Promise<Rec
     calls.push({ method, path, headers: request.headers(), body: request.postData() });
 
     if (mode === "offline") return route.abort("connectionrefused");
+    if (method === "GET" && path in overrides) return json(route, overrides[path]);
 
     // multimodal router (always served, also by the multimodal dev server)
     if (path === "/multimodal/capabilities") return json(route, api.capabilities);

@@ -649,7 +649,122 @@
      "C-05"
     ],
     "status": "draft"
-   }
+   },
+   "results": [
+    {
+     "agent_name": "deterministic_pipeline",
+     "claim_id": "CLM-SYN-001",
+     "status": "success",
+     "evidences": [
+      {
+       "evidence_id": "ev-form-incident-date",
+       "source_type": "form",
+       "source_ref": "claims.json#/incident/date",
+       "claim": "Incident date is 2026-11-17.",
+       "confidence": 1.0,
+       "attributes": {
+        "incident_date": "2026-11-17",
+        "source_id": "claims"
+       }
+      },
+      {
+       "evidence_id": "ev-form-declared-amount",
+       "source_type": "form",
+       "source_ref": "claims.json#/estimated_amount_eur",
+       "claim": "Declared amount is 1850 EUR.",
+       "confidence": 1.0,
+       "attributes": {
+        "amount_eur": 1850.0,
+        "source_id": "claims"
+       }
+      },
+      {
+       "evidence_id": "ev-pdf-estimate-amount",
+       "source_type": "pdf",
+       "source_ref": "repair-estimate.txt#Montant total TTC",
+       "claim": "Estimate amount is 1850 EUR.",
+       "confidence": 0.99,
+       "attributes": {
+        "amount_eur": 1850.0,
+        "source_id": "estimate"
+       }
+      },
+      {
+       "evidence_id": "ev-pdf-estimate-date",
+       "source_type": "pdf",
+       "source_ref": "repair-estimate.txt#Date du devis",
+       "claim": "Estimate date is 2026-11-18.",
+       "confidence": 0.99,
+       "attributes": {
+        "estimate_date": "2026-11-18",
+        "source_id": "estimate"
+       }
+      },
+      {
+       "evidence_id": "ev-contract-c-01",
+       "source_type": "contract",
+       "source_ref": "auto-policy-synthetic.md#C-01",
+       "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+       "confidence": 1.0,
+       "attributes": {
+        "clause_id": "C-01",
+        "clause_title": "Collision damage",
+        "clause_text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "source_id": "auto-policy",
+        "coverage_applicable": true,
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+       }
+      },
+      {
+       "evidence_id": "ev-contract-c-05",
+       "source_type": "contract",
+       "source_ref": "auto-policy-synthetic.md#C-05",
+       "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+       "confidence": 1.0,
+       "attributes": {
+        "clause_id": "C-05",
+        "clause_title": "Deductible",
+        "clause_text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "source_id": "auto-policy",
+        "deductible_eur": 300.0
+       }
+      }
+     ],
+     "relations": [
+      {
+       "relation_id": "rel-clm-syn-001-coverage-route",
+       "source_id": "ev-form-incident-date",
+       "target_id": "C-01",
+       "relation_type": "supports",
+       "confidence": 1.0,
+       "explanation": "Coverage and routing conclusion.",
+       "attributes": {}
+      }
+     ],
+     "errors": [],
+     "metrics": {
+      "latency_ms": 37.4360999558121,
+      "attempts": 1,
+      "model": "deterministic",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "estimated_cost_usd": 0.0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "relation_id": "rel-clm-syn-001-coverage-route-42701184fde64a51990a19abdf618396",
+     "source_id": "ev-form-incident-date",
+     "target_id": "C-01",
+     "relation_type": "supports",
+     "confidence": 1.0,
+     "explanation": "Coverage and routing conclusion.",
+     "attributes": {}
+    }
+   ],
+   "fraud-signals": []
   },
   "CLM-SYN-002": {
    "status": {
@@ -779,7 +894,83 @@
      "C-03"
     ],
     "status": "draft"
-   }
+   },
+   "results": [
+    {
+     "agent_name": "deterministic_pipeline",
+     "claim_id": "CLM-SYN-002",
+     "status": "success",
+     "evidences": [
+      {
+       "evidence_id": "ev-form-incident-date",
+       "source_type": "form",
+       "source_ref": "claims.json#/incident/date",
+       "claim": "Incident date is 2026-11-20.",
+       "confidence": 1.0,
+       "attributes": {
+        "incident_date": "2026-11-20",
+        "source_id": "claims"
+       }
+      },
+      {
+       "evidence_id": "ev-form-declared-amount",
+       "source_type": "form",
+       "source_ref": "claims.json#/estimated_amount_eur",
+       "claim": "Declared amount is 4200 EUR.",
+       "confidence": 1.0,
+       "attributes": {
+        "amount_eur": 4200.0,
+        "source_id": "claims"
+       }
+      },
+      {
+       "evidence_id": "ev-contract-c-03",
+       "source_type": "contract",
+       "source_ref": "auto-policy-synthetic.md#C-03",
+       "claim": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+       "confidence": 1.0,
+       "attributes": {
+        "clause_id": "C-03",
+        "clause_title": "Evidence requirement",
+        "clause_text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "source_id": "auto-policy"
+       }
+      }
+     ],
+     "relations": [
+      {
+       "relation_id": "rel-clm-syn-002-coverage-route",
+       "source_id": "ev-form-incident-date",
+       "target_id": "C-03",
+       "relation_type": "supports",
+       "confidence": 1.0,
+       "explanation": "Coverage and routing conclusion.",
+       "attributes": {}
+      }
+     ],
+     "errors": [],
+     "metrics": {
+      "latency_ms": 5.6279999553225935,
+      "attempts": 1,
+      "model": "deterministic",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "estimated_cost_usd": 0.0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "relation_id": "rel-clm-syn-002-coverage-route-862a134ce21b4745a9bbe0ea43bf925c",
+     "source_id": "ev-form-incident-date",
+     "target_id": "C-03",
+     "relation_type": "supports",
+     "confidence": 1.0,
+     "explanation": "Coverage and routing conclusion.",
+     "attributes": {}
+    }
+   ],
+   "fraud-signals": []
   },
   "CLM-SYN-003": {
    "status": {
@@ -960,7 +1151,146 @@
      "C-04"
     ],
     "status": "draft"
-   }
+   },
+   "results": [
+    {
+     "agent_name": "deterministic_pipeline",
+     "claim_id": "CLM-SYN-003",
+     "status": "success",
+     "evidences": [
+      {
+       "evidence_id": "ev-form-incident-date",
+       "source_type": "form",
+       "source_ref": "claims.json#/incident/date",
+       "claim": "Incident date is 2026-11-25.",
+       "confidence": 1.0,
+       "attributes": {
+        "incident_date": "2026-11-25",
+        "source_id": "claims"
+       }
+      },
+      {
+       "evidence_id": "ev-form-declared-amount",
+       "source_type": "form",
+       "source_ref": "claims.json#/estimated_amount_eur",
+       "claim": "Declared amount is 9800 EUR.",
+       "confidence": 1.0,
+       "attributes": {
+        "amount_eur": 9800.0,
+        "source_id": "claims"
+       }
+      },
+      {
+       "evidence_id": "ev-pdf-estimate-amount",
+       "source_type": "pdf",
+       "source_ref": "repair-estimate.txt#Montant total TTC",
+       "claim": "Estimate amount is 1850 EUR.",
+       "confidence": 0.99,
+       "attributes": {
+        "amount_eur": 1850.0,
+        "source_id": "estimate"
+       }
+      },
+      {
+       "evidence_id": "ev-pdf-estimate-date",
+       "source_type": "pdf",
+       "source_ref": "repair-estimate.txt#Date du devis",
+       "claim": "Estimate date is 2026-11-18.",
+       "confidence": 0.99,
+       "attributes": {
+        "estimate_date": "2026-11-18",
+        "source_id": "estimate"
+       }
+      },
+      {
+       "evidence_id": "ev-contract-c-01",
+       "source_type": "contract",
+       "source_ref": "auto-policy-synthetic.md#C-01",
+       "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+       "confidence": 1.0,
+       "attributes": {
+        "clause_id": "C-01",
+        "clause_title": "Collision damage",
+        "clause_text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "source_id": "auto-policy",
+        "coverage_applicable": true,
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-12-31"
+       }
+      },
+      {
+       "evidence_id": "ev-contract-c-04",
+       "source_type": "contract",
+       "source_ref": "auto-policy-synthetic.md#C-04",
+       "claim": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+       "confidence": 1.0,
+       "attributes": {
+        "clause_id": "C-04",
+        "clause_title": "Fraud review",
+        "clause_text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "source_id": "auto-policy"
+       }
+      }
+     ],
+     "relations": [
+      {
+       "relation_id": "rel-clm-syn-003-coverage-route",
+       "source_id": "ev-form-incident-date",
+       "target_id": "C-01",
+       "relation_type": "supports",
+       "confidence": 1.0,
+       "explanation": "Coverage and routing conclusion.",
+       "attributes": {}
+      }
+     ],
+     "errors": [],
+     "metrics": {
+      "latency_ms": 4.600099986419082,
+      "attempts": 1,
+      "model": "deterministic",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "estimated_cost_usd": 0.0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "relation_id": "rel-clm-syn-003-coverage-route-7d560f07a22442ee924d221eef662ff9",
+     "source_id": "ev-form-incident-date",
+     "target_id": "C-01",
+     "relation_type": "supports",
+     "confidence": 1.0,
+     "explanation": "Coverage and routing conclusion.",
+     "attributes": {}
+    }
+   ],
+   "fraud-signals": [
+    {
+     "signal_id": "fraud-estimate-before-incident",
+     "code": "estimate_before_incident",
+     "risk_level": "high",
+     "contribution": 0.5,
+     "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-pdf-estimate-date"
+     ],
+     "explanation": "The repair estimate predates the declared incident.",
+     "is_deterministic": true
+    },
+    {
+     "signal_id": "fraud-material-amount-mismatch",
+     "code": "material_amount_mismatch",
+     "risk_level": "high",
+     "contribution": 0.5,
+     "evidence_ids": [
+      "ev-form-declared-amount",
+      "ev-pdf-estimate-amount"
+     ],
+     "explanation": "Declared and estimate amounts differ by 7950.00 EUR (429.7%).",
+     "is_deterministic": true
+    }
+   ]
   },
   "CLM-SYN-004": {
    "status": {
@@ -1115,7 +1445,105 @@
      "C-02"
     ],
     "status": "draft"
-   }
+   },
+   "results": [
+    {
+     "agent_name": "deterministic_pipeline",
+     "claim_id": "CLM-SYN-004",
+     "status": "success",
+     "evidences": [
+      {
+       "evidence_id": "ev-form-incident-date",
+       "source_type": "form",
+       "source_ref": "claims.json#/incident/date",
+       "claim": "Incident date is 2026-11-28.",
+       "confidence": 1.0,
+       "attributes": {
+        "incident_date": "2026-11-28",
+        "source_id": "claims"
+       }
+      },
+      {
+       "evidence_id": "ev-form-declared-amount",
+       "source_type": "form",
+       "source_ref": "claims.json#/estimated_amount_eur",
+       "claim": "Declared amount is 3100 EUR.",
+       "confidence": 1.0,
+       "attributes": {
+        "amount_eur": 3100.0,
+        "source_id": "claims"
+       }
+      },
+      {
+       "evidence_id": "ev-pdf-estimate-amount",
+       "source_type": "pdf",
+       "source_ref": "repair-estimate.txt#Montant total TTC",
+       "claim": "Estimate amount is 1850 EUR.",
+       "confidence": 0.99,
+       "attributes": {
+        "amount_eur": 1850.0,
+        "source_id": "estimate"
+       }
+      },
+      {
+       "evidence_id": "ev-pdf-estimate-date",
+       "source_type": "pdf",
+       "source_ref": "repair-estimate.txt#Date du devis",
+       "claim": "Estimate date is 2026-11-18.",
+       "confidence": 0.99,
+       "attributes": {
+        "estimate_date": "2026-11-18",
+        "source_id": "estimate"
+       }
+      },
+      {
+       "evidence_id": "ev-contract-c-02",
+       "source_type": "contract",
+       "source_ref": "auto-policy-synthetic.md#C-02",
+       "claim": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+       "confidence": 1.0,
+       "attributes": {
+        "clause_id": "C-02",
+        "clause_title": "Mechanical failure",
+        "clause_text": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "source_id": "auto-policy"
+       }
+      }
+     ],
+     "relations": [
+      {
+       "relation_id": "rel-clm-syn-004-coverage-route",
+       "source_id": "ev-form-incident-date",
+       "target_id": "C-02",
+       "relation_type": "supports",
+       "confidence": 1.0,
+       "explanation": "Coverage and routing conclusion.",
+       "attributes": {}
+      }
+     ],
+     "errors": [],
+     "metrics": {
+      "latency_ms": 3.2874999451451004,
+      "attempts": 1,
+      "model": "deterministic",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "estimated_cost_usd": 0.0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "relation_id": "rel-clm-syn-004-coverage-route-72f26764fab644b981cb45c0b78ddf9c",
+     "source_id": "ev-form-incident-date",
+     "target_id": "C-02",
+     "relation_type": "supports",
+     "confidence": 1.0,
+     "explanation": "Coverage and routing conclusion.",
+     "attributes": {}
+    }
+   ],
+   "fraud-signals": []
   }
  },
  "analyze_document": {

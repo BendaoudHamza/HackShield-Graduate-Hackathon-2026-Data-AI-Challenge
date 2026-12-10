@@ -168,6 +168,62 @@ test.describe("API indisponible", () => {
   });
 });
 
+test.describe("graphe des preuves", () => {
+  test("revue fraude (CLM-SYN-003) : signaux, preuves qui les fondent et décision reliés", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/claims/CLM-SYN-003");
+    const panel = page.locator("#graphe");
+    await expect(panel.getByRole("heading", { name: "Graphe des preuves" })).toBeVisible();
+    await expect(panel).toContainText("9 nœuds · 11 liens");
+    await expect(panel.locator(".react-flow__node")).toHaveCount(9 + 4); // + 4 column labels
+    await expect(panel.locator(".react-flow__node").filter({ hasText: "Devis antérieur au sinistre" })).toBeVisible();
+    await expect(panel.locator(".react-flow__node").filter({ hasText: "Décision : Non déterminé" })).toBeVisible();
+    // clicking a node shows its detail, taken from the EvidenceStore
+    await panel.locator(".react-flow__node").filter({ hasText: "ev-pdf-estimate-date" }).click();
+    await expect(panel.getByRole("status")).toContainText("Estimate date is 2026-11-18.");
+    // text version of the graph
+    await panel.getByText("Liste des liens (11)").click();
+    const links = panel.getByRole("table", { name: /Liens entre preuves/ });
+    await expect(links.getByRole("row").filter({ hasText: "fonde le signal" })).toHaveCount(4);
+    await expect(links.getByRole("row").filter({ hasText: "pris en compte" })).toHaveCount(2);
+    await expect(panel).not.toContainText(/fraude (confirmée|avérée|prouvée)/i);
+    expect(errors).toEqual([]);
+  });
+
+  test("citation inventée : l'identifiant absent de l'EvidenceStore est signalé, pas masqué", async ({ page }) => {
+    const decision = { ...fixtures.claim["CLM-SYN-001"].decision };
+    decision.citations = [...decision.citations, "ev-invented-999"];
+    await mockApi(page, "online", { "/claims/CLM-SYN-001/decision": decision });
+    await page.goto("/claims/CLM-SYN-001");
+    const panel = page.locator("#graphe");
+    await expect(panel.getByRole("alert")).toContainText("Identifiants cités absents de l'EvidenceStore : ev-invented-999");
+    await expect(panel.locator(".react-flow__node").filter({ hasText: "ev-invented-999" })).toContainText("absente de l'EvidenceStore");
+  });
+});
+
+test.describe("centre de contrôle des agents", () => {
+  test("agents observés, agents silencieux et exécution d'un dossier", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/command");
+    await expect(page.getByRole("heading", { name: "Centre de contrôle des agents" })).toBeVisible();
+    const agents = page.getByRole("table", { name: "État des agents sur les dossiers suivis" });
+    await expect(agents.getByRole("row").filter({ hasText: "deterministic_pipeline" })).toContainText("4 succès");
+    // an agent that never reported is shown as such, never as "OK"
+    for (const name of ["form", "document", "vision", "audio"]) {
+      await expect(agents.getByRole("row").filter({ hasText: new RegExp(`^${name}`) })).toContainText("aucun événement reçu");
+    }
+    await page.getByRole("button", { name: /CLM-SYN-003/ }).click();
+    await expect(page).toHaveURL(/\/command\?claim=CLM-SYN-003$/);
+    await expect(page.getByRole("heading", { name: "Exécution de CLM-SYN-003" })).toBeVisible();
+    await expect(page.getByRole("region", { name: /Exécution run-/ })).toContainText("coordinator");
+    await expect(page.getByRole("link", { name: "Graphe des preuves" }).last()).toHaveAttribute("href", "/claims/CLM-SYN-003#graphe");
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe("laboratoires d'analyse", () => {
   test("analyse documentaire : champs extraits du devis avec leur provenance", async ({ page }) => {
     const calls = await mockApi(page);
