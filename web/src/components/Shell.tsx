@@ -1,7 +1,6 @@
 import { HeaderPanel, Tag } from '@carbon/react';
 import { Checkmark, ChevronDown, UserAvatar } from '@carbon/icons-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { APP_NAME } from '../brand';
 import { useEscape } from '../hooks';
 import { SHELL_TEXTS, type Lang, type Space } from '../i18n';
 import { href } from '../router';
@@ -118,8 +117,11 @@ export function LanguageToggle({ lang, onChange }: { lang: Lang; onChange: (lang
   );
 }
 
-/** Event credit (not the app's brand): white partner logos on the AXA blue band, on every page. */
-export function PartnerFooter({ lang }: { lang: Lang }) {
+/**
+ * Event partners, inside the header (AXA blue background: the logos are white and never sit on
+ * white). Each logo gets its own height so the marks look equal; none is recoloured or cropped.
+ */
+export function PartnerLogos({ lang }: { lang: Lang }) {
   const t = SHELL_TEXTS[lang];
   const logos = [
     { src: axaLogo, alt: 'AXA', className: 'vc-partner--axa' },
@@ -127,12 +129,13 @@ export function PartnerFooter({ lang }: { lang: Lang }) {
     { src: secdojoLogo, alt: 'SecDojo', className: 'vc-partner--secdojo' },
   ];
   return (
-    <footer className="vc-footer" lang={lang}>
-      <ul className="vc-footer__logos" aria-label={t.partners}>
+    <div className="vc-partners">
+      <span className="vc-partners__divider" aria-hidden="true" />
+      <ul className="vc-partners__logos" aria-label={t.partners}>
         {logos.map((l, i) => (
           <li key={l.alt}>
             {i > 0 && (
-              <span className="vc-footer__times" aria-hidden="true">
+              <span className="vc-partners__times" aria-hidden="true">
                 ×
               </span>
             )}
@@ -140,9 +143,16 @@ export function PartnerFooter({ lang }: { lang: Lang }) {
           </li>
         ))}
       </ul>
-      <p className="vc-footer__text">
-        <span className="vc-footer__name">{APP_NAME}</span> · {t.credit}
-      </p>
+      <span className="vc-partners__caption">{t.event}</span>
+    </div>
+  );
+}
+
+/** One small grey line at the bottom of every page. */
+export function PageFooter({ lang }: { lang: Lang }) {
+  return (
+    <footer className="vc-footer" lang={lang}>
+      {SHELL_TEXTS[lang].footer}
     </footer>
   );
 }

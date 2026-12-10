@@ -229,7 +229,8 @@ const shellEn = {
   skip: 'Skip to main content',
   englishOnly: 'This space is in English.',
   language: 'Language',
-  credit: 'Built for the HackShield Graduate Hackathon 2026 — prototype, not an AXA product',
+  event: 'HackShield Graduate Hackathon 2026',
+  footer: 'Prototype built for the HackShield Graduate Hackathon 2026. Demo data only.',
   partners: 'Event partners',
   pageTitles: { client: 'Client space', handler: 'Claims handler', audit: 'Technical audit' } as Record<Space, string>,
 };
@@ -248,7 +249,8 @@ const shellFr: ShellTexts = {
   skip: 'Aller au contenu principal',
   englishOnly: 'Cet espace est en anglais.',
   language: 'Langue',
-  credit: 'Réalisé pour le HackShield Graduate Hackathon 2026 — prototype, pas un produit AXA',
+  event: 'HackShield Graduate Hackathon 2026',
+  footer: 'Prototype réalisé pour le HackShield Graduate Hackathon 2026. Données de démonstration uniquement.',
   partners: "Partenaires de l'événement",
   pageTitles: { client: 'Espace client', handler: 'Espace gestionnaire', audit: 'Audit technique' },
 };

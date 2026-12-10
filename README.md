@@ -104,7 +104,7 @@ Rules the app enforces (tested in [tests/test_api.py](tests/test_api.py)):
 - Claim titles ("Side impact while parking") come from one FR/EN table derived from the declared
   incident ([api/i18n.py](api/i18n.py) `INCIDENT_TITLES`): never the outcome, never a suspicion.
 - The app name lives in one place, [vericlaim/brand.json](vericlaim/brand.json) (header, page titles,
-  footer, letter template, API title).
+  letter template, API title).
 - Handlers always see "Risk indicators, not proof of fraud". Nothing is rejected automatically.
 - Every handler action needs a reason and is appended to `runtime/audit_log.jsonl` (who, when,
   previous decision, new decision, reason). It never changes the pipeline outputs.
@@ -122,8 +122,8 @@ Rules the app enforces (tested in [tests/test_api.py](tests/test_api.py)):
 | ![Evaluation](docs/screenshots/evaluation-1280x800.png) Evaluation (tables folded under each chart) | |
 
 Every page also at 800 px wide, and the audit and how-it-works pages: [docs/screenshots/](docs/screenshots/).
-The blue footer credits the event partners (AXA, Centrale Casablanca, SecDojo): an event credit, not
-the app's brand.
+The header (AXA blue) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to
+the app name: an event credit, not the app's brand.
 
 Stack: FastAPI 0.166 + uvicorn 0.56
 (API, [api/](api/)), React 19, TypeScript 5.9, Vite 8, `@carbon/react` 1.122, `@carbon/styles`

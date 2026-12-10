@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { APP_NAME } from './brand';
 import { CLIENT_TEXTS, SHELL_TEXTS, loadLang, saveLang, type Lang, type Space } from './i18n';
 import { href, useRoute } from './router';
-import { LanguageToggle, PartnerFooter, SpaceSwitcher } from './components/Shell';
+import { LanguageToggle, PageFooter, PartnerLogos, SpaceSwitcher } from './components/Shell';
 import ClientHome from './pages/ClientHome';
 import ClientClaim from './pages/ClientClaim';
 import HandlerQueue from './pages/HandlerQueue';
@@ -75,6 +75,7 @@ export default function App() {
         <HeaderName href="#/" prefix="">
           <span className="vc-header__name">{APP_NAME}</span>
         </HeaderName>
+        <PartnerLogos lang={lang} />
         <HeaderGlobalBar className="vc-header__actions">
           <LanguageToggle
             lang={lang}
@@ -109,7 +110,7 @@ export default function App() {
         </Grid>
       </main>
 
-      <PartnerFooter lang={lang} />
+      <PageFooter lang={lang} />
     </>
   );
 }

@@ -58,18 +58,123 @@ body {
   color: var(--cds-text-primary);
 }
 
+// Header on AXA blue (the partner logos are white). White text and icons: 15:1 on #00008F.
+// Focus inside the header is white so it stays visible on the blue.
+html {
+  scroll-padding-top: 3rem; // anchors land below the fixed header
+}
+
 .vc-header.cds--header {
-  border-bottom: 2px solid $vc-primary;
-  background: var(--cds-layer-01);
+  --cds-focus: #fff;
+  background: $vc-primary;
+  border-bottom: 1px solid $vc-primary;
+  color: #fff;
 }
 
 .vc-header .cds--header__name {
-  color: var(--cds-text-primary);
+  color: #fff;
+  padding-inline-end: $spacing-04;
+  &:focus {
+    border-color: #fff;
+  }
 }
 
 .vc-header__name {
-  color: $vc-primary;
+  color: #fff;
   font-weight: 600;
+}
+
+.vc-header :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+.vc-partners {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+}
+
+.vc-partners__divider {
+  width: 1px;
+  height: 1.5rem;
+  background: rgba(255, 255, 255, 0.5);
+  margin-inline-end: $spacing-05;
+}
+
+.vc-partners__logos {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  li {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.vc-partners__times {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.875rem;
+  padding: 0 $spacing-03;
+}
+
+// Balanced by eye, all centred in the 48px header. Width follows the height (no distortion).
+.vc-partner {
+  display: block;
+  width: auto;
+}
+.vc-partner--axa {
+  height: 36px; // mark is 89 of 132 px of the file -> about 24px visible
+  margin: -6px 0;
+}
+.vc-partner--centrale {
+  height: 35px; // mostly swoosh: taller so "Centrale" stays readable
+}
+.vc-partner--secdojo {
+  height: 20px; // wordmark, no padding
+}
+
+.vc-partners__caption {
+  @include type.type-style('label-01');
+  color: #fff;
+  margin-inline-start: $spacing-05;
+  white-space: nowrap;
+}
+
+// 800px and below: logos stay, the caption goes.
+@media (max-width: 50rem) {
+  .vc-partners__caption {
+    display: none;
+  }
+}
+
+// Phones: smaller logos and icon-only space button, so nothing overlaps the switcher.
+@media (max-width: 42rem) {
+  .vc-header .cds--header__name {
+    padding-inline: $spacing-04 $spacing-03;
+  }
+  .vc-partners__divider {
+    margin-inline-end: $spacing-03;
+  }
+  .vc-partners__times {
+    padding: 0 $spacing-02;
+  }
+  .vc-partner--axa {
+    height: 28px;
+    margin: -4px 0;
+  }
+  .vc-partner--centrale {
+    height: 27px;
+  }
+  .vc-partner--secdojo {
+    height: 14px;
+  }
+  .vc-space-button__text {
+    display: none;
+  }
 }
 
 .vc-header__actions {
@@ -82,7 +187,7 @@ body {
 // Language toggle (FR / EN) in the header.
 .vc-lang {
   display: inline-flex;
-  border: 1px solid var(--cds-border-strong-01);
+  border: 1px solid #fff;
 }
 
 .vc-lang__button {
@@ -92,18 +197,18 @@ body {
   padding: 0 $spacing-03;
   border: 0;
   background: transparent;
-  color: var(--cds-text-primary);
+  color: #fff;
   cursor: pointer;
   &:hover {
-    background: var(--cds-layer-hover-01);
+    background: rgba(255, 255, 255, 0.16);
   }
   &[aria-pressed='true'] {
-    background: $vc-primary;
-    color: #fff;
+    background: #fff;
+    color: $vc-primary;
   }
   &:focus-visible {
-    outline: 2px solid var(--cds-focus);
-    outline-offset: 1px;
+    outline: 2px solid #fff;
+    outline-offset: 2px;
   }
 }
 
@@ -116,26 +221,26 @@ body {
   height: 3rem;
   padding: 0 $spacing-04;
   border: 0;
-  border-inline-start: 1px solid var(--cds-border-subtle-01);
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.4);
   background: transparent;
-  color: var(--cds-text-primary);
+  color: #fff;
   cursor: pointer;
   svg {
     fill: currentColor;
     flex: none;
   }
   &:hover {
-    background: var(--cds-layer-hover-01);
+    background: rgba(255, 255, 255, 0.16);
   }
   &[aria-expanded='true'] {
-    background: var(--cds-layer-selected-01);
+    background: rgba(255, 255, 255, 0.24);
     .vc-space-button__chevron {
       transform: rotate(180deg);
     }
   }
   &:focus-visible {
-    outline: 2px solid var(--cds-focus);
-    outline-offset: -2px;
+    outline: 2px solid #fff;
+    outline-offset: -4px;
   }
 }
 
@@ -144,6 +249,7 @@ body {
 }
 
 .cds--header-panel.vc-space-panel {
+  --cds-focus: #{$vc-primary};
   background: var(--cds-layer-01);
   color: var(--cds-text-primary);
   border-inline-start: 1px solid var(--cds-border-subtle-01);
@@ -180,7 +286,7 @@ body {
       background: var(--cds-layer-hover-01);
     }
     &:focus-visible {
-      outline: 2px solid var(--cds-focus);
+      outline: 2px solid $vc-primary;
       outline-offset: -2px;
     }
     &[aria-current='page'] {
@@ -522,72 +628,12 @@ body {
   background: var(--cds-highlight) !important;
 }
 
-// Event partners credit: white logos only ever sit on the AXA blue. White text on #00008F is 15:1.
+// One small grey line at the bottom of every page (the partner logos are in the header).
 .vc-footer {
-  background: $vc-primary;
-  color: #fff;
-  padding: $spacing-05 $spacing-06;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $spacing-04 $spacing-07;
-}
-
-.vc-footer__logos {
-  display: flex;
-  align-items: center;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  li {
-    display: flex;
-    align-items: center;
-  }
-}
-
-.vc-footer__times {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 1.125rem;
-  padding: 0 $spacing-04;
-}
-
-// Same visible height (about 30px): the AXA and Centrale files have transparent padding around
-// the mark, so each image gets its own box height. Width follows (no distortion, no cropping).
-.vc-partner {
-  display: block;
-  width: auto;
-}
-.vc-partner--axa {
-  height: 44px; // mark is 89 of 132 px tall -> about 30px visible
-  margin: -7px 0;
-}
-.vc-partner--centrale {
-  height: 31px; // mark is 1727 of 1774 px tall
-}
-.vc-partner--secdojo {
-  height: 28px; // wordmark, no padding
-}
-
-.vc-footer__text {
-  @include type.type-style('body-compact-01');
-  color: #fff;
-  flex: 1 1 22rem;
-  max-width: 48rem;
-}
-
-.vc-footer__name {
-  font-weight: 600;
-}
-
-// At narrow widths the text wraps under the logos.
-@media (max-width: 66rem) {
-  .vc-footer {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .vc-footer__text {
-    flex: none;
-  }
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+  border-top: 1px solid var(--cds-border-subtle-01);
+  padding: $spacing-04 $spacing-05;
 }
 
 .vc-sr-only {
@@ -772,5 +818,39 @@ body {
     align-items: center;
     gap: $spacing-03;
     padding: $spacing-02 0;
+  }
+}
+
+// Small phones: the logos shrink further (never cropped) and the separators go.
+@media (max-width: 30rem) {
+  .vc-header .cds--header__name {
+    padding-inline: $spacing-03 $spacing-02;
+  }
+  .vc-partners__times {
+    display: none;
+  }
+  .vc-partners__logos {
+    gap: $spacing-03;
+  }
+  .vc-partner--axa {
+    height: 26px;
+    margin: -4px 0;
+  }
+  .vc-partner--centrale {
+    height: 24px;
+  }
+  .vc-partner--secdojo {
+    height: 11px;
+  }
+  .vc-lang__button {
+    min-width: 2rem;
+    padding: 0 $spacing-02;
+  }
+  .vc-header__actions {
+    gap: $spacing-02;
+    padding-inline-end: 0;
+  }
+  .vc-space-button {
+    padding: 0 $spacing-03;
   }
 }
