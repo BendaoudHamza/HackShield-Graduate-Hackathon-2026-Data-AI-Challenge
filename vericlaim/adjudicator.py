@@ -242,7 +242,7 @@ def _key_evidence_ids(facts: _Facts) -> list[str]:
     ids = [INCIDENT_DATE, INCIDENT_TYPE, POLICY_FROM, POLICY_TO, POLICY_COVERAGE, POLICY_DEDUCTIBLE]
     ids += [e.evidence_id for e in facts.store.evidences
             if (_ESTIMATE_AMOUNT.fullmatch(e.evidence_id) or _ESTIMATE_DATE.fullmatch(e.evidence_id)
-                or _ESTIMATE_ZONES.fullmatch(e.evidence_id))]
+                or _ESTIMATE_ZONES.fullmatch(e.evidence_id) or e.source_type == SourceType.IMAGE)]
     return facts.present(*ids)
 
 
@@ -304,7 +304,7 @@ def _unverified(facts: _Facts) -> list[tuple[str, list[str]]]:
         gaps.append((reason, ids or facts.present("ev-pdf-document", "ev-form-missing-repair-estimate")))
     images = store.by_source(SourceType.IMAGE)
     skipped_images = [e.evidence_id for e in images if e.status == EvidenceStatus.SKIPPED]
-    if skipped_images and not any(_usable(e) for e in images):
+    if skipped_images:
         gaps.append(("The damage photo was skipped offline and requires visual human review.", skipped_images))
     return gaps
 

@@ -851,3 +851,35 @@ def test_unverified_still_rejects_ok_image_citation():
     )
     report = validate_citations(bogus, store)
     assert not report.valid and CitationProblemCode.IRRELEVANT in report.codes()
+
+
+def test_vision_confidence_image_never_auto_approves():
+    store = assessed(with_facts(
+        fact("ev-image-left-side-damage", confidence=0.65, damaged=True, view="left_side",
+             zones=["portiere avant gauche"], method="vision_llm:qwen2.5vl"),
+    ))
+    outcome = decide(store)
+    assert outcome.accepted
+    decision = outcome.decision
+    assert decision.decision == CoverageDecision.UNDETERMINED
+    assert decision.route == "human_review"
+    assert decision.needs_human_review is True
+    assert decision.review_reason == ReviewReason.LOW_CONFIDENCE
+    assert "ev-image-left-side-damage" in decision.citations
+    assert StatementKind.LOW_CONFIDENCE in kinds(decision)
+
+
+def test_skipped_raster_alongside_usable_svg_still_routes_to_human_review():
+    store = assessed(with_facts(
+        fact("ev-image-left-side-damage", confidence=0.90, damaged=True, view="left_side",
+             zones=["portiere avant gauche"]),
+        fact("ev-image-photo-skipped", confidence=0.0, status="skipped", method="offline_no_vision_llm"),
+    ))
+    outcome = decide(store)
+    assert outcome.accepted
+    decision = outcome.decision
+    assert decision.decision == CoverageDecision.UNDETERMINED
+    assert decision.route == "human_review"
+    assert decision.needs_human_review is True
+    assert "ev-image-photo-skipped" in decision.citations
+    assert StatementKind.UNVERIFIED in kinds(decision)

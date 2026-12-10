@@ -151,12 +151,16 @@ def save_results(results: Iterable[ProcessingResult], runs_dir: str | Path) -> l
 
     Returns, per result, its paths or the ``OutputError`` (one failure never stops the others).
     """
-    used: dict[str, int] = {}
+    allocated: set[str] = set()
     outputs: list[OutputPaths | OutputError] = []
     for result in results:
         base = output_dir_name(result)
-        used[base] = used.get(base, 0) + 1
-        name = base if used[base] == 1 else f"{base}-{used[base]}"
+        name = base
+        suffix = 2
+        while name in allocated:
+            name = f"{base}-{suffix}"
+            suffix += 1
+        allocated.add(name)
         try:
             outputs.append(save_result(result, runs_dir, dir_name=name))
         except OutputError as exc:
