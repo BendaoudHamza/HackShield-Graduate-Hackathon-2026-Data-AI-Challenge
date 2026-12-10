@@ -1,0 +1,55 @@
+"""Shared data contracts between VeriClaim components."""
+
+from vericlaim.models.claim import Attachment, Claim, ClaimPolicyRef, Incident, Policy
+from vericlaim.models.decision import (
+    ConsistencyIssue,
+    ConsistencyResult,
+    CoverageDecision,
+    CoverageResult,
+    Decision,
+    ErrorState,
+    FraudResult,
+    FraudRisk,
+    FraudSignal,
+    IssueSeverity,
+    Outcome,
+    ReviewReason,
+    Route,
+)
+from vericlaim.models.evidence import (
+    ConsistencyAssessment,
+    ConsistencyStatus,
+    Evidence,
+    EvidenceStatus,
+    EvidenceStore,
+    FraudAssessment,
+    SourceType,
+)
+
+__all__ = [
+    "Attachment",
+    "Claim",
+    "ClaimPolicyRef",
+    "ConsistencyAssessment",
+    "ConsistencyIssue",
+    "ConsistencyResult",
+    "ConsistencyStatus",
+    "CoverageDecision",
+    "CoverageResult",
+    "Decision",
+    "ErrorState",
+    "Evidence",
+    "EvidenceStatus",
+    "EvidenceStore",
+    "FraudAssessment",
+    "FraudResult",
+    "FraudRisk",
+    "FraudSignal",
+    "Incident",
+    "IssueSeverity",
+    "Outcome",
+    "Policy",
+    "ReviewReason",
+    "Route",
+    "SourceType",
+]

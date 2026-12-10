@@ -73,3 +73,18 @@ Une implementation locale est acceptable. Les services suivants sont facultatifs
 ## Licence des donnees
 
 Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+
+## Prototype VeriClaim (equipe)
+
+Python 3.11. Depuis la racine du depot :
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
+
+Aucune cle API n'est necessaire : sans `LLM_API_KEY`, le projet fonctionne en mode hors ligne. Copier `.env.example` vers `.env` pour configurer un fournisseur.
+
+Le paquet `vericlaim/` contient les contrats de donnees partages (`vericlaim/models/`) et la validation de l'EvidenceStore contre le schema officiel (`vericlaim/validation.py`). Voir [docs/contracts.md](docs/contracts.md).

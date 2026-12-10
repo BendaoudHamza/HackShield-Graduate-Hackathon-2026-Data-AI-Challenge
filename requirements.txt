@@ -1,0 +1,5 @@
+# Python 3.11. Only what the current code uses; later tasks add their own dependencies.
+pydantic>=2.7,<3
+jsonschema>=4.20,<5
+python-dotenv>=1.0,<2
+pytest>=8.0,<10
