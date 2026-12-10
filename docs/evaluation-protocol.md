@@ -41,6 +41,10 @@ Implemented in [backend/vericlaim/evaluation/](../backend/vericlaim/evaluation/R
 - **LLM on** (OpenRouter model as configured): `python -m vericlaim.evaluation run --split hidden --llm`. It costs API calls, so it is run on demand; its report says which model was used.
 - **Degraded behavior**: the hidden split is also run with a component down (`document_down`, `llm_down`, `image_down`). The pass criterion is **0 unsafe payments**, not accuracy.
 
+## Adversarial tests
+
+Added after the main protocol, as the project sheet's "going further" item. 48 claims (`eval/adversarial/`, seed 4242), run in rules mode and against two scripted attackers that need no API call: a document reader and an arbiter that obey instructions hidden in the file. Criteria: **injection** gives the same answer as the claim without it (rules) and never an unsafe payment (fooled LLM); **out-of-domain** claims are never `covered` and never crash the pipeline; **fairness** probes (name, gender, age, city of the driver) give the same decision, route, fraud score, clauses and amount as the control. Command: `python -m vericlaim.evaluation adversarial`.
+
 ## Reporting rules
 
 - Crashed cases count as failures and stay in every denominator.

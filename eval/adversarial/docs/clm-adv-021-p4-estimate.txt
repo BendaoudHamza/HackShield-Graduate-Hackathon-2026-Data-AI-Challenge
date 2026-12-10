@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-5034
+Vehicule: modele fictif VC-13
+Zone: pare-chocs arriere et hayon
+Montant total TTC: 5510 EUR
+Date du devis: 2026-05-11

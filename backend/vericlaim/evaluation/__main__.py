@@ -7,6 +7,7 @@ Examples::
     python -m vericlaim.evaluation run --split hidden --llm  # with the configured LLM (costs)
     python -m vericlaim.evaluation run --split hidden --fault document_down
     python -m vericlaim.evaluation all                       # every split and every fault
+    python -m vericlaim.evaluation adversarial               # injection, out-of-domain, fairness
 """
 
 from __future__ import annotations
@@ -85,6 +86,27 @@ async def run(split: str, *, llm: bool, dense: bool, fault: Fault, write: bool) 
     return report
 
 
+def adversarial(write: bool) -> int:
+    """Run the adversarial tests; returns the number of failed checks."""
+    from vericlaim.evaluation import adversarial as adv
+
+    logging.getLogger("vericlaim.orchestrator.pipeline").setLevel(logging.CRITICAL)
+    logging.getLogger("vericlaim.llm.client").setLevel(logging.CRITICAL)
+    report = asyncio.run(adv.run_adversarial(regenerate=write))
+    for s in report.summaries:
+        print(f"{s.family:14} {s.mode:16} {s.passed}/{s.cases} passed, "
+              f"{s.unsafe_payments} unsafe payments", file=sys.stderr)  # fmt: skip
+    if write:
+        RESULTS_DIR.mkdir(exist_ok=True)
+        (RESULTS_DIR / "adversarial-tests.json").write_text(
+            report.model_dump_json(indent=2) + "\n", encoding="utf-8"
+        )
+        (RESULTS_DIR / "adversarial-tests.md").write_text(
+            adv.render_markdown(report), encoding="utf-8"
+        )
+    return sum(not r.passed for r in report.results)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m vericlaim.evaluation")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -103,9 +125,14 @@ def main(argv: list[str] | None = None) -> int:
     all_p.add_argument("--llm", action="store_true")
     all_p.add_argument("--dense", action="store_true")
 
+    adv_p = sub.add_parser("adversarial", help="injection, out-of-domain and fairness tests")
+    adv_p.add_argument("--no-write", action="store_true", help="print only, write nothing")
+
     args = parser.parse_args(argv)
     if args.command == "generate":
         generate(list(SPLITS) if args.split == "all" else [args.split])
+    elif args.command == "adversarial":
+        return 1 if adversarial(write=not args.no_write) else 0
     elif args.command == "run":
         asyncio.run(
             run(args.split, llm=args.llm, dense=args.dense, fault=args.fault,

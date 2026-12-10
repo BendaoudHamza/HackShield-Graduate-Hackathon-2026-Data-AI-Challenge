@@ -14,7 +14,8 @@ Measure the pipeline on labelled splits, including when a component is down, and
 | `runner.py` | `evaluate(dataset_dir, pipeline, fault)`, `build_pipeline(settings, fault)`, `outcome_of`, `make_report`, fault injection |
 | `metrics.py` | `CaseOutcome` (per case), `compute_metrics` → `EvalMetrics` |
 | `report.py` | `render_markdown(report)` |
-| `__main__.py` | command line: `generate`, `run`, `all` |
+| `__main__.py` | command line: `generate`, `run`, `all`, `adversarial` |
+| `adversarial.py` | injection, out-of-domain and fairness cases (`eval/adversarial/`), two scripted attackers (a document reader and an arbiter that obey the injection), checks → `results/adversarial-tests.{json,md}` |
 | `photos.py` | image agent on the labelled real photos of `data/real-photos/` → `results/image-real-photos.{json,md}` (`python -m vericlaim.evaluation.photos`, needs the YOLO weights) |
 
 - **Input**: a split folder (`data/synthetic-dataset`, `eval/dev`, `eval/hidden`).
@@ -60,7 +61,8 @@ python -m vericlaim.evaluation run --split dev --no-write          # quick check
 python -m vericlaim.evaluation run --split hidden --llm            # with the configured LLM (costs)
 python -m vericlaim.evaluation all                                 # all reports in results/
 python -m vericlaim.evaluation.photos                              # image agent on the real photos
-pytest tests/test_evaluation.py -v
+python -m vericlaim.evaluation adversarial                         # injection, out-of-domain, fairness
+pytest tests/test_evaluation.py tests/test_evaluation_adversarial.py -v
 ```
 
 ## Limitations

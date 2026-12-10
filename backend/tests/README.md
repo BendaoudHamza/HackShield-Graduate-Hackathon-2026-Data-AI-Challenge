@@ -1,6 +1,6 @@
 # backend/tests
 
-> Status: smoke, schema, tracing, LLM client, RAG, input-agent, analysis-agent, decision, image, orchestrator, storage, claim API, reference API and evaluation tests implemented (268 offline tests + 2 opt-in live tests).
+> Status: smoke, schema, tracing, LLM client, RAG, input-agent, analysis-agent, decision, image, orchestrator, storage, claim API, reference API, evaluation and adversarial tests implemented (271 offline tests + 2 opt-in live tests).
 
 ## Purpose
 

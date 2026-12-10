@@ -88,7 +88,7 @@ Reference cases (organizers' test sequence), all four as expected:
 | CLM-SYN-003 | undetermined (fraud score 0.73) | fraud_review | C-01, C-04 |
 | CLM-SYN-004 | not_covered | automatic | C-02 |
 
-Blind hidden split (40 generated cases, run once): decision 100 %, route 100 %, **exact match 92.5 %**, fraud F1 1.00, valid citations 100 %, **0 unsafe automatic payments**, also under simulated outages. Damage model: mask mAP50 0.42 on VehiDE validation; 8 / 11 real photos correct, 0 missed, 3 refused as low quality. Details: [results/README.md](results/README.md).
+Blind hidden split (40 generated cases, run once): decision 100 %, route 100 %, **exact match 92.5 %**, fraud F1 1.00, valid citations 100 %, **0 unsafe automatic payments**, also under simulated outages. Damage model: mask mAP50 0.42 on VehiDE validation; 8 / 11 real photos correct, 0 missed, 3 refused as low quality. Adversarial tests (prompt injection, out-of-domain claims, fairness probes): 72 / 72 checks, 0 unsafe payments, after fixing the one flaw they found. Details: [results/README.md](results/README.md).
 
 ## Documentation
 

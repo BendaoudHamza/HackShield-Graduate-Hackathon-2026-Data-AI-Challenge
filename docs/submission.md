@@ -55,6 +55,7 @@ Perturbed tests (remove a file, change a date, unreadable file): covered by the 
 - [x] `cd frontend; npm test; npm run build` → pass
 - [x] `python -m vericlaim.evaluation all` reproduces `results/` (rules mode is deterministic; checked from a clean copy of the tracked files)
 - [x] YOLO training metrics in `results/` (`yolo-vehide-summary.json`, notebook in `notebooks/`)
+- [x] Adversarial tests: `python -m vericlaim.evaluation adversarial` (48 claims, 72 checks: injection, out-of-domain, fairness; 0 unsafe payments after the D60 fix)
 - [x] Real photos checked: `python -m vericlaim.evaluation.photos` (11 photos: 8 correct, 0 missed, 0 false alarm, 3 rejected as low quality)
 - [ ] YOLO weights copied to `models/` on the demo machine
 - [x] no `.env`, key or personal data tracked (only fake test keys; plates and stickers blurred)

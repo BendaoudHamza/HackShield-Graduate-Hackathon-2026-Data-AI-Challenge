@@ -81,7 +81,7 @@ ev-contract-c-01  ev-contract-c-02  ev-contract-c-05
   - It checks whether the incident date falls within the policy period.
 - **document**:
   - The regex extractor handles the "Label: value" layout and French and English numbers (`1 850,50`).
-  - When the LLM is configured, it extracts the same `DocumentFacts` model. Then every amount and date is **grounded**: a value absent from the text is replaced by the regex value and reported as `extraction_failed`.
+  - When the LLM is configured, it extracts the same `DocumentFacts` model. Then every amount and date is **grounded**: a value absent from the text is replaced by the regex value and reported as `extraction_failed`. When the document has a labelled total ("Montant total TTC: …"), an LLM amount that differs from it is rejected the same way, so an amount injected elsewhere in the text cannot replace the total (D60).
 - **image** (YOLOv8s-seg fine-tuned on VehiDE, see `notebooks/` and `results/yolo-vehide-summary.json`):
   - Vector drawings are `low_quality`; raster photos pass OpenCV checks (resolution, blur, brightness) first.
   - The model is loaded once per process (cached by weights path and modification time). Quality checks, loading and detection run in a worker thread (`asyncio.to_thread`), so they never block the API or the orchestrator's timeouts.
