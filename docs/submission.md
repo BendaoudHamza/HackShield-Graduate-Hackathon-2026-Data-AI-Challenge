@@ -16,7 +16,8 @@ Image workstream: training metrics in [results/README.md](../results/README.md#d
 | Error or human-review case | CLM-SYN-002 (no estimate → `human_review`, C-03); [docs/error-states.md](error-states.md) | UI: run 002; submit a claim without a file (`invalid_input`) |
 | Evaluation with protocol and numbers | [docs/evaluation-protocol.md](evaluation-protocol.md), [results/README.md](../results/README.md), frozen blind run in [results/blind/](../results/blind/README.md) | `python -m vericlaim.evaluation all`; UI "Évaluation" |
 | Limits, cost, latency and risks | [docs/limitations.md](limitations.md); latency and cost per step in every trace; p50 / p95 in the reports | UI "Trace" tab; `results/eval-*.md` |
-| 5–8 minute presentation | [docs/demo-script.md](demo-script.md) | rehearse with the timer |
+| 5–8 minute presentation | slides: [docs/presentation/](presentation/VeriClaim%20HackShield%202026%20defense.pdf); script: [docs/demo-script.md](demo-script.md) | rehearse with the timer |
+| PDF report (organizers' email) | [docs/report/vericlaim-report.pdf](report/vericlaim-report.pdf) | the 13 requested sections, team table first |
 | No personal data or secrets | `.env` is git-ignored, only `.env.example` is versioned; synthetic data only; no local path in API responses (tested) | `git ls-files \| Select-String "\.env$"` returns nothing |
 
 ## Information the evaluator asks for before the defense

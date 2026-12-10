@@ -55,5 +55,5 @@ See [results/README.md](../results/README.md). On the hidden split, the blind ru
 
 - Real claims (all cases are synthetic).
 - Whether the rules themselves are right: labels and rules come from the same reading of the contract.
-- The image model on real photos (the kit only has SVG drawings); its detection metrics come from its own training and validation.
-- LLM quality, until the LLM-on run is made.
+- The image model inside the claim-level evaluation (the generated claims have no real photos); it is checked alone on VehiDE validation and on 11 real photos.
+- The LLM mode at scale: it is run on the 4 reference cases only ([results/eval-reference-llm.md](../results/eval-reference-llm.md)).

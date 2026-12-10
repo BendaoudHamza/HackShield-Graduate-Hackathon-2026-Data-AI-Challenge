@@ -9,6 +9,7 @@ Project documentation for VeriClaim (team bigote's). Start with the [root README
 | [error-states.md](error-states.md) | see every error state, what triggers it and where the claim is routed |
 | [evaluation-protocol.md](evaluation-protocol.md) | see the datasets, metrics and reporting rules used to measure the system |
 | [limitations.md](limitations.md) | know what the prototype does not do |
+| [report/vericlaim-report.pdf](report/vericlaim-report.pdf) | read the PDF report asked by the organizers |
 | [submission.md](submission.md) | find every submission item and evaluator check, with where it lives in the repository |
 | [demo-script.md](demo-script.md) | run the 5–8 minute demo, its backup plans and the answers to the defense questions |
 | [api.md](api.md) | call the HTTP API |

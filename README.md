@@ -102,6 +102,8 @@ Index: [docs/README.md](docs/README.md).
 - [docs/evaluation-protocol.md](docs/evaluation-protocol.md): datasets and metrics
 - [docs/limitations.md](docs/limitations.md): known limits
 - [docs/api.md](docs/api.md): HTTP API reference
+- **[docs/report/vericlaim-report.pdf](docs/report/vericlaim-report.pdf)**: the PDF report asked by the organizers
+- [docs/presentation/](docs/presentation/VeriClaim%20HackShield%202026%20defense.pdf): the defense slides (PDF)
 - [docs/submission.md](docs/submission.md): where each submission item lives
 - [docs/demo-script.md](docs/demo-script.md): 7-minute demo and answers to the defense questions
 
