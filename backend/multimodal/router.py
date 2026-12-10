@@ -151,6 +151,11 @@ class Measurements(BaseModel):
     # OCR benchmark summaries: "tuning" corpus and "heldout" corpus (never used to tune)
     ocr_benchmark: dict[str, dict[str, Any]] = {}
     vision_findings: list[VisionFinding] = []
+    # VehiDE photo benchmark: summary only (protocol + aggregate metrics), never per-image rows
+    vehide: dict[str, Any] | None = None
+
+
+_VEHIDE_KEYS = ("benchmark", "split", "images", "protocol", "seed", "model", "votes", "wall_time_s", "workers", "notes", "summary")
 
 
 @router.get("/measurements", response_model=Measurements)
@@ -206,5 +211,12 @@ def measurements() -> Measurements:
                 findings.append(VisionFinding(claim_id=d["claim_id"], image=e["source_ref"].split("#")[0],
                                               method=a.get("analysis_method"), zone_raw=a.get("zone_raw"),
                                               vote=a.get("vlm_vote"), confidence=e["confidence"]))
+    vehide = None
+    try:
+        d = json.loads((base / "vehide_eval_test.json").read_text(encoding="utf-8"))
+        vehide = {k: d[k] for k in _VEHIDE_KEYS if k in d}
+    except (OSError, ValueError):
+        pass
+
     return Measurements(source="results/multimodal (pipeline executions)", cases=cases, vlm_stability=stability,
-                        ocr_benchmark=ocr, vision_findings=findings)
+                        ocr_benchmark=ocr, vision_findings=findings, vehide=vehide)

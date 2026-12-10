@@ -69,3 +69,11 @@ def test_devserver_answers_503_for_absent_decision_api():
     # multimodal routes are not shadowed by the catch-all
     assert client.get("/api/v1/multimodal/health").status_code == 200
     assert client.get("/api/v1/multimodal/capabilities").status_code == 200
+
+
+def test_measurements_expose_vehide_summary_only():
+    body = client.get("/api/v1/multimodal/measurements").json()
+    v = body["vehide"]
+    assert v["split"] == "test" and v["images"] == 300
+    assert v["summary"]["iou50"]["f1"] == 0.4103 and v["summary"]["image_damage_recall"] == 0.8867
+    assert "rows" not in v  # per-image results (file names, boxes) are not exposed
