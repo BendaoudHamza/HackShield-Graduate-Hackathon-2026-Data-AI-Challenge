@@ -12,6 +12,7 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
             "Vous pourrez tout vérifier avant l'envoi."
         ),
         "resumed": "J'ai repris les informations déjà saisies dans le formulaire.",
+        "noted_form": "C'est noté, vous l'avez rempli dans le formulaire.",
         "ask_policy_id": "Quel est votre numéro de contrat ? Choisissez-le ci-dessous (exemple : POL-SYN-AUTO-001).",
         "ask_incident_date": "Quand l'incident a-t-il eu lieu ? (exemple : « 14/10/2026 », « 14 octobre » ou « hier »)",
         "ask_description": "Racontez ce qui s'est passé, avec vos propres mots.",
@@ -32,16 +33,16 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
         ),
         "quote_added": "Devis reçu : {name}.",
         "ready": (
-            "Merci, tout est prêt. Relisez « Votre déclaration », puis cliquez sur « Vérifier et envoyer ». "
+            "Merci, tout est prêt. Relisez le formulaire de la page (ou « Voir ma déclaration »), puis cliquez sur « Vérifier et envoyer ». "
             "Rien n'est envoyé sans votre clic. Un gestionnaire vérifie toujours votre dossier."
         ),
         "confirm_hint": (
-            "Pour changer une information, cliquez sur « Modifier » dans « Votre déclaration ». "
+            "Pour changer une information, corrigez-la dans le formulaire de la page ou écrivez-la ici. "
             "Pour envoyer, cliquez sur « Vérifier et envoyer »."
         ),
         "noted": "C'est noté.",
         "ai_found": (
-            "J'ai relevé dans votre récit : {items}. Vérifiez ces informations dans « Votre déclaration » "
+            "J'ai relevé dans votre récit : {items}. Vérifiez ces informations dans le formulaire de la page "
             "et corrigez-les si besoin."
         ),
         "ai_label": "Réponse aidée par IA — vérifiez les informations",
@@ -93,6 +94,7 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
             "You can check everything before sending."
         ),
         "resumed": "I have kept the information you already entered in the form.",
+        "noted_form": "Noted, you filled it in on the form.",
         "ask_policy_id": "What is your policy number? Choose it below (for example: POL-SYN-AUTO-001).",
         "ask_incident_date": "When did it happen? (for example: “14/10/2026”, “14 October” or “yesterday”)",
         "ask_description": "Tell us what happened, in your own words.",
@@ -111,15 +113,15 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
         "ask_quote": "Do you have a repair quote? Add it (PDF or text, up to 10 MB) or continue without one.",
         "quote_added": "Quote received: {name}.",
         "ready": (
-            "Thank you, everything is ready. Read “Your claim” again, then click “Check and send”. "
+            "Thank you, everything is ready. Read the form on the page again (or “See my claim”), then click “Check and send”. "
             "Nothing is sent until you click. A claims handler always checks your file."
         ),
         "confirm_hint": (
-            "To change something, click “Edit” in “Your claim”. To send, click “Check and send”."
+            "To change something, correct it in the form on the page or type it here. To send, click “Check and send”."
         ),
         "noted": "Noted.",
         "ai_found": (
-            "I picked up from what you wrote: {items}. Check these in “Your claim” and correct them "
+            "I picked up from what you wrote: {items}. Check these in the form on the page and correct them "
             "if needed."
         ),
         "ai_label": "AI-assisted reply — check the information",

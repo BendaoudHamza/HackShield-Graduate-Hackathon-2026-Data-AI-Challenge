@@ -298,7 +298,7 @@ class ChatSession:
         return True
 
     def set_field(self, name: str, value: Any, lang: str, today: date | None = None) -> dict[str, Any]:
-        """An edit from the side card (or the form): same validators as the chat answers."""
+        """One field edited directly (POST /api/chat/field): same validators as the chat answers."""
         self.lang = lang
         today = today or date.today()
         if name in ("photos", "quote"):
@@ -362,10 +362,17 @@ class ChatSession:
         self._log("client", t["uploaded"].format(name=name), kind="upload")
         return self._reply([t["quote_added"].format(name=name), self._question(self.current_slot())])
 
-    def merge_draft(self, draft: dict[str, Any], lang: str, today: date | None = None) -> None:
-        """Take over what the client already typed in the form (valid values only, silently)."""
+    def merge_draft(
+        self, draft: dict[str, Any], lang: str, today: date | None = None, live: bool = False
+    ) -> None:
+        """Take over what the client already typed in the form (valid values only, silently).
+
+        `live`: the client is typing in the form while the assistant is open (POST /api/chat/sync).
+        Nothing is said, except the next question when the form just answered the open one.
+        """
         self.lang = lang
         today = today or date.today()
+        before = self.current_slot()
         merged = False
         for name in ("policy_id", "incident_date", "description", "incident_type", "declared_amount"):
             value = draft.get(name)
@@ -388,6 +395,10 @@ class ChatSession:
         if quote != self.draft["quote"]:
             self.draft["quote"] = quote
             merged = True
+        if live:
+            if merged and self.transcript and self.current_slot() != before:
+                self._log("assistant", self.t["noted_form"] + "\n" + self._question(self.current_slot()))
+            return
         if merged and self.transcript:
             self._log("assistant", self.t["resumed"] + "\n" + self._question(self.current_slot()))
         elif merged:

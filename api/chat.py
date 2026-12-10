@@ -46,6 +46,14 @@ class StartRequest(BaseModel):
     draft: dict[str, Any] | None = None
 
 
+class SyncRequest(BaseModel):
+    """POST /api/chat/sync: what the client typed in the form while the assistant is open."""
+
+    session_id: str
+    lang: Lang = "fr"
+    draft: dict[str, Any]
+
+
 class MessageRequest(BaseModel):
     """POST /api/chat/message."""
 
@@ -56,7 +64,7 @@ class MessageRequest(BaseModel):
 
 
 class FieldRequest(BaseModel):
-    """POST /api/chat/field: an edit from the side card (validated like a chat answer)."""
+    """POST /api/chat/field: one field edited directly (validated like a chat answer)."""
 
     session_id: str
     field: EditableField
@@ -140,6 +148,15 @@ def register_chat(
         out = session.start(req.lang)
         store.save(session)
         return out
+
+    @app.post("/api/chat/sync")
+    def chat_sync(req: SyncRequest) -> dict[str, Any]:
+        """The form and the chat edit one draft: the form's values are merged without a message,
+        except the next question when the form just answered the open one."""
+        session = store.get(req.session_id, policies())
+        session.merge_draft(req.draft, req.lang, live=True)
+        store.save(session)
+        return session.response()
 
     @app.post("/api/chat/message")
     def chat_message(req: MessageRequest) -> dict[str, Any]:

@@ -119,9 +119,27 @@ Rules the app enforces (tested in [tests/test_api.py](../tests/test_api.py)):
 
 ### Client chat assistant
 
-On "Déclarer un sinistre", a switch offers **Formulaire** or **Assistant**. Both edit the same
-claim draft: answers given in the chat appear in the form and the other way round, so the client can
-switch at any time.
+"Déclarer un sinistre" shows the form: that is the main path. The assistant is a **floating chat
+bubble** on the client pages only (not the handler or audit spaces):
+
+- **Launcher.** A round AXA-blue button with the white V mark, bottom right, labelled "Déclarer avec
+  l'assistant" / "File with the assistant". Once per browser session a small tip says "Besoin
+  d'aide ? Déclarez en discutant." (it can be closed and hides itself after 10 s). The pages keep
+  6 rem of room at the bottom, so the launcher never hides "Suivant" or "Envoyer".
+- **Panel.** A click opens a chat panel anchored bottom right (400 × 600 px, at most 80 % of the
+  screen height) with the header "Assistant de déclaration", the "Données de démo" tag, and
+  minimise and close buttons. Below 720 px it opens as a full-screen sheet. It is a labelled
+  non-modal dialog: focus goes to the message box on open and back to the launcher on close, and
+  Esc closes it. Minimise keeps a bar with the title at the bottom of the screen.
+- **Live form.** The chat and the form edit the same draft. Each field the assistant fills is
+  written into the form at once, with a light-blue background for about 1.5 s, and announced to
+  screen readers ("Rempli par l'assistant : Montant demandé."). The client can type in the form
+  while chatting: the form's values go to the chat (`POST /api/chat/sync`, 0.7 s after the last
+  keystroke) without a message, except the next question when the form just answered the open
+  one ("C'est noté, vous l'avez rempli dans le formulaire.").
+- **State.** Closing the panel keeps the conversation until the claim is sent or the page reloads;
+  the launcher then reads "Reprendre la conversation avec l'assistant". On "Mon dossier" the bubble
+  starts a new declaration on the "Déclarer" page.
 
 - The assistant asks one question at a time: policy (chosen from the demo list), date, what happened
   (in the client's own words), kind of incident, damaged parts, amount, photos and repair quote.
@@ -136,11 +154,12 @@ switch at any time.
 
   A date in the future or too far back, an amount of zero, or an answer with two dates or two
   amounts is never guessed: the assistant asks again, with an example.
-- The "Votre déclaration" card next to the chat shows every answer as soon as it is filled in, marks
-  missing ones "à compléter", and lets the client edit any of them (same validators).
-- "Vérifier et envoyer" opens the form's review step. Nothing is sent until the client clicks "Envoyer
-  ma déclaration", which calls the same `/api/submit` and the same pipeline as the form. The chat
-  never decides anything.
+- "Voir ma déclaration" in the panel shows a compact summary (each answer, or "à compléter"), for
+  small screens where the form is hidden behind the sheet; the optional voice statement can be
+  recorded there too ("Enregistrer ma voix").
+- "Vérifier et envoyer" in the panel minimises it and opens the form's review step. Nothing is sent
+  until the client clicks "Envoyer ma déclaration", which calls the same `/api/submit` and the same
+  pipeline as the form. The chat never decides anything.
 - The description sent with the claim is the client's own words, verbatim; damaged parts are shown
   to the handler only and do not feed the rules. The handler's claim page shows "Filed via the
   assistant" and the whole conversation in a collapsed accordion, "Conversation with the policyholder"
@@ -152,7 +171,7 @@ switch at any time.
   - The client's text is wrapped as data and the model must return a strict JSON schema.
   - Every value goes through the same validators. A date or an amount is kept only if it is written
     in the client's words.
-  - The values found are shown in the card, marked "Relevé par IA — à vérifier", and the reply
+  - The values found fill the form and are marked "Relevé par IA — à vérifier" in the summary; the reply
     carries the AI label "Réponse aidée par IA — vérifiez les informations".
   - On CPU this takes about 4–13 s. After a 20 s timeout or any error, the assistant silently falls
     back to its usual questions.
@@ -242,7 +261,8 @@ euros. Dates comme hier, le 14 octobre." / its English version).
 | ![Client home](screenshots/client-wizard-1280x800.png) Client home: claim wizard and demo claims | ![Covered result](screenshots/client-result-pho001-1280x800.png) Covered result: amount, photo finding with AI label, clauses |
 | ![Additional check](screenshots/client-result-syn003-1280x800.png) Fraud review as the client sees it: "Additional check by our team" | ![Space switcher](screenshots/header-panel-1280x800.png) Space switcher (demo, no sign-in) |
 | ![Handler queue](screenshots/handler-queue-1280x800.png) Handler queue | ![Handler claim](screenshots/handler-detail-syn003-1280x800.png) Handler claim page |
-| ![Chat assistant](screenshots/client-chat-mid-1280x800.png) Chat assistant mid-conversation: a suggested incident type waits for "Oui" | ![Claim card](screenshots/client-chat-card-1280x800.png) "Votre déclaration" filled in, ready for "Vérifier et envoyer" |
+| ![Assistant launcher](screenshots/client-bubble-closed-1280x800.png) The form with the closed assistant bubble and its one-time tip | ![Assistant open](screenshots/client-bubble-open-1280x800.png) Assistant open: the amount it just filled is highlighted in the form behind it |
+| ![Assistant on a phone](screenshots/client-bubble-sheet-375x740.png) Below 720 px the assistant is a full-screen sheet (375 px) | ![Launcher on a phone](screenshots/client-bubble-closed-375x740.png) The launcher on a phone, clear of the form's buttons |
 | ![Handler transcript](screenshots/handler-chat-transcript-1280x800.png) Handler: "Filed via the assistant" and the conversation | ![Evaluation](screenshots/evaluation-1280x800.png) Evaluation (tables folded under each chart) |
 | ![Dictation](screenshots/client-chat-mic-1280x800.png) Chat: recording a dictated answer (60 s timer) | ![Voice statement for the handler](screenshots/handler-voice-1280x800.png) Handler: voice statement, note and transcript with timestamps |
 

@@ -3,7 +3,6 @@ import {
   AccordionItem,
   Button,
   Column,
-  ContentSwitcher,
   DatePicker,
   DatePickerInput,
   FileUploaderDropContainer,
@@ -20,20 +19,19 @@ import {
   StructuredListCell,
   StructuredListRow,
   StructuredListWrapper,
-  Switch,
   TextArea,
 } from '@carbon/react';
 import { ArrowLeft, ArrowRight, Document, Image as ImageIcon } from '@carbon/icons-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
+import { AssistantPanel, ChatLauncher, takeAssistantRequest, type PanelState } from '../components/ChatBubble';
 import { DemoDataTag, PageHeading, ProcessedLocally } from '../components/common';
 import { VoiceStatementRecorder, useCapabilities } from '../components/voice';
 import { isoDate } from '../format';
 import { useFetch, useFocusHeading } from '../hooks';
 import { CHAT_TEXTS, CLIENT_TEXTS, dateLang, eurLang, type ClientTexts, type Lang } from '../i18n';
 import { href, navigate } from '../router';
-import type { ChatField, ChatState, ClaimItem, Policy } from '../types';
-import { ChatPanel, DraftCard } from './ChatAssistant';
+import type { ChatDraft, ChatField, ChatState, ClaimItem, Policy } from '../types';
 import {
   DEMO,
   EMPTY_FORM,
@@ -53,6 +51,27 @@ import {
 export const DEMO_CLAIMS = ['CLM-SYN-001', 'CLM-SYN-002', 'CLM-SYN-003', 'CLM-SYN-004', 'PHO-001'];
 
 type Errors = Partial<Record<'policyId' | 'date' | 'type' | 'description' | 'amount' | 'photos' | 'quote', string>>;
+type FieldKey = keyof Errors;
+
+/** Chat draft field -> form field (wrapper highlighted when the assistant fills it). */
+const FORM_FIELD: Partial<Record<ChatField, FieldKey>> = {
+  policy_id: 'policyId',
+  incident_date: 'date',
+  incident_type: 'type',
+  description: 'description',
+  declared_amount: 'amount',
+  photos: 'photos',
+  quote: 'quote',
+};
+const FILLED_MS = 1500;
+const SYNC_DELAY_MS = 700;
+
+/** Fields whose value the assistant changed between two states of the shared draft. */
+function changedFields(before: ChatDraft | null, after: ChatDraft): ChatField[] {
+  return (Object.keys(after) as ChatField[]).filter(
+    (k) => JSON.stringify(before ? before[k] : k === 'photos' || k === 'damaged_parts' ? [] : null) !== JSON.stringify(after[k]),
+  );
+}
 
 function validateDetails(t: ClientTexts, f: Form, policies: Policy[]): Errors {
   const e: Errors = {};
@@ -152,9 +171,14 @@ export default function ClientHome({ lang }: { lang: Lang }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [demoPhotoState, setDemoPhotoState] = useState<'idle' | 'loading' | 'missing'>('idle');
-  // Chat assistant: same draft as the form (form, photos, quote above); the API keeps the conversation.
-  const [mode, setMode] = useState<'form' | 'assistant'>('form');
+  // Chat assistant (floating panel): same draft as the form (form, photos, quote above); the API keeps
+  // the conversation. Closing the panel keeps it until the claim is sent or the page reloads.
+  const [panel, setPanel] = useState<PanelState>('closed');
   const [chat, setChat] = useState<ChatState | null>(null);
+  const [filled, setFilled] = useState<FieldKey[]>([]); // highlighted for FILLED_MS
+  const [filledNote, setFilledNote] = useState(''); // screen-reader announcement
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const lastSynced = useRef(''); // the draft (JSON) the server already has
   const [chatBusy, setChatBusy] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const headingRef = useFocusHeading(null);
@@ -215,20 +239,43 @@ export default function ClientHome({ lang }: { lang: Lang }) {
     if (!bad) setQuote(file);
   };
 
-  const applyChat = (state: ChatState) => {
+  // A chat answer fills the form live: only the fields the assistant changed are written (the client
+  // may be typing in another one), each briefly highlighted and announced to screen readers.
+  const applyChat = (state: ChatState, how: 'answer' | 'start') => {
+    const before = chatRef.current?.draft ?? null;
     setChat(state);
-    setForm(fromChatDraft(state.draft));
-    setErrors({});
-    if (!state.draft.photos.length) setPhotos([]); // removed from the claim card
-    if (!state.draft.quote) setQuote(null);
+    const changed = changedFields(before, state.draft);
+    if (!changed.length) return;
+    const next = fromChatDraft(state.draft);
+    const keys = changed.map((f) => FORM_FIELD[f]).filter((k): k is FieldKey => !!k);
+    setForm((f) => {
+      const out = { ...f };
+      for (const k of keys) if (k in next) (out as Record<string, unknown>)[k] = next[k as keyof Form];
+      lastSynced.current = JSON.stringify(toChatDraft(out, draftRef.current.photos, draftRef.current.quote));
+      return out;
+    });
+    setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.includes(k as FieldKey))));
+    if (before?.photos.length && !state.draft.photos.length) setPhotos([]);
+    if (before?.quote && !state.draft.quote) setQuote(null);
+    if (how === 'answer') {
+      setFilled(keys);
+      setFilledNote(c.filledLive(changed.map((f) => c.fields[f])));
+    }
   };
 
-  const callChat = async (call: () => Promise<ChatState>): Promise<ChatState | null> => {
+  useEffect(() => {
+    if (!filled.length) return;
+    const timer = window.setTimeout(() => setFilled([]), FILLED_MS);
+    return () => window.clearTimeout(timer);
+  }, [filled]);
+  const filledClass = (key: FieldKey) => (filled.includes(key) ? 'vc-filled' : undefined);
+
+  const callChat = async (call: () => Promise<ChatState>, how: 'answer' | 'start' = 'answer'): Promise<ChatState | null> => {
     setChatBusy(true);
     setChatError(null);
     try {
       const state = await call();
-      applyChat(state);
+      applyChat(state, how);
       return state;
     } catch (err) {
       setChatError((err as Error).message);
@@ -238,34 +285,59 @@ export default function ClientHome({ lang }: { lang: Lang }) {
     }
   };
 
-  // Opening the assistant (or changing language there) resumes the session with the form's answers.
+  // Opening the assistant the first time starts the session with the form's answers (an untouched demo
+  // prefill is cleared: the assistant starts from an empty claim); a language change resumes it.
   const chatRef = useRef<ChatState | null>(null);
   chatRef.current = chat;
   const draftRef = useRef({ form, photos, quote });
   draftRef.current = { form, photos, quote };
+  const shown = panel !== 'closed';
   useEffect(() => {
-    if (mode !== 'assistant') return;
     const current = chatRef.current;
+    if (current ? current.lang === lang : !shown) return;
     const d = draftRef.current;
     const untouched = !current && isUntouchedDemo(d.form, d.photos, d.quote);
-    if (untouched) setForm(EMPTY_FORM); // the assistant starts from an empty claim, not the demo prefill
-    void callChat(() =>
-      api.post<ChatState>('/api/chat/start', {
-        lang,
-        session_id: current?.session_id ?? null,
-        draft: untouched ? null : toChatDraft(d.form, d.photos, d.quote),
-      }),
-    );
+    if (untouched) setForm(EMPTY_FORM);
+    const draft = untouched ? null : toChatDraft(d.form, d.photos, d.quote);
+    lastSynced.current = JSON.stringify(draft ?? toChatDraft(EMPTY_FORM, [], null));
+    void callChat(() => api.post<ChatState>('/api/chat/start', { lang, session_id: current?.session_id ?? null, draft }), 'start');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, lang]);
+  }, [shown, lang]);
+
+  // The client types in the form while the assistant is open: the chat's draft follows (no message,
+  // except the next question when the form just answered the open one).
+  const sessionId = chat?.session_id;
+  useEffect(() => {
+    if (!sessionId) return;
+    const draft = toChatDraft(form, photos, quote);
+    const json = JSON.stringify(draft);
+    if (json === lastSynced.current) return;
+    const timer = window.setTimeout(() => {
+      lastSynced.current = json;
+      api
+        .post<ChatState>('/api/chat/sync', { session_id: sessionId, lang, draft })
+        .then((state) => setChat(state))
+        .catch(() => {
+          lastSynced.current = ''; // try again on the next change
+        });
+    }, SYNC_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [form, photos, quote, sessionId, lang]);
+
+  // "Mon dossier" sent the client here with the launcher: open the assistant on a new declaration.
+  useEffect(() => {
+    if (takeAssistantRequest()) setPanel('open');
+  }, []);
+
+  const closePanel = useCallback(() => {
+    setPanel('closed');
+    window.requestAnimationFrame(() => launcherRef.current?.focus());
+  }, []);
 
   const chatSend = (text: string, dictated: boolean) => {
     if (!chat) return;
     void callChat(() => api.post<ChatState>('/api/chat/message', { session_id: chat.session_id, text, lang, dictated }));
   };
-
-  const chatEdit = (field: ChatField, value: string | null) =>
-    chat ? callChat(() => api.post<ChatState>('/api/chat/field', { session_id: chat.session_id, field, value, lang })) : Promise.resolve(null);
 
   const chatFiles = async (kind: 'photo' | 'quote', files: File[]) => {
     if (!chat) return;
@@ -306,8 +378,10 @@ export default function ClientHome({ lang }: { lang: Lang }) {
     }
   };
 
+  // "Vérifier et envoyer" in the chat: the panel is minimised and the form opens on its summary step.
+  // Nothing is sent until the client clicks "Envoyer" there.
   const review = () => {
-    setMode('form');
+    setPanel('minimised');
     setStep(t.steps.length - 1);
   };
 
@@ -364,39 +438,16 @@ export default function ClientHome({ lang }: { lang: Lang }) {
   const detailErrors = ['policyId', 'date', 'type', 'description', 'amount'].some((k) => errors[k as keyof Errors]);
 
   return (
-    <Grid condensed={false} narrow>
+    <Grid condensed={false} narrow className="vc-client-page">
       <Column sm={4} md={8} lg={11}>
         <PageHeading headingRef={headingRef}>{t.fileClaim}</PageHeading>
         <p className="vc-lead">{t.lead}</p>
-        <p className="vc-mode-label" id="mode-label">
-          {c.modeLabel}
+        <p className="vc-helper vc-assistant-hint">{c.assistantHint}</p>
+        <p className="cds--visually-hidden" aria-live="polite">
+          {filledNote}
         </p>
-        <ContentSwitcher
-          className="vc-mode"
-          aria-labelledby="mode-label"
-          selectedIndex={mode === 'form' ? 0 : 1}
-          onChange={({ name }: { name?: string | number }) => setMode(name === 'assistant' ? 'assistant' : 'form')}
-          size="md"
-        >
-          <Switch name="form" text={c.form} />
-          <Switch name="assistant" text={c.assistant} />
-        </ContentSwitcher>
 
-        {mode === 'assistant' ? (
-          <ChatPanel
-            lang={lang}
-            chat={chat}
-            busy={chatBusy}
-            error={chatError}
-            demoPhotoMissing={demoPhotoState === 'missing'}
-            onSend={chatSend}
-            onFiles={(kind, files) => void chatFiles(kind, files)}
-            onDemoPhoto={() => void chatDemoPhoto()}
-            onDemoQuote={() => void chatFiles('quote', [demoQuote(form)])}
-            voice={caps.voice}
-          />
-        ) : (
-          <>
+        <>
             <div className="vc-progress">
               <ProgressIndicator currentIndex={step} spaceEqually>
                 {t.steps.map((label, i) => (
@@ -423,6 +474,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
               {step === 0 && (
                 <div className="vc-form-stack">
                   <p className="vc-helper">{t.prefilled}</p>
+                  <div className={filledClass('policyId')}>
                   <Select
                     id="field-policyId"
                     labelText={t.policy}
@@ -442,6 +494,8 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                       <SelectItem key={p.policy_id} value={p.policy_id} text={`${p.policy_id} ${t.demoSuffix}`} />
                     ))}
                   </Select>
+                  </div>
+                  <div className={filledClass('date')}>
                   <DatePicker
                     key={lang}
                     datePickerType="single"
@@ -460,6 +514,8 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                       invalidText={errors.date}
                     />
                   </DatePicker>
+                  </div>
+                  <div className={filledClass('type')}>
                   <Select
                     id="field-type"
                     labelText={t.type}
@@ -473,6 +529,8 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                       <SelectItem key={v} value={v} text={t.types[v]} />
                     ))}
                   </Select>
+                  </div>
+                  <div className={filledClass('description')}>
                   <TextArea
                     id="field-description"
                     labelText={t.description}
@@ -485,6 +543,8 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                     invalid={!!errors.description}
                     invalidText={errors.description}
                   />
+                  </div>
+                  <div className={filledClass('amount')}>
                   <NumberInput
                     id="field-amount"
                     label={t.amount}
@@ -498,11 +558,12 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                     invalid={!!errors.amount}
                     invalidText={errors.amount}
                   />
+                  </div>
                 </div>
               )}
 
               {step === 1 && (
-                <div>
+                <div className={filledClass('photos')}>
                   <p className="vc-helper" style={{ marginBottom: '1rem' }}>
                     {t.photosHelp(MAX_PHOTOS)}
                   </p>
@@ -560,7 +621,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
               )}
 
               {step === 2 && (
-                <div>
+                <div className={filledClass('quote')}>
                   <p className="vc-helper" style={{ marginBottom: '1rem' }}>
                     {t.quoteHelp}
                   </p>
@@ -639,22 +700,36 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                   ))}
               </div>
             </section>
-          </>
-        )}
+        </>
       </Column>
 
       <Column sm={4} md={8} lg={5}>
-        {mode === 'assistant' && (
-          <DraftCard lang={lang} chat={chat} busy={chatBusy} policies={policies.data ?? []} onEdit={chatEdit} onReview={review} />
-        )}
-        {mode === 'assistant' && caps.voice && (
-          <div className="vc-card">
-            <VoiceStatementRecorder lang={lang} audio={audio} onChange={setAudio} />
-          </div>
-        )}
         <DemoClaimsPanel lang={lang} title={t.loadDemo} help={t.loadDemoHelp} />
         <ProcessedLocally text={t.processedLocally} />
       </Column>
+
+      <ChatLauncher lang={lang} launcherRef={launcherRef} hidden={panel !== 'closed'} inProgress={!!chat} onOpen={() => setPanel('open')} />
+      <AssistantPanel
+        lang={lang}
+        state={panel}
+        chat={chat}
+        busy={chatBusy}
+        voice={caps.voice}
+        audio={audio}
+        onAudio={setAudio}
+        onMinimise={() => setPanel('minimised')}
+        onExpand={() => setPanel('open')}
+        onClose={closePanel}
+        onReview={review}
+        panel={{
+          error: chatError,
+          demoPhotoMissing: demoPhotoState === 'missing',
+          onSend: chatSend,
+          onFiles: (kind, files) => void chatFiles(kind, files),
+          onDemoPhoto: () => void chatDemoPhoto(),
+          onDemoQuote: () => void chatFiles('quote', [demoQuote(form)]),
+        }}
+      />
     </Grid>
   );
 }

@@ -1,6 +1,7 @@
 import { Accordion, AccordionItem, Button, Column, Grid, Tag } from '@carbon/react';
 import { Add, CheckmarkFilled, CircleDash, InProgress } from '@carbon/icons-react';
 import { useEffect } from 'react';
+import { ChatLauncher, requestAssistant } from '../components/ChatBubble';
 import { AiLabel, DemoDataTag, ErrorBlock, LoadingBlock, PageHeading, ProcessedLocally } from '../components/common';
 import { useFetch, useFocusHeading } from '../hooks';
 import { CLIENT_TEXTS, eurLang, type ClientTexts, type Lang } from '../i18n';
@@ -108,9 +109,20 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
     }
   }, [claimRef]);
 
+  // The launcher here starts a new declaration with the assistant on the "Déclarer" page.
+  const launcher = (
+    <ChatLauncher
+      lang={lang}
+      onOpen={() => {
+        requestAssistant();
+        navigate('client');
+      }}
+    />
+  );
+
   if (!claimRef) {
     return (
-      <>
+      <div className="vc-client-page">
         <PageHeading headingRef={headingRef}>{t.myClaim}</PageHeading>
         <p className="vc-lead">{t.noClaim}</p>
         <div className="vc-row">
@@ -121,13 +133,14 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
         <div style={{ marginTop: '1.5rem', maxWidth: '28rem' }}>
           <DemoClaimsPanel lang={lang} title={t.loadDemo} help={t.loadDemoHelp} />
         </div>
-      </>
+        {launcher}
+      </div>
     );
   }
 
   const v = view.data;
   return (
-    <Grid narrow>
+    <Grid narrow className="vc-client-page">
       <Column sm={4} md={8} lg={11}>
         <div className="vc-spread">
           <PageHeading headingRef={headingRef}>{t.myClaim}</PageHeading>
@@ -187,6 +200,7 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
           </Button>
         </DemoClaimsPanel>
       </Column>
+      {launcher}
     </Grid>
   );
 }

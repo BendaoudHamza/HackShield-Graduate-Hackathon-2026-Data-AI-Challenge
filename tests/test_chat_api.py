@@ -328,3 +328,54 @@ def test_resuming_from_the_form_keeps_the_draft(client: TestClient) -> None:
     assert out["slot"] == "description"
     resumed = client.post("/api/chat/start", json={"lang": "fr", "session_id": out["session_id"]}).json()
     assert resumed["draft"] == out["draft"] and resumed["transcript"] == out["transcript"]
+
+
+# --- the form and the chat edit one draft (floating assistant) -------------------------------------
+
+
+def test_form_typing_syncs_the_chat_draft_silently(client: TestClient) -> None:
+    """While the assistant is open, values typed in the form reach the chat's draft without a message,
+    as long as they do not answer the open question."""
+    chat = Chat(client)
+    assert chat.last["slot"] == "policy_id"
+    before = len(chat.last["transcript"])
+    state = chat._post(
+        "/api/chat/sync",
+        json={
+            "session_id": chat.sid,
+            "lang": "en",
+            "draft": {"declared_amount": 850, "incident_type": "collision"},
+        },
+    )
+    assert state["draft"]["declared_amount"] == 850 and state["draft"]["incident_type"] == "collision"
+    assert len(state["transcript"]) == before  # nothing said
+    assert state["slot"] == "policy_id"
+
+
+def test_form_answering_the_open_question_moves_the_chat_on(client: TestClient) -> None:
+    chat = Chat(client)
+    before = len(chat.last["transcript"])
+    state = chat._post(
+        "/api/chat/sync",
+        json={"session_id": chat.sid, "lang": "en", "draft": {"policy_id": "POL-SYN-AUTO-001"}},
+    )
+    assert state["slot"] == "incident_date"
+    [said] = state["transcript"][before:]
+    assert said["role"] == "assistant" and said["text"].startswith("Noted, you filled it in on the form.")
+    assert "When did it happen?" in said["text"]
+    again = chat._post(
+        "/api/chat/sync",
+        json={"session_id": chat.sid, "lang": "en", "draft": {"policy_id": "POL-SYN-AUTO-001"}},
+    )
+    assert len(again["transcript"]) == len(state["transcript"])  # same values: no repeat
+
+
+def test_form_sync_ignores_invalid_values_and_unknown_sessions(client: TestClient) -> None:
+    chat = Chat(client)
+    state = chat._post(
+        "/api/chat/sync",
+        json={"session_id": chat.sid, "lang": "en", "draft": {"declared_amount": -5, "description": "abc"}},
+    )
+    assert state["draft"]["declared_amount"] is None and state["draft"]["description"] is None
+    res = client.post("/api/chat/sync", json={"session_id": "0" * 32, "lang": "en", "draft": {}})
+    assert res.status_code == 404
