@@ -9,7 +9,7 @@
 
 Selon la dernière consigne des organisateurs, l’équipe publie les livrables sur la branche `BRANCH_<Nom-de-l-équipe>` de son fork, avant le 11 décembre à minuit. Cette consigne remplace la procédure de dépôt central de `COLLABORATION.md`.
 
-Les livrables comprennent le [README](README.md), les [résultats des quatre cas synthétiques](results/per-claim-synthetic-dataset.json), les [mesures sur le jeu de test](results/metrics.md), le [rapport PDF](docs/rapport-vericlaim.pdf) et sa [version anglaise détaillée](docs/report-en.pdf).
+Les livrables comprennent le [README](README.md), les [résultats des quatre cas synthétiques](results/per-claim-synthetic-dataset.json), les [mesures sur le jeu de test](results/metrics.md), le [rapport PDF](docs/rapport-vericlaim.pdf), sa [version anglaise détaillée](docs/report-en.pdf) et les [diapositives de la présentation](docs/presentation.pdf).
 
 ## A remettre
 
@@ -21,7 +21,7 @@ Les livrables comprennent le [README](README.md), les [résultats des quatre cas
 - [x] cas d'erreur ou de revue humaine ; → cas degrade de la demo, portail `streamlit run app/portal.py`
 - [x] evaluation avec protocole et chiffres ; → `results/metrics.md`, `results/perturbations-test-split.md`, `docs/image-model.md`
 - [x] limites, cout, latence et risques ; → README (Results, Limits)
-- [ ] presentation de 5 a 8 minutes ;
+- [x] presentation de 5 a 8 minutes ; → [`docs/presentation.pdf`](docs/presentation.pdf) : 14 diapositives (environ 7 min 50 s, Iman Iqor puis Ismail Chakankar) et 3 diapositives de réserve pour les questions
 - [x] Aucune donnée personnelle ni aucun secret dans le dépôt. Les métadonnées de la fiche Word d’origine nomment son auteur, l’organisateur : ce fichier vient du kit fourni (commit `1867c64`) et ne contient aucune donnée de l’équipe.
 
 ## Vérification avant remise
