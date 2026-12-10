@@ -19,9 +19,24 @@ from reportlab.platypus import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
+# Registered team "leekan"
+TEAM_MEMBERS = [
+    ("Salah Eddine Bat", "salahbat123@gmail.com"),
+    ("Zakaria Akrab", "youzak100@gmail.com"),
+]
+
+
+_CELL = ParagraphStyle("Cell", fontName="Helvetica", fontSize=8.3, leading=10.2, textColor=colors.HexColor("#1e293b"))
+_HEAD = ParagraphStyle("Head", parent=_CELL, fontName="Helvetica-Bold", textColor=colors.white)
+
 
 def _make_table(rows: list[list[str]], col_widths: list[float] | None = None) -> Table:
-    tbl = Table(rows, colWidths=col_widths, repeatRows=1)
+    """Table whose cells wrap: every string becomes a Paragraph (header row in white bold)."""
+    wrapped = [
+        [Paragraph(str(cell).replace("&", "&amp;").replace("\n", "<br/>"), _HEAD if i == 0 else _CELL) for cell in row]
+        for i, row in enumerate(rows)
+    ]
+    tbl = Table(wrapped, colWidths=col_widths, repeatRows=1)
     tbl.setStyle(
         TableStyle(
             [
@@ -112,19 +127,19 @@ def build_report(output_pdf: Path | None = None) -> Path:
     story.append(Paragraph("1. Registered Squad & Team Roster", h2))
     story.append(
         _make_table(
-            [
-                ["Registered Team Name", "Member / Role", "GitHub Fork / Branch", "Contact Email"],
-                [
-                    "leekan",
-                    "Squad leekan Engineering Team\n(Update member names/emails before upload if needed)",
-                    "K0UM0RI / BRANCH_leekan",
-                    "leekan-team@hackshield2026.org",
-                ],
-            ],
-            col_widths=[3.3 * cm, 5.7 * cm, 4.3 * cm, 4.1 * cm],
+            [["Registered Team Name", "Member", "Email"]]
+            + [["leekan", name, email] for name, email in TEAM_MEMBERS],
+            col_widths=[4.2 * cm, 6.0 * cm, 7.2 * cm],
         )
     )
-    story.append(Spacer(1, 6))
+    story.append(Spacer(1, 4))
+    story.append(
+        Paragraph(
+            "<b>Code:</b> GitHub fork <i>K0UM0RI/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge</i>, "
+            "branch <b>BRANCH_leekan</b>. Install and run instructions are in the README.",
+            body,
+        )
+    )
 
     # 2. Project Description
     story.append(Paragraph("2. Project Description", h2))
@@ -166,7 +181,7 @@ def build_report(output_pdf: Path | None = None) -> Path:
                 ["4", "Hybrid Contract RAG", "EvidenceStore Facts + Policy MD -> ev-contract-c-*", "BM25Okapi + gpt-oss-20b Rerank"],
                 ["5", "Blind Arbiter & Guard", "ONLY EvidenceStore JSON -> Decision + Verified Citations + Letter", "Groq openai/gpt-oss-120b"],
             ],
-            col_widths=[1.1 * cm, 3.8 * cm, 7.3 * cm, 5.2 * cm],
+            col_widths=[1.4 * cm, 3.7 * cm, 7.1 * cm, 5.2 * cm],
         )
     )
 
@@ -193,7 +208,9 @@ def build_report(output_pdf: Path | None = None) -> Path:
             "• <b>Blind Arbiter LLM:</b> <i>openai/gpt-oss-120b</i> via Groq Cloud (JSON mode, 0.0 temperature, deterministic guardrails).<br/>"
             "• <b>Document &amp; RAG Reranker LLM:</b> <i>openai/gpt-oss-20b</i> + <i>whisper-large-v3-turbo</i> (optional audio).<br/>"
             "• <b>Contract Retrieval:</b> Section-aware clause parser + <i>rank-bm25</i> (BM25Okapi) + 3-tier citation verification.<br/>"
-            "• <b>Backend, UI &amp; Testing:</b> Python 3.12, FastAPI, Pydantic v2, jsonschema, pypdf, Pillow, ReportLab, Tailwind SPA, pytest.",
+            "• <b>Injection classifier:</b> <i>meta-llama/llama-prompt-guard-2-86m</i> (threshold 0.90) on repair-estimate text, plus regex rules.<br/>"
+            "• <b>Backend, UI &amp; Testing:</b> Python 3.10+ (tested on 3.13), FastAPI, Pydantic v2, jsonschema, httpx, pypdf, Pillow, "
+            "ReportLab; a single-file HTML/JavaScript web portal with no external dependencies; pytest (63 tests).",
             body,
         )
     )
@@ -204,10 +221,17 @@ def build_report(output_pdf: Path | None = None) -> Path:
         Paragraph(
             "The starter repository contained only Markdown specifications, JSON schemas, and synthetic test files. "
             "On branch <i>BRANCH_leekan</i> we added: (1) modular Python package <i>src/vericlaim/</i> implementing agents, "
-            "hybrid RAG, fraud scoring, Blind Arbiter, Citation Guard, orchestrator, and CLI; (2) FastAPI REST server + "
-            "4-tab interactive Web Portal (<i>src/vericlaim/api/</i>); (3) automated test suite (<i>tests/test_vericlaim.py</i>); "
-            "(4) evaluation outputs (<i>results/example-decision.json</i>, <i>results/evaluation-summary.json</i>); "
-            "and (5) hardened <i>.gitignore</i> preventing <i>.env</i> secrets or <i>data/vehide/*</i> images from entering Git.",
+            "hybrid RAG, fraud scoring, Blind Arbiter, Citation Guard, orchestrator, and CLI; (2) a FastAPI REST server and a "
+            "web portal (<i>src/vericlaim/api/</i>): a claims workspace with claim list, result tabs (overview, evidence, files, "
+            "letter, technical), one-click stress tests, a human review queue and a benchmark page; (3) evaluation outputs "
+            "(<i>results/example-decision.json</i>, <i>results/evaluation-summary.json</i>); and (4) a hardened <i>.gitignore</i> "
+            "keeping <i>.env</i> secrets and <i>data/vehide/*</i> images out of Git.<br/>"
+            "Release <b>v0.2.0</b> then added: saved run history (atomic JSON files, survives restarts) with "
+            "<i>/api/runs</i> endpoints; per-stage timings in the telemetry; the Prompt Guard classifier wired into document "
+            "injection detection; cached and retried audio transcription; a fix so repair amounts written as "
+            "\"1,850.00 EUR\" or \"1 850,00 €\" are read as 1850 (previously 1.85); 63 automated tests across 4 files "
+            "(pipeline, LLM client resilience, web portal, v0.2.0 upgrades); and two HTML guides "
+            "(<i>docs/VeriClaim_Guide.html</i>, <i>docs/VeriClaim_Zero_to_Hero.html</i>).",
             body,
         )
     )
@@ -222,7 +246,9 @@ def build_report(output_pdf: Path | None = None) -> Path:
             "validation photos across 6 damage classes paired with generated PDF invoices covering auto-approval, "
             "missing document, pre-dated/inflated fraud, and excluded third-party policies; and (C) <b>Fault &amp; "
             "Perturbation Suite (3 tests)</b>: deleted file, corrupted JPEG + PDF prompt injection, and physical "
-            "deletion of raw files prior to Blind Arbiter execution + hallucinated citation injection.",
+            "deletion of raw files prior to Blind Arbiter execution + hallucinated citation injection (all 3 passed). "
+            "The same failure modes (missing estimate, pre-dated estimate, corrupted photo, prompt injection) can be "
+            "triggered on any sample claim from the web portal during the demonstration.",
             body,
         )
     )
@@ -252,6 +278,10 @@ def build_report(output_pdf: Path | None = None) -> Path:
     story.append(Spacer(1, 5))
 
     # 9. Examples of Correct Predictions, Errors & False Positives
+    all_cases = summary["official_cases"] + summary.get("vehide_heldout_cases", [])
+    missing_scores = ", ".join(
+        sorted({f"{c['fraud_score']:.2f}" for c in all_cases if c["route"] == "human_review"})
+    ) or "n/a"
     story.append(Paragraph("9. Examples of Correct Predictions, Errors, and False-Positive Analysis", h2))
     story.append(
         Paragraph(
@@ -259,7 +289,7 @@ def build_report(output_pdf: Path | None = None) -> Path:
             "verified visual damage via SVG/<i>qwen3.8-27b</i>, confirmed estimate date &gt;= incident date, subtracted "
             "policy deductible (e.g., 1,850 - 300 = 1,550 EUR), and cited C-01 &amp; C-05.<br/>"
             "• <b>Correct Ambiguity Abstention vs. False-Positive Prevention (CLM-SYN-002 &amp; CLM-VEH-004):</b> "
-            "When repair estimates were missing, our engine assigned low-to-moderate risk (0.20–0.22) and routed to "
+            f"When repair estimates were missing, our engine assigned low risk ({missing_scores}) and routed to "
             "<i>human_review</i> citing C-03 rather than triggering a false-positive fraud accusation.<br/>"
             "• <b>Nuance / Potential Error Boundary Observed:</b> On CLM-SYN-004 (declared mechanical engine failure on a "
             "third-party policy), the starter dataset attaches a sample collision invoice dated 10 days earlier. A naive "
@@ -291,7 +321,7 @@ def build_report(output_pdf: Path | None = None) -> Path:
                     f"TP={fm['tp']} FP={fm['fp']} TN={fm['tn']} FN={fm['fn']} | P={fm['precision']*100:.0f}% R={fm['recall']*100:.0f}% F1={fm['f1']*100:.1f}%",
                 ],
             ],
-            col_widths=[5.4 * cm, 3.6 * cm, 4.0 * cm, 4.4 * cm],
+            col_widths=[4.6 * cm, 3.4 * cm, 3.8 * cm, 5.6 * cm],
         )
     )
 
@@ -301,16 +331,22 @@ def build_report(output_pdf: Path | None = None) -> Path:
     cost = comb["cost_usd"]
     story.append(
         Paragraph(
-            f"• <b>Processing Latency:</b> Mean uncached cloud API pipeline latency is <b>{lat['api_mean_ms']:.0f} ms</b> "
-            f"(p95: <b>{lat['api_p95_ms']:.0f} ms</b>); content-addressed cached re-evaluations complete in "
-            f"<b>{lat['wall_mean_ms']:.1f} ms</b>.<br/>"
+            f"• <b>Processing Time:</b> with the cloud models, a claim takes <b>{lat['wall_mean_ms'] / 1000:.1f} s</b> "
+            f"end to end on average (p95: <b>{lat['wall_p95_ms'] / 1000:.1f} s</b>), of which "
+            f"<b>{lat['api_mean_ms'] / 1000:.1f} s</b> (p95: {lat['api_p95_ms'] / 1000:.1f} s) is time spent waiting on "
+            "model APIs. Re-running a claim whose AI answers are already in the content-addressed cache, or running "
+            "in rule-based mode without an API key, takes milliseconds (about 20 ms for CLM-SYN-001).<br/>"
             f"• <b>Estimated Cost:</b> Actual expenditure on Groq's Developer Free Tier (1,000 req/day, 8,000 TPM) is "
             f"<b>$0.00 USD</b>. At published commercial per-token pricing, mean cost is "
-            f"<b>${cost['mean_estimated_cost_per_claim_usd']:.5f} USD per claim</b> (~$1.50 per 1,000 claims).<br/>"
+            f"<b>${cost['mean_estimated_cost_per_claim_usd']:.5f} USD per claim</b> "
+            f"(~${cost['mean_estimated_cost_per_claim_usd'] * 1000:.2f} per 1,000 claims).<br/>"
             "• <b>System Limitations:</b> (1) Relies on external Groq Cloud availability (mitigated by deterministic "
             "regex/EvidenceStore fallback); (2) Free-tier 8,000 TPM burst limit restricts high-concurrency batching; "
             "(3) Single-photo visual cost estimation cannot observe hidden internal chassis/mechanical damage; "
-            "(4) Synthetic policy corpus currently spans 5 core clauses without multi-endorsement riders.",
+            "(4) Synthetic policy corpus currently spans 5 core clauses without multi-endorsement riders; "
+            "(5) the evaluation set is small (11 claims + 3 fault tests), enough to show behaviour but not to claim "
+            "production accuracy; (6) fraud rule weights are hand-set, not learned from labelled history; "
+            "(7) amounts and dates are extracted with patterns (ISO dates), so scanned estimates would need OCR.",
             body,
         )
     )
