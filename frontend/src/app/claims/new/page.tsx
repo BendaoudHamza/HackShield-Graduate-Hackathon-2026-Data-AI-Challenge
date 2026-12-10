@@ -4,14 +4,17 @@ import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { CheckCircle2, Circle, FileText, ImageIcon, Loader2, Mic, Trash2, XCircle } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileDrop } from "@/components/file-drop";
 import { ApiNotice, Button, PageHeader, Panel } from "@/components/ui";
 import { ApiError, api } from "@/lib/api/client";
 
-/* Contract 1.1.0 section 15 limits, used only until /attachments/allowed answers. */
+/* Contract 1.1.0 section 15 limits, used only until /attachments/allowed answers.
+   .svg is added here because the official hackathon claims ship SVG damage images and the
+   vision agent sanitises them; its acceptance by the decision API is pending with Douaa
+   (docs/multimodal/POINTS_A_VALIDER_DOUAA.md). Once the server publishes its list, it wins. */
 const CONTRACT_LIMITS: { ext: string[]; max: number }[] = [
-  { ext: [".jpg", ".jpeg", ".png"], max: 10 * 1024 * 1024 },
+  { ext: [".jpg", ".jpeg", ".png", ".svg"], max: 10 * 1024 * 1024 },
   { ext: [".pdf", ".txt"], max: 15 * 1024 * 1024 },
   { ext: [".wav", ".mp3", ".m4a"], max: 24 * 1024 * 1024 },
 ];
@@ -31,21 +34,38 @@ function newClaimId() {
   return `CLM-${stamp}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 }
 
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} o`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Ko`;
+  return `${(bytes / 1024 / 1024).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Mo`;
+}
+
 function FilePreview({ file, onRemove, problem }: { file: File; onRemove: () => void; problem?: string }) {
-  const url = useMemo(() => (file.type.startsWith("image/") ? URL.createObjectURL(file) : null), [file]);
-  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
-  const Icon = file.type.startsWith("audio/") ? Mic : file.type.startsWith("image/") ? ImageIcon : FileText;
+  const isImage = file.type.startsWith("image/");
+  const img = useRef<HTMLImageElement>(null);
+  // The object URL lives entirely inside the effect: created and revoked as a pair, so a
+  // double-run in development (strict mode) can no longer revoke the URL the <img> still uses.
+  // An SVG shown through <img> never runs its scripts.
+  useEffect(() => {
+    if (!isImage) return;
+    const url = URL.createObjectURL(file);
+    if (img.current) img.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file, isImage]);
+  const Icon = file.type.startsWith("audio/") ? Mic : isImage ? ImageIcon : FileText;
   return (
     <li className={clsx("flex items-center gap-3 rounded-md border px-3 py-2", problem ? "border-excluded/40 bg-excluded-tint" : "border-line")}>
-      {url ? (
+      {isImage ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" className="size-12 rounded object-cover" />
+        <img ref={img} alt="" className="size-12 rounded border border-line bg-white object-contain" />
       ) : (
-        <Icon className="size-5 text-ink-soft" aria-hidden />
+        <span className="grid size-12 place-items-center rounded border border-line">
+          <Icon className="size-5 text-ink-soft" aria-hidden />
+        </span>
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-ink">{file.name}</p>
-        <p className="text-xs text-ink-faint">{problem ?? `${(file.size / 1024).toFixed(0)} Ko`}</p>
+        <p className={clsx("text-xs", problem ? "text-excluded" : "text-ink-faint")}>{problem ?? formatSize(file.size)}</p>
       </div>
       <button type="button" onClick={onRemove} className="rounded p-1.5 text-ink-faint hover:text-excluded" aria-label={`Retirer ${file.name}`}>
         <Trash2 className="size-4" />
