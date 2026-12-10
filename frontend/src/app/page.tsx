@@ -2,11 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { CloudOff } from "lucide-react";
+import { CheckCircle2, CloudOff, Coins, FileStack, ScanText, ShieldAlert, Timer, UserRoundCheck, XCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { EvidenceChain, type ChainNode, type NodeState } from "@/components/evidence-chain";
-import { Button, StateBadge, ms } from "@/components/ui";
+import { KpiTile } from "@/components/kpi-tile";
+import { StatusRow, type StatusVariant } from "@/components/status";
+import { Button, StateBadge, ms, pct } from "@/components/ui";
 import { ApiError, api, measurements, multimodal, type ClaimSummary } from "@/lib/api/client";
 
 const fmt = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -86,20 +88,8 @@ function buildChain(d: ReturnType<typeof useDashboardData>): { nodes: ChainNode[
   return { nodes, edges };
 }
 
-function Stat({ label, value, tone }: { label: string; value: number | null | undefined; tone?: "alert" | "excluded" | "covered" }) {
-  return (
-    <div className="px-5 py-4">
-      <dt className="text-sm text-ink-faint">{label}</dt>
-      <dd
-        className={clsx(
-          "mt-1 text-[1.9rem] font-semibold leading-none tabular-nums",
-          value == null ? "text-line-strong" : tone === "alert" ? "text-alert" : tone === "excluded" ? "text-excluded" : tone === "covered" ? "text-covered" : "text-ink",
-        )}
-      >
-        {value ?? "—"}
-      </dd>
-    </div>
-  );
+function serviceState(q: { isPending: boolean; isSuccess: boolean }): StatusVariant {
+  return q.isPending ? "checking" : q.isSuccess ? "live" : "down";
 }
 
 function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
@@ -130,6 +120,10 @@ export default function DashboardPage() {
   const withLlm = new Map((d.measures.data?.cases ?? []).filter((c) => c.run === "openai").map((c) => [c.claim_id, c]));
   const stability = d.measures.data?.vlm_stability;
   const leftSide = stability?.single_call_runs?.["damage-left-side.svg"];
+  const waitingHint = "en attente de l'API";
+  const ocr = d.measures.data?.ocr_benchmark?.heldout;
+  const findings = d.measures.data?.vision_findings ?? [];
+  const caps = d.caps.data;
 
   return (
     <div className="space-y-8">
@@ -179,18 +173,16 @@ export default function DashboardPage() {
         </p>
       )}
 
-      {/* Volume by outcome */}
-      <section aria-label="Dossiers par issue">
-        <dl className="grid grid-cols-2 divide-line rounded-[var(--radius-panel)] border border-line bg-panel sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
-          <Stat label="Dossiers" value={k?.total} />
-          <Stat label="Traités" value={k?.completed} tone="covered" />
-          <Stat label="En revue humaine" value={k?.human} tone="alert" />
-          <Stat label="En revue fraude" value={k?.fraud} tone="alert" />
-          <Stat label="En échec" value={k?.failed} tone="excluded" />
-        </dl>
+      {/* Volume by outcome: real counts only, no invented trend */}
+      <section aria-label="Dossiers par issue" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <KpiTile label="Dossiers" value={k?.total} icon={FileStack} hint={k ? `${k.processing} en cours` : waitingHint} />
+        <KpiTile label="Traités" value={k?.completed} icon={CheckCircle2} tone="covered" hint={k ? "décision citée" : waitingHint} />
+        <KpiTile label="Revue humaine" value={k?.human} icon={UserRoundCheck} tone="alert" hint={k ? "gestionnaire requis" : waitingHint} />
+        <KpiTile label="Revue fraude" value={k?.fraud} icon={ShieldAlert} tone="alert" hint={k ? "jamais une accusation" : waitingHint} />
+        <KpiTile label="En échec" value={k?.failed} icon={XCircle} tone="excluded" hint={k ? "erreur tracée" : waitingHint} />
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] [&>*]:min-w-0">
         <section>
           <SectionTitle aside={<Link href="/claims" className="text-evidence hover:underline">Tous les dossiers</Link>}>
             Derniers dossiers
@@ -222,6 +214,37 @@ export default function DashboardPage() {
           )}
         </section>
 
+        <div className="space-y-8">
+        <section>
+          <SectionTitle>État des services</SectionTitle>
+          <ul className="divide-y divide-line rounded-[var(--radius-panel)] border border-line bg-panel">
+            <StatusRow
+              name="API de décision"
+              detail={coreDown ? coreReason : "Dossiers, arbitre, revue"}
+              variant={serviceState(d.health)}
+              label={d.health.isPending ? "vérification" : d.health.isSuccess ? "en ligne" : "hors ligne"}
+            />
+            <StatusRow
+              name="Analyse multimodale"
+              detail="Formulaire, documents, vision"
+              variant={serviceState(d.caps)}
+              label={d.caps.isPending ? "vérification" : d.caps.isSuccess ? "en ligne" : "hors ligne"}
+            />
+            <StatusRow
+              name="OCR local"
+              detail="RapidOCR, sans envoi de données"
+              variant={!caps ? "idle" : caps.rapidocr ? "live" : "warning"}
+              label={!caps ? "inconnu" : caps.rapidocr ? "installé" : "absent"}
+            />
+            <StatusRow
+              name="Modèle de vision"
+              detail={caps?.vision_model ? `${caps.vision_model}, ${caps.vlm_votes} votes` : "OpenCV seul"}
+              variant={!caps ? "idle" : caps.openai_vision ? "live" : "warning"}
+              label={!caps ? "inconnu" : caps.openai_vision ? "configuré" : "désactivé"}
+            />
+          </ul>
+        </section>
+
         <section>
           <SectionTitle aside={<Link href="/review" className="text-evidence hover:underline">Ouvrir la file</Link>}>
             En attente d&apos;un gestionnaire
@@ -246,6 +269,7 @@ export default function DashboardPage() {
             </ul>
           )}
         </section>
+        </div>
       </div>
 
       {/* What the multimodal agents really measured */}
@@ -277,7 +301,7 @@ export default function DashboardPage() {
                   const llm = withLlm.get(c.claim_id);
                   return (
                     <tr key={c.claim_id} className="border-b border-line last:border-0">
-                      <td className="px-4 py-2.5 font-mono text-ink">{c.claim_id}</td>
+                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-ink">{c.claim_id}</td>
                       <td className="px-4 py-2.5 tabular-nums text-ink">{c.evidence_count}</td>
                       {(["form", "document", "vision"] as const).map((a) => {
                         const s = AGENT_STATUS[(llm ?? c).agents[a]] ?? { label: "—", cls: "text-ink-faint" };
@@ -294,16 +318,44 @@ export default function DashboardPage() {
                 })}
               </tbody>
             </table>
-            {leftSide && (
+            {findings.length > 0 ? (
               <p className="border-t border-line px-4 py-3 text-sm text-ink-soft">
-                <span className="font-medium text-ink">Limite mesurée :</span> sur l&apos;illustration latérale, le modèle{" "}
-                {stability?.model} ne reconnaît le dommage symbolique que {leftSide.damage_detected} fois sur {leftSide.calls} appels.
-                Le désaccord avec OpenCV est alors signalé et la confiance abaissée.
+                <span className="font-medium text-ink">Vision sur illustration :</span> OpenCV localise la zone marquée, le
+                modèle nomme seulement la pièce. Résultat : « {findings[0].zone_raw} », vote {findings[0].vote} sur{" "}
+                {new Set(findings.map((f) => f.claim_id)).size} dossiers. Le côté n&apos;est pas inventé quand le dessin ne le
+                permet pas.
               </p>
-            )}
+            ) : leftSide ? (
+              <p className="border-t border-line px-4 py-3 text-sm text-ink-soft">
+                <span className="font-medium text-ink">Limite mesurée :</span> le modèle {stability?.model} ne reconnaît le dommage
+                symbolique que {leftSide.damage_detected} fois sur {leftSide.calls} appels.
+              </p>
+            ) : null}
           </div>
         )}
       </section>
+
+      {ocr && (
+        <section aria-labelledby="ocr-title">
+          <SectionTitle aside={`${ocr.corpus.pages} pages synthétiques, corpus de contrôle`}>
+            <span id="ocr-title">Lecture des devis scannés (OCR)</span>
+          </SectionTitle>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <KpiTile label="Champs justes" value={ocr.overall.all_fields_ok_rate} format={pct} icon={CheckCircle2} tone="covered"
+              hint="référence, date, total TTC, véhicule" />
+            <KpiTile label="Erreur caractères" value={ocr.overall.cer_no_space_mean} format={(v) => `${(v * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`}
+              icon={ScanText} tone="evidence" hint="CER, espaces exclus" />
+            <KpiTile label="Latence par page" value={ocr.overall.latency_ms_mean} format={ms} icon={Timer}
+              hint={`p95 ${ms(ocr.overall.latency_ms_p95)}, CPU`} />
+            <KpiTile label="Coût" value={ocr.overall.cost_usd_total ?? null} format={(v) => `${v.toLocaleString("fr-FR")} $`} icon={Coins}
+              hint={ocr.overall.llm_calls === 0 ? "aucun appel LLM, OCR local" : `${ocr.overall.llm_calls} appels LLM`} />
+          </div>
+          <p className="mt-3 text-sm text-ink-soft">
+            Sept dégradations mesurées (scan propre, basse résolution, flou, bruit, inclinaison, JPEG, photo). Le corpus de
+            contrôle a été généré après le réglage des corrections OCR : il n&apos;a servi qu&apos;à mesurer.
+          </p>
+        </section>
+      )}
     </div>
   );
 }

@@ -145,9 +145,40 @@ export interface CaseMeasure {
   measured_at: string;
 }
 
+export interface OcrSummary {
+  pages: number;
+  cer_mean: number;
+  cer_no_space_mean: number;
+  wer_mean: number;
+  field_accuracy: Record<"document_reference" | "estimate_date" | "total_ttc" | "vehicle", number>;
+  all_fields_ok_rate: number;
+  latency_ms_mean: number;
+  latency_ms_p95: number;
+  llm_calls: number;
+  cost_usd_total: number | null;
+}
+
+export interface OcrBenchmark {
+  engine: string;
+  corpus: { seed: number; documents: number; pages: number; synthetic: boolean; personal_data: boolean };
+  overall: OcrSummary;
+  by_degradation: Record<string, { cer_no_space_mean: number; all_fields_ok_rate: number; latency_ms_mean: number }>;
+}
+
+export interface VisionFinding {
+  claim_id: string;
+  image: string;
+  method: string | null;
+  zone_raw: string | null;
+  vote: string | null;
+  confidence: number;
+}
+
 export interface Measurements {
   source: string;
   cases: CaseMeasure[];
+  ocr_benchmark: Partial<Record<"tuning" | "heldout", OcrBenchmark>>;
+  vision_findings: VisionFinding[];
   vlm_stability: {
     model?: string;
     single_call_runs?: Record<string, { calls: number; answered: number; damage_detected: number; mean_latency_s: number | null; mean_tokens: number | null }>;

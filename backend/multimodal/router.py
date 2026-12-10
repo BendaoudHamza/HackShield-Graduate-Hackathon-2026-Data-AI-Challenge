@@ -135,10 +135,22 @@ class CaseMeasure(BaseModel):
     measured_at: str
 
 
+class VisionFinding(BaseModel):
+    claim_id: str
+    image: str
+    method: str | None
+    zone_raw: str | None
+    vote: str | None  # "agree/votes"
+    confidence: float
+
+
 class Measurements(BaseModel):
     source: str
     cases: list[CaseMeasure]
     vlm_stability: dict[str, Any] | None
+    # OCR benchmark summaries: "tuning" corpus and "heldout" corpus (never used to tune)
+    ocr_benchmark: dict[str, dict[str, Any]] = {}
+    vision_findings: list[VisionFinding] = []
 
 
 @router.get("/measurements", response_model=Measurements)
@@ -170,4 +182,29 @@ def measurements() -> Measurements:
             ))
     stab_file = base / "openai" / "vlm_stability.json"
     stability = json.loads(stab_file.read_text(encoding="utf-8")) if stab_file.exists() else None
-    return Measurements(source="results/multimodal (pipeline executions)", cases=cases, vlm_stability=stability)
+
+    ocr: dict[str, dict[str, Any]] = {}
+    for key, name in (("tuning", "ocr_benchmark.json"), ("heldout", "ocr_benchmark_heldout.json")):
+        f = base / name
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            ocr[key] = {"engine": d["engine"], "corpus": d["corpus"], "overall": d["overall"],
+                        "by_degradation": {k: {m: v[m] for m in ("cer_no_space_mean", "all_fields_ok_rate", "latency_ms_mean")}
+                                           for k, v in d["by_degradation"].items()}}
+        except (OSError, ValueError, KeyError):
+            continue
+
+    findings: list[VisionFinding] = []
+    for f in sorted((base / "openai").glob("*.multimodal.json")):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        for e in d.get("evidences", []):
+            a = e.get("attributes", {})
+            if e.get("source_type") == "image" and e["evidence_id"].endswith("-damage"):
+                findings.append(VisionFinding(claim_id=d["claim_id"], image=e["source_ref"].split("#")[0],
+                                              method=a.get("analysis_method"), zone_raw=a.get("zone_raw"),
+                                              vote=a.get("vlm_vote"), confidence=e["confidence"]))
+    return Measurements(source="results/multimodal (pipeline executions)", cases=cases, vlm_stability=stability,
+                        ocr_benchmark=ocr, vision_findings=findings)
