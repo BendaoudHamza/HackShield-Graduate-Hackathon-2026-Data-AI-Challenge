@@ -172,6 +172,39 @@ gives the Task 04 output. Deterministic and offline: no LLM, no network.
   `Orchestrator(contract_analyzer=ContractAnalyzer.default())` or `--extract-only --contract`
   adds a `contract_analysis` step after validation (see below).
 
+## Perturbations (`vericlaim.perturb`, issue #6)
+
+```python
+from vericlaim.perturb import Perturbation, perturb_claim
+
+run = perturb_claim(raw_claim, base_dir, Perturbation(swap_estimate="backdated"),
+                    orchestrator=lambda root: Orchestrator.full(allowed_root=root))
+run.baseline, run.perturbed  # ProcessingResult each; run.applied lists what changed
+kept, lost = run.kept_evidence()  # form/policy evidences of the baseline still in the perturbed store
+```
+
+CLI: `python -m vericlaim perturb <claim id | claim file> [--claims FILE] [--policies FILE]
+[--allowed-root DIR] [--drop estimate|photo]... [--shift-date +Nd|-Nd|ISO] [--corrupt estimate|photo]...
+[--swap-estimate backdated|normal] [--swap-image front-bumper|left-side|rear-view]
+[--inject-fake-citation [fabricated|irrelevant]] [--runs-dir DIR] [--no-save] [--json OUT]`.
+
+- Attachments are copied into a temporary workspace (only from inside `allowed_root`); the
+  originals are never modified. Order: drop, swap, corrupt, shift, then citation injection.
+- `corrupt` writes a truncated PDF (estimate) or malformed SVG (photo): `extraction_failed`.
+- `inject_citation` adds `ev-fake-999` (fabricated) or an uncited real id, preferably
+  `ev-form-reported-by` (irrelevant), to the decision and re-runs the citation validator: the result
+  becomes `citation_invalid` with the `RejectedDecision` and a failed `citation_injection` step.
+- Outputs: `<runs>/perturb/<claim_id>/baseline/` and `.../perturbed/` (same files as the pipeline).
+
+| Flag on CLM-SYN-001 | Perturbed decision | Error states |
+| --- | --- | --- |
+| `--swap-estimate backdated`, `--shift-date +8d` | undetermined / fraud_review (C-04) | needs_human_review |
+| `--shift-date 2025-06-01` | not_covered / automatic (C-01) | (none) |
+| `--drop estimate`, `--drop photo` | undetermined / human_review / unknown (C-03) | needs_human_review |
+| `--corrupt estimate`, `--corrupt photo` | undetermined / human_review / unknown | extraction_failed, needs_human_review |
+| `--swap-image front-bumper` | undetermined / human_review | needs_human_review |
+| `--inject-fake-citation [irrelevant]` | rejected | citation_invalid |
+
 ## Contract analysis (`vericlaim.contract`, Task 05)
 
 ```python

@@ -97,6 +97,19 @@ python -m vericlaim.pipeline data/synthetic-dataset/claims.json --extract-only  
 
 Chaque sinistre produit dans `runs/<claim_id>/` : `evidence-store.json` (EvidenceStore valide, blocs fraude et coherence calcules), `result.json` (statuts, etapes, informations manquantes, avertissements, `decision_status`) et `decision.json` (decision validee) ou `decision.rejected.json` (citation invalide). Etapes : intake, formulaire/police, document (PDF + OCR), image, contrat, coherence, fraude, decision aveugle, validation des citations. Hors ligne, sans cle API. Exemple : [results/example-decision.json](results/example-decision.json) (CLM-SYN-001, `covered`, 1550 EUR).
 
+### Perturbations controlees (issue #6)
+
+```powershell
+python -m vericlaim perturb CLM-SYN-001 --swap-estimate backdated     # devis anti-date -> revue fraude (C-04)
+python -m vericlaim perturb CLM-SYN-001 --shift-date +8d              # ou une date ISO
+python -m vericlaim perturb CLM-SYN-001 --drop estimate               # ou photo -> revue humaine (C-03)
+python -m vericlaim perturb CLM-SYN-001 --corrupt estimate            # ou photo -> extraction_failed
+python -m vericlaim perturb CLM-SYN-001 --swap-image front-bumper     # conflit image / devis
+python -m vericlaim perturb CLM-SYN-001 --inject-fake-citation        # ou irrelevant -> citation_invalid
+```
+
+Le dossier est copie dans un espace temporaire (les fichiers d'origine ne sont jamais modifies), puis traite deux fois par le pipeline complet : tel quel et perturbe. La commande affiche les deux decisions cote a cote, les etats d'erreur d'`ARCHITECTURE.md` declenches et le nombre de preuves formulaire/police conservees. Les sorties vont dans `runs/perturb/<claim_id>/{baseline,perturbed}/`. Les perturbations se combinent ; `<claim>` peut aussi etre un fichier JSON contenant un seul dossier. `python -m vericlaim run ...` equivaut a `python -m vericlaim.pipeline ...`, et tout fichier de dossiers inconnu passe avec `--policies` et `--allowed-root`.
+
 ### OCR (optionnel) : Tesseract
 
 Les PDF scannes (pages sans texte numerique) sont lus avec Tesseract. `pytesseract` est installe par `requirements.txt`, mais le moteur Tesseract est un programme separe :
