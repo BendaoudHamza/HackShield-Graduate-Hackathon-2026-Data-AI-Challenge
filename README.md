@@ -56,6 +56,8 @@ claim + policy + attachments
    Citation check: every evidence ID and cited clause must be in this claim's store
         |
    Decision (results/example-decision.json)
+        |
+   French draft letter for review (PipelineResult.letter)
 ```
 
 | Step | File | Deterministic or probabilistic |
@@ -67,6 +69,7 @@ claim + policy + attachments
 | Fraud signals, consistency | `vericlaim/fraud.py` | deterministic |
 | Contract search with BM25 | `vericlaim/rag.py` | deterministic |
 | Decision and citations | `vericlaim/arbiter.py` | deterministic |
+| Draft letter | `vericlaim/letter.py` | deterministic templates |
 
 The arbiter never opens a file: it receives the EvidenceStore only. A test deletes every raw file and
 reaches the same decision from the stored JSON (`tests/test_orchestrator.py::test_arbiter_is_blind`).
@@ -139,6 +142,19 @@ The review threshold is 0.5. These numbers measure rule strength and have no pro
 | Estimate differs from the declared amount by more than 30% | estimate amount vs form amount |
 | Damaged zone differs between sources | description vs estimate (vs image, if a confident zone is ever given) |
 
+### Draft letters
+
+Step 5 of the demo displays the French draft returned in `result.letter`. The draft uses the
+arbiter's eligible amount after the deductible and cites the verified contract clauses.
+For missing evidence, it requests the specific items the audit could not find. A fraud review
+produces a neutral notice without internal scores or signals. Invalid inputs and rejected
+citations leave the letter field empty (`null` in JSON). No letter is sent automatically.
+
+```bash
+VERICLAIM_MOCK=1 python -m vericlaim.demo CLM-SYN-001 CLM-SYN-002 CLM-SYN-003 CLM-SYN-004
+python -m pytest -q tests/test_letter.py
+```
+
 ### Error states
 
 | State | When | Result |
@@ -203,14 +219,14 @@ the deleted-estimate case.
   catch "wrong side" contradictions, and the model always names some damage (it never saw a clean car).
 - Estimates are read from `.txt` files with fixed labels (`Montant total TTC`, `Date du devis`, `Zone`);
   real PDFs are refused as `invalid_input`.
-- No audio agent, no settlement letter, no review portal: human review is a route, not an interface yet.
+- No audio agent or review portal. Drafts still require human approval.
 - Fraud uses 4 rules, not a model trained on fraud data.
 - `data/sample-claim/claim.json` uses a different format; the same case is `CLM-SYN-001` in the synthetic dataset.
 
 ## Repository layout
 
 ```text
-vericlaim/          pipeline: models, orchestrator, agents, fraud, arbiter, demo
+vericlaim/          pipeline: models, orchestrator, agents, fraud, retrieval, arbiter, letter, demo
 eval/               test-split generator, claim eval, vision eval, report
 training/           training script for the image model
 models/             trained image model (16 MB) and its training report

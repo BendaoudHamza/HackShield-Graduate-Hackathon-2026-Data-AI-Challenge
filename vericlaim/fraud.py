@@ -82,18 +82,28 @@ def assess(evs: list[Evidence], errors: list[str] | None = None) -> Fraud:
     return Fraud(score=round(1 - keep, 2), signals=[t for t, _ in signals], evidence_ids=ids, notes=notes)
 
 
-def _missing_evidence(evs: list[Evidence], errors: list[str]) -> list[str]:
-    issues = list(errors)
+def missing_items(evs: list[Evidence]) -> list[str]:
+    """Share the same missing items between the internal audit and the claimant letter."""
+    missing = []
     inc_type = _one(evs, "ev-form-incident-type")
     desc = _one(evs, "ev-form-description")
     if desc is None or not desc.attributes["description"]:
-        issues.append("The incident description is empty.")
+        missing.append("description")
     if inc_type is not None and inc_type.attributes["incident_type"] == "collision":
         if not any(e.source_type == "pdf" and "amount_eur" in e.attributes for e in evs):
-            issues.append("No repair estimate was provided.")
+            missing.append("estimate")
         if not any(e.source_type == "image" for e in evs):
-            issues.append("No damage image was provided.")
-    return issues
+            missing.append("image")
+    return missing
+
+
+def _missing_evidence(evs: list[Evidence], errors: list[str]) -> list[str]:
+    messages = {
+        "description": "The incident description is empty.",
+        "estimate": "No repair estimate was provided.",
+        "image": "No damage image was provided.",
+    }
+    return [*errors, *(messages[item] for item in missing_items(evs))]
 
 
 def audit(evs: list[Evidence], fraud: Fraud, errors: list[str]) -> Consistency:

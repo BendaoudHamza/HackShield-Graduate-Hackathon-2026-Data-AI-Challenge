@@ -83,5 +83,6 @@ class PipelineResult(BaseModel):
     decision: Decision
     evidence_store: dict
     status: str  # "ok", "needs_human_review" or an ErrorCode
+    letter: str | None = None  # draft for review, never sent automatically
     errors: list[str] = []
     usage: list[dict] = []  # one {model, prompt_tokens, completion_tokens} per model call group, for cost

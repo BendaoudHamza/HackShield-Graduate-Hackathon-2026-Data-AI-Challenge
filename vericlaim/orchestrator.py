@@ -11,6 +11,7 @@ from pathlib import Path
 
 from vericlaim import arbiter, fraud, rag
 from vericlaim.agents import estimate_agent, form_agent, image_agent
+from vericlaim.letter import generate_letter
 from vericlaim.models import AgentError, Consistency, Decision, EvidenceStore, Fraud, PipelineResult
 from vericlaim.validation import validate_inputs
 
@@ -79,7 +80,7 @@ async def process_claim(claim: dict, policy: dict, base_dir: Path) -> PipelineRe
     usage = [e.attributes["meta"] for e in evidences
              if e.evidence_id.endswith("-area") and "prompt_tokens" in e.attributes.get("meta", {})]
     return PipelineResult(decision=decision, evidence_store=store.model_dump(), status=status, errors=errors,
-                          usage=usage)
+                          usage=usage, letter=None if bad else generate_letter(decision, store))
 
 
 if __name__ == "__main__":
