@@ -14,7 +14,7 @@ from .garde_fou import Verdict, expected_decision
 from .llm import LLM, parse_json
 from .schemas import Clause, Decision, EvidenceStore, RuleResult
 
-_ID = re.compile(r"\b(?:ev-[a-z0-9-]*[a-z0-9]|C-\d{2})\b")
+_ID = re.compile(r"\b(?:ev-[a-z0-9-]*[a-z0-9]|C-\d{2,3})\b")
 
 
 def build_prompt(store: EvidenceStore, clauses: list[Clause], verdict: Verdict) -> str:

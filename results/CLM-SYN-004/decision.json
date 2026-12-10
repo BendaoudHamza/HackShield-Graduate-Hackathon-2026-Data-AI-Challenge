@@ -14,6 +14,6 @@
   ],
   "confidence": 0.75,
   "needs_human_review": false,
-  "explanation": "Le sinistre déclaré le 2026-11-28 est de type mechanical_failure. Selon la clause C-02, les pannes mécaniques sans collision assurée sont exclues du couvert collision_damage. De plus, la police POL-SYN-AUTO-004 ne couvre que la responsabilité civile tierce (third_party_liability) comme indiqué dans ev-policy-coverage. Ainsi, le sinistre est classé comme non couvert.",
+  "explanation": "Le sinistre déclaré est de type mechanical_failure (ev-form-incident-type). La police POL‑SYN‑AUTO‑004 ne couvre que la responsabilité civile tierce (ev-policy-coverage). Conformément à la clause C‑02, les pannes mécaniques sans collision assurée sont exclues de la garantie collision_damage. Le verdict « not_covered » est donc confirmé.",
   "error_state": null
 }

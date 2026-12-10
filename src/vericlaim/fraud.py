@@ -1,17 +1,19 @@
 """Signaux de fraude et coherence (CODE). Lisent UNIQUEMENT l'EvidenceStore.
 
 Un signal est un point a verifier, jamais une preuve de fraude (clause C-04).
-Les poids et seuils sont des choix d'equipe, regles sur 4 cas synthetiques : ils ne sont pas valides.
+Une contradiction materielle sur la date ou le montant suffit a demander une revue fraude (C-04).
+Les poids et seuils sont des choix d'equipe, regles sur des cas synthetiques : ils ne sont pas valides.
 """
 from __future__ import annotations
 
 import re
 
+from .loader import load_contract_rules
 from .schemas import ConsistencyResult, EvidenceStore, FraudResult
 
 HIGH_RISK = 0.6
 MEDIUM_RISK = 0.3
-W_AMOUNT, W_DATE, W_ZONE, W_NO_DAMAGE = 0.5, 0.25, 0.3, 0.3
+W_AMOUNT, W_DATE, W_ZONE, W_NO_DAMAGE = 0.6, 0.6, 0.3, 0.3
 AMOUNT_RATIO, AMOUNT_GAP = 2.0, 1000.0
 _ORIENTATIONS = ("avant", "arriere", "gauche", "droite")
 
@@ -34,7 +36,9 @@ def _signals(store: EvidenceStore) -> list[tuple[float, str]]:
             out.append((W_AMOUNT, f"Ecart a verifier : {declared:g} EUR declares pour un devis de {estimate:g} EUR."))
     incident = _attr(store, "ev-form-incident-date", "incident_date")
     quoted = _attr(store, "ev-pdf-estimate-date", "estimate_date")
-    if incident and quoted and quoted < incident:  # dates ISO : comparaison directe
+    # sinistre exclu par le contrat : le refus ne depend pas du devis, sa date n'est pas comparee
+    excluded = _attr(store, "ev-form-incident-type", "incident_type") in load_contract_rules()["exclusions"]
+    if not excluded and incident and quoted and quoted < incident:  # dates ISO : comparaison directe
         out.append((W_DATE, f"Devis date du {quoted}, avant le sinistre declare le {incident}."))
 
     images = store.by_source("image")

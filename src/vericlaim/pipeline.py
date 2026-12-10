@@ -11,6 +11,7 @@ from .garde_fou import expected_decision
 from .llm import LLM, text_from_env
 from .loader import REPO_ROOT, load_clauses
 from .orchestrator import BuildResult
+from .retrieval import retrieve_clauses
 from .rules import apply_rules
 from .schemas import Decision
 
@@ -24,7 +25,10 @@ def decide(built: BuildResult, llm: Optional[LLM] = None, out_dir: Optional[Path
     rules = apply_rules(store)
     error = built.validation.error_state or (built.errors[0].state if built.errors else None)
     clauses = load_clauses()
-    decision = arbiter(store, clauses, rules, expected_decision(store, rules, error), llm)
+    verdict = expected_decision(store, rules, error)
+    required = [c for c in verdict.citations if c.startswith("C-")]
+    selected = retrieve_clauses(store, clauses, required, verdict.reason)  # RAG : le LLM ne voit que ces clauses
+    decision = arbiter(store, selected, rules, verdict, llm)
     validate_citations(decision.citations, store, clauses)  # dernier filet : leve si citation inventee
     if out_dir:
         save_store(store, out_dir / store.claim_id / "evidence_store.json")

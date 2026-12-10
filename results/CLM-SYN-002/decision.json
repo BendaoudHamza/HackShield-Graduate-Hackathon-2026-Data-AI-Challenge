@@ -15,10 +15,11 @@
     "ev-form-incident-type",
     "ev-form-amount-declared",
     "ev-policy-coverage",
-    "ev-policy-deductible"
+    "ev-policy-deductible",
+    "C-04"
   ],
   "confidence": 0.5,
   "needs_human_review": true,
-  "explanation": "Le verdict indique que la décision est indéterminée et que le dossier doit être transmis à un examen humain, car le devis de réparation est absent. Sans ce document, il n’est pas possible de déterminer le montant éligible, même si les informations sur la date du sinistre, le type de sinistre, le montant déclaré, la couverture de la police et la franchise sont présentes. Conformément à la clause C-03, l’absence de preuve raisonnable du dommage nécessite une révision humaine, sans que cela constitue une accusation de fraude.",
+  "explanation": "Le verdict indique que la décision est \"undetermined\" et que le dossier doit être soumis à un examen humain (human_review) en raison d’une pièce manquante : le devis de réparation (repair_estimate). Les informations disponibles montrent la date du sinistre (ev-form-incident-date), le type de sinistre (ev-form-incident-type), le montant déclaré (ev-form-amount-declared) ainsi que les conditions de la police (ev-policy-coverage, ev-policy-deductible). L’image fournie ne révèle aucun dommage notable (ev-image-damage-front-bumper). Selon la clause C-03, l’absence de preuve ne constitue pas une fraude mais nécessite une révision humaine, et la clause C-04 précise que les contradictions matérielles requièrent un examen de fraude, sans toutefois prouver une fraude. Ainsi, le verdict reste indéterminé en attendant les informations manquantes.",
   "error_state": "needs_human_review"
 }
