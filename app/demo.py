@@ -48,6 +48,7 @@ from vericlaim.validator import validate_decision  # noqa: E402
 
 HIDDEN_V2_DIR = REPO_ROOT / "data" / "hidden-eval-v2"
 PHOTO_DIR = REPO_ROOT / "data" / "demo-photo-claims"
+AUDIO_DIR = REPO_ROOT / "data" / "demo-audio"  # PHO-001 again, with a synthetic voice statement
 HIDDEN_PICKS = [  # one hidden v2 claim per interesting scenario, first match in the split
     "covered_new_estimate_layout",
     "contradiction_date+amount+severity",
@@ -64,7 +65,13 @@ DEGRADATIONS = {
     "inflate_amount": "Inflate the declared amount x3",
 }
 FRAUD_THRESHOLDS = (FRAUD_MEDIUM, FRAUD_HIGH)  # the pipeline's own thresholds
-AGENT_PREFIX = {"form": "ev-form-", "document": "ev-pdf-", "image": "ev-image-", "policy": "ev-policy-"}
+AGENT_PREFIX = {
+    "form": "ev-form-",
+    "document": "ev-pdf-",
+    "image": "ev-image-",
+    "audio": "ev-audio-",
+    "policy": "ev-policy-",
+}
 
 
 @dataclass(frozen=True)
@@ -115,6 +122,10 @@ def catalog() -> list[DemoClaim]:
     if photo_expected.is_file():
         for e in json.loads(photo_expected.read_text(encoding="utf-8")):
             items.append(make_claim(e["claim_id"], "Photos", PHOTO_DIR / "claims.json", e["claim_id"], e))
+    audio_expected = AUDIO_DIR / "expected.json"
+    if audio_expected.is_file():
+        for e in json.loads(audio_expected.read_text(encoding="utf-8")):
+            items.append(make_claim(e["claim_id"], "Voice", AUDIO_DIR / "claims.json", e["claim_id"], e))
     hidden_expected = HIDDEN_V2_DIR / "expected.json"
     if hidden_expected.is_file():
         labels = json.loads(hidden_expected.read_text(encoding="utf-8"))

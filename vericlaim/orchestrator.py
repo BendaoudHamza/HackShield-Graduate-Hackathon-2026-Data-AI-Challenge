@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, TypeVar
 
 from vericlaim import letter, vision
-from vericlaim.agents import DocumentAgent, FormAgent, ImageAgent, PolicyAgent
+from vericlaim.agents import AudioAgent, DocumentAgent, FormAgent, ImageAgent, PolicyAgent
 from vericlaim.agents.base import Agent, AgentResult
 from vericlaim.arbiter import decide, review_fallback
 from vericlaim.config import DAMAGE_MODEL_PATH, REPO_ROOT, RESULTS_DIR
@@ -68,7 +68,7 @@ class PipelineResult:
 
 def default_agents() -> list[Agent]:
     """The four specialists, in execution order."""
-    return [FormAgent(), DocumentAgent(), ImageAgent(), PolicyAgent()]
+    return [FormAgent(), DocumentAgent(), ImageAgent(), AudioAgent(), PolicyAgent()]
 
 
 def _display_path(path: Path) -> str:

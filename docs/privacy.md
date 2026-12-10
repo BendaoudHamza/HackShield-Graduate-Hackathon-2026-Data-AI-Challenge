@@ -32,6 +32,31 @@ Not covered: the Ultralytics training plots `results/vision/test_val_batch*_{lab
 
 Licence plates or people visible elsewhere in a photo (not in the stamp) are not detected or blurred. Only the stamp is handled.
 
+## Voice
+
+A voice is personal data: it identifies a person, and a statement can carry health or location
+details. The voice features are built so that the recording stays with the claim and nowhere else.
+
+- **Processed on this machine.** Speech-to-text runs locally with faster-whisper (CPU). No audio and
+  no transcript is sent to any external service. The Whisper model is downloaded once to the local
+  Hugging Face cache; nothing is uploaded.
+- **Chat dictation.** The recording is written to a temporary folder, transcribed and deleted at
+  once (`/api/chat/voice`). Only the text comes back, into the message box; the client reads it,
+  corrects it and decides whether to send it. Sent messages are marked "dicté" in the transcript.
+- **Voice statement.** The optional recording is stored only in the claim's runtime folder
+  (`runtime/claims/<id>/attachments/voice-statement.*`, gitignored) and served only to the handler
+  page of that claim. Its transcript is part of the claim's EvidenceStore.
+- **In the repository:** only the four synthetic text-to-speech clips of `data/demo-audio/` (no real
+  voice). Tests use a fake transcriber or these clips.
+- **What a real deployment needs** and the prototype does not have: explicit consent before
+  recording (with the purpose stated and a way to file without voice, which is always possible
+  here), a retention period (for example the claim's retention period, then deletion of the audio
+  while the transcript stays in the file), access limited to the handlers of that claim, and the
+  right to have the recording deleted. Voice must not be used to identify or profile the speaker:
+  no voice biometrics, emotion or "stress" detection.
+- **Switch it off:** `VERICLAIM_VOICE=off`, or do not install `requirements-voice.txt`; the app then
+  hides every microphone control.
+
 ## Decisions about people
 
 - Fraud output is a **risk score with signals**, never an accusation. Every `fraud_review` route goes to a person.

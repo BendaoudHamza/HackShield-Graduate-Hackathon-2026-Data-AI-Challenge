@@ -1,0 +1,260 @@
+{
+  "generated_at": "2026-12-10T12:11:01+00:00",
+  "shipped_model": "small",
+  "note": "Synthetic Windows text-to-speech voices (Microsoft Hortense fr-FR, Microsoft Zira en-US): clean audio with no noise, accent or hesitation, so these numbers are optimistic for real phone calls. Four clips are a smoke test, not an accuracy measurement; Common Voice (DATASETS.md) is the next test set. WER is computed after lower-casing, removing punctuation and writing numbers as digits on both sides ('mille deux cents' = '1200'), so a misheard number counts as one wrong word.",
+  "models": [
+    {
+      "model": "small",
+      "device": "cpu",
+      "compute_type": "int8",
+      "model_load_and_first_clip_s": 2.95,
+      "runs_per_clip": 3,
+      "mean_wer": 0.051,
+      "mean_transcribe_s": 5.53,
+      "detected_as_expected": 2,
+      "any_fraud_route": false,
+      "clips": [
+        {
+          "clip": "clip1",
+          "file": "clip1-fr-consistent-synthetic.wav",
+          "lang": "fr",
+          "case": "Consistent with PHO-001",
+          "reference": "Hier soir une voiture m'a percuté à un feu rouge, un panneau est enfoncé, le devis est de mille deux cents euros.",
+          "transcript": "Hier soir une voiture m'a percuté à un feu rouge, un panneau est enfoncé, le devis est 2200 €.",
+          "language_detected": "fr",
+          "duration_s": 7.5,
+          "wer": 0.105,
+          "transcribe_s_mean": 5.58,
+          "transcribe_s_runs": [
+            5.59,
+            5.58,
+            5.57
+          ],
+          "real_time_factor": 0.74,
+          "expected_mismatches": [],
+          "flagged_mismatches": [
+            "amount"
+          ],
+          "detected_as_expected": false,
+          "low_quality": false,
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule": "R6_human_review",
+          "fraud_route": false
+        },
+        {
+          "clip": "clip2",
+          "file": "clip2-fr-amount-synthetic.wav",
+          "lang": "fr",
+          "case": "Contradicts PHO-001 on the amount (3 000 EUR said, 1 200 EUR declared)",
+          "reference": "Hier soir une voiture m'a percuté à un feu rouge, un panneau est enfoncé, le devis est de trois mille euros.",
+          "transcript": "Hier soir une voiture m'a percuté à un feu rouge, un panneau est enfoncé, le devis est de 3000 euros.",
+          "language_detected": "fr",
+          "duration_s": 7.37,
+          "wer": 0.0,
+          "transcribe_s_mean": 5.57,
+          "transcribe_s_runs": [
+            5.58,
+            5.54,
+            5.58
+          ],
+          "real_time_factor": 0.76,
+          "expected_mismatches": [
+            "amount"
+          ],
+          "flagged_mismatches": [
+            "amount"
+          ],
+          "detected_as_expected": true,
+          "low_quality": false,
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule": "R6_human_review",
+          "fraud_route": false
+        },
+        {
+          "clip": "clip3",
+          "file": "clip3-fr-severity-synthetic.wav",
+          "lang": "fr",
+          "case": "Says the damage is very important while the photo shows one small dent",
+          "reference": "Hier soir une voiture m'a percuté à un feu rouge. Les dégâts sont très importants, le devis est de mille deux cents euros.",
+          "transcript": "Hier soir une voiture m'a percuté à un feu rouge. Les dégâts sont très importants, le devis est 2200€.",
+          "language_detected": "fr",
+          "duration_s": 8.59,
+          "wer": 0.1,
+          "transcribe_s_mean": 5.66,
+          "transcribe_s_runs": [
+            5.68,
+            5.61,
+            5.7
+          ],
+          "real_time_factor": 0.66,
+          "expected_mismatches": [
+            "severity"
+          ],
+          "flagged_mismatches": [
+            "amount",
+            "severity"
+          ],
+          "detected_as_expected": false,
+          "low_quality": false,
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule": "R6_human_review",
+          "fraud_route": false
+        },
+        {
+          "clip": "clip4",
+          "file": "clip4-en-consistent-synthetic.wav",
+          "lang": "en",
+          "case": "Consistent with PHO-001, in English",
+          "reference": "Yesterday evening another car hit me at a traffic light. One panel is dented and the repair quote is one thousand two hundred euros.",
+          "transcript": "Yesterday evening another car hit me at a traffic light. One panel is dented and the repair quote is €1200.",
+          "language_detected": "en",
+          "duration_s": 8.66,
+          "wer": 0.0,
+          "transcribe_s_mean": 5.3,
+          "transcribe_s_runs": [
+            5.52,
+            5.2,
+            5.17
+          ],
+          "real_time_factor": 0.61,
+          "expected_mismatches": [],
+          "flagged_mismatches": [],
+          "detected_as_expected": true,
+          "low_quality": false,
+          "decision": "covered",
+          "route": "automatic",
+          "rule": "R7_covered",
+          "fraud_route": false
+        }
+      ]
+    },
+    {
+      "model": "medium",
+      "device": "cpu",
+      "compute_type": "int8",
+      "model_load_and_first_clip_s": 23.11,
+      "runs_per_clip": 3,
+      "mean_wer": 0.0,
+      "mean_transcribe_s": 31.81,
+      "detected_as_expected": 4,
+      "any_fraud_route": false,
+      "clips": [
+        {
+          "clip": "clip1",
+          "file": "clip1-fr-consistent-synthetic.wav",
+          "lang": "fr",
+          "case": "Consistent with PHO-001",
+          "reference": "Hier soir une voiture m'a percuté à un feu rouge, un panneau est enfoncé, le devis est de mille deux cents euros.",
+          "transcript": "Hier soir une voiture m'a percuté à un feu rouge, un panneau est enfoncé, le devis est de 1200 euros.",
+          "language_detected": "fr",
+          "duration_s": 7.5,
+          "wer": 0.0,
+          "transcribe_s_mean": 32.67,
+          "transcribe_s_runs": [
+            32.13,
+            32.32,
+            33.57
+          ],
+          "real_time_factor": 4.36,
+          "expected_mismatches": [],
+          "flagged_mismatches": [],
+          "detected_as_expected": true,
+          "low_quality": false,
+          "decision": "covered",
+          "route": "automatic",
+          "rule": "R7_covered",
+          "fraud_route": false
+        },
+        {
+          "clip": "clip2",
+          "file": "clip2-fr-amount-synthetic.wav",
+          "lang": "fr",
+          "case": "Contradicts PHO-001 on the amount (3 000 EUR said, 1 200 EUR declared)",
+          "reference": "Hier soir une voiture m'a percuté à un feu rouge, un panneau est enfoncé, le devis est de trois mille euros.",
+          "transcript": "Hier soir une voiture m'a percuté à un feu rouge, un panneau est enfoncé, le devis est de 3000 euros.",
+          "language_detected": "fr",
+          "duration_s": 7.37,
+          "wer": 0.0,
+          "transcribe_s_mean": 31.41,
+          "transcribe_s_runs": [
+            32.74,
+            30.4,
+            31.08
+          ],
+          "real_time_factor": 4.26,
+          "expected_mismatches": [
+            "amount"
+          ],
+          "flagged_mismatches": [
+            "amount"
+          ],
+          "detected_as_expected": true,
+          "low_quality": false,
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule": "R6_human_review",
+          "fraud_route": false
+        },
+        {
+          "clip": "clip3",
+          "file": "clip3-fr-severity-synthetic.wav",
+          "lang": "fr",
+          "case": "Says the damage is very important while the photo shows one small dent",
+          "reference": "Hier soir une voiture m'a percuté à un feu rouge. Les dégâts sont très importants, le devis est de mille deux cents euros.",
+          "transcript": "Hier soir une voiture m'a percuté à un feu rouge. Les dégâts sont très importants, le devis est de 1200 euros.",
+          "language_detected": "fr",
+          "duration_s": 8.59,
+          "wer": 0.0,
+          "transcribe_s_mean": 31.95,
+          "transcribe_s_runs": [
+            31.29,
+            32.21,
+            32.35
+          ],
+          "real_time_factor": 3.72,
+          "expected_mismatches": [
+            "severity"
+          ],
+          "flagged_mismatches": [
+            "severity"
+          ],
+          "detected_as_expected": true,
+          "low_quality": false,
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule": "R6_human_review",
+          "fraud_route": false
+        },
+        {
+          "clip": "clip4",
+          "file": "clip4-en-consistent-synthetic.wav",
+          "lang": "en",
+          "case": "Consistent with PHO-001, in English",
+          "reference": "Yesterday evening another car hit me at a traffic light. One panel is dented and the repair quote is one thousand two hundred euros.",
+          "transcript": "Yesterday evening another car hit me at a traffic light. One panel is dented and the repair quote is 1200 euros.",
+          "language_detected": "en",
+          "duration_s": 8.66,
+          "wer": 0.0,
+          "transcribe_s_mean": 31.22,
+          "transcribe_s_runs": [
+            31.99,
+            30.72,
+            30.96
+          ],
+          "real_time_factor": 3.61,
+          "expected_mismatches": [],
+          "flagged_mismatches": [],
+          "detected_as_expected": true,
+          "low_quality": false,
+          "decision": "covered",
+          "route": "automatic",
+          "rule": "R7_covered",
+          "fraud_route": false
+        }
+      ]
+    }
+  ]
+}

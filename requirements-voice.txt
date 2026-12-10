@@ -1,0 +1,5 @@
+# Optional: speech-to-text for the chat microphone and the voice statement (vericlaim/chat/voice.py).
+# Install after requirements.txt:  pip install -r requirements-voice.txt
+# Runs on CPU (int8). The Whisper "small" model (~460 MB) downloads once to the local Hugging Face
+# cache on first use; it is never committed. Without this package the app hides every voice control.
+faster-whisper==1.2.1

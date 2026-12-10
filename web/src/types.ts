@@ -115,6 +115,7 @@ export interface HandlerView {
   photo_model: string | null;
   evidences: { source: string; text: string; confidence: number; evidence_id: string }[];
   checks: Check[];
+  voice?: VoiceStatement[];
   risk: {
     score: number;
     band: 'low' | 'medium' | 'high';
@@ -152,6 +153,7 @@ export interface ChatMessage {
   text: string;
   at: string;
   ai_used?: boolean;
+  dictated?: boolean;
 }
 
 export interface ChatTranscript {
@@ -204,7 +206,7 @@ export interface ChatState {
 
 export interface Evidence {
   evidence_id: string;
-  source_type: 'form' | 'pdf' | 'image' | 'contract';
+  source_type: 'form' | 'pdf' | 'image' | 'audio' | 'contract';
   source_ref: string;
   claim: string;
   confidence: number;
@@ -274,4 +276,27 @@ export interface RunResult {
 export interface BlindProof {
   identical: boolean;
   [k: string]: unknown;
+}
+
+export interface Capabilities {
+  voice: boolean;
+  llm: boolean;
+}
+
+export interface VoiceSegment {
+  start: number;
+  end: number;
+  text: string;
+  avg_logprob: number;
+}
+
+export interface VoiceStatement {
+  file: string;
+  transcript: string | null;
+  language: string | null;
+  duration_s: number | null;
+  quality: 'ok' | 'low' | 'unavailable';
+  segments: VoiceSegment[];
+  method: string | null;
+  note: string | null;
 }

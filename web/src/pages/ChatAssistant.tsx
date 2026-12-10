@@ -13,6 +13,7 @@ import {
 import { Document, Edit, Image as ImageIcon, Send, TrashCan, Upload } from '@carbon/icons-react';
 import { useEffect, useRef, useState } from 'react';
 import { AiLabel, DemoDataTag } from '../components/common';
+import { MicButton } from '../components/voice';
 import { CHAT_TEXTS, CLIENT_TEXTS, dateLang, eurLang, type Lang } from '../i18n';
 import type { ChatField, ChatState, Policy } from '../types';
 import { INCIDENT_TYPES, MAX_PHOTOS, PHOTO_EXT, QUOTE_EXT } from './claimDraft';
@@ -35,6 +36,7 @@ export function ChatPanel({
   busy,
   error,
   demoPhotoMissing,
+  voice,
   onSend,
   onFiles,
   onDemoPhoto,
@@ -45,7 +47,8 @@ export function ChatPanel({
   busy: boolean;
   error: string | null;
   demoPhotoMissing: boolean;
-  onSend: (text: string) => void;
+  voice: boolean;
+  onSend: (text: string, dictated: boolean) => void;
   onFiles: (kind: 'photo' | 'quote', files: File[]) => void;
   onDemoPhoto: () => void;
   onDemoQuote: () => void;
@@ -53,6 +56,8 @@ export function ChatPanel({
   const c = CHAT_TEXTS[lang];
   const t = CLIENT_TEXTS[lang];
   const [text, setText] = useState('');
+  const [dictated, setDictated] = useState(false); // the box holds text from the microphone
+  const [listening, setListening] = useState(false);
   const logRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
@@ -68,8 +73,9 @@ export function ChatPanel({
   const send = (value: string) => {
     const v = value.trim();
     if (!v || busy) return;
-    onSend(v);
+    onSend(v, dictated && v === text.trim());
     setText('');
+    setDictated(false);
     inputRef.current?.focus();
   };
 
@@ -94,6 +100,7 @@ export function ChatPanel({
             <li key={i} className={`vc-bubble vc-bubble--${m.role}`}>
               <span className="vc-bubble__who">{m.role === 'client' ? c.you : c.assistantName}</span>
               <p className="vc-bubble__text">{m.text}</p>
+              {m.dictated && <span className="vc-bubble__dictated">{c.dictated}</span>}
               {m.ai_used && (
                 <p className="vc-bubble__ai">
                   <AiLabel text={c.aiReply} lang={lang} />
@@ -185,13 +192,36 @@ export function ChatPanel({
           maxCount={1000}
           enableCounter
           value={text}
-          onChange={(e) => setText(e.target.value.slice(0, 1000))}
+          onChange={(e) => {
+            setText(e.target.value.slice(0, 1000));
+            if (!e.target.value.trim()) setDictated(false);
+          }}
           autoComplete="off"
+          disabled={listening}
         />
-        <Button type="submit" kind="primary" size="md" renderIcon={Send} disabled={busy || !text.trim() || !chat}>
+        {voice && (
+          <MicButton
+            lang={lang}
+            sessionId={chat?.session_id ?? null}
+            disabled={busy}
+            onBusy={setListening}
+            onText={(said) => {
+              setText((prev) => `${prev.trim() ? `${prev.trim()} ` : ''}${said}`.slice(0, 1000));
+              setDictated(true);
+              inputRef.current?.focus();
+            }}
+          />
+        )}
+        <Button type="submit" kind="primary" size="md" renderIcon={Send} disabled={busy || listening || !text.trim() || !chat}>
           {c.reply}
         </Button>
       </form>
+      {dictated && text.trim() && (
+        <p className="vc-chat__dictated">
+          <AiLabel text={c.dictatedInfo} lang={lang} />
+          <span>{c.dictatedLabel}</span>
+        </p>
+      )}
     </section>
   );
 }

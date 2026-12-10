@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from api.main import create_app
 from vericlaim import writer
-from vericlaim.chat import extract, voice
+from vericlaim.chat import extract
 from vericlaim.config import REPO_ROOT
 
 QUOTE_SYN = REPO_ROOT / "data" / "sample-claim" / "repair-estimate.txt"
@@ -328,8 +328,3 @@ def test_resuming_from_the_form_keeps_the_draft(client: TestClient) -> None:
     assert out["slot"] == "description"
     resumed = client.post("/api/chat/start", json={"lang": "fr", "session_id": out["session_id"]}).json()
     assert resumed["draft"] == out["draft"] and resumed["transcript"] == out["transcript"]
-
-
-def test_voice_input_is_not_built() -> None:
-    with pytest.raises(NotImplementedError):
-        voice.transcribe("answer.wav")

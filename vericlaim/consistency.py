@@ -12,7 +12,11 @@ Checks (each issue string names the evidence ids involved):
   zone in the images (minor);
 - collision declared but every image shows no damage (minor);
 - declared_at more than 30 days after the incident (minor, format A only);
-  declared_at before the incident (material).
+  declared_at before the incident (material);
+- voice statement (audio agent) vs the form and photos: date, amount (more than 10% apart),
+  incident type, severity words. Always minor: speech recognition can mishear, so a difference
+  asks for a human check (C-04, the handler listens to the recording), never a fraud review, and
+  none of these codes has a fraud weight. A statement too unclear to compare is "info" only.
 
 Status: inconsistent if any material issue, ambiguous if only minor ones, else consistent.
 """
@@ -29,6 +33,12 @@ SEVERITY_BY_CODE = {
     "severity_mismatch": "minor",
     "collision_no_visible_damage": "minor",
     "late_declaration": "minor",
+    "audio_date_mismatch": "minor",
+    "audio_amount_mismatch": "minor",
+    "audio_type_mismatch": "minor",
+    "audio_severity_mismatch": "minor",
+    "audio_low_quality": "info",
+    "audio_not_transcribed": "info",
 }
 
 

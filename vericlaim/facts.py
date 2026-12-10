@@ -26,6 +26,14 @@ LATE_DECLARATION_DAYS = 30
 EARLY_INCIDENT_DAYS = 30
 FRAUD_HIGH = 0.50
 FRAUD_MEDIUM = 0.25
+# Voice statement vs form: an amount said aloud counts as different when more than 10% away.
+AUDIO_AMOUNT_TOLERANCE = 1.10
+# Incident types that mean the same thing when compared with what the voice statement says.
+TYPE_FAMILY = {
+    "glass_breakage": "glass",
+    "breakdown": "mechanical_failure",
+    "engine_failure": "mechanical_failure",
+}
 
 
 @dataclass(frozen=True)
@@ -94,6 +102,17 @@ class ClaimFacts:
     deductible: float | None = None
     deductible_id: str | None = None
     clause_evidence_ids: dict[str, str] = field(default_factory=dict)
+    # Voice statement (audio agent): each value keeps its evidence id; quality per statement.
+    audio_quality: list[tuple[str, str]] = field(default_factory=list)
+    audio_date: date | None = None
+    audio_date_id: str | None = None
+    audio_amount: float | None = None
+    audio_amount_id: str | None = None
+    audio_type: str | None = None
+    audio_type_id: str | None = None
+    audio_severity: str | None = None
+    audio_severity_id: str | None = None
+    audio_severity_words: list[str] = field(default_factory=list)
 
     @property
     def incident_type_norm(self) -> str:
@@ -200,6 +219,21 @@ def extract_facts(store: EvidenceStore) -> ClaimFacts:
         clause_id = e.attributes.get("clause_id") if e.source_type == "contract" else None
         if isinstance(clause_id, str):
             f.clause_evidence_ids[clause_id] = e.evidence_id
+
+    f.audio_quality = [
+        (e.evidence_id, str(e.attributes["audio_quality"]))
+        for e in evs
+        if e.source_type == "audio" and "audio_quality" in e.attributes
+    ]
+    if ev := _first(evs, "audio", "audio_date"):
+        f.audio_date, f.audio_date_id = _to_date(ev.attributes["audio_date"]), ev.evidence_id
+    if ev := _first(evs, "audio", "audio_amount_eur"):
+        f.audio_amount, f.audio_amount_id = _to_float(ev.attributes["audio_amount_eur"]), ev.evidence_id
+    if ev := _first(evs, "audio", "audio_incident_type"):
+        f.audio_type, f.audio_type_id = ev.attributes["audio_incident_type"], ev.evidence_id
+    if ev := _first(evs, "audio", "audio_severity_hint"):
+        f.audio_severity, f.audio_severity_id = ev.attributes["audio_severity_hint"], ev.evidence_id
+        f.audio_severity_words = list(ev.attributes.get("audio_severity_words") or [])
     return f
 
 
@@ -354,6 +388,7 @@ def detect_findings(f: ClaimFacts) -> list[Finding]:
                 "A collision is declared but none of the submitted images shows visible damage.",
             )
         )
+    out.extend(_audio_findings(f, severe_images, damaged_zones))
     if f.policy_from and f.incident_date:
         days = (f.incident_date - f.policy_from).days
         if 0 <= days <= EARLY_INCIDENT_DAYS:
@@ -385,6 +420,85 @@ def detect_findings(f: ClaimFacts) -> list[Finding]:
                     f"{f.incident_date.isoformat()}.",
                 )
             )
+    return out
+
+
+def _audio_findings(f: ClaimFacts, severe_images: list[ImageFact], damaged_zones: set[str]) -> list[Finding]:
+    """Voice statement vs the form and photos. All minor (human check), none is a fraud indicator.
+
+    Speech recognition can mishear, so these findings never carry a fraud weight: the auditor marks
+    them minor, which routes the claim to human review (C-04) and asks the handler to listen.
+    """
+    out: list[Finding] = []
+    for ev_id, quality in f.audio_quality:
+        if quality in {"low", "unavailable"}:
+            out.append(
+                Finding(
+                    "audio_low_quality" if quality == "low" else "audio_not_transcribed",
+                    (ev_id,),
+                    "The voice statement could not be transcribed reliably; it was not compared."
+                    if quality == "low"
+                    else "The voice statement could not be transcribed on this machine; it was not compared.",
+                )
+            )
+    if f.audio_date and f.incident_date and f.audio_date != f.incident_date:
+        out.append(
+            Finding(
+                "audio_date_mismatch",
+                _ids(f.audio_date_id, f.incident_date_id),
+                f"The voice statement gives the date {f.audio_date.isoformat()}, the form "
+                f"{f.incident_date.isoformat()}.",
+            )
+        )
+    reference = f.declared_amount if f.declared_amount is not None else f.estimate.amount
+    reference_id = f.declared_amount_id if f.declared_amount is not None else f.estimate.amount_id
+    if f.audio_amount and reference:
+        low, high = sorted((f.audio_amount, reference))
+        if high > AUDIO_AMOUNT_TOLERANCE * low:
+            out.append(
+                Finding(
+                    "audio_amount_mismatch",
+                    _ids(f.audio_amount_id, reference_id),
+                    f"The voice statement mentions {f.audio_amount:g} EUR, the form {reference:g} EUR.",
+                )
+            )
+    itype = f.incident_type_norm
+    if (
+        f.audio_type
+        and itype
+        and TYPE_FAMILY.get(f.audio_type, f.audio_type) != TYPE_FAMILY.get(itype, itype)
+    ):
+        out.append(
+            Finding(
+                "audio_type_mismatch",
+                _ids(f.audio_type_id, f.incident_type_id),
+                f"The voice statement describes '{f.audio_type}', the form declares '{itype}'.",
+            )
+        )
+    small_photos = bool(f.images) and len(damaged_zones) <= 1 and not severe_images
+    if f.audio_severity == "major" and (f.severity_hint == "minor" or small_photos):
+        shown = (
+            "the description calls the damage minor"
+            if f.severity_hint == "minor"
+            else "the photos show little damage"
+        )
+        out.append(
+            Finding(
+                "audio_severity_mismatch",
+                _ids(f.audio_severity_id, f.description_id, *(i.evidence_id for i in f.images)),
+                f"The voice statement uses severity words ({', '.join(f.audio_severity_words)}) "
+                f"while {shown}.",
+            )
+        )
+    elif f.audio_severity == "minor" and (f.severity_hint == "major" or severe_images):
+        out.append(
+            Finding(
+                "audio_severity_mismatch",
+                _ids(f.audio_severity_id, f.description_id, *(i.evidence_id for i in severe_images)),
+                f"The voice statement calls the damage minor ({', '.join(f.audio_severity_words)}) while the "
+                "description or the photos show major damage.",
+            )
+        )
     return out
 
 

@@ -41,7 +41,21 @@ RISK_LABELS = {
     "late_declaration": "The claim was declared more than 30 days after the incident",
 }
 PHOTO_MODEL_NAME = "YOLO11s damage detector, trained on VehiDE photos (models/damage_yolo11s.pt)"
-SOURCE_LABELS = {"form": "Claim form", "pdf": "Repair quote", "image": "Photo", "contract": "Policy"}
+SOURCE_LABELS = {
+    "form": "Claim form",
+    "pdf": "Repair quote",
+    "image": "Photo",
+    "audio": "Voice statement",
+    "contract": "Policy",
+}
+# Voice statement vs form: what differs, in the handler's words.
+AUDIO_FIELDS = {
+    "audio_date_mismatch": "date",
+    "audio_amount_mismatch": "amount",
+    "audio_type_mismatch": "kind of incident",
+    "audio_severity_mismatch": "how serious the damage is",
+}
+AUDIO_CAVEAT = "Automatic transcription can be wrong: listen to the recording."
 ROUTE_LABELS = {
     "automatic": "Decided automatically",
     "human_review": "Needs a handler's review",
@@ -323,11 +337,16 @@ def _check(label: str, status: str, detail: str) -> dict[str, str]:
     return {"label": label, "status": status, "detail": detail}
 
 
+def _codes(store: dict[str, Any]) -> set[str]:
+    """Finding codes of the consistency issues ("[minor] amount_gap (ev-...): ..." -> "amount_gap")."""
+    return {i.split("]", 1)[1].split("(", 1)[0].strip() for i in store["consistency"]["issues"] if "]" in i}
+
+
 def checks(result: dict[str, Any]) -> list[dict[str, str]]:
     """'What the system checked', as a readable checklist (pass / fail / warning / unknown)."""
     store, decision = result["store"], result["decision"]
     f = _facts(store)
-    codes = {i.split("]", 1)[1].split("(", 1)[0].strip() for i in store["consistency"]["issues"] if "]" in i}
+    codes = _codes(store)
     out = []
     if f.policy_from and f.policy_to and f.incident_date:
         inside = f.policy_from <= f.incident_date <= f.policy_to
@@ -423,6 +442,8 @@ def checks(result: dict[str, Any]) -> list[dict[str, str]]:
                 "The description sounds more serious than the photos.",
             )
         )
+    if f.audio_quality:
+        out.append(audio_check(codes))
     errors = store.get("errors", [])
     out.append(
         _check(
@@ -431,6 +452,50 @@ def checks(result: dict[str, Any]) -> list[dict[str, str]]:
             "; ".join(str(e.get("detail")) for e in errors[:3]) if errors else "Every file could be read.",
         )
     )
+    return out
+
+
+def audio_note(codes: set[str]) -> str | None:
+    """Plain note for the handler when the voice statement differs from the form (never an accusation)."""
+    fields = [label for code, label in AUDIO_FIELDS.items() if code in codes]
+    if not fields:
+        return None
+    return f"The voice statement seems to differ from the form on: {', '.join(fields)}. {AUDIO_CAVEAT}"
+
+
+def audio_check(codes: set[str]) -> dict[str, str]:
+    """'What the system checked' row for the voice statement."""
+    title = "Voice statement consistent with the form"
+    if note := audio_note(codes):
+        return _check(title, "warning", note)
+    if codes & {"audio_low_quality", "audio_not_transcribed"}:
+        return _check(
+            title, "unknown", "The recording could not be transcribed reliably, so it was not compared."
+        )
+    return _check(
+        title, "pass", "Date, amount, kind of incident and severity words agree where they are said."
+    )
+
+
+def voice_statements(store: dict[str, Any], codes: set[str]) -> list[dict[str, Any]]:
+    """Transcripts with timestamps for the handler (one per recording), and the audio checks' note."""
+    out = []
+    for e in store["evidences"]:
+        attrs = e.get("attributes") or {}
+        if e["source_type"] != "audio" or "audio_quality" not in attrs:
+            continue
+        out.append(
+            {
+                "file": str(e.get("source_ref") or "").split("#")[0],
+                "transcript": attrs.get("audio_transcript"),
+                "language": attrs.get("language"),
+                "duration_s": attrs.get("duration_s"),
+                "quality": attrs["audio_quality"],
+                "segments": attrs.get("segments") or [],
+                "method": attrs.get("method"),
+                "note": audio_note(codes),
+            }
+        )
     return out
 
 
@@ -508,6 +573,7 @@ def handler_view(
             if not e["evidence_id"].startswith("ev-contract-")
         ],
         "checks": checks(result),
+        "voice": voice_statements(store, _codes(store)),
         "risk": {
             "score": score,
             "band": band,

@@ -154,8 +154,55 @@ switch at any time.
   - On CPU this takes about 4–13 s. After a 20 s timeout or any error, the assistant silently falls
     back to its usual questions.
   - `VERICLAIM_LLM_NUM_GPU=99` runs the model on the GPU; the default is CPU.
-- Voice input is planned, not built: [vericlaim/chat/voice.py](vericlaim/chat/voice.py) holds the
-  interface, and there is no microphone button.
+- A microphone button lets the client dictate an answer (see *Voice* below).
+
+### Voice
+
+Optional, local speech-to-text with [faster-whisper](https://github.com/SYSTRAN/faster-whisper)
+(Whisper `small`, CPU, int8). Install it after `requirements.txt`:
+
+```bash
+pip install -r requirements-voice.txt   # faster-whisper; the model (~460 MB) downloads on first use
+```
+
+Without it, or with `VERICLAIM_VOICE=off`, `GET /api/capabilities` returns `voice: false` and the app
+hides every microphone control; everything else works the same. Settings:
+`VERICLAIM_WHISPER_MODEL` (default `small`), `VERICLAIM_WHISPER_DEVICE` (default `cpu`).
+
+- **Dictation in the chat.** Click the microphone, speak (60 s at most, with a timer), click again.
+  The text goes **into the message box**, labelled "Texte transcrit par IA — vérifiez avant
+  d'envoyer"; the client corrects it and sends it, or not. Dictated messages are marked "dicté" in
+  the transcript and read by the same parsers as typed text. The recording is deleted right after
+  transcription.
+- **Voice statement as evidence.** "Ajouter une déclaration vocale (facultatif)" in the form's
+  documents step and next to the chat. The recording is kept only in the claim's folder. The audio
+  agent ([vericlaim/agents/audio.py](vericlaim/agents/audio.py)) writes `ev-audio-*` evidences: the
+  transcript with timestamped segments, and the date, amount, kind of incident and severity words it
+  hears, each pointing at its segment.
+- **Cross-checks that never accuse.** If the statement seems to differ from the form on the date,
+  the amount, the kind of incident or the severity, the claim goes to **human review** (C-04), never
+  to fraud review, and fraud weights do not change. The handler sees "The voice statement seems to
+  differ from the form on: amount. Automatic transcription can be wrong: listen to the recording.",
+  an audio player and the transcript with timestamps. Unclear segments are not compared
+  (`audio_low_quality`). Claims without audio are unchanged: same decision metrics.
+- **Synthetic test clips** in [data/demo-audio/](data/demo-audio/) (Windows text-to-speech voices, no
+  real person) and demo claims PHO-AUD-001..003. Measured with `python -m eval.audio_eval`
+  ([results/audio/metrics.json](results/audio/metrics.json), "Voice" card on the evaluation page),
+  CPU, language detected:
+
+  | Clip | small (shipped): WER, time | medium: WER, time | Flagged with small (expected) |
+  |---|---|---|---|
+  | 1 FR, agrees with the form | 0.11, 5.6 s | 0.00, 32.7 s | amount (none): heard "2200 €" for « mille deux cents euros » |
+  | 2 FR, says 3 000 EUR | 0.00, 5.6 s | 0.00, 31.4 s | amount (amount) |
+  | 3 FR, "dégâts très importants" | 0.10, 5.7 s | 0.00, 32.0 s | amount + severity (severity): same "2200" |
+  | 4 EN, agrees with the form | 0.00, 5.3 s | 0.00, 31.2 s | none (none) |
+
+  `small` misheard the same number twice, so PHO-AUD-001 goes to human review instead of being
+  covered: a transcription miss, reported as is (the expected label is not changed), and it costs a
+  human check, never a fraud review. `medium` heard every word but takes about 32 s per 8 s clip on
+  this CPU, too slow for dictation; it is a setting (`VERICLAIM_WHISPER_MODEL=medium`). These clips
+  are clean text-to-speech: real calls (noise, accents, phone lines) will do worse. Common Voice
+  ([DATASETS.md](DATASETS.md)) is the next test set.
 
 ### Screenshots
 
@@ -166,6 +213,7 @@ switch at any time.
 | ![Handler queue](docs/screenshots/handler-queue-1280x800.png) Handler queue | ![Handler claim](docs/screenshots/handler-detail-syn003-1280x800.png) Handler claim page |
 | ![Chat assistant](docs/screenshots/client-chat-mid-1280x800.png) Chat assistant mid-conversation: a suggested incident type waits for "Oui" | ![Claim card](docs/screenshots/client-chat-card-1280x800.png) "Votre déclaration" filled in, ready for "Vérifier et envoyer" |
 | ![Handler transcript](docs/screenshots/handler-chat-transcript-1280x800.png) Handler: "Filed via the assistant" and the conversation | ![Evaluation](docs/screenshots/evaluation-1280x800.png) Evaluation (tables folded under each chart) |
+| ![Dictation](docs/screenshots/client-chat-mic-1280x800.png) Chat: recording a dictated answer (60 s timer) | ![Voice statement for the handler](docs/screenshots/handler-voice-1280x800.png) Handler: voice statement, note and transcript with timestamps |
 
 Every page also at 800 px wide, and the audit and how-it-works pages: [docs/screenshots/](docs/screenshots/).
 The header (AXA blue, 64 px; [at 1920 px](docs/screenshots/header-1920.png)) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to

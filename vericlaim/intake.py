@@ -34,7 +34,7 @@ from vericlaim.models import Attachment, AttachmentKind, ClaimInput, ErrorState,
 
 IMAGE_EXT = {".svg", ".jpg", ".jpeg", ".png"}
 DOCUMENT_EXT = {".pdf", ".txt"}
-AUDIO_EXT = {".wav", ".mp3", ".m4a"}
+AUDIO_EXT = {".wav", ".mp3", ".m4a", ".ogg", ".webm", ".mp4"}
 DECLARED_TYPE_KIND: dict[str, AttachmentKind] = {
     "image": "image",
     "pdf": "document",

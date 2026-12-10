@@ -90,7 +90,7 @@ def test_outputs_written(results: dict[str, PipelineResult], claim_id: str) -> N
     trace = json.loads((res.out_dir / "trace.json").read_text(encoding="utf-8"))
     assert [s["name"] for s in trace["steps"]][:2] == ["intake", "agent:form"]
     assert trace["steps"][-1]["name"] == "outputs"
-    assert {a["agent"] for a in trace["agents"]} == {"form", "document", "image", "policy"}
+    assert {a["agent"] for a in trace["agents"]} == {"form", "document", "image", "audio", "policy"}
     assert "fallback_used" in trace["vision"]
     for name in names:  # no absolute user paths in any output
         assert str(Path.home()) not in (res.out_dir / name).read_text(encoding="utf-8").replace("\\\\", "\\")

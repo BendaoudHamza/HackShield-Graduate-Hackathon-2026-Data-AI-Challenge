@@ -33,6 +33,7 @@ interface MetricsResponse {
   vision_test: Any;
   llm_writer: Any;
   synthetic: Any;
+  audio: Any;
 }
 
 const pct = (v: number | null | undefined, digits = 1) =>
@@ -101,6 +102,42 @@ const base = {
   locale: { code: 'en-GB', number: (v: number) => v.toLocaleString('en-GB') },
   legend: { truncation: noTruncate },
 };
+
+/** Speech-to-text on the four synthetic clips (results/audio/metrics.json, eval/audio_eval.py). */
+function VoiceCard({ audio }: { audio: Any }) {
+  const models: Any[] = audio.models ?? [];
+  const shipped = models.find((x) => x.model === audio.shipped_model) ?? models[0];
+  if (!shipped) return null;
+  const others = models.filter((x) => x !== shipped);
+  const n = shipped.clips.length;
+  return (
+    <ChartCard
+      title="Voice"
+      description={`Speech-to-text (faster-whisper, CPU, ${shipped.compute_type}) on ${n} synthetic clips: each clip is attached to the PHO-001 claim and the voice/form check runs as in the app.`}
+    >
+      <div className="vc-kpis">
+        <Kpi value={shipped.mean_wer.toFixed(2)} label={`Mean word error rate, ${shipped.model} (shipped)`} note={others.map((o) => `${o.model}: ${o.mean_wer.toFixed(2)}`).join(' · ')} />
+        <Kpi value={`${shipped.mean_transcribe_s.toFixed(1)} s`} label="Transcription per clip (CPU)" note={others.map((o) => `${o.model}: ${o.mean_transcribe_s.toFixed(1)} s`).join(' · ')} />
+        <Kpi value={`${shipped.detected_as_expected} of ${n}`} label="Clips with exactly the expected voice/form differences" note={`${shipped.model} model`} />
+        <Kpi value={shipped.any_fraud_route ? 'yes' : 'none'} label="Clips sent to fraud review" note="Differences only ask for a human check" />
+      </div>
+      <p className="vc-helper" style={{ marginTop: '1rem' }}>
+        {audio.note}
+      </p>
+      <DataView
+        caption="Voice evaluation per clip"
+        columns={['Clip', 'Case', ...models.flatMap((x) => [`WER ${x.model}`, `CPU s ${x.model}`, `Flagged ${x.model}`]), 'Expected', `Route (${shipped.model})`]}
+        rows={shipped.clips.map((c: Any, i: number) => [
+          `${c.clip} (${c.lang})`,
+          c.case,
+          ...models.flatMap((x) => [x.clips[i].wer.toFixed(2), x.clips[i].transcribe_s_mean.toFixed(1), x.clips[i].flagged_mismatches.join(', ') || 'none']),
+          c.expected_mismatches.join(', ') || 'none',
+          ROUTE_NAMES[c.route] ?? c.route,
+        ])}
+      />
+    </ChartCard>
+  );
+}
 
 export default function Evaluation() {
   const res = useFetch<MetricsResponse>('/api/metrics');
@@ -344,6 +381,11 @@ export default function Evaluation() {
             </p>
           </ChartCard>
         </Column>
+        {res.data?.audio && (
+          <Column sm={4} md={8} lg={16}>
+            <VoiceCard audio={res.data.audio} />
+          </Column>
+        )}
       </Grid>
 
       {Array.isArray(m.limits) && (

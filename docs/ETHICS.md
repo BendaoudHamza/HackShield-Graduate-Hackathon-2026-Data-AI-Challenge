@@ -24,6 +24,17 @@ prototype avoids harming them, and where it still could. Privacy details for Veh
 - **In the demo.** The app shows next to the score: "Fraud signals are risk indicators, not proof
   of fraud. A high score routes the claim to a human."
 
+### Speech recognition never accuses
+
+Automatic transcription can mishear: on our own synthetic clips, Whisper "small" heard « mille deux
+cents euros » as "2200 €". So a difference between the voice statement and the form (date, amount,
+kind of incident, severity words) is a **minor** inconsistency with **no fraud weight**: it sends
+the claim to **human review** (C-04), never to fraud review, with a plain note to the handler: "The
+voice statement seems to differ from the form on: amount. Automatic transcription can be wrong:
+listen to the recording." A value is only compared when its segment is confident enough; an unclear
+recording is marked "audio_low_quality" and not compared at all. A person listens before relying on
+it. The client is never told about these checks.
+
 ## 2. Human in the loop
 
 The system automates only clear-cut cases. These go to a person, with the reason and the clause
@@ -32,7 +43,8 @@ that applies (full list in [DEFENCE.md](DEFENCE.md#4-which-cases-must-go-to-a-hu
 - any processing error, missing file or unreadable document (C-03);
 - a policy period or coverage that cannot be verified (C-01);
 - missing required evidence (C-03);
-- a medium fraud risk or minor inconsistencies (C-04);
+- a medium fraud risk or minor inconsistencies (C-04), including a voice statement that seems to
+  differ from the form;
 - material contradictions or a high fraud risk: fraud review (C-01, C-04);
 - a decision whose citations stay invalid after 2 regenerations;
 - a photo that cannot be analysed because the vision model is unavailable.

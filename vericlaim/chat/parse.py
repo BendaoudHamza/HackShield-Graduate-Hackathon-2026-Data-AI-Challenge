@@ -206,7 +206,7 @@ def _year(raw: str | None, day: int, month: int, today: date) -> int:
         return today.year  # impossible day: date() below reports it
 
 
-def _candidates(text: str, today: date) -> tuple[list[date], bool]:
+def _candidates(text: str, today: date, relative: bool = True) -> tuple[list[date], bool]:
     """Dates written in the text, and whether an impossible one (31/02) was seen.
 
     Numeric dates are read on the raw text (normalize_text turns hyphens into spaces), month
@@ -217,7 +217,8 @@ def _candidates(text: str, today: date) -> tuple[list[date], bool]:
     impossible = False
     for term, days in RELATIVE_DAYS:
         if _has(norm, term):
-            found.append(today - timedelta(days=days))
+            if relative:
+                found.append(today - timedelta(days=days))
             norm = re.sub(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", " ", norm)
     for m in _NUM_DATE.finditer(text.lower()):
         g = m.groupdict()
@@ -242,6 +243,14 @@ def _candidates(text: str, today: date) -> tuple[list[date], bool]:
     return sorted(set(found)), impossible
 
 
+def written_dates(text: str, reference: date, relative: bool) -> list[date]:
+    """Every distinct date in a text; relative words ("hier") count only when `relative` is True.
+
+    Used on voice transcripts, where "hier" can only be resolved if the recording date is known.
+    """
+    return _candidates(text, reference, relative)[0]
+
+
 def check_date(value: date, today: date) -> Parsed:
     """Not in the future and not older than MAX_AGE_DAYS."""
     if value > today:
@@ -264,6 +273,98 @@ def parse_date(text: str, today: date | None = None) -> Parsed:
 
 
 # amounts -----------------------------------------------------------------------------------------
+NUMBER_WORDS: dict[str, int] = {
+    **dict.fromkeys(("zero",), 0),
+    **dict.fromkeys(("un", "une", "one", "a", "an"), 1),
+    **dict.fromkeys(("deux", "two"), 2),
+    **dict.fromkeys(("trois", "three"), 3),
+    **dict.fromkeys(("quatre", "four"), 4),
+    **dict.fromkeys(("cinq", "five"), 5),
+    **dict.fromkeys(("six",), 6),
+    **dict.fromkeys(("sept", "seven"), 7),
+    **dict.fromkeys(("huit", "eight"), 8),
+    **dict.fromkeys(("neuf", "nine"), 9),
+    **dict.fromkeys(("dix", "ten"), 10),
+    **dict.fromkeys(("onze", "eleven"), 11),
+    **dict.fromkeys(("douze", "twelve"), 12),
+    **dict.fromkeys(("treize", "thirteen"), 13),
+    **dict.fromkeys(("quatorze", "fourteen"), 14),
+    **dict.fromkeys(("quinze", "fifteen"), 15),
+    **dict.fromkeys(("seize", "sixteen"), 16),
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+    **dict.fromkeys(("vingt", "vingts", "twenty"), 20),
+    **dict.fromkeys(("trente", "thirty"), 30),
+    **dict.fromkeys(("quarante", "forty"), 40),
+    **dict.fromkeys(("cinquante", "fifty"), 50),
+    **dict.fromkeys(("soixante", "sixty"), 60),
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+    **dict.fromkeys(("cent", "cents", "hundred"), 100),
+    **dict.fromkeys(("mille", "thousand"), 1000),
+    **dict.fromkeys(("million", "millions"), 1_000_000),
+}
+_CONNECTORS = ("et", "and")
+_WORD = re.compile(r"[^\W\d_]+")
+
+
+def _words_value(words: list[str]) -> int | None:
+    """Value of a run of number words ("mille deux cents" -> 1200, "quatre vingt" -> 80)."""
+    values = [NUMBER_WORDS[w] for w in words if w not in _CONNECTORS]
+    if not values or (len(values) == 1 and values[0] == 1):
+        return None  # a lone "un" / "a" is an article, not an amount
+    total = current = 0
+    for i, v in enumerate(values):
+        if v == 20 and i > 0 and values[i - 1] == 4 and current % 100 >= 4:  # quatre-vingt(s) = 80
+            current += 76
+        elif v == 100:
+            current = max(current, 1) * 100
+        elif v >= 1000:
+            total += max(current, 1) * v
+            current = 0
+        else:
+            current += v
+    return total + current
+
+
+def words_to_digits(text: str) -> str:
+    """Write amounts spelled out in words as digits: "mille deux cents euros" -> "1200 euros".
+
+    French and English number words; hyphens and "et" / "and" inside a number are allowed. Used on
+    dictated and transcribed text, where a speech model may spell numbers out.
+    """
+    tokens = list(_WORD.finditer(text))
+    out, last, i = [], 0, 0
+    while i < len(tokens):
+        j = i
+        run: list[str] = []
+        while j < len(tokens):
+            word = normalize_text(tokens[j].group(0))
+            gap = text[tokens[j - 1].end() : tokens[j].start()] if j > i else ""
+            if j > i and not re.fullmatch(r"[\s-]*", gap):
+                break
+            if word in NUMBER_WORDS or (run and word in _CONNECTORS and j + 1 < len(tokens)):
+                run.append(word)
+                j += 1
+            else:
+                break
+        while run and run[-1] in _CONNECTORS:
+            run.pop()
+            j -= 1
+        value = _words_value(run) if run else None
+        if value is None:
+            i += 1
+            continue
+        out.append(text[last : tokens[i].start()])
+        out.append(str(value))
+        last = tokens[j - 1].end()
+        i = j
+    out.append(text[last:])
+    return "".join(out)
+
+
 def check_amount(value: float) -> Parsed:
     """Strictly positive and at most MAX_AMOUNT euros."""
     if not value > 0:
@@ -274,11 +375,13 @@ def check_amount(value: float) -> Parsed:
 
 
 def parse_amount(text: str, require_currency: bool = False) -> Parsed:
-    """One amount in euros: "1 200 €", "1200 euros", "1,200 EUR", "€1,200.50", or a bare "1200".
+    """One amount in euros: "1 200 €", "1200 euros", "1,200 EUR", "€1,200.50", "mille deux cents euros",
+    or a bare "1200".
 
     A bare number counts only when `require_currency` is False (the chat's amount question) and it
     is the only number in the text. A number next to a currency sign wins over other numbers.
     """
+    text = words_to_digits(text)
     matches = list(_AMOUNT.finditer(text))
     tagged = [m for m in matches if m["pre"] or m["post"]]
     if len(tagged) == 1:

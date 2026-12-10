@@ -25,6 +25,7 @@ CLIENT_FILES = [
     WEB_SRC / "pages" / "claimDraft.ts",
     WEB_SRC / "components" / "common.tsx",
     WEB_SRC / "components" / "Shell.tsx",
+    WEB_SRC / "components" / "voice.tsx",
 ]
 FORBIDDEN = {
     "evidence ID": r"\bev-",

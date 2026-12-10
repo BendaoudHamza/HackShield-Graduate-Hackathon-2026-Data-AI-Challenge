@@ -9,6 +9,7 @@ them with the submission, where they are checked again. Nothing here logs what t
 import json
 import re
 import secrets
+import tempfile
 import threading
 from collections import OrderedDict
 from collections.abc import Callable
@@ -18,7 +19,7 @@ from typing import Annotated, Any, Literal
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
-from vericlaim.chat import extract
+from vericlaim.chat import extract, voice
 from vericlaim.chat.flow import MAX_TEXT, ChatSession
 
 SESSION_ID = re.compile(r"[0-9a-f]{32}")
@@ -51,6 +52,7 @@ class MessageRequest(BaseModel):
     session_id: str
     text: str = Field(max_length=MAX_TEXT)
     lang: Lang = "fr"
+    dictated: bool = False  # the text came from the microphone and the client checked it before sending
 
 
 class FieldRequest(BaseModel):
@@ -124,8 +126,10 @@ def register_chat(
     policies: Callable[[], list[str]],
     check_file: Callable[[UploadFile, bytes, str], str],
 ) -> None:
-    """Add the /api/chat/* routes. `app.state.chat_extractor` is the optional AI helper (tests swap it)."""
+    """Add the /api/chat/* routes. `app.state.chat_extractor` is the optional AI helper and
+    `app.state.transcriber` the speech-to-text function (tests swap both)."""
     app.state.chat_extractor = extract.extract_fields
+    app.state.transcriber = voice.transcribe
 
     @app.post("/api/chat/start")
     def chat_start(req: StartRequest) -> dict[str, Any]:
@@ -140,7 +144,9 @@ def register_chat(
     @app.post("/api/chat/message")
     def chat_message(req: MessageRequest) -> dict[str, Any]:
         session = store.get(req.session_id, policies())
-        out = session.handle_message(req.text, req.lang, extractor=app.state.chat_extractor)
+        out = session.handle_message(
+            req.text, req.lang, extractor=app.state.chat_extractor, dictated=req.dictated
+        )
         store.save(session)
         return out
 
@@ -168,3 +174,30 @@ def register_chat(
         out = session.add_file(kind, name, lang)
         store.save(session)
         return out
+
+    @app.post("/api/chat/voice")
+    async def chat_voice(
+        session_id: Annotated[str, Form()],
+        file: Annotated[UploadFile, File()],
+        lang: Annotated[Lang, Form()] = "fr",
+    ) -> dict[str, Any]:
+        """Speech to text for the message box. The text goes back to the browser, which puts it in the
+        input for the client to check: nothing is sent or added to the transcript here, and the
+        recording is deleted as soon as it is transcribed."""
+        store.get(session_id, policies())
+        if not voice.available():
+            raise HTTPException(503, "Voice input is not available on this server.")
+        data = await file.read(voice.MAX_BYTES + 1)
+        name = file.filename or ""
+        if problem := voice.audio_type_error(name, data):
+            raise HTTPException(415, problem)
+        with tempfile.TemporaryDirectory(prefix="vericlaim-voice-") as tmp:
+            path = Path(tmp) / f"message{Path(name).suffix.lower()}"
+            path.write_bytes(data)
+            try:
+                out = app.state.transcriber(path, lang, use_cache=False)
+            except voice.AudioRejected as exc:
+                raise HTTPException(413, str(exc)) from exc
+            except voice.VoiceUnavailable as exc:
+                raise HTTPException(503, "Voice input is not available on this server.") from exc
+        return {"text": out["text"], "language": out["language"], "duration_s": out["duration_s"]}

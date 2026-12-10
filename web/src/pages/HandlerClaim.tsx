@@ -35,7 +35,7 @@ import { AiLabel, DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../
 import { eur, humanDateTime, sentence } from '../format';
 import { useEscape, useFetch, useFocusHeading } from '../hooks';
 import { href } from '../router';
-import type { AuditEntry, ChatTranscript as Transcript, Check, Decision, HandlerView } from '../types';
+import type { Attachment, AuditEntry, ChatTranscript as Transcript, Check, Decision, HandlerView, VoiceStatement } from '../types';
 import { DECISION_TEXT, ROUTE_TAG, StatusTag } from './HandlerQueue';
 
 type Action = AuditEntry['action'];
@@ -277,6 +277,7 @@ function ChatTranscript({ chat }: { chat: Transcript }) {
               <span className="vc-transcript__who">
                 {m.role === 'client' ? 'Policyholder' : 'Assistant'}
                 <span className="vc-muted"> · {humanDateTime(m.at)}</span>
+                {m.dictated && <span className="vc-muted"> · dictated (speech-to-text, checked by the policyholder before sending)</span>}
                 {m.ai_used && (
                   <AiLabel title="AI-assisted reply" text="The local language model read some fields from the policyholder's message; they were shown back for checking." />
                 )}
@@ -287,6 +288,83 @@ function ChatTranscript({ chat }: { chat: Transcript }) {
         </ol>
       </AccordionItem>
     </Accordion>
+  );
+}
+
+function clock(s: number): string {
+  const whole = Math.floor(s);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+/**
+ * The policyholder's voice statement: the recording, the note when it seems to differ from the
+ * form, and the automatic transcript with timestamps (collapsed). Transcription can be wrong, so
+ * the handler listens before relying on it; a difference only ever asks for this human check.
+ */
+function VoiceCard({ voice, attachments }: { voice: VoiceStatement[]; attachments: Attachment[] }) {
+  return (
+    <section className="vc-card" aria-labelledby="voice-title">
+      <div className="vc-heading-row">
+        <h2 className="vc-subtitle" id="voice-title">
+          Voice statement
+        </h2>
+        <AiLabel
+          title="Automatic transcription"
+          text={`Speech-to-text on this computer (${voice[0]?.method ?? 'faster-whisper'}). It can mishear numbers and words: listen to the recording before relying on it.`}
+        />
+      </div>
+      {voice.map((s) => {
+        const file = attachments.find((a) => a.name === s.file && a.exists);
+        return (
+          <div key={s.file} className="vc-voice-handler">
+            {s.note && (
+              <InlineNotification kind="warning" lowContrast hideCloseButton title="Please listen to the recording" subtitle={s.note} />
+            )}
+            {s.quality === 'low' && (
+              <InlineNotification
+                kind="info"
+                lowContrast
+                hideCloseButton
+                title="Unclear recording"
+                subtitle="The transcription is too uncertain to compare with the form. Listen to the recording."
+              />
+            )}
+            {s.quality === 'unavailable' && (
+              <InlineNotification
+                kind="info"
+                lowContrast
+                hideCloseButton
+                title="Not transcribed"
+                subtitle="Speech-to-text is not available on this server. Listen to the recording."
+              />
+            )}
+            <p className="vc-helper">
+              {s.file}
+              {s.duration_s !== null && ` · ${clock(s.duration_s)}`}
+              {s.language && ` · ${s.language === 'fr' ? 'French' : s.language === 'en' ? 'English' : s.language}`}
+            </p>
+            {file && <audio controls preload="metadata" src={file.url} aria-label={`Recording ${s.file}`} />}
+            {s.segments.length > 0 && (
+              <Accordion align="start" className="vc-transcript">
+                <AccordionItem title="Automatic transcript with timestamps">
+                  <ol className="vc-voice-handler__segments">
+                    {s.segments.map((seg, i) => (
+                      <li key={i}>
+                        <span className="vc-muted vc-voice-handler__time">
+                          {clock(seg.start)}–{clock(seg.end)}
+                        </span>
+                        <span>{seg.text}</span>
+                        {seg.avg_logprob < -1 && <Tag type="warm-gray" size="sm">uncertain</Tag>}
+                      </li>
+                    ))}
+                  </ol>
+                </AccordionItem>
+              </Accordion>
+            )}
+          </div>
+        );
+      })}
+    </section>
   );
 }
 
@@ -431,6 +509,8 @@ export default function HandlerClaim({ claimRef }: { claimRef: string }) {
                 </div>
               ))}
             </section>
+
+            {v.voice && v.voice.length > 0 && <VoiceCard voice={v.voice} attachments={v.attachments} />}
 
             <section className="vc-card" aria-labelledby="checks-title">
               <h2 className="vc-subtitle" id="checks-title">

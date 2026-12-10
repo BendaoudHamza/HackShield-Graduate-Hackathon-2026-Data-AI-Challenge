@@ -151,10 +151,14 @@ class ChatSession:
         return []
 
     # transcript ------------------------------------------------------------------------------
-    def _log(self, role: str, text: str, kind: str = "message", ai_used: bool = False) -> None:
+    def _log(
+        self, role: str, text: str, kind: str = "message", ai_used: bool = False, dictated: bool = False
+    ) -> None:
         entry: dict[str, Any] = {"role": role, "kind": kind, "text": text, "at": _now()}
         if role == "assistant":
             entry["ai_used"] = ai_used
+        if dictated:
+            entry["dictated"] = True
         self.transcript.append(entry)
 
     def _reply(self, parts: list[str], ai_used: bool = False, error: str | None = None) -> dict[str, Any]:
@@ -224,16 +228,25 @@ class ChatSession:
         return r.error
 
     def handle_message(
-        self, text: str, lang: str, extractor: Extractor | None = None, today: date | None = None
+        self,
+        text: str,
+        lang: str,
+        extractor: Extractor | None = None,
+        today: date | None = None,
+        dictated: bool = False,
     ) -> dict[str, Any]:
-        """One client message: answer the open question, then ask the next one."""
+        """One client message: answer the open question, then ask the next one.
+
+        `dictated` marks a message the client dictated (speech-to-text, then checked and sent by the
+        client): it is parsed exactly like typed text and only flagged in the transcript.
+        """
         self.lang = lang
         today = today or date.today()
         text = text.strip()[:MAX_TEXT]
         slot = self.current_slot()
         if not text:
             return self._reply([self.t["empty"].format(question=self._question(slot))])
-        self._log("client", text)
+        self._log("client", text, dictated=dictated)
         t = self.t
         parts: list[str] = []
         ai_used = False

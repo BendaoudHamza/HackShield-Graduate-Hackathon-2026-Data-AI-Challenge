@@ -14,3 +14,4 @@ known-local-folder = ["conftest"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra"
+markers = ["real_whisper: uses the real faster-whisper model instead of the fake transcriber"]

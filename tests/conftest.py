@@ -1,16 +1,65 @@
 """Shared fixtures. Tests never modify repo data: anything mutable is copied to tmp_path."""
 
+import hashlib
+import json
 import shutil
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from vericlaim.config import ATTACHMENT_ROOTS_ENV, SAMPLE_CLAIM, SYNTHETIC_CLAIMS, SYNTHETIC_POLICIES
+from vericlaim.chat import voice
+from vericlaim.config import (
+    ATTACHMENT_ROOTS_ENV,
+    REPO_ROOT,
+    SAMPLE_CLAIM,
+    SYNTHETIC_CLAIMS,
+    SYNTHETIC_POLICIES,
+)
 from vericlaim.intake import load_claim
 from vericlaim.models import ClaimInput
 
 SYN_IDS = ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"]
+DEMO_AUDIO = REPO_ROOT / "data" / "demo-audio"
+CLIPS = json.loads((DEMO_AUDIO / "clips.json").read_text(encoding="utf-8"))
+# By file name and by content (the API transcribes uploads from a temporary file with another name).
+CLIP_TEXT = {c["file"]: c for c in CLIPS} | {
+    hashlib.sha256((DEMO_AUDIO / c["file"]).read_bytes()).hexdigest(): c for c in CLIPS
+}
+
+
+def fake_transcribe(
+    audio_path: str | Path, lang: str | None = None, use_cache: bool = True
+) -> dict[str, Any]:
+    """A perfect, instant transcriber: the demo clips' scripted text, one confident segment.
+
+    Tests use it instead of faster-whisper (slow, optional, not installed in CI); the real model is
+    only used by tests marked `real_whisper`.
+    """
+    path = Path(audio_path)
+    clip = CLIP_TEXT.get(path.name) or CLIP_TEXT.get(hashlib.sha256(path.read_bytes()).hexdigest())
+    clip = clip or {"text": "Bonjour, je déclare un sinistre.", "lang": "fr"}
+    return {
+        "text": clip["text"],
+        "language": lang or clip["lang"],
+        "duration_s": 8.0,
+        "segments": [
+            {"start": 0.0, "end": 8.0, "text": clip["text"], "avg_logprob": -0.2, "no_speech_prob": 0.01}
+        ],
+        "transcribe_s": 0.0,
+        "method": "fake_transcriber_tests",
+    }
+
+
+@pytest.fixture(autouse=True)
+def _fake_voice(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test gets the fake transcriber unless it is marked `real_whisper`."""
+    if request.node.get_closest_marker("real_whisper"):
+        return
+    monkeypatch.delenv(voice.VOICE_ENV, raising=False)
+    monkeypatch.setattr(voice, "transcribe", fake_transcribe)
+    monkeypatch.setattr(voice, "available", lambda: True)
 
 
 @pytest.fixture

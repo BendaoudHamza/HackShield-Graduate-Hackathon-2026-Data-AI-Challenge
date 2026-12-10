@@ -27,6 +27,7 @@ import { ArrowLeft, ArrowRight, Document, Image as ImageIcon } from '@carbon/ico
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { DemoDataTag, PageHeading, ProcessedLocally } from '../components/common';
+import { VoiceStatementRecorder, useCapabilities } from '../components/voice';
 import { isoDate } from '../format';
 import { useFetch, useFocusHeading } from '../hooks';
 import { CHAT_TEXTS, CLIENT_TEXTS, dateLang, eurLang, type ClientTexts, type Lang } from '../i18n';
@@ -145,6 +146,8 @@ export default function ClientHome({ lang }: { lang: Lang }) {
   const [form, setForm] = useState<Form>({ ...DEMO, description: t.demoDescription });
   const [photos, setPhotos] = useState<File[]>([]);
   const [quote, setQuote] = useState<File | null>(null);
+  const [audio, setAudio] = useState<{ file: File; seconds: number } | null>(null); // optional voice statement
+  const caps = useCapabilities();
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -256,9 +259,9 @@ export default function ClientHome({ lang }: { lang: Lang }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, lang]);
 
-  const chatSend = (text: string) => {
+  const chatSend = (text: string, dictated: boolean) => {
     if (!chat) return;
-    void callChat(() => api.post<ChatState>('/api/chat/message', { session_id: chat.session_id, text, lang }));
+    void callChat(() => api.post<ChatState>('/api/chat/message', { session_id: chat.session_id, text, lang, dictated }));
   };
 
   const chatEdit = (field: ChatField, value: string | null) =>
@@ -339,6 +342,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
     body.append('declared_amount', String(form.amount));
     photos.forEach((p) => body.append('photos', p, p.name));
     if (quote) body.append('estimate', quote, quote.name);
+    if (audio && caps.voice) body.append('audio', audio.file, audio.file.name);
     if (chat) body.append('chat_session_id', chat.session_id); // filed with the assistant: keep the conversation
     setSubmitting(true);
     setSubmitError(null);
@@ -389,6 +393,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
             onFiles={(kind, files) => void chatFiles(kind, files)}
             onDemoPhoto={() => void chatDemoPhoto()}
             onDemoQuote={() => void chatFiles('quote', [demoQuote(form)])}
+            voice={caps.voice}
           />
         ) : (
           <>
@@ -578,6 +583,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                       <FileUploaderItem name={quote.name} status="edit" size="md" iconDescription={t.remove(quote.name)} onDelete={() => setQuote(null)} />
                     </div>
                   )}
+                  {caps.voice && <VoiceStatementRecorder lang={lang} audio={audio} onChange={setAudio} />}
                 </div>
               )}
 
@@ -596,6 +602,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                         [t.amountClaimed, form.amount === '' ? '-' : eurLang(form.amount, lang)],
                         [t.photos, photos.length ? photos.map((p) => p.name).join(', ') : t.none],
                         [t.quote, quote ? quote.name : t.none],
+                        ...(caps.voice ? [[c.voiceStatement, audio ? `${audio.file.name} (${audio.seconds} s)` : t.none]] : []),
                       ].map(([k, v]) => (
                         <StructuredListRow key={k}>
                           <StructuredListCell noWrap>{k}</StructuredListCell>
@@ -639,6 +646,11 @@ export default function ClientHome({ lang }: { lang: Lang }) {
       <Column sm={4} md={8} lg={5}>
         {mode === 'assistant' && (
           <DraftCard lang={lang} chat={chat} busy={chatBusy} policies={policies.data ?? []} onEdit={chatEdit} onReview={review} />
+        )}
+        {mode === 'assistant' && caps.voice && (
+          <div className="vc-card">
+            <VoiceStatementRecorder lang={lang} audio={audio} onChange={setAudio} />
+          </div>
         )}
         <DemoClaimsPanel lang={lang} title={t.loadDemo} help={t.loadDemoHelp} />
         <ProcessedLocally text={t.processedLocally} />

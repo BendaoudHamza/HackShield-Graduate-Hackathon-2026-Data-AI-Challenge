@@ -1,0 +1,376 @@
+"""Voice: transcriber limits, the audio agent, voice/form cross-checks and the voice endpoints.
+
+The transcriber is the fake from conftest.py (scripted text, instant) except in the one test marked
+`real_whisper`, which runs faster-whisper on clip 1 when the package and the model are present.
+Voice differences must only ever ask for a human check: never fraud review, never a fraud weight.
+"""
+
+import json
+import re
+import shutil
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api.main import create_app
+from tests.conftest import DEMO_AUDIO
+from vericlaim import fraud, writer
+from vericlaim.agents import AudioAgent, DocumentAgent, FormAgent, ImageAgent, PolicyAgent
+from vericlaim.chat import parse, voice
+from vericlaim.config import REPO_ROOT, SYNTHETIC_CLAIMS
+from vericlaim.consistency import SEVERITY_BY_CODE
+from vericlaim.evidence import validate_store
+from vericlaim.intake import load_claim
+from vericlaim.models import EVIDENCE_ID_PATTERN
+from vericlaim.orchestrator import run_claim
+
+AUDIO_CLAIMS = DEMO_AUDIO / "claims.json"
+PHOTO = REPO_ROOT / "data" / "vehide" / "validation" / "validation" / "02012020_082354image536102.jpg"
+CLIP1 = DEMO_AUDIO / "clip1-fr-consistent-synthetic.wav"
+AUDIO_CODES = {
+    "audio_date_mismatch",
+    "audio_amount_mismatch",
+    "audio_type_mismatch",
+    "audio_severity_mismatch",
+    "audio_low_quality",
+    "audio_not_transcribed",
+}
+needs_photo = pytest.mark.skipif(not PHOTO.is_file(), reason="VehiDE images not on this machine")
+
+
+def said(text: str, avg_logprob: float = -0.2, no_speech: float = 0.01):
+    """A transcriber that hears `text` in one segment with the given confidence."""
+
+    def transcribe(audio_path: Any, lang: Any = None, use_cache: bool = True) -> dict[str, Any]:
+        return {
+            "text": text,
+            "language": "fr",
+            "duration_s": 6.0,
+            "segments": [
+                {
+                    "start": 0.0,
+                    "end": 6.0,
+                    "text": text,
+                    "avg_logprob": avg_logprob,
+                    "no_speech_prob": no_speech,
+                }
+            ],
+            "transcribe_s": 0.0,
+            "method": "fake",
+        }
+
+    return transcribe
+
+
+def codes(result: Any) -> set[str]:
+    return {i.split("]", 1)[1].split("(", 1)[0].strip() for i in result.store.consistency.issues if "]" in i}
+
+
+def run(claim_id: str, transcriber: Any = None) -> Any:
+    agents = None
+    if transcriber is not None:
+        agents = [FormAgent(), DocumentAgent(), ImageAgent(), AudioAgent(transcriber), PolicyAgent()]
+    return run_claim(AUDIO_CLAIMS, claim_id=claim_id, out_root=None, agents=agents)
+
+
+# --- parsers ---------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "amount"),
+    [
+        ("le devis est de mille deux cents euros", 1200),
+        ("trois mille euros", 3000),
+        ("one thousand two hundred euros", 1200),
+        ("quatre-vingt-dix euros", 90),
+        ("the quote is €1200", 1200),
+    ],
+)
+def test_amounts_said_in_words(text: str, amount: int) -> None:
+    got = parse.parse_amount(text, require_currency=True)
+    assert got.ok and got.value == amount
+
+
+def test_words_to_digits_leaves_ordinary_words() -> None:
+    assert parse.words_to_digits("un panneau est enfoncé") == "un panneau est enfoncé"
+
+
+# --- transcriber limits ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("name", "data", "ok"),
+    [
+        ("a.wav", b"RIFF\x00\x00\x00\x00WAVEfmt ", True),
+        ("a.webm", b"\x1a\x45\xdf\xa3rest", True),
+        ("a.ogg", b"OggSrest", True),
+        ("a.m4a", b"\x00\x00\x00\x18ftypM4A ", True),
+        ("a.wav", b"not a wave file", False),
+        ("a.mp3", b"ID3", False),
+        ("a.wav", b"", False),
+        ("a.wav", b"RIFF" + b"\x00" * 4 + b"WAVE" + b"\x00" * voice.MAX_BYTES, False),
+    ],
+)
+def test_audio_type_checks(name: str, data: bytes, ok: bool) -> None:
+    assert (voice.audio_type_error(name, data) is None) is ok
+
+
+def test_voice_can_be_switched_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.undo()  # drop the conftest fake: test the real availability check
+    monkeypatch.setenv(voice.VOICE_ENV, "off")
+    assert voice.available() is False
+
+
+# --- audio agent -----------------------------------------------------------------------------------
+
+
+def test_agent_skips_claims_without_audio(syn_claim: Any) -> None:
+    result = AudioAgent(said("rien")).run(syn_claim("CLM-SYN-001"))
+    assert result.status.status == "skipped" and result.evidences == []
+
+
+def test_audio_evidences_are_schema_valid() -> None:
+    res = run("PHO-AUD-002")
+    audio = [e for e in res.store.evidences if e.source_type == "audio"]
+    ids = {e.evidence_id for e in audio}
+    stem = "ev-audio-clip2-fr-amount-synthetic"
+    assert {f"{stem}-transcript", f"{stem}-amount"} <= ids
+    assert all(re.fullmatch(EVIDENCE_ID_PATTERN, i) for i in ids)
+    validate_store(res.store)  # JSON schema of the EvidenceStore
+    transcript = next(e for e in audio if e.evidence_id.endswith("-transcript"))
+    assert transcript.attributes["segments"][0]["start"] == 0.0
+    assert transcript.source_ref.startswith("clip2-fr-amount-synthetic.wav#t=")
+    amount = next(e for e in audio if e.evidence_id.endswith("-amount"))
+    assert amount.attributes["audio_amount_eur"] == 3000
+    assert amount.source_ref == "clip2-fr-amount-synthetic.wav#t=0.0-8.0"
+
+
+# --- cross-checks: human review only ---------------------------------------------------------------
+
+
+def test_audio_findings_have_no_fraud_weight() -> None:
+    assert not AUDIO_CODES & set(fraud.WEIGHTS)
+    assert {SEVERITY_BY_CODE[c] for c in AUDIO_CODES} <= {"minor", "info"}
+
+
+def test_consistent_voice_statement_changes_nothing() -> None:
+    with_voice = run("PHO-AUD-001")
+    without = run_claim(
+        REPO_ROOT / "data" / "demo-photo-claims" / "claims.json", claim_id="PHO-001", out_root=None
+    )
+    assert not codes(with_voice) & AUDIO_CODES
+    for key in ("decision", "route", "rule_fired", "eligible_amount_eur", "fraud_risk"):
+        assert getattr(with_voice.decision, key) == getattr(without.decision, key)
+
+
+@pytest.mark.parametrize(
+    ("claim_id", "transcript", "code"),
+    [
+        ("PHO-AUD-002", None, "audio_amount_mismatch"),
+        (
+            "PHO-AUD-001",
+            "L'accident a eu lieu le 3 décembre 2026, une voiture m'a percuté.",
+            "audio_date_mismatch",
+        ),
+        ("PHO-AUD-001", "On m'a volé ma voiture devant chez moi.", "audio_type_mismatch"),
+        pytest.param("PHO-AUD-003", None, "audio_severity_mismatch", marks=needs_photo),
+    ],
+)
+def test_each_difference_asks_for_a_human_check(claim_id: str, transcript: str | None, code: str) -> None:
+    res = run(claim_id, said(transcript) if transcript else None)
+    assert code in codes(res)
+    assert res.decision.route == "human_review"
+    assert res.decision.rule_fired == "R6_human_review"
+    assert any("c-04" in c.lower() for c in res.decision.citations)
+    assert res.store.fraud.score == 0.0 and res.decision.fraud_risk == "low"
+
+
+def test_unclear_recording_is_not_compared() -> None:
+    res = run("PHO-AUD-002", said("trois mille euros", avg_logprob=-1.6))
+    found = codes(res)
+    assert "audio_low_quality" in found and "audio_amount_mismatch" not in found
+    transcript = next(e for e in res.store.evidences if e.evidence_id.endswith("-transcript"))
+    assert transcript.attributes["audio_quality"] == "low"
+    assert res.decision.route != "fraud_review"
+
+
+def test_untranscribable_recording_is_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(voice, "available", lambda: False)
+    res = run("PHO-AUD-002")
+    assert "audio_not_transcribed" in codes(res)
+    assert res.decision.route != "fraud_review"
+
+
+def test_claims_without_audio_are_unchanged() -> None:
+    """Same decisions and evidences with and without the audio agent on every synthetic claim."""
+    no_audio = [FormAgent(), DocumentAgent(), ImageAgent(), PolicyAgent()]
+    ids = [r["claim_id"] for r in json.loads(SYNTHETIC_CLAIMS.read_text(encoding="utf-8"))]
+    for claim_id in ids:
+        a = run_claim(SYNTHETIC_CLAIMS, claim_id=claim_id, out_root=None)
+        b = run_claim(SYNTHETIC_CLAIMS, claim_id=claim_id, out_root=None, agents=no_audio)
+        assert a.decision.model_dump(exclude={"duration_ms"}) == b.decision.model_dump(
+            exclude={"duration_ms"}
+        )
+        assert [e.evidence_id for e in a.store.evidences] == [e.evidence_id for e in b.store.evidences]
+        assert a.store.fraud.score == b.store.fraud.score
+
+
+# --- API -------------------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    monkeypatch.delenv(writer.LLM_ENV, raising=False)
+    return TestClient(create_app(runtime_dir=tmp_path / "runtime", web_dist=None))
+
+
+def test_capabilities(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert client.get("/api/capabilities").json() == {"voice": True, "llm": False}
+    monkeypatch.setattr(voice, "available", lambda: False)
+    assert client.get("/api/capabilities").json()["voice"] is False
+
+
+def test_voice_controls_are_hidden_without_voice() -> None:
+    """The web app renders every microphone control only when /api/capabilities says voice=true."""
+    web = REPO_ROOT / "web" / "src"
+    home = (web / "pages" / "ClientHome.tsx").read_text(encoding="utf-8")
+    chat = (web / "pages" / "ChatAssistant.tsx").read_text(encoding="utf-8")
+
+    def guarded(source: str, tag: str, guard: str) -> bool:
+        spots = [m.start() for m in re.finditer(re.escape(tag), source)]
+        return bool(spots) and all(guard in source[max(0, i - 120) : i] for i in spots)
+
+    assert guarded(home, "<VoiceStatementRecorder", "caps.voice &&")
+    assert guarded(chat, "<MicButton", "voice && (")
+    assert "voice={caps.voice}" in home
+    assert "if (audio && caps.voice) body.append('audio'" in home
+
+
+def _chat(client: TestClient) -> str:
+    return client.post("/api/chat/start", json={"lang": "fr"}).json()["session_id"]
+
+
+def test_dictation_returns_text_and_sends_nothing(client: TestClient) -> None:
+    sid = _chat(client)
+    before = client.post("/api/chat/start", json={"lang": "fr", "session_id": sid}).json()["transcript"]
+    files = {"file": (CLIP1.name, CLIP1.read_bytes(), "audio/wav")}
+    res = client.post("/api/chat/voice", data={"session_id": sid, "lang": "fr"}, files=files)
+    assert res.status_code == 200, res.text
+    assert "mille deux cents euros" in res.json()["text"]
+    after = client.post("/api/chat/start", json={"lang": "fr", "session_id": sid}).json()["transcript"]
+    assert [m for m in after if m["role"] == "client"] == [m for m in before if m["role"] == "client"]
+
+
+def test_dictated_message_is_marked_and_parsed_like_typed(client: TestClient) -> None:
+    typed, dictated = _chat(client), _chat(client)
+    a = client.post("/api/chat/message", json={"session_id": typed, "text": "POL-SYN-AUTO-001", "lang": "fr"})
+    b = client.post(
+        "/api/chat/message",
+        json={"session_id": dictated, "text": "POL-SYN-AUTO-001", "lang": "fr", "dictated": True},
+    )
+    assert a.json()["draft"] == b.json()["draft"]
+    last_a = [m for m in a.json()["transcript"] if m["role"] == "client"][-1]
+    last_b = [m for m in b.json()["transcript"] if m["role"] == "client"][-1]
+    assert "dictated" not in last_a and last_b["dictated"] is True
+
+
+@pytest.mark.parametrize(
+    ("name", "data", "status"),
+    [("x.wav", b"not audio", 415), ("x.mp3", b"ID3xxxx", 415)],
+)
+def test_dictation_rejects_bad_files(client: TestClient, name: str, data: bytes, status: int) -> None:
+    sid = _chat(client)
+    res = client.post("/api/chat/voice", data={"session_id": sid}, files={"file": (name, data, "audio/wav")})
+    assert res.status_code == status
+
+
+def test_dictation_unavailable(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(voice, "available", lambda: False)
+    sid = _chat(client)
+    files = {"file": (CLIP1.name, CLIP1.read_bytes(), "audio/wav")}
+    assert client.post("/api/chat/voice", data={"session_id": sid}, files=files).status_code == 503
+
+
+def _submit(client: TestClient, audio: tuple[str, bytes] | None) -> Any:
+    quote = (DEMO_AUDIO / "attachments" / "PHO-AUD-estimate.txt").read_bytes()
+    files: list[tuple[str, tuple[str, bytes, str]]] = [("estimate", ("quote.txt", quote, "text/plain"))]
+    if audio:
+        files.append(("audio", (audio[0], audio[1], "audio/wav")))
+    data = {
+        "policy_id": "POL-PHO-001",
+        "incident_date": "2026-10-14",
+        "incident_type": "collision",
+        "description": "Hit by another car at a traffic light; one panel is dented.",
+        "declared_amount": "1200",
+    }
+    return client.post("/api/submit", data=data, files=files)
+
+
+def test_submit_with_voice_statement(client: TestClient, tmp_path: Path) -> None:
+    clip2 = DEMO_AUDIO / "clip2-fr-amount-synthetic.wav"
+    res = _submit(client, (clip2.name, clip2.read_bytes()))
+    assert res.status_code == 200, res.text
+    ref = res.json()["claim_ref"]
+    folder = tmp_path / "runtime" / "claims" / ref / "attachments"
+    assert (folder / "voice-statement.wav").read_bytes() == clip2.read_bytes()
+    view = client.get(f"/api/claims/{ref}/handler-view").json()
+    [statement] = view["voice"]
+    assert statement["file"] == "voice-statement.wav" and statement["segments"]
+    assert statement["note"] == (
+        "The voice statement seems to differ from the form on: amount. Automatic transcription can be "
+        "wrong: listen to the recording."
+    )
+    check = next(c for c in view["checks"] if c["label"] == "Voice statement consistent with the form")
+    assert check["status"] == "warning"
+    assert view["decision"]["route"] == "human_review"
+    audio = client.get(f"/api/attachments/{ref}/voice-statement.wav")
+    assert audio.status_code == 200 and audio.headers["content-type"] == "audio/wav"
+    assert audio.content == clip2.read_bytes()
+
+
+def test_submit_without_voice_statement_has_no_voice_block(client: TestClient) -> None:
+    res = _submit(client, None)
+    view = client.get(f"/api/claims/{res.json()['claim_ref']}/handler-view").json()
+    assert view["voice"] == []
+    assert all(c["label"] != "Voice statement consistent with the form" for c in view["checks"])
+
+
+def test_submit_rejects_a_fake_recording(client: TestClient) -> None:
+    assert _submit(client, ("voice.wav", b"this is not audio")).status_code == 415
+
+
+def test_demo_catalog_lists_the_voice_claims(client: TestClient) -> None:
+    voice_claims = [c for c in client.get("/api/claims").json() if c["group"] == "Voice"]
+    assert [c["claim_ref"] for c in voice_claims] == ["PHO-AUD-001", "PHO-AUD-002", "PHO-AUD-003"]
+
+
+# --- real model --------------------------------------------------------------------------------------
+
+
+def _model_cached() -> bool:
+    try:
+        from huggingface_hub import try_to_load_from_cache
+    except ImportError:
+        return False
+    found = try_to_load_from_cache(f"Systran/faster-whisper-{voice.DEFAULT_MODEL}", "model.bin")
+    return isinstance(found, str)
+
+
+@pytest.mark.real_whisper
+@pytest.mark.skipif(
+    not voice.available() or not _model_cached(), reason="faster-whisper or its model missing"
+)
+def test_real_transcription_of_clip_1(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")  # never download during tests
+    monkeypatch.delenv(voice.MODEL_ENV, raising=False)
+    shutil.copy2(CLIP1, tmp_path / CLIP1.name)
+    out = voice.transcribe(tmp_path / CLIP1.name, "fr")
+    assert out["language"] == "fr" and 6 < out["duration_s"] < 12
+    text = out["text"].lower()
+    for word in ("voiture", "feu rouge", "panneau", "devis"):
+        assert word in text
+    assert out["segments"] and all(s["end"] > s["start"] for s in out["segments"])
+    loaded = load_claim(AUDIO_CLAIMS, claim_id="PHO-AUD-001")
+    assert loaded.claim is not None and any(a.kind == "audio" for a in loaded.claim.attachments)

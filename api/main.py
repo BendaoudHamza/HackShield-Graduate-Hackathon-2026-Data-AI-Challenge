@@ -29,6 +29,8 @@ import demo  # noqa: E402  (app/demo.py: catalog, run, blind proof, photo drawin
 
 from api.chat import ChatStore, register_chat, transcript_record  # noqa: E402
 from api.views import client_view, handler_view  # noqa: E402
+from vericlaim import writer  # noqa: E402
+from vericlaim.chat import voice  # noqa: E402
 from vericlaim.contract import load_contract  # noqa: E402
 from vericlaim.intake import load_claim, parse_input_date  # noqa: E402
 
@@ -49,6 +51,11 @@ INCIDENT_TYPES = {
 }
 DECISIONS = Literal["covered", "not_covered", "undetermined"]
 CONTENT_TYPES = {
+    ".wav": "audio/wav",
+    ".webm": "audio/webm",
+    ".ogg": "audio/ogg",
+    ".m4a": "audio/mp4",
+    ".mp4": "audio/mp4",
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".png": "image/png",
@@ -222,6 +229,11 @@ def create_app(
     def health() -> dict[str, Any]:
         return {"status": "ok", "vision": getattr(app.state, "vision", None)}
 
+    @app.get("/api/capabilities")
+    def capabilities() -> dict[str, bool]:
+        """Optional features of this server: voice=false hides every microphone control."""
+        return {"voice": voice.available(), "llm": writer.enabled_from_env()}
+
     @app.get("/api/policies")
     def policies() -> list[dict[str, Any]]:
         return _policies()
@@ -318,6 +330,7 @@ def create_app(
         declared_amount: float = Form(...),
         photos: Annotated[list[UploadFile] | None, File()] = None,
         estimate: Annotated[list[UploadFile] | None, File()] = None,
+        audio: Annotated[UploadFile | None, File()] = None,
         chat_session_id: str | None = Form(None),
     ) -> dict[str, Any]:
         chat = chats.get(chat_session_id, [p["policy_id"] for p in _policies()]) if chat_session_id else None
@@ -348,6 +361,12 @@ def create_app(
         for upload in (f for f in estimate if f.filename):
             data = await upload.read(MAX_FILE_BYTES + 1)
             checked.append((f"repair-quote{_check_file(upload, data, 'quote')}", data))
+        if audio is not None and audio.filename:  # optional voice statement, kept only in the claim folder
+            data = await audio.read(voice.MAX_BYTES + 1)
+            if problem := voice.audio_type_error(audio.filename, data):
+                raise HTTPException(415, problem)
+            ext = Path(audio.filename).suffix.lower()
+            checked.append((f"voice-statement{'.m4a' if ext == '.mp4' else ext}", data))
 
         claim_id = f"WEB-{datetime.now(UTC):%Y%m%d}-{secrets.token_hex(3).upper()}"
         folder = rt.claims_dir / claim_id
@@ -448,6 +467,7 @@ def create_app(
             "vision_test": load(RESULTS_DIR / "vision" / "test_metrics.json"),
             "llm_writer": load(RESULTS_DIR / "llm_writer_metrics.json"),
             "synthetic": load(RESULTS_DIR / "synthetic_results.json"),
+            "audio": load(RESULTS_DIR / "audio" / "metrics.json"),
         }
 
     @app.exception_handler(HTTPException)
