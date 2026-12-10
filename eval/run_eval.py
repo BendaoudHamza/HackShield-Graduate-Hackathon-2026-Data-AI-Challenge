@@ -216,10 +216,10 @@ def _git_commit() -> str | None:
 
 def configure_mode(live: bool) -> str:
     """Image backend for an eval run: paid LLM only with --live, else the free local model, else mock."""
-    from vericlaim.agents.damage_model import WEIGHTS
+    from vericlaim.agents.damage_model import available
     if live:
         return "live"
-    if WEIGHTS.is_file():
+    if available():
         os.environ["VERICLAIM_VISION"] = "local"
         return "local"
     os.environ["VERICLAIM_MOCK"] = "1"

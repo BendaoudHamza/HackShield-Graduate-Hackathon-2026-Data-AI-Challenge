@@ -26,6 +26,12 @@ CLASSES = {
 NAMES = list(CLASSES)
 
 
+def available() -> bool:
+    """The trained weights are committed, but PyTorch is a large optional install."""
+    from importlib.util import find_spec
+    return WEIGHTS.is_file() and find_spec("torch") is not None and find_spec("torchvision") is not None
+
+
 def build(pretrained: bool):
     from torch import nn
     from torchvision.models import EfficientNet_B0_Weights, efficientnet_b0

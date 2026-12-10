@@ -61,7 +61,7 @@ def arbitrate(store: EvidenceStore) -> Decision:
                       "sent to fraud review. A signal is not proof of fraud.")
     if store.consistency.status != "consistent" or not store.fraud.assessed:
         return decide("undetermined", "human_review", ["ev-form-description", "ev-form-incident-type", "C-03"],
-                      "Evidence is missing or unusable: " + "; ".join(store.consistency.issues) + ".")
+                      "Evidence is missing or unusable: " + " ".join(store.consistency.issues))  # each issue ends with "."
 
     period = ev.get("ev-policy-period")
     day = a("ev-form-incident-date", "incident_date")

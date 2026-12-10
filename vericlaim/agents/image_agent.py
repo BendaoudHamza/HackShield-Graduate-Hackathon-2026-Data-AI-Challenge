@@ -53,14 +53,14 @@ MOCK = {
 
 
 def _backend() -> Literal["mock", "local", "llm"]:
-    """VERICLAIM_MOCK=1 -> mock; VERICLAIM_VISION=local|llm|mock forces one; else local model if trained,
-    else the LLM if a key is set, else mock."""
+    """VERICLAIM_MOCK=1 -> mock; VERICLAIM_VISION=local|llm|mock forces one; else the local model if its
+    weights and PyTorch are present, else the LLM if a key is set, else mock."""
     if os.getenv("VERICLAIM_MOCK") == "1":
         return "mock"
     forced = os.getenv("VERICLAIM_VISION")
     if forced in ("mock", "local", "llm"):
         return forced  # type: ignore[return-value]
-    if damage_model.WEIGHTS.is_file():
+    if damage_model.available():
         return "local"
     return "llm" if os.getenv("LLM_API_KEY") else "mock"
 

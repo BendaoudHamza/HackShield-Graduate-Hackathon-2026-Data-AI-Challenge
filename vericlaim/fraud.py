@@ -97,13 +97,31 @@ def missing_items(evs: list[Evidence]) -> list[str]:
     return missing
 
 
+def _kind(path: str) -> str | None:
+    suffix = path.rsplit(".", 1)[-1].lower() if "." in path else ""
+    return {"svg": "image", "png": "image", "jpg": "image", "jpeg": "image", "txt": "estimate", "pdf": "estimate"}.get(suffix)
+
+
+def _readable(error: str) -> tuple[str, str | None]:
+    """'low_quality: bad.png: detail' -> ('The photo bad.png could not be read (low_quality: detail).', 'image')."""
+    code, _, rest = error.partition(": ")
+    name, _, detail = rest.partition(": ")
+    kind = _kind(name)
+    if kind is None:
+        return error.rstrip(".") + ".", None
+    what = "photo" if kind == "image" else "repair estimate"
+    return f"The {what} {name} could not be read ({code}: {detail.rstrip('.')}).", kind
+
+
 def _missing_evidence(evs: list[Evidence], errors: list[str]) -> list[str]:
     messages = {
         "description": "The incident description is empty.",
         "estimate": "No repair estimate was provided.",
         "image": "No damage image was provided.",
     }
-    return [*errors, *(messages[item] for item in missing_items(evs))]
+    readable = [_readable(e) for e in errors]
+    failed = {kind for _, kind in readable}  # a provided-but-unreadable file is not "not provided"
+    return [*(text for text, _ in readable), *(messages[i] for i in missing_items(evs) if i not in failed)]
 
 
 def audit(evs: list[Evidence], fraud: Fraud, errors: list[str]) -> Consistency:

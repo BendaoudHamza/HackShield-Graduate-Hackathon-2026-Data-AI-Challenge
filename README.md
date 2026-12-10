@@ -15,13 +15,18 @@ Python 3.12. A GPU is optional (CPU works; the first photo takes about 2 s while
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt           # includes PyTorch (about 2.5 GB with CUDA)
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # CPU-only PyTorch, about 200 MB
+pip install -r requirements.txt
 python -m pytest                           # run the test suite
 python -m vericlaim.demo                   # normal, suspicious and degraded case, step by step
 python -m eval.run_eval --pipeline real --split test-split   # metrics -> results/metrics.json
 python -m eval.report results/metrics.json                   # readable summary -> results/metrics.md
 python -m eval.run_perturbations --split test-split          # robustness -> results/perturbations-test-split.md
 ```
+
+Skip the first `pip install` line only if you have an NVIDIA GPU and want the CUDA build (about 2.5 GB, pulled
+by `requirements.txt`). Without PyTorch at all, the pipeline still runs: the image agent falls back to fixed mock
+answers, and the one test that needs the model is skipped.
 
 Other commands:
 

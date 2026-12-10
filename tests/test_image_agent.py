@@ -79,13 +79,18 @@ def test_backend_selection(monkeypatch, tmp_path):
     monkeypatch.setenv("LLM_API_KEY", "fake")
     assert image_agent._backend() == "llm"
     (tmp_path / "missing.pt").touch()
+    monkeypatch.setattr(image_agent.damage_model, "available", lambda: True)
     assert image_agent._backend() == "local"  # trained model wins over the paid LLM
+    monkeypatch.setattr(image_agent.damage_model, "available", lambda: False)  # e.g. PyTorch not installed
+    assert image_agent._backend() == "llm"
+    monkeypatch.setattr(image_agent.damage_model, "available", lambda: True)
     monkeypatch.setenv("VERICLAIM_VISION", "llm")
     assert image_agent._backend() == "llm"
 
 
 @pytest.mark.skipif(not image_agent.damage_model.WEIGHTS.is_file(), reason="local model not trained")
 def test_local_model(monkeypatch):
+    pytest.importorskip("torch")  # the model file is committed, PyTorch may not be installed
     monkeypatch.setenv("VERICLAIM_MOCK", "0")
     monkeypatch.setenv("VERICLAIM_VISION", "local")
     evs = asyncio.run(run({}, {"l.svg": SAMPLE / "damage-left-side.svg"}))
