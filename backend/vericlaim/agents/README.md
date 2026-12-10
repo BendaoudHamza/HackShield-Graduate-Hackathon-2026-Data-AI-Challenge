@@ -2,7 +2,7 @@
 
 > Status:
 > - **implemented and tested**: `intake`, `classifier`, `form`, `document`, `contract` (`tests/test_agents_input.py`); `consistency`, `fraud` (`tests/test_agents_analysis.py`); `arbiter`, citation validator, guardrails, `writer` (`tests/test_agents_decision.py`);
-> - **to do**: `image` (M6).
+> - **implemented and tested**: `image` (`tests/test_image_agent.py`). Without YOLO weights it reports `extraction_failed` and continues.
 
 ## Purpose
 
@@ -15,7 +15,7 @@ The agents of the pipeline. Each one has a narrow job and a typed contract. Spec
 | form | `form.py` | declared facts and policy terms | `ev-form-*`, `ev-policy-*` | no |
 | document | `document.py` | amount, date, zones, reference of estimates and reports | `ev-pdf-*` | yes, grounded, regex fallback |
 | contract | `contract.py` | runs RAG queries, stores the retrieved clauses | `ev-contract-c-XX` | no |
-| image | `image.py` *(M6)* | YOLOv8-seg damage detection + image quality | `ev-image-*` | no |
+| image | `image.py` | YOLOv8-seg damage detection + image quality | `ev-image-*` | no |
 | consistency | `consistency.py` | cross-source contradictions (reads evidences only) | `consistency` block + `Contradiction`s | no |
 | fraud | `fraud.py` | weighted, explainable signals → noisy-OR score and risk level | `fraud` block + `FraudSignal`s | no |
 | arbiter | `arbiter.py` | **blind** decision from the EvidenceStore only | `ArbiterResult` (`Decision`) | yes, rule-based reference and fallback |
@@ -29,6 +29,7 @@ The agents of the pipeline. Each one has a narrow job and a typed contract. Spec
 - `classify_attachments(claim)` → `ClassificationResult(files, output)`
 - `await run_form_agent(claim)` → `AgentOutput`
 - `await run_document_agent(files, llm=None)` → `AgentOutput`
+- `await run_image_agent(files)` → `AgentOutput`. Weights default to `models/vehide-yolov8-seg.pt` at 640 px.
 - `await run_contract_agent(queries, retriever=None)` → `AgentOutput`. Queries come from `claim_queries(claim)` + `finding_queries(evidences)` + `analysis_queries(status, risk)`.
 - `await run_consistency_agent(evidences)` → `ConsistencyResult(assessment, contradictions, estimate_related)`
 - `await run_fraud_agent(evidences, consistency)` → `FraudResult(assessment, risk, signals)`
@@ -157,6 +158,8 @@ ev-contract-c-01  ev-contract-c-02  ev-contract-c-05
 | document | empty text | `low_quality` |
 | document | estimate without total amount, or ungrounded LLM value | `extraction_failed` |
 | contract | no clause retrieved | `needs_human_review` |
+| image | vector drawing, blur, exposure or resolution | `low_quality` |
+| image | weights missing, model crash, unreadable photo | `extraction_failed` |
 | consistency, fraud | missing evidences | no error: the corresponding check is skipped (absence is handled by the classifier) |
 | arbiter | LLM error or invalid structured output | `extraction_failed`; rule-based decision used |
 | arbiter | citations still invalid after 2 regenerations | `citation_invalid`; decision `undetermined`, `human_review` |
@@ -169,6 +172,7 @@ cd backend
 pytest tests/test_agents_input.py -v
 pytest tests/test_agents_analysis.py -v
 pytest tests/test_agents_decision.py -v
+pytest tests/test_image_agent.py -v
 ```
 
 ## Limitations
