@@ -1,0 +1,32 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.05,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "C-01",
+    "C-05",
+    "ev-form-incident-date",
+    "ev-pdf-estimate-amount",
+    "ev-policy-deductible"
+  ],
+  "confidence": 0.9967,
+  "needs_human_review": false,
+  "explanation": "Sinistre couvert. Montant du devis : 1850 EUR. Franchise deduite : 300 EUR. Montant eligible : 1550 EUR. Clauses appliquees : C-01, C-05.",
+  "reasoning": [
+    {
+      "kind": "covered",
+      "statement": "Sinistre couvert : devis de 1850 EUR, montant eligible 1550 EUR.",
+      "citations": [
+        "C-01",
+        "C-05",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible"
+      ]
+    }
+  ],
+  "error_states": []
+}
