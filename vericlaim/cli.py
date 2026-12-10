@@ -17,6 +17,9 @@ from pathlib import Path
 def _cmd_run(args) -> int:
     from vericlaim.orchestrator import RunConfig, run_batch
 
+    if not Path(args.claims).is_file():
+        print(f"error: claims file not found: {args.claims}", file=sys.stderr)
+        return 2
     cfg = RunConfig(use_detector=not args.no_vision, duplicate_signal=args.duplicate_signal, llm=args.llm == "on")
     results = run_batch(args.claims, args.policies, args.out, cfg, args.contract)
     print(f"{'claim':<16}{'decision':<14}{'route':<14}{'fraud':>7}  {'risk':<8}{'eligible':>9}  citations")

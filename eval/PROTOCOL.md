@@ -136,10 +136,17 @@ These runs use the code at commit `e6dbc87` or later. The damage detector is off
 | `public4` (kit) | 4 | 100% | 100% | 100% | 100% | 100% / 100% | 2.1 ms / 4.13 ms |
 | `dev` (seed 20261201) | 54 | 100% | 100% | 100% | 100% | 100% / 100% | 1.17 ms / 1.48 ms |
 | `hidden` v1 (seed 20261210, `rules-freeze` 2bbe6c2) | 184 | 100% | 100% | 100% | 100% | 100% / 100% | 1.49 ms / 1.82 ms |
+| `hidden` v2 (same split, after the failure-point fixes) | 184 | 100% | 100% | 100% | 100% | 100% / 100% | rerun |
 
 Hidden v1 also has required-citation recall of 95% (8 cases missing): the 8 `amount_gap_1_6x` cases. Labels cite C-01,
 the pipeline cites C-04, and the decision and route are right. The disagreement is recorded for v2, not fixed in v1.
 Error-state recall is 100%, and so is eligible-amount accuracy.
+
+**v2 (failure-point fixes, `tests/test_failure_points.py`).** Negative, NaN and infinite claimed amounts are invalid
+input; attachments must be a list; attachment paths are read only from the claim's folder or the kit data folder; a
+missing claims file is an error for the CLI. Re-running the hidden split under v2 changes no decision or route (dev and
+public4 are also unchanged). The required-citation gap of v1 is still open: it needs a decision on whether the 1.6x
+amount gap cites C-01 or C-04, so it is not changed here.
 **Reading these numbers.** Both runs are at 100%. This shows the pipeline follows the policy it was built from, and
 that the harness can see a wrong answer (`tests/test_eval.py` checks this with deliberately wrong answers). It does
 **not** show that the system works on new claims. The dev fraud scores separate the two groups completely (0.0 for

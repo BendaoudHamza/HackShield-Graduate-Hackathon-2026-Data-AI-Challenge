@@ -8,7 +8,7 @@ downstream reads the original layouts (docs/DECISIONS.md D-01).
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -45,7 +45,8 @@ class ClaimFile(BaseModel):
     policy_id: str
     incident: Incident
     declared_at: datetime | None = None
-    estimated_amount_eur: float | None = None
+    # A claimed amount is a finite, non-negative number: NaN, infinities and negative amounts are invalid input.
+    estimated_amount_eur: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
     reported_by: str | None = None
     attachments: list[Attachment] = Field(default_factory=list)
     source_schema: Literal["synthetic_v1", "sample_v1"]

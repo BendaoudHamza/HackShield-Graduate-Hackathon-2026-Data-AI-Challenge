@@ -40,11 +40,20 @@ def _guess_declared_type(path: str) -> str | None:
     )
 
 
+def _attachment_paths(raw: Any) -> list:
+    """Attachments must be a list; a bare string would otherwise be iterated character by character."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise TypeError(f"attachments must be a list, got {type(raw).__name__}")
+    return raw
+
+
 def _from_synthetic(entry: dict) -> ClaimFile:
     inc = entry["incident"]
     attachments = [
         Attachment(attachment_id=f"att-{i + 1}", path=str(p), declared_type=_guess_declared_type(str(p)))
-        for i, p in enumerate(entry.get("attachments", []))
+        for i, p in enumerate(_attachment_paths(entry.get("attachments")))
     ]
     return ClaimFile(
         claim_id=entry["claim_id"],
@@ -63,7 +72,7 @@ def _from_sample(entry: dict) -> ClaimFile:
     inc = entry["incident"]
     attachments = [
         Attachment(attachment_id=f"att-{i + 1}", path=a["path"], declared_type=a.get("type"))
-        for i, a in enumerate(entry.get("attachments", []))
+        for i, a in enumerate(_attachment_paths(entry.get("attachments")))
     ]
     # sample_v1 has no incident type; its coverage field names the guarantee ('dommages collision').
     raw_type = inc.get("type") or entry.get("policy", {}).get("coverage", "unknown")
