@@ -117,7 +117,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 38.06,
+        "latency_ms": 11.51,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -229,7 +229,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 17.14,
+        "latency_ms": 6.35,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -246,7 +246,7 @@
           "evidence_id": "ev-image-left-side-damage",
           "source_type": "image",
           "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-          "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portiere (cote et avant/arriere non determinable)'.",
+          "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portière (côté et avant/arrière non déterminable)'.",
           "confidence": 0.918,
           "attributes": {
             "image_width_px": 1200,
@@ -268,7 +268,7 @@
               0.5208,
               0.5714
             ],
-            "zone_raw": "portiere (cote et avant/arriere non determinable)",
+            "zone_raw": "portière (côté et avant/arrière non déterminable)",
             "severity_method": "area_ratio",
             "vlm_vote": "3/3",
             "part_naming": {
@@ -277,7 +277,8 @@
               "longitudinal": "undetermined",
               "longitudinal_method": "vlm",
               "part_family": "door",
-              "part_raw_vlm": "Vitre latérale de portière"
+              "part_raw_vlm": "Vitre latérale de portière",
+              "orientation_votes": "3/3"
             },
             "damage_area_ratio": 0.1119,
             "mask_polygon_normalized": [
@@ -362,12 +363,12 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 29517.54,
+        "latency_ms": 398.59,
         "attempts": 1,
         "model": "gpt-6.2-sol",
-        "prompt_tokens": 10965,
-        "completion_tokens": 1322,
-        "estimated_cost_usd": null
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
       }
     }
   ],
@@ -456,7 +457,7 @@
           },
           "injection_hits": [],
           "engine": "txt-regex",
-          "latency_ms": 1.16
+          "latency_ms": 0.46
         }
       ],
       "cost_known": true,
@@ -483,7 +484,7 @@
           "quality": {
             "width": 1200,
             "height": 700,
-            "sharpness": 333.66,
+            "sharpness": 982.69,
             "brightness": 215.46,
             "contrast": 49.63,
             "unique_color_ratio": 0.0031,
@@ -576,12 +577,12 @@
           "vlm_votes": {
             "votes": 3,
             "agree": 3,
-            "cached": false
+            "cached": true
           },
           "fused": {
             "damage": true,
             "zone": "unknown",
-            "zone_raw": "portiere (cote et avant/arriere non determinable)",
+            "zone_raw": "portière (côté et avant/arrière non déterminable)",
             "damage_type": "crack",
             "severity": "moderate",
             "severity_method": "area_ratio",
@@ -600,12 +601,14 @@
               "longitudinal": "undetermined",
               "longitudinal_method": "vlm",
               "part_family": "door",
-              "part_raw_vlm": "Vitre latérale de portière"
+              "part_raw_vlm": "Vitre latérale de portière",
+              "orientation_votes": "3/3"
             },
+            "orientation_note": null,
             "visual_evidence": "Un zigzag blanc évoquant une fissure apparaît dans une zone rouge en pointillés sur la vitre latérale.",
             "vlm_vote": "3/3"
           },
-          "latency_ms": 18119.37
+          "latency_ms": 157.56
         },
         {
           "file": "damage-front-bumper.svg",
@@ -623,7 +626,7 @@
           "quality": {
             "width": 1200,
             "height": 700,
-            "sharpness": 194.57,
+            "sharpness": 460.47,
             "brightness": 218.76,
             "contrast": 43.05,
             "unique_color_ratio": 0.0034,
@@ -672,7 +675,7 @@
             "agreement": "agree",
             "vlm_vote": "3/3"
           },
-          "latency_ms": 415.83
+          "latency_ms": 117.55
         },
         {
           "file": "damage-rear-view.svg",
@@ -690,7 +693,7 @@
           "quality": {
             "width": 1200,
             "height": 700,
-            "sharpness": 252.97,
+            "sharpness": 776.48,
             "brightness": 218.78,
             "contrast": 39.83,
             "unique_color_ratio": 0.002,
@@ -730,7 +733,7 @@
           "vlm_votes": {
             "votes": 3,
             "agree": 3,
-            "cached": false
+            "cached": true
           },
           "fused": {
             "damage": false,
@@ -739,17 +742,16 @@
             "agreement": "agree",
             "vlm_vote": "3/3"
           },
-          "latency_ms": 10968.91
+          "latency_ms": 119.59
         }
       ],
-      "cost_known": false,
+      "cost_known": true,
       "engines_tried": [
         "opencv",
-        "openai:vision-part(x3)",
-        "openai:vision(cache)",
-        "openai:vision(x3)"
+        "openai:vision-part(cache)",
+        "openai:vision(cache)"
       ],
-      "llm_calls": 6
+      "llm_calls": 0
     }
   },
   "evidences": [
@@ -957,7 +959,7 @@
       "evidence_id": "ev-image-left-side-damage",
       "source_type": "image",
       "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-      "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portiere (cote et avant/arriere non determinable)'.",
+      "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portière (côté et avant/arrière non déterminable)'.",
       "confidence": 0.918,
       "attributes": {
         "image_width_px": 1200,
@@ -979,7 +981,7 @@
           0.5208,
           0.5714
         ],
-        "zone_raw": "portiere (cote et avant/arriere non determinable)",
+        "zone_raw": "portière (côté et avant/arrière non déterminable)",
         "severity_method": "area_ratio",
         "vlm_vote": "3/3",
         "part_naming": {
@@ -988,7 +990,8 @@
           "longitudinal": "undetermined",
           "longitudinal_method": "vlm",
           "part_family": "door",
-          "part_raw_vlm": "Vitre latérale de portière"
+          "part_raw_vlm": "Vitre latérale de portière",
+          "orientation_votes": "3/3"
         },
         "damage_area_ratio": 0.1119,
         "mask_polygon_normalized": [
@@ -1070,5 +1073,5 @@
       }
     }
   ],
-  "total_latency_ms": 29581.9
+  "total_latency_ms": 420.33
 }
