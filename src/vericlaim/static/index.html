@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriClaim — Claims Verification &amp; Review Portal (Team blackrock)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding: 24px;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .btn {
+      background: var(--accent); color: #0f172a; border: none; border-radius: 8px;
+      padding: 10px 16px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px;
+    }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+    .badge-ok { background: rgba(34,197,94,0.2); color: var(--ok); }
+    .badge-warn { background: rgba(245,158,11,0.2); color: var(--warn); }
+    .badge-bad { background: rgba(239,68,68,0.2); color: var(--bad); }
+    pre {
+      background: #0b1120; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; overflow: auto; max-height: 320px; font-size: 0.82rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); }
+    .row-actions { display: flex; gap: 8px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>VeriClaim Multimodal Arbitrage Portal</h1>
+      <div class="subtitle">Team <strong>blackrock</strong> &bull; 100% Local Execution &bull; Blind Arbiter &amp; 3-Level Citation Control</div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn" onclick="runSynthetic()">Run Official Synthetic Suite</button>
+      <button class="btn btn-secondary" onclick="loadMetrics()">Refresh Metrics</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Processed Claims &amp; Decisions</h2>
+      <table>
+        <thead>
+          <tr><th>Claim ID</th><th>Decision</th><th>Route</th><th>Fraud</th><th>Citations</th><th>Inspect</th></tr>
+        </thead>
+        <tbody id="claims-tbody">
+          <tr><td colspan="6" style="color:var(--muted)">Click "Run Official Synthetic Suite" to evaluate claims.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Human Review Queue</h2>
+      <table>
+        <thead>
+          <tr><th>Claim ID</th><th>Route</th><th>Reason</th><th>Action</th></tr>
+        </thead>
+        <tbody id="review-tbody">
+          <tr><td colspan="4" style="color:var(--muted)">No pending reviews.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>EvidenceStore &amp; Citation Inspector</h2>
+      <pre id="inspector">Select a claim to inspect its validated EvidenceStore, citations, and settlement letter.</pre>
+    </div>
+
+    <div class="card">
+      <h2>Evaluation &amp; VehiDE Metrics</h2>
+      <pre id="metrics-box">Loading metrics...</pre>
+    </div>
+  </div>
+
+  <script>
+    let cachedClaims = {};
+
+    function routeBadge(route) {
+      if (route === 'automatic') return '<span class="badge badge-ok">automatic</span>';
+      if (route === 'fraud_review') return '<span class="badge badge-bad">fraud_review</span>';
+      return '<span class="badge badge-warn">human_review</span>';
+    }
+
+    async function runSynthetic() {
+      const res = await fetch('/cases/run-synthetic', { method: 'POST' });
+      const data = await res.json();
+      cachedClaims = {};
+      data.forEach(d => { cachedClaims[d.claim_id] = d; });
+      renderClaims(data);
+      await loadReviewQueue();
+      await loadMetrics();
+    }
+
+    function renderClaims(list) {
+      const tb = document.getElementById('claims-tbody');
+      tb.innerHTML = list.map(d => `
+        <tr>
+          <td><strong>${d.claim_id}</strong></td>
+          <td>${d.decision}</td>
+          <td>${routeBadge(d.route)}</td>
+          <td>${d.fraud_score.toFixed(2)} (${d.fraud_risk})</td>
+          <td>${d.citations.filter(c => c.startsWith('C-')).join(', ')}</td>
+          <td><button class="btn btn-secondary" onclick="inspectClaim('${d.claim_id}')">Inspect</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadReviewQueue() {
+      const res = await fetch('/review-queue');
+      const queue = await res.json();
+      const tb = document.getElementById('review-tbody');
+      if (!queue.length) {
+        tb.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">Queue empty.</td></tr>';
+        return;
+      }
+      tb.innerHTML = queue.map(d => `
+        <tr>
+          <td><strong>${d.claim_id}</strong></td>
+          <td>${routeBadge(d.route)}</td>
+          <td>${d.explanation.slice(0, 75)}...</td>
+          <td class="row-actions">
+            <button class="btn" onclick="resolveClaim('${d.claim_id}', 'covered')">Approve</button>
+            <button class="btn btn-secondary" onclick="resolveClaim('${d.claim_id}', 'not_covered')">Decline</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function resolveClaim(claimId, decision) {
+      await fetch(`/review/${claimId}/resolve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reviewer: 'blackrock-adjuster', final_decision: decision, notes: 'Resolved via portal' })
+      });
+      await loadReviewQueue();
+      const res = await fetch(`/claims/${claimId}`);
+      const updated = await res.json();
+      cachedClaims[claimId] = updated;
+      inspectClaim(claimId);
+    }
+
+    function inspectClaim(claimId) {
+      const d = cachedClaims[claimId];
+      document.getElementById('inspector').textContent = JSON.stringify({
+        claim_id: d.claim_id,
+        decision: d.decision,
+        route: d.route,
+        eligible_amount_eur: d.eligible_amount_eur,
+        fraud_score: d.fraud_score,
+        fraud_signals: d.fraud_signals,
+        citations: d.citations,
+        citation_validation: d.citation_validation,
+        human_resolution: d.human_resolution,
+        letter: d.letter,
+        evidence_store: d.evidence_store
+      }, null, 2);
+    }
+
+    async function loadMetrics() {
+      const res = await fetch('/metrics');
+      const m = await res.json();
+      document.getElementById('metrics-box').textContent = JSON.stringify(m, null, 2);
+    }
+
+    loadMetrics();
+  </script>
+</body>
+</html>

@@ -1,30 +1,13 @@
-# Checklist de rendu
+# Submission Checklist — Team `blackrock` (`BRANCH_blackrock`)
 
-## A remettre
+## Deliverables Checklist
 
-- [ ] depot lisible avec instructions d'installation ;
-- [ ] prototype executable sur au moins un dossier complet ;
-- [ ] schema ou contrat de l'EvidenceStore ;
-- [ ] au moins une decision avec citations verifiables ;
-- [ ] score de fraude et explication des signaux ;
-- [ ] cas d'erreur ou de revue humaine ;
-- [ ] evaluation avec protocole et chiffres ;
-- [ ] limites, cout, latence et risques ;
-- [ ] presentation de 5 a 8 minutes ;
-- [ ] aucune donnee personnelle ni secret dans le depot.
-
-## Format de demonstration
-
-1. Presenter le dossier entrant.
-2. Montrer les sorties des specialistes.
-3. Montrer l'EvidenceStore et les identifiants de preuves.
-4. Afficher la decision, les citations et le score de fraude.
-5. Executer un cas degrade et expliquer le comportement attendu.
-
-## Questions de soutenance
-
-- Quelle partie est deterministe et quelle partie est probabiliste ?
-- Comment empechez-vous l'arbitre d'utiliser une piece brute ?
-- Comment detectez-vous une citation inventee ?
-- Quels cas doivent obligatoirement etre transmis a un humain ?
-- Qu'avez-vous mesure, et quelles erreurs restent non mesurees ?
+- [x] Readable repository with clear English installation and run instructions ([README.md](README.md))
+- [x] Executable prototype across all starter claims (`CLM-DEMO-001`, `CLM-SYN-001..004`) and 50 held-out multimodal claims
+- [x] Strict `EvidenceStore` JSON Schema & Pydantic contract ([contracts/evidence-store.schema.json](contracts/evidence-store.schema.json))
+- [x] Decisions with 3-level verified citations (`results/example-decision.json`, `results/synthetic-results.json`)
+- [x] Explainable fraud-risk scoring with supporting `evidence_id` attributions (calibrated ML + cross-modal rules)
+- [x] Error handling & human-review escalation (`CLM-SYN-002`, `CLM-SYN-003`, and 8/8 perturbations passed)
+- [x] Rigorous evaluation protocol, metrics, and VehiDE validation (`results/benchmark-metrics.json`, `results/vehide-eval.json`)
+- [x] Documented limitations, latency, cost, and challenges in the LaTeX PDF report ([report/blackrock_vericlaim_report.pdf](report/blackrock_vericlaim_report.pdf))
+- [x] Zero personal data, zero API secrets, and zero VehiDE raw images committed to Git

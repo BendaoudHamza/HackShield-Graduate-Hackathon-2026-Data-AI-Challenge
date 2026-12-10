@@ -1,0 +1,348 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{tcolorbox}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=tealblue,citecolor=navy]{hyperref}
+
+\definecolor{navy}{RGB}{15,23,42}
+\definecolor{tealblue}{RGB}{14,116,144}
+\definecolor{slate}{RGB}{71,85,105}
+\definecolor{softbg}{RGB}{248,250,252}
+\definecolor{okgreen}{RGB}{22,163,74}
+\definecolor{warnamber}{RGB}{217,119,6}
+\definecolor{badred}{RGB}{220,38,38}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{slate}{VeriClaim Multimodal Claims Processing}}
+\rhead{\small\textcolor{slate}{Team \textbf{blackrock} --- \texttt{BRANCH\_blackrock}}}
+\cfoot{\small\thepage}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{softbg},
+  frame=single,
+  rulecolor=\color{slate!35},
+  breaklines=true,
+  columns=fullflexible
+}
+
+\title{
+  \vspace{-1.0cm}
+  \textcolor{navy}{\textbf{\LARGE VeriClaim: Multimodal Automobile Insurance Claims Verification, Fraud Scoring, and Traceable Arbitration}}\\[0.35cm]
+  \large HackShield Graduate Hackathon 2026 --- Technical Report
+}
+\author{
+  \textbf{Team blackrock} \quad|\quad Branch: \texttt{BRANCH\_blackrock}
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{tcolorbox}[colback=softbg,colframe=navy,title=\textbf{Team Metadata --- Squad \texttt{blackrock}}]
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Team Name} & \textbf{Member Name} & \textbf{Email Address} \\
+\midrule
+\textbf{blackrock} & Saaf Ayyoub & \href{mailto:saaf.ayyoub.eleve@ehtp.ac.ma}{\texttt{saaf.ayyoub.eleve@ehtp.ac.ma}} \\
+\textbf{blackrock} & Yassine Safar & \href{mailto:safar.yassine.eleve@ehtp.ac.ma}{\texttt{safar.yassine.eleve@ehtp.ac.ma}} \\
+\bottomrule
+\end{tabularx}
+\vspace{0.15cm}
+\begin{center}
+\small Repository Fork Branch: \texttt{BRANCH\_blackrock} \quad|\quad Execution Mode: 100\% Local \& Reproducible (\$0.00/claim)
+\end{center}
+\end{tcolorbox}
+
+\tableofcontents
+\newpage
+
+\section{Project Description}
+Automobile insurance claims processing requires cross-referencing heterogeneous inputs---claim declaration forms, garage repair estimates (text or PDF), vehicle damage photographs, and insurance policy contracts---while maintaining strict auditability and regulatory safety. Manual claim triage is slow and inconsistent, whereas naive end-to-end multimodal LLM pipelines risk hallucinating evidence, ignoring contract exclusions, or leaking raw documents into decision logic.
+
+\textbf{VeriClaim} addresses this challenge at the \emph{Advanced} level specified in the hackathon brief by enforcing four non-negotiable engineering principles:
+\begin{enumerate}
+  \item \textbf{Deterministic Orchestration:} Control flow, parallel specialist execution, retry logic, and explicit error states (\texttt{invalid\_input}, \texttt{low\_quality}, \texttt{extraction\_failed}, \texttt{citation\_invalid}, \texttt{needs\_human\_review}) are implemented in deterministic Python (\texttt{asyncio}), never delegated to an LLM planner.
+  \item \textbf{Strict \texttt{EvidenceStore} Isolation:} Specialist agents extract structured observations into a typed Pydantic v2 \texttt{EvidenceStore} validated against \texttt{contracts/evidence-store.schema.json} (JSON Schema Draft 2020-12). All downstream components---Contract RAG, Fraud Aggregator, Consistency Auditor, and Blind Arbiter---operate exclusively on the \texttt{EvidenceStore} and never access raw attachments or file paths.
+  \item \textbf{Three-Level Citation Control:} Every decision must cite existing \texttt{ev-*} items and \texttt{C-*} contract clauses whose semantics entail the decision. Any hallucinated or unsupported citation is explicitly flagged as \texttt{citation\_invalid}, rejected, and escalated to human review.
+  \item \textbf{Explainable Fraud Scoring \& Human-in-the-Loop:} Fraud signals are backed by explicit \texttt{evidence\_id} attributions and calibrated probabilities. Per Clause \texttt{C-03} and \texttt{C-04}, missing documents trigger human review (never fraud accusations), and high fraud scores escalate to specialist human verification.
+\end{enumerate}
+
+\section{Implemented Architecture and Workflow}
+Figure~\ref{fig:arch} illustrates the seven-stage pipeline implemented in \texttt{src/vericlaim/orchestrator.py}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.85cm and 0.9cm,
+  box/.style={rectangle,rounded corners=4pt,draw=navy,fill=softbg,thick,minimum width=2.9cm,minimum height=0.95cm,align=center,font=\small},
+  spec/.style={rectangle,rounded corners=4pt,draw=tealblue,fill=tealblue!8,thick,minimum width=2.7cm,minimum height=0.95cm,align=center,font=\small},
+  boundary/.style={rectangle,rounded corners=5pt,draw=warnamber,fill=warnamber!10,very thick,minimum width=9.6cm,minimum height=1.0cm,align=center,font=\small\bfseries},
+  blind/.style={rectangle,rounded corners=4pt,draw=navy,fill=navy!8,thick,minimum width=2.85cm,minimum height=0.95cm,align=center,font=\small},
+  arrow/.style={-{Stealth[length=2.3mm]},thick,navy}
+]
+  \node[box] (intake) {1. Intake Validator\\\& Domain Classifier};
+  \node[spec,below=0.9cm of intake] (doc) {2b. Document/PDF\\Specialist (\texttt{pypdf})};
+  \node[spec,left=0.8cm of doc] (form) {2a. Form \& Policy\\Specialist};
+  \node[spec,right=0.8cm of doc] (img) {2c. Image Specialist\\(SVG + VehiDE ML)};
+
+  \node[boundary,below=1.0cm of doc] (store) {3. Typed \texttt{EvidenceStore} Boundary (Pydantic v2 + JSON Schema 2020-12)};
+
+  \node[blind,below=1.0cm of store] (fraud) {4b. Explainable Fraud\\(ML + Rules)};
+  \node[blind,left=0.75cm of fraud] (rag) {4a. Hybrid Contract RAG\\(BM25 + TF-IDF + RRF)};
+  \node[blind,right=0.75cm of fraud] (cons) {4c. Consistency\\Auditor};
+
+  \node[blind,below=1.0cm of fraud,minimum width=5.6cm] (arb) {5. Blind Arbiter (reads \texttt{EvidenceStore} ONLY)};
+  \node[box,below=0.8cm of arb,minimum width=5.6cm] (cit) {6. 3-Level Citation Validator (rejects \texttt{citation\_invalid})};
+  \node[box,below=0.8cm of cit,minimum width=7.2cm] (out) {7. Output Letter Drafter \& FastAPI Review Portal\\(\texttt{automatic} / \texttt{human\_review} / \texttt{fraud\_review})};
+
+  \draw[arrow] (intake) -- (form);
+  \draw[arrow] (intake) -- (doc);
+  \draw[arrow] (intake) -- (img);
+  \draw[arrow] (form) -- (store);
+  \draw[arrow] (doc) -- (store);
+  \draw[arrow] (img) -- (store);
+  \draw[arrow] (store) -- (rag);
+  \draw[arrow] (store) -- (fraud);
+  \draw[arrow] (store) -- (cons);
+  \draw[arrow] (rag) -- (arb);
+  \draw[arrow] (fraud) -- (arb);
+  \draw[arrow] (cons) -- (arb);
+  \draw[arrow] (arb) -- (cit);
+  \draw[arrow] (cit) -- (out);
+\end{tikzpicture}%
+}
+\caption{End-to-end VeriClaim multimodal verification workflow with strict \texttt{EvidenceStore} isolation.}
+\label{fig:arch}
+\end{figure}
+
+\noindent\textbf{Workflow Execution Stages:}
+\begin{enumerate}
+  \item \textbf{Intake \& Domain Classification:} Validates ISO dates, non-negative amounts, policy linkage, and classifies domain via TF-IDF prototype similarity. Non-\texttt{auto} claims trigger \texttt{invalid\_input} and escalate to \texttt{human\_review}.
+  \item \textbf{Parallel Multimodal Specialists (\texttt{asyncio.gather}):} Form/policy metadata, repair estimates (\texttt{.txt} and \texttt{.pdf} with corruption and prompt-injection checks), and images (\texttt{.svg} XML/overlay parser and raster quality gate + VehiDE classifier) run concurrently.
+  \item \textbf{Schema-Validated \texttt{EvidenceStore}:} Specialist outputs are assembled and validated against \texttt{contracts/evidence-store.schema.json}.
+  \item \textbf{Blind Downstream Reasoning:} Hybrid Contract RAG, Fraud Aggregator, and Consistency Auditor analyze the \texttt{EvidenceStore} without accessing disk files.
+  \item \textbf{Blind Arbitration \& 3-Level Citation Gate:} Determines coverage (\texttt{covered}, \texttt{not\_covered}, \texttt{undetermined}), routing (\texttt{automatic}, \texttt{human\_review}, \texttt{fraud\_review}), deductible-adjusted settlement, and verifies all citations.
+  \item \textbf{Letter Drafting \& Interactive Portal:} Generates non-accusatory decision letters and exposes a FastAPI + HTML portal (\texttt{/review-queue}, \texttt{/review/\{id\}/resolve}) for adjuster resolution.
+\end{enumerate}
+
+\section{Datasets Used and Sources}
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{p{2.5cm} p{3.6cm} p{3.1cm} X}
+\toprule
+\textbf{Dataset} & \textbf{Source / License} & \textbf{Scale Used} & \textbf{Role in VeriClaim} \\
+\midrule
+\textbf{VehiDE} & Kaggle (\href{https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection}{VehiDE dataset}), Apache~2.0 & 1,600 train / 600 val imgs (4,050 / 1,534 regions) & Training \& validating the 7-class vehicle damage and 3-class severity models (full corpus: 13,945 imgs; local only). \\
+\textbf{Starter Synthetic Pack} & Provided repo (\texttt{sample-claim}, \texttt{synthetic-dataset}) & 5 claims, 4 policies, 5 clauses (\texttt{C-01}--\texttt{C-05}) & Baseline verification (\texttt{CLM-DEMO-001}, \texttt{CLM-SYN-001}--\texttt{004}) and schema compliance. \\
+\textbf{Held-Out Eval Benchmark} & Programmatic generator (\texttt{seed=2026}) & 50 multimodal claims (ReportLab PDFs + VehiDE val imgs) & Unbiased evaluation of decision/routing accuracy, fraud metrics, latency, and borderline cases. \\
+\textbf{Perturbation Suite} & Mutated \texttt{CLM-SYN-001} scenarios & 8 fault-injection \& security tests & Resilience to missing/corrupted files, blank photos, tampering, prompt injection, out-of-domain, and bad citations. \\
+\textbf{Disjoint FNOL Fraud Set} & Synthetic generator (\texttt{seed=42}) & 600 tabular vectors & Calibrating the \texttt{LogisticRegression} fraud scorer independent of the 50 held-out test claims. \\
+\bottomrule
+\end{tabularx}
+\caption{Datasets, licenses, and strict train/dev/evaluation separation.}
+\label{tab:datasets}
+\end{table}
+
+\section{Models, Algorithms, and Technologies Used}
+\begin{itemize}
+  \item \textbf{Core Stack:} Python 3.11.5, Pydantic v2 (\texttt{2.14.4}), \texttt{jsonschema} (\texttt{4.26.0}), FastAPI (\texttt{0.167.0}), Uvicorn, \texttt{pypdf} (\texttt{7.3.1}), ReportLab (\texttt{5.1.3}), Pillow (\texttt{13.0.0}), NumPy, SciPy, scikit-learn (\texttt{1.9.1}), \texttt{rank-bm25}, Matplotlib, and \texttt{pytest}.
+  \item \textbf{VehiDE Computer Vision Pipeline:} Each image passes a deterministic quality gate (minimum $64\times 64$ resolution, contrast std $\ge 8.0$, brightness bounds $[12, 246]$, Laplacian blur variance $\ge 12.0$). Valid images are encoded into a 108-dimensional descriptor combining RGB/HSV 8-bin histograms and moments (60 dims), 8-bin Sobel gradient orientation histograms (8 dims), edge/Laplacian texture statistics (8 dims), a $3\times 3$ spatial grid (27 dims), and center-vs-border edge ratios (5 dims). Two \texttt{HistGradientBoostingClassifier} models (saved at \texttt{models/vehide\_damage\_model.joblib}, 1.50~MB) predict the 7 VehiDE damage classes and 3 severity levels (\texttt{minor}, \texttt{moderate}, \texttt{severe}).
+  \item \textbf{Hybrid Contract RAG:} Markdown policies are chunked by \texttt{\#\# Clause C-XX} headings and indexed with \texttt{BM25Okapi} plus character/word bigram TF-IDF cosine similarity. Rankings are fused via Reciprocal Rank Fusion ($\mathrm{RRF}(d) = \frac{1}{10 + r_{\mathrm{BM25}}(d)} + \frac{1}{10 + r_{\mathrm{TFIDF}}(d)}$) followed by a legal-signal reranker that boosts exclusion (\texttt{C-02}), missing-evidence (\texttt{C-03}), and contradiction (\texttt{C-04}) clauses.
+  \item \textbf{Explainable Hybrid Fraud Scorer:} Computes 8 auditable cross-modal features (\texttt{estimate\_\allowbreak predates\_\allowbreak incident}, \texttt{amount\_\allowbreak ratio\_\allowbreak clipped}, \texttt{amount\_\allowbreak delta\_\allowbreak k}, \texttt{zone\_\allowbreak mismatch}, \texttt{early\_\allowbreak policy\_\allowbreak window}, \texttt{high\_\allowbreak amount\_\allowbreak moderate\_\allowbreak damage}, \texttt{prompt\_\allowbreak injection}, \texttt{intact\_\allowbreak image\_\allowbreak on\_\allowbreak collision}) and blends a calibrated \texttt{StandardScaler + LogisticRegression} probability ($0.45$) with interpretable rule weights ($0.55$), clamped to $[0,1]$.
+  \item \textbf{Optional Local LLM Hook:} Configured via \texttt{VERICLAIM\_LLM\_MODE}; defaults to \texttt{local} (100\% deterministic, \$0.00/claim), with optional Ollama (\texttt{llama3.2:3b}) support for letter phrasing.
+\end{itemize}
+
+\section{Modifications Made to the Starter Project}
+The starter repository contained only documentation, \texttt{contracts/evidence-store.schema.json}, and synthetic sample data. Team \textbf{blackrock} implemented the entire software system on branch \texttt{BRANCH\_blackrock}:
+\begin{itemize}
+  \item Hardened \texttt{.gitignore} to prevent accidental commits of local VehiDE images/annotations, virtual environments, and LaTeX build artifacts, and added \texttt{pyproject.toml} and \texttt{requirements.txt}.
+  \item Implemented the modular \texttt{src/vericlaim/} package: schemas and JSON Schema validation (\texttt{schemas.py}), configuration (\texttt{config.py}), 3-level citation validator (\texttt{validation/citations.py}), VehiDE vision trainer/predictor (\texttt{vision/vehide.py}), 7 specialist and downstream agents (\texttt{agents/*.py}), Hybrid RAG (\texttt{rag/contract\_rag.py}), Fraud Aggregator (\texttt{fraud/fraud\_aggregator.py}), async orchestrator (\texttt{orchestrator.py}), CLI (\texttt{cli.py}), and FastAPI + HTML portal (\texttt{api.py}, \texttt{static/index.html}).
+  \item Built the held-out 50-claim PDF+image benchmark and 8-test perturbation harness (\texttt{eval/benchmark.py}, \texttt{eval/perturbations.py}), plus 6 automated \texttt{pytest} suites (\texttt{tests/*.py}), saved evaluation artifacts (\texttt{results/*.json}), and updated \texttt{README.md} and \texttt{SUBMISSION.md}.
+\end{itemize}
+
+\section{Test Cases and Experimental Protocol}
+Our experimental protocol separates development validation from held-out testing:
+\begin{enumerate}
+  \item \textbf{Starter Verification (5 Cases):} Execute \texttt{CLM-DEMO-001} and \texttt{CLM-SYN-001}--\texttt{004}, verifying exact agreement with \texttt{expected-evidence-store.json} and \texttt{expected-results.json}.
+  \item \textbf{VehiDE Validation Protocol:} Sample 1,600 training images (4,050 annotated damage polygons) from \texttt{0Train\_via\_annos.json} and evaluate on an unseen stratified validation sample of 600 images (1,534 regions) from \texttt{0Val\_via\_annos.json} (\texttt{seed=42}).
+  \item \textbf{Held-Out 50-Claim Benchmark (\texttt{seed=2026}):} 20 clean collisions, 8 excluded claims (5 mechanical failures, 3 expired policies), 8 incomplete/low-quality claims (5 missing estimates, 3 blank photos), 10 clear frauds (4 pre-dated estimates, 4 inflated amounts $2.8\times$--$4.8\times$, 2 zone/prompt-injection), and 4 hard/borderline cases (2 legitimate early high-cost claims, 2 subtle $1.55\times$ discrepancies). Real PDFs are generated via ReportLab and paired with VehiDE validation images.
+  \item \textbf{Perturbation \& Blind-Isolation Protocol:} Run 8 targeted fault injections (\texttt{P1}--\texttt{P8}) on \texttt{CLM-SYN-001}, plus a dedicated unit test that deletes all raw attachment files from disk before invoking the Blind Arbiter, Fraud Aggregator, and Contract RAG.
+\end{enumerate}
+
+\section{Results and Evaluation Metrics}
+\subsection{Official Starter Synthetic Suite (5/5 Exact Match)}
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{l l l r r l X}
+\toprule
+\textbf{Claim ID} & \textbf{Decision} & \textbf{Route} & \textbf{Fraud} & \textbf{Eligible} & \textbf{Citations} & \textbf{Latency} \\
+\midrule
+\texttt{CLM-DEMO-001} & \texttt{covered} & \texttt{automatic} & 0.0024 (\texttt{low}) & 1,550~EUR & \texttt{C-01, C-05} & 33.76 ms \\
+\texttt{CLM-SYN-001} & \texttt{covered} & \texttt{automatic} & 0.0024 (\texttt{low}) & 1,550~EUR & \texttt{C-01, C-05} & 23.98 ms \\
+\texttt{CLM-SYN-002} & \texttt{undetermined} & \texttt{human\_review} & 0.2500 (\texttt{unk.}) & --- & \texttt{C-03} & 21.89 ms \\
+\texttt{CLM-SYN-003} & \texttt{undetermined} & \texttt{fraud\_review} & 1.0000 (\texttt{high}) & --- & \texttt{C-01, C-04} & 23.69 ms \\
+\texttt{CLM-SYN-004} & \texttt{not\_covered} & \texttt{automatic} & 0.0800 (\texttt{low}) & 0~EUR & \texttt{C-02} & 22.70 ms \\
+\bottomrule
+\end{tabularx}
+\caption{Results on the starter demo and official synthetic dataset (\texttt{results/synthetic-results.json}).}
+\label{tab:synthetic}
+\end{table}
+
+\subsection{Held-Out 50-Claim Benchmark \& Perturbation Results}
+Across all 50 held-out multimodal claims, VeriClaim achieved \textbf{100.0\%} decision accuracy, \textbf{100.0\%} routing accuracy, \textbf{100.0\%} citation validity (0 invalid citations), and \textbf{8/8} perturbation passes (Figure~\ref{fig:cm_pert}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.44\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/decision_confusion_matrix.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.54\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/latency_and_perturbations.pdf}
+\end{minipage}
+\caption{Left: Decision confusion matrix across 50 held-out claims. Right: Per-stage mean latency and 8/8 perturbation pass rates.}
+\label{fig:cm_pert}
+\end{figure}
+
+\subsection{VehiDE Validation Performance (1,534 Regions / 600 Images)}
+On unseen VehiDE validation images, the compact 1.50~MB CPU model achieved \textbf{53.85\%} 7-class top-1 accuracy, \textbf{74.90\%} top-2 accuracy, \textbf{0.4804} macro-F1 (\textbf{0.5165} weighted-F1), and \textbf{76.63\%} whole-image severity accuracy (Table~\ref{tab:vehide}, Figure~\ref{fig:vehide}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l r r r r}
+\toprule
+\textbf{VehiDE Class} & \textbf{English Label} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Support} \\
+\midrule
+\texttt{be\_den} & \texttt{broken\_lamp} & 0.5310 & 0.4688 & 0.4979 & 128 \\
+\texttt{mat\_bo\_phan} & \texttt{missing\_part} & 0.4434 & 0.3950 & 0.4178 & 119 \\
+\texttt{mop\_lom} & \texttt{dent} & 0.4710 & 0.2765 & 0.3484 & 264 \\
+\texttt{rach} & \texttt{tear\_crack} & 0.4641 & 0.3515 & 0.4000 & 239 \\
+\texttt{thung} & \texttt{puncture} & 0.6364 & 0.3889 & 0.4828 & 108 \\
+\texttt{tray\_son} & \texttt{paint\_scratch} & 0.5607 & 0.8207 & 0.6662 & 580 \\
+\texttt{vo\_kinh} & \texttt{shattered\_glass} & 0.6875 & 0.4583 & 0.5500 & 96 \\
+\midrule
+\textbf{Macro / Total} & --- & \textbf{0.5420} & \textbf{0.4514} & \textbf{0.4804} & \textbf{1,534} \\
+\bottomrule
+\end{tabular}
+\caption{Per-class VehiDE validation metrics (\texttt{results/vehide-eval.json}).}
+\label{tab:vehide}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/vehide_class_performance.pdf}
+\caption{VehiDE validation precision, recall, and F1-score across the seven damage categories.}
+\label{fig:vehide}
+\end{figure}
+
+\section{Examples of Correct Predictions, Errors, and False Positives}
+\begin{itemize}
+  \item \textbf{Correct Predictions:}
+  \begin{itemize}
+    \item \texttt{CLM-SYN-001} (and \texttt{CLM-HOLD-001}): Left-door collision with matching 1,850~EUR estimate and active policy (\texttt{POL-SYN-AUTO-001}, 300~EUR deductible) $\rightarrow$ \texttt{covered}, \texttt{automatic}, eligible amount 1,550.00~EUR, fraud score 0.0024, citing \texttt{C-01, C-05}.
+    \item \texttt{CLM-SYN-002}: Low-speed front collision missing repair estimate and showing an intact front-bumper SVG $\rightarrow$ \texttt{undetermined}, \texttt{human\_review}, \texttt{fraud\_risk=unknown} (score 0.25), citing \texttt{C-03} without falsely accusing fraud.
+    \item \texttt{CLM-SYN-003}: Declared 9,800~EUR vs 1,850~EUR estimate ($5.30\times$) dated 7 days prior to incident $\rightarrow$ \texttt{undetermined}, \texttt{fraud\_review}, fraud score 1.00, citing \texttt{C-01, C-04}.
+  \end{itemize}
+  \item \textbf{Score-Level False Negatives \& Vision Classification Errors:}
+  \begin{itemize}
+    \item \texttt{CLM-HOLD-045} ($2.20\times$ amount inflation, 7,161 vs 3,255~EUR) scored \textbf{0.5781}, just below the \textbf{0.60} high-risk cutoff; \texttt{CLM-HOLD-049} and \texttt{CLM-HOLD-050} (subtle $1.55\times$ inflation) scored \textbf{0.1621} and \textbf{0.1564}. All three were \emph{still} routed accurately to \texttt{fraud\_review} because the Consistency Auditor independently flagged financial divergence ($\ge 1.5\times$) as \texttt{inconsistent}, demonstrating effective defense-in-depth.
+    \item In the VehiDE vision model, 148 of 264 \texttt{dent} (\texttt{mop\_lom}) validation regions and 109 of 239 \texttt{tear\_crack} (\texttt{rach}) regions were misclassified as \texttt{paint\_scratch} (\texttt{tray\_son}) due to class dominance (580 \texttt{tray\_son} instances) and subtle shading cues.
+  \end{itemize}
+  \item \textbf{False Positives \& Threshold Trade-offs:}
+  \begin{itemize}
+    \item At the \texttt{0.60} fraud-score threshold on the 50 held-out claims, fraud false positives were \textbf{0/38} (100\% precision). Even on \texttt{hard\_early\_legit\_high} claims (6,450~EUR legitimate OEM repair shortly after policy start), the combined early-policy and high-amount signals stayed below the \texttt{0.35} review threshold (avoiding unnecessary friction), whereas lowering the high-risk threshold to \texttt{0.40} would convert legitimate high-value early claims into false positives.
+    \item On VehiDE, 51 \texttt{paint\_scratch} regions produced false-positive \texttt{dent} predictions, and 34 \texttt{broken\_lamp} regions were predicted as \texttt{paint\_scratch}.
+  \end{itemize}
+\end{itemize}
+
+\section{Fraud-Detection Performance}
+Evaluated against the binary fraud ground truth on the 50 held-out claims at the high-risk cutoff ($\tau_{\mathrm{high}} = 0.60$):
+\begin{itemize}
+  \item \textbf{Precision:} \textbf{1.0000} \quad|\quad \textbf{Recall:} \textbf{0.7500} \quad|\quad \textbf{F1-Score:} \textbf{0.8571} \quad|\quad \textbf{ROC-AUC:} \textbf{0.9781}
+  \item \textbf{Confusion Matrix:} $\mathrm{TN}=38,\; \mathrm{FP}=0,\; \mathrm{FN}=3,\; \mathrm{TP}=9$ (where all 3 score-level FN cases were still escalated to \texttt{fraud\_review} by the Consistency Auditor).
+\end{itemize}
+Figure~\ref{fig:fraud} shows clear bimodal separation between legitimate claims (concentrated near $0.00$) and high-risk claims (concentrated near $0.85$--$1.00$). Consistent with Clause \texttt{C-04}, no fraud score ever triggers an automated denial or accusation; high scores strictly route to human Special Investigations Unit (SIU) review.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fraud_metrics_and_scores.pdf}
+\caption{Fraud risk score distribution (left) and confusion matrix at threshold $0.60$ (right) on the 50 held-out claims.}
+\label{fig:fraud}
+\end{figure}
+
+\section{Decision Accuracy and Human-Review Rate}
+\begin{itemize}
+  \item \textbf{Decision Accuracy:} \textbf{100.0\%} (50/50 held-out claims; 5/5 starter claims).
+  \item \textbf{Routing Accuracy:} \textbf{100.0\%} (50/50 held-out claims across \texttt{automatic}, \texttt{human\_review}, and \texttt{fraud\_review}).
+  \item \textbf{Citation Validity Rate:} \textbf{100.0\%} (0 ungrounded or fabricated citations across all 50 held-out claims and all 8 perturbations; \texttt{P8} confirms active rejection when an invalid ID is injected).
+  \item \textbf{Human \& Fraud Review Rate:} \textbf{40.0\%} (20/50 held-out claims: 8 routed to \texttt{human\_review} for missing estimates or blank images, and 12 routed to \texttt{fraud\_review} for temporal, financial, zone, or prompt-injection contradictions).
+\end{itemize}
+
+\section{Processing Time, Estimated Cost, and System Limitations}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l r X}
+\toprule
+\textbf{Pipeline Stage} & \textbf{Mean Latency (ms)} & \textbf{Notes} \\
+\midrule
+Intake \& Domain Classification & 2.22 & TF-IDF prototype cosine + schema checks \\
+Parallel Specialists (Form + PDF + Vision) & 53.77 & Concurrent \texttt{asyncio.gather} execution \\
+\texttt{EvidenceStore} Build \& JSON Validation & 9.74 & Pydantic + Draft 2020-12 \texttt{jsonschema} \\
+Hybrid RAG + Fraud + Consistency & 15.43 & BM25 + TF-IDF RRF + LR scorer + audit \\
+Blind Arbiter \& 3-Level Citation Check & 0.12 & Deterministic rules + 3-level verifier \\
+Letter Drafting (Local Mode) & 0.31 & Template generation (\texttt{local} mode) \\
+\midrule
+\textbf{End-to-End Total} & \textbf{81.71 ms} & \textbf{p95 = 112.94 ms} \quad|\quad \textbf{Cost = \$0.00/claim} \\
+\bottomrule
+\end{tabularx}
+\caption{Measured per-stage latency across 50 held-out claims (\texttt{results/benchmark-metrics.json}).}
+\label{tab:latency}
+\end{table}
+
+\noindent\textbf{Cost Comparison:} In default local mode, marginal API cost is \textbf{\$0.00/claim}. If upgraded to cloud VLM/LLM specialists (e.g., $\sim$2,500 input + 500 output tokens + 2 images per claim), estimated cost would be roughly \textbf{\$0.015--\$0.040/claim}.
+
+\noindent\textbf{System Limitations:}
+\begin{enumerate}
+  \item \textbf{CPU Vision Representation:} Handcrafted 108-dim descriptors + \texttt{HistGradientBoosting} yield 53.85\% 7-class accuracy on VehiDE without bounding-box localization; subtle dents overlap heavily with paint scratches.
+  \item \textbf{Text-Based PDF Extraction:} \texttt{pypdf} extracts embedded text cleanly (and detects prompt injections), but scanned image-only PDFs without an OCR layer would return empty text and escalate to \texttt{low\_quality}.
+  \item \textbf{Synthetic FNOL Calibration:} The fraud \texttt{LogisticRegression} is calibrated on synthetic tabular distributions rather than historical insurer claim histories.
+\end{enumerate}
+
+\section{Challenges Encountered and Possible Future Improvements}
+\noindent\textbf{Challenges Encountered:}
+\begin{itemize}
+  \item \textbf{Environment Isolation:} Base Conda on Windows exhibited a NumPy 2.x / PyTorch DLL conflict (\texttt{c10.dll}); isolating dependencies in a clean \texttt{uv} Python 3.11 virtual environment ensured deterministic CPU execution.
+  \item \textbf{Sparse Text Domain Classification:} On \texttt{CLM-SYN-003} (``Major damage reported after an alleged overnight incident''), generic damage terms initially triggered false domain ambiguity until policy product metadata and margin-based auto tie-breaking were added.
+  \item \textbf{Exclusion vs.\ Fraud Precedence:} On \texttt{CLM-SYN-004} (\texttt{mechanical\_failure} reusing a sample repair estimate), checking explicit Clause \texttt{C-02} exclusions prior to financial contradiction escalation (except for prompt-injection attacks) prevented misrouting a non-covered peril to \texttt{fraud\_review}.
+\end{itemize}
+
+\noindent\textbf{Future Improvements:}
+\begin{itemize}
+  \item Train a GPU-accelerated object detector/segmenter (\textbf{YOLO-World / Mask R-CNN / SAM}) on the full 13,945-image VehiDE corpus to localize damaged panels and estimate repair area directly.
+  \item Add \textbf{OCR} (PaddleOCR / Tesseract) for scanned PDFs and a \textbf{Whisper} audio specialist for policyholder voice statements.
+  \item Integrate \textbf{Supabase} persistence and \textbf{Langfuse} trace dashboards for production multi-adjuster workflows, and calibrate the fraud model on real anonymized FNOL datasets.
+\end{itemize}
+
+\end{document}

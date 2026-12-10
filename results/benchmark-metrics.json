@@ -1,0 +1,280 @@
+{
+  "n_heldout_claims": 50,
+  "decision_accuracy": 1.0,
+  "routing_accuracy": 1.0,
+  "human_and_fraud_review_rate": 0.4,
+  "citation_validity_rate": 1.0,
+  "fraud_threshold_high": 0.6,
+  "fraud_threshold_medium": 0.35,
+  "fraud_precision": 1.0,
+  "fraud_recall": 0.75,
+  "fraud_f1": 0.8571,
+  "fraud_roc_auc": 0.9781,
+  "fraud_confusion_matrix": [
+    [
+      38,
+      0
+    ],
+    [
+      3,
+      9
+    ]
+  ],
+  "decision_confusion_matrix": [
+    [
+      22,
+      0,
+      0
+    ],
+    [
+      0,
+      8,
+      0
+    ],
+    [
+      0,
+      0,
+      20
+    ]
+  ],
+  "latency_mean_ms": 81.71,
+  "latency_p95_ms": 112.94,
+  "stage_latency_mean_ms": {
+    "intake_and_classification": 2.22,
+    "parallel_specialists": 53.77,
+    "evidence_store_build": 9.74,
+    "rag_fraud_consistency": 15.43,
+    "blind_arbiter_and_citations": 0.12,
+    "letter_drafting": 0.31
+  },
+  "estimated_cost_per_claim_usd": 0.0,
+  "perturbation_pass_count": 8,
+  "perturbation_total": 8,
+  "false_positives": [],
+  "false_negatives": [
+    {
+      "claim_id": "CLM-HOLD-045",
+      "scenario": "fraud_zone_or_inj",
+      "true_decision": "undetermined",
+      "pred_decision": "undetermined",
+      "true_route": "fraud_review",
+      "pred_route": "fraud_review",
+      "true_fraud": 1,
+      "fraud_score": 0.5781,
+      "fraud_risk": "medium",
+      "fraud_signals": [
+        "[amount_inflation] Declared amount (7161 EUR) exceeds repair estimate (3255 EUR) by 2.20x (3906 EUR). (evidence: ev-form-declared-amount, ev-pdf-estimate-amount)"
+      ],
+      "citations": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-date",
+        "C-01",
+        "C-04"
+      ],
+      "latency_ms": 72.78
+    },
+    {
+      "claim_id": "CLM-HOLD-049",
+      "scenario": "hard_subtle_fraud",
+      "true_decision": "undetermined",
+      "pred_decision": "undetermined",
+      "true_route": "fraud_review",
+      "pred_route": "fraud_review",
+      "true_fraud": 1,
+      "fraud_score": 0.1621,
+      "fraud_risk": "medium",
+      "fraud_signals": [
+        "[amount_inflation] Declared amount (4549 EUR) exceeds repair estimate (2935 EUR) by 1.55x (1614 EUR). (evidence: ev-form-declared-amount, ev-pdf-estimate-amount)"
+      ],
+      "citations": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-date",
+        "C-01",
+        "C-04"
+      ],
+      "latency_ms": 88.96
+    },
+    {
+      "claim_id": "CLM-HOLD-050",
+      "scenario": "hard_subtle_fraud",
+      "true_decision": "undetermined",
+      "pred_decision": "undetermined",
+      "true_route": "fraud_review",
+      "pred_route": "fraud_review",
+      "true_fraud": 1,
+      "fraud_score": 0.1564,
+      "fraud_risk": "medium",
+      "fraud_signals": [
+        "[amount_inflation] Declared amount (3779 EUR) exceeds repair estimate (2438 EUR) by 1.55x (1341 EUR). (evidence: ev-form-declared-amount, ev-pdf-estimate-amount)"
+      ],
+      "citations": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-date",
+        "C-01",
+        "C-04"
+      ],
+      "latency_ms": 80.78
+    }
+  ],
+  "borderline_medium_reviews": [],
+  "route_errors": [],
+  "sample_correct_predictions": [
+    {
+      "claim_id": "CLM-HOLD-001",
+      "scenario": "covered_clean",
+      "true_decision": "covered",
+      "pred_decision": "covered",
+      "true_route": "automatic",
+      "pred_route": "automatic",
+      "true_fraud": 0,
+      "fraud_score": 0.003,
+      "fraud_risk": "low",
+      "fraud_signals": [
+        "No material temporal, financial, or cross-modal fraud indicators detected."
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-damage-zone",
+        "ev-image-damage-001",
+        "ev-policy-coverage",
+        "ev-policy-validity",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "latency_ms": 277.13
+    },
+    {
+      "claim_id": "CLM-HOLD-002",
+      "scenario": "covered_clean",
+      "true_decision": "covered",
+      "pred_decision": "covered",
+      "true_route": "automatic",
+      "pred_route": "automatic",
+      "true_fraud": 0,
+      "fraud_score": 0.0026,
+      "fraud_risk": "low",
+      "fraud_signals": [
+        "No material temporal, financial, or cross-modal fraud indicators detected."
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-damage-zone",
+        "ev-image-damage-002",
+        "ev-policy-coverage",
+        "ev-policy-validity",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "latency_ms": 98.36
+    },
+    {
+      "claim_id": "CLM-HOLD-003",
+      "scenario": "covered_clean",
+      "true_decision": "covered",
+      "pred_decision": "covered",
+      "true_route": "automatic",
+      "pred_route": "automatic",
+      "true_fraud": 0,
+      "fraud_score": 0.0033,
+      "fraud_risk": "low",
+      "fraud_signals": [
+        "No material temporal, financial, or cross-modal fraud indicators detected."
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-damage-zone",
+        "ev-image-damage-003",
+        "ev-policy-coverage",
+        "ev-policy-validity",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "latency_ms": 81.93
+    },
+    {
+      "claim_id": "CLM-HOLD-004",
+      "scenario": "covered_clean",
+      "true_decision": "covered",
+      "pred_decision": "covered",
+      "true_route": "automatic",
+      "pred_route": "automatic",
+      "true_fraud": 0,
+      "fraud_score": 0.0024,
+      "fraud_risk": "low",
+      "fraud_signals": [
+        "No material temporal, financial, or cross-modal fraud indicators detected."
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-damage-zone",
+        "ev-image-damage-004",
+        "ev-policy-coverage",
+        "ev-policy-validity",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "latency_ms": 68.52
+    },
+    {
+      "claim_id": "CLM-HOLD-005",
+      "scenario": "covered_clean",
+      "true_decision": "covered",
+      "pred_decision": "covered",
+      "true_route": "automatic",
+      "pred_route": "automatic",
+      "true_fraud": 0,
+      "fraud_score": 0.0024,
+      "fraud_risk": "low",
+      "fraud_signals": [
+        "No material temporal, financial, or cross-modal fraud indicators detected."
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-damage-zone",
+        "ev-image-damage-005",
+        "ev-policy-coverage",
+        "ev-policy-validity",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "latency_ms": 57.33
+    }
+  ],
+  "figures_generated": [
+    "C:\\Users\\hp\\Documents\\HACKATON_AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\report\\figures\\decision_confusion_matrix.pdf",
+    "C:\\Users\\hp\\Documents\\HACKATON_AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\report\\figures\\fraud_metrics_and_scores.pdf",
+    "C:\\Users\\hp\\Documents\\HACKATON_AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\report\\figures\\latency_and_perturbations.pdf",
+    "C:\\Users\\hp\\Documents\\HACKATON_AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\report\\figures\\vehide_class_performance.pdf"
+  ]
+}

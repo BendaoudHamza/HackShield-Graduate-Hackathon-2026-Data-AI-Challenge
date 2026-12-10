@@ -11,3 +11,25 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# Virtual environments & build artifacts
+.venv/
+*.egg-info/
+dist/
+build/
+# VehiDE dataset (local only, never commit)
+data/vehide/image/
+data/vehide/validation/
+data/vehide/*.json
+data/vehide/*.zip
+data/vehide/*.jpg
+data/vehide/*.png
+# LaTeX build intermediates
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
