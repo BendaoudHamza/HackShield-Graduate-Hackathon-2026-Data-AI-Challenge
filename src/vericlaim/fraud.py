@@ -19,8 +19,11 @@ _ORIENTATIONS = ("avant", "arriere", "gauche", "droite")
 
 
 def _attr(store, evidence_id, key):
-    ev = store.get(evidence_id)
-    return None if ev is None else ev.attributes.get(key)
+    # CORRECTION : On parcourt la liste directement pour contourner le bug de store.get()
+    for ev in store.evidences:
+        if ev.evidence_id == evidence_id:
+            return ev.attributes.get(key)
+    return None
 
 
 def _orientations(text: str) -> set[str]:
@@ -29,30 +32,44 @@ def _orientations(text: str) -> set[str]:
 
 def _signals(store: EvidenceStore) -> list[tuple[float, str]]:
     out: list[tuple[float, str]] = []
+    
     declared = _attr(store, "ev-form-amount-declared", "declared_amount_eur")
     estimate = _attr(store, "ev-pdf-estimate-amount", "amount_eur")
+    
     if declared is not None and estimate is not None:
         if declared - estimate > AMOUNT_GAP and declared > AMOUNT_RATIO * estimate:
             out.append((W_AMOUNT, f"Ecart a verifier : {declared:g} EUR declares pour un devis de {estimate:g} EUR."))
+            
     incident = _attr(store, "ev-form-incident-date", "incident_date")
     quoted = _attr(store, "ev-pdf-estimate-date", "estimate_date")
-    # sinistre exclu par le contrat : le refus ne depend pas du devis, sa date n'est pas comparee
-    excluded = _attr(store, "ev-form-incident-type", "incident_type") in load_contract_rules()["exclusions"]
+    
+    # Protection si load_contract_rules() echoue ou ne renvoie pas la cle "exclusions"
+    try:
+        exclusions = load_contract_rules().get("exclusions", [])
+    except Exception:
+        exclusions = []
+        
+    excluded = _attr(store, "ev-form-incident-type", "incident_type") in exclusions
+    
     if not excluded and incident and quoted and quoted < incident:  # dates ISO : comparaison directe
         out.append((W_DATE, f"Devis date du {quoted}, avant le sinistre declare le {incident}."))
 
     images = store.by_source("image")
     damaged = [e for e in images if e.attributes.get("damage_visible")]
+    
     if images and not damaged:
         out.append((W_NO_DAMAGE, "Aucune image ne montre de dommage."))
+        
     zone = _orientations(_attr(store, "ev-pdf-estimate-zone", "zone") or "")
     seen = set().union(*(_orientations(e.attributes.get("zone", "")) for e in damaged))
+    
     for a, b in (("gauche", "droite"), ("avant", "arriere")):
         if (a in zone and b not in zone and b in seen and a not in seen) or (
             b in zone and a not in zone and a in seen and b not in seen
         ):
             out.append((W_ZONE, "La zone du devis ne correspond pas a la zone visible sur les images."))
             break
+            
     return out
 
 

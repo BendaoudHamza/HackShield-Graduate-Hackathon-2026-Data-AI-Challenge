@@ -1,0 +1,14 @@
+{
+  "claim_id": "CLM-UPLOAD-001",
+  "policy_id": "POL-SYN-AUTO-001",
+  "incident": {
+    "date": "2026-11-17",
+    "type": "collision",
+    "description": "Dommage constat\u00e9 sur l'image."
+  },
+  "estimated_amount_eur": 1500,
+  "attachments": [
+    "C:/Users/SOUMI/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/demo/uploaded_claim/WhatsApp Image 2026-12-10 at 11.42.50.jpeg"
+  ],
+  "reported_by": "policyholder"
+}

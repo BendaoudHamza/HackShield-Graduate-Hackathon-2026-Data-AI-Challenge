@@ -16,6 +16,7 @@ from .interfaces import ClaimContext, ExtractionAgent, ExtractionError, Validati
 from .loader import DATASET_DIR, load_claims, load_policies, resolve_attachments
 from .schemas import Claim, ErrorState, EvidenceStore, Policy
 from .validation import validate_claim
+from .fraud import compute_fraud
 
 DEFAULT_AGENTS: list[tuple[str, ExtractionAgent]] = [
     ("form", form_agent),
@@ -71,4 +72,12 @@ def build_store_for(claim_id: str, dataset_dir: Path = DATASET_DIR) -> BuildResu
     if claim_id not in claims:
         raise KeyError(f"dossier inconnu : {claim_id}")
     ctx = make_context(claims[claim_id], load_policies(dataset_dir), dataset_dir)
-    return build_store(ctx)
+    
+    # 1. On construit le store avec les agents
+    result = build_store(ctx)
+    
+    # 2. On calcule la fraude sur le store qui vient d'être créé
+    result.store.fraud = compute_fraud(result.store)
+    
+    # 3. On retourne le résultat complet
+    return result
