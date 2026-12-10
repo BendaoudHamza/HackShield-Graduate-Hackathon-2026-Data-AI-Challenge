@@ -13,7 +13,8 @@ streamlit run ui/app.py            # http://localhost:8501
 
 If Streamlit says `Port 8501 is not available`, an older instance is still running: stop it (it serves the code it
 started with), or add `--server.port 8502`. Open a terminal next to the browser, in the repo, with the virtual
-environment active (`.venv\Scripts\activate` on Windows). Zoom the browser to about 125 %.
+environment active (`.venv\Scripts\activate` on Windows). Zoom the browser to about 125 %. Open the app once before
+the talk: the first page load after starting Streamlit takes several seconds; switching claims afterwards is instant.
 Fallback if anything fails: the committed outputs in `results/cases/` and `results/demo/` (open the JSON files), and
 the backup video.
 
@@ -60,13 +61,12 @@ Top banner: **Undetermined · Fraud review**, fraud score 0.87, risk high, no el
 - **Contract clauses**: C-04 (fraud review) and C-01 are cited, with their BM25 retrieval scores.
 - Say: a fraud route is a review signal, never an accusation (C-04 says so; the letter says so). Every citation was
   checked by the validator: an invented id fails the run.
-- Optional: **Draft letter (FR)** at the bottom.
 
 ### 5. A degraded case (about 60 s)
 
 Sidebar: **Demo scenarios**, claim **SCN-LOWDPI - Poor scan (45 DPI)**.
 
-- Incoming claim: the same claim with the quote as a 45 DPI scanned PDF.
+- Say: the same claim, with the quote as a 45 DPI scanned PDF (no need to open the incoming claim again).
 - Banner: **Undetermined · Human review**, badges `extraction_failed` and `needs_human_review`; the evidence shows the
   **OCR** badge: the OCR read the date (confidence 0.79) but not the amount, so there is no `ev-quote-amount` and no
   eligible amount. C-03 is cited.
