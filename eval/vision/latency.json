@@ -1,0 +1,40 @@
+{
+  "what": "detector.detect(): read image, preprocess, YOLO forward, NMS, per-class thresholds (no model load)",
+  "device": "cpu",
+  "imgsz": 640,
+  "runs": 50,
+  "warmup_runs": 2,
+  "images": [
+    "bus.jpg",
+    "zidane.jpg"
+  ],
+  "image_source": "ultralytics bundled images (not VehiDE), cycled",
+  "per_image_ms": {
+    "mean": 83.9,
+    "p50": 81.3,
+    "p95": 95.3,
+    "min": 71.7,
+    "max": 141.0
+  },
+  "inference_only_ms": {
+    "mean": 76.6,
+    "p50": 75.4,
+    "p95": 87.6,
+    "min": 65.7,
+    "max": 132.8
+  },
+  "machine": {
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "machine": "AMD64",
+    "os": "Windows-10-10.0.19045-SP0",
+    "logical_cpus": 8,
+    "torch_threads": 7
+  },
+  "versions": {
+    "python": "3.12.16",
+    "torch": "2.15.0+cpu",
+    "ultralytics": "8.4.231"
+  },
+  "weights": "vehide_yolo26s.pt",
+  "weights_sha256": "159275888315d45e1d2c9354f7b6330471df2aa3400e382b02aed75c7120cdfb"
+}

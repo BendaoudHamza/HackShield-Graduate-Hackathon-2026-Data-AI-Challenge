@@ -11,6 +11,7 @@ default. Design: [docs/PLAN.md](docs/PLAN.md). Kit normalisation choices: [docs/
 pip install uv
 uv venv --python 3.12 .venv
 uv pip install --python .venv -e ".[dev]"
+uv pip install --python .venv -e ".[vision]"   # optional: damage detector on raster photos (ultralytics, CPU)
 
 # the 4 kit cases -> results/cases/<claim_id>/{decision,evidence_store,trace}.json + letter_fr.md
 .venv/Scripts/vericlaim run --claims data/synthetic-dataset/claims.json \
@@ -24,6 +25,11 @@ uv pip install --python .venv -e ".[dev]"
 
 .venv/Scripts/python -m pytest        # 4 kit cases, blind arbiter, citation validator, perturbations
 ```
+
+Vision needs the optional extra: `uv pip install --python .venv -e ".[vision]"` (or `pip install -e ".[vision]"`).
+Without it, or if `models/vehide_yolo26s.pt` does not match `models/weights.sha256`, raster photos are recorded as
+"not analysed": the stage message gives the reason and the photo never counts as support. The kit's images are SVGs,
+so the 4 kit cases do not depend on it. Details: [eval/vision/README.md](eval/vision/README.md).
 
 Review UI (reads precomputed files only, so the demo needs no OCR or model at run time):
 

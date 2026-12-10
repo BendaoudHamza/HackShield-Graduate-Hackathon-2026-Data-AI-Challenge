@@ -55,7 +55,11 @@ selection. Results come from `eval/vision/results/detector_metrics.json`.
 | YOLO-World v2 small, zero-shot | 0.008 | 0.003 | 0.029 | 0.121 |
 
 Per-class AP50: broken glass 0.815, missing part 0.697, broken lamp 0.586, puncture 0.485, tear 0.320, scratch 0.313,
-dent 0.303. Inference takes about 9 ms per image on a T4 GPU at 640 px. CPU latency has not been measured yet.
+dent 0.303. Inference takes about 9 ms per image on a T4 GPU at 640 px, and about 84 ms per image (p95 95 ms) on
+an 8-thread laptop CPU (`eval/vision/latency.json`).
+
+In the pipeline, per-class thresholds from `config/vision_thresholds.yaml` apply (hand-set priors: 0.25, with dent
+0.40 and scratch / tear 0.50). Scratch-only detections are weak evidence (D-24).
 
 ## Intended use
 

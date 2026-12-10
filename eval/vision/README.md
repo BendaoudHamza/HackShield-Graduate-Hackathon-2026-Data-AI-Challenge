@@ -8,6 +8,8 @@ YOLO-World baseline on VehiDE.
 | `vehide_to_yolo.py` | VehiDE VIA annotations to YOLO boxes, train/val/test split |
 | `eval_detectors.py` | Evaluates both detectors on the same test split, writes `detector_metrics.json` |
 | `build_notebook.py` | Builds `vehide_yolo_kaggle.ipynb` from the scripts above |
+| `measure_latency.py` | CPU latency of the detector as the pipeline runs it, writes `latency.json` |
+| `../../config/vision_thresholds.yaml` | Per-class confidence thresholds used in the pipeline (hand-set priors) |
 | `results/detector_metrics.json` | Test metrics for both detectors (source of every number below) |
 | `results/train/` | Training curves and settings (`results.csv`, `results.png`, `train_args.yaml`, val-split PR curve and confusion matrix) |
 | `results/test_finetuned/`, `results/test_zeroshot/` | Test-split P, R, F1 and PR curves and confusion matrices |
@@ -73,6 +75,57 @@ written to the YOLO folder, so the detectors were evaluated on **2,322** images.
 
 Val mAP50 (0.52) and test mAP50 (0.50) are close, so model selection on the val split did not overfit.
 
+## In the pipeline
+
+`vericlaim/specialists/vision_yolo.py` runs the detector on raster photos, after the EXIF, pHash and quality-gate
+steps of the image agent.
+
+- **Load checks.** The weights must exist and match `models/weights.sha256`, and Ultralytics must be installed
+  (`pip install -e ".[vision]"`). If any check fails, the photo is recorded as "not analysed" and the stage message
+  says why. The reason is also stored on the evidence and in `run.json`.
+- **Fixed settings.** CPU, imgsz 640 (the training size), no test-time augmentation, no half precision, NMS IoU 0.7,
+  at most 300 detections, detections sorted. The same image always gives the same evidence.
+- **Evidence.** There is one evidence per photo (`support` = `strong` / `weak` / `none`). There is also one evidence
+  per kept detection, with `source="vision"` (D-17), class, confidence, box, the threshold used and the model's
+  SHA-256.
+- **What counts as support (D-10, D-14, D-24).** A photo shows damage only if at least one detection reaches its
+  class threshold.
+  - Scratch-only photos are **weak** evidence. They do not count as the photo modality for an automatic decision,
+    so the file goes to human review.
+  - A photo with no detection above threshold is missing support, never a contradiction.
+- **Not taken from the detector:** the car zone (the zone-mismatch fraud signal keeps its current source) and the
+  damage severity.
+
+### Per-class thresholds: hand-set priors, not tuned values
+
+| Class | Threshold |
+|---|---|
+| broken glass, missing part, broken lamp, puncture | 0.25 (Ultralytics default) |
+| dent | 0.40 |
+| scratch, tear | 0.50 |
+
+These are **priors set by hand**, not values tuned on any split. In the internal-val confusion matrix
+(`results/train/confusion_matrix_normalized.png`, the 10% val split of the train annotations), scratch takes about
+55% of background false positives, dent 18% and tear 13%. So the classes most often fired on background get higher
+thresholds. The test results in `results/test_*` were not used. The values live in `config/vision_thresholds.yaml`,
+are frozen at the `rules-freeze` tag, and any later change needs a DECISIONS.md entry.
+
+### CPU latency
+
+Measured with `measure_latency.py` (results in `latency.json`): 50 timed runs after 2 warm-up runs. Each run is one
+`detect()` call (read image, preprocess, forward pass, NMS, thresholds). The one-time model load per batch is not
+included.
+
+| | Mean | p95 |
+|---|---|---|
+| Per image, full `detect()` | **83.9 ms** | **95.3 ms** |
+| Inference only | 76.6 ms | 87.6 ms |
+
+- **Images:** there are no local non-dataset photos, so the runs cycle over the **2 images bundled with Ultralytics**
+  (`bus.jpg`, `zidane.jpg`), 25 runs each.
+- **Hardware:** an 8-thread Intel laptop CPU (torch 2.15 CPU build, 7 threads). The numbers will differ on another
+  machine.
+
 ## Known limits
 
 - **The learning rate never decayed and mosaic was never switched off.** With `time=` set, Ultralytics recomputes
@@ -85,8 +138,8 @@ Val mAP50 (0.52) and test mAP50 (0.50) are close, so model selection on the val 
 - **The detector gives the damage type, not the car zone.** It does not say whether a dent is on the front bumper or
   the rear door. Matching damage to the declared impact zone needs another step.
 - **Zero-shot prompts were the 7 class names; a class-agnostic comparison was not run.**
-- **The latencies are GPU latencies.** About 9 ms of inference per image on a Kaggle T4 at 640 px, for both
-  detectors. CPU latency for the demo machine has not been measured yet.
+- **The test-split latencies are GPU latencies.** About 9 ms of inference per image on a Kaggle T4 at 640 px, for
+  both detectors. For CPU latency, see above (about 84 ms per image).
 
 ## Data and licence
 
