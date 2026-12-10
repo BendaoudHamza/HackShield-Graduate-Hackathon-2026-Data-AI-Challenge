@@ -1,10 +1,15 @@
 # Checklist de rendu
 
-## Remise sur le fork de l’équipe
+## Équipe et remise
 
-Selon la dernière consigne des organisateurs, l’équipe publie les livrables sur la branche `BRANCH_<Nom-de-l-équipe>` de son fork. Le nom doit reprendre exactement celui de l’inscription, avec des tirets à la place des espaces. Cette consigne remplace la procédure de dépôt central de `COLLABORATION.md`.
+- **Équipe :** shegpt
+- **Membres :** Iman Iqor, Ismail Chakankar
+- **Fork :** [github.com/iman-iqor/shegpt](https://github.com/iman-iqor/shegpt), fork de `BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`
+- **Branche de remise :** `BRANCH_shegpt`
 
-Les livrables comprennent le [README](README.md), les [résultats des quatre cas synthétiques](results/per-claim-synthetic-dataset.json), les [mesures sur le jeu de test](results/metrics.md) et le [rapport PDF](docs/rapport-vericlaim.pdf).
+Selon la dernière consigne des organisateurs, l’équipe publie les livrables sur la branche `BRANCH_<Nom-de-l-équipe>` de son fork, avant le 11 décembre à minuit. Cette consigne remplace la procédure de dépôt central de `COLLABORATION.md`.
+
+Les livrables comprennent le [README](README.md), les [résultats des quatre cas synthétiques](results/per-claim-synthetic-dataset.json), les [mesures sur le jeu de test](results/metrics.md), le [rapport PDF](docs/rapport-vericlaim.pdf) et sa [version anglaise détaillée](docs/report-en.pdf).
 
 ## A remettre
 
@@ -21,9 +26,9 @@ Les livrables comprennent le [README](README.md), les [résultats des quatre cas
 
 ## Vérification avant remise
 
-Sur une copie neuve de `main` au commit `4e591a1`, avec Python 3.12 et PyTorch sur CPU, 96 tests ont réussi. Un test a été ignoré car les photos VehiDE ne sont pas livrées. La démonstration a produit une prise en charge automatique de 1 550 EUR, une revue fraude puis une revue humaine après suppression du devis.
+Sur une copie neuve de la branche `BRANCH_shegpt` au commit `a0c497e`, avec Python 3.12 et PyTorch sur CPU, 96 tests ont réussi. Un test a été ignoré car les photos VehiDE ne sont pas livrées. La démonstration a produit une prise en charge automatique de 1 550 EUR, une revue fraude puis une revue humaine après suppression du devis.
 
-Le contrôle des 108 fichiers suivis à cette révision n’a détecté ni clé secrète, ni fichier `.env`, ni adresse électronique, ni photo JPEG, ni numéro de plaque. Le modèle `.env.example` est vide de toute valeur. La fiche Word vient du kit des organisateurs : ses métadonnées ne nomment que son auteur.
+Le contrôle des 111 fichiers suivis, métadonnées des deux rapports PDF comprises, n’a détecté ni clé secrète, ni fichier `.env`, ni adresse électronique, ni photo JPEG, ni numéro de plaque. Le modèle `.env.example` est vide de toute valeur. La fiche Word vient du kit des organisateurs : ses métadonnées ne nomment que son auteur.
 
 ## Couverture de [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md)
 
@@ -40,7 +45,7 @@ Le contrôle des 108 fichiers suivis à cette révision n’a détecté ni clé 
 
 - Exactitude par champ extrait du formulaire et du devis, notamment la date, la zone et le montant brut. Le montant éligible est calculé après franchise.
 - Part des citations qui justifient réellement la conclusion. La présence des identifiants ne suffit pas à mesurer ce point.
-- Nombre d’erreurs de schéma et nombre de sorties régénérées, comptés séparément.
+- Nombre d’erreurs de schéma et de sorties régénérées : nul par construction (sorties Pydantic, aucun LLM dans le chemin par défaut), mais sans compteur dédié.
 - Taux d’échec par agent rapporté à ses appels. Le bilan des perturbations fournit des nombres d’erreurs par étape.
 
 ## Format de demonstration

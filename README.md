@@ -1,5 +1,7 @@
 # VeriClaim: traceable car-insurance claim triage
 
+**Team shegpt:** Iman Iqor and Ismail Chakankar. HackShield Graduate Hackathon 2026, submission branch `BRANCH_shegpt`.
+
 VeriClaim turns a car-insurance claim (form, policy, repair estimate, damage photos) into a decision that can be
 checked line by line: covered, not covered, or sent to a human. Every decision cites the evidence it relies on
 and the contract clauses (C-01 to C-05) it applies; a decision citing something that does not exist is rejected.
