@@ -38,3 +38,4 @@ kaggle.json
 
 *.sh
 models/
+.venv-llm/

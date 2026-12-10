@@ -90,13 +90,16 @@ class SupportRule:
     """What the citations of one conclusion must contain."""
 
     required_clauses: frozenset[str] = frozenset()
+    #: Required only when the clause is applicable to this claim (e.g. C-05 needs a deductible).
+    required_if_applicable: frozenset[str] = frozenset()
     any_clauses: frozenset[str] = frozenset()
     evidence: tuple[tuple[str, Predicate], ...] = ()
 
 
 SUPPORT_RULES: dict[str, SupportRule] = {
     "covered": SupportRule(
-        required_clauses=frozenset({"C-01", "C-05"}),
+        required_clauses=frozenset({"C-01"}),
+        required_if_applicable=frozenset({"C-05"}),
         evidence=(
             ("an amount evidence (declared or estimate)", _cites_family(AMOUNT_EVIDENCE)),
             ("a date evidence (incident date or policy period)", _cites_family(DATE_EVIDENCE)),
@@ -128,8 +131,11 @@ GENERIC_KINDS: frozenset[str] = frozenset({"human_review", "low_confidence", "in
 # --------------------------------------------------------------------------- #
 
 
-def _unmet(rule: SupportRule, store: EvidenceStore, cited: frozenset[str]) -> list[str]:
-    unmet = [f"must cite clause {cid}" for cid in sorted(rule.required_clauses - cited)]
+def _unmet(
+    rule: SupportRule, store: EvidenceStore, cited: frozenset[str], applicable: frozenset[str] = frozenset()
+) -> list[str]:
+    required = rule.required_clauses | (rule.required_if_applicable & applicable)
+    unmet = [f"must cite clause {cid}" for cid in sorted(required - cited)]
     if rule.any_clauses and not rule.any_clauses & cited:
         unmet.append("must cite clause " + " or ".join(sorted(rule.any_clauses)))
     unmet.extend(f"must cite {label}" for label, predicate in rule.evidence if not predicate(store, cited))
@@ -187,7 +193,7 @@ def validate_decision(decision: Decision, store: EvidenceStore, clauses: list[Cl
         rule = SUPPORT_RULES.get(conclusion.kind)
         if rule is not None:
             cited_valid = frozenset(c for c in conclusion.citations if c in valid_ids)
-            violations.extend(f"{where}: unsupported conclusion, {m}" for m in _unmet(rule, store, cited_valid))
+            violations.extend(f"{where}: unsupported conclusion, {m}" for m in _unmet(rule, store, cited_valid, frozenset(applicable)))
         elif conclusion.kind not in GENERIC_KINDS:
             violations.append(f"{where}: unknown conclusion kind {conclusion.kind!r}")
 
