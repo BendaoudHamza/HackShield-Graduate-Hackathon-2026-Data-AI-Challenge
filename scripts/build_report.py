@@ -30,6 +30,9 @@ may be added without affecting this renderer.
     {claim_id, expected, predicted, reason}, plus unmeasured_errors (strings).
     Positives are fraud referrals. The slides show the first case of each kind
     and up to three unmeasured items. Put the intended defense examples first.
+  citation_mismatches: optional held-out list of
+    {claim_id, expected_citations, predicted_citations, note}. The report also
+    displays splits.heldout.citation_exact_accuracy when supplied.
   charts: optional map of chart name to a PNG path relative to charts_dir (or
     to metrics.json for the CLI default). Conventional PNG filenames may also
     be used without an entry in charts. Charts are embedded as local snapshots.
@@ -198,6 +201,7 @@ h1 { font-size: 34pt; }
 h2 { font-size: 19pt; }
 h3 { font-size: 12pt; }
 code { font-family: monospace; font-size: 9pt; }
+.citation-completeness th[scope="row"] { white-space: nowrap; }
 .report-section + .report-section { page-break-before: always; }
 @media screen { body { max-width: 68ch; margin: 2rem auto; padding: 0 1rem; } }
 """
@@ -209,6 +213,8 @@ p { margin-bottom: 6pt; }
 .kpis { margin: 8pt 0 11pt; }
 .kpis td { background-color: #e6f2ef; width: 33%; padding: 9pt 12pt; border: 2pt solid #fff; }
 .kpis strong { font-size: 22pt; color: #0b645f; }
+.slide figure { text-align: center; }
+.citation-note { font-size: 12pt; }
 .slide + .slide { page-break-before: always; }
 @media screen {
   body { max-width: 960pt; margin: 2rem auto; padding: 0 1rem; }
@@ -283,13 +289,15 @@ class _Chart:
     width: int
     height: int
 
-    def figure(self, max_width: int = 480, max_height: int = 240) -> str:
+    def figure(self, max_width: int = 480, max_height: int = 240, *, caption: bool = True) -> str:
         scale = min(max_width / self.width, max_height / self.height, 1)
         w, h = max(1, round(self.width * scale)), max(1, round(self.height * scale))
         source = b64encode(self.data).decode("ascii")
+        label = escape(self.label)
+        figcaption = f"<figcaption>{label}</figcaption>" if caption else ""
         return (
             f'<figure><img src="data:image/png;base64,{source}" width="{w}" height="{h}" '
-            f'alt="{escape(self.label)}"><figcaption>{escape(self.label)}</figcaption></figure>'
+            f'alt="{label}">{figcaption}</figure>'
         )
 
 
@@ -331,20 +339,18 @@ _SPLIT_ROWS = (
 )
 
 
-def _split_table(metrics: dict, *, slide: bool = False) -> str:
+def _split_table(metrics: dict) -> str:
     splits = [metrics["splits"][name] for name in _SPLITS]
-    fields = _SPLIT_ROWS[:3] + _SPLIT_ROWS[5:6] if slide else _SPLIT_ROWS
-    rows = [[label, *(formatter(split[key]) for split in splits)] for label, key, formatter in fields]
-    if not slide:
-        rows.append([
-            "Retrieval recall",
-            *(f"{_percent(r['recall'])} at k={r['k']}" for r in
-              (split["retrieval_recall_at_k"] for split in splits)),
-        ])
-        for key in ("precision", "recall", "f1", "tp", "fp", "tn", "fn"):
-            label = key.upper() if len(key) == 2 else key
-            formatter = _percent if key in _PRF else str
-            rows.append([f"Fraud review · {label}", *(formatter(s["fraud_review_metrics"][key]) for s in splits)])
+    rows = [[label, *(formatter(split[key]) for split in splits)] for label, key, formatter in _SPLIT_ROWS]
+    rows.append([
+        "Retrieval recall",
+        *(f"{_percent(r['recall'])} at k={r['k']}" for r in
+          (split["retrieval_recall_at_k"] for split in splits)),
+    ])
+    for key in ("precision", "recall", "f1", "tp", "fp", "tn", "fn"):
+        label = key.upper() if len(key) == 2 else key
+        formatter = _percent if key in _PRF else str
+        rows.append([f"Fraud review · {label}", *(formatter(s["fraud_review_metrics"][key]) for s in splits)])
     return _table(("Metric", *_SPLIT_LABELS), rows)
 
 
@@ -379,6 +385,32 @@ def _errors(title: str, cases: list[dict]) -> str:
         (f"{case['claim_id']} · expected {case['expected']}, predicted {case['predicted']}. "
          f"{case['reason']}" for case in cases),
         empty="No cases recorded.",
+    )
+
+
+def _citation_completeness(metrics: dict) -> str:
+    mismatches = metrics.get("citation_mismatches")
+    if not mismatches:
+        return ""
+
+    heldout = metrics["splits"]["heldout"]
+    accuracy = heldout.get("citation_exact_accuracy")
+    summary = ""
+    if accuracy is not None:
+        total = heldout["case_count"]
+        summary = (
+            f"<p>Held-out citation exact accuracy · "
+            f"{total - len(mismatches)}/{total} = {_percent(accuracy)}</p>"
+        )
+    rows = (
+        (case["claim_id"], ", ".join(case["expected_citations"]) or "None",
+         ", ".join(case["predicted_citations"]) or "None", case["note"])
+        for case in mismatches
+    )
+    return (
+        '<div class="citation-completeness"><h3>Untuned Citation Completeness</h3>' + summary
+        + _table(("Claim ID", "Expected citations", "Predicted citations", "Note"), rows)
+        + "</div>"
     )
 
 
@@ -468,16 +500,22 @@ def _report_contents(metrics: dict, charts: dict[str, _Chart]) -> tuple[str, ...
       <h2>Evaluation Results</h2>
       { _split_table(metrics) }
       <p class="note">Rates use the evaluator's eligible cases. Undefined rates are marked
-      “Not measured.” Confusion matrices count expected labels down rows and predicted labels
+      “Not measured.”</p>
+      { _citation_completeness(metrics) }
+    """
+    confusion_matrices = """
+      <h2>Confusion Matrices</h2>
+      <p class="note">Confusion matrices count expected labels down rows and predicted labels
       across columns.</p>
     """
     for label, split in zip(_SPLIT_LABELS, (dev, heldout), strict=True):
         confusion = split["confusion_matrix"]
         labels = confusion["labels"]
         matrix_rows = ([name, *row] for name, row in zip(labels, confusion["matrix"], strict=True))
-        evaluation += f"<h3>{label} confusion matrix</h3>{_table(('Expected / predicted', *labels), matrix_rows)}"
+        table = _table(("Expected / predicted", *labels), matrix_rows)
+        confusion_matrices += f"<h3>{label} confusion matrix</h3>{table}"
 
-    evaluation += chart("confusion_matrix")
+    confusion_matrices += chart("confusion_matrix")
     multimodal = f"""
       <h2>Multimodal Ablation &amp; Conflict Summary</h2>
       { _ablation_table(metrics) }
@@ -486,15 +524,16 @@ def _report_contents(metrics: dict, charts: dict[str, _Chart]) -> tuple[str, ...
       visibility gap for human review. A/B agreement is calculated among SVGs with two damage
       determinations.</p>
       { chart('image_ablation') }
-
+    """
+    threshold_analysis = f"""
       <h2>Fraud Threshold Sweep &amp; FP/FN Analysis</h2>
       { _threshold_summary(sweep) }
     """
-    multimodal += _table(("Cutoff", "Precision", "Recall", "F1", "FP", "FN", "Flagged"), (
+    threshold_analysis += _table(("Cutoff", "Precision", "Recall", "F1", "FP", "FN", "Flagged"), (
         (_threshold(row["threshold"]), *(_percent(row[key]) for key in _PRF),
          row["fp"], row["fn"], row["flagged"]) for row in sweep
     ))
-    multimodal += f"""
+    threshold_analysis += f"""
       { chart('threshold_sweep') }
       { _errors('False positives', errors['false_positives']) }
       { _errors('False negatives', errors['false_negatives']) }
@@ -520,7 +559,7 @@ def _report_contents(metrics: dict, charts: dict[str, _Chart]) -> tuple[str, ...
     if omitted:
         names = ", ".join(_CHART_LABELS.get(name, name.replace("_", " ")) for name in sorted(omitted))
         operations += f'<p class="note">Optional charts unavailable · {escape(names)}.</p>'
-    return introduction, evaluation, multimodal, operations
+    return introduction, evaluation, confusion_matrices, multimodal, threshold_analysis, operations
 
 
 def _report_html(contents: tuple[str, ...]) -> str:
@@ -551,7 +590,7 @@ def _slide_error(title: str, cases: list[dict]) -> str:
 
 
 def _slide_contents(metrics: dict, charts: dict[str, _Chart]) -> tuple[str, str]:
-    heldout = metrics["splits"]["heldout"]
+    dev, heldout = (metrics["splits"][name] for name in _SPLITS)
     meta = metrics["metadata"]
     fraud = heldout["fraud_review_metrics"]
     with_image = metrics["image_ablation"]["with_image"]
@@ -562,24 +601,37 @@ def _slide_contents(metrics: dict, charts: dict[str, _Chart]) -> tuple[str, str]
     offline = "Offline verified" if meta["offline_verified"] else "Offline unverified"
     unmeasured = [shorten(item, width=135, placeholder="…") for item in errors["unmeasured_errors"][:3]]
     extra = len(errors["unmeasured_errors"]) - len(unmeasured)
+    item_label = "item" if extra == 1 else "items"
     chart = charts.get("image_ablation")
+    mismatches = metrics.get("citation_mismatches")
+    citation_note = ""
+    if mismatches and not (errors["false_positives"] or errors["false_negatives"]):
+        claim_ids = ", ".join(case["claim_id"] for case in mismatches)
+        citation_note = (
+            '<ul class="citation-note"><li>Untuned rule-6 citations · '
+            f'{len(mismatches)}/{heldout["case_count"]} held-out cases lacked a clause citation '
+            f'({escape(claim_ids)}). Kept untuned to avoid leakage.</li></ul>'
+        )
 
     slide_one = f"""
-      <p class="kicker">Frozen held-out evaluation</p>
+      <p class="kicker">Frozen held-out evaluation · {heldout['case_count']} cases</p>
       <h1>VeriClaim — Evaluation Numbers &amp; Multimodal Ablation</h1>
       { _kpis(("Decision accuracy", _percent(heldout["decision_accuracy"])),
               ("Route accuracy", _percent(heldout["route_accuracy"])),
               ("Invalid citations", _percent(heldout["invalid_citation_rate"]))) }
-      { _split_table(metrics, slide=True) }
+      <p class="note"><strong>Development</strong> · {dev['case_count']} cases ·
+      Decision accuracy {_percent(dev['decision_accuracy'])} · Route accuracy
+      {_percent(dev['route_accuracy'])} · Invalid citations {_percent(dev['invalid_citation_rate'])}</p>
       <h2>Image ablation</h2>
       <p>With images, route accuracy changed by <strong>{route_delta}</strong> and decision
-      accuracy by <strong>{decision_delta}</strong>. Detected {with_image['ablation_sensitive_caught']}
-      / {with_image['ablation_sensitive_total']} ablation-sensitive cases with images and
-      {without_image['ablation_sensitive_caught']} / {without_image['ablation_sensitive_total']}
+      accuracy by <strong>{decision_delta}</strong>. Detected
+      {with_image['ablation_sensitive_caught']}/{with_image['ablation_sensitive_total']}
+      ablation-sensitive cases with images and
+      {without_image['ablation_sensitive_caught']}/{without_image['ablation_sensitive_total']}
       without images.</p>
       <p><strong>Held-out fraud review</strong> · Precision {_percent(fraud['precision'])} ·
       Recall {_percent(fraud['recall'])} · F1 {_percent(fraud['f1'])}</p>
-      { chart.figure(max_width=380, max_height=72) if chart else '' }
+      { chart.figure(max_width=560, max_height=185, caption=False) if chart else '' }
     """
     slide_two = f"""
       <p class="kicker">Held-out operating profile</p>
@@ -590,11 +642,12 @@ def _slide_contents(metrics: dict, charts: dict[str, _Chart]) -> tuple[str, str]
       <h2>What the referrals missed or overflagged</h2>
       { _slide_error('False positive', errors['false_positives']) }
       { _slide_error('False negative', errors['false_negatives']) }
+      { citation_note }
       <h2>Synthetic scope and unmeasured errors</h2>
       <p>Synthetic SVGs use known damage markers. Real-world photo performance under glare,
       occlusion and varied camera angles remains unmeasured.</p>
       { _list(unmeasured, empty='No additional unmeasured errors recorded.') }
-      { f'<p class="note">{extra} more unmeasured items in the report.</p>' if extra else '' }
+      { f'<p class="note">{extra} more unmeasured {item_label} in the report.</p>' if extra else '' }
       <p class="callout"><strong>Defense walkthrough</strong> · Trace a decision through its
       evidence IDs and clause text, then show a missing or unreadable estimate routed to review.</p>
     """
