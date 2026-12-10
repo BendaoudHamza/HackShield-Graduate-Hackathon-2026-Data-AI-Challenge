@@ -22,7 +22,10 @@ SYN = ROOT / "data" / "synthetic-dataset"
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(api, "UPLOAD_DIR", tmp_path / "uploads")
     monkeypatch.chdir(ROOT)  # the contract and policy paths are relative to the repository
-    return TestClient(api.app)
+    load = api._detector  # kept: a test may monkeypatch api._detector
+    load.cache_clear()  # VERICLAIM_DETECTOR is read when the detector is first loaded
+    yield TestClient(api.app)
+    load.cache_clear()
 
 
 def _kit_claims() -> dict[str, dict]:
@@ -101,3 +104,31 @@ def test_claim_id_missing_from_the_form_is_rejected(client):
 def test_invalid_claim_id_is_rejected(client):
     r = _submit(client, "../escape", b"{}", [])
     assert r.status_code == 422
+
+
+def test_health_reports_detector_and_ocr(client):
+    body = client.get("/health").json()
+    assert body["status"] == "ok"
+    assert isinstance(body["detector_loaded"], bool) and isinstance(body["ocr"], bool)
+    assert body["detector"] == "loaded" if body["detector_loaded"] else body["detector"]
+
+
+def test_detector_can_be_switched_off(client, monkeypatch):
+    monkeypatch.setenv("VERICLAIM_DETECTOR", "off")
+    body = client.get("/health").json()
+    assert body["detector_loaded"] is False
+    assert body["detector"] == "vision disabled by configuration"
+
+
+def test_uploaded_raster_photo_goes_through_the_detector(client, monkeypatch, tmp_path):
+    pytest.importorskip("PIL")
+    from tests.test_vision import FakeDetector, _det, _photo
+
+    monkeypatch.setattr(api, "_detector", lambda: (FakeDetector([_det("dent", 0.9)]), "loaded"))
+    claim = _kit_claims()["CLM-SYN-001"]
+    files = [("claim_form", ("claims.json", io.BytesIO(json.dumps([claim]).encode()), "application/json")),
+             ("images", ("photo.jpg", _photo(tmp_path / "photo.jpg").read_bytes(), "image/jpeg"))]
+    body = client.post("/claims", data={"claim_id": "CLM-SYN-001"}, files=files).json()
+    vision = [e for e in body["evidence"] if e["method"] == "vision_model"]
+    assert vision, [e["method"] for e in body["evidence"]]
+    assert any(s["stage"] == "image_agent" and s["status"] == "ok" for s in body["stages"])

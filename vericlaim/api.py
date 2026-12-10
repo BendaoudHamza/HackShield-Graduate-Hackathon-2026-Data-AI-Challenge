@@ -4,16 +4,21 @@ POST /claims stores the uploaded files, builds the claims layout the pipeline re
 attachments replaced by the files actually received), runs the deterministic pipeline (orchestrator.run_claim) and
 returns the stages, the decision, the evidence and the fraud assessment.
 
-Only the damage detector (YOLO) is disabled here; the SVG reader, the document reader, the contract retrieval,
-the consistency audit, the fraud score, the arbiter and the citation validator all run.
+The whole pipeline runs, including the damage detector (YOLO) on raster photos when it can be loaded (weights,
+SHA-256, ultralytics: see vision_yolo.load_detector_checked) and OCR on scanned PDFs when the ``ocr`` extra is
+installed. ``VERICLAIM_DETECTOR=off`` disables the detector. GET /health reports both, and the reason when the
+detector is not loaded; the pipeline records the same reason in the image stage instead of failing.
 """
 
 from __future__ import annotations
 
+import contextlib
+import importlib.util
 import json
 import os
 import re
 import shutil
+import threading
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -34,6 +39,23 @@ CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(","
 
 app = FastAPI(title="VeriClaim API")
 app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"])
+
+
+_DETECTOR_LOCK = threading.Lock()  # one shared YOLO model; requests run in a thread pool
+
+
+@lru_cache(maxsize=1)
+def _detector() -> tuple[Any, str]:
+    """``(detector, "loaded")`` or ``(None, reason)``, loaded once (first request or first /health)."""
+    if os.environ.get("VERICLAIM_DETECTOR", "on").strip().lower() in {"0", "off", "false", "no"}:
+        return None, "vision disabled by configuration"
+    from vericlaim.specialists.vision_yolo import load_detector_checked
+
+    return load_detector_checked()
+
+
+def _ocr_available() -> bool:
+    return all(importlib.util.find_spec(m) is not None for m in ("rapidocr_onnxruntime", "pypdfium2"))
 
 
 @lru_cache(maxsize=1)
@@ -81,14 +103,17 @@ def _process(claim_id: str, target: Path, form_bytes: bytes, form_error: str | N
         claims_file.write_text(json.dumps([entry], ensure_ascii=False, indent=2), encoding="utf-8")
         loaded = load_claims(claims_file)[0]
     index, policies = _pipeline_state()
-    res = run_claim(loaded, policies, index, RunConfig(use_detector=False))
+    detector, reason = _detector()
+    with _DETECTOR_LOCK if detector is not None else contextlib.nullcontext():
+        res = run_claim(loaded, policies, index, RunConfig(), detector=detector, detector_reason=reason)
     write_result(res, target / "result")
     return res
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health() -> dict[str, Any]:
+    detector, reason = _detector()
+    return {"status": "ok", "detector": reason, "detector_loaded": detector is not None, "ocr": _ocr_available()}
 
 
 @app.post("/claims", status_code=201)
