@@ -10,6 +10,8 @@ export interface Policy {
   effective_to: string;
   coverage: string[];
   deductible_eur: number;
+  /** What the contract covers, in plain words (api/i18n.py policy_description). */
+  description: { fr: string | null; en: string | null };
 }
 
 export interface ClaimItem {
@@ -46,6 +48,7 @@ export interface ClientView {
   title: string;
   message: string;
   policy_clauses: string[];
+  policy_description: string | null;
   payable_amount_eur: number | null;
   documents_needed: string[];
   next_steps: string[];

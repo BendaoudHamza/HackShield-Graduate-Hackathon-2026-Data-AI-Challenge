@@ -155,6 +155,12 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
               {v.incident.declared_amount_eur !== null && <> · {t.claimed(eurLang(v.incident.declared_amount_eur, lang))}</>}
             </>
           )}
+          {v?.policy_description && (
+            <>
+              <br />
+              {t.yourPolicy} {v.policy_description}
+            </>
+          )}
         </p>
 
         {view.loading && !v && <LoadingBlock label={t.loadingClaim} />}

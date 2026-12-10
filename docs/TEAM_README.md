@@ -142,10 +142,16 @@ bubble** on the client pages only (not the handler or audit spaces):
   compact row; the footer keeps "Voir ma déclaration", "Vérifier et envoyer" and one short line.
 - **Short and long answer lists.** Up to 4 suggested answers are buttons (Oui/Non, the 4 incident
   types, "Pas de photo"). A longer list is one type-ahead picker with a "Confirmer" button: the 7
-  demo contracts ("Votre contrat", each with a short grey description such as "Auto premium,
-  2026", the form's contract pre-selected, POL-SYN-AUTO-001 by default) and the damaged parts. A
-  number typed in the picker or in the message box is checked the same way; an unknown number is
-  asked again.
+  demo contracts ("Votre contrat", the form's contract pre-selected, POL-SYN-AUTO-001 by default)
+  and the damaged parts. A number typed in the picker or in the message box is checked the same
+  way; an unknown number is asked again. Questions answered from a list or buttons carry no
+  example; free-text questions (date, amount) keep theirs.
+- **Contracts in plain words.** Each contract is described by what it covers, its deductible and,
+  when it does not start on 1 January, its start date: "Collision, vol, bris de glace · franchise
+  300 €", "Responsabilité civile uniquement · sans franchise", "Collision · franchise 750 € ·
+  depuis le 1er juin 2026" (`policy_description` in [api/i18n.py](../api/i18n.py), from
+  policies.json). The same text appears in the picker (second grey line), under the form's contract
+  field, on the review step and on "Mon dossier". The product code stays on handler and audit pages.
 - **Live form.** The chat and the form edit the same draft. Each field the assistant fills is
   written into the form at once, with a light-blue background for about 1.5 s, and announced to
   screen readers ("Rempli par l'assistant : Montant demandé."). The client can type in the form

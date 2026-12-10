@@ -13,14 +13,6 @@ import { MAX_PHOTOS, PHOTO_EXT, QUOTE_EXT } from './claimDraft';
 /** Up to this many suggested answers are buttons; a longer list is one picker with a Confirm button. */
 export const MAX_REPLY_BUTTONS = 4;
 
-/** A short plain description of a demo policy, e.g. "Auto premium, 2026". */
-export function policyNote(p: Policy): string {
-  const product = p.product.replace(/-/g, ' ');
-  const from = p.effective_from.slice(0, 4);
-  const to = p.effective_to.slice(0, 4);
-  return `${product.charAt(0).toUpperCase()}${product.slice(1)}, ${from === to ? from : `${from}–${to}`}`;
-}
-
 /**
  * A long list of suggested answers (the 7 demo policies, the damaged parts) as one type-ahead
  * ComboBox and a Confirm button. Typing a value that is not in the list still works: it is sent
@@ -95,7 +87,7 @@ export interface ChatPanelProps {
   error: string | null;
   demoPhotoMissing: boolean;
   voice: boolean;
-  /** The demo policies (for the short descriptions in the policy picker). */
+  /** The demo policies (for the plain descriptions in the policy picker). */
   policies: Policy[];
   /** The policy already chosen in the form, pre-selected in the picker. */
   defaultPolicy: string;
@@ -154,7 +146,7 @@ export function ChatPanel({
   const buttons = picker ? [] : replies;
   const hasActions = !!chat && (buttons.length > 0 || slot === 'photos' || slot === 'quote');
   const notes: Record<string, string> =
-    slot === 'policy_id' ? Object.fromEntries(policies.map((p) => [p.policy_id, policyNote(p)])) : {};
+    slot === 'policy_id' ? Object.fromEntries(policies.map((p) => [p.policy_id, p.description[lang] ?? ''])) : {};
 
   return (
     <div className="vc-chat">

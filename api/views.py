@@ -283,6 +283,7 @@ def client_view(
         "title": title,
         "message": message,
         "policy_clauses": clause_titles,
+        "policy_description": i18n.policy_description(f.coverage, f.deductible, f.policy_from, lang),
         "payable_amount_eur": payable,
         "documents_needed": [i18n.document(lang, d) for d in docs],
         "next_steps": next_steps,

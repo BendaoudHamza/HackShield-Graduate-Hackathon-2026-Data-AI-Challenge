@@ -26,6 +26,7 @@ CLIENT_KEYS = {
     "title",
     "message",
     "policy_clauses",
+    "policy_description",
     "payable_amount_eur",
     "documents_needed",
     "next_steps",
@@ -379,3 +380,21 @@ def test_cors_only_for_the_local_dev_server(client: TestClient) -> None:
 
 def test_front_end_placeholder_when_not_built(client: TestClient) -> None:
     assert "not built" in client.get("/").text
+
+
+def test_contracts_are_described_in_plain_words(client: TestClient) -> None:
+    by_id = {p["policy_id"]: p["description"] for p in client.get("/api/policies").json()}
+    assert by_id["POL-SYN-AUTO-001"] == {
+        "fr": "Collision, vol, bris de glace · franchise 300 €",
+        "en": "Collision, theft, glass breakage · €300 deductible",
+    }
+    assert by_id["POL-SYN-AUTO-003"]["fr"] == "Collision · franchise 750 € · depuis le 1er juin 2026"
+    assert by_id["POL-SYN-AUTO-003"]["en"] == "Collision · €750 deductible · from 1 June 2026"
+    assert by_id["POL-SYN-AUTO-004"] == {
+        "fr": "Responsabilité civile uniquement · sans franchise",
+        "en": "Third-party liability only · no deductible",
+    }
+    for text in (d for pair in by_id.values() for d in pair.values()):
+        assert "auto-" not in text and "_" not in text  # no product code, no coverage key
+    view = client.get("/api/claims/CLM-SYN-001/client-view?lang=fr").json()
+    assert view["policy_description"] == "Collision, vol, bris de glace · franchise 300 €"

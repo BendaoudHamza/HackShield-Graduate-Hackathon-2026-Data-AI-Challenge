@@ -480,7 +480,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                     labelText={t.policy}
                     helperText={
                       policy
-                        ? t.policyHelp(policy.product, dateLang(policy.effective_from, lang), dateLang(policy.effective_to, lang))
+                        ? (policy.description[lang] ?? t.policyChooseHelp)
                         : t.policyChooseHelp
                     }
                     value={form.policyId}
@@ -656,7 +656,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                   <StructuredListWrapper aria-label={t.answers} isCondensed>
                     <StructuredListBody>
                       {[
-                        [t.policy, form.policyId],
+                        [t.policy, policy?.description[lang] ? `${form.policyId} (${policy.description[lang]})` : form.policyId],
                         [t.date, form.date ? dateLang(isoDate(form.date), lang) : '-'],
                         [t.type, t.types[form.type] ?? '-'],
                         [t.description_, form.description],

@@ -2,7 +2,8 @@
 """Every sentence the chat assistant says, in French (default) and English.
 
 Plain language only (tests/test_client_wording.py scans this file): no internal vocabulary, no
-promise of payment or cover. Questions carry an example; re-ask messages say what to write.
+promise of payment or cover. Questions the client answers in free text (date, amount) carry an
+example; where a list or buttons show the answers, there is none. Re-ask messages say what to do.
 """
 
 CHAT_TEXTS: dict[str, dict[str, str]] = {
@@ -13,15 +14,12 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
         ),
         "resumed": "J'ai repris les informations déjà saisies dans le formulaire.",
         "noted_form": "C'est noté, vous l'avez rempli dans le formulaire.",
-        "ask_policy_id": "Quel est votre numéro de contrat ? Choisissez-le ci-dessous (exemple : POL-SYN-AUTO-001).",
+        "ask_policy_id": "Quel est votre numéro de contrat ?",
         "ask_incident_date": "Quand l'incident a-t-il eu lieu ? (exemple : « 14/10/2026 », « 14 octobre » ou « hier »)",
         "ask_description": "Racontez ce qui s'est passé, avec vos propres mots.",
         "ask_incident_type": "Quel type d'incident est-ce ? Choisissez une réponse ci-dessous.",
         "suggest_type": "D'après votre récit, s'agit-il de : « {type} » ?",
-        "ask_damaged_parts": (
-            "Quelles parties du véhicule sont abîmées ? (exemple : « pare-chocs arrière », « portière gauche ») "
-            "Vous pouvez aussi répondre « Je ne sais pas »."
-        ),
+        "ask_damaged_parts": "Quelles parties du véhicule sont abîmées ?",
         "ask_declared_amount": "Quel montant demandez-vous, en euros ? (exemple : « 1 200 € »)",
         "ask_photos": (
             "Ajoutez des photos des dégâts si vous en avez (JPG ou PNG, 10 Mo au plus, {max} photos au plus). "
@@ -57,17 +55,14 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
         "amount_unreadable": "Je n'ai pas compris le montant. Écrivez un seul montant, par exemple « 1 200 € ».",
         "amount_not_positive": "Le montant doit être supérieur à zéro, par exemple « 1 200 € ».",
         "amount_too_high": "Le montant doit être inférieur à 1 000 000 €. Vérifiez le chiffre, par exemple « 1 200 € ».",
-        "type_unknown": "Je n'ai pas reconnu le type d'incident. Choisissez une réponse ci-dessous, par exemple « Collision ».",
-        "policy_unreadable": "Je n'ai pas trouvé de numéro de contrat. Choisissez-le ci-dessous, par exemple « POL-SYN-AUTO-001 ».",
-        "policy_unknown": "Je ne trouve pas ce numéro de contrat. Choisissez-le ci-dessous, par exemple « POL-SYN-AUTO-001 ».",
+        "type_unknown": "Je n'ai pas reconnu le type d'incident. Choisissez une réponse ci-dessous.",
+        "policy_unreadable": "Je n'ai pas trouvé de numéro de contrat. Choisissez-le dans la liste ci-dessous.",
+        "policy_unknown": "Je ne trouve pas ce numéro de contrat. Choisissez-le dans la liste ci-dessous.",
         "description_short": (
             "Décrivez ce qui s'est passé en une phrase au moins, par exemple « On m'a heurté à l'arrière à un feu rouge. »"
         ),
         "description_long": "Votre récit est trop long. Gardez l'essentiel, en 2000 caractères au plus.",
-        "parts_unknown": (
-            "Je n'ai pas reconnu les parties abîmées. Écrivez par exemple « pare-chocs arrière », ou répondez "
-            "« Je ne sais pas »."
-        ),
+        "parts_unknown": "Je n'ai pas reconnu les parties abîmées. Choisissez-les dans la liste ci-dessous.",
         "yes_no": "Répondez « Oui » ou « Non ».",
         "use_photo_button": "Pour ajouter une photo, utilisez le bouton ci-dessous, ou répondez « Pas de photo ».",
         "use_quote_button": "Pour ajouter un devis, utilisez le bouton ci-dessous, ou répondez « Pas de devis ».",
@@ -95,15 +90,12 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
         ),
         "resumed": "I have kept the information you already entered in the form.",
         "noted_form": "Noted, you filled it in on the form.",
-        "ask_policy_id": "What is your policy number? Choose it below (for example: POL-SYN-AUTO-001).",
+        "ask_policy_id": "What is your policy number?",
         "ask_incident_date": "When did it happen? (for example: “14/10/2026”, “14 October” or “yesterday”)",
         "ask_description": "Tell us what happened, in your own words.",
         "ask_incident_type": "What kind of incident was it? Choose an answer below.",
         "suggest_type": "From what you wrote, is it: “{type}”?",
-        "ask_damaged_parts": (
-            "Which parts of the vehicle are damaged? (for example: “rear bumper”, “left door”) "
-            "You can also answer “I don't know”."
-        ),
+        "ask_damaged_parts": "Which parts of the vehicle are damaged?",
         "ask_declared_amount": "How much are you claiming, in euros? (for example: “1,200 EUR”)",
         "ask_photos": (
             "Add photos of the damage if you have any (JPG or PNG, up to 10 MB, up to {max} photos). "
@@ -135,17 +127,14 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
         "amount_unreadable": "I did not understand the amount. Write one amount, for example “1,200 EUR”.",
         "amount_not_positive": "The amount must be more than zero, for example “1,200 EUR”.",
         "amount_too_high": "The amount must be under 1,000,000 EUR. Check the figure, for example “1,200 EUR”.",
-        "type_unknown": "I did not recognise the kind of incident. Choose an answer below, for example “Collision”.",
-        "policy_unreadable": "I did not find a policy number. Choose it below, for example “POL-SYN-AUTO-001”.",
-        "policy_unknown": "I cannot find this policy number. Choose it below, for example “POL-SYN-AUTO-001”.",
+        "type_unknown": "I did not recognise the kind of incident. Choose an answer below.",
+        "policy_unreadable": "I did not find a policy number. Choose it from the list below.",
+        "policy_unknown": "I cannot find this policy number. Choose it from the list below.",
         "description_short": (
             "Describe what happened in at least one sentence, for example “A car hit my rear bumper at a red light.”"
         ),
         "description_long": "Your description is too long. Keep the main points, in 2000 characters at most.",
-        "parts_unknown": (
-            "I did not recognise the damaged parts. Write for example “rear bumper”, or answer "
-            "“I don't know”."
-        ),
+        "parts_unknown": "I did not recognise the damaged parts. Choose them from the list below.",
         "yes_no": "Answer “Yes” or “No”.",
         "use_photo_button": "To add a photo, use the button below, or answer “No photo”.",
         "use_quote_button": "To add a quote, use the button below, or answer “No quote”.",

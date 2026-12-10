@@ -1324,6 +1324,7 @@ html {
 
     .cds--list-box__menu-item__option {
       padding-block: $spacing-02;
+      white-space: normal; // the description wraps instead of being cut off
     }
 
     .cds--list-box__menu {
@@ -1562,9 +1563,7 @@ html {
 // Picker options: the value, then a short grey description.
 .vc-chat__pick-item {
   display: flex;
-  flex-wrap: wrap;
-  column-gap: $spacing-03;
-  align-items: baseline;
+  flex-direction: column;
 }
 
 .vc-chat__pick-note {

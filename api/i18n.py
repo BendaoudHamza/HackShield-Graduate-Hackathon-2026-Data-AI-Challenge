@@ -379,6 +379,57 @@ def join(lang: Lang, items: list[str]) -> str:
     return quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + word + quoted[-1]
 
 
+_MONTHS_FR_LONG = [
+    "janvier", "février", "mars", "avril", "mai", "juin",
+    "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+]  # fmt: skip
+_MONTHS_EN = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+]  # fmt: skip
+
+# What a contract covers, in the client's words (policies.json "coverage" keys).
+COVERAGE: dict[Lang, dict[str, str]] = {
+    "en": {
+        "collision_damage": "collision",
+        "theft": "theft",
+        "glass": "glass breakage",
+        "third_party_liability": "third-party liability only",
+    },
+    "fr": {
+        "collision_damage": "collision",
+        "theft": "vol",
+        "glass": "bris de glace",
+        "third_party_liability": "responsabilité civile uniquement",
+    },
+}
+
+
+def policy_description(
+    coverage: list[str] | None, deductible: float | None, start: date | None, lang: Lang
+) -> str | None:
+    """A contract in plain words: what it covers, the deductible, and the start date when it is not
+    1 January, e.g. "Collision, vol, bris de glace · franchise 300 €"."""
+    if not coverage:
+        return None
+    covers = ", ".join(COVERAGE[lang].get(c, c.replace("_", " ")) for c in coverage)
+    parts = [covers[:1].upper() + covers[1:]]
+    if deductible is not None:
+        amount = f"{deductible:,.0f}" if deductible == int(deductible) else f"{deductible:,.2f}"  # 1,250.50
+        if lang == "fr":
+            fr_amount = amount.replace(",", " ").replace(".", ",")  # 1 250,50
+            parts.append("sans franchise" if deductible == 0 else f"franchise {fr_amount} €")
+        else:
+            parts.append("no deductible" if deductible == 0 else f"€{amount} deductible")
+    if start and (start.month, start.day) != (1, 1):
+        if lang == "fr":
+            day = "1er" if start.day == 1 else str(start.day)
+            parts.append(f"depuis le {day} {_MONTHS_FR_LONG[start.month - 1]} {start.year}")
+        else:
+            parts.append(f"from {start.day} {_MONTHS_EN[start.month - 1]} {start.year}")
+    return " · ".join(parts)
+
+
 def fmt_date(value: date | None, lang: Lang) -> str | None:
     if value is None:
         return None

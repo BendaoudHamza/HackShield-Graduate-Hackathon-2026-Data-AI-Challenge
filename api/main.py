@@ -27,6 +27,7 @@ from vericlaim.config import REPO_ROOT, RESULTS_DIR
 sys.path.insert(0, str(REPO_ROOT / "app"))
 import demo  # noqa: E402  (app/demo.py: catalog, run, blind proof, photo drawing)
 
+from api import i18n  # noqa: E402
 from api.chat import ChatStore, register_chat, transcript_record  # noqa: E402
 from api.views import client_view, handler_view  # noqa: E402
 from vericlaim import writer  # noqa: E402
@@ -257,7 +258,20 @@ def create_app(
 
     @app.get("/api/policies")
     def policies() -> list[dict[str, Any]]:
-        return _policies()
+        """The demo policies, each with a plain description in French and English (client pages)."""
+        out = []
+        for p in _policies():
+            start = date.fromisoformat(p["effective_from"]) if p.get("effective_from") else None
+            out.append(
+                {
+                    **p,
+                    "description": {
+                        lang: i18n.policy_description(p.get("coverage"), p.get("deductible_eur"), start, lang)
+                        for lang in i18n.LANGS
+                    },
+                }
+            )
+        return out
 
     @app.get("/api/claims")
     def claims() -> list[dict[str, Any]]:
