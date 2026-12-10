@@ -370,7 +370,7 @@ def test_upload_photo_runs_offline_and_resets(client, tmp_path):
     ({"filename": "photo.jpg", "content_base64": base64.b64encode(PNG).decode()}, 400),
     ({"filename": "photo.svg", "content_base64": base64.b64encode(b"<html></html>").decode()}, 400),
     ({"filename": "photo.png", "content_base64": base64.b64encode(PNG + b"\0" * (5 * 1024 * 1024)).decode()}, 400),
-    ({"filename": "photo.png", "content_base64": "A" * 8_000_000}, 422),
+    ({"filename": "photo.png", "content_base64": "A" * 8_000_000}, 413),
 ])
 def test_invalid_upload_is_rejected_before_writing(client, tmp_path, body, code):
     data_before = data_fingerprint()
@@ -415,3 +415,22 @@ def test_vision_settings_survive_only_when_a_vision_model_is_configured(tmp_path
         health = portal.get("/health").json()
         assert (health["offline"], health["vision_model"]) == (False, "qwen2.5vl")
         assert "sk-secret" not in json.dumps(health)
+
+
+def test_upload_rejects_oversized_body_and_malformed_media(client, tmp_path):
+    # Header-only fake PNG (signature without valid image payload)
+    assert upload(client, "fake.png", b"\x89PNG\r\n\x1a\nnot-a-real-png").status_code == 400
+    # Malformed SVG (contains "<svg" substring but not valid XML)
+    assert upload(client, "fake.svg", b"<svg broken").status_code == 400
+    # Oversized raw HTTP body rejected before JSON parsing
+    oversized = client.post(
+        CLAIM + "/upload-photo",
+        content=b'{"filename":"a.png","content_base64":"' + b"A" * (7 * 1024 * 1024) + b'"}',
+        headers={"content-type": "application/json"},
+    )
+    assert oversized.status_code == 413
+    # Valid upload creates private 0700 sandbox
+    ok = upload(client, "valid.png", PNG)
+    assert ok.status_code == 200
+    sandbox = tmp_path / CLAIM_ID / "_perturbed"
+    assert (sandbox.stat().st_mode & 0o777) == 0o700

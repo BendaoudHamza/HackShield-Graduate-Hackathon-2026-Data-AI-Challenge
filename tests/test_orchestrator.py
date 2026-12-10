@@ -742,3 +742,22 @@ def test_process_claim_wrapper_with_sample_dict():
     result = process_claim(raw, base_dir=SAMPLE_DIR, source_ref="upload")
     assert result.processing_status == ProcessingStatus.COMPLETED and result.source_ref == "upload"
     assert len(result.evidence_store.evidences) == 16
+
+
+def test_save_results_avoids_suffix_collision(tmp_path):
+    from vericlaim.models.intake import IntakeStatus
+    from vericlaim.models.processing import ProcessingIssue, ProcessingResult, ProcessingStatus
+    from vericlaim.pipeline.output import save_results
+
+    results = [
+        ProcessingResult(
+            claim_id=cid, source_ref=f"{cid}.json", intake_status=IntakeStatus.INVALID_INPUT,
+            processing_status=ProcessingStatus.INVALID_INPUT,
+            errors=[ProcessingIssue(source="intake", code="malformed_file", message="test")],
+        )
+        for cid in ("audit-a", "audit-a", "audit-a-2")
+    ]
+    saved = save_results(results, tmp_path)
+    dirs = [item.directory.name for item in saved]
+    assert dirs == ["audit-a", "audit-a-2", "audit-a-2-2"]
+    assert len(set(dirs)) == 3

@@ -68,7 +68,7 @@ Optionnel : `python -m pip install -r requirements-optional.txt` ajoute `sentenc
 
 ### Mode hors ligne et `.env`
 
-**Aucun fichier `.env` n'est necessaire.** Sans `LLM_API_KEY`, le projet tourne entierement hors ligne, et c'est le mode de rendu : aucun appel reseau dans le chemin critique. `.env` sert seulement a regler des options locales ; on le cree en copiant [.env.example](.env.example), et il n'est jamais commite.
+**Aucun fichier `.env` n'est necessaire.** Avec l'installation de base (`requirements.txt`), sans `LLM_API_KEY` ni `VERICLAIM_VISION_MODEL`, le projet tourne entierement hors ligne : aucun appel reseau dans le chemin critique. (L'activation optionnelle de `VERICLAIM_VISION_MODEL` envoie les photos raster vers `LLM_BASE_URL` meme sans `LLM_API_KEY`, par ex. vers Ollama local ; l'installation optionnelle de `sentence-transformers` peut telecharger le modele dense au premier usage s'il n'est pas en cache.) `.env` sert seulement a regler des options locales ; on le cree en copiant [.env.example](.env.example), et il n'est jamais commite.
 
 | Variable | Role | Defaut |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Optionnel : `python -m pip install -r requirements-optional.txt` ajoute `sentenc
 | `VERICLAIM_EMBEDDING_MODEL` | Modele dense de recherche de clauses ; `none` = BM25 seul | `BAAI/bge-small-en-v1.5` |
 | `VERICLAIM_VISION_MODEL` | Optionnel : modele vision OpenAI-compatible pour vraies photos PNG/JPG (ex. `qwen2.5vl` local Ollama). Vide = hors ligne (`skipped` -> revue humaine) | vide |
 | `LLM_BASE_URL` | Endpoint OpenAI-compatible utilise avec `VERICLAIM_VISION_MODEL` (`LLM_API_KEY` optionnelle en local) | `http://127.0.0.1:11434/v1` |
-| `VERICLAIM_VISION_TIMEOUT_S` | Delai max (secondes) par requete vision ; en cas d'erreur, bascule en `skipped` -> revue humaine | `30` |
+| `VERICLAIM_VISION_TIMEOUT_S` | Timeout I/O `httpx` (secondes) pour une requete vision ; en cas d'erreur, bascule en `skipped` -> revue humaine | `30` |
 
 Sans `sentence-transformers` ou sans reseau pour le premier telechargement, la recherche passe en BM25 seul et le signale dans les avertissements. La decision ne change pas, car les clauses citees sont choisies par les regles et la recherche ne fait que retrouver et verifier leur texte.
 
@@ -122,8 +122,8 @@ Autres modes :
 
 ```powershell
 python -m vericlaim run data/heldout/claims.json --policies data/heldout/policies.json --allowed-root data/heldout
-python -m vericlaim run data/synthetic-dataset/claims.json --extract-only             # EvidenceStore seul
-python -m vericlaim run data/synthetic-dataset/claims.json --extract-only --contract  # + preuves de clauses
+python -m vericlaim run data/synthetic-dataset/claims.json --extract-only --runs-dir runs/extract             # EvidenceStore seul
+python -m vericlaim run data/synthetic-dataset/claims.json --extract-only --contract --runs-dir runs/extract  # + preuves de clauses
 python -m vericlaim.contract                  # evaluation de la recherche de clauses (recall@k)
 python -m vericlaim.contract --bm25-only
 ```
@@ -288,7 +288,7 @@ Protocole ([vericlaim/eval](vericlaim/eval), `python -m vericlaim eval`) :
 | Revue fraude P / R / F1 | 100 % | 100 % (VP 9, FP 0, VN 23, FN 0) |
 | Extraction du devis | 100 % | 100 % |
 | OCR (devis scanne) | - | 100 % (1 cas) |
-| Recherche de clauses recall@3 | 100 % | 100 % |
+| Recall@3 (clauses selectionnees par les regles) | 100 % | 100 % |
 | Latence p50 / p95 | 0,56 s / 0,58 s | 0,51 s / 0,60 s |
 
 - **Ablation image** (held-out) : sans l'agent image, l'exactitude des decisions tombe de 100 % a 90,6 % et le F1 de revue fraude de 100 % a 87,5 %. Aucun des 3 cas sensibles a l'image n'est alors detecte, contre 3 sur 3 avec l'image.
@@ -296,7 +296,7 @@ Protocole ([vericlaim/eval](vericlaim/eval), `python -m vericlaim eval`) :
 - **Graphiques** : [results/charts](results/charts) (matrice de confusion, ablation image, decomposition de la latence, balayage du seuil).
 - **Perturbations** : chaque option de `perturb` est testee sur `CLM-SYN-001` et produit l'etat attendu. Les 11 preuves formulaire/police sont conservees dans tous les cas.
 - **Echecs et degradations par agent** (`stage_failures` dans [results/metrics.json](results/metrics.json)) : comptes par etape (`intake`, `document_extraction`, `image_analysis`, `citation_validation`) incluant les entrees rejetees ou degradees (`intake: 1`, `document_extraction: 2`, `image_analysis: 0`, `citation_validation: 0` sur le held-out ; `0` partout sur dev).
-- **Correctifs de surete post-gel** : deux garde-fous ont ete ajoutes apres le gel sans modifier aucune metrique du held-out (toutes les decisions, routes et `29/32` citations restent identiques) : detection de `declared_at < incident_date` (C-04) et transparence des conflits/signaux sur les refus automatiques regle 3 (C-01).
+- **Correctifs de surete post-gel** : des garde-fous ont ete ajoutes apres le gel sans modifier l'exactitude des decisions (`100 %`), du routage (`100 %`) ni des citations obligatoires (`29/32`) sur le held-out (les latences et compteurs de stages degrades ont ete rafraichis) : detection de `declared_at < incident_date` (C-04), transparence des conflits/signaux sur les refus automatiques regle 3 (C-01), et revue humaine obligatoire pour toute preuve image sous `0,70` ou ignoree (`skipped`).
 
 ## Latence et cout
 

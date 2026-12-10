@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import io
 import json
 import os
 import re
@@ -16,9 +17,11 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 from threading import Lock
 from time import perf_counter
 from typing import Annotated, Any, Literal
+from xml.etree import ElementTree as ET
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response
+from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError, model_validator
 
 from vericlaim import __version__
@@ -48,6 +51,8 @@ LETTER_FILE = "letter.md"
 UPLOAD_EXTENSIONS = {".png", ".jpg", ".jpeg", ".svg"}
 UPLOAD_MAX_BYTES = 5 * 1024 * 1024
 UPLOAD_MAX_BASE64 = (UPLOAD_MAX_BYTES + 2) // 3 * 4 + 256  # room for a data: URI prefix
+UPLOAD_MAX_BODY_BYTES = UPLOAD_MAX_BASE64 + 4096
+_SVG_NAMESPACE = "http://www.w3.org/2000/svg"
 SANDBOX = "_perturbed"
 MEDIA_TYPES = {
     ".svg": "image/svg+xml",
@@ -134,8 +139,50 @@ def _decode_upload(request: UploadPhotoRequest) -> tuple[str, bytes]:
     extension = Path(request.filename).suffix.lower()
     if not _content_matches(extension, content[:4096]):
         raise HTTPException(400, f"The content does not look like a {extension} file")
+    if extension == ".svg":
+        try:
+            root = ET.fromstring(content)
+        except ET.ParseError as exc:
+            raise HTTPException(400, "The SVG upload is not well-formed XML") from exc
+        if root.tag not in ("svg", f"{{{_SVG_NAMESPACE}}}svg"):
+            raise HTTPException(400, "The SVG upload must have an <svg> root element")
+    else:
+        try:
+            with Image.open(io.BytesIO(content)) as image:
+                expected_format = "PNG" if extension == ".png" else "JPEG"
+                if image.format != expected_format:
+                    raise HTTPException(400, f"The content does not match a valid {extension} image")
+                image.verify()
+        except (UnidentifiedImageError, OSError, ValueError) as exc:
+            raise HTTPException(400, f"The content is not a valid {extension} image") from exc
     stem = re.sub(r"[^A-Za-z0-9._-]+", "-", Path(Path(request.filename).name).stem).strip(".-_")[:60]
     return f"uploaded-{stem or 'photo'}{extension}", content
+
+
+async def _read_upload_request(request: Request) -> UploadPhotoRequest:
+    """Bound the raw HTTP body size before buffering and parsing JSON."""
+    header = request.headers.get("content-length")
+    if header is not None:
+        try:
+            if int(header) > UPLOAD_MAX_BODY_BYTES:
+                raise HTTPException(413, "The upload request body is too large")
+        except ValueError:
+            pass
+    chunks: list[bytes] = []
+    total = 0
+    async for chunk in request.stream():
+        total += len(chunk)
+        if total > UPLOAD_MAX_BODY_BYTES:
+            raise HTTPException(413, "The upload request body is too large")
+        chunks.append(chunk)
+    try:
+        payload = json.loads(b"".join(chunks))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise HTTPException(422, "The upload request body must be valid JSON") from exc
+    try:
+        return UploadPhotoRequest.model_validate(payload)
+    except ValidationError as exc:
+        raise HTTPException(422, json.loads(exc.json())) from exc
 
 
 def _valid_claim_id(value: Any) -> bool:
@@ -196,7 +243,8 @@ def _prepare_attachments(
     except ValidationError as exc:
         raise HTTPException(409, "Attachment demonstrations require a valid claim form") from exc
     sandbox = stage / SANDBOX
-    sandbox.mkdir()
+    sandbox.mkdir(mode=0o700)
+    os.chmod(sandbox, 0o700)
     attachments = []
     image_replaced = False
     used_names = {"repair-estimate.pdf"} if mode not in IMAGE_MODES else set()
@@ -204,7 +252,9 @@ def _prepare_attachments(
         if upload is None:
             raise HTTPException(422, "An uploaded photo is required")
         upload_name, content = upload
-        (sandbox / upload_name).write_bytes(content)
+        upload_path = sandbox / upload_name
+        upload_path.write_bytes(content)
+        os.chmod(upload_path, 0o600)
         used_names.add(upload_name)
     for attachment in claim.attachments:
         check = check_attachment(attachment, base_dir=raw.base_dir, allowed_root=DATA_DIR)
@@ -511,8 +561,8 @@ def create_app(
             return detail(raw, directory)
 
     @api.post("/claims/{claim_id}/upload-photo")
-    def upload_photo(claim_id: str, request: UploadPhotoRequest) -> dict:
-        upload = _decode_upload(request)
+    async def upload_photo(claim_id: str, request: Request) -> dict:
+        upload = _decode_upload(await _read_upload_request(request))
         with lock:
             raw, directory = find_claim(claim_id)
             run_claim(raw, directory, "uploaded_photo", upload)
