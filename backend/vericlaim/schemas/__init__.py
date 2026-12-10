@@ -1,6 +1,7 @@
 """Pydantic models shared by all modules (claim, EvidenceStore, decisions, traces)."""
 
 from vericlaim.schemas.agent import AgentOutput, ClassifiedFile, FileKind
+from vericlaim.schemas.analysis import Contradiction, FraudSignal, Severity
 from vericlaim.schemas.claim import (
     Attachment,
     Claim,
@@ -49,6 +50,7 @@ __all__ = [
     "ConsistencyAssessment",
     "ConsistencyStatus",
     "ContractViolationError",
+    "Contradiction",
     "CoverageDecision",
     "Decision",
     "ErrorRecord",
@@ -60,6 +62,7 @@ __all__ = [
     "FileKind",
     "FraudAssessment",
     "FraudRisk",
+    "FraudSignal",
     "Incident",
     "LLMUsage",
     "Letter",
@@ -68,6 +71,7 @@ __all__ = [
     "RawSampleClaim",
     "RawSyntheticClaim",
     "Route",
+    "Severity",
     "SourceType",
     "Statement",
     "StepStatus",

@@ -40,6 +40,19 @@ def claim_queries(claim: Claim) -> list[str]:
     return queries
 
 
+FRAUD_REVIEW_QUERY = (
+    "material contradictions between the declared date, the damage description and the "
+    "repair estimate require a fraud review"
+)
+
+
+def analysis_queries(consistency_status: str, fraud_risk: str) -> list[str]:
+    """Queries triggered by the consistency and fraud agents (clause C-04 on contradictions)."""
+    if consistency_status == "inconsistent" or fraud_risk in ("medium", "high"):
+        return [FRAUD_REVIEW_QUERY]
+    return []
+
+
 def finding_queries(evidences: Iterable[Evidence]) -> list[str]:
     """Queries triggered by evidences produced by other agents (deduplicated, in order)."""
     ids = {e.evidence_id for e in evidences}

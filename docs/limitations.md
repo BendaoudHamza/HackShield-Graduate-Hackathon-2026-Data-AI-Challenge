@@ -10,4 +10,5 @@ Known limits of the prototype. This list is updated as modules are delivered.
 - **LLM dependence**: quality and cost depend on the OpenRouter model chosen. The deterministic fallback is more conservative (more human reviews).
 - **Cost figures** are estimates from LiteLLM's pricing table.
 - **Single-machine deployment**: SQLite, in-process asyncio, no authentication. Not production-ready.
-- **Fraud score** is rule-based and explainable but not calibrated on real fraud data.
+- **Fraud score** is rule-based and explainable but not calibrated on real fraud data. Weights and thresholds are expert choices, fixed before the hidden evaluation.
+- **Consistency checks** cover amounts, dates, document relevance (bodywork vs mechanical, keyword-based) and images without damage. They do not compare damage locations semantically (for example "front impact" vs a rear-bumper estimate).

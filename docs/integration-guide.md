@@ -91,7 +91,7 @@ async def run_image_agent(files: Sequence[ClassifiedFile]) -> AgentOutput
   - `claim`: "The photo shows a <class> (YOLOv8-seg, confidence 0.87)."
   - `confidence`: the YOLO confidence
   - `attributes`: `damage_class`, `bbox` [x1, y1, x2, y2] in pixels, `mask_area_ratio`, `model`, `image_quality`
-- **No detection on a good photo**: emit `ev-image-<file>-no-damage` (a fact, confidence = 1 − threshold).
+- **No detection on a good photo**: emit `ev-image-<file>-no-damage` with `attributes["damage_class"] = "none"` (a fact, confidence = 1 − threshold). The consistency agent reads exactly this suffix and attribute: if every photo shows no damage while a collision is declared, it reports `no_visible_damage`.
 - **Weights missing** (`YOLO_WEIGHTS_PATH`): emit no damage evidence, record `extraction_failed` ("damage model unavailable"), and keep running.
 
 ## 7. Files and ownership

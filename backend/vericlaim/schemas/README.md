@@ -21,6 +21,7 @@ Single source of truth for every data structure exchanged between modules: the c
 | `trace.py` | `LLMUsage`, `TraceStep`, `ClaimTrace` |
 | `result.py` | `ErrorRecord`, `ClaimResult` |
 | `agent.py` | `AgentOutput` (what every agent returns), `ClassifiedFile`, `FileKind` |
+| `analysis.py` | `Contradiction` (code, severity, message, evidence ids), `FraudSignal` (code, weight, message, evidence ids); `as_text()` renders the EvidenceStore strings |
 
 ## How it works
 

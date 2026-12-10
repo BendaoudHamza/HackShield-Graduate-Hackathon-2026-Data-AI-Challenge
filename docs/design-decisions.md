@@ -33,3 +33,7 @@ Each entry records a decision, the reason behind it and the alternative we rejec
 | D27 | Absence of a piece is an evidence (`ev-form-missing-*`, confidence 1.0) | the arbiter must be able to cite why a claim goes to human review (C-03) | absence only as an error state |
 | D28 | Policy terms exposed as `ev-policy-*` evidences | the blind arbiter needs deductible/coverage/period without reading `policies.json` | arbiter reading the policy file |
 | D29 | LLM document extraction is grounded: amounts/dates absent from the text are replaced by regex values and reported | an invented figure can never reach the decision | trusting the LLM extraction |
+| D30 | Fraud = weighted rules combined by noisy-OR, thresholds 0.6 / 0.3 | no labelled data; explainable; weak signals alone stay low | ML classifier trained on 4 cases |
+| D31 | Check document relevance before comparing amounts/dates | the kit reuses a bodywork estimate for an engine failure (004); comparing it would wrongly flag fraud | comparing every document blindly |
+| D32 | Risk `unknown` when no repair estimate exists to cross-check | missing evidence is not proof of anything (C-03); matches the expected label of case 002 | reporting `low` with no evidence |
+| D33 | Consistency runs before fraud; fraud signals are derived from contradictions | each fact detected once and cited identically in both blocks | two independent detectors |

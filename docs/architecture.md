@@ -10,7 +10,7 @@
             |                         +-- document --+-> EvidenceStore -----+    |
             |                         +-- image -----+   (evidences)        |    |
             |                         +-- contract --+   (RAG clauses)      v    |
-            |                                    fraud + consistency -> blind arbiter
+            |                                    consistency -> fraud -> blind arbiter
             |                                                               |    |
             |                             citation validator (<=2 regen) <--+    |
             |                             deterministic guardrails               |
@@ -24,7 +24,7 @@
 | Package | Responsibility |
 |---|---|
 | `schemas` | Pydantic models, conformance to `contracts/evidence-store.schema.json` *(implemented)* |
-| `agents` | 10 single-purpose agents (see `backend/vericlaim/agents/README.md`) *(intake, classifier, form, document, contract implemented)* |
+| `agents` | 10 single-purpose agents (see `backend/vericlaim/agents/README.md`) *(intake, classifier, form, document, contract, consistency, fraud implemented)* |
 | `orchestrator` | deterministic asyncio pipeline, timeouts, retries, error states, guardrails |
 | `rag` | clause-level chunks, BM25 + bge embeddings (RRF), reranker *(implemented)* |
 | `llm` | LiteLLM client, structured output, cost tracking, deterministic fallback *(implemented)* |
@@ -45,7 +45,7 @@
 1. `POST` a claim -> `intake` validates (else `invalid_input`).
 2. `classifier` assigns each file to a specialist.
 3. Specialists run concurrently (`asyncio.gather`, per-agent timeout) and append evidences.
-4. `fraud` and `consistency` enrich the store.
+4. `consistency` detects contradictions, then `fraud` turns them (plus its own signals) into a noisy-OR score; a suspicious claim triggers the fraud-review clause query (C-04).
 5. The arbiter proposes decision + route + citations. The validator checks them. Guardrails may override the route.
 6. `writer` drafts the letter. The trace and result are stored and returned.
 
