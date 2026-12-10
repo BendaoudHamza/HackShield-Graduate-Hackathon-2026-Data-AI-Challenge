@@ -11,3 +11,16 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+
+# local runtime artefacts
+.venv/
+var/
+models/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# local dataset downloads are never committed
+data/vehide/image/
+data/vehide/*annos*.json
