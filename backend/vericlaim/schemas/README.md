@@ -28,8 +28,10 @@ Single source of truth for every data structure exchanged between modules: the c
 **Two input formats, one canonical claim**
 
 ```python
-Claim.from_sample(json.load(f), source_dir=Path("data/sample-claim"))                # claim.json
-Claim.from_synthetic(record, policies, source_dir=Path("data/synthetic-dataset"))     # claims.json + policies.json
+Claim.from_sample(json.load(f), source_dir=Path("data/sample-claim"))  # claim.json
+Claim.from_synthetic(
+    record, policies, source_dir=Path("data/synthetic-dataset")
+)  # claims.json + policies.json
 ```
 
 The raw file is parsed by a permissive `Raw*` model, then mapped to `Claim`. `claim.attachment_paths()` resolves attachments against `source_dir`. If the policy id is unknown, `claim.policy` is `None` and the intake agent flags it.

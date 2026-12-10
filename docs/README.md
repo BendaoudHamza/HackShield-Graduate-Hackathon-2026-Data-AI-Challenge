@@ -9,6 +9,8 @@ Project documentation for VeriClaim (team bigote's). Start with the [root README
 | [error-states.md](error-states.md) | see every error state, what triggers it and where the claim is routed |
 | [evaluation-protocol.md](evaluation-protocol.md) | see the datasets, metrics and reporting rules used to measure the system |
 | [limitations.md](limitations.md) | know what the prototype does not do |
+| [submission.md](submission.md) | find every submission item and evaluator check, with where it lives in the repository |
+| [demo-script.md](demo-script.md) | run the 5–8 minute demo, its backup plans and the answers to the defense questions |
 | [api.md](api.md) | call the HTTP API |
 | [configuration.md](configuration.md) | set the environment variables (`.env`) |
 | [development.md](development.md) | install, test, follow the team conventions, fix common problems |

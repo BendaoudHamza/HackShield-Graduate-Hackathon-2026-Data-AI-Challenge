@@ -21,9 +21,11 @@ The only gateway to language models. It wraps LiteLLM (provider: OpenRouter) and
 ## How it works
 
 ```python
-client = LLMClient()                                    # settings from the root .env
+client = LLMClient()  # settings from the root .env
 result = await client.structured_or_fallback(
-    messages, Decision, fallback=lambda: rule_based_decision(store),
+    messages,
+    Decision,
+    fallback=lambda: rule_based_decision(store),
 )
 ```
 

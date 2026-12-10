@@ -24,9 +24,9 @@ Retrieve the contract clauses (C-01…C-05) that apply to a claim and turn them 
 ## How it works
 
 ```python
-retriever = get_retriever()                                   # built once per process
-hits = retriever.retrieve(incident_query(claim), top_k=3)     # CLM-SYN-004 -> C-02 first
-evidences = to_evidences(hits)                                # ev-contract-c-02, ...
+retriever = get_retriever()  # built once per process
+hits = retriever.retrieve(incident_query(claim), top_k=3)  # CLM-SYN-004 -> C-02 first
+evidences = to_evidences(hits)  # ev-contract-c-02, ...
 ```
 
 1. **Chunking**: each `## Clause C-XX - Title` heading starts a clause that runs to the next level-2 heading. Inline code backticks are removed. Each clause gets `source_ref = <file>#C-XX`.

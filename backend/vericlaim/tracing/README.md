@@ -15,8 +15,8 @@ Make every claim run observable. The trace shows which steps ran, how long each 
 
 ```python
 tracer = Tracer(claim_id="CLM-SYN-001")
-with tracer.step("agent.image") as step:      # latency measured with time.perf_counter
-    ...                                        # LLM usage attached automatically
+with tracer.step("agent.image") as step:  # latency measured with time.perf_counter
+    ...  # LLM usage attached automatically
     step.set_error("low_quality", "no detection above threshold")
 trace = tracer.finish()
 ```

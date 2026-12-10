@@ -128,8 +128,12 @@ def test_policy_period() -> None:
     assert policy.is_active_on(date(2026, 5, 31)) is False
     with pytest.raises(ValidationError):
         Policy.model_validate(
-            {"policy_id": "P", "deductible_eur": 0,
-             "effective_from": "2026-12-31", "effective_to": "2026-01-01"}
+            {
+                "policy_id": "P",
+                "deductible_eur": 0,
+                "effective_from": "2026-12-31",
+                "effective_to": "2026-01-01",
+            }
         )
 
 
@@ -247,12 +251,20 @@ def test_trace_totals_and_result(expected_store: dict[str, Any]) -> None:
         finished_at=t0 + timedelta(milliseconds=1500),
         steps=[
             TraceStep(
-                name="agent.form", status="ok", started_at=t0, latency_ms=400,
+                name="agent.form",
+                status="ok",
+                started_at=t0,
+                latency_ms=400,
                 usage=LLMUsage(model="m", prompt_tokens=100, completion_tokens=20, cost_usd=0.001),
             ),
             TraceStep(
-                name="agent.image", status="timeout", started_at=t0, latency_ms=1000,
-                used_fallback=True, error_state="extraction_failed", message="timeout after 1s",
+                name="agent.image",
+                status="timeout",
+                started_at=t0,
+                latency_ms=1000,
+                used_fallback=True,
+                error_state="extraction_failed",
+                message="timeout after 1s",
             ),
         ],
     )
