@@ -106,6 +106,8 @@ replaces the agent's records for that claim. Each run is logged in `agent_runs`.
 | Input | What happens | Records |
 |---|---|---|
 | Real photo (`damage_closeup`, `whole_car`) | damage model [car-damage-yolo11m-ft](https://huggingface.co/shanexf/car-damage-yolo11m-ft): dent, scratch, crack, shattered_glass, broken_lamp, flat_tire | one per box: `ev-image-<slot>-<type>-<n>`, `level` = `damage` (score >= 0.5) or `possible` (0.25 to 0.5), confidence = score. No box >= 0.25: `ev-image-<slot>-clear`, confidence 0.5 |
+| Photo marked low quality only because it is too small (short side < 640 px) | analysed like any photo | the same records, each with `photo_quality` = `low` and `quality_note` |
+| Photo too dark, blank or unreadable at intake | skipped | none |
 | `number_plate` photo | skipped (shows no damage) | none |
 | SVG drawing (synthetic dataset) | its `<title>`/`<desc>` text is read (temporary shortcut) | `ev-image-<file>-damage` (with `zone` when named) or `-clear`, confidence 0.5 |
 | Any photo | pHash (64 bits) compared with the photos of earlier claims | `-reused` (<= 5 bits differ, fraud signal `attachment_reused`), `-similar` (6 to 10, a note), `-duplicate` (same photo twice in this claim, a note) |

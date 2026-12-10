@@ -78,6 +78,11 @@ class Policy(BaseModel):
     deductible_eur: float = Field(ge=0)
 
 
+# The note of a photo whose only problem is its size. It stays quality "low", but the image agent still analyses
+# it, and finds it by this note.
+TOO_SMALL_NOTE = "The photo is too small. Please retake it closer."
+
+
 class FileCheck(BaseModel):
     """What step 1 learned about one file: its real type, whether it can be used, a short message for the
     customer, and for an estimate the amount and date read from it.
@@ -260,7 +265,7 @@ def check_file(file_name: str, data: bytes) -> FileCheck:
         if stddev < 3:
             return FileCheck(**base, quality="low", note="The photo looks blank. Please retake it.")
         if short_side < 640:
-            return FileCheck(**base, quality="low", note="The photo is too small. Please retake it closer.")
+            return FileCheck(**base, quality="low", note=TOO_SMALL_NOTE)
         return FileCheck(**base, quality="ok", note="Looks good")
 
     # Drawings (the sample claim photos are SVG) and voice recordings are kept as they are.

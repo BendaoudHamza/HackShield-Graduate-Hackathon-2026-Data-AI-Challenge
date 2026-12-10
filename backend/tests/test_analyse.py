@@ -4,11 +4,12 @@ reused photos, and the evidences endpoint.
 
 from __future__ import annotations
 
-from conftest import FakeDetector, box, needs_postgres, query, scene
+from conftest import FakeDetector, box, needs_postgres, photo, query, scene
 from vericlaim.agents.image_agent import AgentConfig
 from vericlaim.analyse import run_image_agent
 from vericlaim.db import new_session
 from vericlaim.evidence_store import claims_to_analyse
+from vericlaim.intake import TOO_SMALL_NOTE
 
 pytestmark = needs_postgres
 
@@ -58,6 +59,20 @@ def test_portal_claim_photos(client):
     assert evidence_ids(client, claim_id) == ["ev-image-damage-closeup-dent-1", "ev-image-whole-car-dent-1"]
     hashed = query(f"select count(*) from attachment_files where path like '%{claim_id}%' and phash is not null")
     assert hashed[0][0] == 2
+
+
+def test_small_photo_is_analysed_and_keeps_its_low_quality_flag(client):
+    """A whole-car photo under 640 px is still analysed, and its records say it is low quality. A photo that is
+    too dark is still skipped.
+    """
+    small = send(client, damage_closeup=scene(1), whole_car=scene(2, size=(679, 451)))
+    dark = send(client, damage_closeup=scene(3), whole_car=photo(brightness=40))
+    analyse_all(FakeDetector([box("dent", 0.9)]))
+    records = {e["evidence_id"]: e["attributes"] for e in client.get(f"/claims/{small}/evidences").json()["evidences"]}
+    assert records["ev-image-whole-car-dent-1"]["photo_quality"] == "low"
+    assert records["ev-image-whole-car-dent-1"]["quality_note"] == TOO_SMALL_NOTE
+    assert "photo_quality" not in records["ev-image-damage-closeup-dent-1"]
+    assert evidence_ids(client, dark) == ["ev-image-damage-closeup-dent-1"]
 
 
 def test_photo_reused_from_an_earlier_claim(client):

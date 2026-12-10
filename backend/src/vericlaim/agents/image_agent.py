@@ -36,13 +36,15 @@ _BAD_IMAGE = (UnidentifiedImageError, Image.DecompressionBombError, OSError, Val
 @dataclass(frozen=True)
 class ImageFile:
     """One usable image of a claim. `slot` names it in the evidence ids: the portal slot (damage_closeup,
-    whole_car, number_plate) or, for dataset files, the file name without its extension.
+    whole_car, number_plate) or, for dataset files, the file name without its extension. `low_quality` holds the
+    step 1 note of a photo analysed although it is low quality (too small); every record of the photo repeats it.
     """
 
     path: str
     slot: str
     kind: Literal["photo", "svg"]
     content: bytes
+    low_quality: str | None = None
 
     @property
     def label(self) -> str:
@@ -197,6 +199,8 @@ def _match_record(file: ImageFile, phash: str, match: PhotoMatch) -> Evidence:
 
 
 def _record(file: ImageFile, *id_parts: str | int, claim: str, confidence: float, attributes: dict) -> Evidence:
-    """Build an ev-image-<slot>-<...> record that points to the file."""
+    """Build an ev-image-<slot>-<...> record that points to the file, flagged when the photo is low quality."""
+    if file.low_quality:
+        attributes = {**attributes, "photo_quality": "low", "quality_note": file.low_quality}
     return Evidence(evidence_id=evidence_id("image", file.slot, *id_parts), source_type="image",
                     source_ref=file.path, claim=claim, confidence=confidence, attributes=attributes)
