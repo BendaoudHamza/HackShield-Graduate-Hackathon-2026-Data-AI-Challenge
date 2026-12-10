@@ -61,16 +61,19 @@ def decide(store: EvidenceStore, clauses: ClauseIndex) -> Decision:
 
     # 3. Missing / unusable / non-probative evidence -> human review (C-03)
     problems = [e for e in store.evidences if e.attributes.get("missing") or e.attributes.get("error")]
-    no_damage = [i for d in store.consistency.details if d.code == "IMAGE_NO_DAMAGE" for i in d.evidence_ids]
-    if problems or no_damage:
-        cited = [e.evidence_id for e in problems] + [i for i in no_damage if i in store.ids()] + ["C-03"]
+    soft = [d for d in store.consistency.details if d.code in ("IMAGE_NO_DAMAGE", "DATE_YEAR_TYPO")]
+    no_damage = [i for d in soft for i in d.evidence_ids]
+    if problems or soft:
+        cited = [e.evidence_id for e in problems] + [i for i in dict.fromkeys(no_damage) if i in store.ids()] + ["C-03"]
         asks = [f"Fournir la piece concernee ({e.evidence_id}) permettrait une decision automatique si le reste "
                 "du dossier est coherent." for e in problems]
-        if no_damage:
+        if any(d.code == "IMAGE_NO_DAMAGE" for d in soft):
             asks.append("Fournir une photo montrant le dommage declare permettrait une decision automatique.")
+        if any(d.code == "DATE_YEAR_TYPO" for d in soft):
+            asks.append("Confirmer la date du devis (annee probablement erronee) permettrait une decision automatique.")
         return Decision(**base, decision="undetermined", route="human_review", citations=cited,
                         confidence=0.5, needs_human_review=True,
-                        explanation="Piece manquante, inutilisable ou ne montrant pas le dommage declare (clause C-03). "
+                        explanation="Piece manquante, inutilisable, ambigue ou ne montrant pas le dommage declare (clause C-03). "
                                     "Une piece absente ne prouve pas une fraude : revue humaine requise.",
                         what_would_change=asks)
 

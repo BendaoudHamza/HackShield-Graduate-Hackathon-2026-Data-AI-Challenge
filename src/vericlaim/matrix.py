@@ -7,6 +7,7 @@ EvidenceStore only, so a reviewer sees at a glance what agrees, what conflicts, 
 from __future__ import annotations
 
 from .arbiter import EXCLUDED_TYPES
+from .consistency import severity_evidence
 from .schemas import EvidenceStore, MatrixCell
 
 ICON = {"OK": "OK", "CONFLICT": "XX", "UNKNOWN": "??", "EXCLUDED": "--"}
@@ -16,10 +17,15 @@ def _codes(store: EvidenceStore) -> set[str]:
     return {d.code for d in store.consistency.details}
 
 
+AMBIGUOUS = {"DATE_YEAR_TYPO"}  # shown as UNKNOWN: needs a human confirmation, not a contradiction
+
+
 def _cell(store, pair, check, code, have_all, ok_msg, ids) -> MatrixCell:
-    issue = next((d for d in store.consistency.details if d.code == code), None)
+    codes = (code,) if isinstance(code, str) else code
+    issue = next((d for d in store.consistency.details if d.code in codes), None)
     if issue:
-        return MatrixCell(pair=pair, check=check, status="CONFLICT", detail=issue.message, evidence_ids=ids)
+        return MatrixCell(pair=pair, check=check, status="UNKNOWN" if issue.code in AMBIGUOUS else "CONFLICT",
+                          detail=issue.message, evidence_ids=ids)
     if not have_all:
         return MatrixCell(pair=pair, check=check, status="UNKNOWN",
                           detail="Piece manquante ou inutilisable : verification impossible.", evidence_ids=[])
@@ -30,15 +36,21 @@ def build_matrix(store: EvidenceStore) -> list[MatrixCell]:
     has = store.ids().__contains__
     imgs = [e for e in store.evidences if e.source_type == "image" and not e.attributes.get("error")]
     cells = [
-        _cell(store, "form x estimate", "date", "DATE_ORDER", has("ev-pdf-estimate-date") and has("ev-form-incident-date"),
+        _cell(store, "form x estimate", "date", ("DATE_ORDER", "DATE_YEAR_TYPO"), has("ev-pdf-estimate-date") and has("ev-form-incident-date"),
               "Le devis est posterieur ou egal au sinistre.", ["ev-pdf-estimate-date", "ev-form-incident-date"]),
         _cell(store, "form x estimate", "amount", "AMOUNT_MISMATCH", has("ev-pdf-estimate-amount") and has("ev-form-declared-amount"),
               "Montant declare et devis concordent (tolerance 10 %).", ["ev-form-declared-amount", "ev-pdf-estimate-amount"]),
         _cell(store, "form x image", "damage", "IMAGE_NO_DAMAGE", bool(imgs),
               "Au moins une image montre un dommage compatible.", [e.evidence_id for e in imgs]),
+        _cell(store, "estimate x image", "amount vs severity", "AMOUNT_VS_SEVERITY",
+              severity_evidence(store) is not None and (has("ev-pdf-estimate-amount") or has("ev-form-declared-amount")),
+              "Montant plausible au regard de la gravite visible sur la photo.", [e.evidence_id for e in imgs]),
         _cell(store, "form x policy", "period", "OUT_OF_PERIOD", has("ev-policy-period"),
               "Sinistre dans la periode de validite.", ["ev-form-incident-date", "ev-policy-period"]),
     ]
+    if any(e.attributes.get("phash") for e in imgs):
+        cells.insert(-1, _cell(store, "image x other claims", "photo reuse", "PHOTO_REUSE", True,
+                               "Photo jamais vue sur un autre dossier.", [e.evidence_id for e in imgs]))
     if store.attr("ev-form-incident-type", "incident_type") in EXCLUDED_TYPES:
         cells.append(MatrixCell(pair="form x policy", check="coverage", status="EXCLUDED",
                                 detail="Type de sinistre exclu de la garantie (C-02).",

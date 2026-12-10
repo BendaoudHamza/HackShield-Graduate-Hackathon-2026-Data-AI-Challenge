@@ -31,8 +31,10 @@ def main() -> int:
     claims, policies, clauses = load_inputs(ds)
     expected = {e["claim_id"]: e for e in json.loads((ds / "expected-results.json").read_text(encoding="utf-8"))}
     rows, ok_all = [], 0
+    from .vision.phash import PhotoRegistry
+    registry = PhotoRegistry()
     for raw in claims:
-        d, store = process_claim(raw, policies, clauses, ds)
+        d, store = process_claim(raw, policies, clauses, ds, registry=registry)
         (out / f"{d.claim_id}.json").write_text(d.model_dump_json(indent=2), encoding="utf-8")
         if store is not None:
             (out / f"{d.claim_id}.evidence-store.json").write_text(store.model_dump_json(indent=2), encoding="utf-8")

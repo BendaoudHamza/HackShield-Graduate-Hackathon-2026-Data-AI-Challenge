@@ -17,9 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from vericlaim.pipeline import load_inputs, process_claim  # noqa: E402
+from vericlaim.vision.phash import PhotoRegistry  # noqa: E402
 
 DATASETS = {"official": ROOT / "data" / "synthetic-dataset", "dev": ROOT / "data" / "generated" / "dev",
-            "test": ROOT / "data" / "generated" / "test"}
+            "test": ROOT / "data" / "generated" / "test", "vehide": ROOT / "data" / "generated" / "vehide"}
 ROUTES = ["automatic", "human_review", "fraud_review"]
 DECISIONS = ["covered", "not_covered", "undetermined"]
 # ---- ASSUMPTIONS for the business slide (state them as assumptions in the report) ----
@@ -49,13 +50,28 @@ def prf(tp, fp, fn):
     return round(p, 3), round(r, 3), round(2 * p * r / (p + r), 3) if p + r else 0.0
 
 
-def evaluate(split: str, dataset: Path | None = None) -> dict:
+def make_vision(kind: str, ds: Path):
+    """none -> raster photos become low_quality; model -> trained model; oracle -> ground-truth annotations."""
+    if kind == "none":
+        return None
+    if kind == "oracle":
+        from vericlaim.vision.backends import OracleVision
+        return OracleVision(json.loads((ds / "vehide-gt.json").read_text(encoding="utf-8"))["images"])
+    from vericlaim.vision.backends import load_default_vision
+    v = load_default_vision()
+    if v is None:
+        raise SystemExit("models/vision.json not found: run `python -m vericlaim.vision.train` first.")
+    return v
+
+
+def evaluate(split: str, dataset: Path | None = None, vision: str = "none") -> dict:
     ds = Path(dataset or DATASETS[split])
     claims, policies, clauses = load_inputs(ds)
+    vis, registry = make_vision(vision, ds), PhotoRegistry()
     exp = {e["claim_id"]: e for e in json.loads((ds / "expected-results.json").read_text(encoding="utf-8"))}
     rows = []
     for raw in claims:
-        d, store = process_claim(raw, policies, clauses, ds)
+        d, store = process_claim(raw, policies, clauses, ds, vision=vis, registry=registry)
         e = exp[d.claim_id]
         valid = (store.ids() | store.clause_ids()) if store else set()
         rows.append({
@@ -102,7 +118,7 @@ def evaluate(split: str, dataset: Path | None = None) -> dict:
     errors = [{k: x[k] for k in ("claim_id", "scenario", "exp_decision", "decision", "exp_route", "route", "exp_fraud", "fraud", "score")}
               for x in rows if x["decision"] != x["exp_decision"] or x["route"] != x["exp_route"]]
     return {
-        "split": split, "n_claims": n,
+        "split": split if split != "vehide" else f"vehide-{vision}", "vision": vision, "n_claims": n,
         "decision_accuracy_pct": pct(len(ok_dec), n), "route_accuracy_pct": pct(len(ok_route), n),
         "exact_match_pct": pct(len(ok_both), n), "fraud_level_accuracy_pct": pct(sum(x["fraud"] == x["exp_fraud"] for x in rows), n),
         "human_review_rate_pct": pct(n - len(auto), n),
@@ -170,10 +186,35 @@ def save(m: dict, out_dir: Path) -> None:
         pass
 
 
+def compare_stages(out_dir: Path) -> str:
+    """Stage-wise error analysis: what does the vision stage cost the final decision?"""
+    rows = {k: evaluate("vehide", vision=k) for k in ("oracle", "model", "none")}
+    for r in rows.values():
+        save(r, out_dir)
+    L = ["# Erreurs par etape : impact de la vision sur la decision finale (photos VehiDE reelles)", "",
+         "| Vision | Decision + routage corrects | Decisions auto fausses | Taux de revue humaine | Fraude F1 |", "|---|---|---|---|---|"]
+    names = {"oracle": "Parfaite (annotations)", "model": "Modele entraine", "none": "Aucune"}
+    for k, r in rows.items():
+        L.append(f"| {names[k]} | {r['exact_match_pct']} % | {r['wrong_automatic_decisions']} | {r['human_review_rate_pct']} % | {r['fraud_triage']['f1']} |")
+    o, m = rows["oracle"], rows["model"]
+    L += ["", f"Cout des erreurs de vision = {round(o['exact_match_pct'] - m['exact_match_pct'], 1)} points de decision+routage "
+          "(oracle moins modele).", "", "## Erreurs du modele entraine", ""]
+    L += [f"- {e['claim_id']} [{e['scenario']}] attendu {e['exp_decision']}/{e['exp_route']}, obtenu {e['decision']}/{e['route']}"
+          for e in m["errors"]] or ["- aucune"]
+    text = "\n".join(L) + "\n"
+    (out_dir / "vehide-stages.md").write_text(text, encoding="utf-8")
+    return text
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=list(DATASETS), default="official")
+    ap.add_argument("--vision", choices=["none", "model", "oracle"], default="none")
+    ap.add_argument("--compare", action="store_true", help="vehide only: oracle vs model vs none")
     a = ap.parse_args()
-    res = evaluate(a.split)
-    save(res, ROOT / "results" / "eval")
-    print(to_markdown(res))
+    if a.compare:
+        print(compare_stages(ROOT / "results" / "eval"))
+    else:
+        res = evaluate(a.split, vision=a.vision)
+        save(res, ROOT / "results" / "eval")
+        print(to_markdown(res))

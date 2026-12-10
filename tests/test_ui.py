@@ -21,4 +21,4 @@ def test_ui_perturbation_drop_attachments():
     at = AppTest.from_file(APP, default_timeout=30).run()
     at.checkbox[0].check().run()
     assert not at.exception
-    assert any("REVUE HUMAINE" in m.value for m in at.markdown)
+    assert any("Revue humaine" in m.value for m in at.markdown)

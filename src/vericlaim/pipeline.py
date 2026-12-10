@@ -35,7 +35,7 @@ def _error_decision(claim_id: str, status: str, msg: str) -> Decision:
                     explanation=f"Traitement interrompu proprement ({status}) : {msg}")
 
 
-def build_store(claim: ClaimInput, policy: Policy, base_dir: Path) -> EvidenceStore:
+def build_store(claim: ClaimInput, policy: Policy, base_dir: Path, vision=None, registry=None) -> EvidenceStore:
     store = EvidenceStore(claim_id=claim.claim_id)
     store.extend(extract_form(claim, policy))
     has_estimate = False
@@ -56,7 +56,8 @@ def build_store(claim: ClaimInput, policy: Policy, base_dir: Path) -> EvidenceSt
                                attributes={"missing": True, "error": "invalid_input"}))
             continue
         try:
-            store.extend(extract_image(path) if kind == "image" else extract_estimate(path))
+            store.extend(extract_image(path, vision=vision, registry=registry, claim_id=claim.claim_id)
+                         if kind == "image" else extract_estimate(path))
         except Exception as exc:  # any extractor failure is isolated: the run always ends
             store.add(Evidence(evidence_id=f"ev-extraction-failed-{slug}", source_type="pdf" if kind == "doc" else "image",
                                source_ref=rel, claim=f"Extraction en echec pour {path.name} : {exc}",
@@ -69,7 +70,7 @@ def build_store(claim: ClaimInput, policy: Policy, base_dir: Path) -> EvidenceSt
 
 
 def process_claim(raw_claim: dict, policies: dict[str, Policy], clauses: ClauseIndex, base_dir: Path,
-                  arbiter: Arbiter = decide) -> tuple[Decision, EvidenceStore | None]:
+                  arbiter: Arbiter = decide, vision=None, registry=None) -> tuple[Decision, EvidenceStore | None]:
     t0 = time.perf_counter()
     cid = str(raw_claim.get("claim_id", "UNKNOWN"))
     try:
@@ -84,7 +85,7 @@ def process_claim(raw_claim: dict, policies: dict[str, Policy], clauses: ClauseI
         d.latency_ms = round((time.perf_counter() - t0) * 1000, 2)
         return d, None
 
-    store = build_store(claim, policy, base_dir)
+    store = build_store(claim, policy, base_dir, vision, registry)
     store.consistency = consistency.audit(store)
     if exclusion_clause(store):  # no payout at stake -> fraud scoring not applicable
         store.fraud = FraudResult(score=0.0, level="low", signals=[

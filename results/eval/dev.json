@@ -28,9 +28,9 @@
     "ok": 18
   },
   "latency_ms": {
-    "mean": 20.22,
-    "p95": 134.06,
-    "max": 184.45
+    "mean": 2.61,
+    "p95": 3.18,
+    "max": 3.72
   },
   "cost_per_claim_eur": {
     "manual_baseline": 12.5,

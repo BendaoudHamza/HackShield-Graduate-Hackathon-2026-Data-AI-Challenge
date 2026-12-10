@@ -1,7 +1,8 @@
 """Image extractor (owner: AI).
 
-Step 1: synthetic SVG (title/desc/text). Raster photos (VehiDE) are handled by the
-vision baseline planned for step 3; until then they yield a low_quality evidence.
+SVG  : synthetic sample images (title/desc/text) provided by the organisers.
+RASTER (JPG/PNG): real photos. With a vision backend -> severity/damage evidence; without one -> low_quality
+evidence and human review. Every raster photo also gets a perceptual hash so a photo reused across claims is caught.
 """
 from __future__ import annotations
 
@@ -10,18 +11,46 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from ..schemas import Evidence
+from ..vision.phash import dhash
 from .estimate import ExtractionError, slugify
 
 RASTER = {".png", ".jpg", ".jpeg", ".webp"}
 _NO_DAMAGE = re.compile(r"sans dommage|aucun dommage|intact", re.I)
+MIN_VISION_CONF = 0.45  # below this the model is guessing: treat the photo as unusable (human review)
 
 
-def extract_image(path: Path) -> list[Evidence]:
+def _raster(path: Path, eid: str, vision, registry, claim_id: str) -> list[Evidence]:
+    attrs: dict = {}
+    try:
+        h = dhash(path)
+        attrs["phash"] = f"{h:016x}"
+        if registry is not None:
+            others = registry.check_and_add(h, claim_id)
+            if others:
+                attrs["reused_in"] = others
+    except Exception:
+        pass  # unreadable image: handled below
+    if vision is None:
+        return [Evidence(evidence_id=eid, source_type="image", source_ref=path.name,
+                         claim="Photo recue mais non analysee (aucun modele de vision disponible).",
+                         confidence=0.2, attributes={**attrs, "error": "low_quality", "severity": "unknown"})]
+    try:
+        r = vision.predict(path)
+    except Exception as exc:
+        raise ExtractionError(f"Analyse de la photo impossible : {exc}") from exc
+    types = f", types : {', '.join(r.classes)}" if r.classes else ""
+    ev_attrs = {**attrs, "severity": r.severity, "damage_pct": r.damage_pct, "classes": r.classes, "model": r.backend}
+    if r.confidence < MIN_VISION_CONF:
+        ev_attrs["error"] = "low_quality"
+    return [Evidence(evidence_id=eid, source_type="image", source_ref=path.name,
+                     claim=f"Photo analysee : dommage de gravite '{r.severity}' (~{r.damage_pct:g} % de la surface{types}).",
+                     confidence=r.confidence, attributes=ev_attrs)]
+
+
+def extract_image(path: Path, vision=None, registry=None, claim_id: str = "") -> list[Evidence]:
     eid = f"ev-image-{slugify(path.stem)}"
     if path.suffix.lower() in RASTER:
-        return [Evidence(evidence_id=eid, source_type="image", source_ref=path.name,
-                         claim="Photo recue mais non analysee (analyseur raster indisponible).",
-                         confidence=0.2, attributes={"error": "low_quality", "severity": "unknown"})]
+        return _raster(path, eid, vision, registry, claim_id)
     try:
         root = ET.parse(path).getroot()
     except Exception as exc:
