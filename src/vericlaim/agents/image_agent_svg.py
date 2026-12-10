@@ -557,6 +557,12 @@ def assess_drawing(
                     f"zone annoncee ({located[0]}) differente de la zone "
                     f"detectee ({findings[0].zone}) dans {attachment}."
                 )
+    elif none_claims and damage_claims:
+        confidence = 0.6
+        notes.append(
+            f"contradiction dans {attachment}: le document affirme a la fois "
+            "l'absence et la presence de dommage."
+        )
     elif none_claims:
         confidence = 0.9
     elif damage_claims:
