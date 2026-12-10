@@ -1,0 +1,664 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "status": "done",
+  "stages": {
+    "ingest": {
+      "claim_id": "CLM-SYN-001",
+      "status": "ok",
+      "errors": [],
+      "missing": [],
+      "attachments": [
+        {
+          "file": "damage-left-side.svg",
+          "kind": "image",
+          "view": null,
+          "role": null,
+          "issues": []
+        },
+        {
+          "file": "repair-estimate.txt",
+          "kind": "document",
+          "view": null,
+          "role": "repair_estimate",
+          "issues": []
+        }
+      ]
+    },
+    "specialists": {
+      "documents": [
+        {
+          "file": "repair-estimate.txt",
+          "status": "manual_review",
+          "verdict": {
+            "status": "manual_review",
+            "reasons": [
+              "Classifieur indisponible : contexte automobile present, verification humaine requise."
+            ],
+            "model_label": null,
+            "model_confidence": null,
+            "model_top3": [],
+            "quote_probability": null,
+            "context": {
+              "auto_score": 9,
+              "auto_terms": [
+                "aile avant",
+                "devis de reparation",
+                "portiere",
+                "vehicule"
+              ],
+              "has_quote_cue": true,
+              "negative_category": null,
+              "negative_score": 0,
+              "negative_terms": []
+            },
+            "extraction_method": "plain-text",
+            "text_chars": 194,
+            "latency_ms": 1730.4,
+            "warnings": [
+              "Modele introuvable dans /tmp/work/vericlaim/models/XLM-RoBERTa-CompanyDocs-v2. Lancez une fois (en ligne) : python scripts/download_models.py"
+            ]
+          }
+        }
+      ],
+      "images": [
+        {
+          "view": "left",
+          "file": "damage-left-side.svg",
+          "method": "svg-schematic-parser (synthetic, not a photo)",
+          "quality": {
+            "usable": true,
+            "issues": [],
+            "note": "schema vectoriel synthetique"
+          },
+          "detections": [
+            {
+              "damage_class": "zone_marquee",
+              "damage_label": "zone de dommage marquee",
+              "confidence": 0.9,
+              "part": null,
+              "location": "portiere avant gauche",
+              "location_method": "svg-annotation",
+              "coverage": 0.0964,
+              "severity": "moderate"
+            }
+          ],
+          "parts_seen": [],
+          "body_color_lab": null,
+          "severity": "moderate",
+          "damaged_area_pct": 9.64,
+          "part_areas": {},
+          "view_mismatch": null,
+          "error": null,
+          "annotated_path": null,
+          "rejected_detections": [],
+          "health_score": null
+        }
+      ],
+      "audio": [],
+      "errors": {}
+    },
+    "contract_rag": [
+      {
+        "topic": "coverage",
+        "query": "collision damage covered coverage insured policy effective dates",
+        "clause_id": "C-01",
+        "score": 5.615
+      },
+      {
+        "topic": "coverage",
+        "query": "collision damage covered coverage insured policy effective dates",
+        "clause_id": "C-02",
+        "score": 4.912
+      },
+      {
+        "topic": "deductible",
+        "query": "deductible subtracted eligible repair amount accepted covered claim",
+        "clause_id": "C-05",
+        "score": 12.204
+      },
+      {
+        "topic": "deductible",
+        "query": "deductible subtracted eligible repair amount accepted covered claim",
+        "clause_id": "C-01",
+        "score": 0.854
+      },
+      {
+        "topic": "evidence",
+        "query": "missing evidence description reasonable evidence damage human review",
+        "clause_id": "C-03",
+        "score": 10.096
+      },
+      {
+        "topic": "evidence",
+        "query": "missing evidence description reasonable evidence damage human review",
+        "clause_id": "C-04",
+        "score": 2.138
+      }
+    ]
+  },
+  "verification": {
+    "claim_id": "CLM-SYN-001",
+    "status": "VERIFIED",
+    "score": 97.8,
+    "category_scores": {
+      "documents": 100,
+      "constat": 100,
+      "dates": 100,
+      "identity": 100,
+      "devis": 85,
+      "visual": 100,
+      "contract": 100,
+      "financial": 100
+    },
+    "critical_alerts": [],
+    "findings": [
+      {
+        "id": "F01",
+        "category": "devis",
+        "severity": "minor",
+        "rule": "DEV-03",
+        "title": "Zone endommagee non declaree : comparaison devis impossible",
+        "explanation": [
+          "Ni le constat ni la declaration n'indiquent la zone du choc."
+        ],
+        "evidence": [
+          {
+            "document": "absent",
+            "field": "zone declaree",
+            "value": null,
+            "confidence": null,
+            "page": null
+          }
+        ],
+        "action": "Faire preciser le point de choc.",
+        "evidence_id": "ev-verif-dev-03-f01"
+      }
+    ],
+    "missing": [],
+    "franchise": {
+      "state": "unverifiable",
+      "amount": 300.0,
+      "source": "police POL-SYN-AUTO-001 (clause C-05)",
+      "expected_reimbursement": 1550.0,
+      "explanation": "Franchise de 300 requise par le contrat ; aucune demande de remboursement explicite a controler. VeriClaim l'applique : 1850 - 300 = 1550."
+    },
+    "bareme": null,
+    "insured_vehicle": null,
+    "recommended_actions": [
+      "Faire preciser le point de choc."
+    ],
+    "disclaimer": "Une incoherence n'est pas une preuve de fraude : HIGH_RISK signifie revue humaine approfondie.",
+    "extractions": {
+      "devis": {
+        "doc_type": "devis",
+        "detected_type": "devis",
+        "file": "repair-estimate.txt",
+        "backend": "text-regex",
+        "latency_s": null,
+        "fields": {
+          "total_ttc": {
+            "value": 1850.0,
+            "confidence": 0.7,
+            "page": 1,
+            "method": "text-regex"
+          },
+          "total_ht": {
+            "value": null,
+            "confidence": 0.0,
+            "page": null,
+            "method": "text-regex"
+          },
+          "date_devis": {
+            "value": "2026-11-18",
+            "confidence": 0.7,
+            "page": 1,
+            "method": "text-regex"
+          },
+          "zone": {
+            "value": "aile avant gauche et portiere avant gauche",
+            "confidence": 0.7,
+            "page": 1,
+            "method": "text-regex"
+          },
+          "vehicule_immatriculation": {
+            "value": null,
+            "confidence": 0.0,
+            "page": null,
+            "method": "text-regex"
+          },
+          "devise": {
+            "value": "EUR",
+            "confidence": 0.7,
+            "page": 1,
+            "method": "text-regex"
+          },
+          "_table_detected": {
+            "value": false,
+            "confidence": 1.0,
+            "page": 1,
+            "method": "text-regex"
+          }
+        },
+        "line_items": [],
+        "warnings": []
+      }
+    }
+  },
+  "cost_estimate": {
+    "low_eur": 300.0,
+    "high_eur": 440.0,
+    "lines": [
+      {
+        "part": "portiere avant gauche",
+        "family": "other",
+        "action_level": 1,
+        "action": "reparation + peinture",
+        "damage": "zone_marquee",
+        "severity": "moderate",
+        "base_eur": 350
+      }
+    ]
+  },
+  "cost_comparison": "Devis (1850 EUR) plus de 2x au-dessus de l'estimation photo (300-440 EUR) : a verifier.",
+  "evidence_store": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident-date",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/date",
+        "claim": "La date du sinistre declaree est le 2026-11-17.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-17",
+          "method": "form-field"
+        }
+      },
+      {
+        "evidence_id": "ev-form-incident-type",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/type",
+        "claim": "Le type d'incident declare est 'collision'.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_type": "collision",
+          "method": "form-field"
+        }
+      },
+      {
+        "evidence_id": "ev-form-description",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/description",
+        "claim": "Description declaree : \"Lateral impact while parking.\"",
+        "confidence": 1.0,
+        "attributes": {
+          "description": "Lateral impact while parking.",
+          "declared_sides": [
+            "left",
+            "right"
+          ],
+          "intensity_words": [],
+          "method": "form-field+keyword-rules"
+        }
+      },
+      {
+        "evidence_id": "ev-form-claim-domain",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/description",
+        "claim": "Domaine du sinistre (routage zero-shot) : auto.",
+        "confidence": 0.9,
+        "attributes": {
+          "claim_domain": "auto",
+          "domain_scores": {
+            "auto": 4,
+            "habitation": 0,
+            "responsabilite_civile": 0,
+            "sante": 0
+          },
+          "method": "keywords"
+        }
+      },
+      {
+        "evidence_id": "ev-form-declared-amount",
+        "source_type": "form",
+        "source_ref": "claim.json#/estimated_amount_eur",
+        "claim": "Le montant declare par l'assure est de 1850 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 1850.0,
+          "method": "form-field"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-period",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-001",
+        "claim": "La police POL-SYN-AUTO-001 est valide du 2026-01-01 au 2026-12-31.",
+        "confidence": 1.0,
+        "attributes": {
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "method": "lookup"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-001",
+        "claim": "Garanties de la police : collision_damage, theft, glass.",
+        "confidence": 1.0,
+        "attributes": {
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "product": "auto-premium",
+          "method": "lookup"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-deductible",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-001",
+        "claim": "Franchise contractuelle : 300 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "deductible_eur": 300.0,
+          "method": "lookup"
+        }
+      },
+      {
+        "evidence_id": "ev-image-left-damage-1",
+        "source_type": "image",
+        "source_ref": "damage-left-side.svg#portiere-avant-gauche",
+        "claim": "Vue cote gauche : zone de dommage marquee detecte(e) sur portiere avant gauche (gravite moderate).",
+        "confidence": 0.9,
+        "attributes": {
+          "view": "left",
+          "zone": "portiere avant gauche",
+          "part": null,
+          "damage_class": "zone_marquee",
+          "severity": "moderate",
+          "coverage": 0.0964,
+          "bbox": null,
+          "location_method": "svg-annotation",
+          "method": "svg-schematic-parser (synthetic, not a photo)"
+        }
+      },
+      {
+        "evidence_id": "ev-image-cost-estimate",
+        "source_type": "image",
+        "source_ref": "multi-view",
+        "claim": "Estimation indicative du cout de reparation d'apres les photos : 300 - 440 EUR (1 piece(s)).",
+        "confidence": 0.5,
+        "attributes": {
+          "estimate_low_eur": 300.0,
+          "estimate_high_eur": 440.0,
+          "lines": [
+            {
+              "part": "portiere avant gauche",
+              "family": "other",
+              "action_level": 1,
+              "action": "reparation + peinture",
+              "damage": "zone_marquee",
+              "severity": "moderate",
+              "base_eur": 350
+            }
+          ],
+          "from_evidence": [
+            "ev-image-left-damage-1"
+          ],
+          "informational": true,
+          "method": "grille-synthetique-piece-x-gravite"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-classification",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt",
+        "claim": "repair-estimate.txt : nature du document incertaine, verification humaine requise.",
+        "confidence": 0.5,
+        "attributes": {
+          "status": "manual_review",
+          "model_label": null,
+          "model_confidence": null,
+          "quote_probability": null,
+          "auto_score": 9,
+          "negative_category": null,
+          "reasons": [
+            "Classifieur indisponible : contexte automobile present, verification humaine requise."
+          ],
+          "extraction_method": "plain-text",
+          "method": "xlm-roberta-companydocs-v2+automotive-lexicon"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-amount",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Montant total",
+        "claim": "Le devis indique un montant total de 1850 EUR.",
+        "confidence": 0.99,
+        "attributes": {
+          "amount_eur": 1850.0,
+          "use": "cross_check_only",
+          "method": "regex/plain-text"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-date",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Date du devis",
+        "claim": "Le devis est date du 2026-11-18.",
+        "confidence": 0.99,
+        "attributes": {
+          "estimate_date": "2026-11-18",
+          "use": "cross_check_only",
+          "method": "regex/plain-text"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-zone",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Zone",
+        "claim": "Le devis concerne la zone : aile avant gauche et portiere avant gauche.",
+        "confidence": 0.99,
+        "attributes": {
+          "zone": "aile avant gauche et portiere avant gauche",
+          "zone_sides": [
+            "front",
+            "left"
+          ],
+          "use": "cross_check_only",
+          "method": "regex/plain-text"
+        }
+      },
+      {
+        "evidence_id": "ev-verif-dev-03-f01",
+        "source_type": "pdf",
+        "source_ref": "absent#zone declaree",
+        "claim": "Zone endommagee non declaree : comparaison devis impossible : Ni le constat ni la declaration n'indiquent la zone du choc.",
+        "confidence": 0.9,
+        "attributes": {
+          "rule": "DEV-03",
+          "severity": "minor",
+          "category": "devis",
+          "action": "Faire preciser le point de choc.",
+          "method": "cross-document-engine"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-01",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-01",
+        "claim": "Clause C-01 - Collision damage : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-01",
+          "title": "Collision damage",
+          "retrieval_score": 5.615,
+          "topic": "coverage",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-02",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-02",
+        "claim": "Clause C-02 - Mechanical failure : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-02",
+          "title": "Mechanical failure",
+          "retrieval_score": 4.912,
+          "topic": "coverage",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-05",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-05",
+        "claim": "Clause C-05 - Deductible : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-05",
+          "title": "Deductible",
+          "retrieval_score": 12.204,
+          "topic": "deductible",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-03",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-03",
+        "claim": "Clause C-03 - Evidence requirement : The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-03",
+          "title": "Evidence requirement",
+          "retrieval_score": 10.096,
+          "topic": "evidence",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-04",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-04",
+        "claim": "Clause C-04 - Fraud review : Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-04",
+          "title": "Fraud review",
+          "retrieval_score": 2.138,
+          "topic": "evidence",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": []
+    },
+    "consistency": {
+      "status": "ambiguous",
+      "issues": [
+        "[quality/document_uncertain] repair-estimate.txt : nature du document incertaine, verification humaine requise."
+      ]
+    },
+    "findings": [
+      {
+        "kind": "quality",
+        "code": "document_uncertain",
+        "severity": "medium",
+        "message": "repair-estimate.txt : nature du document incertaine, verification humaine requise.",
+        "evidence_ids": [
+          "ev-pdf-classification"
+        ]
+      }
+    ]
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-001",
+    "retrieved_clauses": [
+      "C-01",
+      "C-02",
+      "C-03",
+      "C-04",
+      "C-05"
+    ],
+    "decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": 0.0,
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "citations": [
+      "ev-pdf-classification",
+      "C-03"
+    ],
+    "supports": [
+      {
+        "evidence_id": "ev-pdf-classification",
+        "used_for": "ambiguity"
+      }
+    ],
+    "confidence": 0.3,
+    "needs_human_review": true,
+    "explanation": "Dossier ambigu (repair-estimate.txt : nature du document incertaine, verification humaine requise.) : revue humaine requise avant decision.",
+    "status": "ok",
+    "fraud_detail": {
+      "score": 0.0,
+      "level": "low",
+      "threshold": 0.5,
+      "signals": [],
+      "ml": {
+        "probability": 0.0593,
+        "model": "GradientBoosting (repli : poids TabPFN absents)",
+        "n_train": 600,
+        "training_table": "synthetic_fraud_cases.csv",
+        "features": {
+          "n_contradiction_high": 0.0,
+          "n_contradiction_medium": 0.0,
+          "n_contradiction_low": 0.0,
+          "amount_mismatch": 0.0,
+          "date_anomaly": 0.0,
+          "zone_mismatch": 0.0,
+          "vehicle_mismatch": 0.0,
+          "document_rejected": 0.0,
+          "severity_mismatch": 0.0,
+          "narrative_cue": 0.0,
+          "n_quality_issues": 1.0
+        },
+        "active_features": {
+          "problemes de qualite": 1.0
+        }
+      }
+    }
+  },
+  "citation_check": {
+    "valid": true,
+    "errors": [],
+    "citations_total": 2,
+    "citations_existing": 2,
+    "supports_total": 1,
+    "supports_valid": 1
+  },
+  "letter": "Objet : votre dossier de sinistre CLM-SYN-001\nDate : 2026-12-10\n\nMadame, Monsieur,\n\nNous ne sommes pas en mesure de finaliser l'evaluation de votre dossier en l'etat. Un gestionnaire va l'examiner. Dossier ambigu (repair-estimate.txt : nature du document incertaine, verification humaine requise.) : revue humaine requise avant decision.\n\nReferences : ev-pdf-classification, C-03\n\nCe courrier est un PROJET genere automatiquement ; il doit etre relu par un gestionnaire avant envoi.\n\nLe service sinistres",
+  "timings_ms": {
+    "ingest": 0.1,
+    "specialists": 1736.8,
+    "verification": 5.1,
+    "consistency": 0.1,
+    "fraud": 913.3,
+    "contract_rag": 1.4,
+    "arbiter": 0.2,
+    "citation_check": 0.0,
+    "total": 2661.4,
+    "report_pdf": 92.9
+  },
+  "report_pdf": "/tmp/vr/CLM-SYN-001.pdf"
+}

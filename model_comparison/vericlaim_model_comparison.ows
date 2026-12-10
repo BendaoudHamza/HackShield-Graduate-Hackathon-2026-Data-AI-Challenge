@@ -1,0 +1,697 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="VeriClaim - comparaison des modeles de fraude" description="Notre modele (regles noisy-OR, TabPFN, hybride deploye) contre 7 modeles classiques. Cliquez Run dans les 3 widgets Python Script, puis ouvrez Test and Score, ROC Analysis et Confusion Matrix.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="Train (600 dossiers)" position="(60, 150)" />
+		<node id="1" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="Test (2000 nouveaux dossiers)" position="(14.0, 451.0)" />
+		<node id="2" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="Orange3" version="" title="Donnees" position="(230, 40)" />
+		<node id="3" name="Python Script" qualified_name="Orange.widgets.data.owpythonscript.OWPythonScript" project_name="Orange3" version="" title="VeriClaim regles (noisy-OR)" position="(317.0, 76.0)" />
+		<node id="4" name="Python Script" qualified_name="Orange.widgets.data.owpythonscript.OWPythonScript" project_name="Orange3" version="" title="VeriClaim TabPFN" position="(261.0, 221.0)" />
+		<node id="5" name="Python Script" qualified_name="Orange.widgets.data.owpythonscript.OWPythonScript" project_name="Orange3" version="" title="VeriClaim hybride (deploye)" position="(173.0, 308.0)" />
+		<node id="6" name="Logistic Regression" qualified_name="Orange.widgets.model.owlogisticregression.OWLogisticRegression" project_name="Orange3" version="" title="Logistic Regression" position="(268.0, 399.0)" />
+		<node id="7" name="Random Forest" qualified_name="Orange.widgets.model.owrandomforest.OWRandomForest" project_name="Orange3" version="" title="Random Forest" position="(288.0, 513.0)" />
+		<node id="8" name="Gradient Boosting" qualified_name="Orange.widgets.model.owgradientboosting.OWGradientBoosting" project_name="Orange3" version="" title="Gradient Boosting" position="(300, 590)" />
+		<node id="9" name="kNN" qualified_name="Orange.widgets.model.owknn.OWKNNLearner" project_name="Orange3" version="" title="kNN" position="(300, 680)" />
+		<node id="10" name="Naive Bayes" qualified_name="Orange.widgets.model.ownaivebayes.OWNaiveBayes" project_name="Orange3" version="" title="Naive Bayes" position="(300, 770)" />
+		<node id="11" name="SVM" qualified_name="Orange.widgets.model.owsvm.OWSVM" project_name="Orange3" version="" title="SVM" position="(300, 860)" />
+		<node id="12" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="Tree" position="(300, 950)" />
+		<node id="13" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="Test and Score (CV 10 plis)" position="(560, 250)" />
+		<node id="14" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="Test and Score (test independant)" position="(560, 520)" />
+		<node id="15" name="ROC Analysis" qualified_name="Orange.widgets.evaluate.owrocanalysis.OWROCAnalysis" project_name="Orange3" version="" title="ROC (CV)" position="(760, 180)" />
+		<node id="16" name="Confusion Matrix" qualified_name="Orange.widgets.evaluate.owconfusionmatrix.OWConfusionMatrix" project_name="Orange3" version="" title="Confusion (CV)" position="(760, 320)" />
+		<node id="17" name="ROC Analysis" qualified_name="Orange.widgets.evaluate.owrocanalysis.OWROCAnalysis" project_name="Orange3" version="" title="ROC (test)" position="(760, 460)" />
+		<node id="18" name="Confusion Matrix" qualified_name="Orange.widgets.evaluate.owconfusionmatrix.OWConfusionMatrix" project_name="Orange3" version="" title="Confusion (test)" position="(776.0, 647.0)" />
+		<node id="19" name="Linear Projection" qualified_name="Orange.widgets.visualize.owlinearprojection.OWLinearProjection" project_name="Orange3" version="" title="Linear Projection" position="(751.0, 42.0)" />
+		<node id="20" name="Linear Projection" qualified_name="Orange.widgets.visualize.owlinearprojection.OWLinearProjection" project_name="Orange3" version="" title="Linear Projection (1)" position="(772.0, 745.0)" />
+		<node id="21" name="Line Plot" qualified_name="Orange.widgets.visualize.owlineplot.OWLinePlot" project_name="Orange3" version="" title="Line Plot" position="(898.0, 127.0)" />
+		<node id="22" name="Line Plot" qualified_name="Orange.widgets.visualize.owlineplot.OWLinePlot" project_name="Orange3" version="" title="Line Plot (1)" position="(919.0, 550.0)" />
+		<node id="23" name="Mosaic Display" qualified_name="Orange.widgets.visualize.owmosaic.OWMosaicDisplay" project_name="Orange3" version="" title="Mosaic Display" position="(924.0, 781.0)" />
+		<node id="24" name="Mosaic Display" qualified_name="Orange.widgets.visualize.owmosaic.OWMosaicDisplay" project_name="Orange3" version="" title="Mosaic Display (1)" position="(1029.0, 200.0)" />
+		<node id="25" name="Box Plot" qualified_name="Orange.widgets.visualize.owboxplot.OWBoxPlot" project_name="Orange3" version="" title="Box Plot" position="(970.0, 317.0)" />
+		<node id="26" name="Box Plot" qualified_name="Orange.widgets.visualize.owboxplot.OWBoxPlot" project_name="Orange3" version="" title="Box Plot (1)" position="(931.0, 649.0)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="2" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="0" sink_node_id="13" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="train_data" />
+		<link id="2" source_node_id="0" sink_node_id="14" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="train_data" />
+		<link id="3" source_node_id="1" sink_node_id="14" source_channel="Data" sink_channel="Test Data" enabled="true" source_channel_id="data" sink_channel_id="test_data" />
+		<link id="4" source_node_id="3" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="5" source_node_id="3" sink_node_id="14" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="6" source_node_id="4" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="7" source_node_id="4" sink_node_id="14" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="8" source_node_id="5" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="9" source_node_id="5" sink_node_id="14" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="10" source_node_id="6" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="11" source_node_id="6" sink_node_id="14" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="12" source_node_id="7" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="13" source_node_id="7" sink_node_id="14" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="14" source_node_id="8" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="15" source_node_id="8" sink_node_id="14" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="16" source_node_id="9" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="17" source_node_id="9" sink_node_id="14" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="18" source_node_id="10" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="19" source_node_id="10" sink_node_id="14" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="20" source_node_id="11" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="21" source_node_id="11" sink_node_id="14" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="22" source_node_id="12" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="23" source_node_id="12" sink_node_id="14" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="24" source_node_id="13" sink_node_id="15" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="25" source_node_id="13" sink_node_id="16" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="26" source_node_id="14" sink_node_id="17" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="27" source_node_id="14" sink_node_id="18" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="28" source_node_id="14" sink_node_id="20" source_channel="Predictions" sink_channel="Data" enabled="true" source_channel_id="predictions" sink_channel_id="data" />
+		<link id="29" source_node_id="13" sink_node_id="19" source_channel="Predictions" sink_channel="Data" enabled="true" source_channel_id="predictions" sink_channel_id="data" />
+		<link id="30" source_node_id="13" sink_node_id="21" source_channel="Predictions" sink_channel="Data" enabled="true" source_channel_id="predictions" sink_channel_id="data" />
+		<link id="31" source_node_id="14" sink_node_id="22" source_channel="Predictions" sink_channel="Data" enabled="true" source_channel_id="predictions" sink_channel_id="data" />
+		<link id="32" source_node_id="14" sink_node_id="23" source_channel="Predictions" sink_channel="Data" enabled="true" source_channel_id="predictions" sink_channel_id="data" />
+		<link id="33" source_node_id="13" sink_node_id="24" source_channel="Predictions" sink_channel="Data" enabled="true" source_channel_id="predictions" sink_channel_id="data" />
+		<link id="34" source_node_id="13" sink_node_id="25" source_channel="Predictions" sink_channel="Data" enabled="true" source_channel_id="predictions" sink_channel_id="data" />
+		<link id="35" source_node_id="14" sink_node_id="26" source_channel="Predictions" sink_channel="Data" enabled="true" source_channel_id="predictions" sink_channel_id="data" />
+	</links>
+	<annotations />
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVWAQAAAAAAAB9lCiMC2FjdGl2ZV9wYXRolIweb3Jhbmdld2lkZ2V0LnV0aWxzLmZpbGVkaWFs
+b2dzlIwKUmVjZW50UGF0aJSTlCmBlH2UKIwHYWJzcGF0aJSMZkM6L1VzZXJzL21hc3RlL09uZURy
+aXZlL0Rlc2t0b3Avb3JhbmdlLXdvcmtmbG93LWNvbXBsZXQvbW9kZWxfY29tcGFyaXNvbi9vdXQv
+dmVyaWNsYWltX2ZyYXVkX3RyYWluLnRhYpSMBnByZWZpeJSMB2Jhc2VkaXKUjAdyZWxwYXRolIwd
+b3V0L3ZlcmljbGFpbV9mcmF1ZF90cmFpbi50YWKUjAV0aXRsZZSMAJSMBXNoZWV0lGgOjAtmaWxl
+X2Zvcm1hdJROdWKMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAtyZWNlbnRfdXJsc5RdlIwTc2F2ZWRX
+aWRnZXRHZW9tZXRyeZROjAtzaGVldF9uYW1lc5R9lIwGc291cmNllEsAjAN1cmyUaA6MDWRvbWFp
+bl9lZGl0b3KUfZSMC19fdmVyc2lvbl9flEsCjBBjb250ZXh0X3NldHRpbmdzlF2UjBVvcmFuZ2V3
+aWRnZXQuc2V0dGluZ3OUjAdDb250ZXh0lJOUKYGUfZQojAZ2YWx1ZXOUfZQojAl2YXJpYWJsZXOU
+XZRoGX2UaCVdlChdlCiMFG5fY29udHJhZGljdGlvbl9oaWdolIwUT3JhbmdlLmRhdGEudmFyaWFi
+bGWUjBJDb250aW51b3VzVmFyaWFibGWUk5RLAGgOiGVdlCiMFm5fY29udHJhZGljdGlvbl9tZWRp
+dW2UaC1LAGgOiGVdlCiME25fY29udHJhZGljdGlvbl9sb3eUaC1LAGgOiGVdlCiMD2Ftb3VudF9t
+aXNtYXRjaJRoLUsAaA6IZV2UKIwMZGF0ZV9hbm9tYWx5lGgtSwBoDohlXZQojA16b25lX21pc21h
+dGNolGgtSwBoDohlXZQojBB2ZWhpY2xlX21pc21hdGNolGgtSwBoDohlXZQojBFkb2N1bWVudF9y
+ZWplY3RlZJRoLUsAaA6IZV2UKIwRc2V2ZXJpdHlfbWlzbWF0Y2iUaC1LAGgOiGVdlCiMDW5hcnJh
+dGl2ZV9jdWWUaC1LAGgOiGVdlCiMEG5fcXVhbGl0eV9pc3N1ZXOUaC1LAGgOiGVdlCiMCGlzX2Zy
+YXVklGgrjBBEaXNjcmV0ZVZhcmlhYmxllJOUSwGMDGZyYXVkLCBsZWdpdJSJZWVzaBtLAnWMCmF0
+dHJpYnV0ZXOUKGgqSwKGlGgvSwKGlGgxSwKGlGgzSwKGlGg1SwKGlGg3SwKGlGg5SwKGlGg7SwKG
+lGg9SwKGlGg/SwKGlGhBSwKGlHSUjAVtZXRhc5QpjApjbGFzc192YXJzlGhDXZQojAVmcmF1ZJSM
+BWxlZ2l0lGWGlIWUjBJtb2RpZmllZF92YXJpYWJsZXOUXZR1YmF1Lg==
+</properties>
+		<properties node_id="1" format="pickle">gASVVgQAAAAAAAB9lCiMC2FjdGl2ZV9wYXRolIweb3Jhbmdld2lkZ2V0LnV0aWxzLmZpbGVkaWFs
+b2dzlIwKUmVjZW50UGF0aJSTlCmBlH2UKIwHYWJzcGF0aJSMZUM6L1VzZXJzL21hc3RlL09uZURy
+aXZlL0Rlc2t0b3Avb3JhbmdlLXdvcmtmbG93LWNvbXBsZXQvbW9kZWxfY29tcGFyaXNvbi9vdXQv
+dmVyaWNsYWltX2ZyYXVkX3Rlc3QudGFilIwGcHJlZml4lIwHYmFzZWRpcpSMB3JlbHBhdGiUjBxv
+dXQvdmVyaWNsYWltX2ZyYXVkX3Rlc3QudGFilIwFdGl0bGWUjACUjAVzaGVldJRoDowLZmlsZV9m
+b3JtYXSUTnVijBJjb250cm9sQXJlYVZpc2libGWUiIwLcmVjZW50X3VybHOUXZSME3NhdmVkV2lk
+Z2V0R2VvbWV0cnmUTowLc2hlZXRfbmFtZXOUfZSMBnNvdXJjZZRLAIwDdXJslGgOjA1kb21haW5f
+ZWRpdG9ylH2UjAtfX3ZlcnNpb25fX5RLAowQY29udGV4dF9zZXR0aW5nc5RdlIwVb3Jhbmdld2lk
+Z2V0LnNldHRpbmdzlIwHQ29udGV4dJSTlCmBlH2UKIwGdmFsdWVzlH2UKIwJdmFyaWFibGVzlF2U
+aBl9lGglXZQoXZQojBRuX2NvbnRyYWRpY3Rpb25faGlnaJSMFE9yYW5nZS5kYXRhLnZhcmlhYmxl
+lIwSQ29udGludW91c1ZhcmlhYmxllJOUSwBoDohlXZQojBZuX2NvbnRyYWRpY3Rpb25fbWVkaXVt
+lGgtSwBoDohlXZQojBNuX2NvbnRyYWRpY3Rpb25fbG93lGgtSwBoDohlXZQojA9hbW91bnRfbWlz
+bWF0Y2iUaC1LAGgOiGVdlCiMDGRhdGVfYW5vbWFseZRoLUsAaA6IZV2UKIwNem9uZV9taXNtYXRj
+aJRoLUsAaA6IZV2UKIwQdmVoaWNsZV9taXNtYXRjaJRoLUsAaA6IZV2UKIwRZG9jdW1lbnRfcmVq
+ZWN0ZWSUaC1LAGgOiGVdlCiMEXNldmVyaXR5X21pc21hdGNolGgtSwBoDohlXZQojA1uYXJyYXRp
+dmVfY3VllGgtSwBoDohlXZQojBBuX3F1YWxpdHlfaXNzdWVzlGgtSwBoDohlXZQojAhpc19mcmF1
+ZJRoK4wQRGlzY3JldGVWYXJpYWJsZZSTlEsBjAxmcmF1ZCwgbGVnaXSUiWVlc2gbSwJ1jAphdHRy
+aWJ1dGVzlChoKksChpRoL0sChpRoMUsChpRoM0sChpRoNUsChpRoN0sChpRoOUsChpRoO0sChpRo
+PUsChpRoP0sChpRoQUsChpR0lIwFbWV0YXOUKYwKY2xhc3NfdmFyc5RoQ12UKIwFZnJhdWSUjAVs
+ZWdpdJRlhpSFlIwSbW9kaWZpZWRfdmFyaWFibGVzlF2UdWJhdS4=
+</properties>
+		<properties node_id="2" format="literal">{'auto_commit': True, 'color_by_class': True, 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'select_rows': True, 'show_attribute_labels': True, 'show_distributions': False, 'stored_selection': {'rows': [], 'columns': []}, 'stored_sort': [], '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'controlAreaVisible': True, 'currentScriptIndex': 0, 'savedWidgetGeometry': b'\x01\xd9\xd0\xcb\x00\x03\x00\x00\x00\x00\x02/\x00\x00\x00\xb9\x00\x00\x05Q\x00\x00\x030\x00\x00\x020\x00\x00\x00\xd8\x00\x00\x05P\x00\x00\x03/\x00\x00\x00\x00\x00\x00\x00\x00\x07\x80\x00\x00\x020\x00\x00\x00\xd8\x00\x00\x05P\x00\x00\x03/', 'scriptLibrary': [{'name': 'VeriClaim regles (noisy-OR)', 'script': '"""VeriClaim fraud models as Orange learners (used by orange_compare.py and pasted into the\nPython Script widgets of vericlaim_model_comparison.ows)."""\nimport numpy as np\nfrom Orange.classification import Learner, Model\n\nFEATURES = ["n_contradiction_high", "n_contradiction_medium", "n_contradiction_low", "amount_mismatch",\n            "date_anomaly", "zone_mismatch", "vehicle_mismatch", "document_rejected", "severity_mismatch",\n            "narrative_cue", "n_quality_issues"]\nRULE_W = {"date_anomaly": 0.45, "vehicle_mismatch": 0.40, "document_rejected": 0.15, "severity_mismatch": 0.20,\n          "narrative_cue": 0.05, "zone_mismatch": 0.20}\n\n\ndef _fraud_index(domain):\n    vals = list(domain.class_var.values)\n    return vals.index("fraud") if "fraud" in vals else 1\n\n\ndef rule_scores(X, domain):\n    i = {a.name: k for k, a in enumerate(domain.attributes)}\n    out = []\n    for r in X:\n        keep = 1.0\n        if r[i["amount_mismatch"]]:\n            other = r[i["date_anomaly"]] + r[i["vehicle_mismatch"]] + r[i["document_rejected"]]\n            keep *= 1 - (0.45 if r[i["n_contradiction_high"]] &gt; other else 0.20)\n        for f, w in RULE_W.items():\n            keep *= (1 - w) ** int(r[i[f]])\n        out.append(1 - keep)\n    return np.asarray(out)\n\n\nclass _ProbModel(Model):\n    def __init__(self, domain, fn):\n        super().__init__(domain)\n        self.fn = fn\n\n    def predict(self, X):\n        p = np.clip(self.fn(X), 0, 1)\n        k = _fraud_index(self.domain)\n        P = np.zeros((len(X), 2))\n        P[:, k], P[:, 1 - k] = p, 1 - p\n        return P.argmax(axis=1), P\n\n\nclass VeriClaimRulesLearner(Learner):\n    """Noisy-OR of vericlaim/fraud.py - needs no training data."""\n    name = "VeriClaim rules (noisy-OR)"\n\n    def fit_storage(self, data):\n        return _ProbModel(data.domain, lambda X: rule_scores(X, data.domain))\n\n\ndef _tabpfn():\n    try:\n        from tabpfn import TabPFNClassifier\n        import os\n        kw = {"device": "cpu", "n_estimators": 4, "ignore_pretraining_limits": True}\n        ck = os.environ.get("VERICLAIM_TABPFN_CKPT")\n        if ck and os.path.exists(ck):\n            kw["model_path"] = ck\n        return TabPFNClassifier(**kw), "TabPFN v2"\n    except Exception:  # Orange\'s Python may not have tabpfn: same role, sklearn fallback\n        from sklearn.ensemble import HistGradientBoostingClassifier\n        return HistGradientBoostingClassifier(random_state=0), "HistGB (TabPFN absent)"\n\n\ndef _has_tabpfn():\n    try:\n        import tabpfn  # noqa: F401\n        return True\n    except Exception:\n        return False\n\n\nclass VeriClaimTabPFNLearner(Learner):\n    name = "TabPFN v2 (VeriClaim)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim ML (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, self.backend = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n        return _ProbModel(data.domain, lambda X: m.predict_proba(X)[:, 1])\n\n\nclass VeriClaimHybridLearner(Learner):\n    """Deployed score: rules, plus 0.30 x P(TabPFN) when P &gt;= 0.5 and a rule signal exists."""\n    name = "VeriClaim hybrid (deployed)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim hybrid (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, _ = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n\n        def fn(X):\n            r = rule_scores(X, data.domain)\n            p = m.predict_proba(X)[:, 1]\n            add = np.where((p &gt;= 0.5) &amp; (r &gt; 0), 0.30 * p, 0.0)\n            return 1 - (1 - r) * (1 - add)\n        return _ProbModel(data.domain, fn)\n\n\nout_learner = VeriClaimRulesLearner()\n', 'filename': None}], 'scriptText': '"""VeriClaim fraud models as Orange learners (used by orange_compare.py and pasted into the\nPython Script widgets of vericlaim_model_comparison.ows)."""\nimport numpy as np\nfrom Orange.classification import Learner, Model\n\nFEATURES = ["n_contradiction_high", "n_contradiction_medium", "n_contradiction_low", "amount_mismatch",\n            "date_anomaly", "zone_mismatch", "vehicle_mismatch", "document_rejected", "severity_mismatch",\n            "narrative_cue", "n_quality_issues"]\nRULE_W = {"date_anomaly": 0.45, "vehicle_mismatch": 0.40, "document_rejected": 0.15, "severity_mismatch": 0.20,\n          "narrative_cue": 0.05, "zone_mismatch": 0.20}\n\n\ndef _fraud_index(domain):\n    vals = list(domain.class_var.values)\n    return vals.index("fraud") if "fraud" in vals else 1\n\n\ndef rule_scores(X, domain):\n    i = {a.name: k for k, a in enumerate(domain.attributes)}\n    out = []\n    for r in X:\n        keep = 1.0\n        if r[i["amount_mismatch"]]:\n            other = r[i["date_anomaly"]] + r[i["vehicle_mismatch"]] + r[i["document_rejected"]]\n            keep *= 1 - (0.45 if r[i["n_contradiction_high"]] &gt; other else 0.20)\n        for f, w in RULE_W.items():\n            keep *= (1 - w) ** int(r[i[f]])\n        out.append(1 - keep)\n    return np.asarray(out)\n\n\nclass _ProbModel(Model):\n    def __init__(self, domain, fn):\n        super().__init__(domain)\n        self.fn = fn\n\n    def predict(self, X):\n        p = np.clip(self.fn(X), 0, 1)\n        k = _fraud_index(self.domain)\n        P = np.zeros((len(X), 2))\n        P[:, k], P[:, 1 - k] = p, 1 - p\n        return P.argmax(axis=1), P\n\n\nclass VeriClaimRulesLearner(Learner):\n    """Noisy-OR of vericlaim/fraud.py - needs no training data."""\n    name = "VeriClaim rules (noisy-OR)"\n\n    def fit_storage(self, data):\n        return _ProbModel(data.domain, lambda X: rule_scores(X, data.domain))\n\n\ndef _tabpfn():\n    try:\n        from tabpfn import TabPFNClassifier\n        import os\n        kw = {"device": "cpu", "n_estimators": 4, "ignore_pretraining_limits": True}\n        ck = os.environ.get("VERICLAIM_TABPFN_CKPT")\n        if ck and os.path.exists(ck):\n            kw["model_path"] = ck\n        return TabPFNClassifier(**kw), "TabPFN v2"\n    except Exception:  # Orange\'s Python may not have tabpfn: same role, sklearn fallback\n        from sklearn.ensemble import HistGradientBoostingClassifier\n        return HistGradientBoostingClassifier(random_state=0), "HistGB (TabPFN absent)"\n\n\ndef _has_tabpfn():\n    try:\n        import tabpfn  # noqa: F401\n        return True\n    except Exception:\n        return False\n\n\nclass VeriClaimTabPFNLearner(Learner):\n    name = "TabPFN v2 (VeriClaim)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim ML (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, self.backend = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n        return _ProbModel(data.domain, lambda X: m.predict_proba(X)[:, 1])\n\n\nclass VeriClaimHybridLearner(Learner):\n    """Deployed score: rules, plus 0.30 x P(TabPFN) when P &gt;= 0.5 and a rule signal exists."""\n    name = "VeriClaim hybrid (deployed)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim hybrid (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, _ = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n\n        def fn(X):\n            r = rule_scores(X, data.domain)\n            p = m.predict_proba(X)[:, 1]\n            add = np.where((p &gt;= 0.5) &amp; (r &gt; 0), 0.30 * p, 0.0)\n            return 1 - (1 - r) * (1 - add)\n        return _ProbModel(data.domain, fn)\n\n\nout_learner = VeriClaimRulesLearner()\n', 'splitterState': b'\x00\x00\x00\xff\x00\x00\x00\x01\x00\x00\x00\x02\x00\x00\x00\xb4\x00\x00\x00n\x01\xff\xff\xff\xff\x01\x00\x00\x00\x02\x00', 'vimModeEnabled': False, '__version__': 2}</properties>
+		<properties node_id="4" format="literal">{'controlAreaVisible': True, 'currentScriptIndex': 0, 'savedWidgetGeometry': b'\x01\xd9\xd0\xcb\x00\x03\x00\x00\x00\x00\x02/\x00\x00\x00\xb9\x00\x00\x05Q\x00\x00\x030\x00\x00\x020\x00\x00\x00\xd8\x00\x00\x05P\x00\x00\x03/\x00\x00\x00\x00\x00\x00\x00\x00\x07\x80\x00\x00\x020\x00\x00\x00\xd8\x00\x00\x05P\x00\x00\x03/', 'scriptLibrary': [{'name': 'VeriClaim TabPFN', 'script': '"""VeriClaim fraud models as Orange learners (used by orange_compare.py and pasted into the\nPython Script widgets of vericlaim_model_comparison.ows)."""\nimport numpy as np\nfrom Orange.classification import Learner, Model\n\nFEATURES = ["n_contradiction_high", "n_contradiction_medium", "n_contradiction_low", "amount_mismatch",\n            "date_anomaly", "zone_mismatch", "vehicle_mismatch", "document_rejected", "severity_mismatch",\n            "narrative_cue", "n_quality_issues"]\nRULE_W = {"date_anomaly": 0.45, "vehicle_mismatch": 0.40, "document_rejected": 0.15, "severity_mismatch": 0.20,\n          "narrative_cue": 0.05, "zone_mismatch": 0.20}\n\n\ndef _fraud_index(domain):\n    vals = list(domain.class_var.values)\n    return vals.index("fraud") if "fraud" in vals else 1\n\n\ndef rule_scores(X, domain):\n    i = {a.name: k for k, a in enumerate(domain.attributes)}\n    out = []\n    for r in X:\n        keep = 1.0\n        if r[i["amount_mismatch"]]:\n            other = r[i["date_anomaly"]] + r[i["vehicle_mismatch"]] + r[i["document_rejected"]]\n            keep *= 1 - (0.45 if r[i["n_contradiction_high"]] &gt; other else 0.20)\n        for f, w in RULE_W.items():\n            keep *= (1 - w) ** int(r[i[f]])\n        out.append(1 - keep)\n    return np.asarray(out)\n\n\nclass _ProbModel(Model):\n    def __init__(self, domain, fn):\n        super().__init__(domain)\n        self.fn = fn\n\n    def predict(self, X):\n        p = np.clip(self.fn(X), 0, 1)\n        k = _fraud_index(self.domain)\n        P = np.zeros((len(X), 2))\n        P[:, k], P[:, 1 - k] = p, 1 - p\n        return P.argmax(axis=1), P\n\n\nclass VeriClaimRulesLearner(Learner):\n    """Noisy-OR of vericlaim/fraud.py - needs no training data."""\n    name = "VeriClaim rules (noisy-OR)"\n\n    def fit_storage(self, data):\n        return _ProbModel(data.domain, lambda X: rule_scores(X, data.domain))\n\n\ndef _tabpfn():\n    try:\n        from tabpfn import TabPFNClassifier\n        import os\n        kw = {"device": "cpu", "n_estimators": 4, "ignore_pretraining_limits": True}\n        ck = os.environ.get("VERICLAIM_TABPFN_CKPT")\n        if ck and os.path.exists(ck):\n            kw["model_path"] = ck\n        return TabPFNClassifier(**kw), "TabPFN v2"\n    except Exception:  # Orange\'s Python may not have tabpfn: same role, sklearn fallback\n        from sklearn.ensemble import HistGradientBoostingClassifier\n        return HistGradientBoostingClassifier(random_state=0), "HistGB (TabPFN absent)"\n\n\ndef _has_tabpfn():\n    try:\n        import tabpfn  # noqa: F401\n        return True\n    except Exception:\n        return False\n\n\nclass VeriClaimTabPFNLearner(Learner):\n    name = "TabPFN v2 (VeriClaim)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim ML (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, self.backend = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n        return _ProbModel(data.domain, lambda X: m.predict_proba(X)[:, 1])\n\n\nclass VeriClaimHybridLearner(Learner):\n    """Deployed score: rules, plus 0.30 x P(TabPFN) when P &gt;= 0.5 and a rule signal exists."""\n    name = "VeriClaim hybrid (deployed)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim hybrid (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, _ = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n\n        def fn(X):\n            r = rule_scores(X, data.domain)\n            p = m.predict_proba(X)[:, 1]\n            add = np.where((p &gt;= 0.5) &amp; (r &gt; 0), 0.30 * p, 0.0)\n            return 1 - (1 - r) * (1 - add)\n        return _ProbModel(data.domain, fn)\n\n\nout_learner = VeriClaimTabPFNLearner()\n', 'filename': None}], 'scriptText': '"""VeriClaim fraud models as Orange learners (used by orange_compare.py and pasted into the\nPython Script widgets of vericlaim_model_comparison.ows)."""\nimport numpy as np\nfrom Orange.classification import Learner, Model\n\nFEATURES = ["n_contradiction_high", "n_contradiction_medium", "n_contradiction_low", "amount_mismatch",\n            "date_anomaly", "zone_mismatch", "vehicle_mismatch", "document_rejected", "severity_mismatch",\n            "narrative_cue", "n_quality_issues"]\nRULE_W = {"date_anomaly": 0.45, "vehicle_mismatch": 0.40, "document_rejected": 0.15, "severity_mismatch": 0.20,\n          "narrative_cue": 0.05, "zone_mismatch": 0.20}\n\n\ndef _fraud_index(domain):\n    vals = list(domain.class_var.values)\n    return vals.index("fraud") if "fraud" in vals else 1\n\n\ndef rule_scores(X, domain):\n    i = {a.name: k for k, a in enumerate(domain.attributes)}\n    out = []\n    for r in X:\n        keep = 1.0\n        if r[i["amount_mismatch"]]:\n            other = r[i["date_anomaly"]] + r[i["vehicle_mismatch"]] + r[i["document_rejected"]]\n            keep *= 1 - (0.45 if r[i["n_contradiction_high"]] &gt; other else 0.20)\n        for f, w in RULE_W.items():\n            keep *= (1 - w) ** int(r[i[f]])\n        out.append(1 - keep)\n    return np.asarray(out)\n\n\nclass _ProbModel(Model):\n    def __init__(self, domain, fn):\n        super().__init__(domain)\n        self.fn = fn\n\n    def predict(self, X):\n        p = np.clip(self.fn(X), 0, 1)\n        k = _fraud_index(self.domain)\n        P = np.zeros((len(X), 2))\n        P[:, k], P[:, 1 - k] = p, 1 - p\n        return P.argmax(axis=1), P\n\n\nclass VeriClaimRulesLearner(Learner):\n    """Noisy-OR of vericlaim/fraud.py - needs no training data."""\n    name = "VeriClaim rules (noisy-OR)"\n\n    def fit_storage(self, data):\n        return _ProbModel(data.domain, lambda X: rule_scores(X, data.domain))\n\n\ndef _tabpfn():\n    try:\n        from tabpfn import TabPFNClassifier\n        import os\n        kw = {"device": "cpu", "n_estimators": 4, "ignore_pretraining_limits": True}\n        ck = os.environ.get("VERICLAIM_TABPFN_CKPT")\n        if ck and os.path.exists(ck):\n            kw["model_path"] = ck\n        return TabPFNClassifier(**kw), "TabPFN v2"\n    except Exception:  # Orange\'s Python may not have tabpfn: same role, sklearn fallback\n        from sklearn.ensemble import HistGradientBoostingClassifier\n        return HistGradientBoostingClassifier(random_state=0), "HistGB (TabPFN absent)"\n\n\ndef _has_tabpfn():\n    try:\n        import tabpfn  # noqa: F401\n        return True\n    except Exception:\n        return False\n\n\nclass VeriClaimTabPFNLearner(Learner):\n    name = "TabPFN v2 (VeriClaim)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim ML (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, self.backend = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n        return _ProbModel(data.domain, lambda X: m.predict_proba(X)[:, 1])\n\n\nclass VeriClaimHybridLearner(Learner):\n    """Deployed score: rules, plus 0.30 x P(TabPFN) when P &gt;= 0.5 and a rule signal exists."""\n    name = "VeriClaim hybrid (deployed)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim hybrid (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, _ = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n\n        def fn(X):\n            r = rule_scores(X, data.domain)\n            p = m.predict_proba(X)[:, 1]\n            add = np.where((p &gt;= 0.5) &amp; (r &gt; 0), 0.30 * p, 0.0)\n            return 1 - (1 - r) * (1 - add)\n        return _ProbModel(data.domain, fn)\n\n\nout_learner = VeriClaimTabPFNLearner()\n', 'splitterState': b'\x00\x00\x00\xff\x00\x00\x00\x01\x00\x00\x00\x02\x00\x00\x00\xb4\x00\x00\x00n\x01\xff\xff\xff\xff\x01\x00\x00\x00\x02\x00', 'vimModeEnabled': False, '__version__': 2}</properties>
+		<properties node_id="5" format="literal">{'controlAreaVisible': True, 'currentScriptIndex': 0, 'savedWidgetGeometry': b'\x01\xd9\xd0\xcb\x00\x03\x00\x00\x00\x00\x02/\x00\x00\x00\xb9\x00\x00\x05Q\x00\x00\x030\x00\x00\x020\x00\x00\x00\xd8\x00\x00\x05P\x00\x00\x03/\x00\x00\x00\x00\x00\x00\x00\x00\x07\x80\x00\x00\x020\x00\x00\x00\xd8\x00\x00\x05P\x00\x00\x03/', 'scriptLibrary': [{'name': 'VeriClaim hybride (deploye)', 'script': '"""VeriClaim fraud models as Orange learners (used by orange_compare.py and pasted into the\nPython Script widgets of vericlaim_model_comparison.ows)."""\nimport numpy as np\nfrom Orange.classification import Learner, Model\n\nFEATURES = ["n_contradiction_high", "n_contradiction_medium", "n_contradiction_low", "amount_mismatch",\n            "date_anomaly", "zone_mismatch", "vehicle_mismatch", "document_rejected", "severity_mismatch",\n            "narrative_cue", "n_quality_issues"]\nRULE_W = {"date_anomaly": 0.45, "vehicle_mismatch": 0.40, "document_rejected": 0.15, "severity_mismatch": 0.20,\n          "narrative_cue": 0.05, "zone_mismatch": 0.20}\n\n\ndef _fraud_index(domain):\n    vals = list(domain.class_var.values)\n    return vals.index("fraud") if "fraud" in vals else 1\n\n\ndef rule_scores(X, domain):\n    i = {a.name: k for k, a in enumerate(domain.attributes)}\n    out = []\n    for r in X:\n        keep = 1.0\n        if r[i["amount_mismatch"]]:\n            other = r[i["date_anomaly"]] + r[i["vehicle_mismatch"]] + r[i["document_rejected"]]\n            keep *= 1 - (0.45 if r[i["n_contradiction_high"]] &gt; other else 0.20)\n        for f, w in RULE_W.items():\n            keep *= (1 - w) ** int(r[i[f]])\n        out.append(1 - keep)\n    return np.asarray(out)\n\n\nclass _ProbModel(Model):\n    def __init__(self, domain, fn):\n        super().__init__(domain)\n        self.fn = fn\n\n    def predict(self, X):\n        p = np.clip(self.fn(X), 0, 1)\n        k = _fraud_index(self.domain)\n        P = np.zeros((len(X), 2))\n        P[:, k], P[:, 1 - k] = p, 1 - p\n        return P.argmax(axis=1), P\n\n\nclass VeriClaimRulesLearner(Learner):\n    """Noisy-OR of vericlaim/fraud.py - needs no training data."""\n    name = "VeriClaim rules (noisy-OR)"\n\n    def fit_storage(self, data):\n        return _ProbModel(data.domain, lambda X: rule_scores(X, data.domain))\n\n\ndef _tabpfn():\n    try:\n        from tabpfn import TabPFNClassifier\n        import os\n        kw = {"device": "cpu", "n_estimators": 4, "ignore_pretraining_limits": True}\n        ck = os.environ.get("VERICLAIM_TABPFN_CKPT")\n        if ck and os.path.exists(ck):\n            kw["model_path"] = ck\n        return TabPFNClassifier(**kw), "TabPFN v2"\n    except Exception:  # Orange\'s Python may not have tabpfn: same role, sklearn fallback\n        from sklearn.ensemble import HistGradientBoostingClassifier\n        return HistGradientBoostingClassifier(random_state=0), "HistGB (TabPFN absent)"\n\n\ndef _has_tabpfn():\n    try:\n        import tabpfn  # noqa: F401\n        return True\n    except Exception:\n        return False\n\n\nclass VeriClaimTabPFNLearner(Learner):\n    name = "TabPFN v2 (VeriClaim)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim ML (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, self.backend = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n        return _ProbModel(data.domain, lambda X: m.predict_proba(X)[:, 1])\n\n\nclass VeriClaimHybridLearner(Learner):\n    """Deployed score: rules, plus 0.30 x P(TabPFN) when P &gt;= 0.5 and a rule signal exists."""\n    name = "VeriClaim hybrid (deployed)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim hybrid (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, _ = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n\n        def fn(X):\n            r = rule_scores(X, data.domain)\n            p = m.predict_proba(X)[:, 1]\n            add = np.where((p &gt;= 0.5) &amp; (r &gt; 0), 0.30 * p, 0.0)\n            return 1 - (1 - r) * (1 - add)\n        return _ProbModel(data.domain, fn)\n\n\nout_learner = VeriClaimHybridLearner()\n', 'filename': None}], 'scriptText': '"""VeriClaim fraud models as Orange learners (used by orange_compare.py and pasted into the\nPython Script widgets of vericlaim_model_comparison.ows)."""\nimport numpy as np\nfrom Orange.classification import Learner, Model\n\nFEATURES = ["n_contradiction_high", "n_contradiction_medium", "n_contradiction_low", "amount_mismatch",\n            "date_anomaly", "zone_mismatch", "vehicle_mismatch", "document_rejected", "severity_mismatch",\n            "narrative_cue", "n_quality_issues"]\nRULE_W = {"date_anomaly": 0.45, "vehicle_mismatch": 0.40, "document_rejected": 0.15, "severity_mismatch": 0.20,\n          "narrative_cue": 0.05, "zone_mismatch": 0.20}\n\n\ndef _fraud_index(domain):\n    vals = list(domain.class_var.values)\n    return vals.index("fraud") if "fraud" in vals else 1\n\n\ndef rule_scores(X, domain):\n    i = {a.name: k for k, a in enumerate(domain.attributes)}\n    out = []\n    for r in X:\n        keep = 1.0\n        if r[i["amount_mismatch"]]:\n            other = r[i["date_anomaly"]] + r[i["vehicle_mismatch"]] + r[i["document_rejected"]]\n            keep *= 1 - (0.45 if r[i["n_contradiction_high"]] &gt; other else 0.20)\n        for f, w in RULE_W.items():\n            keep *= (1 - w) ** int(r[i[f]])\n        out.append(1 - keep)\n    return np.asarray(out)\n\n\nclass _ProbModel(Model):\n    def __init__(self, domain, fn):\n        super().__init__(domain)\n        self.fn = fn\n\n    def predict(self, X):\n        p = np.clip(self.fn(X), 0, 1)\n        k = _fraud_index(self.domain)\n        P = np.zeros((len(X), 2))\n        P[:, k], P[:, 1 - k] = p, 1 - p\n        return P.argmax(axis=1), P\n\n\nclass VeriClaimRulesLearner(Learner):\n    """Noisy-OR of vericlaim/fraud.py - needs no training data."""\n    name = "VeriClaim rules (noisy-OR)"\n\n    def fit_storage(self, data):\n        return _ProbModel(data.domain, lambda X: rule_scores(X, data.domain))\n\n\ndef _tabpfn():\n    try:\n        from tabpfn import TabPFNClassifier\n        import os\n        kw = {"device": "cpu", "n_estimators": 4, "ignore_pretraining_limits": True}\n        ck = os.environ.get("VERICLAIM_TABPFN_CKPT")\n        if ck and os.path.exists(ck):\n            kw["model_path"] = ck\n        return TabPFNClassifier(**kw), "TabPFN v2"\n    except Exception:  # Orange\'s Python may not have tabpfn: same role, sklearn fallback\n        from sklearn.ensemble import HistGradientBoostingClassifier\n        return HistGradientBoostingClassifier(random_state=0), "HistGB (TabPFN absent)"\n\n\ndef _has_tabpfn():\n    try:\n        import tabpfn  # noqa: F401\n        return True\n    except Exception:\n        return False\n\n\nclass VeriClaimTabPFNLearner(Learner):\n    name = "TabPFN v2 (VeriClaim)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim ML (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, self.backend = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n        return _ProbModel(data.domain, lambda X: m.predict_proba(X)[:, 1])\n\n\nclass VeriClaimHybridLearner(Learner):\n    """Deployed score: rules, plus 0.30 x P(TabPFN) when P &gt;= 0.5 and a rule signal exists."""\n    name = "VeriClaim hybrid (deployed)"\n\n    def __init__(self, preprocessors=None):\n        super().__init__(preprocessors=preprocessors)\n        if not _has_tabpfn():\n            self.name = "VeriClaim hybrid (HistGB, TabPFN absent)"\n\n    def fit_storage(self, data):\n        m, _ = _tabpfn()\n        y = (data.Y == _fraud_index(data.domain)).astype(int)\n        m.fit(data.X, y)\n\n        def fn(X):\n            r = rule_scores(X, data.domain)\n            p = m.predict_proba(X)[:, 1]\n            add = np.where((p &gt;= 0.5) &amp; (r &gt; 0), 0.30 * p, 0.0)\n            return 1 - (1 - r) * (1 - add)\n        return _ProbModel(data.domain, fn)\n\n\nout_learner = VeriClaimHybridLearner()\n', 'splitterState': b'\x00\x00\x00\xff\x00\x00\x00\x01\x00\x00\x00\x02\x00\x00\x00\xb4\x00\x00\x00n\x01\xff\xff\xff\xff\x01\x00\x00\x00\x02\x00', 'vimModeEnabled': False, '__version__': 2}</properties>
+		<properties node_id="6" format="literal">{'C_index': 61, 'auto_apply': True, 'class_weight': False, 'controlAreaVisible': True, 'learner_name': '', 'penalty_type': 1, 'savedWidgetGeometry': None, '__version__': 2}</properties>
+		<properties node_id="7" format="literal">{'auto_apply': True, 'class_weight': False, 'controlAreaVisible': True, 'index_output': 0, 'learner_name': '', 'max_depth': 3, 'max_features': 5, 'min_samples_split': 5, 'n_estimators': 300, 'savedWidgetGeometry': None, 'use_max_depth': False, 'use_max_features': False, 'use_min_samples_split': True, 'use_random_state': False, '__version__': 1}</properties>
+		<properties node_id="8" format="literal">{'auto_apply': True, 'controlAreaVisible': True, 'learner_name': '', 'method_index': 0, 'savedWidgetGeometry': None, 'catgb_editor': {'colsample_bylevel': 1, 'lambda_index': 55, 'learning_rate': 0.3, 'max_depth': 6, 'n_estimators': 100, 'random_state': True}, 'gb_editor': {'learning_rate': 0.1, 'max_depth': 3, 'min_samples_split': 2, 'n_estimators': 100, 'random_state': True, 'subsample': 1}, 'xgb_editor': {'colsample_bylevel': 1, 'colsample_bynode': 1, 'colsample_bytree': 1, 'lambda_index': 53, 'learning_rate': 0.3, 'max_depth': 6, 'n_estimators': 100, 'random_state': True, 'subsample': 1}, 'xgbrf_editor': {'colsample_bylevel': 1, 'colsample_bynode': 1, 'colsample_bytree': 1, 'lambda_index': 53, 'learning_rate': 0.3, 'max_depth': 6, 'n_estimators': 100, 'random_state': True, 'subsample': 1}, '__version__': 1}</properties>
+		<properties node_id="9" format="literal">{'auto_apply': True, 'controlAreaVisible': True, 'learner_name': '', 'metric_index': 0, 'n_neighbors': 15, 'savedWidgetGeometry': None, 'weight_index': 0, '__version__': 1}</properties>
+		<properties node_id="10" format="literal">{'auto_apply': True, 'controlAreaVisible': True, 'learner_name': '', 'savedWidgetGeometry': None, '__version__': 1}</properties>
+		<properties node_id="11" format="literal">{'C': 1.0, 'auto_apply': True, 'coef0': 1.0, 'controlAreaVisible': True, 'degree': 3, 'epsilon': 0.1, 'gamma': 0.0, 'kernel_type': 2, 'learner_name': '', 'limit_iter': True, 'max_iter': 100, 'nu': 0.5, 'nu_C': 1.0, 'savedWidgetGeometry': None, 'svm_type': 0, 'tol': 0.001, '__version__': 2}</properties>
+		<properties node_id="12" format="literal">{'auto_apply': True, 'binary_trees': True, 'controlAreaVisible': True, 'learner_name': '', 'limit_depth': True, 'limit_majority': True, 'limit_min_internal': True, 'limit_min_leaf': True, 'max_depth': 5, 'min_internal': 5, 'min_leaf': 2, 'savedWidgetGeometry': None, 'sufficient_majority': 95, '__version__': 1}</properties>
+		<properties node_id="13" format="pickle">gASVXwQAAAAAAAB9lCiMFGNvbXBhcmlzb25fY3JpdGVyaW9ulEsAjBJjb250cm9sQXJlYVZpc2li
+bGWUiIwNY3Zfc3RyYXRpZmllZJSIjAduX2ZvbGRzlEsDjAluX3JlcGVhdHOUSwOMCnJlc2FtcGxp
+bmeUSwCMBHJvcGWURz+5mZmZmZmajAtzYW1wbGVfc2l6ZZRLCYwTc2F2ZWRXaWRnZXRHZW9tZXRy
+eZRDQgHZ0MsAAwAAAAACOQAAABoAAAVGAAADRQAAAjoAAAA5AAAFRQAAA0QAAAAAAAAAAAeAAAAC
+OgAAADkAAAVFAAADRJSMEnNodWZmbGVfc3RyYXRpZmllZJSIjAh1c2Vfcm9wZZSJjAtzY29yZV90
+YWJsZZR9lIwQc2hvd19zY29yZV9oaW50c5R9lCiMBk1vZGVsX5SIjAZUcmFpbl+UiYwFVGVzdF+U
+iYwCQ0GUiIwXUHJlY2lzaW9uUmVjYWxsRlN1cHBvcnSUiIwLVGFyZ2V0U2NvcmWUiIwJUHJlY2lz
+aW9ulIiMBlJlY2FsbJSIjAJGMZSIjANBVUOUiIwHTG9nTG9zc5SJjAtTcGVjaWZpY2l0eZSJjBdN
+YXR0aGV3c0NvcnJDb2VmZmljaWVudJSIjANNU0WUiIwEUk1TRZSIjANNQUWUiIwETUFQRZSIjAVT
+TUFQRZSIjAJSMpSIjAZDVlJNU0WUiYwPQ2x1c3RlcmluZ1Njb3JllIiMClNpbGhvdWV0dGWUiIwX
+QWRqdXN0ZWRNdXR1YWxJbmZvU2NvcmWUiHVzjAtfX3ZlcnNpb25fX5RLBIwQY29udGV4dF9zZXR0
+aW5nc5RdlIwVb3Jhbmdld2lkZ2V0LnNldHRpbmdzlIwHQ29udGV4dJSTlCmBlH2UKIwGdmFsdWVz
+lH2UKIwPY2xhc3Nfc2VsZWN0aW9ulIwhKE5vbmUsIHNob3cgYXZlcmFnZSBvdmVyIGNsYXNzZXMp
+lEr/////hpSMDGZvbGRfZmVhdHVyZZROSv7///+GlIwVZm9sZF9mZWF0dXJlX3NlbGVjdGVklIlK
+/v///4aUaA19lGgoSwR1jAphdHRyaWJ1dGVzlCiMFG5fY29udHJhZGljdGlvbl9oaWdolEsChpSM
+Fm5fY29udHJhZGljdGlvbl9tZWRpdW2USwKGlIwTbl9jb250cmFkaWN0aW9uX2xvd5RLAoaUjA9h
+bW91bnRfbWlzbWF0Y2iUSwKGlIwMZGF0ZV9hbm9tYWx5lEsChpSMDXpvbmVfbWlzbWF0Y2iUSwKG
+lIwQdmVoaWNsZV9taXNtYXRjaJRLAoaUjBFkb2N1bWVudF9yZWplY3RlZJRLAoaUjBFzZXZlcml0
+eV9taXNtYXRjaJRLAoaUjA1uYXJyYXRpdmVfY3VllEsChpSMEG5fcXVhbGl0eV9pc3N1ZXOUSwKG
+lHSUjAVtZXRhc5QpjApjbGFzc192YXJzlIwIaXNfZnJhdWSUSwGGlIWUdWJhdS4=
+</properties>
+		<properties node_id="14" format="pickle">gASVXwQAAAAAAAB9lCiMFGNvbXBhcmlzb25fY3JpdGVyaW9ulEsAjBJjb250cm9sQXJlYVZpc2li
+bGWUiIwNY3Zfc3RyYXRpZmllZJSIjAduX2ZvbGRzlEsCjAluX3JlcGVhdHOUSwOMCnJlc2FtcGxp
+bmeUSwWMBHJvcGWURz+5mZmZmZmajAtzYW1wbGVfc2l6ZZRLCYwTc2F2ZWRXaWRnZXRHZW9tZXRy
+eZRDQgHZ0MsAAwAAAAACOQAAAFIAAAVGAAADiwAAAjoAAABxAAAFRQAAA4oAAAAAAAAAAAeAAAAC
+OgAAAHEAAAVFAAADipSMEnNodWZmbGVfc3RyYXRpZmllZJSIjAh1c2Vfcm9wZZSJjAtzY29yZV90
+YWJsZZR9lIwQc2hvd19zY29yZV9oaW50c5R9lCiMBk1vZGVsX5SIjAZUcmFpbl+UiYwFVGVzdF+U
+iYwCQ0GUiIwXUHJlY2lzaW9uUmVjYWxsRlN1cHBvcnSUiIwLVGFyZ2V0U2NvcmWUiIwJUHJlY2lz
+aW9ulIiMBlJlY2FsbJSIjAJGMZSIjANBVUOUiIwHTG9nTG9zc5SJjAtTcGVjaWZpY2l0eZSJjBdN
+YXR0aGV3c0NvcnJDb2VmZmljaWVudJSIjANNU0WUiIwEUk1TRZSIjANNQUWUiIwETUFQRZSIjAVT
+TUFQRZSIjAJSMpSIjAZDVlJNU0WUiYwPQ2x1c3RlcmluZ1Njb3JllIiMClNpbGhvdWV0dGWUiIwX
+QWRqdXN0ZWRNdXR1YWxJbmZvU2NvcmWUiHVzjAtfX3ZlcnNpb25fX5RLBIwQY29udGV4dF9zZXR0
+aW5nc5RdlIwVb3Jhbmdld2lkZ2V0LnNldHRpbmdzlIwHQ29udGV4dJSTlCmBlH2UKIwGdmFsdWVz
+lH2UKIwPY2xhc3Nfc2VsZWN0aW9ulIwhKE5vbmUsIHNob3cgYXZlcmFnZSBvdmVyIGNsYXNzZXMp
+lEr/////hpSMDGZvbGRfZmVhdHVyZZROSv7///+GlIwVZm9sZF9mZWF0dXJlX3NlbGVjdGVklIlK
+/v///4aUaA19lGgoSwR1jAphdHRyaWJ1dGVzlCiMFG5fY29udHJhZGljdGlvbl9oaWdolEsChpSM
+Fm5fY29udHJhZGljdGlvbl9tZWRpdW2USwKGlIwTbl9jb250cmFkaWN0aW9uX2xvd5RLAoaUjA9h
+bW91bnRfbWlzbWF0Y2iUSwKGlIwMZGF0ZV9hbm9tYWx5lEsChpSMDXpvbmVfbWlzbWF0Y2iUSwKG
+lIwQdmVoaWNsZV9taXNtYXRjaJRLAoaUjBFkb2N1bWVudF9yZWplY3RlZJRLAoaUjBFzZXZlcml0
+eV9taXNtYXRjaJRLAoaUjA1uYXJyYXRpdmVfY3VllEsChpSMEG5fcXVhbGl0eV9pc3N1ZXOUSwKG
+lHSUjAVtZXRhc5QpjApjbGFzc192YXJzlIwIaXNfZnJhdWSUSwGGlIWUdWJhdS4=
+</properties>
+		<properties node_id="15" format="pickle">gASVvAUAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBRkaXNwbGF5X2NvbnZleF9jdXJ2
+ZZSJjBNkaXNwbGF5X2NvbnZleF9odWxslImMFWRpc3BsYXlfZGVmX3RocmVzaG9sZJSIjBFkaXNw
+bGF5X3BlcmZfbGluZZSIjAdmbl9jb3N0lE30AYwHZnBfY29zdJRN9AGMDXJvY19hdmVyYWdpbmeU
+SwCME3NhdmVkV2lkZ2V0R2VvbWV0cnmUQ0IB2dDLAAMAAAAAAj8AAADrAAAFQAAAAv4AAAJAAAAB
+CgAABT8AAAL9AAAAAAAAAAAHgAAAAkAAAAEKAAAFPwAAAv2UjAx0YXJnZXRfcHJpb3KUjBZudW1w
+eS5fY29yZS5tdWx0aWFycmF5lIwGc2NhbGFylJOUjAVudW1weZSMBWR0eXBllJOUjAJmOJSJiIeU
+UpQoSwOMATyUTk5OSv////9K/////0sAdJRiQwgAAAAAAAA6QJSGlFKUjAtfX3ZlcnNpb25fX5RL
+AYwQY29udGV4dF9zZXR0aW5nc5RdlCiMFW9yYW5nZXdpZGdldC5zZXR0aW5nc5SMB0NvbnRleHSU
+k5QpgZR9lCiMBnZhbHVlc5R9lCiMFHNlbGVjdGVkX2NsYXNzaWZpZXJzlF2UKEsASwFLAksDSwRL
+BUsGSwdLCEsJZYwMdGFyZ2V0X2luZGV4lEsAaBpLAXWMB2NsYXNzZXOUjAVmcmF1ZJSMBWxlZ2l0
+lIaUjBBjbGFzc2lmaWVyX25hbWVzlF2UKIwaVmVyaUNsYWltIHJ1bGVzIChub2lzeS1PUimUjCRW
+ZXJpQ2xhaW0gTUwgKEhpc3RHQiwgVGFiUEZOIGFic2VudCmUjChWZXJpQ2xhaW0gaHlicmlkIChI
+aXN0R0IsIFRhYlBGTiBhYnNlbnQplIwTTG9naXN0aWMgUmVncmVzc2lvbpSMDVJhbmRvbSBGb3Jl
+c3SUjBFHcmFkaWVudCBCb29zdGluZ5SMA2tOTpSMC05haXZlIEJheWVzlIwDU1ZNlIwEVHJlZZRl
+dWJoHymBlH2UKGgifZQoaCRdlChLAEsBSwJLA0sESwVLBksHSwhlaCZLAGgaSwF1aCdoKmgrXZQo
+aC1oLmgwaDFoMmgzaDRoNWg2ZXViaB8pgZR9lChoIn2UKGgkXZQoSwBLAUsCSwNLBEsFSwZLB2Vo
+JksAaBpLAXVoJ2gqaCtdlChoLWgwaDFoMmgzaDRoNWg2ZXViaB8pgZR9lChoIn2UKGgkXZQoSwBL
+AUsCSwNLBEsFSwZlaCZLAGgaSwF1aCeMBWZyYXVklIwFbGVnaXSUhpRoK12UKIwTTG9naXN0aWMg
+UmVncmVzc2lvbpSMDVJhbmRvbSBGb3Jlc3SUjBFHcmFkaWVudCBCb29zdGluZ5SMA2tOTpSMC05h
+aXZlIEJheWVzlIwDU1ZNlIwEVHJlZZRldWJoHymBlH2UKGgifZQojBRzZWxlY3RlZF9jbGFzc2lm
+aWVyc5RdlChLAEsBSwJLA0sESwVLBksHSwhLCWWMDHRhcmdldF9pbmRleJRLAGgaSwF1aCdoR2gr
+XZQojBpWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKZRoSYwkVmVyaUNsYWltIE1MIChIaXN0R0Is
+IFRhYlBGTiBhYnNlbnQplGhKjChWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNl
+bnQplGhLaExoTWhOaE9ldWJoHymBlH2UKGgifZQoaFNdlChLAEsBSwJLA0sESwVLBksHSwhlaFVL
+AGgaSwF1aCdoR2grXZQoaEloWGhKaFloS2hMaE1oTmhPZXViaB8pgZR9lChoIn2UKGhTXZQoSwBL
+AUsCSwNLBEsFSwZLB2VoVUsAaBpLAXVoJ2hHaCtdlChoSWhKaFloS2hMaE1oTmhPZXViZXUu
+</properties>
+		<properties node_id="16" format="pickle">gASVbQEAAAAAAAB9lCiMEmFwcGVuZF9wcmVkaWN0aW9uc5SIjBRhcHBlbmRfcHJvYmFiaWxpdGll
+c5SJjAphdXRvY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZlZFdpZGdldEdlb21l
+dHJ5lENCAdnQywADAAAAAAJIAAABOwAABTcAAAKuAAACSQAAAVoAAAU2AAACrQAAAAAAAAAAB4AA
+AAJJAAABWgAABTYAAAKtlIwQc2VsZWN0ZWRfbGVhcm5lcpRdlEsAYYwRc2VsZWN0ZWRfcXVhbnRp
+dHmUSwCMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdzlF2UjBVvcmFuZ2V3aWRnZXQu
+c2V0dGluZ3OUjAdDb250ZXh0lJOUKYGUfZQojAZ2YWx1ZXOUfZQojAlzZWxlY3Rpb26Uj5RoCksB
+dYwHY2xhc3Nlc5SMBWZyYXVklIwFbGVnaXSUhpR1YmF1Lg==
+</properties>
+		<properties node_id="17" format="pickle">gASVcAUAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBRkaXNwbGF5X2NvbnZleF9jdXJ2
+ZZSJjBNkaXNwbGF5X2NvbnZleF9odWxslImMFWRpc3BsYXlfZGVmX3RocmVzaG9sZJSIjBFkaXNw
+bGF5X3BlcmZfbGluZZSIjAdmbl9jb3N0lE30AYwHZnBfY29zdJRN9AGMDXJvY19hdmVyYWdpbmeU
+SwCME3NhdmVkV2lkZ2V0R2VvbWV0cnmUQ0IB2dDLAAMAAAAAAj8AAADrAAAFQAAAAv4AAAJAAAAB
+CgAABT8AAAL9AAAAAAAAAAAHgAAAAkAAAAEKAAAFPwAAAv2UjAx0YXJnZXRfcHJpb3KUjBZudW1w
+eS5fY29yZS5tdWx0aWFycmF5lIwGc2NhbGFylJOUjAVudW1weZSMBWR0eXBllJOUjAJmOJSJiIeU
+UpQoSwOMATyUTk5OSv////9K/////0sAdJRiQwgAAAAAAAA6QJSGlFKUjAtfX3ZlcnNpb25fX5RL
+AYwQY29udGV4dF9zZXR0aW5nc5RdlCiMFW9yYW5nZXdpZGdldC5zZXR0aW5nc5SMB0NvbnRleHSU
+k5QpgZR9lCiMBnZhbHVlc5R9lCiMFHNlbGVjdGVkX2NsYXNzaWZpZXJzlF2UKEsASwFLAksDSwRL
+BUsGSwdLCEsJZYwMdGFyZ2V0X2luZGV4lEsAaBpLAXWMB2NsYXNzZXOUjAVmcmF1ZJSMBWxlZ2l0
+lIaUjBBjbGFzc2lmaWVyX25hbWVzlF2UKIwaVmVyaUNsYWltIHJ1bGVzIChub2lzeS1PUimUjCRW
+ZXJpQ2xhaW0gTUwgKEhpc3RHQiwgVGFiUEZOIGFic2VudCmUjChWZXJpQ2xhaW0gaHlicmlkIChI
+aXN0R0IsIFRhYlBGTiBhYnNlbnQplIwTTG9naXN0aWMgUmVncmVzc2lvbpSMDVJhbmRvbSBGb3Jl
+c3SUjBFHcmFkaWVudCBCb29zdGluZ5SMA2tOTpSMC05haXZlIEJheWVzlIwDU1ZNlIwEVHJlZZRl
+dWJoHymBlH2UKGgifZQoaCRdlChLAEsBSwJLA0sESwVLBksHZWgmSwBoGksBdWgnaCpoK12UKGgt
+aDBoMWgyaDNoNGg1aDZldWJoHymBlH2UKGgifZQoaCRdlChLAEsBSwJLA0sESwVLBmVoJksAaBpL
+AXVoJ4wFZnJhdWSUjAVsZWdpdJSGlGgrXZQojBNMb2dpc3RpYyBSZWdyZXNzaW9ulIwNUmFuZG9t
+IEZvcmVzdJSMEUdyYWRpZW50IEJvb3N0aW5nlIwDa05OlIwLTmFpdmUgQmF5ZXOUjANTVk2UjARU
+cmVllGV1YmgfKYGUfZQoaCJ9lCiMFHNlbGVjdGVkX2NsYXNzaWZpZXJzlF2UKEsASwFLAksDSwRL
+BUsGSwdLCEsJZYwMdGFyZ2V0X2luZGV4lEsAaBpLAXVoJ2hCaCtdlCiMGlZlcmlDbGFpbSBydWxl
+cyAobm9pc3ktT1IplGhEjCRWZXJpQ2xhaW0gTUwgKEhpc3RHQiwgVGFiUEZOIGFic2VudCmUaEWM
+KFZlcmlDbGFpbSBoeWJyaWQgKEhpc3RHQiwgVGFiUEZOIGFic2VudCmUaEZoR2hIaEloSmV1Ymgf
+KYGUfZQoaCJ9lChoTl2UKEsASwFLAksDSwRLBUsGSwdLCGVoUEsAaBpLAXVoJ2hCaCtdlChoRGhT
+aEVoVGhGaEdoSGhJaEpldWJoHymBlH2UKGgifZQoaE5dlChLAEsBSwJLA0sESwVLBksHZWhQSwBo
+GksBdWgnaEJoK12UKGhEaEVoVGhGaEdoSGhJaEpldWJldS4=
+</properties>
+		<properties node_id="18" format="pickle">gASVbQEAAAAAAAB9lCiMEmFwcGVuZF9wcmVkaWN0aW9uc5SIjBRhcHBlbmRfcHJvYmFiaWxpdGll
+c5SJjAphdXRvY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZlZFdpZGdldEdlb21l
+dHJ5lENCAdnQywADAAAAAAJIAAABOwAABTcAAAKuAAACSQAAAVoAAAU2AAACrQAAAAAAAAAAB4AA
+AAJJAAABWgAABTYAAAKtlIwQc2VsZWN0ZWRfbGVhcm5lcpRdlEsAYYwRc2VsZWN0ZWRfcXVhbnRp
+dHmUSwCMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdzlF2UjBVvcmFuZ2V3aWRnZXQu
+c2V0dGluZ3OUjAdDb250ZXh0lJOUKYGUfZQojAZ2YWx1ZXOUfZQojAlzZWxlY3Rpb26Uj5RoCksB
+dYwHY2xhc3Nlc5SMBWZyYXVklIwFbGVnaXSUhpR1YmF1Lg==
+</properties>
+		<properties node_id="19" format="pickle">gASVRg8AAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjA9uX2F0
+dHJzX3ZpenJhbmuUSwOMCXBsYWNlbWVudJSMK09yYW5nZS53aWRnZXRzLnZpc3VhbGl6ZS5vd2xp
+bmVhcnByb2plY3Rpb26UjAlQbGFjZW1lbnSUk5RLAIWUUpSME3NhdmVkV2lkZ2V0R2VvbWV0cnmU
+Q0IB2dDLAAMAAAAAAYkAAACDAAAF9gAAA2YAAAGKAAAAogAABfUAAANlAAAAAAAAAAAHgAAAAYoA
+AACiAAAF9QAAA2WUjAlzZWxlY3Rpb26UTowPdmlzdWFsX3NldHRpbmdzlH2UjAVncmFwaJR9lCiM
+F2FnZ3JlZ2F0ZV9kZW5zZV9yZWdpb25zlImMC2FscGhhX3ZhbHVllEuAjA1jbGFzc19kZW5zaXR5
+lImMC2hpZGVfcmFkaXVzlEsAjAtqaXR0ZXJfc2l6ZZRLAIwTbGFiZWxfb25seV9zZWxlY3RlZJSJ
+jAtwb2ludF93aWR0aJRLCowJc2hvd19ncmlklImMC3Nob3dfbGVnZW5klIh1jAtfX3ZlcnNpb25f
+X5RLBowQY29udGV4dF9zZXR0aW5nc5RdlCiMFW9yYW5nZXdpZGdldC5zZXR0aW5nc5SMB0NvbnRl
+eHSUk5QpgZR9lCiMBnZhbHVlc5R9lCiMCmF0dHJfY29sb3KUjAhpc19mcmF1ZJRLZYaUjAphdHRy
+X2xhYmVslE5K/v///4aUjAphdHRyX3NoYXBllE5K/v///4aUjAlhdHRyX3NpemWUTkr+////hpSM
+DXNlbGVjdGVkX3ZhcnOUXZQojBRuX2NvbnRyYWRpY3Rpb25faGlnaJRLZoaUjBZuX2NvbnRyYWRp
+Y3Rpb25fbWVkaXVtlEtmhpSME25fY29udHJhZGljdGlvbl9sb3eUS2aGlGVK/f///4aUaA99lGga
+SwZ1jAphdHRyaWJ1dGVzlH2UKIwUbl9jb250cmFkaWN0aW9uX2hpZ2iUSwKMFm5fY29udHJhZGlj
+dGlvbl9tZWRpdW2USwKME25fY29udHJhZGljdGlvbl9sb3eUSwKMD2Ftb3VudF9taXNtYXRjaJRL
+AowMZGF0ZV9hbm9tYWx5lEsCjA16b25lX21pc21hdGNolEsCjBB2ZWhpY2xlX21pc21hdGNolEsC
+jBFkb2N1bWVudF9yZWplY3RlZJRLAowRc2V2ZXJpdHlfbWlzbWF0Y2iUSwKMDW5hcnJhdGl2ZV9j
+dWWUSwKMEG5fcXVhbGl0eV9pc3N1ZXOUSwKMCGlzX2ZyYXVklEsBdYwFbWV0YXOUfZQojBpWZXJp
+Q2xhaW0gcnVsZXMgKG5vaXN5LU9SKZRLAYwTTG9naXN0aWMgUmVncmVzc2lvbpRLAYwkVmVyaUNs
+YWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsBjA1SYW5kb20gRm9yZXN0lEsBjChWZXJp
+Q2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsBjBFHcmFkaWVudCBCb29zdGlu
+Z5RLAYwDa05OlEsBjAtOYWl2ZSBCYXllc5RLAYwDU1ZNlEsBjARUcmVllEsBjCJWZXJpQ2xhaW0g
+cnVsZXMgKG5vaXN5LU9SKSAoZnJhdWQplEsCjCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAo
+bGVnaXQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChmcmF1ZCmUSwKMG0xvZ2lzdGljIFJlZ3Jl
+c3Npb24gKGxlZ2l0KZRLAowsVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQpIChm
+cmF1ZCmUSwKMLFZlcmlDbGFpbSBNTCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KSAobGVnaXQplEsC
+jBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGxlZ2l0KZRLAowwVmVy
+aUNsYWltIGh5YnJpZCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KSAoZnJhdWQplEsCjDBWZXJpQ2xh
+aW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQpIChsZWdpdCmUSwKMGUdyYWRpZW50IEJv
+b3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChsZWdpdCmUSwKMC2tOTiAoZnJh
+dWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFpdmUgQmF5ZXMgKGZyYXVkKZRLAowTTmFpdmUgQmF5
+ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmUSwKMC1NWTSAobGVnaXQplEsCjAxUcmVlIChmcmF1
+ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAowERm9sZJRLAXV1YmgfKYGUfZQoaCJ9lChoJGglS2WGlGgn
+Tkr+////hpRoKU5K/v///4aUaCtOSv7///+GlGgtXZQoaC9LZoaUaDFLZoaUaDNLZoaUZUr9////
+hpRoD32UaBpLBnVoN32UKGgvSwJoMUsCaDNLAowPYW1vdW50X21pc21hdGNolEsCjAxkYXRlX2Fu
+b21hbHmUSwKMDXpvbmVfbWlzbWF0Y2iUSwKMEHZlaGljbGVfbWlzbWF0Y2iUSwKMEWRvY3VtZW50
+X3JlamVjdGVklEsCjBFzZXZlcml0eV9taXNtYXRjaJRLAowNbmFycmF0aXZlX2N1ZZRLAowQbl9x
+dWFsaXR5X2lzc3Vlc5RLAmglSwF1aEV9lCiMGlZlcmlDbGFpbSBydWxlcyAobm9pc3ktT1IplEsB
+jCRWZXJpQ2xhaW0gTUwgKEhpc3RHQiwgVGFiUEZOIGFic2VudCmUSwGME0xvZ2lzdGljIFJlZ3Jl
+c3Npb26USwGMDVJhbmRvbSBGb3Jlc3SUSwGMEUdyYWRpZW50IEJvb3N0aW5nlEsBjANrTk6USwGM
+C05haXZlIEJheWVzlEsBjANTVk2USwGMBFRyZWWUSwGMIlZlcmlDbGFpbSBydWxlcyAobm9pc3kt
+T1IpIChmcmF1ZCmUSwKMIlZlcmlDbGFpbSBydWxlcyAobm9pc3ktT1IpIChsZWdpdCmUSwKMLFZl
+cmlDbGFpbSBNTCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KSAoZnJhdWQplEsCjCxWZXJpQ2xhaW0g
+TUwgKEhpc3RHQiwgVGFiUEZOIGFic2VudCkgKGxlZ2l0KZRLAowbTG9naXN0aWMgUmVncmVzc2lv
+biAoZnJhdWQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChsZWdpdCmUSwKMFVJhbmRvbSBGb3Jl
+c3QgKGZyYXVkKZRLAowVUmFuZG9tIEZvcmVzdCAobGVnaXQplEsCjBlHcmFkaWVudCBCb29zdGlu
+ZyAoZnJhdWQplEsCjBlHcmFkaWVudCBCb29zdGluZyAobGVnaXQplEsCjAtrTk4gKGZyYXVkKZRL
+AowLa05OIChsZWdpdCmUSwKME05haXZlIEJheWVzIChmcmF1ZCmUSwKME05haXZlIEJheWVzIChs
+ZWdpdCmUSwKMC1NWTSAoZnJhdWQplEsCjAtTVk0gKGxlZ2l0KZRLAowMVHJlZSAoZnJhdWQplEsC
+jAxUcmVlIChsZWdpdCmUSwKMBEZvbGSUSwF1dWJoHymBlH2UKGgifZQoaCRoJUtlhpRoJ05K/v//
+/4aUaClOSv7///+GlGgrTkr+////hpRoLV2UKGgvS2aGlGgxS2aGlGgzS2aGlGVK/f///4aUaA99
+lGgaSwZ1aDd9lChoL0sCaDFLAmgzSwJodEsCaHVLAmh2SwJod0sCaHhLAmh5SwJoeksCaHtLAmgl
+SwF1aEV9lChofUsBaH9LAWiASwFogUsBaIJLAWiDSwFohEsBaIVLAYwiVmVyaUNsYWltIHJ1bGVz
+IChub2lzeS1PUikgKGZyYXVkKZRLAowiVmVyaUNsYWltIHJ1bGVzIChub2lzeS1PUikgKGxlZ2l0
+KZRLAowbTG9naXN0aWMgUmVncmVzc2lvbiAoZnJhdWQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9u
+IChsZWdpdCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGZyYXVkKZRLAowVUmFuZG9tIEZvcmVzdCAobGVn
+aXQplEsCjBlHcmFkaWVudCBCb29zdGluZyAoZnJhdWQplEsCjBlHcmFkaWVudCBCb29zdGluZyAo
+bGVnaXQplEsCjAtrTk4gKGZyYXVkKZRLAowLa05OIChsZWdpdCmUSwKME05haXZlIEJheWVzIChm
+cmF1ZCmUSwKME05haXZlIEJheWVzIChsZWdpdCmUSwKMC1NWTSAoZnJhdWQplEsCjAtTVk0gKGxl
+Z2l0KZRLAowMVHJlZSAoZnJhdWQplEsCjAxUcmVlIChsZWdpdCmUSwJomEsBdXViaB8pgZR9lCho
+In2UKGgkaCVLZYaUaCdOSv7///+GlGgpTkr+////hpRoK05K/v///4aUaC1dlChoL0tmhpRoMUtm
+hpRoM0tmhpRlSv3///+GlGgPfZRoGksGdWg3fZQoaC9LAmgxSwJoM0sCaHRLAmh1SwJodksCaHdL
+Amh4SwJoeUsCaHpLAmh7SwJoJUsBdWhFfZQoaH9LAWiASwFogUsBaIJLAWiDSwFohEsBaIVLAYwb
+TG9naXN0aWMgUmVncmVzc2lvbiAoZnJhdWQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChsZWdp
+dCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGZyYXVkKZRLAowVUmFuZG9tIEZvcmVzdCAobGVnaXQplEsC
+jBlHcmFkaWVudCBCb29zdGluZyAoZnJhdWQplEsCjBlHcmFkaWVudCBCb29zdGluZyAobGVnaXQp
+lEsCjAtrTk4gKGZyYXVkKZRLAowLa05OIChsZWdpdCmUSwKME05haXZlIEJheWVzIChmcmF1ZCmU
+SwKME05haXZlIEJheWVzIChsZWdpdCmUSwKMC1NWTSAoZnJhdWQplEsCjAtTVk0gKGxlZ2l0KZRL
+AowMVHJlZSAoZnJhdWQplEsCjAxUcmVlIChsZWdpdCmUSwJomEsBdXViZXUu
+</properties>
+		<properties node_id="20" format="pickle">gASVbgwAAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjA9uX2F0
+dHJzX3ZpenJhbmuUSwOMCXBsYWNlbWVudJSMK09yYW5nZS53aWRnZXRzLnZpc3VhbGl6ZS5vd2xp
+bmVhcnByb2plY3Rpb26UjAlQbGFjZW1lbnSUk5RLAIWUUpSME3NhdmVkV2lkZ2V0R2VvbWV0cnmU
+Q0IB2dDLAAMAAAAAAYkAAACDAAAF9gAAA2YAAAGKAAAAogAABfUAAANlAAAAAAAAAAAHgAAAAYoA
+AACiAAAF9QAAA2WUjAlzZWxlY3Rpb26UTowPdmlzdWFsX3NldHRpbmdzlH2UjAVncmFwaJR9lCiM
+F2FnZ3JlZ2F0ZV9kZW5zZV9yZWdpb25zlImMC2FscGhhX3ZhbHVllEuAjA1jbGFzc19kZW5zaXR5
+lImMC2hpZGVfcmFkaXVzlEsAjAtqaXR0ZXJfc2l6ZZRLAIwTbGFiZWxfb25seV9zZWxlY3RlZJSJ
+jAtwb2ludF93aWR0aJRLCowJc2hvd19ncmlklImMC3Nob3dfbGVnZW5klIh1jAtfX3ZlcnNpb25f
+X5RLBowQY29udGV4dF9zZXR0aW5nc5RdlCiMFW9yYW5nZXdpZGdldC5zZXR0aW5nc5SMB0NvbnRl
+eHSUk5QpgZR9lCiMBnZhbHVlc5R9lCiMCmF0dHJfY29sb3KUjAhpc19mcmF1ZJRLZYaUjAphdHRy
+X2xhYmVslE5K/v///4aUjAphdHRyX3NoYXBllE5K/v///4aUjAlhdHRyX3NpemWUTkr+////hpSM
+DXNlbGVjdGVkX3ZhcnOUXZQojBRuX2NvbnRyYWRpY3Rpb25faGlnaJRLZoaUjBZuX2NvbnRyYWRp
+Y3Rpb25fbWVkaXVtlEtmhpSME25fY29udHJhZGljdGlvbl9sb3eUS2aGlGVK/f///4aUaA99lGga
+SwZ1jAphdHRyaWJ1dGVzlH2UKIwUbl9jb250cmFkaWN0aW9uX2hpZ2iUSwKMFm5fY29udHJhZGlj
+dGlvbl9tZWRpdW2USwKME25fY29udHJhZGljdGlvbl9sb3eUSwKMD2Ftb3VudF9taXNtYXRjaJRL
+AowMZGF0ZV9hbm9tYWx5lEsCjA16b25lX21pc21hdGNolEsCjBB2ZWhpY2xlX21pc21hdGNolEsC
+jBFkb2N1bWVudF9yZWplY3RlZJRLAowRc2V2ZXJpdHlfbWlzbWF0Y2iUSwKMDW5hcnJhdGl2ZV9j
+dWWUSwKMEG5fcXVhbGl0eV9pc3N1ZXOUSwKMCGlzX2ZyYXVklEsBdYwFbWV0YXOUfZQojBpWZXJp
+Q2xhaW0gcnVsZXMgKG5vaXN5LU9SKZRLAYwTTG9naXN0aWMgUmVncmVzc2lvbpRLAYwkVmVyaUNs
+YWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsBjA1SYW5kb20gRm9yZXN0lEsBjChWZXJp
+Q2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsBjBFHcmFkaWVudCBCb29zdGlu
+Z5RLAYwDa05OlEsBjAtOYWl2ZSBCYXllc5RLAYwDU1ZNlEsBjARUcmVllEsBjCJWZXJpQ2xhaW0g
+cnVsZXMgKG5vaXN5LU9SKSAoZnJhdWQplEsCjCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAo
+bGVnaXQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChmcmF1ZCmUSwKMG0xvZ2lzdGljIFJlZ3Jl
+c3Npb24gKGxlZ2l0KZRLAowsVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQpIChm
+cmF1ZCmUSwKMLFZlcmlDbGFpbSBNTCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KSAobGVnaXQplEsC
+jBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGxlZ2l0KZRLAowwVmVy
+aUNsYWltIGh5YnJpZCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KSAoZnJhdWQplEsCjDBWZXJpQ2xh
+aW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQpIChsZWdpdCmUSwKMGUdyYWRpZW50IEJv
+b3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChsZWdpdCmUSwKMC2tOTiAoZnJh
+dWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFpdmUgQmF5ZXMgKGZyYXVkKZRLAowTTmFpdmUgQmF5
+ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmUSwKMC1NWTSAobGVnaXQplEsCjAxUcmVlIChmcmF1
+ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAowERm9sZJRLAXV1YmgfKYGUfZQoaCJ9lChoJGglS2WGlGgn
+Tkr+////hpRoKU5K/v///4aUaCtOSv7///+GlGgtXZQoaC9LZoaUaDFLZoaUaDNLZoaUZUr9////
+hpRoD32UaBpLBnVoN32UKGgvSwJoMUsCaDNLAowPYW1vdW50X21pc21hdGNolEsCjAxkYXRlX2Fu
+b21hbHmUSwKMDXpvbmVfbWlzbWF0Y2iUSwKMEHZlaGljbGVfbWlzbWF0Y2iUSwKMEWRvY3VtZW50
+X3JlamVjdGVklEsCjBFzZXZlcml0eV9taXNtYXRjaJRLAowNbmFycmF0aXZlX2N1ZZRLAowQbl9x
+dWFsaXR5X2lzc3Vlc5RLAmglSwF1aEV9lCiMGlZlcmlDbGFpbSBydWxlcyAobm9pc3ktT1IplEsB
+jBNMb2dpc3RpYyBSZWdyZXNzaW9ulEsBjA1SYW5kb20gRm9yZXN0lEsBjBFHcmFkaWVudCBCb29z
+dGluZ5RLAYwDa05OlEsBjAtOYWl2ZSBCYXllc5RLAYwDU1ZNlEsBjARUcmVllEsBjCJWZXJpQ2xh
+aW0gcnVsZXMgKG5vaXN5LU9SKSAoZnJhdWQplEsCjCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9S
+KSAobGVnaXQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChmcmF1ZCmUSwKMG0xvZ2lzdGljIFJl
+Z3Jlc3Npb24gKGxlZ2l0KZRLAowVUmFuZG9tIEZvcmVzdCAoZnJhdWQplEsCjBVSYW5kb20gRm9y
+ZXN0IChsZWdpdCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50IEJv
+b3N0aW5nIChsZWdpdCmUSwKMC2tOTiAoZnJhdWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFpdmUg
+QmF5ZXMgKGZyYXVkKZRLAowTTmFpdmUgQmF5ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmUSwKM
+C1NWTSAobGVnaXQplEsCjAxUcmVlIChmcmF1ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAowERm9sZJRL
+AXV1YmgfKYGUfZQoaCJ9lChoJGglS2WGlGgnTkr+////hpRoKU5K/v///4aUaCtOSv7///+GlGgt
+XZQoaC9LZoaUaDFLZoaUaDNLZoaUZUr9////hpRoD32UaBpLBnVoN32UKGgvSwJoMUsCaDNLAmh0
+SwJodUsCaHZLAmh3SwJoeEsCaHlLAmh6SwJoe0sCaCVLAXVoRX2UKGh+SwFof0sBaIBLAWiBSwFo
+gksBaINLAWiESwGMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGZyYXVkKZRLAowbTG9naXN0aWMgUmVn
+cmVzc2lvbiAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKMFVJhbmRvbSBGb3Jl
+c3QgKGxlZ2l0KZRLAowZR3JhZGllbnQgQm9vc3RpbmcgKGZyYXVkKZRLAowZR3JhZGllbnQgQm9v
+c3RpbmcgKGxlZ2l0KZRLAowLa05OIChmcmF1ZCmUSwKMC2tOTiAobGVnaXQplEsCjBNOYWl2ZSBC
+YXllcyAoZnJhdWQplEsCjBNOYWl2ZSBCYXllcyAobGVnaXQplEsCjAtTVk0gKGZyYXVkKZRLAowL
+U1ZNIChsZWdpdCmUSwKMDFRyZWUgKGZyYXVkKZRLAowMVHJlZSAobGVnaXQplEsCaJVLAXV1YmV1
+Lg==
+</properties>
+		<properties node_id="21" format="pickle">gASVQA0AAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZl
+ZFdpZGdldEdlb21ldHJ5lENCAdnQywADAAAAAAGJAAAAgwAABfYAAANmAAABigAAAKIAAAX1AAAD
+ZQAAAAAAAAAAB4AAAAGKAAAAogAABfUAAANllIwJc2VsZWN0aW9ulE6MCnNob3dfZXJyb3KUiYwJ
+c2hvd19tZWFulIiMDXNob3dfcHJvZmlsZXOUiYwKc2hvd19yYW5nZZSIjA92aXN1YWxfc2V0dGlu
+Z3OUfZSMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdzlF2UKIwVb3Jhbmdld2lkZ2V0
+LnNldHRpbmdzlIwHQ29udGV4dJSTlCmBlH2UKIwGdmFsdWVzlH2UKIwJZ3JvdXBfdmFylIwIaXNf
+ZnJhdWSUS2WGlGgMSwF1jAphdHRyaWJ1dGVzlH2UKIwUbl9jb250cmFkaWN0aW9uX2hpZ2iUSwKM
+Fm5fY29udHJhZGljdGlvbl9tZWRpdW2USwKME25fY29udHJhZGljdGlvbl9sb3eUSwKMD2Ftb3Vu
+dF9taXNtYXRjaJRLAowMZGF0ZV9hbm9tYWx5lEsCjA16b25lX21pc21hdGNolEsCjBB2ZWhpY2xl
+X21pc21hdGNolEsCjBFkb2N1bWVudF9yZWplY3RlZJRLAowRc2V2ZXJpdHlfbWlzbWF0Y2iUSwKM
+DW5hcnJhdGl2ZV9jdWWUSwKMEG5fcXVhbGl0eV9pc3N1ZXOUSwKMCGlzX2ZyYXVklEsBdYwFbWV0
+YXOUfZQojBpWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKZRLAYwTTG9naXN0aWMgUmVncmVzc2lv
+bpRLAYwkVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsBjA1SYW5kb20gRm9y
+ZXN0lEsBjChWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsBjBFHcmFk
+aWVudCBCb29zdGluZ5RLAYwDa05OlEsBjAtOYWl2ZSBCYXllc5RLAYwDU1ZNlEsBjARUcmVllEsB
+jCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAoZnJhdWQplEsCjCJWZXJpQ2xhaW0gcnVsZXMg
+KG5vaXN5LU9SKSAobGVnaXQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChmcmF1ZCmUSwKMG0xv
+Z2lzdGljIFJlZ3Jlc3Npb24gKGxlZ2l0KZRLAowsVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBG
+TiBhYnNlbnQpIChmcmF1ZCmUSwKMLFZlcmlDbGFpbSBNTCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50
+KSAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGxl
+Z2l0KZRLAowwVmVyaUNsYWltIGh5YnJpZCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KSAoZnJhdWQp
+lEsCjDBWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQpIChsZWdpdCmUSwKM
+GUdyYWRpZW50IEJvb3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChsZWdpdCmU
+SwKMC2tOTiAoZnJhdWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFpdmUgQmF5ZXMgKGZyYXVkKZRL
+AowTTmFpdmUgQmF5ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmUSwKMC1NWTSAobGVnaXQplEsC
+jAxUcmVlIChmcmF1ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAowERm9sZJRLAXV1YmgRKYGUfZQoaBR9
+lChoFmgXS2WGlGgMSwF1aBl9lCiMFG5fY29udHJhZGljdGlvbl9oaWdolEsCjBZuX2NvbnRyYWRp
+Y3Rpb25fbWVkaXVtlEsCjBNuX2NvbnRyYWRpY3Rpb25fbG93lEsCjA9hbW91bnRfbWlzbWF0Y2iU
+SwKMDGRhdGVfYW5vbWFseZRLAowNem9uZV9taXNtYXRjaJRLAowQdmVoaWNsZV9taXNtYXRjaJRL
+AowRZG9jdW1lbnRfcmVqZWN0ZWSUSwKMEXNldmVyaXR5X21pc21hdGNolEsCjA1uYXJyYXRpdmVf
+Y3VllEsCjBBuX3F1YWxpdHlfaXNzdWVzlEsCaBdLAXVoJ32UKIwaVmVyaUNsYWltIHJ1bGVzIChu
+b2lzeS1PUimUSwGMJFZlcmlDbGFpbSBNTCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KZRLAYwTTG9n
+aXN0aWMgUmVncmVzc2lvbpRLAYwNUmFuZG9tIEZvcmVzdJRLAYwRR3JhZGllbnQgQm9vc3RpbmeU
+SwGMA2tOTpRLAYwLTmFpdmUgQmF5ZXOUSwGMA1NWTZRLAYwEVHJlZZRLAYwiVmVyaUNsYWltIHJ1
+bGVzIChub2lzeS1PUikgKGZyYXVkKZRLAowiVmVyaUNsYWltIHJ1bGVzIChub2lzeS1PUikgKGxl
+Z2l0KZRLAowsVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQpIChmcmF1ZCmUSwKM
+LFZlcmlDbGFpbSBNTCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KSAobGVnaXQplEsCjBtMb2dpc3Rp
+YyBSZWdyZXNzaW9uIChmcmF1ZCmUSwKMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGxlZ2l0KZRLAowV
+UmFuZG9tIEZvcmVzdCAoZnJhdWQplEsCjBVSYW5kb20gRm9yZXN0IChsZWdpdCmUSwKMGUdyYWRp
+ZW50IEJvb3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChsZWdpdCmUSwKMC2tO
+TiAoZnJhdWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFpdmUgQmF5ZXMgKGZyYXVkKZRLAowTTmFp
+dmUgQmF5ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmUSwKMC1NWTSAobGVnaXQplEsCjAxUcmVl
+IChmcmF1ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAowERm9sZJRLAXV1YmgRKYGUfZQoaBR9lChoFmgX
+S2WGlGgMSwF1aBl9lChoTUsCaE5LAmhPSwJoUEsCaFFLAmhSSwJoU0sCaFRLAmhVSwJoVksCaFdL
+AmgXSwF1aCd9lChoWUsBaFtLAWhcSwFoXUsBaF5LAWhfSwFoYEsBaGFLAYwiVmVyaUNsYWltIHJ1
+bGVzIChub2lzeS1PUikgKGZyYXVkKZRLAowiVmVyaUNsYWltIHJ1bGVzIChub2lzeS1PUikgKGxl
+Z2l0KZRLAowbTG9naXN0aWMgUmVncmVzc2lvbiAoZnJhdWQplEsCjBtMb2dpc3RpYyBSZWdyZXNz
+aW9uIChsZWdpdCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGZyYXVkKZRLAowVUmFuZG9tIEZvcmVzdCAo
+bGVnaXQplEsCjBlHcmFkaWVudCBCb29zdGluZyAoZnJhdWQplEsCjBlHcmFkaWVudCBCb29zdGlu
+ZyAobGVnaXQplEsCjAtrTk4gKGZyYXVkKZRLAowLa05OIChsZWdpdCmUSwKME05haXZlIEJheWVz
+IChmcmF1ZCmUSwKME05haXZlIEJheWVzIChsZWdpdCmUSwKMC1NWTSAoZnJhdWQplEsCjAtTVk0g
+KGxlZ2l0KZRLAowMVHJlZSAoZnJhdWQplEsCjAxUcmVlIChsZWdpdCmUSwJodEsBdXViaBEpgZR9
+lChoFH2UKGgWaBdLZYaUaAxLAXVoGX2UKGhNSwJoTksCaE9LAmhQSwJoUUsCaFJLAmhTSwJoVEsC
+aFVLAmhWSwJoV0sCaBdLAXVoJ32UKGhbSwFoXEsBaF1LAWheSwFoX0sBaGBLAWhhSwGMG0xvZ2lz
+dGljIFJlZ3Jlc3Npb24gKGZyYXVkKZRLAowbTG9naXN0aWMgUmVncmVzc2lvbiAobGVnaXQplEsC
+jBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGxlZ2l0KZRLAowZR3Jh
+ZGllbnQgQm9vc3RpbmcgKGZyYXVkKZRLAowZR3JhZGllbnQgQm9vc3RpbmcgKGxlZ2l0KZRLAowL
+a05OIChmcmF1ZCmUSwKMC2tOTiAobGVnaXQplEsCjBNOYWl2ZSBCYXllcyAoZnJhdWQplEsCjBNO
+YWl2ZSBCYXllcyAobGVnaXQplEsCjAtTVk0gKGZyYXVkKZRLAowLU1ZNIChsZWdpdCmUSwKMDFRy
+ZWUgKGZyYXVkKZRLAowMVHJlZSAobGVnaXQplEsCaHRLAXV1YmV1Lg==
+</properties>
+		<properties node_id="22" format="pickle">gASVqQoAAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZl
+ZFdpZGdldEdlb21ldHJ5lENCAdnQywADAAAAAAGJAAAAgwAABfYAAANmAAABigAAAKIAAAX1AAAD
+ZQAAAAAAAAAAB4AAAAGKAAAAogAABfUAAANllIwJc2VsZWN0aW9ulE6MCnNob3dfZXJyb3KUiYwJ
+c2hvd19tZWFulIiMDXNob3dfcHJvZmlsZXOUiYwKc2hvd19yYW5nZZSIjA92aXN1YWxfc2V0dGlu
+Z3OUfZSMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdzlF2UKIwVb3Jhbmdld2lkZ2V0
+LnNldHRpbmdzlIwHQ29udGV4dJSTlCmBlH2UKIwGdmFsdWVzlH2UKIwJZ3JvdXBfdmFylIwIaXNf
+ZnJhdWSUS2WGlGgMSwF1jAphdHRyaWJ1dGVzlH2UKIwUbl9jb250cmFkaWN0aW9uX2hpZ2iUSwKM
+Fm5fY29udHJhZGljdGlvbl9tZWRpdW2USwKME25fY29udHJhZGljdGlvbl9sb3eUSwKMD2Ftb3Vu
+dF9taXNtYXRjaJRLAowMZGF0ZV9hbm9tYWx5lEsCjA16b25lX21pc21hdGNolEsCjBB2ZWhpY2xl
+X21pc21hdGNolEsCjBFkb2N1bWVudF9yZWplY3RlZJRLAowRc2V2ZXJpdHlfbWlzbWF0Y2iUSwKM
+DW5hcnJhdGl2ZV9jdWWUSwKMEG5fcXVhbGl0eV9pc3N1ZXOUSwKMCGlzX2ZyYXVklEsBdYwFbWV0
+YXOUfZQojBpWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKZRLAYwTTG9naXN0aWMgUmVncmVzc2lv
+bpRLAYwkVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsBjA1SYW5kb20gRm9y
+ZXN0lEsBjChWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsBjBFHcmFk
+aWVudCBCb29zdGluZ5RLAYwDa05OlEsBjAtOYWl2ZSBCYXllc5RLAYwDU1ZNlEsBjARUcmVllEsB
+jCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAoZnJhdWQplEsCjCJWZXJpQ2xhaW0gcnVsZXMg
+KG5vaXN5LU9SKSAobGVnaXQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChmcmF1ZCmUSwKMG0xv
+Z2lzdGljIFJlZ3Jlc3Npb24gKGxlZ2l0KZRLAowsVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBG
+TiBhYnNlbnQpIChmcmF1ZCmUSwKMLFZlcmlDbGFpbSBNTCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50
+KSAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGxl
+Z2l0KZRLAowwVmVyaUNsYWltIGh5YnJpZCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KSAoZnJhdWQp
+lEsCjDBWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQpIChsZWdpdCmUSwKM
+GUdyYWRpZW50IEJvb3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChsZWdpdCmU
+SwKMC2tOTiAoZnJhdWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFpdmUgQmF5ZXMgKGZyYXVkKZRL
+AowTTmFpdmUgQmF5ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmUSwKMC1NWTSAobGVnaXQplEsC
+jAxUcmVlIChmcmF1ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAowERm9sZJRLAXV1YmgRKYGUfZQoaBR9
+lChoFmgXS2WGlGgMSwF1aBl9lCiMFG5fY29udHJhZGljdGlvbl9oaWdolEsCjBZuX2NvbnRyYWRp
+Y3Rpb25fbWVkaXVtlEsCjBNuX2NvbnRyYWRpY3Rpb25fbG93lEsCjA9hbW91bnRfbWlzbWF0Y2iU
+SwKMDGRhdGVfYW5vbWFseZRLAowNem9uZV9taXNtYXRjaJRLAowQdmVoaWNsZV9taXNtYXRjaJRL
+AowRZG9jdW1lbnRfcmVqZWN0ZWSUSwKMEXNldmVyaXR5X21pc21hdGNolEsCjA1uYXJyYXRpdmVf
+Y3VllEsCjBBuX3F1YWxpdHlfaXNzdWVzlEsCaBdLAXVoJ32UKIwaVmVyaUNsYWltIHJ1bGVzIChu
+b2lzeS1PUimUSwGME0xvZ2lzdGljIFJlZ3Jlc3Npb26USwGMDVJhbmRvbSBGb3Jlc3SUSwGMEUdy
+YWRpZW50IEJvb3N0aW5nlEsBjANrTk6USwGMC05haXZlIEJheWVzlEsBjANTVk2USwGMBFRyZWWU
+SwGMIlZlcmlDbGFpbSBydWxlcyAobm9pc3ktT1IpIChmcmF1ZCmUSwKMIlZlcmlDbGFpbSBydWxl
+cyAobm9pc3ktT1IpIChsZWdpdCmUSwKMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGZyYXVkKZRLAowb
+TG9naXN0aWMgUmVncmVzc2lvbiAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKM
+FVJhbmRvbSBGb3Jlc3QgKGxlZ2l0KZRLAowZR3JhZGllbnQgQm9vc3RpbmcgKGZyYXVkKZRLAowZ
+R3JhZGllbnQgQm9vc3RpbmcgKGxlZ2l0KZRLAowLa05OIChmcmF1ZCmUSwKMC2tOTiAobGVnaXQp
+lEsCjBNOYWl2ZSBCYXllcyAoZnJhdWQplEsCjBNOYWl2ZSBCYXllcyAobGVnaXQplEsCjAtTVk0g
+KGZyYXVkKZRLAowLU1ZNIChsZWdpdCmUSwKMDFRyZWUgKGZyYXVkKZRLAowMVHJlZSAobGVnaXQp
+lEsCjARGb2xklEsBdXViaBEpgZR9lChoFH2UKGgWaBdLZYaUaAxLAXVoGX2UKGhNSwJoTksCaE9L
+AmhQSwJoUUsCaFJLAmhTSwJoVEsCaFVLAmhWSwJoV0sCaBdLAXVoJ32UKGhaSwFoW0sBaFxLAWhd
+SwFoXksBaF9LAWhgSwGMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGZyYXVkKZRLAowbTG9naXN0aWMg
+UmVncmVzc2lvbiAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKMFVJhbmRvbSBG
+b3Jlc3QgKGxlZ2l0KZRLAowZR3JhZGllbnQgQm9vc3RpbmcgKGZyYXVkKZRLAowZR3JhZGllbnQg
+Qm9vc3RpbmcgKGxlZ2l0KZRLAowLa05OIChmcmF1ZCmUSwKMC2tOTiAobGVnaXQplEsCjBNOYWl2
+ZSBCYXllcyAoZnJhdWQplEsCjBNOYWl2ZSBCYXllcyAobGVnaXQplEsCjAtTVk0gKGZyYXVkKZRL
+AowLU1ZNIChsZWdpdCmUSwKMDFRyZWUgKGZyYXVkKZRLAowMVHJlZSAobGVnaXQplEsCaHFLAXV1
+YmV1Lg==
+</properties>
+		<properties node_id="23" format="pickle">gASVEAsAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZlZFdpZGdldEdlb21ldHJ5
+lENCAdnQywADAAAAAAJXAAAA3AAABSgAAAMNAAACWAAAAPsAAAUnAAADDAAAAAAAAAAAB4AAAAJY
+AAAA+wAABScAAAMMlIwJc2VsZWN0aW9ulI+UjAl1c2VfYm94ZXOUiIwYdml6cmFua19hdHRyX3Jh
+bmdlX2luZGV4lEsGjAtfX3ZlcnNpb25fX5RLAowQY29udGV4dF9zZXR0aW5nc5RdlCiMFW9yYW5n
+ZXdpZGdldC5zZXR0aW5nc5SMB0NvbnRleHSUk5QpgZR9lCiMBnZhbHVlc5R9lCiMCXZhcmlhYmxl
+MZSMFG5fY29udHJhZGljdGlvbl9oaWdolEtmhpSMCXZhcmlhYmxlMpSMFm5fY29udHJhZGljdGlv
+bl9tZWRpdW2US2aGlIwJdmFyaWFibGUzlE5K/v///4aUjAl2YXJpYWJsZTSUTkr+////hpSMDnZh
+cmlhYmxlX2NvbG9ylIwIaXNfZnJhdWSUS2WGlGgISwJ1jAphdHRyaWJ1dGVzlH2UKIwUbl9jb250
+cmFkaWN0aW9uX2hpZ2iUSwKMFm5fY29udHJhZGljdGlvbl9tZWRpdW2USwKME25fY29udHJhZGlj
+dGlvbl9sb3eUSwKMD2Ftb3VudF9taXNtYXRjaJRLAowMZGF0ZV9hbm9tYWx5lEsCjA16b25lX21p
+c21hdGNolEsCjBB2ZWhpY2xlX21pc21hdGNolEsCjBFkb2N1bWVudF9yZWplY3RlZJRLAowRc2V2
+ZXJpdHlfbWlzbWF0Y2iUSwKMDW5hcnJhdGl2ZV9jdWWUSwKMEG5fcXVhbGl0eV9pc3N1ZXOUSwKM
+CGlzX2ZyYXVklEsBdYwFbWV0YXOUfZQojBpWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKZRLAYwT
+TG9naXN0aWMgUmVncmVzc2lvbpRLAYwkVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNl
+bnQplEsBjA1SYW5kb20gRm9yZXN0lEsBjChWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBG
+TiBhYnNlbnQplEsBjBFHcmFkaWVudCBCb29zdGluZ5RLAYwDa05OlEsBjAtOYWl2ZSBCYXllc5RL
+AYwDU1ZNlEsBjARUcmVllEsBjCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAoZnJhdWQplEsC
+jCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAobGVnaXQplEsCjBtMb2dpc3RpYyBSZWdyZXNz
+aW9uIChmcmF1ZCmUSwKMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGxlZ2l0KZRLAowsVmVyaUNsYWlt
+IE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQpIChmcmF1ZCmUSwKMLFZlcmlDbGFpbSBNTCAoSGlz
+dEdCLCBUYWJQRk4gYWJzZW50KSAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKM
+FVJhbmRvbSBGb3Jlc3QgKGxlZ2l0KZRLAowwVmVyaUNsYWltIGh5YnJpZCAoSGlzdEdCLCBUYWJQ
+Rk4gYWJzZW50KSAoZnJhdWQplEsCjDBWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBh
+YnNlbnQpIChsZWdpdCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50
+IEJvb3N0aW5nIChsZWdpdCmUSwKMC2tOTiAoZnJhdWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFp
+dmUgQmF5ZXMgKGZyYXVkKZRLAowTTmFpdmUgQmF5ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmU
+SwKMC1NWTSAobGVnaXQplEsCjAxUcmVlIChmcmF1ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAowERm9s
+ZJRLAXV1YmgNKYGUfZQoaBB9lChoEmgTS2aGlGgVaBZLZoaUaBhOSv7///+GlGgaTkr+////hpRo
+HGgdS2WGlGgISwJ1aB99lChoE0sCaBZLAowTbl9jb250cmFkaWN0aW9uX2xvd5RLAowPYW1vdW50
+X21pc21hdGNolEsCjAxkYXRlX2Fub21hbHmUSwKMDXpvbmVfbWlzbWF0Y2iUSwKMEHZlaGljbGVf
+bWlzbWF0Y2iUSwKMEWRvY3VtZW50X3JlamVjdGVklEsCjBFzZXZlcml0eV9taXNtYXRjaJRLAowN
+bmFycmF0aXZlX2N1ZZRLAowQbl9xdWFsaXR5X2lzc3Vlc5RLAmgdSwF1aC19lCiMGlZlcmlDbGFp
+bSBydWxlcyAobm9pc3ktT1IplEsBjBNMb2dpc3RpYyBSZWdyZXNzaW9ulEsBjA1SYW5kb20gRm9y
+ZXN0lEsBjBFHcmFkaWVudCBCb29zdGluZ5RLAYwDa05OlEsBjAtOYWl2ZSBCYXllc5RLAYwDU1ZN
+lEsBjARUcmVllEsBjCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAoZnJhdWQplEsCjCJWZXJp
+Q2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAobGVnaXQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChm
+cmF1ZCmUSwKMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGxlZ2l0KZRLAowVUmFuZG9tIEZvcmVzdCAo
+ZnJhdWQplEsCjBVSYW5kb20gRm9yZXN0IChsZWdpdCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChm
+cmF1ZCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChsZWdpdCmUSwKMC2tOTiAoZnJhdWQplEsCjAtr
+Tk4gKGxlZ2l0KZRLAowTTmFpdmUgQmF5ZXMgKGZyYXVkKZRLAowTTmFpdmUgQmF5ZXMgKGxlZ2l0
+KZRLAowLU1ZNIChmcmF1ZCmUSwKMC1NWTSAobGVnaXQplEsCjAxUcmVlIChmcmF1ZCmUSwKMDFRy
+ZWUgKGxlZ2l0KZRLAowERm9sZJRLAXV1YmgNKYGUfZQoaBB9lChoEmgTS2aGlGgVaBZLZoaUaBhO
+Sv7///+GlGgaTkr+////hpRoHGgdS2WGlGgISwJ1aB99lChoE0sCaBZLAmhXSwJoWEsCaFlLAmha
+SwJoW0sCaFxLAmhdSwJoXksCaF9LAmgdSwF1aC19lChoYksBaGNLAWhkSwFoZUsBaGZLAWhnSwFo
+aEsBjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChmcmF1ZCmUSwKMG0xvZ2lzdGljIFJlZ3Jlc3Npb24g
+KGxlZ2l0KZRLAowVUmFuZG9tIEZvcmVzdCAoZnJhdWQplEsCjBVSYW5kb20gRm9yZXN0IChsZWdp
+dCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChs
+ZWdpdCmUSwKMC2tOTiAoZnJhdWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFpdmUgQmF5ZXMgKGZy
+YXVkKZRLAowTTmFpdmUgQmF5ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmUSwKMC1NWTSAobGVn
+aXQplEsCjAxUcmVlIChmcmF1ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAmh5SwF1dWJldS4=
+</properties>
+		<properties node_id="24" format="pickle">gASVhw0AAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZlZFdpZGdldEdlb21ldHJ5
+lE6MCXNlbGVjdGlvbpSPlIwJdXNlX2JveGVzlIiMGHZpenJhbmtfYXR0cl9yYW5nZV9pbmRleJRL
+BowLX192ZXJzaW9uX1+USwKMEGNvbnRleHRfc2V0dGluZ3OUXZQojBVvcmFuZ2V3aWRnZXQuc2V0
+dGluZ3OUjAdDb250ZXh0lJOUKYGUfZQojAZ2YWx1ZXOUfZQojAl2YXJpYWJsZTGUjBRuX2NvbnRy
+YWRpY3Rpb25faGlnaJRLZoaUjAl2YXJpYWJsZTKUjBZuX2NvbnRyYWRpY3Rpb25fbWVkaXVtlEtm
+hpSMCXZhcmlhYmxlM5ROSv7///+GlIwJdmFyaWFibGU0lE5K/v///4aUjA52YXJpYWJsZV9jb2xv
+cpSMCGlzX2ZyYXVklEtlhpRoB0sCdYwKYXR0cmlidXRlc5R9lCiMFG5fY29udHJhZGljdGlvbl9o
+aWdolEsCjBZuX2NvbnRyYWRpY3Rpb25fbWVkaXVtlEsCjBNuX2NvbnRyYWRpY3Rpb25fbG93lEsC
+jA9hbW91bnRfbWlzbWF0Y2iUSwKMDGRhdGVfYW5vbWFseZRLAowNem9uZV9taXNtYXRjaJRLAowQ
+dmVoaWNsZV9taXNtYXRjaJRLAowRZG9jdW1lbnRfcmVqZWN0ZWSUSwKMEXNldmVyaXR5X21pc21h
+dGNolEsCjA1uYXJyYXRpdmVfY3VllEsCjBBuX3F1YWxpdHlfaXNzdWVzlEsCjAhpc19mcmF1ZJRL
+AXWMBW1ldGFzlH2UKIwaVmVyaUNsYWltIHJ1bGVzIChub2lzeS1PUimUSwGME0xvZ2lzdGljIFJl
+Z3Jlc3Npb26USwGMJFZlcmlDbGFpbSBNTCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KZRLAYwNUmFu
+ZG9tIEZvcmVzdJRLAYwoVmVyaUNsYWltIGh5YnJpZCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KZRL
+AYwRR3JhZGllbnQgQm9vc3RpbmeUSwGMA2tOTpRLAYwLTmFpdmUgQmF5ZXOUSwGMA1NWTZRLAYwE
+VHJlZZRLAYwiVmVyaUNsYWltIHJ1bGVzIChub2lzeS1PUikgKGZyYXVkKZRLAowiVmVyaUNsYWlt
+IHJ1bGVzIChub2lzeS1PUikgKGxlZ2l0KZRLAowbTG9naXN0aWMgUmVncmVzc2lvbiAoZnJhdWQp
+lEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChsZWdpdCmUSwKMLFZlcmlDbGFpbSBNTCAoSGlzdEdC
+LCBUYWJQRk4gYWJzZW50KSAoZnJhdWQplEsCjCxWZXJpQ2xhaW0gTUwgKEhpc3RHQiwgVGFiUEZO
+IGFic2VudCkgKGxlZ2l0KZRLAowVUmFuZG9tIEZvcmVzdCAoZnJhdWQplEsCjBVSYW5kb20gRm9y
+ZXN0IChsZWdpdCmUSwKMMFZlcmlDbGFpbSBoeWJyaWQgKEhpc3RHQiwgVGFiUEZOIGFic2VudCkg
+KGZyYXVkKZRLAowwVmVyaUNsYWltIGh5YnJpZCAoSGlzdEdCLCBUYWJQRk4gYWJzZW50KSAobGVn
+aXQplEsCjBlHcmFkaWVudCBCb29zdGluZyAoZnJhdWQplEsCjBlHcmFkaWVudCBCb29zdGluZyAo
+bGVnaXQplEsCjAtrTk4gKGZyYXVkKZRLAowLa05OIChsZWdpdCmUSwKME05haXZlIEJheWVzIChm
+cmF1ZCmUSwKME05haXZlIEJheWVzIChsZWdpdCmUSwKMC1NWTSAoZnJhdWQplEsCjAtTVk0gKGxl
+Z2l0KZRLAowMVHJlZSAoZnJhdWQplEsCjAxUcmVlIChsZWdpdCmUSwKMBEZvbGSUSwF1dWJoDCmB
+lH2UKGgPfZQoaBFoEktmhpRoFGgVS2aGlGgXTkr+////hpRoGU5K/v///4aUaBtoHEtlhpRoB0sC
+dWgefZQoaBJLAmgVSwKME25fY29udHJhZGljdGlvbl9sb3eUSwKMD2Ftb3VudF9taXNtYXRjaJRL
+AowMZGF0ZV9hbm9tYWx5lEsCjA16b25lX21pc21hdGNolEsCjBB2ZWhpY2xlX21pc21hdGNolEsC
+jBFkb2N1bWVudF9yZWplY3RlZJRLAowRc2V2ZXJpdHlfbWlzbWF0Y2iUSwKMDW5hcnJhdGl2ZV9j
+dWWUSwKMEG5fcXVhbGl0eV9pc3N1ZXOUSwJoHEsBdWgsfZQojBpWZXJpQ2xhaW0gcnVsZXMgKG5v
+aXN5LU9SKZRLAYwkVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsBjBNMb2dp
+c3RpYyBSZWdyZXNzaW9ulEsBjA1SYW5kb20gRm9yZXN0lEsBjBFHcmFkaWVudCBCb29zdGluZ5RL
+AYwDa05OlEsBjAtOYWl2ZSBCYXllc5RLAYwDU1ZNlEsBjARUcmVllEsBjCJWZXJpQ2xhaW0gcnVs
+ZXMgKG5vaXN5LU9SKSAoZnJhdWQplEsCjCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAobGVn
+aXQplEsCjCxWZXJpQ2xhaW0gTUwgKEhpc3RHQiwgVGFiUEZOIGFic2VudCkgKGZyYXVkKZRLAows
+VmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQpIChsZWdpdCmUSwKMG0xvZ2lzdGlj
+IFJlZ3Jlc3Npb24gKGZyYXVkKZRLAowbTG9naXN0aWMgUmVncmVzc2lvbiAobGVnaXQplEsCjBVS
+YW5kb20gRm9yZXN0IChmcmF1ZCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGxlZ2l0KZRLAowZR3JhZGll
+bnQgQm9vc3RpbmcgKGZyYXVkKZRLAowZR3JhZGllbnQgQm9vc3RpbmcgKGxlZ2l0KZRLAowLa05O
+IChmcmF1ZCmUSwKMC2tOTiAobGVnaXQplEsCjBNOYWl2ZSBCYXllcyAoZnJhdWQplEsCjBNOYWl2
+ZSBCYXllcyAobGVnaXQplEsCjAtTVk0gKGZyYXVkKZRLAowLU1ZNIChsZWdpdCmUSwKMDFRyZWUg
+KGZyYXVkKZRLAowMVHJlZSAobGVnaXQplEsCjARGb2xklEsBdXViaAwpgZR9lChoD32UKGgRaBJL
+ZoaUaBRoFUtmhpRoF05K/v///4aUaBlOSv7///+GlGgbaBxLZYaUaAdLAnVoHn2UKGgSSwJoFUsC
+aFZLAmhXSwJoWEsCaFlLAmhaSwJoW0sCaFxLAmhdSwJoXksCaBxLAXVoLH2UKGhgSwFoYksBaGNL
+AWhkSwFoZUsBaGZLAWhnSwFoaEsBjCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAoZnJhdWQp
+lEsCjCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAobGVnaXQplEsCjBtMb2dpc3RpYyBSZWdy
+ZXNzaW9uIChmcmF1ZCmUSwKMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGxlZ2l0KZRLAowVUmFuZG9t
+IEZvcmVzdCAoZnJhdWQplEsCjBVSYW5kb20gRm9yZXN0IChsZWdpdCmUSwKMGUdyYWRpZW50IEJv
+b3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChsZWdpdCmUSwKMC2tOTiAoZnJh
+dWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFpdmUgQmF5ZXMgKGZyYXVkKZRLAowTTmFpdmUgQmF5
+ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmUSwKMC1NWTSAobGVnaXQplEsCjAxUcmVlIChmcmF1
+ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAmh7SwF1dWJoDCmBlH2UKGgPfZQoaBFoEktmhpRoFGgVS2aG
+lGgXTkr+////hpRoGU5K/v///4aUaBtoHEtlhpRoB0sCdWgefZQoaBJLAmgVSwJoVksCaFdLAmhY
+SwJoWUsCaFpLAmhbSwJoXEsCaF1LAmheSwJoHEsBdWgsfZQoaGJLAWhjSwFoZEsBaGVLAWhmSwFo
+Z0sBaGhLAYwbTG9naXN0aWMgUmVncmVzc2lvbiAoZnJhdWQplEsCjBtMb2dpc3RpYyBSZWdyZXNz
+aW9uIChsZWdpdCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGZyYXVkKZRLAowVUmFuZG9tIEZvcmVzdCAo
+bGVnaXQplEsCjBlHcmFkaWVudCBCb29zdGluZyAoZnJhdWQplEsCjBlHcmFkaWVudCBCb29zdGlu
+ZyAobGVnaXQplEsCjAtrTk4gKGZyYXVkKZRLAowLa05OIChsZWdpdCmUSwKME05haXZlIEJheWVz
+IChmcmF1ZCmUSwKME05haXZlIEJheWVzIChsZWdpdCmUSwKMC1NWTSAoZnJhdWQplEsCjAtTVk0g
+KGxlZ2l0KZRLAowMVHJlZSAoZnJhdWQplEsCjAxUcmVlIChsZWdpdCmUSwJoe0sBdXViZXUu
+</properties>
+		<properties node_id="25" format="pickle">gASVMAsAAAAAAAB9lCiMB2NvbXBhcmWUSwKMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNvcmRlcl9i
+eV9pbXBvcnRhbmNllImMHG9yZGVyX2dyb3VwaW5nX2J5X2ltcG9ydGFuY2WUiYwTc2F2ZWRXaWRn
+ZXRHZW9tZXRyeZRDQgHZ0MsAAwAAAAAB/QAAAOsAAAWCAAAC/gAAAf4AAAEKAAAFgQAAAv0AAAAA
+AAAAAAeAAAAB/gAAAQoAAAWBAAAC/ZSMEHNob3dfYW5ub3RhdGlvbnOUiIwLc2hvd19sYWJlbHOU
+iIwNc2lnX3RocmVzaG9sZJRHP6mZmZmZmZqMCnNvcnRfZnJlcXOUiYwIc3RhdHRlc3SUSwCMCXN0
+cmV0Y2hlZJSIjAtfX3ZlcnNpb25fX5RLAYwQY29udGV4dF9zZXR0aW5nc5RdlCiMFW9yYW5nZXdp
+ZGdldC5zZXR0aW5nc5SMB0NvbnRleHSUk5QpgZR9lCiMBnZhbHVlc5R9lCiMCWF0dHJpYnV0ZZSM
+GlZlcmlDbGFpbSBydWxlcyAobm9pc3ktT1IplEtlhpSMCWdyb3VwX3ZhcpSMCGlzX2ZyYXVklEtl
+hpSMCXNlbGVjdGlvbpQpSv7///+GlGgNSwF1jAphdHRyaWJ1dGVzlH2UKIwUbl9jb250cmFkaWN0
+aW9uX2hpZ2iUSwKMFm5fY29udHJhZGljdGlvbl9tZWRpdW2USwKME25fY29udHJhZGljdGlvbl9s
+b3eUSwKMD2Ftb3VudF9taXNtYXRjaJRLAowMZGF0ZV9hbm9tYWx5lEsCjA16b25lX21pc21hdGNo
+lEsCjBB2ZWhpY2xlX21pc21hdGNolEsCjBFkb2N1bWVudF9yZWplY3RlZJRLAowRc2V2ZXJpdHlf
+bWlzbWF0Y2iUSwKMDW5hcnJhdGl2ZV9jdWWUSwKMEG5fcXVhbGl0eV9pc3N1ZXOUSwKMCGlzX2Zy
+YXVklEsBdYwFbWV0YXOUfZQojBpWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKZRLAYwTTG9naXN0
+aWMgUmVncmVzc2lvbpRLAYwkVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsB
+jA1SYW5kb20gRm9yZXN0lEsBjChWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNl
+bnQplEsBjBFHcmFkaWVudCBCb29zdGluZ5RLAYwDa05OlEsBjAtOYWl2ZSBCYXllc5RLAYwDU1ZN
+lEsBjARUcmVllEsBjCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAoZnJhdWQplEsCjCJWZXJp
+Q2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAobGVnaXQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChm
+cmF1ZCmUSwKMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGxlZ2l0KZRLAowsVmVyaUNsYWltIE1MIChI
+aXN0R0IsIFRhYlBGTiBhYnNlbnQpIChmcmF1ZCmUSwKMLFZlcmlDbGFpbSBNTCAoSGlzdEdCLCBU
+YWJQRk4gYWJzZW50KSAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKMFVJhbmRv
+bSBGb3Jlc3QgKGxlZ2l0KZRLAowwVmVyaUNsYWltIGh5YnJpZCAoSGlzdEdCLCBUYWJQRk4gYWJz
+ZW50KSAoZnJhdWQplEsCjDBWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQp
+IChsZWdpdCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50IEJvb3N0
+aW5nIChsZWdpdCmUSwKMC2tOTiAoZnJhdWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFpdmUgQmF5
+ZXMgKGZyYXVkKZRLAowTTmFpdmUgQmF5ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmUSwKMC1NW
+TSAobGVnaXQplEsCjAxUcmVlIChmcmF1ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAowERm9sZJRLAXV1
+YmgSKYGUfZQoaBV9lChoF4wTTG9naXN0aWMgUmVncmVzc2lvbpRLZYaUaBpoG0tlhpRoHSlK/v//
+/4aUaA1LAXVoH32UKIwUbl9jb250cmFkaWN0aW9uX2hpZ2iUSwKMFm5fY29udHJhZGljdGlvbl9t
+ZWRpdW2USwKME25fY29udHJhZGljdGlvbl9sb3eUSwKMD2Ftb3VudF9taXNtYXRjaJRLAowMZGF0
+ZV9hbm9tYWx5lEsCjA16b25lX21pc21hdGNolEsCjBB2ZWhpY2xlX21pc21hdGNolEsCjBFkb2N1
+bWVudF9yZWplY3RlZJRLAowRc2V2ZXJpdHlfbWlzbWF0Y2iUSwKMDW5hcnJhdGl2ZV9jdWWUSwKM
+EG5fcXVhbGl0eV9pc3N1ZXOUSwJoG0sBdWgtfZQoaBhLAWhRSwGMDVJhbmRvbSBGb3Jlc3SUSwGM
+EUdyYWRpZW50IEJvb3N0aW5nlEsBjANrTk6USwGMC05haXZlIEJheWVzlEsBjANTVk2USwGMBFRy
+ZWWUSwGMIlZlcmlDbGFpbSBydWxlcyAobm9pc3ktT1IpIChmcmF1ZCmUSwKMIlZlcmlDbGFpbSBy
+dWxlcyAobm9pc3ktT1IpIChsZWdpdCmUSwKMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGZyYXVkKZRL
+AowbTG9naXN0aWMgUmVncmVzc2lvbiAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0IChmcmF1ZCmU
+SwKMFVJhbmRvbSBGb3Jlc3QgKGxlZ2l0KZRLAowZR3JhZGllbnQgQm9vc3RpbmcgKGZyYXVkKZRL
+AowZR3JhZGllbnQgQm9vc3RpbmcgKGxlZ2l0KZRLAowLa05OIChmcmF1ZCmUSwKMC2tOTiAobGVn
+aXQplEsCjBNOYWl2ZSBCYXllcyAoZnJhdWQplEsCjBNOYWl2ZSBCYXllcyAobGVnaXQplEsCjAtT
+Vk0gKGZyYXVkKZRLAowLU1ZNIChsZWdpdCmUSwKMDFRyZWUgKGZyYXVkKZRLAowMVHJlZSAobGVn
+aXQplEsCjARGb2xklEsBdXViaBIpgZR9lChoFX2UKGgXaFFLZYaUaBpoG0tlhpRoHSlK/v///4aU
+aA1LAXVoH32UKGhWSwJoV0sCaFhLAmhZSwJoWksCaFtLAmhcSwJoXUsCaF5LAmhfSwJoYEsCaBtL
+AXVoLX2UKGhRSwFoYksBaGNLAWhkSwFoZUsBaGZLAWhnSwGMG0xvZ2lzdGljIFJlZ3Jlc3Npb24g
+KGZyYXVkKZRLAowbTG9naXN0aWMgUmVncmVzc2lvbiAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0
+IChmcmF1ZCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGxlZ2l0KZRLAowZR3JhZGllbnQgQm9vc3Rpbmcg
+KGZyYXVkKZRLAowZR3JhZGllbnQgQm9vc3RpbmcgKGxlZ2l0KZRLAowLa05OIChmcmF1ZCmUSwKM
+C2tOTiAobGVnaXQplEsCjBNOYWl2ZSBCYXllcyAoZnJhdWQplEsCjBNOYWl2ZSBCYXllcyAobGVn
+aXQplEsCjAtTVk0gKGZyYXVkKZRLAowLU1ZNIChsZWdpdCmUSwKMDFRyZWUgKGZyYXVkKZRLAowM
+VHJlZSAobGVnaXQplEsCaHhLAXV1YmV1Lg==
+</properties>
+		<properties node_id="26" format="pickle">gASVMAsAAAAAAAB9lCiMB2NvbXBhcmWUSwKMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNvcmRlcl9i
+eV9pbXBvcnRhbmNllImMHG9yZGVyX2dyb3VwaW5nX2J5X2ltcG9ydGFuY2WUiYwTc2F2ZWRXaWRn
+ZXRHZW9tZXRyeZRDQgHZ0MsAAwAAAAAB/QAAAOsAAAWCAAAC/gAAAf4AAAEKAAAFgQAAAv0AAAAA
+AAAAAAeAAAAB/gAAAQoAAAWBAAAC/ZSMEHNob3dfYW5ub3RhdGlvbnOUiIwLc2hvd19sYWJlbHOU
+iIwNc2lnX3RocmVzaG9sZJRHP6mZmZmZmZqMCnNvcnRfZnJlcXOUiYwIc3RhdHRlc3SUSwCMCXN0
+cmV0Y2hlZJSIjAtfX3ZlcnNpb25fX5RLAYwQY29udGV4dF9zZXR0aW5nc5RdlCiMFW9yYW5nZXdp
+ZGdldC5zZXR0aW5nc5SMB0NvbnRleHSUk5QpgZR9lCiMBnZhbHVlc5R9lCiMCWF0dHJpYnV0ZZSM
+GlZlcmlDbGFpbSBydWxlcyAobm9pc3ktT1IplEtlhpSMCWdyb3VwX3ZhcpSMCGlzX2ZyYXVklEtl
+hpSMCXNlbGVjdGlvbpQpSv7///+GlGgNSwF1jAphdHRyaWJ1dGVzlH2UKIwUbl9jb250cmFkaWN0
+aW9uX2hpZ2iUSwKMFm5fY29udHJhZGljdGlvbl9tZWRpdW2USwKME25fY29udHJhZGljdGlvbl9s
+b3eUSwKMD2Ftb3VudF9taXNtYXRjaJRLAowMZGF0ZV9hbm9tYWx5lEsCjA16b25lX21pc21hdGNo
+lEsCjBB2ZWhpY2xlX21pc21hdGNolEsCjBFkb2N1bWVudF9yZWplY3RlZJRLAowRc2V2ZXJpdHlf
+bWlzbWF0Y2iUSwKMDW5hcnJhdGl2ZV9jdWWUSwKMEG5fcXVhbGl0eV9pc3N1ZXOUSwKMCGlzX2Zy
+YXVklEsBdYwFbWV0YXOUfZQojBpWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKZRLAYwTTG9naXN0
+aWMgUmVncmVzc2lvbpRLAYwkVmVyaUNsYWltIE1MIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQplEsB
+jA1SYW5kb20gRm9yZXN0lEsBjChWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNl
+bnQplEsBjBFHcmFkaWVudCBCb29zdGluZ5RLAYwDa05OlEsBjAtOYWl2ZSBCYXllc5RLAYwDU1ZN
+lEsBjARUcmVllEsBjCJWZXJpQ2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAoZnJhdWQplEsCjCJWZXJp
+Q2xhaW0gcnVsZXMgKG5vaXN5LU9SKSAobGVnaXQplEsCjBtMb2dpc3RpYyBSZWdyZXNzaW9uIChm
+cmF1ZCmUSwKMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGxlZ2l0KZRLAowsVmVyaUNsYWltIE1MIChI
+aXN0R0IsIFRhYlBGTiBhYnNlbnQpIChmcmF1ZCmUSwKMLFZlcmlDbGFpbSBNTCAoSGlzdEdCLCBU
+YWJQRk4gYWJzZW50KSAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0IChmcmF1ZCmUSwKMFVJhbmRv
+bSBGb3Jlc3QgKGxlZ2l0KZRLAowwVmVyaUNsYWltIGh5YnJpZCAoSGlzdEdCLCBUYWJQRk4gYWJz
+ZW50KSAoZnJhdWQplEsCjDBWZXJpQ2xhaW0gaHlicmlkIChIaXN0R0IsIFRhYlBGTiBhYnNlbnQp
+IChsZWdpdCmUSwKMGUdyYWRpZW50IEJvb3N0aW5nIChmcmF1ZCmUSwKMGUdyYWRpZW50IEJvb3N0
+aW5nIChsZWdpdCmUSwKMC2tOTiAoZnJhdWQplEsCjAtrTk4gKGxlZ2l0KZRLAowTTmFpdmUgQmF5
+ZXMgKGZyYXVkKZRLAowTTmFpdmUgQmF5ZXMgKGxlZ2l0KZRLAowLU1ZNIChmcmF1ZCmUSwKMC1NW
+TSAobGVnaXQplEsCjAxUcmVlIChmcmF1ZCmUSwKMDFRyZWUgKGxlZ2l0KZRLAowERm9sZJRLAXV1
+YmgSKYGUfZQoaBV9lChoF4wTTG9naXN0aWMgUmVncmVzc2lvbpRLZYaUaBpoG0tlhpRoHSlK/v//
+/4aUaA1LAXVoH32UKIwUbl9jb250cmFkaWN0aW9uX2hpZ2iUSwKMFm5fY29udHJhZGljdGlvbl9t
+ZWRpdW2USwKME25fY29udHJhZGljdGlvbl9sb3eUSwKMD2Ftb3VudF9taXNtYXRjaJRLAowMZGF0
+ZV9hbm9tYWx5lEsCjA16b25lX21pc21hdGNolEsCjBB2ZWhpY2xlX21pc21hdGNolEsCjBFkb2N1
+bWVudF9yZWplY3RlZJRLAowRc2V2ZXJpdHlfbWlzbWF0Y2iUSwKMDW5hcnJhdGl2ZV9jdWWUSwKM
+EG5fcXVhbGl0eV9pc3N1ZXOUSwJoG0sBdWgtfZQoaBhLAWhRSwGMDVJhbmRvbSBGb3Jlc3SUSwGM
+EUdyYWRpZW50IEJvb3N0aW5nlEsBjANrTk6USwGMC05haXZlIEJheWVzlEsBjANTVk2USwGMBFRy
+ZWWUSwGMIlZlcmlDbGFpbSBydWxlcyAobm9pc3ktT1IpIChmcmF1ZCmUSwKMIlZlcmlDbGFpbSBy
+dWxlcyAobm9pc3ktT1IpIChsZWdpdCmUSwKMG0xvZ2lzdGljIFJlZ3Jlc3Npb24gKGZyYXVkKZRL
+AowbTG9naXN0aWMgUmVncmVzc2lvbiAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0IChmcmF1ZCmU
+SwKMFVJhbmRvbSBGb3Jlc3QgKGxlZ2l0KZRLAowZR3JhZGllbnQgQm9vc3RpbmcgKGZyYXVkKZRL
+AowZR3JhZGllbnQgQm9vc3RpbmcgKGxlZ2l0KZRLAowLa05OIChmcmF1ZCmUSwKMC2tOTiAobGVn
+aXQplEsCjBNOYWl2ZSBCYXllcyAoZnJhdWQplEsCjBNOYWl2ZSBCYXllcyAobGVnaXQplEsCjAtT
+Vk0gKGZyYXVkKZRLAowLU1ZNIChsZWdpdCmUSwKMDFRyZWUgKGZyYXVkKZRLAowMVHJlZSAobGVn
+aXQplEsCjARGb2xklEsBdXViaBIpgZR9lChoFX2UKGgXaFFLZYaUaBpoG0tlhpRoHSlK/v///4aU
+aA1LAXVoH32UKGhWSwJoV0sCaFhLAmhZSwJoWksCaFtLAmhcSwJoXUsCaF5LAmhfSwJoYEsCaBtL
+AXVoLX2UKGhRSwFoYksBaGNLAWhkSwFoZUsBaGZLAWhnSwGMG0xvZ2lzdGljIFJlZ3Jlc3Npb24g
+KGZyYXVkKZRLAowbTG9naXN0aWMgUmVncmVzc2lvbiAobGVnaXQplEsCjBVSYW5kb20gRm9yZXN0
+IChmcmF1ZCmUSwKMFVJhbmRvbSBGb3Jlc3QgKGxlZ2l0KZRLAowZR3JhZGllbnQgQm9vc3Rpbmcg
+KGZyYXVkKZRLAowZR3JhZGllbnQgQm9vc3RpbmcgKGxlZ2l0KZRLAowLa05OIChmcmF1ZCmUSwKM
+C2tOTiAobGVnaXQplEsCjBNOYWl2ZSBCYXllcyAoZnJhdWQplEsCjBNOYWl2ZSBCYXllcyAobGVn
+aXQplEsCjAtTVk0gKGZyYXVkKZRLAowLU1ZNIChsZWdpdCmUSwKMDFRyZWUgKGZyYXVkKZRLAowM
+VHJlZSAobGVnaXQplEsCaHhLAXV1YmV1Lg==
+</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

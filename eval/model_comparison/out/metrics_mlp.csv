@@ -1,0 +1,6 @@
+source,protocol,AUC,F1,Precision,Recall
+compare_models.py (sklearn MLP 32-16 + standardisation + early stopping),test 2000 dossiers,0.818,0.637,0.643,0.632
+compare_models.py (sklearn MLP 32-16 + standardisation + early stopping),CV 10x5 on 600,0.866 +- 0.035,,,
+orange_compare.py (Orange Neural Network 32-16),test 2000 dossiers,0.828,0.703,,
+orange_compare.py (Orange Neural Network 32-16),CV 10 folds on 600,0.798,0.679,,
+learning curve AUC (sklearn MLP),n=20/40/80/160/320/600,0.682/0.741/0.721/0.815/0.829/0.818,,,

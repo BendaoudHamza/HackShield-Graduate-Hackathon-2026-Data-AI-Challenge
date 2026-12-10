@@ -1,0 +1,23 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-policy-period",
+    "ev-form-declared-amount",
+    "ev-pdf-estimate-amount",
+    "ev-image-left-damage-1",
+    "ev-policy-deductible",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "explanation": "Collision couverte (C-01) : sinistre pendant la periode de validite, dommages photographies coherents avec la declaration. Le montant eligible est le montant declare de 1850 EUR, confirme par le devis (1850 EUR) moins la franchise de 300 EUR (C-05), soit 1550 EUR.",
+  "status": "ok"
+}

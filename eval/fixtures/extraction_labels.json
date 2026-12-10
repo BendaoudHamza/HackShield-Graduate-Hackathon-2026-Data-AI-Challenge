@@ -1,0 +1,68 @@
+[
+  {
+    "file": "data/sample-claim/repair-estimate.txt",
+    "amount_eur": 1850,
+    "estimate_date": "2026-11-18",
+    "zone": "aile avant gauche et portiere avant gauche"
+  },
+  {
+    "file": "eval/fixtures/docs/q_garage_fr.txt",
+    "amount_eur": 1370,
+    "estimate_date": "2026-10-05",
+    "zone": null
+  },
+  {
+    "file": "eval/fixtures/docs/q_bodyshop_en.txt",
+    "amount_eur": 1155,
+    "estimate_date": null,
+    "zone": null
+  },
+  {
+    "file": "eval/fixtures/docs/q_portiere_fr.txt",
+    "amount_eur": 760,
+    "estimate_date": "2026-09-14",
+    "zone": "portiere arriere droite et bas de caisse droit"
+  },
+  {
+    "file": "eval/fixtures/docs/q_official.pdf",
+    "amount_eur": 1850,
+    "estimate_date": "2026-11-18",
+    "zone": "aile avant gauche et portiere avant gauche"
+  },
+  {
+    "file": "eval/fixtures/docs/q_official_scan.png",
+    "amount_eur": 1850,
+    "estimate_date": "2026-11-18",
+    "zone": "aile avant gauche et portiere avant gauche"
+  },
+  {
+    "file": "eval/fixtures/docs/q_official_scan.pdf",
+    "amount_eur": 1850,
+    "estimate_date": "2026-11-18",
+    "zone": "aile avant gauche et portiere avant gauche"
+  },
+  {
+    "file": "eval/holdout/files/q_rear.txt",
+    "amount_eur": 1240,
+    "estimate_date": "2026-10-03",
+    "zone": "pare-chocs arriere droit"
+  },
+  {
+    "file": "eval/holdout/files/q_right.pdf",
+    "amount_eur": 930,
+    "estimate_date": "2026-09-02",
+    "zone": "portiere arriere droite"
+  },
+  {
+    "file": "eval/holdout/files/q_rear_scan.png",
+    "amount_eur": 1190,
+    "estimate_date": "2026-10-04",
+    "zone": "pare-chocs arriere droit"
+  },
+  {
+    "file": "eval/holdout/files/q_front.txt",
+    "amount_eur": 2150,
+    "estimate_date": "2026-11-02",
+    "zone": "pare-chocs avant gauche et phare avant gauche"
+  }
+]

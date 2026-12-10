@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H03
+Vehicule: modele fictif VC-03
+Zone: pare-chocs avant gauche et phare avant gauche
+Montant total TTC: 2150 EUR
+Date du devis: 2026-11-02

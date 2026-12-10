@@ -1,0 +1,8 @@
+CONDITIONS PARTICULIERES - CONTRAT D'ASSURANCE AUTOMOBILE (FICTIF)
+Assureur : ASSUREUR FICTIF SA
+Police n° : POL-SYN-AUTO-001
+Souscripteur : FICTIF Karim - Vehicule Toyota Corolla, immatriculation 12345-A-6
+Periode de validite : du 2026-01-01 au 2026-12-31
+Garanties : dommages collision, vol, bris de glace
+Franchise : 300 EUR par sinistre collision
+Exclusions : usure normale, panne mecanique sans collision, conduite sans permis valide

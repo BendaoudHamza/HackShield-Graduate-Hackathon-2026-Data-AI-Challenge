@@ -1,0 +1,1452 @@
+{
+  "generated_at": "2026-12-10T00:15:45",
+  "summary": {
+    "dev (official 4 cases)": {
+      "n_cases": 4,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "automatic_route_precision": 1.0,
+      "review_route_precision": 1.0,
+      "abstention_or_review_rate": 0.5,
+      "decisions_without_valid_citation": 0,
+      "citations_existing_in_store": "24/24",
+      "supports_actually_supporting": "18/18",
+      "required_clauses_cited (dev labels)": "4/4",
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3
+        }
+      },
+      "schema_errors": 0,
+      "decision_schema_errors": 0,
+      "regenerated_outputs": 0,
+      "latency_ms_mean": 67,
+      "latency_ms_p95": 95,
+      "agent_failure_rate": {
+        "form": "0/4",
+        "policy": "0/4",
+        "documents": "0/4",
+        "images": "0/4"
+      },
+      "fraud_by_score_alone (threshold)": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "holdout (12 cases)": {
+      "n_cases": 12,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "automatic_route_precision": 1.0,
+      "review_route_precision": 1.0,
+      "abstention_or_review_rate": 0.5,
+      "decisions_without_valid_citation": 0,
+      "citations_existing_in_store": "64/64",
+      "supports_actually_supporting": "45/45",
+      "required_clauses_cited (dev labels)": "n/a",
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 9
+        }
+      },
+      "schema_errors": 0,
+      "decision_schema_errors": 0,
+      "regenerated_outputs": 0,
+      "latency_ms_mean": 153,
+      "latency_ms_p95": 380,
+      "agent_failure_rate": {
+        "form": "0/12",
+        "policy": "0/12",
+        "documents": "0/12",
+        "images": "0/12"
+      },
+      "fraud_by_score_alone (threshold)": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "fraud score distribution": {
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.2,
+        0.5325,
+        0.6425,
+        0.6447,
+        0.873
+      ],
+      "review_threshold": 0.5,
+      "not_computed (missing evidence/invalid)": 3
+    },
+    "perturbations": {
+      "n": 6,
+      "expected_route": "6/6",
+      "explained": "6/6",
+      "state_persisted": "6/6"
+    },
+    "traceability": {
+      "arbiter_runs_with_raw_file_access_blocked": true,
+      "tampered_outputs_rejected": "4/4"
+    },
+    "document classifier": {
+      "n_documents": 21,
+      "accepted_precision (accepted docs that are truly auto quotes)": 1.0,
+      "auto_quote_accepted_rate": 0.7,
+      "auto_quote_sent_to_manual_review": 0.3,
+      "auto_quote_wrongly_rejected": 0,
+      "non_auto_rejected_rate": 1.0,
+      "non_auto_wrongly_accepted": 0,
+      "raw_model_says_quote_on_auto_quotes": "7/10",
+      "median_ms_per_doc": 601,
+      "confusion (truth->status)": {
+        "auto_quote->accepted": 7,
+        "auto_quote->manual_review": 3,
+        "other->rejected": 11
+      }
+    },
+    "extraction (cross-check fields, exact match)": {
+      "amount_eur": "11/11",
+      "estimate_date": "11/11",
+      "zone": "11/11"
+    },
+    "models unavailable": {
+      "document_model_missing": {
+        "crashed": false,
+        "route": "human_review",
+        "explanation": "Dossier ambigu (repair-estimate.txt : nature du document incertaine, verification humaine requise.) : revue humaine requise avant decision."
+      },
+      "vision_model_missing": {
+        "crashed": false,
+        "route": "automatic",
+        "explanation": "Collision couverte (C-01) : sinistre pendant la periode de validite, dommages photographies coherents avec la declaration. Le montant eligible est le montant declare de 1850 EUR, confirme par le devis"
+      }
+    },
+    "vision on real photos": {
+      "n_photos": 50,
+      "sharp_photos_accepted": "50/50",
+      "blurred_copies_flagged_low_quality": "50/50",
+      "photos_with_>=1_damage_detection": "42/50",
+      "damage_detections": 119,
+      "detections_localized_by_part_mask": "97/119",
+      "median_ms_per_photo_(damage+parts, CPU)": 484,
+      "note": "No damage ground truth on these photos: detection precision/recall NOT measured here."
+    }
+  },
+  "cases": [
+    {
+      "split": "dev",
+      "claim_id": "CLM-SYN-001",
+      "expected_route": "automatic",
+      "expected_decision": "covered",
+      "route": "automatic",
+      "decision": "covered",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": 0.0,
+      "fraud_review": false,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-image-left-damage-1",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 8,
+        "citations_existing": 8,
+        "supports_total": 6,
+        "supports_valid": 6
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 95,
+      "agent_errors": [],
+      "consistency": "consistent",
+      "timings": {
+        "ingest": 0.4,
+        "specialists": 79.2,
+        "verification": 5.6,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.3,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 90.2
+      }
+    },
+    {
+      "split": "dev",
+      "claim_id": "CLM-SYN-002",
+      "expected_route": "human_review",
+      "expected_decision": "undetermined",
+      "route": "human_review",
+      "decision": "undetermined",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": null,
+      "fraud_review": false,
+      "citations": [
+        "ev-ingest-missing-repair-estimate",
+        "ev-verif-doc-02-f01",
+        "C-03"
+      ],
+      "required_citations": [
+        "C-03"
+      ],
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 3,
+        "citations_existing": 3,
+        "supports_total": 2,
+        "supports_valid": 2
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 5,
+      "agent_errors": [],
+      "consistency": "ambiguous",
+      "timings": {
+        "ingest": 0.1,
+        "specialists": 0.8,
+        "verification": 0.2,
+        "consistency": 0.0,
+        "fraud": 0.0,
+        "contract_rag": 0.2,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 4.0
+      }
+    },
+    {
+      "split": "dev",
+      "claim_id": "CLM-SYN-003",
+      "expected_route": "fraud_review",
+      "expected_decision": "undetermined",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": true,
+      "fraud_score": 0.873,
+      "fraud_review": true,
+      "citations": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-date",
+        "ev-form-description",
+        "ev-image-left-damage-1",
+        "ev-verif-dat-05-f01",
+        "ev-verif-fin-04-f03",
+        "C-01",
+        "C-04"
+      ],
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 10,
+        "citations_existing": 10,
+        "supports_total": 8,
+        "supports_valid": 8
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 85,
+      "agent_errors": [],
+      "consistency": "inconsistent",
+      "timings": {
+        "ingest": 0.2,
+        "specialists": 78.4,
+        "verification": 0.5,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 1.1,
+        "citation_check": 0.0,
+        "total": 83.2
+      }
+    },
+    {
+      "split": "dev",
+      "claim_id": "CLM-SYN-004",
+      "expected_route": "automatic",
+      "expected_decision": "not_covered",
+      "route": "automatic",
+      "decision": "not_covered",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": 0.0,
+      "fraud_review": false,
+      "citations": [
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "C-02"
+      ],
+      "required_citations": [
+        "C-02"
+      ],
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 3,
+        "citations_existing": 3,
+        "supports_total": 2,
+        "supports_valid": 2
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 84,
+      "agent_errors": [],
+      "consistency": "inconsistent",
+      "timings": {
+        "ingest": 0.1,
+        "specialists": 77.7,
+        "verification": 0.5,
+        "consistency": 0.0,
+        "fraud": 0.0,
+        "contract_rag": 0.2,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 81.7
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-01",
+      "expected_route": "automatic",
+      "expected_decision": "covered",
+      "route": "automatic",
+      "decision": "covered",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": 0.0,
+      "fraud_review": false,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-image-right-damage-1",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 8,
+        "citations_existing": 8,
+        "supports_total": 6,
+        "supports_valid": 6
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 86,
+      "agent_errors": [],
+      "consistency": "consistent",
+      "timings": {
+        "ingest": 0.2,
+        "specialists": 78.0,
+        "verification": 0.4,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 84.3
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-02",
+      "expected_route": "automatic",
+      "expected_decision": "covered",
+      "route": "automatic",
+      "decision": "covered",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": 0.0,
+      "fraud_review": false,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-image-right-damage-1",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 8,
+        "citations_existing": 8,
+        "supports_total": 6,
+        "supports_valid": 6
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 85,
+      "agent_errors": [],
+      "consistency": "consistent",
+      "timings": {
+        "ingest": 0.3,
+        "specialists": 77.3,
+        "verification": 2.6,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 83.3
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-03",
+      "expected_route": "automatic",
+      "expected_decision": "covered",
+      "route": "automatic",
+      "decision": "covered",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": 0.0,
+      "fraud_review": false,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-image-right-damage-1",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 8,
+        "citations_existing": 8,
+        "supports_total": 6,
+        "supports_valid": 6
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 580,
+      "agent_errors": [],
+      "consistency": "consistent",
+      "timings": {
+        "ingest": 5.8,
+        "specialists": 296.3,
+        "verification": 272.7,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 578.2
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-04",
+      "expected_route": "human_review",
+      "expected_decision": "undetermined",
+      "route": "human_review",
+      "decision": "undetermined",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": null,
+      "fraud_review": false,
+      "citations": [
+        "ev-ingest-missing-repair-estimate",
+        "ev-verif-doc-02-f01",
+        "C-03"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 3,
+        "citations_existing": 3,
+        "supports_total": 2,
+        "supports_valid": 2
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 6,
+      "agent_errors": [],
+      "consistency": "ambiguous",
+      "timings": {
+        "ingest": 0.1,
+        "specialists": 1.0,
+        "verification": 0.2,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 4.1
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-05",
+      "expected_route": "fraud_review",
+      "expected_decision": "undetermined",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": true,
+      "fraud_score": 0.6425,
+      "fraud_review": true,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-date",
+        "ev-verif-dat-05-f01",
+        "C-01",
+        "C-04"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 5,
+        "citations_existing": 5,
+        "supports_total": 3,
+        "supports_valid": 3
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 82,
+      "agent_errors": [],
+      "consistency": "inconsistent",
+      "timings": {
+        "ingest": 0.2,
+        "specialists": 76.2,
+        "verification": 0.4,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 79.9
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-06",
+      "expected_route": "fraud_review",
+      "expected_decision": "undetermined",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": true,
+      "fraud_score": 0.5325,
+      "fraud_review": true,
+      "citations": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-verif-fin-04-f02",
+        "C-01",
+        "C-04"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 5,
+        "citations_existing": 5,
+        "supports_total": 3,
+        "supports_valid": 3
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 119,
+      "agent_errors": [],
+      "consistency": "inconsistent",
+      "timings": {
+        "ingest": 0.1,
+        "specialists": 114.4,
+        "verification": 0.4,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 117.7
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-07",
+      "expected_route": "automatic",
+      "expected_decision": "not_covered",
+      "route": "automatic",
+      "decision": "not_covered",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": 0.0,
+      "fraud_review": false,
+      "citations": [
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "C-02"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 3,
+        "citations_existing": 3,
+        "supports_total": 2,
+        "supports_valid": 2
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 179,
+      "agent_errors": [],
+      "consistency": "ambiguous",
+      "timings": {
+        "ingest": 0.1,
+        "specialists": 172.7,
+        "verification": 1.2,
+        "consistency": 0.0,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 177.3
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-08",
+      "expected_route": "automatic",
+      "expected_decision": "not_covered",
+      "route": "automatic",
+      "decision": "not_covered",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": 0.0,
+      "fraud_review": false,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "C-01"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 3,
+        "citations_existing": 3,
+        "supports_total": 2,
+        "supports_valid": 2
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 78,
+      "agent_errors": [],
+      "consistency": "ambiguous",
+      "timings": {
+        "ingest": 0.1,
+        "specialists": 73.0,
+        "verification": 0.5,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 76.6
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-09",
+      "expected_route": "human_review",
+      "expected_decision": "undetermined",
+      "route": "human_review",
+      "decision": "undetermined",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": null,
+      "fraud_review": false,
+      "citations": [
+        "ev-pdf-classification",
+        "C-03"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 2,
+        "citations_existing": 2,
+        "supports_total": 1,
+        "supports_valid": 1
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 80,
+      "agent_errors": [],
+      "consistency": "ambiguous",
+      "timings": {
+        "ingest": 0.1,
+        "specialists": 73.8,
+        "verification": 0.4,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.9,
+        "citation_check": 0.0,
+        "total": 78.1
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-10",
+      "expected_route": "human_review",
+      "expected_decision": "undetermined",
+      "route": "human_review",
+      "decision": "undetermined",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": 0.2,
+      "fraud_review": false,
+      "citations": [
+        "ev-form-description",
+        "ev-image-front-no-damage",
+        "ev-image-left-no-damage",
+        "C-04"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 4,
+        "citations_existing": 4,
+        "supports_total": 3,
+        "supports_valid": 3
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 380,
+      "agent_errors": [],
+      "consistency": "ambiguous",
+      "timings": {
+        "ingest": 0.2,
+        "specialists": 374.9,
+        "verification": 0.5,
+        "consistency": 0.0,
+        "fraud": 0.0,
+        "contract_rag": 0.2,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 378.7
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-11",
+      "expected_route": "fraud_review",
+      "expected_decision": "undetermined",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": true,
+      "fraud_score": 0.6447,
+      "fraud_review": true,
+      "citations": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-form-description",
+        "ev-image-right-damage-1",
+        "ev-verif-fin-04-f02",
+        "C-01",
+        "C-04"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 7,
+        "citations_existing": 7,
+        "supports_total": 5,
+        "supports_valid": 5
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 83,
+      "agent_errors": [],
+      "consistency": "inconsistent",
+      "timings": {
+        "ingest": 0.1,
+        "specialists": 77.4,
+        "verification": 0.5,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.3,
+        "citation_check": 0.0,
+        "total": 81.2
+      }
+    },
+    {
+      "split": "holdout",
+      "claim_id": "HO-12",
+      "expected_route": "automatic",
+      "expected_decision": "covered",
+      "route": "automatic",
+      "decision": "covered",
+      "route_ok": true,
+      "decision_ok": true,
+      "expected_fraud_review": false,
+      "fraud_score": 0.0,
+      "fraud_review": false,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount",
+        "ev-image-left-damage-1",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "required_citations": null,
+      "citation_check": {
+        "valid": true,
+        "errors": [],
+        "citations_total": 8,
+        "citations_existing": 8,
+        "supports_total": 6,
+        "supports_valid": 6
+      },
+      "status": "ok",
+      "schema_ok": true,
+      "ms": 82,
+      "agent_errors": [],
+      "consistency": "consistent",
+      "timings": {
+        "ingest": 0.1,
+        "specialists": 76.7,
+        "verification": 0.5,
+        "consistency": 0.1,
+        "fraud": 0.0,
+        "contract_rag": 0.1,
+        "arbiter": 0.2,
+        "citation_check": 0.0,
+        "total": 80.4
+      }
+    }
+  ],
+  "errors": [],
+  "fraud_examples": [
+    {
+      "claim_id": "CLM-SYN-003",
+      "score": 0.873,
+      "expected_fraud_review": true,
+      "route": "fraud_review",
+      "consistency": "inconsistent",
+      "note": "vrai positif"
+    },
+    {
+      "claim_id": "HO-05",
+      "score": 0.6425,
+      "expected_fraud_review": true,
+      "route": "fraud_review",
+      "consistency": "inconsistent",
+      "note": "vrai positif"
+    },
+    {
+      "claim_id": "HO-06",
+      "score": 0.5325,
+      "expected_fraud_review": true,
+      "route": "fraud_review",
+      "consistency": "inconsistent",
+      "note": "vrai positif"
+    },
+    {
+      "claim_id": "HO-10",
+      "score": 0.2,
+      "expected_fraud_review": false,
+      "route": "human_review",
+      "consistency": "ambiguous",
+      "note": "signal non nul sans fraude attendue (risque de faux positif)"
+    },
+    {
+      "claim_id": "HO-11",
+      "score": 0.6447,
+      "expected_fraud_review": true,
+      "route": "fraud_review",
+      "consistency": "inconsistent",
+      "note": "vrai positif"
+    }
+  ],
+  "extraction": [
+    {
+      "file": "data/sample-claim/repair-estimate.txt",
+      "amount_eur": {
+        "truth": 1850,
+        "got": 1850.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": "2026-11-18",
+        "got": "2026-11-18",
+        "ok": true
+      },
+      "zone": {
+        "truth": "aile avant gauche et portiere avant gauche",
+        "got": "aile avant gauche et portiere avant gauche",
+        "ok": true
+      }
+    },
+    {
+      "file": "eval/fixtures/docs/q_garage_fr.txt",
+      "amount_eur": {
+        "truth": 1370,
+        "got": 1370.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": "2026-10-05",
+        "got": "2026-10-05",
+        "ok": true
+      },
+      "zone": {
+        "truth": null,
+        "got": null,
+        "ok": true
+      }
+    },
+    {
+      "file": "eval/fixtures/docs/q_bodyshop_en.txt",
+      "amount_eur": {
+        "truth": 1155,
+        "got": 1155.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": null,
+        "got": null,
+        "ok": true
+      },
+      "zone": {
+        "truth": null,
+        "got": null,
+        "ok": true
+      }
+    },
+    {
+      "file": "eval/fixtures/docs/q_portiere_fr.txt",
+      "amount_eur": {
+        "truth": 760,
+        "got": 760.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": "2026-09-14",
+        "got": "2026-09-14",
+        "ok": true
+      },
+      "zone": {
+        "truth": "portiere arriere droite et bas de caisse droit",
+        "got": "portiere arriere droite et bas de caisse droit",
+        "ok": true
+      }
+    },
+    {
+      "file": "eval/fixtures/docs/q_official.pdf",
+      "amount_eur": {
+        "truth": 1850,
+        "got": 1850.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": "2026-11-18",
+        "got": "2026-11-18",
+        "ok": true
+      },
+      "zone": {
+        "truth": "aile avant gauche et portiere avant gauche",
+        "got": "aile avant gauche et portiere avant gauche",
+        "ok": true
+      }
+    },
+    {
+      "file": "eval/fixtures/docs/q_official_scan.png",
+      "amount_eur": {
+        "truth": 1850,
+        "got": 1850.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": "2026-11-18",
+        "got": "2026-11-18",
+        "ok": true
+      },
+      "zone": {
+        "truth": "aile avant gauche et portiere avant gauche",
+        "got": "aile avant gauche et portiere avant gauche",
+        "ok": true
+      }
+    },
+    {
+      "file": "eval/fixtures/docs/q_official_scan.pdf",
+      "amount_eur": {
+        "truth": 1850,
+        "got": 1850.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": "2026-11-18",
+        "got": "2026-11-18",
+        "ok": true
+      },
+      "zone": {
+        "truth": "aile avant gauche et portiere avant gauche",
+        "got": "aile avant gauche et portiere avant gauche",
+        "ok": true
+      }
+    },
+    {
+      "file": "eval/holdout/files/q_rear.txt",
+      "amount_eur": {
+        "truth": 1240,
+        "got": 1240.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": "2026-10-03",
+        "got": "2026-10-03",
+        "ok": true
+      },
+      "zone": {
+        "truth": "pare-chocs arriere droit",
+        "got": "pare-chocs arriere droit",
+        "ok": true
+      }
+    },
+    {
+      "file": "eval/holdout/files/q_right.pdf",
+      "amount_eur": {
+        "truth": 930,
+        "got": 930.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": "2026-09-02",
+        "got": "2026-09-02",
+        "ok": true
+      },
+      "zone": {
+        "truth": "portiere arriere droite",
+        "got": "portiere arriere droite",
+        "ok": true
+      }
+    },
+    {
+      "file": "eval/holdout/files/q_rear_scan.png",
+      "amount_eur": {
+        "truth": 1190,
+        "got": 1190.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": "2026-10-04",
+        "got": "2026-10-04",
+        "ok": true
+      },
+      "zone": {
+        "truth": "pare-chocs arriere droit",
+        "got": "pare-chocs arriere droit",
+        "ok": true
+      }
+    },
+    {
+      "file": "eval/holdout/files/q_front.txt",
+      "amount_eur": {
+        "truth": 2150,
+        "got": 2150.0,
+        "ok": true
+      },
+      "estimate_date": {
+        "truth": "2026-11-02",
+        "got": "2026-11-02",
+        "ok": true
+      },
+      "zone": {
+        "truth": "pare-chocs avant gauche et phare avant gauche",
+        "got": "pare-chocs avant gauche et phare avant gauche",
+        "ok": true
+      }
+    }
+  ],
+  "perturbations": [
+    {
+      "perturbation": "missing_doc",
+      "description": "Suppression du devis de reparation",
+      "route": "human_review",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "ok": true,
+      "explains_failure": true,
+      "state_persisted": true,
+      "explanation": "Impossible de prendre une decision complete : une piece justificative requise est manquante ou inexploitable (Aucun devis de reparation n'a ete fourni.; Devis de reparation manquant). Veuillez fournir le document avant de poursuivre l'evalu"
+    },
+    {
+      "perturbation": "date_after_estimate",
+      "description": "Date du sinistre deplacee apres la date du devis",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "expected_route": "fraud_review",
+      "ok": true,
+      "explains_failure": true,
+      "state_persisted": true,
+      "explanation": "Contradictions materielles detectees : Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-30). | Devis anterieur a l'accident Transmission en revue fraude (C-04). Un signal de fraude n'est pas une preuve de fraude."
+    },
+    {
+      "perturbation": "date_outside_policy",
+      "description": "Date du sinistre deplacee hors de la periode de validite",
+      "route": "automatic",
+      "decision": "not_covered",
+      "expected_route": "automatic",
+      "ok": true,
+      "explains_failure": true,
+      "state_persisted": true,
+      "explanation": "Le sinistre du 2027-02-10 est hors de la periode de validite (2026-01-01 - 2026-12-31). La clause C-01 exige un sinistre pendant la periode de validite."
+    },
+    {
+      "perturbation": "unreadable_pdf",
+      "description": "Devis remplace par un PDF corrompu",
+      "route": "human_review",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "ok": true,
+      "explains_failure": true,
+      "state_persisted": true,
+      "explanation": "Impossible de prendre une decision complete : une piece justificative requise est manquante ou inexploitable (Document repair-estimate.pdf illisible : PDF illisible ou corrompu : Failed to open file '/tmp/tmpgn3gebtv/unreadable_pdf/repair-e"
+    },
+    {
+      "perturbation": "blurry_image",
+      "description": "Photo remplacee par une image floue",
+      "route": "human_review",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "ok": true,
+      "explains_failure": true,
+      "state_persisted": true,
+      "explanation": "Dossier ambigu (Aucun dommage detecte sur les photos fournies alors qu'un choc est declare. | Photo cote gauche de qualite insuffisante : image floue (nettete 0 < 60).) : revue humaine requise avant decision."
+    },
+    {
+      "perturbation": "unrelated_doc",
+      "description": "Devis remplace par un ticket de restaurant",
+      "route": "human_review",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "ok": true,
+      "explains_failure": true,
+      "state_persisted": true,
+      "explanation": "Impossible de prendre une decision complete : une piece justificative requise est manquante ou inexploitable (restaurant-receipt.txt n'est pas un devis de reparation automobile.). Veuillez fournir le document avant de poursuivre l'evaluatio"
+    }
+  ],
+  "tamper_tests": [
+    {
+      "tamper": "invented_evidence",
+      "rejected": true,
+      "route": "human_review",
+      "errors": [
+        "evidence_id ev-invented-123 absent de l'EvidenceStore"
+      ]
+    },
+    {
+      "tamper": "invented_clause",
+      "rejected": true,
+      "route": "human_review",
+      "errors": [
+        "clause C-99 inexistante dans le contrat"
+      ]
+    },
+    {
+      "tamper": "unsupported_support",
+      "rejected": true,
+      "route": "human_review",
+      "errors": [
+        "ev-form-description ne contient pas 'amount_eur' et ne peut pas soutenir la conclusion"
+      ]
+    },
+    {
+      "tamper": "no_citation",
+      "rejected": true,
+      "route": "human_review",
+      "errors": [
+        "decision sans citation"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "file": "q_official.txt",
+      "format": "txt",
+      "truth": "auto_quote",
+      "status": "accepted",
+      "model_label": "quote",
+      "model_conf": 0.9996,
+      "auto_score": 9,
+      "ms": 8528
+    },
+    {
+      "file": "q_garage_fr.txt",
+      "format": "txt",
+      "truth": "auto_quote",
+      "status": "accepted",
+      "model_label": "quote",
+      "model_conf": 0.9996,
+      "auto_score": 20,
+      "ms": 1804
+    },
+    {
+      "file": "q_bodyshop_en.txt",
+      "format": "txt",
+      "truth": "auto_quote",
+      "status": "manual_review",
+      "model_label": "work_order",
+      "model_conf": 0.919,
+      "auto_score": 15,
+      "ms": 2001
+    },
+    {
+      "file": "q_parebrise_fr.txt",
+      "format": "txt",
+      "truth": "auto_quote",
+      "status": "manual_review",
+      "model_label": "shipping_order",
+      "model_conf": 0.3098,
+      "auto_score": 12,
+      "ms": 601
+    },
+    {
+      "file": "q_portiere_fr.txt",
+      "format": "txt",
+      "truth": "auto_quote",
+      "status": "accepted",
+      "model_label": "quote",
+      "model_conf": 0.9997,
+      "auto_score": 14,
+      "ms": 927
+    },
+    {
+      "file": "x_restaurant.txt",
+      "format": "txt",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "inventory_report",
+      "model_conf": 0.2447,
+      "auto_score": 0,
+      "ms": 765
+    },
+    {
+      "file": "x_bank.txt",
+      "format": "txt",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "shipping_order",
+      "model_conf": 0.6997,
+      "auto_score": 0,
+      "ms": 786
+    },
+    {
+      "file": "x_cv.txt",
+      "format": "txt",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "employment_certificate",
+      "model_conf": 0.5527,
+      "auto_score": 0,
+      "ms": 1735
+    },
+    {
+      "file": "x_academic.txt",
+      "format": "txt",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "payslip",
+      "model_conf": 0.4251,
+      "auto_score": 0,
+      "ms": 1088
+    },
+    {
+      "file": "x_supermarket.txt",
+      "format": "txt",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "shipping_order",
+      "model_conf": 0.9299,
+      "auto_score": 0,
+      "ms": 510
+    },
+    {
+      "file": "x_web_quote.txt",
+      "format": "txt",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "quote",
+      "model_conf": 0.9936,
+      "auto_score": 0,
+      "ms": 321
+    },
+    {
+      "file": "x_electronics.txt",
+      "format": "txt",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "invoice",
+      "model_conf": 0.9997,
+      "auto_score": 0,
+      "ms": 558
+    },
+    {
+      "file": "q_official.pdf",
+      "format": "pdf-digital",
+      "truth": "auto_quote",
+      "status": "accepted",
+      "model_label": "quote",
+      "model_conf": 0.9996,
+      "auto_score": 9,
+      "ms": 1314
+    },
+    {
+      "file": "q_garage_fr.pdf",
+      "format": "pdf-digital",
+      "truth": "auto_quote",
+      "status": "accepted",
+      "model_label": "quote",
+      "model_conf": 0.9996,
+      "auto_score": 20,
+      "ms": 99
+    },
+    {
+      "file": "x_restaurant.pdf",
+      "format": "pdf-digital",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "inventory_report",
+      "model_conf": 0.2447,
+      "auto_score": 0,
+      "ms": 80
+    },
+    {
+      "file": "x_web_quote.pdf",
+      "format": "pdf-digital",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "quote",
+      "model_conf": 0.9936,
+      "auto_score": 0,
+      "ms": 72
+    },
+    {
+      "file": "q_official_scan.png",
+      "format": "png-scan",
+      "truth": "auto_quote",
+      "status": "accepted",
+      "model_label": "quote",
+      "model_conf": 0.9996,
+      "auto_score": 9,
+      "ms": 622
+    },
+    {
+      "file": "q_bodyshop_en_scan.png",
+      "format": "png-scan",
+      "truth": "auto_quote",
+      "status": "manual_review",
+      "model_label": "work_order",
+      "model_conf": 0.919,
+      "auto_score": 15,
+      "ms": 319
+    },
+    {
+      "file": "x_restaurant_scan.png",
+      "format": "png-scan",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "inventory_report",
+      "model_conf": 0.2259,
+      "auto_score": 0,
+      "ms": 310
+    },
+    {
+      "file": "x_bank_scan.png",
+      "format": "png-scan",
+      "truth": "other",
+      "status": "rejected",
+      "model_label": "shipping_order",
+      "model_conf": 0.6997,
+      "auto_score": 0,
+      "ms": 322
+    },
+    {
+      "file": "q_official_scan.pdf",
+      "format": "pdf-scanned",
+      "truth": "auto_quote",
+      "status": "accepted",
+      "model_label": "quote",
+      "model_conf": 0.9996,
+      "auto_score": 9,
+      "ms": 317
+    }
+  ]
+}

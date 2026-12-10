@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeriClaim - dossier de decision sinistre</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">V</span> VeriClaim <small>tri et arbitrage tracable des sinistres auto</small></div>
+  <nav>
+    <button data-tab="new" class="on">Nouveau sinistre</button>
+    <button data-tab="demo">Demo &amp; tests perturbes</button>
+    <button data-tab="review">Revue humaine</button>
+    <button data-tab="db">Dossiers enregistres</button>
+  </nav>
+</header>
+
+<main>
+<section id="tab-new" class="tab on">
+  <form id="claim-form" class="card" autocomplete="off">
+    <h2>1. Declaration (saisie humaine)</h2>
+    <div class="grid">
+      <label>Police <select name="policy_id" id="policy"></select></label>
+      <label>Date du sinistre <input type="date" name="incident_date" required></label>
+      <label>Type <select name="incident_type">
+        <option value="collision">collision</option><option value="glass">bris de glace</option>
+        <option value="vandalism">vandalisme</option><option value="theft">vol</option>
+        <option value="mechanical_failure">panne mecanique</option></select></label>
+      <label>Montant des degats <input type="number" name="declared_amount" min="1" step="0.01" required></label>
+      <label>Devise <select name="currency"><option>EUR</option><option>MAD</option></select></label>
+      <label>Remboursement demande (optionnel) <input type="number" name="requested_reimbursement" min="0" step="0.01" placeholder="sert au controle de la franchise"></label>
+      <label>Immatriculation <input name="vehicle_plate" maxlength="20" placeholder="12345-A-6"></label>
+      <label>Marque / modele <input name="vehicle_model" maxlength="80"></label>
+      <label>Zone endommagee (saisie) <input name="damaged_area" maxlength="120" placeholder="ex. pare-chocs avant"></label>
+      <label>Date du devis <input type="date" name="quotation_date"></label>
+      <label>Vehicule assure dans le constat <select name="insured_vehicle"><option value="">a determiner</option><option>A</option><option>B</option></select></label>
+      <label class="check"><input type="checkbox" name="third_party" value="1"> Accident avec un autre vehicule (constat obligatoire)</label>
+    </div>
+    <label class="full">Description <textarea name="description" maxlength="2000" required rows="2"></textarea></label>
+    <p class="hint">Ces champs restent sous controle humain : le systeme ne les remplit jamais a partir des documents, il les compare.</p>
+
+    <h2>2. Photos du vehicule <small class="hint">(1 photo suffit)</small></h2>
+    <div class="photos" id="photos">
+      <label class="slot main"><input type="file" name="photo_main" accept=".jpg,.jpeg,.png"><span>Photo du dommage *</span></label>
+    </div>
+    <p class="hint">* obligatoire. Les 5 vues sont optionnelles. Cliquez sur la loupe pour agrandir une photo.</p>
+
+    <h2>3. Documents</h2>
+    <div class="docs">
+      <div class="doc"><b>Devis de reparation</b><input type="file" name="estimate" id="estimate" accept=".pdf,.jpg,.jpeg,.png,.txt">
+        <div id="doc-feedback" class="feedback">Classe localement des le depot.</div></div>
+      <div class="doc"><b>Constat amiable</b><input type="file" name="constat" accept=".pdf,.jpg,.jpeg,.png"></div>
+      <div class="doc"><b>Contrat / conditions</b> <small>optionnel</small><input type="file" name="contract" accept=".pdf,.jpg,.jpeg,.png,.txt"></div>
+      <div class="doc"><b>Carte grise</b> <small>optionnel</small><input type="file" name="registration" accept=".pdf,.jpg,.jpeg,.png"></div>
+      <div class="doc"><b>Declaration audio</b> <small>optionnel</small><input type="file" name="audio" accept=".wav,.mp3,.m4a,.ogg,.webm,.flac,.txt">
+        <div class="hint">Transcrite en local (Whisper) puis recoupee avec le formulaire et les photos.</div></div>
+    </div>
+
+    <h2>4. Verification</h2>
+    <div class="captcha">
+      <img id="captcha-img" alt="captcha : recopiez les chiffres"><button type="button" id="captcha-refresh" class="ghost" title="Nouveau code">&#x21bb;</button>
+      <input name="captcha_answer" placeholder="Chiffres" maxlength="5" inputmode="numeric" pattern="[0-9]*" required>
+      <input type="hidden" name="captcha_token"><input type="hidden" name="run_async" value="1">
+      <button type="submit" id="submit">Analyser le dossier</button>
+    </div>
+    <div id="form-error" class="error"></div>
+  </form>
+  <div id="progress" class="card hidden"></div>
+  <div id="result-new"></div>
+</section>
+
+<section id="tab-demo" class="tab">
+  <div class="card">
+    <h2>Cas synthetiques officiels</h2>
+    <p class="hint">Les 4 cas de <code>data/synthetic-dataset</code>, puis un test perturbe au choix.</p>
+    <div class="row">
+      <select id="demo-case"><option>CLM-SYN-001</option><option>CLM-SYN-002</option><option>CLM-SYN-003</option><option>CLM-SYN-004</option></select>
+      <select id="demo-perturb"><option value="none">sans perturbation</option></select>
+      <button id="demo-run">Executer</button>
+    </div>
+  </div>
+  <div id="result-demo"></div>
+  <div class="card" id="eval-card">
+    <h2>Evaluation (dev + holdout)</h2>
+    <p class="hint">Resultats de <code>python eval/run_eval.py</code> (fichier results/eval/metrics.json).</p>
+    <div id="eval-summary" class="hint">Aucune evaluation encore : lancez <code>python eval/run_eval.py</code>.</div>
+  </div>
+</section>
+
+<section id="tab-db" class="tab">
+  <div class="card">
+    <h2>Base des dossiers</h2>
+    <p class="hint">Chaque dossier soumis est enregistre dans la base locale <code>var/vericlaim.sqlite3</code> : formulaire, pieces deposees, EvidenceStore, decision, PDF et revues humaines.</p>
+    <div class="row"><input id="db-token" type="password" placeholder="Jeton reviewer (.env)"><input id="db-q" placeholder="Rechercher (identifiant, police, route, statut)"><button id="db-load">Afficher</button></div>
+    <div id="db-stats" class="hint"></div>
+    <div id="db-dash"></div>
+    <table id="db-table"><thead><tr><th>Dossier</th><th>Date</th><th>Police</th><th>Montant</th><th>Verification</th><th>Fraude</th><th>Route / decision</th><th>Pieces</th><th></th></tr></thead><tbody></tbody></table>
+  </div>
+  <div id="db-detail"></div>
+</section>
+
+<section id="tab-review" class="tab">
+  <div class="card">
+    <h2>Portail de revue humaine</h2>
+    <div class="row"><input id="rev-token" type="password" placeholder="Jeton reviewer (.env)"><button id="rev-load">Charger la file</button></div>
+    <table id="rev-table"><thead><tr><th>Dossier</th><th>Route</th><th>Decision machine</th><th>Revu</th><th></th></tr></thead><tbody></tbody></table>
+  </div>
+  <div id="rev-detail"></div>
+</section>
+
+</main>
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-label="Image agrandie"><img alt=""><button type="button" class="close" aria-label="Fermer">&times;</button></div>
+<footer>Prototype - donnees synthetiques uniquement. Un score de fraude eleve n'est pas une preuve de fraude.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

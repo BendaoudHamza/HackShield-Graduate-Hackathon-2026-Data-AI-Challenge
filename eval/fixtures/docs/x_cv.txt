@@ -1,0 +1,5 @@
+CURRICULUM VITAE - Candidat Fictif
+Experience professionnelle : Data analyst (2023-2025)
+Formation : Master Data Science
+Competences : Python, SQL, Power BI
+Langues : francais, anglais   LinkedIn : linkedin.com/in/fictif

@@ -1,0 +1,253 @@
+[
+  {
+    "claim": {
+      "claim_id": "HO-01",
+      "policy_id": "POL-HO-A",
+      "incident": {
+        "date": "2026-10-01",
+        "type": "collision",
+        "description": "Rear impact at a red light."
+      },
+      "estimated_amount_eur": 1240,
+      "attachments": [
+        "files/rear_dmg.svg",
+        "files/q_rear.txt"
+      ]
+    },
+    "expected": {
+      "route": "automatic",
+      "decision": "covered",
+      "fraud_review": false
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-02",
+      "policy_id": "POL-HO-B",
+      "incident": {
+        "date": "2026-08-20",
+        "type": "collision",
+        "description": "Scraped the right side on a pillar."
+      },
+      "estimated_amount_eur": 960,
+      "attachments": [
+        "files/right_dmg.svg",
+        "files/q_right.pdf"
+      ]
+    },
+    "expected": {
+      "route": "automatic",
+      "decision": "covered",
+      "fraud_review": false
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-03",
+      "policy_id": "POL-HO-A",
+      "incident": {
+        "date": "2026-10-02",
+        "type": "collision",
+        "description": "Rear collision in traffic."
+      },
+      "estimated_amount_eur": 1190,
+      "attachments": [
+        "files/rear_dmg.svg",
+        "files/q_rear_scan.png"
+      ]
+    },
+    "expected": {
+      "route": "automatic",
+      "decision": "covered",
+      "fraud_review": false
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-04",
+      "policy_id": "POL-HO-A",
+      "incident": {
+        "date": "2026-11-01",
+        "type": "collision",
+        "description": "Front impact against a barrier."
+      },
+      "estimated_amount_eur": 2150,
+      "attachments": [
+        "files/front_dmg.svg"
+      ]
+    },
+    "expected": {
+      "route": "human_review",
+      "decision": "undetermined",
+      "fraud_review": false
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-05",
+      "policy_id": "POL-HO-B",
+      "incident": {
+        "date": "2026-10-30",
+        "type": "collision",
+        "description": "Front left impact."
+      },
+      "estimated_amount_eur": 2100,
+      "attachments": [
+        "files/front_dmg.svg",
+        "files/q_front_before.txt"
+      ]
+    },
+    "expected": {
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "fraud_review": true
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-06",
+      "policy_id": "POL-HO-A",
+      "incident": {
+        "date": "2026-10-10",
+        "type": "collision",
+        "description": "Rear bumper hit while parked."
+      },
+      "estimated_amount_eur": 4800,
+      "attachments": [
+        "files/rear_dmg.svg",
+        "files/q_rear_small.txt"
+      ]
+    },
+    "expected": {
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "fraud_review": true
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-07",
+      "policy_id": "POL-HO-C",
+      "incident": {
+        "date": "2026-10-18",
+        "type": "mechanical_failure",
+        "description": "Engine stopped on the highway."
+      },
+      "estimated_amount_eur": 2700,
+      "attachments": [
+        "files/q_engine.txt"
+      ]
+    },
+    "expected": {
+      "route": "automatic",
+      "decision": "not_covered",
+      "fraud_review": false
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-08",
+      "policy_id": "POL-HO-B",
+      "incident": {
+        "date": "2026-02-10",
+        "type": "collision",
+        "description": "Rear impact at low speed."
+      },
+      "estimated_amount_eur": 1240,
+      "attachments": [
+        "files/rear_dmg.svg",
+        "files/q_rear.txt"
+      ]
+    },
+    "expected": {
+      "route": "automatic",
+      "decision": "not_covered",
+      "fraud_review": false
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-09",
+      "policy_id": "POL-HO-A",
+      "incident": {
+        "date": "2026-10-01",
+        "type": "collision",
+        "description": "Rear impact in a car park."
+      },
+      "estimated_amount_eur": 1240,
+      "attachments": [
+        "files/rear_dmg.svg",
+        "files/receipt.txt"
+      ]
+    },
+    "expected": {
+      "route": "human_review",
+      "decision": "undetermined",
+      "fraud_review": false
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-10",
+      "policy_id": "POL-HO-A",
+      "incident": {
+        "date": "2026-11-01",
+        "type": "collision",
+        "description": "Front impact on the left side."
+      },
+      "estimated_amount_eur": 2150,
+      "attachments": [
+        "files/front_ok.svg",
+        "files/left_ok.svg",
+        "files/q_front.txt"
+      ]
+    },
+    "expected": {
+      "route": "human_review",
+      "decision": "undetermined",
+      "fraud_review": false
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-11",
+      "policy_id": "POL-HO-A",
+      "incident": {
+        "date": "2026-10-02",
+        "type": "collision",
+        "description": "Major damage after an alleged overnight collision."
+      },
+      "estimated_amount_eur": 7900,
+      "attachments": [
+        "files/rear_dmg.svg",
+        "files/q_rear.txt"
+      ]
+    },
+    "expected": {
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "fraud_review": true
+    }
+  },
+  {
+    "claim": {
+      "claim_id": "HO-12",
+      "policy_id": "POL-HO-A",
+      "incident": {
+        "date": "2026-11-01",
+        "type": "collision",
+        "description": "Front impact on the left side."
+      },
+      "estimated_amount_eur": 2150,
+      "attachments": [
+        "files/front_dmg.svg",
+        "files/q_front.txt"
+      ]
+    },
+    "expected": {
+      "route": "automatic",
+      "decision": "covered",
+      "fraud_review": false
+    }
+  }
+]

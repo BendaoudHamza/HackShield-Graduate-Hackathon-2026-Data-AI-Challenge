@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H05
+Vehicule: modele fictif VC-05
+Zone: pare-chocs arriere droit
+Montant total TTC: 800 EUR
+Date du devis: 2026-10-12
