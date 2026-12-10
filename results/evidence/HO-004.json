@@ -162,7 +162,8 @@
   "fraud": {
     "score": 0.0,
     "signals": [
-      "Aucun signal de fraude detecte."
+      "Aucun signal de fraude detecte.",
+      "NOT_APPLICABLE : sinistre exclu par le contrat, evaluation de fraude sans objet"
     ],
     "details": [],
     "level": "low"
@@ -178,28 +179,28 @@
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.17
+      "latency_ms": 0.15
     },
     {
       "agent": "image_agent:damage-left-side.svg",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.97
+      "latency_ms": 0.92
     },
     {
       "agent": "document_agent:estimate-ho-004.txt",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.47
+      "latency_ms": 50.95
     },
     {
       "agent": "contract_rag",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 1.2
+      "latency_ms": 1.18
     }
   ]
 }

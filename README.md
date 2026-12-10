@@ -12,10 +12,9 @@ Le sujet et les consignes d'origine du kit sont dans [README_KIT.md](README_KIT.
 
 ## Équipe
 
-| Membre | E-mail |
-|---|---|
-| Nawal El-aaraj | nawal.elaaraj-etu@etu.univh2c.ma |
-| Khaoula Baadi | khaoula.baadi-etu@etu.univh2c.ma |
+| Équipe | Membres | Branche |
+|---|---|---|
+| DATA_GIRLS | Nawal El-aaraj, Khaoula Baadi | `BRANCH_DATA_GIRLS` |
 
 ## Installation
 
@@ -31,7 +30,13 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Le modèle de détection des dommages (`models/damage_yolo.pt`) est facultatif. Sans lui, l'agent image traite les illustrations SVG du kit et classe les photos en `low_quality`. Pour l'entraîner, voir [training/README.md](training/README.md).
+**Modèle image (optionnel).** Le détecteur de dommages n'est utile que pour analyser de vraies photos. Pour l'activer :
+
+1. installer la bibliothèque : `pip install ultralytics` ;
+2. télécharger les poids depuis [Google Drive](https://drive.google.com/file/d/1mc_ARt8f7dgppIhFQmzzZH1Er25nodOG/view?usp=sharing) ;
+3. placer le fichier dans `models/damage_yolo.pt`.
+
+Sans ce modèle, l'agent image traite les illustrations SVG du kit et classe les photos en `low_quality`. Pour le réentraîner, voir [training/README.md](training/README.md).
 
 ## Commandes
 
@@ -41,6 +46,8 @@ Le modèle de détection des dommages (`models/damage_yolo.pt`) est facultatif. 
 | `python -m vericlaim data/synthetic-dataset/claims.json --claim-id CLM-SYN-001` | Traite un dossier d'un fichier qui en contient plusieurs |
 | `python -m vericlaim <dossier.json> --show-store` | Affiche aussi l'EvidenceStore complet |
 | `uvicorn api.main:app --reload` | Lance l'API sur http://localhost:8000 (documentation sur `/docs`) |
+| `python scripts/demo.py --claim-id CLM-SYN-003` | Démonstration commentée d'un dossier dans le terminal (dossier, agents, EvidenceStore, décision, lettre) |
+| `python scripts/demo.py --claim-id CLM-SYN-001 --degrade` | Même démonstration, puis rejoue le dossier sans devis et avec une date invalide |
 | `python -m pytest -q` | Lance les tests |
 | `python scripts/evaluate.py` | Évalue les jeux `official-dev` et `team-holdout` et écrit les résultats dans `results/` |
 
@@ -173,6 +180,7 @@ Le score reste entre 0 et 1. Un signal seul ne peut pas dépasser son propre poi
 
 | Niveau | Condition |
 |---|---|
+| `low` (`NOT_APPLICABLE`) | sinistre exclu par le contrat (panne mécanique, garantie absente, hors période) : évaluation de fraude sans objet. Les signaux restent visibles, mais aucune revue fraude n'est déclenchée. Cette règle passe avant les autres. |
 | `high` | score ≥ 0,5 : route `fraud_review` |
 | `unknown` | devis ou images absents : impossible de conclure |
 | `medium` | score ≥ 0,25 |
@@ -200,13 +208,52 @@ Exemple pour `CLM-SYN-001` (extrait de [results/example-decision.json](results/e
   "explanation": "Collision couverte (clause C-01). Montant eligible : devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR (clause C-05).",
   "letter_draft": "Objet : votre dossier de sinistre CLM-SYN-001 ...",
   "errors": [],
-  "latency_ms": 325.96
+  "latency_ms": 47.41
 }
 ```
 
 Les clauses `C-0X` sont citées à travers les preuves contrat `ev-contract-c-0X` de l'EvidenceStore. L'EvidenceStore complet de chaque dossier est enregistré dans `results/evidence/` et respecte [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
 
 Les métriques et le rapport de la dernière évaluation sont dans [results/metrics.json](results/metrics.json) et [results/RESULTS.md](results/RESULTS.md).
+
+## Résultats
+
+Chiffres de la dernière exécution de `python scripts/evaluate.py` ([results/metrics.json](results/metrics.json), généré le 2026-12-10).
+
+### Les 4 cas officiels
+
+| Dossier | Décision | Route | Risque de fraude | Montant éligible | Clauses citées | Attendu / obtenu |
+|---|---|---|---|---|---|---|
+| CLM-SYN-001 | `covered` | `automatic` | `low` | 1 550 EUR | C-01, C-05 | conforme |
+| CLM-SYN-002 | `undetermined` | `human_review` | `unknown` | — | C-03 | conforme |
+| CLM-SYN-003 | `undetermined` | `fraud_review` | `high` | — | C-01, C-04 | conforme |
+| CLM-SYN-004 | `not_covered` | `automatic` | `low` | — | C-02 | conforme |
+
+« Conforme » signifie que la décision, la route et le risque de fraude obtenus sont ceux attendus dans `expected-results.json`.
+
+### Métriques par jeu
+
+| Métrique | official-dev (4 dossiers) | team-holdout (9 dossiers) |
+|---|---|---|
+| Exactitude des décisions | 100 % | 100 % |
+| Exactitude du routage | 100 % | 100 % |
+| Taux de revue humaine | 50 % | 66,7 % |
+| Décisions avec citation invalide | 0 % | 0 % |
+| Latence moyenne | 57,09 ms | 52,01 ms |
+| Latence p95 | 69,03 ms | 91,92 ms |
+| Coût par dossier | 0 EUR | 0 EUR |
+
+Le rapport complet, avec le niveau de fraude, les citations requises et la matrice de confusion, est dans [results/RESULTS.md](results/RESULTS.md).
+
+### Modèle image
+
+YOLOv8n fine-tuné sur VehiDE, mesuré sur le split de validation :
+
+| mAP50 | mAP50-95 | Précision | Rappel |
+|---|---|---|---|
+| 0.416 | 0.257 | 0.528 | 0.404 |
+
+Détails par classe, protocole et analyse : [training/README.md](training/README.md).
 
 ## Données et licences
 
@@ -222,6 +269,8 @@ Aucune donnée personnelle réelle n'est utilisée. Les poids du modèle (`*.pt`
 
 - **Images du kit :** ce sont des SVG. Ils sont analysés à partir de leurs métadonnées, pas de leurs pixels. La vraie vision (YOLO entraîné sur VehiDE) ne s'applique qu'aux photos.
 - **Holdout :** les dossiers `team-holdout` ont été écrits par l'équipe, qui connaissait les règles. Les résultats sur ce jeu sont donc probablement optimistes.
+- **Modèle image :** il est fiable sur les dommages nets (vitre brisée, pièce manquante), mais faible sur les bosses et les rayures.
+- **Zone sur photo :** VehiDE n'annote pas la pièce du véhicule. Sur une photo réelle, le modèle détecte le type de dommage mais pas sa zone : la cohérence de zone n'est donc pas vérifiable.
 - **RAG lexical :** BM25 compare des mots, pas le sens. Une clause formulée avec d'autres mots peut être manquée.
 - **Pas de LLM :** les explications et les lettres viennent de modèles de texte fixes. Elles sont fiables et vérifiables, mais peu variées.
 - **Coût :** aucun service payant n'est appelé, soit 0 EUR par dossier (hors coût d'entraînement du modèle YOLO).

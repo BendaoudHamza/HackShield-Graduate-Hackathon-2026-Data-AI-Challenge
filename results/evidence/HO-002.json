@@ -204,28 +204,28 @@
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.09
+      "latency_ms": 0.11
     },
     {
       "agent": "image_agent:damage-front-bumper.svg",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.58
+      "latency_ms": 0.67
     },
     {
       "agent": "document_agent:estimate-ho-002.txt",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.37
+      "latency_ms": 23.97
     },
     {
       "agent": "contract_rag",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.98
+      "latency_ms": 1.03
     }
   ]
 }

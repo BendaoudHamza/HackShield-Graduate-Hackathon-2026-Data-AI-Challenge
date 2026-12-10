@@ -10,7 +10,7 @@
     "ev-form-attachments",
     "C-03"
   ],
-  "confidence": 1.0,
+  "confidence": 0.6,
   "needs_human_review": true,
   "explanation": "Piece(s) manquante(s) : devis de reparation. Une piece manquante ne prouve pas une fraude : le dossier doit etre complete et examine par un gestionnaire (clause C-03).",
   "letter_draft": "Objet : votre dossier de sinistre HO-005\n\nMadame, Monsieur,\n\nVotre dossier est en cours d'examen par un gestionnaire. Piece(s) manquante(s) : devis de reparation. Une piece manquante ne prouve pas une fraude : le dossier doit etre complete et examine par un gestionnaire (clause C-03). Merci de nous transmettre les pieces manquantes eventuelles afin d'accelerer le traitement.\n\nNous restons a votre disposition pour toute question.\n\nLe service sinistres\n\nPROJET GENERE AUTOMATIQUEMENT - A VALIDER PAR UN GESTIONNAIRE",
@@ -18,5 +18,5 @@
     "extraction_failed: document_agent:estimate-ho-005-illisible.txt - aucun montant total TTC trouve dans estimate-ho-005-illisible.txt",
     "needs_human_review"
   ],
-  "latency_ms": 18.97
+  "latency_ms": 60.67
 }

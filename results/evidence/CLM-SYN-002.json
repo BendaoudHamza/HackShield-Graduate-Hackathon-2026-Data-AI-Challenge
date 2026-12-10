@@ -187,21 +187,21 @@
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.13
+      "latency_ms": 0.16
     },
     {
       "agent": "image_agent:damage-front-bumper.svg",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 1.06
+      "latency_ms": 3.43
     },
     {
       "agent": "contract_rag",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 1.05
+      "latency_ms": 3.89
     }
   ]
 }

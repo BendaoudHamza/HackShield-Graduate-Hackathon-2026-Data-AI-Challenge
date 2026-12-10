@@ -163,7 +163,8 @@
     "score": 0.61,
     "signals": [
       "DATE_ESTIMATE_BEFORE_INCIDENT (+0.40) : le devis est date du 2026-11-18, avant le sinistre declare du 2026-11-28",
-      "AMOUNT_MISMATCH (+0.35) : le montant declare (3100 EUR) s'ecarte de 68% du devis (1850 EUR)"
+      "AMOUNT_MISMATCH (+0.35) : le montant declare (3100 EUR) s'ecarte de 68% du devis (1850 EUR)",
+      "NOT_APPLICABLE : sinistre exclu par le contrat, evaluation de fraude sans objet"
     ],
     "details": [
       {
@@ -185,7 +186,7 @@
         ]
       }
     ],
-    "level": "high"
+    "level": "low"
   },
   "consistency": {
     "status": "inconsistent",
@@ -201,21 +202,21 @@
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.1
+      "latency_ms": 0.16
     },
     {
       "agent": "document_agent:repair-estimate.txt",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.37
+      "latency_ms": 0.42
     },
     {
       "agent": "contract_rag",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.93
+      "latency_ms": 1.27
     }
   ]
 }

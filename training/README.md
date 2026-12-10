@@ -57,6 +57,37 @@ illustrations SVG du kit et signale les photos en `low_quality`.
    files.download("models/damage_yolo.pt")
    ```
 
+## Commandes reellement executees pour les resultats ci-dessous
+
+1. **Authentification Kaggle par jeton** (nouvelle interface Kaggle ; l'ancienne methode
+   avec `kaggle.json` reste possible) :
+
+   ```python
+   import os
+   from getpass import getpass
+   os.environ["KAGGLE_API_TOKEN"] = getpass("Jeton Kaggle : ")
+   ```
+
+2. **Conversion** (les images sont dans `image/image/` et `validation/validation/`,
+   trouvees automatiquement par le script) :
+
+   ```bash
+   !python training/vehide_to_yolo.py --src /content/vehide --out /content/vehide_yolo --train-json /content/vehide/0Train_via_annos.json --val-json /content/vehide/0Val_via_annos.json
+   ```
+
+3. **Entrainement** (equivalent a `train_yolo.py`, avec sauvegarde directe sur Google Drive
+   pour resister aux deconnexions de Colab) :
+
+   ```bash
+   !yolo detect train data=/content/vehide_yolo/vehide.yaml model=yolov8n.pt epochs=20 imgsz=640 batch=32 patience=8 seed=42 project=/content/drive/MyDrive/vericlaim_runs name=vehide_n
+   ```
+
+4. **Validation** :
+
+   ```bash
+   !yolo detect val model=/content/drive/MyDrive/vericlaim_runs/vehide_n/weights/best.pt data=/content/vehide_yolo/vehide.yaml
+   ```
+
 ## Protocole
 
 | Element | Choix |

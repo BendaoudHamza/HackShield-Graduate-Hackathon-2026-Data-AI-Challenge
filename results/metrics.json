@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-09 13:59:00 UTC",
+  "generated_at": "2026-12-10 19:45:09 UTC",
   "splits": {
     "official-dev": {
       "cases": 4,
       "decision_accuracy_pct": 100.0,
       "route_accuracy_pct": 100.0,
-      "fraud_level_accuracy_pct": 75.0,
+      "fraud_level_accuracy_pct": 100.0,
       "eligible_amount_accuracy_pct": null,
       "human_review_rate_pct": 50.0,
       "review_precision_pct": 100.0,
@@ -14,15 +14,15 @@
       "decisions_with_invalid_citation_pct": 0.0,
       "fraud_confusion_matrix": {
         "tp": 1,
-        "fp": 1,
+        "fp": 0,
         "fn": 0,
-        "tn": 2
+        "tn": 3
       },
-      "fraud_precision": 0.5,
+      "fraud_precision": 1.0,
       "fraud_recall": 1.0,
-      "fraud_f1": 0.667,
-      "latency_mean_ms": 26.65,
-      "latency_p95_ms": 42.43,
+      "fraud_f1": 1.0,
+      "latency_mean_ms": 57.09,
+      "latency_p95_ms": 69.03,
       "cost_per_claim_eur": 0.0
     },
     "team-holdout": {
@@ -45,8 +45,8 @@
       "fraud_precision": null,
       "fraud_recall": 0.0,
       "fraud_f1": null,
-      "latency_mean_ms": 21.1,
-      "latency_p95_ms": 24.44,
+      "latency_mean_ms": 52.01,
+      "latency_p95_ms": 91.92,
       "cost_per_claim_eur": 0.0
     }
   },
@@ -54,7 +54,7 @@
     "cases": 13,
     "decision_accuracy_pct": 100.0,
     "route_accuracy_pct": 100.0,
-    "fraud_level_accuracy_pct": 76.9,
+    "fraud_level_accuracy_pct": 84.6,
     "eligible_amount_accuracy_pct": 100.0,
     "human_review_rate_pct": 61.5,
     "review_precision_pct": 100.0,
@@ -63,15 +63,15 @@
     "decisions_with_invalid_citation_pct": 0.0,
     "fraud_confusion_matrix": {
       "tp": 1,
-      "fp": 1,
+      "fp": 0,
       "fn": 1,
-      "tn": 10
+      "tn": 11
     },
-    "fraud_precision": 0.5,
+    "fraud_precision": 1.0,
     "fraud_recall": 0.5,
-    "fraud_f1": 0.5,
-    "latency_mean_ms": 22.81,
-    "latency_p95_ms": 42.43,
+    "fraud_f1": 0.667,
+    "latency_mean_ms": 53.57,
+    "latency_p95_ms": 91.92,
     "cost_per_claim_eur": 0.0
   },
   "cases": [
@@ -105,7 +105,7 @@
       ],
       "invalid_citations": [],
       "errors": [],
-      "latency_ms": 42.43,
+      "latency_ms": 47.41,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": true,
@@ -138,7 +138,7 @@
       "errors": [
         "needs_human_review"
       ],
-      "latency_ms": 21.9,
+      "latency_ms": 69.03,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": true,
@@ -178,7 +178,7 @@
       "errors": [
         "needs_human_review"
       ],
-      "latency_ms": 22.77,
+      "latency_ms": 56.09,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": true,
@@ -193,7 +193,7 @@
       "expected_route": "automatic",
       "route": "automatic",
       "expected_fraud_risk": "low",
-      "fraud_risk": "high",
+      "fraud_risk": "low",
       "fraud_score": 0.61,
       "expected_eligible_amount_eur": null,
       "eligible_amount_eur": null,
@@ -210,10 +210,10 @@
       ],
       "invalid_citations": [],
       "errors": [],
-      "latency_ms": 19.52,
+      "latency_ms": 55.82,
       "decision_ok": true,
       "route_ok": true,
-      "fraud_ok": false,
+      "fraud_ok": true,
       "amount_ok": true,
       "note": ""
     },
@@ -247,7 +247,7 @@
       ],
       "invalid_citations": [],
       "errors": [],
-      "latency_ms": 22.88,
+      "latency_ms": 48.66,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": true,
@@ -277,7 +277,7 @@
       "errors": [
         "needs_human_review"
       ],
-      "latency_ms": 21.36,
+      "latency_ms": 56.12,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": false,
@@ -309,7 +309,7 @@
       ],
       "invalid_citations": [],
       "errors": [],
-      "latency_ms": 21.95,
+      "latency_ms": 65.1,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": true,
@@ -341,7 +341,7 @@
       ],
       "invalid_citations": [],
       "errors": [],
-      "latency_ms": 24.44,
+      "latency_ms": 91.92,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": true,
@@ -375,7 +375,7 @@
         "extraction_failed: document_agent:estimate-ho-005-illisible.txt - aucun montant total TTC trouve dans estimate-ho-005-illisible.txt",
         "needs_human_review"
       ],
-      "latency_ms": 18.97,
+      "latency_ms": 60.67,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": true,
@@ -408,7 +408,7 @@
       "errors": [
         "needs_human_review"
       ],
-      "latency_ms": 22.72,
+      "latency_ms": 45.7,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": true,
@@ -435,7 +435,7 @@
         "invalid_input: date du sinistre absente ou invalide",
         "needs_human_review"
       ],
-      "latency_ms": 17.16,
+      "latency_ms": 28.38,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": true,
@@ -471,7 +471,7 @@
       "errors": [
         "needs_human_review"
       ],
-      "latency_ms": 21.62,
+      "latency_ms": 50.26,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": false,
@@ -498,7 +498,7 @@
         "invalid_input: police introuvable ou absente",
         "needs_human_review"
       ],
-      "latency_ms": 18.78,
+      "latency_ms": 21.29,
       "decision_ok": true,
       "route_ok": true,
       "fraud_ok": true,

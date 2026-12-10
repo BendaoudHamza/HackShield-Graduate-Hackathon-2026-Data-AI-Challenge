@@ -15,5 +15,5 @@
     "invalid_input: date du sinistre absente ou invalide",
     "needs_human_review"
   ],
-  "latency_ms": 17.16
+  "latency_ms": 28.38
 }

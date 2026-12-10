@@ -3,7 +3,7 @@
   "decision": "not_covered",
   "route": "automatic",
   "fraud_score": 0.61,
-  "fraud_risk": "high",
+  "fraud_risk": "low",
   "fraud_signals": [
     {
       "code": "DATE_ESTIMATE_BEFORE_INCIDENT",
@@ -35,5 +35,5 @@
   "explanation": "Le sinistre declare est une panne mecanique sans collision, exclue de la garantie dommages collision (clause C-02).",
   "letter_draft": "Objet : votre dossier de sinistre CLM-SYN-004\n\nMadame, Monsieur,\n\nApres examen de votre dossier, nous ne pouvons pas donner une suite favorable a votre demande. Motif : Le sinistre declare est une panne mecanique sans collision, exclue de la garantie dommages collision (clause C-02).\n\nNous restons a votre disposition pour toute question.\n\nLe service sinistres\n\nPROJET GENERE AUTOMATIQUEMENT - A VALIDER PAR UN GESTIONNAIRE",
   "errors": [],
-  "latency_ms": 19.52
+  "latency_ms": 55.82
 }

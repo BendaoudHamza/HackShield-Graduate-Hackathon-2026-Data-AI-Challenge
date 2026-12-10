@@ -180,28 +180,28 @@
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.8
+      "latency_ms": 0.32
     },
     {
       "agent": "image_agent:damage-left-side.svg",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 1.71
+      "latency_ms": 1.28
     },
     {
       "agent": "document_agent:repair-estimate.txt",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 2.02
+      "latency_ms": 0.44
     },
     {
       "agent": "contract_rag",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 1.48
+      "latency_ms": 1.63
     }
   ]
 }

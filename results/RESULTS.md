@@ -1,6 +1,6 @@
 # Resultats de l'evaluation VeriClaim
 
-Genere le 2026-12-09 13:59:00 UTC par `python scripts/evaluate.py`.
+Genere le 2026-12-10 19:45:09 UTC par `python scripts/evaluate.py`.
 
 ## Metriques
 
@@ -8,18 +8,18 @@ Genere le 2026-12-09 13:59:00 UTC par `python scripts/evaluate.py`.
 |---|---|---|---|
 | Exactitude de la decision (%) | 100 | 100 | 100 |
 | Exactitude de la route (%) | 100 | 100 | 100 |
-| Exactitude du niveau de fraude (%) | 75 | 77.8 | 76.9 |
+| Exactitude du niveau de fraude (%) | 100 | 77.8 | 84.6 |
 | Exactitude du montant eligible (%) | n/a | 100 | 100 |
 | Taux de revue humaine (%) | 50 | 66.7 | 61.5 |
 | Precision de la mise en revue (%) | 100 | 100 | 100 |
 | Rappel de la mise en revue (%) | 100 | 100 | 100 |
 | Citations requises retrouvees (%) | 100 | 87.5 | 92.9 |
 | Decisions avec citation invalide (%) | 0 | 0 | 0 |
-| Precision fraude (high) | 0.5 | n/a | 0.5 |
+| Precision fraude (high) | 1 | n/a | 1 |
 | Rappel fraude (high) | 1 | 0 | 0.5 |
-| F1 fraude (high) | 0.667 | n/a | 0.5 |
-| Latence moyenne (ms) | 26.65 | 21.1 | 22.81 |
-| Latence p95 (ms) | 42.43 | 24.44 | 42.43 |
+| F1 fraude (high) | 1 | n/a | 0.667 |
+| Latence moyenne (ms) | 57.09 | 52.01 | 53.57 |
+| Latence p95 (ms) | 69.03 | 91.92 | 91.92 |
 | Cout par dossier (EUR) | 0 | 0 | 0 |
 | Dossiers | 4 | 9 | 13 |
 
@@ -27,9 +27,9 @@ Genere le 2026-12-09 13:59:00 UTC par `python scripts/evaluate.py`.
 
 | Split | VP | FP | FN | VN |
 |---|---|---|---|---|
-| official-dev | 1 | 1 | 0 | 2 |
+| official-dev | 1 | 0 | 0 | 3 |
 | team-holdout | 0 | 0 | 1 | 8 |
-| overall | 1 | 1 | 1 | 10 |
+| overall | 1 | 0 | 1 | 11 |
 
 ## Detail par dossier
 
@@ -40,7 +40,7 @@ Une cellule en gras indique un ecart : `attendu -> obtenu`.
 | official-dev | CLM-SYN-001 | covered | automatic | low | 1550 | C-01, C-05 | non |
 | official-dev | CLM-SYN-002 | undetermined | human_review | unknown | - | C-03 | non |
 | official-dev | CLM-SYN-003 | undetermined | fraud_review | high | - | C-01, C-04 | non |
-| official-dev | CLM-SYN-004 | not_covered | automatic | **low -> high** | - | C-02 | non |
+| official-dev | CLM-SYN-004 | not_covered | automatic | low | - | C-02 | non |
 | team-holdout | HO-001 | covered | automatic | low | 1900 | C-01, C-05 | non |
 | team-holdout | HO-002 | undetermined | human_review | **medium -> low** | - | **manque C-01** | non |
 | team-holdout | HO-003 | not_covered | automatic | low | - | C-01 | non |

@@ -165,28 +165,28 @@
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.08
+      "latency_ms": 0.12
     },
     {
       "agent": "image_agent:damage-left-side.svg",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.77
+      "latency_ms": 1.11
     },
     {
       "agent": "document_agent:estimate-ho-005-illisible.txt",
       "status": "extraction_failed",
       "message": "aucun montant total TTC trouve dans estimate-ho-005-illisible.txt",
       "attempts": 1,
-      "latency_ms": 0.39
+      "latency_ms": 13.26
     },
     {
       "agent": "contract_rag",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.84
+      "latency_ms": 1.41
     }
   ]
 }

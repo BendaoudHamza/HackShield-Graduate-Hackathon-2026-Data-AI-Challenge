@@ -223,28 +223,28 @@
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.09
+      "latency_ms": 0.12
     },
     {
       "agent": "image_agent:damage-left-side.svg",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.67
+      "latency_ms": 0.66
     },
     {
       "agent": "document_agent:estimate-ho-008.txt",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 0.41
+      "latency_ms": 13.27
     },
     {
       "agent": "contract_rag",
       "status": "ok",
       "message": "",
       "attempts": 1,
-      "latency_ms": 1.17
+      "latency_ms": 1.08
     }
   ]
 }

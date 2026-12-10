@@ -46,5 +46,5 @@
   "errors": [
     "needs_human_review"
   ],
-  "latency_ms": 21.62
+  "latency_ms": 50.26
 }
