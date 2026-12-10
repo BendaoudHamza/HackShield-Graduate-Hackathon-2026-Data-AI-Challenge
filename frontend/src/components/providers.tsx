@@ -14,7 +14,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
             refetchOnWindowFocus: false,
             // never hammer a route that is known to be missing or not built yet
             retry: (count, error) =>
-              !(error instanceof ApiError && ["not_implemented", "not_found", "rejected"].includes(error.kind)) &&
+              !(error instanceof ApiError && ["core_missing", "not_implemented", "not_found", "rejected"].includes(error.kind)) &&
               count < 1,
           },
         },

@@ -53,3 +53,19 @@ def test_rejections(agent, body, name, code):
 
 def test_missing_filename_header_rejected():
     assert client.post("/api/v1/multimodal/analyze/vision", content=b"abc").status_code == 422
+
+
+def test_devserver_answers_503_for_absent_decision_api():
+    """Claim routes are Douaa's API: the multimodal dev server says so instead of a bare 404."""
+    from fastapi.testclient import TestClient
+
+    from backend.multimodal.devserver import app
+
+    client = TestClient(app)
+    r = client.post("/api/v1/claims", json={})
+    assert r.status_code == 503
+    assert r.headers["x-vericlaim-service"] == "multimodal-dev"
+    assert "API de décision non démarrée" in r.json()["detail"]
+    # multimodal routes are not shadowed by the catch-all
+    assert client.get("/api/v1/multimodal/health").status_code == 200
+    assert client.get("/api/v1/multimodal/capabilities").status_code == 200

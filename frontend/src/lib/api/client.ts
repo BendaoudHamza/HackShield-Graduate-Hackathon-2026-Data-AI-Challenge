@@ -18,12 +18,13 @@ export type AllowedAttachment = Schemas["AllowedAttachment"];
  * Why a call did not return data. The UI shows each case differently and never
  * replaces missing data with invented values.
  *  - offline:          the backend cannot be reached
+ *  - core_missing:     only the multimodal dev server runs; the decision API is not started
  *  - not_implemented:  HTTP 501, the route exists in the contract but is not built yet
  *  - not_found:        404 (unknown claim, or route absent on this server)
  *  - rejected:         4xx validation/security refusal (message from the server)
  *  - server:           5xx
  */
-export type ApiErrorKind = "offline" | "not_implemented" | "not_found" | "rejected" | "server";
+export type ApiErrorKind = "offline" | "core_missing" | "not_implemented" | "not_found" | "rejected" | "server";
 
 export class ApiError extends Error {
   constructor(
@@ -58,6 +59,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   // The dev proxy answers 500 with ECONNREFUSED when the backend is down.
   if (res.status === 500 && /ECONNREFUSED|socket hang up|fetch failed/i.test(detail)) {
     throw new ApiError("offline", res.status, "Le serveur VeriClaim est injoignable.");
+  }
+  if (res.status === 503 && res.headers.get("x-vericlaim-service") === "multimodal-dev") {
+    throw new ApiError("core_missing", 503, detail);
   }
   if (res.status === 501) throw new ApiError("not_implemented", 501, detail);
   if (res.status === 404) throw new ApiError("not_found", 404, detail);

@@ -114,7 +114,9 @@ export default function DashboardPage() {
   const coreReason =
     d.health.error instanceof ApiError && d.health.error.kind === "offline"
       ? "le serveur ne répond pas"
-      : "ce serveur n'expose pas encore les routes de décision";
+      : d.health.error instanceof ApiError && d.health.error.kind === "core_missing"
+        ? "elle n'est pas encore démarrée sur cette machine (seul le serveur multimodal tourne)"
+        : "ce serveur n'expose pas encore les routes de décision";
   const recent = [...(d.claims.data ?? [])].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 6);
   const queue = d.queue.data ?? [];
   const official = (d.measures.data?.cases ?? []).filter((c) => c.run === "deterministic");

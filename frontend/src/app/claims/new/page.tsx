@@ -209,7 +209,7 @@ export default function NewClaimPage() {
               hint={`Photos, devis, déclaration vocale (${limits.flatMap((l) => l.ext).join(", ")}).`}
               onFiles={(fs) => setFiles((cur) => [...cur, ...fs.filter((f) => !cur.some((c) => c.name === f.name))])}
             />
-            {allowed.isError && (allowed.error as ApiError).kind !== "offline" && (
+            {allowed.isError && !["offline", "core_missing"].includes((allowed.error as ApiError).kind) && (
               <p className="mt-2 text-xs text-ink-faint">
                 Le serveur ne publie pas encore ses types acceptés : limites du contrat appliquées.
               </p>

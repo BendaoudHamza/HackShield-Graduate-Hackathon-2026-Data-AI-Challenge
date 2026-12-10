@@ -135,6 +135,11 @@ export function ApiNotice({ error, what }: { error: unknown; what: string }) {
       title: "Serveur injoignable",
       text: `Impossible de charger ${what}. Démarrez l'API VeriClaim (port 8000), puis rechargez la page.`,
     },
+    core_missing: {
+      icon: Construction,
+      title: "API de décision non démarrée",
+      text: `Seul le serveur d'analyse multimodale tourne pour l'instant. ${what[0].toUpperCase()}${what.slice(1)} dépend de l'API de décision (création des dossiers, preuves, décision), qui n'est pas encore lancée sur cette machine. Rien n'a été enregistré.`,
+    },
     not_implemented: {
       icon: Construction,
       title: "Pas encore disponible",
