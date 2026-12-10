@@ -70,6 +70,42 @@ data/vehide/             Instructions pour le dataset image principal
 
 Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
 
+## Lancement DeepVision avec MongoDB
+
+Prérequis : Python 3.12 et Docker Desktop. Copier `.env.example` vers `.env` uniquement pour une configuration locale privée ; ne jamais commiter `.env`.
+
+```powershell
+docker compose up -d mongodb
+.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\python.exe -m uvicorn backend.api.main:app --reload
+```
+
+Configuration locale par défaut : `mongodb://localhost:27017`, base `deepvision`. MongoDB Compass peut utiliser la même URI. Pour Atlas, remplacer uniquement `MONGODB_URI` dans `.env`; les identifiants ne doivent jamais apparaître dans Git.
+
+Le frontend Vite local est autorisé par défaut depuis `http://localhost:5173` et `http://127.0.0.1:5173`. Pour une autre origine, définir exactement `CORS_ALLOWED_ORIGINS` (liste séparée par des virgules). Les routes de revue exigent `x-review-token` et `x-reviewer-id`; le `reviewer_id` du corps doit correspondre à l’en-tête authentifié.
+
+La base du Compose est publiée uniquement sur `127.0.0.1`. Les pièces brutes ne sont pas stockées dans MongoDB. Arrêt du service :
+
+```powershell
+docker compose down
+```
+
+## OpenAI — test minimal
+
+La configuration privée est lue depuis `.env`. L’endpoint est fixé à `https://api.openai.com/v1`; ne jamais écrire ni afficher `OPENAI_API_KEY`. Après installation des dépendances, un seul appel économique et structuré peut valider l’intégration :
+
+```powershell
+.\.venv\Scripts\python.exe scripts\openai_smoke_test.py
+```
+
+Le routage, les budgets et les limites sont documentés dans [docs/OPENAI_INTEGRATION.md](docs/OPENAI_INTEGRATION.md). Aucun benchmark massif n’est lancé par cette commande.
+
+## État du Sprint 3
+
+Le flux est orchestré par LangGraph : analyse, RAG contractuel, fraude, cohérence, Blind Arbiter, validation du schéma AXA, Citation Firewall et persistance MongoDB. Dossiers, uploads sécurisés, traitement, statut, EvidenceStore, événements, résultats, relations, fraude, clauses, décision, lettre, revue humaine, historique, artefacts et métriques sont opérationnels. Aucune route publiée ne reste volontairement en HTTP 501.
+
+Le moteur démontré attend encore dans `form_data` le format des cas synthétiques. Les pièces uploadées sont validées et stockées séparément, mais leur branchement aux extracteurs Vision/Audio/Document d’Ibtissam reste à réaliser lors de l’intégration de ses agents.
+
 ## Licence des donnees
 
 Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
