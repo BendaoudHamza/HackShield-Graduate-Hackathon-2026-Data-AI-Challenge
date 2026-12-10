@@ -11,12 +11,3 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
-dist/
-*.local
-test-results/
-playwright-report/
-coverage/
-.supabase/
-*.tsbuildinfo
-data/vehide/image/
-data/vehide/*.zip
