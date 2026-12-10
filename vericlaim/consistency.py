@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from math import isfinite
 from typing import Any
 from unicodedata import normalize
@@ -47,6 +47,15 @@ def _date_value(evidence: Evidence | None, key: str) -> date | None:
     value = _attribute(evidence, key)
     try:
         return date.fromisoformat(value) if isinstance(value, str) else None
+    except ValueError:
+        return None
+
+
+def _calendar_date(evidence: Evidence | None, key: str) -> date | None:
+    """The calendar date of an ISO date or datetime attribute (``declared_at`` is a datetime)."""
+    value = _attribute(evidence, key)
+    try:
+        return datetime.fromisoformat(value).date() if isinstance(value, str) else None
     except ValueError:
         return None
 
@@ -193,6 +202,13 @@ def audit_consistency(store: EvidenceStore) -> ConsistencyResult:
     date_facts: list[tuple[Evidence, date]] = []
     repair_zones: list[tuple[Evidence, list[str]]] = []
     images: list[_Image] = []
+
+    declared_at = store.get("ev-form-declared-at")
+    declared_date = _calendar_date(declared_at, "declared_at")
+    if incident is not None and incident_date is not None and declared_date is not None and (
+            declared_date < incident_date):
+        issues.append(_issue(IssueSeverity.MATERIAL, f"Declaration date {declared_date} precedes "
+                             f"incident date {incident_date}.", incident, declared_at))
 
     for evidence in store.evidences:
         evidence_id = evidence.evidence_id

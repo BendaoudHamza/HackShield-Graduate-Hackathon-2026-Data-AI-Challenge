@@ -23,8 +23,9 @@ from vericlaim.contract.analysis import DEFAULT_TOP_K, ContractAnalyzer
 from vericlaim.fraud import replace_assessments, score_fraud
 from vericlaim.intake import RawClaim, load_claim_file, load_policies
 from vericlaim.models.decision import CoverageDecision, FraudRisk, Route
-from vericlaim.models.evidence import EvidenceStore, SourceType
-from vericlaim.models.processing import StepStatus
+from vericlaim.models.evidence import EvidenceStatus, EvidenceStore, SourceType
+from vericlaim.models.intake import IntakeStatus
+from vericlaim.models.processing import ProcessingResult, StepStatus
 from vericlaim.pipeline import Orchestrator
 from vericlaim.validation import EvidenceStoreValidationError, validate_evidence_store
 
@@ -36,6 +37,13 @@ _ESTIMATE_FIELDS = {
     "zones": "ev-pdf-estimate-zones",
 }
 _DEV_ESTIMATE_PATH = DATA_DIR / "sample-claim" / "repair-estimate.txt"
+# Per-agent stages always reported (0 when nothing failed); other crashed steps are added when they occur.
+_STAGES = ["intake", "document_extraction", "image_analysis", "citation_validation"]
+_DEGRADED_EVIDENCE = {
+    "document_extraction": ("ev-pdf-", {EvidenceStatus.EXTRACTION_FAILED, EvidenceStatus.LOW_QUALITY}),
+    "image_analysis": ("ev-image-", {EvidenceStatus.EXTRACTION_FAILED, EvidenceStatus.LOW_QUALITY,
+                                     EvidenceStatus.SKIPPED}),
+}
 
 
 def _fraction(numerator: int, denominator: int) -> float | None:
@@ -80,11 +88,24 @@ def _expected_extraction(raw: RawClaim, label: dict) -> dict | None:
     return None
 
 
+def _degraded_stages(result: ProcessingResult) -> list[str]:
+    """Stages that ran but handed on degraded input: a rejected or low-quality intake, failed or poor evidence."""
+    stages = []
+    if result.intake_status in (IntakeStatus.INVALID_INPUT, IntakeStatus.LOW_QUALITY):
+        stages.append("intake")
+    evidences = result.evidence_store.evidences if result.evidence_store is not None else []
+    for stage, (prefix, statuses) in _DEGRADED_EVIDENCE.items():
+        if any(e.evidence_id.startswith(prefix) and e.status in statuses for e in evidences):
+            stages.append(stage)
+    return stages
+
+
 def _evaluate_case(raw: RawClaim, label: dict, orchestrator: Orchestrator, contract_clauses: list[str]) -> dict:
     start = perf_counter()
     result = orchestrator.process_claim(raw.data, base_dir=raw.base_dir, source_ref=raw.source_ref)
     failures = [step.name for step in result.steps if step.status == StepStatus.FAILED]
     failures.extend(error.source for error in result.errors if error.code == "step_failed")
+    failures.extend(_degraded_stages(result))
     store = result.evidence_store
     outcome = None
     failure_reason = None
@@ -160,7 +181,8 @@ def _split_metrics(cases: list[dict]) -> dict:
     latencies = [case["latency_ms"] for case in cases]
     p95 = quantiles(latencies, n=20, method="inclusive")[-1] if len(latencies) > 1 else latencies[0]
     failures = Counter(stage for case in cases for stage in case["stage_failures"])
-    failures.setdefault("citation_validation", 0)
+    # Cases per stage with a crash or a degraded output (failed, low-quality or skipped evidence).
+    stage_failures = {stage: failures[stage] for stage in _STAGES} | dict(failures)
     return {
         "case_count": len(cases),
         "decision_accuracy": _rate(case["predicted_decision"] == case["expected_decision"] for case in cases),
@@ -186,7 +208,7 @@ def _split_metrics(cases: list[dict]) -> dict:
         },
         "unadjudicated_count": sum(case["predicted_decision"] is None for case in cases),
         "latency_ms": {"p50": round(median(latencies), 3), "p95": round(p95, 3), "mean": round(mean(latencies), 3)},
-        "stage_failures": dict(failures),
+        "stage_failures": stage_failures,
     }
 
 

@@ -274,6 +274,8 @@
     }
     #perturbations[data-running] .button:not([data-running]) { opacity: .42; }
     .toolbar { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .upload-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .button[data-kind="upload"] { border-style: dashed; }
     .notice { color: var(--teal); font-size: .86rem; }
     .notice:empty { display: none; }
     .notice[data-error="true"] { color: var(--red); }
@@ -489,6 +491,23 @@
     .preview-media img { width: 100%; max-height: 14rem; object-fit: contain; background: white; border-radius: .35rem; }
     .preview-media iframe { display: block; width: 100%; height: 16rem; margin-top: .4rem; border: 1px solid var(--line); }
     .preview-link { font-size: .84rem; }
+    .letter-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; }
+    .letter-panel:not([hidden]) { animation: card-in .5s var(--spring) both; }
+    .letter-paper {
+      margin: .55rem 0 0;
+      padding: 1.6rem 1.8rem;
+      max-height: 30rem;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: .9rem/1.6 Georgia, "Times New Roman", serif;
+      color: #1d2b36;
+      background: linear-gradient(#fffdf8, #fffdf8) padding-box, repeating-linear-gradient(0deg, transparent 0 1.43rem, rgba(15, 42, 61, .045) 1.43rem 1.48rem);
+      border: 1px solid #e7e1d3;
+      border-left: 4px solid var(--teal);
+      border-radius: .4rem;
+      box-shadow: 0 1px 0 #efe9dc, 0 12px 24px -18px rgba(15, 42, 61, .45);
+    }
     .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
     .field { display: grid; align-content: start; gap: .28rem; font-size: .88rem; }
     .form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
@@ -721,6 +740,18 @@
               <p class="notice" id="perturbation-status" role="status"></p>
             </section>
 
+            <section class="sheet panel stack letter-panel" id="letter-panel" aria-labelledby="letter-title" hidden>
+              <div class="letter-head">
+                <h2 id="letter-title">Draft decision letter</h2>
+                <button class="button" id="letter-copy" type="button">Copy letter</button>
+              </div>
+              <details id="letter-details" open>
+                <summary class="small muted">Verified Markdown draft · an adjuster reviews it before sending</summary>
+                <pre class="letter-paper" id="letter-text"></pre>
+              </details>
+              <p class="notice" id="letter-status" role="status"></p>
+            </section>
+
             <section class="sheet panel stack" aria-labelledby="reasoning-title">
               <h2 id="reasoning-title">Structured reasoning</h2>
               <ol id="reasoning" class="reasoning"></ol>
@@ -827,7 +858,7 @@
       covered: "Covered", not_covered: "Not covered", undetermined: "Undetermined",
       confirm: "Confirm", override: "Override", request_document: "Request document",
       low: "Low", medium: "Medium", high: "High", unknown: "Unknown",
-      ok: "OK", skipped: "Skipped", failed: "Failed", pending: "Not run"
+      ok: "OK", skipped: "Skipped", failed: "Failed", pending: "Not run", uploaded_photo: "Uploaded Photo"
     };
     const label = value => value == null ? "—" : (
       Object.hasOwn(labels, value) ? labels[value] : String(value).replaceAll("_", " ")
@@ -1058,7 +1089,7 @@
     function renderDecision(detail) {
       const { decision, rejected_decision: rejected, result, perturbation } = detail;
       $("claim-tags").replaceChildren();
-      if (perturbation) $("claim-tags").append(pill(modes[perturbation.mode] ?? perturbation.mode, "teal"));
+      if (perturbation) $("claim-tags").append(pill(modes[perturbation.mode] ?? label(perturbation.mode), "teal"));
       const wasRejected = !$("rejection").hidden;
       $("rejection").hidden = !rejected;
       $("rejection-problems").replaceChildren();
@@ -1369,6 +1400,7 @@
       renderDecision(detail);
       renderFlow(detail.result.steps ?? []);
       status("perturbation-status", detail.perturbation?.description ?? "");
+      renderLetter(detail.letter);
       renderReasoning(detail);
       buildEvidence(detail);
       const store = detail.evidence_store;
@@ -1396,6 +1428,31 @@
       resetReviewForm();
     }
 
+    function renderLetter(letter) {
+      const text = typeof letter === "string" ? letter.trim() : "";
+      $("letter-panel").hidden = !text;
+      $("letter-text").textContent = text;
+      status("letter-status", "");
+    }
+
+    async function copyLetter() {
+      const text = $("letter-text").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents($("letter-text"));
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        if (!document.execCommand("copy")) {
+          status("letter-status", "Copy failed. The letter text is selected; press Ctrl+C.", true);
+          return;
+        }
+        getSelection().removeAllRanges();
+      }
+      status("letter-status", "Letter copied to the clipboard.");
+    }
+
     function updateQueue() {
       const { detail } = state;
       const summary = state.claims.find(claim => claim.claim_id === state.selected);
@@ -1417,27 +1474,62 @@
       $("review-submit").disabled = busy;
     }
 
-    async function perturb(mode, button) {
+    async function runDemo(button, idleText, runningText, call, done) {
       if (state.busy || state.loading) return;
       setBusy(true);
       for (const element of [$("perturbations"), $("flow"), button]) element.dataset.running = "";
-      status("perturbation-status", "Running " + modes[mode] + "…");
+      status("perturbation-status", runningText);
       button.textContent = "Running…";
       try {
-        state.detail = await request(claimUrl(state.selected) + "/perturb", { mode });
+        state.detail = await call();
         renderDetail(state.detail);
         updateQueue();
-        status("perturbation-status", state.detail.perturbation?.description ?? "Restored the original claim and attachments.");
+        status("perturbation-status", done(state.detail));
       } catch (error) {
         status("perturbation-status", error.message, true);
       } finally {
         for (const element of [$("perturbations"), $("flow"), button]) delete element.dataset.running;
-        button.textContent = modes[mode];
+        button.textContent = idleText;
         setBusy(false);
         if ($("claims-tab").getAttribute("aria-selected") === "true" && document.activeElement === document.body) {
           button.focus({ preventScroll: true });
         }
       }
+    }
+
+    function perturb(mode, button) {
+      return runDemo(button, modes[mode], "Running " + modes[mode] + "…",
+        () => request(claimUrl(state.selected) + "/perturb", { mode }),
+        detail => detail.perturbation?.description ?? "Restored the original claim and attachments.");
+    }
+
+    const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
+    const readBase64 = file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.addEventListener("load", () => resolve(String(reader.result).split(",", 2)[1] ?? ""));
+      reader.addEventListener("error", () => reject(new Error("The photo could not be read.")));
+      reader.readAsDataURL(file);
+    });
+
+    function uploadPhoto(file, button) {
+      if (!file) return;
+      if (!/\.(png|jpe?g|svg)$/i.test(file.name)) {
+        status("perturbation-status", "Choose a .png, .jpg, .jpeg or .svg photo.", true);
+        return;
+      }
+      if (file.size > UPLOAD_MAX_BYTES) {
+        status("perturbation-status", "The photo is larger than 5 MB.", true);
+        return;
+      }
+      return runDemo(button, "Upload Photo", "Analysing " + file.name + "…",
+        async () => request(claimUrl(state.selected) + "/upload-photo", {
+          filename: file.name, content_base64: await readBase64(file)
+        }),
+        detail => {
+          const photos = (detail.evidence_store?.evidences ?? []).filter(item => item.source_type === "image");
+          return [detail.perturbation?.description, ...photos.map(item => item.evidence_id + ": " + item.claim)]
+            .filter(Boolean).join(" ");
+        });
     }
 
     function syncOverride() {
@@ -1726,12 +1818,29 @@
       button.addEventListener("click", () => perturb(mode, button));
       $("perturbations").append(button);
     }
+    const uploadInput = make("input", null, "upload-input");
+    uploadInput.type = "file";
+    uploadInput.accept = ".png,.jpg,.jpeg,.svg";
+    uploadInput.tabIndex = -1;
+    uploadInput.setAttribute("aria-hidden", "true");
+    const uploadButton = make("button", "Upload Photo", "button");
+    uploadButton.type = "button";
+    uploadButton.dataset.kind = "upload";
+    uploadButton.title = "Replace the damage photo with a PNG, JPG or SVG from this computer";
+    uploadButton.addEventListener("click", () => { if (!state.busy) uploadInput.click(); });
+    uploadInput.addEventListener("change", () => {
+      const [file] = uploadInput.files;
+      uploadInput.value = "";
+      uploadPhoto(file, uploadButton);
+    });
+    $("perturbations").append(uploadButton, uploadInput);
+    $("letter-copy").addEventListener("click", copyLetter);
     $("review-form").addEventListener("submit", saveReview);
     $("review-action").addEventListener("change", syncOverride);
     $("evidence-filter").addEventListener("input", () => renderEvidence());
 
     request("/health").then(health => {
-      $("health").textContent = health.offline ? "Offline mode" : "Online";
+      $("health").textContent = health.vision_model ? "Vision · " + health.vision_model : health.offline ? "Offline mode" : "Online";
       $("health").dataset.tone = health.offline ? "good" : "teal";
       $("health").title = "VeriClaim " + health.version;
     }).catch(() => {

@@ -1,14 +1,15 @@
 import json
 import re
-from base64 import b64decode
+from base64 import b64decode, b64encode
 from dataclasses import replace
 from xml.etree import ElementTree as ET
 
+import httpx
 import pytest
 
 from vericlaim.agents import IntakeNotProcessableError, image
 from vericlaim.agents.ocr import OcrError, OcrResult, OcrUnavailableError
-from vericlaim.config import DATA_DIR, get_settings
+from vericlaim.config import DATA_DIR, Settings, get_settings
 from vericlaim.consistency import audit_consistency
 from vericlaim.contract import ContractAnalyzer
 from vericlaim.fraud import replace_assessments, score_fraud
@@ -28,6 +29,7 @@ IMAGE_CASES = [
     (REAR, False, "rear", ["arriere"]),
 ]
 MINIMAL_PNG = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAsTj2FAAAAABJRU5ErkJggg==")
+MINIMAL_JPEG = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00" + b"\x00" * 16
 ESTIMATE_ZONES = "ev-pdf-estimate-zones"
 DESCRIPTION = "ev-form-description"
 
@@ -333,3 +335,131 @@ def test_conflicting_image_swaps(orchestrator, attachment_intake, zone, filename
     signal, = fraud.signals
     assert (signal.name, signal.weight, signal.evidence_ids[1]) == ("damage_not_visible", 0.15, photo_id)
     assert signal.evidence_ids[0] == (DESCRIPTION if filename == FRONT else ESTIMATE_ZONES)
+
+
+def vision_settings(tmp_path, **changes):
+    return Settings(llm_api_key=None, llm_model=None, runs_dir=tmp_path, embedding_model=None,
+                    vision_model="qwen2.5vl", **changes)
+
+
+def fixed_reply(reply):
+    calls = []
+
+    def client(image_bytes, media_type, settings):
+        calls.append((image_bytes, media_type, settings.vision_model))
+        return reply
+
+    client.calls = calls
+    return client
+
+
+def test_vision_photo_emits_standard_evidence_with_fixed_confidence(tmp_path, attachment_intake):
+    intake = attachment_intake(("Photo.jpg", MINIMAL_JPEG))
+    client = fixed_reply('```json\n{"damaged": true, "view": "front", "zones": ["Pare-chocs avant", "roof"], '
+                         '"summary": "  Dented   front bumper. ", "confidence": 0.99}\n```')
+    evidence, = image.run(intake, settings=vision_settings(tmp_path), vision_client=client)
+    assert client.calls == [(MINIMAL_JPEG, "image/jpeg", "qwen2.5vl")]
+    assert evidence.evidence_id == "ev-image-front-damage" and evidence.source_type == SourceType.IMAGE
+    assert evidence.source_ref == "Photo.jpg#front"
+    assert evidence.status == EvidenceStatus.OK and evidence.confidence == 0.65  # never the model's 0.99
+    assert evidence.attributes == {
+        "damaged": True, "view": "front", "zone": "pare-chocs avant", "zones": ["pare-chocs avant"],
+        "method": "vision_llm:qwen2.5vl", "vision_summary": "Dented front bumper.", "local_endpoint": True,
+        "format": ".jpg",
+    }
+    validate_evidence_store(assemble_store_dict(intake.claim_id, [evidence]))
+
+
+def test_contradictory_vision_photo_is_a_material_conflict(tmp_path, orchestrator, attachment_intake):
+    estimate = (SAMPLE / "repair-estimate.txt").read_bytes().replace(
+        b"aile avant gauche et portiere avant gauche", b"pare-chocs avant",
+    )
+    intake = attachment_intake(("photo.png", MINIMAL_PNG), ("estimate.txt", estimate),
+                               description="Front bumper impact while parking.")
+    client = fixed_reply({"damaged": False, "view": "front", "zones": ["pare-chocs avant"]})
+    pipeline = Orchestrator(image_extractor=image.extractor(vision_settings(tmp_path), vision_client=client),
+                            contract_analyzer=orchestrator.contract_analyzer)
+    store = validate_evidence_store(pipeline.process_claim(intake).evidence_store)
+    photo = store.get("ev-image-front-clear")
+    assert photo.confidence == 0.65 and photo.attributes["method"] == "vision_llm:qwen2.5vl"
+    consistency = audit_consistency(store)
+    assert consistency.status == ConsistencyStatus.INCONSISTENT
+    assert any(issue.severity == IssueSeverity.MATERIAL and issue.evidence_ids == [ESTIMATE_ZONES, photo.evidence_id]
+               for issue in consistency.issues)
+    fraud = score_fraud(store, consistency)
+    assert fraud.score == 0.15
+    signal, = fraud.signals
+    assert (signal.name, signal.weight, signal.evidence_ids) == ("damage_not_visible", 0.15, [DESCRIPTION, photo.evidence_id])
+
+
+def _respond(response):
+    def post(url, **kwargs):
+        if isinstance(response, Exception):
+            raise response
+        code, body = response
+        return httpx.Response(code, request=httpx.Request("POST", url), **body)
+    return post
+
+
+def _chat(content):
+    return {"choices": [{"message": {"content": content}}]}
+
+
+@pytest.mark.parametrize("response", [
+    httpx.ReadTimeout("timed out"),
+    httpx.ConnectError("connection refused"),
+    (500, {"json": {"error": "boom"}}),
+    (200, {"text": "not json"}),
+    (200, {"json": {"choices": []}}),
+    (200, {"json": _chat("The car looks fine to me.")}),
+    (200, {"json": _chat('{"damaged": "yes", "view": "front", "zones": []}')}),
+    (200, {"json": _chat('{"view": "front", "zones": ["avant"]}')}),
+    (200, {"json": _chat('{"damaged": true, "view": "top", "zones": []}')}),
+    (200, {"json": _chat('{"damaged": true, "view": "front", "zones": "avant"}')}),
+    (200, {"json": _chat('[true]')}),
+])
+def test_vision_failures_fall_back_to_skipped(monkeypatch, tmp_path, attachment_intake, response):
+    monkeypatch.setattr(image.httpx, "post", _respond(response))
+    intake = attachment_intake(("Photo.png", MINIMAL_PNG))
+    evidence, = image.run(intake, settings=vision_settings(tmp_path))
+    assert evidence.evidence_id == "ev-image-photo-skipped" and evidence.status == EvidenceStatus.SKIPPED
+    assert evidence.confidence == 0.0
+    assert evidence.attributes["method"] == "vision_llm_fallback:qwen2.5vl"
+    assert "human review" in evidence.attributes["reason"]
+    validate_evidence_store(assemble_store_dict(intake.claim_id, [evidence]))
+
+
+def test_unset_vision_model_keeps_offline_skip(monkeypatch, tmp_path, attachment_intake):
+    monkeypatch.setattr(image.httpx, "post", _respond(AssertionError("no network call expected")))
+    intake = attachment_intake(("Photo.png", MINIMAL_PNG))
+    evidence, = image.run(intake, settings=replace(vision_settings(tmp_path), vision_model=None))
+    assert evidence.evidence_id == "ev-image-photo-skipped" and evidence.confidence == 0.0
+    assert evidence.attributes == {"status": EvidenceStatus.SKIPPED, "method": "offline_no_vision_llm",
+                                   "format": ".png", "reason": image.RASTER_SKIPPED}
+
+
+@pytest.mark.parametrize("base_url, api_key, url, auth, local", [
+    (None, None, "http://127.0.0.1:11434/v1/chat/completions", None, True),
+    ("http://localhost:11434/v1/", None, "http://localhost:11434/v1/chat/completions", None, True),
+    ("https://api.example.test/v1", "sk-test", "https://api.example.test/v1/chat/completions", "Bearer sk-test", False),
+])
+def test_openai_compatible_request(monkeypatch, tmp_path, attachment_intake, base_url, api_key, url, auth, local):
+    sent = {}
+
+    def post(target, *, json, headers, timeout):
+        sent.update(url=target, body=json, headers=headers, timeout=timeout)
+        reply = _chat('{"damaged": false, "view": "left_side", "zones": ["left front door"]}')
+        return httpx.Response(200, json=reply, request=httpx.Request("POST", target))
+
+    monkeypatch.setattr(image.httpx, "post", post)
+    settings = replace(vision_settings(tmp_path), llm_base_url=base_url, llm_api_key=api_key, vision_timeout_s=7.5)
+    evidence, = image.run(attachment_intake(("photo.png", MINIMAL_PNG)), settings=settings)
+    assert sent["url"] == url and sent["timeout"] == 7.5
+    assert sent["headers"].get("Authorization") == auth
+    assert sent["body"]["model"] == "qwen2.5vl"
+    content = sent["body"]["messages"][1]["content"]
+    assert content[1]["image_url"]["url"] == "data:image/png;base64," + b64encode(MINIMAL_PNG).decode()
+    assert "JSON ONLY" in sent["body"]["messages"][0]["content"]
+    assert evidence.evidence_id == "ev-image-left-side-clear"
+    assert evidence.attributes["zones"] == ["portiere avant gauche"]
+    assert evidence.attributes["local_endpoint"] is local

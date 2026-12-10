@@ -29,8 +29,10 @@ from __future__ import annotations
 
 import logging
 import re
+import threading
 import time
 from collections.abc import Callable, Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
@@ -89,6 +91,10 @@ STEP_CITATIONS = "citation_validation"
 ANALYSIS_STEPS = [STEP_CONSISTENCY, STEP_FRAUD, STEP_ADJUDICATION, STEP_CITATIONS]
 
 IMAGE_AGENT_SKIPPED = "skipped: image agent not implemented"
+
+# The document and image agents both drive PyMuPDF, which is not thread-safe: they never overlap.
+_PYMUPDF_STEPS = frozenset({STEP_DOCUMENT, STEP_IMAGE})
+_PYMUPDF_LOCK = threading.Lock()
 
 IntakeService = Callable[..., IntakeResult]  # same keyword interface as vericlaim.intake.intake_claim
 
@@ -170,7 +176,7 @@ class Orchestrator:
     * ``policies``: policy registry (loaded once, lazily, from the default file);
     * ``settings``: OCR and output settings (``get_settings()``);
     * ``intake``: intake service with ``intake_claim``'s keyword interface;
-    * ``extractors``: extraction steps, run in order on every processable claim;
+    * ``extractors``: extraction steps, run concurrently on every processable claim and recorded in order;
     * ``image_extractor``: the image agent step; ``None`` records the step as skipped;
     * ``contract_analyzer``: Task 05 contract analysis on the validated store; ``None`` = not run;
     * ``allowed_root``: attachments must stay inside this directory (intake rule);
@@ -295,11 +301,13 @@ class Orchestrator:
         evidence_lists: list[list[Evidence]] = []
         failed_steps: dict[str, str] = {}
 
-        for extractor in self._steps_to_run():
+        to_run = self._steps_to_run()
+        runs = iter(self._run_extractors([e for e in to_run if e is not None], intake, steps))
+        for extractor in to_run:  # results are recorded in declaration order, whatever finished first
             if extractor is None:  # no image agent yet: record the step, invent nothing
                 self._skip_images(intake, steps, warnings)
                 continue
-            ok, value, ms = steps.run(extractor.name, lambda ex=extractor: ex.run(intake))
+            ok, value, ms = next(runs)
             if ok and not (isinstance(value, list) and all(isinstance(e, Evidence) for e in value)):
                 ok, value = False, TypeError(f"returned {type(value).__name__}, expected list[Evidence]")
             if not ok:
@@ -431,6 +439,21 @@ class Orchestrator:
         result.status, result.decision = DecisionStatus.DECIDED, decision
         result.error_states += decision.error_states
         return result
+
+    @staticmethod
+    def _run_extractors(extractors: list[Extractor], intake: IntakeResult,
+                        steps: _Steps) -> list[tuple[bool, Any, float]]:
+        """Run the extractors, concurrently when there are several; outcomes come back in the given order."""
+        def call(extractor: Extractor) -> tuple[bool, Any, float]:
+            if extractor.name in _PYMUPDF_STEPS:
+                with _PYMUPDF_LOCK:
+                    return steps.run(extractor.name, lambda: extractor.run(intake))
+            return steps.run(extractor.name, lambda: extractor.run(intake))
+
+        if len(extractors) <= 1:
+            return [call(extractor) for extractor in extractors]
+        with ThreadPoolExecutor(max_workers=len(extractors), thread_name_prefix="vericlaim-extract") as pool:
+            return list(pool.map(call, extractors))
 
     def _steps_to_run(self) -> list[Extractor | None]:
         """Extraction steps in order; the image step comes last (``None`` while no image agent exists)."""

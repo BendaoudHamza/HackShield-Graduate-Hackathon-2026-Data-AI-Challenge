@@ -12,6 +12,8 @@ Precedence (first match wins):
 2. Exclusion (C-02): ``not_covered``, ``automatic``, fraud risk ``low``.
 3. The contract does not cover the incident (outside the policy dates, or the
    policy lacks the required guarantee): ``not_covered``, ``automatic``, C-01.
+   Material conflicts and a medium/high fraud band are still explained (C-04)
+   so the reported ``fraud_risk`` is never left unexplained.
 4. Required evidence missing or unreadable (C-03): ``undetermined``,
    ``human_review``, fraud risk ``unknown``.
 5. Fraud ``high`` (score >= 0.60) or a material inconsistency (C-04, e.g. a
@@ -217,13 +219,23 @@ def _conflict_statement(issue: StoreIssue, reasons: _Reasons) -> None:
                     CLAUSE_FRAUD_REVIEW, *ids)
 
 
-def _fraud_statement(facts: _Facts, reasons: _Reasons, band: FraudRisk) -> None:
+def _fraud_statement(facts: _Facts, reasons: _Reasons, band: FraudRisk, *, reviewed: bool = True) -> None:
     names = ", ".join(s.name for s in facts.signals)
     ids = [i for s in facts.signals for i in s.evidence_ids]
+    outcome = ("an investigator reviews the claim" if reviewed
+               else "they are recorded for transparency and do not change the contract refusal")
     reasons.add(StatementKind.FRAUD_RISK,
                 f"Fraud score {facts.store.fraud.score:.2f} ({band}) from {len(facts.signals)} signal(s): {names}. "
-                f"Each is {NOT_PROOF}; an investigator reviews the claim (C-04).",
+                f"Each is {NOT_PROOF}; {outcome} (C-04).",
                 CLAUSE_FRAUD_REVIEW, *ids)
+
+
+def _refusal_signals(facts: _Facts, reasons: _Reasons, risk: FraudRisk) -> None:
+    """Rule 3 keeps its automatic refusal but still explains the material conflicts and the fraud band it reports."""
+    for issue in (i for i in facts.issues if i.severity == "material"):
+        _conflict_statement(issue, reasons)
+    if risk in (FraudRisk.MEDIUM, FraudRisk.HIGH):
+        _fraud_statement(facts, reasons, risk, reviewed=False)
 
 
 def _key_evidence_ids(facts: _Facts) -> list[str]:
@@ -372,9 +384,11 @@ def adjudicate(store: EvidenceStore, *, error_states: Iterable[ErrorState | str]
                     f"A '{incident_type}' claim needs the {guarantee} guarantee, which the policy does not "
                     "list (C-01).",
                     CLAUSE_COLLISION, INCIDENT_TYPE, POLICY_COVERAGE)
+        _refusal_signals(facts, reasons, risk)
         return _finish(facts, reasons, CoverageDecision.NOT_COVERED, Route.AUTOMATIC, risk, None, states)
     if governed and result.policy_active_on_incident_date is False:
         _coverage_statement(facts, reasons, inside=False)
+        _refusal_signals(facts, reasons, risk)
         return _finish(facts, reasons, CoverageDecision.NOT_COVERED, Route.AUTOMATIC, risk, None, states)
 
     # 4. Missing or unreadable required evidence (C-03): human review, fraud risk unknown.
