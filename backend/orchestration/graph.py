@@ -7,13 +7,17 @@ attachments.
 
 from __future__ import annotations
 
+import asyncio
+from pathlib import Path
 from typing import NotRequired, TypedDict
 import re
 
 from langgraph.graph import END, START, StateGraph
 
-from backend.core.synthetic_pipeline import run_synthetic_claim
+from backend.core.synthetic_pipeline import build_claim_from_agent_results
 from backend.evidence.models import (
+    AgentInput,
+    AgentResult,
     CitationValidationResult,
     Decision,
     DecisionResult,
@@ -25,6 +29,8 @@ from backend.evidence.models import (
     SourceType,
 )
 from backend.fraud.rules import signals_from_evidence_store
+from backend.rag import ContractReasoner
+from backend.rag.contract import parse_contract
 from backend.evidence.validators import (
     validate_against_official_schema,
     validate_decision_citations,
@@ -34,6 +40,12 @@ from backend.evidence.validators import (
 class ClaimGraphState(TypedDict):
     claim: dict
     policy: dict
+    agent_input: AgentInput
+    specialist_agents: list[object]
+    embedding_provider: NotRequired[object | None]
+    agent_results: NotRequired[list[AgentResult]]
+    rag_clause_ids: NotRequired[list[str]]
+    rag_fallback: NotRequired[bool]
     evidence_store: NotRequired[EvidenceStore]
     decision: NotRequired[DecisionResult]
     relations: NotRequired[list[EvidenceRelation]]
@@ -42,24 +54,12 @@ class ClaimGraphState(TypedDict):
     fraud_signals: NotRequired[list[FraudSignal]]
 
 
-def _trusted_source_registry() -> dict[str, SourceDescriptor]:
+def _trusted_source_registry(state: ClaimGraphState) -> dict[str, SourceDescriptor]:
     from backend.core.synthetic_pipeline import DATA
     from backend.rag.contract import parse_contract
 
     clauses = parse_contract(DATA / "contracts" / "auto-policy-synthetic.md")
-    return {
-        "claims": SourceDescriptor(
-            source_id="claims",
-            source_type=SourceType.FORM,
-            source_ref_base="claims.json",
-            allowed_locators=["/incident/date", "/estimated_amount_eur"],
-        ),
-        "estimate": SourceDescriptor(
-            source_id="estimate",
-            source_type=SourceType.PDF,
-            source_ref_base="repair-estimate.txt",
-            allowed_locators=["Montant total TTC", "Date du devis"],
-        ),
+    registry: dict[str, SourceDescriptor] = {
         "auto-policy": SourceDescriptor(
             source_id="auto-policy",
             source_type=SourceType.CONTRACT,
@@ -68,10 +68,52 @@ def _trusted_source_registry() -> dict[str, SourceDescriptor]:
             trusted_content={item.clause_id: item.text for item in clauses},
         ),
     }
+    discovered: dict[str, dict] = {}
+    for result in state["agent_results"]:
+        for evidence in result.evidences:
+            if evidence.source_type is SourceType.CONTRACT or not evidence.source_ref:
+                continue
+            base, separator, locator = evidence.source_ref.partition("#")
+            source_id = evidence.attributes.get("source_id")
+            if not separator or not isinstance(source_id, str):
+                continue
+            entry = discovered.setdefault(
+                source_id,
+                {
+                    "source_id": source_id,
+                    "source_type": evidence.source_type,
+                    "source_ref_base": base,
+                    "sha256": evidence.attributes.get("source_sha256"),
+                    "allowed_locators": [],
+                },
+            )
+            if entry["source_type"] is evidence.source_type and entry["source_ref_base"] == base:
+                entry["allowed_locators"].append(locator)
+    registry.update(
+        {
+            source_id: SourceDescriptor(
+                **{
+                    **payload,
+                    "allowed_locators": sorted(set(payload["allowed_locators"])),
+                },
+            )
+            for source_id, payload in discovered.items()
+        }
+    )
+    return registry
+
+
+async def _specialists(state: ClaimGraphState) -> dict:
+    results = await asyncio.gather(
+        *(agent.analyze(state["agent_input"]) for agent in state["specialist_agents"])
+    )
+    return {"agent_results": list(results)}
 
 
 async def _analyze(state: ClaimGraphState) -> dict:
-    store, decision = run_synthetic_claim(state["claim"], state["policy"])
+    store, decision = build_claim_from_agent_results(
+        state["claim"], state["policy"], state["agent_results"]
+    )
     relations = [
         EvidenceRelation(
             relation_id=(
@@ -90,7 +132,7 @@ async def _analyze(state: ClaimGraphState) -> dict:
         "evidence_store": store,
         "decision": decision,
         "relations": relations,
-        "source_registry": _trusted_source_registry(),
+        "source_registry": _trusted_source_registry(state),
         "fraud_signals": signals_from_evidence_store(store),
     }
 
@@ -98,6 +140,42 @@ async def _analyze(state: ClaimGraphState) -> dict:
 async def _validate_evidence(state: ClaimGraphState) -> dict:
     validate_against_official_schema(state["evidence_store"])
     return {}
+
+
+async def _contract_reasoning(state: ClaimGraphState) -> dict:
+    """Verify cited clauses with hybrid retrieval when an embedding provider is enabled."""
+
+    provider = state.get("embedding_provider")
+    cited = [item for item in state["decision"].citations if re.fullmatch(r"C-\d{2}", item)]
+    if provider is None or not cited:
+        return {"rag_clause_ids": cited, "rag_fallback": provider is None}
+    from backend.core.synthetic_pipeline import DATA
+
+    clauses = parse_contract(DATA / "contracts" / "auto-policy-synthetic.md")
+    by_id = {item.clause_id: item for item in clauses}
+    reasoner = ContractReasoner(clauses, provider)
+    verified: list[str] = []
+    try:
+        for clause_id in cited:
+            clause = by_id[clause_id]
+            matches = await reasoner.retrieve(f"{clause.title} {clause.text}", limit=3)
+            if clause_id in {item.clause_id for item in matches}:
+                verified.append(clause_id)
+    except Exception:
+        return {"rag_clause_ids": [], "rag_fallback": True}
+    if set(verified) != set(cited):
+        decision = state["decision"].model_copy(
+            update={
+                "decision": Decision.UNDETERMINED,
+                "route": DecisionRoute.HUMAN_REVIEW,
+                "eligible_amount_eur": None,
+                "needs_human_review": True,
+                "confidence": 0.0,
+                "explanation": "Le RAG hybride n'a pas confirmé toutes les clauses citées.",
+            }
+        )
+        return {"decision": decision, "rag_clause_ids": verified, "rag_fallback": False}
+    return {"rag_clause_ids": verified, "rag_fallback": False}
 
 
 async def _citation_firewall(state: ClaimGraphState) -> dict:
@@ -114,7 +192,7 @@ async def _citation_firewall(state: ClaimGraphState) -> dict:
             "eligible_amount_eur": None,
             "needs_human_review": True,
             "confidence": 0.0,
-            "explanation": "Citation Firewall rejected the automated decision.",
+            "explanation": "Le pare-feu de citations a rejeté la décision automatisée.",
         }
     )
     return {"decision": rejected, "citation_validation": validation}
@@ -122,11 +200,15 @@ async def _citation_firewall(state: ClaimGraphState) -> dict:
 
 def build_claim_graph():
     builder = StateGraph(ClaimGraphState)
+    builder.add_node("specialists", _specialists)
     builder.add_node("analyze", _analyze)
+    builder.add_node("contract_reasoner", _contract_reasoning)
     builder.add_node("validate_evidence", _validate_evidence)
     builder.add_node("citation_firewall", _citation_firewall)
-    builder.add_edge(START, "analyze")
-    builder.add_edge("analyze", "validate_evidence")
+    builder.add_edge(START, "specialists")
+    builder.add_edge("specialists", "analyze")
+    builder.add_edge("analyze", "contract_reasoner")
+    builder.add_edge("contract_reasoner", "validate_evidence")
     builder.add_edge("validate_evidence", "citation_firewall")
     builder.add_edge("citation_firewall", END)
     return builder.compile(name="deepvision-claim-pipeline")
@@ -135,8 +217,38 @@ def build_claim_graph():
 claim_graph = build_claim_graph()
 
 
-async def execute_claim_graph(claim: dict, policy: dict) -> ClaimGraphState:
-    return await claim_graph.ainvoke({"claim": claim, "policy": policy})
+async def execute_claim_graph(
+    claim: dict,
+    policy: dict,
+    *,
+    agent_input: AgentInput | None = None,
+    specialist_agents: list[object] | None = None,
+    embedding_provider: object | None = None,
+) -> ClaimGraphState:
+    if agent_input is None:
+        from backend.multimodal.agents import DocumentAgent, FormAgent, VisionAgent
+        from backend.multimodal.pipeline import build_agent_input
+
+        agent_input, routing_errors = build_agent_input(
+            {**claim, "domain": claim.get("domain", "auto")},
+            Path(__file__).resolve().parents[2] / "data" / "synthetic-dataset" / "claims.json",
+        )
+        if routing_errors:
+            raise ValueError("; ".join(str(item.get("message", "pièce invalide")) for item in routing_errors))
+        specialist_agents = [
+            FormAgent(form_ref_base="claims.json", form_source_id="claims"),
+            DocumentAgent(),
+            VisionAgent(),
+        ]
+    return await claim_graph.ainvoke(
+        {
+            "claim": claim,
+            "policy": policy,
+            "agent_input": agent_input,
+            "specialist_agents": specialist_agents or [],
+            "embedding_provider": embedding_provider,
+        }
+    )
 
 
 __all__ = ["ClaimGraphState", "build_claim_graph", "claim_graph", "execute_claim_graph"]

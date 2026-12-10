@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
 import pytest_asyncio
@@ -120,12 +121,20 @@ def test_fastapi_processes_claim_through_langgraph_and_firewall() -> None:
         assert processed.status_code == 202
         assert processed.json()["state"] == "completed"
         assert client.get("/api/v1/claims/CLM-PIPELINE-001/evidence").status_code == 200
-        assert len(client.get("/api/v1/claims/CLM-PIPELINE-001/events").json()) == 2
-        assert len(client.get("/api/v1/claims/CLM-PIPELINE-001/results").json()) == 1
+        events = client.get("/api/v1/claims/CLM-PIPELINE-001/events").json()
+        assert {item["agent_name"] for item in events} >= {"coordinator", "form", "document", "vision"}
+        for agent_name in ("form", "document", "vision"):
+            types = {item["event_type"] for item in events if item["agent_name"] == agent_name}
+            assert {"pending", "started"} <= types
+            assert types & {"completed", "failed", "skipped"}
+        results = client.get("/api/v1/claims/CLM-PIPELINE-001/results").json()
+        assert {item["agent_name"] for item in results} == {"form", "document", "vision"}
         assert len(client.get("/api/v1/claims/CLM-PIPELINE-001/relations").json()) == 1
         assert client.get("/api/v1/claims/CLM-PIPELINE-001/letter").status_code == 200
         assert len(client.get("/api/v1/claims/CLM-PIPELINE-001/clauses").json()) == 2
-        assert len(client.get("/api/v1/claims/CLM-PIPELINE-001/history").json()) == 2
+        history = client.get("/api/v1/claims/CLM-PIPELINE-001/history").json()
+        assert len(history) >= len(events)
+        assert {item["agent_name"] for item in history} >= {"coordinator", "form", "document", "vision"}
         decision = client.get("/api/v1/claims/CLM-PIPELINE-001/decision")
         assert decision.status_code == 200
         assert decision.json()["decision"] == "covered"
@@ -181,6 +190,66 @@ def test_secure_upload_artifacts_and_protected_review_queue(tmp_path, monkeypatc
         pending = client.get("/api/v1/reviews/pending", headers=headers)
         assert pending.status_code == 200
         assert pending.json()[0]["claim_id"] == "CLM-FRONTEND-001"
+
+    async def cleanup() -> None:
+        manager = MongoDatabase(settings)
+        await manager.connect()
+        await manager.client.drop_database(name)
+        await manager.close()
+    asyncio.run(cleanup())
+
+
+def test_real_uploaded_image_and_estimate_drive_evidence_and_decision(tmp_path, monkeypatch) -> None:
+    """The real path must use claim-owned uploads, never synthetic path references."""
+
+    name = f"deepvision_real_e2e_test_{uuid.uuid4().hex}"
+    settings = MongoSettings(MONGODB_URI="mongodb://localhost:27017", MONGODB_DB=name, server_selection_timeout_ms=3000)
+    monkeypatch.setenv("DEEPVISION_AI_ENABLED", "false")
+    form_data = {
+        "policy_id": "POL-SYN-AUTO-001",
+        "incident": {"date": "2026-11-17", "type": "collision", "description": "Choc latéral pendant le stationnement."},
+        "estimated_amount_eur": 1850,
+        "attachments": [],
+        "reported_by": "policyholder",
+    }
+    root = Path(__file__).resolve().parents[2]
+    svg = (root / "data" / "sample-claim" / "damage-left-side.svg").read_bytes()
+    estimate = (root / "data" / "sample-claim" / "repair-estimate.txt").read_bytes()
+    upload_root = tmp_path / "uploads"
+
+    with TestClient(create_app(settings, upload_root=upload_root)) as client:
+        assert client.post(
+            "/api/v1/claims",
+            json={"claim_id": "CLM-E2E-001", "domain": "auto", "form_data": form_data},
+        ).status_code == 202
+        image_upload = client.post(
+            "/api/v1/claims/CLM-E2E-001/attachments",
+            content=svg,
+            headers={"x-filename": "damage-left-side.svg", "content-type": "application/octet-stream"},
+        )
+        assert image_upload.status_code == 201
+        assert image_upload.json()["content_type"] == "image/png"
+        assert client.post(
+            "/api/v1/claims/CLM-E2E-001/attachments",
+            content=estimate,
+            headers={"x-filename": "repair-estimate.txt", "content-type": "application/octet-stream"},
+        ).status_code == 201
+
+        processed = client.post("/api/v1/claims/CLM-E2E-001/process")
+        assert processed.status_code == 202
+        assert processed.json()["state"] == "completed"
+        evidence = client.get("/api/v1/claims/CLM-E2E-001/evidence").json()
+        evidence_ids = {item["evidence_id"] for item in evidence["evidences"]}
+        assert {"ev-pdf-estimate-amount", "ev-pdf-estimate-date"} <= evidence_ids
+        assert any(item.startswith("ev-image-") for item in evidence_ids)
+        decision = client.get("/api/v1/claims/CLM-E2E-001/decision").json()
+        assert decision["decision"] == "covered"
+        assert decision["route"] == "automatic"
+        assert decision["eligible_amount_eur"] == 1550
+        assert {"C-01", "C-05"} <= set(decision["citations"])
+        assert client.get("/api/v1/claims/CLM-E2E-001/letter").status_code == 200
+        assert len(client.get("/api/v1/claims/CLM-E2E-001/history").json()) >= 2
+        assert {item["agent_name"] for item in client.get("/api/v1/claims/CLM-E2E-001/results").json()} == {"form", "document", "vision"}
 
     async def cleanup() -> None:
         manager = MongoDatabase(settings)

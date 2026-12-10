@@ -9,8 +9,8 @@ from pathlib import Path
 from backend.arbiter import DeterministicBlindArbiter
 from backend.coherence import audit_claim_coherence
 from backend.evidence.models import (
-    ArbiterInput, Decision, DecisionResult, DecisionRoute, Evidence, EvidenceStore,
-    FraudAssessment, SourceType,
+    AgentResult, ArbiterInput, ConsistencyAssessment, ConsistencyStatus, Decision,
+    DecisionResult, DecisionRoute, Evidence, EvidenceStore, FraudAssessment, SourceType,
 )
 from backend.fraud.rules import evaluate_fraud
 from backend.rag.contract import parse_contract, search_clauses
@@ -47,34 +47,46 @@ def _retrieve_clauses(queries: list[str]) -> list:
     return retrieved
 
 
-def run_synthetic_claim(claim: dict, policy: dict) -> tuple[EvidenceStore, DecisionResult]:
-    incident_date = date.fromisoformat(claim["incident"]["date"])
-    declared = Decimal(str(claim["estimated_amount_eur"]))
-    attachment_paths = [_resolve_attachment(str(item)) for item in claim.get("attachments", [])]
-    estimate_paths = [item for item in attachment_paths if item.suffix.lower() == ".txt"]
-    has_estimate = len(estimate_paths) == 1
-    estimate_amount, estimate_date = _read_estimate(estimate_paths[0]) if has_estimate else (None, None)
-    evidences = [
-        Evidence(evidence_id="ev-form-incident-date", source_type="form", source_ref="claims.json#/incident/date", claim=f"Incident date is {incident_date.isoformat()}.", confidence=1, attributes={"incident_date": incident_date.isoformat(), "source_id": "claims"}),
-        Evidence(evidence_id="ev-form-declared-amount", source_type="form", source_ref="claims.json#/estimated_amount_eur", claim=f"Declared amount is {declared:.0f} EUR.", confidence=1, attributes={"amount_eur": float(declared), "source_id": "claims"}),
-    ]
-    if has_estimate:
-        evidences.extend([
-            Evidence(evidence_id="ev-pdf-estimate-amount", source_type="pdf", source_ref=f"{estimate_paths[0].name}#Montant total TTC", claim=f"Estimate amount is {estimate_amount:.0f} EUR.", confidence=.99, attributes={"amount_eur": float(estimate_amount), "source_id": "estimate"}),
-            Evidence(evidence_id="ev-pdf-estimate-date", source_type="pdf", source_ref="repair-estimate.txt#Date du devis", claim=f"Estimate date is {estimate_date.isoformat()}.", confidence=.99, attributes={"estimate_date": estimate_date.isoformat(), "source_id": "estimate"}),
-        ])
-    incident_type = claim["incident"]["type"]
+def _attributes(evidences: list[Evidence], evidence_id: str) -> dict:
+    item = next((evidence for evidence in evidences if evidence.evidence_id == evidence_id), None)
+    return item.attributes if item is not None else {}
+
+
+def build_claim_from_agent_results(
+    claim: dict,
+    policy: dict,
+    agent_results: list[AgentResult],
+) -> tuple[EvidenceStore, DecisionResult]:
+    """Build the decision boundary exclusively from specialist evidence."""
+
+    evidences = [evidence for result in agent_results for evidence in result.evidences]
+    incident_raw = _attributes(evidences, "ev-form-incident-date").get("incident_date")
+    declared_raw = _attributes(evidences, "ev-form-declared-amount").get("amount_eur")
+    incident_type = _attributes(evidences, "ev-form-incident-type").get("incident_type", "unknown")
+    estimate_date_raw = _attributes(evidences, "ev-pdf-estimate-date").get("estimate_date")
+    estimate_amount_raw = _attributes(evidences, "ev-pdf-estimate-amount").get("amount_eur")
+    incident_date = date.fromisoformat(incident_raw) if isinstance(incident_raw, str) else None
+    declared = Decimal(str(declared_raw)) if isinstance(declared_raw, (int, float)) else None
+    estimate_date = date.fromisoformat(estimate_date_raw) if isinstance(estimate_date_raw, str) else None
+    estimate_amount = Decimal(str(estimate_amount_raw)) if isinstance(estimate_amount_raw, (int, float)) else None
+    has_estimate = estimate_date is not None and estimate_amount is not None
     domain = claim.get("domain", "auto")
     effective_from = date.fromisoformat(policy["effective_from"])
     effective_to = date.fromisoformat(policy["effective_to"])
-    in_period = effective_from <= incident_date <= effective_to
+    in_period = incident_date is not None and effective_from <= incident_date <= effective_to
     excluded = incident_type == "mechanical_failure" or (incident_type == "collision" and "collision_damage" not in policy["coverage"])
     fraud_relevant = not excluded or "collision_damage" in policy["coverage"]
-    signals = evaluate_fraud(incident_date, declared, estimate_date, estimate_amount, excluded_peril=excluded) if fraud_relevant else []
-    if domain != "auto":
+    signals = (
+        evaluate_fraud(incident_date, declared, estimate_date, estimate_amount, excluded_peril=excluded)
+        if fraud_relevant and incident_date is not None and declared is not None
+        else []
+    )
+    if domain != "auto" or incident_date is None or declared is None:
         clause_queries, decision, route = [], Decision.UNDETERMINED, DecisionRoute.HUMAN_REVIEW
-    elif incident_type not in {"collision", "mechanical_failure"}:
+    elif incident_type in {"unknown", "other"}:
         clause_queries, decision, route = ["missing evidence requires human review"], Decision.UNDETERMINED, DecisionRoute.HUMAN_REVIEW
+    elif incident_type in {"theft", "glass"}:
+        clause_queries, decision, route = ["collision covered between policy effective dates"], Decision.NOT_COVERED, DecisionRoute.AUTOMATIC
     elif not in_period:
         clause_queries, decision, route = ["collision covered between policy effective dates"], Decision.NOT_COVERED, DecisionRoute.AUTOMATIC
     elif excluded and "collision_damage" in policy["coverage"] and any(item.risk_level == "high" for item in signals):
@@ -88,7 +100,6 @@ def run_synthetic_claim(claim: dict, policy: dict) -> tuple[EvidenceStore, Decis
     else:
         clause_queries, decision, route = ["collision damage covered", "deductible subtracted eligible repair amount"], Decision.COVERED, DecisionRoute.AUTOMATIC
     retrieved_clauses = _retrieve_clauses(clause_queries)
-    clause_ids = [item.clause_id for item in retrieved_clauses]
     for clause in retrieved_clauses:
         attributes = {"clause_id": clause.clause_id, "clause_title": clause.title, "clause_text": clause.text, "source_id": "auto-policy"}
         if clause.clause_id == "C-01":
@@ -97,14 +108,39 @@ def run_synthetic_claim(claim: dict, policy: dict) -> tuple[EvidenceStore, Decis
             attributes["deductible_eur"] = float(Decimal(str(policy["deductible_eur"])))
         evidences.append(Evidence(evidence_id=f"ev-contract-{clause.clause_id.lower()}", source_type=SourceType.CONTRACT, source_ref=clause.source_ref, claim=clause.text, confidence=1, attributes=attributes))
     score = min(0.95, sum(item.contribution for item in signals)) if signals else 0.1
+    if incident_date is not None and declared is not None:
+        consistency = audit_claim_coherence(incident_date, declared, estimate_date, estimate_amount)
+    else:
+        consistency = ConsistencyAssessment(
+            status=ConsistencyStatus.AMBIGUOUS,
+            issues=["Les informations obligatoires du formulaire sont incomplètes."],
+        )
     store = EvidenceStore(
         claim_id=claim["claim_id"],
         evidences=evidences,
         fraud=FraudAssessment(score=score, signals=[item.code for item in signals]),
-        consistency=audit_claim_coherence(incident_date, declared, estimate_date, estimate_amount),
+        consistency=consistency,
     )
     result = DeterministicBlindArbiter().decide_sync(ArbiterInput(evidence_store=store))
     return store, result
+
+
+def run_synthetic_claim(claim: dict, policy: dict) -> tuple[EvidenceStore, DecisionResult]:
+    """Run the real specialists on trusted synthetic files, without canned evidence."""
+
+    from backend.multimodal.agents import DocumentAgent, FormAgent, VisionAgent
+    from backend.multimodal.pipeline import build_agent_input
+
+    form = {**claim, "domain": claim.get("domain", "auto")}
+    agent_input, routing_errors = build_agent_input(form, DATA / "claims.json")
+    if routing_errors:
+        raise ValueError("; ".join(str(item.get("message", "pièce invalide")) for item in routing_errors))
+    results = [
+        FormAgent(form_ref_base="claims.json", form_source_id="claims").report(agent_input).result,
+        DocumentAgent().report(agent_input).result,
+        VisionAgent().report(agent_input).result,
+    ]
+    return build_claim_from_agent_results(form, policy, results)
 
 
 def run_official_cases() -> dict[str, tuple[EvidenceStore, DecisionResult]]:

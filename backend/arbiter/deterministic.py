@@ -50,8 +50,8 @@ class DeterministicBlindArbiter:
             citations=[*evidence_ids, *clause_ids],
             confidence=0.95 if route is DecisionRoute.AUTOMATIC else 0.75,
             needs_human_review=route is not DecisionRoute.AUTOMATIC,
-            explanation="Blind deterministic decision based only on validated evidence and policy clauses.",
-            assertions=[DecisionAssertion(assertion_id="assert-coverage-route", text="Coverage and routing conclusion.", evidence_ids=evidence_ids, clause_ids=clause_ids)],
+            explanation="Décision déterministe fondée uniquement sur les preuves validées et les clauses contractuelles citées.",
+            assertions=[DecisionAssertion(assertion_id="assert-coverage-route", text="Conclusion de couverture et de routage.", evidence_ids=evidence_ids, clause_ids=clause_ids)],
         )
 
 

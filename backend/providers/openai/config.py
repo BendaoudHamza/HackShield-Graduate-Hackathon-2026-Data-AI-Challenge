@@ -18,6 +18,7 @@ class OpenAISettings(BaseSettings):
     )
 
     api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
+    ai_enabled: bool = Field(default=False, validation_alias="DEEPVISION_AI_ENABLED")
     base_url: HttpUrl = Field(
         default="https://api.openai.com/v1",
         validation_alias="OPENAI_BASE_URL",

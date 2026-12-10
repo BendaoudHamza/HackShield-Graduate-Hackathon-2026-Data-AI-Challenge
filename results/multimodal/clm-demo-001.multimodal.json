@@ -1,0 +1,970 @@
+{
+  "claim_id": "CLM-DEMO-001",
+  "run_id": "run-local-clm-demo-001",
+  "routing_errors": [],
+  "results": [
+    {
+      "agent_name": "form",
+      "claim_id": "CLM-DEMO-001",
+      "status": "success",
+      "evidences": [
+        {
+          "evidence_id": "ev-form-incident-date",
+          "source_type": "form",
+          "source_ref": "claim.json#/incident/date",
+          "claim": "La date du sinistre declaree est le 2026-11-17.",
+          "confidence": 1.0,
+          "attributes": {
+            "incident_date": "2026-11-17",
+            "source_id": "form-CLM-DEMO-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-description",
+          "source_type": "form",
+          "source_ref": "claim.json#/incident/description",
+          "claim": "Description declaree par l'assure (texte rapporte, non verifie).",
+          "confidence": 1.0,
+          "attributes": {
+            "incident_description": "Choc lateral gauche lors d'une manoeuvre de stationnement.",
+            "source_id": "form-CLM-DEMO-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-declared-amount",
+          "source_type": "form",
+          "source_ref": "claim.json#/incident/estimated_amount_eur",
+          "claim": "Le montant estime declare par l'assure est de 1850 EUR.",
+          "confidence": 1.0,
+          "attributes": {
+            "amount_eur": 1850.0,
+            "source_id": "form-CLM-DEMO-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-policy-reference",
+          "source_type": "form",
+          "source_ref": "claim.json#/policy/policy_id",
+          "claim": "Le dossier reference la police POL-SYN-001.",
+          "confidence": 1.0,
+          "attributes": {
+            "policy_id": "POL-SYN-001",
+            "declared_coverage": "dommages collision",
+            "declared_deductible_eur": 300.0,
+            "source_id": "form-CLM-DEMO-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-incident-location",
+          "source_type": "form",
+          "source_ref": "claim.json#/incident/location",
+          "claim": "Le lieu declare du sinistre est 'Parking public - zone A'.",
+          "confidence": 1.0,
+          "attributes": {
+            "location": "Parking public - zone A",
+            "source_id": "form-CLM-DEMO-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-declaration-date",
+          "source_type": "form",
+          "source_ref": "claim.json#/declared_at",
+          "claim": "La declaration a ete enregistree le 2026-11-18.",
+          "confidence": 1.0,
+          "attributes": {
+            "declared_at": "2026-11-18",
+            "source_id": "form-CLM-DEMO-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-attachments",
+          "source_type": "form",
+          "source_ref": "claim.json#/attachments",
+          "claim": "Le formulaire declare 4 piece(s) jointe(s): 3 image(s), 1 document(s), 0 audio.",
+          "confidence": 1.0,
+          "attributes": {
+            "attachment_count": 4,
+            "image_count": 3,
+            "repair_document_count": 1,
+            "audio_count": 0,
+            "unknown_count": 0,
+            "files": [
+              {
+                "name": "damage-left-side.svg",
+                "kind": "image",
+                "declared_type": "image"
+              },
+              {
+                "name": "damage-front-bumper.svg",
+                "kind": "image",
+                "declared_type": "image"
+              },
+              {
+                "name": "damage-rear-view.svg",
+                "kind": "image",
+                "declared_type": "image"
+              },
+              {
+                "name": "repair-estimate.txt",
+                "kind": "document",
+                "declared_type": "pdf"
+              }
+            ],
+            "source_id": "form-CLM-DEMO-001"
+          }
+        }
+      ],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 11.43,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "agent_name": "document",
+      "claim_id": "CLM-DEMO-001",
+      "status": "success",
+      "evidences": [
+        {
+          "evidence_id": "ev-pdf-estimate-amount",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Montant total TTC",
+          "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-demo-001-4-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "amount_eur": 1850.0,
+            "currency": "EUR",
+            "tax_basis": "TTC",
+            "source_line": 5,
+            "source_text": "Montant total TTC: 1850 EUR"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-estimate-date",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Date du devis",
+          "claim": "Le devis de reparation est date du 2026-11-18.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-demo-001-4-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "estimate_date": "2026-11-18",
+            "source_line": 6,
+            "source_text": "Date du devis: 2026-11-18"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-estimate-reference",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Reference",
+          "claim": "Le devis de reparation porte la reference DEV-001.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-demo-001-4-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "document_reference": "DEV-001",
+            "source_line": 2,
+            "source_text": "Reference: DEV-001"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-vehicle",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Vehicule",
+          "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-demo-001-4-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "vehicle_model": "modele fictif VC-01",
+            "source_line": 3,
+            "source_text": "Vehicule: modele fictif VC-01"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-damaged-zones",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Zone",
+          "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-demo-001-4-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "zones": [
+              "aile avant gauche",
+              "portiere avant gauche"
+            ],
+            "source_line": 4,
+            "source_text": "Zone: aile avant gauche et portiere avant gauche"
+          }
+        }
+      ],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 6.91,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "agent_name": "vision",
+      "claim_id": "CLM-DEMO-001",
+      "status": "success",
+      "evidences": [
+        {
+          "evidence_id": "ev-image-left-side-damage",
+          "source_type": "image",
+          "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
+          "claim": "L'image damage-left-side.svg montre un dommage modere (tiers central de l'image du vehicule, moitie haute).",
+          "confidence": 0.6,
+          "attributes": {
+            "image_width_px": 1200,
+            "image_height_px": 700,
+            "source_id": "att-clm-demo-001-1-damage-left-side",
+            "source_sha256": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
+            "analysis_method": "opencv",
+            "paths_agreement": "single-path",
+            "image_quality": "usable",
+            "is_illustration": true,
+            "zone": "unknown",
+            "severity": "moderate",
+            "damage_type": "unknown",
+            "bbox_normalized": [
+              0.3833,
+              0.3929,
+              0.5208,
+              0.5714
+            ],
+            "position_hint": "tiers central de l'image du vehicule, moitie haute",
+            "damage_area_ratio": 0.1119,
+            "mask_polygon_normalized": [
+              [
+                0.3875,
+                0.3929
+              ],
+              [
+                0.3875,
+                0.4157
+              ],
+              [
+                0.3833,
+                0.4171
+              ],
+              [
+                0.3833,
+                0.57
+              ],
+              [
+                0.5158,
+                0.57
+              ],
+              [
+                0.5158,
+                0.5471
+              ],
+              [
+                0.52,
+                0.5457
+              ],
+              [
+                0.52,
+                0.3929
+              ]
+            ]
+          }
+        },
+        {
+          "evidence_id": "ev-image-front-bumper-clear",
+          "source_type": "image",
+          "source_ref": "damage-front-bumper.svg#full",
+          "claim": "L'image damage-front-bumper.svg ne montre pas de dommage notable.",
+          "confidence": 0.55,
+          "attributes": {
+            "image_width_px": 1200,
+            "image_height_px": 700,
+            "source_id": "att-clm-demo-001-2-damage-front-bumper",
+            "source_sha256": "474c3c984703798205b19d533a532ead61afa0fde90762547bf572d9c10ea06d",
+            "analysis_method": "opencv",
+            "paths_agreement": "single-path",
+            "image_quality": "usable",
+            "is_illustration": true,
+            "severity": "none"
+          }
+        },
+        {
+          "evidence_id": "ev-image-rear-view-clear",
+          "source_type": "image",
+          "source_ref": "damage-rear-view.svg#full",
+          "claim": "L'image damage-rear-view.svg ne montre pas de dommage notable.",
+          "confidence": 0.55,
+          "attributes": {
+            "image_width_px": 1200,
+            "image_height_px": 700,
+            "source_id": "att-clm-demo-001-3-damage-rear-view",
+            "source_sha256": "b59875bd4460195214d7c8d02b4fbe3e450360cc0a663cff3b20fcff01ea76de",
+            "analysis_method": "opencv",
+            "paths_agreement": "single-path",
+            "image_quality": "usable",
+            "is_illustration": true,
+            "severity": "none"
+          }
+        }
+      ],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 376.53,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    }
+  ],
+  "artifacts": {
+    "form": {
+      "attachments": [
+        {
+          "ref": "damage-left-side.svg",
+          "name": "damage-left-side.svg",
+          "declared_type": "image",
+          "kind": "image"
+        },
+        {
+          "ref": "damage-front-bumper.svg",
+          "name": "damage-front-bumper.svg",
+          "declared_type": "image",
+          "kind": "image"
+        },
+        {
+          "ref": "damage-rear-view.svg",
+          "name": "damage-rear-view.svg",
+          "declared_type": "image",
+          "kind": "image"
+        },
+        {
+          "ref": "repair-estimate.txt",
+          "name": "repair-estimate.txt",
+          "declared_type": "pdf",
+          "kind": "document"
+        }
+      ],
+      "warnings": [
+        "Type d'incident non renseigne dans le formulaire (non deduit de la description)."
+      ],
+      "engines_tried": [
+        "form-normalizer"
+      ],
+      "llm_calls": 0
+    },
+    "document": {
+      "documents": [
+        {
+          "file": "repair-estimate.txt",
+          "detected_kind": "text",
+          "declared_type": "pdf",
+          "text": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+          "fields": {
+            "document_reference": {
+              "value": "DEV-001",
+              "line": 2,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "vehicle": {
+              "value": "modele fictif VC-01",
+              "line": 3,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "zones": {
+              "value": [
+                "aile avant gauche",
+                "portiere avant gauche"
+              ],
+              "line": 4,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "total_amount": {
+              "value": {
+                "amount": 1850.0,
+                "currency": "EUR",
+                "tax_basis": "TTC",
+                "currency_explicit": true
+              },
+              "line": 5,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "estimate_date": {
+              "value": "2026-11-18",
+              "line": 6,
+              "method": "regex",
+              "confidence": 0.99
+            }
+          },
+          "injection_hits": [],
+          "engine": "txt-regex",
+          "latency_ms": 0.45
+        }
+      ],
+      "cost_known": true,
+      "engines_tried": [
+        "txt-reader"
+      ],
+      "llm_calls": 0
+    },
+    "vision": {
+      "images": [
+        {
+          "file": "damage-left-side.svg",
+          "file_id": "att-clm-demo-001-1-damage-left-side",
+          "detected_kind": "svg",
+          "svg_sanitized": {
+            "removed_elements": {
+              "title": 1,
+              "desc": 1,
+              "text": 2
+            },
+            "removed_attributes": 1,
+            "removed_text_chars": 189
+          },
+          "quality": {
+            "width": 1200,
+            "height": 700,
+            "sharpness": 333.66,
+            "brightness": 215.46,
+            "contrast": 49.63,
+            "unique_color_ratio": 0.0031,
+            "is_illustration": true,
+            "issues": [],
+            "usable": true
+          },
+          "image_size": [
+            1200,
+            700
+          ],
+          "opencv": {
+            "applicable": true,
+            "reason": "",
+            "vehicle_bbox": [
+              0.1325,
+              0.3414,
+              0.8667,
+              0.7729
+            ],
+            "regions": [
+              {
+                "bbox": [
+                  0.3833,
+                  0.3929,
+                  0.5208,
+                  0.5714
+                ],
+                "polygon": [
+                  [
+                    0.3875,
+                    0.3929
+                  ],
+                  [
+                    0.3875,
+                    0.4157
+                  ],
+                  [
+                    0.3833,
+                    0.4171
+                  ],
+                  [
+                    0.3833,
+                    0.57
+                  ],
+                  [
+                    0.5158,
+                    0.57
+                  ],
+                  [
+                    0.5158,
+                    0.5471
+                  ],
+                  [
+                    0.52,
+                    0.5457
+                  ],
+                  [
+                    0.52,
+                    0.3929
+                  ]
+                ],
+                "area_px": 20455,
+                "area_ratio_vehicle": 0.1119,
+                "severity": "moderate",
+                "mean_hsv": [
+                  130.7,
+                  120.9,
+                  200.4
+                ],
+                "position_hint": "tiers central de l'image du vehicule, moitie haute"
+              }
+            ]
+          },
+          "vlm": null,
+          "vlm_note": "OpenAI vision non configure: analyse limitee a l'heuristique OpenCV.",
+          "fused": {
+            "damage": true,
+            "zone": "unknown",
+            "damage_type": "unknown",
+            "severity": "moderate",
+            "bbox": [
+              0.3833,
+              0.3929,
+              0.5208,
+              0.5714
+            ],
+            "position_hint": "tiers central de l'image du vehicule, moitie haute",
+            "confidence": 0.6,
+            "method": "opencv",
+            "agreement": "single-path"
+          },
+          "latency_ms": 145.01
+        },
+        {
+          "file": "damage-front-bumper.svg",
+          "file_id": "att-clm-demo-001-2-damage-front-bumper",
+          "detected_kind": "svg",
+          "svg_sanitized": {
+            "removed_elements": {
+              "title": 1,
+              "desc": 1,
+              "text": 2
+            },
+            "removed_attributes": 1,
+            "removed_text_chars": 158
+          },
+          "quality": {
+            "width": 1200,
+            "height": 700,
+            "sharpness": 194.57,
+            "brightness": 218.76,
+            "contrast": 43.05,
+            "unique_color_ratio": 0.0034,
+            "is_illustration": true,
+            "issues": [],
+            "usable": true
+          },
+          "image_size": [
+            1200,
+            700
+          ],
+          "opencv": {
+            "applicable": true,
+            "reason": "",
+            "vehicle_bbox": [
+              0.2017,
+              0.2486,
+              0.7975,
+              0.7743
+            ],
+            "regions": []
+          },
+          "vlm": null,
+          "vlm_note": "OpenAI vision non configure: analyse limitee a l'heuristique OpenCV.",
+          "fused": {
+            "damage": false,
+            "confidence": 0.55,
+            "method": "opencv",
+            "agreement": "single-path"
+          },
+          "latency_ms": 117.46
+        },
+        {
+          "file": "damage-rear-view.svg",
+          "file_id": "att-clm-demo-001-3-damage-rear-view",
+          "detected_kind": "svg",
+          "svg_sanitized": {
+            "removed_elements": {
+              "title": 1,
+              "desc": 1,
+              "text": 2
+            },
+            "removed_attributes": 1,
+            "removed_text_chars": 173
+          },
+          "quality": {
+            "width": 1200,
+            "height": 700,
+            "sharpness": 252.97,
+            "brightness": 218.78,
+            "contrast": 39.83,
+            "unique_color_ratio": 0.002,
+            "is_illustration": true,
+            "issues": [],
+            "usable": true
+          },
+          "image_size": [
+            1200,
+            700
+          ],
+          "opencv": {
+            "applicable": true,
+            "reason": "",
+            "vehicle_bbox": [
+              0.1975,
+              0.2414,
+              0.8017,
+              0.6786
+            ],
+            "regions": []
+          },
+          "vlm": null,
+          "vlm_note": "OpenAI vision non configure: analyse limitee a l'heuristique OpenCV.",
+          "fused": {
+            "damage": false,
+            "confidence": 0.55,
+            "method": "opencv",
+            "agreement": "single-path"
+          },
+          "latency_ms": 110.29
+        }
+      ],
+      "cost_known": true,
+      "engines_tried": [
+        "opencv"
+      ],
+      "llm_calls": 0
+    }
+  },
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-17.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-17",
+        "source_id": "form-CLM-DEMO-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/description",
+      "claim": "Description declaree par l'assure (texte rapporte, non verifie).",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_description": "Choc lateral gauche lors d'une manoeuvre de stationnement.",
+        "source_id": "form-CLM-DEMO-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/estimated_amount_eur",
+      "claim": "Le montant estime declare par l'assure est de 1850 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 1850.0,
+        "source_id": "form-CLM-DEMO-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-reference",
+      "source_type": "form",
+      "source_ref": "claim.json#/policy/policy_id",
+      "claim": "Le dossier reference la police POL-SYN-001.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-001",
+        "declared_coverage": "dommages collision",
+        "declared_deductible_eur": 300.0,
+        "source_id": "form-CLM-DEMO-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-location",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/location",
+      "claim": "Le lieu declare du sinistre est 'Parking public - zone A'.",
+      "confidence": 1.0,
+      "attributes": {
+        "location": "Parking public - zone A",
+        "source_id": "form-CLM-DEMO-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declaration-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/declared_at",
+      "claim": "La declaration a ete enregistree le 2026-11-18.",
+      "confidence": 1.0,
+      "attributes": {
+        "declared_at": "2026-11-18",
+        "source_id": "form-CLM-DEMO-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-attachments",
+      "source_type": "form",
+      "source_ref": "claim.json#/attachments",
+      "claim": "Le formulaire declare 4 piece(s) jointe(s): 3 image(s), 1 document(s), 0 audio.",
+      "confidence": 1.0,
+      "attributes": {
+        "attachment_count": 4,
+        "image_count": 3,
+        "repair_document_count": 1,
+        "audio_count": 0,
+        "unknown_count": 0,
+        "files": [
+          {
+            "name": "damage-left-side.svg",
+            "kind": "image",
+            "declared_type": "image"
+          },
+          {
+            "name": "damage-front-bumper.svg",
+            "kind": "image",
+            "declared_type": "image"
+          },
+          {
+            "name": "damage-rear-view.svg",
+            "kind": "image",
+            "declared_type": "image"
+          },
+          {
+            "name": "repair-estimate.txt",
+            "kind": "document",
+            "declared_type": "pdf"
+          }
+        ],
+        "source_id": "form-CLM-DEMO-001"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-demo-001-4-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "amount_eur": 1850.0,
+        "currency": "EUR",
+        "tax_basis": "TTC",
+        "source_line": 5,
+        "source_text": "Montant total TTC: 1850 EUR"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis de reparation est date du 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-demo-001-4-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "estimate_date": "2026-11-18",
+        "source_line": 6,
+        "source_text": "Date du devis: 2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-reference",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Reference",
+      "claim": "Le devis de reparation porte la reference DEV-001.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-demo-001-4-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "document_reference": "DEV-001",
+        "source_line": 2,
+        "source_text": "Reference: DEV-001"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-vehicle",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Vehicule",
+      "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-demo-001-4-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "vehicle_model": "modele fictif VC-01",
+        "source_line": 3,
+        "source_text": "Vehicule: modele fictif VC-01"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-damaged-zones",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-demo-001-4-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "zones": [
+          "aile avant gauche",
+          "portiere avant gauche"
+        ],
+        "source_line": 4,
+        "source_text": "Zone: aile avant gauche et portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-image-left-side-damage",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
+      "claim": "L'image damage-left-side.svg montre un dommage modere (tiers central de l'image du vehicule, moitie haute).",
+      "confidence": 0.6,
+      "attributes": {
+        "image_width_px": 1200,
+        "image_height_px": 700,
+        "source_id": "att-clm-demo-001-1-damage-left-side",
+        "source_sha256": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
+        "analysis_method": "opencv",
+        "paths_agreement": "single-path",
+        "image_quality": "usable",
+        "is_illustration": true,
+        "zone": "unknown",
+        "severity": "moderate",
+        "damage_type": "unknown",
+        "bbox_normalized": [
+          0.3833,
+          0.3929,
+          0.5208,
+          0.5714
+        ],
+        "position_hint": "tiers central de l'image du vehicule, moitie haute",
+        "damage_area_ratio": 0.1119,
+        "mask_polygon_normalized": [
+          [
+            0.3875,
+            0.3929
+          ],
+          [
+            0.3875,
+            0.4157
+          ],
+          [
+            0.3833,
+            0.4171
+          ],
+          [
+            0.3833,
+            0.57
+          ],
+          [
+            0.5158,
+            0.57
+          ],
+          [
+            0.5158,
+            0.5471
+          ],
+          [
+            0.52,
+            0.5457
+          ],
+          [
+            0.52,
+            0.3929
+          ]
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-image-front-bumper-clear",
+      "source_type": "image",
+      "source_ref": "damage-front-bumper.svg#full",
+      "claim": "L'image damage-front-bumper.svg ne montre pas de dommage notable.",
+      "confidence": 0.55,
+      "attributes": {
+        "image_width_px": 1200,
+        "image_height_px": 700,
+        "source_id": "att-clm-demo-001-2-damage-front-bumper",
+        "source_sha256": "474c3c984703798205b19d533a532ead61afa0fde90762547bf572d9c10ea06d",
+        "analysis_method": "opencv",
+        "paths_agreement": "single-path",
+        "image_quality": "usable",
+        "is_illustration": true,
+        "severity": "none"
+      }
+    },
+    {
+      "evidence_id": "ev-image-rear-view-clear",
+      "source_type": "image",
+      "source_ref": "damage-rear-view.svg#full",
+      "claim": "L'image damage-rear-view.svg ne montre pas de dommage notable.",
+      "confidence": 0.55,
+      "attributes": {
+        "image_width_px": 1200,
+        "image_height_px": 700,
+        "source_id": "att-clm-demo-001-3-damage-rear-view",
+        "source_sha256": "b59875bd4460195214d7c8d02b4fbe3e450360cc0a663cff3b20fcff01ea76de",
+        "analysis_method": "opencv",
+        "paths_agreement": "single-path",
+        "image_quality": "usable",
+        "is_illustration": true,
+        "severity": "none"
+      }
+    }
+  ],
+  "total_latency_ms": 397.96
+}

@@ -19,18 +19,18 @@ def audit_claim_coherence(
     if estimate_date is None or estimate_amount is None:
         return ConsistencyAssessment(
             status=ConsistencyStatus.AMBIGUOUS,
-            issues=["A verified repair estimate is missing."],
+            issues=["Un devis de réparation vérifié est manquant."],
         )
     if estimate_date < incident_date:
-        issues.append("The repair estimate predates the declared incident.")
+        issues.append("Le devis de réparation est antérieur à la date déclarée du sinistre.")
         inconsistent = True
     difference = abs(declared_amount - estimate_amount)
     ratio = difference / estimate_amount if estimate_amount > 0 else Decimal("1")
     if difference >= Decimal("500") and ratio >= Decimal("0.20"):
-        issues.append(f"Declared and estimate amounts differ by {difference:.2f} EUR ({ratio:.1%}).")
+        issues.append(f"Le montant déclaré et le devis diffèrent de {difference:.2f} EUR ({ratio:.1%}).")
         inconsistent = True
     elif difference > 0:
-        issues.append(f"Declared and estimate amounts differ by {difference:.2f} EUR.")
+        issues.append(f"Le montant déclaré et le devis diffèrent de {difference:.2f} EUR.")
     status = ConsistencyStatus.INCONSISTENT if inconsistent else (ConsistencyStatus.AMBIGUOUS if issues else ConsistencyStatus.CONSISTENT)
     return ConsistencyAssessment(status=status, issues=issues)
 

@@ -100,11 +100,22 @@ La configuration privée est lue depuis `.env`. L’endpoint est fixé à `https
 
 Le routage, les budgets et les limites sont documentés dans [docs/OPENAI_INTEGRATION.md](docs/OPENAI_INTEGRATION.md). Aucun benchmark massif n’est lancé par cette commande.
 
-## État du Sprint 3
+## État du Sprint 4
 
 Le flux est orchestré par LangGraph : analyse, RAG contractuel, fraude, cohérence, Blind Arbiter, validation du schéma AXA, Citation Firewall et persistance MongoDB. Dossiers, uploads sécurisés, traitement, statut, EvidenceStore, événements, résultats, relations, fraude, clauses, décision, lettre, revue humaine, historique, artefacts et métriques sont opérationnels. Aucune route publiée ne reste volontairement en HTTP 501.
 
-Le moteur démontré attend encore dans `form_data` le format des cas synthétiques. Les pièces uploadées sont validées et stockées séparément, mais leur branchement aux extracteurs Vision/Audio/Document d’Ibtissam reste à réaliser lors de l’intégration de ses agents.
+Les agents Formulaire, Document et Vision sont intégrés au graphe. Les pièces uploadées sont résolues depuis leurs métadonnées MongoDB avec contrôle du dossier, du chemin, de la taille et du SHA-256 avant analyse. Audio reste prévu mais non disponible.
+
+Lancement du frontend :
+
+```powershell
+cd frontend
+npm ci
+$env:VERICLAIM_API_URL="http://127.0.0.1:8000"
+npm run dev
+```
+
+Le dashboard est disponible sur `http://localhost:3000`. Les polices utilisent des fallbacks système et ne nécessitent aucun accès à Google Fonts.
 
 ## Licence des donnees
 

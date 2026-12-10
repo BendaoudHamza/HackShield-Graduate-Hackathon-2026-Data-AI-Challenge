@@ -1,0 +1,87 @@
+{
+  "model": "gpt-6.2-sol",
+  "single_call_runs": {
+    "damage-left-side.svg": {
+      "calls": 6,
+      "answered": 6,
+      "damage_detected": 1,
+      "mean_latency_s": 7.3,
+      "mean_tokens": 2031
+    },
+    "damage-front-bumper.svg": {
+      "calls": 6,
+      "answered": 6,
+      "damage_detected": 0,
+      "mean_latency_s": 4.3,
+      "mean_tokens": 1940
+    }
+  },
+  "note": "6 identical single calls per image, no cache, no voting",
+  "other_models_3_runs": {
+    "gpt-5.5 | damage-left-side.svg": {
+      "detected": 1,
+      "answered": 3,
+      "ious": [
+        0.89
+      ],
+      "lat": [
+        27.5,
+        18.6,
+        17.2
+      ],
+      "tok": [
+        2978,
+        2373,
+        2375
+      ]
+    },
+    "gpt-5.5 | damage-front-bumper.svg": {
+      "detected": 0,
+      "answered": 3,
+      "ious": [],
+      "lat": [
+        9.2,
+        4.4,
+        5.9
+      ],
+      "tok": [
+        1952,
+        1903,
+        1949
+      ]
+    },
+    "gpt-5-mini | damage-left-side.svg": {
+      "detected": 2,
+      "answered": 3,
+      "ious": [
+        0.18,
+        0.26
+      ],
+      "lat": [
+        11.6,
+        16.3,
+        18.9
+      ],
+      "tok": [
+        2808,
+        3341,
+        3585
+      ]
+    },
+    "gpt-5-mini | damage-front-bumper.svg": {
+      "detected": 0,
+      "answered": 3,
+      "ious": [],
+      "lat": [
+        7.4,
+        11.1,
+        13.0
+      ],
+      "tok": [
+        2338,
+        2352,
+        2335
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.1,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.95,
+  "needs_human_review": false,
+  "explanation": "Décision déterministe fondée uniquement sur les preuves validées et les clauses contractuelles citées.",
+  "assertions": [
+    {
+      "assertion_id": "assert-coverage-route",
+      "text": "Conclusion de couverture et de routage.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type"
+      ],
+      "clause_ids": [
+        "C-01",
+        "C-05"
+      ]
+    }
+  ]
+}

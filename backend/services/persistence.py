@@ -110,10 +110,21 @@ class PersistenceService:
     async def get_latest_fraud_assessment(self, claim_id: str) -> dict[str, Any] | None:
         return to_public(await self.db.fraud_assessments.find_one({"claim_id": claim_id}, sort=[("version", -1)]))
 
-    async def start_run(self, claim_id: str, run_id: str) -> None:
+    async def start_run(self, claim_id: str, run_id: str, mode: str = "real") -> None:
         now = datetime.now(timezone.utc)
         await self.db.agent_runs.insert_one(
-            {"run_id": run_id, "claim_id": claim_id, "status": "processing", "started_at": now}
+            {"run_id": run_id, "claim_id": claim_id, "status": "processing", "mode": mode, "started_at": now}
+        )
+
+    async def update_run_mode(self, run_id: str, mode: str) -> None:
+        await self.db.agent_runs.update_one(
+            {"run_id": run_id}, {"$set": {"mode": mode}}
+        )
+
+    async def update_run_usage(self, run_id: str, *, estimated_cost_usd: float) -> None:
+        await self.db.agent_runs.update_one(
+            {"run_id": run_id},
+            {"$set": {"estimated_cost_usd": estimated_cost_usd}},
         )
 
     async def finish_run(self, run_id: str, status: str) -> None:

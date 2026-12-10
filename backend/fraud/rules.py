@@ -20,7 +20,7 @@ def evaluate_fraud(incident_date: date, declared_amount: float | Decimal, estima
     """
     signals: list[FraudSignal] = []
     if estimate_date is not None and estimate_date < incident_date:
-        signals.append(FraudSignal(signal_id="fraud-estimate-before-incident", code="estimate_before_incident", risk_level="high", contribution=0.5, evidence_ids=["ev-form-incident-date", "ev-pdf-estimate-date"], explanation="The repair estimate predates the declared incident."))
+        signals.append(FraudSignal(signal_id="fraud-estimate-before-incident", code="estimate_before_incident", risk_level="high", contribution=0.5, evidence_ids=["ev-form-incident-date", "ev-pdf-estimate-date"], explanation="Le devis de réparation est antérieur à la date déclarée du sinistre."))
     if estimate_amount is not None:
         declared = Decimal(str(declared_amount))
         estimate = Decimal(str(estimate_amount))
@@ -32,7 +32,7 @@ def evaluate_fraud(incident_date: date, declared_amount: float | Decimal, estima
         if material:
             risk = "high" if difference >= ABSOLUTE_MISMATCH_EUR else "medium"
             contribution = 0.5 if difference >= Decimal("2000") else (0.4 if risk == "high" else 0.3)
-            signals.append(FraudSignal(signal_id="fraud-material-amount-mismatch", code="material_amount_mismatch", risk_level=risk, contribution=contribution, evidence_ids=["ev-form-declared-amount", "ev-pdf-estimate-amount"], explanation=f"Declared and estimate amounts differ by {difference:.2f} EUR ({ratio:.1%})."))
+            signals.append(FraudSignal(signal_id="fraud-material-amount-mismatch", code="material_amount_mismatch", risk_level=risk, contribution=contribution, evidence_ids=["ev-form-declared-amount", "ev-pdf-estimate-amount"], explanation=f"Le montant déclaré et le devis diffèrent de {difference:.2f} EUR ({ratio:.1%})."))
     return signals
 
 

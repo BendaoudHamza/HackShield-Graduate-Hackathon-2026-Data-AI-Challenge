@@ -119,7 +119,7 @@ async def get_claim(claim_id: ClaimPathId, request: Request) -> ClaimDetail:
 @router.get("/attachments/allowed", response_model=list[AllowedAttachment], tags=["claims"])
 async def allowed_attachments() -> list[AllowedAttachment]:
     return [
-        AllowedAttachment(source_type="image", content_types=["image/jpeg", "image/png"], extensions=[".jpg", ".jpeg", ".png"], max_size_bytes=10_485_760),
+        AllowedAttachment(source_type="image", content_types=["image/jpeg", "image/png", "image/svg+xml"], extensions=[".jpg", ".jpeg", ".png", ".svg"], max_size_bytes=10_485_760),
         AllowedAttachment(source_type="pdf", content_types=["application/pdf", "text/plain"], extensions=[".pdf", ".txt"], max_size_bytes=15_728_640),
         AllowedAttachment(source_type="audio", content_types=["audio/wav", "audio/mpeg", "audio/mp4"], extensions=[".wav", ".mp3", ".m4a"], max_size_bytes=25_165_824),
     ]
@@ -192,7 +192,9 @@ async def list_multimodal_artifacts(claim_id: ClaimPathId, request: Request) -> 
 )
 async def process_claim(claim_id: ClaimPathId, request: Request) -> ProcessClaimResponse:
     try:
-        run_id, state = await ClaimProcessingService(_service(request)).process(claim_id)
+        run_id, state = await ClaimProcessingService(
+            _service(request), request.app.state.upload_root
+        ).process(claim_id)
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
     except ValueError as error:

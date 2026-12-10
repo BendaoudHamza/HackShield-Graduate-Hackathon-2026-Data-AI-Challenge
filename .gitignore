@@ -2,11 +2,14 @@
 .env.*
 !.env.example
 __pycache__/
+*.egg-info/
 .venv/
 .pytest_cache/
 .pytest-tmp/
 .next/
 node_modules/
+test-results/
+playwright-report/
 data/raw/
 var/
 var/uploads/
@@ -15,3 +18,13 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# VehiDE dataset: local only, never committed (see data/vehide/README.md)
+data/vehide/*
+!data/vehide/README.md
+
+# local caches (VLM answers keyed by image hash)
+.cache/
+
+# OCR benchmark corpus (regenerated: python -m backend.multimodal.ocr.benchmark generate)
+data/ocr-bench/
+data/ocr-bench-heldout/

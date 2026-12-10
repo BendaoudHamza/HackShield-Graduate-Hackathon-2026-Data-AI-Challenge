@@ -1,0 +1,507 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "run_id": "run-local-clm-syn-004",
+  "routing_errors": [],
+  "results": [
+    {
+      "agent_name": "form",
+      "claim_id": "CLM-SYN-004",
+      "status": "success",
+      "evidences": [
+        {
+          "evidence_id": "ev-form-incident-date",
+          "source_type": "form",
+          "source_ref": "claims.json#/incident/date",
+          "claim": "La date du sinistre declaree est le 2026-11-28.",
+          "confidence": 1.0,
+          "attributes": {
+            "incident_date": "2026-11-28",
+            "source_id": "form-CLM-SYN-004"
+          }
+        },
+        {
+          "evidence_id": "ev-form-incident-type",
+          "source_type": "form",
+          "source_ref": "claims.json#/incident/type",
+          "claim": "Le type d'incident declare est 'mechanical_failure'.",
+          "confidence": 1.0,
+          "attributes": {
+            "incident_type": "mechanical_failure",
+            "source_id": "form-CLM-SYN-004"
+          }
+        },
+        {
+          "evidence_id": "ev-form-description",
+          "source_type": "form",
+          "source_ref": "claims.json#/incident/description",
+          "claim": "Description declaree par l'assure (texte rapporte, non verifie).",
+          "confidence": 1.0,
+          "attributes": {
+            "incident_description": "Engine failure without a collision.",
+            "source_id": "form-CLM-SYN-004"
+          }
+        },
+        {
+          "evidence_id": "ev-form-declared-amount",
+          "source_type": "form",
+          "source_ref": "claims.json#/estimated_amount_eur",
+          "claim": "Le montant estime declare par l'assure est de 3100 EUR.",
+          "confidence": 1.0,
+          "attributes": {
+            "amount_eur": 3100.0,
+            "source_id": "form-CLM-SYN-004"
+          }
+        },
+        {
+          "evidence_id": "ev-form-policy-reference",
+          "source_type": "form",
+          "source_ref": "claims.json#/policy_id",
+          "claim": "Le dossier reference la police POL-SYN-AUTO-004.",
+          "confidence": 1.0,
+          "attributes": {
+            "policy_id": "POL-SYN-AUTO-004",
+            "source_id": "form-CLM-SYN-004"
+          }
+        },
+        {
+          "evidence_id": "ev-form-reported-by",
+          "source_type": "form",
+          "source_ref": "claims.json#/reported_by",
+          "claim": "La declaration est faite par 'policyholder'.",
+          "confidence": 1.0,
+          "attributes": {
+            "reported_by": "policyholder",
+            "source_id": "form-CLM-SYN-004"
+          }
+        },
+        {
+          "evidence_id": "ev-form-attachments",
+          "source_type": "form",
+          "source_ref": "claims.json#/attachments",
+          "claim": "Le formulaire declare 1 piece(s) jointe(s): 0 image(s), 1 document(s), 0 audio.",
+          "confidence": 1.0,
+          "attributes": {
+            "attachment_count": 1,
+            "image_count": 0,
+            "repair_document_count": 1,
+            "audio_count": 0,
+            "unknown_count": 0,
+            "files": [
+              {
+                "name": "repair-estimate.txt",
+                "kind": "document",
+                "declared_type": "unknown"
+              }
+            ],
+            "source_id": "form-CLM-SYN-004"
+          }
+        }
+      ],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 37.92,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "agent_name": "document",
+      "claim_id": "CLM-SYN-004",
+      "status": "success",
+      "evidences": [
+        {
+          "evidence_id": "ev-pdf-estimate-amount",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Montant total TTC",
+          "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-syn-004-1-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "amount_eur": 1850.0,
+            "currency": "EUR",
+            "tax_basis": "TTC",
+            "source_line": 5,
+            "source_text": "Montant total TTC: 1850 EUR"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-estimate-date",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Date du devis",
+          "claim": "Le devis de reparation est date du 2026-11-18.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-syn-004-1-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "estimate_date": "2026-11-18",
+            "source_line": 6,
+            "source_text": "Date du devis: 2026-11-18"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-estimate-reference",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Reference",
+          "claim": "Le devis de reparation porte la reference DEV-001.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-syn-004-1-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "document_reference": "DEV-001",
+            "source_line": 2,
+            "source_text": "Reference: DEV-001"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-vehicle",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Vehicule",
+          "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-syn-004-1-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "vehicle_model": "modele fictif VC-01",
+            "source_line": 3,
+            "source_text": "Vehicule: modele fictif VC-01"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-damaged-zones",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Zone",
+          "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-syn-004-1-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "zones": [
+              "aile avant gauche",
+              "portiere avant gauche"
+            ],
+            "source_line": 4,
+            "source_text": "Zone: aile avant gauche et portiere avant gauche"
+          }
+        }
+      ],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 22.48,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "agent_name": "vision",
+      "claim_id": "CLM-SYN-004",
+      "status": "skipped",
+      "evidences": [],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 0.01,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    }
+  ],
+  "artifacts": {
+    "form": {
+      "attachments": [
+        {
+          "ref": "../sample-claim/repair-estimate.txt",
+          "name": "repair-estimate.txt",
+          "declared_type": "unknown",
+          "kind": "document"
+        }
+      ],
+      "warnings": [],
+      "engines_tried": [
+        "form-normalizer"
+      ],
+      "llm_calls": 0
+    },
+    "document": {
+      "documents": [
+        {
+          "file": "repair-estimate.txt",
+          "detected_kind": "text",
+          "declared_type": "pdf",
+          "text": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+          "fields": {
+            "document_reference": {
+              "value": "DEV-001",
+              "line": 2,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "vehicle": {
+              "value": "modele fictif VC-01",
+              "line": 3,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "zones": {
+              "value": [
+                "aile avant gauche",
+                "portiere avant gauche"
+              ],
+              "line": 4,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "total_amount": {
+              "value": {
+                "amount": 1850.0,
+                "currency": "EUR",
+                "tax_basis": "TTC",
+                "currency_explicit": true
+              },
+              "line": 5,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "estimate_date": {
+              "value": "2026-11-18",
+              "line": 6,
+              "method": "regex",
+              "confidence": 0.99
+            }
+          },
+          "injection_hits": [],
+          "engine": "txt-regex",
+          "latency_ms": 1.78
+        }
+      ],
+      "cost_known": true,
+      "engines_tried": [
+        "txt-reader"
+      ],
+      "llm_calls": 0
+    },
+    "vision": {
+      "images": [],
+      "cost_known": true,
+      "engines_tried": [],
+      "llm_calls": 0
+    }
+  },
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-28.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-28",
+        "source_id": "form-CLM-SYN-004"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/type",
+      "claim": "Le type d'incident declare est 'mechanical_failure'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "mechanical_failure",
+        "source_id": "form-CLM-SYN-004"
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/description",
+      "claim": "Description declaree par l'assure (texte rapporte, non verifie).",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_description": "Engine failure without a collision.",
+        "source_id": "form-CLM-SYN-004"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#/estimated_amount_eur",
+      "claim": "Le montant estime declare par l'assure est de 3100 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 3100.0,
+        "source_id": "form-CLM-SYN-004"
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-reference",
+      "source_type": "form",
+      "source_ref": "claims.json#/policy_id",
+      "claim": "Le dossier reference la police POL-SYN-AUTO-004.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-004",
+        "source_id": "form-CLM-SYN-004"
+      }
+    },
+    {
+      "evidence_id": "ev-form-reported-by",
+      "source_type": "form",
+      "source_ref": "claims.json#/reported_by",
+      "claim": "La declaration est faite par 'policyholder'.",
+      "confidence": 1.0,
+      "attributes": {
+        "reported_by": "policyholder",
+        "source_id": "form-CLM-SYN-004"
+      }
+    },
+    {
+      "evidence_id": "ev-form-attachments",
+      "source_type": "form",
+      "source_ref": "claims.json#/attachments",
+      "claim": "Le formulaire declare 1 piece(s) jointe(s): 0 image(s), 1 document(s), 0 audio.",
+      "confidence": 1.0,
+      "attributes": {
+        "attachment_count": 1,
+        "image_count": 0,
+        "repair_document_count": 1,
+        "audio_count": 0,
+        "unknown_count": 0,
+        "files": [
+          {
+            "name": "repair-estimate.txt",
+            "kind": "document",
+            "declared_type": "unknown"
+          }
+        ],
+        "source_id": "form-CLM-SYN-004"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-syn-004-1-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "amount_eur": 1850.0,
+        "currency": "EUR",
+        "tax_basis": "TTC",
+        "source_line": 5,
+        "source_text": "Montant total TTC: 1850 EUR"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis de reparation est date du 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-syn-004-1-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "estimate_date": "2026-11-18",
+        "source_line": 6,
+        "source_text": "Date du devis: 2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-reference",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Reference",
+      "claim": "Le devis de reparation porte la reference DEV-001.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-syn-004-1-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "document_reference": "DEV-001",
+        "source_line": 2,
+        "source_text": "Reference: DEV-001"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-vehicle",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Vehicule",
+      "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-syn-004-1-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "vehicle_model": "modele fictif VC-01",
+        "source_line": 3,
+        "source_text": "Vehicule: modele fictif VC-01"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-damaged-zones",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-syn-004-1-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "zones": [
+          "aile avant gauche",
+          "portiere avant gauche"
+        ],
+        "source_line": 4,
+        "source_text": "Zone: aile avant gauche et portiere avant gauche"
+      }
+    }
+  ],
+  "total_latency_ms": 64.03
+}

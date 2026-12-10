@@ -12,6 +12,7 @@ LIMITS = {
     ".jpg": 10 * 1024 * 1024,
     ".jpeg": 10 * 1024 * 1024,
     ".png": 10 * 1024 * 1024,
+    ".svg": 2 * 1024 * 1024,
     ".pdf": 15 * 1024 * 1024,
     ".txt": 15 * 1024 * 1024,
     ".wav": 24 * 1024 * 1024,
@@ -42,6 +43,14 @@ def _detected_type(content: bytes, suffix: str) -> tuple[str, str] | None:
         return "image/jpeg", "image"
     if content.startswith(b"\x89PNG\r\n\x1a\n") and suffix == ".png":
         return "image/png", "image"
+    if suffix == ".svg":
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+        if "<svg" not in text.lower():
+            return None
+        return "image/svg+xml", "image"
     if content.startswith(b"%PDF-") and suffix == ".pdf":
         return "application/pdf", "pdf"
     if len(content) >= 12 and content[:4] == b"RIFF" and content[8:12] == b"WAVE" and suffix == ".wav":
@@ -80,13 +89,32 @@ def validate_and_store_upload(content: bytes, filename: str, storage_root: Path)
     if detected is None:
         raise UploadValidationError("file signature does not match its extension")
 
+    stored_content = content
+    stored_suffix = suffix
+    if suffix == ".svg":
+        from backend.multimodal.vision.svg import SVGRejected, rasterize_svg, sanitize_svg
+
+        try:
+            sanitized, report = sanitize_svg(content.decode("utf-8"), strip_text=True)
+            if report.security_violations:
+                raise SVGRejected("éléments actifs ou références externes détectés")
+            stored_content = rasterize_svg(sanitized)
+        except (UnicodeDecodeError, SVGRejected, ImportError, OSError, ValueError) as exc:
+            raise UploadValidationError(
+                "SVG rejeté: la rasterisation sécurisée ne peut pas être garantie"
+            ) from exc
+        if not stored_content.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise UploadValidationError("SVG rejeté: raster PNG invalide")
+        stored_suffix = ".png"
+        detected = ("image/png", "image")
+
     root = storage_root.resolve()
     root.mkdir(parents=True, exist_ok=True)
     attachment_id = f"att-{uuid4().hex}"
-    destination = (root / f"{attachment_id}{suffix}").resolve()
+    destination = (root / f"{attachment_id}{stored_suffix}").resolve()
     if not destination.is_relative_to(root):
         raise UploadValidationError("unsafe storage destination", 400)
-    destination.write_bytes(content)
+    destination.write_bytes(stored_content)
     content_type, media_type = detected
     return StoredUpload(
         attachment_id=attachment_id,
@@ -94,6 +122,6 @@ def validate_and_store_upload(content: bytes, filename: str, storage_root: Path)
         stored_path=destination,
         content_type=content_type,
         media_type=media_type,
-        size_bytes=len(content),
-        sha256=hashlib.sha256(content).hexdigest(),
+        size_bytes=len(stored_content),
+        sha256=hashlib.sha256(stored_content).hexdigest(),
     )

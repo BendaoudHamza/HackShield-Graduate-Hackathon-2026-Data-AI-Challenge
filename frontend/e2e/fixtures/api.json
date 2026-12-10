@@ -1,0 +1,1545 @@
+{
+ "health": {
+  "status": "ok",
+  "service": "vericlaim-api",
+  "api_version": "v1"
+ },
+ "capabilities": {
+  "openai_vision": true,
+  "openai_document": true,
+  "vision_model": "gpt-6.2-sol",
+  "document_model": "gpt-6.2-sol",
+  "vlm_votes": 3,
+  "rapidocr": true,
+  "max_upload_bytes": 20971520,
+  "accepted": {
+   "vision": [
+    "jpeg",
+    "png",
+    "svg",
+    "webp"
+   ],
+   "document": [
+    "jpeg",
+    "pdf",
+    "png",
+    "text",
+    "webp"
+   ]
+  }
+ },
+ "measurements": {
+  "source": "results/multimodal (pipeline executions)",
+  "cases": [
+   {
+    "claim_id": "CLM-DEMO-001",
+    "run": "deterministic",
+    "evidence_count": 15,
+    "agents": {
+     "form": "success",
+     "document": "success",
+     "vision": "success"
+    },
+    "latency_ms": 397.96,
+    "llm_model": null,
+    "measured_at": "2026-12-10T14:50:14.459849+00:00"
+   },
+   {
+    "claim_id": "CLM-SYN-001",
+    "run": "deterministic",
+    "evidence_count": 13,
+    "agents": {
+     "form": "success",
+     "document": "success",
+     "vision": "success"
+    },
+    "latency_ms": 189.58,
+    "llm_model": null,
+    "measured_at": "2026-12-10T14:50:14.459849+00:00"
+   },
+   {
+    "claim_id": "CLM-SYN-002",
+    "run": "deterministic",
+    "evidence_count": 8,
+    "agents": {
+     "form": "success",
+     "document": "skipped",
+     "vision": "success"
+    },
+    "latency_ms": 144.25,
+    "llm_model": null,
+    "measured_at": "2026-12-10T14:50:14.460761+00:00"
+   },
+   {
+    "claim_id": "CLM-SYN-003",
+    "run": "deterministic",
+    "evidence_count": 13,
+    "agents": {
+     "form": "success",
+     "document": "success",
+     "vision": "success"
+    },
+    "latency_ms": 133.92,
+    "llm_model": null,
+    "measured_at": "2026-12-10T14:50:14.461755+00:00"
+   },
+   {
+    "claim_id": "CLM-SYN-004",
+    "run": "deterministic",
+    "evidence_count": 12,
+    "agents": {
+     "form": "success",
+     "document": "success",
+     "vision": "skipped"
+    },
+    "latency_ms": 15.93,
+    "llm_model": null,
+    "measured_at": "2026-12-10T14:50:14.462754+00:00"
+   },
+   {
+    "claim_id": "CLM-DEMO-001",
+    "run": "openai",
+    "evidence_count": 15,
+    "agents": {
+     "form": "success",
+     "document": "success",
+     "vision": "success"
+    },
+    "latency_ms": 29581.9,
+    "llm_model": "gpt-6.2-sol",
+    "measured_at": "2026-12-10T14:50:14.466784+00:00"
+   },
+   {
+    "claim_id": "CLM-SYN-001",
+    "run": "openai",
+    "evidence_count": 13,
+    "agents": {
+     "form": "success",
+     "document": "success",
+     "vision": "success"
+    },
+    "latency_ms": 506.86,
+    "llm_model": "gpt-6.2-sol",
+    "measured_at": "2026-12-10T14:50:14.467791+00:00"
+   },
+   {
+    "claim_id": "CLM-SYN-002",
+    "run": "openai",
+    "evidence_count": 8,
+    "agents": {
+     "form": "success",
+     "document": "skipped",
+     "vision": "success"
+    },
+    "latency_ms": 360.27,
+    "llm_model": "gpt-6.2-sol",
+    "measured_at": "2026-12-10T14:50:14.467791+00:00"
+   },
+   {
+    "claim_id": "CLM-SYN-003",
+    "run": "openai",
+    "evidence_count": 13,
+    "agents": {
+     "form": "success",
+     "document": "success",
+     "vision": "success"
+    },
+    "latency_ms": 389.59,
+    "llm_model": "gpt-6.2-sol",
+    "measured_at": "2026-12-10T14:50:14.468941+00:00"
+   },
+   {
+    "claim_id": "CLM-SYN-004",
+    "run": "openai",
+    "evidence_count": 12,
+    "agents": {
+     "form": "success",
+     "document": "success",
+     "vision": "skipped"
+    },
+    "latency_ms": 64.03,
+    "llm_model": null,
+    "measured_at": "2026-12-10T14:50:14.468941+00:00"
+   }
+  ],
+  "vlm_stability": {
+   "model": "gpt-6.2-sol",
+   "single_call_runs": {
+    "damage-left-side.svg": {
+     "calls": 6,
+     "answered": 6,
+     "damage_detected": 1,
+     "mean_latency_s": 7.3,
+     "mean_tokens": 2031
+    },
+    "damage-front-bumper.svg": {
+     "calls": 6,
+     "answered": 6,
+     "damage_detected": 0,
+     "mean_latency_s": 4.3,
+     "mean_tokens": 1940
+    }
+   },
+   "note": "6 identical single calls per image, no cache, no voting",
+   "other_models_3_runs": {
+    "gpt-5.5 | damage-left-side.svg": {
+     "detected": 1,
+     "answered": 3,
+     "ious": [
+      0.89
+     ],
+     "lat": [
+      27.5,
+      18.6,
+      17.2
+     ],
+     "tok": [
+      2978,
+      2373,
+      2375
+     ]
+    },
+    "gpt-5.5 | damage-front-bumper.svg": {
+     "detected": 0,
+     "answered": 3,
+     "ious": [],
+     "lat": [
+      9.2,
+      4.4,
+      5.9
+     ],
+     "tok": [
+      1952,
+      1903,
+      1949
+     ]
+    },
+    "gpt-5-mini | damage-left-side.svg": {
+     "detected": 2,
+     "answered": 3,
+     "ious": [
+      0.18,
+      0.26
+     ],
+     "lat": [
+      11.6,
+      16.3,
+      18.9
+     ],
+     "tok": [
+      2808,
+      3341,
+      3585
+     ]
+    },
+    "gpt-5-mini | damage-front-bumper.svg": {
+     "detected": 0,
+     "answered": 3,
+     "ious": [],
+     "lat": [
+      7.4,
+      11.1,
+      13.0
+     ],
+     "tok": [
+      2338,
+      2352,
+      2335
+     ]
+    }
+   }
+  },
+  "ocr_benchmark": {
+   "tuning": {
+    "engine": "rapidocr-onnxruntime (PP-OCRv4 ch det/rec, ONNX, CPU)",
+    "corpus": {
+     "seed": 20261209,
+     "documents": 20,
+     "pages": 140,
+     "synthetic": true,
+     "personal_data": false
+    },
+    "overall": {
+     "pages": 140,
+     "cer_mean": 0.1501,
+     "cer_no_space_mean": 0.0543,
+     "wer_mean": 0.8378,
+     "field_accuracy": {
+      "document_reference": 0.9929,
+      "estimate_date": 0.9857,
+      "total_ttc": 0.9786,
+      "vehicle": 0.9929
+     },
+     "all_fields_ok_rate": 0.9643,
+     "latency_ms_mean": 1775.6,
+     "latency_ms_p95": 2174.0,
+     "llm_calls": 0,
+     "cost_usd_total": 0.0
+    },
+    "by_degradation": {
+     "clean": {
+      "cer_no_space_mean": 0.045,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 1791.5
+     },
+     "low_res": {
+      "cer_no_space_mean": 0.0486,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 1659.0
+     },
+     "blur": {
+      "cer_no_space_mean": 0.0583,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 1762.4
+     },
+     "noise": {
+      "cer_no_space_mean": 0.0893,
+      "all_fields_ok_rate": 0.75,
+      "latency_ms_mean": 1824.5
+     },
+     "skew": {
+      "cer_no_space_mean": 0.0307,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 1843.1
+     },
+     "jpeg": {
+      "cer_no_space_mean": 0.0581,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 1775.2
+     },
+     "photo": {
+      "cer_no_space_mean": 0.0504,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 1773.9
+     }
+    }
+   },
+   "heldout": {
+    "engine": "rapidocr-onnxruntime (PP-OCRv4 ch det/rec, ONNX, CPU)",
+    "corpus": {
+     "seed": 20261210,
+     "documents": 20,
+     "pages": 140,
+     "synthetic": true,
+     "personal_data": false
+    },
+    "overall": {
+     "pages": 140,
+     "cer_mean": 0.1515,
+     "cer_no_space_mean": 0.0567,
+     "wer_mean": 0.8277,
+     "field_accuracy": {
+      "document_reference": 1.0,
+      "estimate_date": 1.0,
+      "total_ttc": 1.0,
+      "vehicle": 1.0
+     },
+     "all_fields_ok_rate": 1.0,
+     "latency_ms_mean": 2075.1,
+     "latency_ms_p95": 2728.0,
+     "llm_calls": 0,
+     "cost_usd_total": 0.0
+    },
+    "by_degradation": {
+     "clean": {
+      "cer_no_space_mean": 0.0573,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 2209.2
+     },
+     "low_res": {
+      "cer_no_space_mean": 0.0458,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 1603.4
+     },
+     "blur": {
+      "cer_no_space_mean": 0.0473,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 2304.9
+     },
+     "noise": {
+      "cer_no_space_mean": 0.086,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 2262.9
+     },
+     "skew": {
+      "cer_no_space_mean": 0.0385,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 2615.0
+     },
+     "jpeg": {
+      "cer_no_space_mean": 0.0619,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 1822.1
+     },
+     "photo": {
+      "cer_no_space_mean": 0.0599,
+      "all_fields_ok_rate": 1.0,
+      "latency_ms_mean": 1708.3
+     }
+    }
+   }
+  },
+  "vision_findings": [
+   {
+    "claim_id": "CLM-DEMO-001",
+    "image": "damage-left-side.svg",
+    "method": "opencv-localization+openai-part-naming",
+    "zone_raw": "portiere (cote et avant/arriere non determinable)",
+    "vote": "3/3",
+    "confidence": 0.918
+   },
+   {
+    "claim_id": "CLM-SYN-001",
+    "image": "damage-left-side.svg",
+    "method": "opencv-localization+openai-part-naming",
+    "zone_raw": "portiere (cote et avant/arriere non determinable)",
+    "vote": "3/3",
+    "confidence": 0.918
+   },
+   {
+    "claim_id": "CLM-SYN-003",
+    "image": "damage-left-side.svg",
+    "method": "opencv-localization+openai-part-naming",
+    "zone_raw": "portiere (cote et avant/arriere non determinable)",
+    "vote": "3/3",
+    "confidence": 0.918
+   }
+  ]
+ },
+ "allowed": [
+  {
+   "source_type": "image",
+   "content_types": [
+    "image/jpeg",
+    "image/png"
+   ],
+   "extensions": [
+    ".jpg",
+    ".jpeg",
+    ".png"
+   ],
+   "max_size_bytes": 10485760
+  },
+  {
+   "source_type": "pdf",
+   "content_types": [
+    "application/pdf",
+    "text/plain"
+   ],
+   "extensions": [
+    ".pdf",
+    ".txt"
+   ],
+   "max_size_bytes": 15728640
+  },
+  {
+   "source_type": "audio",
+   "content_types": [
+    "audio/wav",
+    "audio/mpeg",
+    "audio/mp4"
+   ],
+   "extensions": [
+    ".wav",
+    ".mp3",
+    ".m4a"
+   ],
+   "max_size_bytes": 25165824
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "CLM-SYN-004",
+   "domain": "auto",
+   "state": "completed",
+   "updated_at": "2026-12-10T16:26:26.461000",
+   "needs_human_review": false
+  },
+  {
+   "claim_id": "CLM-SYN-003",
+   "domain": "auto",
+   "state": "fraud_review",
+   "updated_at": "2026-12-10T16:26:26.435000",
+   "needs_human_review": true
+  },
+  {
+   "claim_id": "CLM-SYN-002",
+   "domain": "auto",
+   "state": "needs_human_review",
+   "updated_at": "2026-12-10T16:26:26.400000",
+   "needs_human_review": true
+  },
+  {
+   "claim_id": "CLM-SYN-001",
+   "domain": "auto",
+   "state": "completed",
+   "updated_at": "2026-12-10T16:26:26.349000",
+   "needs_human_review": false
+  }
+ ],
+ "claim": {
+  "CLM-SYN-001": {
+   "status": {
+    "claim_id": "CLM-SYN-001",
+    "state": "completed",
+    "updated_at": "2026-12-10T16:26:26.349000",
+    "error_code": null
+   },
+   "evidence": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+     {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/date",
+      "claim": "Incident date is 2026-11-17.",
+      "confidence": 1.0,
+      "attributes": {
+       "incident_date": "2026-11-17",
+       "source_id": "claims"
+      }
+     },
+     {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#/estimated_amount_eur",
+      "claim": "Declared amount is 1850 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+       "amount_eur": 1850.0,
+       "source_id": "claims"
+      }
+     },
+     {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Estimate amount is 1850 EUR.",
+      "confidence": 0.99,
+      "attributes": {
+       "amount_eur": 1850.0,
+       "source_id": "estimate"
+      }
+     },
+     {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Estimate date is 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+       "estimate_date": "2026-11-18",
+       "source_id": "estimate"
+      }
+     },
+     {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-01",
+       "clause_title": "Collision damage",
+       "clause_text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+       "source_id": "auto-policy",
+       "coverage_applicable": true,
+       "effective_from": "2026-01-01",
+       "effective_to": "2026-12-31"
+      }
+     },
+     {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-05",
+       "clause_title": "Deductible",
+       "clause_text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+       "source_id": "auto-policy",
+       "deductible_eur": 300.0
+      }
+     }
+    ],
+    "fraud": {
+     "score": 0.1,
+     "signals": []
+    },
+    "consistency": {
+     "status": "consistent",
+     "issues": []
+    }
+   },
+   "decision": {
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.1,
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+     "ev-form-incident-date",
+     "ev-form-declared-amount",
+     "C-01",
+     "C-05"
+    ],
+    "confidence": 0.95,
+    "needs_human_review": false,
+    "explanation": "Blind deterministic decision based only on validated evidence and policy clauses.",
+    "assertions": [
+     {
+      "assertion_id": "assert-coverage-route",
+      "text": "Coverage and routing conclusion.",
+      "evidence_ids": [
+       "ev-form-incident-date",
+       "ev-form-declared-amount"
+      ],
+      "clause_ids": [
+       "C-01",
+       "C-05"
+      ]
+     }
+    ]
+   },
+   "events": [
+    {
+     "event_id": "evt-6bee3c83abc44102bc456101f56c20a9-started",
+     "run_id": "run-42701184fde64a51990a19abdf618396",
+     "claim_id": "CLM-SYN-001",
+     "agent_name": "coordinator",
+     "event_type": "started",
+     "timestamp": "2026-12-10T16:26:26.230000",
+     "attempt": 1,
+     "latency_ms": null,
+     "error_code": null,
+     "evidence_ids": []
+    },
+    {
+     "event_id": "evt-6bee3c83abc44102bc456101f56c20a9-completed",
+     "run_id": "run-42701184fde64a51990a19abdf618396",
+     "claim_id": "CLM-SYN-001",
+     "agent_name": "coordinator",
+     "event_type": "completed",
+     "timestamp": "2026-12-10T16:26:26.354000",
+     "attempt": 1,
+     "latency_ms": null,
+     "error_code": null,
+     "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-declared-amount",
+      "ev-pdf-estimate-amount",
+      "ev-pdf-estimate-date",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
+     ]
+    }
+   ],
+   "letter": {
+    "claim_id": "CLM-SYN-001",
+    "letter_type": "acceptance",
+    "subject": "Claim decision",
+    "body": "Your claim is covered. The eligible amount is 1550.00 EUR. Blind deterministic decision based only on validated evidence and policy clauses.",
+    "decision_citations": [
+     "ev-form-incident-date",
+     "ev-form-declared-amount",
+     "C-01",
+     "C-05"
+    ],
+    "status": "draft"
+   }
+  },
+  "CLM-SYN-002": {
+   "status": {
+    "claim_id": "CLM-SYN-002",
+    "state": "needs_human_review",
+    "updated_at": "2026-12-10T16:26:26.400000",
+    "error_code": null
+   },
+   "evidence": {
+    "claim_id": "CLM-SYN-002",
+    "domain": "auto",
+    "evidences": [
+     {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/date",
+      "claim": "Incident date is 2026-11-20.",
+      "confidence": 1.0,
+      "attributes": {
+       "incident_date": "2026-11-20",
+       "source_id": "claims"
+      }
+     },
+     {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#/estimated_amount_eur",
+      "claim": "Declared amount is 4200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+       "amount_eur": 4200.0,
+       "source_id": "claims"
+      }
+     },
+     {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-03",
+       "clause_title": "Evidence requirement",
+       "clause_text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+       "source_id": "auto-policy"
+      }
+     }
+    ],
+    "fraud": {
+     "score": 0.1,
+     "signals": []
+    },
+    "consistency": {
+     "status": "ambiguous",
+     "issues": [
+      "A verified repair estimate is missing."
+     ]
+    }
+   },
+   "decision": {
+    "claim_id": "CLM-SYN-002",
+    "decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": null,
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "citations": [
+     "ev-form-incident-date",
+     "ev-form-declared-amount",
+     "C-03"
+    ],
+    "confidence": 0.75,
+    "needs_human_review": true,
+    "explanation": "Blind deterministic decision based only on validated evidence and policy clauses.",
+    "assertions": [
+     {
+      "assertion_id": "assert-coverage-route",
+      "text": "Coverage and routing conclusion.",
+      "evidence_ids": [
+       "ev-form-incident-date",
+       "ev-form-declared-amount"
+      ],
+      "clause_ids": [
+       "C-03"
+      ]
+     }
+    ]
+   },
+   "events": [
+    {
+     "event_id": "evt-8ae2c173efe74877928dbe85dcb59983-started",
+     "run_id": "run-862a134ce21b4745a9bbe0ea43bf925c",
+     "claim_id": "CLM-SYN-002",
+     "agent_name": "coordinator",
+     "event_type": "started",
+     "timestamp": "2026-12-10T16:26:26.372000",
+     "attempt": 1,
+     "latency_ms": null,
+     "error_code": null,
+     "evidence_ids": []
+    },
+    {
+     "event_id": "evt-8ae2c173efe74877928dbe85dcb59983-completed",
+     "run_id": "run-862a134ce21b4745a9bbe0ea43bf925c",
+     "claim_id": "CLM-SYN-002",
+     "agent_name": "coordinator",
+     "event_type": "completed",
+     "timestamp": "2026-12-10T16:26:26.401000",
+     "attempt": 1,
+     "latency_ms": null,
+     "error_code": null,
+     "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-declared-amount",
+      "ev-contract-c-03"
+     ]
+    }
+   ],
+   "letter": {
+    "claim_id": "CLM-SYN-002",
+    "letter_type": "human_review",
+    "subject": "Claim requires review",
+    "body": "Your claim requires human review before a final decision. Blind deterministic decision based only on validated evidence and policy clauses.",
+    "decision_citations": [
+     "ev-form-incident-date",
+     "ev-form-declared-amount",
+     "C-03"
+    ],
+    "status": "draft"
+   }
+  },
+  "CLM-SYN-003": {
+   "status": {
+    "claim_id": "CLM-SYN-003",
+    "state": "fraud_review",
+    "updated_at": "2026-12-10T16:26:26.435000",
+    "error_code": null
+   },
+   "evidence": {
+    "claim_id": "CLM-SYN-003",
+    "domain": "auto",
+    "evidences": [
+     {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/date",
+      "claim": "Incident date is 2026-11-25.",
+      "confidence": 1.0,
+      "attributes": {
+       "incident_date": "2026-11-25",
+       "source_id": "claims"
+      }
+     },
+     {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#/estimated_amount_eur",
+      "claim": "Declared amount is 9800 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+       "amount_eur": 9800.0,
+       "source_id": "claims"
+      }
+     },
+     {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Estimate amount is 1850 EUR.",
+      "confidence": 0.99,
+      "attributes": {
+       "amount_eur": 1850.0,
+       "source_id": "estimate"
+      }
+     },
+     {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Estimate date is 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+       "estimate_date": "2026-11-18",
+       "source_id": "estimate"
+      }
+     },
+     {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-01",
+       "clause_title": "Collision damage",
+       "clause_text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+       "source_id": "auto-policy",
+       "coverage_applicable": true,
+       "effective_from": "2026-06-01",
+       "effective_to": "2026-12-31"
+      }
+     },
+     {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-04",
+       "clause_title": "Fraud review",
+       "clause_text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+       "source_id": "auto-policy"
+      }
+     }
+    ],
+    "fraud": {
+     "score": 0.95,
+     "signals": [
+      "estimate_before_incident",
+      "material_amount_mismatch"
+     ]
+    },
+    "consistency": {
+     "status": "inconsistent",
+     "issues": [
+      "The repair estimate predates the declared incident.",
+      "Declared and estimate amounts differ by 7950.00 EUR (429.7%)."
+     ]
+    }
+   },
+   "decision": {
+    "claim_id": "CLM-SYN-003",
+    "decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_score": 0.95,
+    "fraud_signals": [
+     "estimate_before_incident",
+     "material_amount_mismatch"
+    ],
+    "eligible_amount_eur": null,
+    "citations": [
+     "ev-form-incident-date",
+     "ev-form-declared-amount",
+     "C-01",
+     "C-04"
+    ],
+    "confidence": 0.75,
+    "needs_human_review": true,
+    "explanation": "Blind deterministic decision based only on validated evidence and policy clauses.",
+    "assertions": [
+     {
+      "assertion_id": "assert-coverage-route",
+      "text": "Coverage and routing conclusion.",
+      "evidence_ids": [
+       "ev-form-incident-date",
+       "ev-form-declared-amount"
+      ],
+      "clause_ids": [
+       "C-01",
+       "C-04"
+      ]
+     }
+    ]
+   },
+   "events": [
+    {
+     "event_id": "evt-79218160118b48cc943c38c1606c7eba-started",
+     "run_id": "run-7d560f07a22442ee924d221eef662ff9",
+     "claim_id": "CLM-SYN-003",
+     "agent_name": "coordinator",
+     "event_type": "started",
+     "timestamp": "2026-12-10T16:26:26.416000",
+     "attempt": 1,
+     "latency_ms": null,
+     "error_code": null,
+     "evidence_ids": []
+    },
+    {
+     "event_id": "evt-79218160118b48cc943c38c1606c7eba-completed",
+     "run_id": "run-7d560f07a22442ee924d221eef662ff9",
+     "claim_id": "CLM-SYN-003",
+     "agent_name": "coordinator",
+     "event_type": "completed",
+     "timestamp": "2026-12-10T16:26:26.436000",
+     "attempt": 1,
+     "latency_ms": null,
+     "error_code": null,
+     "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-declared-amount",
+      "ev-pdf-estimate-amount",
+      "ev-pdf-estimate-date",
+      "ev-contract-c-01",
+      "ev-contract-c-04"
+     ]
+    }
+   ],
+   "letter": {
+    "claim_id": "CLM-SYN-003",
+    "letter_type": "human_review",
+    "subject": "Claim requires review",
+    "body": "Your claim requires human review before a final decision. Blind deterministic decision based only on validated evidence and policy clauses.",
+    "decision_citations": [
+     "ev-form-incident-date",
+     "ev-form-declared-amount",
+     "C-01",
+     "C-04"
+    ],
+    "status": "draft"
+   }
+  },
+  "CLM-SYN-004": {
+   "status": {
+    "claim_id": "CLM-SYN-004",
+    "state": "completed",
+    "updated_at": "2026-12-10T16:26:26.461000",
+    "error_code": null
+   },
+   "evidence": {
+    "claim_id": "CLM-SYN-004",
+    "domain": "auto",
+    "evidences": [
+     {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/date",
+      "claim": "Incident date is 2026-11-28.",
+      "confidence": 1.0,
+      "attributes": {
+       "incident_date": "2026-11-28",
+       "source_id": "claims"
+      }
+     },
+     {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#/estimated_amount_eur",
+      "claim": "Declared amount is 3100 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+       "amount_eur": 3100.0,
+       "source_id": "claims"
+      }
+     },
+     {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Estimate amount is 1850 EUR.",
+      "confidence": 0.99,
+      "attributes": {
+       "amount_eur": 1850.0,
+       "source_id": "estimate"
+      }
+     },
+     {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Estimate date is 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+       "estimate_date": "2026-11-18",
+       "source_id": "estimate"
+      }
+     },
+     {
+      "evidence_id": "ev-contract-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-02",
+       "clause_title": "Mechanical failure",
+       "clause_text": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+       "source_id": "auto-policy"
+      }
+     }
+    ],
+    "fraud": {
+     "score": 0.1,
+     "signals": []
+    },
+    "consistency": {
+     "status": "inconsistent",
+     "issues": [
+      "The repair estimate predates the declared incident.",
+      "Declared and estimate amounts differ by 1250.00 EUR (67.6%)."
+     ]
+    }
+   },
+   "decision": {
+    "claim_id": "CLM-SYN-004",
+    "decision": "not_covered",
+    "route": "automatic",
+    "fraud_score": 0.1,
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "citations": [
+     "ev-form-incident-date",
+     "ev-form-declared-amount",
+     "C-02"
+    ],
+    "confidence": 0.95,
+    "needs_human_review": false,
+    "explanation": "Blind deterministic decision based only on validated evidence and policy clauses.",
+    "assertions": [
+     {
+      "assertion_id": "assert-coverage-route",
+      "text": "Coverage and routing conclusion.",
+      "evidence_ids": [
+       "ev-form-incident-date",
+       "ev-form-declared-amount"
+      ],
+      "clause_ids": [
+       "C-02"
+      ]
+     }
+    ]
+   },
+   "events": [
+    {
+     "event_id": "evt-dbfbb8cb18d942d0bcd8fa1ae33c1b68-started",
+     "run_id": "run-72f26764fab644b981cb45c0b78ddf9c",
+     "claim_id": "CLM-SYN-004",
+     "agent_name": "coordinator",
+     "event_type": "started",
+     "timestamp": "2026-12-10T16:26:26.447000",
+     "attempt": 1,
+     "latency_ms": null,
+     "error_code": null,
+     "evidence_ids": []
+    },
+    {
+     "event_id": "evt-dbfbb8cb18d942d0bcd8fa1ae33c1b68-completed",
+     "run_id": "run-72f26764fab644b981cb45c0b78ddf9c",
+     "claim_id": "CLM-SYN-004",
+     "agent_name": "coordinator",
+     "event_type": "completed",
+     "timestamp": "2026-12-10T16:26:26.462000",
+     "attempt": 1,
+     "latency_ms": null,
+     "error_code": null,
+     "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-declared-amount",
+      "ev-pdf-estimate-amount",
+      "ev-pdf-estimate-date",
+      "ev-contract-c-02"
+     ]
+    }
+   ],
+   "letter": {
+    "claim_id": "CLM-SYN-004",
+    "letter_type": "denial",
+    "subject": "Claim decision",
+    "body": "Your claim is not covered under the cited policy clauses. Blind deterministic decision based only on validated evidence and policy clauses.",
+    "decision_citations": [
+     "ev-form-incident-date",
+     "ev-form-declared-amount",
+     "C-02"
+    ],
+    "status": "draft"
+   }
+  }
+ },
+ "analyze_document": {
+  "result": {
+   "agent_name": "document",
+   "claim_id": "SANDBOX",
+   "status": "success",
+   "evidences": [
+    {
+     "evidence_id": "ev-pdf-estimate-amount",
+     "source_type": "pdf",
+     "source_ref": "repair-estimate.txt#Montant total TTC",
+     "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+     "confidence": 0.99,
+     "attributes": {
+      "document_type": "repair_estimate",
+      "extraction_engine": "txt-regex",
+      "extraction_quality": 1.0,
+      "source_id": "att-upload-490d89f63885",
+      "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+      "field_method": "regex",
+      "amount_eur": 1850.0,
+      "currency": "EUR",
+      "tax_basis": "TTC",
+      "source_line": 5,
+      "source_text": "Montant total TTC: 1850 EUR"
+     }
+    },
+    {
+     "evidence_id": "ev-pdf-estimate-date",
+     "source_type": "pdf",
+     "source_ref": "repair-estimate.txt#Date du devis",
+     "claim": "Le devis de reparation est date du 2026-11-18.",
+     "confidence": 0.99,
+     "attributes": {
+      "document_type": "repair_estimate",
+      "extraction_engine": "txt-regex",
+      "extraction_quality": 1.0,
+      "source_id": "att-upload-490d89f63885",
+      "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+      "field_method": "regex",
+      "estimate_date": "2026-11-18",
+      "source_line": 6,
+      "source_text": "Date du devis: 2026-11-18"
+     }
+    },
+    {
+     "evidence_id": "ev-pdf-estimate-reference",
+     "source_type": "pdf",
+     "source_ref": "repair-estimate.txt#Reference",
+     "claim": "Le devis de reparation porte la reference DEV-001.",
+     "confidence": 0.99,
+     "attributes": {
+      "document_type": "repair_estimate",
+      "extraction_engine": "txt-regex",
+      "extraction_quality": 1.0,
+      "source_id": "att-upload-490d89f63885",
+      "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+      "field_method": "regex",
+      "document_reference": "DEV-001",
+      "source_line": 2,
+      "source_text": "Reference: DEV-001"
+     }
+    },
+    {
+     "evidence_id": "ev-pdf-vehicle",
+     "source_type": "pdf",
+     "source_ref": "repair-estimate.txt#Vehicule",
+     "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+     "confidence": 0.99,
+     "attributes": {
+      "document_type": "repair_estimate",
+      "extraction_engine": "txt-regex",
+      "extraction_quality": 1.0,
+      "source_id": "att-upload-490d89f63885",
+      "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+      "field_method": "regex",
+      "vehicle_model": "modele fictif VC-01",
+      "source_line": 3,
+      "source_text": "Vehicule: modele fictif VC-01"
+     }
+    },
+    {
+     "evidence_id": "ev-pdf-damaged-zones",
+     "source_type": "pdf",
+     "source_ref": "repair-estimate.txt#Zone",
+     "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+     "confidence": 0.99,
+     "attributes": {
+      "document_type": "repair_estimate",
+      "extraction_engine": "txt-regex",
+      "extraction_quality": 1.0,
+      "source_id": "att-upload-490d89f63885",
+      "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+      "field_method": "regex",
+      "zones": [
+       "aile avant gauche",
+       "portiere avant gauche"
+      ],
+      "source_line": 4,
+      "source_text": "Zone: aile avant gauche et portiere avant gauche"
+     }
+    }
+   ],
+   "relations": [],
+   "errors": [],
+   "metrics": {
+    "latency_ms": 26.1,
+    "attempts": 1,
+    "model": null,
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "estimated_cost_usd": 0.0
+   }
+  },
+  "artifacts": {
+   "documents": [
+    {
+     "file": "repair-estimate.txt",
+     "detected_kind": "text",
+     "declared_type": "pdf",
+     "text": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+     "fields": {
+      "document_reference": {
+       "value": "DEV-001",
+       "line": 2,
+       "method": "regex",
+       "confidence": 0.99
+      },
+      "vehicle": {
+       "value": "modele fictif VC-01",
+       "line": 3,
+       "method": "regex",
+       "confidence": 0.99
+      },
+      "zones": {
+       "value": [
+        "aile avant gauche",
+        "portiere avant gauche"
+       ],
+       "line": 4,
+       "method": "regex",
+       "confidence": 0.99
+      },
+      "total_amount": {
+       "value": {
+        "amount": 1850.0,
+        "currency": "EUR",
+        "tax_basis": "TTC",
+        "currency_explicit": true
+       },
+       "line": 5,
+       "method": "regex",
+       "confidence": 0.99
+      },
+      "estimate_date": {
+       "value": "2026-11-18",
+       "line": 6,
+       "method": "regex",
+       "confidence": 0.99
+      }
+     },
+     "injection_hits": [],
+     "engine": "txt-regex",
+     "latency_ms": 10.4
+    }
+   ],
+   "cost_known": true,
+   "engines_tried": [
+    "txt-reader"
+   ],
+   "llm_calls": 0
+  },
+  "preview_png_base64": null,
+  "detected_kind": "text",
+  "filename": "repair-estimate.txt"
+ },
+ "analyze_vision": {
+  "result": {
+   "agent_name": "vision",
+   "claim_id": "SANDBOX",
+   "status": "success",
+   "evidences": [
+    {
+     "evidence_id": "ev-image-left-side-damage",
+     "source_type": "image",
+     "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
+     "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portière (côté et avant/arrière non déterminable)'.",
+     "confidence": 0.725,
+     "attributes": {
+      "image_width_px": 1200,
+      "image_height_px": 700,
+      "source_id": "att-upload-03aa8c99f0cd",
+      "source_sha256": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
+      "analysis_method": "opencv-localization+openai-part-naming",
+      "paths_agreement": "agree",
+      "image_quality": "usable",
+      "is_illustration": true,
+      "view": "right_side",
+      "uncertainty": "Orientation du véhicule non retenue : votes non unanimes (2/3). Le côté et la position avant/arrière ne sont pas affirmés.",
+      "zone": "unknown",
+      "severity": "moderate",
+      "damage_type": "crack",
+      "bbox_normalized": [
+       0.3833,
+       0.3929,
+       0.5208,
+       0.5714
+      ],
+      "zone_raw": "portière (côté et avant/arrière non déterminable)",
+      "severity_method": "area_ratio",
+      "vlm_vote": "2/3",
+      "part_naming": {
+       "front_of_vehicle": "undetermined",
+       "side": "undetermined",
+       "longitudinal": "undetermined",
+       "longitudinal_method": "withheld_split_vote",
+       "part_family": "door",
+       "part_raw_vlm": "Portière arrière (vitre latérale)",
+       "orientation_votes": "2/3"
+      },
+      "damage_area_ratio": 0.1119,
+      "mask_polygon_normalized": [
+       [
+        0.3875,
+        0.3929
+       ],
+       [
+        0.3875,
+        0.4157
+       ],
+       [
+        0.3833,
+        0.4171
+       ],
+       [
+        0.3833,
+        0.57
+       ],
+       [
+        0.5158,
+        0.57
+       ],
+       [
+        0.5158,
+        0.5471
+       ],
+       [
+        0.52,
+        0.5457
+       ],
+       [
+        0.52,
+        0.3929
+       ]
+      ]
+     }
+    }
+   ],
+   "relations": [],
+   "errors": [],
+   "metrics": {
+    "latency_ms": 163.06,
+    "attempts": 1,
+    "model": "gpt-6.2-sol",
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "estimated_cost_usd": 0.0
+   }
+  },
+  "artifacts": {
+   "images": [
+    {
+     "file": "damage-left-side.svg",
+     "file_id": "att-upload-03aa8c99f0cd",
+     "detected_kind": "svg",
+     "svg_sanitized": {
+      "removed_elements": {
+       "title": 1,
+       "desc": 1,
+       "text": 2
+      },
+      "removed_attributes": 1,
+      "removed_text_chars": 189
+     },
+     "quality": {
+      "width": 1200,
+      "height": 700,
+      "sharpness": 982.69,
+      "brightness": 215.46,
+      "contrast": 49.63,
+      "unique_color_ratio": 0.0031,
+      "is_illustration": true,
+      "issues": [],
+      "usable": true
+     },
+     "image_size": [
+      1200,
+      700
+     ],
+     "opencv": {
+      "applicable": true,
+      "reason": "",
+      "vehicle_bbox": [
+       0.1325,
+       0.3414,
+       0.8667,
+       0.7729
+      ],
+      "regions": [
+       {
+        "bbox": [
+         0.3833,
+         0.3929,
+         0.5208,
+         0.5714
+        ],
+        "polygon": [
+         [
+          0.3875,
+          0.3929
+         ],
+         [
+          0.3875,
+          0.4157
+         ],
+         [
+          0.3833,
+          0.4171
+         ],
+         [
+          0.3833,
+          0.57
+         ],
+         [
+          0.5158,
+          0.57
+         ],
+         [
+          0.5158,
+          0.5471
+         ],
+         [
+          0.52,
+          0.5457
+         ],
+         [
+          0.52,
+          0.3929
+         ]
+        ],
+        "area_px": 20455,
+        "area_ratio_vehicle": 0.1119,
+        "severity": "moderate",
+        "mean_hsv": [
+         130.7,
+         120.9,
+         200.4
+        ],
+        "position_hint": "tiers central de l'image du vehicule, moitie haute"
+       }
+      ]
+     },
+     "vision_mode": "illustration-part-naming",
+     "vlm_part": {
+      "vehicle_present": true,
+      "view": "right_side",
+      "front_of_vehicle_in_image": "right",
+      "marked_region_is_damage_marker": true,
+      "part_family": "door",
+      "longitudinal_position": "rear",
+      "part_raw": "Portière arrière (vitre latérale)",
+      "damage_type": "crack",
+      "confidence": 0.8,
+      "visual_evidence": "Le rectangle bleu encadre une vitre latérale portant un aplat rouge bordé de pointillés et un trait blanc en zigzag qui symbolise une fissure.",
+      "uncertainty_notes": "L’avant est déduit de l’inclinaison du profil à droite et de la disposition des vitres, sans phare ni autre repère explicite.",
+      "suspicious_instructions_found": false
+     },
+     "vlm_votes": {
+      "votes": 3,
+      "agree": 2,
+      "cached": true
+     },
+     "fused": {
+      "damage": true,
+      "zone": "unknown",
+      "zone_raw": "portière (côté et avant/arrière non déterminable)",
+      "damage_type": "crack",
+      "severity": "moderate",
+      "severity_method": "area_ratio",
+      "bbox": [
+       0.3833,
+       0.3929,
+       0.5208,
+       0.5714
+      ],
+      "confidence": 0.725,
+      "method": "opencv-localization+openai-part-naming",
+      "agreement": "agree",
+      "part_naming": {
+       "front_of_vehicle": "undetermined",
+       "side": "undetermined",
+       "longitudinal": "undetermined",
+       "longitudinal_method": "withheld_split_vote",
+       "part_family": "door",
+       "part_raw_vlm": "Portière arrière (vitre latérale)",
+       "orientation_votes": "2/3"
+      },
+      "orientation_note": "Orientation du véhicule non retenue : votes non unanimes (2/3). Le côté et la position avant/arrière ne sont pas affirmés.",
+      "visual_evidence": "Le rectangle bleu encadre une vitre latérale portant un aplat rouge bordé de pointillés et un trait blanc en zigzag qui symbolise une fissure.",
+      "vlm_vote": "2/3"
+     },
+     "latency_ms": 161.25
+    }
+   ],
+   "cost_known": true,
+   "engines_tried": [
+    "opencv",
+    "openai:vision-part(cache)"
+   ],
+   "llm_calls": 0
+  },
+  "preview_png_base64": "iVBORw0KGgoAAAANSUhEUgAABLAAAAK8CAYAAAD/M0aOAABXqElEQVR4nO3dDZjddXkn/B9dr3blpQpKXohLDQwQYoIQCVBAkZcVsiiJCFtA6IKEtYlQUwtRC9mlEGlECiLWpJvwsiSacJkGksAKbEnAhpYYlFchDYGoazSAsm0I+DzusxfP3CcOkBjmzP8/5+X3P+fzua5zBZiBzJwZcu75/n73fb/tpc2vvJYAAAAAIFO/kwAAAAAgYwIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAAAgawIsAAAAALImwAIAAIAE5EyABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDWBFgAAAAAZE2ABQAAAEDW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BYsG9H4/XrAwlbHze0akYRM+kgDaJeZhxU2seuKG+owvX59yESHW9TMvTWU98ODqdO03bkwAOyLAgg7w/ceerD2KOvu0U2pXvnMW7YOb61wnH619EGoiFDpg+udqAUyIgChuYuVmMK2DP//OvenXL700oPeNG1g/XbI0lREBYMznAmiXmIU1kBEJK/7hodojFzFX9covfDaVFfNcbSYEdkSABR3gyhLXrfcaNiRNPe+slLuld99X9320D0JKexw+Pu130dTfasmLICbelpO43fR779ojFRWtgy8WnG0V7x//XhkRsmklBNrptDPPSu/cvf6flzNmfTVt/PnzKReTJpwwqBDLZkJgRwRYUHELlywvtbVlyrlnpip4+NH+b5YdaPsg1GY2/cEn3/pG04iP5zOYPG6JDSmx6W+grYM7smHuzW858L0/EQaOnHxuAmiXqHEixKonbqvn1EoYIsSKWatl2UwIbE+ABRUWm1rmzb8tFXXowWNqRUXu4iRx7frn+n0f7YN0s7gdFPOu3lXnhlUEMT0XTW37baJWtQ5urzYP65vlwq/d9utJe5YI3AAaZWRPTzpuAPOwYiPh/G+Xa5tulplfnFarO8uwmRDYngALKmzRkuWlXtSnnpt/62BYsar+PAftg7TK0tEHppkvrt/m8dr6tds81t11R2qVuFEV864iYBmIrSHWlLaGWK1sHdxebC18oeR/4z2n5nODDehOMdB9IEtr5tyysDY/NCcx1P2AnpGpjNhMOPfWcgcQQOcRYEFFxZXquSVuX8VV7hiuWQVrHn2i37drH6RbRRte3KgqGgbFcPd2DXUv2zoYyrYObm/Td+6tDXYvI9o0WxX+7X/ypLRTz6htHpft2bPNY+JTTyegu3zizLPq1j3RSviNW76VchILg2Z+YVpt+3UZMdS9zLIioPMIsKCirptzUyqjKrOvwspVq/t9u/ZButX/ffVXaaedUinRbtiOlriYw1XGYFoHt1drJVywMJUR4V/cIANol9332CN94oz6t+ijfsppoHsYtd8+tZtYZWklBIIACyooTqEeeHB14X8vwqsRw4emKhhI4aV9kG4Vt4iem3dzKita4t5xULmZJGUMm3BiLQAqKj7PTd+5JzVS/Dd/uqTcjJi4QdbK5w1ge1H7HPmhY+q+34LFy1JuogOg7GbCCK+uKLF1G+gsAiyooDKD2+Pa9tmnnZKqot7WmZgDoX2QbrblmWdLDyYPMUy9FXOd4vcYXvLmUtnbUvXEPK2Yq1VGPG/tHoYPdLeYhzV8r/4PBZbdfV/a/PKWlJvBbCaMw9s771mRgO4lwIKKiRfuMnMApl84uTaDoCrqbR8UXkFKL61ek37Z+ygjhrqPnHxe08OYmB1Vxs8HMa9qIDbMvbnWUljU1uft3ATQLlEDnTzp4/2+T8zCGsgynHaIzYTHHn14KiNGaNQ75AQ6lwALKiSuT89bUPz21V7DhtROvKqk3pyD4SOKtyNBJ/rJNxeVDnpiCHwzw5icWge3V5uHVfIGW2x+bMccMYA+I3t60jt373+Rx5xb8t3eF0Pdy2wmjPow5mEB3UmABRWyaMnyUqdOUSRUTb0NhLvvXmz7GnSyZ772jdKDziOMKXtLqj85tg5u718ffzK9cP93UxkxR6wVLZgAbyVaCfuzcdPzac0j/ddT7dK3mbCMdc9uSHNvzTecA5pHgAUVESdOsUa4qEMPHlMbmlk1W7a82u/bYxMPsFXcJnquZEtciM2Ee/Q+GqlsKBaBUjNbB7e3aRCtivE5mocFtEsMdK83UmH+4nJLK1ohNhOW3Y49d/5tad36DQnoLgIsqIhrZ99Yan1wFW9fhXozsLQQwrYihBnMUPc/6A1jdt1v39QI0V5XpnUwbpFFoNRKtVbCkje+4nMcVvKWGcBgRXg1bvxh/b7PylWrB7TZuV2mnndW7bC1jOl/OatUbQxUlwALKiBOmO66d2UqKra8jBg+NFXNQAotQ9zht0VL3M8HEQCNPP+89LuDvN0Y//6wk0q2DvYGcGVvkQ1GhH8/XVLulsKQ3rDuHQeV++ELYLCO/NAxdd9nweJlKWdx2BrbsouKsRpaCaG7CLCgAmLjSlFRCMTmwSqqN+dr5L49CdixGH4+uM2E5w6qLW7vT/5R7b9TVLQObnnm2dQuL/b+/i+vL/f7732WVkKgPWKkwoFj+h8Vsezu+9Lml7ekXMVha9mOgRivcf+DqxPQHQRYkLnvP/Zk7VHU2aedUhuQWUX12gfdvoL+bVyytPRcp2iLixCqjGgdjKHwRbWjdXBHNpScI9YX/AG0w1F1bmFt3vJKWrHqoZSz4z54RDr26MNTGVdec4NWQugSAizIXLwoF7XXsCG1mQJVVa8IMf8K+hchTGwmLNuO986DxqYRp04s9O9UsXVwe7V5WCXniEVwFwFeI6y764702vq12zxmvrh+m8fS0QcmgDCypye9s8525jm35N9qF7ewooYtKurG6ZfPSkDnE2BBxhYuWV63nW5Hym50ycWaR/tf+bz77jYQQj19IVZZMdupyGbCqrYObi/miMXHVMZ7ekO/t4/YKwG02vEnntTv2zduej6teaT/+qrdonOgbCthdCtE3Qx0NgEWZCpOk+bNvy0VFZtcJk04IVXZli2v9vv23fcQYMFADHYz4YiPDyyQiaCrTOtghGw5tA5uLz6msi2YRUI/gEYZPXZs3REL8xeXW1bRSuMPGVsbg1FG1M2x+AjoXAIsyNSi3lOkMv38U8+tbutgn3ozsLQQwsC9tHpN6RtFcaOq56Kp/Q4oj7dF0FVGLq2D26u1Ei5YmIqKDZAbl+T/AyLQeSK8Gjf+sH7fZ+Wq1QPa9Nxun7/ognRAz8hUVNTNV5QYvQFUhwALMlRbC1zi9tXEk46vnVxV2UAKK0PcoZgIVf7l8eLLIMLWEGvKW4ZYZVsH4+P515IfUyvEDayfDjCMiiH0a7/817UNkADtcmSdYe5hweJlqQqilTA2ahe17tkNae6t+c/7AsoRYEGGrptzUyqj6rOvQr2ZXyP3Ld6mBI0w8amn02V79mzz2Kln1DaP/U+elHL1k28uGtRmwh0NdX/HQWNqA9+LihtOP/lm/j9gvHj/d9PL6/ufz/XL1Wt6w6trSz+3AI0SIxYOHNP/n8nL7r4vbX55S8rdqP32KV3XxiFwmQ3eQP4EWJCZeMF94MHVqah4kR8xfGiqunrtg25fQTl9bXFlW/bedfj4bbbsxY2svc86I5WRa+vgjmyYe/MOP9b4Z8/Nu7kWxFXlcwE631F1bmFt3vJKWrHqoVQF55w+sTbbtYzY4l1mFAeQNwEWZKbM4Pa4Yl124GVu6hUb5l9BeXFLKEKXsmLLXty6Cp3aOri9WvC33W2xuJUVt66q9HkA3WFkT096Z51tzXNuqU6L3fUzLy3VShg3+s3Dgs4jwIKM3HnPilJXnqdfOLm2ergTrHm0/xXPu+9uAyEMxpZnnh3UZsK4dTVswokd3Tq4vQiq+gbhx6D29V/7Rm3uFUCOjj/xpH7fvnHT82nNI/3XW7mI+jbmYZURHQ33l+hqAPIlwIJMxM2jeQuK377aa9iQNGnCCalTbNnyar9vj/kOwODEZsKY3VRG3LoaPuEjqYwIf6rabrep92M3qB2ogtFjx9YduTB/cXU2ph73wSNqi4rKiFbCevNVgeoQYEEmFi1ZXuoFtuypVK7qzcDSQgiNMZih7mVE292Lv7nFVEURvBnUDlRBhFfjxh/W7/usXLV6QJufcxHdBnFoW1QcEF+plRA6hgALMhAvrotuvzMVFYMtxx9SvI0nVwMppAxxh8Z5pkWtcLXWwQXWmgO0ypF1hrmHBYuXpaqIVsKYh1VGjOdY2HtQDFSfAAsycO3sG0ttSum021f1bqCN3LcnAY1T26T3Flv2GilaB82MAmidGLlw4Jj+DzmX3X1f2vzyllQVo/bbp7Z1u4zrZt+U1q3fkIBqE2BBm8WL6V33rkxFxSyAEcOHpk5Sr33Q7StovGiL+3ETB6tXvXUQoKqOqnMLa3Pv4emKVQ+lKpl63lnpgJ6RqYzYSljmwBjIhwAL2uy6OTelomKdcMwC6DT1igrzr6A5Yste3JJqNK2DAO0zsqcnvbPO9uY5t1Tvz+hoJYxauKh1z25Ic2/1mgRVJsCCNoqe/HgUdfZpp9RmAXSaNY/2v9J5991tIIRmie16ZTcTvhWtgwDtdfyJJ/X79o2bnk9rHum//spNdCCUbSWMmbNlam8gDwIsaKMyW1FiA0tcn+5EW7a82u/bY54D0Dwblyxt2Ka9+O9oHQRor9Fjx9YdwTB/8dJUNeecPjEde/ThqYzpl8/SSggVJcCCNoltKPWGlu9I2ROnKqg3A0sLIe20dPSBaeaL67d5vLZ+7TaPdXfdkaosWv5iM2Ejhrr/eMHCBEB7RXg1bvxh/b7PylWrB7QJOjexzKhMK2GEV1eUOEQG2k+ABW0QL5zz5t+Wijr04DFp0oQTUicaSOFkiDs0X1+INRjROtiom1zdaP+TJ6WdekZt87hsz55tHhOfejoBDMSRdYa5hwWLl6WqiXEaMQ+rjAceXJ3uvGdFAqpFgAVtsGjJ8lJXl6ee25mtg6HebbSR+/YkoDUGs5kw/t2YpwVAHmIEw4Fjxvb7Psvuvi9tfnlLqprxh4ytzYYtIxYplemGANpHgAUtFi+Uc0vcvpp40vG1F+lOVa990O0raK2XVq9JL5SYYaV1ECA/R9W5hbW592B1xaqHUhXFeI0DekamouIwOeZhAdUhwIIWi9OeMjp59lWodyPN/CtovRjq/i+PD3xbk9ZBgDyN7OlJ76yzzXnOLeVu3rZbtBLGPKwy1j27Ic29tZqfN3QjARa0UKztjZ77oiK8ipXBnWzNo/2vcN59dxsIoR1+8s1FAwqlfv3SS1oHATJ2/Ikn9fv2jZueT2se6b8ey9Wo/fYpfdgbnRHr1m9IQP4EWNBCZQa3x3aVsr39VbJly6v9vj3mNwCtF0Pdoy2w3mbCsjOzAGiN0WPH1h3JMH/x0lRVU887q7bwqIzpfzmr1HxaoLUEWNAisekkbmAVNf3CybWr0Z2u3gwsLYTQPnED67l5N7/l22NW1pZnnk0A5CvCq3HjD+v3fVauWj2gzdC5ilbCOPwtqjajVishZE+ABS0QJzrzFhS/fbXXsCFp0oQTUqcbSKFkiDu0VwRUO7pltbV18N4EQP6OrDPMPSxYvCxVVYzcKDsPa9Htd6b7S4z6AFpHgAUtsGjJ8lJresu+AFdNvedm5L49CWi/2Ez4y97Hm0WoVa+9EIA8xEiGA8f0v9V62d33pc0vb0lVddwHj0jHHn14KuPKa27QSggZE2BBk8WLYJzoFBU9/OMPGZu6Qb32QbevIB9vHuqudRCgeo6qcwtrc2/tumLVQ6nK4hA4OhmKirp9+uWzEpAnARY02bWzbyx1ktMtt69CvefH/CvIyzNf+0Z6ef2zWgcBKmhkT096Z53tznNuqfY8qJgfW7aWjpm1C5csT0B+BFjQRLGS9657V6aiJp50fK2Hv1usebT/lc27724DIeQkWgbX94ZYWgcBqun4E0/q9+0bNz2f1jzSf32Wu+hkKLvJOzaHRx0P5EWABU103ZybUlGxOSU2D3aTLVte7fftMa8BoFusu+uO9Nr6tds8Zr64fpvH0tEHJoCyRo8dW3dEw/zFS1PVff6iC9IBPSNTUdEdcMU1NyQgLwIsaJK4fhyPouKkKK49d5N6M7C0EAIANE6EV+PGH9bv+6xctXpAm6JzF62EcUBc1LpnN6S5t1a7lRI6jQALmuTKEqc2MWxy6nlnpW4ykMLIEHcAgMY6ss4w97Bg8bJUdaP22ydNOffMVMbc+beVOpAGmkOABU0Qgx9/tumFVFTZF9cqq/c8jdy3JwEA0FgxouHAMf1vvF52931p88tbUtWdc/rE2obvMuJQusxCJqDxBFjQYPECF4Mfi4oX1UkTTkjdpl77oNtXAADNUa+NcHNvXbti1UOpE1w/89JSrYRx2GoeFuRBgAUNtmjJ8lKnNFPP7a7WwT71nivzr8jFxKeeTpft2bPNY6eeUds89j95UgKAqohh7u+ss+15zi2dMQcqZszGPKwyHnhwdbq/9wG0lwALGihOaOaWuH018aTja6t+u9GaR/tf0bz77jYQAgA0y1HH9D8La+Om59OaR/qv16riuA8eUau7y4hWwjIjQoDGEWBBA10356ZURjfOvuqzZcur/b495jMAANAc0UZYb2TD/MVLU6eYfuHk2uKkoqJr4EqthNBWAixokNhQ8kCJq8URXo0YPjR1q3ozsLQQAgA0T4RXo+sMc1+5avWANkdXQbQSxjysMqLej2VNQHsIsKBBygxuj0GSZ592SupWAymEDHEHAGiu4048qe77LFi8LHWKUfvtU7oD4rrZN6V16zckoPUEWNAAd96zonYiU1RcYY5ToG5Vb47AyH17EgAAzRUjG+rVXcvuvi9tfnlL6hRTzzsrHdAzMpURWwnLLG0CBkeABYMUL17zFhS/fRW995MmnJC6Wb32QbevAABa48gP9T/MfXNvzbti1UOpk0QrYXREFLXu2Q1p7q2dsZ0RqkSABYO0aMnyUhtJyq7x7ST1Tq7MvwIAaI3RY8emd9bZ/jznls4KbWIObdlWwkW331mqAwMoT4AFgxABTLx4FXXowWPS+EPGpm635tH+VzLvvrsNhAAArXLUMf3fwtq46fm05pH+67eqOef0ienYow9PZUy/fJZWQmghARYMwrWzbyz1ouX21VZbtrza79tjHgMAAK0xbvxhdUc4zF+8NHWaqM3LtBLGzwExDwtoDQEWlBTbR+66d2UqauJJx9euK1N/BpYWQgCA1onwavSY/rsEVq5aPaBN0lUSS5ViHlYZDzy4urbQCWg+ARaUdN2cm1JRcbITmwdJAyp8DHEHAGit4048qe77LFi8LHWaGO9x9mmnpDLi54IyM3GBYgRYUEIMbCwztDFeFOOEh1T3Rb7eKmdotaWjD0wzX1y/zeO19Wu3eay7644EAFUWIxzq1WHL7r4vbX55S+o0MdD9gJ6RqahoJYx5WEBzCbCghCtL9LrvNWxImnreWYmt6rUPun0FdKv9T56UduoZtc3jsj17tnlMfOrpBNAsR36o/2Hum3sDmxWrHkqdJg6ay86qXffshjT31s7a0gi5EWBBQQuXLC91Rbjsit5OVW/4vflXAADtMXrs2PTOOtug59zSmWHNqP32KV23z51/W21OLtAcAiwoIEKXeb0vTEUdevCYNGnCCYk3rHm0/xXMu+9uAyEAQLscdUz/t7A2bno+rXmk/3quqqJrIur3Mqb/5axSW8qB+gRYUMCiJctLvSBNPVfr4Pa2bHm137fH/AUAANpj3PjD6o50mL94aepU0UoYC5iKik4NrYTQHAIsGKDai1GJ21cTTzq+ttWEbdWbgaWFEACgfSK8Gj2m/xp25arVA9osXUUjhg8tPQ9r0e13pvsfXJ2AxhJgwQDFetwyzL76bQMpdAxxBwBor+NOPKnu+yxYvCx1quM+eEQ69ujDUxmx9EkrITSWAAsG4PuPPZkeKHGKEuFVnN6wrXpD8OutbgYAoPlipEO9umzZ3felzS9vSZ0qbmHFNvGiIryafvmsBDTO2xJQV5nB7dEzf/ZppyR+W732Qbev6Cbr7rojNcL+J08q9P5+32r9vmlPwT7QHkd+6Ji04dn1b/n2zb1BzYpVD3XswqLf323XWoj1qWl/kYqKQ/DYYH7mqR9LwOAJsKCOO+9ZUXvxKWr6hZNrL3j8tnrXqZ9+8ol06efKzRyAdnvmn9emdvD7dvbv22z+zAUGY84tizp643bMs42D6TLtknEQ/oGDxqT9e0YmYHC0EEI/ImiZt6D47au4ZtzJL+KDtebRzly5DADQjTZuej6teaSz67vPX3RBOqBECBU/T1xxzQ0JGDwBFvRj0ZLldec17UjZjSXdYsuWVxMAAJ1j/uKlqdNFjR9jQopa9+yGNPfWRQkYHAEWvIU4LYkVuEUdevCY2jVj3lq9GVgAAFTLylWrB7RpuspG7bdP6Q3jc+ffVmosCfAGM7DgLVw7+8ZSq2/dvupfpxc2cOm//n+F3n9magy/b2f/vgBVEDOiotWuk51z+sTa0PqHHy0eRl15zQ1p/uxrS93iAtzAgh1at35DuuvelamoiScdn0YMH5p4a2VaMgEAyN+yu+9Lm1/ekjrd9TMvLRVCRR1sHhaUJ8CCHbhuzk2pqHgRi82D9E/7IABAZ9q85ZXa7aROF5vGy3ZdPPDg6nR/7wMoToAF24ne9DL96bFaN17M6F+ZtkwAAKphzi3dMaz8uA8eUeu+KCNaCXUlQHE7vbT5ldcS8LpJ53y68AvKXsOGpHtuuzFRXXHd/eHe4PKf129Iax59Ir388itNvy02qmeftNtuu6TxB4+trWU+7ugjEvlaOvrAAb3fxKeeTkUM9L/r9/X7AnlQM9AnvhdOn/zZUmHUB94/Js2+5soEDJwAC95k4ZLl6brZxdsHr/zCZ9OkCSckquXh3qJzzaNP1orPNY88kXIQGyyjOB1/8Jh06MG2WQJADtQMvJW1zzxXC7HK+LMpn0pnnvqxBAyMAAt+I1rb4vZV0Ra3Q3uLhpuv/6tE/uKUbOWDq2uzGVb8QzXmM8T19DhlPfaow7WoAkCLqBko4hs3fyvNvmVhKmPB7GvT/j0jE1CfAAt+Y+6ti9Lc+belom766lW1EzDyVSs+ex8rewvQzRWdwfX7u+6Sjv1NYaptAACaQ81AWaed/6e1ttKi9t93ZK2VsMxWQ+g2AixIW1faxu2romJw48wvlttAQnNt/Pnz6Zt/t7x2arpx0/Opk4wYNrR2yvrJT3wsjRg+NAEA5akZaIT4PopWwjILi874+EfT56aen4D+CbCg1yWXz6qttC3q7kXzFAOZieJh9n9fmJZ+577UDSZOOD5N+U9n+j4EgILUDDTa/G8vTVd/fV4qI25hxWB34K0JsOh633/syTTl4hmpqCnnnpmmnndWIg8xQHPB3y3rmiJ0e1GUnv2JU9Ko/fZJAMBbUzOoGZrpTy+dmVauKn4wHi2Ed8z/W62E0A8BFl0vwqsIsYqIF5a4fWVAZvvFJqA4Pc1lI1C7xTy2OF01lw0AtqVm2JaaoTliAcBJZ0wu1Up4zFGHp69c/oUE7Ni/+fwXL708QZe6854VadHtd6aiZnxuanr/+0Yl2ieKg+vn3pquvPYbtRlmbBXPxdK770tbXnk1jT1w//R7v/e7CQC6mZphx9QMzRHP40GjD6g9t0X9+H9tTMOHDrGVEN6CG1h0rTgVOWfK5woXMnsNG5Luue3GRPtEQXD1DXMrux2oVWIL0fSLLqgtGwCAbqRmGBg1Q+N9uff7bsHiZamo6PSYP/va2s8cwLYEWHStubcuSnPn35aKuumrV7lq3SYxs+Lqv5nn6n9B8f06/TOTzboAoGuoGcpRMzRO3Pz71LS/SP+8fkMqav99R6YFc65NwLYEWHSluH016ZxPF+5NP/TgMenm6/8q0Xqzb1mYvnHztxLlxdKBWD4AAJ1MzTB4aobGiCD19MmfTWVccM4fpQv++IwEvMEMLLrSrOvnpCefXpeKittXBre3Vqy4njbjqq7dFNRIax59Ij382JPp2KMON+cCgI6jZmgcNUNjvPtdu9d+ffjRYgujwg8e/2E65sjD07v22D0BW/1Ogi6zbv2GdNe9K1NRMRNgxPChidZZ8Q8Ppf/Ye2rl+n/jxHM54YzJnlMAOoqaofHUDI0Rt9mii6OM6X85q9Q2Q+hUbmDRdS676tr08+eLDW6PYYqzr77cCVQLXf31eenLX5+b/t9f/59EY8Vz2rd16KjDxiUAqDI1Q/OoGRpj/MFja8/jrwt+j0Z49etf/zr94XjPPQQ3sOgq33/sydqjqLNPO0XrYIvEwMvTz/9smv/tpYnmiuc4nut4zgGgatQMraNmGJzo4pj5hWmpjEW335nuf3B1AgRYdJkrr7khFRUrbOPqL80XsyvOn3ZpWrv+uURrxHMdz7mCFIAqUTO0npphcI774BHp2KMPT2XEzzBaCUGARRdZuGR5+tmmYq2DwQaW1ogtLTG7QiHaevGcx4yL+BoAQO7UDO2jZhicuIUVh+NFRXg1/fJZCbqdAIuuEH/oz5t/WyoqBi5OmnBCormiCDp/2l+kzU6W2iae+/gaKEgByJmaof3UDOXFSJKyrYQxBiUO5KGbCbDoCot6/7Avc+126rlaB5vtju/8vUI0E30FaWxyAoDcqBnyoWYob/whY2vzdcuIA/nYqA7dSoBFx4u2wbklbl9NPOn42gsMzROF6IxZ1ytEMxJfi89e9qXa1wYAcqFmyI+aobzPX3RBOqBnZCoqDuSvKDHTFzqFAIuOd92cm1IZZl81V1w7/8rX5yXyFF8brQEA5EDNkDc1QznRSrjbrrukotY9uyHNvXVRgm4kwKKjRa/4AyXWzkZ4FetuaQ7zK/JnvgUAOVAz5E/NUM6o/fYpfWAe3SXxcw50GwEWHa3M4PY4CSnbl059W9deK0SroK8gtS4bgHZQM1SHmqGcc06fWFsaVcaV19xQasYvVJkAi4515z0rSp1MTL9wcm1DCI0XRc20y65SiFbI1oL0UgUpAC2lZqgeNUM518+8tFQrYcz5NQ+LbiPAoiPFacS8BcVvX+01bEiaNOGERHNEUbN2vevlVRNfs2kzrkoA0CpqhmpSMxT3+70H5zEPq4wYlXJ/iXEpUFUCLDrSoiXLa6cSRZV98aC+L98wVyFaYWseeSJ94+ZvJQBoNjVDtakZijvug0fUNqCXEa2EZX7ugSoSYNFx4vbVotvvTEVF//n4Q8YmGm/FPzyUFixelqi22bcsrBWlANAsaobOoGYoLsaYRDdIUfGzz5VaCekSAiw6zrWzbyw10NDtq+aIAawzZn010RmmXfYlsy0AaAo1Q2dRMxQTrYQxD6uMmPu7cMnyBJ1OgEVHWbd+Q7rr3pWpqLiyO2L40ETjzfjy9QawdpD4WpptAUAzqBk6i5qhuFH77ZOmnHtmKuO62TfVfhaCTibAoqNcN+emVFRs/YgruzRezD9wfbzzmG0BQKOpGTqTmqG4qeedlQ7oGZnKiK2ELwuB6WACLDpGXJ2NR1Fnn3ZK7coujbX2medq8w/oTPG1ja8xAAyWmqGzqRmKi1bCOGQvat2zG9LcWxcl6FQCLDpGmeGFMSgxTjlovKv/Zl6is/kaA9AIXk86n69xMTHapGwrYSyzKnOoD1UgwKIjxNDCMutjy74w0L87vvP32gC6QHyN42sNAGWpGbqDmqG4c06fmI49+vBUxvTLZ2klpCMJsKi8+MN53vzbUlGHHjwmTZpwQqKxYtvMV77ulK1bxNfahiEAylAzdBc1Q3GxJb1MK2H8fHRFie4UyJ0Ai8pbtGR5qROGqedqHWyGmHNgg1D3iK+1uSUAlKFm6C5qhuJiTm/MwyrjgQdXpzvvWZGgkwiwqLRoG5xb4vbVxJOOT+MPGZtorLgevmDxskR3ia+54awAFKFm6E5qhuLiZ5ZYOlVGbGgvM2YFcrXTS5tfeS1BRV1y+aza6UJRdy+aVxuOSGN9atpfdPQci6FD3p3GHjgqDen9dZ8/2DvtssvOaeie76798zd7/oVfpOdf/EV65ZVX03M//kl6offvn3h6be2fd6oorm766lUJAAZCzbCVmoGBiNbL+H/mn9dvSEXtv+/ItGDOtQk6gQCLyortGlMunpGKisHtNg82XpymnT75s6nTnHDM0Wns+0alsaNH/VbRWVQUo088tTY98cO16e8fWJU6jWAYgIFQM9SnZmB7g/n/5oJz/ihd8MdnJKg6ARaVFeFV0RWxMQQxXjCjn5zGuuyvvpqW3n1f6gT7vHfvNPE/fCQdMX5c2rX3xLQZtvSetD605gdp6f+4Nz33o5+kThCtuTO/OC0BQH/UDMWoGejzjZu/VXqO2ILZ16b9e0YmqDIBFpUUAwnLbNa48guftXmwCTb+/Pl00hmTU9Ud1HtqeuZpk2q/ttLjvaerCxffUfu16pyoAtAfNcPgqBk477NfTA8/WuwQP+w1bEia3xtildlqCLn4N5//4qWXJ6iQ2Dg446+uLbx5MP7Q/tIX/yzReFd/fV6pnvxcxDX/yy7+0/TJ0ycN+sp/2d//hA8fXWs5ePLptbU5GFUV/18e98EjEgDsiJph8L+/mqG7jT94bO0G469//X8K/XvxfP/6179Ofzh+XIKqsoWQylm0ZHmpbRozv+CacjPESWqV2wDO6i1Ab/r6NS0/Qd2R+BjiY4mPqarieyG+JwBge2qGxlEzdK+4tVb255pFt9+Z7i+xAAtyIcCiUuLkIP7gLerQg8fUNp7QeFVdgR0nmDdcfUXtBDU38THFx9aOk91GsBYdgB1RMzSemqE7xc21Y48+PJVx5TU3FO5kgVwIsKiUa2ffWOoPXLevmmflquqd4sTV6a99+Yra4NVcxccWH2MVr3lX8XsCgOZTMzSHmqE7xc83MSKlqPhZavrlsxJUkQCLyli3fkO6696VqajYcmJAZHOs+IeH0sZN1br6HXMjLrvkT5u2KaiR4mOMjzU+5iqJ74n43gCAPmqG5lIzdJ/Yql72kD42uS9csjxB1QiwqIzr5tyUiootG9MvrP6mm1ytWFWtguPPpk6uPaomPuYL/tNZqUqq9r0BQHOpGVpDzdBdYkTK2aedksqYN/+22gUBqBIBFpUQpwTxKCr+QI/TCRpv88tb0soKFRxR0FXtVPLNJp38kfSfz61OQRrfG/E9AgBqhtZSM3SXz190QTqgZ2QqKloJr7jmhgRVIsCiEq4s8Ydr9IRPPa9aJ1BVEqdlmysyADKK0CoXon0m/oePVObziO8NJ6oABDVD66kZuku0EkbnSVHrnt2Q5t66KEFVCLDIXvRn/2zTC6moKeeemWieqhQaMdC0ii0AbyU+l6oMaVWMAhDUDO2hZugeo/bbp/TPPnPn31aq0wXaQYBF1uJqa/RnF3XowWPSpAknJJqnCltjYqX0tA4qRPvE51SFddk2CwEQ1Azto2boHuecPrH2M1AZ0e3yckVuSdLdBFhkbdGS5aX+MJ1aob7/KlrzyBOpCi67uBqbg4qqbRrq/dyqoCrfKwA0h5qhvdQM3eX6mZeWaiWMbhfzsKgCARbZij9I55a4fTXxpONrGzlonjWP5l9gfPL0SWmf9+6dOlV8bvE55q4K3ysANI+aof3UDN0jllfFPKwyHnhwdbr/QTfhyJsAi2xdN+emVIbZV82Xe4ERV+XPqkChNljxOebeFqAYBehuaoY8qBm6x3EfPKJ2oF9GtBKWmT0MrSLAIksxSPCBEicAEV6NGD400Tyx5vjhR/Me9DhtSufNsHgruX+uuX+vANA8aoa8qBm6x/QLJ9c2shcVo1uu1EpIxnZ6afMrryXIzJSLZ9iGQSkHvW9U+qv/+oXUTb74l7PS4z9cmwCAgVMzwI792ZRPpTNP/ViC3LiBRXbuvGeF8IrSzjyt89sAtteNnzMADJaaAXbsutk3pXXrNyTIjQCLrMS11XkLig9uhxBDSuM0tdvE59zJw2cBoNHUDNC/2EpYZhs8NJMAi6wsWrLc4EBKm3jyR1K36ubPHQCKUjNA/9Y9uyHNvXVRgpwIsMhGJPyLbr8zQVlHHDoudatu/twBoCg1A9QXP5sZ7UJOBFhk49rZN7qmSmknfPjotOsuO6duFZ/7H45XkAJAPWoGNQMDN/3yWX5GIxsCLLIQQwLvundlgrLGduEci+0dcZhiFADqUTOoGRi4CK9iHhbkQIBFFq6bc1OCwRh7oGLUcwAA9Xm99BxQzAMPrq5tiod2E2DRdtFXrbeawRg65N21R7fzPABA/7xWbuV5oKi4cGDZFu0mwKLtrnQllUEaO9opYh/PBQC8Na+Tb/BcUES0EsY8LGgnARZttXDJckk+gzZ0TyeIfTwXAPDWvE6+wXNBUeue3ZDm3rooQbsIsGibSPHnzb8twWDt8969E1t5LgDgrXmdfIPngjLm9v78Fgu4oB3elqBNdtt1l3Tf7QsS1fEnf35Z+sHjP0y52aWLV2FvL9fnYtxB70tz/npmAqA7qBnyp2YAqkaABQzYphdeTDka8m5X4Pvk+lzk+r0DQHOoGfKnZgCqRoAFDFiu88ps0XlDrs+FWXcA3UXNkD81A1A1ZmABAAAAkDUBFgAAAABZE2ABAAAAkDUBFjBgw4fumXL0wou/SGyV63OR6/cOAM2hZsifmgGoGgEWMGDDhw5JOXpeMfq6XJ+LXL93AGgONUP+1AxA1dhCCFTeK6+8mtjKcwEAb83r5Bs8F0DVuIEFVN5zP/pJYivPBQC8Na+Tb/BcAFXjBhZQedoB3uC5AIC35nXyDZ4LoGrcwAIGbPiwPGcSPPHU2sRWuT4X++87MgHQPdQM+VMzAFUjwAIGbK9cB7K+8AtbhdLWbULxXORot113SQB0DzVD3tQMQBUJsIABG/f+MSlXjztRzfo5yPl7B4DGUzPkTc0AVJEACxiw3XbJ90TsiR8qRh/63g9SrnL+3gGg8dQMeVMzAFUkwAIGbP+efGcS/P39q9Irr3bvOuj43P9pTb7FaM7fOwA0npohX2oGoKoEWEAh++373pSrnIuxZsv5c8/5ewaA5lEz5EnNAFSVAAsoJOdr3Uvvujd1q5w/d60AAN1JzZAnNQNQVQIsoJAPZDxY87kf/aQr12PH5xyfe65y/p4BoHnUDPlRMwBVJsACCtlv37znEnzr23ekbpP755z79wwAzaFmyI+aAagyARZQSO4nY4//cG1XnajG5/p45tuUPnzU4QmA7qNmyIuaAag6ARZQyG677pLGHfS+lLPrvjEvdYvcP9fcv1cAaB41Q17UDEDVCbCAwnI/UX3+hV90RVtAfI7xuebMLAuA7qZmyIOaAegEAiygsHEVKDC+2Vuo5TykdLDic/tmBQruKnyvANA8aob2UzMAnUKABRRWlROymdd8Lb3y6qup08TnFJ9bFThNBehuaob2UjMAnUSABZRyzJGHpdzFVfnr/qbzZlvE55R7G0CowvcIAM2nZmgfNQPQSQRYQCnHHFmNLTH/tOYHHTWgNT6X+JyqoCrfIwA0l5qhPdQMQKcRYAGlHHPU4WnXXXZOVfD3969KS//Hvanq4nOIz6UK4nvjGKuwAUhqhnZQMwCdSIAFlBKrsatUbPy3W75V6YI0Pvb4HKoivjfiewQA1AytpWYAOpUACyitate9o5irYmtAfMxVKkTDRz9yXAKAPmqG1lAzAJ1MgAWU9uHeE7PhQ/dMVRLX6Wd+pRqbhmqbg3o/1qq0APSJ7wmbhAB4MzVDc6kZgG4gwAIGpYpDN2Og6UXT/0t67kc/SbmKjy0+xqoMX30zg1gB2BE1Q3OoGYBusdNLm195LQGU9LNNL6RJ53w6VdUnT5+Uzup95ORb374jfbP3UVV3zP/btNewIQkA3kzN0HhqBqCbuIEFDEoUHSd/5NhUVVH0ferCi9MTT61N7RYfQ3wsVS5E43tBIQrAjqgZGkfNAHQjN7CAQav6iWqfg943qnayOnb0qNRKUYTGCerjP2x/QTxYTlIB6I+aYXDUDEA3e1sCGKS+E9W77l2ZqiyKwcd/OCvt896908STP5L+cPy4tMvOO6dmiGGrMati6V33Zj1XowgnqQDUo2YoTs0AsJUbWEBDrFu/IZ095XOp00RBesRh49JBvSesQ/Z8dxqMF178RXq89+T0oe/9oJKDVutxkgrAQKgZ6lMzAPw2N7CAhti/Z2Qad9D70g8e/2HqJFE09hWOQ4e8u9YqMLS3KI0T11122bn219sXqVF0Pt/7eOWVV2snpfHXceX/+Rd+kTpVfO0VogAMhJrhDWoGgIFzAwtomO8/9mSacvGMRPdZMPva2g8kADAQaobupWYAyrKFEGiYD7x/TDrj4x9NdJf4mitEAShCzdCd1AzAYAiwgIa64I/PSLvu0pwhpuQnvtbxNQeAotQM3UXNAAyWAAtoqN123SV9bsr5ie4QX+v4mgNAUWqG7qJmAAZLgAU03EdPPK42oJPOFl/j+FoDQFlqhu6gZgAaQYAFNIUT1c7nawxAI3g96Xy+xkAjCLCApogBnRec80eJzhRfW0NYAWgENUNnUzMAjSLAApomBnVqC+g88TU1hBWARlIzdCY1A9BIO720+ZXXEkCTvLzllTTx7P+ctrzyaqL6YoPQ0gX/zRBWABpOzdBZ1AxAo7mBBTRVFC1f+csvJjpDfC0VogA0g5qhs6gZgEYTYAFN94H3j0lnfPyjiWqLGRbxtQSAZlEzdAY1A9AMAiygJT439fy0377vTVSTGRYAtIqaodrUDECzCLCAlplzzUwFaQXF10xLBwCtpGaoJjUD0EyGuAMt9bNNL6Sz/+TPDGitCANYAWgXNUO1qBmAZnMDC2ipvYYNqZ2qRpFD3uJrFF8rhSgA7aBmqA41A9AKAiyg5fbvGakgzVxfIRpfKwBoFzVD/tQMQKvstOaH67UQAm3xwKp/SnNump/Iz59f+Ol06Lj3JwDIgZohX2oGoFXelgDa5Jij/7D2662LFqdXX/1Vov123vntacqn/lghCkBW1Az5UTMAreYGFtB2P/rJT9OVV1+nIG2zKERnTP+z9N6935MAIEdqhjyoGYB2MAMLaLsofqIIimKI9lCIAlAFaob2UzMA7eIGFpCNF3/xy/TXN/xt+vH/+mmidf7g3/X+MPD5aWmXnQ3IBaAa1AztoWYA2kmABWTllVdfrRWkT//zM4nmO/CA/dKfX/RphSgAlaNmaC01A9BuAiwgS4uX3pX+rvdB83xi4snptN4HAFSZmqH51AxADgRYQLaeWrsu/fXX/9ag1gaL2RWx8nr0qP0TAHQCNUNzqBmAnAiwgKxpD2gs1/8B6FRqhsZSMwC5EWABlaA9YPBc/wegG6gZBk/NAORIgAVUxo9+8tN068JvO1ktKE5Q//jM0627BqBrqBnKUTMAORNgAZXzwKp/SrcuWmzORR0xt+KPzzgtHXP0HyYA6EZqhoFRMwBVIMACKinmXER7wHf+58rEb5vw74+tXf83twKAbqdm6J+aAagKARZQaVoEtuXqPwDsmJphW2oGoGoEWEBHiKL0O/9zRfrugw+lbvSho46oDVvd893vSgDAW1MzqBmAahJgAR3lxV/8srZ9qFuKUkUoAJSjZgCoFgEW0JGiKI3T1Yd/8Fh68ZcvpU6y57v2SIeOe3+a8O+PU4QCwCCpGQCqQYAFdLwoSNc88lh6uPdR1S1EsR3o0EPen8b3PqIQBQAaT80AkC8BFtA1YgtRFKYPP/J4rTCtgihADz3koFoBajsQALSGmgEgPwIsoGs9tXZdeuqfn6n9mstGotgINHrU/mn0b34FANpPzQDQfgIsgN+Ik9Yf/a+f1orTaBv4ce9fN9Mf/Lv31K75R9H53t6/ds0fAKpBzQDQegIsgH7Equ1XX321duoav8bfv9kvfvHL3xr4GgNT373doNT37h2F5861U9L4Nf4eAOgcagaA5hJgAQAAAJC130kAAAAAkDEBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkDUBFgAAAABZE2ABAAAAkLX/H+f720hJMWrPAAAAAElFTkSuQmCC",
+  "detected_kind": "svg",
+  "filename": "damage-left-side.svg"
+ }
+}

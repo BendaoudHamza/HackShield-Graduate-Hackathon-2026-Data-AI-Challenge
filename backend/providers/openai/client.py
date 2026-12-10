@@ -99,6 +99,52 @@ class OpenAIProvider:
         await self.cost_tracker.record(route.model, cost)
         return StructuredResult(response.output_parsed, route.model, input_tokens, output_tokens, cached_tokens, cost)
 
+    async def parse_structured_content(
+        self,
+        *,
+        task: OpenAITask,
+        response_model: type[T],
+        instructions: str,
+        content: list[dict[str, object]],
+        max_output_tokens: int | None = None,
+    ) -> StructuredResult:
+        """Structured multimodal call through the same routing, budgets and tracker."""
+
+        route = self.router.route(task)
+        output_limit = min(max_output_tokens or self.settings.max_output_tokens, self.settings.max_output_tokens)
+        protected_instructions = f"{instructions}\n\n{UNTRUSTED_DATA_RULE}"
+        text_chars = sum(
+            len(str(item.get("text", "")))
+            for item in content
+            if item.get("type") == "input_text"
+        )
+        image_count = sum(item.get("type") == "input_image" for item in content)
+        approximate_input_tokens = max((len(protected_instructions) + text_chars + 3) // 4, 1) + 2000 * image_count
+        upper_bound = estimate_text_cost(route.model, approximate_input_tokens, output_limit)
+        if upper_bound > Decimal(str(self.settings.max_estimated_cost_usd)):
+            raise RuntimeError("OpenAI multimodal request exceeds the configured preflight cost budget")
+        response = await self.client.responses.parse(
+            model=route.model,
+            reasoning={"effort": route.reasoning_effort} if route.reasoning_effort else None,
+            instructions=protected_instructions,
+            input=[{"role": "user", "content": content}],
+            text_format=response_model,
+            max_output_tokens=output_limit,
+            store=False,
+        )
+        if response.output_parsed is None:
+            raise RuntimeError("OpenAI returned no schema-valid structured output")
+        usage = response.usage
+        input_tokens = int(usage.input_tokens if usage else 0)
+        output_tokens = int(usage.output_tokens if usage else 0)
+        details = getattr(usage, "input_tokens_details", None) if usage else None
+        cached_tokens = int(getattr(details, "cached_tokens", 0) or 0)
+        cost = estimate_text_cost(route.model, input_tokens, output_tokens, cached_tokens)
+        if cost > Decimal(str(self.settings.max_estimated_cost_usd)):
+            raise RuntimeError("OpenAI multimodal response exceeded the configured per-call cost budget")
+        await self.cost_tracker.record(route.model, cost)
+        return StructuredResult(response.output_parsed, route.model, input_tokens, output_tokens, cached_tokens, cost)
+
     async def embed(self, texts: list[str]) -> list[list[float]]:
         if not texts or any(not text.strip() for text in texts):
             raise ValueError("embedding inputs must be non-empty strings")
