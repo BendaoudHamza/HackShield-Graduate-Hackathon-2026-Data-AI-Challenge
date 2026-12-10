@@ -83,7 +83,12 @@ Replace `.\.venv\Scripts\python.exe` with `.venv/bin/python` on macOS / Linux.
 ```
 
 The photo claims (`PHO-*`) need the VehiDE images locally; see [data/demo-photo-claims/README.md](../data/demo-photo-claims/README.md).
-Without them, six tests are skipped (`pytest -rs` lists them).
+Without them, seven tests are skipped (`pytest -rs` lists them); one more needs the voice extra and
+its model. With both, the suite is 597 tests.
+
+The five agents run in parallel after intake (one thread each, 180 s per-agent timeout). Set
+`VERICLAIM_PARALLEL=0` to run them one after the other; the decisions and the EvidenceStore are the
+same either way (`tests/test_parallel.py`).
 
 ## Optional: voice (speech-to-text)
 
@@ -97,9 +102,11 @@ model (~460 MB for `small`) downloads on the first dictation. Details: docs/TEAM
 
 ## CPU or GPU
 
-Inference runs on CPU by default. To use a GPU, set `VERICLAIM_DEVICE` (for example
-`$env:VERICLAIM_DEVICE = "0"` in PowerShell, or `VERICLAIM_DEVICE=0` in bash). With the variable
-unset, the code, the tests and the app never touch the GPU.
+The damage detector runs on CPU by default. To use a GPU, set `VERICLAIM_DEVICE` (for example
+`$env:VERICLAIM_DEVICE = "0"` in PowerShell, or `VERICLAIM_DEVICE=0` in bash). Speech-to-text (only
+with the voice extra) picks Whisper `medium` on a GPU when CTranslate2 can use one, otherwise `small`
+on CPU; `VERICLAIM_WHISPER_DEVICE=cpu` or an empty `CUDA_VISIBLE_DEVICES` keeps it on CPU. With
+`CUDA_VISIBLE_DEVICES=` set and `VERICLAIM_DEVICE` unset, nothing touches the GPU.
 
 ## Optional: natural-language explanation (local LLM)
 
@@ -117,3 +124,8 @@ set `VERICLAIM_LLM_NUM_GPU=99` (number of layers offloaded). In the web app, tur
 writer" in the Technical audit view; in the Streamlit app, "Natural-language explanation (Qwen2.5,
 local)" in the sidebar. If Ollama is not running, the
 template text is kept and `trace.json` (`writer.reason`) says why.
+
+## Hosting (optional)
+
+The same app runs in one container (`deploy/container/Dockerfile`) and can be deployed to Azure
+Container Apps with `deploy/azure/deploy.ps1`: [DEPLOYMENT.md](DEPLOYMENT.md).

@@ -6,22 +6,32 @@ answer points to the code or test that proves it. All numbers come from
 
 ## 1. Which part is deterministic, and which is probabilistic?
 
-**Only the YOLO11s damage detector is probabilistic.** It is a learned model applied to raster
-photos, with a confidence threshold of 0.25. Its output enters the pipeline as one `ev-image-*`
-evidence per photo, carrying its confidence.
+**Two learned models feed evidence, and both are probabilistic:**
+
+- the **YOLO11s damage detector** on raster photos (confidence threshold 0.25): one `ev-image-*`
+  evidence per photo, carrying its confidence;
+- **faster-whisper speech-to-text** on an optional voice statement (small on CPU, medium on a
+  GPU): an `ev-audio-*` transcript evidence with a quality label, plus the values read from it.
+  Spoken amounts and dates under a word confidence of 0.6 are marked unclear and never compared.
 
 Everything else is deterministic rules and parsers:
 
 - intake;
-- the form, document and policy agents;
+- the form, document and policy agents, and the value extraction from a transcript;
 - the SVG text reader;
 - BM25 clause retrieval;
 - the consistency audit and the fraud score;
 - the arbiter, the validator and the letter templates.
 
+The five agents run in parallel after intake, but their results are merged in a fixed order, so the
+EvidenceStore and the decision are identical to a sequential run
+(`tests/test_parallel.py`, every dev, hidden v1, hidden v2 and perturbation claim).
+
 There is **no LLM in the decision path**. The same EvidenceStore always gives the same decision.
 
-**The optional LLM never decides.** When enabled (`--llm`, off by default), a local Qwen2.5 3B
+**The optional LLM never decides.** (The chat assistant can also ask it, when the same setting is
+on, to pre-fill empty form fields from a long description; the client sees them marked and checks
+them before sending, [vericlaim/chat/extract.py](../vericlaim/chat/extract.py).) When enabled (`--llm`, off by default), a local Qwen2.5 3B
 ([vericlaim/writer.py](../vericlaim/writer.py)) only **rewrites the final decision** into plain
 language, after the arbiter and the citation validator have finished. It sees the decision fields,
 the cited evidences and the cited clause texts, nothing else (same blindness as the arbiter). Its
@@ -53,10 +63,10 @@ fraud score are identical with the writer on or off
 
 | Proof | Where |
 |---|---|
-| AST check of imports | `tests/test_blind_arbiter.py::test_arbiter_imports_no_io_or_raw_input_modules` ([tests/test_blind_arbiter.py](../tests/test_blind_arbiter.py) lines 69–74) |
-| AST check: no `open`, `read_text`, `read_bytes`, `load_claim`, `exec`, `eval`, `__import__` calls | `tests/test_blind_arbiter.py::test_arbiter_never_opens_files` (lines 76–84) |
-| Same decision after deleting every raw file (claims, policies, attachments) and re-deciding from `evidence-store.json` alone | `tests/test_blind_arbiter.py::test_same_decision_with_raw_files_removed` (lines 37–55), on the 4 synthetic cases |
-| Live proof in the demo: re-decides from a copy of `evidence-store.json` in an empty temp folder, with every file open blocked; the decision must be identical | "Run the blind arbiter proof" button, [app/streamlit_app.py](../app/streamlit_app.py) lines 447–467; [app/demo.py](../app/demo.py) `no_file_access()` and `blind_arbiter_proof()` lines 355–405; `tests/test_streamlit_app.py::test_blind_arbiter_proof_is_identical_without_file_access` |
+| AST check of imports | `tests/test_blind_arbiter.py::test_arbiter_imports_no_io_or_raw_input_modules` ([tests/test_blind_arbiter.py](../tests/test_blind_arbiter.py) lines 74–78) |
+| AST check: no `open`, `read_text`, `read_bytes`, `load_claim`, `exec`, `eval`, `__import__` calls | `tests/test_blind_arbiter.py::test_arbiter_never_opens_files` (lines 81–89) |
+| Same decision after deleting every raw file (claims, policies, attachments) and re-deciding from `evidence-store.json` alone | `tests/test_blind_arbiter.py::test_same_decision_with_raw_files_removed` (lines 42–60), on the 4 synthetic cases |
+| Live proof in the demo: re-decides from a copy of `evidence-store.json` in an empty temp folder, with every file open blocked; the decision must be identical | Web app, Technical audit, section 7 "Run the blind arbiter proof" ([web/src/pages/AuditClaim.tsx](../web/src/pages/AuditClaim.tsx), `POST /api/blind-proof` in [api/main.py](../api/main.py)); [app/demo.py](../app/demo.py) `no_file_access()` and `blind_arbiter_proof()` lines 470–519; the same button in the Streamlit fallback; `tests/test_streamlit_app.py::test_blind_arbiter_proof_is_identical_without_file_access` |
 
 ## 3. How do you detect an invented citation?
 
@@ -80,7 +90,7 @@ conclusion ([vericlaim/traceability.py](../vericlaim/traceability.py)).
 
 | Proof | Where |
 |---|---|
-| Validator code | [vericlaim/validator.py](../vericlaim/validator.py): required clauses lines 23–35, `check_citations` lines 59–82, regeneration and forced review lines 85–124 |
+| Validator code | [vericlaim/validator.py](../vericlaim/validator.py): required clauses lines 23–35, `check_citations` lines 62–85, regeneration and forced review lines 88–127 |
 | Fake evidence ID rejected | `tests/test_validator.py::test_fake_citation_is_rejected` |
 | Unknown clause rejected | `tests/test_validator.py::test_unknown_clause_is_rejected` |
 | Missing required clause rejected | `tests/test_validator.py::test_missing_required_clause_is_rejected` |
@@ -144,14 +154,20 @@ On hidden v2, the predicted human-review rate equals the expected one (40.0%), a
 - **Estimate extraction:** amount, date and zone, per layout family. Amount and date are 100%;
   **zone is 43.8% on v2**.
 - **Perturbations:** 9 types, 116 cases, 100% pass, usable state and explanation.
+- **Voice** ([results/audio/metrics.json](../results/audio/metrics.json), 4 synthetic clips):
+  medium on GPU 4/4 clips with exactly the expected voice/form differences (WER 0.00, 1.0 s per
+  clip), small on CPU 2/4 (WER 0.05, 5.7 s; it hears a confident "2200" for « mille deux cents »
+  and raises a false amount difference, which only asks for a human check). Never fraud review.
 - **Per-agent failure rate under perturbation:** document 21.6%, policy 13.7%, image 10.8%,
   form 0.0%. All are 0% on clean sets.
 - **Latency and cost:**
-  - pipeline: 5.67 / 8.72 ms per claim (mean / p95), SVG claims;
-  - YOLO benchmark: 85.3 / 105.7 ms per photo on CPU (separate single-model benchmark);
-  - in the app: ~1.5 s load + ~1.2 s warm-up once, then ~110–150 ms per photo;
-  - cost: 0 EUR per claim;
-  - the YOLO and app figures were measured while GPU training was running.
+  - pipeline: 9.51 / 15.43 ms per claim (mean / p95), SVG claims, from the evaluation run;
+  - YOLO benchmark: 85.3 / 105.7 ms per photo on CPU (separate single-model benchmark, measured
+    while a GPU training run shared the machine);
+  - in the app: ~1.5 s load + ~1.2 s warm-up once, then ~80–150 ms per photo;
+  - parallel vs sequential agents: no gain on these claims (one agent dominates each run; numbers
+    in [docs/eval-log.md](eval-log.md));
+  - cost: 0 EUR per claim.
 - **Vision on 1,162 VehiDE test photos never seen in training:**
   - box level: mAP50 0.476, mAP50-95 0.301;
   - image level: damage-present recall 89.8%;
@@ -177,7 +193,8 @@ On hidden v2, the predicted human-review rate equals the expected one (40.0%), a
 - **Late declaration in format B.** Format B has no declaration date.
 - **Calibration of the decision confidence.** It is the lowest confidence among the cited
   evidences, not a calibrated probability.
-- **Latency without CPU contention.** It has not been measured.
+- **YOLO latency without CPU contention** in the separate benchmark (the pipeline benchmark in the
+  eval log ran on an idle machine).
 
 ## 6. Why not a bigger model or higher resolution?
 
@@ -211,12 +228,13 @@ These are the items the jury asks to see ([RESULTS_EXPECTATIONS.md](../RESULTS_E
 | Item | File and lines |
 |---|---|
 | EvidenceStore schema (JSON) | [contracts/evidence-store.schema.json](../contracts/evidence-store.schema.json) lines 1–40 |
-| EvidenceStore schema (Pydantic) | [vericlaim/models.py](../vericlaim/models.py) lines 79–127 (`Evidence`, `FraudAssessment`, `Consistency`, `EvidenceStore`) |
-| Schema validation | [vericlaim/evidence.py](../vericlaim/evidence.py) lines 29–56 (`validate_store_dict`, `validate_store`), store builder lines 57–88 |
-| Validator that rejects a non-existent citation | [vericlaim/validator.py](../vericlaim/validator.py) lines 59–82 (`check_citations`), lines 85–124 (regeneration, forced human review) |
-| Orchestrator that handles errors and human review | [vericlaim/orchestrator.py](../vericlaim/orchestrator.py) lines 92–107 (`_Run.step`: a failure becomes an error state), lines 110–213 (`run_claim`: fixed order, late errors pushed into the store, arbiter and validator fallbacks) |
-| Errors → human review | [vericlaim/arbiter.py](../vericlaim/arbiter.py) lines 112–125 (R1) and 190–207 (R4) |
-| Fraud score and its signals | [vericlaim/fraud.py](../vericlaim/fraud.py) lines 23–63 (weights, `assess`); [vericlaim/facts.py](../vericlaim/facts.py) lines 252–353 (`detect_findings`: each indicator with its evidence IDs), lines 230–236 (`risk_label`); [vericlaim/arbiter.py](../vericlaim/arbiter.py) lines 209–239 (R5 / R6 routing) |
-| Tests of the 4 cases | [tests/test_cases.py](../tests/test_cases.py) lines 27–58 (decision, route, risk, required citations, zero invalid citations, non-accusing wording), lines 60–83 (case-specific checks) |
-| Tests of perturbations | [tests/test_perturbations.py](../tests/test_perturbations.py) lines 24–99 (dropped or deleted estimate, date outside the period, corrupted estimate, inflated amount, malformed JSON, unknown policy); the evaluation harness in [eval/perturb.py](../eval/perturb.py) |
+| EvidenceStore schema (Pydantic) | [vericlaim/models.py](../vericlaim/models.py) lines 79–126 (`Evidence`, `FraudAssessment`, `Consistency`, `EvidenceStore`) |
+| Schema validation | [vericlaim/evidence.py](../vericlaim/evidence.py) lines 29–54 (`validate_store_dict`, `validate_store`), store builder lines 57–88 |
+| Validator that rejects a non-existent citation | [vericlaim/validator.py](../vericlaim/validator.py) lines 62–85 (`check_citations`), lines 88–127 (regeneration, forced human review) |
+| Orchestrator that handles errors and human review | [vericlaim/orchestrator.py](../vericlaim/orchestrator.py) lines 114–131 (`_Run.step`: a failure becomes an error state), lines 158–202 (`run_agents`: the five agents in parallel, per-agent timeout, fixed merge order), lines 205–343 (`run_claim`: fixed order, late errors pushed into the store, arbiter and validator fallbacks) |
+| Errors → human review | [vericlaim/arbiter.py](../vericlaim/arbiter.py) lines 115–128 (R1) and 193–210 (R4) |
+| Fraud score and its signals | [vericlaim/fraud.py](../vericlaim/fraud.py) lines 24–65 (weights, `assess`); [vericlaim/facts.py](../vericlaim/facts.py) lines 331–429 (`detect_findings`: each indicator with its evidence IDs), lines 282–288 (`risk_label`); [vericlaim/arbiter.py](../vericlaim/arbiter.py) lines 212–241 (R5 / R6 routing) |
+| Tests of the 4 cases | [tests/test_cases.py](../tests/test_cases.py) lines 26–58 (decision, route, risk, required citations, zero invalid citations, non-accusing wording), lines 60–82 (case-specific checks) |
+| Tests of perturbations | [tests/test_perturbations.py](../tests/test_perturbations.py) lines 25–101 (dropped or deleted estimate, date outside the period, corrupted estimate, inflated amount, malformed JSON, unknown policy); the evaluation harness in [eval/perturb.py](../eval/perturb.py) |
+| Parallel = sequential | [tests/test_parallel.py](../tests/test_parallel.py) |
 | Blind arbiter tests | [tests/test_blind_arbiter.py](../tests/test_blind_arbiter.py) |

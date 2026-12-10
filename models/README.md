@@ -22,7 +22,7 @@ The images are not in the repository; the download steps are in [data/vehide/REA
 | Box-level test metrics (`results/vision/test_metrics.json`) | [training/eval_yolo.py](../training/eval_yolo.py) |
 | Image-level metrics and CPU latency | [eval/vision_metrics.py](../eval/vision_metrics.py) |
 
-The training curves, confusion matrices and `results.csv` are in [results/vision/](../results/vision/).
+The training curves (`results.png`, `results.csv`), test confusion matrices (`test_confusion_matrix.png`, `test_confusion_matrix_normalized.png`) and test PR / F1 curves (`test_BoxPR_curve.png`, `test_BoxF1_curve.png`) are in [results/vision/](../results/vision/); they are plots only, no photo.
 
 ### Test results (1 162 test images, never used for training or model selection)
 

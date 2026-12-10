@@ -7,18 +7,21 @@
 
 VeriClaim takes a car-insurance claim (form, repair estimate, photos, policy) and returns a draft
 decision: covered, not covered or undetermined. It also picks a route (automatic, human review or
-fraud review), gives a fraud-risk score with named indicators, and writes a draft letter. Four
-specialist agents write their findings into a schema-validated **EvidenceStore**. A **blind
-arbiter** decides from that store only, using fixed rules R1 to R7 that cite contract clauses. A
-**citation validator** rejects any decision that cites evidence or a clause that does not exist.
-Everything runs locally on CPU, with no external API and no LLM in the decision path. The only learned
-component that feeds the decision is a YOLO11s damage detector fine-tuned on VehiDE. An optional local
-LLM (Qwen2.5 3B) can rewrite the final decision in plain language, behind the citation validator; it
-is off by default and never changes the decision.
+fraud review), gives a fraud-risk score with named indicators, and writes a draft letter. Five
+specialist agents (form, document, image, policy, audio), run in parallel after intake, write their
+findings into a schema-validated **EvidenceStore**. A **blind arbiter** decides from that store
+only, using fixed rules R1 to R7 that cite contract clauses. A **citation validator** rejects any
+decision that cites evidence or a clause that does not exist. Everything runs locally on CPU, with no
+external API and no LLM in the decision path. Two learned components feed evidence: a YOLO11s damage
+detector fine-tuned on VehiDE (photos) and faster-whisper speech-to-text (an optional voice
+statement). An optional local LLM (Qwen2.5 3B) can rewrite the final decision in plain language,
+behind the citation validator; it is off by default and never changes the decision. The main demo
+is a local web app (client, claims handler and technical audit spaces, FR/EN, phone-ready); it can
+also be deployed to Azure Container Apps ([docs/DEPLOYMENT.md](DEPLOYMENT.md)).
 
 - **Team:** Exit code
 - **Branch:** `BRANCH_ExitCode` on [Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge](https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge)
-- **Organizers' original README:** [docs/ORIGINAL_README.md](ORIGINAL_README.md)
+- **Organizers' original README:** the root [README.md](../README.md) (also on `main`)
 - **Defence Q&A:** [docs/DEFENCE.md](DEFENCE.md) · **Responsible AI:** [docs/ETHICS.md](ETHICS.md) · **Submission checklist:** [SUBMISSION.md](../SUBMISSION.md)
 
 ## Quick start
@@ -74,8 +77,8 @@ Notes:
   except FastAPI's optional `/api/docs` page, which loads Swagger UI from a CDN when opened).
 - **Re-running changes some committed files.** `run-all` and `evaluate` rewrite `results/`; only
   timestamps and latencies change.
-- **Some tests skip on a clean machine.** Six need the VehiDE photo files and one needs the voice
-  extra (`pytest -rs` lists them); all other tests pass.
+- **Some tests skip on a clean machine.** Seven need the VehiDE photo files and one needs the voice
+  extra and its model (`pytest -rs` lists them); all other tests pass (597 with both present).
 - **Without VehiDE, "Ajouter la photo de démo" shows a notice** ("Photo de démo indisponible"): add
   your own JPG/PNG or go on without a photo; the claim is still sent and checked.
 - **CPU-only torch is enough.** The detector runs on CPU unless `VERICLAIM_DEVICE` is set. A GPU is
@@ -165,24 +168,29 @@ bubble** on the client pages only (not the handler or audit spaces):
   compact row; the footer keeps "Voir ma déclaration", "Vérifier et envoyer" and one short line.
 - **Short and long answer lists.** Up to 4 suggested answers are buttons (Oui/Non, the 4 incident
   types, "Pas de photo"). A longer list is one type-ahead picker with a "Confirmer" button: the 7
-  demo contracts ("Votre contrat", the form's contract pre-selected, POL-SYN-AUTO-001 by default)
-  and the damaged parts. A number typed in the picker or in the message box is checked the same
-  way; an unknown number is asked again. Questions answered from a list or buttons carry no
-  example; free-text questions (date, amount) keep theirs.
-- **Contracts in plain words.** Each contract is described by what it covers, its deductible and,
-  when it does not start on 1 January, its start date: "Collision, vol, bris de glace · franchise
-  300 €", "Responsabilité civile uniquement · sans franchise", "Collision · franchise 750 € ·
-  depuis le 1er juin 2026" (`policy_description` in [api/i18n.py](../api/i18n.py), from
-  policies.json). The same text appears in the picker (second grey line), under the form's contract
-  field, on the review step and on "Mon dossier". The product code stays on handler and audit pages.
-- **One contract picker, and "I don't know my number".** The form's contract field is the same
-  type-ahead picker as the chat (number, then the description), with one "Données de démo" tag
-  next to its label and the note "Dans la version réelle, votre contrat est rempli automatiquement
-  depuis votre espace client." Both pickers end with "Je ne connais pas mon numéro / autre contrat";
-  a number typed that is not in the list is kept as typed. Either way the claim can be sent without
-  a policy: the policy agent records "no policy could be resolved", so the existing rule R1 (C-03)
-  sends it to a claims handler, never to an automatic decision. The client reads "Nous n'avons pas
-  pu retrouver votre contrat : un gestionnaire va vérifier votre dossier et vous recontacter."
+  demo contracts (the form's contract pre-selected, n° 1 by default) and the damaged parts. A number
+  typed in the picker or in the message box is checked the same way; an unknown number is asked
+  again. Questions answered from a list or buttons carry no example; free-text questions (date,
+  amount) keep theirs.
+- **Contracts by formula, with a short number.** The client never sees the POL-* references of the
+  organisers' data as the main label: each contract is "Contrat auto n° 1" / "Car policy no. 1"
+  (one mapping, `POLICY_NUMBERS` in [api/i18n.py](../api/i18n.py)). The picker
+  ([web/src/components/policyPick.tsx](../web/src/components/policyPick.tsx), the same in the form
+  and the chat) groups them by formula, from policies.json `product`: **Tous risques** (n° 1, 2, 5,
+  6, 7), **Dommages collision** (n° 3), **Au tiers** (n° 4). The group header says once what the
+  formula covers ("Collision, vol, bris de glace"); each contract then shows only what differs (its
+  deductible or "sans franchise", its start date when not 1 January) and "réf. POL-SYN-AUTO-001" in
+  grey so a handler can match it. The chosen value reads "Tous risques · Contrat auto n° 1".
+  Typing "1" (exactly that number) or a reference starting with "POL" selects it. The full
+  description appears under the form's field, the review step shows the name and the reference,
+  and "Mon dossier" reads "Votre contrat : Contrat auto n° 3 · Collision · franchise 750 € · …".
+  Handler and audit pages keep the real reference (with "n° k" next to it on the handler page).
+- **"I don't know my number".** Both pickers end with "Je ne connais pas mon numéro / autre
+  contrat"; a reference typed that is not in the list is kept as typed. Either way the claim can be
+  sent without a policy: the policy agent records "no policy could be resolved", so the existing
+  rule R1 (C-03) sends it to a claims handler, never to an automatic decision. The client reads
+  "Nous n'avons pas pu retrouver votre contrat : un gestionnaire va vérifier votre dossier et vous
+  recontacter."
 - **Live form.** The chat and the form edit the same draft. Each field the assistant fills is
   written into the form at once, with a light-blue background for about 1.5 s, and announced to
   screen readers ("Rempli par l'assistant : Montant demandé."). The client can type in the form
@@ -317,23 +325,9 @@ euros. Dates comme hier, le 14 octobre." / its English version).
 
 ### Screenshots
 
-| | |
-|---|---|
-| ![Client home](screenshots/client-wizard-1280x800.png) Client home: claim wizard and demo claims | ![Covered result](screenshots/client-result-pho001-1280x800.png) Covered result: amount, photo finding with AI label, clauses |
-| ![Additional check](screenshots/client-result-syn003-1280x800.png) Fraud review as the client sees it: "Additional check by our team" | ![Space switcher](screenshots/header-panel-1280x800.png) Space switcher (demo, no sign-in) |
-| ![Handler queue](screenshots/handler-queue-1280x800.png) Handler queue | ![Handler claim](screenshots/handler-detail-syn003-1280x800.png) Handler claim page |
-| ![Assistant launcher](screenshots/client-bubble-closed-1280x800.png) The form with the closed assistant bubble and its one-time tip | ![Assistant open](screenshots/client-bubble-open-1280x800.png) Assistant open: the amount it just filled is highlighted in the form behind it |
-| ![Assistant on a phone](screenshots/client-bubble-sheet-375x740.png) Below 720 px the assistant is a full-screen sheet (375 px) | ![Launcher on a phone](screenshots/client-bubble-closed-375x740.png) The launcher on a phone, clear of the form's buttons |
-| ![Handler transcript](screenshots/handler-chat-transcript-1280x800.png) Handler: "Filed via the assistant" and the conversation | ![Evaluation](screenshots/evaluation-1280x800.png) Evaluation (tables folded under each chart) |
-| ![Dictation](screenshots/client-chat-mic-1280x800.png) Chat: recording a dictated answer (60 s timer) | ![Voice statement for the handler](screenshots/handler-voice-1280x800.png) Handler: voice statement, note and transcript with timestamps |
+Screenshots of every page (desktop and phone, French and English) are in the PDF report, docs/VeriClaim_Report_ExitCode.pdf (added with the final submission); to see the app itself, run `python -m vericlaim serve`. The header (AXA blue, 64 px) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to the app name: an event credit, not the app's brand.
 
-Every page also at 800 px wide, and the audit and how-it-works pages: [docs/screenshots/](screenshots).
-The header (AXA blue, 64 px; [at 1920 px](screenshots/header-1920.png)) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to
-the app name: an event credit, not the app's brand.
-
-**Phones.** Every page at 390 px (iPhone 13), French and English, is in
-[docs/screenshots/mobile/](screenshots/mobile) (`<page>-fr.png`, `<page>-en.png`). The pages were checked on
-iPhone 13 (390 px), Pixel 7 (412 px) and a 360 px screen, in French and English. Below 672 px:
+**Phones.** The pages were checked on iPhone 13 (390 px), Pixel 7 (412 px) and a 360 px screen, in French and English. Below 672 px:
 - **Header.** The V mark sits left, the language toggle and the space icon right. The partner logos move to a slim second row in the same AXA blue, so the header is 104 px tall.
 - **Tabs.** The page tabs scroll sideways rather than wrap. "Cet espace est en anglais" stays on its own line.
 - **Page width.** The page never scrolls sideways. The claims queue and the EvidenceStore become one card per row (label: value). The evaluation's data tables scroll inside their own box, with a "swipe sideways" hint. The raw JSON wraps.
@@ -358,8 +352,9 @@ flowchart LR
     INT --> DA[Document agent]
     INT --> IA[Image agent<br/>YOLO11s or SVG text]
     INT --> PA[Policy agent]
+    INT --> AU[Audio agent<br/>faster-whisper, optional]
     CT[Contract clauses<br/>C-01..C-05] --> ES
-    FA & DA & IA & PA --> ES[(EvidenceStore<br/>JSON schema)]
+    FA & DA & IA & PA & AU -- in parallel, merged in fixed order --> ES[(EvidenceStore<br/>JSON schema)]
     ES --> CO[Consistency audit]
     ES --> FR[Fraud score]
     CO & FR --> ES2[(Validated EvidenceStore)]
@@ -382,6 +377,7 @@ flowchart LR
 | Document agent | Repair estimate (.txt / .pdf) → amount, date and zone (`ev-pdf-*`) | [vericlaim/agents/document.py](../vericlaim/agents/document.py) |
 | Image agent | Photo → YOLO11s detections; SVG illustration → its embedded text (`ev-image-*`) | [vericlaim/agents/image.py](../vericlaim/agents/image.py), [vericlaim/vision.py](../vericlaim/vision.py) |
 | Policy agent | Policy period, coverage, deductible (`ev-policy-*`) | [vericlaim/agents/policy.py](../vericlaim/agents/policy.py) |
+| Audio agent | Optional voice statement → transcript with timestamped segments, and the date, amount, kind of incident and severity words heard (`ev-audio-*`); skipped when there is no recording | [vericlaim/agents/audio.py](../vericlaim/agents/audio.py), [vericlaim/chat/voice.py](../vericlaim/chat/voice.py) |
 | Contract | Parses clauses C-01 to C-05, BM25 retrieval, clause evidences (`ev-contract-c-0X`) | [vericlaim/contract.py](../vericlaim/contract.py) |
 | EvidenceStore | Pydantic models + JSON-schema validation, unique IDs | [vericlaim/models.py](../vericlaim/models.py), [vericlaim/evidence.py](../vericlaim/evidence.py), [contracts/evidence-store.schema.json](../contracts/evidence-store.schema.json) |
 | Facts | Typed facts and cross-source findings read from the store (shared by consistency, fraud and arbiter) | [vericlaim/facts.py](../vericlaim/facts.py) |
@@ -394,6 +390,7 @@ flowchart LR
 | CLI | `run`, `run-all`, `evaluate` | [vericlaim/cli.py](../vericlaim/cli.py) |
 | Evaluation | Hidden splits, perturbations, metrics and figures | [eval/evaluate.py](../eval/evaluate.py), [eval/generate_hidden.py](../eval/generate_hidden.py), [eval/perturb.py](../eval/perturb.py) |
 | Web app | Carbon front-end (client, handler, technical audit) over a local FastAPI | [web/](../web), [api/](../api) |
+| Chat assistant | Rule-based conversation that fills the same draft as the form (FR/EN parsers, optional local LLM field reader) | [vericlaim/chat/](../vericlaim/chat), [api/chat.py](../api/chat.py) |
 | Fallback demo | Streamlit walkthrough in the official demo order | [app/streamlit_app.py](../app/streamlit_app.py), [app/demo.py](../app/demo.py) |
 
 Design document and decisions: [docs/design.md](design.md).
@@ -403,13 +400,15 @@ Design document and decisions: [docs/design.md](design.md).
 | Part | Kind |
 |---|---|
 | YOLO11s damage detector (image agent, raster photos only) | **Probabilistic**: a learned model with confidence scores, threshold 0.25 |
-| Intake, form / document / policy agents, SVG text reader, contract retrieval (BM25), consistency, fraud score, arbiter, validator, letter | **Deterministic**: rules and parsers, same input → same output |
+| faster-whisper speech-to-text (audio agent, optional voice statement) | **Probabilistic**: segment and word probabilities; spoken values under 0.6 are "unclear" and never compared |
+| Intake, form / document / policy agents, value extraction from a transcript, SVG text reader, contract retrieval (BM25), consistency, fraud score, arbiter, validator, letter | **Deterministic**: rules and parsers, same input → same output |
+| Parallel agents | **Deterministic output**: results merged in a fixed order; identical to a sequential run on every evaluation claim (`tests/test_parallel.py`) |
 
 There is **no LLM anywhere in the decision path**. The arbiter is a pure function `decide(store, clauses)`.
 The optional explanation writer runs only after the decision is final and only adds text fields
 (see [Models and services](#models-and-services)).
-The detector's output enters the decision only as an `ev-image-*` evidence, with its confidence, like
-any other evidence.
+The detector's and the transcriber's outputs enter the decision only as `ev-image-*` / `ev-audio-*`
+evidences, with their confidence, like any other evidence.
 
 ## Decision rules
 
@@ -507,15 +506,17 @@ Figures: [route confusion (v2)](../results/figures/route_confusion_hidden_v2.png
 
 | Measurement | Value | Context |
 |---|---|---|
-| Pipeline per claim, mean / p95 | 5.67 / 8.72 ms | 145 synthetic claims (dev + v1 + v2), CPU, warm caches; SVG images, so no YOLO inference ([results/metrics.md](../results/metrics.md)) |
+| Pipeline per claim, mean / p95 | 9.51 / 15.43 ms | 145 synthetic claims (dev + v1 + v2), CPU, warm caches; SVG images, so no YOLO inference ([results/metrics.md](../results/metrics.md)) |
+| Sequential vs parallel agents | no gain on these claims | CLM-SYN-001 4.2 vs 5.1 ms, PHO-001 83.5 vs 85.7 ms, PHO-AUD-001 6.72 vs 6.72 s (mean): one agent dominates each run ([docs/eval-log.md](eval-log.md)) |
 | YOLO per photo, separate benchmark, mean / p95 | 85.3 / 105.7 ms | earlier single-model benchmark: 50 VehiDE test photos after 3 warm-up runs, CPU, imgsz 640, 8 threads, includes JPEG decode ([results/vision/latency_cpu.json](../results/vision/latency_cpu.json)) |
 | YOLO per photo, 3-model comparison, mean / p95 | 0.103 / 0.120 s | Ultralytics predict, 5 warm-up runs, 50 test photos, CPU (see the vision section below) |
-| Demo app, once at start | ~1.5 s model load + ~1.2 s warm-up | `st.cache_resource`; recorded in `trace.json` under `vision.timing` |
-| Demo app, per photo after warm-up | ~110–150 ms inference; ~140–250 ms for a whole photo claim | PHO-001 / PHO-002 |
+| Web app, once at start | ~1.5 s model load + ~1.2 s warm-up | `serve` warms the detector up at start (`/api/health` reports it); recorded in `trace.json` under `vision.timing` |
+| Web app, per photo after warm-up | ~80–150 ms inference; ~90–250 ms for a whole photo claim | PHO-001 / PHO-002 |
+| Voice statement, per 8 s clip | 5.7 s (small, CPU) / 1.0 s (medium, GPU) | [results/audio/metrics.json](../results/audio/metrics.json) |
 | API cost per claim | **0 EUR** | no external API; the optional LLM writer is local (Ollama) |
 
-All YOLO and app figures were measured on one laptop CPU (Intel, 8 torch threads) **while a GPU
-training run was using the same machine**, so they may be pessimistic.
+The separate YOLO benchmark was measured on one laptop CPU (Intel, 8 torch threads) **while a GPU
+training run was using the same machine**, so it may be pessimistic.
 
 ### Vision: YOLO11s on the VehiDE test split
 
@@ -638,8 +639,7 @@ we use it): [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md).
 - **Qwen2.5 3B: Qwen Research License**, non-commercial only (as `ollama show` reports). It is
   optional and never decides; production would use a model under Apache-2.0.
 - **VehiDE (Apache 2.0)**: attribution given here and in [models/README.md](../models/README.md);
-  images are never committed; a few test photos appear in the screenshots with the plate stamp
-  blurred.
+  images are never committed (the app shows a VehiDE photo only with the plate stamp blurred).
 - **Voice:** faster-whisper and CTranslate2 are MIT; the `Systran/faster-whisper-small` model card
   says MIT (the original `openai/whisper-small` card says Apache-2.0); PyAV bundles FFmpeg (LGPL).
 - **Everything else is permissive:**
@@ -657,9 +657,10 @@ we use it): [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md).
 | Item | Detail |
 |---|---|
 | Damage detector | Ultralytics **YOLO11s**, COCO-pretrained, fine-tuned on VehiDE (7 classes, imgsz 640, 40 epochs): [models/damage_yolo11s.pt](../models/damage_yolo11s.pt), card in [models/README.md](../models/README.md) |
+| Speech-to-text (optional) | [faster-whisper](https://github.com/SYSTRAN/faster-whisper): Whisper `small` on CPU int8 by default, `medium` on a GPU in float16 when one is usable; local, see *Voice* |
 | Contract retrieval | BM25 (`rank_bm25`), local |
-| LLM (optional, off by default) | **Qwen2.5 3B** (`qwen2.5:3b`, Q4) through a local [Ollama](https://ollama.com) server, **CPU only by default**. Rewrites the final decision into `explanation_natural` and a draft `letter_natural.md`; never decides. Enable with `--llm` (or `VERICLAIM_LLM=ollama`, or the app toggle "Natural-language explanation"). Settings: `VERICLAIM_LLM_MODEL` (default `qwen2.5:3b`), `VERICLAIM_LLM_NUM_GPU` (Ollama `num_gpu`: GPU layers; default `0` = CPU only, set e.g. `99` to run on the GPU when no training is running), `VERICLAIM_LLM_URL` (default `http://localhost:11434`). Temperature 0, fixed seed, 60 s timeout per call. Every output is validated (citation IDs, required clauses, numbers and dates present in the input, forbidden wording, DRAFT marking), regenerated at most twice with the reasons, else the template is kept. Measured in [results/metrics.md](../results/metrics.md#explanation-writer-optional-llm) |
-| External APIs / cloud services | **None**: everything runs locally |
+| LLM (optional, off by default) | **Qwen2.5 3B** (`qwen2.5:3b`, Q4) through a local [Ollama](https://ollama.com) server, **CPU only by default**. Rewrites the final decision into `explanation_natural` and a draft `letter_natural.md`; never decides. Enable with `--llm` (or `VERICLAIM_LLM=ollama`, or "Explanation writer: LLM (local)" on the audit page). Settings: `VERICLAIM_LLM_MODEL` (default `qwen2.5:3b`), `VERICLAIM_LLM_NUM_GPU` (Ollama `num_gpu`: GPU layers; default `0` = CPU only, set e.g. `99` to run on the GPU when no training is running), `VERICLAIM_LLM_URL` (default `http://localhost:11434`). Temperature 0, fixed seed, 60 s timeout per call. Every output is validated (citation IDs, required clauses, numbers and dates present in the input, forbidden wording, DRAFT marking), regenerated at most twice with the reasons, else the template is kept. Measured in [results/metrics.md](../results/metrics.md#explanation-writer-optional-llm) |
+| External APIs / cloud services | **None** while processing a claim: everything runs locally. Optional hosting on Azure Container Apps (the same app in one container): [docs/DEPLOYMENT.md](DEPLOYMENT.md) |
 
 ## Limits
 
@@ -693,6 +694,12 @@ we use it): [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md).
   laptop's CPU it takes about 32 s per attempt (64 s per claim on average, p95 119 s); 29% of texts
   pass on the first try, 88% after regeneration, 12% fall back to the template (mostly a missing
   required clause), measured on 24 claims.
+- **Voice is tested on 4 clean synthetic clips only.** Whisper `small` on CPU hears a confident
+  "2200" for « mille deux cents » and raises a false amount difference (2/4 clips as expected;
+  `medium` on a GPU: 4/4). A difference only ever asks for a human check. Real calls (noise,
+  accents, phone lines) are not measured.
+- **Parallel agents do not speed these claims up.** One agent dominates each run (YOLO or Whisper);
+  the parallel run's value is the per-agent time limit and slow agents overlapping on bigger claims.
 - **Late declaration is only tested on format A.** Format B has no declaration date.
 - **Numeric dates are read day first.** `05/01/2026` is 5 January. A US-style `01/15/2026` is
   rejected (no month 15), but `01/05/2026` meant as 5 January is read as 1 May.
@@ -714,13 +721,15 @@ data/synthetic-dataset/ The 4 synthetic cases, policies, contract clauses, expec
 data/hidden-eval/       Hidden split v1 (70 claims, seed 2026, frozen)
 data/hidden-eval-v2/    Hidden split v2 (70 claims, seed 2027, the independent test)
 data/demo-photo-claims/ 3 claims that reference VehiDE test photos (photos not committed)
+data/demo-audio/        4 synthetic voice clips (Windows text-to-speech) and claims PHO-AUD-001..003
 data/vehide/            VehiDE download instructions (images are gitignored)
-docs/                   Design, defence Q&A, ethics, privacy, evaluation protocol and log, run and GPU guides
+deploy/                 Container image and Azure Container Apps script (docs/DEPLOYMENT.md)
+docs/                   Design, defence Q&A, ethics, privacy, evaluation protocol and log, run, GPU and deployment guides
 eval/                   Evaluation harness, hidden-split generator, perturbations, vision metrics
 models/                 Fine-tuned YOLO11s weights and model card
-results/                Per-claim outputs, metrics.md/json, figures, vision metrics, frozen v1 metrics
-tests/                  pytest suite (cases, blind arbiter, validator, perturbations, vision, app)
+results/                Per-claim outputs, metrics.md/json, figures, vision and voice metrics, frozen v1 metrics
+tests/                  pytest suite, 597 tests (cases, blind arbiter, validator, perturbations, parallel = sequential, vision, voice, chat, web API)
 training/               VehiDE → YOLO conversion, training and test-evaluation scripts
-vericlaim/              The pipeline package (agents, EvidenceStore, consistency, fraud, arbiter, validator)
+vericlaim/              The pipeline package (5 agents, parallel orchestrator, EvidenceStore, consistency, fraud, arbiter, validator, chat)
 web/                    Carbon web app source (React + TypeScript) and its committed build (web/dist)
 ```

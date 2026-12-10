@@ -3,7 +3,7 @@
 The repo has no browser test runner, so these tests read the sources: where the launcher appears,
 that the panel is a labelled non-modal dialog closed by Esc, that the old form/assistant switch and
 the side card are gone, and that the form makes room for the launcher. The open / close / keep-state
-behaviour was checked in a browser (docs/TEAM_README.md, screenshots).
+behaviour was checked in a browser (Playwright, desktop and phone widths).
 """
 
 import re

@@ -2,6 +2,14 @@
 
 Date: 2026-12-09 · Author: solo builder (team member 2 not coding) · Status: Approved
 
+> **Status at submission (2026-12-10).** Sections 1–10 are the plan written before building; §11
+> records the decisions made while building. Since the plan: the main demo is a local web app
+> (FastAPI + React/Carbon, client / handler / audit spaces, FR/EN, phone-ready) and Streamlit is the
+> fallback; a fifth agent reads an optional voice statement (faster-whisper); the five agents run
+> in parallel after intake with a fixed merge order; a chat assistant fills the same claim form;
+> the app can be hosted on Azure Container Apps ([DEPLOYMENT.md](DEPLOYMENT.md)). The current state
+> of everything is in [TEAM_README.md](TEAM_README.md).
+
 ## 1. Intent
 
 Build VeriClaim, a prototype that processes an automobile insurance claim and outputs an explainable, traceable decision: covered, not covered, human review or fraud review. Every statement in a decision cites evidence that exists.
@@ -59,8 +67,9 @@ Approach A is built so that C is always the fallback: the image agent has a sing
 | Vision | `ultralytics` (YOLO11s detection), PyTorch CUDA build | Fast to train on 8 GB, runs on CPU for inference |
 | Clause retrieval | `rank_bm25` + clause-ID lookup | 5 clauses; deterministic, explainable retrieval |
 | CLI | `typer` | `python -m vericlaim run ...`, `evaluate`, `perturb` |
-| Tests | `pytest`, `pytest-cov` | The 4 cases, perturbations, validator, blind arbiter |
-| Demo UI | `streamlit` | One page: claim → evidence → decision → signals |
+| Tests | `pytest`, `pytest-cov` | The 4 cases, perturbations, validator, blind arbiter (597 tests at submission, incl. parallel = sequential, voice, chat and web API) |
+| Demo UI | `streamlit` (plan) → FastAPI + React/Carbon web app (built; Streamlit kept as fallback) | One page: claim → evidence → decision → signals; the web app adds client and handler spaces |
+| Speech-to-text (added) | `faster-whisper` (optional extra) | Voice statement as evidence and chat dictation, local |
 | Quality | `ruff` | Lint/format |
 | Data download | Kaggle CLI | VehiDE, token kept local |
 | Optional, last | Ollama + small local model (e.g. qwen2.5:3b) | Rewording the explanation and letter only, after training is finished |
@@ -84,10 +93,12 @@ Windows notes: the training script uses `if __name__ == "__main__":`, and the la
 claim (format A or B)
  └─ Intake & validation ── normalise both formats → ClaimInput; resolve policy; check files exist/readable/type
  │                         errors: invalid_input, low_quality
- └─ Orchestrator (plain code, fixed order, per-step status, timing, never stops halfway)
+ └─ Orchestrator (plain code, fixed step order, per-step status, timing, never stops halfway;
+ │                the five agents run in parallel, one thread each, 180 s timeout, merged in this order)
      ├─ Form agent      → ev-form-*       date, type, declared amount, description, severity words
      ├─ Document agent  → ev-pdf-*        reference, zone, total, estimate date        (extraction_failed)
      ├─ Image agent     → ev-image-*      YOLO on photos | SVG reader fallback; zone, damage type, severity
+     ├─ Audio agent     → ev-audio-*      optional voice statement: transcript, values heard (added)
      └─ Policy agent    → ev-policy-*, ev-contract-c-0X   dates, coverage, deductible, clause text
  └─ EvidenceStore ── Pydantic + official JSON Schema validation
  └─ Consistency auditor (rules) → consistency.status / issues
@@ -125,10 +136,23 @@ Labels: < 0.25 low · 0.25–0.50 medium (human review) · ≥ 0.50 high (fraud 
 ## 8. Data and evaluation
 
 - **Development set:** the 4 synthetic cases plus the sample claim. Rules are tuned on these, and the report says so.
-- **Hidden synthetic split:** a seeded generator produces about 60 new claims (covered, excluded, missing evidence, contradictory, edge dates). Each label comes from the scenario template, not from the pipeline, and is never used for tuning. The report discusses the circularity risk.
-- **Perturbation set:** each dev case × {drop attachment, shift date, corrupt file, inflate amount}.
+- **Hidden synthetic splits:** a seeded generator (`eval/generate_hidden.py`) produced two splits of 70 claims each (covered, excluded, missing evidence, contradictory, edge dates; v1 seed 2026, v2 seed 2027 with 3 extra estimate layouts). Each label comes from the scenario template, not from the pipeline, and is never used for tuning; v1 was seen before an extractor change, so v2 is the independent number (`docs/eval-protocol.md`, `docs/eval-log.md`). The report discusses the circularity risk.
+- **Perturbation set:** the 4 dev cases and 10 seeded hidden claims × {drop attachment, shift date ±, corrupt file, inflate amount, ...}: 116 cases (`eval/perturb.py`).
 - **Vision:** VehiDE annotations converted to YOLO format (polygons → boxes); the official val split is divided into val/test with a fixed seed; mAP50 and mAP50-95 reported on test only. Demo claims use VehiDE test photos referenced by path (never committed).
 - **Metrics:** written to `results/metrics.json` and a Markdown table. Cost per claim = €0 compute for the local model, plus a measured CPU time per claim.
+
+### Starter-kit data notes
+
+Observations on the organisers' data made before building (kept from the early project summary) and how the pipeline handles them:
+
+- **Two claim formats, no input schema:** `data/sample-claim/claim.json` (format A, one claim) and `data/synthetic-dataset/claims.json` (format B, a list). Intake normalises both into one `ClaimInput`.
+- **Sample policy id:** the sample claim cites `POL-SYN-001`, which is not in `policies.json` (`POL-SYN-AUTO-00X`); the claim's embedded `policy` object is used.
+- **One estimate reused:** `repair-estimate.txt` (DEV-001) is attached to CLM-SYN-001, 003 and 004, so a "same document in several claims" fraud signal would fire on all three; there is no such signal (no claim history exists in the data).
+- **Precedence:** CLM-SYN-004 (engine failure, body-damage estimate) must be an exclusion, not fraud review; CLM-SYN-002 (missing estimate, image without visible damage) must be missing evidence, not a contradiction. Hence the decision precedence in §7: errors, then exclusion, then missing evidence, then contradictions and fraud score, then coverage.
+- **Citations:** expected decisions cite clause ids (`C-01`…), not `ev-*` ids; clauses are also stored as `ev-contract-c-0X` evidences and both kinds are validated. CLM-SYN-003 cites both C-01 and C-04 (the evaluator guide asks for C-04, the expected results for both).
+- **Field names:** `decision` in RESULTS_EXPECTATIONS.md vs `coverage_decision` in `expected-results.json`; the output uses `decision` and the evaluation maps the two.
+- **Image dataset:** README.md and `data/vehide/README.md` recommend VehiDE, DATASETS.md recommends CarDD (licence form). VehiDE (Apache 2.0, no form) was used.
+- **SVG "photos" and a `.txt` "PDF":** the sample images state their content in embedded text, so reading them is parsing, not vision (said in the report; vision is measured on VehiDE). The "pdf" attachment is a `.txt`; both `.txt` and real PDFs are read.
 
 ## 9. Repo layout
 
@@ -137,7 +161,7 @@ vericlaim/            package: models, intake, agents/, evidence, retrieval, con
 training/             vehide_to_yolo.py, train_yolo.py, eval_yolo.py, data.yaml
 eval/                 generate_hidden.py, perturb.py, evaluate.py
 tests/                test_cases.py, test_perturbations.py, test_validator.py, test_blind_arbiter.py, ...
-app/streamlit_app.py
+app/streamlit_app.py  (fallback demo; the main demo is api/ + web/, added while building)
 models/               damage_yolo11s.pt (~20 MB, or a GitHub Release link)
 results/              example-decision.json, metrics.json, vision/, per-claim outputs
 docs/                 design, report source
@@ -231,9 +255,9 @@ Approved after the Step 3 review (2026-12-09). The arbiter's full precedence is 
   - *Claims without audio do not change:* the agent is skipped, no evidence is added, and the evaluation's decision metrics are identical (checked on 2026-12-10; `tests/test_voice.py::test_claims_without_audio_are_unchanged`).
   - *Synthetic clips* (`data/demo-audio/`, Windows voices, labelled synthetic) and demo claims PHO-AUD-001..003; `python -m eval.audio_eval` writes results/audio/metrics.json (WER, time, detection and "unclear" values per clip, for small CPU int8, medium GPU float16 and medium CPU int8), shown in the "Voice" card of the evaluation page. Text-to-speech audio is cleaner than real calls; Common Voice is the next test set.
 
-## 12. Left to the builder
+## 12. Left to the builder (resolved)
 
-- Exact VehiDE class names and annotation quirks (check after download).
-- Final YOLO hyperparameters within the GPU budget above.
-- Wording of the explanations and the letter (template-based, French or English; the contract is English).
-- Squad name for the branch.
+- VehiDE class names: 7 classes in `training/classes.json` (polygons converted to boxes, `training/vehide_to_yolo.py`).
+- YOLO hyperparameters: YOLO11s, imgsz 640, 40 epochs, batch 16, AdamW, seed 42 ([models/README.md](../models/README.md)); two larger configurations were trained and compared on the same test split and not kept.
+- Wording: template-based; the pipeline letter in English, the client letter and texts in French or English (`api/i18n.py`), never accusing.
+- Team "Exit code", branch `BRANCH_ExitCode`.
