@@ -126,8 +126,8 @@ Applied in order; the first rule that fires decides.
 | R0 | Claim form invalid, or policy not found | undetermined / human_review + error state | - |
 | R1a | Incident date outside policy effective dates **and** contradicted by a dated document (quote dated before the declared date, or more than 90 days after it; photo capture date, D-16) | undetermined / fraud_review | C-04, C-01 |
 | R1 | Incident date outside policy effective dates (not contradicted) | not_covered / automatic | C-01 |
-| R2 | Incident type excluded (mechanical failure without collision) or not in policy coverage | not_covered / automatic; signals on documents unrelated to the declared loss are ignored | C-02 |
-| R3 | Material contradiction, or fraud score >= high threshold | undetermined / fraud_review (never an accusation) | C-01, C-04 |
+| R2 | Incident type excluded (mechanical failure without collision) or not in policy coverage | not_covered / automatic; signals on documents unrelated to the declared loss are ignored | C-02 for the exclusion; the clause of the declared loss type when the policy lacks that cover (C-01 for a collision) |
+| R3 | Fraud score >= high threshold. Contradictions of fact (quote dated before the incident, quote zone vs photo zone) reach it on their own; graded inconsistencies (claimed amount vs quote, quote long after the incident) count through the score and go to R5 at medium risk | undetermined / fraud_review (never an accusation) | C-01, C-04 |
 | R4 | Description present but no evidence supporting the damage (no relevant quote and no photo showing damage) | undetermined / human_review, fraud_risk = unknown | C-03 |
 | R5 | Medium fraud risk, key evidence with low confidence, or a degraded stage | human_review | relevant clause |
 | R6 | Otherwise | covered / automatic, eligible = quote amount - deductible (floored at 0) | C-01, C-05 |
