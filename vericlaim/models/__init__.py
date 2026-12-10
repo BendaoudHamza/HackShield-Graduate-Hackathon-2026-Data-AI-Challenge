@@ -26,6 +26,15 @@ from vericlaim.models.intake import (
     IssueCode,
     RequiredItem,
 )
+from vericlaim.models.processing import (
+    AttachmentSummary,
+    MissingInformation,
+    ProcessingIssue,
+    ProcessingResult,
+    ProcessingStatus,
+    StepRecord,
+    StepStatus,
+)
 from vericlaim.models.evidence import (
     ConsistencyAssessment,
     ConsistencyStatus,
@@ -37,6 +46,13 @@ from vericlaim.models.evidence import (
 )
 
 __all__ = [
+    "StepStatus",
+    "StepRecord",
+    "ProcessingStatus",
+    "ProcessingResult",
+    "ProcessingIssue",
+    "MissingInformation",
+    "AttachmentSummary",
     "Attachment",
     "AttachmentCheck",
     "AttachmentKind",

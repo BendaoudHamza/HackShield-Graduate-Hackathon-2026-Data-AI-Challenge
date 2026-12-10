@@ -116,6 +116,11 @@ def _requirements(claim: Claim) -> tuple[tuple[RequiredItem, ...], list[IntakeIs
         message=f"no documented evidence requirements for '{incident_type}'; only a description is required")]
 
 
+def required_items(claim: Claim) -> tuple[RequiredItem, ...]:
+    """The items this claim must provide, by incident type (the rule intake applies)."""
+    return _requirements(claim)[0]
+
+
 def _missing_items(claim: Claim, required: tuple[RequiredItem, ...], checks: list[AttachmentCheck]) -> list[RequiredItem]:
     usable_kinds = {c.kind for c in checks if c.usable}
     missing = []

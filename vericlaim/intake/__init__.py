@@ -9,7 +9,7 @@ from vericlaim.intake.loader import (
     load_claim_file,
     load_policies,
 )
-from vericlaim.intake.service import REQUIRED_EVIDENCE, intake_claim, intake_file
+from vericlaim.intake.service import REQUIRED_EVIDENCE, intake_claim, intake_file, required_items
 
 __all__ = [
     "DEFAULT_POLICIES_PATH",
@@ -23,4 +23,5 @@ __all__ = [
     "intake_file",
     "load_claim_file",
     "load_policies",
+    "required_items",
 ]

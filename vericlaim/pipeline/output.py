@@ -1,0 +1,116 @@
+"""Write processing outputs under ``runs/<claim_id>/`` (gitignored).
+
+* ``evidence-store.json``: the validated EvidenceStore (only when there is one);
+* ``result.json``: the processing result, step log included.
+
+Files are written atomically (temporary file, then rename). A stale
+``evidence-store.json`` from an earlier run is removed when the new run has no
+valid store, so the folder never shows an outdated store as current.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import tempfile
+import time
+from collections.abc import Iterable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from vericlaim.models.processing import ProcessingResult, StepRecord, StepStatus
+
+STORE_FILE = "evidence-store.json"
+RESULT_FILE = "result.json"
+STEP_OUTPUT = "output_persistence"
+
+
+class OutputError(OSError):
+    """Outputs could not be written."""
+
+
+@dataclass(frozen=True)
+class OutputPaths:
+    directory: Path
+    result: Path
+    evidence_store: Path | None
+
+
+def output_dir_name(result: ProcessingResult) -> str:
+    """A safe folder name: the claim id with unsafe characters replaced, or a stable fallback."""
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", result.claim_id or "").strip("._")
+    if not name:
+        digest = hashlib.sha1(result.source_ref.encode("utf-8")).hexdigest()[:8]
+        name = f"unidentified-{digest}"
+    return name
+
+
+def _write_json(path: Path, data: Any) -> None:
+    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def save_result(result: ProcessingResult, runs_dir: str | Path, *, dir_name: str | None = None) -> OutputPaths:
+    """Write one claim's outputs. Records an ``output_persistence`` step on ``result``.
+
+    Raises ``OutputError`` if a file cannot be written (``result.json`` is still
+    attempted when only the store failed).
+    """
+    runs_dir = Path(runs_dir).resolve()
+    directory = (runs_dir / (dir_name or output_dir_name(result))).resolve()
+    if directory.parent != runs_dir:
+        raise OutputError(f"refusing to write outside {runs_dir}: {directory}")
+
+    start = time.perf_counter()
+    store_path: Path | None = None
+    failure: str | None = None
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        if result.evidence_store is not None:
+            store_path = directory / STORE_FILE
+            _write_json(store_path, result.evidence_store.to_json_dict())
+        else:
+            (directory / STORE_FILE).unlink(missing_ok=True)  # never leave a stale store behind
+    except OSError as exc:
+        failure = f"{type(exc).__name__}: {exc}"
+
+    result.steps.append(StepRecord(
+        name=STEP_OUTPUT, status=StepStatus.FAILED if failure else StepStatus.OK,
+        duration_ms=round((time.perf_counter() - start) * 1000, 3),
+        message=failure or f"{directory.name}/{STORE_FILE if store_path else '(no valid store)'}",
+    ))
+    try:
+        _write_json(directory / RESULT_FILE, result.to_json_dict())
+    except OSError as exc:
+        raise OutputError(f"cannot write {directory / RESULT_FILE}: {exc}") from exc
+    if failure:
+        raise OutputError(f"cannot write outputs in {directory}: {failure}")
+    return OutputPaths(directory=directory, result=directory / RESULT_FILE, evidence_store=store_path)
+
+
+def save_results(results: Iterable[ProcessingResult], runs_dir: str | Path) -> list[OutputPaths | OutputError]:
+    """Write several results; two claims with the same id get distinct folders (``-2``, ``-3``...).
+
+    Returns, per result, its paths or the ``OutputError`` (one failure never stops the others).
+    """
+    used: dict[str, int] = {}
+    outputs: list[OutputPaths | OutputError] = []
+    for result in results:
+        base = output_dir_name(result)
+        used[base] = used.get(base, 0) + 1
+        name = base if used[base] == 1 else f"{base}-{used[base]}"
+        try:
+            outputs.append(save_result(result, runs_dir, dir_name=name))
+        except OutputError as exc:
+            outputs.append(exc)
+    return outputs

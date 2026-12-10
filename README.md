@@ -87,6 +87,14 @@ python -m pytest -q
 
 Aucune cle API n'est necessaire : sans `LLM_API_KEY`, le projet fonctionne en mode hors ligne. Copier `.env.example` vers `.env` pour configurer un fournisseur.
 
+### Lancer le pipeline (Task 04)
+
+```powershell
+python -m vericlaim.pipeline data/synthetic-dataset/claims.json
+```
+
+Chaque sinistre produit `runs/<claim_id>/evidence-store.json` (EvidenceStore valide) et `result.json` (statuts, etapes, informations manquantes, avertissements). Hors ligne, sans cle API. La fraude et la coherence ne sont pas encore analysees : leurs blocs sont provisoires (`analysis_complete: false`).
+
 ### OCR (optionnel) : Tesseract
 
 Les PDF scannes (pages sans texte numerique) sont lus avec Tesseract. `pytesseract` est installe par `requirements.txt`, mais le moteur Tesseract est un programme separe :

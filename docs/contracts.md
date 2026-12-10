@@ -103,6 +103,47 @@ evidences = form_policy.run(intake) + document.run(intake)  # both: run(IntakeRe
   `document_type: unknown` and `status: extraction_failed`.
 - Agents do not judge contradictions: two different values are two evidences.
 
+## Orchestrator (`vericlaim.pipeline`, Task 04)
+
+```python
+from vericlaim.pipeline import Orchestrator, save_results
+
+results = Orchestrator().process_file("data/synthetic-dataset/claims.json")  # one ProcessingResult per claim
+result = Orchestrator().process_claim(raw_dict, base_dir=upload_dir)        # or an IntakeResult
+store = result.evidence_store  # validated EvidenceStore, or None when not usable
+save_results(results, "runs")  # runs/<claim_id>/evidence-store.json + result.json
+```
+
+CLI: `python -m vericlaim.pipeline <claims.json> [--runs-dir DIR] [--no-save] [-v]`.
+Deterministic and offline: no LLM, no network.
+
+- Steps, in order: `claim_loading` (file entry only), `intake`,
+  `form_policy_extraction`, `document_extraction`, `image_analysis`,
+  `evidence_collection`, `store_assembly`, `model_validation`,
+  `schema_validation`, then `output_persistence` when saved. Each has a status
+  (`ok` / `failed` / `skipped`), a duration and a message.
+- `image_analysis` is `skipped: image agent not implemented` until an image
+  `Extractor` is passed as `image_extractor`; no image evidence is invented.
+- `processing_status`: `completed` (store valid; the claim may still have gaps),
+  `partial` (store valid but an extraction step failed; other evidence kept),
+  `invalid_input` (intake rejected the claim; nothing extracted), `store_invalid`
+  (the store broke the model or schema; kept only as `rejected_store` for
+  diagnosis, never passed on), `failed` (unexpected error, e.g. intake crashed).
+- **Provisional blocks.** Until fraud and consistency run, every store has
+  `fraud = {score: 0.0, signals: ["not_assessed: fraud aggregator not run"]}` and
+  `consistency = {status: "ambiguous", issues: ["not_assessed: consistency analysis not run"]}`,
+  and the result says `analysis_complete: false`. The 0.0 is a schema placeholder,
+  not a low-risk score. `is_provisional(store)` detects them; the adjudicator
+  must not decide on a provisional store.
+- `missing_information` lists required items not usably provided: intake's
+  `missing`, plus a required estimate that the document agent rejected or could
+  not read (`repair_estimate`) or whose required field failed
+  (`repair_estimate.amount` / `.date` / `.zones`). It never creates evidence.
+- `warnings` keep intake warnings, `extraction_failed` / `low_quality` evidences,
+  OCR warnings and the skipped image step; `errors` keep step failures and
+  validation errors; `error_states` use the ARCHITECTURE.md names.
+- Extractors are injectable (`Extractor(name, run)`), as is the intake service.
+
 ## Decision record
 
 `Decision` is a superset of the example in `RESULTS_EXPECTATIONS.md`:
