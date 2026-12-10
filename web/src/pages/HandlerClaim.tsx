@@ -440,6 +440,12 @@ export default function HandlerClaim({ claimRef }: { claimRef: string }) {
                 <dt>Policy</dt>
                 <dd>
                   {v.summary.policy ?? '-'}
+                  {v.summary.policy_number && (
+                    <span className="vc-muted" title="The number the policyholder sees for this policy">
+                      {' '}
+                      (n° {v.summary.policy_number})
+                    </span>
+                  )}
                   {v.summary.policy_period && <span className="vc-muted"> · {v.summary.policy_period}</span>}
                 </dd>
                 {v.chat && (

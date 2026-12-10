@@ -8,7 +8,7 @@ import markWhite from '../assets/brand/vericlaim-mark-white.png';
 import { AiLabel, DemoDataTag } from './common';
 import { VoiceStatementRecorder } from './voice';
 import { CHAT_TEXTS, CLIENT_TEXTS, dateLang, eurLang, type Lang } from '../i18n';
-import type { ChatField, ChatState } from '../types';
+import type { ChatField, ChatState, Policy } from '../types';
 import { ChatPanel, type ChatPanelProps } from '../pages/ChatAssistant';
 
 export type PanelState = 'closed' | 'open' | 'minimised';
@@ -58,7 +58,7 @@ const SUMMARY_FIELDS: ChatField[] = [
 ];
 const OPTIONAL: ChatField[] = ['damaged_parts', 'photos', 'quote'];
 
-export function shown(lang: Lang, chat: ChatState, field: ChatField): string | null {
+export function shown(lang: Lang, chat: ChatState, field: ChatField, policies: Policy[] = []): string | null {
   const d = chat.draft;
   const t = CLIENT_TEXTS[lang];
   const c = CHAT_TEXTS[lang];
@@ -73,18 +73,22 @@ export function shown(lang: Lang, chat: ChatState, field: ChatField): string | n
       return d.damaged_parts.length ? d.damaged_parts.map((p) => c.parts[p] ?? p).join(', ') : null;
     case 'photos':
       return d.photos.length ? d.photos.join(', ') : null;
+    case 'policy_id':
+      if (!d.policy_id) return null;
+      if (d.policy_id === 'unknown') return t.policyUnknown;
+      return policies.find((p) => p.policy_id === d.policy_id)?.label[lang] ?? d.policy_id;
     default:
       return (d[field] as string | null) || null;
   }
 }
 
 /** Compact "Voir ma déclaration" view: each answer, or "à compléter". */
-function Summary({ lang, chat }: { lang: Lang; chat: ChatState | null }) {
+function Summary({ lang, chat, policies }: { lang: Lang; chat: ChatState | null; policies: Policy[] }) {
   const c = CHAT_TEXTS[lang];
   return (
     <dl className="vc-assistant__summary">
       {SUMMARY_FIELDS.map((field) => {
-        const value = chat ? shown(lang, chat, field) : null;
+        const value = chat ? shown(lang, chat, field, policies) : null;
         return (
           <div className="vc-assistant__summary-row" key={field}>
             <dt>
@@ -283,7 +287,7 @@ export function AssistantPanel({
           {summary ? (
             <div className="vc-assistant__summary-wrap">
               <h3 className="vc-assistant__subtitle">{c.cardTitle}</h3>
-              <Summary lang={lang} chat={chat} />
+              <Summary lang={lang} chat={chat} policies={panel.policies} />
               {voice && <VoiceStatementRecorder lang={lang} audio={audio} onChange={onAudio} />}
             </div>
           ) : (

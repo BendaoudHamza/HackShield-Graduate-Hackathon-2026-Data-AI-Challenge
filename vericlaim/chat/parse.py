@@ -169,6 +169,13 @@ _POLICY = re.compile(r"\bpol(?:[\s_-]+[a-z0-9]+)+\b", re.IGNORECASE)
 # "I don't know my number / other policy": the form and the chat send this value; the claim is filed
 # without a policy and a claims handler finds it (same path as a number that is not in the list).
 UNKNOWN_POLICY = "unknown"
+# The client's short display number ("Contrat auto n° 1", api/i18n.py): typed alone ("1", "n° 1",
+# "contrat 2") or inside a picked label ("Tous risques · Contrat auto n° 1", "Car policy no. 1").
+_POLICY_NO_ALONE = re.compile(
+    r"^\s*(?:(?:contrat|policy)(?:\s+(?:auto|car))?\s*)?(?:n\s*[°º]|no\.?|num[ée]ro|number|#)?\s*(\d{1,3})\s*[.!]?\s*$",
+    re.IGNORECASE,
+)
+_POLICY_NO_IN = re.compile(r"(?:\bn\s*[°º]|\bno\.)\s*(\d{1,3})\b", re.IGNORECASE)
 POLICY_TEXT = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._/-]{0,39}")
 POLICY_UNKNOWN_TERMS = (
     "connais pas",
@@ -458,15 +465,20 @@ def check_policy_text(value: str) -> str | None:
     return value if POLICY_TEXT.fullmatch(value) else None
 
 
-def parse_policy_id(text: str, known: list[str]) -> Parsed:
-    """A policy number such as POL-SYN-AUTO-001 (case-insensitive). A number that is not in the demo
-    list is kept as typed, and "I don't know my number" gives UNKNOWN_POLICY: either way the claim can
-    be sent and the policy is checked by a claims handler (the pipeline cannot find it: R3, C-01)."""
+def parse_policy_id(text: str, known: list[str], numbers: dict[str, int] | None = None) -> Parsed:
+    """A policy reference such as POL-SYN-AUTO-001 (case-insensitive), or the client's display number
+    ("1", "n° 1", a picked "Tous risques · Contrat auto n° 1") when `numbers` maps the references to
+    it. A reference that is not in the demo list is kept as typed, and "I don't know my number" gives
+    UNKNOWN_POLICY: either way the claim can be sent and a claims handler checks the policy."""
     if is_policy_unknown(text):
         return Parsed(UNKNOWN_POLICY)
     by_upper = {k.upper(): k for k in known}
     hits = {re.sub(r"[\s_]+", "-", m.group(0)).upper() for m in _POLICY.finditer(text)}
     if not hits:
+        by_number = {n: k for k, n in (numbers or {}).items() if k in known}
+        m = _POLICY_NO_ALONE.match(text) or _POLICY_NO_IN.search(text)
+        if m and int(m.group(1)) in by_number:
+            return Parsed(by_number[int(m.group(1))])
         return Parsed(error="policy_unreadable")
     matches = {by_upper[h] for h in hits if h in by_upper}
     if len(matches) == 1:

@@ -67,7 +67,7 @@ def test_long_answer_lists_are_one_picker_with_a_confirm_button() -> None:
     assert "MAX_REPLY_BUTTONS = 4" in chat  # Oui/Non, the 4 incident types, "Pas de photo" stay buttons
     assert "replies.length > MAX_REPLY_BUTTONS" in chat and "<ComboBox<string>" in chat
     assert "allowCustomValue" in chat  # a typed number is sent as typed and checked by the chat
-    assert "initial={slot === 'policy_id' ? defaultPolicy : null}" in chat
+    assert "initial={slot === 'policy_id' ? policyName(defaultPolicy) : null}" in chat
     assert "defaultPolicy: form.policyId || DEMO.policyId" in HOME  # the form's policy, else the demo one
     for text in (
         "pickPolicy: 'Votre contrat'",

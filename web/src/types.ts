@@ -10,6 +10,10 @@ export interface Policy {
   effective_to: string;
   coverage: string[];
   deductible_eur: number;
+  /** The client's display number ("Contrat auto n° 1"); the POL-* reference stays the data. */
+  number: number | null;
+  /** What the client picks and reads: "Tous risques · Contrat auto n° 1" (api/i18n.py policy_label). */
+  label: { fr: string; en: string };
   /** What the contract covers, in plain words (api/i18n.py policy_description). */
   description: { fr: string | null; en: string | null };
 }
@@ -49,6 +53,8 @@ export interface ClientView {
   message: string;
   policy_clauses: string[];
   policy_description: string | null;
+  /** "Contrat auto n° 1" (never the POL-* reference on client pages). */
+  policy_name: string | null;
   payable_amount_eur: number | null;
   documents_needed: string[];
   next_steps: string[];
@@ -111,6 +117,8 @@ export interface HandlerView {
     estimate_amount_eur: number | null;
     deductible_eur: number | null;
     policy: string | null;
+    /** The display number the client sees for this policy ("n° 1"). */
+    policy_number: number | null;
     policy_period: string | null;
     description: string | null;
   };

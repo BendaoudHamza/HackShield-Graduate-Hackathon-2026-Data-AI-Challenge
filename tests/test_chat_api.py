@@ -105,8 +105,11 @@ def test_an_unknown_policy_through_the_chat_goes_to_a_claims_handler(client: Tes
 
 def test_syn001_through_the_chat_gives_the_same_decision_as_the_form(client: TestClient) -> None:
     chat = Chat(client)
-    assert "POL-SYN-AUTO-001" in chat.last["quick_replies"]
-    chat.say("POL-SYN-AUTO-001")
+    # The client picks the policy by its name; the draft keeps the reference.
+    assert "Comprehensive · Car policy no. 1" in chat.last["quick_replies"]
+    assert not any("POL-" in q for q in chat.last["quick_replies"])
+    chat.say("Comprehensive · Car policy no. 1")
+    assert chat.last["draft"]["policy_id"] == "POL-SYN-AUTO-001"
     chat.say("17/11/2026")
     chat.say("Lateral impact while parking.")
     chat.say("Collision")
@@ -144,9 +147,10 @@ def test_syn001_through_the_chat_gives_the_same_decision_as_the_form(client: Tes
     assert saved["channel"] == "assistant" and saved["damaged_parts"] == ["left", "door"]
     assert saved["ai_assisted"] is False
     assert [m["text"] for m in saved["transcript"] if m["role"] == "client"][:2] == [
-        "POL-SYN-AUTO-001",
+        "Comprehensive · Car policy no. 1",  # what the client picked
         "17/11/2026",
     ]
+    assert "POL-SYN-AUTO-001" in json.dumps(record)  # the claim keeps the reference
 
     handler = client.get(f"/api/claims/{via_chat}/handler-view").json()
     assert handler["channel"] == "assistant" and handler["chat"]["transcript"]

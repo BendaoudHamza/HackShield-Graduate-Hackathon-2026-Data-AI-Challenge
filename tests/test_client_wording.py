@@ -49,7 +49,8 @@ FORBIDDEN = {
     "human review": r"human review|revue humaine|examen humain|human-in-the-loop",
     "dataset name": r"vehide",
 }
-ALLOWED = {APP_NAME}
+# "Tous risques" is the French name of comprehensive car cover (a contract label), not a risk score.
+ALLOWED = {APP_NAME, "Tous risques"}
 
 
 def _walk(value: object) -> Iterator[str]:

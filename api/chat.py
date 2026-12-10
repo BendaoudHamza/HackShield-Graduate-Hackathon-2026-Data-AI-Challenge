@@ -72,6 +72,10 @@ class FieldRequest(BaseModel):
     lang: Lang = "fr"
 
 
+# The client's names of the policies: labels by language and display numbers (api/i18n.py).
+PolicyNames = tuple[dict[str, dict[str, str]], dict[str, int]]
+
+
 class ChatStore:
     """Chat sessions of one server: memory first, runtime/chat/ as the backing copy."""
 
@@ -81,10 +85,12 @@ class ChatStore:
         self.sessions: OrderedDict[str, ChatSession] = OrderedDict()
         self.lock = threading.Lock()
 
-    def new(self, policies: list[str]) -> ChatSession:
-        return ChatSession(session_id=secrets.token_hex(16), policies=policies)
+    def new(self, policies: list[str], names: PolicyNames | None = None) -> ChatSession:
+        session = ChatSession(session_id=secrets.token_hex(16), policies=policies)
+        session.policy_labels, session.policy_numbers = names or ({}, {})
+        return session
 
-    def get(self, session_id: str, policies: list[str]) -> ChatSession:
+    def get(self, session_id: str, policies: list[str], names: PolicyNames | None = None) -> ChatSession:
         """The session, from memory or disk; 404 for an unknown or malformed id."""
         if not SESSION_ID.fullmatch(session_id or ""):
             raise HTTPException(404, "Unknown chat session.")
@@ -95,6 +101,7 @@ class ChatStore:
                 raise HTTPException(404, "Unknown chat session.")
             session = ChatSession.from_dict(json.loads(path.read_text(encoding="utf-8")))
         session.policies = policies
+        session.policy_labels, session.policy_numbers = names or ({}, {})
         return session
 
     def save(self, session: ChatSession) -> None:
@@ -133,6 +140,7 @@ def register_chat(
     store: ChatStore,
     policies: Callable[[], list[str]],
     check_file: Callable[[UploadFile, bytes, str], str],
+    policy_names: Callable[[], PolicyNames] = lambda: ({}, {}),
 ) -> None:
     """Add the /api/chat/* routes. `app.state.chat_extractor` is the optional AI helper and
     `app.state.transcriber` the speech-to-text function (tests swap both)."""
@@ -141,8 +149,8 @@ def register_chat(
 
     @app.post("/api/chat/start")
     def chat_start(req: StartRequest) -> dict[str, Any]:
-        known = policies()
-        session = store.get(req.session_id, known) if req.session_id else store.new(known)
+        known, names = policies(), policy_names()
+        session = store.get(req.session_id, known, names) if req.session_id else store.new(known, names)
         if req.draft:
             session.merge_draft(req.draft, req.lang)
         out = session.start(req.lang)
@@ -153,14 +161,14 @@ def register_chat(
     def chat_sync(req: SyncRequest) -> dict[str, Any]:
         """The form and the chat edit one draft: the form's values are merged without a message,
         except the next question when the form just answered the open one."""
-        session = store.get(req.session_id, policies())
+        session = store.get(req.session_id, policies(), policy_names())
         session.merge_draft(req.draft, req.lang, live=True)
         store.save(session)
         return session.response()
 
     @app.post("/api/chat/message")
     def chat_message(req: MessageRequest) -> dict[str, Any]:
-        session = store.get(req.session_id, policies())
+        session = store.get(req.session_id, policies(), policy_names())
         out = session.handle_message(
             req.text, req.lang, extractor=app.state.chat_extractor, dictated=req.dictated
         )
@@ -169,7 +177,7 @@ def register_chat(
 
     @app.post("/api/chat/field")
     def chat_field(req: FieldRequest) -> dict[str, Any]:
-        session = store.get(req.session_id, policies())
+        session = store.get(req.session_id, policies(), policy_names())
         try:
             out = session.set_field(req.field, req.value, req.lang)
         except ValueError as exc:
@@ -184,7 +192,7 @@ def register_chat(
         file: Annotated[UploadFile, File()],
         lang: Annotated[Lang, Form()] = "fr",
     ) -> dict[str, Any]:
-        session = store.get(session_id, policies())
+        session = store.get(session_id, policies(), policy_names())
         data = await file.read(MAX_FILE_BYTES + 1)
         check_file(file, data, kind)  # same allow-list, magic bytes and size limit as the form
         name = Path(file.filename or kind).name[:120]
@@ -201,7 +209,7 @@ def register_chat(
         """Speech to text for the message box. The text goes back to the browser, which puts it in the
         input for the client to check: nothing is sent or added to the transcript here, and the
         recording is deleted as soon as it is transcribed."""
-        store.get(session_id, policies())
+        store.get(session_id, policies(), policy_names())
         if not voice.available():
             raise HTTPException(503, "Voice input is not available on this server.")
         data = await file.read(voice.MAX_BYTES + 1)

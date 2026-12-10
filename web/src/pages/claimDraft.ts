@@ -1,7 +1,7 @@
 // The claim draft shared by the form and the chat assistant, and the file checks both use.
 import { isoDate } from '../format';
 import { CLIENT_TEXTS, type ClientTexts } from '../i18n';
-import type { ChatDraft } from '../types';
+import type { ChatDraft, Policy } from '../types';
 
 export const MAX_BYTES = 10 * 1024 * 1024;
 export const MAX_FILES = 6;
@@ -18,6 +18,20 @@ export const DEMO = { policyId: 'POL-SYN-AUTO-001', date: new Date(2026, 9, 14),
 // kept as typed when it looks like one.
 export const UNKNOWN_POLICY = 'unknown';
 export const POLICY_TEXT = /^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,39}$/;
+
+// The client's display number, typed alone: "1", "n° 1", "no. 1", "contrat 2" (api/i18n.py numbers).
+const POLICY_NO = /^\s*(?:(?:contrat|policy)(?:\s+(?:auto|car))?\s*)?(?:n\s*[°º]|no\.?|num[ée]ro|number|#)?\s*(\d{1,3})\s*$/i;
+
+/** The policy a client typed: its full reference (any case) or its display number; null otherwise. */
+export function policyFromText(text: string, policies: Policy[]): string | null {
+  const typed = text.trim();
+  if (!typed) return null;
+  const byRef = policies.find((p) => p.policy_id.toLowerCase() === typed.toLowerCase());
+  if (byRef) return byRef.policy_id;
+  const m = POLICY_NO.exec(typed);
+  const n = m ? Number(m[1]) : null;
+  return policies.find((p) => p.number !== null && p.number === n)?.policy_id ?? null;
+}
 
 export interface Form {
   policyId: string;

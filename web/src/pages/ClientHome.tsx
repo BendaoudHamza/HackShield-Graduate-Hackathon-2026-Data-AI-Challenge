@@ -41,6 +41,7 @@ import {
   MAX_PHOTOS,
   PHOTO_EXT,
   POLICY_TEXT,
+  policyFromText,
   QUOTE_EXT,
   UNKNOWN_POLICY,
   demoQuote,
@@ -91,10 +92,12 @@ function validateDetails(t: ClientTexts, f: Form, policies: Policy[]): Errors {
 }
 
 /**
- * The policy field: the same type-ahead picker as the chat (number, then its plain description in
- * grey), with "I don't know my number / other policy" last. A number typed that is not in the list is
- * kept as typed. The picker owns its text while the client types; when the value changes from outside
- * (the assistant, a reset), it is shown again with the new value.
+ * The policy field: the same type-ahead picker as the chat. Each policy reads "Tous risques · Contrat
+ * auto n° 1" with its real reference in grey ("réf. POL-SYN-AUTO-001"), and "I don't know my number /
+ * other policy" comes last. Typing the number ("1") or the full reference selects that policy; another
+ * reference is kept as typed. The value is always the POL-* reference. The picker owns its text while
+ * the client types; when the value changes from outside (the assistant, a reset) or the field is left
+ * on a typed number, it is shown again with the policy's name.
  */
 function PolicyField({
   lang,
@@ -126,19 +129,33 @@ function PolicyField({
     setMount((m) => ({ key: m.key + 1, start: value }));
   }, [value]);
   const ids = policies.map((p) => p.policy_id);
-  const notes = Object.fromEntries(policies.map((p) => [p.policy_id, p.description[lang] ?? '']));
+  const byId = new Map(policies.map((p) => [p.policy_id, p]));
   const custom = mount.start && !ids.includes(mount.start) && mount.start !== UNKNOWN_POLICY ? mount.start : null;
   const items = [...ids, ...(custom ? [custom] : []), UNKNOWN_POLICY];
-  const label = (item: string | null | undefined) => (item === UNKNOWN_POLICY ? t.policyUnknown : (item ?? ''));
+  const label = (item: string | null | undefined) =>
+    item === UNKNOWN_POLICY ? t.policyUnknown : ((item && byId.get(item)?.label[lang]) ?? item ?? '');
   const update = (v: string) => {
     sent.current = [...sent.current, v];
     onChange(v);
   };
+  const known = byId.get(value);
   const chosen =
     value === UNKNOWN_POLICY
       ? t.policyUnknownHelp
-      : notes[value] || (value && POLICY_TEXT.test(value) ? t.policyNotListedHelp : null);
+      : known
+        ? [known.description[lang], t.policyRef(known.policy_id)].filter(Boolean).join(' · ')
+        : value && POLICY_TEXT.test(value)
+          ? t.policyNotListedHelp
+          : null;
   return (
+    <div
+      onBlur={(e) => {
+        // Left on a typed number or reference ("1"): show the policy's name instead of what was typed.
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+        const input = e.currentTarget.querySelector('input');
+        if (known && input && input.value !== label(value)) setMount((m) => ({ key: m.key + 1, start: value }));
+      }}
+    >
     <ComboBox<string>
       key={`${mount.key}-${lang}-${ids.length}`}
       id="field-policyId"
@@ -162,14 +179,16 @@ function PolicyField({
       itemToElement={(item) => (
         <span className="vc-chat__pick-item">
           <span>{label(item)}</span>
-          {notes[item] && <span className="vc-chat__pick-note">{notes[item]}</span>}
+          {byId.has(item) && <span className="vc-chat__pick-note">{t.policyRef(item)}</span>}
         </span>
       )}
       shouldFilterItem={({ item, inputValue }) =>
         !inputValue ||
         items.some((i) => label(i) === inputValue) ||
         item === UNKNOWN_POLICY ||
-        label(item).toLowerCase().includes(inputValue.toLowerCase())
+        policyFromText(inputValue, policies) === item ||
+        label(item).toLowerCase().includes(inputValue.toLowerCase()) ||
+        item.toLowerCase().includes(inputValue.toLowerCase())
       }
       allowCustomValue
       onChange={({ selectedItem }) => {
@@ -179,13 +198,14 @@ function PolicyField({
         // A choice from the list shows its label (picking the same item again sends no onChange).
         const picked = items.find((i) => label(i) === text);
         const typed = text.trim();
-        const next = picked ?? ids.find((id) => id.toLowerCase() === typed.toLowerCase()) ?? typed;
+        const next = picked ?? policyFromText(typed, policies) ?? typed;
         if (next !== sent.current[sent.current.length - 1]) update(next);
       }}
       invalid={!!invalidText}
       invalidText={invalidText}
       disabled={loading}
     />
+    </div>
   );
 }
 
@@ -752,8 +772,8 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                           t.policy,
                           form.policyId === UNKNOWN_POLICY
                             ? t.policyUnknown
-                            : policy?.description[lang]
-                              ? `${form.policyId} (${policy.description[lang]})`
+                            : policy
+                              ? `${policy.label[lang]} (${t.policyRef(policy.policy_id)})`
                               : form.policyId,
                         ],
                         [t.date, form.date ? dateLang(isoDate(form.date), lang) : '-'],

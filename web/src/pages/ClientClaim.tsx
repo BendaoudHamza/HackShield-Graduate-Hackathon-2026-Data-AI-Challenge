@@ -156,10 +156,10 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
               {v.incident.declared_amount_eur !== null && <> · {t.claimed(eurLang(v.incident.declared_amount_eur, lang))}</>}
             </>
           )}
-          {v?.policy_description && (
+          {(v?.policy_name || v?.policy_description) && (
             <>
               <br />
-              {t.yourPolicy} {v.policy_description}
+              {t.yourPolicy} {[v.policy_name, v.policy_description].filter(Boolean).join(' · ')}
             </>
           )}
         </p>

@@ -64,7 +64,10 @@ function AnswerPicker({
           </span>
         )}
         shouldFilterItem={({ item, inputValue }) =>
-          !inputValue || options.includes(inputValue) || item.toLowerCase().includes(inputValue.toLowerCase())
+          !inputValue ||
+          options.includes(inputValue) ||
+          item.toLowerCase().includes(inputValue.toLowerCase()) ||
+          (notes[item] ?? '').toLowerCase().includes(inputValue.toLowerCase()) // "réf. POL-…"
         }
         allowCustomValue
         onChange={({ selectedItem }) => {
@@ -145,8 +148,11 @@ export function ChatPanel({
   const picker = replies.length > MAX_REPLY_BUTTONS; // a long list: one picker instead of the buttons
   const buttons = picker ? [] : replies;
   const hasActions = !!chat && (buttons.length > 0 || slot === 'photos' || slot === 'quote');
+  // Policies are offered by their name ("Tous risques · Contrat auto n° 1"), the reference in grey;
+  // the API reads the picked name, the number alone ("1") or the reference.
+  const policyName = (id: string) => policies.find((p) => p.policy_id === id)?.label[lang] ?? id;
   const notes: Record<string, string> =
-    slot === 'policy_id' ? Object.fromEntries(policies.map((p) => [p.policy_id, p.description[lang] ?? ''])) : {};
+    slot === 'policy_id' ? Object.fromEntries(policies.map((p) => [p.label[lang] ?? p.policy_id, t.policyRef(p.policy_id)])) : {};
 
   return (
     <div className="vc-chat">
@@ -186,7 +192,7 @@ export function ChatPanel({
           slot={slot ?? ''}
           options={replies}
           notes={notes}
-          initial={slot === 'policy_id' ? defaultPolicy : null}
+          initial={slot === 'policy_id' ? policyName(defaultPolicy) : null}
           busy={busy}
           onPick={(v) => send(v)}
         />

@@ -26,6 +26,7 @@ CLIENT_KEYS = {
     "title",
     "message",
     "policy_clauses",
+    "policy_name",
     "policy_description",
     "payable_amount_eur",
     "documents_needed",
@@ -156,6 +157,30 @@ def test_the_audit_lists_all_five_specialist_agents(client: TestClient) -> None:
 def test_the_audio_method_names_the_speech_model() -> None:
     evs = [{"evidence_id": "ev-audio-x", "attributes": {"method": "faster_whisper_medium"}}]
     assert demo.agent_method("audio", evs) == "Speech-to-text (faster-whisper medium) and value extraction"
+
+
+def test_policies_have_a_client_display_number_and_label(client: TestClient) -> None:
+    """The client sees "Tous risques · Contrat auto n° 1"; the POL-* reference stays the data."""
+    from api import i18n
+
+    policies = {p["policy_id"]: p for p in client.get("/api/policies").json()}
+    assert {pid: p["number"] for pid, p in policies.items()} == i18n.POLICY_NUMBERS
+    one = policies["POL-SYN-AUTO-001"]
+    assert one["label"] == {
+        "fr": "Tous risques · Contrat auto n° 1",
+        "en": "Comprehensive · Car policy no. 1",
+    }
+    assert policies["POL-SYN-AUTO-004"]["label"]["fr"] == "Au tiers · Contrat auto n° 4"
+    assert len({p["number"] for p in policies.values()}) == len(policies)  # one number per policy
+
+
+@pytest.mark.parametrize("lang", ["fr", "en"])
+def test_client_pages_name_the_policy_and_handlers_keep_the_reference(client: TestClient, lang: str) -> None:
+    view = client.get(f"/api/claims/CLM-SYN-003/client-view?lang={lang}").json()
+    assert view["policy_name"] == ("Contrat auto n° 3" if lang == "fr" else "Car policy no. 3")
+    assert "POL-" not in json.dumps(view, ensure_ascii=False)
+    handler = client.get("/api/claims/CLM-SYN-003/handler-view").json()["summary"]
+    assert (handler["policy"], handler["policy_number"]) == ("POL-SYN-AUTO-003", 3)
 
 
 def test_unknown_claim_and_degradation_are_refused(client: TestClient) -> None:

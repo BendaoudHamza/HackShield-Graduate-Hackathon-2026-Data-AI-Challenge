@@ -99,6 +99,12 @@ def plain_text(text: str, titles: dict[str, str] | None = None) -> str:
     return re.sub(r"(^|[.!?]\s+)the ", lambda m: f"{m.group(1)}The ", text)
 
 
+def _policy_id(result: dict[str, Any]) -> str | None:
+    """The claim's policy reference (POL-*), as filed."""
+    record = result.get("record") or {}
+    return record.get("policy_id") or (record.get("policy") or {}).get("policy_id")
+
+
 def _d(value: date | None) -> str | None:
     return value.strftime("%d %b %Y").lstrip("0") if value else None
 
@@ -296,6 +302,8 @@ def client_view(
         "message": message,
         "policy_clauses": clause_titles,
         "policy_description": i18n.policy_description(f.coverage, f.deductible, f.policy_from, lang),
+        # "Contrat auto n° 1": the client's display number, never the POL-* reference (api/i18n.py)
+        "policy_name": i18n.policy_name(_policy_id(result), lang),
         "payable_amount_eur": payable,
         "documents_needed": [i18n.document(lang, d) for d in docs],
         "next_steps": next_steps,
@@ -577,7 +585,8 @@ def handler_view(
             "declared_amount_eur": f.declared_amount,
             "estimate_amount_eur": f.estimate.amount,
             "deductible_eur": f.deductible,
-            "policy": record.get("policy_id") or (record.get("policy") or {}).get("policy_id"),
+            "policy": _policy_id(result),
+            "policy_number": i18n.POLICY_NUMBERS.get(_policy_id(result) or ""),  # what the client sees
             "policy_period": f"{_d(f.policy_from)} to {_d(f.policy_to)}"
             if f.policy_from and f.policy_to
             else None,

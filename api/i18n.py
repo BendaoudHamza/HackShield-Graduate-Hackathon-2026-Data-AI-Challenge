@@ -412,6 +412,47 @@ COVERAGE: dict[Lang, dict[str, str]] = {
 }
 
 
+# Client-side display numbers. The POL-* references come from the organisers' synthetic data and stay
+# unchanged everywhere else (data, decisions, tests, evaluation, handler and audit pages); the client
+# sees "Contrat auto n° 1". One mapping, stable: a new policy gets the next free number.
+POLICY_NUMBERS: dict[str, int] = {
+    "POL-SYN-AUTO-001": 1,
+    "POL-SYN-AUTO-002": 2,
+    "POL-SYN-AUTO-003": 3,
+    "POL-SYN-AUTO-004": 4,
+    "POL-PHO-001": 5,
+    "POL-PHO-002": 6,
+    "POL-PHO-003": 7,
+}
+POLICY_NAME: dict[Lang, str] = {"fr": "Contrat auto n° {n}", "en": "Car policy no. {n}"}
+# The product, from what the contract covers (policies.json "coverage").
+PRODUCTS: dict[Lang, dict[frozenset[str], str]] = {
+    "fr": {
+        frozenset({"collision_damage", "theft", "glass"}): "Tous risques",
+        frozenset({"collision_damage"}): "Dommages collision",
+        frozenset({"third_party_liability"}): "Au tiers",
+    },
+    "en": {
+        frozenset({"collision_damage", "theft", "glass"}): "Comprehensive",
+        frozenset({"collision_damage"}): "Collision cover",
+        frozenset({"third_party_liability"}): "Third party",
+    },
+}
+
+
+def policy_name(policy_id: str | None, lang: Lang) -> str | None:
+    """ "Contrat auto n° 1" for a known policy, None otherwise (a typed reference is shown as typed)."""
+    n = POLICY_NUMBERS.get(policy_id or "")
+    return POLICY_NAME[lang].format(n=n) if n else None
+
+
+def policy_label(policy_id: str, coverage: list[str] | None, lang: Lang) -> str:
+    """What the client picks and reads: "Tous risques · Contrat auto n° 1"."""
+    name = policy_name(policy_id, lang) or policy_id
+    product = PRODUCTS[lang].get(frozenset(coverage or []))
+    return f"{product} · {name}" if product else name
+
+
 def policy_description(
     coverage: list[str] | None, deductible: float | None, start: date | None, lang: Lang
 ) -> str | None:

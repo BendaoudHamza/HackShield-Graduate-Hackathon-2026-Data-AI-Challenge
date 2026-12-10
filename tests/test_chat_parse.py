@@ -164,6 +164,46 @@ def test_policy_ids(text: str, expected: str | None, error: str | None) -> None:
     assert parse.parse_policy_id(text, POLICIES) == parse.Parsed(expected, error)
 
 
+NUMBERS = {"POL-SYN-AUTO-001": 1, "POL-PHO-001": 5, "POL-NOT-OFFERED": 9}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected", "error"),
+    [
+        ("1", "POL-SYN-AUTO-001", None),
+        ("n° 5", "POL-PHO-001", None),
+        ("no. 1", "POL-SYN-AUTO-001", None),
+        ("contrat 5", "POL-PHO-001", None),
+        ("Tous risques · Contrat auto n° 1", "POL-SYN-AUTO-001", None),  # a picked label
+        ("Comprehensive · Car policy no. 5", "POL-PHO-001", None),
+        ("pol-pho-001", "POL-PHO-001", None),  # the full reference still works
+        ("2", None, "policy_unreadable"),  # no such display number
+        ("9", None, "policy_unreadable"),  # numbered, but not one of this session's policies
+        ("le 1er", None, "policy_unreadable"),
+    ],
+)
+def test_policy_display_numbers(text: str, expected: str | None, error: str | None) -> None:
+    assert parse.parse_policy_id(text, POLICIES, NUMBERS) == parse.Parsed(expected, error)
+
+
+def test_without_display_numbers_a_bare_number_is_not_a_policy() -> None:
+    assert parse.parse_policy_id("1", POLICIES).error == "policy_unreadable"
+
+
+def test_the_chat_offers_and_shows_policies_by_their_name() -> None:
+    s = ChatSession(session_id="2" * 32, policies=POLICIES)
+    s.policy_labels = {"fr": {"POL-SYN-AUTO-001": "Tous risques · Contrat auto n° 1"}}
+    s.policy_numbers = NUMBERS
+    s.start("fr")
+    assert s.quick_replies()[0] == "Tous risques · Contrat auto n° 1"
+    assert s.quick_replies()[1] == "POL-PHO-001"  # no label known: the reference
+    s.handle_message("1", "fr")
+    assert s.draft["policy_id"] == "POL-SYN-AUTO-001"  # the draft keeps the reference
+    out = s.set_field("policy_id", "POL-SYN-AUTO-001", "fr")
+    edit = out["transcript"][-2]["text"]
+    assert "Contrat auto n° 1" in edit and "POL-" not in edit
+
+
 @pytest.mark.parametrize("lang", ["fr", "en"])
 def test_an_unknown_policy_can_still_be_sent(lang: str) -> None:
     """The picker's last option, and a number that is not in the list: recorded, said in plain words,

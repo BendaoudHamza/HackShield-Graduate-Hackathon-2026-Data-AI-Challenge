@@ -199,6 +199,17 @@ def _policies() -> list[dict[str, Any]]:
     return list(seen.values())
 
 
+def _policy_names() -> tuple[dict[str, dict[str, str]], dict[str, int]]:
+    """The client's names of the policies for the chat: labels by language, display numbers."""
+    pols = _policies()
+    labels = {
+        lang: {p["policy_id"]: i18n.policy_label(p["policy_id"], p.get("coverage"), lang) for p in pols}
+        for lang in i18n.LANGS
+    }
+    numbers = {p["policy_id"]: n for p in pols if (n := i18n.POLICY_NUMBERS.get(p["policy_id"]))}
+    return labels, numbers
+
+
 def _check_file(upload: UploadFile, data: bytes, allowed: str) -> str:
     """Validated lower-case extension of an upload; 413/415 with a friendly message otherwise."""
     name = upload.filename or ""
@@ -251,7 +262,9 @@ def create_app(
     if warm_vision:
         app.state.vision = demo.vision.warm_up()
     chats = ChatStore(rt.root)
-    register_chat(app, chats, lambda: [p["policy_id"] for p in _policies()], _check_file)
+    register_chat(
+        app, chats, lambda: [p["policy_id"] for p in _policies()], _check_file, policy_names=_policy_names
+    )
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
@@ -279,6 +292,11 @@ def create_app(
             out.append(
                 {
                     **p,
+                    "number": i18n.POLICY_NUMBERS.get(p["policy_id"]),
+                    "label": {
+                        lang: i18n.policy_label(p["policy_id"], p.get("coverage"), lang)
+                        for lang in i18n.LANGS
+                    },
                     "description": {
                         lang: i18n.policy_description(p.get("coverage"), p.get("deductible_eur"), start, lang)
                         for lang in i18n.LANGS

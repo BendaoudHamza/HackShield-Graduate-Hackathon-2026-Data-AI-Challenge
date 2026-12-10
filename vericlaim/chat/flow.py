@@ -56,7 +56,7 @@ def empty_draft() -> dict[str, Any]:
     }
 
 
-def display(field_name: str, value: Any, lang: str) -> str:
+def display(field_name: str, value: Any, lang: str, policy_labels: dict[str, str] | None = None) -> str:
     """A draft value as the client reads it (dates day first, amounts in euros, labels)."""
     none = CHAT_TEXTS[lang]["none"]
     if value in (None, "", []):
@@ -74,6 +74,8 @@ def display(field_name: str, value: Any, lang: str) -> str:
         return ", ".join(value)
     if field_name == "policy_id" and value == parse.UNKNOWN_POLICY:
         return CHAT_TEXTS[lang]["qr_policy_unknown"]
+    if field_name == "policy_id" and policy_labels and value in policy_labels:
+        return policy_labels[value]  # "Tous risques · Contrat auto n° 1"
     return str(value)
 
 
@@ -84,6 +86,10 @@ class ChatSession:
     session_id: str
     policies: list[str]
     lang: str = "fr"
+    # The client's names of the known policies, set by the API on every turn (api/i18n.py): labels by
+    # language ("Tous risques · Contrat auto n° 1") and display numbers. The draft keeps the reference.
+    policy_labels: dict[str, dict[str, str]] = field(default_factory=dict)
+    policy_numbers: dict[str, int] = field(default_factory=dict)
     draft: dict[str, Any] = field(default_factory=empty_draft)
     answered: list[str] = field(default_factory=list)  # optional questions answered or skipped
     ai_fields: list[str] = field(default_factory=list)  # filled by the AI helper, not yet edited
@@ -135,7 +141,8 @@ class ChatSession:
     def quick_replies(self) -> list[str]:
         t, slot = self.t, self.current_slot()
         if slot == "policy_id":
-            return [*self.policies, t["qr_policy_unknown"]]
+            labels = self.policy_labels.get(self.lang, {})
+            return [*(labels.get(p, p) for p in self.policies), t["qr_policy_unknown"]]
         if slot == "incident_date":
             return [t["qr_today"], t["qr_yesterday"]]
         if slot == "incident_type":
@@ -205,7 +212,7 @@ class ChatSession:
     def _apply(self, slot: str, text: str, today: date) -> str | None:
         """Parse an answer to `slot` and record it; the error key if it could not be read."""
         if slot == "policy_id":
-            r = parse.parse_policy_id(text, self.policies)
+            r = parse.parse_policy_id(text, self.policies, self.policy_numbers)
         elif slot == "incident_date":
             r = parse.parse_date(text, today)
             r = parse.Parsed(r.value.isoformat()) if r.ok else r
@@ -297,7 +304,8 @@ class ChatSession:
                 continue
             self._set(name, value)
             self.ai_fields.append(name)
-            items.append(f"{FIELD_LABELS[self.lang][name].lower()} {display(name, value, self.lang)}")
+            shown = display(name, value, self.lang, self.policy_labels.get(self.lang))
+            items.append(f"{FIELD_LABELS[self.lang][name].lower()} {shown}")
         if not items:
             return False
         parts.append(self.t["ai_found"].format(items="; ".join(items)))
@@ -341,7 +349,7 @@ class ChatSession:
             return self._reply([message], error=error)
         if name == "incident_type":
             self.pending_type = None
-        shown = display(name, self.draft[name], lang)
+        shown = display(name, self.draft[name], lang, self.policy_labels.get(lang))
         self._log("client", self.t["edited"].format(field=FIELD_LABELS[lang][name], value=shown), kind="edit")
         return self._reply([self.t["noted"], self._question(self.current_slot())])
 
