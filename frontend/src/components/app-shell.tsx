@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { FileSearch, FilePlus2, Gauge, ImageIcon, ListChecks, Menu, ScanEye, UserCheck, X, type LucideIcon } from "lucide-react";
+import { FileSearch, FilePlus2, Gauge, ImageIcon, ListChecks, Menu, RadioTower, ScanEye, UserCheck, X, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -22,7 +22,13 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { href: "/claims/new", label: "Déclarer un sinistre", icon: FilePlus2 },
     ],
   },
-  { group: "Gestionnaire", items: [{ href: "/review", label: "Revue humaine", icon: UserCheck, count: "reviews" }] },
+  {
+    group: "Gestionnaire",
+    items: [
+      { href: "/review", label: "Revue humaine", icon: UserCheck, count: "reviews" },
+      { href: "/command", label: "Centre de contrôle", icon: RadioTower },
+    ],
+  },
   {
     group: "Analyse des pièces",
     items: [
