@@ -7,3 +7,4 @@ pytest
 pillow
 torch
 torchvision
+pypdf

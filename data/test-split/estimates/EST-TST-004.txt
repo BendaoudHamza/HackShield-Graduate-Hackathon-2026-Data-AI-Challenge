@@ -1,6 +1,0 @@
-DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
-Reference: EST-TST-004
-Vehicule: modele fictif VC-38
-Zone: portiere avant droite
-Montant total TTC: 4350 EUR
-Date du devis: 2026-09-23

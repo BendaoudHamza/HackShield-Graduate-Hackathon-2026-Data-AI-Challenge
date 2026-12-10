@@ -25,7 +25,7 @@
     "estimated_amount_eur": 4250,
     "attachments": [
       "images/damage-front.svg",
-      "estimates/EST-TST-002.txt"
+      "estimates/EST-TST-002.pdf"
     ],
     "reported_by": "policyholder"
   },
@@ -55,7 +55,7 @@
     "estimated_amount_eur": 4350,
     "attachments": [
       "images/damage-right-side.svg",
-      "estimates/EST-TST-004.txt"
+      "estimates/EST-TST-004.pdf"
     ],
     "reported_by": "policyholder"
   },
@@ -83,7 +83,7 @@
     },
     "estimated_amount_eur": 2550,
     "attachments": [
-      "estimates/EST-TST-006.txt"
+      "estimates/EST-TST-006.pdf"
     ],
     "reported_by": "policyholder"
   },
@@ -113,7 +113,7 @@
     "estimated_amount_eur": 1050,
     "attachments": [
       "images/damage-right-side.svg",
-      "estimates/EST-TST-008.txt"
+      "estimates/EST-TST-008.pdf"
     ],
     "reported_by": "policyholder"
   },
@@ -143,7 +143,7 @@
     "estimated_amount_eur": 1200,
     "attachments": [
       "images/damage-left-side.svg",
-      "estimates/EST-TST-010.txt"
+      "estimates/EST-TST-010.pdf"
     ],
     "reported_by": "policyholder"
   },
@@ -172,7 +172,7 @@
     },
     "estimated_amount_eur": 1800,
     "attachments": [
-      "estimates/EST-TST-012.txt"
+      "estimates/EST-TST-012.pdf"
     ],
     "reported_by": "policyholder"
   },
@@ -201,7 +201,7 @@
     "estimated_amount_eur": 1800,
     "attachments": [
       "images/damage-rear.svg",
-      "estimates/EST-TST-014.txt"
+      "estimates/EST-TST-014.pdf"
     ],
     "reported_by": "policyholder"
   },
@@ -231,7 +231,7 @@
     "estimated_amount_eur": 8000,
     "attachments": [
       "images/damage-right-side.svg",
-      "estimates/EST-TST-016.txt"
+      "estimates/EST-TST-016.pdf"
     ],
     "reported_by": "policyholder"
   }

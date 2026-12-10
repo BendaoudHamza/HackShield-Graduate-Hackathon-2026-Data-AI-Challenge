@@ -1,6 +1,0 @@
-DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
-Reference: EST-TST-002
-Vehicule: modele fictif VC-14
-Zone: pare-chocs avant
-Montant total TTC: 4250 EUR
-Date du devis: 2026-10-03

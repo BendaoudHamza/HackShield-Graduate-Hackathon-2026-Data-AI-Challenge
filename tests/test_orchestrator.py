@@ -117,3 +117,19 @@ def test_confident_image_cited():
         dtype.confidence = conf
         d = arbiter.arbitrate(store)
         assert d.decision == "covered" and (dtype.evidence_id in d.citations) == cited
+
+
+def test_estimate_pdf(tmp_path):
+    from eval.make_test_split import _pdf
+    from vericlaim.agents import estimate_agent
+    from vericlaim.models import AgentError
+    lines = ["Zone: pare-chocs avant", "Montant total TTC: 4250 EUR", "Date du devis: 2026-10-03"]
+    (tmp_path / "ok.pdf").write_bytes(_pdf(lines))
+    amount = estimate_agent.run(tmp_path / "ok.pdf")[0]
+    assert amount.attributes["amount_eur"] == 4250
+    (tmp_path / "scan.pdf").write_bytes(_pdf([]))
+    (tmp_path / "broken.pdf").write_bytes(b"%PDF-1.4 truncated")
+    for name, code in (("scan.pdf", "extraction_failed"), ("broken.pdf", "low_quality")):
+        with pytest.raises(AgentError) as e:
+            estimate_agent.run(tmp_path / name)
+        assert e.value.code == code

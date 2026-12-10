@@ -1,6 +1,0 @@
-DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
-Reference: EST-TST-010
-Vehicule: modele fictif VC-20
-Zone: portiere avant gauche
-Montant total TTC: 1200 EUR
-Date du devis: 2026-10-05

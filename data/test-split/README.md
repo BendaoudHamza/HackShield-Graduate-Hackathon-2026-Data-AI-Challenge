@@ -10,7 +10,7 @@ script and regenerate. All names, IDs and amounts are fictional.
 
 - `claims.json`, `policies.json`, `expected-results.json`: same format as `data/synthetic-dataset/`;
   `expected-results.json` adds `category`, `fraud_label`, `expected_eligible_amount_eur` and `notes`.
-- `estimates/EST-TST-xxx.txt`: synthetic repair estimates.
+- `estimates/EST-TST-xxx.txt|pdf`: synthetic repair estimates (even claim numbers are real text PDFs).
 - `images/`: copies of the sample SVGs and new front, rear and right-side drawings.
 
 Attachment paths are relative to this folder. Missing-evidence cases omit the attachment.

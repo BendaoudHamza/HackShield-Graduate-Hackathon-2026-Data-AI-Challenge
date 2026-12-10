@@ -1,4 +1,4 @@
-"""Estimate agent: extracts amount, date and zone from a repair estimate (.txt; deterministic parsing)."""
+"""Estimate agent: extracts amount, date and zone from a repair estimate (.txt or text PDF; deterministic parsing)."""
 from __future__ import annotations
 
 import re
@@ -11,16 +11,28 @@ FIELDS = {"amount": r"Montant total TTC:\s*([\d .,]+)\s*EUR", "date": r"Date du 
           "zone": r"Zone:\s*(.+)"}
 
 
-def run(path: Path) -> list[Evidence]:
-    if path.suffix.lower() != ".txt":
-        # shortcut: only text estimates are parsed; add a PDF text extractor when real PDFs arrive
+def read_text(path: Path) -> str:
+    """Text of a .txt or .pdf estimate. Raises AgentError if the file is missing, broken or has no text."""
+    ext = path.suffix.lower()
+    if ext not in (".txt", ".pdf"):
         raise AgentError("invalid_input", f"{path.name}: unsupported estimate format {path.suffix}")
     if not path.is_file() or path.stat().st_size == 0:
         raise AgentError("low_quality", f"{path.name}: missing or empty file")
     try:
-        text = path.read_text()
-    except (OSError, UnicodeDecodeError) as e:
+        if ext == ".txt":
+            return path.read_text()
+        from pypdf import PdfReader
+        text = "\n".join(page.extract_text() or "" for page in PdfReader(path).pages)
+    except Exception as e:  # unreadable text file or broken PDF
         raise AgentError("low_quality", f"{path.name}: unreadable ({type(e).__name__})") from e
+    if not text.strip():
+        # shortcut: scanned PDFs have no text layer; add OCR if real scans must be read
+        raise AgentError("extraction_failed", f"{path.name}: PDF has no text layer (scanned?)")
+    return text
+
+
+def run(path: Path) -> list[Evidence]:
+    text = read_text(path)
     found = {k: re.search(rx, text) for k, rx in FIELDS.items()}
     missing = [k for k, m in found.items() if not m]
     if missing:

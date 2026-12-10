@@ -25,7 +25,9 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Callable, Literal
 
+from eval.make_test_split import _pdf
 from eval.run_eval import ROOT, Pipeline, configure_mode, load_pipeline
+from vericlaim.agents.estimate_agent import read_text
 
 IMAGE_EXTS = {".svg", ".png", ".jpg", ".jpeg"}
 ESTIMATE_EXTS = {".txt", ".pdf"}
@@ -84,6 +86,13 @@ def corrupt_estimate(c: dict, p: dict, base: Path) -> bool:
     return True
 
 
+def scanned_estimate(c: dict, p: dict, base: Path) -> bool:
+    if not (ests := _estimates(c)):
+        return False
+    _swap(c, ests[0], _write(base, f"{c['claim_id']}-scan.pdf", _pdf([])))  # a valid PDF with no text layer
+    return True
+
+
 def empty_description(c: dict, p: dict, base: Path) -> bool:
     c["incident"]["description"] = ""
     return True
@@ -105,7 +114,7 @@ def estimate_before_incident(c: dict, p: dict, base: Path) -> bool:
     if not _collision(c) or not (ests := _estimates(c)) or not (base / ests[0]).is_file():
         return False
     early = date.fromisoformat(c["incident"]["date"]) - timedelta(days=5)
-    text = re.sub(r"Date du devis:\s*\S+", f"Date du devis: {early}", (base / ests[0]).read_text())
+    text = re.sub(r"Date du devis:\s*\S+", f"Date du devis: {early}", read_text(base / ests[0]))
     _swap(c, ests[0], _write(base, f"{c['claim_id']}-early.txt", text.encode()))
     return True
 
@@ -114,7 +123,7 @@ def inflated_amount(c: dict, p: dict, base: Path) -> bool:
     if not _collision(c) or not (ests := _estimates(c)) or not (base / ests[0]).is_file():
         return False
     # Declare twice the estimate (not twice the old declared amount, which could move them closer).
-    found = re.search(r"Montant total TTC:\s*([\d ]+)", (base / ests[0]).read_text())
+    found = re.search(r"Montant total TTC:\s*([\d ]+)", read_text(base / ests[0]))
     if not found:
         return False
     c["estimated_amount_eur"] = 2 * int(found.group(1).replace(" ", ""))
@@ -141,6 +150,7 @@ PERTURBATIONS = [
     Perturbation("missing_image", "blocking", missing_image),
     Perturbation("corrupt_image", "blocking", corrupt_image),
     Perturbation("corrupt_estimate", "blocking", corrupt_estimate),
+    Perturbation("scanned_estimate", "blocking", scanned_estimate),
     Perturbation("empty_description", "blocking", empty_description),
     Perturbation("missing_field", "invalid", missing_field),
     Perturbation("date_before_policy", "contradiction", date_before_policy),

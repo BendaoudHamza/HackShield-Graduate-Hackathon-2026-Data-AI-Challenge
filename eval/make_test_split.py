@@ -130,6 +130,24 @@ def _svg(zone: str, title: str, rect: tuple[int, int, int, int]) -> str:
 """
 
 
+def _pdf(lines: list[str]) -> bytes:
+    """Minimal one-page text PDF (Helvetica, no timestamp, so the bytes are deterministic)."""
+    esc = [ln.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") for ln in lines]
+    stream = "BT /F1 12 Tf 72 770 Td 18 TL " + " T* ".join(f"({ln}) Tj" for ln in esc) + " ET"
+    objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+               "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> "
+               "/Contents 5 0 R >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+               f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream"]
+    out, offsets = "%PDF-1.4\n", []
+    for n, obj in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += f"{n} 0 obj\n{obj}\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n" + "".join(f"{o:010d} 00000 n \n" for o in offsets)
+    out += f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n"
+    return out.encode("latin-1")
+
+
 def _write_json(path: Path, rows: list[BaseModel]) -> None:
     path.write_text(json.dumps([r.model_dump() for r in rows], indent=2, ensure_ascii=False) + "\n")
 
@@ -170,12 +188,14 @@ def main(out: Path = OUT) -> None:
             if not case.get("no_image"):
                 attachments.append(ZONES[zone][2])
         if not case.get("no_estimate"):
-            attachments.append(f"estimates/{est_ref}.txt")
-            (out / "estimates" / f"{est_ref}.txt").write_text(
-                "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\n"
-                f"Reference: {est_ref}\nVehicule: modele fictif VC-{rng.randint(10, 99)}\n"
-                f"Zone: {est_zone}\nMontant total TTC: {round(amount * est_factor)} EUR\n"
-                f"Date du devis: {incident + timedelta(days=est_days)}\n")
+            text = ("DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\n"
+                    f"Reference: {est_ref}\nVehicule: modele fictif VC-{rng.randint(10, 99)}\n"
+                    f"Zone: {est_zone}\nMontant total TTC: {round(amount * est_factor)} EUR\n"
+                    f"Date du devis: {incident + timedelta(days=est_days)}\n")
+            ext = "pdf" if i % 2 == 0 else "txt"  # half the estimates are real PDF documents
+            attachments.append(f"estimates/{est_ref}.{ext}")
+            path = out / "estimates" / f"{est_ref}.{ext}"
+            path.write_bytes(_pdf(text.splitlines())) if ext == "pdf" else path.write_text(text)
 
         claims.append(Claim(claim_id=cid, policy_id=pid, estimated_amount_eur=amount, attachments=attachments,
                             incident=Incident(date=str(incident), description=desc,
@@ -208,7 +228,7 @@ script and regenerate. All names, IDs and amounts are fictional.
 
 - `claims.json`, `policies.json`, `expected-results.json`: same format as `data/synthetic-dataset/`;
   `expected-results.json` adds `category`, `fraud_label`, `expected_eligible_amount_eur` and `notes`.
-- `estimates/EST-TST-xxx.txt`: synthetic repair estimates.
+- `estimates/EST-TST-xxx.txt|pdf`: synthetic repair estimates (even claim numbers are real text PDFs).
 - `images/`: copies of the sample SVGs and new front, rear and right-side drawings.
 
 Attachment paths are relative to this folder. Missing-evidence cases omit the attachment.
