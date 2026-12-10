@@ -202,7 +202,7 @@ export default function ReviewPage() {
         title="Revue humaine"
         intro="Dossiers que la chaîne a choisi de ne pas trancher seule. Les revues fraude passent en premier, puis les signaux de risque les plus forts."
       />
-      <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <div className="space-y-6">
           <Panel title="File d'attente" aside={queue.data ? String(items.length) : undefined}>
             {queue.isPending && <Loading />}

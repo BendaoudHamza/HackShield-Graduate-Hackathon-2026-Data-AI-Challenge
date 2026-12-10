@@ -163,7 +163,7 @@ export default function NewClaimPage() {
         title="Déclarer un sinistre"
         intro="Renseignez les circonstances et joignez vos pièces. Le dossier est ensuite analysé, et toute conclusion renverra aux pièces sur lesquelles elle s'appuie."
       />
-      <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Panel title="Circonstances" aside={<span className="font-mono">{claimId ?? "numéro attribué à l'envoi"}</span>}>
           <div className="space-y-4">
             <label className="block text-sm text-ink-soft">

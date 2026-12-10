@@ -31,7 +31,7 @@ export default function ClaimPage({ params }: { params: Promise<{ claimId: strin
       {status.isError && <ApiNotice error={status.error} what={`le dossier ${id}`} />}
 
       {status.data && (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="space-y-6">
             <Panel title="Décision">
               {!settled && <Loading label="Analyse en cours" />}

@@ -182,11 +182,11 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
 
 export function KeyValue({ items }: { items: [string, React.ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-6 gap-y-2 text-sm">
+    <dl className="grid grid-cols-[minmax(8rem,auto)_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
       {items.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="text-ink-faint">{k}</dt>
-          <dd className="text-ink">{v ?? <span className="text-ink-faint">non renseigné</span>}</dd>
+          <dd className="min-w-0 text-ink [overflow-wrap:anywhere]">{v ?? <span className="text-ink-faint">non renseigné</span>}</dd>
         </div>
       ))}
     </dl>
