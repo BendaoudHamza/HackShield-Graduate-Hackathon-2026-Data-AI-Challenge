@@ -1,6 +1,6 @@
 ## Perturbation benchmark: `test-split`
 
-143 perturbed runs (+ baseline), local mode, commit `2e3e8f3`. Robustness (perturbed runs passing their rule): **100%**, crashes: 0.
+158 perturbed runs (+ baseline), local mode, commit `1cc033f`. Robustness (perturbed runs passing their rule): **100%**, crashes: 0.
 
 | Perturbation | Kind | Runs | Pass | Explained | Statuses |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -9,6 +9,7 @@
 | `missing_image` | blocking | 13 | 100% | 100% | needs_human_review 13 |
 | `corrupt_image` | blocking | 13 | 100% | 100% | low_quality 13 |
 | `corrupt_estimate` | blocking | 15 | 100% | 100% | extraction_failed 15 |
+| `scanned_estimate` | blocking | 15 | 100% | 100% | extraction_failed 15 |
 | `empty_description` | blocking | 16 | 100% | 100% | needs_human_review 14, ok 2 |
 | `missing_field` | invalid | 16 | 100% | 100% | invalid_input 16 |
 | `date_before_policy` | contradiction | 14 | 100% | 100% | needs_human_review 14 |
@@ -20,7 +21,7 @@
 
 | Stage | Errors |
 | --- | --- |
-| estimate_agent | extraction_failed 15, low_quality 15 |
+| estimate_agent | extraction_failed 30, low_quality 15 |
 | image_agent | low_quality 13 |
 | input_validation | invalid_input 16 |
 

@@ -19,6 +19,7 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu  
 pip install -r requirements.txt
 python -m pytest                           # run the test suite
 python -m vericlaim.demo                   # normal, suspicious and degraded case, step by step
+streamlit run app/portal.py                # review queue for humans + results dashboard
 python -m eval.run_eval --pipeline real --split test-split   # metrics -> results/metrics.json
 python -m eval.report results/metrics.json                   # readable summary -> results/metrics.md
 python -m eval.run_perturbations --split test-split          # robustness -> results/perturbations-test-split.md
@@ -48,7 +49,7 @@ claim + policy + attachments
         |
    +----------------+------------------+-----------------+
    Form agent        Estimate agent      Image agent
-   form + policy     .txt estimate       damage photos (local EfficientNet-B0)
+   form + policy     .txt/.pdf estimate  damage photos (local EfficientNet-B0)
    +----------------+------------------+-----------------+
         |
    EvidenceStore  (typed: contracts/evidence-store.schema.json, vericlaim/models.py)
@@ -70,7 +71,7 @@ claim + policy + attachments
 | --- | --- | --- |
 | Orchestration, retries, error states | `vericlaim/orchestrator.py` | deterministic |
 | Form and policy extraction | `vericlaim/agents/form_agent.py` | deterministic |
-| Estimate extraction | `vericlaim/agents/estimate_agent.py` | deterministic (regex) |
+| Estimate extraction | `vericlaim/agents/estimate_agent.py` | deterministic (pypdf text + regex) |
 | Damage type from photos | `vericlaim/agents/image_agent.py`, `damage_model.py` | **probabilistic** (trained model) |
 | Fraud signals, consistency | `vericlaim/fraud.py` | deterministic |
 | Contract search with BM25 | `vericlaim/rag.py` | deterministic |
@@ -167,7 +168,7 @@ python -m pytest -q tests/test_letter.py
 | --- | --- | --- |
 | `invalid_input` | missing claim fields, policy mismatch, unsupported file type | human review |
 | `low_quality` | missing, empty or unreadable file | human review, C-03 |
-| `extraction_failed` | estimate fields not found, image model error | human review, C-03 |
+| `extraction_failed` | estimate fields not found, scanned PDF without text, image model error | human review, C-03 |
 | `citation_invalid` | decision cites an ID absent from the store or contract | decision rejected, human review |
 | `needs_human_review` | ambiguous or risky case | human or fraud review |
 
@@ -189,7 +190,7 @@ All numbers come from `python -m eval.run_eval` and `python -m eval.run_vision_e
 | Fraud precision / recall | no labels | 100% / 100% (4 fraud, 9 not fraud) |
 | False positives on the 3 "hard negative" cases | n/a | 0 |
 | Eligible amount exact match | no labels | 100% (7 cases) |
-| Latency p50 / p95 per claim | 23 ms / 2.2 s | 22 ms / 2.3 s |
+| Latency p50 / p95 per claim | 24 ms / 2.2 s | 22 ms / 2.2 s |
 | Cost per claim | 0 EUR | 0 EUR |
 
 p95 latency is the first claim loading the image model; later claims take about 20 ms.
@@ -220,19 +221,19 @@ checks each result against a rule taken from the contract (not from the pipeline
 
 | Kind | Perturbations | Pass rule |
 | --- | --- | --- |
-| blocking | estimate deleted, photo removed, photo corrupted, estimate unreadable, description emptied | no automatic payment; human review (C-03), or decline for a mechanical failure (C-02) |
+| blocking | estimate deleted, photo removed, photo corrupted, estimate unreadable, scanned PDF without text, description emptied | no automatic payment; human review (C-03), or decline for a mechanical failure (C-02) |
 | contradiction | incident moved before the policy start, estimate dated before the incident, declared amount = 2 x estimate | fraud review (C-04) |
 | benign | declared amount +5% | same decision and route as expected |
 | invalid | incident date removed | `invalid_input`, human review |
 
 | Split | Perturbed runs | Robustness | Crashes |
 | --- | ---: | ---: | ---: |
-| Test (16 claims) | 143 | 100% | 0 |
-| Dev (4 claims) | 30 | 100% | 0 |
+| Test (16 claims) | 158 | 100% | 0 |
+| Dev (4 claims) | 33 | 100% | 0 |
 
 Every perturbed run that was not paid automatically carries its reason (an error, a missing-evidence issue or
-a fraud signal). Errors by stage on the test split: estimate agent 30 (15 missing, 15 unreadable), image
-agent 13 (corrupted photos), input validation 16. Per-perturbation tables:
+a fraud signal). Errors by stage on the test split: estimate agent 45 (15 missing, 15 unreadable, 15 scanned),
+image agent 13 (corrupted photos), input validation 16. Per-perturbation tables:
 [results/perturbations-test-split.md](results/perturbations-test-split.md).
 
 The benchmark is tested against a deliberately unsafe pipeline that always pays: it scores under 30% and every
@@ -246,21 +247,36 @@ so it now declares twice the estimate.
 policy start, a claim with missing fields, and an arbiter that invents citations (rejected). The demo shows
 the deleted-estimate case.
 
+## Review portal and dashboard
+
+`streamlit run app/portal.py` runs the pipeline on a split and opens two tabs:
+
+- **Review queue**: every claim routed to human or fraud review. A reviewer sees the pipeline's decision, fraud
+  signals and missing evidence, the full EvidenceStore, the draft letter, and, unlike the arbiter, the raw photos
+  and estimates. The final decision (covered with an amount, not covered, or ask for more information) needs a
+  name and a reason, and is appended to `results/reviews.jsonl` (never rewritten, not committed).
+- **Dashboard**: the committed results: accuracy, invalid citations, robustness, image accuracy per class,
+  route and fraud confusion tables, perturbation table, and the human reviews saved so far.
+
+`tests/test_review.py` runs the portal headless and saves a review through its form.
+
 ## Limits
 
 - The image model gives the damage **type** only: VehiDE has no zone or severity labels, so photos cannot
   catch "wrong side" contradictions, and the model always names some damage (it never saw a clean car).
-- Estimates are read from `.txt` files with fixed labels (`Montant total TTC`, `Date du devis`, `Zone`);
-  real PDFs are refused as `invalid_input`.
-- No audio agent or review portal. Drafts still require human approval.
+- Estimates are read from `.txt` files or text PDFs with fixed labels (`Montant total TTC`, `Date du devis`,
+  `Zone`). Half the test-split estimates are PDFs. Scanned PDFs (no text layer) are not OCR'd: they go to a human.
+- No audio agent. Drafts and review-queue decisions require a human; the portal has no login (anyone with access
+  to the machine can sign a review with any name).
 - Fraud uses 4 rules, not a model trained on fraud data.
 - `data/sample-claim/claim.json` uses a different format; the same case is `CLM-SYN-001` in the synthetic dataset.
 
 ## Repository layout
 
 ```text
-vericlaim/          pipeline: models, orchestrator, agents, fraud, retrieval, arbiter, letter, demo
-eval/               test-split generator, claim eval, vision eval, report
+vericlaim/          pipeline: models, orchestrator, agents, fraud, retrieval, arbiter, letter, review, demo
+app/                Streamlit review portal and dashboard
+eval/               test-split generator, claim eval, perturbation benchmark, vision eval, report
 training/           training script for the image model
 models/             trained image model (16 MB) and its training report
 data/test-split/    16 held-out synthetic claims (never used for tuning)

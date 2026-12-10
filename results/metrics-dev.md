@@ -1,6 +1,6 @@
 ## Evaluation: `synthetic-dataset` (4 claims)
 
-Pipeline `real`, local mode, commit `2881973`, 2026-12-10T21:24:13+00:00.
+Pipeline `real`, local mode, commit `1cc033f`, 2026-12-10T21:44:08+00:00.
 
 | Metric | Value |
 | --- | --- |
@@ -14,7 +14,7 @@ Pipeline `real`, local mode, commit `2881973`, 2026-12-10T21:24:13+00:00.
 | Fraud risk level accuracy (low / high / unknown) | 100.0 % |
 | Fraud precision / recall / F1 @ 0.5 | n/a / n/a / n/a (n=0) |
 | Eligible amount exact match | n/a (n=0) |
-| Latency mean / p50 / p95 | 554.31 / 23.07 / 2167.33 ms |
+| Latency mean / p50 / p95 | 563.61 / 24.11 / 2203.82 ms |
 | Failure rate | 0.0 % |
 | Estimated cost per claim | 0.0 EUR |
 

@@ -2,10 +2,10 @@
   "metadata": {
     "split": "test-split",
     "mode": "local",
-    "git_commit": "2e3e8f3"
+    "git_commit": "1cc033f"
   },
-  "n_runs": 159,
-  "n_perturbed": 143,
+  "n_runs": 174,
+  "n_perturbed": 158,
   "robustness": 1.0,
   "crashes": 0,
   "by_perturbation": {
@@ -65,6 +65,20 @@
       }
     },
     "corrupt_estimate": {
+      "kind": "blocking",
+      "runs": 15,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "extraction_failed": 15
+      },
+      "routes": {
+        "human_review": 12,
+        "fraud_review": 1,
+        "automatic": 2
+      }
+    },
+    "scanned_estimate": {
       "kind": "blocking",
       "runs": 15,
       "pass_rate": 1.0,
@@ -159,7 +173,7 @@
   },
   "errors_by_stage": {
     "estimate_agent": {
-      "extraction_failed": 15,
+      "extraction_failed": 30,
       "low_quality": 15
     },
     "image_agent": {
@@ -368,7 +382,7 @@
       "decision": "undetermined",
       "status": "low_quality",
       "errors": [
-        "low_quality: deleted-EST-TST-002.txt: missing or empty file"
+        "low_quality: deleted-EST-TST-002.pdf: missing or empty file"
       ],
       "passed": true,
       "explained": true
@@ -394,7 +408,7 @@
       "decision": "undetermined",
       "status": "low_quality",
       "errors": [
-        "low_quality: deleted-EST-TST-004.txt: missing or empty file"
+        "low_quality: deleted-EST-TST-004.pdf: missing or empty file"
       ],
       "passed": true,
       "explained": true
@@ -407,7 +421,7 @@
       "decision": "undetermined",
       "status": "low_quality",
       "errors": [
-        "low_quality: deleted-EST-TST-006.txt: missing or empty file"
+        "low_quality: deleted-EST-TST-006.pdf: missing or empty file"
       ],
       "passed": true,
       "explained": true
@@ -433,7 +447,7 @@
       "decision": "undetermined",
       "status": "low_quality",
       "errors": [
-        "low_quality: deleted-EST-TST-008.txt: missing or empty file"
+        "low_quality: deleted-EST-TST-008.pdf: missing or empty file"
       ],
       "passed": true,
       "explained": true
@@ -459,7 +473,7 @@
       "decision": "undetermined",
       "status": "low_quality",
       "errors": [
-        "low_quality: deleted-EST-TST-010.txt: missing or empty file"
+        "low_quality: deleted-EST-TST-010.pdf: missing or empty file"
       ],
       "passed": true,
       "explained": true
@@ -485,7 +499,7 @@
       "decision": "not_covered",
       "status": "low_quality",
       "errors": [
-        "low_quality: deleted-EST-TST-012.txt: missing or empty file"
+        "low_quality: deleted-EST-TST-012.pdf: missing or empty file"
       ],
       "passed": true,
       "explained": true
@@ -511,7 +525,7 @@
       "decision": "undetermined",
       "status": "low_quality",
       "errors": [
-        "low_quality: deleted-EST-TST-014.txt: missing or empty file"
+        "low_quality: deleted-EST-TST-014.pdf: missing or empty file"
       ],
       "passed": true,
       "explained": true
@@ -537,7 +551,7 @@
       "decision": "undetermined",
       "status": "low_quality",
       "errors": [
-        "low_quality: deleted-EST-TST-016.txt: missing or empty file"
+        "low_quality: deleted-EST-TST-016.pdf: missing or empty file"
       ],
       "passed": true,
       "explained": true
@@ -1045,6 +1059,201 @@
       "status": "extraction_failed",
       "errors": [
         "extraction_failed: CLM-TST-016-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-001-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-002-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-003-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-004",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-004-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-006",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-006-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-007",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-007-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-008-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-009",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-009-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-010",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-010-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-011",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-011-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-012",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-012-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-013",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-013-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-014",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-014-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-015",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-015-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-016",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-016-scan.pdf: PDF has no text layer (scanned?)"
       ],
       "passed": true,
       "explained": true

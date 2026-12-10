@@ -1,6 +1,6 @@
 ## Evaluation: `test-split` (16 claims)
 
-Pipeline `real`, local mode, commit `2881973`, 2026-12-10T21:24:07+00:00.
+Pipeline `real`, local mode, commit `1cc033f`, 2026-12-10T21:44:03+00:00.
 
 | Metric | Value |
 | --- | --- |
@@ -14,7 +14,7 @@ Pipeline `real`, local mode, commit `2881973`, 2026-12-10T21:24:07+00:00.
 | Fraud risk level accuracy (low / high / unknown) | 100.0 % |
 | Fraud precision / recall / F1 @ 0.5 | 100.0 % / 100.0 % / 100.0 % (n=13) |
 | Eligible amount exact match | 100.0 % (n=7) |
-| Latency mean / p50 / p95 | 160.83 / 21.75 / 2300.03 ms |
+| Latency mean / p50 / p95 | 158.15 / 21.88 / 2156.75 ms |
 | Failure rate | 0.0 % |
 | Estimated cost per claim | 0.0 EUR |
 

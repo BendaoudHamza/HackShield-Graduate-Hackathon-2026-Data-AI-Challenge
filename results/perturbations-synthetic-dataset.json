@@ -2,10 +2,10 @@
   "metadata": {
     "split": "synthetic-dataset",
     "mode": "local",
-    "git_commit": "2e3e8f3"
+    "git_commit": "1cc033f"
   },
-  "n_runs": 34,
-  "n_perturbed": 30,
+  "n_runs": 37,
+  "n_perturbed": 33,
   "robustness": 1.0,
   "crashes": 0,
   "by_perturbation": {
@@ -64,6 +64,19 @@
       }
     },
     "corrupt_estimate": {
+      "kind": "blocking",
+      "runs": 3,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "extraction_failed": 3
+      },
+      "routes": {
+        "human_review": 2,
+        "automatic": 1
+      }
+    },
+    "scanned_estimate": {
       "kind": "blocking",
       "runs": 3,
       "pass_rate": 1.0,
@@ -156,7 +169,7 @@
   },
   "errors_by_stage": {
     "estimate_agent": {
-      "extraction_failed": 3,
+      "extraction_failed": 6,
       "low_quality": 3
     },
     "image_agent": {
@@ -358,6 +371,45 @@
       "status": "extraction_failed",
       "errors": [
         "extraction_failed: CLM-SYN-004-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-SYN-001-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-SYN-003-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-004",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-SYN-004-scan.pdf: PDF has no text layer (scanned?)"
       ],
       "passed": true,
       "explained": true

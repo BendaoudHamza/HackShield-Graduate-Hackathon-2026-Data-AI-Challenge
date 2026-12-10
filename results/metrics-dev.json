@@ -4,8 +4,8 @@
     "pipeline": "real",
     "mode": "local",
     "threshold": 0.5,
-    "timestamp": "2026-12-10T21:24:13+00:00",
-    "git_commit": "28819734c8c5ccae043c5612f203e519e663cdcd",
+    "timestamp": "2026-12-10T21:44:08+00:00",
+    "git_commit": "1cc033ff99086cbc6951aaef0a1b32f0bacb7cf7",
     "n_claims": 4
   },
   "n_claims": 4,
@@ -139,9 +139,9 @@
   },
   "operations": {
     "latency_ms": {
-      "mean": 554.31,
-      "p50": 23.07,
-      "p95": 2167.33
+      "mean": 563.61,
+      "p50": 24.11,
+      "p95": 2203.82
     },
     "failure_rate": 0.0,
     "failures": [],

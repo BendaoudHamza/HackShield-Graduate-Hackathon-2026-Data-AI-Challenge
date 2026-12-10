@@ -44,7 +44,7 @@
       "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 2300.03
+    "latency_ms": 2156.75
   },
   {
     "claim_id": "CLM-TST-002",
@@ -91,7 +91,7 @@
       "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 28.64
+    "latency_ms": 121.7
   },
   {
     "claim_id": "CLM-TST-003",
@@ -138,7 +138,7 @@
       "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 21.76
+    "latency_ms": 29.2
   },
   {
     "claim_id": "CLM-TST-004",
@@ -185,7 +185,7 @@
       "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 22.5
+    "latency_ms": 21.98
   },
   {
     "claim_id": "CLM-TST-005",
@@ -204,7 +204,7 @@
       ],
       "confidence": 1.0,
       "needs_human_review": true,
-      "explanation": "Evidence is missing or unusable: No repair estimate was provided.. Clauses: C-03 Evidence requirement.",
+      "explanation": "Evidence is missing or unusable: No repair estimate was provided. Clauses: C-03 Evidence requirement.",
       "fraud_risk": "unknown"
     },
     "status": "needs_human_review",
@@ -224,7 +224,7 @@
       "ev-contract-c-03"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 21.62
+    "latency_ms": 20.79
   },
   {
     "claim_id": "CLM-TST-006",
@@ -243,7 +243,7 @@
       ],
       "confidence": 1.0,
       "needs_human_review": true,
-      "explanation": "Evidence is missing or unusable: No damage image was provided.. Clauses: C-03 Evidence requirement.",
+      "explanation": "Evidence is missing or unusable: No damage image was provided. Clauses: C-03 Evidence requirement.",
       "fraud_risk": "unknown"
     },
     "status": "needs_human_review",
@@ -263,7 +263,7 @@
       "ev-contract-c-03"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 0.75
+    "latency_ms": 1.09
   },
   {
     "claim_id": "CLM-TST-007",
@@ -282,7 +282,7 @@
       ],
       "confidence": 1.0,
       "needs_human_review": true,
-      "explanation": "Evidence is missing or unusable: The incident description is empty.. Clauses: C-03 Evidence requirement.",
+      "explanation": "Evidence is missing or unusable: The incident description is empty. Clauses: C-03 Evidence requirement.",
       "fraud_risk": "unknown"
     },
     "status": "needs_human_review",
@@ -305,7 +305,7 @@
       "ev-contract-c-03"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 22.77
+    "latency_ms": 22.63
   },
   {
     "claim_id": "CLM-TST-008",
@@ -350,7 +350,7 @@
       "ev-contract-c-04"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 21.75
+    "latency_ms": 21.88
   },
   {
     "claim_id": "CLM-TST-009",
@@ -395,7 +395,7 @@
       "ev-contract-c-04"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 22.0
+    "latency_ms": 21.22
   },
   {
     "claim_id": "CLM-TST-010",
@@ -440,7 +440,7 @@
       "ev-contract-c-04"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 23.35
+    "latency_ms": 22.81
   },
   {
     "claim_id": "CLM-TST-011",
@@ -485,7 +485,7 @@
       "ev-contract-c-04"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 21.69
+    "latency_ms": 21.48
   },
   {
     "claim_id": "CLM-TST-012",
@@ -523,7 +523,7 @@
       "ev-contract-c-02"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 0.63
+    "latency_ms": 1.47
   },
   {
     "claim_id": "CLM-TST-013",
@@ -561,7 +561,7 @@
       "ev-contract-c-02"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 0.34
+    "latency_ms": 0.39
   },
   {
     "claim_id": "CLM-TST-014",
@@ -608,7 +608,7 @@
       "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 21.27
+    "latency_ms": 20.99
   },
   {
     "claim_id": "CLM-TST-015",
@@ -655,7 +655,7 @@
       "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 22.54
+    "latency_ms": 22.91
   },
   {
     "claim_id": "CLM-TST-016",
@@ -702,6 +702,6 @@
       "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 21.61
+    "latency_ms": 23.09
   }
 ]
