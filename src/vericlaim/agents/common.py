@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from decimal import Decimal
+
+
+def fold_text(text: str) -> str:
+    """Fold text to ASCII lowercase with collapsed whitespace."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    ascii_text = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return re.sub(r"\s+", " ", ascii_text).strip().lower()
 
 
 def unique_evidence_id(base: str, taken: set[str]) -> str:

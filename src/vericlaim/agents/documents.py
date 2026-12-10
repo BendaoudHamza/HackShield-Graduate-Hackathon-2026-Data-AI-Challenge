@@ -19,7 +19,12 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from vericlaim.agents.common import format_amount, json_number, unique_evidence_id
+from vericlaim.agents.common import (
+    fold_text,
+    format_amount,
+    json_number,
+    unique_evidence_id,
+)
 from vericlaim.contracts.claim import Attachment, AttachmentKind
 from vericlaim.contracts.evidence import Evidence, SourceType
 from vericlaim.contracts.errors import ErrorState, ValidationIssue
@@ -73,9 +78,7 @@ class EstimateFields(BaseModel):
 
 def normalize_line(line: str) -> str:
     """Fold a line to ASCII lowercase with collapsed whitespace."""
-    decomposed = unicodedata.normalize("NFKD", line)
-    ascii_line = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
-    return re.sub(r"\s+", " ", ascii_line).strip().lower()
+    return fold_text(line)
 
 
 def match_label(normalized_line: str) -> tuple[str, str] | None:
