@@ -1,0 +1,2042 @@
+{
+  "metadata": {
+    "split": "test-split",
+    "mode": "local",
+    "git_commit": "2e3e8f3"
+  },
+  "n_runs": 159,
+  "n_perturbed": 143,
+  "robustness": 1.0,
+  "crashes": 0,
+  "by_perturbation": {
+    "none": {
+      "kind": "baseline",
+      "runs": 16,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "ok": 9,
+        "needs_human_review": 7
+      },
+      "routes": {
+        "automatic": 9,
+        "human_review": 3,
+        "fraud_review": 4
+      }
+    },
+    "missing_estimate": {
+      "kind": "blocking",
+      "runs": 15,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "low_quality": 15
+      },
+      "routes": {
+        "human_review": 12,
+        "fraud_review": 1,
+        "automatic": 2
+      }
+    },
+    "missing_image": {
+      "kind": "blocking",
+      "runs": 13,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "needs_human_review": 13
+      },
+      "routes": {
+        "human_review": 9,
+        "fraud_review": 4
+      }
+    },
+    "corrupt_image": {
+      "kind": "blocking",
+      "runs": 13,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "low_quality": 13
+      },
+      "routes": {
+        "human_review": 9,
+        "fraud_review": 4
+      }
+    },
+    "corrupt_estimate": {
+      "kind": "blocking",
+      "runs": 15,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "extraction_failed": 15
+      },
+      "routes": {
+        "human_review": 12,
+        "fraud_review": 1,
+        "automatic": 2
+      }
+    },
+    "empty_description": {
+      "kind": "blocking",
+      "runs": 16,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "needs_human_review": 14,
+        "ok": 2
+      },
+      "routes": {
+        "human_review": 11,
+        "fraud_review": 3,
+        "automatic": 2
+      }
+    },
+    "missing_field": {
+      "kind": "invalid",
+      "runs": 16,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "invalid_input": 16
+      },
+      "routes": {
+        "human_review": 16
+      }
+    },
+    "date_before_policy": {
+      "kind": "contradiction",
+      "runs": 14,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "needs_human_review": 14
+      },
+      "routes": {
+        "fraud_review": 14
+      }
+    },
+    "estimate_before_incident": {
+      "kind": "contradiction",
+      "runs": 13,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "needs_human_review": 13
+      },
+      "routes": {
+        "fraud_review": 13
+      }
+    },
+    "inflated_amount": {
+      "kind": "contradiction",
+      "runs": 13,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "needs_human_review": 13
+      },
+      "routes": {
+        "fraud_review": 13
+      }
+    },
+    "benign_amount": {
+      "kind": "benign",
+      "runs": 15,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "ok": 9,
+        "needs_human_review": 6
+      },
+      "routes": {
+        "automatic": 9,
+        "human_review": 2,
+        "fraud_review": 4
+      }
+    }
+  },
+  "errors_by_stage": {
+    "estimate_agent": {
+      "extraction_failed": 15,
+      "low_quality": 15
+    },
+    "image_agent": {
+      "low_quality": 13
+    },
+    "input_validation": {
+      "invalid_input": 16
+    }
+  },
+  "failed_runs": [],
+  "runs": [
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-001",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-002",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-003",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-004",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-005",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-006",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-007",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-009",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-010",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-011",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-012",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-013",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-014",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-015",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-TST-016",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-001.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-002.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-003.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-004",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-004.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-006",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-006.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-007",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-007.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-008.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-009",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-009.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-010",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-010.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-011",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-011.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-012",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-012.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-013",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-013.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-014",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-014.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-015",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-015.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-016",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-EST-TST-016.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-004",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-005",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-007",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-009",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-010",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-011",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-014",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-015",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-016",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-001-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-002-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-003-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-004",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-004-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-005",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-005-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-007",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-007-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-008-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-009",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-009-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-010",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-010-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-011",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-011-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-014",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-014-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-015",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-015-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-016",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-TST-016-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-001-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-002-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-003-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-004",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-004-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-006",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-006-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-007",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-007-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-008-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-009",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-009-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-010",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-010-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-011",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-011-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-012",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-012-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-013",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-013-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-014",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-014-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-015",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-015-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-016",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-TST-016-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-004",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-005",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-006",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-007",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-009",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-010",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-011",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-012",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-013",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-014",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-015",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-TST-016",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-004",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-005",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-006",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-007",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-008",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-009",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-010",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-011",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-012",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-013",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-014",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-015",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-TST-016",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-001",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-002",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-004",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-005",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-006",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-007",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-009",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-010",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-011",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-014",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-015",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-016",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-001",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-002",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-004",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-006",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-007",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-009",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-010",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-011",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-014",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-015",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-016",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-001",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-002",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-004",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-006",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-007",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-009",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-010",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-011",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-014",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-015",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-TST-016",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-001",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-002",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-003",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-004",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-006",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-007",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-008",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-009",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-010",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-011",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-012",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-013",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-014",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-015",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-TST-016",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    }
+  ]
+}
