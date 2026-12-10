@@ -7,11 +7,11 @@ import pandas as pd
 import streamlit as st
 from ui_data import load_eval
 
-# IBM Carbon data-visualisation tokens (same theme as .streamlit/config.toml); palettes checked with the dataviz
+# Data-visualisation colours from the logo (same theme as .streamlit/config.toml); palettes checked with the dataviz
 # validator on white: SERIES passes every check, SEQ_BLUE is monotone single-hue (cells keep tooltips + tables).
-SEQ_BLUE = ["#d0e2ff", "#78a9ff", "#0f62fe", "#0043ce", "#001d6c"]  # blue 20/40/60/70/90, light -> dark (magnitude)
-BAR = "#0f62fe"  # blue 60
-SERIES = ["#6929c4", "#1192e8"]  # categorical slots 1-2 (purple 70, cyan 50), fixed order
+SEQ_BLUE = ["#dfe8f9", "#aebedf", "#6e86b7", "#3b5487", "#14213d"]  # brand navy ramp, light -> dark (magnitude)
+BAR = "#14213D"  # brand navy (logo)
+SERIES = ["#37579e", "#0e9f74"]  # categorical slots 1-2 (brand blue, brand green), fixed order
 INK = "#161616"  # text-primary
 ROUTES = ["automatic", "human_review", "fraud_review"]
 HEAT_METRICS = {"n_flips": "Decision flips vs frozen", "recall": "Fraud recall", "precision": "Fraud precision",

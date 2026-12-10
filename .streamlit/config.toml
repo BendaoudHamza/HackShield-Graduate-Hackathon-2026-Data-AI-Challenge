@@ -1,4 +1,5 @@
-# VeriClaim UI theme: IBM Carbon Design System tokens (g10 light theme) on Streamlit's theming options.
+# VeriClaim UI theme: IBM Carbon Design System tokens (g10 light theme) on Streamlit's theming options, recoloured
+# with the logo's identity (assets/vericlaim-logo.svg): navy #14213D and green #12B886.
 # Run from the repo root (`streamlit run ui/app.py`) so this file is picked up.
 # Fonts: IBM Plex, self-hosted in ui/static/ (SIL Open Font License, ui/static/IBM-Plex-OFL.txt) so the demo
 # works offline.
@@ -37,21 +38,21 @@ baseFontSize = 14                     # Carbon body-compact-01; zoom the browser
 metricValueFontWeight = 400
 metricValueFontSize = "1.75rem"
 
-primaryColor = "#0f62fe"             # interactive-01 (blue 60)
+primaryColor = "#14213D"             # brand navy (logo); white text on it 16:1
 backgroundColor = "#ffffff"          # layer-01
-secondaryBackgroundColor = "#f4f4f4" # field / layer-02 (gray 10)
+secondaryBackgroundColor = "#f3f5f8" # field / layer-02, tinted towards brand navy
 textColor = "#161616"                # text-primary (gray 100)
-linkColor = "#0f62fe"                # link-primary
-borderColor = "#e0e0e0"              # border-subtle (gray 20)
-dataframeBorderColor = "#e0e0e0"
-dataframeHeaderBackgroundColor = "#e0e0e0"
-codeBackgroundColor = "#f4f4f4"
+linkColor = "#0b7a5a"                # brand green darkened to 5.3:1 on white (logo green is 2.6:1)
+borderColor = "#dde1e8"              # border-subtle, navy tint
+dataframeBorderColor = "#dde1e8"
+dataframeHeaderBackgroundColor = "#e6eaf1"
+codeBackgroundColor = "#f3f5f8"
 codeTextColor = "#161616"
 baseRadius = "none"                  # Carbon uses square corners
 buttonRadius = "none"
 showWidgetBorder = true
 
-# Support colours (notification and tag tokens)
+# Support colours (notification and tag tokens): kept as Carbon status colours, never brand colours
 redColor = "#da1e28"                 # support-error
 redBackgroundColor = "#fff1f1"
 redTextColor = "#a2191f"
@@ -74,13 +75,14 @@ grayColor = "#6f6f6f"
 grayBackgroundColor = "#f4f4f4"
 grayTextColor = "#525252"
 
-# Carbon data-visualisation palettes (light theme)
-# Categorical: Carbon purple 70, cyan 50, magenta 50, green 60 (passes the dataviz palette validator on white)
-chartCategoricalColors = ["#6929c4", "#1192e8", "#ee538b", "#198038"]
-chartSequentialColors = ["#d0e2ff", "#a6c8ff", "#78a9ff", "#4589ff", "#0f62fe", "#0043ce", "#002d9c", "#001d6c"]
+# Data-visualisation palettes (light theme), from the logo colours
+# Categorical: brand blue (navy lifted into the chart lightness band), brand green, Carbon purple 70, magenta 50
+# (passes the dataviz palette validator on white). Sequential: one navy hue, light -> dark, ending on logo navy.
+chartCategoricalColors = ["#37579e", "#0e9f74", "#6929c4", "#ee538b"]
+chartSequentialColors = ["#e4ebf9", "#c1cee9", "#9baed5", "#738cbd", "#516ba0", "#364e81", "#21345c", "#14213d"]
 
 [theme.sidebar]
-backgroundColor = "#f4f4f4"
+backgroundColor = "#f3f5f8"
 secondaryBackgroundColor = "#ffffff"
-borderColor = "#e0e0e0"
+borderColor = "#dde1e8"
 headingFontWeights = [600, 600, 600, 600, 600, 600]
