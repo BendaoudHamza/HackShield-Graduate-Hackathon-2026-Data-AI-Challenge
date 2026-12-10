@@ -65,3 +65,9 @@ Corrigé de mon côté :
 - **Répartition :** Ibtissam se charge de la connexion du frontend, des tests Playwright, de l'AudioAgent et des résultats VehiDE.
 
 Restent ouverts : 15 (jeton de revue côté serveur Next), 16 (préfixe des identifiants), 17 (émetteur des événements), 18 (migration OpenAI), 19 (langue des textes).
+
+## Relevé par le graphe des preuves (10/12/2026)
+
+21. **CLM-SYN-001 : la décision ne cite pas le devis.** `citations` = `ev-form-incident-date`, `ev-form-declared-amount`, `C-01`, `C-05`. Pourtant, le montant éligible (1 550 €) est calculé à partir de `ev-pdf-estimate-amount` (1 850 € moins la franchise). L'exemple de `RESULTS_EXPECTATIONS.md` cite bien `ev-pdf-estimate-amount`. **Peux-tu l'ajouter aux citations (et aux assertions) quand le montant en dépend ?**
+22. **Relations.** `/relations` ne renvoie qu'une relation par dossier (`supports`, du formulaire vers la première clause). Les signaux de fraude, eux, sont bien reliés à leurs preuves. Des relations `contradicts` entre montant déclaré et montant du devis (CLM-SYN-003) rendraient le graphe plus parlant.
+23. **Événements.** Seul `coordinator` émet `started` et `completed`. `deterministic_pipeline` renvoie un résultat sans événement. Le centre de contrôle affiche ce qui est reçu, et les agents multimodaux « aucun événement reçu » tant qu'ils ne sont pas branchés.

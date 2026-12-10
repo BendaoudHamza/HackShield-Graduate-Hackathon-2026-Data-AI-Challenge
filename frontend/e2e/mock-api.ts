@@ -43,8 +43,13 @@ const REVIEW_QUEUE = [
   },
 ];
 
-export async function mockApi(page: Page, mode: ApiMode = "online"): Promise<Recorded[]> {
+export async function mockApi(page: Page, mode: ApiMode = "online", overrides: Record<string, unknown> = {}): Promise<Recorded[]> {
   const calls: Recorded[] = [];
+
+  // identity imposed by the Next.js review proxy (src/app/api/review/identity)
+  await page.route("**/api/review/identity", (route) =>
+    json(route, overrides["@review-identity"] ?? { reviewer_id: "reviewer-demo", configured: true }),
+  );
 
   await page.route("**/api/v1/**", async (route: Route, request: Request) => {
     const url = new URL(request.url());
@@ -53,12 +58,14 @@ export async function mockApi(page: Page, mode: ApiMode = "online"): Promise<Rec
     calls.push({ method, path, headers: request.headers(), body: request.postData() });
 
     if (mode === "offline") return route.abort("connectionrefused");
+    if (method === "GET" && path in overrides) return json(route, overrides[path]);
 
     // multimodal router (always served, also by the multimodal dev server)
     if (path === "/multimodal/capabilities") return json(route, api.capabilities);
     if (path === "/multimodal/measurements") return json(route, api.measurements);
     if (path === "/multimodal/analyze/document" && method === "POST") return json(route, api.analyze_document);
     if (path === "/multimodal/analyze/vision" && method === "POST") return json(route, api.analyze_vision);
+    if (path === "/multimodal/analyze/audio" && method === "POST") return json(route, api.analyze_audio);
 
     if (mode === "core_missing") {
       return json(route, { detail: "API de décision non démarrée" }, 503, { "x-vericlaim-service": "multimodal-dev" });
@@ -84,6 +91,7 @@ export async function mockApi(page: Page, mode: ApiMode = "online"): Promise<Rec
     }
 
     if (path === "/health") return json(route, api.health);
+    if (path === "/evaluation/metrics") return json(route, api.evaluation);
     if (path === "/attachments/allowed") return json(route, api.allowed);
     if (path === "/claims" && method === "GET") return json(route, api.claims);
     if (path === "/claims" && method === "POST") {

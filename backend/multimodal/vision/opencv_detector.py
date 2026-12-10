@@ -82,7 +82,7 @@ def _position_hint(cx: float, cy: float, vb: list[float]) -> str:
     ry = (cy - y0) / max(1e-6, y1 - y0)
     horiz = "tiers gauche" if rx < 1 / 3 else ("tiers central" if rx < 2 / 3 else "tiers droit")
     vert = "moitie haute" if ry < 0.5 else "moitie basse"
-    return f"{horiz} de l'image du vehicule, {vert}"
+    return f"{horiz} de l'image du véhicule, {vert}"
 
 
 def detect(img_rgb: np.ndarray, is_illustration: bool) -> DetectorResult:
@@ -92,7 +92,7 @@ def detect(img_rgb: np.ndarray, is_illustration: bool) -> DetectorResult:
     vmask = _vehicle_mask(img_rgb)
     v_area = int((vmask > 0).sum())
     if v_area < 0.05 * h * w:
-        return DetectorResult(applicable=False, reason="aucun vehicule identifiable (hors domaine ?)")
+        return DetectorResult(applicable=False, reason="aucun véhicule identifiable (hors domaine ?)")
     ys, xs = np.nonzero(vmask)
     vb = [float(xs.min() / w), float(ys.min() / h), float(xs.max() / w), float(ys.max() / h)]
 

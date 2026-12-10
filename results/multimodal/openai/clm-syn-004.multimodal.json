@@ -12,7 +12,7 @@
           "evidence_id": "ev-form-incident-date",
           "source_type": "form",
           "source_ref": "claims.json#/incident/date",
-          "claim": "La date du sinistre declaree est le 2026-11-28.",
+          "claim": "La date du sinistre déclarée est le 2026-11-28.",
           "confidence": 1.0,
           "attributes": {
             "incident_date": "2026-11-28",
@@ -23,7 +23,7 @@
           "evidence_id": "ev-form-incident-type",
           "source_type": "form",
           "source_ref": "claims.json#/incident/type",
-          "claim": "Le type d'incident declare est 'mechanical_failure'.",
+          "claim": "Le type d'incident déclaré est « mechanical_failure ».",
           "confidence": 1.0,
           "attributes": {
             "incident_type": "mechanical_failure",
@@ -34,7 +34,7 @@
           "evidence_id": "ev-form-description",
           "source_type": "form",
           "source_ref": "claims.json#/incident/description",
-          "claim": "Description declaree par l'assure (texte rapporte, non verifie).",
+          "claim": "Description déclarée par l'assuré (texte rapporté, non vérifié).",
           "confidence": 1.0,
           "attributes": {
             "incident_description": "Engine failure without a collision.",
@@ -45,7 +45,7 @@
           "evidence_id": "ev-form-declared-amount",
           "source_type": "form",
           "source_ref": "claims.json#/estimated_amount_eur",
-          "claim": "Le montant estime declare par l'assure est de 3100 EUR.",
+          "claim": "Le montant estimé déclaré par l'assuré est de 3100 EUR.",
           "confidence": 1.0,
           "attributes": {
             "amount_eur": 3100.0,
@@ -56,7 +56,7 @@
           "evidence_id": "ev-form-policy-reference",
           "source_type": "form",
           "source_ref": "claims.json#/policy_id",
-          "claim": "Le dossier reference la police POL-SYN-AUTO-004.",
+          "claim": "Le dossier référence la police POL-SYN-AUTO-004.",
           "confidence": 1.0,
           "attributes": {
             "policy_id": "POL-SYN-AUTO-004",
@@ -67,7 +67,7 @@
           "evidence_id": "ev-form-reported-by",
           "source_type": "form",
           "source_ref": "claims.json#/reported_by",
-          "claim": "La declaration est faite par 'policyholder'.",
+          "claim": "La déclaration est faite par « policyholder ».",
           "confidence": 1.0,
           "attributes": {
             "reported_by": "policyholder",
@@ -78,7 +78,7 @@
           "evidence_id": "ev-form-attachments",
           "source_type": "form",
           "source_ref": "claims.json#/attachments",
-          "claim": "Le formulaire declare 1 piece(s) jointe(s): 0 image(s), 1 document(s), 0 audio.",
+          "claim": "Le formulaire déclare 1 pièce(s) jointe(s) : 0 image(s), 1 document(s), 0 audio.",
           "confidence": 1.0,
           "attributes": {
             "attachment_count": 1,
@@ -100,7 +100,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 37.92,
+        "latency_ms": 9.77,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -117,7 +117,7 @@
           "evidence_id": "ev-pdf-estimate-amount",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Montant total TTC",
-          "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+          "claim": "Le devis de réparation indique un montant total de 1850 EUR TTC.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -137,7 +137,7 @@
           "evidence_id": "ev-pdf-estimate-date",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Date du devis",
-          "claim": "Le devis de reparation est date du 2026-11-18.",
+          "claim": "Le devis de réparation est daté du 2026-11-18.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -155,7 +155,7 @@
           "evidence_id": "ev-pdf-estimate-reference",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Reference",
-          "claim": "Le devis de reparation porte la reference DEV-001.",
+          "claim": "Le devis de réparation porte la référence DEV-001.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -173,7 +173,7 @@
           "evidence_id": "ev-pdf-vehicle",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Vehicule",
-          "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+          "claim": "Le devis de réparation concerne le véhicule : modele fictif VC-01.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -191,7 +191,7 @@
           "evidence_id": "ev-pdf-damaged-zones",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Zone",
-          "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+          "claim": "Le devis de réparation mentionne les zones : aile avant gauche, portiere avant gauche.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -212,7 +212,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 22.48,
+        "latency_ms": 6.26,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -222,6 +222,22 @@
     },
     {
       "agent_name": "vision",
+      "claim_id": "CLM-SYN-004",
+      "status": "skipped",
+      "evidences": [],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 0.0,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "agent_name": "audio",
       "claim_id": "CLM-SYN-004",
       "status": "skipped",
       "evidences": [],
@@ -302,7 +318,7 @@
           },
           "injection_hits": [],
           "engine": "txt-regex",
-          "latency_ms": 1.78
+          "latency_ms": 0.31
         }
       ],
       "cost_known": true,
@@ -316,6 +332,12 @@
       "cost_known": true,
       "engines_tried": [],
       "llm_calls": 0
+    },
+    "audio": {
+      "audio": [],
+      "configured": true,
+      "engines_tried": [],
+      "llm_calls": 0
     }
   },
   "evidences": [
@@ -323,7 +345,7 @@
       "evidence_id": "ev-form-incident-date",
       "source_type": "form",
       "source_ref": "claims.json#/incident/date",
-      "claim": "La date du sinistre declaree est le 2026-11-28.",
+      "claim": "La date du sinistre déclarée est le 2026-11-28.",
       "confidence": 1.0,
       "attributes": {
         "incident_date": "2026-11-28",
@@ -334,7 +356,7 @@
       "evidence_id": "ev-form-incident-type",
       "source_type": "form",
       "source_ref": "claims.json#/incident/type",
-      "claim": "Le type d'incident declare est 'mechanical_failure'.",
+      "claim": "Le type d'incident déclaré est « mechanical_failure ».",
       "confidence": 1.0,
       "attributes": {
         "incident_type": "mechanical_failure",
@@ -345,7 +367,7 @@
       "evidence_id": "ev-form-description",
       "source_type": "form",
       "source_ref": "claims.json#/incident/description",
-      "claim": "Description declaree par l'assure (texte rapporte, non verifie).",
+      "claim": "Description déclarée par l'assuré (texte rapporté, non vérifié).",
       "confidence": 1.0,
       "attributes": {
         "incident_description": "Engine failure without a collision.",
@@ -356,7 +378,7 @@
       "evidence_id": "ev-form-declared-amount",
       "source_type": "form",
       "source_ref": "claims.json#/estimated_amount_eur",
-      "claim": "Le montant estime declare par l'assure est de 3100 EUR.",
+      "claim": "Le montant estimé déclaré par l'assuré est de 3100 EUR.",
       "confidence": 1.0,
       "attributes": {
         "amount_eur": 3100.0,
@@ -367,7 +389,7 @@
       "evidence_id": "ev-form-policy-reference",
       "source_type": "form",
       "source_ref": "claims.json#/policy_id",
-      "claim": "Le dossier reference la police POL-SYN-AUTO-004.",
+      "claim": "Le dossier référence la police POL-SYN-AUTO-004.",
       "confidence": 1.0,
       "attributes": {
         "policy_id": "POL-SYN-AUTO-004",
@@ -378,7 +400,7 @@
       "evidence_id": "ev-form-reported-by",
       "source_type": "form",
       "source_ref": "claims.json#/reported_by",
-      "claim": "La declaration est faite par 'policyholder'.",
+      "claim": "La déclaration est faite par « policyholder ».",
       "confidence": 1.0,
       "attributes": {
         "reported_by": "policyholder",
@@ -389,7 +411,7 @@
       "evidence_id": "ev-form-attachments",
       "source_type": "form",
       "source_ref": "claims.json#/attachments",
-      "claim": "Le formulaire declare 1 piece(s) jointe(s): 0 image(s), 1 document(s), 0 audio.",
+      "claim": "Le formulaire déclare 1 pièce(s) jointe(s) : 0 image(s), 1 document(s), 0 audio.",
       "confidence": 1.0,
       "attributes": {
         "attachment_count": 1,
@@ -411,7 +433,7 @@
       "evidence_id": "ev-pdf-estimate-amount",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Montant total TTC",
-      "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+      "claim": "Le devis de réparation indique un montant total de 1850 EUR TTC.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -431,7 +453,7 @@
       "evidence_id": "ev-pdf-estimate-date",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Date du devis",
-      "claim": "Le devis de reparation est date du 2026-11-18.",
+      "claim": "Le devis de réparation est daté du 2026-11-18.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -449,7 +471,7 @@
       "evidence_id": "ev-pdf-estimate-reference",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Reference",
-      "claim": "Le devis de reparation porte la reference DEV-001.",
+      "claim": "Le devis de réparation porte la référence DEV-001.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -467,7 +489,7 @@
       "evidence_id": "ev-pdf-vehicle",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Vehicule",
-      "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+      "claim": "Le devis de réparation concerne le véhicule : modele fictif VC-01.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -485,7 +507,7 @@
       "evidence_id": "ev-pdf-damaged-zones",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Zone",
-      "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+      "claim": "Le devis de réparation mentionne les zones : aile avant gauche, portiere avant gauche.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -503,5 +525,5 @@
       }
     }
   ],
-  "total_latency_ms": 64.03
+  "total_latency_ms": 17.34
 }

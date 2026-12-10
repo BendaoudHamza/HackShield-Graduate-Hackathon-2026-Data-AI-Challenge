@@ -12,7 +12,7 @@
           "evidence_id": "ev-form-incident-date",
           "source_type": "form",
           "source_ref": "claim.json#/incident/date",
-          "claim": "La date du sinistre declaree est le 2026-11-17.",
+          "claim": "La date du sinistre déclarée est le 2026-11-17.",
           "confidence": 1.0,
           "attributes": {
             "incident_date": "2026-11-17",
@@ -23,7 +23,7 @@
           "evidence_id": "ev-form-description",
           "source_type": "form",
           "source_ref": "claim.json#/incident/description",
-          "claim": "Description declaree par l'assure (texte rapporte, non verifie).",
+          "claim": "Description déclarée par l'assuré (texte rapporté, non vérifié).",
           "confidence": 1.0,
           "attributes": {
             "incident_description": "Choc lateral gauche lors d'une manoeuvre de stationnement.",
@@ -34,7 +34,7 @@
           "evidence_id": "ev-form-declared-amount",
           "source_type": "form",
           "source_ref": "claim.json#/incident/estimated_amount_eur",
-          "claim": "Le montant estime declare par l'assure est de 1850 EUR.",
+          "claim": "Le montant estimé déclaré par l'assuré est de 1850 EUR.",
           "confidence": 1.0,
           "attributes": {
             "amount_eur": 1850.0,
@@ -45,7 +45,7 @@
           "evidence_id": "ev-form-policy-reference",
           "source_type": "form",
           "source_ref": "claim.json#/policy/policy_id",
-          "claim": "Le dossier reference la police POL-SYN-001.",
+          "claim": "Le dossier référence la police POL-SYN-001.",
           "confidence": 1.0,
           "attributes": {
             "policy_id": "POL-SYN-001",
@@ -58,7 +58,7 @@
           "evidence_id": "ev-form-incident-location",
           "source_type": "form",
           "source_ref": "claim.json#/incident/location",
-          "claim": "Le lieu declare du sinistre est 'Parking public - zone A'.",
+          "claim": "Le lieu déclaré du sinistre est « Parking public - zone A ».",
           "confidence": 1.0,
           "attributes": {
             "location": "Parking public - zone A",
@@ -69,7 +69,7 @@
           "evidence_id": "ev-form-declaration-date",
           "source_type": "form",
           "source_ref": "claim.json#/declared_at",
-          "claim": "La declaration a ete enregistree le 2026-11-18.",
+          "claim": "La déclaration a été enregistrée le 2026-11-18.",
           "confidence": 1.0,
           "attributes": {
             "declared_at": "2026-11-18",
@@ -80,7 +80,7 @@
           "evidence_id": "ev-form-attachments",
           "source_type": "form",
           "source_ref": "claim.json#/attachments",
-          "claim": "Le formulaire declare 4 piece(s) jointe(s): 3 image(s), 1 document(s), 0 audio.",
+          "claim": "Le formulaire déclare 4 pièce(s) jointe(s) : 3 image(s), 1 document(s), 0 audio.",
           "confidence": 1.0,
           "attributes": {
             "attachment_count": 4,
@@ -117,7 +117,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 38.06,
+        "latency_ms": 11.41,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -134,7 +134,7 @@
           "evidence_id": "ev-pdf-estimate-amount",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Montant total TTC",
-          "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+          "claim": "Le devis de réparation indique un montant total de 1850 EUR TTC.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -154,7 +154,7 @@
           "evidence_id": "ev-pdf-estimate-date",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Date du devis",
-          "claim": "Le devis de reparation est date du 2026-11-18.",
+          "claim": "Le devis de réparation est daté du 2026-11-18.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -172,7 +172,7 @@
           "evidence_id": "ev-pdf-estimate-reference",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Reference",
-          "claim": "Le devis de reparation porte la reference DEV-001.",
+          "claim": "Le devis de réparation porte la référence DEV-001.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -190,7 +190,7 @@
           "evidence_id": "ev-pdf-vehicle",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Vehicule",
-          "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+          "claim": "Le devis de réparation concerne le véhicule : modele fictif VC-01.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -208,7 +208,7 @@
           "evidence_id": "ev-pdf-damaged-zones",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Zone",
-          "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+          "claim": "Le devis de réparation mentionne les zones : aile avant gauche, portiere avant gauche.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -229,7 +229,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 17.14,
+        "latency_ms": 7.07,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -246,7 +246,7 @@
           "evidence_id": "ev-image-left-side-damage",
           "source_type": "image",
           "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-          "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portiere (cote et avant/arriere non determinable)'.",
+          "claim": "L'image damage-left-side.svg montre un dommage modéré sur la zone « portière (côté et avant/arrière non déterminable) ».",
           "confidence": 0.918,
           "attributes": {
             "image_width_px": 1200,
@@ -268,7 +268,7 @@
               0.5208,
               0.5714
             ],
-            "zone_raw": "portiere (cote et avant/arriere non determinable)",
+            "zone_raw": "portière (côté et avant/arrière non déterminable)",
             "severity_method": "area_ratio",
             "vlm_vote": "3/3",
             "part_naming": {
@@ -277,7 +277,8 @@
               "longitudinal": "undetermined",
               "longitudinal_method": "vlm",
               "part_family": "door",
-              "part_raw_vlm": "Vitre latérale de portière"
+              "part_raw_vlm": "Vitre latérale de portière",
+              "orientation_votes": "3/3"
             },
             "damage_area_ratio": 0.1119,
             "mask_polygon_normalized": [
@@ -362,12 +363,28 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 29517.54,
+        "latency_ms": 441.0,
         "attempts": 1,
         "model": "gpt-6.2-sol",
-        "prompt_tokens": 10965,
-        "completion_tokens": 1322,
-        "estimated_cost_usd": null
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "agent_name": "audio",
+      "claim_id": "CLM-DEMO-001",
+      "status": "skipped",
+      "evidences": [],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 0.01,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
       }
     }
   ],
@@ -400,7 +417,7 @@
         }
       ],
       "warnings": [
-        "Type d'incident non renseigne dans le formulaire (non deduit de la description)."
+        "Type d'incident non renseigné dans le formulaire (non déduit de la description)."
       ],
       "engines_tried": [
         "form-normalizer"
@@ -456,7 +473,7 @@
           },
           "injection_hits": [],
           "engine": "txt-regex",
-          "latency_ms": 1.16
+          "latency_ms": 0.65
         }
       ],
       "cost_known": true,
@@ -483,7 +500,7 @@
           "quality": {
             "width": 1200,
             "height": 700,
-            "sharpness": 333.66,
+            "sharpness": 982.69,
             "brightness": 215.46,
             "contrast": 49.63,
             "unique_color_ratio": 0.0031,
@@ -554,7 +571,7 @@
                   120.9,
                   200.4
                 ],
-                "position_hint": "tiers central de l'image du vehicule, moitie haute"
+                "position_hint": "tiers central de l'image du véhicule, moitie haute"
               }
             ]
           },
@@ -576,12 +593,12 @@
           "vlm_votes": {
             "votes": 3,
             "agree": 3,
-            "cached": false
+            "cached": true
           },
           "fused": {
             "damage": true,
             "zone": "unknown",
-            "zone_raw": "portiere (cote et avant/arriere non determinable)",
+            "zone_raw": "portière (côté et avant/arrière non déterminable)",
             "damage_type": "crack",
             "severity": "moderate",
             "severity_method": "area_ratio",
@@ -600,12 +617,14 @@
               "longitudinal": "undetermined",
               "longitudinal_method": "vlm",
               "part_family": "door",
-              "part_raw_vlm": "Vitre latérale de portière"
+              "part_raw_vlm": "Vitre latérale de portière",
+              "orientation_votes": "3/3"
             },
+            "orientation_note": null,
             "visual_evidence": "Un zigzag blanc évoquant une fissure apparaît dans une zone rouge en pointillés sur la vitre latérale.",
             "vlm_vote": "3/3"
           },
-          "latency_ms": 18119.37
+          "latency_ms": 167.8
         },
         {
           "file": "damage-front-bumper.svg",
@@ -623,7 +642,7 @@
           "quality": {
             "width": 1200,
             "height": 700,
-            "sharpness": 194.57,
+            "sharpness": 460.47,
             "brightness": 218.76,
             "contrast": 43.05,
             "unique_color_ratio": 0.0034,
@@ -672,7 +691,7 @@
             "agreement": "agree",
             "vlm_vote": "3/3"
           },
-          "latency_ms": 415.83
+          "latency_ms": 120.54
         },
         {
           "file": "damage-rear-view.svg",
@@ -690,7 +709,7 @@
           "quality": {
             "width": 1200,
             "height": 700,
-            "sharpness": 252.97,
+            "sharpness": 776.48,
             "brightness": 218.78,
             "contrast": 39.83,
             "unique_color_ratio": 0.002,
@@ -730,7 +749,7 @@
           "vlm_votes": {
             "votes": 3,
             "agree": 3,
-            "cached": false
+            "cached": true
           },
           "fused": {
             "damage": false,
@@ -739,17 +758,22 @@
             "agreement": "agree",
             "vlm_vote": "3/3"
           },
-          "latency_ms": 10968.91
+          "latency_ms": 147.78
         }
       ],
-      "cost_known": false,
+      "cost_known": true,
       "engines_tried": [
         "opencv",
-        "openai:vision-part(x3)",
-        "openai:vision(cache)",
-        "openai:vision(x3)"
+        "openai:vision-part(cache)",
+        "openai:vision(cache)"
       ],
-      "llm_calls": 6
+      "llm_calls": 0
+    },
+    "audio": {
+      "audio": [],
+      "configured": true,
+      "engines_tried": [],
+      "llm_calls": 0
     }
   },
   "evidences": [
@@ -757,7 +781,7 @@
       "evidence_id": "ev-form-incident-date",
       "source_type": "form",
       "source_ref": "claim.json#/incident/date",
-      "claim": "La date du sinistre declaree est le 2026-11-17.",
+      "claim": "La date du sinistre déclarée est le 2026-11-17.",
       "confidence": 1.0,
       "attributes": {
         "incident_date": "2026-11-17",
@@ -768,7 +792,7 @@
       "evidence_id": "ev-form-description",
       "source_type": "form",
       "source_ref": "claim.json#/incident/description",
-      "claim": "Description declaree par l'assure (texte rapporte, non verifie).",
+      "claim": "Description déclarée par l'assuré (texte rapporté, non vérifié).",
       "confidence": 1.0,
       "attributes": {
         "incident_description": "Choc lateral gauche lors d'une manoeuvre de stationnement.",
@@ -779,7 +803,7 @@
       "evidence_id": "ev-form-declared-amount",
       "source_type": "form",
       "source_ref": "claim.json#/incident/estimated_amount_eur",
-      "claim": "Le montant estime declare par l'assure est de 1850 EUR.",
+      "claim": "Le montant estimé déclaré par l'assuré est de 1850 EUR.",
       "confidence": 1.0,
       "attributes": {
         "amount_eur": 1850.0,
@@ -790,7 +814,7 @@
       "evidence_id": "ev-form-policy-reference",
       "source_type": "form",
       "source_ref": "claim.json#/policy/policy_id",
-      "claim": "Le dossier reference la police POL-SYN-001.",
+      "claim": "Le dossier référence la police POL-SYN-001.",
       "confidence": 1.0,
       "attributes": {
         "policy_id": "POL-SYN-001",
@@ -803,7 +827,7 @@
       "evidence_id": "ev-form-incident-location",
       "source_type": "form",
       "source_ref": "claim.json#/incident/location",
-      "claim": "Le lieu declare du sinistre est 'Parking public - zone A'.",
+      "claim": "Le lieu déclaré du sinistre est « Parking public - zone A ».",
       "confidence": 1.0,
       "attributes": {
         "location": "Parking public - zone A",
@@ -814,7 +838,7 @@
       "evidence_id": "ev-form-declaration-date",
       "source_type": "form",
       "source_ref": "claim.json#/declared_at",
-      "claim": "La declaration a ete enregistree le 2026-11-18.",
+      "claim": "La déclaration a été enregistrée le 2026-11-18.",
       "confidence": 1.0,
       "attributes": {
         "declared_at": "2026-11-18",
@@ -825,7 +849,7 @@
       "evidence_id": "ev-form-attachments",
       "source_type": "form",
       "source_ref": "claim.json#/attachments",
-      "claim": "Le formulaire declare 4 piece(s) jointe(s): 3 image(s), 1 document(s), 0 audio.",
+      "claim": "Le formulaire déclare 4 pièce(s) jointe(s) : 3 image(s), 1 document(s), 0 audio.",
       "confidence": 1.0,
       "attributes": {
         "attachment_count": 4,
@@ -862,7 +886,7 @@
       "evidence_id": "ev-pdf-estimate-amount",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Montant total TTC",
-      "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+      "claim": "Le devis de réparation indique un montant total de 1850 EUR TTC.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -882,7 +906,7 @@
       "evidence_id": "ev-pdf-estimate-date",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Date du devis",
-      "claim": "Le devis de reparation est date du 2026-11-18.",
+      "claim": "Le devis de réparation est daté du 2026-11-18.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -900,7 +924,7 @@
       "evidence_id": "ev-pdf-estimate-reference",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Reference",
-      "claim": "Le devis de reparation porte la reference DEV-001.",
+      "claim": "Le devis de réparation porte la référence DEV-001.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -918,7 +942,7 @@
       "evidence_id": "ev-pdf-vehicle",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Vehicule",
-      "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+      "claim": "Le devis de réparation concerne le véhicule : modele fictif VC-01.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -936,7 +960,7 @@
       "evidence_id": "ev-pdf-damaged-zones",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Zone",
-      "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+      "claim": "Le devis de réparation mentionne les zones : aile avant gauche, portiere avant gauche.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -957,7 +981,7 @@
       "evidence_id": "ev-image-left-side-damage",
       "source_type": "image",
       "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-      "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portiere (cote et avant/arriere non determinable)'.",
+      "claim": "L'image damage-left-side.svg montre un dommage modéré sur la zone « portière (côté et avant/arrière non déterminable) ».",
       "confidence": 0.918,
       "attributes": {
         "image_width_px": 1200,
@@ -979,7 +1003,7 @@
           0.5208,
           0.5714
         ],
-        "zone_raw": "portiere (cote et avant/arriere non determinable)",
+        "zone_raw": "portière (côté et avant/arrière non déterminable)",
         "severity_method": "area_ratio",
         "vlm_vote": "3/3",
         "part_naming": {
@@ -988,7 +1012,8 @@
           "longitudinal": "undetermined",
           "longitudinal_method": "vlm",
           "part_family": "door",
-          "part_raw_vlm": "Vitre latérale de portière"
+          "part_raw_vlm": "Vitre latérale de portière",
+          "orientation_votes": "3/3"
         },
         "damage_area_ratio": 0.1119,
         "mask_polygon_normalized": [
@@ -1070,5 +1095,5 @@
       }
     }
   ],
-  "total_latency_ms": 29581.9
+  "total_latency_ms": 463.84
 }

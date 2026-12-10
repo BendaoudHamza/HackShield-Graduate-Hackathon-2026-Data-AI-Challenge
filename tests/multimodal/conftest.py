@@ -21,9 +21,10 @@ def _no_llm(monkeypatch):
     (see backend.multimodal.common.env), and monkeypatch restores everything
     after each test, so nothing leaks into the core test suite.
     """
-    for var in ("OPENAI_API_KEY", "LLM_API_KEY", "OPENAI_MODEL_VISION", "OPENAI_MODEL_DOCUMENT"):
+    for var in ("OPENAI_API_KEY", "LLM_API_KEY", "OPENAI_MODEL_VISION", "OPENAI_MODEL_DOCUMENT", "OPENAI_MODEL_AUDIO"):
         monkeypatch.setenv(var, "")
     monkeypatch.setenv("MM_VLM_CACHE", "0")
+    monkeypatch.setenv("MM_AUDIO_CACHE", "0")
 
 
 @pytest.fixture
