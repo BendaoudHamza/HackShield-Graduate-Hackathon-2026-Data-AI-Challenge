@@ -253,7 +253,33 @@ def labels_v2(rep: dict, v1: dict | None) -> None:
     cols = st.columns(3)
     for col, key, label in zip(cols, ("required_citation_recall", "decision_accuracy", "route_accuracy"),
                                ("Required citations found", "Decision accuracy", "Route accuracy"), strict=True):
-        col.metric(label, _pct(rep[key]), None if v1 is None else f"v1 {_pct(v1[key])}", delta_color="off")
+        col.metric(label, _pct(rep[key]), None if v1 is None else f"v1 {_pct(v1[key])}", delta_color="off",
+                   delta_arrow="off")
+
+
+def citation_audit(rep: dict) -> None:
+    """eval/citation_audit.py --summarise: support grades per reviewer (sheet.summary.json)."""
+    st.header("Citation support audit", anchor=False)
+    st.caption(f"{rep['statements']} decision statements from {rep['cases']} cases: does the cited evidence and "
+               "clause text back the statement? `yes` = fully, `partly` = one fact's evidence missing or an "
+               "irrelevant item cited, `no` = not backed.")
+    for reviewer, grades in ((r, rep.get(r) or {}) for r in ("A", "B")):
+        if not grades.get("filled"):
+            continue
+        cols = st.columns(4)
+        cols[0].metric(f"Reviewer {reviewer} · fully supported", _pct(grades["supported_rate"]))
+        for col, key in zip(cols[1:], ("yes", "partly", "no"), strict=True):
+            col.metric(f"`{key}`", f"{grades[key]} / {grades['filled']}")
+    graded = [r for r in ("A", "B") if (rep.get(r) or {}).get("filled")]
+    if not graded:
+        st.info("Not graded yet.", icon=":material/info:")
+    elif len(graded) == 1:
+        st.warning(f"Graded by one reviewer only ({graded[0]}, an assisted first reading); no inter-rater agreement "
+                   "is measured. The `partly` patterns are described in `eval/PROTOCOL.md` section 7.",
+                   icon=":material/info:")
+    elif rep.get("agreement") is not None:
+        st.caption(f"Agreement between reviewers: {_pct(rep['agreement'])} · "
+                   f"{len(rep.get('disagreements') or [])} disagreement(s).")
 
 
 if "metrics" in files:  # eval/run_eval.py; its run.json (run_batch provenance) is shown in the caption
@@ -267,5 +293,7 @@ for name, data in files.items():
         field_extraction(data)
     elif name == "metrics_labels_v2":
         labels_v2(data, files.get("metrics"))
+    elif name == "sheet.summary" and split == "citation_audit":
+        citation_audit(data)
     else:
         generic(name, data)
