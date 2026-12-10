@@ -145,6 +145,19 @@ def test_degradation_notes_are_keyed_with_several_on(client: TestClient) -> None
     assert set(run["degradation_check"]) == set(on)
 
 
+def test_the_audit_lists_all_five_specialist_agents(client: TestClient) -> None:
+    run = client.post("/api/run", json={"claim_ref": "CLM-SYN-001"}).json()
+    assert [a["agent"] for a in run["agents"]] == ["form", "document", "image", "policy", "audio"]
+    audio = next(a for a in run["trace"]["agents"] if a["agent"] == "audio")
+    assert (audio["status"], audio["detail"]) == ("skipped", "no voice statement")
+    assert next(a for a in run["agents"] if a["agent"] == "audio")["method"] == "No voice statement"
+
+
+def test_the_audio_method_names_the_speech_model() -> None:
+    evs = [{"evidence_id": "ev-audio-x", "attributes": {"method": "faster_whisper_medium"}}]
+    assert demo.agent_method("audio", evs) == "Speech-to-text (faster-whisper medium) and value extraction"
+
+
 def test_unknown_claim_and_degradation_are_refused(client: TestClient) -> None:
     assert client.post("/api/run", json={"claim_ref": "NOPE"}).status_code == 404
     bad = client.post("/api/run", json={"claim_ref": "CLM-SYN-001", "degrade": {"rm_rf": True}})

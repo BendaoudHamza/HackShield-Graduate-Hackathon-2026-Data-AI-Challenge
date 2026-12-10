@@ -174,7 +174,7 @@ def _public_result(result: dict[str, Any], ref: str) -> dict[str, Any]:
     out["citation_support"] = demo.citation_support(result["store"], result["decision"])
     out["agents"] = [
         {"agent": a, "method": demo.agent_method(a, demo.agent_evidences(result["store"], a))}
-        for a in ("form", "document", "image", "policy")
+        for a in ("form", "document", "image", "policy", "audio")
     ]
     out["fraud_thresholds"] = {"medium": demo.FRAUD_THRESHOLDS[0], "high": demo.FRAUD_THRESHOLDS[1]}
     return out

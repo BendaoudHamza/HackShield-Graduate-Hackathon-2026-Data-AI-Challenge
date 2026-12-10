@@ -446,6 +446,12 @@ def agent_method(agent: str, evidences: list[dict[str, Any]]) -> str:
         if "svg_text_metadata" in methods:
             return "SVG text fallback (reads embedded text, not vision)"
         return "No image analysed"
+    if agent == "audio":
+        methods = sorted({str(e.get("attributes", {}).get("method") or "") for e in evidences} - {""})
+        if not methods:
+            return "No voice statement"
+        models = ", ".join(m.replace("faster_whisper_", "faster-whisper ").replace("_", " ") for m in methods)
+        return f"Speech-to-text ({models}) and value extraction"
     return {
         "form": "Form field parsing",
         "document": "Rule-based text extraction (labels, amounts, dates)",

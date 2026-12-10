@@ -216,9 +216,11 @@ def test_the_unknown_policy_strings_are_scanned_and_plain() -> None:
     new = [
         i18n.TEXTS["fr"]["policy_not_found_message"],
         i18n.TEXTS["en"]["policy_not_found_message"],
-        *(chat_texts.CHAT_TEXTS[lang][k] for lang in ("fr", "en") for k in (
-            "qr_policy_unknown", "policy_not_listed", "policy_dont_know"
-        )),
+        *(
+            chat_texts.CHAT_TEXTS[lang][k]
+            for lang in ("fr", "en")
+            for k in ("qr_policy_unknown", "policy_not_listed", "policy_dont_know")
+        ),
     ]
     assert all(s in api for s in new)
     for text in (

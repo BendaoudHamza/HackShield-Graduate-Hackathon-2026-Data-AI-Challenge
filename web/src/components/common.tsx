@@ -1,4 +1,13 @@
-import { AILabel, AILabelContent, InlineNotification, Loading, Tag } from '@carbon/react';
+import {
+  AILabel,
+  AILabelContent,
+  InlineNotification,
+  Loading,
+  Tag,
+  Toggletip,
+  ToggletipButton,
+  ToggletipContent,
+} from '@carbon/react';
 import { Information } from '@carbon/icons-react';
 import type { ReactNode } from 'react';
 
@@ -45,6 +54,20 @@ export function PageHeading({
     <h1 className="vc-page-title" tabIndex={-1} ref={headingRef}>
       {children}
     </h1>
+  );
+}
+
+/** A small "i" button that opens a short explanation (click or keyboard, works on touch screens). */
+export function InfoTip({ text, label, align = 'bottom' }: { text: string; label: string; align?: 'top' | 'bottom' }) {
+  return (
+    <Toggletip align={align} autoAlign className="vc-infotip">
+      <ToggletipButton label={label}>
+        <Information size={16} />
+      </ToggletipButton>
+      <ToggletipContent>
+        <p>{text}</p>
+      </ToggletipContent>
+    </Toggletip>
   );
 }
 

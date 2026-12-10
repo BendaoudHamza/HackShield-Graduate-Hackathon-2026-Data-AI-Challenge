@@ -31,11 +31,19 @@ import {
 } from '@carbon/icons-react';
 import { useState } from 'react';
 import { api } from '../api';
-import { AiLabel, DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
+import {
+  AiLabel,
+  DemoDataTag,
+  ErrorBlock,
+  InfoTip,
+  LoadingBlock,
+  PageHeading,
+} from '../components/common';
 import { eur, humanDateTime, sentence } from '../format';
 import { useEscape, useFetch, useFocusHeading } from '../hooks';
 import { href } from '../router';
 import type { Attachment, AuditEntry, ChatTranscript as Transcript, Check, Decision, HandlerView, VoiceStatement } from '../types';
+import { CONFIDENCE_HELP } from './AuditControls';
 import { DECISION_TEXT, ROUTE_TAG, StatusTag } from './HandlerQueue';
 
 type Action = AuditEntry['action'];
@@ -567,7 +575,12 @@ export default function HandlerClaim({ claimRef }: { claimRef: string }) {
                     <code>{v.technical.error_states.join(', ') || 'none'}</code>
                   </dd>
                   <dt>Confidence</dt>
-                  <dd>{v.technical.confidence.toFixed(2)}</dd>
+                  <dd>
+                    <span className="vc-inline-info">
+                      {v.technical.confidence.toFixed(2)}
+                      <InfoTip label="What does confidence mean?" text={CONFIDENCE_HELP} />
+                    </span>
+                  </dd>
                   <dt>Template text</dt>
                   <dd>{v.decision.template_explanation}</dd>
                 </dl>

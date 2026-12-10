@@ -514,15 +514,131 @@ html {
   }
 }
 
-.vc-letter {
-  white-space: pre-wrap;
-  font-family: 'IBM Plex Sans', sans-serif;
+// Draft letters, rendered from Markdown (components/Markdown.tsx) on a sheet of "paper".
+.vc-letter-doc {
   @include type.type-style('body-01');
-  background: var(--cds-field-01);
-  padding: $spacing-05;
-  border-left: 3px solid var(--cds-border-strong-01);
-  max-height: 28rem;
-  overflow: auto;
+  max-width: 46rem;
+  background: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle-01);
+  border-top: 4px solid var(--vc-primary);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+  padding: $spacing-06 $spacing-07;
+  overflow-wrap: anywhere;
+  > * + * {
+    margin-top: $spacing-04;
+  }
+  > p,
+  .vc-md-list li {
+    @include type.type-style('body-02');
+  }
+  .vc-md-h1 {
+    @include type.type-style('heading-03');
+  }
+  .vc-md-h2 {
+    @include type.type-style('heading-02');
+    margin-top: $spacing-06;
+    padding-top: $spacing-04;
+    border-top: 1px solid var(--cds-border-subtle-01);
+  }
+  .vc-md-h3 {
+    @include type.type-style('heading-01');
+  }
+  .vc-md-note {
+    @include type.type-style('helper-text-01');
+    color: var(--cds-text-secondary);
+    background: var(--cds-field-01);
+    border-left: 3px solid var(--cds-support-warning);
+    padding: $spacing-03 $spacing-04;
+  }
+  .vc-md-list {
+    padding-left: $spacing-06;
+    list-style: disc;
+    li + li {
+      margin-top: $spacing-02;
+    }
+  }
+  ol.vc-md-list {
+    list-style: decimal;
+  }
+  strong {
+    font-weight: 600;
+  }
+  em {
+    font-style: italic;
+  }
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8125rem;
+    background: var(--cds-field-01);
+    padding: 0 $spacing-02;
+    border-radius: 2px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 41.98rem) {
+  .vc-letter-doc {
+    padding: $spacing-05;
+  }
+}
+
+// Raw JSON (audit section 1): wraps at the card width, so the page never scrolls sideways and there is
+// no inner scrollbar; collapsed to ~12 lines with a fade, "Show more" below.
+.vc-json__frame {
+  position: relative;
+  background: var(--cds-layer-02);
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.vc-json__code {
+  margin: 0;
+  padding: $spacing-05 3.5rem $spacing-05 $spacing-05;
+  font-family: 'IBM Plex Mono', monospace;
+  @include type.type-style('code-01');
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.vc-json__frame--collapsed {
+  // 12 lines of code-01 (1rem each) plus the top padding
+  max-height: calc(12rem + #{$spacing-05});
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4rem;
+    background: linear-gradient(to bottom, transparent, var(--cds-layer-02));
+    pointer-events: none;
+  }
+}
+
+.vc-json__copy {
+  position: absolute;
+  top: $spacing-02;
+  right: $spacing-02;
+  z-index: 1;
+
+  .cds--copy-btn {
+    background: var(--cds-layer-02);
+  }
+}
+
+.vc-json__more.cds--btn {
+  margin-top: $spacing-02;
+}
+
+.vc-inline-info {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-02;
+}
+
+.vc-infotip .cds--toggletip-content p {
+  max-width: 18rem;
 }
 
 .vc-pre {
@@ -668,6 +784,65 @@ html {
     @include type.type-style('label-01');
     color: var(--cds-text-secondary);
     margin-top: $spacing-02;
+  }
+}
+
+// Audit section 2: the five specialist agents, 5 across on wide screens, wrapping below.
+.vc-agents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: $spacing-04;
+
+  @media (min-width: 82rem) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.vc-agent {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+  min-width: 0;
+}
+
+.vc-agent--skipped {
+  background: var(--cds-layer-02);
+  border-style: dashed;
+}
+
+.vc-agent__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-03;
+
+  .cds--tag {
+    margin: 0;
+    max-width: 100%;
+  }
+}
+
+.vc-agent__name {
+  @include type.type-style('heading-compact-01');
+  margin: 0;
+}
+
+.vc-agent__facts {
+  display: grid;
+  gap: $spacing-01;
+  margin: 0;
+  @include type.type-style('helper-text-01');
+  dt {
+    color: var(--cds-text-secondary);
+  }
+  dd {
+    color: var(--cds-text-primary);
+    margin: 0 0 $spacing-03;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -1762,32 +1937,32 @@ html {
   color: var(--cds-text-primary);
 }
 
-// Reserved height: what was applied and obtained appears after a run without moving anything below.
+// Exactly one reserved line: "Obtained: —" is replaced in place after a run, so nothing below moves.
+// The full text (and any difference) is in the title and in the "Degradations applied" row of section 1.
 .vc-degrade-tile__result {
   @include type.type-style('body-compact-01');
   display: flex;
-  flex-direction: column;
-  gap: $spacing-02;
-  min-height: 6.5rem;
+  align-items: center;
+  gap: $spacing-03;
+  height: calc(1.125rem + #{$spacing-03} + 1px);
+  margin: 0;
   padding-top: $spacing-03;
   border-top: 1px solid var(--cds-border-subtle-02);
-}
-
-.vc-degrade-tile__applied {
-  @include type.type-style('helper-text-01');
-  color: var(--cds-text-secondary);
-  overflow-wrap: anywhere;
-}
-
-.vc-degrade-tile__obtained {
-  display: flex;
-  align-items: flex-start;
-  gap: $spacing-03;
 
   svg {
     flex: none;
-    margin-top: 1px;
   }
+}
+
+.vc-degrade-tile__result--empty {
+  color: var(--cds-text-secondary);
+}
+
+.vc-degrade-tile__obtained {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vc-icon-success {

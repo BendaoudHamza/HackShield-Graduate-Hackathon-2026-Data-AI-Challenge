@@ -19,7 +19,13 @@ const DECISION_WORD: Record<string, string> = {
   undetermined: 'undetermined',
 };
 
-type TagType = 'green' | 'gray' | 'blue' | 'red' | 'cool-gray';
+/**
+ * The decision's confidence, explained (staff spaces only, which are in English): it is the minimum over
+ * the cited evidences (vericlaim/arbiter.py), not a calibrated probability.
+ */
+export const CONFIDENCE_HELP = 'Lowest confidence among the cited evidences (not a calibrated probability).';
+
+type TagType ='green' | 'gray' | 'blue' | 'red' | 'cool-gray';
 
 /** One status for the decision: red only for fraud review. */
 export function statusTag(d: PipelineDecision): { text: string; type: TagType } {
@@ -41,9 +47,12 @@ export function expectedText(e: DegradationExpectation): string {
   return e.citation ? `${what} (${e.citation})` : what;
 }
 
-function obtainedText(d: PipelineDecision): string {
+/** What was obtained, in the same short shape as the expectation (route or decision, then clauses). */
+export function obtainedText(d: PipelineDecision, e: DegradationExpectation | null): string {
   const clauses = clausesOf(d);
-  return `${DECISION_WORD[d.decision] ?? d.decision}, ${ROUTE_WORD[d.route]}${clauses.length ? ` (${clauses.join(', ')})` : ''}`;
+  const shown = e?.citation && clauses.includes(e.citation) ? [e.citation] : clauses;
+  const what = e?.decision && !e.routes?.length ? (DECISION_WORD[d.decision] ?? d.decision) : ROUTE_WORD[d.route];
+  return shown.length ? `${what} (${shown.join(', ')})` : what;
 }
 
 /** The live result's values, shared by the card and the compact bar shown once the card scrolls away. */
@@ -243,27 +252,35 @@ export function AuditControls({
                       {exp ? `Expected: ${expectedText(exp)}` : 'Does not apply to this claim.'}
                     </span>
                   </p>
-                  <div className="vc-degrade-tile__result">
-                    {check && d && (
+                  {/* Exactly one line is reserved: the placeholder is replaced in place, nothing below moves. */}
+                  <p
+                    className={`vc-degrade-tile__result${check && d ? '' : ' vc-degrade-tile__result--empty'}`}
+                    title={
+                      check && d
+                        ? `Obtained: ${obtainedText(d, exp)}${check.met ? '' : ` (differs: ${check.reasons.join('; ')})`}`
+                        : undefined
+                    }
+                  >
+                    {check && d ? (
                       <>
-                        <p className="vc-degrade-tile__applied">Applied: {result?.degradation_notes[k]}</p>
-                        <p className="vc-degrade-tile__obtained">
-                          {check.met ? (
-                            <CheckmarkFilled size={16} className="vc-icon-success" aria-hidden="true" />
-                          ) : (
-                            <WarningAltFilled size={16} className="vc-icon-warning" aria-hidden="true" />
-                          )}
-                          <span>
-                            Obtained: {obtainedText(d)}
-                            <span className="vc-sr-only">
-                              {check.met ? ', as expected.' : `, differs from expected: ${check.reasons.join('; ')}.`}
-                            </span>
+                        {check.met ? (
+                          <CheckmarkFilled size={16} className="vc-icon-success" aria-hidden="true" />
+                        ) : (
+                          <WarningAltFilled size={16} className="vc-icon-warning" aria-hidden="true" />
+                        )}
+                        <span className="vc-degrade-tile__obtained">
+                          Obtained: {obtainedText(d, exp)}
+                          <span className="vc-sr-only">
+                            {check.met ? ', as expected.' : `, differs from expected: ${check.reasons.join('; ')}.`}
                           </span>
-                        </p>
+                        </span>
                       </>
+                    ) : (
+                      <span className="vc-degrade-tile__obtained">
+                        {on && running ? 'Running…' : exp ? 'Obtained: —' : ''}
+                      </span>
                     )}
-                    {on && running && <span className="vc-helper">Running…</span>}
-                  </div>
+                  </p>
                 </Tile>
               </li>
             );

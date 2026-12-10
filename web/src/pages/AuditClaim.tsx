@@ -1,7 +1,7 @@
 import {
   Button,
-  CodeSnippet,
   Column,
+  CopyButton,
   DataTable,
   Grid,
   InlineLoading,
@@ -20,20 +20,43 @@ import {
   TableToolbarSearch,
   Tag,
 } from '@carbon/react';
-import { CheckmarkFilled, ErrorFilled, Launch, Play } from '@carbon/icons-react';
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { CheckmarkFilled, ChevronDown, ChevronUp, ErrorFilled, Launch, Play } from '@carbon/icons-react';
+import { Fragment, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { api } from '../api';
-import { AiLabel, DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
+import {
+  AiLabel,
+  DemoDataTag,
+  ErrorBlock,
+  InfoTip,
+  LoadingBlock,
+  PageHeading,
+} from '../components/common';
+import { Markdown } from '../components/Markdown';
 import { useCapabilities } from '../components/voice';
 import { eur } from '../format';
 import { useEscape, useFetch, useFocusHeading } from '../hooks';
 import { href } from '../router';
 import type { Attachment, BlindProof, ClaimItem, Clause, Evidence, RunResult } from '../types';
-import { AuditControls } from './AuditControls';
+import { AuditControls, CONFIDENCE_HELP, expectedText, obtainedText } from './AuditControls';
 import { ROUTE_TAG } from './HandlerQueue';
 
 const SOURCE_TEXT: Record<string, string> = { form: 'Form', pdf: 'Document', image: 'Image', contract: 'Contract' };
 const CITATION = /(ev-[\w-]+(?:#\d+)?|\bC-\d{2}\b)/g;
+const AGENT_PREFIX: Record<string, string> = {
+  form: 'ev-form-',
+  document: 'ev-pdf-',
+  image: 'ev-image-',
+  policy: 'ev-policy-',
+  audio: 'ev-audio-',
+};
+const AGENT_NAME: Record<string, string> = {
+  form: 'Form',
+  document: 'Document',
+  image: 'Image',
+  policy: 'Policy',
+  audio: 'Audio',
+};
+const formatMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms.toFixed(1)} ms`);
 
 function Section({ n, title, children, id }: { n: number; title: string; children: React.ReactNode; id: string }) {
   return (
@@ -64,6 +87,50 @@ export function attachmentStatus(a: Attachment): string | null {
   if (!a.exists) return a.issue && a.issue !== 'missing' ? `missing (${a.issue})` : 'missing';
   if (a.issue) return a.issue;
   return a.readable ? null : 'unreadable';
+}
+
+const JSON_COLLAPSED_LINES = 12;
+
+/**
+ * Raw JSON at full card width: lines wrap (no inner scrollbar), the collapsed view shows ~12 lines with a
+ * fade, and "Show more" sits below the code. The copy button is inside the block, top right.
+ */
+function JsonBlock({ value, label }: { value: unknown; label: string }) {
+  const text = useMemo(() => JSON.stringify(value, null, 2), [value]);
+  const lines = text.split('\n').length;
+  const long = lines > JSON_COLLAPSED_LINES + 2;
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="vc-json">
+      <div className={`vc-json__frame${long && !open ? ' vc-json__frame--collapsed' : ''}`}>
+        <pre id={id} className="vc-json__code" aria-label={label}>
+          <code>{text}</code>
+        </pre>
+        <div className="vc-json__copy">
+          <CopyButton
+            align="left"
+            feedback="Copied"
+            iconDescription="Copy the JSON"
+            onClick={() => void navigator.clipboard?.writeText(text)}
+          />
+        </div>
+      </div>
+      {long && (
+        <Button
+          kind="ghost"
+          size="sm"
+          className="vc-json__more"
+          renderIcon={open ? ChevronUp : ChevronDown}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? 'Show less' : `Show more (${lines} lines)`}
+        </Button>
+      )}
+    </div>
+  );
 }
 
 function clausesOf(r: RunResult): Record<string, Clause> {
@@ -315,42 +382,86 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                   </div>
                 ))}
               </dd>
+              {r.options.length > 0 && (
+                <>
+                  <dt>Degradations applied</dt>
+                  <dd>
+                    <ul className="vc-list">
+                      {r.options.map((k) => {
+                        const check = r.degradation_check[k];
+                        const exp = r.degradation_expectations[k];
+                        return (
+                          <li key={k}>
+                            <strong>{r.degradation_labels[k] ?? k}</strong>: {r.degradation_notes[k]}
+                            {check && exp && (
+                              <span className="vc-helper">
+                                {' '}
+                                · expected {expectedText(exp)}, obtained {obtainedText(d, exp)}
+                                {check.met ? ' (as expected)' : ` · differs: ${check.reasons.join('; ')}`}
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </dd>
+                </>
+              )}
             </dl>
-            <CodeSnippet type="multi" feedback="Copied" maxCollapsedNumberOfRows={8} aria-label="Raw claim record (JSON)">
-              {JSON.stringify(r.record, null, 2)}
-            </CodeSnippet>
+            <h3 className="vc-helper" style={{ marginBottom: '0.5rem' }}>
+              Raw claim record (JSON)
+            </h3>
+            <JsonBlock value={r.record} label="Raw claim record (JSON)" />
           </Section>
 
           <Section n={2} title="Specialist outputs" id="s2">
-            <div className="vc-kpis" style={{ marginBottom: 0 }}>
+            <ul className="vc-agents" aria-label="Specialist agents">
               {r.agents.map((a) => {
                 const t = traceAgents.find((x) => x.agent === a.agent);
-                const prefix = { form: 'ev-form-', document: 'ev-pdf-', image: 'ev-image-', policy: 'ev-policy-' }[a.agent] ?? '';
-                const n = r.store.evidences.filter((e) => e.evidence_id.startsWith(prefix)).length;
+                const n = r.store.evidences.filter((e) => e.evidence_id.startsWith(AGENT_PREFIX[a.agent] ?? '\0')).length;
+                const skipped = !t || t.status === 'skipped';
                 return (
-                  <div className="vc-kpi" key={a.agent}>
-                    <div className="vc-spread">
+                  <li className={`vc-kpi vc-agent${skipped ? ' vc-agent--skipped' : ''}`} key={a.agent}>
+                    <div className="vc-agent__head">
                       <span className="vc-heading-row">
-                        <strong style={{ textTransform: 'capitalize' }}>{a.agent} agent</strong>
+                        <h3 className="vc-agent__name">{AGENT_NAME[a.agent] ?? a.agent} agent</h3>
                         {a.agent === 'image' && /yolo/i.test(a.method) && (
                           <AiLabel title="Photo damage detection" text="YOLO11s trained on VehiDE photos. Detections are indicators, not proof; the decision comes from the rules." />
                         )}
+                        {a.agent === 'audio' && !skipped && (
+                          <AiLabel title="Voice transcription" text="faster-whisper speech-to-text, run locally. The transcript is an indicator; the decision comes from the rules." />
+                        )}
                       </span>
-                      <Tag size="sm" type={t?.status === 'ok' ? 'green' : 'warm-gray'}>
-                        {t?.status ?? '-'}
-                      </Tag>
+                      {skipped ? (
+                        <Tag size="sm" type="gray">
+                          {t?.detail ? `Skipped — ${t.detail}` : 'Skipped'}
+                        </Tag>
+                      ) : (
+                        <Tag size="sm" type={t.status === 'ok' ? 'green' : 'warm-gray'}>
+                          {t.status}
+                        </Tag>
+                      )}
                     </div>
-                    <div className="vc-helper" style={{ marginTop: '0.5rem' }}>
-                      Method: {a.method}
-                    </div>
-                    <div className="vc-helper">{t?.detail}</div>
-                    <div className="vc-helper">
-                      {n} evidence{n === 1 ? '' : 's'} · {t ? `${t.duration_ms.toFixed(1)} ms` : '-'}
-                    </div>
-                  </div>
+                    {!skipped && (
+                      <dl className="vc-agent__facts">
+                        <dt>Method</dt>
+                        <dd>{a.method}</dd>
+                        {t.detail && (
+                          <>
+                            <dt>Detail</dt>
+                            <dd>{t.detail}</dd>
+                          </>
+                        )}
+                        <dt>Output</dt>
+                        <dd>
+                          {n} evidence{n === 1 ? '' : 's'} · {formatMs(t.duration_ms)}
+                        </dd>
+                      </dl>
+                    )}
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </Section>
 
           <Section n={3} title="EvidenceStore" id="s3">
@@ -421,7 +532,10 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
               <span>
                 Rule <code>{d.rule_fired}</code>
               </span>
-              <span>Confidence {d.confidence.toFixed(2)}</span>
+              <span className="vc-inline-info">
+                Confidence {d.confidence.toFixed(2)}
+                <InfoTip label="What does confidence mean?" text={CONFIDENCE_HELP} />
+              </span>
               {d.eligible_amount_eur !== null && <span>Eligible {eur(d.eligible_amount_eur)}</span>}
               {d.error_states.length > 0 && <span>Error states: {d.error_states.join(', ')}</span>}
             </div>
@@ -559,7 +673,11 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                   <h3 className="vc-helper">Draft letter</h3>
                   {r.letter_natural && <AiLabel title="Letter text" text="Qwen2.5 3B, validated by the citation checker." />}
                 </div>
-                <pre className="vc-letter">{r.letter_natural ?? r.letter ?? 'No letter written.'}</pre>
+                {r.letter_natural || r.letter ? (
+                  <Markdown source={(r.letter_natural ?? r.letter) as string} headingLevel={4} label="Draft letter" />
+                ) : (
+                  <p className="vc-helper">No letter written.</p>
+                )}
               </Column>
               <Column sm={4} md={8} lg={8}>
                 <h3 className="vc-helper" style={{ marginBottom: '0.5rem' }}>

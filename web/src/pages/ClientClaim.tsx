@@ -3,6 +3,7 @@ import { Add, CheckmarkFilled, CircleDash, InProgress } from '@carbon/icons-reac
 import { useEffect } from 'react';
 import { ChatLauncher, requestAssistant } from '../components/ChatBubble';
 import { AiLabel, DemoDataTag, ErrorBlock, LoadingBlock, PageHeading, ProcessedLocally } from '../components/common';
+import { Markdown } from '../components/Markdown';
 import { useFetch, useFocusHeading } from '../hooks';
 import { CLIENT_TEXTS, eurLang, type ClientTexts, type Lang } from '../i18n';
 import { navigate } from '../router';
@@ -190,9 +191,7 @@ export default function ClientClaim({ claimRef, lang }: { claimRef: string | nul
                     <AiLabel lang={lang} text={t.aiLetter} />
                   </div>
                 )}
-                <pre className="vc-letter" aria-label={t.letter}>
-                  {v.letter}
-                </pre>
+                <Markdown source={v.letter} label={t.letter} headingLevel={3} />
               </AccordionItem>
             </Accordion>
             <ProcessedLocally text={v.notice} />

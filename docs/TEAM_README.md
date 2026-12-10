@@ -104,8 +104,17 @@ The audit page's control panel: a **Claim** card (claim picker; explanation writ
 (status, route, eligible amount, rule, cited clauses, fraud score; a compact copy stays pinned under
 the header once the card scrolls away). Below, **Degrade this claim**: one tile per degradation with
 "Expected: …" computed by [eval/perturb.py](../eval/perturb.py)'s own `_expectations` (the
-perturbation evaluation's), and after a run what was applied and "Obtained: …" with a check or a
-warning, from the same `unmet()` check the evaluation uses. Nothing on the page restates a rule.
+perturbation evaluation's), and after a run "Obtained: …" with a check or a warning, from the same
+`unmet()` check the evaluation uses; each tile reserves one line for it, so nothing moves. What was
+applied, and any difference from the expectation, is listed under "Degradations applied" in section 1.
+Nothing on the page restates a rule.
+
+The rest of the page: the raw claim JSON wraps at the card width (first 12 lines, "Show more" below,
+copy button inside the block); section 2 shows all five agents, the audio agent marked "Skipped — no
+voice statement" when there is none; the decision's confidence has an "i" tip (it is the lowest
+confidence among the cited evidences, not a calibrated probability); the draft letter, here and on the
+client page, is rendered from its Markdown by a small safe renderer
+([web/src/components/Markdown.tsx](../web/src/components/Markdown.tsx), React elements only, no HTML).
 
 If the audit page shows PHO-001's photo as "missing", the server answering is not running from a
 checkout with `data/vehide/validation/` (for example another clone served on the default port 8000,
