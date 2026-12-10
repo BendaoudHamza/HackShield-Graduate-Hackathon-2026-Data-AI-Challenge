@@ -12,19 +12,155 @@ Le sujet et les consignes d'origine du hackathon sont dans [README_KIT.md](READM
 
 ## Sommaire
 
-1. [Démarrage rapide (5 minutes)](#démarrage-rapide-5-minutes)
-2. [Utilisation](#utilisation)
-3. [Résultats attendus sur les 4 cas fournis](#résultats-attendus-sur-les-4-cas-fournis)
-4. [Analyse d'un dossier personnalisé](#analyse-dun-dossier-personnalisé)
-5. [Modèle de détection des dommages (optionnel)](#modèle-de-détection-des-dommages-optionnel)
-6. [Architecture](#architecture)
-7. [Score de fraude](#score-de-fraude)
-8. [Format de sortie](#format-de-sortie)
-9. [Tests et évaluation](#tests-et-évaluation)
-10. [Données et licences](#données-et-licences)
-11. [Limites connues](#limites-connues)
-12. [Dépannage](#dépannage)
-13. [Structure du dépôt](#structure-du-dépôt)
+1. [Architecture](#architecture)
+2. [Structure du dépôt](#structure-du-dépôt)
+3. [Démarrage rapide (5 minutes)](#démarrage-rapide-5-minutes)
+4. [Utilisation](#utilisation)
+5. [Résultats attendus sur les 4 cas fournis](#résultats-attendus-sur-les-4-cas-fournis)
+6. [Analyse d'un dossier personnalisé](#analyse-dun-dossier-personnalisé)
+7. [Modèle de détection des dommages (optionnel)](#modèle-de-détection-des-dommages-optionnel)
+8. [Score de fraude](#score-de-fraude)
+9. [Format de sortie](#format-de-sortie)
+10. [Tests et évaluation](#tests-et-évaluation)
+11. [Données et licences](#données-et-licences)
+12. [Limites connues](#limites-connues)
+13. [Dépannage](#dépannage)
+
+## Architecture
+
+```text
+ dossier JSON + pièces jointes
+        │
+        ▼
+ ┌──────────────┐  dossier invalide : invalid_input ─────────────────┐
+ │  validation  │                                                     │
+ └──────┬───────┘                                                     │
+        ▼                                                             │
+ ┌─────────────────────────────────────────────┐  low_quality         │
+ │ agents : formulaire │ devis │ images        │  extraction_failed   │
+ └──────┬──────────────────────────────────────┘                      │
+        ▼                                                             ▼
+ ┌──────────────────────────────────────────────────────────────────────┐
+ │ EvidenceStore (preuves ev-*, statut des agents, erreurs)             │
+ └──────┬───────────────────────────────────────────────────────────────┘
+        ▼
+ ┌─────────────┐   ┌──────────┐   ┌─────────────────────┐
+ │  cohérence  │──►│  fraude  │──►│ clauses (BM25)      │
+ └─────────────┘   └──────────┘   └──────────┬──────────┘
+                                             ▼
+                              contrôle du schéma JSON de l'EvidenceStore
+                                             ▼
+                                 ┌──────────────────────┐
+                                 │   arbitre aveugle    │  lit uniquement l'EvidenceStore
+                                 └──────────┬───────────┘
+                                            ▼
+                                 ┌──────────────────────┐
+                                 │ contrôle des         │  citation absente : citation_invalid,
+                                 │ citations            │  passage en human_review
+                                 └──────────┬───────────┘
+                                            ▼
+                         décision + projet de lettre (CLI, API, démo)
+```
+
+L'orchestrateur ([vericlaim/pipeline.py](vericlaim/pipeline.py)) est du code déterministe : l'ordre des étapes est fixe, un agent en panne inattendue est relancé une fois (2 tentatives au plus), puis l'EvidenceStore est vérifié avec [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json) avant d'être transmis à l'arbitre.
+
+### Rôle de chaque dossier et module
+
+| Chemin | Rôle |
+|---|---|
+| [vericlaim/models.py](vericlaim/models.py) | Modèles pydantic : `Evidence`, `EvidenceStore`, `Fraud`, `FraudSignal`, `Consistency`, `AgentStatus`, `Decision` |
+| [vericlaim/validation.py](vericlaim/validation.py) | Valide et normalise le dossier (deux formats acceptés) : identifiant, date, police, montant, pièces jointes |
+| [vericlaim/agents/form_agent.py](vericlaim/agents/form_agent.py) | Preuves du formulaire (`ev-form-*`) et de la police (`ev-policy-*`) |
+| [vericlaim/agents/document_agent.py](vericlaim/agents/document_agent.py) | Lit le devis `.txt` ou `.pdf` : montant, date, zone (`ev-pdf-estimate-*`) ; `extraction_failed` sans montant |
+| [vericlaim/agents/image_agent.py](vericlaim/agents/image_agent.py) | SVG du kit : zone et dommage lus dans les métadonnées ; photo : détection YOLO VehiDE (`ev-img-*`) ; `low_quality` si inexploitable |
+| [vericlaim/consistency.py](vericlaim/consistency.py) | Croise les preuves : dates, montants, dommage visible, zones, pièces manquantes |
+| [vericlaim/fraud.py](vericlaim/fraud.py) | Score de fraude à partir de signaux pondérés ; règle d'exclusion contractuelle partagée avec l'arbitre |
+| [vericlaim/contract_rag.py](vericlaim/contract_rag.py) | Recherche BM25 des clauses du contrat ; chaque clause retenue devient une preuve `ev-contract-c-0X` |
+| [vericlaim/arbiter.py](vericlaim/arbiter.py) | Règles de décision sur l'EvidenceStore seul, contrôle des citations, projet de lettre |
+| [vericlaim/pipeline.py](vericlaim/pipeline.py) | Orchestrateur : ordre des étapes, reprises, statut des agents, erreurs |
+| [vericlaim/\_\_main\_\_.py](vericlaim/__main__.py) | Ligne de commande `python -m vericlaim` |
+| [api/main.py](api/main.py) | API FastAPI |
+| [scripts/demo.py](scripts/demo.py) | Démonstration commentée dans le terminal |
+| [scripts/evaluate.py](scripts/evaluate.py) | Évaluation et métriques |
+| [tests/](tests/) | Tests des cas synthétiques, des garde-fous et de l'API |
+| [training/](training/) | Conversion de VehiDE au format YOLO, entraînement, résultats du détecteur |
+| [contracts/](contracts/) | Schéma JSON de l'EvidenceStore |
+| [data/](data/) | Kit synthétique, jeu `team-holdout`, emplacement local de VehiDE |
+| [results/](results/) | Décisions, EvidenceStores et métriques produits par `scripts/evaluate.py` |
+| [models/](models/) | Emplacement des poids du détecteur (non versionnés) |
+
+### Règles de l'arbitre
+
+L'arbitre ([vericlaim/arbiter.py](vericlaim/arbiter.py)) reçoit uniquement l'EvidenceStore : la signature est `decide(store)` et le module n'ouvre aucun fichier (vérifié par `tests/test_guards.py`). Les règles sont appliquées dans l'ordre ; la première qui s'applique fixe la décision.
+
+| N° | Condition | Résultat | Clause citée |
+|---|---|---|---|
+| 0 | Dossier invalide (`invalid_input`) | `undetermined`, `human_review`, confiance 0,3 | — |
+| 1 | Panne mécanique, garantie absente ou sinistre hors période de la police | `not_covered`, `automatic` (revue humaine si la clause n'a pas été retrouvée) | C-02 ou C-01 |
+| 1 bis | Type d'incident non traité automatiquement | `undetermined`, `human_review` | — |
+| 2 | Pièce manquante (devis, image ou description) | `undetermined`, `human_review`, confiance plafonnée à 0,6, sans présumer de fraude | C-03 |
+| 3 | Score de fraude ≥ 0,5 ou incohérence forte (date ou montant) | `undetermined`, `fraud_review`, jamais de refus automatique | C-04 |
+| 4 | Dossier ambigu ou preuve de confiance < 0,5 | `undetermined`, `human_review` | — |
+| 5 | Sinon | `covered`, `automatic`, montant = devis − franchise | C-01, C-05 |
+
+Garde-fou final : toute citation (y compris les preuves des signaux de fraude) doit exister dans l'EvidenceStore. Sinon la décision passe en `undetermined` / `human_review` avec l'erreur `citation_invalid`. Une décision automatique sans citation est aussi refusée.
+
+### Partie déterministe et partie probabiliste
+
+| Déterministe (même entrée, même sortie) | Probabiliste |
+|---|---|
+| Orchestrateur, validation, agents formulaire et devis, analyse des SVG du kit, cohérence, score de fraude, recherche BM25, arbitre, contrôle des citations, lettre (modèle de texte fixe) | Détection des dommages par YOLO sur les photos : détections et confiances dépendent du modèle entraîné |
+
+Aucun modèle de langage n'est appelé. Chaque preuve porte une `confidence` entre 0 et 1, utilisée par l'arbitre (règle 4) et pour la confiance de la décision.
+
+### États d'erreur
+
+Les erreurs restent visibles dans `errors` (EvidenceStore et décision) et dans le statut de chaque agent (`agents`).
+
+| État | Quand | Effet |
+|---|---|---|
+| `invalid_input` | Identifiant, date, police ou bloc incident absent ou invalide ; montant non numérique ou négatif ; EvidenceStore non conforme au schéma | Arrêt après validation, `undetermined` / `human_review` |
+| `low_quality` | Image illisible (SVG mal formé, photo corrompue), photo trop petite (< 224 px), modèle absent pour une photo | Pas de nouvel essai, pièce signalée |
+| `extraction_failed` | Devis illisible ou sans montant | Pas de nouvel essai, pièce signalée |
+| `citation_invalid` | Citation absente de l'EvidenceStore | Passage forcé en `human_review` |
+| `needs_human_review` | Toute route autre que `automatic` | Le dossier attend un gestionnaire |
+| `error` | Panne inattendue d'un agent | Un nouvel essai, puis erreur visible |
+
+## Structure du dépôt
+
+```text
+.
+├── README.md                    ce document
+├── README_KIT.md                sujet et consignes d'origine du hackathon
+├── BRIEF.md, ARCHITECTURE.md…   documents du kit (sujet, évaluation, rendu)
+├── SUBMISSION.md                checklist de rendu
+├── requirements.txt             dépendances Python
+├── contracts/
+│   └── evidence-store.schema.json   schéma JSON de l'EvidenceStore
+├── vericlaim/                   logique métier
+│   ├── __main__.py              ligne de commande
+│   ├── pipeline.py              orchestrateur déterministe
+│   ├── validation.py            validation et normalisation du dossier
+│   ├── agents/                  agents formulaire, devis, image
+│   ├── consistency.py           auditeur de cohérence
+│   ├── fraud.py                 score de fraude explicable
+│   ├── contract_rag.py          recherche BM25 des clauses
+│   ├── arbiter.py               arbitre, contrôle des citations, lettre
+│   └── models.py                modèles pydantic
+├── api/main.py                  API FastAPI
+├── scripts/
+│   ├── demo.py                  démonstration commentée
+│   └── evaluate.py              évaluation et métriques
+├── tests/                       26 tests pytest
+├── data/
+│   ├── sample-claim/            dossier de démonstration du kit (SVG, devis)
+│   ├── synthetic-dataset/       4 dossiers, polices, contrat, attendus
+│   ├── team-holdout/            9 dossiers de l'équipe, devis, attendus
+│   └── vehide/                  emplacement local de VehiDE (non versionné)
+├── results/                     sorties de scripts/evaluate.py
+├── training/                    conversion VehiDE, entraînement YOLO, courbes
+└── models/                      poids du détecteur (non versionnés)
+```
 
 ## Démarrage rapide (5 minutes)
 
@@ -210,106 +346,6 @@ Avec le modèle, la preuve renvoyée contient `method: yolo-vehide`, la liste de
 
 Protocole d'entraînement, commandes Colab et résultats détaillés : [training/README.md](training/README.md).
 
-## Architecture
-
-```text
- dossier JSON + pièces jointes
-        │
-        ▼
- ┌──────────────┐  dossier invalide : invalid_input ─────────────────┐
- │  validation  │                                                     │
- └──────┬───────┘                                                     │
-        ▼                                                             │
- ┌─────────────────────────────────────────────┐  low_quality         │
- │ agents : formulaire │ devis │ images        │  extraction_failed   │
- └──────┬──────────────────────────────────────┘                      │
-        ▼                                                             ▼
- ┌──────────────────────────────────────────────────────────────────────┐
- │ EvidenceStore (preuves ev-*, statut des agents, erreurs)             │
- └──────┬───────────────────────────────────────────────────────────────┘
-        ▼
- ┌─────────────┐   ┌──────────┐   ┌─────────────────────┐
- │  cohérence  │──►│  fraude  │──►│ clauses (BM25)      │
- └─────────────┘   └──────────┘   └──────────┬──────────┘
-                                             ▼
-                              contrôle du schéma JSON de l'EvidenceStore
-                                             ▼
-                                 ┌──────────────────────┐
-                                 │   arbitre aveugle    │  lit uniquement l'EvidenceStore
-                                 └──────────┬───────────┘
-                                            ▼
-                                 ┌──────────────────────┐
-                                 │ contrôle des         │  citation absente : citation_invalid,
-                                 │ citations            │  passage en human_review
-                                 └──────────┬───────────┘
-                                            ▼
-                         décision + projet de lettre (CLI, API, démo)
-```
-
-L'orchestrateur ([vericlaim/pipeline.py](vericlaim/pipeline.py)) est du code déterministe : l'ordre des étapes est fixe, un agent en panne inattendue est relancé une fois (2 tentatives au plus), puis l'EvidenceStore est vérifié avec [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json) avant d'être transmis à l'arbitre.
-
-### Rôle de chaque dossier et module
-
-| Chemin | Rôle |
-|---|---|
-| [vericlaim/models.py](vericlaim/models.py) | Modèles pydantic : `Evidence`, `EvidenceStore`, `Fraud`, `FraudSignal`, `Consistency`, `AgentStatus`, `Decision` |
-| [vericlaim/validation.py](vericlaim/validation.py) | Valide et normalise le dossier (deux formats acceptés) : identifiant, date, police, montant, pièces jointes |
-| [vericlaim/agents/form_agent.py](vericlaim/agents/form_agent.py) | Preuves du formulaire (`ev-form-*`) et de la police (`ev-policy-*`) |
-| [vericlaim/agents/document_agent.py](vericlaim/agents/document_agent.py) | Lit le devis `.txt` ou `.pdf` : montant, date, zone (`ev-pdf-estimate-*`) ; `extraction_failed` sans montant |
-| [vericlaim/agents/image_agent.py](vericlaim/agents/image_agent.py) | SVG du kit : zone et dommage lus dans les métadonnées ; photo : détection YOLO VehiDE (`ev-img-*`) ; `low_quality` si inexploitable |
-| [vericlaim/consistency.py](vericlaim/consistency.py) | Croise les preuves : dates, montants, dommage visible, zones, pièces manquantes |
-| [vericlaim/fraud.py](vericlaim/fraud.py) | Score de fraude à partir de signaux pondérés ; règle d'exclusion contractuelle partagée avec l'arbitre |
-| [vericlaim/contract_rag.py](vericlaim/contract_rag.py) | Recherche BM25 des clauses du contrat ; chaque clause retenue devient une preuve `ev-contract-c-0X` |
-| [vericlaim/arbiter.py](vericlaim/arbiter.py) | Règles de décision sur l'EvidenceStore seul, contrôle des citations, projet de lettre |
-| [vericlaim/pipeline.py](vericlaim/pipeline.py) | Orchestrateur : ordre des étapes, reprises, statut des agents, erreurs |
-| [vericlaim/\_\_main\_\_.py](vericlaim/__main__.py) | Ligne de commande `python -m vericlaim` |
-| [api/main.py](api/main.py) | API FastAPI |
-| [scripts/demo.py](scripts/demo.py) | Démonstration commentée dans le terminal |
-| [scripts/evaluate.py](scripts/evaluate.py) | Évaluation et métriques |
-| [tests/](tests/) | Tests des cas synthétiques, des garde-fous et de l'API |
-| [training/](training/) | Conversion de VehiDE au format YOLO, entraînement, résultats du détecteur |
-| [contracts/](contracts/) | Schéma JSON de l'EvidenceStore |
-| [data/](data/) | Kit synthétique, jeu `team-holdout`, emplacement local de VehiDE |
-| [results/](results/) | Décisions, EvidenceStores et métriques produits par `scripts/evaluate.py` |
-| [models/](models/) | Emplacement des poids du détecteur (non versionnés) |
-
-### Règles de l'arbitre
-
-L'arbitre ([vericlaim/arbiter.py](vericlaim/arbiter.py)) reçoit uniquement l'EvidenceStore : la signature est `decide(store)` et le module n'ouvre aucun fichier (vérifié par `tests/test_guards.py`). Les règles sont appliquées dans l'ordre ; la première qui s'applique fixe la décision.
-
-| N° | Condition | Résultat | Clause citée |
-|---|---|---|---|
-| 0 | Dossier invalide (`invalid_input`) | `undetermined`, `human_review`, confiance 0,3 | — |
-| 1 | Panne mécanique, garantie absente ou sinistre hors période de la police | `not_covered`, `automatic` (revue humaine si la clause n'a pas été retrouvée) | C-02 ou C-01 |
-| 1 bis | Type d'incident non traité automatiquement | `undetermined`, `human_review` | — |
-| 2 | Pièce manquante (devis, image ou description) | `undetermined`, `human_review`, confiance plafonnée à 0,6, sans présumer de fraude | C-03 |
-| 3 | Score de fraude ≥ 0,5 ou incohérence forte (date ou montant) | `undetermined`, `fraud_review`, jamais de refus automatique | C-04 |
-| 4 | Dossier ambigu ou preuve de confiance < 0,5 | `undetermined`, `human_review` | — |
-| 5 | Sinon | `covered`, `automatic`, montant = devis − franchise | C-01, C-05 |
-
-Garde-fou final : toute citation (y compris les preuves des signaux de fraude) doit exister dans l'EvidenceStore. Sinon la décision passe en `undetermined` / `human_review` avec l'erreur `citation_invalid`. Une décision automatique sans citation est aussi refusée.
-
-### Partie déterministe et partie probabiliste
-
-| Déterministe (même entrée, même sortie) | Probabiliste |
-|---|---|
-| Orchestrateur, validation, agents formulaire et devis, analyse des SVG du kit, cohérence, score de fraude, recherche BM25, arbitre, contrôle des citations, lettre (modèle de texte fixe) | Détection des dommages par YOLO sur les photos : détections et confiances dépendent du modèle entraîné |
-
-Aucun modèle de langage n'est appelé. Chaque preuve porte une `confidence` entre 0 et 1, utilisée par l'arbitre (règle 4) et pour la confiance de la décision.
-
-### États d'erreur
-
-Les erreurs restent visibles dans `errors` (EvidenceStore et décision) et dans le statut de chaque agent (`agents`).
-
-| État | Quand | Effet |
-|---|---|---|
-| `invalid_input` | Identifiant, date, police ou bloc incident absent ou invalide ; montant non numérique ou négatif ; EvidenceStore non conforme au schéma | Arrêt après validation, `undetermined` / `human_review` |
-| `low_quality` | Image illisible (SVG mal formé, photo corrompue), photo trop petite (< 224 px), modèle absent pour une photo | Pas de nouvel essai, pièce signalée |
-| `extraction_failed` | Devis illisible ou sans montant | Pas de nouvel essai, pièce signalée |
-| `citation_invalid` | Citation absente de l'EvidenceStore | Passage forcé en `human_review` |
-| `needs_human_review` | Toute route autre que `automatic` | Le dossier attend un gestionnaire |
-| `error` | Panne inattendue d'un agent | Un nouvel essai, puis erreur visible |
-
 ## Score de fraude
 
 Chaque signal détecté apporte un poids `w`. Les signaux se combinent ainsi ([vericlaim/fraud.py](vericlaim/fraud.py)) :
@@ -484,39 +520,3 @@ Aucune donnée personnelle réelle n'est utilisée. Les poids du modèle (`*.pt`
 | Une photo sort en `low_quality: image trop petite` | L'image fait moins de 224 pixels de côté |
 | `invalid_input: police introuvable ou absente` sur `data/team-holdout/claims.json` | Ce dossier ne contient pas de `policies.json` : ajouter `--policies data/synthetic-dataset/policies.json` |
 | `python` introuvable sous Linux / macOS | Utiliser `python3` |
-
-## Structure du dépôt
-
-```text
-.
-├── README.md                    ce document
-├── README_KIT.md                sujet et consignes d'origine du hackathon
-├── BRIEF.md, ARCHITECTURE.md…   documents du kit (sujet, évaluation, rendu)
-├── SUBMISSION.md                checklist de rendu
-├── requirements.txt             dépendances Python
-├── contracts/
-│   └── evidence-store.schema.json   schéma JSON de l'EvidenceStore
-├── vericlaim/                   logique métier
-│   ├── __main__.py              ligne de commande
-│   ├── pipeline.py              orchestrateur déterministe
-│   ├── validation.py            validation et normalisation du dossier
-│   ├── agents/                  agents formulaire, devis, image
-│   ├── consistency.py           auditeur de cohérence
-│   ├── fraud.py                 score de fraude explicable
-│   ├── contract_rag.py          recherche BM25 des clauses
-│   ├── arbiter.py               arbitre, contrôle des citations, lettre
-│   └── models.py                modèles pydantic
-├── api/main.py                  API FastAPI
-├── scripts/
-│   ├── demo.py                  démonstration commentée
-│   └── evaluate.py              évaluation et métriques
-├── tests/                       26 tests pytest
-├── data/
-│   ├── sample-claim/            dossier de démonstration du kit (SVG, devis)
-│   ├── synthetic-dataset/       4 dossiers, polices, contrat, attendus
-│   ├── team-holdout/            9 dossiers de l'équipe, devis, attendus
-│   └── vehide/                  emplacement local de VehiDE (non versionné)
-├── results/                     sorties de scripts/evaluate.py
-├── training/                    conversion VehiDE, entraînement YOLO, courbes
-└── models/                      poids du détecteur (non versionnés)
-```
