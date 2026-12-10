@@ -31,11 +31,13 @@ runs/
 eval/splits/hidden/*
 !eval/splits/hidden/labels.json
 !eval/splits/hidden/MANIFEST.json
+!eval/splits/hidden/labels_v2.json
 results/eval/hidden/*
 !results/eval/hidden/metrics.json
 !results/eval/hidden/per_case.csv
 !results/eval/hidden/run.json
 !results/eval/hidden/field_extraction.json
+!results/eval/hidden/metrics_labels_v2.json
 # Document-perturbation split (eval/doc_perturbations.py): scans are regenerated, only labels, manifest and metrics kept
 eval/splits/docpert/*
 !eval/splits/docpert/labels.json

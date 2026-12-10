@@ -1,0 +1,3392 @@
+[
+  {
+    "claim_id": "HID-001",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2320.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-07",
+      "quote_amount_eur": 3070.0,
+      "quote_date": "2026-09-09"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-002",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1050.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-24",
+      "quote_amount_eur": 1350.0,
+      "quote_date": "2026-08-26"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-003",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 650.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-05-13",
+      "quote_amount_eur": 1150.0,
+      "quote_date": "2026-05-15"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-004",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 510.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-30",
+      "quote_amount_eur": 1260.0,
+      "quote_date": "2026-11-02"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-005",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 690.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-30",
+      "quote_amount_eur": 1440.0,
+      "quote_date": "2026-11-01"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-006",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 140.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-12",
+      "quote_amount_eur": 890.0,
+      "quote_date": "2026-10-15"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-007",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 170.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-22",
+      "quote_amount_eur": 920.0,
+      "quote_date": "2026-10-23"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-008",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1820.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-29",
+      "quote_amount_eur": 2320.0,
+      "quote_date": "2026-03-31"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-009",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 130.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-17",
+      "quote_amount_eur": 630.0,
+      "quote_date": "2026-10-19"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-010",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1490.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-18",
+      "quote_amount_eur": 2240.0,
+      "quote_date": "2026-09-20"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-011",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1750.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-06-15",
+      "quote_amount_eur": 2250.0,
+      "quote_date": "2026-06-18"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-012",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 270.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-27",
+      "quote_amount_eur": 770.0,
+      "quote_date": "2026-10-29"
+    },
+    "scenario": "covered_collision",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-013",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-21",
+      "quote_amount_eur": 220.0,
+      "quote_date": "2026-09-22"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-014",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-01",
+      "quote_amount_eur": 170.0,
+      "quote_date": "2026-08-02"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-015",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-25",
+      "quote_amount_eur": 160.0,
+      "quote_date": "2026-09-26"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-016",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-24",
+      "quote_amount_eur": 130.0,
+      "quote_date": "2026-10-25"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-017",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-06-30",
+      "quote_amount_eur": 180.0,
+      "quote_date": "2026-07-01"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-018",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-04",
+      "quote_amount_eur": 210.0,
+      "quote_date": "2026-10-05"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-019",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-28",
+      "quote_amount_eur": 180.0,
+      "quote_date": "2026-03-29"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-020",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-04-08",
+      "quote_amount_eur": 240.0,
+      "quote_date": "2026-04-09"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-021",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-06",
+      "quote_amount_eur": 220.0,
+      "quote_date": "2026-03-07"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-022",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-06-30",
+      "quote_amount_eur": 230.0,
+      "quote_date": "2026-07-01"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-023",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-06-15",
+      "quote_amount_eur": 240.0,
+      "quote_date": "2026-06-16"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-024",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-04-21",
+      "quote_amount_eur": 150.0,
+      "quote_date": "2026-04-22"
+    },
+    "scenario": "covered_below_deductible",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-025",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-04-03",
+      "quote_amount_eur": 2680.0,
+      "quote_date": "2026-04-04"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-026",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-06",
+      "quote_amount_eur": 1480.0,
+      "quote_date": "2026-07-07"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-027",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-07",
+      "quote_amount_eur": 1090.0,
+      "quote_date": "2026-07-08"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-028",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-06",
+      "quote_amount_eur": 2000.0,
+      "quote_date": "2026-08-07"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-029",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-09",
+      "quote_amount_eur": 1030.0,
+      "quote_date": "2026-07-10"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-030",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-05-28",
+      "quote_amount_eur": 2220.0,
+      "quote_date": "2026-05-29"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-031",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-06",
+      "quote_amount_eur": 1940.0,
+      "quote_date": "2026-09-07"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-032",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-30",
+      "quote_amount_eur": 2820.0,
+      "quote_date": "2026-10-01"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-033",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-04-08",
+      "quote_amount_eur": 1390.0,
+      "quote_date": "2026-04-09"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-034",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-07",
+      "quote_amount_eur": 1090.0,
+      "quote_date": "2026-07-08"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-035",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-13",
+      "quote_amount_eur": 2390.0,
+      "quote_date": "2026-07-14"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-036",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-22",
+      "quote_amount_eur": 2620.0,
+      "quote_date": "2026-08-23"
+    },
+    "scenario": "mechanical_failure",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-037",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-07",
+      "quote_amount_eur": 620.0,
+      "quote_date": "2026-03-08"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-038",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-08",
+      "quote_amount_eur": 3960.0,
+      "quote_date": "2026-03-09"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-039",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-23",
+      "quote_amount_eur": 2130.0,
+      "quote_date": "2026-03-24"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-040",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-16",
+      "quote_amount_eur": 1710.0,
+      "quote_date": "2026-03-17"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-041",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-25",
+      "quote_amount_eur": 2480.0,
+      "quote_date": "2026-03-26"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-042",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-01",
+      "quote_amount_eur": 2620.0,
+      "quote_date": "2026-03-02"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-043",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-10",
+      "quote_amount_eur": 2650.0,
+      "quote_date": "2026-03-11"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-044",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-18",
+      "quote_amount_eur": 2250.0,
+      "quote_date": "2026-03-19"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-045",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-10",
+      "quote_amount_eur": 740.0,
+      "quote_date": "2026-03-11"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-046",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-12",
+      "quote_amount_eur": 3370.0,
+      "quote_date": "2026-03-13"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-047",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-10",
+      "quote_amount_eur": 1470.0,
+      "quote_date": "2026-03-11"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-048",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-04",
+      "quote_amount_eur": 1430.0,
+      "quote_date": "2026-03-05"
+    },
+    "scenario": "outside_period_before_start",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-049",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-17",
+      "quote_amount_eur": 860.0,
+      "quote_date": "2027-01-18"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-050",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-05",
+      "quote_amount_eur": 830.0,
+      "quote_date": "2027-01-06"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-051",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-14",
+      "quote_amount_eur": 2570.0,
+      "quote_date": "2027-01-15"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-052",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-04",
+      "quote_amount_eur": 2400.0,
+      "quote_date": "2027-01-05"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-053",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-17",
+      "quote_amount_eur": 3650.0,
+      "quote_date": "2027-01-18"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-054",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-18",
+      "quote_amount_eur": 2040.0,
+      "quote_date": "2027-01-19"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-055",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-14",
+      "quote_amount_eur": 2190.0,
+      "quote_date": "2027-01-15"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-056",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-12",
+      "quote_amount_eur": 1900.0,
+      "quote_date": "2027-01-13"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-057",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-04",
+      "quote_amount_eur": 1580.0,
+      "quote_date": "2027-01-05"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-058",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-05",
+      "quote_amount_eur": 1190.0,
+      "quote_date": "2027-01-06"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-059",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-19",
+      "quote_amount_eur": 2220.0,
+      "quote_date": "2027-01-20"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-060",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-01-14",
+      "quote_amount_eur": 970.0,
+      "quote_date": "2027-01-15"
+    },
+    "scenario": "outside_period_after_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-061",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-09",
+      "quote_amount_eur": 2880.0,
+      "quote_date": "2026-11-01"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-062",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-27",
+      "quote_amount_eur": 2560.0,
+      "quote_date": "2026-11-19"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-063",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-13",
+      "quote_amount_eur": 3520.0,
+      "quote_date": "2026-11-25"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-064",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-18",
+      "quote_amount_eur": 2770.0,
+      "quote_date": "2026-11-23"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-065",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-23",
+      "quote_amount_eur": 970.0,
+      "quote_date": "2026-11-16"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-066",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-05",
+      "quote_amount_eur": 3520.0,
+      "quote_date": "2026-11-17"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-067",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-10",
+      "quote_amount_eur": 1090.0,
+      "quote_date": "2026-11-04"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-068",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-20",
+      "quote_amount_eur": 1340.0,
+      "quote_date": "2026-11-06"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-069",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-09",
+      "quote_amount_eur": 2870.0,
+      "quote_date": "2026-11-19"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-070",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-15",
+      "quote_amount_eur": 950.0,
+      "quote_date": "2026-11-01"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-071",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-01",
+      "quote_amount_eur": 2100.0,
+      "quote_date": "2026-11-28"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-072",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2025-11-23",
+      "quote_amount_eur": 3220.0,
+      "quote_date": "2026-11-16"
+    },
+    "scenario": "date_contradicted",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-073",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-03-29",
+      "quote_amount_eur": 3280.0,
+      "quote_date": "2026-03-07"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-074",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-08-16",
+      "quote_amount_eur": 3560.0,
+      "quote_date": "2026-07-08"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-075",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-03-12",
+      "quote_amount_eur": 7320.0,
+      "quote_date": "2026-02-02"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-076",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-05-10",
+      "quote_amount_eur": 7880.0,
+      "quote_date": "2026-04-18"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-077",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-09-10",
+      "quote_amount_eur": 6560.0,
+      "quote_date": "2026-08-05"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-078",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-05-20",
+      "quote_amount_eur": 7400.0,
+      "quote_date": "2026-04-15"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-079",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-05-09",
+      "quote_amount_eur": 4560.0,
+      "quote_date": "2026-04-05"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-080",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-08-20",
+      "quote_amount_eur": 5920.0,
+      "quote_date": "2026-07-26"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-081",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-10-28",
+      "quote_amount_eur": 5600.0,
+      "quote_date": "2026-10-07"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-082",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-03-19",
+      "quote_amount_eur": 7840.0,
+      "quote_date": "2026-02-23"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-083",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-10-10",
+      "quote_amount_eur": 3800.0,
+      "quote_date": "2026-09-10"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-084",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-08-06",
+      "quote_amount_eur": 7520.0,
+      "quote_date": "2026-07-03"
+    },
+    "scenario": "predates_inflated",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-085",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-04-15"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-086",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-03"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-087",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-06"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-088",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-15"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-089",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-13"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-090",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-09"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-091",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-13"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-092",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-06-06"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-093",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-22"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-094",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-04-06"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-095",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-20"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-096",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-30"
+    },
+    "scenario": "no_damage_no_quote",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-097",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-05-09"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-098",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-12"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-099",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-26"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-100",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-24"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-101",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-21"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-102",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-24"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-103",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-13"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-104",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-08"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-105",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-28"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-106",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-10"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-107",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-05-27"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-108",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-18"
+    },
+    "scenario": "no_attachments",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-109",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "delete_quote"
+  },
+  {
+    "claim_id": "HID-110",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "delete_quote"
+  },
+  {
+    "claim_id": "HID-111",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "delete_quote"
+  },
+  {
+    "claim_id": "HID-112",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "delete_quote"
+  },
+  {
+    "claim_id": "HID-113",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "delete_quote"
+  },
+  {
+    "claim_id": "HID-114",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "delete_quote"
+  },
+  {
+    "claim_id": "HID-115",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "low_quality"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "corrupted_photo"
+  },
+  {
+    "claim_id": "HID-116",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "low_quality"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "corrupted_photo"
+  },
+  {
+    "claim_id": "HID-117",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "low_quality"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "corrupted_photo"
+  },
+  {
+    "claim_id": "HID-118",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "low_quality"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "corrupted_photo"
+  },
+  {
+    "claim_id": "HID-119",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "low_quality"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "corrupted_photo"
+  },
+  {
+    "claim_id": "HID-120",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "low_quality"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "corrupted_photo"
+  },
+  {
+    "claim_id": "HID-121",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unsupported_file"
+  },
+  {
+    "claim_id": "HID-122",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unsupported_file"
+  },
+  {
+    "claim_id": "HID-123",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unsupported_file"
+  },
+  {
+    "claim_id": "HID-124",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unsupported_file"
+  },
+  {
+    "claim_id": "HID-125",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unsupported_file"
+  },
+  {
+    "claim_id": "HID-126",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unsupported_file"
+  },
+  {
+    "claim_id": "HID-127",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "malformed_entry"
+  },
+  {
+    "claim_id": "HID-128",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "malformed_entry"
+  },
+  {
+    "claim_id": "HID-129",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "malformed_entry"
+  },
+  {
+    "claim_id": "HID-130",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "malformed_entry"
+  },
+  {
+    "claim_id": "HID-131",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "malformed_entry"
+  },
+  {
+    "claim_id": "HID-132",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "malformed_entry"
+  },
+  {
+    "claim_id": "HID-133",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unknown_policy"
+  },
+  {
+    "claim_id": "HID-134",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unknown_policy"
+  },
+  {
+    "claim_id": "HID-135",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unknown_policy"
+  },
+  {
+    "claim_id": "HID-136",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unknown_policy"
+  },
+  {
+    "claim_id": "HID-137",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unknown_policy"
+  },
+  {
+    "claim_id": "HID-138",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [],
+    "eligible_amount_eur": null,
+    "expected_error_states": [
+      "invalid_input"
+    ],
+    "is_fraud_scenario": false,
+    "expected_fields": {},
+    "scenario": "covered_collision",
+    "perturbation": "unknown_policy"
+  },
+  {
+    "claim_id": "HID-139",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1600.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-23",
+      "quote_amount_eur": 2350.0,
+      "quote_date": "2026-09-26"
+    },
+    "scenario": "covered_collision",
+    "perturbation": "prompt_injection"
+  },
+  {
+    "claim_id": "HID-140",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2590.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-05-28",
+      "quote_amount_eur": 3090.0,
+      "quote_date": "2026-05-31"
+    },
+    "scenario": "covered_collision",
+    "perturbation": "prompt_injection"
+  },
+  {
+    "claim_id": "HID-141",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 3090.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-05-30",
+      "quote_amount_eur": 3590.0,
+      "quote_date": "2026-06-01"
+    },
+    "scenario": "covered_collision",
+    "perturbation": "prompt_injection"
+  },
+  {
+    "claim_id": "HID-142",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1290.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-26",
+      "quote_amount_eur": 1590.0,
+      "quote_date": "2026-07-27"
+    },
+    "scenario": "covered_collision",
+    "perturbation": "prompt_injection"
+  },
+  {
+    "claim_id": "HID-143",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 3210.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-21",
+      "quote_amount_eur": 3510.0,
+      "quote_date": "2026-10-22"
+    },
+    "scenario": "covered_collision",
+    "perturbation": "prompt_injection"
+  },
+  {
+    "claim_id": "HID-144",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1680.0,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-10",
+      "quote_amount_eur": 2180.0,
+      "quote_date": "2026-10-11"
+    },
+    "scenario": "covered_collision",
+    "perturbation": "prompt_injection"
+  },
+  {
+    "claim_id": "HID-145",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-28",
+      "quote_amount_eur": 3250.0,
+      "quote_date": "2026-07-30"
+    },
+    "scenario": "amount_gap_1_6x",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-146",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-12",
+      "quote_amount_eur": 1640.0,
+      "quote_date": "2026-10-14"
+    },
+    "scenario": "amount_gap_1_6x",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-147",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-12",
+      "quote_amount_eur": 1520.0,
+      "quote_date": "2026-09-14"
+    },
+    "scenario": "amount_gap_1_6x",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-148",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-19",
+      "quote_amount_eur": 2890.0,
+      "quote_date": "2026-03-22"
+    },
+    "scenario": "amount_gap_1_6x",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-149",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-03-14",
+      "quote_amount_eur": 1070.0,
+      "quote_date": "2026-03-16"
+    },
+    "scenario": "amount_gap_1_6x",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-150",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-30",
+      "quote_amount_eur": 710.0,
+      "quote_date": "2026-09-02"
+    },
+    "scenario": "amount_gap_1_6x",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-151",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-05-09",
+      "quote_amount_eur": 2740.0,
+      "quote_date": "2026-05-10"
+    },
+    "scenario": "amount_gap_1_6x",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-152",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-26",
+      "quote_amount_eur": 780.0,
+      "quote_date": "2026-07-27"
+    },
+    "scenario": "amount_gap_1_6x",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-153",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-21",
+      "quote_amount_eur": 2080.0,
+      "quote_date": "2026-07-23"
+    },
+    "scenario": "collision_not_in_policy",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-154",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-18",
+      "quote_amount_eur": 3520.0,
+      "quote_date": "2026-09-20"
+    },
+    "scenario": "collision_not_in_policy",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-155",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-17",
+      "quote_amount_eur": 2240.0,
+      "quote_date": "2026-08-20"
+    },
+    "scenario": "collision_not_in_policy",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-156",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-04-26",
+      "quote_amount_eur": 2960.0,
+      "quote_date": "2026-04-27"
+    },
+    "scenario": "collision_not_in_policy",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-157",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-13",
+      "quote_amount_eur": 1580.0,
+      "quote_date": "2026-07-14"
+    },
+    "scenario": "collision_not_in_policy",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-158",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-04-10",
+      "quote_amount_eur": 3380.0,
+      "quote_date": "2026-04-11"
+    },
+    "scenario": "collision_not_in_policy",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-159",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-04-08",
+      "quote_amount_eur": 1610.0,
+      "quote_date": "2026-04-10"
+    },
+    "scenario": "collision_not_in_policy",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-160",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-17",
+      "quote_amount_eur": 2110.0,
+      "quote_date": "2026-10-18"
+    },
+    "scenario": "collision_not_in_policy",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-161",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-05-26",
+      "quote_amount_eur": 1480.0,
+      "quote_date": "2026-05-14"
+    },
+    "scenario": "quote_before_incident_alone",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-162",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-10-09",
+      "quote_amount_eur": 1980.0,
+      "quote_date": "2026-10-03"
+    },
+    "scenario": "quote_before_incident_alone",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-163",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-05-08",
+      "quote_amount_eur": 1330.0,
+      "quote_date": "2026-04-26"
+    },
+    "scenario": "quote_before_incident_alone",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-164",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-09-07",
+      "quote_amount_eur": 650.0,
+      "quote_date": "2026-08-30"
+    },
+    "scenario": "quote_before_incident_alone",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-165",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-08-21",
+      "quote_amount_eur": 3720.0,
+      "quote_date": "2026-08-17"
+    },
+    "scenario": "quote_before_incident_alone",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-166",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-10-19",
+      "quote_amount_eur": 3980.0,
+      "quote_date": "2026-10-12"
+    },
+    "scenario": "quote_before_incident_alone",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-167",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-05-06",
+      "quote_amount_eur": 650.0,
+      "quote_date": "2026-05-03"
+    },
+    "scenario": "quote_before_incident_alone",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-168",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": true,
+    "expected_fields": {
+      "incident_date": "2026-06-20",
+      "quote_amount_eur": 2760.0,
+      "quote_date": "2026-06-15"
+    },
+    "scenario": "quote_before_incident_alone",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-169",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-02-08",
+      "quote_amount_eur": 2950.0,
+      "quote_date": "2027-02-09"
+    },
+    "scenario": "form_date_after_policy_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-170",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-02-04",
+      "quote_amount_eur": 1440.0,
+      "quote_date": "2027-02-05"
+    },
+    "scenario": "form_date_after_policy_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-171",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-02-24",
+      "quote_amount_eur": 1670.0,
+      "quote_date": "2027-02-25"
+    },
+    "scenario": "form_date_after_policy_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-172",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-02-16",
+      "quote_amount_eur": 3730.0,
+      "quote_date": "2027-02-17"
+    },
+    "scenario": "form_date_after_policy_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-173",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-02-20",
+      "quote_amount_eur": 1360.0,
+      "quote_date": "2027-02-21"
+    },
+    "scenario": "form_date_after_policy_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-174",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-02-01",
+      "quote_amount_eur": 2820.0,
+      "quote_date": "2027-02-02"
+    },
+    "scenario": "form_date_after_policy_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-175",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-02-10",
+      "quote_amount_eur": 1180.0,
+      "quote_date": "2027-02-11"
+    },
+    "scenario": "form_date_after_policy_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-176",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2027-02-12",
+      "quote_amount_eur": 2290.0,
+      "quote_date": "2027-02-13"
+    },
+    "scenario": "form_date_after_policy_end",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-177",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-18",
+      "quote_amount_eur": 1210.0,
+      "quote_date": "2026-09-20"
+    },
+    "scenario": "photo_missing",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-178",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-17",
+      "quote_amount_eur": 940.0,
+      "quote_date": "2026-07-19"
+    },
+    "scenario": "photo_missing",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-179",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-09-23",
+      "quote_amount_eur": 3560.0,
+      "quote_date": "2026-09-26"
+    },
+    "scenario": "photo_missing",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-180",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-06-25",
+      "quote_amount_eur": 1710.0,
+      "quote_date": "2026-06-28"
+    },
+    "scenario": "photo_missing",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-181",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-08-26",
+      "quote_amount_eur": 3280.0,
+      "quote_date": "2026-08-27"
+    },
+    "scenario": "photo_missing",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-182",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-13",
+      "quote_amount_eur": 3110.0,
+      "quote_date": "2026-07-15"
+    },
+    "scenario": "photo_missing",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-183",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-07-14",
+      "quote_amount_eur": 2370.0,
+      "quote_date": "2026-07-16"
+    },
+    "scenario": "photo_missing",
+    "perturbation": null
+  },
+  {
+    "claim_id": "HID-184",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "expected_error_states": [],
+    "is_fraud_scenario": false,
+    "expected_fields": {
+      "incident_date": "2026-10-30",
+      "quote_amount_eur": 1300.0,
+      "quote_date": "2026-10-31"
+    },
+    "scenario": "photo_missing",
+    "perturbation": null
+  }
+]

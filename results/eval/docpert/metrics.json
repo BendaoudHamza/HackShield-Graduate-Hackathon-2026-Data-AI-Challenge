@@ -2860,6 +2860,6 @@
       "answered": true
     }
   ],
-  "labels_file": "eval\\splits\\docpert\\labels.json",
-  "split_folder": "eval\\splits\\docpert"
+  "labels_file": "eval/splits/docpert/labels.json",
+  "split_folder": "eval/splits/docpert"
 }
