@@ -1,0 +1,122 @@
+[
+  {
+    "policy_id": "POL-HOLD-AUTO-001",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 200
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-002",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 250
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-003",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-004",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 350
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-005",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 400
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-006",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-007",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 600
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-008",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 750
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-009",
+    "product": "auto-standard",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-07-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 400
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-010",
+    "product": "auto-basic",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "third_party_liability"
+    ],
+    "deductible_eur": 0
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-011",
+    "product": "auto-standard",
+    "effective_from": "2026-08-10",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-HOLD-AUTO-012",
+    "product": "auto-standard",
+    "effective_from": "2026-08-20",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300
+  }
+]

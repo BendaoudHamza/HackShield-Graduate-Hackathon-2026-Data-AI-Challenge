@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Vue laterale gauche synthetique avec dommage visible</title>
+  <desc id="desc">Une zone rouge marque le dommage sur portiere avant gauche dans la vue laterale gauche du vehicule.</desc>
+  <rect width="1200" height="700" fill="#eef2f5"/>
+  <rect y="530" width="1200" height="170" fill="#cbd5dc"/>
+      <path d="M170 440 L235 390 L325 270 Q370 220 460 220 H746 Q828 225 899 318 L958 375 L1042 404 L1042 506 H170 Z"
+      fill="#f7f8fa" stroke="#243746" stroke-width="12"/>
+    <path d="M328 374 L392 274 Q417 244 462 244 H626 V374 Z M649 244 H735 Q797 246 855 318 L900 374 H649 Z"
+      fill="#a9c5d6" stroke="#243746" stroke-width="8"/>
+    <path d="M639 382 V479 M454 381 V480 H796 L842 406" fill="none" stroke="#718898" stroke-width="7"/>
+    <circle cx="322" cy="506" r="71" fill="#243746"/><circle cx="322" cy="506" r="33" fill="#d9e1e6"/>
+    <circle cx="894" cy="506" r="71" fill="#243746"/><circle cx="894" cy="506" r="33" fill="#d9e1e6"/><path d="M469 383 H625 V478 H469 Z" fill="#e11d48" stroke="#dc2626" stroke-width="8"/><path d="M496 412 l33 31 30 -34 34 31" fill="none" stroke="#fff" stroke-width="8"/>
+  <text x="58" y="78" font-family="sans-serif" font-size="34" font-weight="700" fill="#243746">DONNEE SYNTHETIQUE - VC-H13</text>
+  <text x="58" y="125" font-family="sans-serif" font-size="24" fill="#425563">Zone endommagee - portiere avant gauche</text>
+</svg>

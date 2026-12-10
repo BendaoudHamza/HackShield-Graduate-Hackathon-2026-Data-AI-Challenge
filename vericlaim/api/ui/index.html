@@ -1,0 +1,1749 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>VeriClaim · Review workbench</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --page: #f3f6f8;
+      --surface: #fff;
+      --ink: #0f2a3d;
+      --muted: #4c6374;
+      --line: #d9e2e8;
+      --subtle: #ecf1f4;
+      --teal: #127872;
+      --teal-deep: #0b6059;
+      --teal-wash: #e4f4f1;
+      --teal-glow: rgba(18, 120, 114, .28);
+      --green: #15803d;
+      --amber: #b45309;
+      --amber-wash: #fff2dc;
+      --red: #b91c1c;
+      --red-wash: #fff1f1;
+      --slate: #8295a5;
+      --slate-wash: #eef2f5;
+      --violet: #5b43c4;
+      --violet-wash: #f1edff;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-sm: 0 1px 2px rgba(15, 42, 61, .05), 0 6px 18px -14px rgba(15, 42, 61, .28);
+      --shadow-lg: 0 2px 4px rgba(15, 42, 61, .05), 0 18px 36px -18px rgba(15, 42, 61, .38);
+      --mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, monospace;
+      font: 100%/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--page);
+      accent-color: var(--teal);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(60rem 22rem at 12% -6rem, rgba(18, 120, 114, .09), transparent 70%),
+        radial-gradient(40rem 18rem at 95% -4rem, rgba(91, 67, 196, .06), transparent 70%),
+        var(--page);
+    }
+    [hidden] { display: none !important; }
+    ::selection { color: var(--ink); background: #bde7df; }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+    a { color: var(--teal); text-underline-offset: .18em; }
+    h1, h2, h3, p, dl, dd, figure { margin: 0; }
+    h1 { font-size: 1.85rem; letter-spacing: -.035em; line-height: 1.15; }
+    h2 { font-size: 1.125rem; letter-spacing: -.018em; line-height: 1.3; }
+    h3 { font-size: .97rem; line-height: 1.35; }
+    label, th, summary { font-weight: 650; }
+    button, select, input, textarea { font: inherit; color: inherit; }
+    button, summary { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .58; }
+    button, select, input, textarea { border: 1px solid var(--line); border-radius: .5rem; }
+    select, input, textarea {
+      background: var(--surface);
+      padding: .55rem .68rem;
+      width: 100%;
+      min-width: 0;
+      transition: border-color .2s, box-shadow .3s var(--spring);
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(18, 120, 114, .14); }
+    textarea { resize: vertical; }
+    code, pre, .mono { font-family: var(--mono); overflow-wrap: anywhere; }
+    pre { margin: 0; white-space: pre-wrap; font-size: .81rem; }
+    time, table, .number, .mono { font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; }
+    .muted { color: var(--muted); }
+    .small { font-size: .84rem; }
+    .stack { display: grid; gap: .8rem; align-content: start; min-width: 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: .38rem; align-items: center; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
+
+    /* Header and tabs */
+    .top { background: rgba(255, 255, 255, .86); border-bottom: 1px solid var(--line); backdrop-filter: saturate(1.4) blur(8px); }
+    .frame { width: min(100% - 3rem, 88rem); margin-inline: auto; }
+    .top .frame { min-height: 4.25rem; display: flex; align-items: center; gap: 2.5rem; }
+    .brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -.035em; }
+    .brand span { color: var(--teal); }
+    .brand-mark { width: 1.6rem; height: 1.6rem; flex: none; }
+    .brand-mark path { fill: none; stroke: var(--teal); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .brand-mark .mark-check { stroke-dasharray: 20; animation: draw-check 1.1s .3s var(--spring) both; }
+    .tabs { position: relative; display: flex; align-self: stretch; gap: .5rem; overflow-x: auto; scrollbar-width: none; }
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      padding: .65rem .75rem;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 700;
+      transition: color .25s;
+    }
+    [role="tab"]:focus-visible { outline-offset: -3px; }
+    [role="tab"]:hover, [role="tab"][aria-selected="true"] { color: var(--teal); }
+    .tab-indicator {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(90deg, var(--teal), #1aa197);
+      transition: transform .5s var(--spring), width .5s var(--spring);
+      pointer-events: none;
+    }
+    #health { margin-inline-start: auto; white-space: nowrap; }
+    #health::before { content: ""; width: .48rem; height: .48rem; border-radius: 50%; background: currentColor; }
+    #health[data-tone="good"]::before { animation: live-pulse 2.2s ease-out infinite; }
+
+    /* Layout and surfaces */
+    main { padding-block: 1.8rem 3rem; }
+    [role="tabpanel"]:not([hidden]) { animation: rise .5s var(--spring) both; }
+    .workbench { display: grid; grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: .8rem;
+      min-width: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel { padding: 1.4rem; }
+    .queue { position: sticky; top: 1rem; overflow: hidden; }
+    .queue-head { padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    #claim-list { margin: 0; padding: 0; list-style: none; }
+    #claim-list[data-play] > li { animation: rise .6s var(--spring) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
+    .claim-option {
+      display: grid;
+      align-content: start;
+      width: 100%;
+      height: 100%;
+      gap: .35rem;
+      text-align: left;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      background: var(--surface);
+      padding: .85rem 1rem;
+      transition: background-color .25s, box-shadow .35s var(--spring), padding .35s var(--spring);
+    }
+    .claim-option:focus-visible { outline-offset: -3px; }
+    .claim-option:hover:not(:disabled) { background: var(--page); padding-inline-start: 1.2rem; }
+    .claim-option[aria-current="true"] { background: var(--teal-wash); box-shadow: inset 3px 0 0 var(--teal); }
+    .claim-option[aria-current="true"] .claim-id { text-decoration: underline; text-underline-offset: .22em; }
+    .claim-id { font-weight: 750; font-size: .95rem; }
+    .claim-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .85rem; }
+    .claim-heading p { margin-top: .3rem; }
+    .claim-heading .tags:empty { display: none; }
+    #claim-detail { gap: 1rem; }
+    #claim-detail > * { animation: rise .55s var(--spring) both; }
+    #claim-detail > :nth-child(2) { animation-delay: 40ms; }
+    #claim-detail > :nth-child(3) { animation-delay: 80ms; }
+    #claim-detail > :nth-child(4) { animation-delay: 120ms; }
+    #claim-detail > :nth-child(5) { animation-delay: 160ms; }
+    #claim-detail > :nth-child(n+6) { animation-delay: 200ms; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      width: fit-content;
+      border-radius: 1rem;
+      background: var(--subtle);
+      color: #385265;
+      font-size: .74rem;
+      line-height: 1.3;
+      font-weight: 700;
+      padding: .28rem .58rem;
+    }
+    .pill[data-tone="good"] { color: var(--green); background: #e8f5ed; }
+    .pill[data-tone="warn"] { color: #97440a; background: var(--amber-wash); }
+    .pill[data-tone="bad"] { color: var(--red); background: var(--red-wash); }
+    .pill[data-tone="teal"] { color: var(--teal-deep); background: var(--teal-wash); }
+    .pill[data-tone="slate"] { color: #4d6272; background: var(--slate-wash); }
+
+    /* Rejection banner */
+    .rejection { background: var(--red-wash); color: #8f1f1f; border-color: #e8b6b6; box-shadow: 0 10px 30px -18px rgba(185, 28, 28, .55); }
+    .rejection[data-play] { animation: banner-in .6s var(--spring) both, shake .55s .6s ease-in-out both; }
+    .rejection h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+    .alert-dot { position: relative; width: .62rem; height: .62rem; flex: none; border-radius: 50%; background: var(--red); animation: alert-pulse 1.5s ease-out infinite; }
+    .rejection ul, .plain-list { margin: 0; padding-inline-start: 1.15rem; }
+    .plain-list li + li, .rejection li + li { margin-top: .4rem; }
+    .rejection[data-play] li { animation: rise .5s var(--spring) both; animation-delay: calc(var(--i, 0) * 80ms + 450ms); }
+
+    /* Decision summary and fraud gauge */
+    .summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 15.5rem); gap: 1.2rem 1.6rem; align-items: center; }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .85rem; padding-block: .35rem; }
+    .facts > div { padding: .75rem .85rem; border-radius: .6rem; background: var(--page); border: 1px solid var(--line); min-width: 0; }
+    .facts dt, .kpi dt { color: var(--muted); font-size: .8rem; font-weight: 650; }
+    .facts dd { margin-top: .22rem; font-size: 1.12rem; font-weight: 750; overflow-wrap: anywhere; }
+    .fact-value { display: inline-block; border-radius: .35rem; }
+    .fact-value[data-tone="good"] { color: var(--green); }
+    .fact-value[data-tone="warn"] { color: #97440a; }
+    .fact-value[data-tone="bad"] { color: var(--red); }
+    .facts[data-play] .fact-value { animation: value-in .55s var(--spring) both; }
+    .fact-value[data-changed="true"] { animation: value-in .55s var(--spring) both, value-flash 1.6s .15s ease-out both !important; }
+    .gauge { position: relative; display: grid; justify-items: center; gap: .1rem; width: 100%; max-width: 15.5rem; margin-inline: auto; --tone: var(--slate); }
+    .gauge[data-tone="low"] { --tone: var(--teal); }
+    .gauge[data-tone="medium"] { --tone: #d97706; }
+    .gauge[data-tone="high"] { --tone: var(--red); }
+    .gauge svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .gauge-track, .gauge-fill, .gauge-zone { fill: none; stroke-linecap: round; }
+    .gauge-track { stroke: var(--subtle); stroke-width: 9; }
+    .gauge-fill {
+      stroke: var(--tone);
+      stroke-width: 9;
+      stroke-dasharray: 100 200;
+      stroke-dashoffset: 100;
+      transition: stroke-dashoffset 1.25s var(--spring), stroke .5s;
+      filter: drop-shadow(0 2px 3px rgba(15, 42, 61, .12));
+    }
+    .gauge-zone { stroke-width: 2.2; stroke-linecap: butt; opacity: .55; }
+    .gauge-zone.low { stroke: var(--teal); stroke-dasharray: 29.4 200; }
+    .gauge-zone.medium { stroke: #d97706; stroke-dasharray: 0 30.6 28.8 200; }
+    .gauge-zone.high { stroke: var(--red); stroke-dasharray: 0 60.6 39.4 200; }
+    .gauge-tick { stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; opacity: .45; }
+    .gauge-tick-label { fill: var(--muted); font: 700 5.6px var(--mono); text-anchor: middle; }
+    .gauge-needle { transform-box: view-box; transform-origin: 60px 66px; transform: rotate(-90deg); transition: transform 1.25s var(--spring); }
+    .gauge-needle circle { fill: var(--surface); stroke: var(--tone); stroke-width: 2.6; transition: stroke .5s; }
+    .gauge-readout { display: grid; justify-items: center; gap: .3rem; margin-top: -2.9rem; }
+    .gauge-score { font: 800 1.9rem/1 var(--mono); letter-spacing: -.04em; color: var(--tone); transition: color .5s; }
+    .gauge-scale { display: flex; justify-content: space-between; width: 100%; padding-inline: .1rem; margin-top: .15rem; font: 650 .68rem var(--mono); color: var(--muted); }
+    .gauge figcaption { margin-top: .25rem; text-align: center; font-size: .78rem; color: var(--muted); }
+
+    /* Buttons */
+    .button {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      min-height: 2.35rem;
+      padding: .4rem .72rem;
+      font-weight: 650;
+      font-size: .84rem;
+      transition: transform .4s var(--spring), background-color .2s, border-color .2s, box-shadow .4s var(--spring), color .2s;
+    }
+    .button:hover:not(:disabled) { background: var(--teal-wash); border-color: var(--teal); transform: translateY(-1px); box-shadow: 0 6px 14px -10px var(--teal-glow); }
+    .button:active:not(:disabled) { transform: translateY(0) scale(.97); transition-duration: .12s; }
+    .button[data-kind="citation"]:hover:not(:disabled) { background: var(--red-wash); border-color: #e3a1a1; color: var(--red); box-shadow: 0 6px 14px -10px rgba(185, 28, 28, .45); }
+    .primary { background: var(--teal); border-color: var(--teal); color: white; }
+    .primary:hover:not(:disabled) { background: var(--teal-deep); color: white; }
+    .button[data-running] { opacity: 1; color: var(--teal-deep); background: var(--teal-wash); border-color: var(--teal); padding-inline-start: 1.6rem; }
+    .button[data-running]::before {
+      content: "";
+      position: absolute;
+      left: .62rem;
+      top: 50%;
+      width: .5rem;
+      height: .5rem;
+      margin-top: -.25rem;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: dot-breathe 1s ease-in-out infinite;
+    }
+    .button[data-running]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .85) 50%, transparent 80%);
+      transform: translateX(-100%);
+      animation: shimmer 1.15s ease-in-out infinite;
+    }
+    #perturbations[data-running] .button:not([data-running]) { opacity: .42; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .notice { color: var(--teal); font-size: .86rem; }
+    .notice:empty { display: none; }
+    .notice[data-error="true"] { color: var(--red); }
+
+    /* Pipeline architecture flow */
+    .flow-wrap { container-type: inline-size; }
+    .flow { position: relative; display: grid; gap: .45rem; isolation: isolate; }
+    .flow::after {
+      content: "";
+      position: absolute;
+      inset: -.4rem;
+      z-index: 2;
+      border-radius: .8rem;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(100deg, transparent 30%, rgba(18, 120, 114, .13) 50%, transparent 70%) no-repeat;
+      background-size: 60% 100%;
+    }
+    .flow[data-running]::after { opacity: 1; animation: scan 1.5s ease-in-out infinite; }
+    .lane { display: grid; margin: 0; padding: 0; list-style: none; min-width: 0; }
+    .flow-node {
+      --tone: var(--line);
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.3rem minmax(0, 1fr);
+      align-items: center;
+      gap: .55rem;
+      min-width: 0;
+      padding: .5rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: var(--surface);
+      transition: border-color .4s, background-color .4s, box-shadow .4s var(--spring), transform .4s var(--spring);
+    }
+    .flow-node[data-status="ok"] { --tone: var(--teal); border-color: #b9ddd7; }
+    .flow-node[data-status="skipped"] { --tone: var(--slate); background: var(--slate-wash); }
+    .flow-node[data-status="failed"] { --tone: var(--red); border-color: #e3a1a1; background: var(--red-wash); box-shadow: 0 8px 22px -14px rgba(185, 28, 28, .65); }
+    .flow-node:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .node-dot {
+      justify-self: center;
+      width: .82rem;
+      height: .82rem;
+      border-radius: 50%;
+      background: var(--tone);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 18%, transparent);
+      transition: background-color .4s, box-shadow .4s;
+    }
+    .flow-node[data-status="failed"] .node-dot { animation: alert-pulse 1.5s ease-out 3; }
+    .node-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; min-width: 0; }
+    .node-name { font-size: .84rem; font-weight: 750; letter-spacing: -.01em; }
+    .flow-node[data-status="failed"] .node-name { color: var(--red); }
+    .node-time { margin-inline-start: auto; font-size: .72rem; color: var(--muted); white-space: nowrap; }
+    .node-parts { display: flex; flex-wrap: wrap; gap: .2rem; }
+    .node-part {
+      --tone: var(--line);
+      display: inline-flex;
+      align-items: center;
+      gap: .22rem;
+      padding: .05rem .32rem;
+      border-radius: .3rem;
+      background: var(--page);
+      color: var(--muted);
+      font-size: .64rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .node-part::before { content: ""; width: .36rem; height: .36rem; border-radius: 50%; background: var(--tone); }
+    .node-part[data-status="ok"] { --tone: var(--teal); }
+    .node-part[data-status="skipped"] { --tone: var(--slate); }
+    .node-part[data-status="failed"] { --tone: var(--red); color: var(--red); background: var(--red-wash); }
+    .flow-link { --tone: var(--line); width: 1.3rem; height: .9rem; margin-inline-start: .7rem; }
+    .flow-link[data-status="ok"] { --tone: var(--teal); }
+    .flow-link[data-status="skipped"] { --tone: var(--slate); }
+    .flow-link[data-status="failed"] { --tone: var(--red); }
+    .flow-link svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .flow-link path { fill: none; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .flow-link .h { display: none; }
+    .link-track { stroke: var(--line); }
+    .link-draw { stroke: var(--tone); stroke-dasharray: 100 200; transition: stroke .4s; }
+    .link-flow { stroke: #c9f2ec; stroke-dasharray: 10 22; opacity: 0; }
+    .flow[data-play] .flow-node { animation: node-in .65s var(--spring) both; animation-delay: calc(var(--i, 0) * 130ms); }
+    .flow[data-play] .node-dot { animation: dot-pop .75s var(--spring) both; animation-delay: calc(var(--i, 0) * 130ms + 70ms); }
+    .flow[data-play] .flow-node[data-status="failed"] .node-dot {
+      animation: dot-pop .75s var(--spring) both, alert-pulse 1.5s ease-out 3;
+      animation-delay: calc(var(--i, 0) * 130ms + 70ms), calc(var(--i, 0) * 130ms + 800ms);
+    }
+    .flow[data-play] .flow-node[data-status="failed"] { animation: node-in .65s var(--spring) both, shake .5s ease-in-out both; animation-delay: calc(var(--i, 0) * 130ms), calc(var(--i, 0) * 130ms + 520ms); }
+    .flow[data-play] .link-draw { animation: draw .5s ease-out both; animation-delay: calc(var(--i, 0) * 130ms - 70ms); }
+    .flow[data-play] .flow-link[data-status="ok"] .link-flow { animation: march .9s linear 5, flow-fade 4.5s ease both; animation-delay: calc(var(--i, 0) * 130ms); }
+    .flow[data-running] .link-flow { opacity: .95; animation: march .45s linear infinite; }
+    .flow[data-running] .node-dot { animation: dot-breathe 1.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 110ms); }
+    .boundary { position: relative; display: flex; align-items: center; justify-content: center; min-height: 2.2rem; }
+    .boundary-line {
+      position: absolute;
+      inset: 50% 0 auto;
+      height: 2px;
+      margin-top: -1px;
+      background: repeating-linear-gradient(90deg, var(--violet) 0 7px, transparent 7px 13px);
+      opacity: .8;
+    }
+    .flow[data-play] .boundary-line, .flow[data-running] .boundary-line { animation: boundary-march 1s linear 4; }
+    .boundary-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .28rem .72rem;
+      border: 1px solid #cfc4f5;
+      border-radius: 999px;
+      background: var(--violet-wash);
+      color: var(--violet);
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 0 0 4px var(--surface), 0 8px 20px -12px rgba(91, 67, 196, .6);
+    }
+    .flow[data-play] .boundary-badge { animation: badge-in .7s var(--spring) both; animation-delay: 330ms; }
+    .lock { width: .85rem; height: .85rem; flex: none; }
+    .lock rect, .lock path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+    .flow-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; }
+    .legend-item { display: inline-flex; align-items: center; gap: .35rem; font-weight: 650; }
+    .legend-item::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--tone); }
+    .legend-item[data-status="ok"] { --tone: var(--teal); }
+    .legend-item[data-status="skipped"] { --tone: var(--slate); }
+    .legend-item[data-status="failed"] { --tone: var(--red); }
+    .legend-boundary { --tone: var(--violet); color: var(--violet); }
+    .legend-note { flex-basis: 100%; }
+
+    @container (min-width: 34rem) {
+      .lane { display: flex; align-items: stretch; }
+      .flow-node { flex: 1 1 0; grid-template-columns: 1fr; justify-items: center; align-content: start; text-align: center; padding: .75rem .45rem .65rem; }
+      .node-body { flex-direction: column; align-items: center; gap: .25rem; }
+      .node-parts { justify-content: center; }
+      .node-time { margin: 0; }
+      .flow-link { flex: 0 0 1.5rem; align-self: center; width: auto; height: .9rem; margin: 0; }
+      .flow-link .v { display: none; }
+      .flow-link .h { display: inline; }
+    }
+    @container (min-width: 58rem) {
+      .flow { grid-template-columns: minmax(0, 3fr) auto minmax(0, 4fr); gap: 0; align-items: stretch; }
+      .boundary { flex-direction: column; min-height: 0; padding-inline: .7rem; }
+      .boundary-line {
+        inset: -.3rem auto -.3rem 50%;
+        width: 2px;
+        height: auto;
+        margin: 0 0 0 -1px;
+        background: repeating-linear-gradient(180deg, var(--violet) 0 7px, transparent 7px 13px);
+      }
+      .flow[data-play] .boundary-line, .flow[data-running] .boundary-line { animation-name: boundary-march-y; }
+      .boundary-badge { flex-direction: column; gap: .3rem; padding: .55rem .4rem; border-radius: .7rem; text-align: center; white-space: normal; max-width: 5.2rem; line-height: 1.25; }
+    }
+
+    /* Reasoning, citations and evidence */
+    .reasoning { margin: 0; padding: 0; list-style: none; }
+    .reasoning > li { padding-block: .8rem; border-top: 1px solid var(--line); }
+    .reasoning > li:last-child { padding-bottom: 0; }
+    .reasoning[data-play] > li { animation: rise .55s var(--spring) both; animation-delay: calc(var(--i, 0) * 75ms + 120ms); }
+    .reasoning p { margin: .25rem 0 .48rem; max-width: 72ch; }
+    .citation {
+      position: relative;
+      min-height: 1.85rem;
+      border-color: #bfdad6;
+      background: var(--teal-wash);
+      color: var(--teal-deep);
+      font: 650 .75rem/1.3 var(--mono);
+      padding: .25rem .5rem;
+      overflow-wrap: anywhere;
+      transition: transform .35s var(--spring), background-color .25s, color .25s, border-color .25s, box-shadow .35s var(--spring);
+    }
+    .citation:hover { border-color: var(--teal); transform: translateY(-1px); }
+    .citation:active { transform: scale(.96); }
+    .citation[data-invalid="true"] { border-color: #e3a1a1; background: var(--red-wash); color: var(--red); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+    .citation[data-active="true"] {
+      color: white;
+      background: var(--teal);
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(18, 120, 114, .22), 0 4px 10px -6px rgba(15, 42, 61, .4);
+      animation: pill-pop .5s var(--spring);
+    }
+    .citation[data-active="true"][data-invalid="true"] { background: var(--red); border-color: var(--red); box-shadow: 0 0 0 3px rgba(185, 28, 28, .2), 0 4px 10px -6px rgba(15, 42, 61, .4); }
+    .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+    .evidence-list { max-height: 24rem; overflow: auto; padding-inline: .25rem; overscroll-behavior: contain; }
+    .evidence-row { position: relative; overflow: hidden; padding: .75rem; border-top: 1px solid var(--line); border-radius: .4rem; scroll-margin: .3rem; overflow-wrap: anywhere; transition: background-color .4s; }
+    .evidence-row:focus-visible { outline-offset: -2px; }
+    .evidence-row[data-highlighted="true"] { background: var(--teal-wash); animation: ripple 1.3s ease-out both; }
+    .evidence-row[data-highlighted="true"]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(100deg, transparent 25%, rgba(18, 120, 114, .24) 50%, transparent 75%);
+      transform: translateX(-110%);
+      animation: sweep 1.15s .3s var(--spring) both;
+    }
+    .evidence-row p { margin-top: .22rem; }
+    .inspector, .saved-review, .preview-box { background: var(--page); border: 1px solid var(--line); border-radius: .55rem; padding: .8rem; min-width: 0; }
+    .inspector { border-color: #b9ddd7; background: #f4faf9; box-shadow: var(--shadow-sm); }
+    .inspector[data-play] { animation: card-in .55s var(--spring) both; }
+    .inspector[data-missing="true"] { border-color: #e3a1a1; background: var(--red-wash); }
+    .inspector dd, .saved-review p, .source { overflow-wrap: anywhere; }
+    .inspector dl { display: grid; gap: .4rem; }
+    .inspector dt { font-size: .78rem; color: var(--muted); font-weight: 650; }
+    .inspector details pre, .preview-box pre { max-height: 14rem; overflow: auto; margin-top: .4rem; }
+    .confidence { display: block; width: min(100%, 14rem); height: .38rem; margin-top: .3rem; border-radius: 1rem; background: var(--subtle); overflow: hidden; }
+    .confidence > span { display: block; height: 100%; width: calc(var(--v, 0) * 100%); border-radius: inherit; background: linear-gradient(90deg, var(--teal), #1aa197); animation: grow-width .9s .2s var(--spring) both; }
+    .clause-text { white-space: pre-wrap; }
+    .attachments { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; align-items: start; }
+    .preview-box { transition: transform .4s var(--spring), box-shadow .4s var(--spring); }
+    .preview-box:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .preview-media { margin-top: .55rem; }
+    .preview-media img { width: 100%; max-height: 14rem; object-fit: contain; background: white; border-radius: .35rem; }
+    .preview-media iframe { display: block; width: 100%; height: 16rem; margin-top: .4rem; border: 1px solid var(--line); }
+    .preview-link { font-size: .84rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+    .field { display: grid; align-content: start; gap: .28rem; font-size: .88rem; }
+    .form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+    .saved-review:not([hidden]) { animation: card-in .5s var(--spring) both; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .86rem; }
+    th, td { border-bottom: 1px solid var(--line); padding: .48rem .62rem; }
+    thead { background: var(--page); }
+    tbody tr { transition: background-color .2s; }
+    tbody tr:hover { background: var(--page); }
+    tbody tr:last-child > * { border-bottom: 0; }
+    td:not(:first-child), thead th:not(:first-child) { text-align: right; white-space: nowrap; }
+    tr[data-selected="true"] { background: var(--teal-wash); }
+    td[data-status="ok"] { color: var(--teal); }
+    td[data-status="failed"] { color: var(--red); font-weight: 700; }
+    td[data-status="skipped"] { color: var(--slate); }
+
+    /* Metrics */
+    #metrics-content { gap: 1rem; }
+    .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: hidden; }
+    .kpi { position: relative; padding: .95rem; border-inline-end: 1px solid var(--line); }
+    .kpi:last-child { border-inline-end: 0; }
+    .kpi::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--teal), #1aa197); transform-origin: left; transform: scaleX(0); }
+    #metrics-content[data-play] .kpi::before { animation: grow-x .9s var(--spring) both; animation-delay: calc(var(--i, 0) * 90ms + 150ms); }
+    #metrics-content[data-play] .kpi { animation: rise .55s var(--spring) both; animation-delay: calc(var(--i, 0) * 70ms); }
+    .kpi dd { margin-top: .2rem; font: 750 1.5rem/1.2 system-ui, sans-serif; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+    .chart { width: 100%; height: auto; margin-top: .65rem; }
+    .charts figure { transition: transform .45s var(--spring), box-shadow .45s var(--spring), border-color .3s; }
+    .charts figure:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: #b9ddd7; }
+    #metrics-content[data-play] .charts figure { animation: rise .6s var(--spring) both; animation-delay: calc(var(--i, 0) * 90ms + 200ms); }
+    .charts figcaption { font-weight: 700; }
+    .bars { display: grid; gap: 1rem; }
+    .bars-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+    .bars-legend span { display: inline-flex; align-items: center; gap: .35rem; font-weight: 650; }
+    .bars-legend span::before { content: ""; width: .7rem; height: .45rem; border-radius: .2rem; background: var(--teal); }
+    .bars-legend span[data-kind="without"]::before { background: var(--slate); }
+    .bar-row { display: grid; gap: .35rem; }
+    .bar-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+    .bar-name { font-weight: 700; font-size: .9rem; }
+    .bar-line { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 4rem; align-items: center; gap: .65rem; }
+    .bar-track { height: .62rem; border-radius: 1rem; background: var(--subtle); overflow: hidden; }
+    .bar-fill { display: block; height: 100%; width: calc(var(--v, 0) * 100%); border-radius: inherit; background: linear-gradient(90deg, var(--teal), #1aa197); }
+    .bar-line[data-kind="without"] .bar-fill { background: linear-gradient(90deg, #9aabb8, var(--slate)); }
+    .bar-value { text-align: right; font-weight: 700; }
+    #metrics-content[data-play] .bar-fill { animation: grow-width 1.1s var(--spring) both; animation-delay: calc(var(--i, 0) * 110ms + 250ms); }
+    #metrics-content[data-play] .bar-line[data-kind="without"] .bar-fill { animation-delay: calc(var(--i, 0) * 110ms + 380ms); }
+    .state { padding: .8rem 1rem; min-width: 0; }
+    .state:empty { display: none; }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes card-in { from { opacity: 0; transform: translateY(8px) scale(.985); } }
+    @keyframes value-in { from { opacity: 0; transform: translateY(.45em); } }
+    @keyframes value-flash { 0% { background: rgba(18, 120, 114, .2); box-shadow: 0 0 0 .3rem rgba(18, 120, 114, .2); } 100% { background: transparent; box-shadow: 0 0 0 .3rem transparent; } }
+    @keyframes banner-in { from { opacity: 0; transform: translateY(-16px); clip-path: inset(0 0 100% 0 round .8rem); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round .8rem); } }
+    @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+    @keyframes alert-pulse { 0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, .55); } 75%, 100% { box-shadow: 0 0 0 .55rem rgba(185, 28, 28, 0); } }
+    @keyframes live-pulse { 0% { box-shadow: 0 0 0 0 rgba(21, 128, 61, .5); } 70%, 100% { box-shadow: 0 0 0 .45rem rgba(21, 128, 61, 0); } }
+    @keyframes node-in { from { opacity: .2; transform: translateY(6px) scale(.95); filter: saturate(0); } }
+    @keyframes dot-pop { 0% { transform: scale(.3); } 55% { transform: scale(1.3); box-shadow: 0 0 0 .55rem color-mix(in srgb, var(--tone) 0%, transparent); } }
+    @keyframes dot-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.6); opacity: .45; } }
+    @keyframes draw { from { stroke-dashoffset: 100; } }
+    @keyframes march { to { stroke-dashoffset: -32; } }
+    @keyframes flow-fade { 0% { opacity: 0; } 12%, 78% { opacity: .95; } 100% { opacity: 0; } }
+    @keyframes boundary-march { to { background-position: 26px 0; } }
+    @keyframes boundary-march-y { to { background-position: 0 26px; } }
+    @keyframes badge-in { from { opacity: 0; transform: scale(.7); } }
+    @keyframes scan { from { background-position: -150% 0; } to { background-position: 250% 0; } }
+    @keyframes shimmer { to { transform: translateX(100%); } }
+    @keyframes pill-pop { 0% { transform: scale(.92); } 60% { transform: scale(1.06); } }
+    @keyframes ripple { 0% { box-shadow: inset 0 0 0 2px rgba(18, 120, 114, .55); } 100% { box-shadow: inset 0 0 0 2px rgba(18, 120, 114, 0); } }
+    @keyframes sweep { to { transform: translateX(110%); } }
+    @keyframes grow-width { from { width: 0; } }
+    @keyframes grow-x { to { transform: scaleX(1); } }
+    @keyframes draw-check { from { stroke-dashoffset: 20; } }
+
+    @media (max-width: 67rem) {
+      .kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+      .kpi { border-block-end: 1px solid var(--line); }
+      .summary { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 52rem) {
+      .frame { width: min(100% - 1.5rem, 88rem); }
+      .workbench { grid-template-columns: 1fr; gap: 1rem; }
+      .queue { position: static; }
+      #claim-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #claim-list li:nth-child(even) { border-inline-start: 1px solid var(--line); }
+    }
+    @media (max-width: 38rem) {
+      .frame { width: min(100% - 2rem, 88rem); }
+      .top .frame { flex-wrap: wrap; padding-top: .62rem; gap: .3rem .8rem; }
+      .tabs { order: 1; width: 100%; }
+      main { padding-top: 1rem; }
+      .cols, .form-grid { grid-template-columns: 1fr; }
+      .panel { padding: .9rem; }
+      .queue-head, .claim-option { padding-inline: .65rem; }
+      .claim-option:hover:not(:disabled) { padding-inline-start: .8rem; }
+      h1 { font-size: 1.55rem; }
+      .bar-line { grid-template-columns: 5.6rem minmax(0, 1fr) 3.2rem; gap: .45rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+        transition-delay: 0ms !important;
+      }
+      .flow::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <template id="link-template">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="link-track h" d="M0 50H100"/>
+      <path class="link-draw h" d="M0 50H100" pathLength="100"/>
+      <path class="link-flow h" d="M0 50H100" pathLength="100"/>
+      <path class="link-track v" d="M50 0V100"/>
+      <path class="link-draw v" d="M50 0V100" pathLength="100"/>
+      <path class="link-flow v" d="M50 0V100" pathLength="100"/>
+    </svg>
+  </template>
+
+  <header class="top">
+    <div class="frame">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 2.8 4.5 5.6v6.1c0 4.6 3.1 8.1 7.5 9.5 4.4-1.4 7.5-4.9 7.5-9.5V5.6Z"/>
+          <path class="mark-check" d="m8.4 12.1 2.5 2.5 4.9-5"/>
+        </svg>
+        <div>Veri<span>Claim</span></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Workbench views">
+        <button type="button" role="tab" id="claims-tab" aria-controls="claims-panel" aria-selected="true">Claims Review</button>
+        <button type="button" role="tab" id="metrics-tab" aria-controls="metrics-panel" aria-selected="false" tabindex="-1">Evaluation &amp; Metrics</button>
+        <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
+      </div>
+      <span class="pill" id="health" role="status">Checking connection</span>
+    </div>
+  </header>
+
+  <main class="frame">
+    <div role="tabpanel" aria-labelledby="claims-tab" id="claims-panel">
+      <div class="workbench">
+        <aside class="sheet queue" aria-labelledby="queue-title">
+          <div class="queue-head">
+            <h2 id="queue-title">Claim queue</h2>
+            <span id="claim-count" class="small muted"></span>
+          </div>
+          <ul id="claim-list"></ul>
+        </aside>
+        <div>
+          <p class="sheet state muted" id="claim-state" role="status">Loading claims…</p>
+          <article class="stack" id="claim-detail" aria-labelledby="claim-title" hidden>
+            <header class="claim-heading">
+              <div>
+                <h1 class="mono" id="claim-title"></h1>
+                <p class="muted small" id="claim-meta"></p>
+              </div>
+              <div class="tags" id="claim-tags"></div>
+            </header>
+
+            <section id="rejection" class="sheet panel stack rejection" aria-labelledby="rejection-title" hidden>
+              <h2 id="rejection-title"><span class="alert-dot" aria-hidden="true"></span>Decision rejected · <code>citation_invalid</code></h2>
+              <ul id="rejection-problems"></ul>
+            </section>
+
+            <section class="sheet panel stack" aria-labelledby="summary-title">
+              <h2 id="summary-title">Decision &amp; fraud summary</h2>
+              <div class="summary">
+                <div class="stack">
+                  <dl id="decision-facts" class="facts"></dl>
+                  <div class="tags" id="error-states"></div>
+                </div>
+                <figure class="gauge" id="gauge" data-tone="unknown">
+                  <svg viewBox="0 -2 120 78" role="img" aria-labelledby="gauge-label" focusable="false">
+                    <title id="gauge-label">Fraud score unavailable</title>
+                    <path class="gauge-zone low" d="M3 66A57 57 0 0 1 117 66" pathLength="100"/>
+                    <path class="gauge-zone medium" d="M3 66A57 57 0 0 1 117 66" pathLength="100"/>
+                    <path class="gauge-zone high" d="M3 66A57 57 0 0 1 117 66" pathLength="100"/>
+                    <path class="gauge-track" d="M10 66A50 50 0 0 1 110 66"/>
+                    <path class="gauge-fill" id="gauge-fill" d="M10 66A50 50 0 0 1 110 66" pathLength="100"/>
+                    <path class="gauge-tick" d="M35.31 32.02 25.91 19.08"/>
+                    <path class="gauge-tick" d="M72.98 26.06 77.92 10.84"/>
+                    <text class="gauge-tick-label" x="20.4" y="12.6">0.30</text>
+                    <text class="gauge-tick-label" x="81.4" y="3.6">0.60</text>
+                    <g class="gauge-needle" id="gauge-needle"><circle cx="60" cy="16" r="4.4"/></g>
+                  </svg>
+                  <div class="gauge-readout">
+                    <span class="gauge-score" id="gauge-score" aria-hidden="true">—</span>
+                    <span id="gauge-risk"></span>
+                  </div>
+                  <div class="gauge-scale" aria-hidden="true"><span>0.00</span><span>1.00</span></div>
+                  <figcaption>Fraud score · <code>C-04</code> · Signal for review, not proof of fraud.</figcaption>
+                </figure>
+              </div>
+            </section>
+
+            <section class="sheet panel stack" aria-labelledby="flow-title">
+              <div class="section-head">
+                <h2 id="flow-title">Pipeline architecture</h2>
+                <span class="small muted mono" id="flow-total"></span>
+              </div>
+              <div class="flow-wrap">
+                <div class="flow" id="flow">
+                  <ol class="lane" id="lane-pre" aria-label="Evidence collection, before the blind boundary"></ol>
+                  <div class="boundary" role="separator" aria-label="Blind boundary: reasoning reads only the EvidenceStore">
+                    <span class="boundary-line" aria-hidden="true"></span>
+                    <span class="boundary-badge" aria-hidden="true">
+                      <svg class="lock" viewBox="0 0 16 16" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></svg>
+                      Blind boundary
+                    </span>
+                  </div>
+                  <ol class="lane" id="lane-post" aria-label="Reasoning, after the blind boundary"></ol>
+                </div>
+              </div>
+              <div class="flow-legend small muted">
+                <span class="legend-item" data-status="ok">OK</span>
+                <span class="legend-item" data-status="skipped">Skipped</span>
+                <span class="legend-item" data-status="failed">Failed</span>
+                <span class="legend-item legend-boundary">Blind boundary</span>
+                <span class="legend-note">Consistency, fraud, adjudication and citation checks read only the validated EvidenceStore, never the raw files.</span>
+              </div>
+            </section>
+
+            <section class="sheet panel stack" aria-labelledby="demo-title">
+              <h2 id="demo-title">Live perturbations</h2>
+              <div id="perturbations" class="toolbar"></div>
+              <p class="notice" id="perturbation-status" role="status"></p>
+            </section>
+
+            <section class="sheet panel stack" aria-labelledby="reasoning-title">
+              <h2 id="reasoning-title">Structured reasoning</h2>
+              <ol id="reasoning" class="reasoning"></ol>
+              <p id="no-reasoning" class="muted small" hidden>No decision reasoning is available for this run.</p>
+            </section>
+
+            <section class="sheet panel stack" id="evidence-panel" aria-labelledby="evidence-title">
+              <h2 id="evidence-title">EvidenceStore <span id="evidence-count" class="small muted"></span></h2>
+              <div class="inspector stack" id="inspector" aria-label="Citation inspector" hidden></div>
+              <label class="field">Filter evidence
+                <input id="evidence-filter" type="search" placeholder="Evidence ID, text or source">
+              </label>
+              <div class="evidence-list" id="evidence-list"></div>
+            </section>
+
+            <div class="cols">
+              <section class="sheet panel stack" aria-labelledby="consistency-title">
+                <h2 id="consistency-title">Consistency</h2>
+                <div id="consistency" class="stack"></div>
+              </section>
+              <section class="sheet panel stack" aria-labelledby="fraud-title">
+                <h2 id="fraud-title">Fraud signals</h2>
+                <div id="fraud" class="stack"></div>
+              </section>
+            </div>
+
+            <section class="sheet panel stack" aria-labelledby="attachments-title">
+              <h2 id="attachments-title">Attachments</h2>
+              <div class="attachments" id="attachments"></div>
+            </section>
+
+            <section class="sheet panel stack" aria-labelledby="steps-title">
+              <h2 id="steps-title">Pipeline timings</h2>
+              <div id="steps"></div>
+            </section>
+
+            <section class="sheet panel stack" aria-labelledby="review-title">
+              <h2 id="review-title">Human review</h2>
+              <div class="saved-review stack" id="saved-review" hidden></div>
+              <form id="review-form" class="stack">
+                <div class="form-grid">
+                  <label class="field">Action
+                    <select name="action" id="review-action">
+                      <option value="confirm">Confirm</option>
+                      <option value="override">Override</option>
+                      <option value="request_document">Request document</option>
+                    </select>
+                  </label>
+                  <label class="field" id="override-field" hidden>Override decision
+                    <select name="override_decision" id="override-decision" disabled>
+                      <option value="">Select a decision</option>
+                      <option value="covered">Covered</option>
+                      <option value="not_covered">Not covered</option>
+                      <option value="undetermined">Undetermined</option>
+                    </select>
+                  </label>
+                  <label class="field">Reviewer
+                    <input name="reviewer" value="adjuster" autocomplete="name" maxlength="80" required>
+                  </label>
+                </div>
+                <label class="field">Reason
+                  <textarea name="reason" rows="3" minlength="3" maxlength="2000" required></textarea>
+                </label>
+                <div class="form-actions">
+                  <button class="button primary" id="review-submit" type="submit">Save review</button>
+                  <p class="notice" id="review-status" role="status"></p>
+                </div>
+              </form>
+            </section>
+          </article>
+        </div>
+      </div>
+    </div>
+    <div role="tabpanel" aria-labelledby="metrics-tab" id="metrics-panel" hidden>
+      <p class="sheet state muted" id="metrics-state" role="status"></p>
+      <article class="stack" id="metrics-content" aria-labelledby="metrics-title" hidden></article>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+    const make = (tag, text, className) => {
+      const element = document.createElement(tag);
+      if (text !== undefined && text !== null) element.textContent = text;
+      if (className) element.className = className;
+      return element;
+    };
+    const eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
+    const money = value => value == null ? "—" : eur.format(value);
+    const percent = value => value == null ? "—" : (value * 100).toFixed(2).replace(/\.00$/, "") + "%";
+    const ms = value => value == null ? "—" : Number(value).toLocaleString("en", { maximumFractionDigits: 2 }) + " ms";
+    const modes = {
+      reset: "Reset (Normal)",
+      backdated_pdf: "Backdated PDF",
+      image_swap: "Image Swap",
+      corrupt_pdf: "Corrupt PDF",
+      fake_citation: "Inject Fake Citation",
+      irrelevant_citation: "Inject Irrelevant Citation"
+    };
+    const labels = {
+      automatic: "Automatic", human_review: "Human review", fraud_review: "Fraud review",
+      covered: "Covered", not_covered: "Not covered", undetermined: "Undetermined",
+      confirm: "Confirm", override: "Override", request_document: "Request document",
+      low: "Low", medium: "Medium", high: "High", unknown: "Unknown",
+      ok: "OK", skipped: "Skipped", failed: "Failed", pending: "Not run"
+    };
+    const label = value => value == null ? "—" : (
+      Object.hasOwn(labels, value) ? labels[value] : String(value).replaceAll("_", " ")
+    );
+    const tones = {
+      covered: "good", low: "good", human_review: "warn", undetermined: "warn", medium: "warn",
+      fraud_review: "bad", high: "bad", citation_invalid: "bad", not_covered: "bad", unknown: "slate"
+    };
+    const pill = (text, tone) => {
+      const element = make("span", text, "pill");
+      if (tone) element.dataset.tone = tone;
+      return element;
+    };
+    const status = (id, text, error = false) => {
+      $(id).textContent = text;
+      $(id).dataset.error = String(error);
+    };
+    const claimUrl = id => "/claims/" + encodeURIComponent(id);
+    const state = { claims: [], selected: null, detail: null, loading: false, busy: false, shown: null, queueShown: false };
+    const evidence = new Map();
+
+    // Motion helpers: CSS owns the choreography; JS only restarts it and counts numbers.
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const calm = () => reducedMotion.matches;
+    const scrollBehavior = () => calm() ? "auto" : "smooth";
+    function replay(element) {
+      element.removeAttribute("data-play");
+      void element.offsetWidth;
+      element.setAttribute("data-play", "");
+    }
+    const tweens = new WeakMap();
+    function tween(element, from, to, format, { duration = 950, delay = 0 } = {}) {
+      const token = {};
+      tweens.set(element, token);
+      if (calm() || !Number.isFinite(from) || !Number.isFinite(to) || from === to) {
+        element.textContent = format(to);
+        return;
+      }
+      element.textContent = format(from);
+      const start = performance.now() + delay;
+      const frame = now => {
+        if (tweens.get(element) !== token) return;
+        const progress = Math.min(Math.max((now - start) / duration, 0), 1);
+        element.textContent = format(from + (to - from) * (1 - (1 - progress) ** 4));
+        if (progress < 1) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+
+    async function request(url, body) {
+      const options = body === undefined ? {} : {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      };
+      const response = await fetch(url, options);
+      if (!response.ok) {
+        const error = (await response.json().catch(() => ({}))).detail;
+        const message = Array.isArray(error) ? error.map(item => item.msg).join(" ") : error;
+        throw new Error(message || "Request failed (" + response.status + ").");
+      }
+      return response.json();
+    }
+
+    function renderQueue() {
+      const list = $("claim-list");
+      $("claim-count").textContent = state.claims.length || "";
+      list.replaceChildren();
+      state.claims.forEach((claim, index) => {
+        const item = make("li");
+        item.style.setProperty("--i", index);
+        const button = make("button", null, "claim-option");
+        button.type = "button";
+        button.dataset.claimId = claim.claim_id;
+        button.disabled = state.busy;
+        if (claim.claim_id === state.selected) button.setAttribute("aria-current", "true");
+        const tags = make("span", null, "tags");
+        if (claim.decision_status === "citation_invalid") tags.append(pill("Citation invalid", "bad"));
+        for (const value of [claim.decision, claim.route]) {
+          if (value) tags.append(pill(label(value), tones[value]));
+        }
+        if (claim.fraud_risk) tags.append(pill(label(claim.fraud_risk) + " risk", tones[claim.fraud_risk]));
+        if (claim.has_review) tags.append(pill("Reviewed", "teal"));
+        button.append(
+          make("span", claim.claim_id, "claim-id mono"),
+          make("span", [claim.incident_date, label(claim.incident_type)].filter(Boolean).join(" · "), "small muted"),
+          tags
+        );
+        button.addEventListener("click", () => selectClaim(claim.claim_id));
+        item.append(button);
+        list.append(item);
+      });
+      if (!state.queueShown && state.claims.length) {
+        state.queueShown = true;
+        replay(list);
+      }
+    }
+
+    function selectQueueRow(id) {
+      for (const button of $("claim-list").querySelectorAll("button")) {
+        if (button.dataset.claimId === id) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      }
+    }
+
+    async function selectClaim(id) {
+      if (state.busy || (state.selected === id && state.detail)) return;
+      state.selected = id;
+      state.detail = null;
+      state.loading = true;
+      selectQueueRow(id);
+      $("claim-detail").hidden = true;
+      status("claim-state", "Loading " + id + "…");
+      try {
+        const detail = await request(claimUrl(id));
+        if (state.selected !== id) return;
+        state.detail = detail;
+        renderDetail(detail);
+        $("claim-detail").hidden = false;
+        status("claim-state", "");
+      } catch (error) {
+        if (state.selected === id) status("claim-state", error.message + " Select the claim to retry.", true);
+      } finally {
+        if (state.selected === id) state.loading = false;
+      }
+    }
+
+    // Pipeline architecture: real step names grouped into the stages a reviewer reasons about.
+    const FLOW = [
+      { id: "intake", name: "Intake", steps: ["intake"] },
+      {
+        id: "extraction", name: "Extraction",
+        steps: ["form_policy_extraction", "document_extraction", "image_analysis"], parts: ["Form", "PDF+OCR", "SVG"]
+      },
+      {
+        id: "store", name: "EvidenceStore",
+        steps: ["evidence_collection", "store_assembly", "model_validation", "schema_validation", "contract_analysis"]
+      },
+      { id: "consistency", name: "Consistency", steps: ["consistency_audit"] },
+      { id: "fraud", name: "Fraud", steps: ["fraud_scoring"] },
+      { id: "adjudicator", name: "Adjudicator", steps: ["adjudication"] },
+      { id: "citations", name: "Citations", steps: ["citation_validation"] }
+    ];
+    const BEFORE_BOUNDARY = 3;
+    const SEVERITY = { failed: 3, ok: 2, skipped: 1 };
+
+    function buildFlow() {
+      FLOW.forEach((node, index) => {
+        const lane = index < BEFORE_BOUNDARY ? $("lane-pre") : $("lane-post");
+        if (index !== 0 && index !== BEFORE_BOUNDARY) {
+          const link = make("li", null, "flow-link");
+          link.setAttribute("aria-hidden", "true");
+          link.style.setProperty("--i", index);
+          link.append($("link-template").content.firstElementChild.cloneNode(true));
+          lane.append(link);
+        }
+        const item = make("li", null, "flow-node");
+        item.dataset.node = node.id;
+        item.dataset.status = "pending";
+        item.style.setProperty("--i", index);
+        const dot = make("span", null, "node-dot");
+        dot.setAttribute("aria-hidden", "true");
+        const body = make("span", null, "node-body");
+        body.append(make("span", node.name, "node-name"));
+        if (node.parts) {
+          const parts = make("span", null, "node-parts");
+          parts.setAttribute("aria-hidden", "true");
+          for (const part of node.parts) parts.append(make("span", part, "node-part"));
+          body.append(parts);
+        }
+        const time = make("span", "—", "node-time mono");
+        time.setAttribute("aria-hidden", "true");
+        body.append(time);
+        item.append(dot, body, make("span", null, "sr-only node-status"));
+        lane.append(item);
+      });
+    }
+
+    function renderFlow(steps) {
+      const byName = new Map(steps.map(step => [step.name, step]));
+      FLOW.forEach((node, index) => {
+        const item = $("flow").querySelector('[data-node="' + node.id + '"]');
+        const records = node.steps.map(name => byName.get(name)).filter(Boolean);
+        const worst = records.reduce(
+          (current, record) => (SEVERITY[record.status] ?? 0) > (SEVERITY[current] ?? 0) ? record.status : current,
+          "skipped"
+        );
+        const nodeStatus = records.length ? worst : "pending";
+        const total = records.reduce((sum, record) => sum + (Number(record.duration_ms) || 0), 0);
+        item.dataset.status = nodeStatus;
+        item.title = records.map(record =>
+          label(record.name) + " · " + label(record.status) + (record.message ? " · " + record.message : "")
+        ).join("\n");
+        item.querySelector(".node-status").textContent = ": " + label(nodeStatus) + (records.length ? ", " + ms(total) : "");
+        const time = item.querySelector(".node-time");
+        if (records.length) tween(time, 0, total, ms, { duration: 700, delay: index * 130 });
+        else time.textContent = "—";
+        item.querySelectorAll(".node-part").forEach((part, position) => {
+          part.dataset.status = byName.get(node.steps[position])?.status ?? "pending";
+        });
+        const link = item.previousElementSibling;
+        if (link?.classList.contains("flow-link")) link.dataset.status = nodeStatus;
+      });
+      const total = steps.reduce((sum, step) => sum + (Number(step.duration_ms) || 0), 0);
+      $("flow-total").textContent = steps.length ? "End to end · " + ms(total) : "";
+      replay($("flow"));
+    }
+
+    let gaugeScore = 0;
+    function renderGauge(score, risk) {
+      const known = typeof score === "number" && Number.isFinite(score);
+      const value = known ? Math.min(Math.max(score, 0), 1) : 0;
+      const band = value >= .6 ? "high" : value >= .3 ? "medium" : "low";
+      const tone = !known || risk === "unknown" ? "unknown" : band;
+      $("gauge").dataset.tone = tone;
+      $("gauge-fill").style.strokeDashoffset = String(100 - value * 100);
+      $("gauge-needle").style.transform = "rotate(" + (value * 180 - 90) + "deg)";
+      const score2 = known ? value : NaN;
+      tween($("gauge-score"), gaugeScore, score2, number => Number.isFinite(number) ? number.toFixed(2) : "—", { duration: 1200 });
+      gaugeScore = known ? value : 0;
+      const riskName = risk ?? (known ? band : null);
+      $("gauge-risk").replaceChildren(riskName ? pill(label(riskName) + " risk", tones[riskName]) : "");
+      $("gauge-label").textContent = known
+        ? "Fraud score " + value.toFixed(2) + " of 1.00" + (riskName ? ", " + label(riskName) + " risk" : "")
+        : "Fraud score unavailable";
+    }
+
+    function renderDecision(detail) {
+      const { decision, rejected_decision: rejected, result, perturbation } = detail;
+      $("claim-tags").replaceChildren();
+      if (perturbation) $("claim-tags").append(pill(modes[perturbation.mode] ?? perturbation.mode, "teal"));
+      const wasRejected = !$("rejection").hidden;
+      $("rejection").hidden = !rejected;
+      $("rejection-problems").replaceChildren();
+      (rejected?.problems ?? []).forEach((problem, index) => {
+        const item = make("li");
+        item.style.setProperty("--i", index);
+        item.append(make("code", problem.code));
+        if (problem.citation) item.append(" · ", citationButton(problem.citation, true));
+        item.append(make("p", problem.message));
+        $("rejection-problems").append(item);
+      });
+      if (rejected && !wasRejected) replay($("rejection"));
+
+      const claimId = detail.claim.claim_id;
+      const before = state.shown?.claimId === claimId ? state.shown : null;
+      const facts = $("decision-facts");
+      facts.replaceChildren();
+      const decisionValue = rejected ? "rejected" : decision?.decision;
+      const entries = [
+        ["Decision", decisionValue, rejected ? "Rejected" : label(decision?.decision), rejected ? "bad" : tones[decision?.decision]],
+        ["Route", decision?.route, label(decision?.route), tones[decision?.route]],
+        ["Eligible amount", decision?.eligible_amount_eur, money(decision?.eligible_amount_eur)]
+      ];
+      for (const [title, raw, text, tone] of entries) {
+        const group = make("div");
+        const value = make("span", text, "fact-value");
+        if (tone) value.dataset.tone = tone;
+        if (before && before[title] !== raw) value.dataset.changed = "true";
+        if (title === "Eligible amount" && typeof raw === "number") {
+          const from = typeof before?.[title] === "number" ? before[title] : 0;
+          tween(value, from, raw, money, { duration: 1100, delay: 120 });
+        }
+        const data = make("dd");
+        data.append(value);
+        group.append(make("dt", title), data);
+        facts.append(group);
+      }
+      state.shown = { claimId, Decision: decisionValue, Route: decision?.route, "Eligible amount": decision?.eligible_amount_eur };
+      replay(facts);
+
+      const fraudScore = decision?.fraud_score ?? rejected?.decision?.fraud_score ?? detail.evidence_store?.fraud?.score;
+      renderGauge(fraudScore, decision?.fraud_risk ?? rejected?.decision?.fraud_risk);
+
+      $("error-states").replaceChildren(...(result.error_states ?? []).map(
+        error => pill(error, error === "needs_human_review" ? "warn" : "bad")
+      ));
+      $("error-states").hidden = !result.error_states?.length;
+    }
+
+    function renderReasoning(detail) {
+      const decision = detail.decision ?? detail.rejected_decision?.decision;
+      const reasoning = decision?.reasoning ?? [];
+      const invalid = new Set((detail.rejected_decision?.problems ?? []).map(problem => problem.citation).filter(Boolean));
+      const list = $("reasoning");
+      list.replaceChildren();
+      list.hidden = !reasoning.length;
+      $("no-reasoning").hidden = reasoning.length > 0;
+      $("reasoning-title").textContent = detail.rejected_decision ? "Rejected reasoning" : "Structured reasoning";
+      reasoning.forEach((reason, index) => {
+        const item = make("li");
+        item.style.setProperty("--i", index);
+        const cites = make("div", null, "tags");
+        for (const id of reason.cites) cites.append(citationButton(id, invalid.has(id)));
+        item.append(make("div", label(reason.kind), "small muted"), make("p", reason.statement), cites);
+        list.append(item);
+      });
+      replay(list);
+    }
+
+    function citationButton(id, invalid = false) {
+      const button = make("button", id, "citation");
+      button.type = "button";
+      button.dataset.citation = id;
+      if (invalid) button.dataset.invalid = "true";
+      button.setAttribute("aria-label", "Inspect " + id + (invalid ? " (rejected citation)" : ""));
+      button.addEventListener("click", () => inspectCitation(id));
+      return button;
+    }
+
+    function markActiveCitation(ids) {
+      for (const button of document.querySelectorAll("#claim-detail .citation")) {
+        if (ids.includes(button.dataset.citation)) button.dataset.active = "true";
+        else delete button.dataset.active;
+      }
+    }
+
+    function buildEvidence(detail) {
+      evidence.clear();
+      const items = detail.evidence_store?.evidences ?? [];
+      for (const item of items) evidence.set(item.evidence_id, item);
+      const decision = detail.decision ?? detail.rejected_decision?.decision;
+      for (const id of decision?.citations ?? []) {
+        const clause = detail.clauses?.[id];
+        if (!clause) continue;
+        const key = "ev-contract-" + id.toLowerCase();
+        if (!evidence.has(key)) {
+          evidence.set(key, {
+            evidence_id: key, source_type: "reference clause", source_ref: clause.source_ref,
+            claim: clause.title, attributes: { clause_id: id, text: clause.text }
+          });
+        }
+      }
+      $("evidence-count").textContent = "(" + items.length + ")";
+      $("evidence-filter").value = "";
+      $("inspector").hidden = true;
+      $("inspector").replaceChildren();
+      renderEvidence();
+    }
+
+    function renderEvidence(highlighted) {
+      const list = $("evidence-list");
+      const query = $("evidence-filter").value.trim().toLowerCase();
+      list.replaceChildren();
+      let target;
+      for (const [id, item] of evidence) {
+        if (query && ![id, item.claim, item.source_type, item.source_ref, item.attributes?.clause_id]
+          .some(value => value?.toLowerCase().includes(query))) continue;
+        const row = make("div", null, "evidence-row");
+        row.append(citationButton(id), " ", pill(item.source_type), make("p", item.claim, "small"));
+        if (id === highlighted) {
+          row.tabIndex = -1;
+          row.dataset.highlighted = "true";
+          target = row;
+        }
+        list.append(row);
+      }
+      if (!list.childElementCount) {
+        list.append(make("p", query ? "No evidence matches this filter." : "No evidence was collected.", "muted small"));
+      }
+      return target;
+    }
+
+    function inspectCitation(id) {
+      const key = /^C-\d{2}$/.test(id) ? "ev-contract-" + id.toLowerCase() : id;
+      const item = evidence.get(key);
+      const inspector = $("inspector");
+      inspector.replaceChildren(make("h3", "Citation inspector"), make("code", id));
+      inspector.hidden = false;
+      inspector.dataset.missing = String(!item);
+      if (item) {
+        const fields = make("dl");
+        for (const [name, value] of [
+          ["Claim", item.claim], ["Source", item.source_ref], ["Confidence", percent(item.confidence)]
+        ]) {
+          const field = make("div");
+          const data = make("dd", value, name === "Source" ? "mono small" : "small");
+          if (name === "Confidence" && typeof item.confidence === "number") {
+            const bar = make("span", null, "confidence");
+            bar.setAttribute("aria-hidden", "true");
+            const fill = make("span");
+            fill.style.setProperty("--v", Math.min(Math.max(item.confidence, 0), 1));
+            bar.append(fill);
+            data.append(bar);
+          }
+          field.append(make("dt", name), data);
+          fields.append(field);
+        }
+        inspector.append(fields);
+        if (item.attributes?.text) {
+          inspector.append(make("p", item.attributes.text, "clause-text small"));
+        }
+        if (item.attributes && Object.keys(item.attributes).length) {
+          const attributes = make("details");
+          attributes.append(make("summary", "Attributes", "small"), make("pre", JSON.stringify(item.attributes, null, 2)));
+          inspector.append(attributes);
+        }
+        const source = item.source_ref?.split("#")[0];
+        const attachment = state.detail.attachments.find(entry => entry.path === source);
+        if (attachment) {
+          const page = item.source_ref.match(/#page=(\d+)/)?.[1];
+          inspector.append(attachmentPreview(attachment, page));
+        }
+      } else {
+        inspector.append(make("p", "This citation is absent from the EvidenceStore and contract.", "small"));
+      }
+      replay(inspector);
+
+      $("evidence-filter").value = "";
+      const target = renderEvidence(key);
+      markActiveCitation([id, key]);
+      const behavior = scrollBehavior();
+      $("evidence-panel").scrollIntoView({ block: "start", behavior });
+      if (target) {
+        const list = $("evidence-list");
+        list.scrollTo({ top: list.scrollTop + target.getBoundingClientRect().top - list.getBoundingClientRect().top, behavior });
+        target.focus({ preventScroll: true });
+      } else {
+        inspector.tabIndex = -1;
+        inspector.focus({ preventScroll: true });
+      }
+    }
+
+    function attachmentPreview(attachment, page) {
+      if (attachment.status !== "ok" || !Number.isInteger(attachment.index)) {
+        return make("p", "Preview unavailable · " + label(attachment.status), "small muted");
+      }
+      const url = claimUrl(state.selected) + "/attachments/" + attachment.index;
+      const preview = make("div", null, "preview-media stack");
+      const isPdf = attachment.filename.toLowerCase().endsWith(".pdf");
+      const source = url + (isPdf && page ? "#page=" + page : "");
+      if (attachment.kind === "image") {
+        const image = make("img");
+        image.src = url;
+        image.alt = attachment.filename;
+        image.loading = "lazy";
+        preview.append(image);
+      } else if (isPdf) {
+        const details = make("details");
+        details.append(make("summary", "Preview PDF", "small"));
+        details.addEventListener("toggle", () => {
+          if (!details.open || details.querySelector("iframe")) return;
+          const frame = make("iframe");
+          frame.title = attachment.filename + (page ? " · page " + page : "");
+          frame.src = source;
+          details.append(frame);
+        });
+        preview.append(details);
+      } else if (attachment.filename.toLowerCase().endsWith(".txt")) {
+        const details = make("details");
+        const content = make("pre", "Loading text…");
+        details.append(make("summary", "Preview text", "small"), content);
+        details.addEventListener("toggle", async () => {
+          if (!details.open || details.dataset.loaded) return;
+          details.dataset.loaded = "true";
+          try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Attachment could not be loaded.");
+            content.textContent = await response.text();
+          } catch (error) {
+            content.textContent = error.message;
+            delete details.dataset.loaded;
+          }
+        });
+        preview.append(details);
+      }
+      const link = make("a", isPdf ? (page ? "Open PDF · page " + page : "Open PDF") : "Open attachment", "preview-link");
+      link.href = source;
+      link.target = "_blank";
+      link.rel = "noopener";
+      preview.append(link);
+      return preview;
+    }
+
+    function renderFindings(id, entries, none, badge) {
+      const panel = $(id);
+      panel.replaceChildren();
+      if (badge) panel.append(pill(label(badge), badge === "consistent" ? "good" : "warn"));
+      if (!entries?.length) {
+        panel.append(make("p", none, "small muted"));
+        return;
+      }
+      const list = make("ul", null, "plain-list small");
+      for (const entry of entries) {
+        const item = make("li", entry);
+        list.append(item);
+      }
+      panel.append(list);
+    }
+
+    function table(columns, rows, name, selectedRow) {
+      const wrapper = make("div", null, "table-wrap");
+      const element = make("table");
+      element.setAttribute("aria-label", name);
+      const header = element.createTHead().insertRow();
+      for (const column of columns) {
+        const cell = make("th", column);
+        cell.scope = "col";
+        header.append(cell);
+      }
+      const body = element.createTBody();
+      rows.forEach((values, index) => {
+        const row = body.insertRow();
+        if (index === selectedRow) row.dataset.selected = "true";
+        values.forEach((value, column) => {
+          const cell = make(column === 0 ? "th" : "td", value ?? "—");
+          if (column === 0) cell.scope = "row";
+          row.append(cell);
+        });
+      });
+      wrapper.append(element);
+      return wrapper;
+    }
+
+    function renderReview(review) {
+      $("saved-review").hidden = !review;
+      $("saved-review").replaceChildren();
+      if (!review) return;
+      const when = make("time", new Date(review.reviewed_at).toLocaleString());
+      when.dateTime = review.reviewed_at;
+      const metadata = make("p", null, "small muted");
+      metadata.append(review.reviewer + " · ", when);
+      const action = label(review.action) + (review.override_decision ? " · " + label(review.override_decision) : "");
+      $("saved-review").append(make("h3", "Saved review · " + action), metadata, make("p", review.reason));
+      const snapshot = review.decision_snapshot;
+      if (snapshot?.decision_status) {
+        const decision = snapshot.decision?.decision;
+        $("saved-review").append(make("p", "Reviewed decision · " + label(decision ?? snapshot.decision_status), "small muted"));
+      }
+    }
+
+    function renderDetail(detail) {
+      $("claim-title").textContent = detail.claim.claim_id;
+      $("claim-meta").textContent = [
+        detail.claim.policy_id ?? detail.claim.policy?.policy_id, detail.claim.incident?.date,
+        detail.claim.incident?.type ? label(detail.claim.incident.type) : null,
+        money(detail.claim.estimated_amount_eur ?? detail.claim.incident?.estimated_amount_eur) + " declared"
+      ].filter(Boolean).join(" · ");
+      renderDecision(detail);
+      renderFlow(detail.result.steps ?? []);
+      status("perturbation-status", detail.perturbation?.description ?? "");
+      renderReasoning(detail);
+      buildEvidence(detail);
+      const store = detail.evidence_store;
+      renderFindings("consistency", store?.consistency?.issues, "No consistency issues recorded.", store?.consistency?.status);
+      renderFindings("fraud", store?.fraud?.signals, "No fraud signals recorded.");
+      const attachments = $("attachments");
+      attachments.replaceChildren();
+      for (const attachment of detail.attachments) {
+        const box = make("div", null, "preview-box");
+        const header = make("div", null, "tags");
+        header.append(make("h3", attachment.filename), pill(label(attachment.status)));
+        box.append(header, attachmentPreview(attachment));
+        attachments.append(box);
+      }
+      if (!detail.attachments.length) attachments.append(make("p", "No attachments.", "muted small"));
+      const steps = detail.result.steps ?? [];
+      const timings = table(
+        ["Step", "Status", "Time"],
+        steps.map(step => [label(step.name), label(step.status), ms(step.duration_ms)]),
+        "Pipeline timings"
+      );
+      timings.querySelectorAll("tbody tr").forEach((row, index) => { row.cells[1].dataset.status = steps[index].status; });
+      $("steps").replaceChildren(timings);
+      renderReview(detail.review);
+      resetReviewForm();
+    }
+
+    function updateQueue() {
+      const { detail } = state;
+      const summary = state.claims.find(claim => claim.claim_id === state.selected);
+      const decision = detail.decision;
+      Object.assign(summary, {
+        decision_status: detail.result.decision_status,
+        decision: decision?.decision,
+        route: decision?.route,
+        fraud_risk: decision?.fraud_risk,
+        has_review: Boolean(detail.review)
+      });
+      renderQueue();
+    }
+
+    function setBusy(busy) {
+      state.busy = busy;
+      for (const button of $("claim-list").querySelectorAll("button")) button.disabled = busy;
+      for (const button of $("perturbations").querySelectorAll("button")) button.disabled = busy;
+      $("review-submit").disabled = busy;
+    }
+
+    async function perturb(mode, button) {
+      if (state.busy || state.loading) return;
+      setBusy(true);
+      for (const element of [$("perturbations"), $("flow"), button]) element.dataset.running = "";
+      status("perturbation-status", "Running " + modes[mode] + "…");
+      button.textContent = "Running…";
+      try {
+        state.detail = await request(claimUrl(state.selected) + "/perturb", { mode });
+        renderDetail(state.detail);
+        updateQueue();
+        status("perturbation-status", state.detail.perturbation?.description ?? "Restored the original claim and attachments.");
+      } catch (error) {
+        status("perturbation-status", error.message, true);
+      } finally {
+        for (const element of [$("perturbations"), $("flow"), button]) delete element.dataset.running;
+        button.textContent = modes[mode];
+        setBusy(false);
+        if ($("claims-tab").getAttribute("aria-selected") === "true" && document.activeElement === document.body) {
+          button.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function syncOverride() {
+      const override = $("review-action").value === "override";
+      $("override-field").hidden = !override;
+      $("override-decision").required = override;
+      $("override-decision").disabled = !override;
+    }
+
+    function resetReviewForm() {
+      $("review-form").reset();
+      syncOverride();
+      status("review-status", "");
+    }
+
+    async function saveReview(event) {
+      event.preventDefault();
+      if (state.busy || state.loading) return;
+      const data = Object.fromEntries(new FormData(event.currentTarget));
+      data.reason = data.reason.trim();
+      data.reviewer = data.reviewer.trim();
+      if (data.reason.length < 3) {
+        status("review-status", "Enter a reason with at least 3 characters.", true);
+        event.currentTarget.elements.reason.focus();
+        return;
+      }
+      if (!data.reviewer) {
+        status("review-status", "Enter the reviewer name.", true);
+        event.currentTarget.elements.reviewer.focus();
+        return;
+      }
+      setBusy(true);
+      status("review-status", "Saving review…");
+      try {
+        state.detail.review = await request(claimUrl(state.selected) + "/review", data);
+        renderReview(state.detail.review);
+        updateQueue();
+        resetReviewForm();
+        status("review-status", "Review saved.");
+      } catch (error) {
+        status("review-status", error.message, true);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function metricsSection(title, content) {
+      const section = make("section", null, "sheet panel stack");
+      section.append(make("h2", title), content);
+      return section;
+    }
+
+    const metricsMotion = { kpis: [] };
+
+    function comparisonBars(rows) {
+      const wrapper = make("div", null, "bars");
+      const legend = make("div", null, "bars-legend small muted");
+      legend.setAttribute("aria-hidden", "true");
+      const withKey = make("span", "With image");
+      const withoutKey = make("span", "Without image");
+      withoutKey.dataset.kind = "without";
+      legend.append(withKey, withoutKey);
+      wrapper.append(legend);
+      rows.forEach(([name, withValue, withoutValue, text], index) => {
+        const row = make("div", null, "bar-row");
+        row.style.setProperty("--i", index);
+        const head = make("div", null, "bar-head");
+        head.append(make("span", name, "bar-name"));
+        if (typeof withValue === "number" && typeof withoutValue === "number") {
+          const delta = (withValue - withoutValue) * 100;
+          head.append(pill((delta >= 0 ? "+" : "") + delta.toFixed(2) + " pp", delta > 0 ? "teal" : "slate"));
+        }
+        for (const [kind, value, valueText, legendText] of [
+          ["with", withValue, text[0], "With image"], ["without", withoutValue, text[1], "Without image"]
+        ]) {
+          const line = make("div", null, "bar-line");
+          line.dataset.kind = kind;
+          const track = make("span", null, "bar-track");
+          track.setAttribute("aria-hidden", "true");
+          const fill = make("span", null, "bar-fill");
+          fill.style.setProperty("--v", typeof value === "number" ? Math.min(Math.max(value, 0), 1) : 0);
+          track.append(fill);
+          line.append(make("span", legendText, "small muted"), track, make("span", valueText, "bar-value mono small"));
+          row.append(line);
+        }
+        wrapper.append(row);
+      });
+      return wrapper;
+    }
+
+    function renderMetrics(metrics) {
+      const { dev, heldout } = metrics.splits;
+      const panel = $("metrics-content");
+      const title = make("h1", "Evaluation & metrics");
+      title.id = "metrics-title";
+      const heading = make("header", null, "stack");
+      heading.append(title, make("p", dev.case_count + " development cases · " + heldout.case_count + " frozen held-out cases", "muted"));
+      const kpis = make("dl", null, "sheet kpis");
+      metricsMotion.kpis = [];
+      [
+        ["Dev decision accuracy", dev.decision_accuracy, percent],
+        ["Held-out decision accuracy", heldout.decision_accuracy, percent],
+        ["Invalid citations", heldout.invalid_citation_rate, percent, "Held-out"],
+        ["Offline API cost", metrics.metadata.api_cost_eur, money, "Excludes local compute"],
+        ["Held-out latency", heldout.latency_ms.p50, ms, "p50 · p95 " + ms(heldout.latency_ms.p95)]
+      ].forEach(([name, value, format, help], index) => {
+        const kpi = make("div", null, "kpi");
+        kpi.style.setProperty("--i", index);
+        const data = make("dd", format(value));
+        kpi.append(make("dt", name), data);
+        if (help) kpi.append(make("div", help, "small muted"));
+        kpis.append(kpi);
+        if (typeof value === "number") metricsMotion.kpis.push({ element: data, value, format, delay: index * 90 });
+      });
+      const comparison = [
+        ["Cases", split => split.case_count],
+        ["Decision accuracy", split => percent(split.decision_accuracy)],
+        ["Routing accuracy", split => percent(split.route_accuracy)],
+        ["Human review rate", split => percent(split.human_review_rate)],
+        ["Invalid citation rate", split => percent(split.invalid_citation_rate)],
+        ["Exact citation match", split => percent(split.citation_exact_accuracy)],
+        ["Extraction accuracy", split => percent(split.extraction_accuracy)],
+        ["OCR accuracy", split => percent(split.ocr_accuracy)],
+        ["Retrieval recall@" + heldout.retrieval_recall_at_k.k, split => percent(split.retrieval_recall_at_k.recall)],
+        ["Fraud review precision", split => percent(split.fraud_review_metrics.precision)],
+        ["Fraud review recall", split => percent(split.fraud_review_metrics.recall)],
+        ["Fraud review F1", split => percent(split.fraud_review_metrics.f1)],
+        ["Latency p50", split => ms(split.latency_ms.p50)],
+        ["Latency p95", split => ms(split.latency_ms.p95)]
+      ];
+      const compareTable = table(
+        ["Metric", "Dev", "Held-out"], comparison.map(([name, value]) => [name, value(dev), value(heldout)]),
+        "Dev and held-out comparison"
+      );
+
+      const { with_image: withImage, without_image: withoutImage } = metrics.image_ablation;
+      const imageDelta = (withImage.decision_accuracy - withoutImage.decision_accuracy) * 100;
+      const deltaText = (imageDelta >= 0 ? "+" : "") + imageDelta.toFixed(2) + " pp";
+      const ablation = make("div", null, "stack");
+      const sensitiveCases = run => run.ablation_sensitive_caught + "/" + run.ablation_sensitive_total;
+      const ratio = run => run.ablation_sensitive_total ? run.ablation_sensitive_caught / run.ablation_sensitive_total : null;
+      ablation.append(
+        comparisonBars([
+          ["Decision accuracy", withImage.decision_accuracy, withoutImage.decision_accuracy,
+            [percent(withImage.decision_accuracy), percent(withoutImage.decision_accuracy)]],
+          ["Routing accuracy", withImage.route_accuracy, withoutImage.route_accuracy,
+            [percent(withImage.route_accuracy), percent(withoutImage.route_accuracy)]],
+          ["Fraud review F1", withImage.fraud_review_f1, withoutImage.fraud_review_f1,
+            [percent(withImage.fraud_review_f1), percent(withoutImage.fraud_review_f1)]],
+          ["Image-sensitive cases caught", ratio(withImage), ratio(withoutImage),
+            [sensitiveCases(withImage), sensitiveCases(withoutImage)]]
+        ]),
+        table(["Metric", "With image", "Without image"], [
+          ["Decision accuracy", percent(withImage.decision_accuracy), percent(withoutImage.decision_accuracy)],
+          ["Routing accuracy", percent(withImage.route_accuracy), percent(withoutImage.route_accuracy)],
+          ["Fraud review F1", percent(withImage.fraud_review_f1), percent(withoutImage.fraud_review_f1)],
+          ["Image-sensitive cases caught", sensitiveCases(withImage), sensitiveCases(withoutImage)],
+          ["Metadata and pixel agreement", percent(withImage.ab_agreement_rate), percent(withoutImage.ab_agreement_rate)]
+        ], "Held-out image ablation"),
+        make("p", deltaText + " held-out decision accuracy with image checks.", "small muted")
+      );
+      const sweep = metrics.threshold_sweep;
+      const thresholds = table(
+        ["Threshold", "Precision", "Recall", "F1", "FP", "FN", "Flagged"],
+        sweep.map(row => [
+          row.threshold.toFixed(2), percent(row.precision), percent(row.recall), percent(row.f1), row.fp, row.fn, row.flagged
+        ]),
+        "Fraud threshold sweep", sweep.findIndex(row => row.threshold === 0.60)
+      );
+
+      const limits = make("div", null, "stack");
+      limits.append(
+        make("p", "This evaluation uses synthetic claims. The image check reads SVG metadata and synthetic pixel markers. Real photos require visual review in offline mode."),
+        make("h3", "Untuned citation completeness"),
+        make("p", "Held-out citations matched the expected set exactly in " + percent(heldout.citation_exact_accuracy) +
+          " of cases. The citation validator rejected " + percent(heldout.invalid_citation_rate) + " of evaluated decisions."),
+        make("p", "Frozen held-out commit", "small muted"),
+        make("code", metrics.metadata.heldout_commit, "small")
+      );
+      const unmeasured = metrics.error_analysis?.unmeasured_errors ?? [];
+      if (unmeasured.length) {
+        const list = make("ul", null, "plain-list small");
+        for (const item of unmeasured) list.append(make("li", item));
+        const more = make("details");
+        more.append(make("summary", "Unmeasured in this evaluation"), list);
+        limits.append(more);
+      }
+      if (metrics.citation_mismatches?.length) {
+        const mismatches = make("details");
+        const list = make("ul", null, "plain-list small");
+        for (const item of metrics.citation_mismatches) list.append(make("li", item.claim_id + " · " + item.note));
+        mismatches.append(make("summary", "Citation mismatches (" + metrics.citation_mismatches.length + ")"), list);
+        limits.append(mismatches);
+      }
+
+      const charts = make("div", null, "cols charts");
+      const chartTitles = {
+        confusion_matrix: "Decision confusion matrix", image_ablation: "Image ablation",
+        latency_breakdown: "Latency by pipeline stage", threshold_sweep: "Fraud threshold sweep"
+      };
+      for (const [name, caption] of Object.entries(chartTitles)) {
+        const filename = metrics.charts?.[name]?.split("/").pop();
+        if (!filename || !/^[a-z0-9_-]+\.png$/.test(filename)) continue;
+        const figure = make("figure", null, "sheet panel");
+        figure.style.setProperty("--i", charts.childElementCount);
+        const image = make("img", null, "chart");
+        image.loading = "lazy";
+        image.alt = caption;
+        image.src = "/metrics/charts/" + filename;
+        figure.append(make("figcaption", caption), image);
+        charts.append(figure);
+      }
+      panel.replaceChildren(
+        heading, kpis, metricsSection("Dev vs. held-out", compareTable), metricsSection("Image ablation", ablation),
+        metricsSection("Fraud threshold sweep", thresholds), charts, metricsSection("Honest limits", limits)
+      );
+    }
+
+    function playMetrics() {
+      replay($("metrics-content"));
+      for (const { element, value, format, delay } of metricsMotion.kpis) {
+        tween(element, 0, value, format, { duration: 1300, delay: delay + 150 });
+      }
+    }
+
+    let metricsLoaded = false;
+    let metricsLoading = false;
+    async function loadMetrics() {
+      if (metricsLoaded) {
+        playMetrics();
+        return;
+      }
+      if (metricsLoading) return;
+      metricsLoading = true;
+      status("metrics-state", "Loading evaluation metrics…");
+      try {
+        renderMetrics(await request("/metrics"));
+        $("metrics-content").hidden = false;
+        metricsLoaded = true;
+        status("metrics-state", "");
+        playMetrics();
+      } catch (error) {
+        status("metrics-state", error.message, true);
+      } finally {
+        metricsLoading = false;
+      }
+    }
+
+    const tabs = [$("claims-tab"), $("metrics-tab")];
+    const panels = [$("claims-panel"), $("metrics-panel")];
+    function moveTabIndicator() {
+      const active = tabs.find(tab => tab.getAttribute("aria-selected") === "true");
+      $("tab-indicator").style.width = active.offsetWidth + "px";
+      $("tab-indicator").style.transform = "translateX(" + active.offsetLeft + "px)";
+    }
+    function activateTab(index) {
+      tabs.forEach((tab, position) => {
+        tab.setAttribute("aria-selected", String(index === position));
+        tab.tabIndex = index === position ? 0 : -1;
+        panels[position].hidden = index !== position;
+      });
+      moveTabIndicator();
+      if (index === 1) loadMetrics();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => {
+        if (tab.getAttribute("aria-selected") !== "true") activateTab(index);
+      });
+      tab.addEventListener("keydown", event => {
+        const targets = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 };
+        if (!Object.hasOwn(targets, event.key)) return;
+        event.preventDefault();
+        tabs[targets[event.key]].focus();
+        if (targets[event.key] !== index) activateTab(targets[event.key]);
+      });
+    });
+    new ResizeObserver(moveTabIndicator).observe(document.querySelector(".tabs"));
+    moveTabIndicator();
+
+    buildFlow();
+    for (const [mode, name] of Object.entries(modes)) {
+      const button = make("button", name, "button");
+      button.type = "button";
+      if (mode.endsWith("_citation")) button.dataset.kind = "citation";
+      button.addEventListener("click", () => perturb(mode, button));
+      $("perturbations").append(button);
+    }
+    $("review-form").addEventListener("submit", saveReview);
+    $("review-action").addEventListener("change", syncOverride);
+    $("evidence-filter").addEventListener("input", () => renderEvidence());
+
+    request("/health").then(health => {
+      $("health").textContent = health.offline ? "Offline mode" : "Online";
+      $("health").dataset.tone = health.offline ? "good" : "teal";
+      $("health").title = "VeriClaim " + health.version;
+    }).catch(() => {
+      $("health").textContent = "API unavailable";
+      $("health").dataset.tone = "bad";
+    });
+    request("/claims").then(({ claims }) => {
+      state.claims = claims;
+      renderQueue();
+      if (claims.length) selectClaim(claims[0].claim_id);
+      else status("claim-state", "No claims are configured.");
+    }).catch(error => status("claim-state", error.message, true));
+  </script>
+</body>
+</html>

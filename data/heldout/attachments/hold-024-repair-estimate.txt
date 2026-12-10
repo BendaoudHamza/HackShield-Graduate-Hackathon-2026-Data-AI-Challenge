@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H024
+Vehicule: VC-H24
+Montant total TTC: 3300 EUR
+Date du devis: 2026-08-22
+Zone: portiere avant droite

@@ -1,0 +1,9 @@
+[project]
+name = "vericlaim"
+version = "0.1.0"
+description = "Explainable auto-insurance claim triage prototype (AXA HackShield E2)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
