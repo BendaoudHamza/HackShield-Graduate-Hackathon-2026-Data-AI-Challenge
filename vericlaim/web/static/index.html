@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriClaim · Instruction de sinistres automobile</title>
+  <link rel="icon" href="/static/axa-logo.png">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#suivre" aria-label="VeriClaim, accueil">
+        <img class="partner-logo" src="/static/axa-logo.png" alt="AXA" width="48" height="48">
+        <span class="brand-text">
+          <span class="brand-name">VeriClaim</span>
+          <span class="tagline">Sinistres automobile</span>
+        </span>
+      </a>
+      <nav class="tabs" aria-label="Écrans">
+        <a href="#declarer" data-view="declare"><span class="tab-n">1</span>L'assuré déclare</a>
+        <a href="#suivre" data-view="follow"><span class="tab-n">2</span>Le système instruit</a>
+        <a href="#revue" data-view="review"><span class="tab-n">3</span>Le gestionnaire revoit<span id="queue-count" class="count" hidden></span></a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <div>
+        <p class="hero-eyebrow" id="hero-eyebrow">Espace sinistres</p>
+        <h1 class="hero-title" id="hero-title">Instruction de sinistres automobile</h1>
+        <p class="hero-lead" id="hero-lead">De la déclaration à la décision, chaque étape est visible et chaque décision cite ses preuves.</p>
+      </div>
+      <p class="notice" role="note">
+        <span class="notice-dot" aria-hidden="true"></span>
+        Prototype de démonstration sur données synthétiques. Aucune décision affichée n'est une décision d'assurance réelle.
+      </p>
+    </div>
+    <span class="hero-slash" aria-hidden="true"></span>
+  </section>
+
+  <!-- 2. follow a claim through the pipeline -->
+  <main class="layout" id="view-follow">
+    <aside class="demos" aria-label="Dossiers de démonstration">
+      <h2>Dossiers de démonstration</h2>
+      <p class="demos-sub">Choisissez un cas pour le voir instruit étape par étape.</p>
+      <div id="demo-list"><p class="muted">Chargement…</p></div>
+    </aside>
+
+    <section class="workspace" aria-live="polite">
+      <div id="empty" class="empty">
+        <p class="eyebrow">Comment ça marche</p>
+        <h1>Un sinistre, trois acteurs, une décision traçable</h1>
+        <p class="empty-lead">VeriClaim lit chaque pièce du dossier, croise les informations et propose une décision qui cite ses preuves et les clauses du contrat. Les cas douteux sont toujours confiés à un gestionnaire.</p>
+        <div class="actors">
+          <a class="actor" href="#declarer">
+            <span class="actor-n">1</span>
+            <b>L'assuré déclare</b>
+            <span>Formulaire, photos, devis et appel téléphonique.</span>
+          </a>
+          <div class="actor current">
+            <span class="actor-n">2</span>
+            <b>Le système instruit</b>
+            <span>Sept étapes, chacune visible : choisissez un dossier à gauche.</span>
+          </div>
+          <a class="actor" href="#revue">
+            <span class="actor-n">3</span>
+            <b>Le gestionnaire revoit</b>
+            <span>Il tranche les dossiers que le système ne décide pas seul.</span>
+          </a>
+        </div>
+        <h2 class="howto-title">Les sept étapes de l'instruction</h2>
+        <ol class="howto">
+          <li><b>Dossier reçu</b><span>Chaque pièce est vérifiée : présente, lisible, format accepté.</span></li>
+          <li><b>Agents spécialistes</b><span>Formulaire, devis, photos, appel : chacun lit son type de pièce, en parallèle.</span></li>
+          <li><b>EvidenceStore</b><span>Toutes les preuves, chacune avec un identifiant citable.</span></li>
+          <li><b>Contrôles</b><span>Les pièces se contredisent-elles ? Dates, montants, zone du dommage.</span></li>
+          <li><b>Score de fraude</b><span>Des signaux pondérés et justifiés, jamais une accusation.</span></li>
+          <li><b>Arbitre aveugle</b><span>Il décide en ne voyant que les preuves et le contrat.</span></li>
+          <li><b>Décision</b><span>Couvert, non couvert ou transmis à un humain, avec citations.</span></li>
+        </ol>
+      </div>
+
+      <div id="run" hidden>
+        <div class="claim-head">
+          <div>
+            <p class="eyebrow" id="claim-group"></p>
+            <h1 id="claim-title"></h1>
+            <p class="claim-meta" id="claim-meta"></p>
+          </div>
+          <p class="expected" id="claim-expected"></p>
+        </div>
+
+        <ol class="pipeline" id="pipeline" aria-label="Étapes de l'instruction"></ol>
+
+        <article class="detail" id="detail" tabindex="-1"></article>
+
+        <nav class="stepnav" aria-label="Navigation entre les étapes">
+          <button type="button" id="prev" class="btn ghost">← Étape précédente</button>
+          <span id="stepcount" class="muted"></span>
+          <button type="button" id="next" class="btn">Étape suivante →</button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <!-- 1. the policyholder files a claim -->
+  <main class="page" id="view-declare" hidden>
+    <form id="claim-form" class="panel form" novalidate>
+      <p class="eyebrow">Formulaire de déclaration</p>
+      <h2 class="panel-title">Votre sinistre</h2>
+      <p class="lead">Tous les champs servent à l'instruction ; vous suivrez ensuite le dossier étape par étape.</p>
+
+      <fieldset>
+        <legend>L'incident</legend>
+        <div class="fields">
+          <label>Police d'assurance
+            <select name="policy_id" id="f-policy" required></select>
+          </label>
+          <label>Type de sinistre
+            <select name="incident_type" required>
+              <option value="collision">Collision</option>
+              <option value="accident">Accident</option>
+              <option value="mechanical_failure">Panne mécanique</option>
+              <option value="theft">Vol</option>
+              <option value="glass_breakage">Bris de glace</option>
+            </select>
+          </label>
+          <label>Date de l'incident
+            <input type="date" name="incident_date" id="f-date" required>
+          </label>
+          <label>Montant estimé (EUR)
+            <input type="number" name="amount" min="0" max="1000000" step="1" inputmode="numeric" placeholder="ex. 1 500">
+          </label>
+          <label class="wide">Que s'est-il passé ?
+            <textarea name="description" rows="3" placeholder="ex. Un véhicule a percuté ma portière avant gauche sur un parking."></textarea>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pièces justificatives</legend>
+        <div class="uploads">
+          <label class="drop">
+            <span class="drop-icon" aria-hidden="true">▣</span>
+            <span class="drop-t">Photos du dommage</span>
+            <span class="drop-e">JPG, PNG, WEBP ou SVG · plusieurs fichiers possibles</span>
+            <input type="file" name="photos" multiple accept=".jpg,.jpeg,.png,.webp,.bmp,.gif,.svg">
+            <span class="drop-files" data-for="photos"></span>
+          </label>
+          <label class="drop">
+            <span class="drop-icon" aria-hidden="true">▤</span>
+            <span class="drop-t">Devis de réparation</span>
+            <span class="drop-e">PDF ou texte (.txt)</span>
+            <input type="file" name="estimate" accept=".pdf,.txt,.md">
+            <span class="drop-files" data-for="estimate"></span>
+          </label>
+          <label class="drop">
+            <span class="drop-icon" aria-hidden="true">◉</span>
+            <span class="drop-t">Appel avec l'assuré</span>
+            <span class="drop-e">Transcription .vtt / .srt, ou enregistrement</span>
+            <input type="file" name="call" accept=".vtt,.srt,.wav,.mp3,.m4a,.ogg,.flac">
+            <span class="drop-files" data-for="call"></span>
+          </label>
+        </div>
+        <p class="hint">Pièces d'exemple : dossiers <code>data/audio-demo</code> et <code>data/holdout-dataset</code>. N'envoyez aucune donnée réelle.</p>
+      </fieldset>
+
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="submit" class="btn btn-lg" id="submit">Envoyer la déclaration</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- 3. the claims handler reviews -->
+  <main class="page" id="view-review" hidden>
+    <div class="panel">
+      <div class="review-head">
+        <div>
+          <p class="eyebrow">Décision humaine</p>
+          <h2 class="panel-title">Dossiers à trancher</h2>
+          <p class="lead">Contradiction, pièce manquante ou signal de fraude : le système n'a pas décidé seul.</p>
+        </div>
+        <button type="button" class="btn ghost" id="clear-queue">Vider la file</button>
+      </div>
+      <div id="review-list"></div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <span class="foot-brand"><span class="foot-slash" aria-hidden="true"></span>VeriClaim</span>
+      <span>Prototype HackShield Graduate Hackathon 2026 · équipe AccessAI</span>
+      <span>Données synthétiques · décision non contractuelle</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
