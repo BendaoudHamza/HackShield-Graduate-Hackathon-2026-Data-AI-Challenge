@@ -25,7 +25,7 @@
       "error_state": null,
       "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
       "attachment_id": "att-1",
-      "duration_ms": 0.76,
+      "duration_ms": 1.01,
       "retries": 0
     },
     {
@@ -34,7 +34,7 @@
       "error_state": "extraction_failed",
       "message": "repair-estimate-scanned-lowdpi.pdf: fields not found: amount, zone",
       "attachment_id": "att-2",
-      "duration_ms": 1358.15,
+      "duration_ms": 1616.97,
       "retries": 0
     },
     {
@@ -43,7 +43,7 @@
       "error_state": null,
       "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
       "attachment_id": null,
-      "duration_ms": 0.92,
+      "duration_ms": 0.67,
       "retries": 0
     },
     {
@@ -52,7 +52,7 @@
       "error_state": null,
       "message": "consistent, 0 issue(s)",
       "attachment_id": null,
-      "duration_ms": 0.12,
+      "duration_ms": 0.09,
       "retries": 0
     },
     {
@@ -61,7 +61,7 @@
       "error_state": null,
       "message": "score 0.00 (low), 0 signal(s)",
       "attachment_id": null,
-      "duration_ms": 0.06,
+      "duration_ms": 0.05,
       "retries": 0
     },
     {
@@ -70,7 +70,7 @@
       "error_state": null,
       "message": "undetermined/human_review",
       "attachment_id": null,
-      "duration_ms": 0.13,
+      "duration_ms": 0.1,
       "retries": 0
     },
     {
@@ -79,11 +79,11 @@
       "error_state": null,
       "message": "valid (28 checks)",
       "attachment_id": null,
-      "duration_ms": 0.14,
+      "duration_ms": 0.11,
       "retries": 0
     }
   ],
-  "total_ms": 1361.51,
+  "total_ms": 1619.5,
   "validation": {
     "valid": true,
     "errors": [],

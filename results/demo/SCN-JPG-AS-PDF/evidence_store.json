@@ -178,7 +178,6 @@
         "attachment_id": "att-2",
         "source": "vision",
         "vision": true,
-        "phash": "b89cc383cee3983c",
         "capture_date": null,
         "readable": true,
         "quality_ok": true,
@@ -191,6 +190,22 @@
       },
       "produced_by": "image_agent@0.1",
       "method": "vision_model"
+    },
+    {
+      "evidence_id": "ev-image-repair-estimate-2-phash",
+      "source_type": "image",
+      "source_ref": "repair-estimate.pdf#phash",
+      "claim": "Perceptual hash (pHash) of repair-estimate.pdf: b89cc383cee3983c. Computed from the pixels, used to find the same photo in other claims.",
+      "confidence": 1.0,
+      "attributes": {
+        "attachment_id": "att-2",
+        "source": "none",
+        "vision": false,
+        "phash": "b89cc383cee3983c",
+        "photo_evidence": "ev-image-repair-estimate-2"
+      },
+      "produced_by": "image_agent@0.1",
+      "method": "rule"
     },
     {
       "evidence_id": "ev-contract-c-01",
@@ -365,7 +380,7 @@
       "error_state": null,
       "message": "form and policy read",
       "attachment_id": null,
-      "duration_ms": 0.22,
+      "duration_ms": 0.23,
       "retries": 0
     },
     {
@@ -383,7 +398,7 @@
       "error_state": null,
       "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
       "attachment_id": "att-1",
-      "duration_ms": 0.66,
+      "duration_ms": 0.94,
       "retries": 0
     },
     {
@@ -392,7 +407,7 @@
       "error_state": null,
       "message": "repair-estimate.pdf: analysed by vehide_yolo26s.pt (none support, 0 detection(s))",
       "attachment_id": "att-2",
-      "duration_ms": 1718.69,
+      "duration_ms": 1755.59,
       "retries": 0
     },
     {
@@ -401,7 +416,7 @@
       "error_state": null,
       "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
       "attachment_id": null,
-      "duration_ms": 1.13,
+      "duration_ms": 1.17,
       "retries": 0
     },
     {
@@ -410,7 +425,7 @@
       "error_state": null,
       "message": "ambiguous, 1 issue(s)",
       "attachment_id": null,
-      "duration_ms": 0.1,
+      "duration_ms": 0.12,
       "retries": 0
     },
     {
@@ -419,7 +434,7 @@
       "error_state": null,
       "message": "score 0.00 (unknown), 0 signal(s)",
       "attachment_id": null,
-      "duration_ms": 0.06,
+      "duration_ms": 0.07,
       "retries": 0
     },
     {
@@ -428,7 +443,7 @@
       "error_state": null,
       "message": "undetermined/human_review",
       "attachment_id": null,
-      "duration_ms": 0.16,
+      "duration_ms": 0.18,
       "retries": 0
     },
     {
@@ -437,7 +452,7 @@
       "error_state": null,
       "message": "valid (30 checks)",
       "attachment_id": null,
-      "duration_ms": 0.14,
+      "duration_ms": 0.16,
       "retries": 0
     }
   ]

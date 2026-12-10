@@ -14,7 +14,7 @@ Clauses du contrat appliquees :
 - C-04 (Fraud review)
 - C-01 (Collision damage)
 
-Elements du dossier pris en compte (references internes) : ev-form-attachments, ev-image-b-2, ev-form-incident-date, ev-policy-period, ev-form-incident-type, ev-policy-coverage.
+Elements du dossier pris en compte (references internes) : ev-form-attachments, ev-image-b-2-phash, ev-form-incident-date, ev-policy-period, ev-form-incident-type, ev-policy-coverage.
 
 Nous vous prions d'agreer, Madame, Monsieur, nos salutations distinguees.
 

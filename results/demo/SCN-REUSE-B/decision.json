@@ -12,7 +12,7 @@
   "eligible_amount_eur": null,
   "citations": [
     "ev-form-attachments",
-    "ev-image-b-2",
+    "ev-image-b-2-phash",
     "ev-form-incident-date",
     "ev-policy-period",
     "ev-form-incident-type",
@@ -22,7 +22,7 @@
     "C-04",
     "C-01"
   ],
-  "confidence": 0.54,
+  "confidence": 0.9,
   "needs_human_review": true,
   "explanation": "Material contradictions found (fraud score 0.82). The file is sent to fraud review; this is a review signal, not a finding of fraud.",
   "explanation_fr": "Contradictions importantes detectees (score 0.82). Le dossier est transmis en revue fraude ; il s'agit d'un signal de controle, pas d'une conclusion de fraude.",
@@ -51,7 +51,7 @@
       "rule_id": "R3_signal",
       "statement": "b.jpg is visually near-identical to a.jpg in claim SCN-REUSE-A (perceptual hash distance 0/64). (signal 'photo_reused', contribution 0.50).",
       "evidence_ids": [
-        "ev-image-b-2"
+        "ev-image-b-2-phash"
       ],
       "clause_ids": [
         "C-04"

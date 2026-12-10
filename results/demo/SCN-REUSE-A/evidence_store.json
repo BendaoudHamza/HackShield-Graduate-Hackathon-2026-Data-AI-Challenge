@@ -235,7 +235,6 @@
         "attachment_id": "att-3",
         "source": "vision",
         "vision": true,
-        "phash": "f20f8dd2d0b4c633",
         "capture_date": "2026-11-17",
         "readable": true,
         "quality_ok": true,
@@ -248,6 +247,22 @@
       },
       "produced_by": "image_agent@0.1",
       "method": "vision_model"
+    },
+    {
+      "evidence_id": "ev-image-a-2-phash",
+      "source_type": "image",
+      "source_ref": "a.jpg#phash",
+      "claim": "Perceptual hash (pHash) of a.jpg: f20f8dd2d0b4c633. Computed from the pixels, used to find the same photo in other claims.",
+      "confidence": 1.0,
+      "attributes": {
+        "attachment_id": "att-3",
+        "source": "none",
+        "vision": false,
+        "phash": "f20f8dd2d0b4c633",
+        "photo_evidence": "ev-image-a-2"
+      },
+      "produced_by": "image_agent@0.1",
+      "method": "rule"
     },
     {
       "evidence_id": "ev-contract-c-01",
@@ -429,7 +444,7 @@
       "error_state": null,
       "message": "form and policy read",
       "attachment_id": null,
-      "duration_ms": 0.34,
+      "duration_ms": 0.35,
       "retries": 0
     },
     {
@@ -438,7 +453,7 @@
       "error_state": null,
       "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
       "attachment_id": "att-1",
-      "duration_ms": 1.13,
+      "duration_ms": 1.0,
       "retries": 0
     },
     {
@@ -447,7 +462,7 @@
       "error_state": null,
       "message": "repair-estimate.txt: repair_quote read via text_parse",
       "attachment_id": "att-2",
-      "duration_ms": 1.39,
+      "duration_ms": 1.19,
       "retries": 0
     },
     {
@@ -456,7 +471,7 @@
       "error_state": null,
       "message": "a.jpg: analysed by vehide_yolo26s.pt (none support, 0 detection(s))",
       "attachment_id": "att-3",
-      "duration_ms": 183.57,
+      "duration_ms": 199.77,
       "retries": 0
     },
     {
@@ -465,7 +480,7 @@
       "error_state": null,
       "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
       "attachment_id": null,
-      "duration_ms": 1.02,
+      "duration_ms": 1.17,
       "retries": 0
     },
     {
@@ -483,7 +498,7 @@
       "error_state": null,
       "message": "score 0.00 (low), 0 signal(s)",
       "attachment_id": null,
-      "duration_ms": 0.07,
+      "duration_ms": 0.08,
       "retries": 0
     },
     {
@@ -492,7 +507,7 @@
       "error_state": null,
       "message": "covered/automatic",
       "attachment_id": null,
-      "duration_ms": 0.19,
+      "duration_ms": 0.18,
       "retries": 0
     },
     {
@@ -501,7 +516,7 @@
       "error_state": null,
       "message": "valid (56 checks)",
       "attachment_id": null,
-      "duration_ms": 0.14,
+      "duration_ms": 0.2,
       "retries": 0
     }
   ]

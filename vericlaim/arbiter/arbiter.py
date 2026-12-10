@@ -17,6 +17,7 @@ from vericlaim.policy_logic import (
     coverage_status,
     damage_images,
     date_conflicts,
+    photo_evidence,
     quote_amounts,
     weak_damage_images,
 )
@@ -158,7 +159,7 @@ def arbitrate(store: EvidenceStore) -> Decision:
     if missing and ev_clause is not None:
         docs = [e.evidence_id for e in store.by_source("pdf") if e.evidence_id.endswith(("-document", "-unreadable",
                                                                                               "-amount-conflict"))]
-        support = ["ev-form-attachments"] + [e.evidence_id for e in store.by_source("image")] + docs
+        support = ["ev-form-attachments"] + [e.evidence_id for e in photo_evidence(store)] + docs
         support += [e.evidence_id for e in store.by_source("form") if e.evidence_id.startswith("ev-intake-")]
         support += [i.evidence_ids[0] for i in store.consistency.issue_details if i.kind == "relevance"]
         b.reason("R4_missing_evidence", f"Missing: {'; '.join(missing)}. Missing evidence requires human review and "

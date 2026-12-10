@@ -1,5 +1,6 @@
 """Fraud signals on raster photos (D-20): EXIF capture date vs incident date, and the same photo reused across
-claims (perceptual hash). Each signal cites the photo's evidence id; SVG kit cases are not affected."""
+claims (perceptual hash). The date signal cites the photo's evidence, the reuse signal its pHash evidence; SVG kit
+cases are not affected."""
 
 import copy
 import json
@@ -89,8 +90,9 @@ def test_same_photo_resized_in_another_claim_is_flagged(tmp_path):
     res = _run(tmp_path, [("CLM-T-1", [a]), ("CLM-T-2", [b])])
     assert "photo_reused" not in _signals(res["CLM-T-1"])  # first occurrence
     sig = _signals(res["CLM-T-2"])["photo_reused"]
-    assert sig.evidence_ids == ["ev-image-b-2"] and "CLM-T-1" in sig.description
-    assert "ev-image-b-2" in res["CLM-T-2"].decision.citations
+    assert sig.evidence_ids == ["ev-image-b-2-phash"] and "CLM-T-1" in sig.description
+    assert "ev-image-b-2-phash" in res["CLM-T-2"].decision.citations
+    assert "phash" not in res["CLM-T-2"].store.get("ev-image-b-2").attributes  # one pHash per photo
 
 
 def test_different_photos_are_not_flagged(tmp_path):

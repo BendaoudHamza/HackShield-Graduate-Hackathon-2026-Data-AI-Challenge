@@ -51,13 +51,18 @@ def _photo(tmp_path):
 
 def test_raster_detector_evidence_is_labelled_vision(tmp_path):
     out = run_image(_photo(tmp_path), 1, _FakeDetector())
-    assert len(out.evidences) == 2  # the photo, then one evidence per detection
-    for e in out.evidences:
+    *vision, ph = out.evidences
+    assert len(vision) == 2  # the photo, then one evidence per detection
+    for e in vision:
         assert (e.attributes["source"], e.attributes["vision"], e.method) == ("vision", True, "vision_model")
+    # the pHash evidence is computed from the pixels, not by the model
+    assert (ph.evidence_id, ph.attributes["source"], ph.attributes["vision"], ph.method) == \
+        ("ev-image-photo-phash", "none", False, "rule")
 
 
 def test_raster_without_detector_is_not_vision(tmp_path):
     out = run_image(_photo(tmp_path), 1, None)
-    (e,) = out.evidences
+    e, ph = out.evidences
     assert (e.attributes["source"], e.attributes["vision"]) == ("none", False)
+    assert ph.evidence_id == "ev-image-photo-phash" and not ph.attributes["vision"]
     assert out.stage.status == "skipped"

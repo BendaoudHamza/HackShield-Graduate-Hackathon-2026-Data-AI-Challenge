@@ -3,9 +3,10 @@
 - SVG (the kit's synthetic illustrations): the <title>/<desc>/<text> annotations are read and recorded with
   ``method = "svg_annotation"``. This is NOT computer vision and is labelled as such (docs/DECISIONS.md D-05);
   confidence is capped at ``SVG_CONFIDENCE_CAP``.
-- Raster photos: EXIF/pHash metadata, quality gate (size, blank, blur), then the fine-tuned damage detector
-  (``vision_yolo``) if it loaded. Without it the photo is recorded as received but not analysed, with the reason
-  (weights missing, hash mismatch, ultralytics not installed, vision disabled) - it never counts as support.
+- Raster photos: EXIF capture date and pHash (the pHash is its own evidence, cited by the photo-reuse signal),
+  quality gate (size, blank, blur), then the fine-tuned damage detector (``vision_yolo``) if it loaded. Without it
+  the photo is recorded as received but not analysed, with the reason (weights missing, hash mismatch, ultralytics
+  not installed, vision disabled) - it never counts as support.
   With it: one photo evidence with ``support`` = strong | weak | none and one evidence per kept detection.
   Only ``strong`` support satisfies the photo modality of D-14; scratch-only (``weak``) and ``none`` do not, and
   ``none`` is missing support, not a contradiction (D-10).
@@ -94,7 +95,7 @@ def run_image(att: Attachment, img_index: int, detector=None,
     ref = Path(att.path).name
     eid = f"ev-image-{slug(Path(att.path).stem)}"
     eid = eid if img_index == 1 else f"{eid}-{img_index}"
-    raster_meta: dict = {}  # filled for raster photos; merged into every evidence about them
+    raster_meta: dict = {}  # EXIF capture date of raster photos; merged into the photo evidence (pHash: own evidence)
 
     def ev(claim: str, attrs: dict, conf: float, method: str, anchor: str, suffix: str = "") -> Evidence:
         source = {"svg_annotation": "annotation", "vision_model": "vision"}.get(method, "none")
@@ -132,6 +133,27 @@ def run_image(att: Attachment, img_index: int, detector=None,
         raster_meta.update(_raster_metadata(path))
     except Exception:  # metadata is optional; the quality gate below reports unreadable files
         pass
+    phash = raster_meta.pop("phash", None)
+    return _with_phash(_run_raster(att, path, ref, eid, ev, detector, unavailable_reason), att, ref, eid, phash)
+
+
+def _with_phash(out: SpecialistOutput, att: Attachment, ref: str, eid: str, phash: str | None) -> SpecialistOutput:
+    """The pHash is its own evidence: computed from the pixels, certain whatever the detector says about the photo.
+    The photo-reuse signal cites it, so a reused photo with no detections (photo confidence 0.6) does not lower the
+    confidence of the fraud-review decision."""
+    if phash:
+        out.evidences.append(Evidence(
+            evidence_id=f"{eid}-phash", source_type="image", source_ref=f"{ref}#phash",
+            claim=f"Perceptual hash (pHash) of {ref}: {phash}. Computed from the pixels, used to find the same photo "
+                  "in other claims.",
+            confidence=1.0, produced_by=AGENT, method="rule",
+            attributes={"attachment_id": att.attachment_id, "source": "none", "vision": False, "phash": phash,
+                        "photo_evidence": eid}))
+    return out
+
+
+def _run_raster(att: Attachment, path: Path, ref: str, eid: str, ev, detector,
+                unavailable_reason: str | None) -> SpecialistOutput:
     ok, note, stats = _raster_quality(path)
     if not ok:
         return SpecialistOutput(

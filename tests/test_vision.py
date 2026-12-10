@@ -101,7 +101,8 @@ def test_committed_weights_match_recorded_hash():
 
 def test_not_analysed_photo_records_the_reason(tmp_path):
     out = run_image(_att(_photo(tmp_path / "p.jpg")), 1, None, "SHA-256 mismatch for vehide_yolo26s.pt")
-    (e,) = out.evidences
+    e, ph = out.evidences  # photo evidence, then its pHash evidence
+    assert ph.evidence_id == "ev-image-p-phash" and ph.confidence == 1.0 and "phash" not in e.attributes
     assert out.stage.status == "skipped" and "SHA-256 mismatch" in out.stage.message
     assert e.attributes["not_analysed_reason"].startswith("SHA-256 mismatch")
     assert (e.attributes["source"], e.attributes["vision"], e.attributes["damage_visible"]) == ("none", False, None)
@@ -145,7 +146,8 @@ def test_threshold_and_support_mapping(raw, support, kept):
 def test_evidence_per_detection(tmp_path):
     raw = [_det("scratch", 0.62, (5, 5, 40, 20)), _det("dent", 0.81), _det("tear", 0.30)]
     out = run_image(_att(_photo(tmp_path / "p.jpg")), 1, FakeDetector(raw))
-    photo, *dets = out.evidences
+    photo, *dets, ph = out.evidences
+    assert ph.evidence_id == "ev-image-p-phash" and ph.attributes["photo_evidence"] == photo.evidence_id
     assert photo.attributes["support"] == "strong" and photo.attributes["damage_visible"] is True
     assert photo.attributes["detection_evidence"] == ["ev-image-p-det-1", "ev-image-p-det-2"]
     assert photo.attributes["zones"] == [] and "severity" not in photo.attributes  # no zone or severity from YOLO
@@ -201,6 +203,22 @@ def test_no_detection_is_missing_support_not_contradiction(tmp_path):
     assert "a photo showing the declared damage" in res.decision.explanation
     assert res.store.fraud.score == 0.0 and res.decision.route != "fraud_review"
     assert [(i.kind, i.materiality) for i in res.store.consistency.issue_details] == [("missing", "minor")]
+
+
+def test_reused_photo_without_detections_keeps_fraud_confidence(tmp_path):
+    """The reuse signal cites the pHash evidence (confidence 1.0), not the photo evidence of a photo with no
+    detections (0.6, missing support): the fraud-review decision keeps the R3 confidence."""
+    loaded, policies = _case(tmp_path, "photo.jpg")
+    first = run_claim(loaded, policies, ContractIndex(), RunConfig(), FakeDetector([]))
+    ph = first.store.get("ev-image-photo-phash")
+    assert ph.confidence == 1.0 and first.store.get("ev-image-photo").confidence == 0.6
+    history = [{"phash": ph.attributes["phash"], "sha256": "other", "claim_id": "CLM-EARLIER", "ref": "old.jpg"}]
+    res = run_claim(loaded, policies, ContractIndex(), RunConfig(duplicate_signal=True), FakeDetector([]),
+                    photo_history=history)
+    assert res.validation.valid, res.validation.errors
+    sig = next(s for s in res.store.fraud.signal_details if s.signal_id == "photo_reused")
+    assert sig.evidence_ids == ["ev-image-photo-phash"]
+    assert res.decision.route == "fraud_review" and res.decision.confidence == 0.9
 
 
 # --- determinism ------------------------------------------------------------------------------------------------

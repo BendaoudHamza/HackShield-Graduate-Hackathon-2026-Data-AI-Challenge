@@ -114,6 +114,12 @@ ANNOTATION_NOTE_FR = ("Remarque : les constats sur les images proviennent des an
                       "illustrations SVG ({refs}), et non d'une analyse par vision par ordinateur.")
 
 
+def photo_evidence(store: EvidenceStore) -> list[Evidence]:
+    """Image evidence about what a photo shows or why it could not be read; the pHash evidence (photo reuse only)
+    is left out: it says nothing about damage support."""
+    return [e for e in store.by_source("image") if "phash" not in e.attributes]
+
+
 def damage_images(store: EvidenceStore) -> list[Evidence]:
     """Photos that count as the photo modality of D-14. Vision photos with scratch-only detections
     (``support == "weak"``) show damage but do not count."""
