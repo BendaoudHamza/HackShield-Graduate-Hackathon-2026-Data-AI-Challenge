@@ -129,3 +129,59 @@ At the end of each task, report:
 - The next smallest recommended task.
 
 Do not claim a task is complete unless the relevant tests were actually run and their results are reported.
+## Organizer-Provided Files — STRICT READ-ONLY POLICY
+
+The following files were provided by the hackathon organizers.
+They are the official source of truth and MUST NEVER be modified.
+
+### Official root documentation
+- README.md
+- BRIEF.md
+- ARCHITECTURE.md
+- DATASETS.md
+- EVALUATION.md
+- EVALUATOR_GUIDE.md
+- RESULTS_EXPECTATIONS.md
+- SUBMISSION.md
+- COLLABORATION.md
+
+### Official contracts
+- contracts/**
+
+### Official datasets and fixtures
+- data/**
+
+### Additional organizer files
+- .env.example
+- Sinistres_Fraude_VeriClaim_Fiche_Projet_Hackathon 1 1.docx
+
+### Forbidden operations
+
+Never:
+- Edit or overwrite these files.
+- Delete or rename them.
+- Reformat or automatically format them.
+- Move them into another directory.
+- Change their examples or expected results.
+- Modify original dataset records to make tests pass.
+
+You may READ and ANALYZE them.
+
+If an inconsistency is discovered, document it in a separate team-owned
+file under docs/decisions/ without changing the original source.
+
+### Team-owned files
+
+The following are editable by the development team:
+- AGENTS.md
+- .gitignore (preserve all existing organizer entries)
+- pyproject.toml
+- uv.lock
+- .python-version
+- src/**
+- tests/**
+- docs/**
+- results/**
+
+The original root README.md must remain unchanged.
+Put team implementation documentation in docs/ or README_TEAM.md.

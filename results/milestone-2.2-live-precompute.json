@@ -1,0 +1,692 @@
+{
+  "provider_base_url": "https://api.groq.com/openai/v1",
+  "model": "openai/gpt-oss-120b",
+  "cases": [
+    {
+      "case": "CLM-SYN-001",
+      "baseline_status": "consistent",
+      "agent_status": "consistent",
+      "matches_baseline": true,
+      "semantic_ok": true,
+      "expectation": "attendu consistent et toutes preuves relevant",
+      "incident_category": "collision",
+      "relevance": {
+        "ev-form-incident-date": "relevant",
+        "ev-form-incident-description": "relevant",
+        "ev-form-declared-amount": "relevant",
+        "ev-policy-coverage": "relevant",
+        "ev-pdf-estimate-reference": "relevant",
+        "ev-pdf-estimate-zone": "relevant",
+        "ev-pdf-estimate-amount": "relevant",
+        "ev-pdf-estimate-date": "relevant",
+        "ev-image-damage-left-side": "relevant"
+      },
+      "findings": [
+        {
+          "check": "incident_vs_document_date",
+          "outcome": "consistent",
+          "message": "La date du devis (2026-11-18) suit la date de l'incident (2026-11-17) avec un délai de 1 jour, ce qui est cohérent.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-pdf-estimate-date"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_estimate_amount",
+          "outcome": "consistent",
+          "message": "Le montant déclaré (1850 €) correspond exactement au montant du devis (1850 €).",
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-pdf-estimate-amount"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "incident_vs_estimate_damage",
+          "outcome": "consistent",
+          "message": "Les zones de dommage décrites (latéral) concordent avec les zones indiquées dans le devis (aile avant gauche et porte avant gauche).",
+          "evidence_ids": [
+            "ev-form-incident-description",
+            "ev-pdf-estimate-zone"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_visual_damage",
+          "outcome": "consistent",
+          "message": "L'image montre un dommage visible sur la porte avant gauche, correspondant aux zones déclarées dans le texte et le devis.",
+          "evidence_ids": [
+            "ev-form-incident-description",
+            "ev-pdf-estimate-zone",
+            "ev-image-damage-left-side"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "evidence_sufficiency",
+          "outcome": "consistent",
+          "message": "Les preuves fournies (date, description, montants, zones, image et couverture) sont suffisantes pour caractériser l'incident de collision.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-form-incident-description",
+            "ev-form-declared-amount",
+            "ev-policy-coverage",
+            "ev-pdf-estimate-reference",
+            "ev-pdf-estimate-zone",
+            "ev-pdf-estimate-amount",
+            "ev-pdf-estimate-date",
+            "ev-image-damage-left-side"
+          ],
+          "excluded_evidence_ids": []
+        }
+      ],
+      "tool_calls_used": [
+        "analyze_text_lexically",
+        "get_svg_analysis",
+        "compare_dates",
+        "compare_amounts",
+        "compare_damage_locations"
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 1452,
+      "completion_tokens": 1572,
+      "latency_ms": 5139.5,
+      "http_429_count": 0,
+      "rate_limit_retries": 0,
+      "validation_retries": 0,
+      "tool_calls_total": 5,
+      "parallel_tool_calls": 5,
+      "cache_hits": 0,
+      "tool_execution_ms": 2.354,
+      "context_chars": 2955
+    },
+    {
+      "case": "CLM-SYN-002",
+      "baseline_status": "ambiguous",
+      "agent_status": "ambiguous",
+      "matches_baseline": true,
+      "semantic_ok": true,
+      "expectation": "attendu ambiguous (preuves insuffisantes)",
+      "incident_category": "collision",
+      "relevance": {
+        "ev-form-incident-date": "relevant",
+        "ev-form-incident-description": "relevant",
+        "ev-form-declared-amount": "relevant",
+        "ev-policy-coverage": "relevant",
+        "ev-image-damage-front-bumper": "relevant"
+      },
+      "findings": [
+        {
+          "check": "incident_vs_document_date",
+          "outcome": "ambiguous",
+          "message": "Date du sinistre non vérifiable faute de document de date de l'incident.",
+          "evidence_ids": [
+            "ev-form-incident-date"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_estimate_amount",
+          "outcome": "ambiguous",
+          "message": "Absence de devis de réparation empêche la comparaison du montant déclaré.",
+          "evidence_ids": [
+            "ev-form-declared-amount"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "incident_vs_estimate_damage",
+          "outcome": "ambiguous",
+          "message": "Pas de devis de réparation disponible pour confronter la description aux dommages estimés.",
+          "evidence_ids": [
+            "ev-form-incident-description"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_visual_damage",
+          "outcome": "ambiguous",
+          "message": "La description indique un impact avant, mais l'image ne montre aucun dommage visible ; insuffisance d'information pour conclure.",
+          "evidence_ids": [
+            "ev-form-incident-description",
+            "ev-image-damage-front-bumper"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "evidence_sufficiency",
+          "outcome": "ambiguous",
+          "message": "Preuves partielles (absence de devis de réparation) rendent la conclusion sur la cohérence globale incertaine.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-form-incident-description",
+            "ev-form-declared-amount",
+            "ev-policy-coverage",
+            "ev-image-damage-front-bumper"
+          ],
+          "excluded_evidence_ids": []
+        }
+      ],
+      "tool_calls_used": [
+        "analyze_text_lexically",
+        "get_svg_analysis",
+        "compare_damage_locations"
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 1185,
+      "completion_tokens": 1376,
+      "latency_ms": 3374.6,
+      "http_429_count": 0,
+      "rate_limit_retries": 0,
+      "validation_retries": 0,
+      "tool_calls_total": 3,
+      "parallel_tool_calls": 3,
+      "cache_hits": 0,
+      "tool_execution_ms": 1.274,
+      "context_chars": 2001
+    },
+    {
+      "case": "CLM-SYN-003",
+      "baseline_status": "inconsistent",
+      "agent_status": "inconsistent",
+      "matches_baseline": true,
+      "semantic_ok": true,
+      "expectation": "attendu inconsistent avec devis relevant",
+      "incident_category": "collision",
+      "relevance": {
+        "ev-form-incident-date": "relevant",
+        "ev-form-incident-description": "relevant",
+        "ev-form-declared-amount": "relevant",
+        "ev-policy-coverage": "relevant",
+        "ev-pdf-estimate-reference": "relevant",
+        "ev-pdf-estimate-zone": "relevant",
+        "ev-pdf-estimate-amount": "relevant",
+        "ev-pdf-estimate-date": "relevant",
+        "ev-image-damage-left-side": "relevant"
+      },
+      "findings": [
+        {
+          "check": "incident_vs_document_date",
+          "outcome": "inconsistent",
+          "message": "La date du devis (2026-11-18) précède la date déclarée de l'incident (2026-11-25), ce qui constitue une incohérence temporelle.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-pdf-estimate-date"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_estimate_amount",
+          "outcome": "inconsistent",
+          "message": "Le montant déclaré (9 800 €) est largement supérieur au montant du devis (1 850 €), indiquant une incohérence financière.",
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-pdf-estimate-amount"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "incident_vs_estimate_damage",
+          "outcome": "consistent",
+          "message": "Les zones de dommage indiquées dans le devis (aile avant gauche / porte avant gauche) correspondent à la zone visualisée sur l'image (portière avant gauche).",
+          "evidence_ids": [
+            "ev-pdf-estimate-zone",
+            "ev-image-damage-left-side"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_visual_damage",
+          "outcome": "ambiguous",
+          "message": "Aucune zone de dommage n'est explicitement déclarée dans le formulaire, ce qui empêche de confirmer ou d'infirmer la correspondance avec le dommage visible sur l'image.",
+          "evidence_ids": [
+            "ev-form-incident-description",
+            "ev-image-damage-left-side"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "evidence_sufficiency",
+          "outcome": "consistent",
+          "message": "Les preuves fournies (date, description, montants, zones, image et couverture) sont suffisantes pour évaluer le sinistre, malgré les incohérences relevées.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-form-incident-description",
+            "ev-form-declared-amount",
+            "ev-policy-coverage",
+            "ev-pdf-estimate-reference",
+            "ev-pdf-estimate-zone",
+            "ev-pdf-estimate-amount",
+            "ev-pdf-estimate-date",
+            "ev-image-damage-left-side"
+          ],
+          "excluded_evidence_ids": []
+        }
+      ],
+      "tool_calls_used": [
+        "analyze_text_lexically",
+        "compare_dates",
+        "get_svg_analysis",
+        "compare_amounts",
+        "compare_damage_locations"
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 1446,
+      "completion_tokens": 1764,
+      "latency_ms": 4123.6,
+      "http_429_count": 0,
+      "rate_limit_retries": 0,
+      "validation_retries": 0,
+      "tool_calls_total": 5,
+      "parallel_tool_calls": 5,
+      "cache_hits": 0,
+      "tool_execution_ms": 1.201,
+      "context_chars": 2966
+    },
+    {
+      "case": "CLM-SYN-004",
+      "baseline_status": "consistent",
+      "agent_status": "ambiguous",
+      "matches_baseline": false,
+      "semantic_ok": false,
+      "expectation": "attendu consistent et devis classe not_applicable",
+      "incident_category": "mechanical_failure",
+      "relevance": {
+        "ev-form-incident-date": "relevant",
+        "ev-form-incident-description": "relevant",
+        "ev-form-declared-amount": "relevant",
+        "ev-policy-coverage": "relevant",
+        "ev-pdf-estimate-reference": "not_applicable",
+        "ev-pdf-estimate-zone": "not_applicable",
+        "ev-pdf-estimate-amount": "not_applicable",
+        "ev-pdf-estimate-date": "not_applicable"
+      },
+      "findings": [
+        {
+          "check": "incident_vs_document_date",
+          "outcome": "skipped",
+          "message": "Devis carrosserie non applicable à la panne mécanique, contrôle sauté.",
+          "evidence_ids": [
+            "ev-form-incident-date"
+          ],
+          "excluded_evidence_ids": [
+            "ev-pdf-estimate-date"
+          ]
+        },
+        {
+          "check": "declared_vs_estimate_amount",
+          "outcome": "skipped",
+          "message": "Devis carrosserie non applicable à la panne mécanique, contrôle sauté.",
+          "evidence_ids": [
+            "ev-form-declared-amount"
+          ],
+          "excluded_evidence_ids": [
+            "ev-pdf-estimate-amount"
+          ]
+        },
+        {
+          "check": "incident_vs_estimate_damage",
+          "outcome": "skipped",
+          "message": "Devis carrosserie non applicable à la panne mécanique, contrôle sauté.",
+          "evidence_ids": [],
+          "excluded_evidence_ids": [
+            "ev-pdf-estimate-zone"
+          ]
+        },
+        {
+          "check": "declared_vs_visual_damage",
+          "outcome": "ambiguous",
+          "message": "Pas de preuve visuelle de dommage disponible, impossible de comparer le montant déclaré avec les dommages observés.",
+          "evidence_ids": [],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "evidence_sufficiency",
+          "outcome": "consistent",
+          "message": "Les preuves pertinentes sont suffisantes pour les contrôles applicables.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-form-incident-description",
+            "ev-form-declared-amount",
+            "ev-policy-coverage"
+          ],
+          "excluded_evidence_ids": [
+            "ev-pdf-estimate-reference",
+            "ev-pdf-estimate-zone",
+            "ev-pdf-estimate-amount",
+            "ev-pdf-estimate-date"
+          ]
+        }
+      ],
+      "tool_calls_used": [
+        "analyze_text_lexically"
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 1115,
+      "completion_tokens": 2171,
+      "latency_ms": 15165.8,
+      "http_429_count": 1,
+      "rate_limit_retries": 1,
+      "validation_retries": 0,
+      "tool_calls_total": 1,
+      "parallel_tool_calls": 0,
+      "cache_hits": 0,
+      "tool_execution_ms": 0.115,
+      "context_chars": 1684
+    },
+    {
+      "case": "REF-PORTE-GAUCHE",
+      "baseline_status": "consistent",
+      "agent_status": "consistent",
+      "matches_baseline": true,
+      "semantic_ok": true,
+      "expectation": "attendu consistent sur reformulation collision",
+      "incident_category": "collision",
+      "relevance": {
+        "ev-form-incident-date": "relevant",
+        "ev-form-incident-description": "relevant",
+        "ev-form-declared-amount": "relevant",
+        "ev-policy-coverage": "relevant",
+        "ev-pdf-estimate-reference": "relevant",
+        "ev-pdf-estimate-zone": "relevant",
+        "ev-pdf-estimate-amount": "relevant",
+        "ev-pdf-estimate-date": "relevant",
+        "ev-image-damage-left-side": "relevant",
+        "ev-image-damage-front-bumper": "relevant",
+        "ev-image-damage-rear-view": "relevant"
+      },
+      "findings": [
+        {
+          "check": "incident_vs_document_date",
+          "outcome": "consistent",
+          "message": "La date du devis (2026-11-18) suit la date de l'incident (2026-11-17) avec un délai de 1 jour, ce qui est cohérent.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-pdf-estimate-date"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_estimate_amount",
+          "outcome": "consistent",
+          "message": "Le montant déclaré (1850 €) correspond exactement au montant du devis (1850 €).",
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-pdf-estimate-amount"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "incident_vs_estimate_damage",
+          "outcome": "consistent",
+          "message": "Les zones de dommage décrites (porte avant gauche, côté gauche) sont identiques aux zones mentionnées dans le devis.",
+          "evidence_ids": [
+            "ev-form-incident-description",
+            "ev-pdf-estimate-zone"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_visual_damage",
+          "outcome": "consistent",
+          "message": "La zone déclarée (porte avant gauche) montre bien un dommage visible sur l'image correspondante, tandis que les autres zones déclarées comme non endommagées sont confirmées par les images sans dommage.",
+          "evidence_ids": [
+            "ev-form-incident-description",
+            "ev-image-damage-left-side",
+            "ev-image-damage-front-bumper",
+            "ev-image-damage-rear-view"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "evidence_sufficiency",
+          "outcome": "consistent",
+          "message": "Les preuves fournies couvrent toutes les vérifications requises (date, montant, zones de dommage, couverture contractuelle et preuves visuelles).",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-form-incident-description",
+            "ev-form-declared-amount",
+            "ev-policy-coverage",
+            "ev-pdf-estimate-reference",
+            "ev-pdf-estimate-zone",
+            "ev-pdf-estimate-amount",
+            "ev-pdf-estimate-date",
+            "ev-image-damage-left-side",
+            "ev-image-damage-front-bumper",
+            "ev-image-damage-rear-view"
+          ],
+          "excluded_evidence_ids": []
+        }
+      ],
+      "tool_calls_used": [
+        "analyze_text_lexically",
+        "get_svg_analysis",
+        "compare_dates",
+        "compare_amounts",
+        "compare_damage_locations"
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 1720,
+      "completion_tokens": 1883,
+      "latency_ms": 31277.2,
+      "http_429_count": 2,
+      "rate_limit_retries": 2,
+      "validation_retries": 0,
+      "tool_calls_total": 5,
+      "parallel_tool_calls": 5,
+      "cache_hits": 0,
+      "tool_execution_ms": 1.683,
+      "context_chars": 4030
+    },
+    {
+      "case": "REF-COTE-CONDUCTEUR",
+      "baseline_status": "consistent",
+      "agent_status": "consistent",
+      "matches_baseline": true,
+      "semantic_ok": true,
+      "expectation": "attendu consistent sur reformulation collision",
+      "incident_category": "collision",
+      "relevance": {
+        "ev-form-incident-date": "relevant",
+        "ev-form-incident-description": "relevant",
+        "ev-form-declared-amount": "relevant",
+        "ev-policy-coverage": "relevant",
+        "ev-pdf-estimate-reference": "relevant",
+        "ev-pdf-estimate-zone": "relevant",
+        "ev-pdf-estimate-amount": "relevant",
+        "ev-pdf-estimate-date": "relevant",
+        "ev-image-damage-left-side": "relevant",
+        "ev-image-damage-front-bumper": "relevant",
+        "ev-image-damage-rear-view": "relevant"
+      },
+      "findings": [
+        {
+          "check": "incident_vs_document_date",
+          "outcome": "consistent",
+          "message": "La date du devis (2026-11-18) suit immédiatement la date de l'incident (2026-11-17) avec un délai de 1 jour, ce qui est cohérent.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-pdf-estimate-date"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_estimate_amount",
+          "outcome": "consistent",
+          "message": "Le montant déclaré (1850 €) correspond exactement au montant total TTC du devis (1850 €).",
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-pdf-estimate-amount"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "incident_vs_estimate_damage",
+          "outcome": "consistent",
+          "message": "Les zones de dommage décrites (côté conducteur, porte avant gauche) sont identiques aux zones mentionnées dans le devis.",
+          "evidence_ids": [
+            "ev-form-incident-description",
+            "ev-pdf-estimate-zone"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_visual_damage",
+          "outcome": "consistent",
+          "message": "L'image du côté conducteur montre bien un dommage modéré sur la porte avant gauche, conformément à la description et au devis. Les autres images n'affichent aucun dommage supplémentaire.",
+          "evidence_ids": [
+            "ev-form-incident-description",
+            "ev-image-damage-left-side",
+            "ev-image-damage-front-bumper",
+            "ev-image-damage-rear-view"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "evidence_sufficiency",
+          "outcome": "consistent",
+          "message": "Les preuves fournies (date, description, montant, zones, images et couverture) sont suffisantes et cohérentes pour valider le sinistre de collision.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-form-incident-description",
+            "ev-form-declared-amount",
+            "ev-policy-coverage",
+            "ev-pdf-estimate-reference",
+            "ev-pdf-estimate-zone",
+            "ev-pdf-estimate-amount",
+            "ev-pdf-estimate-date",
+            "ev-image-damage-left-side",
+            "ev-image-damage-front-bumper",
+            "ev-image-damage-rear-view"
+          ],
+          "excluded_evidence_ids": []
+        }
+      ],
+      "tool_calls_used": [
+        "analyze_text_lexically",
+        "get_svg_analysis",
+        "compare_dates",
+        "compare_amounts",
+        "compare_damage_locations"
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 1729,
+      "completion_tokens": 1797,
+      "latency_ms": 25794.3,
+      "http_429_count": 2,
+      "rate_limit_retries": 2,
+      "validation_retries": 0,
+      "tool_calls_total": 5,
+      "parallel_tool_calls": 5,
+      "cache_hits": 0,
+      "tool_execution_ms": 1.803,
+      "context_chars": 4097
+    },
+    {
+      "case": "REF-LATERAL-GAUCHE",
+      "baseline_status": "consistent",
+      "agent_status": "consistent",
+      "matches_baseline": true,
+      "semantic_ok": true,
+      "expectation": "attendu consistent sur reformulation collision",
+      "incident_category": "collision",
+      "relevance": {
+        "ev-form-incident-date": "relevant",
+        "ev-form-incident-description": "relevant",
+        "ev-form-declared-amount": "relevant",
+        "ev-policy-coverage": "relevant",
+        "ev-pdf-estimate-reference": "relevant",
+        "ev-pdf-estimate-zone": "relevant",
+        "ev-pdf-estimate-amount": "relevant",
+        "ev-pdf-estimate-date": "relevant",
+        "ev-image-damage-left-side": "relevant",
+        "ev-image-damage-front-bumper": "relevant",
+        "ev-image-damage-rear-view": "relevant"
+      },
+      "findings": [
+        {
+          "check": "incident_vs_document_date",
+          "outcome": "consistent",
+          "message": "La date du devis (2026-11-18) suit la date de l'incident (2026-11-17) avec un délai d'un jour, ce qui est cohérent.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-pdf-estimate-date"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_estimate_amount",
+          "outcome": "consistent",
+          "message": "Le montant déclaré (1850 €) correspond exactement au montant du devis (1850 €).",
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-pdf-estimate-amount"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "incident_vs_estimate_damage",
+          "outcome": "consistent",
+          "message": "La zone de dommage décrite (latérale gauche) correspond aux zones indiquées dans le devis (aile avant gauche et porte avant gauche).",
+          "evidence_ids": [
+            "ev-form-incident-description",
+            "ev-pdf-estimate-zone",
+            "ev-image-damage-left-side"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "declared_vs_visual_damage",
+          "outcome": "consistent",
+          "message": "L'image de la porte avant gauche montre bien le dommage déclaré, tandis que les autres images n'affichent aucun dommage, ce qui concorde avec la description.",
+          "evidence_ids": [
+            "ev-form-incident-description",
+            "ev-image-damage-left-side",
+            "ev-image-damage-front-bumper",
+            "ev-image-damage-rear-view"
+          ],
+          "excluded_evidence_ids": []
+        },
+        {
+          "check": "evidence_sufficiency",
+          "outcome": "consistent",
+          "message": "Toutes les preuves nécessaires (date, montant, zones de dommage, images) sont présentes et cohérentes.",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-form-incident-description",
+            "ev-form-declared-amount",
+            "ev-policy-coverage",
+            "ev-pdf-estimate-reference",
+            "ev-pdf-estimate-zone",
+            "ev-pdf-estimate-amount",
+            "ev-pdf-estimate-date",
+            "ev-image-damage-left-side",
+            "ev-image-damage-front-bumper",
+            "ev-image-damage-rear-view"
+          ],
+          "excluded_evidence_ids": []
+        }
+      ],
+      "tool_calls_used": [
+        "analyze_text_lexically",
+        "get_svg_analysis",
+        "compare_dates",
+        "compare_amounts",
+        "compare_damage_locations"
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 1729,
+      "completion_tokens": 1928,
+      "latency_ms": 30827.1,
+      "http_429_count": 2,
+      "rate_limit_retries": 2,
+      "validation_retries": 0,
+      "tool_calls_total": 5,
+      "parallel_tool_calls": 5,
+      "cache_hits": 0,
+      "tool_execution_ms": 1.201,
+      "context_chars": 4079
+    }
+  ]
+}
