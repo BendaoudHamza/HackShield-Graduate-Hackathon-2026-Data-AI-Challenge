@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import io
 import json
 import os
 import re
@@ -14,6 +15,7 @@ from typing import Literal
 import cairosvg
 import litellm
 from dotenv import load_dotenv
+from PIL import Image, ImageOps
 from pydantic import BaseModel, Field, ValidationError
 
 from vericlaim.models import AgentError, Evidence
@@ -32,7 +34,7 @@ class VisionResult(BaseModel):
 
 
 IMAGE_EXTS = {".svg", ".png", ".jpg", ".jpeg"}
-MAGIC = {".png": b"\x89PNG", ".jpg": b"\xff\xd8\xff", ".jpeg": b"\xff\xd8\xff"}
+MAX_SIDE = 1024  # photos are shrunk to this before sending: cheaper and faster, enough to see damage
 
 PROMPT = """You are a car-insurance damage inspector. Look at the vehicle image and answer with JSON only,
 no markdown, no extra text, exactly this shape:
@@ -60,13 +62,15 @@ def _load_image(path: Path) -> tuple[bytes, str]:
     ext = path.suffix.lower()
     try:
         if ext == ".svg":
-            return cairosvg.svg2png(url=str(path), output_width=1024), "image/png"
-        data = path.read_bytes()
+            return cairosvg.svg2png(url=str(path), output_width=MAX_SIDE), "image/png"
+        with Image.open(path) as img:
+            img = ImageOps.exif_transpose(img).convert("RGB")  # phone photos carry their rotation in EXIF
+            img.thumbnail((MAX_SIDE, MAX_SIDE))
+            buf = io.BytesIO()
+            img.save(buf, "JPEG", quality=85)
     except Exception as e:
         raise AgentError("low_quality", f"{path.name}: unreadable ({type(e).__name__})") from e
-    if not data.startswith(MAGIC[ext]):
-        raise AgentError("low_quality", f"{path.name}: not a valid {ext[1:]} file")
-    return data, "image/png" if ext == ".png" else "image/jpeg"
+    return buf.getvalue(), "image/jpeg"
 
 
 def _strip_fences(text: str) -> str:
@@ -74,22 +78,24 @@ def _strip_fences(text: str) -> str:
     return re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
 
 
-async def _ask_model(data: bytes, mime: str, model: str) -> VisionResult:
-    """Call the vision model; retry once on invalid JSON/schema."""
+async def _ask_model(data: bytes, mime: str, model: str) -> tuple[VisionResult, dict]:
+    """Call the vision model; retry once on invalid JSON/schema. Returns (result, token usage summed over calls)."""
     url = f"data:{mime};base64,{base64.b64encode(data).decode()}"
     messages = [{"role": "user", "content": [
         {"type": "text", "text": PROMPT},
         {"type": "image_url", "image_url": {"url": url}},
     ]}]
-    last = ""
+    last, usage = "", {"prompt_tokens": 0, "completion_tokens": 0}
     for _ in range(2):
         try:
             resp = await litellm.acompletion(model=model, messages=messages, temperature=0,
                                              api_key=os.getenv("LLM_API_KEY"))
         except Exception as e:  # network/auth/provider errors
             raise AgentError("extraction_failed", f"model call failed ({type(e).__name__})") from e
+        for k in usage:
+            usage[k] += getattr(getattr(resp, "usage", None), k, 0) or 0
         try:
-            return VisionResult.model_validate_json(_strip_fences(resp.choices[0].message.content or ""))
+            return VisionResult.model_validate_json(_strip_fences(resp.choices[0].message.content or "")), usage
         except ValidationError as e:
             last = str(e.errors()[0]["msg"])
     raise AgentError("extraction_failed", f"invalid model output after retry: {last}")
@@ -126,15 +132,15 @@ async def _analyse(path: Path) -> list[Evidence]:
         conf = 0.6 if path.stem in MOCK else 0.3
         result = VisionResult(usable=True, damaged_area=area, damage_type=dtype, severity=sev,
                               description="Mock analysis (no model called).", confidence=conf)
-        model = "mock"
+        model, usage = "mock", {}
     else:
         model = os.getenv("LLM_MODEL") or ""
         if not model:
             raise AgentError("invalid_input", "LLM_MODEL is not set")
-        result = await _ask_model(data, mime, model)
+        result, usage = await _ask_model(data, mime, model)
         if not result.usable:
             raise AgentError("low_quality", f"{path.name}: model judged the image unusable")
-    meta = {"latency_ms": round((time.perf_counter() - start) * 1000), "model": model}
+    meta = {"latency_ms": round((time.perf_counter() - start) * 1000), "model": model, **usage}
     return _to_evidence(path, result, meta, mock=model == "mock")
 
 

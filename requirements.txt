@@ -3,3 +3,4 @@ litellm
 cairosvg
 python-dotenv
 pytest
+pillow

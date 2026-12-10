@@ -64,3 +64,4 @@ class PipelineResult(BaseModel):
     evidence_store: dict
     status: str  # "ok", "needs_human_review" or an ErrorCode
     errors: list[str] = []
+    usage: list[dict] = []  # one {model, prompt_tokens, completion_tokens} per model call group, for cost

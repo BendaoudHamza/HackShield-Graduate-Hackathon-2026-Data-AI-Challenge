@@ -78,7 +78,11 @@ async def process_claim(claim: dict, policy: dict, base_dir: Path) -> PipelineRe
             "explanation": decision.explanation + f" Rejected: invalid citations {bad}."})
 
     status = codes[0] if codes else ("ok" if decision.route == "automatic" else "needs_human_review")
-    return PipelineResult(decision=decision, evidence_store=store.model_dump(), status=status, errors=errors)
+    # Token usage is stored once per image, on its "-area" evidence.
+    usage = [e.attributes["meta"] for e in evidences
+             if e.evidence_id.endswith("-area") and "prompt_tokens" in e.attributes.get("meta", {})]
+    return PipelineResult(decision=decision, evidence_store=store.model_dump(), status=status, errors=errors,
+                          usage=usage)
 
 
 if __name__ == "__main__":

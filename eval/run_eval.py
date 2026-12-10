@@ -49,11 +49,21 @@ def _as_dict(obj: Any) -> dict:
 def _cost_eur(result: Any) -> float | None:
     """Cost from token usage, if the pipeline exposes result.usage = [{model, prompt_tokens, completion_tokens}]."""
     usage = getattr(result, "usage", None)
-    if not usage:
+    if usage is None:
         return None
+    return usage_cost_eur(usage)
+
+
+def usage_cost_eur(usage: list[dict]) -> float | None:
+    """EUR cost of [{model, prompt_tokens, completion_tokens}] via litellm's price table; None if a model is unknown."""
+    if not usage:  # no model was called
+        return 0.0
     import litellm  # only needed in --live mode
-    usd = sum(sum(litellm.cost_per_token(model=u["model"], prompt_tokens=u["prompt_tokens"],
-                                         completion_tokens=u["completion_tokens"])) for u in usage)
+    try:
+        usd = sum(sum(litellm.cost_per_token(model=u["model"], prompt_tokens=u["prompt_tokens"],
+                                             completion_tokens=u["completion_tokens"])) for u in usage)
+    except Exception:  # model missing from litellm's price table
+        return None
     return round(usd * 0.92, 6)  # shortcut: fixed USD->EUR rate, update if precise costs matter
 
 
