@@ -23,6 +23,24 @@ NMS_IOU = 0.7  # Ultralytics default, pinned
 MAX_DET = 300  # Ultralytics default, pinned
 
 
+def _import_ultralytics():
+    """Import Ultralytics without letting it change the rest of the pipeline.
+
+    Ultralytics replaces ``PIL.Image.open`` process-wide with a wrapper that, on an unidentified image, tries to
+    pip-install ``pi-heif`` and then fails with ``ModuleNotFoundError``: a corrupted photo would no longer be
+    reported as unreadable. We restore Pillow's own ``Image.open`` and switch off Ultralytics' runtime auto-install.
+    """
+    os.environ.setdefault("YOLO_AUTOINSTALL", "false")
+    from PIL import Image
+
+    before = Image.open
+    import ultralytics
+    import ultralytics.utils.patches as patches
+
+    Image.open = getattr(patches, "_image_open", before)
+    return ultralytics
+
+
 def sha256_of(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -72,7 +90,7 @@ def apply_thresholds(raw: list[dict], thresholds: dict[str, float], weak_classes
 
 class YoloDamageDetector:
     def __init__(self, weights: Path, sha256: str, config: dict):
-        from ultralytics import YOLO
+        YOLO = _import_ultralytics().YOLO  # noqa: N806
 
         self.weights = weights
         self.sha256 = sha256
@@ -85,7 +103,13 @@ class YoloDamageDetector:
             raise ValueError(f"threshold classes {sorted(self.thresholds)} do not match model classes {sorted(names)}")
 
     def raw_detections(self, path: Path) -> list[dict]:
-        res = self.model.predict(str(path), conf=min(self.thresholds.values()), iou=NMS_IOU, imgsz=self.imgsz,
+        from ultralytics.utils.patches import imread
+
+        # Decode by content, not by file extension: a photo saved as .pdf is still analysed (D-19).
+        image = imread(str(path))
+        if image is None:
+            raise ValueError(f"could not decode {path.name}")
+        res = self.model.predict(image, conf=min(self.thresholds.values()), iou=NMS_IOU, imgsz=self.imgsz,
                                  device="cpu", half=False, augment=False, agnostic_nms=False, max_det=MAX_DET,
                                  verbose=False)[0]
         h, w = res.orig_shape
@@ -118,7 +142,7 @@ def load_detector_checked(weights: Path | None = None, hash_file: Path = HASH_FI
     if actual != expected:
         return None, f"SHA-256 mismatch for {weights.name} (expected {expected[:12]}..., got {actual[:12]}...)"
     try:
-        import ultralytics  # noqa: F401
+        _import_ultralytics()
     except ImportError:
         return None, 'ultralytics not installed (pip install -e ".[vision]")'
     try:

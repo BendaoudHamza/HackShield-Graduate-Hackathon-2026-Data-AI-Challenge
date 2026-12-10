@@ -229,3 +229,29 @@ def test_real_detector_is_deterministic(tmp_path):
         a, b = run_image(_att(src), 1, det), run_image(_att(src), 1, det)
         assert [e.model_dump() for e in a.evidences] == [e.model_dump() for e in b.evidences]
         assert a.evidences[0].attributes["model_sha256"] == vision_yolo.expected_sha256(vision_yolo.DEFAULT_WEIGHTS)
+
+
+def test_loading_the_detector_keeps_pillow_unpatched(tmp_path):
+    """Ultralytics patches PIL.Image.open on import; a corrupted photo must still read as unreadable (D-19)."""
+    det, why = load_detector_checked()
+    if det is None:
+        pytest.skip(f"detector unavailable: {why}")
+    from PIL import Image, UnidentifiedImageError
+
+    bad = tmp_path / "corrupt.png"
+    bad.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + bytes(range(256)) * 4)
+    with pytest.raises(UnidentifiedImageError):
+        Image.open(bad)
+    assert Image.open.__module__.startswith("PIL")
+
+
+def test_real_detector_reads_by_content_not_extension(tmp_path):
+    det, why = load_detector_checked()
+    if det is None:
+        pytest.skip(f"detector unavailable: {why}")
+    import ultralytics
+
+    src = Path(ultralytics.__file__).parent / "assets" / "zidane.jpg"
+    renamed = tmp_path / "repair-estimate.pdf"
+    shutil.copy(src, renamed)
+    assert det.raw_detections(renamed) == det.raw_detections(src)
