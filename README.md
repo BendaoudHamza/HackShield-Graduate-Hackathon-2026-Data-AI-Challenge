@@ -1,10 +1,10 @@
 # VeriClaim — HackShield Graduate Hackathon 2026 (Data & AI Challenge E2)
 
-Prototype complet de **tri et d'arbitrage de sinistres automobiles** : un dossier entrant
+Prototype complet de tri et d'arbitrage de sinistres automobiles : un dossier entrant
 (déclaration JSON + devis + images) est traité par un pipeline déterministe multi-agents
-qui produit une **décision traçable** (`COVERED` / `NOT_COVERED` / `HUMAN_REVIEW`), un
-**score de risque de fraude explicable (0-100)**, un **projet de lettre** et un **journal
-d'audit** complet. Toute conclusion cite une preuve vérifiable de l'`EvidenceStore`.
+qui produit une décision traçable (`COVERED` / `NOT_COVERED` / `HUMAN_REVIEW`), un
+score de risque de fraude explicable (0-100), un projet de lettre et un journal
+d'audit complet. Toute conclusion cite une preuve vérifiable de l'`EvidenceStore`.
 
 > VeriClaim Mutual est un assureur fictif ; toutes les données de démonstration sont
 > synthétiques. Aucune donnée personnelle réelle n'est utilisée (conformité DATASETS.md).
@@ -59,7 +59,7 @@ python ml/generate_synthetic_damage_images.py   # jeu d'images de secours (synth
 python ml/train_damage_classifier.py      # classifieur dommages (VehiDE si présent, sinon synthétique)
 ```
 
-Si le dataset **VehiDE** est téléchargé sous `data/vehide/` (Apache 2.0 — voir
+Si le dataset VehiDE est téléchargé sous `data/vehide/` (Apache 2.0 — voir
 `data/vehide/README.md`), le script l'utilise automatiquement ; sinon le jeu de secours
 synthétique est utilisé et les métriques sont étiquetées comme telles.
 
@@ -67,24 +67,24 @@ synthétique est utilisé et les métriques sont étiquetées comme telles.
 
 ## 2. Ce que fait le système
 
-1. **Réception et validation** — formats autorisés, tailles, pièces requises ;
+1. Réception et validation — formats autorisés, tailles, pièces requises ;
    états d'erreur observables (`invalid_input`, `low_quality`, `extraction_failed`,
    `citation_invalid`, `needs_human_review`).
-2. **Intelligence documentaire** — PyMuPDF (PDF natif), OCR Tesseract fra+eng (PDF
-   scanné / images), extraction des devis (montant, date, zones) avec **provenance
-   exacte** de chaque champ.
-3. **Analyse d'images** — illustrations SVG : détection des zones de dommage annotées
+2. Intelligence documentaire — PyMuPDF (PDF natif), OCR Tesseract fra+eng (PDF
+   scanné / images), extraction des devis (montant, date, zones) avec provenance
+   exacte de chaque champ.
+3. Analyse d'images — illustrations SVG : détection des zones de dommage annotées
    (OpenCV) ; photographies : classifieur entraîné (type + gravité) avec confidences.
-4. **Analyse du contrat (RAG)** — indexation hybride BM25 + TF-IDF des clauses
+4. Analyse du contrat (RAG) — indexation hybride BM25 + TF-IDF des clauses
    C-01 à C-05 ; chaque clause applicable est citée dans la décision.
-5. **Détection de fraude** — signaux par règles croisées (dates, montants, zones,
+5. Détection de fraude — signaux par règles croisées (dates, montants, zones,
    souscription récente…) + probabilité d'un RandomForest calibré (dataset réel CC0) ;
-   fusion complémentaire bornée 0-100 ; **le score n'est jamais une preuve de fraude**.
-6. **Arbitre aveugle** — décision finale à partir de l'EvidenceStore uniquement, avec
+   fusion complémentaire bornée 0-100 ; le score n'est jamais une preuve de fraude.
+6. Arbitre aveugle — décision finale à partir de l'EvidenceStore uniquement, avec
    citations vérifiées, confiance, informations manquantes et projet de lettre.
-7. **Revue humaine** — portail ajusteur (approuver / refuser / demander une pièce),
+7. Revue humaine — portail ajusteur (approuver / refuser / demander une pièce),
    décisions historisées ; + portail client (dépose et suivi).
-8. **Audit et évaluation** — journal horodaté de chaque étape ; harness d'évaluation
+8. Audit et évaluation — journal horodaté de chaque étape ; harness d'évaluation
    exécutable depuis l'interface (admin) ou l'API.
 
 ---
@@ -93,7 +93,7 @@ synthétique est utilisé et les métriques sont étiquetées comme telles.
 
 ```bash
 cd backend
-python -m pytest tests/ -q              # 51 tests : 10 scénarios métier + validateurs + API
+python -m pytest tests/ -q              # 52 tests : scénarios métier + validateurs + API
 python -m app.evaluation                # protocole complet (10 dossiers) → results/
 ```
 
@@ -103,13 +103,18 @@ Résultats du dernier harness (`results/evaluation-metrics.json`) :
 |---|---|
 | Exactitude de décision / routage / risque fraude | 10/10 |
 | Citations obligatoires présentes | 10/10 |
-| **Validité des citations (anti-hallucination)** | **100 %** |
+| Validité des citations (anti-hallucination) | 100 % |
 | Conformité au schéma officiel EvidenceStore | 100 % |
-| Latence moyenne / p95 par dossier | ≈ 1,0 s / ≈ 5,1 s |
+| Taux de revue humaine | 50 % (5/10 dossiers) |
+| Latence moyenne / p95 par dossier | 846,4 ms / 3 843 ms |
 
-Modèle de fraude (split de test Kaggle, 3 084 dossiers réels jamais vus) :
-accuracy 0,84 — précision 0,20 — rappel 0,53 — F1 0,29. Rapport détaillé :
-`docs/Rapport-VeriClaim-HackShield-E2.pdf`.
+Le modèle de fraude a été entraîné sur le jeu de données Kaggle (15 420 dossiers). Sur les 3 084 dossiers du test, il obtient une accuracy de 87,91 %, une précision de 22,19 %, un rappel de 40,54 % et un F1 de 28,68 %. Le seuil utilisé est 0,15. La matrice de confusion contient 2 636 vrais négatifs, 263 faux positifs, 110 faux négatifs et 75 vrais positifs. Le score aide à repérer les dossiers à vérifier, mais ne constitue pas une preuve de fraude. Une vérification humaine reste nécessaire.
+
+Le modèle de dommages a été entraîné sur 880 images synthétiques générées localement. VehiDE n'était pas disponible pendant l'entraînement. En validation croisée à 5 plis, il obtient 65,8 % pour le type de dommage et 63,86 % pour la gravité. Ces résultats concernent uniquement les images synthétiques et ne garantissent pas les mêmes performances sur de vraies photos d'accidents.
+
+Sur les 10 cas du test d'évaluation (4 officiels, 1 démo et 5 cas supplémentaires), les 10 cas ont réussi. Les résultats de décision, de routage, de risque de fraude, de citations et de format sont de 100 %. Le taux de revue humaine est de 50 %. Le temps moyen de traitement est de 846,4 ms et le p95 de 3 843 ms. Ces résultats concernent uniquement les 10 cas testés et ne représentent pas une garantie de performance sur de vrais sinistres.
+
+Rapport détaillé : `docs/Rapport-VeriClaim-HackShield-E2.pdf`.
 
 ---
 
@@ -121,7 +126,7 @@ backend/                 API FastAPI, pipeline à 8 agents, modèles, tests, tes
   app/pipeline/agents/   validation, form, document (OCR), image (vision),
                          contract (RAG), fraud (ML), consistency, arbiter
   ml/                    scripts d'entraînement + artefacts + data/
-  tests/                 51 tests pytest
+  tests/                 52 tests pytest
 frontend/                SPA React 18 + TypeScript + Tailwind (Vite, port 3000)
 contracts/               contrat JSON officiel EvidenceStore (inchangé)
 data/                    données officielles (inchangées) + data/evaluation/
@@ -174,26 +179,26 @@ l'environnement testé.
 
 Adaptations spécifiques au cloud (documentées, testées) :
 
-- **4 librairies natives > 25 Mo/fichier** (limite du paquet) : `cv2.abi3.so`,
+- 4 librairies natives > 25 Mo/fichier (limite du paquet) : `cv2.abi3.so`,
   `libopenblasp`, `libscipy_openblas`, `libmupdf` sont livrées fendues et
   compressées (xz, parties ≤ 20 Mo) dans `vendor-extra-parts/`, réassemblées
   au premier démarrage dans `$DATA_DIR/vendor-extra` avec vérification SHA-256
   du manifeste (aucun réseau, aucune compilation — lzma stdlib). Sur le rootfs
   contraint du cloud (~504 Mo), chaque partie consommée est supprimée pour
   maintenir le solde disque positif.
-- **`libavdevice` remplacé par un stub** (3 symboles versionnés, no-op) : la
+- `libavdevice` remplacé par un stub (3 symboles versionnés, no-op) : la
   chaîne réelle dépend de `libxcb`, absente de l'image cloud minimale ; la
   capture vidéo n'est pas utilisée par le système. Les bibliothèques orphelines
   de cette chaîne (`libavfilter`, `libxcb*`, `libXau`) sont retirées du paquet.
-- **OCR indisponible dans le cloud** (binaire Tesseract non installable) :
+- OCR indisponible dans le cloud (binaire Tesseract non installable) :
   les pièces PDF natif (PyMuPDF) et texte restent analysées ; un PDF scanné ou
   une photo est marquée `unreadable` de façon observable et le dossier continue
   (information manquante → revue humaine). En local/Docker, l'OCR complet
   fra+eng fonctionne (`backend/tessdata/`).
-- **SQLite sous `$DATA_DIR`** (PostgreSQL reste la cible Docker Compose) ; les
+- SQLite sous `$DATA_DIR` (PostgreSQL reste la cible Docker Compose) ; les
   données sont temporaires par instance — le seed recrée les 5 dossiers de
   démonstration à chaque démarrage ; le secret JWT est régénéré à chaque boot
   (aucun secret empaqueté).
-- **Démarrage durci** : prévol d'import (cv2 exercé réellement), vérification
+- Démarrage durci : prévol d'import (cv2 exercé réellement), vérification
   du manifeste, et serveur de secours exposant le journal de démarrage si
   l'initialisation échoue — aucun crash silencieux.
