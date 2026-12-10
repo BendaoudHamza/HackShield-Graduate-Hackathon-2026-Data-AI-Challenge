@@ -114,7 +114,7 @@ async def analyze(
             path=str(stored), filename=display_name, size_bytes=len(body), sha256=sha, source_ref_base=display_name,
         )
         agent = VisionAgent() if agent_name == "vision" else DocumentAgent()
-        agent_input = AgentInput(claim_id="SANDBOX", attachments=[att])
+        agent_input = AgentInput(claim_id="SANDBOX", domain="auto", attachments=[att])
         import asyncio
 
         report = await asyncio.to_thread(agent.report, agent_input)

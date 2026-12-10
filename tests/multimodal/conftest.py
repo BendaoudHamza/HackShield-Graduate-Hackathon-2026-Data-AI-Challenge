@@ -93,7 +93,7 @@ def att(path: Path, media_type: str = "image", attachment_id: str | None = None)
 def run_agent(agent_cls, *paths: Path, media_type: str = "image", claim_id: str = "T"):
     from backend.multimodal.compat import AgentInput
 
-    return agent_cls().report(AgentInput(claim_id=claim_id, attachments=[att(p, media_type) for p in paths]))
+    return agent_cls().report(AgentInput(claim_id=claim_id, domain="auto", attachments=[att(p, media_type) for p in paths]))
 
 
 def run_form(form, claim_id: str | None = None, ref: str = "claims.json"):
@@ -102,7 +102,7 @@ def run_form(form, claim_id: str | None = None, ref: str = "claims.json"):
 
     cid = claim_id or (form.get("claim_id") if isinstance(form, dict) else None) or "T"
     data = form if isinstance(form, dict) else {}
-    return FormAgent(form_ref_base=ref).report(AgentInput(claim_id=cid, form_data=data))
+    return FormAgent(form_ref_base=ref).report(AgentInput(claim_id=cid, domain="auto", form_data=data))
 
 
 def ev(report, evidence_id):

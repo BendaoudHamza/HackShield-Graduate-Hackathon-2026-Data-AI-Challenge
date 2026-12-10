@@ -97,7 +97,7 @@ except ImportError:
 
     class AgentInput(_Strict):  # type: ignore[no-redef]
         claim_id: str
-        domain: str = "auto"
+        domain: str = Field(min_length=1)
         form_data: dict[str, Any] = Field(default_factory=dict)
         attachments: list[AttachmentRef] = Field(default_factory=list)
         run_id: str | None = Field(default=None, pattern=r"^run-[a-z0-9-]+$")

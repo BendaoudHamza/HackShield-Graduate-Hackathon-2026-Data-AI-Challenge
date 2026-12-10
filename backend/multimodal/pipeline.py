@@ -47,7 +47,8 @@ def build_agent_input(form: dict[str, Any], form_path: Path, data_root: Path = D
             size_bytes=check.size_bytes, sha256=check.sha256, source_ref_base=item["name"],
         ))
     run_id = f"run-local-{slug(claim_id)}"
-    return AgentInput(claim_id=claim_id, form_data=form, attachments=atts, run_id=run_id), routing_errors
+    domain = str(form.get("domain") or "auto")
+    return AgentInput(claim_id=claim_id, domain=domain, form_data=form, attachments=atts, run_id=run_id), routing_errors
 
 
 def run_claim(form: dict[str, Any], form_path: Path) -> dict[str, Any]:

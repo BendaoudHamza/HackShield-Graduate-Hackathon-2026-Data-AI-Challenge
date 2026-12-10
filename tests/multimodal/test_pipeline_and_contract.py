@@ -109,7 +109,7 @@ def test_agent_never_raises_across_boundary(monkeypatch):
         raise RuntimeError("boom")
 
     monkeypatch.setattr(agents, "run_vision_agent", crash)
-    res = asyncio.run(VisionAgent().analyze(AgentInput(claim_id="X")))
+    res = asyncio.run(VisionAgent().analyze(AgentInput(claim_id="X", domain="auto")))
     assert res.status == "failure" and res.errors[0].code == "internal_error"
     assert "boom" not in res.errors[0].message  # no internal detail leaked
 
