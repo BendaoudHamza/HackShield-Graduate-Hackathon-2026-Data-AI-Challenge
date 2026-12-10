@@ -43,7 +43,7 @@ def _rapidocr():
         from rapidocr_onnxruntime import RapidOCR  # Apache-2.0, PP-OCR models in ONNX
         from rapidocr_onnxruntime.utils import infer_engine
     except ImportError as exc:
-        raise OCRUnavailable("rapidocr-onnxruntime non installe.") from exc
+        raise OCRUnavailable("rapidocr-onnxruntime non installé.") from exc
     # rapidocr 1.4 disables onnxruntime's CPU memory arena; with variable input
     # shapes (every page/line differs) this made inference ~13x slower here
     # (measured: 15.1 s vs 1.1 s for 4 detection passes). Re-enable it.

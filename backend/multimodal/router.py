@@ -110,7 +110,7 @@ async def analyze(
     display_name = _SAFE_NAME.sub("_", Path(x_filename).name)[:120] or "piece"
     kind = sniff(body, Path(display_name).suffix)
     if kind not in ALLOWED[agent_name]:
-        raise HTTPException(status_code=415, detail=f"Type de contenu non accepte pour l'agent {agent_name} ({kind}).")
+        raise HTTPException(status_code=415, detail=f"Type de contenu non accepté pour l'agent {agent_name} ({kind}).")
 
     sha = hashlib.sha256(body).hexdigest()
     with tempfile.TemporaryDirectory(prefix="mm-") as tmp:

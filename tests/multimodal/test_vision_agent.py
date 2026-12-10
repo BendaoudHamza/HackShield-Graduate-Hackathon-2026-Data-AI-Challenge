@@ -282,7 +282,7 @@ def test_region_not_a_damage_marker_is_flagged(monkeypatch):
                                          vlm.VoteInfo(3, 3)))
     r = _run(SAMPLE / "damage-left-side.svg")
     assert r.evidences[0].confidence <= 0.4
-    assert any("Desaccord" in e.message for e in r.errors)
+    assert any("Désaccord" in e.message for e in r.errors)
 
 
 @pytest.mark.parametrize("front,cx,expected", [
