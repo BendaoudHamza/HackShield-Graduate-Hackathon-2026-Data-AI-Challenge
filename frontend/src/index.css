@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* VeriClaim AXA design system (frontend/mockups/vericlaim_axa_design_system.md). */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+
+  --color-primary: #00008f;
+  --color-primary-tint: #f1efff;
+  --color-primary-container: #e0e0ff;
+  --color-axa-red: #ff1721;
+  --color-surface: #ffffff;
+  --color-panel: #f5f5f5;
+  --color-ink: #333333;
+  --color-muted: #5f5f5f;
+  --color-outline: #d9d9d9;
+  --color-outline-strong: #b0b0b0;
+  --color-success: #138636;
+  --color-success-tint: #eaf6ed;
+  --color-on-success-tint: #0e6628;
+  --color-warning: #ab6600;
+  --color-warning-tint: #fff4e5;
+  --color-on-warning-tint: #7a4800;
+  --color-info-tint: #e8e8fa;
+  --color-danger-tint: #ffedea;
+  --color-on-danger-tint: #b30008;
+  --color-neutral-tint: #eeeeee;
+  --color-on-neutral-tint: #4a4a4a;
+  --color-blue-300: #9da3ff;
+  --color-blue-600: #2f36ac;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-panel);
+    font-feature-settings: "tnum";
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+}

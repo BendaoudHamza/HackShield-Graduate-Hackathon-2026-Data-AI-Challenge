@@ -117,6 +117,18 @@ Responses: `200` with a `ClaimRunResponse`; `422` when the JSON is invalid, or w
 
 Unknown claim: `404`. Database unavailable: `503`. If the database fails while a claim is processed, the result is still returned with `stored: false`.
 
+## Reference endpoints
+
+Read-only data used by the frontend (`api/reference.py`).
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/policies` | `PolicyInfo` list from `data/synthetic-dataset/policies.json`: policy id, product, coverages, deductible, validity period |
+| GET | `/evaluation/reports` | `ReportInfo` list of the JSON reports in `results/` (blind reports from `results/blind/` are named `blind-eval-…`): split, mode, fault, case count, decision / routing accuracy, exact match, unsafe payments |
+| GET | `/evaluation/reports/{name}` | full evaluation report (`config`, `metrics`, `outcomes`) |
+
+A report name must match `^(blind-)?eval-[a-z0-9_-]+$`; anything else, or a missing report, gives `404`. No file path is accepted or returned.
+
 ## CORS
 
 Allowed origins come from `CORS_ORIGINS` (default: the Vite dev server on port 5173).

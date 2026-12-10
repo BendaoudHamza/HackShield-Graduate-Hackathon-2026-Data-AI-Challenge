@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from vericlaim import __version__
 from vericlaim.api.claims import router as claims_router
+from vericlaim.api.reference import router as reference_router
 from vericlaim.api.services import Services
 from vericlaim.config import Settings, get_settings
 from vericlaim.orchestrator import Pipeline
@@ -106,6 +107,7 @@ def create_app(
 
     app.state.services = Services(cfg, pipeline=pipeline, repository=repository)
     app.include_router(claims_router)
+    app.include_router(reference_router)
     return app
 
 

@@ -1,6 +1,6 @@
 # backend/tests
 
-> Status: smoke, schema, tracing, LLM client, RAG, input-agent, analysis-agent, decision, image, orchestrator, storage, claim API and evaluation tests implemented (259 offline tests + 2 opt-in live tests).
+> Status: smoke, schema, tracing, LLM client, RAG, input-agent, analysis-agent, decision, image, orchestrator, storage, claim API, reference API and evaluation tests implemented (262 offline tests + 2 opt-in live tests).
 
 ## Purpose
 
@@ -28,6 +28,7 @@ Automated pytest checks of the backend: configuration, API, and later each agent
 | `test_evaluation.py` | generator determinism, mix and unique ids, label consistency per perturbation, committed splits reproducible, attachments exist, dev/hidden disjoint; percentile, precision/recall/F1, outcome flags, crashed cases kept; reference split exact; **every fault gives 0 unsafe payments**; commit read from `.git` files |
 | `test_storage.py` | database and schema version created, lossless round trip, index columns, latest vs history of re-runs, unknown claims, duplicate trace refused, unusable path → `StorageError` |
 | `test_api_claims.py` | `/cases`, running each case, every read endpoint after runs, 404s, upload of a claim with its files, upload without the estimate (review), synthetic-format upload, invalid JSON, rejected claim (422 + stored), too many files (413), file-name sanitizing, **storage failure does not change the decision** (`stored: false`, reads 503), no local path in responses |
+| `test_api_reference.py` | `/policies` content; `/evaluation/reports` index (blind reports prefixed `blind-`, frozen 92.5 % exact match) and detail; unknown or path-like report names give 404; no local path in responses |
 
 Live tests are marked `@pytest.mark.live` and skipped unless their variable is set:
 

@@ -66,6 +66,16 @@ uvicorn vericlaim.api.main:app --reload       # API on http://127.0.0.1:8000
 
 Check `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/docs`, then run a case with `POST /cases/CLM-SYN-001/run`. Example output: [results/example-decision.json](results/example-decision.json).
 
+Web interface (second terminal, Node.js 20+):
+
+```powershell
+cd frontend
+npm install
+npm run dev                                   # http://localhost:5173
+```
+
+Details: [frontend/README.md](frontend/README.md).
+
 ## Expected results (reference cases)
 
 | Case | Decision | Route | Citations |

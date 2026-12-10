@@ -1,6 +1,6 @@
 # vericlaim.api
 
-> Status: **implemented and tested**: `/health` (`tests/test_smoke.py`) and the claim endpoints (`tests/test_api_claims.py`).
+> Status: **implemented and tested**: `/health` (`tests/test_smoke.py`), the claim endpoints (`tests/test_api_claims.py`) and the reference endpoints (`tests/test_api_reference.py`).
 
 ## Purpose
 
@@ -21,6 +21,9 @@ HTTP interface used by the React frontend and by the demo.
 | GET | `/claims/{claim_id}/trace` | steps, latency, tokens, cost, errors |
 | GET | `/claims/{claim_id}/letter` | letter to the policyholder |
 | GET | `/claims/{claim_id}/runs` | every run of the claim |
+| GET | `/policies` | known synthetic policies (form suggestions in the frontend) |
+| GET | `/evaluation/reports` | index of the evaluation reports in `results/` (blind ones prefixed `blind-`) |
+| GET | `/evaluation/reports/{name}` | one full evaluation report |
 | GET | `/docs` | interactive OpenAPI documentation |
 
 Full reference with examples: [docs/api.md](../../../docs/api.md).
@@ -32,6 +35,7 @@ Full reference with examples: [docs/api.md](../../../docs/api.md).
 | `main.py` | `create_app(settings=None, *, pipeline=None, repository=None)`, `/health`, module-level `app` for uvicorn |
 | `services.py` | `Services`: the pipeline and the repository, created on first use |
 | `claims.py` | the claim routes and their response models (`CaseInfo`, `ClaimRunResponse`) |
+| `reference.py` | read-only routes for the frontend: policies and evaluation reports (`PolicyInfo`, `ReportInfo`); a report is chosen by name only (regex-checked), never by path |
 
 - The pipeline (contract retriever, possibly dense models) is built on the **first claim**, and the database is opened on the **first read or write**. `/health` and app start stay fast and side-effect free.
 - `POST /claims` stores the uploaded files flat in `var/uploads/<random id>/`. Attachment paths in the claim JSON are matched **by file name**. `format=auto` chooses `sample` when the claim embeds a `policy` object, otherwise `synthetic` (the `policy_id` is looked up in `policies.json`).
@@ -64,7 +68,7 @@ uvicorn vericlaim.api.main:app --reload
 curl.exe http://127.0.0.1:8000/health
 curl.exe -X POST http://127.0.0.1:8000/cases/CLM-SYN-001/run
 curl.exe http://127.0.0.1:8000/claims/CLM-SYN-001/summary
-pytest tests/test_smoke.py tests/test_api_claims.py
+pytest tests/test_smoke.py tests/test_api_claims.py tests/test_api_reference.py
 ```
 
 ## Limitations

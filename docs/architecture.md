@@ -31,7 +31,8 @@
 | `llm` | LiteLLM client, structured output, cost tracking, deterministic fallback *(implemented)* |
 | `storage` | SQLite persistence of every run *(implemented)* |
 | `tracing` | per-claim steps, latency, tokens, cost *(implemented)* |
-| `api` | FastAPI app: `/health`, dataset cases, claim submission, stored results *(implemented)* |
+| `api` | FastAPI app: `/health`, dataset cases, claim submission, stored results, policies and evaluation reports *(implemented)* |
+| `frontend/` | React + Vite + TypeScript + Tailwind UI (AXA design system): dashboard, new claim, claim detail with cited evidences, evaluation; display only *(implemented)* |
 
 For the jury, the 10 agents group into 5 roles:
 
@@ -61,6 +62,7 @@ For the jury, the 10 agents group into 5 roles:
 6. The orchestrator merges every output into the EvidenceStore and checks it against the official JSON Schema.
 7. The blind arbiter proposes decision + route + citations; the validator checks them (max 2 regenerations). Guardrails may override the route.
 8. `writer` drafts the letter. The result and its trace are stored in SQLite and returned.
+9. The frontend shows the stored `ClaimResult` (`GET /claims/{id}`): each decision statement with its evidence chips, the EvidenceStore, per-agent status, fraud signals, letter and trace.
 
 Every step is recorded in the trace. A failing agent becomes an explicit error and never stops the others. Details: [backend/vericlaim/orchestrator/README.md](../backend/vericlaim/orchestrator/README.md).
 
