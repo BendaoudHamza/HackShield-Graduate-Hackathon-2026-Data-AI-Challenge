@@ -2,13 +2,14 @@
 
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { CheckCircle2, CloudOff, Coins, FileStack, ScanText, ShieldAlert, Timer, UserRoundCheck, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, CloudOff, Coins, FileStack, ScanText, ShieldAlert, Timer, UserRoundCheck, XCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { CarScan } from "@/components/car-scan";
 import { EvidenceChain, type ChainNode, type NodeState } from "@/components/evidence-chain";
 import { KpiTile } from "@/components/kpi-tile";
 import { StatusRow, type StatusVariant } from "@/components/status";
-import { Button, StateBadge, ms, pct } from "@/components/ui";
+import { StateBadge, ms, pct } from "@/components/ui";
 import { ApiError, api, measurements, multimodal, type ClaimSummary } from "@/lib/api/client";
 
 const fmt = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -102,7 +103,7 @@ function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: 
 }
 
 function Waiting({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-md border border-dashed border-line-strong px-4 py-6 text-center text-sm text-ink-faint">{children}</p>;
+  return <p className="rounded-[14px] border border-dashed border-axa/20 bg-white/40 px-4 py-6 text-center text-sm text-ink-faint">{children}</p>;
 }
 
 export default function DashboardPage() {
@@ -127,20 +128,37 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-ink">Vue d&apos;ensemble</h1>
-          <p className="mt-1 max-w-2xl text-ink-soft">
-            Chaque dossier traverse la même chaîne : les pièces deviennent des preuves, et la décision ne cite que ces preuves.
-          </p>
+      {/* Brand hero: what VeriClaim does, told by an animated car */}
+      <section className="glass-axa relative overflow-hidden rounded-[22px] text-white">
+        <span aria-hidden className="absolute inset-y-0 right-[38%] hidden w-px rotate-[18deg] bg-axa-red/70 lg:block" />
+        <div className="grid items-center gap-4 px-6 py-7 md:px-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+          <div className="relative">
+            <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-white/70">
+              <Image src="/axa-logo.png" alt="" width={20} height={20} className="rounded-[3px]" priority />
+              AXA HackShield 2026 · DeepVision
+            </p>
+            <h1 className="mt-3 text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
+              Chaque sinistre devient une chaîne de preuves.
+            </h1>
+            <p className="mt-3 max-w-xl text-white/75">
+              Photos, devis et déclaration sont analysés, chaque constat est cité, et la décision ne s&apos;appuie que sur ces
+              preuves.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link href="/claims/new" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-axa hover:bg-white/90">
+                Déclarer un sinistre <ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <Link href="/lab/vision" className="inline-flex items-center gap-2 rounded-full border border-white/35 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10">
+                Tester l&apos;analyse visuelle
+              </Link>
+            </div>
+          </div>
+          <CarScan className="relative w-full max-w-[560px] justify-self-center" />
         </div>
-        <Link href="/claims/new">
-          <Button>Déclarer un sinistre</Button>
-        </Link>
-      </header>
+      </section>
 
       {/* Hero: the live evidence chain */}
-      <section aria-labelledby="chain-title" className="overflow-hidden rounded-[10px] bg-ink text-white">
+      <section aria-labelledby="chain-title" className="glass-axa overflow-hidden rounded-[22px] text-white">
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-5">
           <h2 id="chain-title" className="text-[1.05rem] font-semibold">
             Chaîne de preuves, en direct
@@ -155,7 +173,6 @@ export default function DashboardPage() {
           <EvidenceChain nodes={nodes} edges={edges} />
         </div>
         <div className="flex items-center gap-3 border-t border-white/10 bg-black/15 px-6 py-3">
-          <Image src="/axa-logo.png" alt="AXA" width={28} height={28} className="rounded-[3px]" priority />
           <p className="text-xs text-white/65">
             Équipe DeepVision, AXA HackShield Graduate Hackathon 2026, track Data &amp; AI. Prototype de recherche sur données
             synthétiques : aucune décision d&apos;assurance réelle.
@@ -164,7 +181,7 @@ export default function DashboardPage() {
       </section>
 
       {coreDown && (
-        <p role="status" className="flex items-start gap-3 rounded-md border border-line bg-panel px-4 py-3 text-sm text-ink-soft">
+        <p role="status" className="glass flex items-start gap-3 rounded-[14px] px-4 py-3 text-sm text-ink-soft">
           <CloudOff className="mt-0.5 size-4 shrink-0 text-ink-faint" aria-hidden />
           <span>
             <span className="font-medium text-ink">API de décision non connectée :</span> {coreReason}. Les compteurs de dossiers
@@ -175,7 +192,7 @@ export default function DashboardPage() {
 
       {/* Volume by outcome: real counts only, no invented trend */}
       <section aria-label="Dossiers par issue" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <KpiTile label="Dossiers" value={k?.total} icon={FileStack} hint={k ? `${k.processing} en cours` : waitingHint} />
+        <KpiTile label="Dossiers" value={k?.total} icon={FileStack} tone="brand" hint={k ? `${k.processing} en cours` : waitingHint} />
         <KpiTile label="Traités" value={k?.completed} icon={CheckCircle2} tone="covered" hint={k ? "décision citée" : waitingHint} />
         <KpiTile label="Revue humaine" value={k?.human} icon={UserRoundCheck} tone="alert" hint={k ? "gestionnaire requis" : waitingHint} />
         <KpiTile label="Revue fraude" value={k?.fraud} icon={ShieldAlert} tone="alert" hint={k ? "jamais une accusation" : waitingHint} />
@@ -198,7 +215,7 @@ export default function DashboardPage() {
               .
             </Waiting>
           ) : (
-            <ul className="divide-y divide-line rounded-[var(--radius-panel)] border border-line bg-panel">
+            <ul className="divide-y divide-line glass rounded-[16px]">
               {recent.map((c) => (
                 <li key={c.claim_id}>
                   <Link href={`/claims/${encodeURIComponent(c.claim_id)}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-paper">
@@ -217,7 +234,7 @@ export default function DashboardPage() {
         <div className="space-y-8">
         <section>
           <SectionTitle>État des services</SectionTitle>
-          <ul className="divide-y divide-line rounded-[var(--radius-panel)] border border-line bg-panel">
+          <ul className="divide-y divide-line glass rounded-[16px]">
             <StatusRow
               name="API de décision"
               detail={coreDown ? coreReason : "Dossiers, arbitre, revue"}
@@ -256,7 +273,7 @@ export default function DashboardPage() {
           ) : (
             <ul className="space-y-2">
               {queue.slice(0, 5).map((q) => (
-                <li key={q.claim_id} className="rounded-[var(--radius-panel)] border border-line bg-panel px-4 py-3">
+                <li key={q.claim_id} className="glass rounded-[14px] px-4 py-3">
                   <p className="flex items-center justify-between">
                     <span className="font-mono text-sm text-ink">{q.claim_id}</span>
                     <span className={clsx("text-xs font-medium", q.route === "fraud_review" ? "text-alert" : "text-ink-soft")}>
@@ -282,7 +299,7 @@ export default function DashboardPage() {
         ) : official.length === 0 ? (
           <Waiting>Aucune exécution mesurée. Lancez le pipeline multimodal pour produire des résultats.</Waiting>
         ) : (
-          <div className="overflow-x-auto rounded-[var(--radius-panel)] border border-line bg-panel">
+          <div className="overflow-x-auto glass rounded-[16px]">
             <table className="w-full min-w-[640px] text-sm">
               <caption className="sr-only">Résultats mesurés des agents multimodaux</caption>
               <thead>
