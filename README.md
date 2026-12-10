@@ -64,7 +64,8 @@ Notes:
 - **The web app needs no Node.js.** The built front-end is committed in `web/dist`; `serve` starts
   the API and the app on 127.0.0.1 only and opens the browser (`--no-browser`, `--port` to change).
 - **Both demos listen on localhost only and send no usage statistics**
-  ([.streamlit/config.toml](.streamlit/config.toml); the web app makes no request outside the machine).
+  ([.streamlit/config.toml](.streamlit/config.toml); the web app makes no request outside the machine,
+  except FastAPI's optional `/api/docs` page, which loads Swagger UI from a CDN when opened).
 - **Re-running changes some committed files.** `run-all` and `evaluate` rewrite `results/`; only
   timestamps and latencies change.
 - **Two tests skip without VehiDE.** They need the photo files.

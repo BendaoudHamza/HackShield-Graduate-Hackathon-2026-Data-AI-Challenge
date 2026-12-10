@@ -34,7 +34,8 @@ claim goes to human review.
 ```
 
 It prints the address, opens the browser at http://127.0.0.1:8000 and serves the API under `/api`
-(interactive docs at http://127.0.0.1:8000/api/docs). Options: `--port 8080`, `--no-browser`. It
+(interactive docs at http://127.0.0.1:8000/api/docs; that page loads Swagger UI from a CDN, the app
+itself makes no outside request). Options: `--port 8080`, `--no-browser`. It
 listens on 127.0.0.1 only. The image model is loaded once at start-up (a few seconds, CPU).
 
 - **No Node.js needed to run it.** The built front-end is committed in `web/dist`.
