@@ -148,8 +148,13 @@ def compute_metrics(records: list[dict], expected: list[dict], threshold: float,
                     "required_citation_recall": _div(req_hit, req),
                     "decisions_without_evidence_citation": len(no_ev), "claims_without_evidence_citation": no_ev}
 
-    # Fraud: only claims with a fraud label
-    labelled = [(r, exp[r["claim_id"]]["fraud_label"]) for r in ok if exp[r["claim_id"]].get("fraud_label") is not None]
+    # A missing score is an abstention. Keep it out of numeric threshold comparisons.
+    targets = [r for r in ok if exp[r["claim_id"]].get("fraud_label") is not None]
+    labelled = [(r, exp[r["claim_id"]]["fraud_label"]) for r in targets
+                if r["decision"]["fraud_score"] is not None]
+    risk_cases = [r for r in recs if "fraud_risk" in exp[r["claim_id"]]]
+    risk_hits = sum(r["ok"] and r["decision"].get("fraud_risk") == exp[r["claim_id"]]["fraud_risk"]
+                    for r in risk_cases)
 
     def at(t: float) -> dict:
         tp = sum(r["decision"]["fraud_score"] >= t and y for r, y in labelled)
@@ -168,6 +173,7 @@ def compute_metrics(records: list[dict], expected: list[dict], threshold: float,
 
     cm = at(threshold)
     fraud = {"n_labelled": len(labelled), "threshold": threshold, **_prf(cm["tp"], cm["fp"], cm["fn"]),
+             "risk_accuracy": _div(risk_hits, len(risk_cases)), "n_unscored_labelled": len(targets) - len(labelled),
              "confusion": cm, "score_distribution": {"fraud": scores(True), "not_fraud": scores(False)},
              "false_positives": errors(False), "false_negatives": errors(True),
              "threshold_sweep": [{"threshold": t, **_prf(**{k: v for k, v in at(t).items() if k != "tn"})}

@@ -10,31 +10,30 @@ Rules, in order:
 """
 from __future__ import annotations
 
-import re
-from functools import cache
-from pathlib import Path
-
 from vericlaim.models import Decision, EvidenceStore
 
-CONTRACT = Path(__file__).resolve().parent.parent / "data" / "synthetic-dataset" / "contracts" / "auto-policy-synthetic.md"
-REVIEW_SCORE = 0.5
 IMAGE_CITE_CONF = 0.8  # chosen on the VehiDE dev set; cartoons and unsure photos are not cited
 
 
-@cache
-def clauses(path: Path = CONTRACT) -> dict[str, str]:
-    """Clause ID -> title, parsed from the contract ("## Clause C-01 - Collision damage")."""
-    return dict(re.findall(r"^## Clause (C-\d+) - (.+)$", path.read_text(), re.MULTILINE))
+def clauses(store: EvidenceStore) -> dict[str, str]:
+    """Resolve clause citations from the retrieved evidence in this claim."""
+    return {
+        e.attributes["clause_id"]: e.attributes["title"]
+        for e in store.evidences
+        if e.source_type == "contract" and e.attributes.get("clause_id")
+        and e.attributes.get("title") and e.claim.strip()
+    }
 
 
 def invalid_citations(decision: Decision, store: EvidenceStore) -> list[str]:
-    """Citations that are neither an evidence_id in this store nor a clause of the contract."""
-    known = {e.evidence_id for e in store.evidences} | set(clauses())
+    """Reject even a real clause ID if it was never retrieved for this claim."""
+    known = {e.evidence_id for e in store.evidences} | set(clauses(store))
     return [c for c in decision.citations if c not in known]
 
 
 def arbitrate(store: EvidenceStore) -> Decision:
     ev = {e.evidence_id: e for e in store.evidences}
+    titles = clauses(store)
 
     def a(ev_id: str, key: str):
         return ev[ev_id].attributes[key] if ev_id in ev else None
@@ -45,21 +44,24 @@ def arbitrate(store: EvidenceStore) -> Decision:
 
     def decide(decision: str, route: str, cites: list[str], why: str, eligible: float | None = None) -> Decision:
         conf = min([ev[c].confidence for c in cites if c in ev], default=0.5)
-        why += " Clauses: " + "; ".join(f"{c} {clauses()[c]}" for c in cites if c in clauses()) + "."
-        return Decision(claim_id=store.claim_id, decision=decision, route=route, fraud_score=store.fraud.score,
+        references = [f"{c} {titles[c]}" for c in cites if c in titles]
+        if references:
+            why += " Clauses: " + "; ".join(references) + "."
+        return Decision(claim_id=store.claim_id, decision=decision, route=route,
+                        fraud_score=store.fraud.score if store.fraud.assessed else None,
                         fraud_signals=store.fraud.signals, eligible_amount_eur=eligible, citations=cites,
                         confidence=round(conf, 2), needs_human_review=route != "automatic", explanation=why)
 
     if a("ev-form-incident-type", "incident_type") == "mechanical_failure":
         return decide("not_covered", "automatic", ["ev-form-incident-type", "ev-form-description", "C-02"],
                       "Mechanical failure without an insured collision is excluded.")
-    if store.fraud.score >= REVIEW_SCORE:
+    if store.fraud.risk == "high":
         return decide("undetermined", "fraud_review", [*store.fraud.evidence_ids, "C-01", "C-04"],
                       f"Material contradictions found ({len(store.fraud.signals)} signal(s)); "
                       "sent to fraud review. A signal is not proof of fraud.")
-    if store.consistency.status != "consistent":
+    if store.consistency.status != "consistent" or not store.fraud.assessed:
         return decide("undetermined", "human_review", ["ev-form-description", "ev-form-incident-type", "C-03"],
-                      "Evidence is missing or unusable: " + "; ".join(store.consistency.issues) + ".")
+                      "Evidence is missing or unusable: " + "; ".join(store.consistency.issues))
 
     period = ev.get("ev-policy-period")
     day = a("ev-form-incident-date", "incident_date")

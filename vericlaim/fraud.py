@@ -4,6 +4,8 @@ A signal is a reason for a fraud review (clause C-04), never proof of fraud.
 """
 from __future__ import annotations
 
+import re
+
 from vericlaim.models import Consistency, Evidence, Fraud
 
 AMOUNT_GAP = 0.3     # relative gap between declared amount and estimate that counts as material
@@ -19,7 +21,31 @@ def _one(evs: list[Evidence], ev_id: str) -> Evidence | None:
     return next((e for e in evs if e.evidence_id == ev_id), None)
 
 
-def assess(evs: list[Evidence]) -> Fraud:
+def _bodywork_only(zone: str) -> bool:
+    """Recognize simple French/English body panels. Keep mixed or unknown jobs in scope."""
+    parts = {"aile", "portiere", "portière", "pare", "chocs", "porte", "fender", "door", "bumper"}
+    modifiers = {"avant", "arriere", "arrière", "gauche", "droite", "droit", "et",
+                 "front", "rear", "left", "right", "and"}
+    words = set(re.findall(r"[^\W\d_]+", zone.casefold()))
+    return bool(words & parts) and words <= parts | modifiers
+
+
+def _document(evidence: Evidence) -> str:
+    # One estimate creates separate findings for the date, amount and zone.
+    return (evidence.source_ref or "").split("#", 1)[0]
+
+
+def assess(evs: list[Evidence], errors: list[str] | None = None) -> Fraud:
+    notes = []
+    incident = _one(evs, "ev-form-incident-type")
+    if incident and incident.attributes["incident_type"] == "mechanical_failure":
+        unrelated = {_document(e) for e in evs if e.source_type == "pdf" and _document(e)
+                     and _bodywork_only(e.attributes.get("zone_text", ""))}
+        for name in sorted(unrelated):
+            notes.append(f"{name} covers bodywork only. Its findings were excluded from mechanical risk scoring.")
+        # Filter only the comparison set. The complete evidence remains available for audit.
+        evs = [e for e in evs if e.source_type != "pdf" or _document(e) not in unrelated]
+
     signals: list[tuple[str, list[str]]] = []
     inc, period = _one(evs, "ev-form-incident-date"), _one(evs, "ev-policy-period")
     declared = _one(evs, "ev-form-declared-amount")
@@ -45,25 +71,34 @@ def assess(evs: list[Evidence]) -> Fraud:
         detail = ", ".join(f"{e.source_type}: {e.attributes['damaged_area']}" for e in zones)
         signals.append((f"Damaged zone differs between sources ({detail}).", [e.evidence_id for e in zones]))
 
+    # A positive contradiction can still be investigated when another document is missing.
+    if not signals and _missing_evidence(evs, errors or []):
+        return Fraud(score=0, assessed=False, notes=notes)
+
     keep = 0.95
     for _ in signals:
         keep *= 1 - SIGNAL_WEIGHT
     ids = list(dict.fromkeys(i for _, s in signals for i in s))
-    return Fraud(score=round(1 - keep, 2), signals=[t for t, _ in signals], evidence_ids=ids)
+    return Fraud(score=round(1 - keep, 2), signals=[t for t, _ in signals], evidence_ids=ids, notes=notes)
+
+
+def _missing_evidence(evs: list[Evidence], errors: list[str]) -> list[str]:
+    issues = list(errors)
+    inc_type = _one(evs, "ev-form-incident-type")
+    desc = _one(evs, "ev-form-description")
+    if desc is None or not desc.attributes["description"]:
+        issues.append("The incident description is empty.")
+    if inc_type is not None and inc_type.attributes["incident_type"] == "collision":
+        if not any(e.source_type == "pdf" and "amount_eur" in e.attributes for e in evs):
+            issues.append("No repair estimate was provided.")
+        if not any(e.source_type == "image" for e in evs):
+            issues.append("No damage image was provided.")
+    return issues
 
 
 def audit(evs: list[Evidence], fraud: Fraud, errors: list[str]) -> Consistency:
     """inconsistent = contradictions; ambiguous = missing evidence or failed agents; else consistent."""
     if fraud.signals:
         return Consistency(status="inconsistent", issues=fraud.signals)
-    issues = list(errors)
-    inc_type = _one(evs, "ev-form-incident-type")
-    desc = _one(evs, "ev-form-description")
-    if desc is not None and not desc.attributes["description"]:
-        issues.append("The incident description is empty.")
-    if inc_type is not None and inc_type.attributes["incident_type"] == "collision":
-        if not any(e.source_type == "pdf" for e in evs):
-            issues.append("No repair estimate was provided.")
-        if not any(e.source_type == "image" for e in evs):
-            issues.append("No damage image was provided.")
+    issues = _missing_evidence(evs, errors)
     return Consistency(status="ambiguous" if issues else "consistent", issues=issues)

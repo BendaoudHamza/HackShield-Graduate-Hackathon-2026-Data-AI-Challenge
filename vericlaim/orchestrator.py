@@ -9,7 +9,7 @@ import json
 import sys
 from pathlib import Path
 
-from vericlaim import arbiter, fraud
+from vericlaim import arbiter, fraud, rag
 from vericlaim.agents import estimate_agent, form_agent, image_agent
 from vericlaim.models import AgentError, Consistency, Decision, EvidenceStore, Fraud, PipelineResult
 from vericlaim.validation import validate_inputs
@@ -31,9 +31,9 @@ async def process_claim(claim: dict, policy: dict, base_dir: Path) -> PipelineRe
     cid = str(claim.get("claim_id", "unknown")) if isinstance(claim, dict) else "unknown"
     problems = validate_inputs(claim, policy)
     if problems:
-        store = EvidenceStore(claim_id=cid, evidences=[], fraud=Fraud(score=0),
+        store = EvidenceStore(claim_id=cid, evidences=[], fraud=Fraud(score=0, assessed=False),
                               consistency=Consistency(status="ambiguous", issues=problems))
-        decision = Decision(claim_id=cid, decision="undetermined", route="human_review", fraud_score=0,
+        decision = Decision(claim_id=cid, decision="undetermined", route="human_review", fraud_score=None,
                             fraud_signals=[], eligible_amount_eur=None, citations=[], confidence=0,
                             needs_human_review=True, explanation="Invalid input: " + "; ".join(problems))
         return PipelineResult(decision=decision, evidence_store=store.model_dump(), status="invalid_input",
@@ -53,9 +53,15 @@ async def process_claim(claim: dict, policy: dict, base_dir: Path) -> PipelineRe
         else:
             evidences += out
 
-    fraud_result = fraud.assess(evidences)
+    fraud_result = fraud.assess(evidences, errors)
     store = EvidenceStore(claim_id=cid, evidences=evidences, fraud=fraud_result,
                           consistency=fraud.audit(evidences, fraud_result, errors))
+
+    try:
+        store.evidences.extend(rag.retrieve(store))
+    except (OSError, ValueError) as exc:
+        errors.append(f"extraction_failed: contract retrieval: {exc}")
+        codes.append("extraction_failed")
 
     decision = arbiter.arbitrate(store)  # sees the store only
     bad = arbiter.invalid_citations(decision, store)
@@ -65,7 +71,8 @@ async def process_claim(claim: dict, policy: dict, base_dir: Path) -> PipelineRe
         decision = decision.model_copy(update={
             "decision": "undetermined", "route": "human_review", "needs_human_review": True,
             "citations": [c for c in decision.citations if c not in bad],
-            "explanation": decision.explanation + f" Rejected: invalid citations {bad}."})
+            "eligible_amount_eur": None, "confidence": 0,
+            "explanation": f"Human review required. Missing or invalid citations: {', '.join(bad)}."})
 
     status = codes[0] if codes else ("ok" if decision.route == "automatic" else "needs_human_review")
     # Token usage is stored once per image, on its "-area" evidence.

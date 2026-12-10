@@ -38,12 +38,19 @@ async def show(title: str, claim: dict, policy: dict, base: Path) -> None:
     print("\n2. Specialist outputs")
     for source, name in AGENT.items():
         for e in (e for e in store.evidences if e.source_type == source):
-            print(f"   [{name}] {e.evidence_id} ({e.confidence:.2f}): {e.claim}")
+            if "bm25_score" in e.attributes:
+                print(f"   [BM25] {e.attributes['query']} -> {e.attributes['clause_id']} "
+                      f"({e.attributes['bm25_score']:.4f}) {e.attributes['title']}: {e.claim}")
+            else:
+                print(f"   [{name}] {e.evidence_id} ({e.confidence:.2f}): {e.claim}")
     for err in r.errors:
         print(f"   [error] {err}")
 
+    score = f"{store.fraud.score:.2f}" if store.fraud.assessed else "unscored"
     print(f"\n3. EvidenceStore: {len(store.evidences)} evidences, consistency = {store.consistency.status}, "
-          f"fraud score = {store.fraud.score}")
+          f"fraud risk = {store.fraud.risk}, score = {score}")
+    for note in store.fraud.notes:
+        print(f"   - {note}")
     for issue in store.consistency.issues:
         print(f"   - {issue}")
 

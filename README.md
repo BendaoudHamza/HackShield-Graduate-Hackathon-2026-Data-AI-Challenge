@@ -16,7 +16,7 @@ Python 3.12. A GPU is optional (CPU works; the first photo takes about 2 s while
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt           # includes PyTorch (about 2.5 GB with CUDA)
-pytest                                     # 46 tests, no network
+python -m pytest                           # run the test suite
 python -m vericlaim.demo                   # normal, suspicious and degraded case, step by step
 python -m eval.run_eval --pipeline real --split test-split   # metrics -> results/metrics.json
 python -m eval.report results/metrics.json                   # readable summary -> results/metrics.md
@@ -49,9 +49,11 @@ claim + policy + attachments
         |
    Fraud aggregator + consistency auditor (code)
         |
+   BM25 search adds matching contract clauses to the EvidenceStore
+        |
    Arbiter: reads the EvidenceStore only, applies clauses C-01..C-05
         |
-   Citation check: every cited ID must exist in the store or the contract, else rejected -> human review
+   Citation check: every evidence ID and cited clause must be in this claim's store
         |
    Decision (results/example-decision.json)
 ```
@@ -63,10 +65,45 @@ claim + policy + attachments
 | Estimate extraction | `vericlaim/agents/estimate_agent.py` | deterministic (regex) |
 | Damage type from photos | `vericlaim/agents/image_agent.py`, `damage_model.py` | **probabilistic** (trained model) |
 | Fraud signals, consistency | `vericlaim/fraud.py` | deterministic |
+| Contract search with BM25 | `vericlaim/rag.py` | deterministic |
 | Decision and citations | `vericlaim/arbiter.py` | deterministic |
 
 The arbiter never opens a file: it receives the EvidenceStore only. A test deletes every raw file and
 reaches the same decision from the stored JSON (`tests/test_orchestrator.py::test_arbiter_is_blind`).
+
+### Try contract retrieval offline
+
+From the repository root, activate your Python environment and run these searches.
+
+```bash
+python -m vericlaim.rag "collision"
+python -m vericlaim.rag "collision damage effective dates"
+python -m vericlaim.rag "deductible eligible repair amount"
+```
+
+1. `build_index` splits the synthetic Markdown contract at each clause heading.
+   It keeps the clause ID for citation and indexes the title and full text.
+2. `tokenize` lowercases the text and splits it into words and numbers. For example,
+   `collision_damage` becomes two words. Queries use the same tokenizer.
+3. `search` ranks clauses by matching terms. Rare words carry more weight, repeated
+   hits have diminishing returns, and document length affects the score. Compare
+   scores within one search. A score measures relevance to the query.
+4. `claim_queries` builds a separate search for each issue. In CLM-SYN-001, the
+   word "collision" alone also matches the short mechanical exclusion. Adding
+   "damage effective dates" brings C-01 to the top. The deductible query finds C-05.
+5. `retrieve` saves the best positive match per query in the EvidenceStore, including
+   its exact text, source, clause ID, query and score. The arbiter applies the existing
+   rules. If a required citation is missing, the pipeline clears the proposed payment
+   and sends the claim to human review.
+
+The queries and decision rules target this five-clause English policy. A new policy
+needs a review of its terms, identifiers and rules. This example runs a single claim
+with simulated image analysis. On Apple Silicon, the first line helps Python find Homebrew Cairo.
+
+```bash
+export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib:/usr/local/lib:/usr/lib
+LITELLM_LOCAL_MODEL_COST_MAP=True VERICLAIM_MOCK=1 python -m vericlaim.demo CLM-SYN-001
+```
 
 ### Decision rules
 
@@ -81,8 +118,17 @@ reaches the same decision from the stored JSON (`tests/test_orchestrator.py::tes
 
 ### Fraud signals
 
-Each signal cites the evidence behind it. Score = 1 - 0.95 × 0.4^(number of signals): 0.05 with none,
-0.62 with one, 0.85 with two. Review threshold: 0.5.
+Each signal cites its evidence. For scored claims, the rule is `1 - 0.95 × 0.4^n`, where
+`n` counts the signals. Zero, one and two signals give 0.05, 0.62 and 0.85 respectively.
+The review threshold is 0.5. These numbers measure rule strength and have no probability calibration.
+
+* For a collision with missing evidence and no independent contradiction, the decision gives
+  `fraud_risk="unknown"` and `fraud_score=null` (C-03). The EvidenceStore requires a numeric
+  score, so `assessed=false` marks its zero as a placeholder. Display the risk label first.
+* For mechanical failures we assume an estimate describing only recognizable body panels
+  is unrelated. Its date, amount and zone stay in the store, with a note explaining the exclusion.
+  Mechanical, mixed and unrecognized repairs still go through the checks. This heuristic
+  uses a small French/English vocabulary. C-02 controls the coverage decision.
 
 | Signal | Evidence compared |
 | --- | --- |
