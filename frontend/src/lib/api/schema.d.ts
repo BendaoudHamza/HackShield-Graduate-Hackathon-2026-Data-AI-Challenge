@@ -90,6 +90,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/claims/{claim_id}/artifacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Multimodal Artifacts */
+        get: operations["list_multimodal_artifacts_api_v1_claims__claim_id__artifacts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/claims/{claim_id}/process": {
         parameters: {
             query?: never;
@@ -218,6 +235,23 @@ export interface paths {
         };
         /** Get Fraud Signals */
         get: operations["get_fraud_signals_api_v1_claims__claim_id__fraud_signals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/claims/{claim_id}/fraud-assessment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Fraud Assessment */
+        get: operations["get_fraud_assessment_api_v1_claims__claim_id__fraud_assessment_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -482,6 +516,23 @@ export interface components {
             /** Max Size Bytes */
             max_size_bytes: number;
         };
+        /** AttachmentResponse */
+        AttachmentResponse: {
+            /** Attachment Id */
+            attachment_id: string;
+            /** Claim Id */
+            claim_id: string;
+            /** Filename */
+            filename: string;
+            /** Content Type */
+            content_type: string;
+            /** Media Type */
+            media_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Sha256 */
+            sha256: string;
+        };
         /** ClaimAcceptedResponse */
         ClaimAcceptedResponse: {
             /** Claim Id */
@@ -581,8 +632,9 @@ export interface components {
             /**
              * Domain
              * @default auto
+             * @constant
              */
-            domain: string;
+            domain: "auto";
             /** Form Data */
             form_data?: {
                 [key: string]: components["schemas"]["JsonValue"];
@@ -725,6 +777,22 @@ export interface components {
             /** Signals */
             signals?: string[];
         };
+        /** FraudAssessmentResponse */
+        FraudAssessmentResponse: {
+            /** Claim Id */
+            claim_id: string;
+            /**
+             * Risk Level
+             * @enum {string}
+             */
+            risk_level: "low" | "medium" | "high" | "unknown";
+            /** Score */
+            score?: number | null;
+            /** Signals */
+            signals?: components["schemas"]["FraudSignal"][];
+            /** Reason */
+            reason?: string | null;
+        };
         /** FraudSignal */
         FraudSignal: {
             /** Signal Id */
@@ -801,11 +869,6 @@ export interface components {
              * @constant
              */
             status: "draft";
-        };
-        /** NotImplementedResponse */
-        NotImplementedResponse: {
-            /** Detail */
-            detail: string;
         };
         /**
          * PipelineErrorCode
@@ -932,15 +995,6 @@ export interface operations {
                     "application/json": components["schemas"]["ClaimSummary"][];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
         };
     };
     create_claim_api_v1_claims_post: {
@@ -974,15 +1028,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
         };
     };
     get_claim_api_v1_claims__claim_id__get: {
@@ -1012,15 +1057,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
                 };
             };
         };
@@ -1063,12 +1099,12 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            202: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ClaimAcceptedResponse"];
+                    "application/json": components["schemas"]["AttachmentResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1080,13 +1116,35 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+        };
+    };
+    list_multimodal_artifacts_api_v1_claims__claim_id__artifacts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
+                    "application/json": components["schemas"]["AttachmentResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1120,15 +1178,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
         };
     };
     get_claim_status_api_v1_claims__claim_id__status_get: {
@@ -1158,15 +1207,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
                 };
             };
         };
@@ -1200,15 +1240,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
         };
     };
     get_agent_events_api_v1_claims__claim_id__events_get: {
@@ -1238,15 +1269,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
                 };
             };
         };
@@ -1280,15 +1302,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
         };
     };
     get_evidence_relations_api_v1_claims__claim_id__relations_get: {
@@ -1318,15 +1331,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
                 };
             };
         };
@@ -1360,15 +1364,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
         };
     };
     get_fraud_signals_api_v1_claims__claim_id__fraud_signals_get: {
@@ -1400,13 +1395,35 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+        };
+    };
+    get_fraud_assessment_api_v1_claims__claim_id__fraud_assessment_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
+                    "application/json": components["schemas"]["FraudAssessmentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1440,15 +1457,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
         };
     };
     get_letter_api_v1_claims__claim_id__letter_get: {
@@ -1478,15 +1486,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
                 };
             };
         };
@@ -1520,15 +1519,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
         };
     };
     get_evaluation_metrics_api_v1_evaluation_metrics_get: {
@@ -1549,21 +1539,15 @@ export interface operations {
                     "application/json": components["schemas"]["EvaluationMetricsResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
         };
     };
     list_reviews_api_v1_reviews_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-review-token"?: string | null;
+                "x-reviewer-id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1578,13 +1562,13 @@ export interface operations {
                     "application/json": components["schemas"]["ReviewQueueItem"][];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Validation Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1592,7 +1576,10 @@ export interface operations {
     list_pending_reviews_api_v1_reviews_pending_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-review-token"?: string | null;
+                "x-reviewer-id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1607,13 +1594,13 @@ export interface operations {
                     "application/json": components["schemas"]["ReviewQueueItem"][];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Validation Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1621,7 +1608,10 @@ export interface operations {
     list_review_history_api_v1_reviews_history_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-review-token"?: string | null;
+                "x-reviewer-id"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1636,13 +1626,13 @@ export interface operations {
                     "application/json": components["schemas"]["ReviewRecord"][];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Validation Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1650,7 +1640,10 @@ export interface operations {
     submit_human_decision_api_v1_reviews__claim_id__decision_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-review-token"?: string | null;
+                "x-reviewer-id"?: string | null;
+            };
             path: {
                 claim_id: string;
             };
@@ -1680,21 +1673,15 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
         };
     };
     request_documents_api_v1_reviews__claim_id__request_documents_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-review-token"?: string | null;
+                "x-reviewer-id"?: string | null;
+            };
             path: {
                 claim_id: string;
             };
@@ -1722,15 +1709,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
                 };
             };
         };
