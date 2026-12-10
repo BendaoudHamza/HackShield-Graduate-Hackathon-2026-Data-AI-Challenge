@@ -1,9 +1,16 @@
 """Image evidence says where it comes from (D-17): SVG text annotations are never passed off as computer vision."""
 
+import importlib.util
+
+import pytest
+
 from vericlaim.citations.validator import validate_decision
 from vericlaim.contract.index import ContractIndex
 from vericlaim.models import Attachment
 from vericlaim.specialists.image import run_image
+
+needs_imagehash = pytest.mark.skipif(importlib.util.find_spec("imagehash") is None,
+                                     reason="the pHash evidence needs the photos extra (imagehash)")
 
 INDEX = ContractIndex()
 
@@ -49,6 +56,7 @@ def _photo(tmp_path):
                       exists=True, readable=True, detected_type="raster")
 
 
+@needs_imagehash
 def test_raster_detector_evidence_is_labelled_vision(tmp_path):
     out = run_image(_photo(tmp_path), 1, _FakeDetector())
     *vision, ph = out.evidences
@@ -60,6 +68,7 @@ def test_raster_detector_evidence_is_labelled_vision(tmp_path):
         ("ev-image-photo-phash", "none", False, "rule")
 
 
+@needs_imagehash
 def test_raster_without_detector_is_not_vision(tmp_path):
     out = run_image(_photo(tmp_path), 1, None)
     e, ph = out.evidences

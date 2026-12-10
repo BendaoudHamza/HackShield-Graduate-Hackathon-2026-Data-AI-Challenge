@@ -2,6 +2,7 @@
 levels (D-10/D-14: strong / weak scratch-only / none) and determinism. The 4 kit cases are SVG-only and unaffected."""
 
 import copy
+import importlib.util
 import json
 import shutil
 import sys
@@ -17,6 +18,9 @@ from vericlaim.orchestrator import RunConfig, run_claim
 from vericlaim.specialists import vision_yolo
 from vericlaim.specialists.image import run_image
 from vericlaim.specialists.vision_yolo import apply_thresholds, load_detector_checked
+
+needs_imagehash = pytest.mark.skipif(importlib.util.find_spec("imagehash") is None,
+                                     reason="the pHash evidence needs the photos extra (imagehash)")
 
 # Same values as config/vision_thresholds.yaml (checked by test_config_file_matches_priors).
 PRIORS = {"broken lamp": 0.25, "missing part": 0.25, "dent": 0.40, "tear": 0.50, "puncture": 0.25,
@@ -99,6 +103,7 @@ def test_committed_weights_match_recorded_hash():
     assert vision_yolo.sha256_of(w) == vision_yolo.expected_sha256(w)
 
 
+@needs_imagehash
 def test_not_analysed_photo_records_the_reason(tmp_path):
     out = run_image(_att(_photo(tmp_path / "p.jpg")), 1, None, "SHA-256 mismatch for vehide_yolo26s.pt")
     e, ph = out.evidences  # photo evidence, then its pHash evidence
@@ -143,6 +148,7 @@ def test_threshold_and_support_mapping(raw, support, kept):
     assert all(d["threshold"] == PRIORS[d["class"]] for d in dets)
 
 
+@needs_imagehash
 def test_evidence_per_detection(tmp_path):
     raw = [_det("scratch", 0.62, (5, 5, 40, 20)), _det("dent", 0.81), _det("tear", 0.30)]
     out = run_image(_att(_photo(tmp_path / "p.jpg")), 1, FakeDetector(raw))
@@ -205,6 +211,7 @@ def test_no_detection_is_missing_support_not_contradiction(tmp_path):
     assert [(i.kind, i.materiality) for i in res.store.consistency.issue_details] == [("missing", "minor")]
 
 
+@needs_imagehash
 def test_reused_photo_without_detections_keeps_fraud_confidence(tmp_path):
     """The reuse signal cites the pHash evidence (confidence 1.0), not the photo evidence of a photo with no
     detections (0.6, missing support): the fraud-review decision keeps the R3 confidence."""
