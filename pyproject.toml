@@ -1,5 +1,5 @@
 [project]
-name = "hackshield-graduate-hackathon-2026-data-ai-challenge"
+name = "vericlaim"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-hackshield-graduate-hackathon-2026-data-ai-challenge = "hackshield_graduate_hackathon_2026_data_ai_challenge:main"
+vericlaim = "vericlaim:main"
 
 [build-system]
 requires = ["uv_build>=0.13.8,<0.14.0"]

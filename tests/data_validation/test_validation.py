@@ -4,11 +4,8 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from hackshield_graduate_hackathon_2026_data_ai_challenge import validation
-from hackshield_graduate_hackathon_2026_data_ai_challenge.validation import (
-    Attachment,
-    Claim,
-)
+from vericlaim import validation
+from vericlaim.validation import Attachment, Claim
 
 VALID_CLAIM = {
     "claim_id": "CLM-AUTO-1000",
