@@ -79,7 +79,10 @@ grayTextColor = "#525252"
 # Categorical: brand blue (navy lifted into the chart lightness band), brand green, Carbon purple 70, magenta 50
 # (passes the dataviz palette validator on white). Sequential: one navy hue, light -> dark, ending on logo navy.
 chartCategoricalColors = ["#37579e", "#0e9f74", "#6929c4", "#ee538b"]
-chartSequentialColors = ["#e4ebf9", "#c1cee9", "#9baed5", "#738cbd", "#516ba0", "#364e81", "#21345c", "#14213d"]
+chartSequentialColors = [
+    "#e4ebf9", "#c9d4ed", "#acbcde", "#8ea3cd", "#6f88ba",
+    "#556fa3", "#3f588b", "#2d4271", "#1e3055", "#14213d",
+]
 
 [theme.sidebar]
 backgroundColor = "#f3f5f8"
