@@ -33,9 +33,10 @@ cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
+.\.venv\Scripts\python.exe -m vericlaim serve                                    # web app, http://127.0.0.1:8000
 .\.venv\Scripts\python.exe -m vericlaim run-all                                  # the 4 synthetic cases
 .\.venv\Scripts\python.exe -m vericlaim run --claim data/sample-claim/claim.json # one claim
-.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py                 # demo, http://localhost:8501
+.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py                 # fallback demo, http://localhost:8501
 .\.venv\Scripts\python.exe -m pytest                                             # tests
 .\.venv\Scripts\python.exe -m vericlaim evaluate                                 # writes results/metrics.md
 ```
@@ -48,6 +49,7 @@ cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
+.venv/bin/python -m vericlaim serve
 .venv/bin/python -m vericlaim run-all
 .venv/bin/python -m vericlaim run --claim data/sample-claim/claim.json
 .venv/bin/python -m streamlit run app/streamlit_app.py
@@ -59,8 +61,10 @@ Notes:
 
 - **Use the venv's Python.** A plain `streamlit run …` may use another Python and fail with
   `No module named 'rank_bm25'`. More commands are in [docs/run.md](docs/run.md).
-- **The demo listens on localhost only and sends no usage statistics**
-  ([.streamlit/config.toml](.streamlit/config.toml)).
+- **The web app needs no Node.js.** The built front-end is committed in `web/dist`; `serve` starts
+  the API and the app on 127.0.0.1 only and opens the browser (`--no-browser`, `--port` to change).
+- **Both demos listen on localhost only and send no usage statistics**
+  ([.streamlit/config.toml](.streamlit/config.toml); the web app makes no request outside the machine).
 - **Re-running changes some committed files.** `run-all` and `evaluate` rewrite `results/`; only
   timestamps and latencies change.
 - **Two tests skip without VehiDE.** They need the photo files.
@@ -70,6 +74,39 @@ Notes:
   `python -m vericlaim run --dataset data/synthetic-dataset/claims.json --claim-id CLM-SYN-003`.
 - **Outputs** go to `results/<claim_id>/`: `decision.json`, `evidence-store.json`, `trace.json` and
   `letter.md`. Photo claims also get an annotated copy (plate stamp blurred, gitignored).
+
+## Web app (main demo)
+
+`python -m vericlaim serve` starts a local web app built on IBM's Carbon Design System. It is a
+student prototype for the AXA HackShield Challenge 2026, not an AXA product, and it only shows demo
+data. A role switcher at the top changes the view (demo only, there is no login):
+
+| View | For | What it shows |
+|---|---|---|
+| **Client** (French by default, English switch) | Policyholders | "File a claim" wizard (what happened, photos, repair quote, review), then "My claim": progress, result card (covered with the amount after the deductible, not covered with the clause title, or "Additional check by our team" with the documents that would help), draft letter |
+| **Claims handler** | Claims staff | Queue (filter by route, search, sort, "awaiting human decision" count) and a claim page: summary, blurred photos with detection boxes, repair quote, "What the system checked", risk indicators, decision and explanation, Approve / Override / Request documents with a required reason, audit log |
+| **Technical audit** | The jury | The pipeline in the demo order (claim, specialist outputs, EvidenceStore, consistency and fraud, decision with clickable citations, validator, blind arbiter proof, writer, letter and trace) with the degraded cases; an Evaluation page with charts and table views; "How it works" |
+
+Rules the app enforces (tested in [tests/test_api.py](tests/test_api.py)):
+
+- The client view is a **whitelist projection** ([api/views.py](api/views.py), texts in
+  [api/i18n.py](api/i18n.py)): no fraud score, risk indicator, rule code, evidence ID or suspicion
+  wording, in English or French. A fraud review reads "Additional check by our team".
+- Handlers always see "Risk indicators, not proof of fraud". Nothing is rejected automatically.
+- Every handler action needs a reason and is appended to `runtime/audit_log.jsonl` (who, when,
+  previous decision, new decision, reason). It never changes the pipeline outputs.
+- Uploads are limited to 6 files of 10 MB (JPG/PNG photos, PDF/TXT quote, checked by content), saved
+  under generated names in `runtime/claims/` (gitignored); attachments are served only from known
+  claim folders, and photos only blurred.
+
+![Client result, French](docs/screenshots/client-result-syn003-1280x800.png)
+
+More screenshots: [docs/screenshots/](docs/screenshots/). Stack: FastAPI 0.166 + uvicorn 0.56
+(API, [api/](api/)), React 19, TypeScript 5.9, Vite 8, `@carbon/react` 1.122, `@carbon/styles`
+1.121, `@carbon/charts-react` 1.27, IBM Plex from local packages ([web/](web/), exact versions in
+`web/package-lock.json`). To change the front-end: `cd web && npm ci && npm run build` (Node 18+),
+or `npm run dev` with `python -m vericlaim serve` running. The Streamlit app
+([app/streamlit_app.py](app/streamlit_app.py)) stays as a fallback.
 
 ## Architecture
 
@@ -115,7 +152,8 @@ flowchart LR
 | Draft letter | Template letter per outcome, marked DRAFT, neutral wording | [vericlaim/letter.py](vericlaim/letter.py) |
 | CLI | `run`, `run-all`, `evaluate` | [vericlaim/cli.py](vericlaim/cli.py) |
 | Evaluation | Hidden splits, perturbations, metrics and figures | [eval/evaluate.py](eval/evaluate.py), [eval/generate_hidden.py](eval/generate_hidden.py), [eval/perturb.py](eval/perturb.py) |
-| Demo app | Streamlit walkthrough in the official demo order | [app/streamlit_app.py](app/streamlit_app.py), [app/demo.py](app/demo.py) |
+| Web app | Carbon front-end (client, handler, technical audit) over a local FastAPI | [web/](web/), [api/](api/) |
+| Fallback demo | Streamlit walkthrough in the official demo order | [app/streamlit_app.py](app/streamlit_app.py), [app/demo.py](app/demo.py) |
 
 Design document and decisions: [docs/design.md](docs/design.md).
 
@@ -376,7 +414,8 @@ synthetic image is an SVG, whose text reader is capped at 0.6.
 ## Project structure
 
 ```text
-app/                    Streamlit demo (official demo order) and its helpers
+api/                    Local web API (FastAPI): client-safe and handler views, audit log, uploads
+app/                    Streamlit fallback demo and the helpers shared with the web app
 contracts/              EvidenceStore JSON schema (organizers' contract)
 data/sample-claim/      Organizers' synthetic sample claim (format A)
 data/synthetic-dataset/ The 4 synthetic cases, policies, contract clauses, expected results
@@ -391,4 +430,5 @@ results/                Per-claim outputs, metrics.md/json, figures, vision metr
 tests/                  pytest suite (cases, blind arbiter, validator, perturbations, vision, app)
 training/               VehiDE → YOLO conversion, training and test-evaluation scripts
 vericlaim/              The pipeline package (agents, EvidenceStore, consistency, fraud, arbiter, validator)
+web/                    Carbon web app source (React + TypeScript) and its committed build (web/dist)
 ```

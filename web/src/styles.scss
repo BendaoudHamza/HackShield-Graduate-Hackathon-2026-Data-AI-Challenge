@@ -490,3 +490,25 @@ body {
 .vc-card .cds--chart-holder {
   margin-bottom: $spacing-04;
 }
+
+.vc-rolebar__lang {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  margin-inline-start: auto;
+  .cds--content-switcher {
+    width: 13rem;
+  }
+}
+
+// Wide tables scroll inside their container instead of widening the page.
+.cds--data-table-container,
+.cds--data-table-content {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.cds--data-table td code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

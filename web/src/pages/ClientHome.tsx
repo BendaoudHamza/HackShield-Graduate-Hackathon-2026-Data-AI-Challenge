@@ -23,8 +23,9 @@ import { ArrowLeft, ArrowRight, Document, Image as ImageIcon } from '@carbon/ico
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { DemoDataTag, PageHeading, ProcessedLocally } from '../components/common';
-import { eur, humanDate, isoDate } from '../format';
+import { isoDate } from '../format';
 import { useFetch, useFocusHeading } from '../hooks';
+import { CLIENT_TEXTS, dateLang, eurLang, type ClientTexts, type Lang } from '../i18n';
 import { navigate } from '../router';
 import type { Policy } from '../types';
 
@@ -33,30 +34,12 @@ const MAX_FILES = 6;
 const MAX_PHOTOS = 5; // 6 files in total, one of them the repair quote
 const PHOTO_EXT = ['.jpg', '.jpeg', '.png'];
 const QUOTE_EXT = ['.pdf', '.txt'];
+const INCIDENT_TYPES = ['collision', 'glass', 'theft', 'mechanical_failure'];
 
-const INCIDENT_TYPES = [
-  { value: 'collision', label: 'Collision' },
-  { value: 'glass', label: 'Broken glass' },
-  { value: 'theft', label: 'Theft' },
-  { value: 'mechanical_failure', label: 'Mechanical failure' },
-];
-
-export const DEMO_CLAIMS = [
-  { ref: 'CLM-SYN-001', label: 'Rear-end collision', hint: 'Covered' },
-  { ref: 'CLM-SYN-002', label: 'Claim with missing documents', hint: 'Needs more information' },
-  { ref: 'CLM-SYN-003', label: 'Large side damage', hint: 'Checked by our team' },
-  { ref: 'CLM-SYN-004', label: 'Engine breakdown', hint: 'Not covered' },
-  { ref: 'PHO-001', label: 'Dented panel with a photo', hint: 'Photo analysed' },
-];
+export const DEMO_CLAIMS = ['CLM-SYN-001', 'CLM-SYN-002', 'CLM-SYN-003', 'CLM-SYN-004', 'PHO-001'];
 
 // Prefilled values: demo data, labelled as such in the form.
-const DEMO = {
-  policyId: 'POL-SYN-AUTO-001',
-  date: new Date(2026, 9, 14),
-  type: 'collision',
-  description: 'Another car hit me at a traffic light. One panel at the back is dented.',
-  amount: 1200,
-};
+const DEMO = { policyId: 'POL-SYN-AUTO-001', date: new Date(2026, 9, 14), type: 'collision', amount: 1200 };
 
 interface Form {
   policyId: string;
@@ -70,24 +53,23 @@ type Errors = Partial<Record<'policyId' | 'date' | 'type' | 'description' | 'amo
 
 const ext = (name: string) => (name.lastIndexOf('.') >= 0 ? name.slice(name.lastIndexOf('.')).toLowerCase() : '');
 
-function fileError(file: File, allowed: string[], kind: string): string | null {
-  if (!allowed.includes(ext(file.name))) return `${file.name}: ${kind} must be ${allowed.join(', ').toUpperCase()}.`;
-  if (file.size > MAX_BYTES) return `${file.name} is larger than 10 MB.`;
-  if (file.size === 0) return `${file.name} is empty.`;
+function fileError(t: ClientTexts, file: File, allowed: string[], kind: string): string | null {
+  if (!allowed.includes(ext(file.name))) return t.errType_(file.name, kind, allowed.join(', ').toUpperCase());
+  if (file.size > MAX_BYTES) return t.errBig(file.name);
+  if (file.size === 0) return t.errEmpty(file.name);
   return null;
 }
 
-function validateDetails(f: Form, policies: Policy[]): Errors {
+function validateDetails(t: ClientTexts, f: Form, policies: Policy[]): Errors {
   const e: Errors = {};
-  if (!policies.some((p) => p.policy_id === f.policyId)) e.policyId = 'Choose your policy number.';
-  if (!f.date) e.date = 'Enter the date of the incident.';
-  else if (f.date > new Date()) e.date = 'The date cannot be in the future.';
-  if (!INCIDENT_TYPES.some((t) => t.value === f.type)) e.type = 'Choose what happened.';
-  if (!f.description.trim()) e.description = 'Describe what happened in a few words.';
-  else if (f.description.length > 2000) e.description = 'Use 2000 characters or fewer.';
-  if (f.amount === '' || !Number.isFinite(f.amount) || f.amount <= 0)
-    e.amount = 'Enter the amount you are claiming, in euros.';
-  else if (f.amount > 1_000_000) e.amount = 'Enter an amount up to 1 000 000 EUR.';
+  if (!policies.some((p) => p.policy_id === f.policyId)) e.policyId = t.errPolicy;
+  if (!f.date) e.date = t.errDate;
+  else if (f.date > new Date()) e.date = t.errFuture;
+  if (!INCIDENT_TYPES.includes(f.type)) e.type = t.errType;
+  if (!f.description.trim()) e.description = t.errDescription;
+  else if (f.description.length > 2000) e.description = t.errDescriptionLong;
+  if (f.amount === '' || !Number.isFinite(f.amount) || f.amount <= 0) e.amount = t.errAmount;
+  else if (f.amount > 1_000_000) e.amount = t.errAmountMax;
   return e;
 }
 
@@ -104,23 +86,40 @@ function demoQuote(f: Form): File {
   return new File([text], 'demo-repair-quote.txt', { type: 'text/plain' });
 }
 
-function Preview({ file }: { file: File }) {
+function Preview({ file, label }: { file: File; label: string }) {
   const url = useMemo(() => URL.createObjectURL(file), [file]);
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
   return (
     <figure className="vc-preview">
-      <img src={url} alt={`Preview of ${file.name}`} />
+      <img src={url} alt={label} />
       <figcaption>{file.name}</figcaption>
     </figure>
   );
 }
 
-const STEPS = ['What happened', 'Photos', 'Repair quote', 'Review and submit'];
+export function DemoClaimButtons({ t, current }: { t: ClientTexts; current?: string | null }) {
+  return (
+    <>
+      {DEMO_CLAIMS.map((ref) => (
+        <Button
+          key={ref}
+          kind={ref === current ? 'primary' : 'tertiary'}
+          size="md"
+          aria-current={ref === current ? 'page' : undefined}
+          onClick={() => navigate('client', 'claim', ref)}
+        >
+          {t.demoClaims[ref]} ({ref})
+        </Button>
+      ))}
+    </>
+  );
+}
 
-export default function ClientHome() {
+export default function ClientHome({ lang }: { lang: Lang }) {
+  const t = CLIENT_TEXTS[lang];
   const policies = useFetch<Policy[]>('/api/policies');
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState<Form>({ ...DEMO });
+  const [form, setForm] = useState<Form>({ ...DEMO, description: t.demoDescription });
   const [photos, setPhotos] = useState<File[]>([]);
   const [quote, setQuote] = useState<File | null>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -129,10 +128,23 @@ export default function ClientHome() {
   const [demoPhotoState, setDemoPhotoState] = useState<'idle' | 'loading' | 'missing'>('idle');
   const headingRef = useFocusHeading(null);
   const stepHeading = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
 
   useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
     stepHeading.current?.focus();
   }, [step]);
+
+  // Keep the demo description in the chosen language while the user has not edited it.
+  useEffect(() => {
+    setForm((f) =>
+      Object.values(CLIENT_TEXTS).some((x) => x.demoDescription === f.description) ? { ...f, description: t.demoDescription } : f,
+    );
+    setErrors({});
+  }, [t]);
 
   const policy = policies.data?.find((p) => p.policy_id === form.policyId);
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
@@ -141,10 +153,10 @@ export default function ClientHome() {
   };
 
   const addPhotos = (files: File[]) => {
-    const bad = files.map((f) => fileError(f, PHOTO_EXT, 'photos')).find(Boolean);
-    const next = [...photos, ...files.filter((f) => !fileError(f, PHOTO_EXT, 'photos'))];
+    const bad = files.map((f) => fileError(t, f, PHOTO_EXT, t.kindPhotos)).find(Boolean);
+    const next = [...photos, ...files.filter((f) => !fileError(t, f, PHOTO_EXT, t.kindPhotos))];
     let message = bad ?? undefined;
-    if (next.length > MAX_PHOTOS) message = `You can add up to ${MAX_PHOTOS} photos.`;
+    if (next.length > MAX_PHOTOS) message = t.maxPhotos(MAX_PHOTOS);
     setPhotos(next.slice(0, MAX_PHOTOS));
     setErrors((e) => ({ ...e, photos: message }));
   };
@@ -167,33 +179,32 @@ export default function ClientHome() {
       setQuote(null);
       return;
     }
-    const bad = fileError(file, QUOTE_EXT, 'the repair quote');
+    const bad = fileError(t, file, QUOTE_EXT, t.kindQuote);
     setErrors((e) => ({ ...e, quote: bad ?? undefined }));
     if (!bad) setQuote(file);
   };
 
   const next = () => {
     if (step === 0) {
-      const e = validateDetails(form, policies.data ?? []);
+      const e = validateDetails(t, form, policies.data ?? []);
       setErrors(e);
       if (Object.keys(e).length) {
-        const first = Object.keys(e)[0];
-        document.getElementById(`field-${first}`)?.focus();
+        document.getElementById(`field-${Object.keys(e)[0]}`)?.focus();
         return;
       }
     }
-    setStep((s) => Math.min(s + 1, STEPS.length - 1));
+    setStep((s) => Math.min(s + 1, t.steps.length - 1));
   };
 
   const submit = async () => {
-    const e = validateDetails(form, policies.data ?? []);
+    const e = validateDetails(t, form, policies.data ?? []);
     if (Object.keys(e).length) {
       setErrors(e);
       setStep(0);
       return;
     }
     if (photos.length + (quote ? 1 : 0) > MAX_FILES) {
-      setSubmitError(`You can send up to ${MAX_FILES} files.`);
+      setSubmitError(t.maxFiles(MAX_FILES));
       return;
     }
     const body = new FormData();
@@ -221,24 +232,23 @@ export default function ClientHome() {
     }
   };
 
+  const detailErrors = ['policyId', 'date', 'type', 'description', 'amount'].some((k) => errors[k as keyof Errors]);
+
   return (
     <Grid condensed={false} narrow>
       <Column sm={4} md={8} lg={11}>
-        <PageHeading headingRef={headingRef}>File a claim</PageHeading>
-        <p className="vc-lead">
-          Tell us what happened to your car. It takes about three minutes. You can go back to any step before you
-          send your claim.
-        </p>
+        <PageHeading headingRef={headingRef}>{t.fileClaim}</PageHeading>
+        <p className="vc-lead">{t.lead}</p>
         <div className="vc-progress">
           <ProgressIndicator currentIndex={step} spaceEqually>
-            {STEPS.map((label, i) => (
+            {t.steps.map((label, i) => (
               <ProgressStep
                 key={label}
                 label={label}
                 complete={i < step}
                 current={i === step}
-                invalid={i === 0 && step === 0 && Object.values(errors).some(Boolean) && !errors.photos && !errors.quote}
-                description={`Step ${i + 1} of ${STEPS.length}: ${label}`}
+                invalid={i === 0 && step === 0 && detailErrors}
+                description={t.stepOf(i + 1, t.steps.length, label)}
               />
             ))}
           </ProgressIndicator>
@@ -247,21 +257,21 @@ export default function ClientHome() {
         <section className="vc-card vc-card--accent" aria-labelledby="step-title">
           <div className="vc-spread" style={{ marginBottom: '1.5rem' }}>
             <h2 className="vc-section-title" id="step-title" tabIndex={-1} ref={stepHeading} style={{ margin: 0 }}>
-              {STEPS[step]}
+              {t.steps[step]}
             </h2>
-            <DemoDataTag />
+            <DemoDataTag text={t.demoData} />
           </div>
 
           {step === 0 && (
             <div className="vc-form-stack">
-              <p className="vc-helper">The form is prefilled with demo data. You can change any field.</p>
+              <p className="vc-helper">{t.prefilled}</p>
               <Select
                 id="field-policyId"
-                labelText="Policy number"
+                labelText={t.policy}
                 helperText={
                   policy
-                    ? `${policy.product}, cover from ${humanDate(policy.effective_from)} to ${humanDate(policy.effective_to)}`
-                    : 'Choose one of the demo policies'
+                    ? t.policyHelp(policy.product, dateLang(policy.effective_from, lang), dateLang(policy.effective_to, lang))
+                    : t.policyChooseHelp
                 }
                 value={form.policyId}
                 onChange={(e) => set('policyId', e.target.value)}
@@ -269,44 +279,46 @@ export default function ClientHome() {
                 invalidText={errors.policyId}
                 disabled={policies.loading}
               >
-                <SelectItem value="" text="Choose a policy" />
+                <SelectItem value="" text={t.policyChoose} />
                 {(policies.data ?? []).map((p) => (
-                  <SelectItem key={p.policy_id} value={p.policy_id} text={`${p.policy_id} (demo data)`} />
+                  <SelectItem key={p.policy_id} value={p.policy_id} text={`${p.policy_id} ${t.demoSuffix}`} />
                 ))}
               </Select>
               <DatePicker
+                key={lang}
                 datePickerType="single"
                 dateFormat="d/m/Y"
+                locale={lang}
                 maxDate={new Date().toLocaleDateString('en-GB')}
                 value={form.date ?? undefined}
                 onChange={(dates: Date[]) => set('date', dates[0] ?? null)}
               >
                 <DatePickerInput
                   id="field-date"
-                  labelText="Date of the incident"
-                  placeholder="dd/mm/yyyy"
-                  helperText="Format: day/month/year"
+                  labelText={t.date}
+                  placeholder={t.datePlaceholder}
+                  helperText={t.dateHelp}
                   invalid={!!errors.date}
                   invalidText={errors.date}
                 />
               </DatePicker>
               <Select
                 id="field-type"
-                labelText="What happened"
+                labelText={t.type}
                 value={form.type}
                 onChange={(e) => set('type', e.target.value)}
                 invalid={!!errors.type}
                 invalidText={errors.type}
               >
-                <SelectItem value="" text="Choose what happened" />
-                {INCIDENT_TYPES.map((t) => (
-                  <SelectItem key={t.value} value={t.value} text={t.label} />
+                <SelectItem value="" text={t.typeChoose} />
+                {INCIDENT_TYPES.map((v) => (
+                  <SelectItem key={v} value={v} text={t.types[v]} />
                 ))}
               </Select>
               <TextArea
                 id="field-description"
-                labelText="Describe what happened"
-                helperText="Where it happened, which parts of the car are damaged."
+                labelText={t.description}
+                helperText={t.descriptionHelp}
                 rows={4}
                 maxCount={2000}
                 enableCounter
@@ -317,8 +329,8 @@ export default function ClientHome() {
               />
               <NumberInput
                 id="field-amount"
-                label="Amount you are claiming (EUR)"
-                helperText="Usually the total of your repair quote."
+                label={t.amount}
+                helperText={t.amountHelp}
                 min={0}
                 max={1_000_000}
                 step={50}
@@ -334,14 +346,13 @@ export default function ClientHome() {
           {step === 1 && (
             <div>
               <p className="vc-helper" style={{ marginBottom: '1rem' }}>
-                Add up to {MAX_PHOTOS} photos of the damage (JPG or PNG, 10 MB each). Photos from close up and from a
-                few steps away help us most.
+                {t.photosHelp(MAX_PHOTOS)}
               </p>
               <FileUploaderDropContainer
                 id="field-photos"
                 accept={PHOTO_EXT}
                 multiple
-                labelText="Drag photos here or click to choose files"
+                labelText={t.photosDrop}
                 onAddFiles={(_e: unknown, { addedFiles }: { addedFiles: File[] }) => addPhotos(addedFiles)}
               />
               <div className="vc-row" style={{ marginTop: '1rem' }}>
@@ -352,23 +363,17 @@ export default function ClientHome() {
                   onClick={addDemoPhoto}
                   disabled={demoPhotoState === 'loading' || photos.length >= MAX_PHOTOS}
                 >
-                  Add the demo photo
+                  {t.addDemoPhoto}
                 </Button>
-                {demoPhotoState === 'loading' && <InlineLoading description="Loading the demo photo" />}
+                {demoPhotoState === 'loading' && <InlineLoading description={t.loadingDemoPhoto} />}
               </div>
               {demoPhotoState === 'missing' && (
-                <InlineNotification
-                  kind="info"
-                  lowContrast
-                  hideCloseButton
-                  title="Demo photo not available"
-                  subtitle="It needs the VehiDE images on this computer. You can add your own JPG or PNG instead."
-                />
+                <InlineNotification kind="info" lowContrast hideCloseButton title={t.demoPhotoMissing} subtitle={t.demoPhotoMissingText} />
               )}
               {errors.photos && (
-                <InlineNotification kind="error" lowContrast hideCloseButton title="Photo not added" subtitle={errors.photos} role="alert" />
+                <InlineNotification kind="error" lowContrast hideCloseButton title={t.photoNotAdded} subtitle={errors.photos} role="alert" />
               )}
-              {photos.length > 0 && (
+              {photos.length > 0 ? (
                 <>
                   <div style={{ marginTop: '1rem' }}>
                     {photos.map((p, i) => (
@@ -377,21 +382,20 @@ export default function ClientHome() {
                         name={p.name}
                         status="edit"
                         size="md"
-                        iconDescription={`Remove ${p.name}`}
+                        iconDescription={t.remove(p.name)}
                         onDelete={() => setPhotos((ps) => ps.filter((_, j) => j !== i))}
                       />
                     ))}
                   </div>
-                  <div className="vc-previews" aria-label="Photo previews">
+                  <div className="vc-previews" role="group" aria-label={t.previews}>
                     {photos.map((p, i) => (
-                      <Preview key={`${p.name}-${i}`} file={p} />
+                      <Preview key={`${p.name}-${i}`} file={p} label={t.preview(p.name)} />
                     ))}
                   </div>
                 </>
-              )}
-              {photos.length === 0 && (
+              ) : (
                 <p className="vc-helper" style={{ marginTop: '1rem' }}>
-                  No photo yet. You can still continue: we will ask for photos later if we need them.
+                  {t.noPhoto}
                 </p>
               )}
             </div>
@@ -400,31 +404,25 @@ export default function ClientHome() {
           {step === 2 && (
             <div>
               <p className="vc-helper" style={{ marginBottom: '1rem' }}>
-                Add the repair quote from your garage (PDF or text file, 10 MB at most).
+                {t.quoteHelp}
               </p>
               <FileUploaderDropContainer
                 id="field-quote"
                 accept={QUOTE_EXT}
-                labelText="Drag the repair quote here or click to choose a file"
+                labelText={t.quoteDrop}
                 onAddFiles={(_e: unknown, { addedFiles }: { addedFiles: File[] }) => setQuoteFile(addedFiles[0] ?? null)}
               />
               <div className="vc-row" style={{ marginTop: '1rem' }}>
                 <Button kind="tertiary" size="md" renderIcon={Document} onClick={() => setQuoteFile(demoQuote(form))}>
-                  Use a demo repair quote
+                  {t.demoQuote}
                 </Button>
               </div>
               {errors.quote && (
-                <InlineNotification kind="error" lowContrast hideCloseButton title="Quote not added" subtitle={errors.quote} role="alert" />
+                <InlineNotification kind="error" lowContrast hideCloseButton title={t.quoteNotAdded} subtitle={errors.quote} role="alert" />
               )}
               {quote && (
                 <div style={{ marginTop: '1rem' }}>
-                  <FileUploaderItem
-                    name={quote.name}
-                    status="edit"
-                    size="md"
-                    iconDescription={`Remove ${quote.name}`}
-                    onDelete={() => setQuote(null)}
-                  />
+                  <FileUploaderItem name={quote.name} status="edit" size="md" iconDescription={t.remove(quote.name)} onDelete={() => setQuote(null)} />
                 </div>
               )}
             </div>
@@ -433,18 +431,18 @@ export default function ClientHome() {
           {step === 3 && (
             <div>
               <p className="vc-helper" style={{ marginBottom: '1rem' }}>
-                Check your answers, then send your claim.
+                {t.reviewHelp}
               </p>
-              <StructuredListWrapper aria-label="Your answers" isCondensed>
+              <StructuredListWrapper aria-label={t.answers} isCondensed>
                 <StructuredListBody>
                   {[
-                    ['Policy number', form.policyId],
-                    ['Date of the incident', form.date ? humanDate(isoDate(form.date)) : '-'],
-                    ['What happened', INCIDENT_TYPES.find((t) => t.value === form.type)?.label ?? '-'],
-                    ['Description', form.description],
-                    ['Amount claimed', form.amount === '' ? '-' : eur(form.amount)],
-                    ['Photos', photos.length ? photos.map((p) => p.name).join(', ') : 'None'],
-                    ['Repair quote', quote ? quote.name : 'None'],
+                    [t.policy, form.policyId],
+                    [t.date, form.date ? dateLang(isoDate(form.date), lang) : '-'],
+                    [t.type, t.types[form.type] ?? '-'],
+                    [t.description_, form.description],
+                    [t.amountClaimed, form.amount === '' ? '-' : eurLang(form.amount, lang)],
+                    [t.photos, photos.length ? photos.map((p) => p.name).join(', ') : t.none],
+                    [t.quote, quote ? quote.name : t.none],
                   ].map(([k, v]) => (
                     <StructuredListRow key={k}>
                       <StructuredListCell noWrap>{k}</StructuredListCell>
@@ -453,9 +451,9 @@ export default function ClientHome() {
                   ))}
                 </StructuredListBody>
               </StructuredListWrapper>
-              <ProcessedLocally />
+              <ProcessedLocally text={t.processedLocally} />
               {submitError && (
-                <InlineNotification kind="error" lowContrast hideCloseButton title="We could not send your claim" subtitle={submitError} role="alert" />
+                <InlineNotification kind="error" lowContrast hideCloseButton title={t.sendError} subtitle={submitError} role="alert" />
               )}
             </div>
           )}
@@ -463,20 +461,20 @@ export default function ClientHome() {
           <div className="vc-wizard-actions">
             {step > 0 && (
               <Button kind="secondary" renderIcon={ArrowLeft} onClick={() => setStep((s) => s - 1)} disabled={submitting}>
-                Back
+                {t.back}
               </Button>
             )}
-            {step < STEPS.length - 1 && (
+            {step < t.steps.length - 1 && (
               <Button kind="primary" renderIcon={ArrowRight} onClick={next}>
-                Next
+                {t.next}
               </Button>
             )}
-            {step === STEPS.length - 1 &&
+            {step === t.steps.length - 1 &&
               (submitting ? (
-                <InlineLoading description="Sending and checking your claim..." />
+                <InlineLoading description={t.sending} />
               ) : (
                 <Button kind="primary" onClick={submit}>
-                  Send my claim
+                  {t.send}
                 </Button>
               ))}
           </div>
@@ -487,22 +485,18 @@ export default function ClientHome() {
         <aside className="vc-card" aria-labelledby="demo-title">
           <div className="vc-spread" style={{ marginBottom: '0.5rem' }}>
             <h2 className="vc-subtitle" id="demo-title" style={{ margin: 0 }}>
-              Load a demo claim
+              {t.loadDemo}
             </h2>
-            <DemoDataTag />
+            <DemoDataTag text={t.demoData} />
           </div>
           <p className="vc-helper" style={{ marginBottom: '1rem' }}>
-            See what a policyholder sees for claims that were already sent.
+            {t.loadDemoHelp}
           </p>
           <div className="vc-demo-buttons">
-            {DEMO_CLAIMS.map((d) => (
-              <Button key={d.ref} kind="tertiary" size="md" onClick={() => navigate('client', 'claim', d.ref)}>
-                {d.label} ({d.ref})
-              </Button>
-            ))}
+            <DemoClaimButtons t={t} />
           </div>
         </aside>
-        <ProcessedLocally />
+        <ProcessedLocally text={t.processedLocally} />
       </Column>
     </Grid>
   );

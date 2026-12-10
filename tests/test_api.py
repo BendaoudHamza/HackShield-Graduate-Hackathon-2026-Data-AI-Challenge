@@ -21,6 +21,7 @@ PHOTO_CLAIMS = DATA_DIR / "demo-photo-claims" / "claims.json"
 PHO_001_PHOTO = DATA_DIR / "vehide" / "validation" / "validation" / "02012020_082354image536102.jpg"
 CLIENT_KEYS = {
     "claim_id",
+    "lang",
     "status",
     "title",
     "message",
@@ -39,7 +40,9 @@ LEAKS = [
     for p in (
         r"fraud",
         r"risk",
+        r"risque",
         r"suspic",
+        r"soup[cç]on",
         r"signal",
         r"score",
         r"indicator",
@@ -127,9 +130,24 @@ def test_client_view_of_a_fraud_review_claim_is_neutral(client: TestClient) -> N
     assert view["documents_needed"] and view["payable_amount_eur"] is None
 
 
-def test_no_client_view_leaks_on_any_claim(client: TestClient) -> None:
+@pytest.mark.parametrize("lang", ["en", "fr"])
+def test_no_client_view_leaks_on_any_claim(client: TestClient, lang: str) -> None:
     for item in client.get("/api/claims").json():
-        _assert_client_safe(client.get(f"/api/claims/{item['claim_ref']}/client-view").json())
+        view = client.get(f"/api/claims/{item['claim_ref']}/client-view?lang={lang}").json()
+        _assert_client_safe(view)
+        assert view["lang"] == lang
+
+
+def test_client_view_in_french(client: TestClient) -> None:
+    check = client.get("/api/claims/CLM-SYN-003/client-view?lang=fr").json()
+    assert check["title"] == "Vérification complémentaire par notre équipe"
+    assert all(d and not d.startswith(("Your", "Photos of", "Any ")) for d in check["documents_needed"])
+    covered = client.get("/api/claims/CLM-SYN-001/client-view?lang=fr").json()
+    assert "1 550,00 EUR" in covered["message"] and covered["policy_clause"] == "Franchise"
+    assert covered["incident"]["date"] == "17 nov. 2026"
+    not_covered = client.get("/api/claims/CLM-SYN-004/client-view?lang=fr").json()
+    assert not_covered["message"] == "Votre contrat ne couvre pas une panne mécanique."
+    assert client.get("/api/claims/CLM-SYN-001/client-view?lang=de").status_code == 422
 
 
 def test_client_view_of_a_covered_claim_shows_the_payable_amount(client: TestClient) -> None:

@@ -2,10 +2,10 @@ import { InlineNotification, Loading, Tag } from '@carbon/react';
 import { Information } from '@carbon/icons-react';
 import type { ReactNode } from 'react';
 
-export function DemoDataTag() {
+export function DemoDataTag({ text = 'Demo data' }: { text?: string }) {
   return (
     <Tag type="cool-gray" size="sm">
-      Demo data
+      {text}
     </Tag>
   );
 }

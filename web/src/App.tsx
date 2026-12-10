@@ -1,5 +1,6 @@
 import { ContentSwitcher, Grid, Column, Header, HeaderName, SkipToContent, Switch } from '@carbon/react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { CLIENT_TEXTS, loadLang, saveLang, type Lang } from './i18n';
 import { href, navigate, useRoute } from './router';
 import ClientHome from './pages/ClientHome';
 import ClientClaim from './pages/ClientClaim';
@@ -43,10 +44,10 @@ function lastClientClaim(): string | null {
   }
 }
 
-function Page({ role, parts }: { role: Role; parts: string[] }) {
+function Page({ role, parts, lang }: { role: Role; parts: string[]; lang: Lang }) {
   if (role === 'client') {
-    if (parts[1] === 'claim') return <ClientClaim claimRef={parts[2] ?? lastClientClaim()} />;
-    return <ClientHome />;
+    if (parts[1] === 'claim') return <ClientClaim claimRef={parts[2] ?? lastClientClaim()} lang={lang} />;
+    return <ClientHome lang={lang} />;
   }
   if (role === 'handler') {
     if (parts[1] === 'claim' && parts[2]) return <HandlerClaim claimRef={parts[2]} />;
@@ -61,10 +62,18 @@ export default function App() {
   const parts = useRoute();
   const role: Role = (ROLES.find((r) => r.id === parts[0])?.id ?? 'client') as Role;
   const roleIndex = ROLES.findIndex((r) => r.id === role);
+  const [lang, setLang] = useState<Lang>(loadLang);
+  const pageLang = role === 'client' ? lang : 'en';
 
   useEffect(() => {
     document.title = `${TITLES[role]} · VeriClaim prototype`;
-  }, [role]);
+    document.documentElement.lang = pageLang;
+  }, [role, pageLang]);
+
+  const subnav =
+    role === 'client'
+      ? SUBNAV.client.map((item, i) => ({ ...item, label: i === 0 ? CLIENT_TEXTS[lang].fileClaim : CLIENT_TEXTS[lang].myClaim }))
+      : SUBNAV[role];
 
   return (
     <>
@@ -73,14 +82,14 @@ export default function App() {
         <HeaderName href="#/" prefix="">
           <span className="vc-header__name">VeriClaim</span>
         </HeaderName>
-        <span className="vc-header__subtitle">Prototype · AXA HackShield Challenge 2026 · team Exit code</span>
+        <span className="vc-header__subtitle" lang="en">Prototype · AXA HackShield Challenge 2026 · team Exit code</span>
       </Header>
 
       <div className="vc-rolebar">
-        <span className="vc-rolebar__label" id="role-label">
+        <span className="vc-rolebar__label" id="role-label" lang="en">
           View as
         </span>
-        <div className="vc-rolebar__switcher">
+        <div className="vc-rolebar__switcher" lang="en">
           <ContentSwitcher
             aria-labelledby="role-label"
             selectedIndex={roleIndex}
@@ -95,11 +104,31 @@ export default function App() {
             ))}
           </ContentSwitcher>
         </div>
-        <span className="vc-rolebar__note">Demo only: there is no real login. Every view uses demo data.</span>
+        <span className="vc-rolebar__note" lang="en">Demo only: there is no real login. Every view uses demo data.</span>
+        {role === 'client' && (
+          <div className="vc-rolebar__lang">
+            <span className="vc-rolebar__label" id="lang-label" lang="en">
+              Language / Langue
+            </span>
+            <ContentSwitcher
+              aria-labelledby="lang-label"
+              size="sm"
+              selectedIndex={lang === 'fr' ? 0 : 1}
+              onChange={(e: { index?: number }) => {
+                const next: Lang = e.index === 1 ? 'en' : 'fr';
+                setLang(next);
+                saveLang(next);
+              }}
+            >
+              <Switch name="fr" text="Français" lang="fr" />
+              <Switch name="en" text="English" lang="en" />
+            </ContentSwitcher>
+          </div>
+        )}
       </div>
 
       <nav className="vc-subnav" aria-label={`${TITLES[role]} pages`}>
-        {SUBNAV[role].map((item) => (
+        {subnav.map((item) => (
           <a key={item.label} href={href(...item.parts)} aria-current={item.match(parts.slice(0)) && parts[0] === role ? 'page' : undefined}>
             {item.label}
           </a>
@@ -109,12 +138,12 @@ export default function App() {
       <main id="main-content" className="vc-main" tabIndex={-1}>
         <Grid>
           <Column sm={4} md={8} lg={16}>
-            <Page role={role} parts={parts[0] === role ? parts : [role]} />
+            <Page role={role} parts={parts[0] === role ? parts : [role]} lang={lang} />
           </Column>
         </Grid>
       </main>
 
-      <footer className="vc-footer">
+      <footer className="vc-footer" lang="en">
         VeriClaim is a student prototype built for the AXA HackShield Challenge 2026 by team Exit code. It is not an
         AXA product and makes no real decisions. Every claim shown is demo data.
       </footer>

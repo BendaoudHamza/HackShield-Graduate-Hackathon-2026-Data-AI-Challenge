@@ -269,9 +269,9 @@ def create_app(
         return _public_result(rt.run(req.claim_ref, options, req.llm), req.claim_ref)
 
     @app.get("/api/claims/{ref}/client-view")
-    def client(ref: str) -> dict[str, Any]:
+    def client(ref: str, lang: Literal["en", "fr"] = "en") -> dict[str, Any]:
         result = rt.run(ref)
-        return client_view(result, clauses, rt.audit(result["decision"]["claim_id"]))
+        return client_view(result, clauses, rt.audit(result["decision"]["claim_id"]), lang=lang)
 
     @app.get("/api/claims/{ref}/handler-view")
     def handler(ref: str) -> dict[str, Any]:

@@ -30,16 +30,20 @@ written; each one is followed by where it is in the repository.
 
 ## Format de demonstration
 
-The demo app follows this order: `python -m streamlit run app/streamlit_app.py`, sections numbered
-as below.
+The main demo is the web app: `python -m vericlaim serve`, then "Technical audit" in the role
+switcher. Its sections follow this order (the Streamlit app, `python -m streamlit run
+app/streamlit_app.py`, stays as a fallback with the same order):
 
-1. Presenter le dossier entrant. → section "1. Incoming claim" (form fields, attachments, raw JSON)
-2. Montrer les sorties des specialistes. → section "2. Specialist outputs" (4 agents, status, timing, evidences)
-3. Montrer l'EvidenceStore et les identifiants de preuves. → section "3. EvidenceStore" (table of `ev-*` IDs, schema badge)
-4. Afficher la decision, les citations et le score de fraude. → sections "4. Consistency and fraud score", "5. Decision", "6. Citation validator"
-5. Executer un cas degrade et expliquer le comportement attendu. → sidebar "Degrade this claim" (drop an attachment, shift the date, corrupt the estimate, inflate the amount), run on a temporary copy
+1. Presenter le dossier entrant. → "1. Incoming claim" (form fields, attachments, raw JSON)
+2. Montrer les sorties des specialistes. → "2. Specialist outputs" (4 agents, method, status, timing, evidences)
+3. Montrer l'EvidenceStore et les identifiants de preuves. → "3. EvidenceStore" (table of `ev-*` IDs with "Cited" tags, schema badge)
+4. Afficher la decision, les citations et le score de fraude. → "4. Consistency and fraud score", "5. Decision" (clickable citations: evidence row highlight, clause text), "6. Citation validator"
+5. Executer un cas degrade et expliquer le comportement attendu. → "Degrade this claim" toggles (drop an attachment, shift the date, corrupt the estimate, inflate the amount), each with its expected behaviour, run on a temporary copy
 
-Also shown: "7. Blind arbiter proof" (button) and "8. Draft letter and trace".
+Also shown: "7. Blind arbiter proof" (button), "8. Explanation writer" (template and optional LLM
+side by side) and "9. Draft letter and trace". The Client and Claims handler views show the same
+claims as a policyholder and a handler would see them (no fraud wording for clients; risk
+indicators with "not proof of fraud" and a reasoned, logged action for handlers).
 
 ## Questions de soutenance
 

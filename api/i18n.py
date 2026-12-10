@@ -1,0 +1,241 @@
+# ruff: noqa: E501  (text catalogue: full sentences stay on one line for translators)
+"""Client-facing texts in English and French (the client view's only source of wording).
+
+Every string here is a fixed, plain-language template: none mentions a score, a risk indicator, a
+rule code or an evidence ID, and the client-view leak test runs on both languages.
+"""
+
+from datetime import date
+from typing import Literal
+
+Lang = Literal["en", "fr"]
+LANGS: tuple[Lang, ...] = ("en", "fr")
+
+TEXTS: dict[Lang, dict[str, str | list[str]]] = {
+    "en": {
+        "covered_title": "Good news: your claim is covered",
+        "covered_by_handler": "A member of our claims team reviewed your claim and approved it.",
+        "covered_by_handler_next": ["Your letter will confirm the amount we pay."],
+        "covered_message": (
+            "We checked your claim against your policy and the repair is covered. We pay {payable}: the "
+            "repair cost we can accept ({base}) minus your deductible ({deductible})."
+        ),
+        "covered_next": ["You will receive the payment by bank transfer.", "Keep your repair invoice."],
+        "not_covered_title": "Your claim is not covered",
+        "not_covered_by_handler": (
+            "A member of our claims team reviewed your claim. It is not covered by your policy."
+        ),
+        "excluded": "Your policy does not cover {kind}.",
+        "not_in_coverage": "Your policy does not include cover for {kind}.",
+        "outside_period": (
+            "The incident happened on {date}, which is outside your policy's period of cover "
+            "({start} to {end})."
+        ),
+        "not_covered_generic": "Based on the information provided, the incident is not covered by your policy.",
+        "not_covered_next": [
+            "If you think this is a mistake, reply to your letter with any document that could help."
+        ],
+        "documents_title": "We need a few more documents",
+        "documents_message": (
+            "A member of our claims team looked at your claim and needs more information to decide."
+        ),
+        "documents_fallback": "Any document that shows the damage and its repair cost",
+        "documents_next": [
+            "Send the documents below by replying to your letter.",
+            "We will then finish our review.",
+        ],
+        "check_title": "Additional check by our team",
+        "check_message": (
+            "A member of our claims team will review your claim. This is a normal step when some "
+            "information cannot be confirmed automatically. It says nothing about you."
+        ),
+        "check_next": [
+            "A claims handler looks at your file, usually within a few working days.",
+            "We contact you if we need anything else.",
+            "You then receive our decision by letter.",
+        ],
+        "step_received": "Received",
+        "step_documents": "Documents checked",
+        "step_decision": "Decision",
+        "notice": "Your files are processed locally in this prototype. Demo data only.",
+        "letter_head": "Draft letter (prototype, demo data)",
+        "letter_greeting": "Dear policyholder,",
+        "letter_clause": "The part of your policy that applies is: {clause}.",
+        "letter_documents": "Documents that would help:",
+        "letter_next": "What happens next:",
+        "letter_reference": "Your claim reference: {claim_id}.",
+        "letter_closing": "Kind regards,",
+        "letter_signature": "Claims team",
+        "this_incident": "this type of incident",
+        "other": "other",
+    },
+    "fr": {
+        "covered_title": "Bonne nouvelle : votre sinistre est couvert",
+        "covered_by_handler": "Un membre de notre équipe sinistres a examiné votre dossier et l'a accepté.",
+        "covered_by_handler_next": ["Votre courrier confirmera le montant versé."],
+        "covered_message": (
+            "Nous avons vérifié votre dossier par rapport à votre contrat : la réparation est couverte. "
+            "Nous versons {payable} : le coût de réparation retenu ({base}) moins votre franchise ({deductible})."
+        ),
+        "covered_next": ["Vous recevrez le paiement par virement.", "Conservez votre facture de réparation."],
+        "not_covered_title": "Votre sinistre n'est pas couvert",
+        "not_covered_by_handler": (
+            "Un membre de notre équipe sinistres a examiné votre dossier. Il n'est pas couvert par votre contrat."
+        ),
+        "excluded": "Votre contrat ne couvre pas {kind}.",
+        "not_in_coverage": "Votre contrat n'inclut pas de garantie pour {kind}.",
+        "outside_period": (
+            "Le sinistre a eu lieu le {date}, en dehors de la période de garantie de votre contrat "
+            "(du {start} au {end})."
+        ),
+        "not_covered_generic": "D'après les informations fournies, le sinistre n'est pas couvert par votre contrat.",
+        "not_covered_next": [
+            "Si vous pensez qu'il s'agit d'une erreur, répondez à votre courrier avec tout document utile."
+        ],
+        "documents_title": "Il nous faut quelques documents supplémentaires",
+        "documents_message": (
+            "Un membre de notre équipe sinistres a examiné votre dossier et a besoin d'informations "
+            "complémentaires pour décider."
+        ),
+        "documents_fallback": "Tout document montrant les dommages et leur coût de réparation",
+        "documents_next": [
+            "Envoyez les documents ci-dessous en répondant à votre courrier.",
+            "Nous terminerons ensuite l'examen de votre dossier.",
+        ],
+        "check_title": "Vérification complémentaire par notre équipe",
+        "check_message": (
+            "Un membre de notre équipe sinistres va examiner votre dossier. C'est une étape normale lorsque "
+            "certaines informations ne peuvent pas être confirmées automatiquement. Cela ne dit rien sur vous."
+        ),
+        "check_next": [
+            "Un gestionnaire examine votre dossier, généralement sous quelques jours ouvrés.",
+            "Nous vous contactons si nous avons besoin d'autre chose.",
+            "Vous recevez ensuite notre décision par courrier.",
+        ],
+        "step_received": "Reçu",
+        "step_documents": "Documents vérifiés",
+        "step_decision": "Décision",
+        "notice": "Vos fichiers sont traités localement dans ce prototype. Données de démonstration uniquement.",
+        "letter_head": "Projet de courrier (prototype, données de démonstration)",
+        "letter_greeting": "Madame, Monsieur,",
+        "letter_clause": "La clause de votre contrat qui s'applique : {clause}.",
+        "letter_documents": "Documents utiles :",
+        "letter_next": "Prochaines étapes :",
+        "letter_reference": "Référence de votre dossier : {claim_id}.",
+        "letter_closing": "Cordialement,",
+        "letter_signature": "Le service sinistres",
+        "this_incident": "ce type de sinistre",
+        "other": "autre",
+    },
+}
+
+INCIDENT_LABELS: dict[Lang, dict[str, str]] = {
+    "en": {
+        "collision": "a collision",
+        "glass": "glass damage",
+        "glass_breakage": "glass damage",
+        "theft": "a theft",
+        "vandalism": "vandalism",
+        "hail": "hail damage",
+        "mechanical_failure": "a mechanical failure",
+        "breakdown": "a breakdown",
+        "engine_failure": "an engine failure",
+        "third_party": "damage to a third party",
+    },
+    "fr": {
+        "collision": "une collision",
+        "glass": "un bris de glace",
+        "glass_breakage": "un bris de glace",
+        "theft": "un vol",
+        "vandalism": "du vandalisme",
+        "hail": "des dégâts de grêle",
+        "mechanical_failure": "une panne mécanique",
+        "breakdown": "une panne",
+        "engine_failure": "une panne moteur",
+        "third_party": "des dommages causés à un tiers",
+    },
+}
+
+# Documents a client may be asked for (English text is the key).
+DOCUMENTS_FR = {
+    "A short description of what happened": "Une courte description de ce qui s'est passé",
+    "Clear photos that show the damage": "Des photos nettes qui montrent les dommages",
+    "A repair quote that shows the total amount": "Un devis de réparation qui indique le montant total",
+    "A readable copy of your repair quote (PDF or text file)": (
+        "Une copie lisible de votre devis de réparation (PDF ou fichier texte)"
+    ),
+    "Clear photos of the damage (JPG or PNG)": "Des photos nettes des dommages (JPG ou PNG)",
+    "Your policy number, as shown on your policy certificate": (
+        "Votre numéro de contrat, tel qu'il figure sur votre attestation"
+    ),
+    "The exact date of the incident": "La date exacte du sinistre",
+    "Your policy certificate showing its start and end dates": (
+        "Votre attestation d'assurance avec ses dates de début et de fin"
+    ),
+    "Your original repair quote, with the garage's name and the date": (
+        "Votre devis de réparation original, avec le nom du garage et la date"
+    ),
+    "Photos of every damaged area, from close up and from a few steps away": (
+        "Des photos de chaque zone endommagée, de près et avec un peu de recul"
+    ),
+    "Any report of the incident you may have, such as an accident report form": (
+        "Tout document décrivant le sinistre, par exemple un constat amiable"
+    ),
+    "Any document that shows the damage and its repair cost": (
+        "Tout document montrant les dommages et leur coût de réparation"
+    ),
+}
+
+# Client-facing clause titles (the contract is written in English).
+CLAUSE_TITLES_FR = {
+    "C-01": "Dommages de collision",
+    "C-02": "Panne mécanique",
+    "C-03": "Justificatifs",
+    "C-05": "Franchise",
+}
+
+_MONTHS_FR = [
+    "janv.",
+    "févr.",
+    "mars",
+    "avr.",
+    "mai",
+    "juin",
+    "juil.",
+    "août",
+    "sept.",
+    "oct.",
+    "nov.",
+    "déc.",
+]
+
+
+def text(lang: Lang, key: str, **values: object) -> str:
+    template = TEXTS[lang][key]
+    assert isinstance(template, str)
+    return template.format(**values)
+
+
+def lines(lang: Lang, key: str) -> list[str]:
+    value = TEXTS[lang][key]
+    assert isinstance(value, list)
+    return list(value)
+
+
+def document(lang: Lang, english: str) -> str:
+    return DOCUMENTS_FR.get(english, english) if lang == "fr" else english
+
+
+def fmt_date(value: date | None, lang: Lang) -> str | None:
+    if value is None:
+        return None
+    if lang == "fr":
+        return f"{value.day} {_MONTHS_FR[value.month - 1]} {value.year}"
+    return value.strftime("%d %b %Y").lstrip("0")
+
+
+def fmt_eur(value: float | None, lang: Lang) -> str:
+    if value is None:
+        return "-"
+    s = f"{value:,.2f}".replace(",", " ")
+    return (s.replace(".", ",") if lang == "fr" else s) + " EUR"

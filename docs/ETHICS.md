@@ -132,3 +132,44 @@ expected labels exactly.
 - **Rules are fixed and versioned.** The rules are in [vericlaim/arbiter.py](../vericlaim/arbiter.py),
   and every change is in Git history. The evaluation protocol forbids tuning on the independent
   test split ([eval-protocol.md](eval-protocol.md)).
+
+## 8. The web app: what each person sees
+
+The web app (`python -m vericlaim serve`) shows the same pipeline to three audiences. What each one
+sees is fixed in code and tested; the pipeline outputs are the same for all three.
+
+**Policyholder: a client-safe projection.** `client_view` in [api/views.py](../api/views.py) is a
+whitelist. It returns only fixed keys (status, title, message, clause title, payable amount,
+documents that would help, next steps, progress, incident summary, notice, draft letter), and every
+sentence comes from the fixed templates in [api/i18n.py](../api/i18n.py) (English and French). It
+never copies pipeline text, so it cannot carry a fraud score, a risk indicator, a rule code, an
+evidence ID or suspicion wording. A fraud review and a human review look the same to the client:
+"Additional check by our team" / "Vérification complémentaire par notre équipe", with a neutral
+message ("It says nothing about you") and the documents that would help. The leak test
+(`test_no_client_view_leaks_on_any_claim` in [tests/test_api.py](../tests/test_api.py)) checks every
+claim in both languages for words such as fraud, risk, risque, suspicion, signal, score, indicator,
+`ev-`, `C-0X` and `R*_`. The client flow also states "Your files are processed locally in this
+prototype", and every demo record is labelled "demo data".
+
+**Claims handler: indicators, never proof.** The handler sees the risk indicators in words, with
+their weights ("adds 0.35 to the risk score"), next to the persistent note "Risk indicators, not
+proof of fraud. A person always makes the final decision." A fraud-review claim is never rejected
+automatically: it waits in the queue as "awaiting human decision". Evidence IDs, rule codes and
+the raw template text stay behind a "Show technical details" accordion.
+
+**Every handler action is logged with a reason.** Approve, Override and Request documents each
+need a reason (at least 3 characters; the API refuses the action otherwise). Each action appends
+one line to `runtime/audit_log.jsonl` with who (`demo handler`), when (UTC), the action, the
+previous decision, the pipeline decision, the new decision and the reason. The log is append-only
+and is read next to the pipeline output: an override changes what the client and the queue show,
+never `decision.json`, the EvidenceStore or anything in `results/`
+(`test_actions_are_logged_and_never_change_the_pipeline_output`).
+
+**Technical audit: everything, for the jury.** The audit view shows the EvidenceStore, the rule,
+the citations, the validator report, the blind arbiter proof and the trace. Degraded cases run on a
+temporary copy and never write to `data/` or `results/`
+(`test_degraded_runs_never_write_to_data_or_results`).
+
+**Limits.** There is no real login: the role switcher is a demo device, and anyone with access to
+the machine can open every view. A real deployment would need authentication, per-role access
+control on the API and a tamper-evident audit store.

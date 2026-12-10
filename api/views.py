@@ -14,6 +14,7 @@ import re
 from datetime import date
 from typing import Any
 
+from api import i18n
 from vericlaim.facts import (
     FRAUD_HIGH,
     FRAUD_MEDIUM,
@@ -26,20 +27,9 @@ from vericlaim.facts import (
 from vericlaim.models import Clause, EvidenceStore
 
 NOT_PROOF_NOTE = "Risk indicators, not proof of fraud. A person always makes the final decision."
-PROCESSED_LOCALLY = "Your files are processed locally in this prototype. Demo data only."
+PROCESSED_LOCALLY = i18n.TEXTS["en"]["notice"]
 
-INCIDENT_LABELS = {
-    "collision": "a collision",
-    "glass": "glass damage",
-    "glass_breakage": "glass damage",
-    "theft": "a theft",
-    "vandalism": "vandalism",
-    "hail": "hail damage",
-    "mechanical_failure": "a mechanical failure",
-    "breakdown": "a breakdown",
-    "engine_failure": "an engine failure",
-    "third_party": "damage to a third party",
-}
+INCIDENT_LABELS = i18n.INCIDENT_LABELS["en"]
 RISK_LABELS = {
     "estimate_before_incident": "The repair quote is dated before the incident",
     "amount_gap": "The declared amount is much higher than the repair quote",
@@ -148,30 +138,44 @@ def documents_needed(result: dict[str, Any]) -> list[str]:
     return list(dict.fromkeys(docs))
 
 
-def _clause_title(clauses: dict[str, Clause], cid: str) -> str | None:
+def _clause_title(clauses: dict[str, Clause], cid: str, lang: i18n.Lang = "en") -> str | None:
     clause = clauses.get(cid)
-    return clause.title if clause else None
+    if clause is None:
+        return None
+    return i18n.CLAUSE_TITLES_FR.get(cid, clause.title) if lang == "fr" else clause.title
 
 
-def _not_covered_message(f: ClaimFacts, rule: str, clauses: dict[str, Clause]) -> tuple[str, str | None]:
-    kind = INCIDENT_LABELS.get(f.incident_type_norm, "this type of incident")
+def _kind(f: ClaimFacts, lang: i18n.Lang, fallback: str) -> str:
+    return i18n.INCIDENT_LABELS[lang].get(f.incident_type_norm or "", i18n.text(lang, fallback))
+
+
+def _not_covered_message(
+    f: ClaimFacts, rule: str, clauses: dict[str, Clause], lang: i18n.Lang = "en"
+) -> tuple[str, str | None]:
+    kind = _kind(f, lang, "this_incident")
     if rule == "R2_excluded":
-        return f"Your policy does not cover {kind}.", _clause_title(clauses, "C-02")
+        return i18n.text(lang, "excluded", kind=kind), _clause_title(clauses, "C-02", lang)
     if rule == "R2_not_in_coverage":
-        return f"Your policy does not include cover for {kind}.", _clause_title(clauses, "C-01")
+        return i18n.text(lang, "not_in_coverage", kind=kind), _clause_title(clauses, "C-01", lang)
     if rule == "R3_outside_period":
-        return (
-            f"The incident happened on {_d(f.incident_date)}, which is outside your policy's period of cover "
-            f"({_d(f.policy_from)} to {_d(f.policy_to)}).",
-            _clause_title(clauses, "C-01"),
+        message = i18n.text(
+            lang,
+            "outside_period",
+            date=i18n.fmt_date(f.incident_date, lang),
+            start=i18n.fmt_date(f.policy_from, lang),
+            end=i18n.fmt_date(f.policy_to, lang),
         )
-    return "Based on the information provided, the incident is not covered by your policy.", None
+        return message, _clause_title(clauses, "C-01", lang)
+    return i18n.text(lang, "not_covered_generic"), None
 
 
 def client_view(
-    result: dict[str, Any], clauses: dict[str, Clause], audit: list[dict[str, Any]] | None = None
+    result: dict[str, Any],
+    clauses: dict[str, Clause],
+    audit: list[dict[str, Any]] | None = None,
+    lang: i18n.Lang = "en",
 ) -> dict[str, Any]:
-    """Client-safe projection. Whitelist: only the keys and template strings built below."""
+    """Client-safe projection. Whitelist: only the keys and template strings built below (api/i18n.py)."""
     audit = audit or []
     decision, store = result["decision"], result["store"]
     f = _facts(store)
@@ -182,99 +186,96 @@ def client_view(
     docs: list[str] = []
     next_steps: list[str] = []
     if current["decision"] == "covered":
-        status, title = "covered", "Good news: your claim is covered"
+        status, title = "covered", i18n.text(lang, "covered_title")
         if current["by"] == "handler" and not pipeline_covered:
-            message = "A member of our claims team reviewed your claim and approved it."
-            next_steps = ["Your letter will confirm the amount we pay."]
+            message = i18n.text(lang, "covered_by_handler")
+            next_steps = i18n.lines(lang, "covered_by_handler_next")
             payable = None
         else:
             base = (
                 min(f.estimate.amount, f.declared_amount) if f.declared_amount and f.estimate.amount else None
             )
             base = base if base is not None else f.estimate.amount
-            message = (
-                "We checked your claim against your policy and the repair is covered. "
-                f"We pay {_eur(payable)}: the repair cost we can accept ({_eur(base)}) "
-                f"minus your deductible ({_eur(f.deductible or 0)})."
+            message = i18n.text(
+                lang,
+                "covered_message",
+                payable=i18n.fmt_eur(payable, lang),
+                base=i18n.fmt_eur(base, lang),
+                deductible=i18n.fmt_eur(f.deductible or 0, lang),
             )
-            next_steps = ["You will receive the payment by bank transfer.", "Keep your repair invoice."]
-        clause_title = _clause_title(clauses, "C-05")
+            next_steps = i18n.lines(lang, "covered_next")
+        clause_title = _clause_title(clauses, "C-05", lang)
     elif current["decision"] == "not_covered":
-        status, title = "not_covered", "Your claim is not covered"
+        status, title = "not_covered", i18n.text(lang, "not_covered_title")
         if current["by"] == "handler" and decision["decision"] != "not_covered":
-            message = "A member of our claims team reviewed your claim. It is not covered by your policy."
+            message = i18n.text(lang, "not_covered_by_handler")
         else:
-            message, clause_title = _not_covered_message(f, decision["rule_fired"], clauses)
-        next_steps = [
-            "If you think this is a mistake, reply to your letter with any document that could help.",
-        ]
+            message, clause_title = _not_covered_message(f, decision["rule_fired"], clauses, lang)
+        next_steps = i18n.lines(lang, "not_covered_next")
     elif current["route"] == "documents_requested":
-        status, title = "documents_requested", "We need a few more documents"
-        message = "A member of our claims team looked at your claim and needs more information to decide."
+        status, title = "documents_requested", i18n.text(lang, "documents_title")
+        message = i18n.text(lang, "documents_message")
         docs = documents_needed(result) or ["Any document that shows the damage and its repair cost"]
-        next_steps = [
-            "Send the documents below by replying to your letter.",
-            "We will then finish our review.",
-        ]
+        next_steps = i18n.lines(lang, "documents_next")
     else:
-        status, title = "additional_check", "Additional check by our team"
-        message = (
-            "A member of our claims team will review your claim. This is a normal step when some "
-            "information cannot be confirmed automatically. It says nothing about you."
-        )
+        status, title = "additional_check", i18n.text(lang, "check_title")
+        message = i18n.text(lang, "check_message")
         docs = documents_needed(result)
-        next_steps = [
-            "A claims handler looks at your file, usually within a few working days.",
-            "We contact you if we need anything else.",
-            "You then receive our decision by letter.",
-        ]
+        next_steps = i18n.lines(lang, "check_next")
     decided = status in {"covered", "not_covered"}
     steps = [
-        {"label": "Received", "state": "complete"},
+        {"label": i18n.text(lang, "step_received"), "state": "complete"},
         {
-            "label": "Documents checked",
+            "label": i18n.text(lang, "step_documents"),
             "state": "complete" if decided or status != "documents_requested" else "current",
         },
-        {"label": "Decision", "state": "complete" if decided else "current"},
+        {"label": i18n.text(lang, "step_decision"), "state": "complete" if decided else "current"},
     ]
     view = {
         "claim_id": result["decision"]["claim_id"],
+        "lang": lang,
         "status": status,
         "title": title,
         "message": message,
         "policy_clause": clause_title,
         "payable_amount_eur": payable,
-        "documents_needed": docs,
+        "documents_needed": [i18n.document(lang, d) for d in docs],
         "next_steps": next_steps,
         "steps": steps,
         "incident": {
-            "date": _d(f.incident_date),
-            "kind": INCIDENT_LABELS.get(f.incident_type_norm, "other"),
+            "date": i18n.fmt_date(f.incident_date, lang),
+            "kind": _kind(f, lang, "other"),
             "declared_amount_eur": f.declared_amount,
         },
         "reviewed_by_a_person": current["by"] == "handler",
-        "notice": PROCESSED_LOCALLY,
+        "notice": i18n.text(lang, "notice"),
     }
-    view["letter"] = _client_letter(view)
+    view["letter"] = _client_letter(view, lang)
     return view
 
 
-def _client_letter(view: dict[str, Any]) -> str:
+def _client_letter(view: dict[str, Any], lang: i18n.Lang = "en") -> str:
     parts = [
-        "Draft letter (prototype, demo data)",
+        i18n.text(lang, "letter_head"),
         "",
-        "Dear policyholder,",
+        i18n.text(lang, "letter_greeting"),
         "",
         f"{view['title']}.",
         view["message"],
     ]
     if view["policy_clause"]:
-        parts.append(f"The part of your policy that applies is: {view['policy_clause']}.")
+        parts.append(i18n.text(lang, "letter_clause", clause=view["policy_clause"]))
     if view["documents_needed"]:
-        parts += ["", "Documents that would help:", *(f"- {d}" for d in view["documents_needed"])]
+        parts += ["", i18n.text(lang, "letter_documents"), *(f"- {d}" for d in view["documents_needed"])]
     if view["next_steps"]:
-        parts += ["", "What happens next:", *(f"- {s}" for s in view["next_steps"])]
-    parts += ["", f"Your claim reference: {view['claim_id']}.", "", "Kind regards,", "Claims team"]
+        parts += ["", i18n.text(lang, "letter_next"), *(f"- {s}" for s in view["next_steps"])]
+    parts += [
+        "",
+        i18n.text(lang, "letter_reference", claim_id=view["claim_id"]),
+        "",
+        i18n.text(lang, "letter_closing"),
+        i18n.text(lang, "letter_signature"),
+    ]
     return "\n".join(parts)
 
 

@@ -1,7 +1,7 @@
 # Running VeriClaim
 
 All commands run from the repository root and use the project virtual environment `.venv`.
-Call that environment's Python directly. A plain `streamlit run …` or `python …` may pick up
+Call that environment's Python directly. A plain `streamlit run …`, `uvicorn …` or `python …` may pick up
 another Python that lacks the dependencies, and fails with `ModuleNotFoundError: No module named 'rank_bm25'`.
 
 ## Install (once)
@@ -21,7 +21,34 @@ Photo analysis needs `ultralytics` (in `requirements.txt`) and `models/damage_yo
 If either is missing, the pipeline still runs: photos are marked "vision model unavailable" and the
 claim goes to human review.
 
-## Demo app
+## Web app (main demo)
+
+```powershell
+# Windows
+.\.venv\Scripts\python.exe -m vericlaim serve
+```
+
+```bash
+# macOS / Linux
+.venv/bin/python -m vericlaim serve
+```
+
+It prints the address, opens the browser at http://127.0.0.1:8000 and serves the API under `/api`
+(interactive docs at http://127.0.0.1:8000/api/docs). Options: `--port 8080`, `--no-browser`. It
+listens on 127.0.0.1 only. The image model is loaded once at start-up (a few seconds, CPU).
+
+- **No Node.js needed to run it.** The built front-end is committed in `web/dist`.
+- **Three views**, chosen with the role switcher (demo only, no login): Client (claim wizard and
+  "My claim", French by default), Claims handler (queue, claim page, actions with a required reason,
+  audit log) and Technical audit (pipeline walkthrough, degraded cases, evaluation, how it works).
+- **Demo state** (submitted claims and the handler audit log) goes to `runtime/` (gitignored).
+  Delete that folder to start again.
+- **Change the front-end** (Node 18+): `cd web`, `npm ci`, then `npm run dev` (http://127.0.0.1:5173,
+  with `python -m vericlaim serve` running for the API) or `npm run build` (rewrites `web/dist`).
+  `web/.npmrc` sets `ignore-scripts=true`, which also disables the install-time telemetry of
+  IBM's Carbon packages.
+
+## Streamlit demo (fallback)
 
 ```powershell
 # Windows
@@ -71,6 +98,7 @@ ollama ps                                                              # PROCESS
 ```
 
 It runs on CPU (`VERICLAIM_LLM_NUM_GPU=0`, the default). To use the GPU when nothing else is training,
-set `VERICLAIM_LLM_NUM_GPU=99` (number of layers offloaded). In the demo app, turn on
-"Natural-language explanation (Qwen2.5, local)" in the sidebar. If Ollama is not running, the
+set `VERICLAIM_LLM_NUM_GPU=99` (number of layers offloaded). In the web app, turn on "Explanation
+writer" in the Technical audit view; in the Streamlit app, "Natural-language explanation (Qwen2.5,
+local)" in the sidebar. If Ollama is not running, the
 template text is kept and `trace.json` (`writer.reason`) says why.

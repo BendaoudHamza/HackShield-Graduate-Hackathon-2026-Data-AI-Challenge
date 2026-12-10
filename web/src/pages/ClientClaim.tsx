@@ -1,18 +1,18 @@
 import { Accordion, AccordionItem, Button, Column, Grid, Tag } from '@carbon/react';
-import { CheckmarkFilled, CircleDash, InProgress, Add } from '@carbon/icons-react';
+import { Add, CheckmarkFilled, CircleDash, InProgress } from '@carbon/icons-react';
 import { useEffect } from 'react';
 import { DemoDataTag, ErrorBlock, LoadingBlock, PageHeading, ProcessedLocally } from '../components/common';
-import { eur } from '../format';
 import { useFetch, useFocusHeading } from '../hooks';
+import { CLIENT_TEXTS, eurLang, type ClientTexts, type Lang } from '../i18n';
 import { navigate } from '../router';
 import type { ClientView } from '../types';
-import { DEMO_CLAIMS } from './ClientHome';
+import { DemoClaimButtons } from './ClientHome';
 
-const STATUS_TAG: Record<ClientView['status'], { text: string; type: 'green' | 'blue' | 'gray' | 'warm-gray' }> = {
-  covered: { text: 'Covered', type: 'green' },
-  not_covered: { text: 'Not covered', type: 'gray' },
-  additional_check: { text: 'Being reviewed', type: 'blue' },
-  documents_requested: { text: 'Documents needed', type: 'warm-gray' },
+const STATUS_TAG: Record<ClientView['status'], 'green' | 'blue' | 'gray' | 'warm-gray'> = {
+  covered: 'green',
+  not_covered: 'gray',
+  additional_check: 'blue',
+  documents_requested: 'warm-gray',
 };
 
 function StepIcon({ state }: { state: string }) {
@@ -21,9 +21,7 @@ function StepIcon({ state }: { state: string }) {
   return <CircleDash size={16} aria-hidden="true" />;
 }
 
-const STATE_WORDS: Record<string, string> = { complete: 'done', current: 'in progress', incomplete: 'not started' };
-
-function ResultCard({ view }: { view: ClientView }) {
+function ResultCard({ view, t, lang }: { view: ClientView; t: ClientTexts; lang: Lang }) {
   const accent = view.status === 'covered' ? 'vc-card--accent' : view.status === 'not_covered' ? '' : 'vc-card--attention';
   return (
     <section className={`vc-card ${accent}`} aria-labelledby="result-title">
@@ -31,31 +29,31 @@ function ResultCard({ view }: { view: ClientView }) {
         <h2 className="vc-section-title" id="result-title" style={{ margin: 0 }}>
           {view.title}
         </h2>
-        <Tag type={STATUS_TAG[view.status].type} size="md">
-          {STATUS_TAG[view.status].text}
+        <Tag type={STATUS_TAG[view.status]} size="md">
+          {t.status[view.status]}
         </Tag>
       </div>
       {view.status === 'covered' && view.payable_amount_eur !== null && (
-        <p className="vc-amount" aria-label={`Amount we pay: ${eur(view.payable_amount_eur)}`}>
-          {eur(view.payable_amount_eur)}
+        <p className="vc-amount">
+          <span className="vc-sr-only">{t.amountWePay}: </span>
+          {eurLang(view.payable_amount_eur, lang)}
         </p>
       )}
       <p style={{ marginTop: '1rem', maxWidth: '44rem' }}>{view.message}</p>
       {view.policy_clause && (
         <p className="vc-helper" style={{ marginTop: '0.75rem' }}>
-          The part of your policy that applies: <strong>{view.policy_clause}</strong>
+          {t.clauseApplies} <strong>{view.policy_clause}</strong>
         </p>
       )}
       {view.reviewed_by_a_person && (
         <p className="vc-helper" style={{ marginTop: '0.75rem' }}>
-          A member of our claims team reviewed this claim.
+          {t.reviewedByPerson}
         </p>
       )}
-
       {view.documents_needed.length > 0 && (
         <>
           <h3 className="vc-subtitle" style={{ marginTop: '1.5rem' }}>
-            Documents that would help
+            {t.documentsHelp}
           </h3>
           <ul className="vc-list">
             {view.documents_needed.map((d) => (
@@ -67,7 +65,7 @@ function ResultCard({ view }: { view: ClientView }) {
       {view.next_steps.length > 0 && (
         <>
           <h3 className="vc-subtitle" style={{ marginTop: '1.5rem' }}>
-            What happens next
+            {t.nextSteps}
           </h3>
           <ol className="vc-list" style={{ listStyle: 'decimal' }}>
             {view.next_steps.map((s) => (
@@ -80,8 +78,11 @@ function ResultCard({ view }: { view: ClientView }) {
   );
 }
 
-export default function ClientClaim({ claimRef }: { claimRef: string | null }) {
-  const view = useFetch<ClientView>(claimRef ? `/api/claims/${encodeURIComponent(claimRef)}/client-view` : null);
+export default function ClientClaim({ claimRef, lang }: { claimRef: string | null; lang: Lang }) {
+  const t = CLIENT_TEXTS[lang];
+  const view = useFetch<ClientView>(
+    claimRef ? `/api/claims/${encodeURIComponent(claimRef)}/client-view?lang=${lang}` : null,
+  );
   const headingRef = useFocusHeading(claimRef);
 
   useEffect(() => {
@@ -97,90 +98,76 @@ export default function ClientClaim({ claimRef }: { claimRef: string | null }) {
   if (!claimRef) {
     return (
       <>
-        <PageHeading headingRef={headingRef}>My claim</PageHeading>
-        <p className="vc-lead">You have not sent a claim in this demo yet. File one, or open a demo claim.</p>
+        <PageHeading headingRef={headingRef}>{t.myClaim}</PageHeading>
+        <p className="vc-lead">{t.noClaim}</p>
         <div className="vc-row">
           <Button renderIcon={Add} onClick={() => navigate('client')}>
-            File a claim
+            {t.fileClaim}
           </Button>
-          {DEMO_CLAIMS.map((d) => (
-            <Button key={d.ref} kind="tertiary" onClick={() => navigate('client', 'claim', d.ref)}>
-              {d.label}
-            </Button>
-          ))}
+          <DemoClaimButtons t={t} />
         </div>
       </>
     );
   }
 
+  const v = view.data;
   return (
     <Grid narrow>
       <Column sm={4} md={8} lg={11}>
         <div className="vc-spread">
-          <PageHeading headingRef={headingRef}>My claim</PageHeading>
-          <DemoDataTag />
+          <PageHeading headingRef={headingRef}>{t.myClaim}</PageHeading>
+          <DemoDataTag text={t.demoData} />
         </div>
         <p className="vc-lead">
-          Claim reference <strong>{claimRef}</strong>
-          {view.data?.incident.date && (
+          {t.reference} <strong>{claimRef}</strong>
+          {v?.incident.date && (
             <>
               {' '}
-              · {view.data.incident.kind} on {view.data.incident.date}
-              {view.data.incident.declared_amount_eur !== null && <> · claimed {eur(view.data.incident.declared_amount_eur)}</>}
+              · {t.on(v.incident.kind, v.incident.date)}
+              {v.incident.declared_amount_eur !== null && <> · {t.claimed(eurLang(v.incident.declared_amount_eur, lang))}</>}
             </>
           )}
         </p>
 
-        {view.loading && <LoadingBlock label="Loading your claim..." />}
-        {view.error && <ErrorBlock message={view.error} title="We could not load this claim" />}
+        {view.loading && !v && <LoadingBlock label={t.loadingClaim} />}
+        {view.error && <ErrorBlock message={view.error} title={t.loadError} />}
 
-        {view.data && (
+        {v && (
           <>
-            <h2 className="vc-sr-only">Progress</h2>
-            <ol className="vc-timeline" aria-label="Claim progress">
-              {view.data.steps.map((s) => (
+            <ol className="vc-timeline" aria-label={t.progress}>
+              {v.steps.map((s) => (
                 <li key={s.label} data-state={s.state}>
                   <StepIcon state={s.state} />
                   <span>
                     {s.label}
-                    <span className="vc-sr-only">: {STATE_WORDS[s.state] ?? s.state}</span>
+                    <span className="vc-sr-only">: {t.states[s.state] ?? s.state}</span>
                   </span>
                 </li>
               ))}
             </ol>
 
-            <ResultCard view={view.data} />
+            <ResultCard view={v} t={t} lang={lang} />
 
             <Accordion align="start">
-              <AccordionItem title="Preview of your letter (draft)">
-                <pre className="vc-letter" aria-label="Draft letter">
-                  {view.data.letter}
+              <AccordionItem title={t.letterPreview}>
+                <pre className="vc-letter" aria-label={t.letter}>
+                  {v.letter}
                 </pre>
               </AccordionItem>
             </Accordion>
-            <ProcessedLocally text={view.data.notice} />
+            <ProcessedLocally text={v.notice} />
           </>
         )}
       </Column>
       <Column sm={4} md={8} lg={5}>
         <aside className="vc-card" aria-labelledby="other-demo">
           <h2 className="vc-subtitle" id="other-demo">
-            Other demo claims
+            {t.otherDemo}
           </h2>
           <div className="vc-demo-buttons">
-            {DEMO_CLAIMS.map((d) => (
-              <Button
-                key={d.ref}
-                kind={d.ref === claimRef ? 'primary' : 'tertiary'}
-                size="md"
-                aria-current={d.ref === claimRef ? 'page' : undefined}
-                onClick={() => navigate('client', 'claim', d.ref)}
-              >
-                {d.label} ({d.ref})
-              </Button>
-            ))}
+            <DemoClaimButtons t={t} current={claimRef} />
             <Button kind="ghost" size="md" renderIcon={Add} onClick={() => navigate('client')}>
-              File a new claim
+              {t.newClaim}
             </Button>
           </div>
         </aside>
