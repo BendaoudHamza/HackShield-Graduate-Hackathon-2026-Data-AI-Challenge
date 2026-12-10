@@ -26,3 +26,12 @@ runs/
 *.pt
 !models/vehide_yolo26s.pt
 *.onnx
+
+# Hidden split (PROTOCOL section 6): labels and manifest are committed; case files and per-case outputs are not
+eval/splits/hidden/*
+!eval/splits/hidden/labels.json
+!eval/splits/hidden/MANIFEST.json
+results/eval/hidden/*
+!results/eval/hidden/metrics.json
+!results/eval/hidden/per_case.csv
+!results/eval/hidden/run.json

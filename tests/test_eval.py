@@ -27,8 +27,8 @@ def test_split_is_reproducible_for_the_same_seed():
 
 
 def test_every_label_is_a_valid_case_label_and_every_attachment_exists(tmp_path):
-    drafts, counts = build_split(seed=11, base_draws=1, pert_draws=1)
-    write_split(tmp_path, drafts, counts, seed=11)
+    drafts, counts = build_split(seed=11, base_draws=1, pert_draws=1, variant_draws=1, prefix="HID")
+    write_split(tmp_path, drafts, counts, seed=11, split="hidden")
     labels = json.loads((tmp_path / "labels.json").read_text(encoding="utf-8"))
     claims = json.loads((tmp_path / "claims.json").read_text(encoding="utf-8"))
     assert len(labels) == len(claims) == len(drafts)

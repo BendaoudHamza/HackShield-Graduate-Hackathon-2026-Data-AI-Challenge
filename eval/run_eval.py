@@ -5,7 +5,7 @@
         --out results/eval/public4
 
 The split folder holds claims.json, policies.json and (unless --labels is given) labels.json.
-The damage detector is off, as in the API: no weights are in the repository.
+The damage detector is off in this runner (RunConfig use_detector=False); the weights are committed (D-23).
 Writes <out>/metrics.json, <out>/per_case.csv and the per-case outputs of the pipeline (run_batch).
 """
 
