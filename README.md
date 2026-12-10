@@ -9,6 +9,10 @@ VehiDE dataset; everything else is deterministic code.
 
 The original hackathon brief is in [docs/hackathon-kit.md](docs/hackathon-kit.md) and [BRIEF.md](BRIEF.md).
 
+See the [technical report in French (PDF)](docs/rapport-vericlaim.pdf), the
+[four public claim results](results/per-claim-synthetic-dataset.json) and the
+[submission checklist](SUBMISSION.md) for the verified results and limitations.
+
 ## Quick start
 
 Python 3.12. A GPU is optional (CPU works; the first photo takes about 2 s while the model loads).
