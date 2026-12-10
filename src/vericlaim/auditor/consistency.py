@@ -33,6 +33,10 @@ class AuditContext:
     amount_underclaim_gap: bool = False
     severity_narrative_mismatch: bool = False
     zone_mismatch: bool = False
+    duplicate_image_reuse: bool = False
+    duplicate_image_claims: list[str] = field(default_factory=list)
+    weak_vision_only: bool = False
+    area_amount_discrepancy: bool = False
     image_exif_predates_incident: bool = False
     audio_date_mismatch: bool = False
     audio_amount_mismatch: bool = False
@@ -146,6 +150,9 @@ class ConsistencyAuditor:
         undetermined_images = [
             e for e in image_items if e.attributes.get("damage_detected") is None
         ]
+        weak_vision_only = bool(damaged_images) and all(
+            e.attributes.get("support_tier") == "weak" for e in damaged_images
+        )
         requires_vision = any(
             bool(e.attributes.get("requires_vision_confirmation")) for e in image_items
         ) or bool(undetermined_images)
@@ -174,6 +181,11 @@ class ConsistencyAuditor:
                     "Presence de dommage indeterminee sur image(s) sans Vision LLM ; "
                     "confirmation visuelle humaine requise."
                 )
+            elif weak_vision_only:
+                issues.append(
+                    "Dommage visuel faible ou classe fragile uniquement ; "
+                    "confirmation visuelle humaine requise (Clause C-03)."
+                )
 
         # 4. Cross-modal temporal, amount, and zone checks (suppressed when peril is excluded)
         estimate_predates_incident = False
@@ -182,6 +194,9 @@ class ConsistencyAuditor:
         amount_underclaim_gap = False
         severity_narrative_mismatch = False
         zone_mismatch = False
+        duplicate_image_reuse = False
+        duplicate_claims_set: set[str] = set()
+        area_amount_discrepancy = False
         image_exif_predates_incident = False
         audio_date_mismatch = False
         audio_amount_mismatch = False
@@ -301,11 +316,51 @@ class ConsistencyAuditor:
                         f"et le devis ({estimate_zone})."
                     )
 
+            # Cross-claim or duplicate-photo reuse audit via SHA-256 / pHash
+            for img_ev in image_items:
+                dup_claims = img_ev.attributes.get("duplicate_of_claim_ids")
+                if isinstance(dup_claims, list) and dup_claims:
+                    duplicate_image_reuse = True
+                    for cid in dup_claims:
+                        duplicate_claims_set.add(str(cid))
+                    issues.append(
+                        f"Reutilisation d'image suspectee ({img_ev.evidence_id}) : empreinte "
+                        f"perceptuelle similaire detectee dans {', '.join(map(str, dup_claims))}."
+                    )
+
+            # Segmentation pixel-mask area vs claimed amount proportionality check
+            ref_claim_eur = max(
+                float(estimate_amount) if isinstance(estimate_amount, (int, float)) else 0.0,
+                float(declared_amount) if isinstance(declared_amount, (int, float)) else 0.0,
+            )
+            seg_area_imgs = [
+                e
+                for e in damaged_images
+                if isinstance(e.attributes.get("total_damage_area_pct"), (int, float))
+            ]
+            if ref_claim_eur >= 4000.0 and seg_area_imgs:
+                max_area_pct = max(
+                    float(e.attributes["total_damage_area_pct"]) for e in seg_area_imgs
+                )
+                all_classes = {
+                    str(cls_name)
+                    for e in seg_area_imgs
+                    for cls_name in (e.attributes.get("damage_classes") or [])
+                }
+                if max_area_pct < 2.0 and all_classes.issubset({"scratch", "dent"}):
+                    area_amount_discrepancy = True
+                    issues.append(
+                        f"Disproportion surface/montant : surface masquee totale "
+                        f"{max_area_pct:.2f}% ({', '.join(sorted(all_classes))}) pour un "
+                        f"montant de {ref_claim_eur:.0f} EUR."
+                    )
+
         # Determine final ConsistencyStatus (bare out_of_policy_period is contractual, not fraud)
         has_contradiction = (
             estimate_predates_incident
             or amount_mismatch_ratio > 0.25
             or zone_mismatch
+            or duplicate_image_reuse
             or image_exif_predates_incident
             or audio_date_mismatch
             or audio_amount_mismatch
@@ -343,6 +398,10 @@ class ConsistencyAuditor:
             amount_underclaim_gap=amount_underclaim_gap,
             severity_narrative_mismatch=severity_narrative_mismatch,
             zone_mismatch=zone_mismatch,
+            duplicate_image_reuse=duplicate_image_reuse,
+            duplicate_image_claims=sorted(duplicate_claims_set),
+            weak_vision_only=weak_vision_only,
+            area_amount_discrepancy=area_amount_discrepancy,
             image_exif_predates_incident=image_exif_predates_incident,
             audio_date_mismatch=audio_date_mismatch,
             audio_amount_mismatch=audio_amount_mismatch,

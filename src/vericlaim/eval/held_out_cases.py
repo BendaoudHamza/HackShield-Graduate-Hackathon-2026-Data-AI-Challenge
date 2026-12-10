@@ -631,7 +631,9 @@ def build_held_out_and_perturbation_cases(
                 "incident": {
                     "date": "2026-10-10",
                     "type": "collision",
-                    "description": "Valid sharp JPG requires offline human/vision confirmation.",
+                    "description": (
+                        "Sharp JPG with no visible vehicle damage triggers safe human confirmation."
+                    ),
                 },
                 "estimated_amount_eur": 2400,
                 "attachments": [clean_sharp_jpg.name, valid_est.name],
@@ -640,7 +642,7 @@ def build_held_out_and_perturbation_cases(
             base_dir=tmp_dir,
             expected_decision="undetermined",
             expected_route="human_review",
-            expected_fraud_risk="low",
+            expected_fraud_risk="unknown",
             required_citations=["C-03"],
             expected_incident_date="2026-10-10",
             expected_amount_eur=2400.0,

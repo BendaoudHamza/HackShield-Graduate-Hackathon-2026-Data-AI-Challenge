@@ -1,0 +1,100 @@
+project:
+  name: "Nexora-Ai Vehicle Damage Detector"
+  task: "object_detection"
+  seed: 42
+  license_model_family: "AGPL-3.0 (Ultralytics YOLO11); TorchVision fallback uses BSD-3"
+
+hardware:
+  device: "auto" # "auto" picks cuda:0 when available (Colab T4 GPU recommended), else cpu fallback
+  allow_cpu_fallback: true
+  num_threads: 2
+
+dataset:
+  default_root_colab: "data/VehiDE"
+  negative_controls_dir: "data/negative_controls"
+  train_annotations: "0Train_via_annos.json"
+  val_annotations: "0Val_via_annos.json"
+  image_subdir_candidates:
+    - "image/image"
+    - "validation/validation"
+    - "image"
+    - "images"
+    - "train"
+    - "val"
+    - "validation"
+    - "."
+  min_box_size_px: 4
+  include_empty_images: true
+  strict_pixel_decode_audit: true
+  val_split_ratio: 0.5
+  max_train_images: null
+  max_val_images: null
+
+preprocessing:
+  image_size: 640
+  cpu_fallback_image_size: 416
+  keep_aspect_ratio: true
+  pad_value: 114
+  horizontal_flip_prob: 0.5
+  brightness_jitter: 0.15
+  contrast_jitter: 0.15
+  # YOLO11 expects RGB normalized purely to [0, 1] (mean=0, std=1)
+  normalize_mean: [0.0, 0.0, 0.0]
+  normalize_std: [1.0, 1.0, 1.0]
+
+model:
+  family: "yolo11"
+  architecture: "yolo11s"
+  cpu_fallback_architecture: "yolo11n"
+  torchvision_fallback_architecture: "ssdlite320_mobilenet_v3_large"
+  pretrained_weights: true
+  trainable_backbone_layers: 3
+  score_threshold: 0.25
+  eval_raw_score_threshold: 0.01
+  nms_iou_threshold: 0.45
+  max_detections_per_image: 50
+
+training:
+  epochs: 30
+  batch_size: 16
+  cpu_fallback_epochs: 8
+  cpu_fallback_batch_size: 8
+  cpu_fallback_max_train_images: 2500
+  cpu_fallback_max_val_images: 400
+  optimizer: "AdamW"
+  learning_rate: 0.0015
+  weight_decay: 0.0005
+  warmup_epochs: 3.0
+  early_stopping_patience: 6
+  close_mosaic: 10
+  mosaic: 1.0
+  fliplr: 0.5
+  hsv_h: 0.015
+  hsv_s: 0.5
+  hsv_v: 0.35
+  scale: 0.5
+  freeze_backbone_epochs: 2
+  grad_clip_norm: 5.0
+  num_workers: 2
+  save_period: 1
+
+evaluation:
+  iou_threshold: 0.50
+  eval_raw_score_threshold: 0.01
+  damage_presence_threshold: 0.25
+  calibration_candidates: [0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50]
+  calibration_target: "map_50"
+
+export:
+  opset_version: 17
+  export_onnx: true
+  onnx_simplify: true
+  onnx_nms: false
+  export_torchscript: false
+
+paths:
+  class_mapping: "configs/class_mapping.json"
+  checkpoints_dir: "outputs/checkpoints"
+  metrics_dir: "outputs/metrics"
+  predictions_dir: "outputs/predictions"
+  exported_model_dir: "outputs/exported_model"

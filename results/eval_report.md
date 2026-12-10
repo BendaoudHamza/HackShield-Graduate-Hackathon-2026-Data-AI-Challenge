@@ -2,7 +2,7 @@
 
 - **Team:** Nexora-Ai
 - **Mode:** `deterministic_offline`
-- **Generated:** `2026-12-09T14:57:33.605861+00:00`
+- **Generated:** `2026-12-10T17:44:43.314357+00:00`
 
 ## 1. Summary Metrics
 
@@ -25,8 +25,8 @@
 | `rag_25_clauses_recall_at_4` | `1.0` |
 | `rag_25_clauses_precision_at_4` | `0.4107` |
 | `schema_retries` | `0` |
-| `mean_latency_ms` | `44.8` |
-| `p95_latency_ms` | `73.92` |
+| `mean_latency_ms` | `77.83` |
+| `p95_latency_ms` | `308.22` |
 | `mean_cost_usd` | `0.0` |
 
 ## 2. Fraud Confusion Matrix (Threshold = 0.55)
@@ -65,15 +65,15 @@
 
 | Stage | Runs | Errors | Error Rate | LLM Calls | Mean ms | P95 ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `audio` | 3 | 0 | 0.0000 | 0 | 1.5 | 2.42 |
-| `blind_arbitrator` | 26 | 0 | 0.0000 | 0 | 0.06 | 0.07 |
-| `contract_rag` | 26 | 0 | 0.0000 | 0 | 3.1 | 4.46 |
-| `doc` | 24 | 1 | 0.0417 | 0 | 21.31 | 5.2 |
-| `form_policy_specialist` | 26 | 0 | 0.0000 | 0 | 0.03 | 0.04 |
+| `audio` | 3 | 0 | 0.0000 | 0 | 1.29 | 1.7 |
+| `blind_arbitrator` | 26 | 0 | 0.0000 | 0 | 0.07 | 0.13 |
+| `contract_rag` | 26 | 0 | 0.0000 | 0 | 3.27 | 5.84 |
+| `doc` | 24 | 1 | 0.0417 | 0 | 23.1 | 4.41 |
+| `form_policy_specialist` | 26 | 0 | 0.0000 | 0 | 0.04 | 0.06 |
 | `fraud_scorer` | 26 | 0 | 0.0000 | 0 | 0.01 | 0.02 |
-| `image` | 24 | 2 | 0.0833 | 0 | 23.83 | 31.74 |
+| `image` | 24 | 2 | 0.0833 | 0 | 58.19 | 217.67 |
 | `ingestion` | 1 | 1 | 1.0000 | 0 | 0.03 | 0.03 |
-| `letter_writer` | 26 | 0 | 0.0000 | 0 | 0.0 | 0.0 |
+| `letter_writer` | 26 | 0 | 0.0000 | 0 | 0.0 | 0.01 |
 
 ## 7. Case-by-Case Benchmark Outcomes
 
@@ -99,7 +99,7 @@
 | perturbation | `CLM-PERT-BLURRY-IMAGE` | undetermined | undetermined | human_review | human_review | unknown | unknown | 0.22 | PASS | text_layer |
 | ocr_scanned_pdf | `CLM-OCR-SCANNED-PDF` | covered | covered | automatic | automatic | low | low | 0.08 | PASS | tesseract_ocr |
 | held_out | `CLM-HOLD-010-EU-FORMAT` | covered | covered | automatic | automatic | low | low | 0.08 | PASS | text_layer |
-| held_out | `CLM-HOLD-011-OFFLINE-RASTER` | undetermined | undetermined | human_review | human_review | low | low | 0.08 | PASS | text_layer |
+| held_out | `CLM-HOLD-011-OFFLINE-RASTER` | undetermined | undetermined | human_review | human_review | unknown | unknown | 0.22 | PASS | text_layer |
 | borderline | `CLM-BORD-ROUNDING-OK` | covered | covered | automatic | automatic | low | low | 0.08 | PASS | text_layer |
 | borderline | `CLM-BORD-UNDERESTIMATE` | undetermined | undetermined | human_review | human_review | low | low | 0.08 | PASS | text_layer |
 | borderline | `CLM-BORD-BOUNDARY-67` | undetermined | undetermined | fraud_review | fraud_review | high | high | 0.67 | PASS | text_layer |
@@ -109,7 +109,7 @@
 
 ## 8. Known Limits
 
-- Images raster sans Vision LLM orientees en revue humaine (damage_detected=None, severity='undetermined').
+- Vision locale YOLO11s-seg ONNX (CPU) oriente les cas sans dommage detecte ou classes fragiles (scratch) en revue humaine (Clause C-03).
 - La transcription audio binaire (.wav/.mp3) requiert FreeLLMAPI ASR ou transcript compagnon.
 - Un score de fraude >= 0.55 reste indicatif et exige une revue humaine (Clause C-04) ; des cas limites (0.40-0.65) illustrent le compromis FP/FN.
 - Le pack public contient 4 cas synthetiques ; les jeux held-out, OCR et borderline sont egalement synthetiques.

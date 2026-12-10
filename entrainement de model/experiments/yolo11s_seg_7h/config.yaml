@@ -1,0 +1,87 @@
+experiment:
+  name: "yolo11s_seg_7h"
+  description: "7-hour T4 GPU YOLO11s-seg transfer learning on native VehiDE polygons (640x640)"
+  baseline_eval_metrics: "../../../artifacts/training_review/metrics/eval_metrics.json"
+  baseline_eval_fallback: "../../outputs/metrics/eval_metrics.json"
+  seed: 42
+  license: "GNU AGPL-3.0 (Ultralytics YOLO11-seg + weights + ONNX export)"
+
+hardware:
+  device: "auto" # Expects Colab Tesla T4 GPU ("0"); refuses accidental silent full run on CPU
+  require_gpu_for_full_run: true
+  num_threads: 2
+
+dataset:
+  parent_config: "../../config.yaml"
+  class_mapping: "../../configs/class_mapping.json"
+  vehide_root: "../../data/VehiDE"
+  negative_controls_dir: "../../data/negative_controls"
+  min_box_size_px: 4.0
+  min_polygon_points: 3
+  val_split_ratio: 0.5
+  strict_pixel_decode_audit: true
+
+preprocessing:
+  image_size: 640
+  keep_aspect_ratio: true
+  pad_value: 114
+  normalize_mean: [0.0, 0.0, 0.0]
+  normalize_std: [1.0, 1.0, 1.0]
+
+model:
+  family: "yolo11-seg"
+  architecture: "yolo11s-seg"
+  pretrained_weights: "yolo11s-seg.pt" # Transfer learning from COCO weights
+  overlap_mask: true
+  mask_ratio: 4
+  num_mask_coeffs: 32
+  eval_raw_score_threshold: 0.01
+  score_threshold: 0.25
+  nms_iou_threshold: 0.45
+  max_detections_per_image: 50
+
+budget:
+  target_gpu_hours: 7.0 # 25,200s net GPU training + val allocation
+  overhead_reserve_minutes: 25.0 # Reserve for Drive mirroring, Colab resume & export
+  pilot_epochs: 1 # Real 1-epoch full train+val pilot on active T4 to measure epoch_seconds
+  initial_estimated_epochs: 65 # Replaced dynamically by pilot measurement before full training
+  min_epochs: 45
+  max_epochs: 100
+
+training:
+  batch_size: 16
+  optimizer: "AdamW"
+  learning_rate: 0.0015
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 3.0
+  cos_lr: true
+  early_stopping_patience: 0 # Disabled so budget runs cleanly; best.pt still tracked independently
+  close_mosaic_ratio: 0.20 # Final ~20% of dynamic epoch budget disables Mosaic
+  mosaic: 1.0
+  erasing: 0.0 # Disabled to avoid wiping <16px punctures & thin scratches
+  hsv_h: 0.015
+  hsv_s: 0.30 # Reduced from 0.50 to preserve paint/reflection dent cues
+  hsv_v: 0.20 # Reduced from 0.35 to preserve shallow dent shading contrast
+  fliplr: 0.5
+  scale: 0.5
+  workers: 2
+  save_period: 5 # Periodic archived checkpoints every 5 epochs; last.pt + best.pt mirror every epoch
+
+evaluation:
+  iou_thresholds_coco: [0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
+  mask_eval_resolution: 160 # Native 160x160 prototype space avoids Colab 12GB RAM spikes on 1,161 imgs
+  eval_raw_score_threshold: 0.01
+  calibration_candidates: [0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50]
+
+export:
+  opset_version: 17
+  onnx_simplify: true
+  onnx_nms: false
+  dynamic: false
+
+paths:
+  checkpoints_dir: "outputs/checkpoints"
+  metrics_dir: "outputs/metrics"
+  predictions_dir: "outputs/predictions"
+  exported_model_dir: "outputs/exported_model"

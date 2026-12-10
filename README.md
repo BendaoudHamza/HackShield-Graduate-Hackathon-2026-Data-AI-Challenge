@@ -78,14 +78,14 @@ Chaque equipe doit verifier la licence des jeux de donnees externes utilises et 
 
 ## Prototype Team Nexora-Ai — Installation & Lancement
 
-### Prerequis et installation (`uv`, Python 3.12, Node.js)
+### Prerequis et installation (`uv`, Python 3.12)
 
 ```bash
 cp .env.example .env
 uv python install 3.12
 uv sync --dev
-npm --prefix frontend install
-npm --prefix frontend run build
+# Optionnel uniquement si vous lancez l'interface Next.js secondaire (`serve-ui`) :
+# npm --prefix frontend install && npm --prefix frontend run build
 ```
 
 ### Activation optionnelle de `FreeLLMAPI` (LLM + Vision + Audio + Embeddings gratuits)
@@ -116,20 +116,32 @@ uv run vericlaim run-synthetic --offline --write-example
 # 3. Lancer le banc d'evaluation v2.0 (27 cas + OCR + RAG 25 clauses + export JSON/MD/PDF)
 uv run vericlaim eval --offline --export
 
-# 4. Evaluer l'agent de vision sur VehiDE (si telecharge dans data/vehide/)
-uv run vericlaim eval-vehide --limit 30
+# 4. Evaluer l'agent de vision sur VehiDE + controles negatifs (test verrouille)
+uv run vericlaim eval-vehide --split test --limit 0 --export --offline
 
-# 5. Lancer FastAPI + interface Next.js statique sur http://127.0.0.1:8000
+# 5. Lancer FastAPI + interface francaise 360° active (web/index.html) sur http://127.0.0.1:8000
 uv run vericlaim serve-api
 
-# (Optionnel en dev) Lancer le serveur Next.js hot-reload sur http://127.0.0.1:3000
-uv run vericlaim serve-ui
+# (Optionnel legacy) Lancer l'ancien serveur Next.js sur http://127.0.0.1:3000
+# uv run vericlaim serve-ui
 
-# 6. Tests automatises et qualite de code
+# 6. Tests automatises et qualite de code (48 tests pytest + ruff + mypy)
 uv run pytest
-uv run ruff check .
+uv run ruff check src tests scripts
 uv run mypy src
-npm --prefix frontend run typecheck
 ```
 
-Pour l'architecture et le guide de soutenance, voir [docs/ARCHITECTURE_NEXORA.md](docs/ARCHITECTURE_NEXORA.md) et [docs/SOUTENANCE_GUIDE.md](docs/SOUTENANCE_GUIDE.md).
+Pour l'architecture complete et la passation equipe, voir [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md), [docs/ARCHITECTURE_NEXORA.md](docs/ARCHITECTURE_NEXORA.md) et [docs/SOUTENANCE_GUIDE.md](docs/SOUTENANCE_GUIDE.md).
+
+### Moteur Vision Locale (`YOLO11s-seg` ONNX Runtime CPU)
+
+- **Modele actif :** `models/yolo11s_seg/model.onnx` (Epoch 43/45, `640x640`, verification SHA-256 au demarrage, licence GNU AGPL-3.0).
+- **Fallback leger optionnel :** `VERICLAIM_VISION_BACKEND=yolo_det` (`artifacts/training_review/exported_model/model.onnx`) ou `VERICLAIM_LOCAL_VISION=false` pour mode degrade sans modele local.
+- **Calibration par classe (`models/yolo11s_seg/vision_thresholds.json`) :** seuils optimises strictement sur `VehiDE val` (`1 161` images valides, `seed=42`) + demi-lot `dev` de controles propres (`18` vehicules intacts) ; la classe `scratch` et les images sans detection sont orientees en revue humaine (`Clause C-03`).
+- **Integrite perceptuelle :** empreintes `SHA-256` et `pHash` (64 bits) stockees dans `SQLiteClaimStore` pour detecter la reutilisation de photos entre dossiers (`VERICLAIM_PHASH_HAMMING_THRESHOLD=6`).
+- **Evaluation verrouillee :** les resultats vision sur le jeu `VehiDE test` et les controles negatifs propres sont exportes dans `results/vision_eval_report.json` et `results/vision_eval_report.md`.
+
+### Interface Demo 360° Connectee (`web/index.html`)
+
+- **Demarrage unique :** `uv run vericlaim serve-api` sert automatiquement [`web/index.html`](web/index.html) sur `http://127.0.0.1:8000/` avec l'API REST.
+- **Fonctionnalites connectees :** execution en direct des cas synthetiques `CAS 01..04` (`POST /claims/run-fixture/{id}` + perturbations), depot d'un nouveau dossier multimodal avec images/PDF/audio (`POST /claims/upload`), superposition des masques et boites `YOLO11s-seg` dans `AUDIT PREUVES`, navigation 3D sur les zones detectees, decision de revision humaine (`POST /review/{id}`) et telechargement du rapport PDF (`/eval/report/pdf`).

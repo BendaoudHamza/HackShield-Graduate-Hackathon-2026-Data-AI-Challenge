@@ -25,3 +25,13 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+
+# Large datasets, local training archives, and PyTorch checkpoints
+artifacts/
+entrainement de model/data/VehiDE/
+entrainement de model/data/negative_controls/*.jpg
+entrainement de model/experiments/**/outputs/checkpoints/
+entrainement de model/experiments/**/outputs/exported_model/*.onnx
+entrainement de model/experiments/**/outputs/exported_model/*.pt
+entrainement de model/runs/
+*.pt

@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.1",
+  "dataset_name": "VehiDE (Vehicle Damage Detection - VIA polygon annotations)",
+  "task": "object_detection",
+  "background_class": {
+    "id": 0,
+    "name": "background"
+  },
+  "classes": [
+    { "id": 1, "yolo_id": 0, "name": "scratch", "severity_weight": 1, "display_fr": "rayure" },
+    { "id": 2, "yolo_id": 1, "name": "dent", "severity_weight": 2, "display_fr": "enfoncement / bosse" },
+    { "id": 3, "yolo_id": 2, "name": "broken_glass", "severity_weight": 3, "display_fr": "bris de glace" },
+    { "id": 4, "yolo_id": 3, "name": "broken_lights", "severity_weight": 3, "display_fr": "optique / feu casse" },
+    { "id": 5, "yolo_id": 4, "name": "lost_parts", "severity_weight": 3, "display_fr": "element manquant" },
+    { "id": 6, "yolo_id": 5, "name": "punctured", "severity_weight": 3, "display_fr": "perforation" },
+    { "id": 7, "yolo_id": 6, "name": "torn", "severity_weight": 3, "display_fr": "dechirure carrosserie" }
+  ],
+  "negative_labels": [
+    "non_damage",
+    "no_damage",
+    "none",
+    "intact",
+    "background",
+    "khong_hu_hong"
+  ],
+  "region_attribute_keys": [
+    "class",
+    "damage",
+    "name",
+    "label",
+    "type",
+    "category",
+    "identity"
+  ],
+  "raw_label_aliases": {
+    "scratch": "scratch",
+    "scratches": "scratch",
+    "rayure": "scratch",
+    "tray_son": "scratch",
+    "mat_son": "scratch",
+    "dent": "dent",
+    "dents": "dent",
+    "bosse": "dent",
+    "enfoncement": "dent",
+    "mop_lom": "dent",
+    "broken_glass": "broken_glass",
+    "glass_shatter": "broken_glass",
+    "glass shatter": "broken_glass",
+    "vo_kinh": "broken_glass",
+    "broken glass": "broken_glass",
+    "crack": "broken_glass",
+    "broken_lights": "broken_lights",
+    "broken_lamp": "broken_lights",
+    "lamp_broken": "broken_lights",
+    "lamp broken": "broken_lights",
+    "broken light": "broken_lights",
+    "be_den": "broken_lights",
+    "lost_parts": "lost_parts",
+    "missing_part": "lost_parts",
+    "mat_bo_phan": "lost_parts",
+    "lost parts": "lost_parts",
+    "punctured": "punctured",
+    "thung": "punctured",
+    "torn": "torn",
+    "rach": "torn",
+    "flat_tire": "punctured",
+    "tire flat": "punctured"
+  },
+  "vericlaim_severity_rules": {
+    "minor_max_area_ratio": 0.03,
+    "moderate_max_area_ratio": 0.12,
+    "high_severity_classes": ["broken_glass", "broken_lights", "lost_parts", "punctured", "torn"]
+  }
+}

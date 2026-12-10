@@ -1,0 +1,373 @@
+{
+  "target_gpu_hours": 7.0,
+  "target_gpu_seconds": 25200.0,
+  "cumulative_gpu_seconds": 20737.33,
+  "epochs_completed": 45,
+  "planned_epochs": 45,
+  "best_val_mask_map50": 0.4487,
+  "best_val_box_map50": 0.4851,
+  "epoch_log": [
+    {
+      "epoch": 1,
+      "epoch_seconds": 505.03,
+      "cumulative_hours": 0.14,
+      "val_box_map50": 0.0774,
+      "val_mask_map50": 0.0467,
+      "recorded_at": "2026-12-10T01:44:21.191193+00:00"
+    },
+    {
+      "epoch": 2,
+      "epoch_seconds": 478.82,
+      "cumulative_hours": 0.273,
+      "val_box_map50": 0.1278,
+      "val_mask_map50": 0.096,
+      "recorded_at": "2026-12-10T01:52:20.399947+00:00"
+    },
+    {
+      "epoch": 3,
+      "epoch_seconds": 466.63,
+      "cumulative_hours": 0.403,
+      "val_box_map50": 0.11,
+      "val_mask_map50": 0.0906,
+      "recorded_at": "2026-12-10T02:00:06.927235+00:00"
+    },
+    {
+      "epoch": 4,
+      "epoch_seconds": 466.54,
+      "cumulative_hours": 0.533,
+      "val_box_map50": 0.2078,
+      "val_mask_map50": 0.1722,
+      "recorded_at": "2026-12-10T02:07:53.479833+00:00"
+    },
+    {
+      "epoch": 5,
+      "epoch_seconds": 467.53,
+      "cumulative_hours": 0.662,
+      "val_box_map50": 0.1908,
+      "val_mask_map50": 0.1628,
+      "recorded_at": "2026-12-10T02:15:41.167699+00:00"
+    },
+    {
+      "epoch": 6,
+      "epoch_seconds": 470.13,
+      "cumulative_hours": 0.793,
+      "val_box_map50": 0.1962,
+      "val_mask_map50": 0.1687,
+      "recorded_at": "2026-12-10T02:23:31.016631+00:00"
+    },
+    {
+      "epoch": 7,
+      "epoch_seconds": 470.84,
+      "cumulative_hours": 0.924,
+      "val_box_map50": 0.264,
+      "val_mask_map50": 0.2224,
+      "recorded_at": "2026-12-10T02:31:21.891540+00:00"
+    },
+    {
+      "epoch": 8,
+      "epoch_seconds": 468.16,
+      "cumulative_hours": 1.054,
+      "val_box_map50": 0.2845,
+      "val_mask_map50": 0.2387,
+      "recorded_at": "2026-12-10T02:39:10.058515+00:00"
+    },
+    {
+      "epoch": 9,
+      "epoch_seconds": 464.65,
+      "cumulative_hours": 1.183,
+      "val_box_map50": 0.3059,
+      "val_mask_map50": 0.2535,
+      "recorded_at": "2026-12-10T02:46:54.788857+00:00"
+    },
+    {
+      "epoch": 10,
+      "epoch_seconds": 466.38,
+      "cumulative_hours": 1.312,
+      "val_box_map50": 0.3096,
+      "val_mask_map50": 0.265,
+      "recorded_at": "2026-12-10T02:54:41.330964+00:00"
+    },
+    {
+      "epoch": 11,
+      "epoch_seconds": 463.4,
+      "cumulative_hours": 1.441,
+      "val_box_map50": 0.3211,
+      "val_mask_map50": 0.278,
+      "recorded_at": "2026-12-10T03:02:24.729540+00:00"
+    },
+    {
+      "epoch": 12,
+      "epoch_seconds": 461.63,
+      "cumulative_hours": 1.569,
+      "val_box_map50": 0.3263,
+      "val_mask_map50": 0.2785,
+      "recorded_at": "2026-12-10T03:10:05.921936+00:00"
+    },
+    {
+      "epoch": 13,
+      "epoch_seconds": 463.91,
+      "cumulative_hours": 1.698,
+      "val_box_map50": 0.324,
+      "val_mask_map50": 0.2849,
+      "recorded_at": "2026-12-10T03:17:49.953902+00:00"
+    },
+    {
+      "epoch": 14,
+      "epoch_seconds": 462.61,
+      "cumulative_hours": 1.827,
+      "val_box_map50": 0.3363,
+      "val_mask_map50": 0.2936,
+      "recorded_at": "2026-12-10T03:25:32.552485+00:00"
+    },
+    {
+      "epoch": 15,
+      "epoch_seconds": 466.54,
+      "cumulative_hours": 1.956,
+      "val_box_map50": 0.3523,
+      "val_mask_map50": 0.3019,
+      "recorded_at": "2026-12-10T03:33:19.549871+00:00"
+    },
+    {
+      "epoch": 16,
+      "epoch_seconds": 465.09,
+      "cumulative_hours": 2.086,
+      "val_box_map50": 0.3636,
+      "val_mask_map50": 0.3294,
+      "recorded_at": "2026-12-10T03:41:04.418445+00:00"
+    },
+    {
+      "epoch": 17,
+      "epoch_seconds": 467.62,
+      "cumulative_hours": 2.215,
+      "val_box_map50": 0.3716,
+      "val_mask_map50": 0.3222,
+      "recorded_at": "2026-12-10T03:48:51.718399+00:00"
+    },
+    {
+      "epoch": 18,
+      "epoch_seconds": 463.44,
+      "cumulative_hours": 2.344,
+      "val_box_map50": 0.3934,
+      "val_mask_map50": 0.3491,
+      "recorded_at": "2026-12-10T03:56:35.279286+00:00"
+    },
+    {
+      "epoch": 19,
+      "epoch_seconds": 463.79,
+      "cumulative_hours": 2.473,
+      "val_box_map50": 0.3834,
+      "val_mask_map50": 0.3471,
+      "recorded_at": "2026-12-10T04:04:18.928485+00:00"
+    },
+    {
+      "epoch": 20,
+      "epoch_seconds": 461.38,
+      "cumulative_hours": 2.601,
+      "val_box_map50": 0.4037,
+      "val_mask_map50": 0.3554,
+      "recorded_at": "2026-12-10T04:12:00.654090+00:00"
+    },
+    {
+      "epoch": 21,
+      "epoch_seconds": 461.79,
+      "cumulative_hours": 2.729,
+      "val_box_map50": 0.4059,
+      "val_mask_map50": 0.3583,
+      "recorded_at": "2026-12-10T04:19:42.370122+00:00"
+    },
+    {
+      "epoch": 22,
+      "epoch_seconds": 465.09,
+      "cumulative_hours": 2.859,
+      "val_box_map50": 0.4164,
+      "val_mask_map50": 0.3738,
+      "recorded_at": "2026-12-10T04:27:27.410517+00:00"
+    },
+    {
+      "epoch": 23,
+      "epoch_seconds": 466.15,
+      "cumulative_hours": 2.988,
+      "val_box_map50": 0.419,
+      "val_mask_map50": 0.3802,
+      "recorded_at": "2026-12-10T04:35:13.565994+00:00"
+    },
+    {
+      "epoch": 24,
+      "epoch_seconds": 464.68,
+      "cumulative_hours": 3.117,
+      "val_box_map50": 0.4202,
+      "val_mask_map50": 0.3753,
+      "recorded_at": "2026-12-10T04:42:57.879924+00:00"
+    },
+    {
+      "epoch": 25,
+      "epoch_seconds": 460.88,
+      "cumulative_hours": 3.245,
+      "val_box_map50": 0.4336,
+      "val_mask_map50": 0.3879,
+      "recorded_at": "2026-12-10T04:50:39.292156+00:00"
+    },
+    {
+      "epoch": 26,
+      "epoch_seconds": 467.4,
+      "cumulative_hours": 3.375,
+      "val_box_map50": 0.4382,
+      "val_mask_map50": 0.3995,
+      "recorded_at": "2026-12-10T04:58:26.528333+00:00"
+    },
+    {
+      "epoch": 27,
+      "epoch_seconds": 469.28,
+      "cumulative_hours": 3.505,
+      "val_box_map50": 0.4483,
+      "val_mask_map50": 0.4086,
+      "recorded_at": "2026-12-10T05:06:15.721310+00:00"
+    },
+    {
+      "epoch": 28,
+      "epoch_seconds": 469.08,
+      "cumulative_hours": 3.636,
+      "val_box_map50": 0.4548,
+      "val_mask_map50": 0.4169,
+      "recorded_at": "2026-12-10T05:14:04.767163+00:00"
+    },
+    {
+      "epoch": 29,
+      "epoch_seconds": 466.57,
+      "cumulative_hours": 3.765,
+      "val_box_map50": 0.4551,
+      "val_mask_map50": 0.4146,
+      "recorded_at": "2026-12-10T05:21:51.489029+00:00"
+    },
+    {
+      "epoch": 30,
+      "epoch_seconds": 464.91,
+      "cumulative_hours": 3.894,
+      "val_box_map50": 0.4644,
+      "val_mask_map50": 0.4289,
+      "recorded_at": "2026-12-10T05:29:36.631383+00:00"
+    },
+    {
+      "epoch": 31,
+      "epoch_seconds": 466.45,
+      "cumulative_hours": 4.024,
+      "val_box_map50": 0.4653,
+      "val_mask_map50": 0.4271,
+      "recorded_at": "2026-12-10T05:37:22.882277+00:00"
+    },
+    {
+      "epoch": 32,
+      "epoch_seconds": 466.97,
+      "cumulative_hours": 4.154,
+      "val_box_map50": 0.4707,
+      "val_mask_map50": 0.4234,
+      "recorded_at": "2026-12-10T05:45:09.891608+00:00"
+    },
+    {
+      "epoch": 33,
+      "epoch_seconds": 469.02,
+      "cumulative_hours": 4.284,
+      "val_box_map50": 0.4726,
+      "val_mask_map50": 0.4273,
+      "recorded_at": "2026-12-10T05:52:58.455519+00:00"
+    },
+    {
+      "epoch": 34,
+      "epoch_seconds": 466.75,
+      "cumulative_hours": 4.414,
+      "val_box_map50": 0.4752,
+      "val_mask_map50": 0.4331,
+      "recorded_at": "2026-12-10T06:00:45.380295+00:00"
+    },
+    {
+      "epoch": 35,
+      "epoch_seconds": 467.27,
+      "cumulative_hours": 4.543,
+      "val_box_map50": 0.4773,
+      "val_mask_map50": 0.4346,
+      "recorded_at": "2026-12-10T06:08:33.215005+00:00"
+    },
+    {
+      "epoch": 36,
+      "epoch_seconds": 467.23,
+      "cumulative_hours": 4.673,
+      "val_box_map50": 0.4778,
+      "val_mask_map50": 0.4369,
+      "recorded_at": "2026-12-10T06:16:20.207110+00:00"
+    },
+    {
+      "epoch": 37,
+      "epoch_seconds": 444.84,
+      "cumulative_hours": 4.797,
+      "val_box_map50": 0.4732,
+      "val_mask_map50": 0.4369,
+      "recorded_at": "2026-12-10T06:23:44.708783+00:00"
+    },
+    {
+      "epoch": 38,
+      "epoch_seconds": 435.68,
+      "cumulative_hours": 4.918,
+      "val_box_map50": 0.4773,
+      "val_mask_map50": 0.444,
+      "recorded_at": "2026-12-10T06:31:00.571314+00:00"
+    },
+    {
+      "epoch": 39,
+      "epoch_seconds": 433.69,
+      "cumulative_hours": 5.038,
+      "val_box_map50": 0.4735,
+      "val_mask_map50": 0.4402,
+      "recorded_at": "2026-12-10T06:38:14.059392+00:00"
+    },
+    {
+      "epoch": 40,
+      "epoch_seconds": 431.58,
+      "cumulative_hours": 5.158,
+      "val_box_map50": 0.4791,
+      "val_mask_map50": 0.444,
+      "recorded_at": "2026-12-10T06:45:26.092568+00:00"
+    },
+    {
+      "epoch": 41,
+      "epoch_seconds": 435.64,
+      "cumulative_hours": 5.279,
+      "val_box_map50": 0.4833,
+      "val_mask_map50": 0.4448,
+      "recorded_at": "2026-12-10T06:52:41.782591+00:00"
+    },
+    {
+      "epoch": 42,
+      "epoch_seconds": 434.57,
+      "cumulative_hours": 5.4,
+      "val_box_map50": 0.4836,
+      "val_mask_map50": 0.4443,
+      "recorded_at": "2026-12-10T06:59:56.000056+00:00"
+    },
+    {
+      "epoch": 43,
+      "epoch_seconds": 431.93,
+      "cumulative_hours": 5.52,
+      "val_box_map50": 0.4846,
+      "val_mask_map50": 0.4487,
+      "recorded_at": "2026-12-10T07:07:07.992169+00:00"
+    },
+    {
+      "epoch": 44,
+      "epoch_seconds": 434.05,
+      "cumulative_hours": 5.64,
+      "val_box_map50": 0.485,
+      "val_mask_map50": 0.4471,
+      "recorded_at": "2026-12-10T07:14:22.074483+00:00"
+    },
+    {
+      "epoch": 45,
+      "epoch_seconds": 431.71,
+      "cumulative_hours": 5.76,
+      "val_box_map50": 0.4851,
+      "val_mask_map50": 0.446,
+      "recorded_at": "2026-12-10T07:21:33.732850+00:00"
+    }
+  ],
+  "last_session_started_at": "2026-12-10T01:35:54.564175+00:00",
+  "last_mode": "fresh"
+}

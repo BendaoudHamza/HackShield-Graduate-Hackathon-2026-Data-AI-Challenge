@@ -6,9 +6,11 @@ import json
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from vericlaim.config import get_settings
 from vericlaim.schemas.decision import HumanReviewRecord, PipelineResult
+from vericlaim.vision.hashing import hamming_distance_hex
 
 
 class SQLiteClaimStore:
@@ -42,6 +44,22 @@ class SQLiteClaimStore:
                     updated_at TEXT NOT NULL
                 )
                 """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS claim_image_hashes (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    claim_id TEXT NOT NULL,
+                    evidence_id TEXT NOT NULL,
+                    sha256 TEXT NOT NULL,
+                    phash TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_claim_image_hashes_sha "
+                "ON claim_image_hashes(sha256)"
             )
             conn.commit()
 
@@ -147,3 +165,65 @@ class SQLiteClaimStore:
             )
             conn.commit()
             return cur.rowcount > 0
+
+    def find_similar_images(
+        self,
+        sha256: str,
+        phash: str,
+        *,
+        exclude_claim_id: str,
+        max_hamming: int = 6,
+    ) -> list[dict[str, Any]]:
+        """Find prior claims containing exact SHA-256 or close perceptual pHash matches."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT claim_id, evidence_id, sha256, phash
+                FROM claim_image_hashes
+                WHERE claim_id != ?
+                """,
+                (exclude_claim_id,),
+            ).fetchall()
+
+        matches: list[dict[str, Any]] = []
+        seen_claims: set[str] = set()
+        for row in rows:
+            prior_cid = str(row["claim_id"])
+            if prior_cid in seen_claims:
+                continue
+            exact = bool(sha256) and str(row["sha256"]) == sha256
+            dist = (
+                hamming_distance_hex(phash, str(row["phash"])) if (phash and row["phash"]) else 64
+            )
+            if exact or dist <= max_hamming:
+                seen_claims.add(prior_cid)
+                matches.append(
+                    {
+                        "claim_id": prior_cid,
+                        "evidence_id": str(row["evidence_id"]),
+                        "exact_sha256": exact,
+                        "hamming_distance": 0 if exact else dist,
+                    }
+                )
+        matches.sort(key=lambda item: int(item["hamming_distance"]))
+        return matches
+
+    def record_image_hashes(
+        self,
+        claim_id: str,
+        hashes: list[tuple[str, str, str]],
+    ) -> None:
+        """Persist (evidence_id, sha256, phash) tuples idempotently for duplicate reuse auditing."""
+        if not hashes:
+            return
+        now = datetime.now(UTC).isoformat()
+        with self._connect() as conn:
+            conn.execute("DELETE FROM claim_image_hashes WHERE claim_id = ?", (claim_id,))
+            conn.executemany(
+                """
+                INSERT INTO claim_image_hashes (claim_id, evidence_id, sha256, phash, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                [(claim_id, ev_id, sha, ph, now) for ev_id, sha, ph in hashes],
+            )
+            conn.commit()

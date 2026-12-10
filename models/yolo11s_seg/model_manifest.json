@@ -1,0 +1,51 @@
+{
+  "exported_at": "2026-12-10T07:49:21.706760+00:00",
+  "curated_for_backend_at": "2026-12-10T17:30:00+00:00",
+  "model_family": "yolo11-seg",
+  "architecture": "yolo11s-seg",
+  "checkpoint_epoch": 43,
+  "total_epochs": 45,
+  "input_size": 640,
+  "license": {
+    "framework_and_weights": "GNU AGPL-3.0 (Ultralytics YOLO11-seg + weights + ONNX export)",
+    "source_checkpoint_sha256": "a8fbe8fd138d04c0ea6d0cdd70f0bc1f3808b863797ba1cbc6a40c14a46425e8"
+  },
+  "onnx_verification": {
+    "provider": "CPUExecutionProvider",
+    "input_name": "images",
+    "input_shape": [1, 3, 640, 640],
+    "output_shapes": [
+      [1, 43, 8400],
+      [1, 32, 160, 160]
+    ]
+  },
+  "artifacts": {
+    "onnx": "model.onnx",
+    "onnx_sha256": "5741fa66cb6a52bf9134ebc2db340cc5326f62d4c1274ab287e454ad8f6c2b5a",
+    "class_mapping_json": "class_mapping.json",
+    "preprocessing_config_json": "preprocessing_config.json",
+    "vision_thresholds_json": "vision_thresholds.json"
+  },
+  "metrics_summary": {
+    "test_images_evaluated": 1161,
+    "eval_global_operating_threshold": 0.2,
+    "preprocessing_default_threshold": 0.25,
+    "box_map_50": 0.472,
+    "box_map_50_95": 0.2915,
+    "box_micro_precision": 0.5225,
+    "box_micro_recall": 0.3885,
+    "box_micro_f1": 0.4456,
+    "mask_map_50": 0.4028,
+    "mask_map_50_95": 0.2025,
+    "mask_micro_precision": 0.457,
+    "mask_micro_recall": 0.3397,
+    "mask_micro_f1": 0.3897,
+    "latency_cpu_ms_mean": 491.4,
+    "latency_cpu_ms_p95": 639.54,
+    "training_eval_negative_controls": {
+      "status": "not_provided",
+      "images": 0,
+      "note": "Cleaned backend threshold calibration and specificity measured separately under negative_controls/."
+    }
+  }
+}

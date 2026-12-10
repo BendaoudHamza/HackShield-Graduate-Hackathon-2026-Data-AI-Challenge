@@ -447,8 +447,8 @@ class EvaluationRunner:
             "stage_breakdown": stage_breakdown,
             "known_limits": [
                 (
-                    "Images raster sans Vision LLM orientees en revue humaine "
-                    "(damage_detected=None, severity='undetermined')."
+                    "Vision locale YOLO11s-seg ONNX (CPU) oriente les cas sans dommage "
+                    "detecte ou classes fragiles (scratch) en revue humaine (Clause C-03)."
                 ),
                 (
                     "La transcription audio binaire (.wav/.mp3) requiert FreeLLMAPI ASR "

@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "calibration_source": "vehide_val_1161_seed42_plus_dev_neg_18",
+  "nms_iou_threshold": 0.45,
+  "max_detections_per_image": 50,
+  "default_min_threshold": 0.25,
+  "default_confirmed_threshold": 0.35,
+  "weak_classes": [
+    "scratch"
+  ],
+  "per_class_min_threshold": {
+    "scratch": 0.2,
+    "dent": 0.2,
+    "broken_glass": 0.35,
+    "broken_lights": 0.35,
+    "lost_parts": 0.3,
+    "punctured": 0.25,
+    "torn": 0.2
+  },
+  "per_class_confirmed_threshold": {
+    "scratch": 0.35,
+    "dent": 0.4,
+    "broken_glass": 0.35,
+    "broken_lights": 0.35,
+    "lost_parts": 0.3,
+    "punctured": 0.25,
+    "torn": 0.35
+  },
+  "high_severity_classes": [
+    "broken_glass",
+    "broken_lights",
+    "lost_parts",
+    "punctured",
+    "torn"
+  ],
+  "minor_max_area_ratio": 0.03,
+  "moderate_max_area_ratio": 0.12
+}

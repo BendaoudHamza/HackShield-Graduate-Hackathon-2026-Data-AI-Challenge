@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T14:57:33.605861+00:00",
+  "generated_at": "2026-12-10T17:44:43.314357+00:00",
   "mode": "deterministic_offline",
   "fraud_threshold_default": 0.55,
   "summary": {
@@ -20,8 +20,8 @@
     "rag_25_clauses_recall_at_4": 1.0,
     "rag_25_clauses_precision_at_4": 0.4107,
     "schema_retries": 0,
-    "mean_latency_ms": 44.8,
-    "p95_latency_ms": 73.92,
+    "mean_latency_ms": 77.83,
+    "p95_latency_ms": 308.22,
     "mean_cost_usd": 0.0
   },
   "fraud_confusion_matrix": {
@@ -330,8 +330,8 @@
       "errors": 0,
       "error_rate": 0.0,
       "llm_calls": 0,
-      "mean_latency_ms": 1.5,
-      "p95_latency_ms": 2.42,
+      "mean_latency_ms": 1.29,
+      "p95_latency_ms": 1.7,
       "providers": []
     },
     "blind_arbitrator": {
@@ -339,8 +339,8 @@
       "errors": 0,
       "error_rate": 0.0,
       "llm_calls": 0,
-      "mean_latency_ms": 0.06,
-      "p95_latency_ms": 0.07,
+      "mean_latency_ms": 0.07,
+      "p95_latency_ms": 0.13,
       "providers": []
     },
     "contract_rag": {
@@ -348,8 +348,8 @@
       "errors": 0,
       "error_rate": 0.0,
       "llm_calls": 0,
-      "mean_latency_ms": 3.1,
-      "p95_latency_ms": 4.46,
+      "mean_latency_ms": 3.27,
+      "p95_latency_ms": 5.84,
       "providers": []
     },
     "doc": {
@@ -357,8 +357,8 @@
       "errors": 1,
       "error_rate": 0.0417,
       "llm_calls": 0,
-      "mean_latency_ms": 21.31,
-      "p95_latency_ms": 5.2,
+      "mean_latency_ms": 23.1,
+      "p95_latency_ms": 4.41,
       "providers": []
     },
     "form_policy_specialist": {
@@ -366,8 +366,8 @@
       "errors": 0,
       "error_rate": 0.0,
       "llm_calls": 0,
-      "mean_latency_ms": 0.03,
-      "p95_latency_ms": 0.04,
+      "mean_latency_ms": 0.04,
+      "p95_latency_ms": 0.06,
       "providers": []
     },
     "fraud_scorer": {
@@ -384,9 +384,11 @@
       "errors": 2,
       "error_rate": 0.0833,
       "llm_calls": 0,
-      "mean_latency_ms": 23.83,
-      "p95_latency_ms": 31.74,
-      "providers": []
+      "mean_latency_ms": 58.19,
+      "p95_latency_ms": 217.67,
+      "providers": [
+        "yolo11s_seg_onnx"
+      ]
     },
     "ingestion": {
       "runs": 1,
@@ -403,12 +405,12 @@
       "error_rate": 0.0,
       "llm_calls": 0,
       "mean_latency_ms": 0.0,
-      "p95_latency_ms": 0.0,
+      "p95_latency_ms": 0.01,
       "providers": []
     }
   },
   "known_limits": [
-    "Images raster sans Vision LLM orientees en revue humaine (damage_detected=None, severity='undetermined').",
+    "Vision locale YOLO11s-seg ONNX (CPU) oriente les cas sans dommage detecte ou classes fragiles (scratch) en revue humaine (Clause C-03).",
     "La transcription audio binaire (.wav/.mp3) requiert FreeLLMAPI ASR ou transcript compagnon.",
     "Un score de fraude >= 0.55 reste indicatif et exige une revue humaine (Clause C-04) ; des cas limites (0.40-0.65) illustrent le compromis FP/FN.",
     "Le pack public contient 4 cas synthetiques ; les jeux held-out, OCR et borderline sont egalement synthetiques."
@@ -447,7 +449,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 90.42,
+      "latency_ms": 90.49,
       "cost_usd": 0.0
     },
     {
@@ -481,7 +483,7 @@
       "error_ok": true,
       "pdf_extraction_method": null,
       "ocr_ok": true,
-      "latency_ms": 29.78,
+      "latency_ms": 30.71,
       "cost_usd": 0.0
     },
     {
@@ -519,7 +521,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 31.48,
+      "latency_ms": 31.93,
       "cost_usd": 0.0
     },
     {
@@ -552,7 +554,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 9.66,
+      "latency_ms": 6.2,
       "cost_usd": 0.0
     },
     {
@@ -588,7 +590,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 29.8,
+      "latency_ms": 29.03,
       "cost_usd": 0.0
     },
     {
@@ -622,7 +624,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 29.83,
+      "latency_ms": 39.7,
       "cost_usd": 0.0
     },
     {
@@ -655,7 +657,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 7.34,
+      "latency_ms": 5.99,
       "cost_usd": 0.0
     },
     {
@@ -693,7 +695,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 33.54,
+      "latency_ms": 31.06,
       "cost_usd": 0.0
     },
     {
@@ -727,7 +729,7 @@
       "error_ok": true,
       "pdf_extraction_method": null,
       "ocr_ok": true,
-      "latency_ms": 32.48,
+      "latency_ms": 30.64,
       "cost_usd": 0.0
     },
     {
@@ -762,7 +764,7 @@
       "error_ok": true,
       "pdf_extraction_method": null,
       "ocr_ok": true,
-      "latency_ms": 29.88,
+      "latency_ms": 31.52,
       "cost_usd": 0.0
     },
     {
@@ -798,7 +800,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 22.14,
+      "latency_ms": 29.64,
       "cost_usd": 0.0
     },
     {
@@ -835,7 +837,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 30.72,
+      "latency_ms": 30.13,
       "cost_usd": 0.0
     },
     {
@@ -861,7 +863,7 @@
       "error_ok": true,
       "pdf_extraction_method": null,
       "ocr_ok": true,
-      "latency_ms": 0.02887201844714582,
+      "latency_ms": 0.029174989322200418,
       "cost_usd": 0.0
     },
     {
@@ -897,7 +899,7 @@
       "error_ok": true,
       "pdf_extraction_method": "pypdf",
       "ocr_ok": true,
-      "latency_ms": 35.14,
+      "latency_ms": 38.68,
       "cost_usd": 0.0
     },
     {
@@ -934,7 +936,7 @@
       "error_ok": true,
       "pdf_extraction_method": "pypdf",
       "ocr_ok": true,
-      "latency_ms": 35.43,
+      "latency_ms": 33.39,
       "cost_usd": 0.0
     },
     {
@@ -972,7 +974,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 8.56,
+      "latency_ms": 330.15,
       "cost_usd": 0.0
     },
     {
@@ -1011,7 +1013,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 31.25,
+      "latency_ms": 32.57,
       "cost_usd": 0.0
     },
     {
@@ -1047,7 +1049,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 7.1,
+      "latency_ms": 6.57,
       "cost_usd": 0.0
     },
     {
@@ -1083,7 +1085,7 @@
       "error_ok": true,
       "pdf_extraction_method": "tesseract_ocr",
       "ocr_ok": true,
-      "latency_ms": 489.82,
+      "latency_ms": 533.35,
       "cost_usd": 0.0
     },
     {
@@ -1119,7 +1121,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 30.81,
+      "latency_ms": 48.02,
       "cost_usd": 0.0
     },
     {
@@ -1132,9 +1134,9 @@
       "expected_route": "human_review",
       "actual_route": "human_review",
       "route_ok": true,
-      "expected_fraud_risk": "low",
-      "actual_fraud_risk": "low",
-      "fraud_score": 0.08,
+      "expected_fraud_risk": "unknown",
+      "actual_fraud_risk": "unknown",
+      "fraud_score": 0.22,
       "required_citations": [
         "C-03"
       ],
@@ -1155,7 +1157,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 9.33,
+      "latency_ms": 257.05,
       "cost_usd": 0.0
     },
     {
@@ -1191,7 +1193,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 29.92,
+      "latency_ms": 82.44,
       "cost_usd": 0.0
     },
     {
@@ -1227,7 +1229,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 30.86,
+      "latency_ms": 76.19,
       "cost_usd": 0.0
     },
     {
@@ -1265,7 +1267,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 30.11,
+      "latency_ms": 73.79,
       "cost_usd": 0.0
     },
     {
@@ -1301,7 +1303,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 32.48,
+      "latency_ms": 72.05,
       "cost_usd": 0.0
     },
     {
@@ -1337,7 +1339,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 29.87,
+      "latency_ms": 75.13,
       "cost_usd": 0.0
     },
     {
@@ -1371,7 +1373,7 @@
       "error_ok": true,
       "pdf_extraction_method": "text_layer",
       "ocr_ok": true,
-      "latency_ms": 31.73,
+      "latency_ms": 54.97,
       "cost_usd": 0.0
     }
   ]

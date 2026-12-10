@@ -1,0 +1,33 @@
+{
+  "exported_at": "2026-12-10T07:49:21.706760+00:00",
+  "model_family": "yolo11-seg",
+  "architecture": "yolo11s-seg",
+  "input_size": 640,
+  "license": "GNU AGPL-3.0 (Ultralytics YOLO11-seg + weights + ONNX export)",
+  "onnx_verification": {
+    "provider": "CPUExecutionProvider",
+    "input_name": "images",
+    "output_shapes": [
+      [
+        1,
+        43,
+        8400
+      ],
+      [
+        1,
+        32,
+        160,
+        160
+      ]
+    ]
+  },
+  "artifacts": {
+    "weights_pt": "model_weights.pt",
+    "weights_sha256": "a8fbe8fd138d04c0ea6d0cdd70f0bc1f3808b863797ba1cbc6a40c14a46425e8",
+    "onnx": "model.onnx",
+    "onnx_sha256": "5741fa66cb6a52bf9134ebc2db340cc5326f62d4c1274ab287e454ad8f6c2b5a",
+    "class_mapping_json": "class_mapping.json",
+    "preprocessing_config_json": "preprocessing_config.json"
+  },
+  "metrics_summary": {}
+}

@@ -1,0 +1,366 @@
+{
+  "purpose": "Verified undamaged passenger car negative controls (Visual & pHash-deduplicated)",
+  "count": 36,
+  "images": [
+    {
+      "filename": "clean_car_001.jpg",
+      "wikimedia_title": "File:Renault-Clio-Tandil.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Renault-Clio-Tandil.jpg/1280px-Renault-Clio-Tandil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 856,
+      "sha256": "fd9da67f2e31e411be69e1d6797d99410f2032aa1c19e501dd351b7d9af9db54",
+      "phash64": "bc78707aeea882cc"
+    },
+    {
+      "filename": "clean_car_002.jpg",
+      "wikimedia_title": "File:RenaultSport Clio 182 (31769012112).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/RenaultSport_Clio_182_%2831769012112%29.jpg/1280px-RenaultSport_Clio_182_%2831769012112%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "width": 1280,
+      "height": 853,
+      "sha256": "0afc8200e42ac9ef856636cc1367bdacb5c51539922b18032afb2279c699c275",
+      "phash64": "d0f02dc762e764c9"
+    },
+    {
+      "filename": "clean_car_003.jpg",
+      "wikimedia_title": "File:Barrio Olímpico, Villa Soldati, Buenos Aires. Marzo 2026 - (3).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Barrio_Ol%C3%ADmpico%2C_Villa_Soldati%2C_Buenos_Aires._Marzo_2026_-_%283%29.jpg/1280px-Barrio_Ol%C3%ADmpico%2C_Villa_Soldati%2C_Buenos_Aires._Marzo_2026_-_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "width": 1280,
+      "height": 776,
+      "sha256": "92705bf350cf8b253d137ffb20ddd5449b525516e558cc4f72c6aed210d4ebe6",
+      "phash64": "9999780e47b578d8"
+    },
+    {
+      "filename": "clean_car_004.jpg",
+      "wikimedia_title": "File:2021 Volkswagen Golf GTI.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/2021_Volkswagen_Golf_GTI.jpg/1280px-2021_Volkswagen_Golf_GTI.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "width": 1280,
+      "height": 767,
+      "sha256": "1fcb70b93f72b5c9ca108697ee323aba6108e6b3033e4f47f8a231acbcd7db14",
+      "phash64": "a8946479977aba61"
+    },
+    {
+      "filename": "clean_car_005.jpg",
+      "wikimedia_title": "File:A Volkswagen Golf SportsVan at Taichung.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/A_Volkswagen_Golf_SportsVan_at_Taichung.jpg/1280px-A_Volkswagen_Golf_SportsVan_at_Taichung.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 854,
+      "sha256": "7b7768a1fdb9582d7c4d3e1ab785caa413f086c0d28022450990662955dda886",
+      "phash64": "ab13b438976a5666"
+    },
+    {
+      "filename": "clean_car_006.jpg",
+      "wikimedia_title": "File:Volkswagen Golf CL (22955077706).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Volkswagen_Golf_CL_%2822955077706%29.jpg/1280px-Volkswagen_Golf_CL_%2822955077706%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "width": 1280,
+      "height": 721,
+      "sha256": "4a75f82a587c472f2464ddbadc56dd2956efd13f3766e7d35909584e1a3fda34",
+      "phash64": "ae6cb539d030cc76"
+    },
+    {
+      "filename": "clean_car_007.jpg",
+      "wikimedia_title": "File:Volkswagen Golf Cabrio.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Volkswagen_Golf_Cabrio.jpg/1280px-Volkswagen_Golf_Cabrio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "width": 1280,
+      "height": 780,
+      "sha256": "73dda89b2dc1df319ef0c1fc75a21fd9c636428e544611b79d5ac1dd24e67616",
+      "phash64": "cac43b36d534c0f6"
+    },
+    {
+      "filename": "clean_car_008.jpg",
+      "wikimedia_title": "File:Volkswagen Golf GL Diesel (23052110481).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Volkswagen_Golf_GL_Diesel_%2823052110481%29.jpg/1280px-Volkswagen_Golf_GL_Diesel_%2823052110481%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "width": 1280,
+      "height": 853,
+      "sha256": "981917b0f743bfb2138e82c21b17bb8629baedb11706effae4fe2f9dc813a06b",
+      "phash64": "f1189ae9e8cad8a9"
+    },
+    {
+      "filename": "clean_car_009.jpg",
+      "wikimedia_title": "File:Volkswagen Golf GTI downtown Montpelier VT October 2016.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Volkswagen_Golf_GTI_downtown_Montpelier_VT_October_2016.jpg/1280px-Volkswagen_Golf_GTI_downtown_Montpelier_VT_October_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "width": 1280,
+      "height": 768,
+      "sha256": "cb43f7ceafba22eb3475d1efa68bc8388a31491673e81ead4e409ab7192095a9",
+      "phash64": "8f98bc87c0cc4f66"
+    },
+    {
+      "filename": "clean_car_010.jpg",
+      "wikimedia_title": "File:Volkswagen Golf IV 4-door.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Volkswagen_Golf_IV_4-door.jpg/1280px-Volkswagen_Golf_IV_4-door.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "width": 1280,
+      "height": 749,
+      "sha256": "4116cf403692d4596111432b8b4dcb92b9fd9016752707b51965ed3002384e7b",
+      "phash64": "c7c83b4edc396324"
+    },
+    {
+      "filename": "clean_car_011.jpg",
+      "wikimedia_title": "File:Analfabeto. (43691914622).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Analfabeto._%2843691914622%29.jpg/1280px-Analfabeto._%2843691914622%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "width": 1280,
+      "height": 960,
+      "sha256": "20ac298754c23fc3df6fb1954c0fd35d0ca66cbfe3f8d18d53bb8f528fab692a",
+      "phash64": "e0dade341a9f60cc"
+    },
+    {
+      "filename": "clean_car_012.jpg",
+      "wikimedia_title": "File:Milltown, Co. Dublin - Ireland (9717191889).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Milltown%2C_Co._Dublin_-_Ireland_%289717191889%29.jpg/1280px-Milltown%2C_Co._Dublin_-_Ireland_%289717191889%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "width": 1280,
+      "height": 961,
+      "sha256": "c0355d5bdb19c8b3697c68c126147ad50f0e1a7384a132457b054f3286229752",
+      "phash64": "c8e53712c8bd3d32"
+    },
+    {
+      "filename": "clean_car_013.jpg",
+      "wikimedia_title": "File:05-07-Ford-Focus-ZX5.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/05-07-Ford-Focus-ZX5.jpg/1280px-05-07-Ford-Focus-ZX5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "width": 1280,
+      "height": 881,
+      "sha256": "50d94fd62727cedb1e8f63586e1607178e817c7dcd2e7d97399366ea55d2ac7b",
+      "phash64": "bfc4316f4039c6b4"
+    },
+    {
+      "filename": "clean_car_014.jpg",
+      "wikimedia_title": "File:2005-07 Ford Focus ZX5.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/2005-07_Ford_Focus_ZX5.jpg/1280px-2005-07_Ford_Focus_ZX5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "width": 1280,
+      "height": 763,
+      "sha256": "feb5c27b307a6a2f77f1668c7bf3f892b2cf4f663460e28eb3ca0e46ae266385",
+      "phash64": "ffc0916a1b3f2330"
+    },
+    {
+      "filename": "clean_car_015.jpg",
+      "wikimedia_title": "File:2012 Ford Focus SE hatch front -- 04-19-2011.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/2012_Ford_Focus_SE_hatch_front_--_04-19-2011.jpg/1280px-2012_Ford_Focus_SE_hatch_front_--_04-19-2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "width": 1280,
+      "height": 774,
+      "sha256": "f14a61d58a0b88070829e11f5919e7845cea99544f009567ea3f7f102a499a2c",
+      "phash64": "9b8d6a75a7706232"
+    },
+    {
+      "filename": "clean_car_016.jpg",
+      "wikimedia_title": "File:2012 Ford Focus SE hatch rear -- 04-19-2011.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/2012_Ford_Focus_SE_hatch_rear_--_04-19-2011.jpg/1280px-2012_Ford_Focus_SE_hatch_rear_--_04-19-2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "width": 1280,
+      "height": 752,
+      "sha256": "4fe7c7ccb9f4b5e69c1f6342db1ad585a4655f0a748b4172a3b5b2937be66f39",
+      "phash64": "acc4b74b541dc725"
+    },
+    {
+      "filename": "clean_car_017.jpg",
+      "wikimedia_title": "File:Ford-SVT-Focus.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Ford-SVT-Focus.jpg/1280px-Ford-SVT-Focus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "width": 1280,
+      "height": 827,
+      "sha256": "c6601d91def45df4453b2ef8fc6bf918d88742a3a151d2d00b30350d03c7ad6d",
+      "phash64": "ae48b70fc09dcab4"
+    },
+    {
+      "filename": "clean_car_018.jpg",
+      "wikimedia_title": "File:Ford Focus 1.5 Titanium 2016.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Ford_Focus_1.5_Titanium_2016.jpg/1280px-Ford_Focus_1.5_Titanium_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 960,
+      "sha256": "2777b81a0fd7adbcc466d2650f9af9116ff222db8675fcac790d198ea6a2619c",
+      "phash64": "d85221799ed6d869"
+    },
+    {
+      "filename": "clean_car_019.jpg",
+      "wikimedia_title": "File:Ford Focus 2.0 Sport TDCi 2009.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Ford_Focus_2.0_Sport_TDCi_2009.jpg/1280px-Ford_Focus_2.0_Sport_TDCi_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 958,
+      "sha256": "5b2125d34527a71607c33e7283bf477f9596dc2fa2180b3656583ed254821b7d",
+      "phash64": "eb63c2e0319c647b"
+    },
+    {
+      "filename": "clean_car_020.jpg",
+      "wikimedia_title": "File:Mercedes-Benz, Odessa, 2019.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Mercedes-Benz%2C_Odessa%2C_2019.jpg/1280px-Mercedes-Benz%2C_Odessa%2C_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 871,
+      "sha256": "909d3b890cfa91e9dad7cc2f45c4b723233781e49f892ae6117691e9c35588de",
+      "phash64": "bec3812d639236c7"
+    },
+    {
+      "filename": "clean_car_021.jpg",
+      "wikimedia_title": "File:Mercedes C-Class Slovenia plate (50917990426).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Mercedes_C-Class_Slovenia_plate_%2850917990426%29.jpg/1280px-Mercedes_C-Class_Slovenia_plate_%2850917990426%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "width": 1280,
+      "height": 842,
+      "sha256": "23314336aade892d9bebbd8213a97e8e1fd18893d6564e6fa0784eb1db5d15cd",
+      "phash64": "85a2e48dd6b2c373"
+    },
+    {
+      "filename": "clean_car_022.jpg",
+      "wikimedia_title": "File:Mercedes C Class Estate W203 (25406283415).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Mercedes_C_Class_Estate_W203_%2825406283415%29.jpg/1280px-Mercedes_C_Class_Estate_W203_%2825406283415%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "width": 1280,
+      "height": 871,
+      "sha256": "f8187692232af6f0db6c45175913de44396f6cedf6316e45051f5a2b03d30fbf",
+      "phash64": "aa1c556bdaa5278c"
+    },
+    {
+      "filename": "clean_car_023.jpg",
+      "wikimedia_title": "File:Honda Civic 1.5 RS Turbo 2019.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Honda_Civic_1.5_RS_Turbo_2019.jpg/1280px-Honda_Civic_1.5_RS_Turbo_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 960,
+      "sha256": "3960c48aef479fc217e64155a108bfe3040935c38ed8eece658a55067d3b1f67",
+      "phash64": "f83e972f4f132184"
+    },
+    {
+      "filename": "clean_car_024.jpg",
+      "wikimedia_title": "File:Honda Civic 1.6 VTi 1996.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Honda_Civic_1.6_VTi_1996.jpg/1280px-Honda_Civic_1.6_VTi_1996.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 960,
+      "sha256": "67777ef819194fe20c16d91308607b11a027287adc0343686417196f4493f784",
+      "phash64": "f8def2608c2598f4"
+    },
+    {
+      "filename": "clean_car_025.jpg",
+      "wikimedia_title": "File:Honda Civic 1.6 VTi 1996 (1).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Honda_Civic_1.6_VTi_1996_%281%29.jpg/1280px-Honda_Civic_1.6_VTi_1996_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 960,
+      "sha256": "385f83bd1a9bb447bfef905e64b2dd3a4987bbd383f7fb7321a8cc710382b5b7",
+      "phash64": "e85e27289671d875"
+    },
+    {
+      "filename": "clean_car_026.jpg",
+      "wikimedia_title": "File:Honda Civic 1.6 VTi 1998.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Honda_Civic_1.6_VTi_1998.jpg/1280px-Honda_Civic_1.6_VTi_1998.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 960,
+      "sha256": "5cb38ebaf843b338a8d8276ca5c45ebe071989653bd51b3c74bcc262e43cedda",
+      "phash64": "999de0709c74da69"
+    },
+    {
+      "filename": "clean_car_027.jpg",
+      "wikimedia_title": "File:Honda Civic 1.8 S 2006 (1).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Honda_Civic_1.8_S_2006_%281%29.jpg/1280px-Honda_Civic_1.8_S_2006_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 960,
+      "sha256": "b2c7e970aea65f95f1d539a2bb61a8766c7bbb13a92fccff926ff3535a3fea91",
+      "phash64": "b554c661d8f7311a"
+    },
+    {
+      "filename": "clean_car_028.jpg",
+      "wikimedia_title": "File:Honda Civic 1.8 S 2011 (4).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Honda_Civic_1.8_S_2011_%284%29.jpg/1280px-Honda_Civic_1.8_S_2011_%284%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 960,
+      "sha256": "9c4beea767fb775dc97fa8027fec1ed499654d91d59d3edb76e9abc90aec3ad6",
+      "phash64": "ba589427eb684c6d"
+    },
+    {
+      "filename": "clean_car_029.jpg",
+      "wikimedia_title": "File:Honda Civic 1.8 S 2021.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Honda_Civic_1.8_S_2021.jpg/1280px-Honda_Civic_1.8_S_2021.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 960,
+      "sha256": "ea49d3cd68bbad42a888d85f23db8c7cc89884c8e6e97eb366abec7c1195e181",
+      "phash64": "eaa2a4399be2e2e4"
+    },
+    {
+      "filename": "clean_car_030.jpg",
+      "wikimedia_title": "File:Honda Civic LXi 2002.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Honda_Civic_LXi_2002.jpg/1280px-Honda_Civic_LXi_2002.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 702,
+      "sha256": "0be6cd37514d144069a252a5e2f32f467910091d465cd64dd089882867bd7f15",
+      "phash64": "b99de8668d439235"
+    },
+    {
+      "filename": "clean_car_031.jpg",
+      "wikimedia_title": "File:Honda Civic at Railway Street Car Park, Gillingham, Kent.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Honda_Civic_at_Railway_Street_Car_Park%2C_Gillingham%2C_Kent.jpg/1280px-Honda_Civic_at_Railway_Street_Car_Park%2C_Gillingham%2C_Kent.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "width": 1280,
+      "height": 960,
+      "sha256": "7f73d3c7cb3c06544314da4e7ca2f908d213a77f78ffce37b35f54ef356ca4e4",
+      "phash64": "b8016777f24a983d"
+    },
+    {
+      "filename": "clean_car_032.jpg",
+      "wikimedia_title": "File:Car parking surrounding Taman Wijaya IX - Kebayoran Baru, S. Jakarta, JK (26 Feb '24).jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Car_parking_surrounding_Taman_Wijaya_IX_-_Kebayoran_Baru%2C_S._Jakarta%2C_JK_%2826_Feb_%2724%29.jpg/1280px-Car_parking_surrounding_Taman_Wijaya_IX_-_Kebayoran_Baru%2C_S._Jakarta%2C_JK_%2826_Feb_%2724%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "width": 1280,
+      "height": 720,
+      "sha256": "8425abfded11247bb8fcd089ec627cd4b073eed4f2126b1dcf3bd41d0badf521",
+      "phash64": "9232bac92b989db3"
+    },
+    {
+      "filename": "clean_car_033.jpg",
+      "wikimedia_title": "File:2007-Audi-A4-convertible.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/2007-Audi-A4-convertible.jpg/1280px-2007-Audi-A4-convertible.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "width": 1280,
+      "height": 803,
+      "sha256": "d03d6a986720505b578c15da0c39596a7f3e3841e911755351a42aec4262bcda",
+      "phash64": "ead4b52a4879e629"
+    },
+    {
+      "filename": "clean_car_034.jpg",
+      "wikimedia_title": "File:Audi-A4-Avant-B7.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Audi-A4-Avant-B7.jpg/1280px-Audi-A4-Avant-B7.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "width": 1280,
+      "height": 783,
+      "sha256": "e8ae5c2b296832c800403a27925e09e85a176fada0c08b809c10c39ecdf08c2a",
+      "phash64": "af9572380515b7a3"
+    },
+    {
+      "filename": "clean_car_035.jpg",
+      "wikimedia_title": "File:Audi-A4-B6-Avant.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Audi-A4-B6-Avant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "width": 1019,
+      "height": 664,
+      "sha256": "f9cf3a0eb05d91873a82bbd6b6c08b23be11009200ea79cfba3fa9e9b5741100",
+      "phash64": "8f876a82b16b9476"
+    },
+    {
+      "filename": "clean_car_036.jpg",
+      "wikimedia_title": "File:Audi A4.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Audi_A4.jpg/1280px-Audi_A4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "width": 1280,
+      "height": 719,
+      "sha256": "0812b967d47032514de59d49bf048f140f025a133a4e0a4db7798e49d2cfd810",
+      "phash64": "cf983866c561e22f"
+    }
+  ]
+}

@@ -1,0 +1,315 @@
+{
+  "experiment": "yolo11s_seg_7h",
+  "backend": "onnxruntime_cpu",
+  "images_evaluated": 1161,
+  "operating_threshold": 0.2,
+  "val_calibration": {
+    "selected_threshold": 0.2,
+    "best_val_micro_f1": 0.4646,
+    "sweep": [
+      {
+        "threshold": 0.15,
+        "micro_precision": 0.4762,
+        "micro_recall": 0.4513,
+        "micro_f1": 0.4634,
+        "tp": 1358,
+        "fp": 1494,
+        "fn": 1651
+      },
+      {
+        "threshold": 0.2,
+        "micro_precision": 0.5371,
+        "micro_recall": 0.4094,
+        "micro_f1": 0.4646,
+        "tp": 1232,
+        "fp": 1062,
+        "fn": 1777
+      },
+      {
+        "threshold": 0.25,
+        "micro_precision": 0.5891,
+        "micro_recall": 0.3759,
+        "micro_f1": 0.4589,
+        "tp": 1131,
+        "fp": 789,
+        "fn": 1878
+      },
+      {
+        "threshold": 0.3,
+        "micro_precision": 0.6308,
+        "micro_recall": 0.343,
+        "micro_f1": 0.4443,
+        "tp": 1032,
+        "fp": 604,
+        "fn": 1977
+      },
+      {
+        "threshold": 0.35,
+        "micro_precision": 0.6728,
+        "micro_recall": 0.3164,
+        "micro_f1": 0.4304,
+        "tp": 952,
+        "fp": 463,
+        "fn": 2057
+      },
+      {
+        "threshold": 0.4,
+        "micro_precision": 0.7059,
+        "micro_recall": 0.2871,
+        "micro_f1": 0.4082,
+        "tp": 864,
+        "fp": 360,
+        "fn": 2145
+      },
+      {
+        "threshold": 0.5,
+        "micro_precision": 0.7691,
+        "micro_recall": 0.2403,
+        "micro_f1": 0.3662,
+        "tp": 723,
+        "fp": 217,
+        "fn": 2286
+      }
+    ]
+  },
+  "box_metrics": {
+    "map_50": 0.472,
+    "map_50_95": 0.2915,
+    "operating_threshold": 0.2,
+    "micro_tp": 1172,
+    "micro_fp": 1071,
+    "micro_fn": 1845,
+    "micro_precision": 0.5225,
+    "micro_recall": 0.3885,
+    "micro_f1": 0.4456,
+    "per_class": {
+      "scratch": {
+        "gt_instances": 1199,
+        "ap_50": 0.3032,
+        "ap_50_95": 0.1571,
+        "tp": 376,
+        "fp": 448,
+        "fn": 823,
+        "precision": 0.4563,
+        "recall": 0.3136,
+        "f1": 0.3717
+      },
+      "dent": {
+        "gt_instances": 481,
+        "ap_50": 0.2465,
+        "ap_50_95": 0.0988,
+        "tp": 123,
+        "fp": 154,
+        "fn": 358,
+        "precision": 0.444,
+        "recall": 0.2557,
+        "f1": 0.3245
+      },
+      "broken_glass": {
+        "gt_instances": 195,
+        "ap_50": 0.7771,
+        "ap_50_95": 0.5963,
+        "tp": 146,
+        "fp": 42,
+        "fn": 49,
+        "precision": 0.7766,
+        "recall": 0.7487,
+        "f1": 0.7624
+      },
+      "broken_lights": {
+        "gt_instances": 231,
+        "ap_50": 0.6003,
+        "ap_50_95": 0.3207,
+        "tp": 131,
+        "fp": 50,
+        "fn": 100,
+        "precision": 0.7238,
+        "recall": 0.5671,
+        "f1": 0.6359
+      },
+      "lost_parts": {
+        "gt_instances": 228,
+        "ap_50": 0.631,
+        "ap_50_95": 0.4386,
+        "tp": 143,
+        "fp": 75,
+        "fn": 85,
+        "precision": 0.656,
+        "recall": 0.6272,
+        "f1": 0.6413
+      },
+      "punctured": {
+        "gt_instances": 208,
+        "ap_50": 0.4445,
+        "ap_50_95": 0.2536,
+        "tp": 100,
+        "fp": 79,
+        "fn": 108,
+        "precision": 0.5587,
+        "recall": 0.4808,
+        "f1": 0.5168
+      },
+      "torn": {
+        "gt_instances": 475,
+        "ap_50": 0.301,
+        "ap_50_95": 0.1752,
+        "tp": 153,
+        "fp": 223,
+        "fn": 322,
+        "precision": 0.4069,
+        "recall": 0.3221,
+        "f1": 0.3596
+      }
+    }
+  },
+  "mask_metrics": {
+    "map_50": 0.4028,
+    "map_50_95": 0.2025,
+    "operating_threshold": 0.2,
+    "micro_tp": 1025,
+    "micro_fp": 1218,
+    "micro_fn": 1992,
+    "micro_precision": 0.457,
+    "micro_recall": 0.3397,
+    "micro_f1": 0.3897,
+    "per_class": {
+      "scratch": {
+        "gt_instances": 1199,
+        "ap_50": 0.1734,
+        "ap_50_95": 0.0516,
+        "tp": 286,
+        "fp": 538,
+        "fn": 913,
+        "precision": 0.3471,
+        "recall": 0.2385,
+        "f1": 0.2827
+      },
+      "dent": {
+        "gt_instances": 481,
+        "ap_50": 0.2356,
+        "ap_50_95": 0.0776,
+        "tp": 122,
+        "fp": 155,
+        "fn": 359,
+        "precision": 0.4404,
+        "recall": 0.2536,
+        "f1": 0.3219
+      },
+      "broken_glass": {
+        "gt_instances": 195,
+        "ap_50": 0.7116,
+        "ap_50_95": 0.4853,
+        "tp": 137,
+        "fp": 51,
+        "fn": 58,
+        "precision": 0.7287,
+        "recall": 0.7026,
+        "f1": 0.7154
+      },
+      "broken_lights": {
+        "gt_instances": 231,
+        "ap_50": 0.4703,
+        "ap_50_95": 0.2052,
+        "tp": 112,
+        "fp": 69,
+        "fn": 119,
+        "precision": 0.6188,
+        "recall": 0.4848,
+        "f1": 0.5437
+      },
+      "lost_parts": {
+        "gt_instances": 228,
+        "ap_50": 0.6243,
+        "ap_50_95": 0.3762,
+        "tp": 142,
+        "fp": 76,
+        "fn": 86,
+        "precision": 0.6514,
+        "recall": 0.6228,
+        "f1": 0.6368
+      },
+      "punctured": {
+        "gt_instances": 208,
+        "ap_50": 0.3778,
+        "ap_50_95": 0.1497,
+        "tp": 91,
+        "fp": 88,
+        "fn": 117,
+        "precision": 0.5084,
+        "recall": 0.4375,
+        "f1": 0.4703
+      },
+      "torn": {
+        "gt_instances": 475,
+        "ap_50": 0.2268,
+        "ap_50_95": 0.0719,
+        "tp": 135,
+        "fp": 241,
+        "fn": 340,
+        "precision": 0.359,
+        "recall": 0.2842,
+        "f1": 0.3173
+      }
+    }
+  },
+  "negative_controls": {
+    "status": "not_provided",
+    "images": 0,
+    "specificity_verified": false,
+    "limitation_note": "Insufficient clean/undamaged car photos provided; clean-car specificity cannot be claimed as validated."
+  },
+  "baseline_comparison": {
+    "baseline_box_map50": 0.4291,
+    "seg_box_map50": 0.472,
+    "box_map50_delta": 0.0429,
+    "seg_mask_map50": 0.4028,
+    "per_class_delta": {
+      "scratch": {
+        "baseline_box_ap50": 0.2723,
+        "seg_box_ap50": 0.3032,
+        "box_delta": 0.0309,
+        "seg_mask_ap50": 0.1734
+      },
+      "dent": {
+        "baseline_box_ap50": 0.2007,
+        "seg_box_ap50": 0.2465,
+        "box_delta": 0.0458,
+        "seg_mask_ap50": 0.2356
+      },
+      "torn": {
+        "baseline_box_ap50": 0.2572,
+        "seg_box_ap50": 0.301,
+        "box_delta": 0.0438,
+        "seg_mask_ap50": 0.2268
+      },
+      "broken_glass": {
+        "baseline_box_ap50": 0.7554,
+        "seg_box_ap50": 0.7771,
+        "box_delta": 0.0217,
+        "seg_mask_ap50": 0.7116
+      },
+      "broken_lights": {
+        "baseline_box_ap50": 0.5184,
+        "seg_box_ap50": 0.6003,
+        "box_delta": 0.0819,
+        "seg_mask_ap50": 0.4703
+      },
+      "lost_parts": {
+        "baseline_box_ap50": 0.5749,
+        "seg_box_ap50": 0.631,
+        "box_delta": 0.0561,
+        "seg_mask_ap50": 0.6243
+      },
+      "punctured": {
+        "baseline_box_ap50": 0.4247,
+        "seg_box_ap50": 0.4445,
+        "box_delta": 0.0198,
+        "seg_mask_ap50": 0.3778
+      }
+    }
+  },
+  "latency_cpu_ms": {
+    "mean": 491.4,
+    "p95": 639.54
+  }
+}

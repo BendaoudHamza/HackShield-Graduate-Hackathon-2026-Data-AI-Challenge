@@ -34,6 +34,9 @@ app.add_middleware(
         "http://127.0.0.1:3000",
         "http://localhost:8000",
         "http://127.0.0.1:8000",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+        "null",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -119,8 +122,9 @@ async def health_live() -> dict[str, str]:
 
 @app.get("/health/ready")
 async def health_ready() -> dict[str, Any]:
-    """Readiness probe verifying contract schema and policy availability."""
+    """Readiness probe verifying contract schema, policy, local YOLO model, and web UI."""
     settings = get_settings()
+    vision_dir = settings.resolve_vision_model_dir()
     return {
         "status": "ready",
         "schema_exists": settings.schema_path.exists(),
@@ -128,6 +132,11 @@ async def health_ready() -> dict[str, Any]:
         "online_llm_enabled": settings.use_online_llm,
         "llm_api_base": settings.effective_api_base,
         "llm_model": settings.llm_model,
+        "fraud_review_threshold": settings.fraud_review_threshold,
+        "vision_local_enabled": settings.vision_local_enabled,
+        "vision_backend": settings.vision_backend,
+        "vision_model_ready": bool(vision_dir and (vision_dir / "model.onnx").exists()),
+        "demo_web_ready": (settings.project_root / "web" / "index.html").is_file(),
         "frontend_built": (settings.project_root / "frontend" / "out" / "index.html").exists(),
     }
 
@@ -173,7 +182,31 @@ async def upload_and_evaluate_claim(
             dest.write_bytes(await uf.read())
             uploaded_names.append(safe_name)
 
-        if uploaded_names and not raw_claim.get("attachments"):
+        # Strip directory components to prevent path traversal while preserving UI role hints
+        # (e.g. disambiguating `.txt` repair estimates vs `.txt` transcripts in mixed uploads).
+        raw_atts = raw_claim.get("attachments")
+        if isinstance(raw_atts, list) and raw_atts:
+            sanitized_atts: list[dict[str, str]] = []
+            listed_names: set[str] = set()
+            for entry in raw_atts:
+                if isinstance(entry, str):
+                    clean_name = Path(entry).name
+                    if clean_name:
+                        sanitized_atts.append({"path": clean_name})
+                        listed_names.add(clean_name)
+                elif isinstance(entry, dict):
+                    clean_name = Path(str(entry.get("path", ""))).name
+                    if clean_name:
+                        item: dict[str, str] = {"path": clean_name}
+                        if entry.get("type"):
+                            item["type"] = str(entry["type"])
+                        sanitized_atts.append(item)
+                        listed_names.add(clean_name)
+            for name in uploaded_names:
+                if name not in listed_names:
+                    sanitized_atts.append({"path": name})
+            raw_claim["attachments"] = sanitized_atts
+        elif uploaded_names:
             raw_claim["attachments"] = uploaded_names
 
         orchestrator = VeriClaimOrchestrator(settings=settings, persist=True)
@@ -208,6 +241,13 @@ async def run_fixture_claim(
     with tempfile.TemporaryDirectory() as tmp:
         perturbed_bundle = _apply_perturbation(bundle, perturbation, Path(tmp))
         return await orchestrator.process_bundle(perturbed_bundle)
+
+
+@app.get("/claims", response_model=list[HumanReviewRecord])
+async def list_claims() -> list[HumanReviewRecord]:
+    """Return all evaluated claim runs persisted in SQLite, newest first."""
+    store = SQLiteClaimStore()
+    return store.list_records(only_review_queue=False)
 
 
 @app.get("/claims/{claim_id}", response_model=PipelineResult)
@@ -325,7 +365,10 @@ async def get_latest_eval_report() -> dict[str, Any] | None:
     return dict(json.loads(report_path.read_text(encoding="utf-8")))
 
 
-# Mount built Next.js static export at '/' when available so a single server serves API + UI
+# Serve connected French 360° demo interface at '/' when present (fallback to built Next.js)
+_web_dir = get_settings().project_root / "web"
 _frontend_out = get_settings().project_root / "frontend" / "out"
-if _frontend_out.is_dir():
+if (_web_dir / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=str(_web_dir), html=True), name="web")
+elif _frontend_out.is_dir():
     app.mount("/", StaticFiles(directory=str(_frontend_out), html=True), name="frontend")

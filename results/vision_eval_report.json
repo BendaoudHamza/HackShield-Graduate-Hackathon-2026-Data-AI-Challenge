@@ -1,0 +1,1784 @@
+{
+  "status": "completed",
+  "annotation_file": "0Val_via_annos.json",
+  "split": "test",
+  "limit": 0,
+  "images_evaluated": 1161,
+  "quality_pass_rate": 0.9914,
+  "damage_detection_recall": 0.8872,
+  "confirmed_damage_rate": 0.6262,
+  "zone_match_rate": 0.8363,
+  "mean_damage_area_pct": 18.3,
+  "triage_counts": {
+    "none": 121,
+    "weak": 303,
+    "confirmed": 727,
+    "error": 10
+  },
+  "severity_counts": {
+    "none": 121,
+    "moderate": 220,
+    "severe": 667,
+    "minor": 143
+  },
+  "class_metrics": {
+    "broken_glass": {
+      "gt_images": 190,
+      "pred_images": 158,
+      "tp": 154,
+      "fp": 4,
+      "fn": 36,
+      "precision": 0.9747,
+      "recall": 0.8105,
+      "f1": 0.8851
+    },
+    "lost_parts": {
+      "gt_images": 205,
+      "pred_images": 167,
+      "tp": 148,
+      "fp": 19,
+      "fn": 57,
+      "precision": 0.8862,
+      "recall": 0.722,
+      "f1": 0.7957
+    },
+    "broken_lights": {
+      "gt_images": 203,
+      "pred_images": 131,
+      "tp": 123,
+      "fp": 8,
+      "fn": 80,
+      "precision": 0.9389,
+      "recall": 0.6059,
+      "f1": 0.7365
+    },
+    "punctured": {
+      "gt_images": 159,
+      "pred_images": 133,
+      "tp": 95,
+      "fp": 38,
+      "fn": 64,
+      "precision": 0.7143,
+      "recall": 0.5975,
+      "f1": 0.6507
+    },
+    "dent": {
+      "gt_images": 367,
+      "pred_images": 234,
+      "tp": 197,
+      "fp": 37,
+      "fn": 170,
+      "precision": 0.8419,
+      "recall": 0.5368,
+      "f1": 0.6556
+    },
+    "torn": {
+      "gt_images": 323,
+      "pred_images": 287,
+      "tp": 219,
+      "fp": 68,
+      "fn": 104,
+      "precision": 0.7631,
+      "recall": 0.678,
+      "f1": 0.718
+    },
+    "scratch": {
+      "gt_images": 574,
+      "pred_images": 475,
+      "tp": 400,
+      "fp": 75,
+      "fn": 174,
+      "precision": 0.8421,
+      "recall": 0.6969,
+      "f1": 0.7626
+    }
+  },
+  "mean_latency_ms": 656.55,
+  "p95_latency_ms": 1096.68,
+  "total_cost_usd": 0.0,
+  "negative_controls": {
+    "status": "completed",
+    "negative_dir": "/home/oussama/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/entrainement de model/data/negative_controls",
+    "split": "test",
+    "images_evaluated": 18,
+    "false_positive_images": 3,
+    "weak_escalated_images": 0,
+    "confirmed_false_auto_images": 3,
+    "false_positive_rate": 0.1667,
+    "specificity": 0.8333,
+    "confirmed_false_auto_rate": 0.1667,
+    "mean_latency_ms": 640.61,
+    "samples": [
+      {
+        "filename": "clean_car_019.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_020.jpg",
+        "damage_detected": true,
+        "support_tier": "confirmed",
+        "damage_classes": [
+          "dent",
+          "lost_parts"
+        ]
+      },
+      {
+        "filename": "clean_car_021.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_022.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_023.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_024.jpg",
+        "damage_detected": true,
+        "support_tier": "confirmed",
+        "damage_classes": [
+          "broken_glass"
+        ]
+      },
+      {
+        "filename": "clean_car_025.jpg",
+        "damage_detected": true,
+        "support_tier": "confirmed",
+        "damage_classes": [
+          "punctured"
+        ]
+      },
+      {
+        "filename": "clean_car_026.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_027.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_028.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_029.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_030.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_031.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_032.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_033.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_034.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_035.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      },
+      {
+        "filename": "clean_car_036.jpg",
+        "damage_detected": false,
+        "support_tier": "none",
+        "damage_classes": []
+      }
+    ]
+  },
+  "samples": [
+    {
+      "filename": "27102020_102906image904229.jpg",
+      "gt_labels": [
+        "broken_lights"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 649.74
+    },
+    {
+      "filename": "31012020_090310image256693.jpg",
+      "gt_labels": [
+        "dent",
+        "torn"
+      ],
+      "pred_classes": [
+        "dent"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 8.24,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 427.76
+    },
+    {
+      "filename": "02012020_095014image463659.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "scratch"
+      ],
+      "pred_classes": [
+        "broken_lights"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 34.8,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 773.11
+    },
+    {
+      "filename": "10012020_082003image545067.jpg",
+      "gt_labels": [
+        "dent",
+        "scratch"
+      ],
+      "pred_classes": [],
+      "support_tier": null,
+      "total_damage_area_pct": null,
+      "quality_ok": false,
+      "pred_zone": null,
+      "pred_severity": null,
+      "latency_ms": 97.1
+    },
+    {
+      "filename": "14012020_093656image537288.jpg",
+      "gt_labels": [
+        "broken_lights"
+      ],
+      "pred_classes": [
+        "broken_lights",
+        "lost_parts"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 7.7,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 347.83
+    },
+    {
+      "filename": "07052020_114146image696511.jpg",
+      "gt_labels": [
+        "dent",
+        "punctured",
+        "scratch"
+      ],
+      "pred_classes": [
+        "punctured",
+        "scratch"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 6.88,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 745.13
+    },
+    {
+      "filename": "16012020_142746image559691.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 587.86
+    },
+    {
+      "filename": "10012020_104459image302842.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "dent",
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 2.68,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "minor",
+      "latency_ms": 413.97
+    },
+    {
+      "filename": "14012020_111655image398705.jpg",
+      "gt_labels": [
+        "dent"
+      ],
+      "pred_classes": [
+        "dent"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 19.28,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 943.09
+    },
+    {
+      "filename": "06012020_110018image802608.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "lost_parts"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 845.69
+    },
+    {
+      "filename": "07012020_105446image469465.jpg",
+      "gt_labels": [
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "scratch",
+        "torn"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 6.34,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 807.24
+    },
+    {
+      "filename": "03012020_092609image935113.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 3.78,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 844.89
+    },
+    {
+      "filename": "31012020_095835image398649.jpg",
+      "gt_labels": [
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "punctured",
+        "scratch",
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 13.99,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 990.7
+    },
+    {
+      "filename": "26102020_082316image580658.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "torn"
+      ],
+      "pred_classes": [
+        "broken_lights",
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 72.41,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 735.63
+    },
+    {
+      "filename": "25112020_090951image443487.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 666.07
+    },
+    {
+      "filename": "Thumbnailz2112593322408_f97a6b8127f91e1c2d1a7e28a867406b.jpg",
+      "gt_labels": [
+        "lost_parts"
+      ],
+      "pred_classes": [
+        "lost_parts"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 11.29,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 256.0
+    },
+    {
+      "filename": "15012020_110214image270796.jpg",
+      "gt_labels": [
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 7.39,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 794.44
+    },
+    {
+      "filename": "17112020_100837image454414.jpg",
+      "gt_labels": [
+        "dent"
+      ],
+      "pred_classes": [
+        "dent"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 19.56,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 821.76
+    },
+    {
+      "filename": "21012020_094800image109296.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 99.48,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 533.74
+    },
+    {
+      "filename": "19102020_120833image713874.jpg",
+      "gt_labels": [
+        "punctured",
+        "scratch"
+      ],
+      "pred_classes": [
+        "punctured",
+        "scratch"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 34.34,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 922.73
+    },
+    {
+      "filename": "08012020_112434image258383.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 1.56,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "minor",
+      "latency_ms": 357.78
+    },
+    {
+      "filename": "26082020_095044image553572.jpg",
+      "gt_labels": [
+        "punctured",
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "punctured",
+        "scratch",
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 5.39,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 644.74
+    },
+    {
+      "filename": "31012020_102649image425893.jpg",
+      "gt_labels": [
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "dent"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 62.09,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 835.39
+    },
+    {
+      "filename": "20012020_102344image868999.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "dent"
+      ],
+      "pred_classes": [
+        "broken_lights"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 30.41,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 647.74
+    },
+    {
+      "filename": "08012020_103943image781605.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 1.24,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "minor",
+      "latency_ms": 374.68
+    },
+    {
+      "filename": "02012020_100332image624208.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 0.4,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "minor",
+      "latency_ms": 375.4
+    },
+    {
+      "filename": "08012020_110337image694608.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "broken_lights",
+        "scratch",
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 20.78,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 486.91
+    },
+    {
+      "filename": "31012020_091550image860658.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 42.85,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 426.43
+    },
+    {
+      "filename": "20012020_094056image871565.jpg",
+      "gt_labels": [
+        "broken_lights"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 529.65
+    },
+    {
+      "filename": "07012020_162651image892818.jpg",
+      "gt_labels": [
+        "broken_lights"
+      ],
+      "pred_classes": [
+        "broken_lights",
+        "scratch"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 10.56,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 974.59
+    },
+    {
+      "filename": "07012020_144040image21458.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "torn"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 7.9,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 726.3
+    },
+    {
+      "filename": "20012020_091631image864711.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 1015.53
+    },
+    {
+      "filename": "17012020_110453image841203.jpg",
+      "gt_labels": [
+        "dent",
+        "scratch"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 921.41
+    },
+    {
+      "filename": "03032020_143040image899128.jpg",
+      "gt_labels": [
+        "broken_glass",
+        "dent"
+      ],
+      "pred_classes": [
+        "broken_glass",
+        "dent"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 82.74,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 1307.13
+    },
+    {
+      "filename": "15102020_112629image587063.jpg",
+      "gt_labels": [
+        "punctured"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 99.19,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 405.14
+    },
+    {
+      "filename": "10022020_093402image417486.jpg",
+      "gt_labels": [
+        "broken_glass",
+        "dent"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 16.69,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 879.28
+    },
+    {
+      "filename": "02012020_103156image673083.jpg",
+      "gt_labels": [
+        "broken_lights"
+      ],
+      "pred_classes": [
+        "broken_lights"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 6.54,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 436.13
+    },
+    {
+      "filename": "08012020_170628image232164.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 523.68
+    },
+    {
+      "filename": "03012020_084435image593720.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "scratch"
+      ],
+      "pred_classes": [
+        "broken_lights",
+        "scratch"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 13.15,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 681.2
+    },
+    {
+      "filename": "13102020_092448image271313.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 1.19,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 422.63
+    },
+    {
+      "filename": "z2613326154641_3d42f55f8609612f4dc791ca20b72243.jpg",
+      "gt_labels": [
+        "dent",
+        "lost_parts",
+        "torn"
+      ],
+      "pred_classes": [
+        "lost_parts"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 24.54,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 702.32
+    },
+    {
+      "filename": "08012020_082946image514519.jpg",
+      "gt_labels": [
+        "dent"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 764.69
+    },
+    {
+      "filename": "13012020_093100image155014.jpg",
+      "gt_labels": [
+        "dent"
+      ],
+      "pred_classes": [
+        "dent"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 15.37,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 908.89
+    },
+    {
+      "filename": "Thumbnailz1685195259104_8f294a2d8d3bc59cc611b39c45a46361.jpg",
+      "gt_labels": [
+        "dent",
+        "lost_parts"
+      ],
+      "pred_classes": [
+        "lost_parts"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 14.06,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 280.88
+    },
+    {
+      "filename": "30122020_122559image128623.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 96.87,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 862.94
+    },
+    {
+      "filename": "20102020_081300image880859.jpg",
+      "gt_labels": [
+        "lost_parts"
+      ],
+      "pred_classes": [
+        "lost_parts"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 29.59,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 999.44
+    },
+    {
+      "filename": "09112020_112554image929254.jpg",
+      "gt_labels": [
+        "broken_glass",
+        "lost_parts"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 16.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 335.31
+    },
+    {
+      "filename": "30012020_151856image582512.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "lost_parts"
+      ],
+      "pred_classes": [
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 9.14,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 495.03
+    },
+    {
+      "filename": "31012020_094051image477829.jpg",
+      "gt_labels": [
+        "punctured",
+        "scratch"
+      ],
+      "pred_classes": [
+        "punctured",
+        "scratch"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 16.58,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 1074.69
+    },
+    {
+      "filename": "21012020_082452image288716.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 59.85,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 333.43
+    },
+    {
+      "filename": "Thumbnailz1692575475250_f576d564f0822384eb68f8cff852da2c.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "dent",
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "broken_lights",
+        "dent"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 22.36,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 252.34
+    },
+    {
+      "filename": "13012020_102107image213148.jpg",
+      "gt_labels": [
+        "torn"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 417.33
+    },
+    {
+      "filename": "08012020_092002image676073.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "scratch"
+      ],
+      "pred_classes": [
+        "broken_lights",
+        "scratch"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 36.99,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 876.12
+    },
+    {
+      "filename": "13012020_110338image544489.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "scratch",
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 2.99,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 402.05
+    },
+    {
+      "filename": "18012020_091856image695890.jpg",
+      "gt_labels": [
+        "broken_lights"
+      ],
+      "pred_classes": [
+        "lost_parts"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 27.14,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 515.96
+    },
+    {
+      "filename": "13012020_110941image555236.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 5.11,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 860.06
+    },
+    {
+      "filename": "Thumbnail06102020_115024image116172.jpg",
+      "gt_labels": [
+        "dent",
+        "lost_parts"
+      ],
+      "pred_classes": [
+        "dent",
+        "lost_parts"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 12.36,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 269.55
+    },
+    {
+      "filename": "06012020_091909image943054.jpg",
+      "gt_labels": [
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 711.15
+    },
+    {
+      "filename": "03012020_103953image458333.jpg",
+      "gt_labels": [
+        "punctured",
+        "scratch"
+      ],
+      "pred_classes": [
+        "broken_lights",
+        "punctured",
+        "scratch"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 58.48,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 950.16
+    },
+    {
+      "filename": "07012020_115125image134944.jpg",
+      "gt_labels": [
+        "punctured",
+        "torn"
+      ],
+      "pred_classes": [
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 2.96,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 990.06
+    },
+    {
+      "filename": "28042020_092001image376294.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "punctured"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 918.94
+    },
+    {
+      "filename": "9300145bc5563d086447.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 60.92,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 1199.04
+    },
+    {
+      "filename": "05102020_093258image720116.jpg",
+      "gt_labels": [
+        "punctured",
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 6.78,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 697.05
+    },
+    {
+      "filename": "16012020_092721image446088.jpg",
+      "gt_labels": [
+        "dent"
+      ],
+      "pred_classes": [
+        "dent"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 0.5,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "minor",
+      "latency_ms": 387.24
+    },
+    {
+      "filename": "05102020_102007image725582.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 1.09,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 399.23
+    },
+    {
+      "filename": "03012020_164327image708021.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 853.8
+    },
+    {
+      "filename": "06012020_104041image109656.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "dent",
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "scratch",
+        "torn"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 2.46,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "minor",
+      "latency_ms": 871.66
+    },
+    {
+      "filename": "28082020_084717image228992.jpg",
+      "gt_labels": [
+        "dent"
+      ],
+      "pred_classes": [
+        "dent",
+        "scratch"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 6.03,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 483.43
+    },
+    {
+      "filename": "06012020_151746image617358.jpg",
+      "gt_labels": [
+        "lost_parts",
+        "scratch"
+      ],
+      "pred_classes": [
+        "dent",
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 16.43,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 791.16
+    },
+    {
+      "filename": "08012020_082957image576834.jpg",
+      "gt_labels": [
+        "dent",
+        "scratch"
+      ],
+      "pred_classes": [],
+      "support_tier": null,
+      "total_damage_area_pct": null,
+      "quality_ok": false,
+      "pred_zone": null,
+      "pred_severity": null,
+      "latency_ms": 47.08
+    },
+    {
+      "filename": "02012020_095705image758065.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 53.46,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 1258.76
+    },
+    {
+      "filename": "05102020_091117image816395.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 38.62,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 1022.15
+    },
+    {
+      "filename": "14012020_101741image681400.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 6.31,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 916.63
+    },
+    {
+      "filename": "07012020_102406image905943.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 14.65,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 451.96
+    },
+    {
+      "filename": "12012020_172427image572369.jpg",
+      "gt_labels": [
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 30.2,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 508.05
+    },
+    {
+      "filename": "05102020_102210image477864.jpg",
+      "gt_labels": [
+        "broken_lights"
+      ],
+      "pred_classes": [
+        "broken_lights"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 6.45,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 1216.84
+    },
+    {
+      "filename": "27102020_092130image829752.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "scratch"
+      ],
+      "pred_classes": [
+        "broken_lights",
+        "scratch"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 8.43,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 886.5
+    },
+    {
+      "filename": "13012020_091512image377852.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "dent"
+      ],
+      "pred_classes": [
+        "broken_lights"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 3.76,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 808.08
+    },
+    {
+      "filename": "06012020_084712image913220.jpg",
+      "gt_labels": [
+        "dent"
+      ],
+      "pred_classes": [
+        "dent",
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 89.54,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 757.63
+    },
+    {
+      "filename": "20102020_112457image846891.jpg",
+      "gt_labels": [
+        "broken_lights"
+      ],
+      "pred_classes": [
+        "broken_lights"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 9.53,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 1335.04
+    },
+    {
+      "filename": "69660_8_14_59_38.jpg",
+      "gt_labels": [
+        "dent"
+      ],
+      "pred_classes": [],
+      "support_tier": "none",
+      "total_damage_area_pct": 0.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "none",
+      "latency_ms": 324.18
+    },
+    {
+      "filename": "09012020_140652image857146.jpg",
+      "gt_labels": [
+        "broken_lights"
+      ],
+      "pred_classes": [
+        "broken_lights"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 27.33,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 1003.02
+    },
+    {
+      "filename": "16012020_093556image368805.jpg",
+      "gt_labels": [
+        "torn"
+      ],
+      "pred_classes": [
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 6.24,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 927.02
+    },
+    {
+      "filename": "04022020_101540image19950.jpg",
+      "gt_labels": [
+        "punctured",
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "dent"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 2.4,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "minor",
+      "latency_ms": 555.2
+    },
+    {
+      "filename": "24122020_102851image478211.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "punctured",
+        "scratch",
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 0.95,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 506.31
+    },
+    {
+      "filename": "19102020_110322image359397.jpg",
+      "gt_labels": [
+        "lost_parts"
+      ],
+      "pred_classes": [
+        "lost_parts"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 27.31,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 420.94
+    },
+    {
+      "filename": "09012020_112047image235147.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 1.66,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "minor",
+      "latency_ms": 376.87
+    },
+    {
+      "filename": "03012020_081956image584146.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [],
+      "support_tier": null,
+      "total_damage_area_pct": null,
+      "quality_ok": false,
+      "pred_zone": null,
+      "pred_severity": null,
+      "latency_ms": 104.94
+    },
+    {
+      "filename": "06012020_095121image119593.jpg",
+      "gt_labels": [
+        "dent",
+        "scratch"
+      ],
+      "pred_classes": [
+        "dent",
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 25.02,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 407.97
+    },
+    {
+      "filename": "16012020_095858image240567.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 1.44,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "minor",
+      "latency_ms": 774.17
+    },
+    {
+      "filename": "31012020_092749image805000.jpg",
+      "gt_labels": [
+        "broken_lights"
+      ],
+      "pred_classes": [
+        "broken_lights"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 7.1,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 568.58
+    },
+    {
+      "filename": "26102020_104203image430197.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 61.28,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 471.53
+    },
+    {
+      "filename": "03012020_084140image973337.jpg",
+      "gt_labels": [
+        "scratch"
+      ],
+      "pred_classes": [
+        "scratch"
+      ],
+      "support_tier": "weak",
+      "total_damage_area_pct": 6.18,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 900.76
+    },
+    {
+      "filename": "29102020_103124image452973.jpg",
+      "gt_labels": [
+        "broken_lights",
+        "scratch",
+        "torn"
+      ],
+      "pred_classes": [
+        "scratch",
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 3.85,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 713.75
+    },
+    {
+      "filename": "02012020_141108image310580.jpg",
+      "gt_labels": [
+        "dent"
+      ],
+      "pred_classes": [
+        "dent"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 22.01,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 418.34
+    },
+    {
+      "filename": "Thumbnailz2116887763051_c9ab9f632373b44b8e011bfa7553dfa8.jpg",
+      "gt_labels": [
+        "lost_parts"
+      ],
+      "pred_classes": [
+        "lost_parts"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 12.71,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 254.23
+    },
+    {
+      "filename": "19032020_092033image825921.jpg",
+      "gt_labels": [
+        "punctured",
+        "scratch"
+      ],
+      "pred_classes": [
+        "punctured",
+        "scratch"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 14.64,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 393.54
+    },
+    {
+      "filename": "19012020_103209image638679.jpg",
+      "gt_labels": [
+        "dent"
+      ],
+      "pred_classes": [
+        "dent",
+        "torn"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 3.88,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "moderate",
+      "latency_ms": 456.51
+    },
+    {
+      "filename": "03022020_084111image31040.jpg",
+      "gt_labels": [
+        "lost_parts"
+      ],
+      "pred_classes": [
+        "lost_parts"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 20.93,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 795.69
+    },
+    {
+      "filename": "31012020_134713image210138.jpg",
+      "gt_labels": [
+        "broken_glass"
+      ],
+      "pred_classes": [
+        "broken_glass"
+      ],
+      "support_tier": "confirmed",
+      "total_damage_area_pct": 61.0,
+      "quality_ok": true,
+      "pred_zone": "undetermined",
+      "pred_severity": "severe",
+      "latency_ms": 539.19
+    }
+  ]
+}

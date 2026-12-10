@@ -1,0 +1,16 @@
+{
+  "target_gpu_hours": 7.0,
+  "overhead_reserve_minutes": 25.0,
+  "measured_epoch_seconds": 555.05,
+  "measured_epoch_minutes": 9.25,
+  "raw_unclamped_epochs": 42,
+  "calculated_epochs": 45,
+  "close_mosaic_epochs": 9,
+  "mosaic_active_epochs": 36,
+  "projected_net_training_hours": 6.94,
+  "projected_total_hours_with_overhead": 7.35,
+  "estimated_colab_sessions": 3,
+  "gpu_name": "Tesla T4",
+  "pilot_train_val_seconds": 554.68,
+  "pilot_drive_sync_seconds": 0.37
+}

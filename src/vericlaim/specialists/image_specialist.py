@@ -6,18 +6,27 @@ import asyncio
 import io
 import time
 import xml.etree.ElementTree as ET
-from typing import Literal
+from dataclasses import asdict
+from typing import Any, Literal
 
 import cairosvg
 import numpy as np
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
+from vericlaim.config import Settings, get_settings
 from vericlaim.llm.client import LiteLLMClient, LLMUnavailableError
 from vericlaim.schemas.claim_input import AttachmentRef, ClaimBundle, ErrorState
 from vericlaim.schemas.decision import StageTelemetry
 from vericlaim.schemas.evidence_store import EvidenceItem, SourceType
 from vericlaim.specialists.base import SpecialistResult, make_evidence_id
+from vericlaim.vision import (
+    VisionModelIntegrityError,
+    VisionPrediction,
+    compute_phash64,
+    compute_sha256_bytes,
+    get_cached_predictor,
+)
 
 IMAGE_EXTENSIONS = {".svg", ".png", ".jpg", ".jpeg", ".webp"}
 
@@ -174,11 +183,15 @@ def _check_raster_quality(
                 )
             buf = io.BytesIO()
             rgb.save(buf, format="PNG")
+            image_sha256 = compute_sha256_bytes(image_bytes)
+            image_phash = compute_phash64(rgb)
             meta: dict[str, object] = {
                 "width": width,
                 "height": height,
                 "sharpness_var": round(sharpness, 2),
                 "exif_date": exif_date,
+                "image_sha256": image_sha256,
+                "image_phash": image_phash,
             }
             return True, None, buf.getvalue(), meta
     except (UnidentifiedImageError, OSError, ValueError) as exc:
@@ -186,10 +199,37 @@ def _check_raster_quality(
 
 
 class ImageDamageSpecialist:
-    """Analyzes SVG and raster vehicle images with quality gating and optional Vision LLM."""
+    """Analyzes SVG and raster images with quality gating, YOLO11s-seg ONNX, and optional VLM."""
 
-    def __init__(self, llm_client: LiteLLMClient | None = None) -> None:
+    def __init__(
+        self,
+        llm_client: LiteLLMClient | None = None,
+        *,
+        settings: Settings | None = None,
+    ) -> None:
         self.llm_client = llm_client or LiteLLMClient()
+        self.settings = settings or get_settings()
+
+    def _run_local_vision(self, raw_bytes: bytes) -> tuple[VisionPrediction | None, str | None]:
+        """Run local ONNX Runtime YOLO predictor if configured and intact."""
+        model_dir = self.settings.resolve_vision_model_dir()
+        if model_dir is None:
+            return None, None
+        thr_path = (
+            self.settings.vision_thresholds_path
+            if model_dir == self.settings.vision_model_dir
+            else (model_dir / "vision_thresholds.json")
+        )
+        effective_thr = thr_path if thr_path.exists() else None
+        try:
+            predictor = get_cached_predictor(
+                model_dir,
+                thresholds_path=effective_thr,
+                verify_sha256=self.settings.vision_verify_sha256,
+            )
+            return predictor.predict_image_bytes(raw_bytes, extract_polygons=True), None
+        except VisionModelIntegrityError as exc:
+            return None, str(exc)
 
     def _is_image_attachment(self, att: AttachmentRef) -> bool:
         if att.declared_type == "audio":
@@ -359,31 +399,99 @@ class ImageDamageSpecialist:
                 ),
             )
 
+        # Fail closed on missing/tampered ONNX weights instead of silently falling back to a stub.
+        local_pred, integrity_err = await asyncio.to_thread(self._run_local_vision, raw_bytes)
+        if integrity_err is not None:
+            msg = f"Integrite du modele vision compromise ({filename}) : {integrity_err}"
+            return (
+                None,
+                ErrorState.EXTRACTION_FAILED,
+                msg,
+                StageTelemetry(
+                    stage=f"image:{filename}",
+                    status="error",
+                    latency_ms=(time.perf_counter() - start) * 1000.0,
+                    error_state=ErrorState.EXTRACTION_FAILED,
+                    detail=msg,
+                ),
+            )
+
         if self.llm_client.is_enabled:
             try:
+                vision_hint = ""
+                if local_pred is not None:
+                    cls_hint = ", ".join(local_pred.damage_classes) or "aucun"
+                    vision_hint = (
+                        f" Pre-detection locale {local_pred.model_architecture}: "
+                        f"classes=[{cls_hint}], "
+                        f"surface_masque={local_pred.total_damage_area_pct:.2f}%, "
+                        f"tier={local_pred.support_tier}."
+                    )
                 vision_out, stats = await self.llm_client.complete_structured(
                     system_prompt=(
                         "Tu es un expert en evaluation de dommages automobiles. "
                         "Identifie la zone touchee et la gravite observable."
                     ),
-                    user_prompt=f"Analyse cette photo automobile ({filename}).",
+                    user_prompt=f"Analyse cette photo automobile ({filename}).{vision_hint}",
                     response_model=VisionDamageExtraction,
                     image_png_bytes=png_bytes,
                 )
+                merged_damage = (
+                    bool(local_pred.damage_detected or vision_out.damage_detected)
+                    if local_pred is not None
+                    else vision_out.damage_detected
+                )
+                # Keep human confirmation required unless either YOLO or VLM finds concrete damage.
+                requires_conf = (
+                    local_pred.requires_vision_confirmation and not vision_out.damage_detected
+                    if local_pred is not None and not merged_damage
+                    else False
+                )
+                raster_attrs: dict[str, Any] = {
+                    "zone": vision_out.zone,
+                    "severity": vision_out.severity,
+                    "damage_detected": merged_damage,
+                    "format": suffix.lstrip("."),
+                    "resolution": f"{meta.get('width')}x{meta.get('height')}",
+                    "exif_date": meta.get("exif_date"),
+                    "sharpness_var": meta.get("sharpness_var"),
+                    "image_sha256": meta.get("image_sha256"),
+                    "image_phash": meta.get("image_phash"),
+                    "requires_vision_confirmation": requires_conf,
+                    "vision_backend": (
+                        "hybrid_yolo_vlm" if local_pred is not None else "vision_llm"
+                    ),
+                }
+                if local_pred is not None:
+                    raster_attrs.update(
+                        {
+                            "support_tier": (
+                                "hybrid_vlm_confirmed"
+                                if vision_out.damage_detected
+                                else local_pred.support_tier
+                            ),
+                            "damage_classes": local_pred.damage_classes,
+                            "total_mask_area_px": local_pred.total_mask_area_px,
+                            "total_damage_area_pct": local_pred.total_damage_area_pct,
+                            "detections": [asdict(d) for d in local_pred.detections],
+                            "model_architecture": local_pred.model_architecture,
+                            "model_sha256": local_pred.model_sha256,
+                        }
+                    )
+
                 item = EvidenceItem(
                     evidence_id=ev_id,
                     source_type=SourceType.IMAGE,
                     source_ref=f"{filename}#{vision_out.zone.replace(' ', '-')}",
                     claim=vision_out.summary,
-                    confidence=vision_out.confidence,
-                    attributes={
-                        "zone": vision_out.zone,
-                        "severity": vision_out.severity,
-                        "damage_detected": vision_out.damage_detected,
-                        "format": suffix.lstrip("."),
-                        "exif_date": meta.get("exif_date"),
-                        "sharpness_var": meta.get("sharpness_var"),
-                    },
+                    confidence=round(
+                        max(
+                            vision_out.confidence,
+                            local_pred.top_confidence if local_pred else 0.0,
+                        ),
+                        4,
+                    ),
+                    attributes=raster_attrs,
                 )
                 return (
                     item,
@@ -403,7 +511,70 @@ class ImageDamageSpecialist:
             except LLMUnavailableError:
                 pass
 
-        # Offline raster fallback when no Vision API key is available
+        if local_pred is not None:
+            w, h = local_pred.orig_size
+            if local_pred.damage_detected:
+                cls_desc = ", ".join(local_pred.damage_classes)
+                tier_fr = (
+                    "confirme" if local_pred.support_tier == "confirmed" else "a confirmer"
+                )
+                claim_text = (
+                    f"Analyse locale {local_pred.model_architecture} ({tier_fr}) : "
+                    f"{cls_desc} ({local_pred.total_damage_area_pct:.2f}% de surface masquee, "
+                    f"gravite {local_pred.severity}, conf. max {local_pred.top_confidence:.2f})."
+                )
+                confidence = round(min(0.99, max(0.55, local_pred.top_confidence)), 4)
+                top_cls = local_pred.damage_classes[0] if local_pred.damage_classes else "damage"
+                ref = f"{filename}#{top_cls}"
+            else:
+                claim_text = (
+                    f"Photo valide ({w}x{h}px) : aucun dommage structurel detecte par "
+                    f"{local_pred.model_architecture} ; confirmation humaine requise (Clause C-03)."
+                )
+                confidence = 0.60
+                ref = f"{filename}#no-damage"
+
+            item = EvidenceItem(
+                evidence_id=ev_id,
+                source_type=SourceType.IMAGE,
+                source_ref=ref,
+                claim=claim_text,
+                confidence=confidence,
+                attributes={
+                    "zone": "undetermined",
+                    "severity": local_pred.severity,
+                    "damage_detected": local_pred.damage_detected,
+                    "support_tier": local_pred.support_tier,
+                    "requires_vision_confirmation": local_pred.requires_vision_confirmation,
+                    "damage_classes": local_pred.damage_classes,
+                    "total_mask_area_px": local_pred.total_mask_area_px,
+                    "total_damage_area_pct": local_pred.total_damage_area_pct,
+                    "detections": [asdict(d) for d in local_pred.detections],
+                    "vision_backend": local_pred.backend,
+                    "model_architecture": local_pred.model_architecture,
+                    "model_sha256": local_pred.model_sha256,
+                    "format": suffix.lstrip("."),
+                    "resolution": f"{w}x{h}",
+                    "exif_date": meta.get("exif_date"),
+                    "sharpness_var": meta.get("sharpness_var"),
+                    "image_sha256": meta.get("image_sha256"),
+                    "image_phash": meta.get("image_phash"),
+                },
+            )
+            return (
+                item,
+                None,
+                None,
+                StageTelemetry(
+                    stage=f"image:{filename}",
+                    status="ok",
+                    latency_ms=(time.perf_counter() - start) * 1000.0,
+                    used_llm=False,
+                    routed_via=local_pred.backend,
+                ),
+            )
+
+        # Degraded raster fallback when local vision is disabled/absent and no Vision API available
         with Image.open(io.BytesIO(png_bytes)) as img:
             w, h = img.size
         item = EvidenceItem(
@@ -411,7 +582,7 @@ class ImageDamageSpecialist:
             source_type=SourceType.IMAGE,
             source_ref=f"{filename}#photo",
             claim=(
-                f"Photo valide ({w}x{h}px) analysee en mode local sans Vision LLM ; "
+                f"Photo valide ({w}x{h}px) analysee sans modele vision local ni Vision LLM ; "
                 "presence et gravite du dommage indeterminees (confirmation humaine requise)."
             ),
             confidence=0.50,
@@ -419,9 +590,13 @@ class ImageDamageSpecialist:
                 "zone": "undetermined",
                 "severity": "undetermined",
                 "damage_detected": None,
+                "support_tier": "undetermined",
+                "vision_backend": "offline_fallback_no_model",
                 "resolution": f"{w}x{h}",
                 "exif_date": meta.get("exif_date"),
                 "sharpness_var": meta.get("sharpness_var"),
+                "image_sha256": meta.get("image_sha256"),
+                "image_phash": meta.get("image_phash"),
                 "requires_vision_confirmation": True,
             },
         )

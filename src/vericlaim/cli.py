@@ -126,14 +126,38 @@ def serve_ui(
 @app.command("eval-vehide")
 def eval_vehide(
     vehide_dir: Path | None = typer.Option(None, "--dir", help="Path to local VehiDE folder."),
-    limit: int = typer.Option(30, "--limit", help="Max images to evaluate."),
+    limit: int = typer.Option(30, "--limit", help="Max images to evaluate (0 for all in split)."),
+    split: str = typer.Option("test", "--split", help="VehiDE split: val, test, or all."),
+    negative_dir: Path | None = typer.Option(
+        None, "--negative-dir", help="Optional undamaged negative-controls directory."
+    ),
+    include_negatives: bool = typer.Option(
+        True, "--negatives/--no-negatives", help="Evaluate undamaged negative controls too."
+    ),
+    export: bool = typer.Option(
+        False, "--export/--no-export", help="Export results/vision_eval_report.{json,md}."
+    ),
     offline: bool = typer.Option(False, "--offline", help="Force deterministic offline mode."),
 ) -> None:
-    """Evaluate ImageDamageSpecialist on a local VehiDE VIA annotation subset."""
+    """Evaluate ImageDamageSpecialist on local VehiDE VIA annotations & clean controls."""
     settings = _resolve_settings(offline)
     evaluator = VehideEvaluator(settings=settings)
-    result = asyncio.run(evaluator.evaluate(vehide_dir=vehide_dir, limit=limit))
-    console.print_json(json.dumps(result, indent=2))
+    result = asyncio.run(
+        evaluator.evaluate(
+            vehide_dir=vehide_dir,
+            limit=limit,
+            split=split,
+            negative_dir=negative_dir,
+            include_negative_controls=include_negatives,
+            export_artifacts=export,
+        )
+    )
+    summary = {k: v for k, v in result.items() if k != "samples"}
+    if isinstance(summary.get("negative_controls"), dict):
+        summary["negative_controls"] = {
+            k: v for k, v in summary["negative_controls"].items() if k != "samples"
+        }
+    console.print_json(json.dumps(summary, indent=2))
 
 
 @app.command("probe-llm")

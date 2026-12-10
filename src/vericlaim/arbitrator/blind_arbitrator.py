@@ -90,7 +90,8 @@ def _deterministic_arbitrate(
         if e.evidence_id not in base_ev_citations:
             base_ev_citations.append(e.evidence_id)
 
-    # 1. Policy exclusion / uncovered peril (Clause C-02 / C-01)
+    # 1. Policy exclusion / uncovered peril gate (Clause C-02 / C-01).
+    # Evaluated before fraud escalation so excluded perils decline cleanly (low risk).
     if incident_type == "mechanical_failure" or (
         incident_type == "collision" and "collision_damage" not in coverage_list
     ):

@@ -48,7 +48,7 @@ class VeriClaimOrchestrator:
         self.settings = settings or get_settings()
         self.llm_client = LiteLLMClient(self.settings)
         self.form_specialist = FormAndPolicySpecialist()
-        self.image_specialist = ImageDamageSpecialist(self.llm_client)
+        self.image_specialist = ImageDamageSpecialist(self.llm_client, settings=self.settings)
         self.document_specialist = DocumentSpecialist(self.llm_client)
         self.audio_specialist = AudioStatementSpecialist(self.llm_client)
         self.auditor = ConsistencyAuditor()
@@ -175,7 +175,28 @@ class VeriClaimOrchestrator:
             )
         )
 
-        # 3. Deterministic Cross-Modal Consistency Audit + Hybrid Explainable Fraud Scoring
+        # 3. Cross-claim perceptual/SHA image reuse check via SQLite + Consistency & Fraud.
+        # Must populate `duplicate_of_claim_ids` BEFORE ConsistencyAuditor scores reuse.
+        img_hash_records: list[tuple[str, str, str]] = []
+        if self.store is not None:
+            for ev in evidences:
+                if ev.source_type.value == "image":
+                    sha = ev.attributes.get("image_sha256")
+                    ph = ev.attributes.get("image_phash")
+                    if isinstance(sha, str) and isinstance(ph, str) and (sha or ph):
+                        img_hash_records.append((ev.evidence_id, sha, ph))
+                        matches = self.store.find_similar_images(
+                            sha,
+                            ph,
+                            exclude_claim_id=bundle.claim_id,
+                            max_hamming=self.settings.phash_hamming_threshold,
+                        )
+                        if matches:
+                            ev.attributes["duplicate_of_claim_ids"] = [
+                                str(m["claim_id"]) for m in matches
+                            ]
+                            ev.attributes["duplicate_image_matches"] = matches
+
         audit_ctx = self.auditor.audit(evidences, error_states=error_states)
         fraud_assessment, _, fraud_telemetry = await self.fraud_scorer.score_async(
             audit_ctx, evidences, llm_client=self.llm_client
@@ -192,7 +213,8 @@ class VeriClaimOrchestrator:
         )
         validate_against_contract_schema(evidence_store, self.settings.schema_path)
 
-        # 5. Strictly Blind Arbitration (receives ONLY EvidenceStore + PolicyClauses)
+        # 5. Strictly Blind Arbitration: signature accepts ONLY EvidenceStore + PolicyClauses
+        # (no ClaimBundle, file paths, or raw bytes can cross this architectural boundary).
         decision, cit_validation, retries, arb_telemetry, cit_err = await self.arbitrator.arbitrate(
             evidence_store,
             retrieved_clauses,
@@ -228,6 +250,8 @@ class VeriClaimOrchestrator:
 
         if self.store is not None:
             self.store.save_result(result)
+            if img_hash_records:
+                self.store.record_image_hashes(bundle.claim_id, img_hash_records)
         if self.telemetry is not None:
             self.telemetry.log_run(result)
         return result

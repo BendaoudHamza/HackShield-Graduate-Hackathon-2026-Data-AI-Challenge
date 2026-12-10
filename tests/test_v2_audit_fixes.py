@@ -84,7 +84,13 @@ async def test_offline_raster_image_sets_damage_detected_none_and_routes_human_r
         contract_path=get_settings().default_contract_path,
     )
 
-    spec_res = await ImageDamageSpecialist(_offline_client()).extract(bundle)
+    no_local_vision_settings = get_settings().model_copy(
+        update={"offline_mode": True, "vision_local_enabled": False}
+    )
+    spec_res = await ImageDamageSpecialist(
+        LiteLLMClient(no_local_vision_settings),
+        settings=no_local_vision_settings,
+    ).extract(bundle)
     assert not spec_res.error_states
     attrs = spec_res.evidences[0].attributes
     assert attrs["damage_detected"] is None
@@ -92,7 +98,7 @@ async def test_offline_raster_image_sets_damage_detected_none_and_routes_human_r
     assert attrs["requires_vision_confirmation"] is True
 
     orch = VeriClaimOrchestrator(
-        settings=get_settings().model_copy(update={"offline_mode": True}),
+        settings=no_local_vision_settings,
         persist=False,
     )
     res = await orch.process_bundle(bundle)

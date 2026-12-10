@@ -93,6 +93,21 @@ class FraudScorer:
             risk_score += 0.25
             signals.append("Signal coherence spatiale : zone endommagee incoherente (+0.25).")
 
+        if audit_ctx.duplicate_image_reuse:
+            risk_score += 0.50
+            refs = ", ".join(audit_ctx.duplicate_image_claims) or "dossier existant"
+            signals.append(
+                f"Signal reutilisation photo (SHA-256/pHash) : image similaire deja soumise "
+                f"({refs}) (+0.50)."
+            )
+
+        if audit_ctx.area_amount_discrepancy:
+            risk_score += 0.12
+            signals.append(
+                "Signal surface/montant : dommages superficiels de faible surface "
+                "pour un montant eleve (+0.12)."
+            )
+
         if audit_ctx.prompt_injection_detected:
             risk_score += 0.52
             signals.append(
@@ -129,10 +144,12 @@ class FraudScorer:
             or audit_ctx.no_damage_visible_on_images
             or bool(audit_ctx.specialist_errors)
         ):
-            missing_signals = signals or [
-                "Pieces justificatives incompletes ou qualite insuffisante ; "
-                "absence de preuve ne vaut pas fraude (Clause C-03)."
-            ]
+            missing_signals = list(signals)
+            if not any("absence de preuve" in s.lower() for s in missing_signals):
+                missing_signals.append(
+                    "Pieces justificatives incompletes ou qualite insuffisante ; "
+                    "absence de preuve ne vaut pas fraude (Clause C-03)."
+                )
             return (
                 FraudAssessment(score=round(max(bounded, 0.22), 2), signals=missing_signals),
                 FraudRiskLevel.UNKNOWN,
