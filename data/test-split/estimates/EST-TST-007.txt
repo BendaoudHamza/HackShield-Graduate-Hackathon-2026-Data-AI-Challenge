@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: EST-TST-007
+Vehicule: modele fictif VC-54
+Zone: portiere avant gauche
+Montant total TTC: 3200 EUR
+Date du devis: 2026-09-29

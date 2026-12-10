@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img">
+  <title>Illustration synthetique - dommage avant</title>
+  <rect width="1200" height="700" fill="#eef2f5"/>
+  <rect y="520" width="1200" height="180" fill="#cbd5dc"/>
+  <rect x="250" y="250" width="700" height="230" rx="40" fill="#f7f8f9" stroke="#243746" stroke-width="12"/>
+  <circle cx="380" cy="480" r="65" fill="#243746"/><circle cx="820" cy="480" r="65" fill="#243746"/>
+  <rect x="230" y="300" width="120" height="150" fill="#dc4b4b" fill-opacity=".72" stroke="#a82222" stroke-width="10" stroke-dasharray="18 12"/>
+  <text x="55" y="80" font-family="sans-serif" font-size="34" font-weight="700" fill="#243746">DONNEE SYNTHETIQUE - DOMMAGE AVANT</text>
+  <text x="55" y="125" font-family="sans-serif" font-size="24" fill="#425563">Zone a analyser : pare-chocs avant</text>
+</svg>

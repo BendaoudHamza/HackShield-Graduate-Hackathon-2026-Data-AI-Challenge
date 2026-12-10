@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: EST-TST-012
+Vehicule: modele fictif VC-36
+Zone: moteur et transmission
+Montant total TTC: 1800 EUR
+Date du devis: 2026-11-03

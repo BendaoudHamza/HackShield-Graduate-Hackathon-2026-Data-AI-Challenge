@@ -1,0 +1,238 @@
+[
+  {
+    "claim_id": "CLM-TST-001",
+    "policy_id": "POL-TST-AUTO-001",
+    "incident": {
+      "date": "2026-09-29",
+      "type": "collision",
+      "description": "Low-speed collision, damage on the left side."
+    },
+    "estimated_amount_eur": 950,
+    "attachments": [
+      "images/damage-left-side.svg",
+      "estimates/EST-TST-001.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-002",
+    "policy_id": "POL-TST-AUTO-002",
+    "incident": {
+      "date": "2026-09-28",
+      "type": "collision",
+      "description": "Scraped a pillar, damage on the front."
+    },
+    "estimated_amount_eur": 4250,
+    "attachments": [
+      "images/damage-front.svg",
+      "estimates/EST-TST-002.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-003",
+    "policy_id": "POL-TST-AUTO-003",
+    "incident": {
+      "date": "2026-09-18",
+      "type": "collision",
+      "description": "Low-speed collision, damage on the rear."
+    },
+    "estimated_amount_eur": 250,
+    "attachments": [
+      "images/damage-rear.svg",
+      "estimates/EST-TST-003.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-004",
+    "policy_id": "POL-TST-AUTO-004",
+    "incident": {
+      "date": "2026-09-18",
+      "type": "collision",
+      "description": "Scraped a pillar, damage on the right side."
+    },
+    "estimated_amount_eur": 4350,
+    "attachments": [
+      "images/damage-right-side.svg",
+      "estimates/EST-TST-004.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-005",
+    "policy_id": "POL-TST-AUTO-005",
+    "incident": {
+      "date": "2026-11-11",
+      "type": "collision",
+      "description": "Scraped a pillar, damage on the front."
+    },
+    "estimated_amount_eur": 2550,
+    "attachments": [
+      "images/damage-front.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-006",
+    "policy_id": "POL-TST-AUTO-006",
+    "incident": {
+      "date": "2026-10-28",
+      "type": "collision",
+      "description": "Another vehicle hit the rear at a crossroads."
+    },
+    "estimated_amount_eur": 2550,
+    "attachments": [
+      "estimates/EST-TST-006.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-007",
+    "policy_id": "POL-TST-AUTO-007",
+    "incident": {
+      "date": "2026-09-26",
+      "type": "collision",
+      "description": ""
+    },
+    "estimated_amount_eur": 3200,
+    "attachments": [
+      "images/damage-left-side.svg",
+      "estimates/EST-TST-007.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-008",
+    "policy_id": "POL-TST-AUTO-008",
+    "incident": {
+      "date": "2026-10-18",
+      "type": "collision",
+      "description": "Impact on the right side while parking."
+    },
+    "estimated_amount_eur": 1050,
+    "attachments": [
+      "images/damage-right-side.svg",
+      "estimates/EST-TST-008.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-009",
+    "policy_id": "POL-TST-AUTO-009",
+    "incident": {
+      "date": "2026-09-25",
+      "type": "collision",
+      "description": "Another vehicle hit the front at a crossroads."
+    },
+    "estimated_amount_eur": 4300,
+    "attachments": [
+      "images/damage-front.svg",
+      "estimates/EST-TST-009.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-010",
+    "policy_id": "POL-TST-AUTO-010",
+    "incident": {
+      "date": "2026-10-09",
+      "type": "collision",
+      "description": "Another vehicle hit the left side at a crossroads."
+    },
+    "estimated_amount_eur": 1200,
+    "attachments": [
+      "images/damage-left-side.svg",
+      "estimates/EST-TST-010.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-011",
+    "policy_id": "POL-TST-AUTO-011",
+    "incident": {
+      "date": "2026-10-14",
+      "type": "collision",
+      "description": "Scraped a pillar, damage on the rear."
+    },
+    "estimated_amount_eur": 1400,
+    "attachments": [
+      "images/damage-front.svg",
+      "estimates/EST-TST-011.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-012",
+    "policy_id": "POL-TST-AUTO-012",
+    "incident": {
+      "date": "2026-10-31",
+      "type": "mechanical_failure",
+      "description": "Engine failure on the motorway, no collision."
+    },
+    "estimated_amount_eur": 1800,
+    "attachments": [
+      "estimates/EST-TST-012.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-013",
+    "policy_id": "POL-TST-AUTO-013",
+    "incident": {
+      "date": "2026-10-19",
+      "type": "mechanical_failure",
+      "description": "Gearbox failure while driving, no collision."
+    },
+    "estimated_amount_eur": 1250,
+    "attachments": [
+      "estimates/EST-TST-013.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-014",
+    "policy_id": "POL-TST-AUTO-014",
+    "incident": {
+      "date": "2026-10-16",
+      "type": "collision",
+      "description": "Low-speed collision, damage on the rear."
+    },
+    "estimated_amount_eur": 1800,
+    "attachments": [
+      "images/damage-rear.svg",
+      "estimates/EST-TST-014.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-015",
+    "policy_id": "POL-TST-AUTO-015",
+    "incident": {
+      "date": "2026-10-26",
+      "type": "collision",
+      "description": "Scraped a pillar, damage on the left side."
+    },
+    "estimated_amount_eur": 1150,
+    "attachments": [
+      "images/damage-left-side.svg",
+      "estimates/EST-TST-015.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-TST-016",
+    "policy_id": "POL-TST-AUTO-016",
+    "incident": {
+      "date": "2026-09-23",
+      "type": "collision",
+      "description": "Another vehicle hit the right side at a crossroads."
+    },
+    "estimated_amount_eur": 8000,
+    "attachments": [
+      "images/damage-right-side.svg",
+      "estimates/EST-TST-016.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]
