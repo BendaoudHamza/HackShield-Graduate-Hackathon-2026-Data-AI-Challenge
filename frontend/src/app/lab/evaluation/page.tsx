@@ -21,6 +21,10 @@ const VEHIDE_CLASS: Record<string, string> = {
   puncture: "perforation",
 };
 const PREDICTED: Record<string, string> = { ...VEHIDE_CLASS, deformation: "déformation", broken: "cassé", other: "autre" };
+const PROTOCOL_FR: Record<string, string> = {
+  "dev from official train (calibration only); test from official validation (final metrics only)":
+    "split dev tiré du train officiel (réglage uniquement), split test tiré de la validation officielle (mesure finale uniquement, rien n'a été réglé dessus)",
+};
 const DEGRADATION: Record<string, string> = {
   clean: "propre",
   low_res: "basse résolution",
@@ -118,7 +122,8 @@ function VehidePanel({ v }: { v: VehideSummary }) {
     <>
       <p className="text-sm text-ink-soft">
         {int(s.images)} photos réelles du split <strong>{v.split}</strong>, {int(s.gt_instances)} dommages annotés · modèle{" "}
-        <span className="font-mono">{v.model}</span>, {v.votes} votes par image · graine {v.seed}. {v.protocol}.
+        <span className="font-mono">{v.model}</span>, {v.votes} votes par image · graine {v.seed}. Protocole :{" "}
+        {PROTOCOL_FR[v.protocol] ?? v.protocol}.
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Metric label="Images où un dommage est détecté" value={pct(s.image_damage_recall, 1)} hint={`${detected} sur ${s.images}`} tone="covered" />
