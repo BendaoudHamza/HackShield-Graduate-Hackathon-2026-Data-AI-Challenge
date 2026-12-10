@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Vue arriere synthetique avec dommage visible</title>
+  <desc id="desc">Une zone rouge marque le dommage sur pare-chocs arriere dans la vue arriere du vehicule.</desc>
+  <rect width="1200" height="700" fill="#eef2f5"/>
+  <rect y="530" width="1200" height="170" fill="#cbd5dc"/>
+      <path d="M230 475 L298 280 Q331 205 410 182 H790 Q869 205 902 280 L970 475 L955 525 H245 Z"
+      fill="#f7f8fa" stroke="#243746" stroke-width="12"/>
+    <path d="M362 254 Q600 184 838 254 L790 354 H410 Z" fill="#a9c5d6" stroke="#243746" stroke-width="9"/>
+    <rect x="336" y="371" width="105" height="40" rx="14" fill="#8caaba" stroke="#243746" stroke-width="7"/>
+    <rect x="759" y="371" width="105" height="40" rx="14" fill="#8caaba" stroke="#243746" stroke-width="7"/><path d="M274 427 H926 L954 500 Q600 539 246 500 Z" fill="#e11d48" stroke="#dc2626" stroke-width="8"/><path d="M474 473 l62 21 53 -22 62 23 59 -26" fill="none" stroke="#fff" stroke-width="8"/>
+  <text x="58" y="78" font-family="sans-serif" font-size="34" font-weight="700" fill="#243746">DONNEE SYNTHETIQUE - VC-H19</text>
+  <text x="58" y="125" font-family="sans-serif" font-size="24" fill="#425563">Zone endommagee - pare-chocs arriere</text>
+</svg>
