@@ -203,7 +203,10 @@ def _policy_names() -> tuple[dict[str, dict[str, str]], dict[str, int]]:
     """The client's names of the policies for the chat: labels by language, display numbers."""
     pols = _policies()
     labels = {
-        lang: {p["policy_id"]: i18n.policy_label(p["policy_id"], p.get("coverage"), lang) for p in pols}
+        lang: {
+            p["policy_id"]: i18n.policy_label(p["policy_id"], p.get("coverage"), lang, p.get("product"))
+            for p in pols
+        }
         for lang in i18n.LANGS
     }
     numbers = {p["policy_id"]: n for p in pols if (n := i18n.POLICY_NUMBERS.get(p["policy_id"]))}
@@ -285,25 +288,39 @@ def create_app(
 
     @app.get("/api/policies")
     def policies() -> list[dict[str, Any]]:
-        """The demo policies, each with a plain description in French and English (client pages)."""
+        """The demo policies with the client's names (FR and EN): display number, formula (the picker's
+        groups, in FORMULA_ORDER then by number), what the formula covers and what each contract adds."""
         out = []
         for p in _policies():
+            pid, coverage = p["policy_id"], p.get("coverage")
             start = date.fromisoformat(p["effective_from"]) if p.get("effective_from") else None
+            formula = i18n.policy_formula(p.get("product"), coverage)
             out.append(
                 {
                     **p,
-                    "number": i18n.POLICY_NUMBERS.get(p["policy_id"]),
+                    "number": i18n.POLICY_NUMBERS.get(pid),
+                    "formula": formula,
+                    "formula_name": {
+                        lang: i18n.FORMULAS[formula][lang] if formula else None for lang in i18n.LANGS
+                    },
+                    "name": {lang: i18n.policy_name(pid, lang) for lang in i18n.LANGS},
                     "label": {
-                        lang: i18n.policy_label(p["policy_id"], p.get("coverage"), lang)
-                        for lang in i18n.LANGS
+                        lang: i18n.policy_label(pid, coverage, lang, p.get("product")) for lang in i18n.LANGS
+                    },
+                    "coverage_text": {lang: i18n.coverage_text(coverage, lang) for lang in i18n.LANGS},
+                    "terms": {
+                        lang: i18n.policy_terms(p.get("deductible_eur"), start, lang) for lang in i18n.LANGS
                     },
                     "description": {
-                        lang: i18n.policy_description(p.get("coverage"), p.get("deductible_eur"), start, lang)
+                        lang: i18n.policy_description(coverage, p.get("deductible_eur"), start, lang)
                         for lang in i18n.LANGS
                     },
                 }
             )
-        return out
+        rank = {f: i for i, f in enumerate(i18n.FORMULA_ORDER)}
+        return sorted(
+            out, key=lambda p: (rank.get(p["formula"], len(rank)), p["number"] or 999, p["policy_id"])
+        )
 
     @app.get("/api/claims")
     def claims() -> list[dict[str, Any]]:

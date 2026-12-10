@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AiLabel } from '../components/common';
 import { MicButton } from '../components/voice';
 import { CHAT_TEXTS, CLIENT_TEXTS, type Lang } from '../i18n';
+import { policyPick, type PickItem } from '../components/policyPick';
 import type { ChatState, Policy } from '../types';
 import { MAX_PHOTOS, PHOTO_EXT, QUOTE_EXT } from './claimDraft';
 
@@ -74,6 +75,62 @@ function AnswerPicker({
           if (selectedItem) setValue(selectedItem);
         }}
         onInputChange={(text) => setValue(text)}
+        disabled={busy}
+      />
+      <Button type="submit" kind="primary" size="sm" disabled={busy || !answer}>
+        {c.confirm}
+      </Button>
+    </form>
+  );
+}
+
+/**
+ * The policy question as one picker, like the form's (components/policyPick.tsx): grouped by formula,
+ * "Contrat auto n° 1" + deductible, reference in grey. Confirm sends the policy's name ("Tous risques ·
+ * Contrat auto n° 1"); the chat reads it, a number ("1") or a reference back to the POL-* reference.
+ */
+function PolicyAnswerPicker({
+  lang,
+  policies,
+  initial,
+  busy,
+  onPick,
+}: {
+  lang: Lang;
+  policies: Policy[];
+  initial: string;
+  busy: boolean;
+  onPick: (text: string) => void;
+}) {
+  const c = CHAT_TEXTS[lang];
+  const pick = policyPick(policies, lang, null);
+  const start = pick.itemFor(initial);
+  const [value, setValue] = useState(start ? start.value : '');
+  const answer = (pick.itemFor(value) ? pick.toString(pick.itemFor(value)) : value).trim();
+  return (
+    <form
+      className="vc-chat__pick"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (answer && !busy) onPick(answer);
+      }}
+    >
+      <ComboBox<PickItem>
+        id="chat-pick-policy_id"
+        size="sm"
+        direction="top"
+        titleText={c.pickPolicy}
+        placeholder={c.pickPolicyPlaceholder}
+        items={pick.items}
+        initialSelectedItem={start}
+        itemToString={pick.toString}
+        itemToElement={pick.toElement}
+        shouldFilterItem={({ item, inputValue }) => pick.matches(item, inputValue ?? '')}
+        allowCustomValue
+        onChange={({ selectedItem }) => {
+          if (selectedItem && !selectedItem.disabled) setValue(selectedItem.value);
+        }}
+        onInputChange={(text) => setValue(pick.valueFor(text))}
         disabled={busy}
       />
       <Button type="submit" kind="primary" size="sm" disabled={busy || !answer}>
@@ -185,7 +242,17 @@ export function ChatPanel({
         )}
       </ol>
 
-      {chat && picker && (
+      {chat && picker && slot === 'policy_id' && policies.length > 0 && (
+        <PolicyAnswerPicker
+          key={`${slot}-${count}`}
+          lang={lang}
+          policies={policies}
+          initial={defaultPolicy}
+          busy={busy}
+          onPick={(v) => send(v)}
+        />
+      )}
+      {chat && picker && !(slot === 'policy_id' && policies.length > 0) && (
         <AnswerPicker
           key={`${slot}-${count}`}
           lang={lang}

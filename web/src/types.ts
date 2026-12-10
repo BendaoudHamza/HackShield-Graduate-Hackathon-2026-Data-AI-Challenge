@@ -14,6 +14,15 @@ export interface Policy {
   number: number | null;
   /** What the client picks and reads: "Tous risques · Contrat auto n° 1" (api/i18n.py policy_label). */
   label: { fr: string; en: string };
+  /** "Contrat auto n° 1" */
+  name: { fr: string | null; en: string | null };
+  /** Formula (the picker's groups): "premium" | "standard" | "basic", from policies.json product. */
+  formula: string | null;
+  formula_name: { fr: string | null; en: string | null };
+  /** What the formula covers, said once per group: "Collision, vol, bris de glace". */
+  coverage_text: { fr: string | null; en: string | null };
+  /** What differs inside a formula: "franchise 300 €", "sans franchise", start date if not 1 January. */
+  terms: { fr: string | null; en: string | null };
   /** What the contract covers, in plain words (api/i18n.py policy_description). */
   description: { fr: string | null; en: string | null };
 }

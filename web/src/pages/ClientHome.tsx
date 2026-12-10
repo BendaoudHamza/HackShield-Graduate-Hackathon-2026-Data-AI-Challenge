@@ -27,6 +27,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { AssistantPanel, ChatLauncher, takeAssistantRequest, type PanelState } from '../components/ChatBubble';
 import { DemoDataTag, PageHeading, ProcessedLocally } from '../components/common';
+import { policyPick, type PickItem } from '../components/policyPick';
 import { VoiceStatementRecorder, useCapabilities } from '../components/voice';
 import { isoDate } from '../format';
 import { useFetch, useFocusHeading } from '../hooks';
@@ -41,7 +42,6 @@ import {
   MAX_PHOTOS,
   PHOTO_EXT,
   POLICY_TEXT,
-  policyFromText,
   QUOTE_EXT,
   UNKNOWN_POLICY,
   demoQuote,
@@ -92,12 +92,13 @@ function validateDetails(t: ClientTexts, f: Form, policies: Policy[]): Errors {
 }
 
 /**
- * The policy field: the same type-ahead picker as the chat. Each policy reads "Tous risques · Contrat
- * auto n° 1" with its real reference in grey ("réf. POL-SYN-AUTO-001"), and "I don't know my number /
- * other policy" comes last. Typing the number ("1") or the full reference selects that policy; another
- * reference is kept as typed. The value is always the POL-* reference. The picker owns its text while
- * the client types; when the value changes from outside (the assistant, a reset) or the field is left
- * on a typed number, it is shown again with the policy's name.
+ * The policy field: the same type-ahead picker as the chat (components/policyPick.tsx). Policies are
+ * grouped by formula, what the formula covers is said once in the group header, and each option is
+ * "Contrat auto n° 1" plus its deductible (and start date) with the real reference in grey; "I don't
+ * know my number / other policy" comes last. Typing the number ("1") or the full reference selects
+ * that policy; another reference is kept as typed. The value is always the POL-* reference. The
+ * picker owns its text while the client types; when the value changes from outside (the assistant, a
+ * reset) or the field is left on a typed number, it is shown again with the policy's name.
  */
 function PolicyField({
   lang,
@@ -128,22 +129,19 @@ function PolicyField({
     sent.current = [value];
     setMount((m) => ({ key: m.key + 1, start: value }));
   }, [value]);
-  const ids = policies.map((p) => p.policy_id);
-  const byId = new Map(policies.map((p) => [p.policy_id, p]));
-  const custom = mount.start && !ids.includes(mount.start) && mount.start !== UNKNOWN_POLICY ? mount.start : null;
-  const items = [...ids, ...(custom ? [custom] : []), UNKNOWN_POLICY];
-  const label = (item: string | null | undefined) =>
-    item === UNKNOWN_POLICY ? t.policyUnknown : ((item && byId.get(item)?.label[lang]) ?? item ?? '');
+  const known = new Set(policies.map((p) => p.policy_id));
+  const custom = mount.start && !known.has(mount.start) && mount.start !== UNKNOWN_POLICY ? mount.start : null;
+  const pick = policyPick(policies, lang, custom);
   const update = (v: string) => {
     sent.current = [...sent.current, v];
     onChange(v);
   };
-  const known = byId.get(value);
+  const chosenPolicy = pick.byId.get(value);
   const chosen =
     value === UNKNOWN_POLICY
       ? t.policyUnknownHelp
-      : known
-        ? [known.description[lang], t.policyRef(known.policy_id)].filter(Boolean).join(' · ')
+      : chosenPolicy
+        ? [chosenPolicy.description[lang], t.policyRef(chosenPolicy.policy_id)].filter(Boolean).join(' · ')
         : value && POLICY_TEXT.test(value)
           ? t.policyNotListedHelp
           : null;
@@ -153,58 +151,48 @@ function PolicyField({
         // Left on a typed number or reference ("1"): show the policy's name instead of what was typed.
         if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
         const input = e.currentTarget.querySelector('input');
-        if (known && input && input.value !== label(value)) setMount((m) => ({ key: m.key + 1, start: value }));
+        if (chosenPolicy && input && input.value !== pick.toString(pick.itemFor(value))) {
+          setMount((m) => ({ key: m.key + 1, start: value }));
+        }
       }}
     >
-    <ComboBox<string>
-      key={`${mount.key}-${lang}-${ids.length}`}
-      id="field-policyId"
-      className="vc-policy-pick"
-      titleText={
-        <span className="vc-label-with-tag">
-          {t.policy}
-          <DemoDataTag text={t.demoData} />
-        </span>
-      }
-      placeholder={t.policyChoose}
-      helperText={
-        <>
-          {chosen && <span className="vc-policy-pick__chosen">{chosen}</span>}
-          <span>{t.policyDemoHelp}</span>
-        </>
-      }
-      items={items}
-      initialSelectedItem={items.includes(mount.start) ? mount.start : undefined}
-      itemToString={label}
-      itemToElement={(item) => (
-        <span className="vc-chat__pick-item">
-          <span>{label(item)}</span>
-          {byId.has(item) && <span className="vc-chat__pick-note">{t.policyRef(item)}</span>}
-        </span>
-      )}
-      shouldFilterItem={({ item, inputValue }) =>
-        !inputValue ||
-        items.some((i) => label(i) === inputValue) ||
-        item === UNKNOWN_POLICY ||
-        policyFromText(inputValue, policies) === item ||
-        label(item).toLowerCase().includes(inputValue.toLowerCase()) ||
-        item.toLowerCase().includes(inputValue.toLowerCase())
-      }
-      allowCustomValue
-      onChange={({ selectedItem }) => {
-        if (selectedItem && selectedItem !== sent.current[sent.current.length - 1]) update(selectedItem);
-      }}
-      onInputChange={(text) => {
-        // A choice from the list shows its label (picking the same item again sends no onChange).
-        const picked = items.find((i) => label(i) === text);
-        const typed = text.trim();
-        const next = picked ?? policyFromText(typed, policies) ?? typed;
-        if (next !== sent.current[sent.current.length - 1]) update(next);
-      }}
-      invalid={!!invalidText}
-      invalidText={invalidText}
-      disabled={loading}
-    />
+      <ComboBox<PickItem>
+        key={`${mount.key}-${lang}-${policies.length}`}
+        id="field-policyId"
+        className="vc-policy-pick"
+        titleText={
+          <span className="vc-label-with-tag">
+            {t.policy}
+            <DemoDataTag text={t.demoData} />
+          </span>
+        }
+        placeholder={t.policyChoose}
+        helperText={
+          <>
+            {chosen && <span className="vc-policy-pick__chosen">{chosen}</span>}
+            <span>{t.policyDemoHelp}</span>
+          </>
+        }
+        items={pick.items}
+        initialSelectedItem={pick.itemFor(mount.start)}
+        itemToString={pick.toString}
+        itemToElement={pick.toElement}
+        shouldFilterItem={({ item, inputValue }) => pick.matches(item, inputValue ?? '')}
+        allowCustomValue
+        onChange={({ selectedItem }) => {
+          if (selectedItem && !selectedItem.disabled && selectedItem.value !== sent.current[sent.current.length - 1]) {
+            update(selectedItem.value);
+          }
+        }}
+        onInputChange={(text) => {
+          // A choice from the list shows its label (picking the same item again sends no onChange).
+          const next = pick.valueFor(text);
+          if (next !== sent.current[sent.current.length - 1]) update(next);
+        }}
+        invalid={!!invalidText}
+        invalidText={invalidText}
+        disabled={loading}
+      />
     </div>
   );
 }

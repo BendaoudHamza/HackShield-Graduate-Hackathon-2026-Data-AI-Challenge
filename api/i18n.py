@@ -425,19 +425,25 @@ POLICY_NUMBERS: dict[str, int] = {
     "POL-PHO-003": 7,
 }
 POLICY_NAME: dict[Lang, str] = {"fr": "Contrat auto n° {n}", "en": "Car policy no. {n}"}
-# The product, from what the contract covers (policies.json "coverage").
-PRODUCTS: dict[Lang, dict[frozenset[str], str]] = {
-    "fr": {
-        frozenset({"collision_damage", "theft", "glass"}): "Tous risques",
-        frozenset({"collision_damage"}): "Dommages collision",
-        frozenset({"third_party_liability"}): "Au tiers",
-    },
-    "en": {
-        frozenset({"collision_damage", "theft", "glass"}): "Comprehensive",
-        frozenset({"collision_damage"}): "Collision cover",
-        frozenset({"third_party_liability"}): "Third party",
-    },
+# The formula (product tier) of a policy, from policies.json "product" ("auto-premium"...): the client's
+# picker groups the policies by it. The coverage set is the fallback for an unknown product.
+FORMULA_ORDER = ("premium", "standard", "basic")
+FORMULAS: dict[str, dict[Lang, str]] = {
+    "premium": {"fr": "Tous risques", "en": "Comprehensive"},
+    "standard": {"fr": "Dommages collision", "en": "Collision cover"},
+    "basic": {"fr": "Au tiers", "en": "Third party"},
 }
+_FORMULA_BY_COVERAGE = {
+    frozenset({"collision_damage", "theft", "glass"}): "premium",
+    frozenset({"collision_damage"}): "standard",
+    frozenset({"third_party_liability"}): "basic",
+}
+
+
+def policy_formula(product: str | None, coverage: list[str] | None) -> str | None:
+    """ "premium" / "standard" / "basic", or None when neither the product nor the cover says."""
+    tier = (product or "").rsplit("-", 1)[-1]
+    return tier if tier in FORMULAS else _FORMULA_BY_COVERAGE.get(frozenset(coverage or []))
 
 
 def policy_name(policy_id: str | None, lang: Lang) -> str | None:
@@ -446,22 +452,25 @@ def policy_name(policy_id: str | None, lang: Lang) -> str | None:
     return POLICY_NAME[lang].format(n=n) if n else None
 
 
-def policy_label(policy_id: str, coverage: list[str] | None, lang: Lang) -> str:
+def policy_label(policy_id: str, coverage: list[str] | None, lang: Lang, product: str | None = None) -> str:
     """What the client picks and reads: "Tous risques · Contrat auto n° 1"."""
     name = policy_name(policy_id, lang) or policy_id
-    product = PRODUCTS[lang].get(frozenset(coverage or []))
-    return f"{product} · {name}" if product else name
+    formula = policy_formula(product, coverage)
+    return f"{FORMULAS[formula][lang]} · {name}" if formula else name
 
 
-def policy_description(
-    coverage: list[str] | None, deductible: float | None, start: date | None, lang: Lang
-) -> str | None:
-    """A contract in plain words: what it covers, the deductible, and the start date when it is not
-    1 January, e.g. "Collision, vol, bris de glace · franchise 300 €"."""
+def coverage_text(coverage: list[str] | None, lang: Lang) -> str | None:
+    """What a contract covers, e.g. "Collision, vol, bris de glace" (once per formula in the picker)."""
     if not coverage:
         return None
     covers = ", ".join(COVERAGE[lang].get(c, c.replace("_", " ")) for c in coverage)
-    parts = [covers[:1].upper() + covers[1:]]
+    return covers[:1].upper() + covers[1:]
+
+
+def policy_terms(deductible: float | None, start: date | None, lang: Lang) -> str | None:
+    """What differs between contracts of one formula: the deductible ("sans franchise") and the start
+    date when it is not 1 January, e.g. "franchise 750 € · depuis le 1er juin 2026"."""
+    parts = []
     if deductible is not None:
         amount = f"{deductible:,.0f}" if deductible == int(deductible) else f"{deductible:,.2f}"  # 1,250.50
         if lang == "fr":
@@ -475,7 +484,19 @@ def policy_description(
             parts.append(f"depuis le {day} {_MONTHS_FR_LONG[start.month - 1]} {start.year}")
         else:
             parts.append(f"from {start.day} {_MONTHS_EN[start.month - 1]} {start.year}")
-    return " · ".join(parts)
+    return " · ".join(parts) or None
+
+
+def policy_description(
+    coverage: list[str] | None, deductible: float | None, start: date | None, lang: Lang
+) -> str | None:
+    """A contract in plain words: what it covers, the deductible, and the start date when it is not
+    1 January, e.g. "Collision, vol, bris de glace · franchise 300 €"."""
+    covers = coverage_text(coverage, lang)
+    if covers is None:
+        return None
+    terms = policy_terms(deductible, start, lang)
+    return f"{covers} · {terms}" if terms else covers
 
 
 def fmt_date(value: date | None, lang: Lang) -> str | None:

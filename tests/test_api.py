@@ -174,6 +174,25 @@ def test_policies_have_a_client_display_number_and_label(client: TestClient) -> 
     assert len({p["number"] for p in policies.values()}) == len(policies)  # one number per policy
 
 
+def test_the_policy_picker_groups_by_formula(client: TestClient) -> None:
+    """Groups from policies.json "product"; the coverage is said once per group, each contract adds
+    only what differs (deductible, start date if not 1 January)."""
+    policies = client.get("/api/policies").json()
+    assert [p["number"] for p in policies] == [1, 2, 5, 6, 7, 3, 4]  # premium, standard, basic
+    by_no = {p["number"]: p for p in policies}
+    assert {p["formula"] for p in policies} == {"premium", "standard", "basic"}
+    assert by_no[1]["formula_name"] == {"fr": "Tous risques", "en": "Comprehensive"}
+    assert (
+        by_no[3]["formula_name"]["fr"] == "Dommages collision"
+        and by_no[4]["formula_name"]["fr"] == "Au tiers"
+    )
+    assert by_no[1]["coverage_text"]["fr"] == "Collision, vol, bris de glace"
+    assert by_no[1]["terms"] == {"fr": "franchise 300 €", "en": "€300 deductible"}
+    assert by_no[3]["terms"]["fr"] == "franchise 750 € · depuis le 1er juin 2026"
+    assert by_no[4]["terms"] == {"fr": "sans franchise", "en": "no deductible"}
+    assert by_no[1]["description"]["fr"] == "Collision, vol, bris de glace · franchise 300 €"  # unchanged
+
+
 @pytest.mark.parametrize("lang", ["fr", "en"])
 def test_client_pages_name_the_policy_and_handlers_keep_the_reference(client: TestClient, lang: str) -> None:
     view = client.get(f"/api/claims/CLM-SYN-003/client-view?lang={lang}").json()

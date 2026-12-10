@@ -1846,6 +1846,56 @@ html {
   }
 }
 
+// Contract picker groups (form and chat): the formula header is a disabled list item, shown as a
+// heading (not greyed out); the options under it are indented.
+.vc-policy-pick,
+.vc-chat__pick {
+  .cds--list-box__menu-item:has(.vc-pick-group) {
+    cursor: default;
+    background: var(--cds-layer-02);
+
+    &:hover {
+      background: var(--cds-layer-02);
+    }
+
+    .cds--list-box__menu-item__option {
+      color: var(--cds-text-primary);
+      cursor: default;
+      border-top-color: var(--cds-border-subtle-01);
+    }
+  }
+
+  .cds--list-box__menu-item:has(.vc-pick-group) + .cds--list-box__menu-item .cds--list-box__menu-item__option {
+    border-top-color: transparent;
+  }
+
+  .vc-pick-option {
+    padding-inline-start: $spacing-04;
+  }
+}
+
+.vc-pick-group {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-01;
+}
+
+// Carbon greys out every descendant of a disabled item ([disabled] *): the header keeps readable text.
+.cds--list-box__menu-item[disabled] .vc-pick-group,
+.cds--list-box__menu-item[disabled] .vc-pick-group * {
+  cursor: default;
+}
+
+.cds--list-box__menu-item[disabled] .vc-pick-group__name {
+  @include type.type-style('heading-compact-01');
+  color: var(--cds-text-primary);
+}
+
+.cds--list-box__menu-item[disabled] .vc-pick-group__covers {
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+}
+
 .vc-policy-pick__chosen {
   display: block;
   margin-bottom: $spacing-02;
@@ -2203,6 +2253,8 @@ html {
     .vc-agent__facts,
     .cds--ai-label__text,
     .vc-notice,
+    .vc-chat__pick-note,
+    .vc-pick-group__covers,
     figcaption,
     .cds--cc--legend .legend-item p,
     dt {
