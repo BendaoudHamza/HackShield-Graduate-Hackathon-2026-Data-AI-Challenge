@@ -25,7 +25,8 @@ is off by default and never changes the decision.
 
 Requires **Python 3.11** (tested with 3.11.9). Check `python --version` first: if your default
 `python` is another version, create the venv with the 3.11 interpreter instead (Windows:
-`py -3.11 -m venv .venv`; macOS/Linux: `python3.11 -m venv .venv`). Everything below runs from a
+`py -3.11 -m venv .venv`, or `python3.11 -m venv .venv` with the Microsoft Store Python, which has
+no `py` launcher; macOS/Linux: `python3.11 -m venv .venv`). Everything below runs from a
 fresh clone, without VehiDE. VehiDE is only needed to retrain the detector and to run the three
 photo claims (`PHO-*`). The install downloads about 1.4 GB (CPU PyTorch included) and took 4.5
 minutes on our test machine.
@@ -73,7 +74,10 @@ Notes:
   except FastAPI's optional `/api/docs` page, which loads Swagger UI from a CDN when opened).
 - **Re-running changes some committed files.** `run-all` and `evaluate` rewrite `results/`; only
   timestamps and latencies change.
-- **Two tests skip without VehiDE.** They need the photo files.
+- **Some tests skip on a clean machine.** Six need the VehiDE photo files and one needs the voice
+  extra (`pytest -rs` lists them); all other tests pass.
+- **Without VehiDE, "Ajouter la photo de démo" shows a notice** ("Photo de démo indisponible"): add
+  your own JPG/PNG or go on without a photo; the claim is still sent and checked.
 - **CPU-only torch is enough.** The detector runs on CPU unless `VERICLAIM_DEVICE` is set. A GPU is
   only needed for training: [docs/install-gpu.md](install-gpu.md).
 - **One claim from a format-B dataset:**
@@ -195,9 +199,13 @@ Optional, local speech-to-text with [faster-whisper](https://github.com/SYSTRAN/
 (Whisper `small` on CPU int8, or `medium` on the GPU in float16 when one is usable). Install it after
 `requirements.txt`:
 
-```bash
-pip install -r requirements-voice.txt   # faster-whisper; the model (~460 MB) downloads on first use
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-voice.txt   # Windows
+.venv/bin/python -m pip install -r requirements-voice.txt               # macOS / Linux
 ```
+
+This installs faster-whisper; the model (~460 MB for `small`) downloads on the first dictation,
+which therefore takes longer. Restart `serve` afterwards.
 
 Without it, or with `VERICLAIM_VOICE=off`, `GET /api/capabilities` returns `voice: false` and the app
 hides every microphone control; everything else works the same. The device and model are chosen

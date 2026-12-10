@@ -7,7 +7,8 @@ another Python that lacks the dependencies, and fails with `ModuleNotFoundError:
 ## Install (once)
 
 Python 3.11 is required (tested with 3.11.9). If `python --version` shows another version, use
-`py -3.11 -m venv .venv` (Windows) or `python3.11 -m venv .venv` (macOS/Linux) instead.
+`py -3.11 -m venv .venv` (Windows; with the Microsoft Store Python, which has no `py` launcher,
+`python3.11 -m venv .venv`) or `python3.11 -m venv .venv` (macOS/Linux) instead.
 
 ```bash
 python -m venv .venv
@@ -68,6 +69,8 @@ Then open http://localhost:8501.
 Replace `.\.venv\Scripts\python.exe` with `.venv/bin/python` on macOS / Linux.
 
 ```powershell
+# the 4 synthetic cases, compared with data/synthetic-dataset/expected-results.json
+.\.venv\Scripts\python.exe -m vericlaim run-all
 # one claim
 .\.venv\Scripts\python.exe -m vericlaim run --claim data/sample-claim/claim.json
 # one claim from a format B dataset
@@ -80,6 +83,17 @@ Replace `.\.venv\Scripts\python.exe` with `.venv/bin/python` on macOS / Linux.
 ```
 
 The photo claims (`PHO-*`) need the VehiDE images locally; see [data/demo-photo-claims/README.md](../data/demo-photo-claims/README.md).
+Without them, six tests are skipped (`pytest -rs` lists them).
+
+## Optional: voice (speech-to-text)
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-voice.txt   # Windows
+.venv/bin/python -m pip install -r requirements-voice.txt               # macOS / Linux
+```
+
+Restart `serve`; `http://127.0.0.1:8000/api/capabilities` then reports `"voice": true`. The Whisper
+model (~460 MB for `small`) downloads on the first dictation. Details: docs/TEAM_README.md, *Voice*.
 
 ## CPU or GPU
 
