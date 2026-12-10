@@ -16,25 +16,9 @@ import litellm
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, ValidationError
 
+from vericlaim.models import AgentError, Evidence
+
 load_dotenv()
-
-
-# TODO: import from vericlaim.models
-class Evidence(BaseModel):
-    evidence_id: str = Field(pattern=r"^ev-[a-z0-9-]+$")
-    source_type: Literal["form", "image", "pdf", "audio", "contract"]
-    source_ref: str | None = None
-    claim: str
-    confidence: float = Field(ge=0, le=1)
-    attributes: dict = {}
-
-
-# TODO: import from vericlaim.models
-class AgentError(Exception):
-    def __init__(self, code: Literal["low_quality", "extraction_failed", "invalid_input"], detail: str):
-        super().__init__(f"{code}: {detail}")
-        self.code = code
-        self.detail = detail
 
 
 class VisionResult(BaseModel):
