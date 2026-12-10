@@ -245,11 +245,54 @@ def test_rule3_outside_policy_period_beats_fraud_and_evidence_gap():
         fact("ev-policy-effective-to", effective_to="2025-12-31"),
         fact("ev-pdf-estimate-date", confidence=0.99, estimate_date="2026-11-10"),  # backdated as well
     ))
-    decision = decide(store).decision
-    assert (decision.decision, decision.route) == ("not_covered", "automatic")
-    assert kinds(decision) == [StatementKind.COVERAGE]
-    assert decision.citations == ["C-01", "ev-form-incident-date", "ev-policy-effective-from", "ev-policy-effective-to"]
+    outcome = decide(store)
+    decision = outcome.decision
+    assert outcome.accepted, outcome.report.problems
+    assert (decision.decision, decision.route, decision.fraud_risk) == ("not_covered", "automatic", "medium")
+    # The refusal rests on C-01; the backdated estimate behind the medium band is explained, not hidden.
+    assert kinds(decision) == [StatementKind.COVERAGE, StatementKind.CHRONOLOGY, StatementKind.FRAUD_RISK]
+    assert statement(decision, StatementKind.COVERAGE).cites == [
+        "C-01", "ev-form-incident-date", "ev-policy-effective-from", "ev-policy-effective-to"]
+    assert statement(decision, StatementKind.CHRONOLOGY).cites == [
+        "C-04", "ev-form-incident-date", "ev-pdf-estimate-date"]
     assert "outside the policy period" in decision.explanation
+    assert "do not change the contract refusal" in decision.explanation
+    assert "an investigator reviews" not in decision.explanation
+    assert no_accusation(decision)
+
+
+def test_rule3_missing_guarantee_explains_a_material_conflict_and_fraud_band():
+    store = assessed(with_facts(fact("ev-policy-coverage", coverage=["third_party_liability"]),
+                                fact("ev-form-declared-amount", amount_eur=4000.0)))
+    outcome = decide(store)
+    decision = outcome.decision
+    assert outcome.accepted, outcome.report.problems
+    assert (decision.decision, decision.route, decision.fraud_risk) == ("not_covered", "automatic", "medium")
+    assert kinds(decision) == [StatementKind.GUARANTEE, StatementKind.DISCREPANCY, StatementKind.FRAUD_RISK]
+    assert statement(decision, StatementKind.DISCREPANCY).cites == [
+        "C-04", "ev-form-declared-amount", "ev-pdf-estimate-amount"]
+    assert decision.eligible_amount_eur is None and no_accusation(decision)
+
+
+def test_rule3_low_band_without_material_issue_cites_only_c01():
+    store = assessed(with_facts(fact("ev-policy-coverage", coverage=["third_party_liability"]),
+                                fact("ev-form-declared-amount", amount_eur=2200.0)))  # minor mismatch only
+    decision = decide(store).decision
+    assert decision.fraud_risk == "low" and kinds(decision) == [StatementKind.GUARANTEE]
+    assert "C-04" not in decision.citations
+
+
+def test_declaration_before_incident_goes_to_fraud_review():
+    store = assessed(with_facts(fact("ev-form-declared-at", declared_at="2026-11-16T09:30:00+01:00")))
+    outcome = decide(store)
+    decision = outcome.decision
+    assert outcome.accepted, outcome.report.problems
+    assert (decision.decision, decision.route) == ("undetermined", "fraud_review")
+    assert decision.review_reason == ReviewReason.CONTRADICTION
+    discrepancy = statement(decision, StatementKind.DISCREPANCY)
+    assert discrepancy.cites == ["C-04", "ev-form-incident-date", "ev-form-declared-at"]
+    assert "Declaration date 2026-11-16 precedes incident date 2026-11-17" in discrepancy.statement
+    assert no_accusation(decision)
 
 
 def test_rule3_policy_without_the_required_guarantee():

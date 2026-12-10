@@ -55,7 +55,18 @@ def test_metrics_match_frozen_baseline(evaluation):
         "labels": ["covered", "not_covered", "undetermined"],
         "matrix": [[10, 0, 0] if ocr_available else [9, 0, 1], [0, 4, 0], [0, 0, 18]],
     }
-    assert heldout["stage_failures"]["citation_validation"] == 0
+    assert dev["stage_failures"] == {
+        "intake": 0, "document_extraction": 0, "image_analysis": 0, "citation_validation": 0,
+    }
+    # Expected degradations are counted per agent: truncated PDF 015 and non-estimate PDF 017, empty PDF 016.
+    heldout_stages = dict(heldout["stage_failures"])
+    documents = heldout_stages.pop("document_extraction")
+    assert (documents == 2) if ocr_available else (documents >= 2)  # without OCR the scanned PDF 018 degrades too
+    assert heldout_stages == {"intake": 1, "image_analysis": 0, "citation_validation": 0}
+    by_id = {case["claim_id"]: case for case in metrics["per_case"]["heldout"]}
+    assert by_id["CLM-HOLD-015"]["stage_failures"] == by_id["CLM-HOLD-017"]["stage_failures"] == [
+        "document_extraction"]
+    assert by_id["CLM-HOLD-016"]["stage_failures"] == ["intake"]
     assert metrics["error_analysis"]["false_positives"] == metrics["error_analysis"]["false_negatives"] == []
     mismatches = {"CLM-HOLD-028", "CLM-HOLD-030", "CLM-HOLD-032"}
     if not ocr_available:

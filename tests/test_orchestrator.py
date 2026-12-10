@@ -10,6 +10,8 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 import pymupdf
@@ -313,6 +315,48 @@ def test_separate_form_and_policy_extractors(tmp_path, policies, settings):
         raw_claim(*folder(tmp_path)), base_dir=tmp_path)
     assert result.processing_status == ProcessingStatus.PARTIAL
     assert [e.evidence_id for e in result.evidence_store.evidences] == ["ev-form-a", "ev-pdf-b"]
+
+
+def test_extractors_run_concurrently_and_are_recorded_in_declaration_order(tmp_path, policies, settings):
+    barrier = threading.Barrier(3, timeout=10)  # passes only if all three extractors run at the same time
+    finished = []
+
+    def concurrent(name, evidence_id, delay):
+        def run(intake):
+            barrier.wait()
+            time.sleep(delay)  # the first declared extractor finishes last
+            finished.append(name)
+            return [ev(evidence_id)]
+        return Extractor(name, run)
+
+    extractors = [concurrent("form_policy_extraction", "ev-form-a", 0.2), concurrent("estimate_extraction",
+                                                                                      "ev-form-b", 0.1)]
+    result = orchestrator(policies, settings, tmp_path, extractors=extractors,
+                          image_extractor=concurrent("photo_extraction", "ev-form-c", 0.0)).process_claim(
+        raw_claim(*folder(tmp_path)), base_dir=tmp_path)
+    assert finished == ["photo_extraction", "estimate_extraction", "form_policy_extraction"]
+    assert result.processing_status == ProcessingStatus.COMPLETED, result.errors
+    assert [e.evidence_id for e in result.evidence_store.evidences] == ["ev-form-a", "ev-form-b", "ev-form-c"]
+    assert step_names(result)[1:4] == ["form_policy_extraction", "estimate_extraction", "photo_extraction"]
+
+
+def test_pdf_engine_steps_never_overlap(tmp_path, policies, settings):
+    active, overlaps = [], []
+
+    def exclusive(name, evidence_id):
+        def run(intake):
+            active.append(name)
+            overlaps.append(len(active))
+            time.sleep(0.05)
+            active.remove(name)
+            return [ev(evidence_id)]
+        return Extractor(name, run)
+
+    result = orchestrator(policies, settings, tmp_path, extractors=[exclusive("document_extraction", "ev-form-a")],
+                          image_extractor=exclusive("image_analysis", "ev-form-b")).process_claim(
+        raw_claim(*folder(tmp_path)), base_dir=tmp_path)
+    assert overlaps == [1, 1]
+    assert [e.evidence_id for e in result.evidence_store.evidences] == ["ev-form-a", "ev-form-b"]
 
 
 def test_extractor_returning_wrong_type_is_a_failure(tmp_path, policies, settings):

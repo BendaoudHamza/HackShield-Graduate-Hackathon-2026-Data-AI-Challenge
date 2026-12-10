@@ -1,5 +1,6 @@
 """Integration tests for the offline review portal and its saved run artifacts."""
 
+import base64
 import hashlib
 import json
 from datetime import datetime, timedelta
@@ -9,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from vericlaim import __version__
 from vericlaim.api.app import create_app
-from vericlaim.config import DATA_DIR, REPO_ROOT
+from vericlaim.config import DATA_DIR, REPO_ROOT, Settings
 from vericlaim.pipeline.output import DECISION_FILE, REJECTED_DECISION_FILE, RESULT_FILE
 
 CLAIM_ID = "CLM-SYN-001"
@@ -52,6 +53,7 @@ def test_portal_and_health_do_not_run_claims(client, tmp_path):
         "offline": True,
         "claims_loaded": 4,
         "metrics_available": True,
+        "vision_model": None,
     }
     assert not list(tmp_path.iterdir())
 
@@ -316,3 +318,100 @@ def test_missing_metrics_and_chart_outside_configured_directory(tmp_path):
         assert response.json()["detail"]
         assert portal.get("/metrics/charts/outside.png").status_code == 404
         assert portal.get("/metrics/charts/missing.png").status_code == 404
+
+
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAsTj2FAAAAABJRU5ErkJggg==")
+
+
+def upload(client, filename, content):
+    return client.post(CLAIM + "/upload-photo", json={
+        "filename": filename, "content_base64": base64.b64encode(content).decode(),
+    })
+
+
+def test_upload_photo_runs_offline_and_resets(client, tmp_path):
+    data_before = data_fingerprint()
+    original = client.get(CLAIM).json()
+    response = upload(client, "../My Car Photo!.png", PNG)
+    assert response.status_code == 200
+    detail = response.json()
+    assert client.get(CLAIM).json() == detail
+    assert detail["perturbation_mode"] == "uploaded_photo"
+    assert detail["perturbation"] == {
+        "mode": "uploaded_photo", "description": "Replaced the damage photo with a photo uploaded in the portal.",
+        "filename": "uploaded-My-Car-Photo.png",
+    }
+    photo, estimate = detail["attachments"]
+    assert (photo["filename"], photo["kind"], photo["status"]) == ("uploaded-My-Car-Photo.png", "image", "ok")
+    assert estimate["filename"] == "repair-estimate.txt"
+    images = [item for item in detail["evidence_store"]["evidences"] if item["source_type"] == "image"]
+    assert [(item["evidence_id"], item["confidence"], item["attributes"]["method"]) for item in images] == [
+        ("ev-image-uploaded-my-car-photo-skipped", 0.0, "offline_no_vision_llm"),
+    ]
+    assert detail["decision"]["route"] == "human_review"
+    response = client.get(photo["url"])
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+    assert response.content == PNG
+
+    reset = client.post(CLAIM + "/perturb", json={"mode": "reset"}).json()
+    assert reset["decision"] == original["decision"]
+    assert reset["perturbation_mode"] is None
+    assert not (tmp_path / CLAIM_ID / "_perturbed").exists()
+    assert data_fingerprint() == data_before
+
+
+@pytest.mark.parametrize("body, code", [
+    ({"filename": "photo.gif", "content_base64": base64.b64encode(PNG).decode()}, 422),
+    ({"filename": "photo", "content_base64": base64.b64encode(PNG).decode()}, 422),
+    ({"filename": "photo.png"}, 422),
+    ({"filename": "photo.png", "content_base64": base64.b64encode(PNG).decode(), "extra": 1}, 422),
+    ({"filename": "photo.png", "content_base64": "not base64!!"}, 400),
+    ({"filename": "photo.jpg", "content_base64": base64.b64encode(PNG).decode()}, 400),
+    ({"filename": "photo.svg", "content_base64": base64.b64encode(b"<html></html>").decode()}, 400),
+    ({"filename": "photo.png", "content_base64": base64.b64encode(PNG + b"\0" * (5 * 1024 * 1024)).decode()}, 400),
+    ({"filename": "photo.png", "content_base64": "A" * 8_000_000}, 422),
+])
+def test_invalid_upload_is_rejected_before_writing(client, tmp_path, body, code):
+    data_before = data_fingerprint()
+    assert client.post(CLAIM + "/upload-photo", json=body).status_code == code
+    assert not list(tmp_path.iterdir())
+    assert data_fingerprint() == data_before
+
+
+def test_upload_to_unknown_claim_is_rejected(client, tmp_path):
+    response = client.post("/claims/UNKNOWN/upload-photo", json={
+        "filename": "photo.png", "content_base64": base64.b64encode(PNG).decode()})
+    assert response.status_code == 404
+    assert not (tmp_path / "UNKNOWN").exists()
+
+
+def test_letter_is_returned_for_valid_run_and_cleared_on_rejection(client, tmp_path):
+    detail = client.get(CLAIM).json()
+    assert detail["letter"] is not None
+    assert f"# Projet de lettre de décision — dossier {CLAIM_ID}" in detail["letter"]
+    assert "1 550,00 EUR" in detail["letter"]
+    assert (tmp_path / CLAIM_ID / "letter.md").read_text(encoding="utf-8") == detail["letter"]
+
+    rejected = client.post(CLAIM + "/perturb", json={"mode": "fake_citation"}).json()
+    assert rejected["letter"] is None
+    assert not (tmp_path / CLAIM_ID / "letter.md").exists()
+
+    restored = client.post(CLAIM + "/perturb", json={"mode": "reset"}).json()
+    assert restored["letter"] == detail["letter"]
+
+    (tmp_path / CLAIM_ID / "letter.md").unlink()
+    (tmp_path / CLAIM_ID / "letter.md").symlink_to(DATA_DIR / "sample-claim" / "repair-estimate.txt")
+    assert client.get(CLAIM).status_code == 404
+
+
+def test_vision_settings_survive_only_when_a_vision_model_is_configured(tmp_path):
+    base = Settings(llm_api_key="sk-secret", llm_model="gpt", runs_dir=tmp_path, llm_base_url="http://localhost:11434/v1")
+    with TestClient(create_app(runs_dir=tmp_path / "a", settings=base)) as portal:
+        health = portal.get("/health").json()
+        assert (health["offline"], health["vision_model"]) == (True, None)
+    configured = Settings(llm_api_key="sk-secret", llm_model="gpt", runs_dir=tmp_path, vision_model="qwen2.5vl")
+    with TestClient(create_app(runs_dir=tmp_path / "b", settings=configured)) as portal:
+        health = portal.get("/health").json()
+        assert (health["offline"], health["vision_model"]) == (False, "qwen2.5vl")
+        assert "sk-secret" not in json.dumps(health)

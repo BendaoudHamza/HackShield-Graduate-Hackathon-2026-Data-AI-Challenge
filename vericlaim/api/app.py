@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import os
 import re
@@ -26,7 +28,7 @@ from vericlaim.agents.estimate import parse_estimate
 from vericlaim.citations import SUPPORT_RULES
 from vericlaim.config import DATA_DIR, REPO_ROOT, Settings, get_settings
 from vericlaim.contract.clauses import load_contract
-from vericlaim.intake.attachments import check_attachment, resolve_reference
+from vericlaim.intake.attachments import _content_matches, check_attachment, resolve_reference
 from vericlaim.intake.loader import DEFAULT_POLICIES_PATH, RawClaim, load_claim_file, load_policies
 from vericlaim.models.claim import Claim
 from vericlaim.models.decision import ErrorState
@@ -42,6 +44,10 @@ CHART_FILENAME = re.compile(r"[a-z0-9_-]+\.png")
 UI_FILE = Path(__file__).parent / "ui" / "index.html"
 REVIEW_FILE = "review.json"
 PERTURBATION_FILE = "perturbation.json"
+LETTER_FILE = "letter.md"
+UPLOAD_EXTENSIONS = {".png", ".jpg", ".jpeg", ".svg"}
+UPLOAD_MAX_BYTES = 5 * 1024 * 1024
+UPLOAD_MAX_BASE64 = (UPLOAD_MAX_BYTES + 2) // 3 * 4 + 256  # room for a data: URI prefix
 SANDBOX = "_perturbed"
 MEDIA_TYPES = {
     ".svg": "image/svg+xml",
@@ -71,9 +77,11 @@ DESCRIPTIONS = {
     "corrupt_pdf": "Replaced the repair estimate with a truncated PDF.",
     "fake_citation": "Added a fabricated evidence ID to the decision.",
     "irrelevant_citation": "Added an existing evidence ID that does not support the statement.",
+    "uploaded_photo": "Replaced the damage photo with a photo uploaded in the portal.",
 }
-ATTACHMENT_MODES = {"backdated_pdf", "image_swap", "corrupt_pdf"}
-OUTPUT_FILES = (STORE_FILE, DECISION_FILE, REJECTED_DECISION_FILE, RESULT_FILE, PERTURBATION_FILE)
+IMAGE_MODES = {"image_swap", "uploaded_photo"}
+ATTACHMENT_MODES = {"backdated_pdf", "corrupt_pdf", *IMAGE_MODES}
+OUTPUT_FILES = (STORE_FILE, DECISION_FILE, REJECTED_DECISION_FILE, RESULT_FILE, PERTURBATION_FILE, LETTER_FILE)
 
 
 class ReviewRequest(BaseModel):
@@ -97,6 +105,39 @@ class PerturbRequest(BaseModel):
     mode: Literal["reset", "backdated_pdf", "image_swap", "corrupt_pdf", "fake_citation", "irrelevant_citation"]
 
 
+class UploadPhotoRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    filename: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+    content_base64: Annotated[str, StringConstraints(min_length=1, max_length=UPLOAD_MAX_BASE64)]
+
+    @model_validator(mode="after")
+    def validate_extension(self) -> UploadPhotoRequest:
+        if Path(self.filename).suffix.lower() not in UPLOAD_EXTENSIONS:
+            raise ValueError(f"The photo must be one of {', '.join(sorted(UPLOAD_EXTENSIONS))}.")
+        return self
+
+
+def _decode_upload(request: UploadPhotoRequest) -> tuple[str, bytes]:
+    """Return a safe file name and the checked bytes of an uploaded photo."""
+    encoded = request.content_base64.strip()
+    if encoded.startswith("data:") and "," in encoded:
+        encoded = encoded.split(",", 1)[1]
+    try:
+        content = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise HTTPException(400, "The photo is not valid base64") from exc
+    if not content:
+        raise HTTPException(400, "The photo is empty")
+    if len(content) > UPLOAD_MAX_BYTES:
+        raise HTTPException(400, "The photo is larger than 5 MB")
+    extension = Path(request.filename).suffix.lower()
+    if not _content_matches(extension, content[:4096]):
+        raise HTTPException(400, f"The content does not look like a {extension} file")
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "-", Path(Path(request.filename).name).stem).strip(".-_")[:60]
+    return f"uploaded-{stem or 'photo'}{extension}", content
+
+
 def _valid_claim_id(value: Any) -> bool:
     return isinstance(value, str) and value != "." and ".." not in value and CLAIM_ID.fullmatch(value) is not None
 
@@ -110,6 +151,13 @@ def _read_artifact(directory: Path, filename: str) -> dict | None:
     if path.is_symlink():
         raise HTTPException(404, "Run artifact unavailable")
     return _read_json(path) if path.is_file() else None
+
+
+def _read_text_artifact(directory: Path, filename: str) -> str | None:
+    path = directory / filename
+    if path.is_symlink():
+        raise HTTPException(404, "Run artifact unavailable")
+    return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
 def _write_json(path: Path, record: dict) -> None:
@@ -140,7 +188,9 @@ def _is_estimate(path: Path, settings: Settings) -> bool:
         return "estimate" in path.stem.lower() or "devis" in path.stem.lower()
 
 
-def _prepare_attachments(raw: RawClaim, stage: Path, mode: str, settings: Settings) -> dict:
+def _prepare_attachments(
+    raw: RawClaim, stage: Path, mode: str, settings: Settings, upload: tuple[str, bytes] | None = None,
+) -> dict:
     try:
         claim = Claim.model_validate(raw.data)
     except ValidationError as exc:
@@ -149,13 +199,23 @@ def _prepare_attachments(raw: RawClaim, stage: Path, mode: str, settings: Settin
     sandbox.mkdir()
     attachments = []
     image_replaced = False
-    used_names = {"repair-estimate.pdf"} if mode != "image_swap" else set()
+    used_names = {"repair-estimate.pdf"} if mode not in IMAGE_MODES else set()
+    if mode == "uploaded_photo":
+        if upload is None:
+            raise HTTPException(422, "An uploaded photo is required")
+        upload_name, content = upload
+        (sandbox / upload_name).write_bytes(content)
+        used_names.add(upload_name)
     for attachment in claim.attachments:
         check = check_attachment(attachment, base_dir=raw.base_dir, allowed_root=DATA_DIR)
         if check.status != AttachmentStatus.OK or check.resolved_path is None:
             continue
         source = check.resolved_path
-        if mode != "image_swap" and check.kind == AttachmentKind.DOCUMENT and _is_estimate(source, settings):
+        if mode not in IMAGE_MODES and check.kind == AttachmentKind.DOCUMENT and _is_estimate(source, settings):
+            continue
+        if mode == "uploaded_photo" and check.kind == AttachmentKind.IMAGE and not image_replaced:
+            attachments.append(f"{SANDBOX}/{upload_name}")
+            image_replaced = True
             continue
         if mode == "image_swap" and check.kind == AttachmentKind.IMAGE and not image_replaced:
             name = "damage-left-side.svg" if source.name == "damage-front-bumper.svg" else "damage-front-bumper.svg"
@@ -171,6 +231,8 @@ def _prepare_attachments(raw: RawClaim, stage: Path, mode: str, settings: Settin
         attachments.append(f"{SANDBOX}/{filename}")
     if mode == "image_swap" and not image_replaced:
         raise HTTPException(409, "There is no usable photo to swap")
+    if mode == "uploaded_photo" and not image_replaced:
+        attachments.insert(0, f"{SANDBOX}/{upload_name}")
     if mode in {"backdated_pdf", "corrupt_pdf"}:
         estimate = sandbox / "repair-estimate.pdf"
         if mode == "backdated_pdf":
@@ -256,7 +318,12 @@ def create_app(
     settings: Settings | None = None,
 ) -> FastAPI:
     """Build a portal with independent configuration and a lazy offline pipeline."""
-    settings = replace(settings or get_settings(), llm_api_key=None, llm_model=None, embedding_model=None)
+    settings = settings or get_settings()
+    vision = bool(settings.vision_model)  # An explicitly configured vision model is the only network call allowed.
+    settings = replace(
+        settings, llm_model=None, embedding_model=None, vision_model=settings.vision_model if vision else None,
+        llm_api_key=settings.llm_api_key if vision else None, llm_base_url=settings.llm_base_url if vision else None,
+    )
     runs_dir = Path(runs_dir or settings.runs_dir).resolve()
     if runs_dir.is_relative_to(DATA_DIR):
         raise ValueError("The run directory must be outside the data directory")
@@ -291,7 +358,7 @@ def create_app(
             raise HTTPException(404, "Claim directory unavailable")
         return raw, directory
 
-    def run_claim(raw: RawClaim, directory: Path, mode: str = "reset") -> None:
+    def run_claim(raw: RawClaim, directory: Path, mode: str = "reset", upload: tuple[str, bytes] | None = None) -> None:
         runs_dir.mkdir(parents=True, exist_ok=True)
         sandbox = directory / SANDBOX
         if sandbox.is_symlink() or (sandbox.exists() and not sandbox.is_dir()):
@@ -301,7 +368,7 @@ def create_app(
             stage = workspace / "outputs" / directory.name
             stage.mkdir(parents=True)
             modified = mode in ATTACHMENT_MODES
-            data = _prepare_attachments(raw, stage, mode, settings) if modified else raw.data
+            data = _prepare_attachments(raw, stage, mode, settings, upload) if modified else raw.data
             pipeline = Orchestrator.full(
                 policies=policies(), settings=settings, allowed_root=stage / SANDBOX if modified else DATA_DIR,
             )
@@ -310,7 +377,10 @@ def create_app(
                 _reject_tampered_decision(result, mode, list(contract_clauses()))
             save_result(result, stage.parent, dir_name=stage.name)
             if mode != "reset":
-                _write_json(stage / PERTURBATION_FILE, {"mode": mode, "description": DESCRIPTIONS[mode]})
+                record = {"mode": mode, "description": DESCRIPTIONS[mode]}
+                if upload is not None:
+                    record["filename"] = upload[0]
+                _write_json(stage / PERTURBATION_FILE, record)
             _install_run(stage, directory, workspace / "previous")
 
     def read_run(raw: RawClaim, directory: Path) -> dict:
@@ -337,6 +407,7 @@ def create_app(
         return {
             **run,
             "evidence_store": _read_artifact(directory, STORE_FILE),
+            "letter": _read_text_artifact(directory, LETTER_FILE),
             "clauses": contract_clauses(),
             "attachments": [
                 {**item, "index": index, "filename": Path(item["path"]).name,
@@ -354,8 +425,9 @@ def create_app(
     @api.get("/health")
     def health() -> dict:
         return {
-            "status": "ok", "version": __version__, "offline": True,
+            "status": "ok", "version": __version__, "offline": settings.vision_model is None,
             "claims_loaded": len(configured_claims()), "metrics_available": metrics_path.is_file(),
+            "vision_model": settings.vision_model,
         }
 
     @api.get("/claims")
@@ -436,6 +508,14 @@ def create_app(
         with lock:
             raw, directory = find_claim(claim_id)
             run_claim(raw, directory, request.mode)
+            return detail(raw, directory)
+
+    @api.post("/claims/{claim_id}/upload-photo")
+    def upload_photo(claim_id: str, request: UploadPhotoRequest) -> dict:
+        upload = _decode_upload(request)
+        with lock:
+            raw, directory = find_claim(claim_id)
+            run_claim(raw, directory, "uploaded_photo", upload)
             return detail(raw, directory)
 
     @api.get("/metrics")

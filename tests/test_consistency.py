@@ -41,6 +41,25 @@ def test_estimate_chronology(estimate_date, status):
         assert result.issues == []
 
 
+@pytest.mark.parametrize("declared_at, material", [
+    ("2026-11-16T23:59:00+01:00", True),
+    ("2026-11-16", True),
+    ("2026-11-17T00:00:00+01:00", False),
+    ("2026-11-20T08:00:00", False),
+    ("not-a-date", False),
+])
+def test_declaration_before_incident(declared_at, material):
+    result = audit(evidence("ev-form-incident-date", incident_date="2026-11-17"),
+                   evidence("ev-form-declared-at", declared_at=declared_at))
+    if material:
+        issue, = result.issues
+        assert result.status == ConsistencyStatus.INCONSISTENT and issue.severity == IssueSeverity.MATERIAL
+        assert issue.evidence_ids == ["ev-form-incident-date", "ev-form-declared-at"]
+        assert issue.description == "Declaration date 2026-11-16 precedes incident date 2026-11-17."
+    else:
+        assert result.issues == [] and result.status == ConsistencyStatus.CONSISTENT
+
+
 @pytest.mark.parametrize("declared, estimate, severity", [
     (100, 100, None),
     (115, 100, None),

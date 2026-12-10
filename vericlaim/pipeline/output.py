@@ -3,12 +3,14 @@
 * ``evidence-store.json``: the validated EvidenceStore (only when there is one);
 * ``result.json``: the processing result, step log included;
 * ``decision.json`` or ``decision.rejected.json``: the adjudicator's validated
-  decision, or the decision the citation validator refused (``save_decision``).
+  decision, or the decision the citation validator refused (``save_decision``);
+* ``letter.md``: the draft decision letter rendered from the validated decision
+  (``vericlaim.letter``); never written for a rejected decision.
 
 Files are written atomically (temporary file, then rename). A run never leaves
 an older output next to its own: with no valid store, the earlier store and
 decision files are removed; with a store but no decision (analysis off or
-failed), the earlier decision files are removed.
+failed), the earlier decision and letter files are removed.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from vericlaim.letter import render_letter
 from vericlaim.models.decision import Decision, RejectedDecision
 from vericlaim.models.processing import ProcessingResult, StepRecord, StepStatus
 
@@ -31,6 +34,7 @@ STORE_FILE = "evidence-store.json"
 RESULT_FILE = "result.json"
 DECISION_FILE = "decision.json"
 REJECTED_DECISION_FILE = "decision.rejected.json"
+LETTER_FILE = "letter.md"
 STEP_OUTPUT = "output_persistence"
 
 
@@ -44,6 +48,7 @@ class OutputPaths:
     result: Path
     evidence_store: Path | None
     decision: Path | None = None  # decision.json or decision.rejected.json, when the run produced one
+    letter: Path | None = None  # letter.md, only next to a validated decision.json
 
 
 def output_dir_name(result: ProcessingResult) -> str:
@@ -56,7 +61,10 @@ def output_dir_name(result: ProcessingResult) -> str:
 
 
 def _write_json(path: Path, data: Any) -> None:
-    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    _write_text(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def _write_text(path: Path, text: str) -> None:
     fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
@@ -81,6 +89,7 @@ def save_result(result: ProcessingResult, runs_dir: str | Path, *, dir_name: str
     start = time.perf_counter()
     store_path: Path | None = None
     decision_path: Path | None = None
+    letter_path: Path | None = None
     failure: str | None = None
     try:
         directory.mkdir(parents=True, exist_ok=True)
@@ -90,8 +99,9 @@ def save_result(result: ProcessingResult, runs_dir: str | Path, *, dir_name: str
         record = result.decision or result.rejected_decision
         if store_path is not None and record is not None:
             decision_path = save_decision(record, directory)
+            letter_path = directory / LETTER_FILE if isinstance(record, Decision) else None
         else:
-            stale = (DECISION_FILE, REJECTED_DECISION_FILE) + (() if store_path else (STORE_FILE,))
+            stale = (DECISION_FILE, REJECTED_DECISION_FILE, LETTER_FILE) + (() if store_path else (STORE_FILE,))
             for filename in stale:
                 (directory / filename).unlink(missing_ok=True)
     except OSError as exc:
@@ -110,14 +120,14 @@ def save_result(result: ProcessingResult, runs_dir: str | Path, *, dir_name: str
     if failure:
         raise OutputError(f"cannot write outputs in {directory}: {failure}")
     return OutputPaths(directory=directory, result=directory / RESULT_FILE, evidence_store=store_path,
-                       decision=decision_path)
+                       decision=decision_path, letter=letter_path)
 
 
 def save_decision(record: Decision | RejectedDecision, directory: str | Path) -> Path:
-    """Write ``decision.json`` (validated) or ``decision.rejected.json`` (``citation_invalid``).
+    """Write ``decision.json`` + ``letter.md`` (validated) or ``decision.rejected.json`` (``citation_invalid``).
 
-    The other file is removed, so a folder never shows a stale decision next to
-    a newer rejection, or the reverse. Raises ``OutputError``.
+    The other files are removed, so a folder never shows a stale decision or
+    letter next to a newer rejection, or the reverse. Raises ``OutputError``.
     """
     directory = Path(directory)
     accepted = isinstance(record, Decision)
@@ -126,6 +136,10 @@ def save_decision(record: Decision | RejectedDecision, directory: str | Path) ->
     try:
         directory.mkdir(parents=True, exist_ok=True)
         _write_json(target, record.model_dump(mode="json", exclude_none=True))
+        if accepted:
+            _write_text(directory / LETTER_FILE, render_letter(record))
+        else:
+            (directory / LETTER_FILE).unlink(missing_ok=True)
         stale.unlink(missing_ok=True)
     except OSError as exc:
         raise OutputError(f"cannot write {target}: {exc}") from exc

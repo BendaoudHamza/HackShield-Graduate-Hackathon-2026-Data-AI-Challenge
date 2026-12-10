@@ -24,6 +24,7 @@ DEFAULT_OCR_LANG = "fra+eng"  # the synthetic estimates are in French
 DEFAULT_OCR_MIN_CHARS = 20  # a PDF page with less digital text than this is treated as scanned
 DEFAULT_EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"  # dense clause retrieval (Task 05)
 EMBEDDING_DISABLED_VALUES = {"none", "off", "false", "0", "bm25"}
+DEFAULT_VISION_TIMEOUT_S = 30.0  # seconds for one OpenAI-compatible vision request
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,9 @@ class Settings:
     ocr_lang: str = DEFAULT_OCR_LANG
     ocr_min_chars: int = DEFAULT_OCR_MIN_CHARS
     embedding_model: str | None = DEFAULT_EMBEDDING_MODEL  # None = keyword (BM25) retrieval only
+    vision_model: str | None = None  # None = raster photos are skipped for human review
+    llm_base_url: str | None = None  # OpenAI-compatible endpoint, e.g. a local Ollama server
+    vision_timeout_s: float = DEFAULT_VISION_TIMEOUT_S
 
     @property
     def offline(self) -> bool:
@@ -55,6 +59,12 @@ def get_settings() -> Settings:
     embedding_model = (os.getenv("VERICLAIM_EMBEDDING_MODEL") or DEFAULT_EMBEDDING_MODEL).strip()
     if embedding_model.lower() in EMBEDDING_DISABLED_VALUES:
         embedding_model = None
+    try:
+        vision_timeout_s = float(os.getenv("VERICLAIM_VISION_TIMEOUT_S") or DEFAULT_VISION_TIMEOUT_S)
+    except ValueError:
+        vision_timeout_s = DEFAULT_VISION_TIMEOUT_S
+    if not 0 < vision_timeout_s < float("inf"):
+        vision_timeout_s = DEFAULT_VISION_TIMEOUT_S
     return Settings(
         llm_api_key=os.getenv("LLM_API_KEY") or None,
         llm_model=os.getenv("LLM_MODEL") or None,
@@ -63,4 +73,7 @@ def get_settings() -> Settings:
         ocr_lang=os.getenv("VERICLAIM_OCR_LANG") or DEFAULT_OCR_LANG,
         ocr_min_chars=ocr_min_chars,
         embedding_model=embedding_model,
+        vision_model=(os.getenv("VERICLAIM_VISION_MODEL") or "").strip() or None,
+        llm_base_url=(os.getenv("LLM_BASE_URL") or "").strip() or None,
+        vision_timeout_s=vision_timeout_s,
     )

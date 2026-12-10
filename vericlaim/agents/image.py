@@ -1,17 +1,26 @@
-"""Extract metadata and rendered damage markers from synthetic vehicle SVGs."""
+"""Extract metadata and rendered damage markers from synthetic vehicle SVGs.
+
+Raster photos (PNG/JPG) are skipped offline. When a vision model is configured
+(``VERICLAIM_VISION_MODEL``), they are sent to an OpenAI-compatible
+``/chat/completions`` endpoint, local (Ollama) or cloud.
+"""
 
 from __future__ import annotations
 
+import base64
+import json
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field
 from functools import partial
 from pathlib import Path
 from unicodedata import combining, normalize
 from xml.dom.minidom import parseString
 from xml.etree import ElementTree as ET
+from urllib.parse import urlsplit
 from xml.parsers.expat import ExpatError
 
+import httpx
 import numpy as np
 import pymupdf
 
@@ -28,6 +37,31 @@ METHOD_BOTH = f"{METHOD_METADATA}+{METHOD_PIXELS}"
 DISAGREEMENT = "Level A SVG metadata disagrees with Level B rendered pixel markers"
 RASTER_SKIPPED = ("Offline image agent only analyses synthetic SVG diagrams; "
                   "raster photo requires human review or vision model.")
+
+METHOD_OFFLINE_RASTER = "offline_no_vision_llm"
+# A vision model's finding never auto-approves: below KEY_CONFIDENCE_MIN (0.70), so a human looks,
+# but still a usable fact, so a zone contradiction reaches the consistency audit.
+VISION_CONFIDENCE = 0.65
+DEFAULT_VISION_BASE_URL = "http://127.0.0.1:11434/v1"
+VISION_VIEWS = ("front", "rear", "left_side", "right_side", "unknown")
+VISION_ZONES = (
+    "pare-chocs avant", "pare-chocs arriere", "portiere avant gauche", "portiere avant droite",
+    "aile avant gauche", "aile avant droite", "capot", "coffre", "avant", "arriere", "lateral",
+)
+VISION_PROMPT = (
+    "You inspect one photo of a vehicle for an insurance claim. Describe only what is visible. "
+    "Reply with JSON ONLY, no prose and no code fence, using exactly these keys:\n"
+    '{"damaged": true|false, "view": "front"|"rear"|"left_side"|"right_side"|"unknown", '
+    '"zones": [zero or more of ' + ", ".join(f'"{zone}"' for zone in VISION_ZONES) + "], "
+    '"summary": "one short factual sentence"}\n'
+    "damaged is true only if body damage (dent, scratch, crack, deformation) is visible. "
+    "zones lists the damaged zones, or the visible zones when there is no damage."
+)
+_MEDIA_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+_FENCE = re.compile(r"\A```(?:json)?\s*(.*?)\s*```\Z", re.DOTALL | re.IGNORECASE)
+
+VisionClient = Callable[[bytes, str, Settings], "dict | str"]
 
 _SVG_NAMESPACE = "http://www.w3.org/2000/svg"
 _VIEW_NAMES = {
@@ -187,6 +221,115 @@ def analyze_svg_pixels(
     return LevelBResult(bool(count), count, ratio)
 
 
+@dataclass(frozen=True)
+class VisionResult:
+    damaged: bool
+    view: str
+    zones: list[str]
+    summary: str | None
+    model: str
+    local_endpoint: bool
+
+
+class VisionResponseError(ValueError):
+    """The vision model's reply is not the JSON object the prompt asks for."""
+
+
+def _vision_base_url(settings: Settings) -> str:
+    return (settings.llm_base_url or DEFAULT_VISION_BASE_URL).rstrip("/")
+
+
+def _is_local(base_url: str) -> bool:
+    return (urlsplit(base_url).hostname or "").lower() in _LOCAL_HOSTS
+
+
+def request_vision(image_bytes: bytes, media_type: str, settings: Settings) -> str:
+    """POST one photo to an OpenAI-compatible endpoint and return the reply text."""
+    data_uri = f"data:{media_type};base64,{base64.b64encode(image_bytes).decode('ascii')}"
+    headers = {"Content-Type": "application/json"}
+    if settings.llm_api_key:  # A local Ollama server needs no key.
+        headers["Authorization"] = f"Bearer {settings.llm_api_key}"
+    body = {
+        "model": settings.vision_model,
+        "temperature": 0,
+        "messages": [
+            {"role": "system", "content": VISION_PROMPT},
+            {"role": "user", "content": [
+                {"type": "text", "text": "Analyse this vehicle photo. JSON only."},
+                {"type": "image_url", "image_url": {"url": data_uri}},
+            ]},
+        ],
+    }
+    response = httpx.post(f"{_vision_base_url(settings)}/chat/completions", json=body, headers=headers,
+                          timeout=settings.vision_timeout_s)
+    response.raise_for_status()
+    content = response.json()["choices"][0]["message"]["content"]
+    if not isinstance(content, str):
+        raise VisionResponseError("the reply has no text content")
+    return content
+
+
+def _vision_payload(reply: dict | str) -> dict:
+    if isinstance(reply, str):
+        text = reply.strip()
+        if fenced := _FENCE.match(text):
+            text = fenced[1]
+        try:
+            reply = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise VisionResponseError(f"the reply is not JSON: {exc.msg}") from exc
+    if not isinstance(reply, dict):
+        raise VisionResponseError("the reply is not a JSON object")
+    return reply
+
+
+def _vision_zones(values: list) -> list[str]:
+    """Map the model's zone labels onto the canonical vocabulary; drop anything else."""
+    canonical = {" ".join(_fold(zone).split()): zone for zone in VISION_ZONES}
+    zones = []
+    for value in values:
+        if not isinstance(value, str):
+            raise VisionResponseError("zones must be strings")
+        folded = " ".join(_fold(value).split())
+        if folded in canonical:
+            zones.append(canonical[folded])
+        else:
+            zones.extend(zone for zone in _location(folded)[1] if zone in VISION_ZONES)
+    return list(dict.fromkeys(zones))
+
+
+def analyze_raster_vision(
+    image_bytes: bytes, media_type: str, settings: Settings, *, vision_client: VisionClient | None = None,
+) -> VisionResult:
+    """Ask a vision model about one photo and validate its JSON reply.
+
+    Raises ``httpx.HTTPError`` or ``VisionResponseError`` (a ``ValueError``) when no valid answer comes back.
+    """
+    payload = _vision_payload((vision_client or request_vision)(image_bytes, media_type, settings))
+    damaged = payload.get("damaged")
+    if not isinstance(damaged, bool):
+        raise VisionResponseError("damaged must be a boolean")
+    view = payload.get("view", "unknown")
+    if not isinstance(view, str):
+        raise VisionResponseError("view must be a string")
+    view = re.sub(r"[\s-]+", "_", view.strip().casefold()) or "unknown"
+    if view not in VISION_VIEWS:
+        raise VisionResponseError(f"view must be one of {', '.join(VISION_VIEWS)}")
+    zones = payload.get("zones", [])
+    if not isinstance(zones, list):
+        raise VisionResponseError("zones must be a list")
+    summary = payload.get("summary")
+    if summary is not None and not isinstance(summary, str):
+        raise VisionResponseError("summary must be a string")
+    summary = (" ".join(summary.split())[:500] or None) if summary else None
+    return VisionResult(damaged, view, _vision_zones(zones), summary, _vision_model(settings),
+                        _is_local(_vision_base_url(settings)))
+
+
+def _vision_model(settings: Settings) -> str:
+    return settings.vision_model or "custom"
+
+
 def _image_id(used_ids: set[str], subject: str, suffix: str = "") -> str:
     prefix = f"ev-image-{subject}"
     evidence_id = prefix + suffix
@@ -273,8 +416,50 @@ def _svg_evidence(
                     confidence=confidence, attributes=attributes)
 
 
-def run(intake: IntakeResult, *, settings: Settings | None = None, enable_ocr: bool = True) -> list[Evidence]:
-    """Analyse each usable SVG offline and record raster photos as skipped."""
+def _skipped_raster(attachment: AttachmentCheck, used_ids: set[str], method: str, reason: str) -> Evidence:
+    return Evidence(
+        evidence_id=_image_id(used_ids, _stem_slug(attachment.path), "-skipped"), source_type=SourceType.IMAGE,
+        source_ref=attachment.path, claim="Raster photo requires visual review.", confidence=CONFIDENCE_FAILED,
+        attributes={"status": EvidenceStatus.SKIPPED, "method": method, "format": attachment.extension,
+                    "reason": reason},
+    )
+
+
+def _raster_evidence(
+    attachment: AttachmentCheck, used_ids: set[str], settings: Settings, vision_client: VisionClient | None,
+) -> Evidence:
+    if vision_client is None and not settings.vision_model:
+        return _skipped_raster(attachment, used_ids, METHOD_OFFLINE_RASTER, RASTER_SKIPPED)
+    method = f"vision_llm:{_vision_model(settings)}"
+    try:
+        if attachment.resolved_path is None:
+            raise ValueError("usable attachment has no resolved path")
+        result = analyze_raster_vision(attachment.resolved_path.read_bytes(),
+                                       _MEDIA_TYPES.get(attachment.extension, "image/jpeg"), settings,
+                                       vision_client=vision_client)
+    except (httpx.HTTPError, OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+        reason = f"Vision model unavailable or invalid reply ({type(exc).__name__}: {exc}); photo requires human review."
+        return _skipped_raster(attachment, used_ids, f"vision_llm_fallback:{_vision_model(settings)}", reason)
+
+    view_slug = slug(result.view)
+    zone = result.zones[0] if result.zones else _VIEW_NAMES.get(result.view, result.view)
+    value = "damage" if result.damaged else "clear"
+    return Evidence(
+        evidence_id=_image_id(used_ids, view_slug, f"-{value}"), source_type=SourceType.IMAGE,
+        source_ref=f"{attachment.path}#{view_slug}",
+        claim=f"Vision model reports {'visible damage' if result.damaged else 'no visible damage'} for {zone}.",
+        confidence=VISION_CONFIDENCE,  # Never the model's self-reported confidence.
+        attributes={"damaged": result.damaged, "view": result.view, "zone": zone, "zones": result.zones,
+                    "method": method, "vision_summary": result.summary, "local_endpoint": result.local_endpoint,
+                    "format": attachment.extension},
+    )
+
+
+def run(
+    intake: IntakeResult, *, settings: Settings | None = None, enable_ocr: bool = True,
+    vision_client: VisionClient | None = None,
+) -> list[Evidence]:
+    """Analyse each usable SVG offline; send raster photos to a configured vision model or record them as skipped."""
     require_processable(intake)
     evidences = []
     used_ids: set[str] = set()
@@ -282,18 +467,16 @@ def run(intake: IntakeResult, *, settings: Settings | None = None, enable_ocr: b
         if attachment.extension == ".svg":
             evidences.append(_svg_evidence(attachment, used_ids, settings=settings, enable_ocr=enable_ocr))
         else:
-            evidences.append(Evidence(
-                evidence_id=_image_id(used_ids, _stem_slug(attachment.path), "-skipped"), source_type=SourceType.IMAGE,
-                source_ref=attachment.path, claim="Raster photo requires visual review.", confidence=CONFIDENCE_FAILED,
-                attributes={"status": EvidenceStatus.SKIPPED, "method": "offline_no_vision_llm",
-                            "format": attachment.extension, "reason": RASTER_SKIPPED},
-            ))
+            settings = settings or get_settings()
+            evidences.append(_raster_evidence(attachment, used_ids, settings, vision_client))
     return evidences
 
 
-def extractor(settings: Settings | None = None, *, enable_ocr: bool = True) -> Extractor:
+def extractor(
+    settings: Settings | None = None, *, enable_ocr: bool = True, vision_client: VisionClient | None = None,
+) -> Extractor:
     """Build the image extractor for the pipeline's image_analysis step."""
-    return Extractor(STEP_IMAGE, partial(run, settings=settings, enable_ocr=enable_ocr))
+    return Extractor(STEP_IMAGE, partial(run, settings=settings, enable_ocr=enable_ocr, vision_client=vision_client))
 
 
 def ab_agreement_rate(evidences: Iterable[Evidence]) -> float | None:
