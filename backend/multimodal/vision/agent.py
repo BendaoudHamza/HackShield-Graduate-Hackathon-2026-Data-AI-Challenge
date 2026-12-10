@@ -133,9 +133,9 @@ def _fuse(det: opencv_detector.DetectorResult, vres: vlm.VLMImageAnalysis | None
 
 
 # --- option 1: illustration part naming ------------------------------------
-FAMILY_FR = {"bumper": "pare-chocs", "door": "portiere", "hood": "capot", "roof": "toit", "trunk": "coffre",
-             "windshield": "pare-brise", "rear_window": "lunette arriere", "fender": "aile", "lamp": "feu",
-             "mirror": "retroviseur", "wheel": "roue", "other": "piece", "undetermined": "piece non identifiee"}
+FAMILY_FR = {"bumper": "pare-chocs", "door": "portière", "hood": "capot", "roof": "toit", "trunk": "coffre",
+             "windshield": "pare-brise", "rear_window": "lunette arrière", "fender": "aile", "lamp": "feu",
+             "mirror": "rétroviseur", "wheel": "roue", "other": "pièce", "undetermined": "pièce non identifiée"}
 DIRECT_ZONE = {"hood": "hood", "roof": "roof", "trunk": "trunk", "windshield": "windshield"}
 OUTLINE_RGB = (0, 90, 255)
 
@@ -190,17 +190,17 @@ def derive_longitudinal(front: str, bbox: list[float], vehicle_bbox: list[float]
 def compose_zone(family: str, side: str, longitudinal: str) -> tuple[str, str]:
     """Contract zone + French label. Unknown parts of the label stay explicit."""
     side_fr = {"left": "gauche", "right": "droite"}.get(side)
-    long_fr = {"front": "avant", "rear": "arriere"}.get(longitudinal)
+    long_fr = {"front": "avant", "rear": "arrière"}.get(longitudinal)
     if family == "door":
-        label = " ".join(x for x in ("portiere", long_fr, side_fr) if x)
+        label = " ".join(x for x in ("portière", long_fr, side_fr) if x)
         if side_fr and long_fr:
             return f"{side}_{longitudinal}_door", label
-        missing = [m for m, v in (("cote", side_fr), ("avant/arriere", long_fr)) if not v]
-        return "unknown", f"{label} ({' et '.join(missing)} non determinable)"
+        missing = [m for m, v in (("côté", side_fr), ("avant/arrière", long_fr)) if not v]
+        return "unknown", f"{label} ({' et '.join(missing)} non déterminable)"
     if family == "bumper":
         if long_fr:
             return f"{longitudinal}_bumper", f"pare-chocs {long_fr}"
-        return "unknown", "pare-chocs (avant/arriere non determinable)"
+        return "unknown", "pare-chocs (avant/arrière non déterminable)"
     if family in DIRECT_ZONE:
         return DIRECT_ZONE[family], FAMILY_FR[family]
     if family == "undetermined":

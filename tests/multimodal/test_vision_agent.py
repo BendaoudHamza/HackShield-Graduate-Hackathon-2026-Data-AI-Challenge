@@ -234,7 +234,7 @@ def test_illustration_uses_part_naming_and_geometric_side(monkeypatch):
     assert r.artifacts["images"][0]["vision_mode"] == "illustration-part-naming"
     assert a["analysis_method"] == "opencv-localization+openai-part-naming"
     # profile facing image-left shows the left side; the region lies in the front half
-    assert a["zone"] == "left_front_door" and a["zone_raw"] == "portiere avant gauche"
+    assert a["zone"] == "left_front_door" and a["zone_raw"] == "portière avant gauche"
     assert a["severity"] == "moderate" and a["severity_method"] == "area_ratio"
     assert a["part_naming"]["longitudinal_method"] == "geometry"
     assert seen["png"][:8] == b"\x89PNG\r\n\x1a\n" and len(seen["bbox"]) == 4
@@ -245,7 +245,7 @@ def test_illustration_undetermined_orientation_stays_explicit(monkeypatch):
     monkeypatch.setattr(vlm, "name_region_voted",
                         lambda *a, **k: (_part(front_of_vehicle_in_image="undetermined"), vlm.VoteInfo(3, 3)))
     a = _run(SAMPLE / "damage-left-side.svg").evidences[0].attributes
-    assert a["zone"] == "unknown" and "non determinable" in a["zone_raw"]
+    assert a["zone"] == "unknown" and "non déterminable" in a["zone_raw"]
 
 
 def test_region_not_a_damage_marker_is_flagged(monkeypatch):
@@ -269,8 +269,11 @@ def test_derive_side(front, cx, expected):
 
 
 def test_compose_zone():
-    assert compose_zone("door", "right", "rear") == ("right_rear_door", "portiere arriere droite")
+    assert compose_zone("door", "right", "rear") == ("right_rear_door", "portière arrière droite")
     assert compose_zone("bumper", "undetermined", "front") == ("front_bumper", "pare-chocs avant")
+    assert compose_zone("door", "undetermined", "undetermined") == (
+        "unknown", "portière (côté et avant/arrière non déterminable)")
+    assert compose_zone("bumper", "left", "undetermined") == ("unknown", "pare-chocs (avant/arrière non déterminable)")
     assert compose_zone("fender", "left", "front")[0] == "other"
     assert compose_zone("door", "undetermined", "front")[0] == "unknown"
 
