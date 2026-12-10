@@ -10,7 +10,7 @@
     "estimated_amount_eur": 1850,
     "attachments": [
       "../../../../../data/sample-claim/damage-left-side.svg",
-      "../../../../../results/demo/_inputs/jpg-as-pdf/repair-estimate.pdf"
+      "files/SCN-JPG-AS-PDF/repair-estimate.pdf"
     ],
     "reported_by": "policyholder"
   }

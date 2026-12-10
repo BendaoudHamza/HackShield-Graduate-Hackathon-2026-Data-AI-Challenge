@@ -38,7 +38,7 @@
     "needs_human_review"
   ],
   "status_messages": [
-    "intake: ../../../../../results/demo/_inputs/jpg-as-pdf/repair-estimate.pdf: declared as pdf but the content is raster; analysed by content"
+    "intake: files/SCN-JPG-AS-PDF/repair-estimate.pdf: declared as pdf but the content is raster; analysed by content"
   ],
   "pipeline_version": "0.1.0",
   "run_id": null

@@ -385,7 +385,7 @@
       "error_state": null,
       "message": "form and policy read",
       "attachment_id": null,
-      "duration_ms": 0.27,
+      "duration_ms": 0.44,
       "retries": 0
     },
     {
@@ -394,7 +394,7 @@
       "error_state": null,
       "message": "quote.txt: repair_quote read via text_parse",
       "attachment_id": "att-1",
-      "duration_ms": 0.23,
+      "duration_ms": 0.52,
       "retries": 0
     },
     {
@@ -403,7 +403,7 @@
       "error_state": null,
       "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
       "attachment_id": null,
-      "duration_ms": 0.34,
+      "duration_ms": 0.54,
       "retries": 0
     },
     {
@@ -412,7 +412,7 @@
       "error_state": null,
       "message": "ambiguous, 1 issue(s)",
       "attachment_id": null,
-      "duration_ms": 0.05,
+      "duration_ms": 0.07,
       "retries": 0
     },
     {
@@ -421,7 +421,7 @@
       "error_state": null,
       "message": "score 0.00 (low), 0 signal(s)",
       "attachment_id": null,
-      "duration_ms": 0.03,
+      "duration_ms": 0.04,
       "retries": 0
     },
     {
@@ -430,7 +430,7 @@
       "error_state": null,
       "message": "not_covered/automatic",
       "attachment_id": null,
-      "duration_ms": 0.05,
+      "duration_ms": 0.07,
       "retries": 0
     },
     {
@@ -439,7 +439,7 @@
       "error_state": null,
       "message": "valid (32 checks)",
       "attachment_id": null,
-      "duration_ms": 0.05,
+      "duration_ms": 0.07,
       "retries": 0
     }
   ]

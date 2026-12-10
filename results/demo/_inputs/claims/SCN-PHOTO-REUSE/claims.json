@@ -11,7 +11,7 @@
     "attachments": [
       "../../../../../data/sample-claim/damage-left-side.svg",
       "../../../../../data/sample-claim/repair-estimate.txt",
-      "../../../../../results/demo/_inputs/reuse/a.jpg"
+      "files/SCN-REUSE-A/a.jpg"
     ],
     "reported_by": "policyholder"
   },
@@ -27,7 +27,7 @@
     "attachments": [
       "../../../../../data/sample-claim/damage-left-side.svg",
       "../../../../../data/sample-claim/repair-estimate.txt",
-      "../../../../../results/demo/_inputs/reuse/b.jpg"
+      "files/SCN-REUSE-B/b.jpg"
     ],
     "reported_by": "policyholder"
   }

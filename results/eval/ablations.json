@@ -148,66 +148,6 @@
         "fraud_score_changed": [],
         "changed_vs_baseline": []
       }
-    },
-    "hidden": {
-      "baseline": {
-        "n_cases": 184,
-        "decision_accuracy": 1.0,
-        "route_accuracy": 1.0,
-        "citation_validity_rate": 1.0,
-        "eligible_amount_accuracy": 1.0,
-        "human_review_rate": 0.5543,
-        "fraud": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
-        }
-      },
-      "no_relevance_gate": {
-        "n_cases": 184,
-        "decision_accuracy": 1.0,
-        "route_accuracy": 1.0,
-        "citation_validity_rate": 1.0,
-        "eligible_amount_accuracy": 1.0,
-        "human_review_rate": 0.5543,
-        "fraud": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
-        },
-        "fraud_score_changed": [],
-        "changed_vs_baseline": []
-      },
-      "fraud_first": {
-        "n_cases": 184,
-        "decision_accuracy": 1.0,
-        "route_accuracy": 1.0,
-        "citation_validity_rate": 1.0,
-        "eligible_amount_accuracy": 1.0,
-        "human_review_rate": 0.5543,
-        "fraud": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
-        },
-        "fraud_score_changed": [],
-        "changed_vs_baseline": []
-      },
-      "no_gate_and_fraud_first": {
-        "n_cases": 184,
-        "decision_accuracy": 1.0,
-        "route_accuracy": 1.0,
-        "citation_validity_rate": 1.0,
-        "eligible_amount_accuracy": 1.0,
-        "human_review_rate": 0.5543,
-        "fraud": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
-        },
-        "fraud_score_changed": [],
-        "changed_vs_baseline": []
-      }
     }
   }
 }

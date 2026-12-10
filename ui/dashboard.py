@@ -219,6 +219,38 @@ def generic(name: str, data) -> None:
         st.json(data, expanded=False)
 
 
+def field_extraction(rep: dict) -> None:
+    """eval/field_extraction.py: exact match per document kind and field, and per perturbation."""
+    st.header("Field extraction")
+    o = rep["overall"]
+    st.caption(f"{o['exact']}/{o['n']} fields exact over {rep['n_cases_with_fields']} case(s). Incident date from "
+               "the form; quote amount (to the cent) and date from the first repair quote; a field not extracted is "
+               "a miss.")
+
+    def table(groups: dict, first: str) -> pd.DataFrame:
+        return pd.DataFrame([{first: k.split("|")[0], "field": k.split("|")[1], "exact": v["exact"], "n": v["n"],
+                              "exact match": _pct(v["exact_match"])} for k, v in groups.items()])
+
+    st.dataframe(table(rep["by_kind_and_field"], "document kind"), hide_index=True, width="stretch")
+    perts = {k: v for k, v in rep.get("by_perturbation_quote_fields", {}).items() if not k.startswith("none|")}
+    if perts:
+        st.dataframe(table(perts, "perturbation"), hide_index=True, width="stretch")
+    if rep["misses"]:
+        with st.expander(f"Misses ({len(rep['misses'])})"):
+            st.dataframe(pd.DataFrame(rep["misses"]).astype(str), hide_index=True, width="stretch")
+
+
+def labels_v2(rep: dict, v1: dict | None) -> None:
+    """Hidden split scored against labels_v2.json (D-26), shown next to v1, never in place of it."""
+    st.header("Labels v2 (D-26)")
+    st.caption("The 8 `amount_gap_1_6x` labels require C-04 instead of C-01; nothing else changes. The label was "
+               "corrected after the run, so v1 stays the headline and v2 is reported next to it.")
+    cols = st.columns(3)
+    for col, key, label in zip(cols, ("required_citation_recall", "decision_accuracy", "route_accuracy"),
+                               ("Required citations found", "Decision accuracy", "Route accuracy"), strict=True):
+        col.metric(label, _pct(rep[key]), None if v1 is None else f"v1 {_pct(v1[key])}", delta_color="off")
+
+
 if "metrics" in files:  # eval/run_eval.py; its run.json (run_batch provenance) is shown in the caption
     metrics_view(files["metrics"], files.get("run"))
 for name, data in files.items():
@@ -226,5 +258,9 @@ for name, data in files.items():
         continue
     if name == "fraud_sensitivity":
         fraud_sensitivity(data)
+    elif name == "field_extraction":
+        field_extraction(data)
+    elif name == "metrics_labels_v2":
+        labels_v2(data, files.get("metrics"))
     else:
         generic(name, data)

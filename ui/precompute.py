@@ -5,7 +5,8 @@
   - results/demo/index.json   lists every case with its group, what was changed and what is expected
 
 Each scenario runs in its own batch, so claim history (cross-claim signals) only spans the claims of that scenario.
-Generated inputs (photos, edited quotes) go to results/demo/_inputs/; existing fixtures are referenced in place.
+Generated inputs (photos, edited quotes) go to results/demo/_inputs/ and are copied into each scenario's claim folder
+(attachments are read only from there or from data/); existing fixtures are referenced in place.
 
 Raster photos go through the damage detector (D-24), so the outputs record what it found; the script stops if the
 detector cannot be loaded, rather than writing "not analysed" outputs.
@@ -147,8 +148,18 @@ def run_scenario(sc: dict, base: dict) -> list[dict]:
         c["claim_id"] = cid
         for k, v in upd.items():
             c[k] = {**c[k], **v} if isinstance(v, dict) else v
-        c["attachments"] = [Path(a).resolve().relative_to(ROOT).as_posix() for a in atts]
-        c["attachments"] = ["../" * len(work.relative_to(ROOT).parts) + a for a in c["attachments"]]
+        # Attachments are read only from the claim's folder or the kit data folder (84ab55c): kit files and fixtures
+        # stay in data/, generated inputs are copied next to the scenario's claims.json.
+        c["attachments"] = []
+        for a in atts:
+            src = Path(a).resolve()
+            if src.is_relative_to(ROOT / "data"):
+                c["attachments"].append("../" * len(work.relative_to(ROOT).parts) + src.relative_to(ROOT).as_posix())
+            else:
+                dst = work / "files" / cid / src.name
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+                c["attachments"].append(dst.relative_to(work).as_posix())
         claims.append(c)
     (work / "claims.json").write_text(json.dumps(claims, indent=2), encoding="utf-8", newline="\n")
     results = run_batch(work / "claims.json", KIT / "policies.json", None,

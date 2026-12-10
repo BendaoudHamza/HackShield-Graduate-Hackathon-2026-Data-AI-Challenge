@@ -164,15 +164,15 @@ Each run writes `metrics.json` (all numbers), `per_case.csv` (one row per case),
 
 ## 7. Results so far
 
-These runs use the code at commit `e6dbc87` or later. The damage detector is off (the weights are committed, D-23, but the evaluation runs without them).
+These runs use the code at commit `e6dbc87` or later; public4, dev, hidden v2 and docpert were rerun at `d443e05` (2026-12-10), with no change to any decision or route. The damage detector is off (the weights are committed, D-23, but the evaluation runs without them).
 
 | Run | Cases | Decision accuracy | Route accuracy | Ambiguous routed to review | Citation validity | Fraud precision / recall | Latency mean / p95 |
 |---|---:|---:|---:|---:|---:|---|---|
-| `public4` (kit) | 4 | 100% | 100% | 100% | 100% | 100% / 100% | 2.1 ms / 4.13 ms |
-| `dev` (seed 20261201) | 54 | 100% | 100% | 100% | 100% | 100% / 100% | 1.17 ms / 1.48 ms |
+| `public4` (kit) | 4 | 100% | 100% | 100% | 100% | 100% / 100% | 3.23 ms / 6.1 ms |
+| `dev` (seed 20261201) | 54 | 100% | 100% | 100% | 100% | 100% / 100% | 2.44 ms / 3.33 ms |
 | `hidden` v1 (seed 20261210, `rules-freeze` 2bbe6c2) | 184 | 100% | 100% | 100% | 100% | 100% / 100% | 1.49 ms / 1.82 ms |
-| `hidden` v2 (same split, after the failure-point fixes) | 184 | 100% | 100% | 100% | 100% | 100% / 100% | 2.47 ms / 3.45 ms |
-| `docpert` (seed 20261211, OCR on) | 24 | 100% | 100% | 100% | 100% | n/a (no fraud case) | 687 ms / 1677 ms |
+| `hidden` v2 (same split, after the failure-point fixes) | 184 | 100% | 100% | 100% | 100% | 100% / 100% | 2.3 ms / 3.0 ms |
+| `docpert` (seed 20261211, OCR on) | 24 | 100% | 100% | 100% | 100% | n/a (no fraud case) | 704 ms / 1694 ms |
 
 Hidden v1 also has required-citation recall of 95% (8 cases missing): the 8 `amount_gap_1_6x` cases. Labels cite C-01,
 the pipeline cites C-04, and the decision and route are right. **Labels v2 (D-26)**: C-04 is the clause for a
@@ -194,8 +194,8 @@ every non-fraud case, 0.4 and 0.6 for fraud cases), which is itself a sign that 
 is the real test.
 
 Latency is measured on one machine, without the detector, without OCR (except `docpert`) and without an LLM. The
-numbers are not representative of a full deployment. The hidden v2 latency comes from the rerun of 2026-12-10 on the
-same machine.
+numbers are not representative of a full deployment, and they vary between reruns on the same machine (dev mean
+1.17 ms at `ebf366f`, 2.44 ms at `d443e05`).
 
 **Document perturbations (`docpert`).** Decision and route are right on all 24 cases. Quote fields read exactly:
 

@@ -9,7 +9,7 @@
     },
     "estimated_amount_eur": 1850,
     "attachments": [
-      "../../../../../results/demo/_inputs/corrupt/damage-left-side.png",
+      "files/SCN-CORRUPT-PNG/damage-left-side.png",
       "../../../../../data/sample-claim/repair-estimate.txt"
     ],
     "reported_by": "policyholder"

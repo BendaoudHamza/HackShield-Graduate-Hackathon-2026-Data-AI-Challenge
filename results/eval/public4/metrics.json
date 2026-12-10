@@ -128,63 +128,63 @@
     }
   },
   "latency_ms": {
-    "mean": 1.92,
-    "p95": 3.56
+    "mean": 3.23,
+    "p95": 6.1
   },
   "stages": {
     "arbiter": {
       "runs": 4,
-      "mean_ms": 0.073,
-      "p95_ms": 0.1,
+      "mean_ms": 0.12,
+      "p95_ms": 0.16,
       "failure_rate": 0.0,
       "degraded_rate": 0.0
     },
     "citation_validator": {
       "runs": 4,
-      "mean_ms": 0.09,
-      "p95_ms": 0.16,
+      "mean_ms": 0.122,
+      "p95_ms": 0.22,
       "failure_rate": 0.0,
       "degraded_rate": 0.0
     },
     "consistency_auditor": {
       "runs": 4,
-      "mean_ms": 0.06,
-      "p95_ms": 0.07,
+      "mean_ms": 0.1,
+      "p95_ms": 0.12,
       "failure_rate": 0.0,
       "degraded_rate": 0.0
     },
     "contract_reasoner": {
       "runs": 4,
-      "mean_ms": 0.4,
-      "p95_ms": 0.58,
+      "mean_ms": 0.645,
+      "p95_ms": 0.97,
       "failure_rate": 0.0,
       "degraded_rate": 0.0
     },
     "document_agent": {
       "runs": 3,
-      "mean_ms": 0.52,
-      "p95_ms": 0.82,
+      "mean_ms": 0.837,
+      "p95_ms": 1.67,
       "failure_rate": 0.0,
       "degraded_rate": 0.0
     },
     "form_agent": {
       "runs": 4,
-      "mean_ms": 0.38,
-      "p95_ms": 0.96,
+      "mean_ms": 0.535,
+      "p95_ms": 1.43,
       "failure_rate": 0.0,
       "degraded_rate": 0.0
     },
     "fraud_aggregator": {
       "runs": 4,
-      "mean_ms": 0.037,
-      "p95_ms": 0.05,
+      "mean_ms": 0.068,
+      "p95_ms": 0.1,
       "failure_rate": 0.0,
       "degraded_rate": 0.0
     },
     "image_agent": {
       "runs": 3,
-      "mean_ms": 0.333,
-      "p95_ms": 0.43,
+      "mean_ms": 0.803,
+      "p95_ms": 1.07,
       "failure_rate": 0.0,
       "degraded_rate": 0.0
     },
@@ -237,7 +237,7 @@
       "needs_review": false,
       "citation_valid": true,
       "is_fraud": false,
-      "total_ms": 3.56,
+      "total_ms": 6.1,
       "cost_eur": 0.0,
       "stages": [
         {
@@ -255,7 +255,7 @@
           "error_state": null,
           "message": "form and policy read",
           "attachment_id": null,
-          "duration_ms": 0.96,
+          "duration_ms": 1.43,
           "retries": 0
         },
         {
@@ -264,7 +264,7 @@
           "error_state": null,
           "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
           "attachment_id": "att-1",
-          "duration_ms": 0.34,
+          "duration_ms": 0.88,
           "retries": 0
         },
         {
@@ -273,7 +273,7 @@
           "error_state": null,
           "message": "repair-estimate.txt: repair_quote read via text_parse",
           "attachment_id": "att-2",
-          "duration_ms": 0.82,
+          "duration_ms": 1.67,
           "retries": 0
         },
         {
@@ -282,7 +282,7 @@
           "error_state": null,
           "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
           "attachment_id": null,
-          "duration_ms": 0.58,
+          "duration_ms": 0.97,
           "retries": 0
         },
         {
@@ -291,7 +291,7 @@
           "error_state": null,
           "message": "consistent, 0 issue(s)",
           "attachment_id": null,
-          "duration_ms": 0.07,
+          "duration_ms": 0.1,
           "retries": 0
         },
         {
@@ -300,7 +300,7 @@
           "error_state": null,
           "message": "score 0.00 (low), 0 signal(s)",
           "attachment_id": null,
-          "duration_ms": 0.04,
+          "duration_ms": 0.07,
           "retries": 0
         },
         {
@@ -309,7 +309,7 @@
           "error_state": null,
           "message": "covered/automatic",
           "attachment_id": null,
-          "duration_ms": 0.1,
+          "duration_ms": 0.16,
           "retries": 0
         },
         {
@@ -318,7 +318,7 @@
           "error_state": null,
           "message": "valid (56 checks)",
           "attachment_id": null,
-          "duration_ms": 0.16,
+          "duration_ms": 0.22,
           "retries": 0
         }
       ],
@@ -346,7 +346,7 @@
       "needs_review": true,
       "citation_valid": true,
       "is_fraud": false,
-      "total_ms": 1.16,
+      "total_ms": 2.09,
       "cost_eur": 0.0,
       "stages": [
         {
@@ -364,7 +364,7 @@
           "error_state": null,
           "message": "form and policy read",
           "attachment_id": null,
-          "duration_ms": 0.16,
+          "duration_ms": 0.25,
           "retries": 0
         },
         {
@@ -373,7 +373,7 @@
           "error_state": null,
           "message": "damage-front-bumper.svg: SVG annotation read (not computer vision)",
           "attachment_id": "att-1",
-          "duration_ms": 0.23,
+          "duration_ms": 0.46,
           "retries": 0
         },
         {
@@ -382,7 +382,7 @@
           "error_state": null,
           "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
           "attachment_id": null,
-          "duration_ms": 0.34,
+          "duration_ms": 0.55,
           "retries": 0
         },
         {
@@ -391,7 +391,7 @@
           "error_state": null,
           "message": "ambiguous, 2 issue(s)",
           "attachment_id": null,
-          "duration_ms": 0.05,
+          "duration_ms": 0.08,
           "retries": 0
         },
         {
@@ -400,7 +400,7 @@
           "error_state": null,
           "message": "score 0.00 (unknown), 0 signal(s)",
           "attachment_id": null,
-          "duration_ms": 0.03,
+          "duration_ms": 0.05,
           "retries": 0
         },
         {
@@ -409,7 +409,7 @@
           "error_state": null,
           "message": "undetermined/human_review",
           "attachment_id": null,
-          "duration_ms": 0.06,
+          "duration_ms": 0.09,
           "retries": 0
         },
         {
@@ -418,7 +418,7 @@
           "error_state": null,
           "message": "valid (25 checks)",
           "attachment_id": null,
-          "duration_ms": 0.06,
+          "duration_ms": 0.09,
           "retries": 0
         }
       ],
@@ -447,7 +447,7 @@
       "needs_review": true,
       "citation_valid": true,
       "is_fraud": true,
-      "total_ms": 1.76,
+      "total_ms": 2.77,
       "cost_eur": 0.0,
       "stages": [
         {
@@ -465,7 +465,7 @@
           "error_state": null,
           "message": "form and policy read",
           "attachment_id": null,
-          "duration_ms": 0.17,
+          "duration_ms": 0.16,
           "retries": 0
         },
         {
@@ -474,7 +474,7 @@
           "error_state": null,
           "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
           "attachment_id": "att-1",
-          "duration_ms": 0.43,
+          "duration_ms": 1.07,
           "retries": 0
         },
         {
@@ -483,7 +483,7 @@
           "error_state": null,
           "message": "repair-estimate.txt: repair_quote read via text_parse",
           "attachment_id": "att-2",
-          "duration_ms": 0.52,
+          "duration_ms": 0.45,
           "retries": 0
         },
         {
@@ -492,7 +492,7 @@
           "error_state": null,
           "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
           "attachment_id": null,
-          "duration_ms": 0.35,
+          "duration_ms": 0.53,
           "retries": 0
         },
         {
@@ -501,7 +501,7 @@
           "error_state": null,
           "message": "inconsistent, 3 issue(s)",
           "attachment_id": null,
-          "duration_ms": 0.07,
+          "duration_ms": 0.12,
           "retries": 0
         },
         {
@@ -510,7 +510,7 @@
           "error_state": null,
           "message": "score 0.87 (high), 3 signal(s)",
           "attachment_id": null,
-          "duration_ms": 0.05,
+          "duration_ms": 0.1,
           "retries": 0
         },
         {
@@ -519,7 +519,7 @@
           "error_state": null,
           "message": "undetermined/fraud_review",
           "attachment_id": null,
-          "duration_ms": 0.08,
+          "duration_ms": 0.13,
           "retries": 0
         },
         {
@@ -528,7 +528,7 @@
           "error_state": null,
           "message": "valid (64 checks)",
           "attachment_id": null,
-          "duration_ms": 0.08,
+          "duration_ms": 0.1,
           "retries": 0
         }
       ],
@@ -554,7 +554,7 @@
       "needs_review": false,
       "citation_valid": true,
       "is_fraud": false,
-      "total_ms": 1.21,
+      "total_ms": 1.98,
       "cost_eur": 0.0,
       "stages": [
         {
@@ -572,7 +572,7 @@
           "error_state": null,
           "message": "form and policy read",
           "attachment_id": null,
-          "duration_ms": 0.23,
+          "duration_ms": 0.3,
           "retries": 0
         },
         {
@@ -581,7 +581,7 @@
           "error_state": null,
           "message": "repair-estimate.txt: repair_quote read via text_parse",
           "attachment_id": "att-1",
-          "duration_ms": 0.22,
+          "duration_ms": 0.39,
           "retries": 0
         },
         {
@@ -590,7 +590,7 @@
           "error_state": null,
           "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
           "attachment_id": null,
-          "duration_ms": 0.33,
+          "duration_ms": 0.53,
           "retries": 0
         },
         {
@@ -599,7 +599,7 @@
           "error_state": null,
           "message": "ambiguous, 3 issue(s)",
           "attachment_id": null,
-          "duration_ms": 0.05,
+          "duration_ms": 0.1,
           "retries": 0
         },
         {
@@ -608,7 +608,7 @@
           "error_state": null,
           "message": "score 0.00 (low), 0 signal(s)",
           "attachment_id": null,
-          "duration_ms": 0.03,
+          "duration_ms": 0.05,
           "retries": 0
         },
         {
@@ -617,7 +617,7 @@
           "error_state": null,
           "message": "not_covered/automatic",
           "attachment_id": null,
-          "duration_ms": 0.05,
+          "duration_ms": 0.1,
           "retries": 0
         },
         {
@@ -626,7 +626,7 @@
           "error_state": null,
           "message": "valid (45 checks)",
           "attachment_id": null,
-          "duration_ms": 0.06,
+          "duration_ms": 0.08,
           "retries": 0
         }
       ],

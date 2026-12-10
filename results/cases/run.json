@@ -1,7 +1,7 @@
 {
   "pipeline_version": "0.1.0",
-  "git_commit": "f744d0b",
-  "started_at": "2026-12-10T14:40:25+01:00",
+  "git_commit": "d443e05",
+  "started_at": "2026-12-10T20:46:07+01:00",
   "n_claims": 4,
   "llm": false,
   "detector": "vehide_yolo26s.pt",
