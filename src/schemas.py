@@ -105,6 +105,18 @@ class EvidenceStore(BaseModel):
     consistency: ConsistencyCheck
 
 
+class ClaimDecision(BaseModel):
+    """Final coverage and routing decision produced from an EvidenceStore."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    claim_id: str
+    coverage_decision: Literal["covered", "not_covered", "undetermined"]
+    route: Literal["automatic", "fraud_review", "human_review"]
+    fraud_risk: Literal["low", "medium", "high", "unknown"]
+    required_citations: list[str]
+
+
 # ----- Analyzer Evidence Candidate -----
 class EvidenceCandidate(BaseModel):
     """Evidence returned by a modality analyzer before source validation."""

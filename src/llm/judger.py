@@ -1,0 +1,157 @@
+"""Make the final claim decision from a validated EvidenceStore."""
+
+import json
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from src.indexing import PolicyIndex, load_policy_index
+from src.llm.text_provider import TextAnalyzer
+from src.prompts import get_judger_sys_prompt
+from src.schemas import ClaimDecision, EvidenceStore
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+
+
+class ClaimJudger:
+    """Retrieve supporting clauses and decide using an EvidenceStore only."""
+
+    def __init__(
+        self,
+        text_analyzer: TextAnalyzer | None = None,
+        policy_index: PolicyIndex | None = None,
+    ) -> None:
+        self.text_analyzer = text_analyzer or TextAnalyzer(
+            sys_prompt=get_judger_sys_prompt()
+        )
+        self.policy_index = policy_index or load_policy_index()
+
+    def _retrieve_contract_clauses(
+        self, evidence_store: EvidenceStore
+    ) -> list[dict[str, str]]:
+        """Search clauses using every contract evidence item as query text."""
+        # Collect only 'contract' evidences to be used as query of retrieving
+        contract_evidence = [
+            evidence.model_dump(mode="json")
+            for evidence in evidence_store.evidences
+            if evidence.source_type == "contract"
+        ]
+        if not contract_evidence:
+            print("No contrat evidence to use against clauses")
+            return []
+
+        clauses: dict[str, dict[str, str]] = {}
+        for evidence in contract_evidence:
+            query = json.dumps(evidence, ensure_ascii=False, sort_keys=True)
+            results = self.policy_index.retrieve(
+                query, top_k=len(self.policy_index.documents)
+            )
+            for result in results:
+                metadata = result["metadata"]
+                if metadata["source_type"] != "contract_clause":
+                    continue
+                clause_id = metadata["source_id"]
+                clauses[clause_id] = {
+                    "clause_id": clause_id,
+                    "source_path": metadata["source_path"],
+                    "content": result["content"],
+                }
+
+        return list(clauses.values())
+
+    def judge(self, evidence_store: EvidenceStore) -> ClaimDecision:
+        """Decide from the store and clauses retrieved from its contract data."""
+        retrieved_clauses = self._retrieve_contract_clauses(evidence_store)
+        response = self.text_analyzer.complete(
+            json.dumps(
+                {
+                    "evidence_store": evidence_store.model_dump(mode="json"),
+                    "retrieved_contract_clauses": retrieved_clauses,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        try:
+            payload = json.loads(response)
+        except json.JSONDecodeError as error:
+            raise ValueError("Judger response must be valid JSON.") from error
+
+        try:
+            decision = ClaimDecision.model_validate(payload)
+        except ValidationError as error:
+            details = "; ".join(
+                f"{'.'.join(str(part) for part in issue['loc'])}: "
+                f"{issue['msg']}"
+                for issue in error.errors()
+            )
+            raise ValueError( f"Judger response does not match expected schema: {details}") from error
+
+        if decision.claim_id != evidence_store.claim_id:
+            raise ValueError( "Judger response claim_id does not match the EvidenceStore.")
+
+        available_citations = { clause["clause_id"] for clause in retrieved_clauses }
+        
+        invalid_citations = set(decision.required_citations) - available_citations
+        if invalid_citations:
+            raise ValueError(
+                "Judger cited clauses that were not retrieved: "
+                + ", ".join(sorted(invalid_citations))
+            )
+
+        return decision
+
+    def judge_file(
+        self,
+        evidence_store_path: Path,
+        claim_id: str,
+        decision_path: Path | None = None,
+    ) -> Path:
+        """Judge the matching store and upsert its decision in a JSON array."""
+        stored_data = json.loads(
+            evidence_store_path.read_text(encoding="utf-8")
+        )
+        if isinstance(stored_data, dict):
+            stored_data = [stored_data]
+        if not isinstance(stored_data, list):
+            raise ValueError("EvidenceStore file must contain an object or array.")
+
+        evidence_stores = [
+            EvidenceStore.model_validate(item) for item in stored_data
+        ]
+        matching_stores = [
+            item for item in evidence_stores if item.claim_id == claim_id
+        ]
+        if len(matching_stores) != 1:
+            raise ValueError(
+                f"Expected one EvidenceStore for {claim_id!r}; found "
+                f"{len(matching_stores)}."
+            )
+        evidence_store = matching_stores[0]
+        decision = self.judge(evidence_store)
+        if decision_path is None:
+            decision_path = REPOSITORY_ROOT / "data" / "output" / "decision.json"
+
+        decision_path.parent.mkdir(parents=True, exist_ok=True)
+        decisions: list[ClaimDecision] = []
+        if decision_path.exists():
+            existing = json.loads(decision_path.read_text(encoding="utf-8"))
+            if isinstance(existing, dict):
+                existing = [existing]
+            if not isinstance(existing, list):
+                raise ValueError("Decision file must contain an object or array.")
+            for item in existing:
+                existing_decision = ClaimDecision.model_validate(item)
+                if existing_decision.claim_id != decision.claim_id:
+                    decisions.append(existing_decision)
+        decisions.append(decision)
+        decision_path.write_text(
+            json.dumps(
+                [item.model_dump(mode="json") for item in decisions],
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        return decision_path

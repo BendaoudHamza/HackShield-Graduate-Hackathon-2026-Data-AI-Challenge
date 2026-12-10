@@ -132,9 +132,21 @@ class EvidenceAggregator:
         )
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
+        stores: list[EvidenceStore] = []
+        if output_path.exists():
+            existing = json.loads(output_path.read_text(encoding="utf-8"))
+            if isinstance(existing, dict):
+                existing = [existing]
+            if not isinstance(existing, list):
+                raise ValueError("EvidenceStore file must contain an object or array.")
+            for item in existing:
+                existing_store = EvidenceStore.model_validate(item)
+                if existing_store.claim_id != store.claim_id:
+                    stores.append(existing_store)
+        stores.append(store)
         output_path.write_text(
             json.dumps(
-                store.model_dump(mode="json"),
+                [item.model_dump(mode="json") for item in stores],
                 ensure_ascii=False,
                 indent=2,
             )

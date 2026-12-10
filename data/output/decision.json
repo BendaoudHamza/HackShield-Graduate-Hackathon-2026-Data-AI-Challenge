@@ -1,0 +1,12 @@
+[
+  {
+    "claim_id": "CLM-SYN-001",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  }
+]

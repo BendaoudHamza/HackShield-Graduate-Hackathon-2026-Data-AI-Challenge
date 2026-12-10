@@ -3,12 +3,14 @@ import unittest
 from pydantic import ValidationError
 
 from src.llm.common import parse_evidence_candidates
-from src.orchestrator import enrich_evidence_candidates
+from src.orchestrator import validate_evidence_candidates
 
 
 VALID_RESPONSE = """
 [
   {
+    "evidence_id": "ev-pdf-estimate-total",
+    "source_type": "pdf",
     "source_ref": "repair-estimate.txt#Montant total TTC",
     "claim": "The estimate total is 1850 EUR.",
     "confidence": 0.98,
@@ -40,14 +42,11 @@ class EvidenceCandidateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "valid JSON"):
             parse_evidence_candidates("[")
 
-    def test_rejects_source_type_from_model_output(self):
-        response = VALID_RESPONSE.replace(
-            '"source_ref":',
-            '"source_type": "pdf", "source_ref":',
-        )
+    def test_parses_analyzer_provided_source_type_and_evidence_id(self):
+        candidate = parse_evidence_candidates(VALID_RESPONSE)[0]
 
-        with self.assertRaises(ValidationError):
-            parse_evidence_candidates(response)
+        self.assertEqual(candidate.source_type, "pdf")
+        self.assertEqual(candidate.evidence_id, "ev-pdf-estimate-total")
 
     def test_rejects_confidence_outside_zero_to_one(self):
         response = VALID_RESPONSE.replace('"confidence": 0.98', '"confidence": 2')
@@ -55,24 +54,44 @@ class EvidenceCandidateTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             parse_evidence_candidates(response)
 
-    def test_orchestrator_adds_type_and_id_to_candidate(self):
+    def test_orchestrator_validates_and_preserves_type_and_id(self):
         candidate = parse_evidence_candidates(VALID_RESPONSE)[0]
 
-        evidence = enrich_evidence_candidates(
+        evidence = validate_evidence_candidates(
             [candidate],
             source_type="pdf",
             source_ref="repair-estimate.txt",
         )[0]
 
         self.assertEqual(evidence.source_type, "pdf")
-        self.assertRegex(evidence.evidence_id, r"^ev-pdf-[a-f0-9]+$")
+        self.assertEqual(evidence.evidence_id, "ev-pdf-estimate-total")
         self.assertEqual(evidence.source_ref, candidate.source_ref)
+
+    def test_orchestrator_rejects_mismatched_source_type(self):
+        candidate = parse_evidence_candidates(VALID_RESPONSE)[0]
+
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            validate_evidence_candidates(
+                [candidate],
+                source_type="image",
+                source_ref="repair-estimate.txt",
+            )
+
+    def test_orchestrator_rejects_duplicate_evidence_ids(self):
+        candidate = parse_evidence_candidates(VALID_RESPONSE)[0]
+
+        with self.assertRaisesRegex(ValueError, "Duplicate evidence ID"):
+            validate_evidence_candidates(
+                [candidate, candidate],
+                source_type="pdf",
+                source_ref="repair-estimate.txt",
+            )
 
     def test_orchestrator_rejects_unrelated_source_reference(self):
         candidate = parse_evidence_candidates(VALID_RESPONSE)[0]
 
         with self.assertRaisesRegex(ValueError, "does not match"):
-            enrich_evidence_candidates(
+            validate_evidence_candidates(
                 [candidate],
                 source_type="pdf",
                 source_ref="another-document.txt",

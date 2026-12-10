@@ -1,0 +1,66 @@
+[
+  {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "POL-SYN-AUTO-001",
+        "claim": "Policy POL-SYN-AUTO-001 covers collision_damage, theft, and glass with deductible 300 euros.",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-001",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": 300
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-repair-estimate",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt",
+        "claim": "Montant total TTC: 1850 EUR",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 1850,
+          "estimate_date": "2026-11-18"
+        }
+      },
+      {
+        "evidence_id": "ev-form-estimated-amount",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-001",
+        "claim": "The estimated repair amount is 1850 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 1850,
+          "incident_date": "2026-11-17",
+          "policy_id": "POL-SYN-AUTO-001"
+        }
+      },
+      {
+        "evidence_id": "ev-image-left-front-door-damage",
+        "source_type": "image",
+        "source_ref": "damage-left-side.svg",
+        "claim": "A diagram of a vehicle shows a highlighted red area with a jagged icon on the left front door.",
+        "confidence": 0.95,
+        "attributes": {
+          "zone": "left front door",
+          "severity": "unclear"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": []
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
+    }
+  }
+]

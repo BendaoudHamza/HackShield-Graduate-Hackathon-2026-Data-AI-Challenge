@@ -1,3 +1,4 @@
+import base64
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +12,7 @@ from src.llm.visual_provider import (
     ALLOWED_MODELS as ALLOWED_IMAGE_MODELS,
     DEFAULT_MODEL as DEFAULT_IMAGE_MODEL,
     ImageAnalyzer,
+    image_to_data_url,
 )
 
 
@@ -33,7 +35,7 @@ class TextAnalyzerTests(unittest.TestCase):
         analyzer = TextAnalyzer(api_key="test-key")
 
         with self.assertRaisesRegex(ValueError, "non-empty"):
-            analyzer.analyze(" ")
+            analyzer.analyze(" ", source_type="pdf")
 
 
 class ImageAnalyzerTests(unittest.TestCase):
@@ -55,17 +57,22 @@ class ImageAnalyzerTests(unittest.TestCase):
         analyzer = ImageAnalyzer(api_key="test-key")
 
         with self.assertRaises(FileNotFoundError):
-            analyzer.analyze("missing-image.png")
+            analyzer.analyze("missing-image.png", source_type="image")
 
-    def test_rejects_svg_images(self):
-        analyzer = ImageAnalyzer(api_key="test-key")
-
+    def test_converts_svg_images_to_png_data_urls(self):
         with tempfile.TemporaryDirectory() as directory:
             svg_path = Path(directory) / "damage.svg"
-            svg_path.write_text("<svg></svg>", encoding="utf-8")
+            svg_path.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1">'
+                '<rect width="1" height="1" fill="#ff0000"/></svg>',
+                encoding="utf-8",
+            )
 
-            with self.assertRaisesRegex(ValueError, "Unsupported image type"):
-                analyzer.analyze(svg_path)
+            data_url = image_to_data_url(svg_path)
+
+        self.assertTrue(data_url.startswith("data:image/png;base64,"))
+        encoded_image = data_url.split(",", maxsplit=1)[1]
+        self.assertEqual(base64.b64decode(encoded_image)[:8], b"\x89PNG\r\n\x1a\n")
 
 
 if __name__ == "__main__":

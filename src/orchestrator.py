@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import mimetypes
 import sys
+import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,7 +15,12 @@ from litellm.exceptions import APIError
 from litellm.llms.vertex_ai.common_utils import VertexAIError
 
 from src.llm.aggregator import EvidenceAggregator
+from src.llm.judger import ClaimJudger
 from src.llm.text_provider import TextAnalyzer
+from src.llm.visual_provider import (
+    SUPPORTED_IMAGE_TYPES,
+    ImageAnalyzer,
+)
 from src.schemas import (
     Claim,
     ClaimAttachment,
@@ -23,7 +30,7 @@ from src.schemas import (
 )
 
 TEXT_FILE_SUFFIXES = {".txt", ".json", ".md", ".csv"}
-ENABLE_IMAGE_ANALYSIS = False
+ENABLE_IMAGE_ANALYSIS = True
 
 
 @dataclass(frozen=True)
@@ -31,7 +38,7 @@ class AnalysisJob:
     modality: Literal["text", "image"]
     source_type: SourceType
     source_ref: str
-    payload: str
+    payload: str | Path
 
 
 # TODO: SPAWM THE TWO SPECIFIC MOALITIES MODELS EACH ONE INVISTIGATE ITS TARGET
@@ -255,6 +262,38 @@ def analyze_text_jobs(
     return evidences
 
 
+def analyze_image_jobs(
+    analyzer: ImageAnalyzer,
+    jobs: list[AnalysisJob],
+) -> list[Evidence]:
+    """Analyze image attachments concurrently and keep valid results."""
+    if not jobs:
+        return []
+
+    with ThreadPoolExecutor(max_workers=min(4, len(jobs))) as executor:
+        futures = []
+        for job in jobs:
+            if not isinstance(job.payload, Path):
+                raise TypeError("Image analysis requires a filesystem path.")
+            futures.append(
+                executor.submit(
+                    analyzer.analyze,
+                    job.payload,
+                    job.source_ref,
+                    source_type=job.source_type,
+                )
+            )
+
+        evidences = []
+        for job, future in zip(jobs, futures, strict=True):
+            result = resolve_analysis_result(job, future)
+            if result is not None:
+                _, validated_evidences = result
+                evidences.extend(validated_evidences)
+
+    return evidences
+
+
 def resolve_analysis_result(
     job: AnalysisJob,
     future: Future[list[EvidenceCandidate]],
@@ -343,6 +382,13 @@ def main() -> None:
         text_analyzer = None
         print(f"Text analyzer unavailable: {error}", file=sys.stderr)
 
+    image_analyzer: ImageAnalyzer | None = None
+    if ENABLE_IMAGE_ANALYSIS:
+        try:
+            image_analyzer = ImageAnalyzer()
+        except ValueError as error:
+            print(f"Image analyzer unavailable: {error}", file=sys.stderr)
+
     aggregator: EvidenceAggregator | None = None
     if text_analyzer is not None:
         try:
@@ -350,8 +396,15 @@ def main() -> None:
         except (OSError, ValueError) as error:
             print(f"Evidence aggregator unavailable: {error}", file=sys.stderr)
 
+    judger: ClaimJudger | None = None
+    if aggregator is not None:
+        try:
+            judger = ClaimJudger(policy_index=aggregator.policy_index)
+        except ValueError as error:
+            print(f"Claim judger unavailable: {error}", file=sys.stderr)
+
     # ------------------------------- Loop over claims
-    for synthetic_claim in claims_data:
+    for claim_index, synthetic_claim in enumerate(claims_data):
         if not isinstance(synthetic_claim, dict):
             raise ValueError("Each synthetic claim must be a JSON object.")
 
@@ -401,13 +454,29 @@ def main() -> None:
                 payload=json.dumps(policy, ensure_ascii=False, indent=2),
             )
         ]
+        image_jobs = []
         for attachment, (loaded_metadata, path, content) in zip(
             claim.attachments, loaded_attachments, strict=True
         ):
+            source_ref = loaded_metadata["path"]
+            if attachment.type == "image":
+                if image_analyzer is None:
+                    continue
+                mime_type, _ = mimetypes.guess_type(path.name)
+                if mime_type not in SUPPORTED_IMAGE_TYPES:
+                    print(
+                        f"Skipping image {source_ref}: unsupported image format.",
+                        file=sys.stderr,
+                    )
+                    continue
+                image_jobs.append(
+                    AnalysisJob("image", attachment.type, source_ref, path)
+                )
+                continue
+
             if path.suffix.lower() not in TEXT_FILE_SUFFIXES:
                 continue
 
-            source_ref = loaded_metadata["path"]
             try:
                 attachment_text = content.decode("utf-8")
             except UnicodeDecodeError as error:
@@ -434,25 +503,18 @@ def main() -> None:
         )
         # Analyze evidences as jobs on parallel
         collected_evidences = analyze_text_jobs(text_analyzer, analysis_jobs)
-
-        # print(f"\nCollected evidence for {claim_id}:")
-        # print(
-        #     json.dumps(
-        #         [evidence.model_dump(mode="json") for evidence in collected_evidences],
-        #         ensure_ascii=False,
-        #         indent=2,
-        #     )
-        # )
+        if image_analyzer is not None:
+            collected_evidences.extend(
+                analyze_image_jobs(image_analyzer, image_jobs)
+            )
 
         # Start aggregator to calculate the fraud and consistency and build evidence-store.json file
-
         if aggregator is not None:
             try:
                 output_path = aggregate_and_write_evidence_store(
                     aggregator, claim, collected_evidences
                 )
-            except (
-                APIError, OSError, RuntimeError, ValueError, VertexAIError ) as error:
+            except ( APIError, OSError, RuntimeError, ValueError, VertexAIError ) as error:
                 status_code = getattr(error, "status_code", None)
                 details = f"{status_code} {error}" if status_code else str(error)
                 print(
@@ -462,7 +524,29 @@ def main() -> None:
                 )
             else:
                 print(f"EvidenceStore written: {output_path}")
-        sys.exit(0)
+                if judger is not None:
+                    try:
+                        decision_path = judger.judge_file(output_path, claim_id)
+                    except (
+                        APIError, OSError, RuntimeError, ValueError, VertexAIError) as error:
+                        status_code = getattr(error, "status_code", None)
+                        details = (
+                            f"{status_code} {error}"
+                            if status_code
+                            else str(error)
+                        )
+                        print(
+                            f"Claim arbitration failed: {details}",
+                            file=sys.stderr,
+                        )
+                    else:
+                        print(f"Claim decision written: {decision_path}")
+
+        if claim_index < len(claims_data) - 1:
+            time.sleep(3)
+
+
+
 
 if __name__ == "__main__":
     main()
@@ -470,3 +554,4 @@ if __name__ == "__main__":
 
 # add judger which judge the evidence-store
 # add rag for policies against 'auto-poicy-synthetic file
+# later accumulate the results to write them at once since claims > 1 
