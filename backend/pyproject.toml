@@ -46,6 +46,9 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "-ra"
+markers = [
+    "live: calls a real external service (opt-in, e.g. VERICLAIM_LIVE_LLM=1)",
+]
 
 [tool.ruff]
 line-length = 100

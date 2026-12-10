@@ -35,6 +35,12 @@ pip install -e ".[dev]"              # core + test tools
 
 Run `pytest` and `ruff check .` before every push. Both must pass.
 
+**Live tests** (opt-in, real network calls, cost a fraction of a cent): they need `LLM_API_KEY` in the root `.env`.
+
+```powershell
+$env:VERICLAIM_LIVE_LLM = "1"; pytest -m live -v; Remove-Item Env:VERICLAIM_LIVE_LLM
+```
+
 ## 3. Team workflow
 
 - Work on the team branch `BRANCH_Bigote's`. Quote it in PowerShell because of the apostrophe: `git push origin "BRANCH_Bigote's"`.

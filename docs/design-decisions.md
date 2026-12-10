@@ -21,3 +21,7 @@ Each entry records a decision, the reason behind it and the alternative we rejec
 | D15 | One canonical `Claim` + one adapter per raw format (`from_sample`, `from_synthetic`) | agents handle a single shape; new formats only need an adapter | agents reading every raw format |
 | D16 | Pydantic models **and** jsonschema check of the EvidenceStore, plus a vocabulary drift test | our types cannot silently diverge from the organizers' contract | trusting the Pydantic mirror alone |
 | D17 | Business rules inside `Decision` (cited statements, no `undetermined` + `automatic`, amount only when covered) | an incoherent decision cannot exist, so the arbiter must regenerate | checking rules after the fact |
+| D18 | LLM retries with a **repair prompt** (validation errors sent back), non-retryable HTTP 4xx stop at once | most invalid outputs are fixed in one attempt; no money wasted on auth errors | blind retries |
+| D19 | Fallback function supplied by the caller; `structured_or_fallback` never raises on LLM errors | each agent owns its deterministic rule; the pipeline degrades instead of crashing | a global generic fallback |
+| D20 | Trace step context in a `ContextVar`; the LLM client reports usage to it automatically | no tracer plumbing in agents; parallel tasks stay isolated | passing a tracer to every function |
+| D21 | Dependency injection (`completion_fn`, `cost_fn`, `sleep_fn`, `clock`) | fast, offline, deterministic tests without patching | `unittest.mock.patch` on litellm |

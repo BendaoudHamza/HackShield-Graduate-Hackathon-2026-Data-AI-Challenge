@@ -27,9 +27,9 @@
 | `agents` | 10 single-purpose agents (see `backend/vericlaim/agents/README.md`) |
 | `orchestrator` | deterministic asyncio pipeline, timeouts, retries, error states, guardrails |
 | `rag` | clause-level chunks, BM25 + bge embeddings (RRF), reranker |
-| `llm` | LiteLLM client, structured output, cost tracking, deterministic fallback |
+| `llm` | LiteLLM client, structured output, cost tracking, deterministic fallback *(implemented)* |
 | `storage` | SQLite persistence |
-| `tracing` | per-claim steps, latency, tokens, cost |
+| `tracing` | per-claim steps, latency, tokens, cost *(implemented)* |
 | `api` | FastAPI app (`/health` implemented) |
 
 ## Key invariants
