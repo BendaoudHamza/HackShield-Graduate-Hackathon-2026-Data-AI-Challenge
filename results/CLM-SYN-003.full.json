@@ -1,0 +1,979 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "status": "done",
+  "stages": {
+    "ingest": {
+      "claim_id": "CLM-SYN-003",
+      "status": "ok",
+      "errors": [],
+      "missing": [],
+      "attachments": [
+        {
+          "file": "damage-left-side.svg",
+          "kind": "image",
+          "view": null,
+          "role": null,
+          "issues": []
+        },
+        {
+          "file": "repair-estimate.txt",
+          "kind": "document",
+          "view": null,
+          "role": "repair_estimate",
+          "issues": []
+        }
+      ]
+    },
+    "specialists": {
+      "documents": [
+        {
+          "file": "repair-estimate.txt",
+          "status": "manual_review",
+          "verdict": {
+            "status": "manual_review",
+            "reasons": [
+              "Classifieur indisponible : contexte automobile present, verification humaine requise."
+            ],
+            "model_label": null,
+            "model_confidence": null,
+            "model_top3": [],
+            "quote_probability": null,
+            "context": {
+              "auto_score": 9,
+              "auto_terms": [
+                "aile avant",
+                "devis de reparation",
+                "portiere",
+                "vehicule"
+              ],
+              "has_quote_cue": true,
+              "negative_category": null,
+              "negative_score": 0,
+              "negative_terms": []
+            },
+            "extraction_method": "plain-text",
+            "text_chars": 194,
+            "latency_ms": 0.8,
+            "warnings": [
+              "Modele introuvable dans /tmp/work/vericlaim/models/XLM-RoBERTa-CompanyDocs-v2. Lancez une fois (en ligne) : python scripts/download_models.py"
+            ]
+          }
+        }
+      ],
+      "images": [
+        {
+          "view": "left",
+          "file": "damage-left-side.svg",
+          "method": "svg-schematic-parser (synthetic, not a photo)",
+          "quality": {
+            "usable": true,
+            "issues": [],
+            "note": "schema vectoriel synthetique"
+          },
+          "detections": [
+            {
+              "damage_class": "zone_marquee",
+              "damage_label": "zone de dommage marquee",
+              "confidence": 0.9,
+              "part": null,
+              "location": "portiere avant gauche",
+              "location_method": "svg-annotation",
+              "coverage": 0.0964,
+              "severity": "moderate"
+            }
+          ],
+          "parts_seen": [],
+          "body_color_lab": null,
+          "severity": "moderate",
+          "damaged_area_pct": 9.64,
+          "part_areas": {},
+          "view_mismatch": null,
+          "error": null,
+          "annotated_path": null,
+          "rejected_detections": [],
+          "health_score": null
+        }
+      ],
+      "audio": [],
+      "errors": {}
+    },
+    "contract_rag": [
+      {
+        "topic": "coverage",
+        "query": "collision damage covered coverage insured policy effective dates",
+        "clause_id": "C-01",
+        "score": 5.615
+      },
+      {
+        "topic": "coverage",
+        "query": "collision damage covered coverage insured policy effective dates",
+        "clause_id": "C-02",
+        "score": 4.912
+      },
+      {
+        "topic": "deductible",
+        "query": "deductible subtracted eligible repair amount accepted covered claim",
+        "clause_id": "C-05",
+        "score": 12.204
+      },
+      {
+        "topic": "deductible",
+        "query": "deductible subtracted eligible repair amount accepted covered claim",
+        "clause_id": "C-01",
+        "score": 0.854
+      },
+      {
+        "topic": "evidence",
+        "query": "missing evidence description reasonable evidence damage human review",
+        "clause_id": "C-03",
+        "score": 10.096
+      },
+      {
+        "topic": "evidence",
+        "query": "missing evidence description reasonable evidence damage human review",
+        "clause_id": "C-04",
+        "score": 2.138
+      },
+      {
+        "topic": "fraud",
+        "query": "material contradictions declared date damage description repair estimate fraud review",
+        "clause_id": "C-04",
+        "score": 9.516
+      },
+      {
+        "topic": "fraud",
+        "query": "material contradictions declared date damage description repair estimate fraud review",
+        "clause_id": "C-03",
+        "score": 2.677
+      }
+    ]
+  },
+  "verification": {
+    "claim_id": "CLM-SYN-003",
+    "status": "HIGH_RISK",
+    "score": 77.8,
+    "category_scores": {
+      "documents": 100,
+      "constat": 100,
+      "dates": 0,
+      "identity": 100,
+      "devis": 85,
+      "visual": 100,
+      "contract": 100,
+      "financial": 50
+    },
+    "critical_alerts": [
+      {
+        "id": "F01",
+        "category": "dates",
+        "severity": "critical",
+        "rule": "DAT-05",
+        "title": "Devis anterieur a l'accident",
+        "explanation": [
+          "Accident : 2026-11-25 ; devis emis le 2026-11-18 (7 jour(s) AVANT).",
+          "Un devis ne peut normalement pas chiffrer un dommage qui n'existe pas encore.",
+          "Ce n'est pas une preuve de fraude (erreur de date possible)."
+        ],
+        "evidence": [
+          {
+            "document": "declaration",
+            "field": "incident_date",
+            "value": "2026-11-25",
+            "confidence": 1.0,
+            "page": null
+          },
+          {
+            "document": "repair-estimate.txt",
+            "field": "date_devis",
+            "value": "2026-11-18",
+            "confidence": 0.7,
+            "page": 1
+          }
+        ],
+        "action": "Demander des explications au garage et transmettre en revue.",
+        "evidence_id": "ev-verif-dat-05-f01"
+      }
+    ],
+    "findings": [
+      {
+        "id": "F01",
+        "category": "dates",
+        "severity": "critical",
+        "rule": "DAT-05",
+        "title": "Devis anterieur a l'accident",
+        "explanation": [
+          "Accident : 2026-11-25 ; devis emis le 2026-11-18 (7 jour(s) AVANT).",
+          "Un devis ne peut normalement pas chiffrer un dommage qui n'existe pas encore.",
+          "Ce n'est pas une preuve de fraude (erreur de date possible)."
+        ],
+        "evidence": [
+          {
+            "document": "declaration",
+            "field": "incident_date",
+            "value": "2026-11-25",
+            "confidence": 1.0,
+            "page": null
+          },
+          {
+            "document": "repair-estimate.txt",
+            "field": "date_devis",
+            "value": "2026-11-18",
+            "confidence": 0.7,
+            "page": 1
+          }
+        ],
+        "action": "Demander des explications au garage et transmettre en revue.",
+        "evidence_id": "ev-verif-dat-05-f01"
+      },
+      {
+        "id": "F03",
+        "category": "financial",
+        "severity": "major",
+        "rule": "FIN-04",
+        "title": "Montant reclame superieur au devis",
+        "explanation": [
+          "Reclame : 9,800.00 EUR ; devis : 1,850.00 EUR."
+        ],
+        "evidence": [
+          {
+            "document": "declaration",
+            "field": "claimed_amount",
+            "value": 9800,
+            "confidence": 1.0,
+            "page": null
+          },
+          {
+            "document": "repair-estimate.txt",
+            "field": "total_ttc",
+            "value": 1850.0,
+            "confidence": 0.7,
+            "page": 1
+          }
+        ],
+        "action": "Aligner la demande sur le devis.",
+        "evidence_id": "ev-verif-fin-04-f03"
+      },
+      {
+        "id": "F02",
+        "category": "devis",
+        "severity": "minor",
+        "rule": "DEV-03",
+        "title": "Zone endommagee non declaree : comparaison devis impossible",
+        "explanation": [
+          "Ni le constat ni la declaration n'indiquent la zone du choc."
+        ],
+        "evidence": [
+          {
+            "document": "absent",
+            "field": "zone declaree",
+            "value": null,
+            "confidence": null,
+            "page": null
+          }
+        ],
+        "action": "Faire preciser le point de choc.",
+        "evidence_id": "ev-verif-dev-03-f02"
+      }
+    ],
+    "missing": [],
+    "franchise": {
+      "state": "unverifiable",
+      "amount": 750.0,
+      "source": "police POL-SYN-AUTO-003 (clause C-05)",
+      "expected_reimbursement": 1100.0,
+      "explanation": "Franchise de 750 requise par le contrat ; aucune demande de remboursement explicite a controler. VeriClaim l'applique : 1850 - 750 = 1100."
+    },
+    "bareme": null,
+    "insured_vehicle": null,
+    "recommended_actions": [
+      "Demander des explications au garage et transmettre en revue.",
+      "Aligner la demande sur le devis.",
+      "Faire preciser le point de choc."
+    ],
+    "disclaimer": "Une incoherence n'est pas une preuve de fraude : HIGH_RISK signifie revue humaine approfondie.",
+    "extractions": {
+      "devis": {
+        "doc_type": "devis",
+        "detected_type": "devis",
+        "file": "repair-estimate.txt",
+        "backend": "text-regex",
+        "latency_s": null,
+        "fields": {
+          "total_ttc": {
+            "value": 1850.0,
+            "confidence": 0.7,
+            "page": 1,
+            "method": "text-regex"
+          },
+          "total_ht": {
+            "value": null,
+            "confidence": 0.0,
+            "page": null,
+            "method": "text-regex"
+          },
+          "date_devis": {
+            "value": "2026-11-18",
+            "confidence": 0.7,
+            "page": 1,
+            "method": "text-regex"
+          },
+          "zone": {
+            "value": "aile avant gauche et portiere avant gauche",
+            "confidence": 0.7,
+            "page": 1,
+            "method": "text-regex"
+          },
+          "vehicule_immatriculation": {
+            "value": null,
+            "confidence": 0.0,
+            "page": null,
+            "method": "text-regex"
+          },
+          "devise": {
+            "value": "EUR",
+            "confidence": 0.7,
+            "page": 1,
+            "method": "text-regex"
+          },
+          "_table_detected": {
+            "value": false,
+            "confidence": 1.0,
+            "page": 1,
+            "method": "text-regex"
+          }
+        },
+        "line_items": [],
+        "warnings": []
+      }
+    }
+  },
+  "cost_estimate": {
+    "low_eur": 300.0,
+    "high_eur": 440.0,
+    "lines": [
+      {
+        "part": "portiere avant gauche",
+        "family": "other",
+        "action_level": 1,
+        "action": "reparation + peinture",
+        "damage": "zone_marquee",
+        "severity": "moderate",
+        "base_eur": 350
+      }
+    ]
+  },
+  "cost_comparison": "Devis (1850 EUR) plus de 2x au-dessus de l'estimation photo (300-440 EUR) : a verifier.",
+  "evidence_store": {
+    "claim_id": "CLM-SYN-003",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident-date",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/date",
+        "claim": "La date du sinistre declaree est le 2026-11-25.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-25",
+          "method": "form-field"
+        }
+      },
+      {
+        "evidence_id": "ev-form-incident-type",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/type",
+        "claim": "Le type d'incident declare est 'collision'.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_type": "collision",
+          "method": "form-field"
+        }
+      },
+      {
+        "evidence_id": "ev-form-description",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/description",
+        "claim": "Description declaree : \"Major damage reported after an alleged overnight incident.\"",
+        "confidence": 1.0,
+        "attributes": {
+          "description": "Major damage reported after an alleged overnight incident.",
+          "declared_sides": [],
+          "intensity_words": [
+            "major"
+          ],
+          "method": "form-field+keyword-rules"
+        }
+      },
+      {
+        "evidence_id": "ev-form-claim-domain",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/description",
+        "claim": "Domaine du sinistre (routage zero-shot) : auto.",
+        "confidence": 0.9,
+        "attributes": {
+          "claim_domain": "auto",
+          "domain_scores": {
+            "auto": 2,
+            "habitation": 0,
+            "responsabilite_civile": 0,
+            "sante": 0
+          },
+          "method": "keywords"
+        }
+      },
+      {
+        "evidence_id": "ev-form-declared-amount",
+        "source_type": "form",
+        "source_ref": "claim.json#/estimated_amount_eur",
+        "claim": "Le montant declare par l'assure est de 9800 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 9800.0,
+          "method": "form-field"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-period",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-003",
+        "claim": "La police POL-SYN-AUTO-003 est valide du 2026-06-01 au 2026-12-31.",
+        "confidence": 1.0,
+        "attributes": {
+          "effective_from": "2026-06-01",
+          "effective_to": "2026-12-31",
+          "method": "lookup"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-003",
+        "claim": "Garanties de la police : collision_damage.",
+        "confidence": 1.0,
+        "attributes": {
+          "coverage": [
+            "collision_damage"
+          ],
+          "product": "auto-standard",
+          "method": "lookup"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-deductible",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-003",
+        "claim": "Franchise contractuelle : 750 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "deductible_eur": 750.0,
+          "method": "lookup"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-classification",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt",
+        "claim": "repair-estimate.txt : nature du document incertaine, verification humaine requise.",
+        "confidence": 0.5,
+        "attributes": {
+          "status": "manual_review",
+          "model_label": null,
+          "model_confidence": null,
+          "quote_probability": null,
+          "auto_score": 9,
+          "negative_category": null,
+          "reasons": [
+            "Classifieur indisponible : contexte automobile present, verification humaine requise."
+          ],
+          "extraction_method": "plain-text",
+          "method": "xlm-roberta-companydocs-v2+automotive-lexicon"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-amount",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Montant total",
+        "claim": "Le devis indique un montant total de 1850 EUR.",
+        "confidence": 0.99,
+        "attributes": {
+          "amount_eur": 1850.0,
+          "use": "cross_check_only",
+          "method": "regex/plain-text"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-date",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Date du devis",
+        "claim": "Le devis est date du 2026-11-18.",
+        "confidence": 0.99,
+        "attributes": {
+          "estimate_date": "2026-11-18",
+          "use": "cross_check_only",
+          "method": "regex/plain-text"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-zone",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Zone",
+        "claim": "Le devis concerne la zone : aile avant gauche et portiere avant gauche.",
+        "confidence": 0.99,
+        "attributes": {
+          "zone": "aile avant gauche et portiere avant gauche",
+          "zone_sides": [
+            "front",
+            "left"
+          ],
+          "use": "cross_check_only",
+          "method": "regex/plain-text"
+        }
+      },
+      {
+        "evidence_id": "ev-image-left-damage-1",
+        "source_type": "image",
+        "source_ref": "damage-left-side.svg#portiere-avant-gauche",
+        "claim": "Vue cote gauche : zone de dommage marquee detecte(e) sur portiere avant gauche (gravite moderate).",
+        "confidence": 0.9,
+        "attributes": {
+          "view": "left",
+          "zone": "portiere avant gauche",
+          "part": null,
+          "damage_class": "zone_marquee",
+          "severity": "moderate",
+          "coverage": 0.0964,
+          "bbox": null,
+          "location_method": "svg-annotation",
+          "method": "svg-schematic-parser (synthetic, not a photo)"
+        }
+      },
+      {
+        "evidence_id": "ev-image-cost-estimate",
+        "source_type": "image",
+        "source_ref": "multi-view",
+        "claim": "Estimation indicative du cout de reparation d'apres les photos : 300 - 440 EUR (1 piece(s)).",
+        "confidence": 0.5,
+        "attributes": {
+          "estimate_low_eur": 300.0,
+          "estimate_high_eur": 440.0,
+          "lines": [
+            {
+              "part": "portiere avant gauche",
+              "family": "other",
+              "action_level": 1,
+              "action": "reparation + peinture",
+              "damage": "zone_marquee",
+              "severity": "moderate",
+              "base_eur": 350
+            }
+          ],
+          "from_evidence": [
+            "ev-image-left-damage-1"
+          ],
+          "informational": true,
+          "method": "grille-synthetique-piece-x-gravite"
+        }
+      },
+      {
+        "evidence_id": "ev-verif-dat-05-f01",
+        "source_type": "pdf",
+        "source_ref": "declaration#incident_date; repair-estimate.txt#date_devis p.1",
+        "claim": "Devis anterieur a l'accident : Accident : 2026-11-25 ; devis emis le 2026-11-18 (7 jour(s) AVANT). Un devis ne peut normalement pas chiffrer un dommage qui n'existe pas encore. Ce n'est pas une preuve de fraude (erreur de date possible).",
+        "confidence": 0.7,
+        "attributes": {
+          "rule": "DAT-05",
+          "severity": "critical",
+          "category": "dates",
+          "action": "Demander des explications au garage et transmettre en revue.",
+          "method": "cross-document-engine"
+        }
+      },
+      {
+        "evidence_id": "ev-verif-fin-04-f03",
+        "source_type": "pdf",
+        "source_ref": "declaration#claimed_amount; repair-estimate.txt#total_ttc p.1",
+        "claim": "Montant reclame superieur au devis : Reclame : 9,800.00 EUR ; devis : 1,850.00 EUR.",
+        "confidence": 0.7,
+        "attributes": {
+          "rule": "FIN-04",
+          "severity": "major",
+          "category": "financial",
+          "action": "Aligner la demande sur le devis.",
+          "method": "cross-document-engine"
+        }
+      },
+      {
+        "evidence_id": "ev-verif-dev-03-f02",
+        "source_type": "pdf",
+        "source_ref": "absent#zone declaree",
+        "claim": "Zone endommagee non declaree : comparaison devis impossible : Ni le constat ni la declaration n'indiquent la zone du choc.",
+        "confidence": 0.9,
+        "attributes": {
+          "rule": "DEV-03",
+          "severity": "minor",
+          "category": "devis",
+          "action": "Faire preciser le point de choc.",
+          "method": "cross-document-engine"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-01",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-01",
+        "claim": "Clause C-01 - Collision damage : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-01",
+          "title": "Collision damage",
+          "retrieval_score": 5.615,
+          "topic": "coverage",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-02",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-02",
+        "claim": "Clause C-02 - Mechanical failure : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-02",
+          "title": "Mechanical failure",
+          "retrieval_score": 4.912,
+          "topic": "coverage",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-05",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-05",
+        "claim": "Clause C-05 - Deductible : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-05",
+          "title": "Deductible",
+          "retrieval_score": 12.204,
+          "topic": "deductible",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-03",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-03",
+        "claim": "Clause C-03 - Evidence requirement : The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-03",
+          "title": "Evidence requirement",
+          "retrieval_score": 10.096,
+          "topic": "evidence",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-04",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-04",
+        "claim": "Clause C-04 - Fraud review : Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-04",
+          "title": "Fraud review",
+          "retrieval_score": 2.138,
+          "topic": "evidence",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.9103,
+      "signals": [
+        "amount_mismatch: Montant declare 9800 EUR vs devis 1850 EUR (x5.3).",
+        "estimate_before_incident: Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25).",
+        "severity_mismatch: Description 'major' alors que les photos montrent au plus une gravite 'moderate'.",
+        "narrative_cue: Circonstances non verifiables (incident allegue / nocturne / sans temoin).",
+        "verif_dat_05: Devis anterieur a l'accident",
+        "verif_fin_04: Montant reclame superieur au devis",
+        "ml_fraud_probability: GradientBoosting (repli : poids TabPFN absents) : probabilite de fraude 0.98 (combinaison de : contradictions fortes, contradictions moyennes, indices faibles, montant incoherent, date anormale (devis avant accident...), gravite incoherente, indice dans le recit, problemes de qualite)"
+      ]
+    },
+    "consistency": {
+      "status": "inconsistent",
+      "issues": [
+        "[quality/document_uncertain] repair-estimate.txt : nature du document incertaine, verification humaine requise.",
+        "[contradiction/amount_mismatch] Montant declare 9800 EUR vs devis 1850 EUR (x5.3).",
+        "[contradiction/estimate_before_incident] Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25).",
+        "[contradiction/severity_mismatch] Description 'major' alors que les photos montrent au plus une gravite 'moderate'.",
+        "[contradiction/narrative_cue] Circonstances non verifiables (incident allegue / nocturne / sans temoin).",
+        "[contradiction/verif_dat_05] Devis anterieur a l'accident",
+        "[contradiction/verif_fin_04] Montant reclame superieur au devis"
+      ]
+    },
+    "findings": [
+      {
+        "kind": "quality",
+        "code": "document_uncertain",
+        "severity": "medium",
+        "message": "repair-estimate.txt : nature du document incertaine, verification humaine requise.",
+        "evidence_ids": [
+          "ev-pdf-classification"
+        ]
+      },
+      {
+        "kind": "contradiction",
+        "code": "amount_mismatch",
+        "severity": "high",
+        "message": "Montant declare 9800 EUR vs devis 1850 EUR (x5.3).",
+        "evidence_ids": [
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ]
+      },
+      {
+        "kind": "contradiction",
+        "code": "estimate_before_incident",
+        "severity": "high",
+        "message": "Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25).",
+        "evidence_ids": [
+          "ev-form-incident-date",
+          "ev-pdf-estimate-date"
+        ]
+      },
+      {
+        "kind": "contradiction",
+        "code": "severity_mismatch",
+        "severity": "medium",
+        "message": "Description 'major' alors que les photos montrent au plus une gravite 'moderate'.",
+        "evidence_ids": [
+          "ev-form-description",
+          "ev-image-left-damage-1"
+        ]
+      },
+      {
+        "kind": "contradiction",
+        "code": "narrative_cue",
+        "severity": "low",
+        "message": "Circonstances non verifiables (incident allegue / nocturne / sans temoin).",
+        "evidence_ids": [
+          "ev-form-description"
+        ]
+      },
+      {
+        "kind": "contradiction",
+        "code": "verif_dat_05",
+        "severity": "high",
+        "message": "Devis anterieur a l'accident",
+        "evidence_ids": [
+          "ev-verif-dat-05-f01"
+        ]
+      },
+      {
+        "kind": "contradiction",
+        "code": "verif_fin_04",
+        "severity": "medium",
+        "message": "Montant reclame superieur au devis",
+        "evidence_ids": [
+          "ev-verif-fin-04-f03"
+        ]
+      }
+    ]
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-003",
+    "retrieved_clauses": [
+      "C-01",
+      "C-02",
+      "C-03",
+      "C-04",
+      "C-05"
+    ],
+    "decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_score": 0.9103,
+    "fraud_risk": "high",
+    "fraud_signals": [
+      "amount_mismatch",
+      "estimate_before_incident",
+      "severity_mismatch",
+      "narrative_cue",
+      "verif_dat_05",
+      "verif_fin_04",
+      "ml_fraud_probability"
+    ],
+    "eligible_amount_eur": null,
+    "citations": [
+      "ev-form-declared-amount",
+      "ev-pdf-estimate-amount",
+      "ev-form-incident-date",
+      "ev-pdf-estimate-date",
+      "ev-form-description",
+      "ev-image-left-damage-1",
+      "ev-verif-dat-05-f01",
+      "ev-verif-fin-04-f03",
+      "C-01",
+      "C-04"
+    ],
+    "supports": [
+      {
+        "evidence_id": "ev-form-declared-amount",
+        "used_for": "contradiction"
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-amount",
+        "used_for": "contradiction"
+      },
+      {
+        "evidence_id": "ev-form-incident-date",
+        "used_for": "contradiction"
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-date",
+        "used_for": "contradiction"
+      },
+      {
+        "evidence_id": "ev-form-description",
+        "used_for": "contradiction"
+      },
+      {
+        "evidence_id": "ev-image-left-damage-1",
+        "used_for": "contradiction"
+      },
+      {
+        "evidence_id": "ev-verif-dat-05-f01",
+        "used_for": "contradiction"
+      },
+      {
+        "evidence_id": "ev-verif-fin-04-f03",
+        "used_for": "contradiction"
+      }
+    ],
+    "confidence": 0.42,
+    "needs_human_review": true,
+    "explanation": "Contradictions materielles detectees : Montant declare 9800 EUR vs devis 1850 EUR (x5.3). | Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25). | Description 'major' alors que les photos montrent au plus une gravite 'moderate'. | Circonstances non verifiables (incident allegue / nocturne / sans temoin). | Devis anterieur a l'accident | Montant reclame superieur au devis Transmission en revue fraude (C-04). Un signal de fraude n'est pas une preuve de fraude.",
+    "status": "ok",
+    "fraud_detail": {
+      "score": 0.9103,
+      "level": "high",
+      "threshold": 0.5,
+      "signals": [
+        {
+          "code": "amount_mismatch",
+          "weight": 0.45,
+          "message": "Montant declare 9800 EUR vs devis 1850 EUR (x5.3).",
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-pdf-estimate-amount"
+          ]
+        },
+        {
+          "code": "estimate_before_incident",
+          "weight": 0.45,
+          "message": "Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25).",
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-pdf-estimate-date"
+          ]
+        },
+        {
+          "code": "severity_mismatch",
+          "weight": 0.2,
+          "message": "Description 'major' alors que les photos montrent au plus une gravite 'moderate'.",
+          "evidence_ids": [
+            "ev-form-description",
+            "ev-image-left-damage-1"
+          ]
+        },
+        {
+          "code": "narrative_cue",
+          "weight": 0.05,
+          "message": "Circonstances non verifiables (incident allegue / nocturne / sans temoin).",
+          "evidence_ids": [
+            "ev-form-description"
+          ]
+        },
+        {
+          "code": "verif_dat_05",
+          "weight": 0.35,
+          "message": "Devis anterieur a l'accident",
+          "evidence_ids": [
+            "ev-verif-dat-05-f01"
+          ]
+        },
+        {
+          "code": "verif_fin_04",
+          "weight": 0.15,
+          "message": "Montant reclame superieur au devis",
+          "evidence_ids": [
+            "ev-verif-fin-04-f03"
+          ]
+        },
+        {
+          "code": "ml_fraud_probability",
+          "weight": 0.2938,
+          "message": "GradientBoosting (repli : poids TabPFN absents) : probabilite de fraude 0.98 (combinaison de : contradictions fortes, contradictions moyennes, indices faibles, montant incoherent, date anormale (devis avant accident...), gravite incoherente, indice dans le recit, problemes de qualite)",
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-form-description",
+            "ev-form-incident-date",
+            "ev-image-left-damage-1",
+            "ev-pdf-estimate-amount",
+            "ev-pdf-estimate-date"
+          ]
+        }
+      ],
+      "ml": {
+        "probability": 0.9792,
+        "model": "GradientBoosting (repli : poids TabPFN absents)",
+        "n_train": 600,
+        "training_table": "synthetic_fraud_cases.csv",
+        "features": {
+          "n_contradiction_high": 3.0,
+          "n_contradiction_medium": 2.0,
+          "n_contradiction_low": 1.0,
+          "amount_mismatch": 1,
+          "date_anomaly": 1,
+          "zone_mismatch": 0.0,
+          "vehicle_mismatch": 0.0,
+          "document_rejected": 0.0,
+          "severity_mismatch": 1,
+          "narrative_cue": 1,
+          "n_quality_issues": 1.0
+        },
+        "active_features": {
+          "contradictions fortes": 3.0,
+          "contradictions moyennes": 2.0,
+          "indices faibles": 1.0,
+          "montant incoherent": 1,
+          "date anormale (devis avant accident...)": 1,
+          "gravite incoherente": 1,
+          "indice dans le recit": 1,
+          "problemes de qualite": 1.0
+        }
+      }
+    }
+  },
+  "citation_check": {
+    "valid": true,
+    "errors": [],
+    "citations_total": 10,
+    "citations_existing": 10,
+    "supports_total": 8,
+    "supports_valid": 8
+  },
+  "letter": "Objet : votre dossier de sinistre CLM-SYN-003\nDate : 2026-12-10\n\nMadame, Monsieur,\n\nVotre dossier necessite un examen complementaire par notre equipe avant toute decision. Un gestionnaire pourra vous contacter pour obtenir des precisions. Cet examen ne prejuge pas de la decision finale.\n\nReferences : ev-form-declared-amount, ev-pdf-estimate-amount, ev-form-incident-date, ev-pdf-estimate-date, ev-form-description, ev-image-left-damage-1, ev-verif-dat-05-f01, ev-verif-fin-04-f03, C-01, C-04\n\nCe courrier est un PROJET genere automatiquement ; il doit etre relu par un gestionnaire avant envoi.\n\nLe service sinistres",
+  "timings_ms": {
+    "ingest": 0.1,
+    "specialists": 3.6,
+    "verification": 0.8,
+    "consistency": 0.1,
+    "fraud": 2.0,
+    "contract_rag": 0.7,
+    "arbiter": 0.2,
+    "citation_check": 0.0,
+    "total": 11.4,
+    "report_pdf": 36.4
+  },
+  "report_pdf": "/tmp/vr/CLM-SYN-003.pdf"
+}

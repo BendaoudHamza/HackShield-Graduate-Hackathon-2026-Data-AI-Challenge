@@ -1,0 +1,5 @@
+UNIVERSITE FICTIVE - RELEVE DE NOTES
+Etudiant : Fictif   Semestre 3 - Master
+Module Apprentissage automatique 15/20
+Module Bases de donnees 14/20
+Moyenne du semestre 14,5/20

@@ -1,0 +1,243 @@
+{
+  "generated_at": "2026-12-10T00:16:22",
+  "hardware": "2 vCPU, 8 GB RAM, no GPU",
+  "field_accuracy": "20/24",
+  "documents": [
+    {
+      "file": "constat_synth_ma.png",
+      "backend": "nuextract3",
+      "seconds": 254.0,
+      "cached": false,
+      "accuracy": "6/10",
+      "rows": [
+        {
+          "field": "date_accident",
+          "truth": "2026-08-02",
+          "got": "2026-08-02",
+          "ok": true
+        },
+        {
+          "field": "immatriculation_A",
+          "truth": "12345-A-6",
+          "got": "12345-A-6",
+          "ok": true
+        },
+        {
+          "field": "immatriculation_B",
+          "truth": "67890-B-1",
+          "got": "67890-B-1",
+          "ok": true
+        },
+        {
+          "field": "marque_A",
+          "truth": "Toyota Corolla",
+          "got": "Toyota",
+          "ok": true
+        },
+        {
+          "field": "numero_police_A",
+          "truth": "POL-SYN-AUTO-001",
+          "got": "POL-SYN-AUTO-001",
+          "ok": true
+        },
+        {
+          "field": "cases_A",
+          "truth": [
+            2
+          ],
+          "got": [
+            1
+          ],
+          "ok": false
+        },
+        {
+          "field": "cases_B",
+          "truth": [
+            21
+          ],
+          "got": [
+            20
+          ],
+          "ok": false
+        },
+        {
+          "field": "signature_A",
+          "truth": "presente",
+          "got": "absente",
+          "ok": false
+        },
+        {
+          "field": "signature_B",
+          "truth": "presente",
+          "got": "absente",
+          "ok": false
+        },
+        {
+          "field": "degats_apparents_A",
+          "truth": "pare-choc avant, calandre, phare avant gauche",
+          "got": "pare-choc avant, calandre, phare avant gauche",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "file": "devis_synth_front.png",
+      "backend": "nuextract3",
+      "seconds": 314.4,
+      "cached": true,
+      "accuracy": "7/7",
+      "rows": [
+        {
+          "field": "date_devis",
+          "truth": "2026-08-05",
+          "got": "2026-08-05",
+          "ok": true
+        },
+        {
+          "field": "immatriculation",
+          "truth": "12345-A-6",
+          "got": "12345-A-6",
+          "ok": true
+        },
+        {
+          "field": "total_ht",
+          "truth": 4800,
+          "got": 4800.0,
+          "ok": true
+        },
+        {
+          "field": "tva",
+          "truth": 960.0,
+          "got": 960.0,
+          "ok": true
+        },
+        {
+          "field": "total_ttc",
+          "truth": 5760.0,
+          "got": 5760.0,
+          "ok": true
+        },
+        {
+          "field": "devise",
+          "truth": "MAD",
+          "got": "MAD",
+          "ok": true
+        },
+        {
+          "field": "line_amounts",
+          "truth": 5,
+          "got": 5,
+          "ok": true,
+          "detail": "5/5 montants retrouves"
+        }
+      ]
+    },
+    {
+      "file": "devis_synth_rear.png",
+      "backend": "nuextract3",
+      "seconds": 285.8,
+      "cached": true,
+      "accuracy": "7/7",
+      "rows": [
+        {
+          "field": "date_devis",
+          "truth": "2026-07-28",
+          "got": "2026-07-28",
+          "ok": true
+        },
+        {
+          "field": "immatriculation",
+          "truth": "12345-A-6",
+          "got": "12345-A-6",
+          "ok": true
+        },
+        {
+          "field": "total_ht",
+          "truth": 5850,
+          "got": 5850.0,
+          "ok": true
+        },
+        {
+          "field": "tva",
+          "truth": 1170.0,
+          "got": 1170.0,
+          "ok": true
+        },
+        {
+          "field": "total_ttc",
+          "truth": 7020.0,
+          "got": 7020.0,
+          "ok": true
+        },
+        {
+          "field": "devise",
+          "truth": "MAD",
+          "got": "MAD",
+          "ok": true
+        },
+        {
+          "field": "line_amounts",
+          "truth": 4,
+          "got": 4,
+          "ok": true,
+          "detail": "4/4 montants retrouves"
+        }
+      ]
+    }
+  ],
+  "end_to_end": [
+    {
+      "scenario": "coherent",
+      "status": "VERIFIED",
+      "score": 97.0,
+      "expected": [
+        "NEEDS_REVIEW",
+        "VERIFIED"
+      ],
+      "ok": true,
+      "route": "automatic",
+      "findings": [
+        "minor:CON-05 Signature(s) non detectee(s) sur le constat",
+        "info:BAR-01 Proposition de partage de responsabilite (a confirmer)"
+      ],
+      "franchise": "unverifiable",
+      "bareme": null
+    },
+    {
+      "scenario": "estimate_rear_and_before_accident",
+      "status": "HIGH_RISK",
+      "score": 62.0,
+      "expected": [
+        "HIGH_RISK"
+      ],
+      "ok": true,
+      "route": "fraud_review",
+      "findings": [
+        "critical:DAT-05 Devis anterieur a l'accident",
+        "critical:DEV-04 Devis : reparation sur une zone opposee au choc declare",
+        "major:VIS-03 Devis : pieces non visibles endommagees, les photos montrent l'autre extremite",
+        "minor:CON-05 Signature(s) non detectee(s) sur le constat",
+        "info:DEV-08 Dommage declare non chiffre dans le devis",
+        "info:BAR-01 Proposition de partage de responsabilite (a confirmer)"
+      ],
+      "franchise": "unverifiable",
+      "bareme": null
+    },
+    {
+      "scenario": "constat_missing",
+      "status": "INCOMPLETE",
+      "score": 67.8,
+      "expected": [
+        "INCOMPLETE"
+      ],
+      "ok": true,
+      "route": "human_review",
+      "findings": [
+        "critical:DOC-01 Constat amiable manquant",
+        "minor:DEV-07 Devis : piece(s) voisine(s) non declaree(s) (operations secondaires possibles)"
+      ],
+      "franchise": "unverifiable",
+      "bareme": null
+    }
+  ]
+}

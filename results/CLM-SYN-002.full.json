@@ -1,0 +1,562 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "status": "done",
+  "stages": {
+    "ingest": {
+      "claim_id": "CLM-SYN-002",
+      "status": "ok",
+      "errors": [],
+      "missing": [
+        "repair_estimate"
+      ],
+      "attachments": [
+        {
+          "file": "damage-front-bumper.svg",
+          "kind": "image",
+          "view": null,
+          "role": null,
+          "issues": []
+        }
+      ]
+    },
+    "specialists": {
+      "documents": [],
+      "images": [
+        {
+          "view": "front",
+          "file": "damage-front-bumper.svg",
+          "method": "svg-schematic-parser (synthetic, not a photo)",
+          "quality": {
+            "usable": true,
+            "issues": [],
+            "note": "schema vectoriel synthetique"
+          },
+          "detections": [],
+          "parts_seen": [],
+          "body_color_lab": null,
+          "severity": "none",
+          "damaged_area_pct": 0.0,
+          "part_areas": {},
+          "view_mismatch": null,
+          "error": null,
+          "annotated_path": null,
+          "rejected_detections": [],
+          "health_score": null
+        }
+      ],
+      "audio": [],
+      "errors": {}
+    },
+    "contract_rag": [
+      {
+        "topic": "coverage",
+        "query": "collision damage covered coverage insured policy effective dates",
+        "clause_id": "C-01",
+        "score": 5.615
+      },
+      {
+        "topic": "coverage",
+        "query": "collision damage covered coverage insured policy effective dates",
+        "clause_id": "C-02",
+        "score": 4.912
+      },
+      {
+        "topic": "deductible",
+        "query": "deductible subtracted eligible repair amount accepted covered claim",
+        "clause_id": "C-05",
+        "score": 12.204
+      },
+      {
+        "topic": "deductible",
+        "query": "deductible subtracted eligible repair amount accepted covered claim",
+        "clause_id": "C-01",
+        "score": 0.854
+      },
+      {
+        "topic": "evidence",
+        "query": "missing evidence description reasonable evidence damage human review",
+        "clause_id": "C-03",
+        "score": 10.096
+      },
+      {
+        "topic": "evidence",
+        "query": "missing evidence description reasonable evidence damage human review",
+        "clause_id": "C-04",
+        "score": 2.138
+      },
+      {
+        "topic": "fraud",
+        "query": "material contradictions declared date damage description repair estimate fraud review",
+        "clause_id": "C-04",
+        "score": 9.516
+      },
+      {
+        "topic": "fraud",
+        "query": "material contradictions declared date damage description repair estimate fraud review",
+        "clause_id": "C-03",
+        "score": 2.677
+      }
+    ]
+  },
+  "verification": {
+    "claim_id": "CLM-SYN-002",
+    "status": "INCOMPLETE",
+    "score": 63.5,
+    "category_scores": {
+      "documents": 0,
+      "constat": 100,
+      "dates": 100,
+      "identity": 100,
+      "devis": 0,
+      "visual": 85,
+      "contract": 100,
+      "financial": 0
+    },
+    "critical_alerts": [
+      {
+        "id": "F01",
+        "category": "documents",
+        "severity": "critical",
+        "rule": "DOC-02",
+        "title": "Devis de reparation manquant",
+        "explanation": [
+          "Aucun devis de garage fourni : impossible de verifier le montant."
+        ],
+        "evidence": [],
+        "action": "Demander le devis du garage.",
+        "evidence_id": "ev-verif-doc-02-f01"
+      }
+    ],
+    "findings": [
+      {
+        "id": "F01",
+        "category": "documents",
+        "severity": "critical",
+        "rule": "DOC-02",
+        "title": "Devis de reparation manquant",
+        "explanation": [
+          "Aucun devis de garage fourni : impossible de verifier le montant."
+        ],
+        "evidence": [],
+        "action": "Demander le devis du garage.",
+        "evidence_id": "ev-verif-doc-02-f01"
+      },
+      {
+        "id": "F02",
+        "category": "visual",
+        "severity": "minor",
+        "rule": "VIS-01",
+        "title": "Aucun dommage localise avec assez de confiance sur les photos",
+        "explanation": [
+          "Le systeme ne conclut pas qu'une piece est endommagee sans preuve visuelle suffisante."
+        ],
+        "evidence": [
+          {
+            "document": "damage-front-bumper.svg",
+            "field": "detections",
+            "value": 0,
+            "confidence": null,
+            "page": null
+          }
+        ],
+        "action": "Demander une photo plus proche / nette.",
+        "evidence_id": "ev-verif-vis-01-f02"
+      }
+    ],
+    "missing": [
+      "devis"
+    ],
+    "franchise": {
+      "state": "unverifiable",
+      "amount": 500.0,
+      "source": "police POL-SYN-AUTO-002 (clause C-05)",
+      "expected_reimbursement": 3700.0,
+      "explanation": "Franchise de 500 requise par le contrat ; aucune demande de remboursement explicite a controler. VeriClaim l'applique : 4200 - 500 = 3700."
+    },
+    "bareme": null,
+    "insured_vehicle": null,
+    "recommended_actions": [
+      "Demander le devis du garage.",
+      "Demander une photo plus proche / nette."
+    ],
+    "disclaimer": "Une incoherence n'est pas une preuve de fraude : HIGH_RISK signifie revue humaine approfondie.",
+    "extractions": {}
+  },
+  "evidence_store": {
+    "claim_id": "CLM-SYN-002",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident-date",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/date",
+        "claim": "La date du sinistre declaree est le 2026-11-20.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-20",
+          "method": "form-field"
+        }
+      },
+      {
+        "evidence_id": "ev-form-incident-type",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/type",
+        "claim": "Le type d'incident declare est 'collision'.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_type": "collision",
+          "method": "form-field"
+        }
+      },
+      {
+        "evidence_id": "ev-form-description",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/description",
+        "claim": "Description declaree : \"Front impact at low speed.\"",
+        "confidence": 1.0,
+        "attributes": {
+          "description": "Front impact at low speed.",
+          "declared_sides": [
+            "front"
+          ],
+          "intensity_words": [],
+          "method": "form-field+keyword-rules"
+        }
+      },
+      {
+        "evidence_id": "ev-form-claim-domain",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/description",
+        "claim": "Domaine du sinistre (routage zero-shot) : auto.",
+        "confidence": 0.9,
+        "attributes": {
+          "claim_domain": "auto",
+          "domain_scores": {
+            "auto": 3,
+            "habitation": 0,
+            "responsabilite_civile": 0,
+            "sante": 0
+          },
+          "method": "keywords"
+        }
+      },
+      {
+        "evidence_id": "ev-form-declared-amount",
+        "source_type": "form",
+        "source_ref": "claim.json#/estimated_amount_eur",
+        "claim": "Le montant declare par l'assure est de 4200 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 4200.0,
+          "method": "form-field"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-period",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-002",
+        "claim": "La police POL-SYN-AUTO-002 est valide du 2026-01-01 au 2026-12-31.",
+        "confidence": 1.0,
+        "attributes": {
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "method": "lookup"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-002",
+        "claim": "Garanties de la police : collision_damage, theft, glass.",
+        "confidence": 1.0,
+        "attributes": {
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "product": "auto-premium",
+          "method": "lookup"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-deductible",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-002",
+        "claim": "Franchise contractuelle : 500 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "deductible_eur": 500.0,
+          "method": "lookup"
+        }
+      },
+      {
+        "evidence_id": "ev-ingest-missing-repair-estimate",
+        "source_type": "form",
+        "source_ref": "claim.json#/attachments",
+        "claim": "Aucun devis de reparation n'a ete fourni.",
+        "confidence": 1.0,
+        "attributes": {
+          "missing": "repair_estimate",
+          "method": "ingest-check"
+        }
+      },
+      {
+        "evidence_id": "ev-image-front-no-damage",
+        "source_type": "image",
+        "source_ref": "damage-front-bumper.svg",
+        "claim": "La vue avant ne montre pas de dommage detectable.",
+        "confidence": 0.8,
+        "attributes": {
+          "view": "front",
+          "severity": "none",
+          "parts_seen": [],
+          "method": "svg-schematic-parser (synthetic, not a photo)"
+        }
+      },
+      {
+        "evidence_id": "ev-verif-doc-02-f01",
+        "source_type": "form",
+        "source_ref": "verification",
+        "claim": "Devis de reparation manquant : Aucun devis de garage fourni : impossible de verifier le montant.",
+        "confidence": 0.9,
+        "attributes": {
+          "rule": "DOC-02",
+          "severity": "critical",
+          "category": "documents",
+          "action": "Demander le devis du garage.",
+          "method": "cross-document-engine"
+        }
+      },
+      {
+        "evidence_id": "ev-verif-vis-01-f02",
+        "source_type": "image",
+        "source_ref": "damage-front-bumper.svg#detections",
+        "claim": "Aucun dommage localise avec assez de confiance sur les photos : Le systeme ne conclut pas qu'une piece est endommagee sans preuve visuelle suffisante.",
+        "confidence": 0.9,
+        "attributes": {
+          "rule": "VIS-01",
+          "severity": "minor",
+          "category": "visual",
+          "action": "Demander une photo plus proche / nette.",
+          "method": "cross-document-engine"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-01",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-01",
+        "claim": "Clause C-01 - Collision damage : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-01",
+          "title": "Collision damage",
+          "retrieval_score": 5.615,
+          "topic": "coverage",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-02",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-02",
+        "claim": "Clause C-02 - Mechanical failure : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-02",
+          "title": "Mechanical failure",
+          "retrieval_score": 4.912,
+          "topic": "coverage",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-05",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-05",
+        "claim": "Clause C-05 - Deductible : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-05",
+          "title": "Deductible",
+          "retrieval_score": 12.204,
+          "topic": "deductible",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-03",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-03",
+        "claim": "Clause C-03 - Evidence requirement : The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-03",
+          "title": "Evidence requirement",
+          "retrieval_score": 10.096,
+          "topic": "evidence",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-04",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-04",
+        "claim": "Clause C-04 - Fraud review : Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-04",
+          "title": "Fraud review",
+          "retrieval_score": 2.138,
+          "topic": "evidence",
+          "method": "hybrid-rrf(bm25+tfidf)"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.2,
+      "signals": [
+        "declared_damage_not_visible: Aucun dommage detecte sur les photos fournies alors qu'un choc est declare."
+      ]
+    },
+    "consistency": {
+      "status": "ambiguous",
+      "issues": [
+        "[missing/missing_repair_estimate] Aucun devis de reparation n'a ete fourni.",
+        "[contradiction/declared_damage_not_visible] Aucun dommage detecte sur les photos fournies alors qu'un choc est declare.",
+        "[missing/verif_doc_02] Devis de reparation manquant"
+      ]
+    },
+    "findings": [
+      {
+        "kind": "missing",
+        "code": "missing_repair_estimate",
+        "severity": "high",
+        "message": "Aucun devis de reparation n'a ete fourni.",
+        "evidence_ids": [
+          "ev-ingest-missing-repair-estimate"
+        ]
+      },
+      {
+        "kind": "contradiction",
+        "code": "declared_damage_not_visible",
+        "severity": "medium",
+        "message": "Aucun dommage detecte sur les photos fournies alors qu'un choc est declare.",
+        "evidence_ids": [
+          "ev-form-description",
+          "ev-image-front-no-damage"
+        ]
+      },
+      {
+        "kind": "missing",
+        "code": "verif_doc_02",
+        "severity": "high",
+        "message": "Devis de reparation manquant",
+        "evidence_ids": [
+          "ev-verif-doc-02-f01"
+        ]
+      }
+    ]
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-002",
+    "retrieved_clauses": [
+      "C-01",
+      "C-02",
+      "C-03",
+      "C-04",
+      "C-05"
+    ],
+    "decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": null,
+    "fraud_risk": "unknown",
+    "fraud_signals": [
+      "declared_damage_not_visible"
+    ],
+    "eligible_amount_eur": null,
+    "citations": [
+      "ev-ingest-missing-repair-estimate",
+      "ev-verif-doc-02-f01",
+      "C-03"
+    ],
+    "supports": [
+      {
+        "evidence_id": "ev-ingest-missing-repair-estimate",
+        "used_for": "missing_or_unreadable"
+      },
+      {
+        "evidence_id": "ev-verif-doc-02-f01",
+        "used_for": "missing_or_unreadable"
+      }
+    ],
+    "confidence": 0.54,
+    "needs_human_review": true,
+    "explanation": "Impossible de prendre une decision complete : une piece justificative requise est manquante ou inexploitable (Aucun devis de reparation n'a ete fourni.; Devis de reparation manquant). Veuillez fournir le document avant de poursuivre l'evaluation. Une piece manquante n'est pas une preuve de fraude (C-03).",
+    "pending_signals": [
+      "Aucun dommage detecte sur les photos fournies alors qu'un choc est declare."
+    ],
+    "status": "ok",
+    "fraud_detail": {
+      "score": 0.2,
+      "level": "low",
+      "threshold": 0.5,
+      "signals": [
+        {
+          "code": "declared_damage_not_visible",
+          "weight": 0.2,
+          "message": "Aucun dommage detecte sur les photos fournies alors qu'un choc est declare.",
+          "evidence_ids": [
+            "ev-form-description",
+            "ev-image-front-no-damage"
+          ]
+        }
+      ],
+      "ml": {
+        "probability": 0.1535,
+        "model": "GradientBoosting (repli : poids TabPFN absents)",
+        "n_train": 600,
+        "training_table": "synthetic_fraud_cases.csv",
+        "features": {
+          "n_contradiction_high": 0.0,
+          "n_contradiction_medium": 1.0,
+          "n_contradiction_low": 0.0,
+          "amount_mismatch": 0.0,
+          "date_anomaly": 0.0,
+          "zone_mismatch": 1.0,
+          "vehicle_mismatch": 0.0,
+          "document_rejected": 0.0,
+          "severity_mismatch": 0.0,
+          "narrative_cue": 0.0,
+          "n_quality_issues": 0.0
+        },
+        "active_features": {
+          "contradictions moyennes": 1.0,
+          "zone de choc incoherente": 1.0
+        }
+      }
+    }
+  },
+  "citation_check": {
+    "valid": true,
+    "errors": [],
+    "citations_total": 3,
+    "citations_existing": 3,
+    "supports_total": 2,
+    "supports_valid": 2
+  },
+  "letter": "Objet : votre dossier de sinistre CLM-SYN-002\nDate : 2026-12-10\n\nMadame, Monsieur,\n\nNous ne sommes pas en mesure de finaliser l'evaluation de votre dossier en l'etat. Un gestionnaire va l'examiner. Impossible de prendre une decision complete : une piece justificative requise est manquante ou inexploitable (Aucun devis de reparation n'a ete fourni.; Devis de reparation manquant). Veuillez fournir le document avant de poursuivre l'evaluation. Une piece manquante n'est pas une preuve de fraude (C-03).\n\nReferences : ev-ingest-missing-repair-estimate, ev-verif-doc-02-f01, C-03\n\nCe courrier est un PROJET genere automatiquement ; il doit etre relu par un gestionnaire avant envoi.\n\nLe service sinistres",
+  "timings_ms": {
+    "ingest": 0.1,
+    "specialists": 2.9,
+    "verification": 0.3,
+    "consistency": 0.1,
+    "fraud": 2.4,
+    "contract_rag": 0.5,
+    "arbiter": 0.1,
+    "citation_check": 0.0,
+    "total": 9.3,
+    "report_pdf": 25.9
+  },
+  "report_pdf": "/tmp/vr/CLM-SYN-002.pdf"
+}

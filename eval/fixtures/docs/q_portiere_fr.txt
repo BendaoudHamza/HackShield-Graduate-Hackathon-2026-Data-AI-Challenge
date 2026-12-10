@@ -1,0 +1,7 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference : DEV-208
+Vehicule : modele fictif VC-07
+Zone : portiere arriere droite et bas de caisse droit
+Debosselage portiere 290 EUR, peinture 260 EUR, main d'oeuvre 3 h 210 EUR
+Montant total TTC : 760 EUR
+Date du devis : 2026-09-14

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H06
+Vehicule: modele fictif VC-06
+Zone: moteur
+Montant total TTC: 2700 EUR
+Date du devis: 2026-10-20

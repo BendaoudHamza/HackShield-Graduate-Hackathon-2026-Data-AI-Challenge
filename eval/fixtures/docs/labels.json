@@ -1,0 +1,107 @@
+[
+  {
+    "file": "q_official.txt",
+    "truth": "auto_quote",
+    "format": "txt"
+  },
+  {
+    "file": "q_garage_fr.txt",
+    "truth": "auto_quote",
+    "format": "txt"
+  },
+  {
+    "file": "q_bodyshop_en.txt",
+    "truth": "auto_quote",
+    "format": "txt"
+  },
+  {
+    "file": "q_parebrise_fr.txt",
+    "truth": "auto_quote",
+    "format": "txt"
+  },
+  {
+    "file": "q_portiere_fr.txt",
+    "truth": "auto_quote",
+    "format": "txt"
+  },
+  {
+    "file": "x_restaurant.txt",
+    "truth": "other",
+    "format": "txt"
+  },
+  {
+    "file": "x_bank.txt",
+    "truth": "other",
+    "format": "txt"
+  },
+  {
+    "file": "x_cv.txt",
+    "truth": "other",
+    "format": "txt"
+  },
+  {
+    "file": "x_academic.txt",
+    "truth": "other",
+    "format": "txt"
+  },
+  {
+    "file": "x_supermarket.txt",
+    "truth": "other",
+    "format": "txt"
+  },
+  {
+    "file": "x_web_quote.txt",
+    "truth": "other",
+    "format": "txt"
+  },
+  {
+    "file": "x_electronics.txt",
+    "truth": "other",
+    "format": "txt"
+  },
+  {
+    "file": "q_official.pdf",
+    "truth": "auto_quote",
+    "format": "pdf-digital"
+  },
+  {
+    "file": "q_garage_fr.pdf",
+    "truth": "auto_quote",
+    "format": "pdf-digital"
+  },
+  {
+    "file": "x_restaurant.pdf",
+    "truth": "other",
+    "format": "pdf-digital"
+  },
+  {
+    "file": "x_web_quote.pdf",
+    "truth": "other",
+    "format": "pdf-digital"
+  },
+  {
+    "file": "q_official_scan.png",
+    "truth": "auto_quote",
+    "format": "png-scan"
+  },
+  {
+    "file": "q_bodyshop_en_scan.png",
+    "truth": "auto_quote",
+    "format": "png-scan"
+  },
+  {
+    "file": "x_restaurant_scan.png",
+    "truth": "other",
+    "format": "png-scan"
+  },
+  {
+    "file": "x_bank_scan.png",
+    "truth": "other",
+    "format": "png-scan"
+  },
+  {
+    "file": "q_official_scan.pdf",
+    "truth": "auto_quote",
+    "format": "pdf-scanned"
+  }
+]

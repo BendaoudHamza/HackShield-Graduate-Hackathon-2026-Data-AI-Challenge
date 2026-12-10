@@ -1,0 +1,74 @@
+{
+  "constat_synth_ma.png": {
+    "date_accident": "2026-08-02",
+    "immatriculation_A": "12345-A-6",
+    "immatriculation_B": "67890-B-1",
+    "marque_A": "Toyota Corolla",
+    "numero_police_A": "POL-SYN-AUTO-001",
+    "cases_A": [
+      2
+    ],
+    "cases_B": [
+      21
+    ],
+    "signature_A": "presente",
+    "signature_B": "presente",
+    "degats_apparents_A": "pare-choc avant, calandre, phare avant gauche"
+  },
+  "devis_synth_front.png": {
+    "date_devis": "2026-08-05",
+    "immatriculation": "12345-A-6",
+    "total_ht": 4800,
+    "tva": 960.0,
+    "total_ttc": 5760.0,
+    "devise": "MAD",
+    "lines": [
+      {
+        "designation": "Pare-choc avant",
+        "montant": 1800
+      },
+      {
+        "designation": "Calandre",
+        "montant": 600
+      },
+      {
+        "designation": "Phare avant gauche",
+        "montant": 900
+      },
+      {
+        "designation": "Peinture pare-choc",
+        "montant": 700
+      },
+      {
+        "designation": "Main d'oeuvre",
+        "montant": 800
+      }
+    ]
+  },
+  "devis_synth_rear.png": {
+    "date_devis": "2026-07-28",
+    "immatriculation": "12345-A-6",
+    "total_ht": 5850,
+    "tva": 1170.0,
+    "total_ttc": 7020.0,
+    "devise": "MAD",
+    "lines": [
+      {
+        "designation": "Pare-chocs arriere",
+        "montant": 1900
+      },
+      {
+        "designation": "Feu arriere droit",
+        "montant": 650
+      },
+      {
+        "designation": "Hayon",
+        "montant": 2400
+      },
+      {
+        "designation": "Main d'oeuvre",
+        "montant": 900
+      }
+    ]
+  }
+}

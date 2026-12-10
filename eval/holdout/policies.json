@@ -1,0 +1,34 @@
+[
+  {
+    "policy_id": "POL-HO-A",
+    "product": "auto-premium",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 200
+  },
+  {
+    "policy_id": "POL-HO-B",
+    "product": "auto-standard",
+    "effective_from": "2026-03-01",
+    "effective_to": "2027-02-28",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 450
+  },
+  {
+    "policy_id": "POL-HO-C",
+    "product": "auto-basic",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "third_party_liability"
+    ],
+    "deductible_eur": 0
+  }
+]

@@ -1,0 +1,6 @@
+RELEVE DE COMPTE - BANQUE EXEMPLE
+Periode du 01/11/2026 au 30/11/2026   IBAN : FR76 FICTIF
+Solde initial 12 450,00
+05/11 Virement recu 3 000,00
+08/11 Prelevement loyer -4 500,00
+Solde final 10 950,00
