@@ -1,8 +1,8 @@
 // Floating claim assistant of the client pages: a round launcher (bottom right) that opens a chat
 // panel (a non-modal dialog; a full-screen sheet on narrow screens). The panel only renders the
 // state the API returns; ClientHome owns the shared draft and the form fills in live behind it.
-import { Button, IconButton, Tag } from '@carbon/react';
-import { Close, Subtract, Maximize } from '@carbon/icons-react';
+import { Button, IconButton, Tag, Toggletip, ToggletipButton, ToggletipContent } from '@carbon/react';
+import { Close, Information, Maximize, Subtract } from '@carbon/icons-react';
 import { useEffect, useRef, useState } from 'react';
 import markWhite from '../assets/brand/vericlaim-mark-white.png';
 import { AiLabel, DemoDataTag } from './common';
@@ -202,6 +202,7 @@ export function AssistantPanel({
   const [summary, setSummary] = useState(false);
   const root = useRef<HTMLElement>(null);
   const missing = chat?.missing_fields.length ?? 1;
+  const answered = !!chat?.transcript.some((m) => m.role === 'client');
 
   // Focus goes into the panel when it opens (the message box, or the panel itself).
   useEffect(() => {
@@ -232,6 +233,16 @@ export function AssistantPanel({
           {c.chatTitle}
         </h2>
         <DemoDataTag text={t.demoData} />
+        {answered && !minimised && (
+          <Toggletip align="bottom" className="vc-assistant__info">
+            <ToggletipButton label={c.aboutAssistant}>
+              <Information />
+            </ToggletipButton>
+            <ToggletipContent>
+              <p>{c.chatHelp}</p>
+            </ToggletipContent>
+          </Toggletip>
+        )}
         <span className="vc-assistant__actions">
           {minimised ? (
             <IconButton kind="ghost" size="sm" label={c.panelExpand} onClick={onExpand} align="top-end">
@@ -266,7 +277,7 @@ export function AssistantPanel({
               {c.check}
             </Button>
           </div>
-          <p className="vc-helper vc-assistant__note">{missing > 0 && chat ? c.missing(missing) : c.checkHelp}</p>
+          <p className="vc-helper vc-assistant__note">{missing > 0 && chat ? c.missing(missing) : c.checkShort}</p>
         </div>
       )}
     </section>

@@ -131,6 +131,11 @@ bubble** on the client pages only (not the handler or audit spaces):
   minimise and close buttons. Below 720 px it opens as a full-screen sheet. It is a labelled
   non-modal dialog: focus goes to the message box on open and back to the launcher on close, and
   Esc closes it. Minimise keeps a bar with the title at the bottom of the screen.
+  The message list takes most of the panel (about 6 messages visible at 1280 px, 8 on a 375 px
+  phone): the intro sentence shows until the first answer and then moves to an "i" button in the
+  header; the message box takes the full width with small microphone and send icons (the send
+  button is labelled "Répondre" for screen readers); quick replies and file buttons share one
+  compact row; the footer keeps "Voir ma déclaration", "Vérifier et envoyer" and one short line.
 - **Live form.** The chat and the form edit the same draft. Each field the assistant fills is
   written into the form at once, with a light-blue background for about 1.5 s, and announced to
   screen readers ("Rempli par l'assistant : Montant demandé."). The client can type in the form

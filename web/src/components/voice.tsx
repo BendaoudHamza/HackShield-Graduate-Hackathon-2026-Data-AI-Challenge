@@ -125,8 +125,11 @@ export function MicButton({
   disabled,
   onText,
   onBusy,
+  compact = false,
 }: {
   lang: Lang;
+  /** Small ghost icon next to the message box (assistant panel). */
+  compact?: boolean;
   sessionId: string | null;
   disabled: boolean;
   onText: (text: string) => void;
@@ -159,7 +162,7 @@ export function MicButton({
   return (
     <>
       <Button
-        kind={rec.recording ? 'danger--tertiary' : 'tertiary'}
+        kind={rec.recording ? 'danger--tertiary' : compact ? 'ghost' : 'tertiary'}
         size="md"
         hasIconOnly
         renderIcon={rec.recording ? StopFilledAlt : Microphone}

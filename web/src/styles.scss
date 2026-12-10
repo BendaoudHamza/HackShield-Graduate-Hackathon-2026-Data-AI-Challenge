@@ -1240,15 +1240,16 @@ html {
 .vc-assistant__header {
   display: flex;
   align-items: center;
-  gap: $spacing-03;
+  gap: $spacing-02;
   min-block-size: 3rem;
   padding-inline: $spacing-05 $spacing-02;
   border-bottom: 1px solid var(--cds-border-subtle-01);
 }
 
 .vc-assistant__title {
-  @include type.type-style('heading-compact-02');
+  @include type.type-style('heading-compact-01');
   margin: 0;
+  white-space: nowrap;
 }
 
 .vc-assistant__actions {
@@ -1261,7 +1262,7 @@ html {
   flex: 1;
   flex-direction: column;
   min-block-size: 0;
-  padding: $spacing-04 $spacing-05 $spacing-03;
+  padding: $spacing-03 $spacing-04 $spacing-02;
 
   .vc-chat {
     display: flex;
@@ -1270,39 +1271,63 @@ html {
     min-block-size: 0;
   }
 
-  .vc-chat__log {
-    flex: 1;
-    max-height: none;
-    min-height: 6rem;
-    margin-bottom: $spacing-04;
-    padding: $spacing-04;
-  }
-
-  .vc-chat__quick,
-  .vc-chat__files {
+  .vc-chat__help {
     margin-bottom: $spacing-03;
   }
 
-  // One row in the panel at every width: message box, microphone, reply.
+  // The message list is the main area of the panel.
+  .vc-chat__log {
+    flex: 1;
+    gap: $spacing-03;
+    max-height: none;
+    min-height: 6rem;
+    margin-bottom: $spacing-03;
+    padding: $spacing-03;
+  }
+
+  .vc-bubble {
+    max-width: 90%;
+    padding: $spacing-02 $spacing-04;
+  }
+
+  .vc-bubble__text {
+    @include type.type-style('body-compact-01');
+  }
+
+  // Quick replies and file buttons: one compact wrapping row.
+  .vc-chat__quick {
+    gap: $spacing-02;
+    margin-bottom: $spacing-03;
+
+    .cds--btn:not(:has(.cds--btn__icon)) {
+      padding-inline: $spacing-04;
+    }
+  }
+
+  // One row at every width: the message box takes the width, then the mic and send icons.
   .vc-chat__input {
     flex-direction: row;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
+    gap: $spacing-02;
+    margin-top: 0;
 
-    > .cds--form-item {
-      flex: 1 1 8rem;
+    > .cds--form-item,
+    > .cds--text-input-wrapper {
+      flex: 1 1 0;
+      min-width: 0;
     }
 
     > .cds--btn,
     > .cds--popover-container,
     > .cds--icon-tooltip {
       margin-top: 0;
+      flex-shrink: 0;
     }
   }
 
-  .vc-bubble {
-    max-width: 92%;
-    padding: $spacing-03 $spacing-04;
+  .vc-chat__dictated {
+    margin-top: $spacing-02;
   }
 }
 
@@ -1344,22 +1369,34 @@ html {
   }
 }
 
+// Slim footer: summary toggle, "Vérifier et envoyer", one short line.
 .vc-assistant__footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: $spacing-03;
-
-  .cds--btn {
-    padding-inline-end: $spacing-05;
-  }
-  padding-top: $spacing-03;
+  gap: $spacing-02;
+  padding-top: $spacing-02;
   border-top: 1px solid var(--cds-border-subtle-01);
+
+  .cds--btn:not(:has(.cds--btn__icon)) {
+    padding-inline: $spacing-04;
+  }
 }
 
 .vc-assistant__note {
-  margin-top: $spacing-02;
+  @include type.type-style('helper-text-01');
+  margin-top: $spacing-01;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vc-assistant__info {
+
+  .cds--toggletip-content p {
+    max-inline-size: 18rem;
+  }
 }
 
 // Below 720 px the panel is a full-screen sheet.

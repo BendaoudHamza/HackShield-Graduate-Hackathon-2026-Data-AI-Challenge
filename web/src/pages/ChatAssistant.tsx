@@ -1,7 +1,7 @@
 // Chat assistant of the client space: the conversation (messages, quick replies, files, microphone).
 // It only renders the state the API returns; ClientHome owns the shared draft and the floating panel
 // around it is components/ChatBubble.tsx.
-import { Button, InlineLoading, InlineNotification, TextInput } from '@carbon/react';
+import { Button, IconButton, InlineLoading, InlineNotification, TextInput } from '@carbon/react';
 import { Document, Image as ImageIcon, Send, Upload } from '@carbon/icons-react';
 import { useEffect, useRef, useState } from 'react';
 import { AiLabel } from '../components/common';
@@ -63,16 +63,19 @@ export function ChatPanel({
 
   const slot = chat?.slot;
   const photos = chat?.draft.photos.length ?? 0;
+  // The intro shows until the first answer; then it is the "i" toggletip in the panel header.
+  const answered = !!chat?.transcript.some((m) => m.role === 'client');
+  const hasActions = !!chat && (chat.quick_replies.length > 0 || slot === 'photos' || slot === 'quote');
 
   return (
     <div className="vc-chat">
-      <p className="vc-helper vc-chat__help">{c.chatHelp}</p>
+      {!answered && <p className="vc-helper vc-chat__help">{c.chatHelp}</p>}
 
       <ol className="vc-chat__log" ref={logRef} role="log" aria-live="polite" aria-label={c.log} tabIndex={0}>
         {(chat?.transcript ?? []).map((m, i) =>
           m.kind === 'message' ? (
             <li key={i} className={`vc-bubble vc-bubble--${m.role}`}>
-              <span className="vc-bubble__who">{m.role === 'client' ? c.you : c.assistantName}</span>
+              <span className="vc-sr-only">{m.role === 'client' ? c.you : c.assistantName} : </span>
               <p className="vc-bubble__text">{m.text}</p>
               {m.dictated && <span className="vc-bubble__dictated">{c.dictated}</span>}
               {m.ai_used && (
@@ -95,22 +98,19 @@ export function ChatPanel({
         )}
       </ol>
 
-      {chat && chat.quick_replies.length > 0 && (
+      {hasActions && (
         <div className="vc-chat__quick" role="group" aria-label={c.quickReplies}>
           {chat.quick_replies.map((q) => (
             <Button key={q} kind="tertiary" size="sm" onClick={() => send(q)} disabled={busy}>
               {q}
             </Button>
           ))}
-        </div>
-      )}
-
-      {slot === 'photos' && (
-        <div className="vc-chat__files">
-          <Button kind="tertiary" size="md" renderIcon={Upload} onClick={() => photoInput.current?.click()} disabled={busy || photos >= MAX_PHOTOS}>
+          {slot === 'photos' && (
+            <>
+          <Button kind="tertiary" size="sm" renderIcon={Upload} onClick={() => photoInput.current?.click()} disabled={busy || photos >= MAX_PHOTOS}>
             {c.addPhoto}
           </Button>
-          <Button kind="ghost" size="md" renderIcon={ImageIcon} onClick={onDemoPhoto} disabled={busy || photos >= MAX_PHOTOS}>
+          <Button kind="ghost" size="sm" renderIcon={ImageIcon} onClick={onDemoPhoto} disabled={busy || photos >= MAX_PHOTOS}>
             {t.addDemoPhoto}
           </Button>
           <input
@@ -124,14 +124,14 @@ export function ChatPanel({
               e.target.value = '';
             }}
           />
-        </div>
-      )}
-      {slot === 'quote' && (
-        <div className="vc-chat__files">
-          <Button kind="tertiary" size="md" renderIcon={Upload} onClick={() => quoteInput.current?.click()} disabled={busy}>
+            </>
+          )}
+          {slot === 'quote' && (
+            <>
+          <Button kind="tertiary" size="sm" renderIcon={Upload} onClick={() => quoteInput.current?.click()} disabled={busy}>
             {c.addQuote}
           </Button>
-          <Button kind="ghost" size="md" renderIcon={Document} onClick={onDemoQuote} disabled={busy}>
+          <Button kind="ghost" size="sm" renderIcon={Document} onClick={onDemoQuote} disabled={busy}>
             {t.demoQuote}
           </Button>
           <input
@@ -144,6 +144,8 @@ export function ChatPanel({
               e.target.value = '';
             }}
           />
+            </>
+          )}
         </div>
       )}
       {demoPhotoMissing && slot === 'photos' && (
@@ -162,9 +164,9 @@ export function ChatPanel({
           id="chat-input"
           ref={inputRef}
           labelText={c.inputLabel}
+          hideLabel
           placeholder={c.inputPlaceholder}
-          maxCount={1000}
-          enableCounter
+          maxLength={1000}
           value={text}
           onChange={(e) => {
             setText(e.target.value.slice(0, 1000));
@@ -176,6 +178,7 @@ export function ChatPanel({
         {voice && (
           <MicButton
             lang={lang}
+            compact
             sessionId={chat?.session_id ?? null}
             disabled={busy}
             onBusy={setListening}
@@ -186,9 +189,17 @@ export function ChatPanel({
             }}
           />
         )}
-        <Button type="submit" kind="primary" size="md" renderIcon={Send} disabled={busy || listening || !text.trim() || !chat}>
-          {c.reply}
-        </Button>
+        <IconButton
+          type="submit"
+          kind="primary"
+          size="md"
+          label={c.reply}
+          align="top-end"
+          className="vc-chat__send"
+          disabled={busy || listening || !text.trim() || !chat}
+        >
+          <Send />
+        </IconButton>
       </form>
       {dictated && text.trim() && (
         <p className="vc-chat__dictated">
