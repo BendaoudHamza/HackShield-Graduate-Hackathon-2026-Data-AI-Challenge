@@ -26,6 +26,7 @@ backend/
     storage/            SQLite persistence
     tracing/            per-claim trace (steps, latency, tokens, cost)
     api/                FastAPI app
+    evaluation/         perturbation generator, runner, metrics, reports
   tests/                pytest suite
 ```
 

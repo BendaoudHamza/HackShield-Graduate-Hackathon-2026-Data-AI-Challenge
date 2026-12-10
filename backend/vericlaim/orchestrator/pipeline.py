@@ -19,8 +19,10 @@ neutral fallback, and the guardrails then prevent any automatic payment.
 from __future__ import annotations
 
 import asyncio
+import functools
 import importlib
 import importlib.util
+import inspect
 import json
 import logging
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
@@ -166,7 +168,17 @@ class Pipeline:
         self.llm = llm if llm is not None else LLMClient(self.settings)
         self._retriever = retriever
         self._retriever_lock = asyncio.Lock()
-        self.image_agent = load_image_agent() if image_agent == "auto" else image_agent
+        if image_agent == "auto":
+            image_agent = load_image_agent()
+            # Give the agent the weights of *these* settings, not the process-wide ones.
+            accepts_weights = image_agent is not None and (
+                "weights_path" in inspect.signature(image_agent).parameters
+            )
+            if image_agent is not None and accepts_weights:
+                image_agent = functools.partial(
+                    image_agent, weights_path=self.settings.yolo_weights_path
+                )
+        self.image_agent = image_agent
         self.agent_timeout_s = agent_timeout_s
 
     # --- helpers -------------------------------------------------------------------------------
@@ -175,6 +187,11 @@ class Pipeline:
     def _llm(self) -> LLMClient | None:
         """The LLM client when it can be used, else ``None``."""
         return self.llm if self.llm.available else None
+
+    @property
+    def retrieval_method(self) -> str | None:
+        """Retrieval mode in use (``bm25``, ``hybrid``…), ``None`` before the first claim."""
+        return self._retriever.method if self._retriever is not None else None
 
     async def retriever(self) -> ContractRetriever:
         """The contract retriever, built once (in a thread: dense models are slow to load)."""

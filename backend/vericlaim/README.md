@@ -1,6 +1,6 @@
 # vericlaim (package)
 
-> Status: `config.py`, `api/` (health), `schemas/`, `llm/`, `tracing/`, `rag/` and the input agents (`intake`, `classifier`, `form`, `document`, `contract`) the analysis agents (`consistency`, `fraud`) the decision agents (`arbiter`, citation validator, guardrails, `writer`), `orchestrator/`, `storage/` and the claim endpoints of `api/` are implemented. Only the image agent (M6) is missing.
+> Status: `config.py`, `api/` (health), `schemas/`, `llm/`, `tracing/`, `rag/` and the input agents (`intake`, `classifier`, `form`, `document`, `contract`) the analysis agents (`consistency`, `fraud`) the decision agents (`arbiter`, citation validator, guardrails, `writer`), `image` (image workstream), `orchestrator/`, `storage/`, the claim endpoints of `api/` and `evaluation/` are implemented. The image agent needs the YOLO weights in `models/` to analyse real photos.
 
 ## Purpose
 

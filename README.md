@@ -60,6 +60,7 @@ Without an API key (or with `LLM_ENABLED=false`) VeriClaim runs in deterministic
 cd backend
 pytest                                        # tests
 python -m vericlaim.orchestrator              # the 4 reference cases + the sample claim
+python -m vericlaim.evaluation all            # evaluation reports (results/README.md)
 uvicorn vericlaim.api.main:app --reload       # API on http://127.0.0.1:8000
 ```
 

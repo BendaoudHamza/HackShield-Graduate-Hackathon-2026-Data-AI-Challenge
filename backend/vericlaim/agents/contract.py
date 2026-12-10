@@ -33,9 +33,15 @@ FINDING_TRIGGERS: dict[str, str] = {
 
 
 def claim_queries(claim: Claim) -> list[str]:
-    """Queries that depend only on the claim and its policy."""
+    """Queries that depend only on the claim and its policy.
+
+    The deductible clause (C-05) is retrieved whenever the policy is known, **even for a zero
+    deductible**: it is the clause that defines how the eligible amount is computed. (The
+    hidden evaluation split found that a ``> 0`` condition left payments of claims with a
+    zero deductible without their amount clause.)
+    """
     queries = [incident_query(claim)]
-    if claim.policy is not None and claim.policy.deductible_eur > 0:
+    if claim.policy is not None:
         queries.append(DEDUCTIBLE_QUERY)
     return queries
 

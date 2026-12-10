@@ -83,7 +83,7 @@ ev-contract-c-01  ev-contract-c-02  ev-contract-c-05
   - The regex extractor handles the "Label: value" layout and French and English numbers (`1 850,50`).
   - When the LLM is configured, it extracts the same `DocumentFacts` model. Then every amount and date is **grounded**: a value absent from the text is replaced by the regex value and reported as `extraction_failed`.
 - **contract**:
-  - `claim_queries` builds the incident + coverage query, plus the deductible query if the deductible is above 0.
+  - `claim_queries` builds the incident + coverage query, plus the deductible query (C-05) whenever the policy is known, even for a 0 EUR deductible (fix found by the hidden evaluation, D49).
   - `finding_queries` maps evidences to queries. For example, a missing estimate leads to C-03. Fraud and consistency triggers come in M7.
   - Each clause evidence records which queries retrieved it.
   - `analysis_queries` triggers the fraud-review clause (C-04) when the claim is `inconsistent` or its risk is medium or high.

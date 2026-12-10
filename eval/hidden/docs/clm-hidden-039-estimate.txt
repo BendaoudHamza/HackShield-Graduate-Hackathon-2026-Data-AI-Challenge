@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-039
+Vehicule: modele fictif VC-90
+Zone: aile arriere droite
+Montant total TTC: 4 800,00 EUR
+Date du devis: 2026-04-30

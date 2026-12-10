@@ -24,7 +24,8 @@
 | Package | Responsibility |
 |---|---|
 | `schemas` | Pydantic models, conformance to `contracts/evidence-store.schema.json` *(implemented)* |
-| `agents` | 10 single-purpose agents (see `backend/vericlaim/agents/README.md`) *(all implemented except image, M6)* |
+| `agents` | 10 single-purpose agents (see `backend/vericlaim/agents/README.md`) *(implemented; the image agent needs the YOLO weights)* |
+| `evaluation` | perturbation generator, runner with fault injection, metrics, reports *(implemented)* |
 | `orchestrator` | deterministic asyncio pipeline, timeouts, error states, summary, command line *(implemented)* |
 | `rag` | clause-level chunks, BM25 + bge embeddings (RRF), reranker *(implemented)* |
 | `llm` | LiteLLM client, structured output, cost tracking, deterministic fallback *(implemented)* |

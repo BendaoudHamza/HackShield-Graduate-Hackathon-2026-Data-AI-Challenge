@@ -256,6 +256,21 @@ async def test_unknown_policy_goes_to_review(retriever: ContractRetriever) -> No
     assert result.decision is not None and result.decision.route == "human_review"
 
 
+async def test_zero_deductible_still_cites_the_amount_clause(retriever: ContractRetriever) -> None:
+    """Regression found by the hidden split: a 0 EUR deductible must still cite C-05."""
+    policies = [
+        p | {"deductible_eur": 0} if p["policy_id"] == "POL-SYN-AUTO-001" else p
+        for p in _policies()
+    ]
+    result = await _pipeline(retriever).run(
+        _record("CLM-SYN-001"), fmt="synthetic", source_dir=SYNTH, policies=policies
+    )
+    assert result.decision is not None
+    assert result.decision.coverage_decision == "covered"
+    assert result.decision.eligible_amount_eur == 1850
+    assert {"C-01", "C-05"} <= set(result.decision.clause_ids)
+
+
 async def test_unknown_case_raises_key_error(retriever: ContractRetriever) -> None:
     with pytest.raises(KeyError):
         await _pipeline(retriever).run_synthetic("CLM-NOPE", SYNTH)

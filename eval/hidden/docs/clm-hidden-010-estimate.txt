@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-010
+Vehicule: modele fictif VC-26
+Zone: aile arriere droite
+Montant total TTC: 740 EUR
+Date du devis: 2026-04-05

@@ -26,6 +26,7 @@ from vericlaim.agents import (
     run_form_agent,
     run_intake,
 )
+from vericlaim.agents.contract import DEDUCTIBLE_QUERY
 from vericlaim.agents.document import extract_with_regex, ground, parse_amount
 from vericlaim.config import REPO_ROOT, Settings
 from vericlaim.llm import LLMClient
@@ -312,9 +313,12 @@ async def test_contract_agent_with_no_hit(bm25: ContractRetriever) -> None:
 
 
 def test_queries() -> None:
-    """Deductible query only with a deductible; finding queries are deduplicated."""
-    assert len(claim_queries(_claim("CLM-SYN-001"))) == 2
-    assert len(claim_queries(_claim("CLM-SYN-004"))) == 1  # deductible is 0
+    """Deductible query whenever the policy is known; finding queries are deduplicated."""
+    assert claim_queries(_claim("CLM-SYN-001"))[1] == DEDUCTIBLE_QUERY
+    # A zero deductible still needs C-05 (regression found by the hidden evaluation split).
+    assert claim_queries(_claim("CLM-SYN-004"))[1] == DEDUCTIBLE_QUERY
+    unknown = _claim("CLM-SYN-001").model_copy(update={"policy": None})
+    assert len(claim_queries(unknown)) == 1
     claim = _claim("CLM-SYN-002")
     queries = finding_queries(classify_attachments(claim).output.evidences * 2)
     assert queries == ["missing evidence of the damage requires human review"]

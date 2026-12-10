@@ -1,0 +1,920 @@
+{
+  "config": {
+    "split": "dev",
+    "dataset": "eval/dev",
+    "seed": 7,
+    "mode": "rules",
+    "model": null,
+    "retrieval": "bm25",
+    "fault": "none",
+    "commit": "7b8df5700fc6",
+    "started_at": "2026-12-10T02:20:28+00:00"
+  },
+  "metrics": {
+    "cases": 22,
+    "crashed": 0,
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "risk_accuracy": 1.0,
+    "risk_cases": 18,
+    "clause_recall": 1.0,
+    "amount_accuracy": 1.0,
+    "amount_cases": 4,
+    "exact_match": 1.0,
+    "route_rates": {
+      "automatic": 0.36363636363636365,
+      "human_review": 0.36363636363636365,
+      "fraud_review": 0.2727272727272727
+    },
+    "fraud": {
+      "positive": "fraud_review",
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "tn": 16,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "route_confusion": {
+      "automatic": {
+        "automatic": 8,
+        "human_review": 0,
+        "fraud_review": 0
+      },
+      "human_review": {
+        "automatic": 0,
+        "human_review": 8,
+        "fraud_review": 0
+      },
+      "fraud_review": {
+        "automatic": 0,
+        "human_review": 0,
+        "fraud_review": 6
+      }
+    },
+    "decision_confusion": {
+      "covered": {
+        "covered": 4,
+        "not_covered": 0,
+        "undetermined": 0,
+        "none": 0
+      },
+      "not_covered": {
+        "covered": 0,
+        "not_covered": 6,
+        "undetermined": 0,
+        "none": 0
+      },
+      "undetermined": {
+        "covered": 0,
+        "not_covered": 0,
+        "undetermined": 12,
+        "none": 0
+      },
+      "none": {
+        "covered": 0,
+        "not_covered": 0,
+        "undetermined": 0,
+        "none": 0
+      }
+    },
+    "cited_ids": 92,
+    "unknown_cited_ids": 0,
+    "valid_citation_rate": 1.0,
+    "decisions_with_invalid_citation": 0,
+    "clause_support_rate": 1.0,
+    "regenerations": 0,
+    "unsafe_payments": 0,
+    "latency_ms": {
+      "mean": 5.895654549187219,
+      "p50": 5.663600051775575,
+      "p95": 7.893600035458803,
+      "max": 8.768700063228607
+    },
+    "cost_usd_mean": 0.0,
+    "cost_usd_total": 0.0,
+    "tokens_mean": 0.0,
+    "step_failures": {},
+    "error_states": {
+      "low_quality": 20,
+      "needs_human_review": 2
+    },
+    "per_perturbation": {
+      "clean_collision": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      },
+      "coverage_missing": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      },
+      "inflated_amount": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      },
+      "inflated_and_predated": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      },
+      "mechanical_failure": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      },
+      "minor_mismatch": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      },
+      "missing_estimate": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      },
+      "outside_period": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      },
+      "predated_estimate": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      },
+      "unknown_policy": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      },
+      "unreadable_estimate": {
+        "cases": 2,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "claim_id": "CLM-DEV-001",
+      "perturbation": "unreadable_estimate",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "human_review",
+      "expected_risk": null,
+      "required_clauses": [],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "clauses": [
+        "C-03"
+      ],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 2,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": null,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 5.264299921691418,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-002",
+      "perturbation": "outside_period",
+      "crashed": false,
+      "expected_decision": "not_covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-01"
+      ],
+      "expected_amount": null,
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [
+        "C-01"
+      ],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 3,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 3.7079999456182122,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-003",
+      "perturbation": "unknown_policy",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "human_review",
+      "expected_risk": null,
+      "required_clauses": [],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "low",
+      "clauses": [],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 0.9,
+      "cited_ids": 1,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": null,
+      "regenerations": 0,
+      "error_states": [
+        "needs_human_review",
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 4.732699948363006,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-004",
+      "perturbation": "mechanical_failure",
+      "crashed": false,
+      "expected_decision": "not_covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-02"
+      ],
+      "expected_amount": null,
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [
+        "C-02"
+      ],
+      "amount": null,
+      "fraud_score": 0.15,
+      "confidence": 0.95,
+      "cited_ids": 3,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 5.663600051775575,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-005",
+      "perturbation": "minor_mismatch",
+      "crashed": false,
+      "expected_decision": "covered",
+      "expected_route": "human_review",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "expected_amount": 2340.0,
+      "decision": "covered",
+      "route": "human_review",
+      "risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "amount": 2340.0,
+      "fraud_score": 0.15,
+      "confidence": 0.95,
+      "cited_ids": 8,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 5.260900012217462,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-006",
+      "perturbation": "mechanical_failure",
+      "crashed": false,
+      "expected_decision": "not_covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-02"
+      ],
+      "expected_amount": null,
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [
+        "C-02"
+      ],
+      "amount": null,
+      "fraud_score": 0.15,
+      "confidence": 0.95,
+      "cited_ids": 3,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 4.7620999393984675,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-007",
+      "perturbation": "unknown_policy",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "human_review",
+      "expected_risk": null,
+      "required_clauses": [],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "low",
+      "clauses": [],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 0.9,
+      "cited_ids": 1,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": null,
+      "regenerations": 0,
+      "error_states": [
+        "needs_human_review",
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 5.264100036583841,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-008",
+      "perturbation": "coverage_missing",
+      "crashed": false,
+      "expected_decision": "not_covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [],
+      "expected_amount": null,
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 1.0,
+      "cited_ids": 2,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": null,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 5.964400013908744,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-009",
+      "perturbation": "minor_mismatch",
+      "crashed": false,
+      "expected_decision": "covered",
+      "expected_route": "human_review",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "expected_amount": 3650.0,
+      "decision": "covered",
+      "route": "human_review",
+      "risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "amount": 3650.0,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 8,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 6.822699913755059,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-010",
+      "perturbation": "coverage_missing",
+      "crashed": false,
+      "expected_decision": "not_covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [],
+      "expected_amount": null,
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 1.0,
+      "cited_ids": 2,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": null,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 6.455000024288893,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-011",
+      "perturbation": "inflated_and_predated",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "expected_risk": "high",
+      "required_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "high",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "amount": null,
+      "fraud_score": 0.6975,
+      "confidence": 0.95,
+      "cited_ids": 6,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 5.876899929717183,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-012",
+      "perturbation": "outside_period",
+      "crashed": false,
+      "expected_decision": "not_covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-01"
+      ],
+      "expected_amount": null,
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [
+        "C-01"
+      ],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 3,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 7.028299965895712,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-013",
+      "perturbation": "inflated_amount",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "expected_risk": "medium",
+      "required_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "medium",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "amount": null,
+      "fraud_score": 0.45,
+      "confidence": 0.95,
+      "cited_ids": 6,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 7.893600035458803,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-014",
+      "perturbation": "clean_collision",
+      "crashed": false,
+      "expected_decision": "covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "expected_amount": 5370.0,
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "amount": 5370.0,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 7,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 7.79650011099875,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-015",
+      "perturbation": "inflated_amount",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "expected_risk": "medium",
+      "required_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "medium",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "amount": null,
+      "fraud_score": 0.45,
+      "confidence": 0.95,
+      "cited_ids": 6,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 7.231399999000132,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-016",
+      "perturbation": "predated_estimate",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "expected_risk": "medium",
+      "required_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "medium",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "amount": null,
+      "fraud_score": 0.45,
+      "confidence": 0.95,
+      "cited_ids": 6,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 8.768700063228607,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-017",
+      "perturbation": "missing_estimate",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "human_review",
+      "expected_risk": "unknown",
+      "required_clauses": [
+        "C-03"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "clauses": [
+        "C-03"
+      ],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 2,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 4.220800008624792,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-018",
+      "perturbation": "missing_estimate",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "human_review",
+      "expected_risk": "unknown",
+      "required_clauses": [
+        "C-03"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "clauses": [
+        "C-03"
+      ],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 2,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 4.3626000406220555,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-019",
+      "perturbation": "clean_collision",
+      "crashed": false,
+      "expected_decision": "covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "expected_amount": 2310.0,
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "amount": 2310.0,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 7,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 4.411500063724816,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-020",
+      "perturbation": "inflated_and_predated",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "expected_risk": "high",
+      "required_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "high",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "amount": null,
+      "fraud_score": 0.6975,
+      "confidence": 0.95,
+      "cited_ids": 6,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 6.500600022263825,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-021",
+      "perturbation": "unreadable_estimate",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "human_review",
+      "expected_risk": null,
+      "required_clauses": [],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "clauses": [
+        "C-03"
+      ],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 2,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": null,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 5.390599952079356,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-DEV-022",
+      "perturbation": "predated_estimate",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "expected_risk": "medium",
+      "required_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "medium",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "amount": null,
+      "fraud_score": 0.45,
+      "confidence": 0.95,
+      "cited_ids": 6,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 6.3251000829041,
+      "cost_usd": 0.0,
+      "tokens": 0
+    }
+  ]
+}

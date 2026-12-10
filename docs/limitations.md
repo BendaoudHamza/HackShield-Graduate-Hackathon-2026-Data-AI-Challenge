@@ -2,7 +2,9 @@
 
 Known limits of the prototype. This list is updated as modules are delivered.
 
-- **Synthetic data**: the 4 reference cases and ~40 generated cases follow the authors' assumptions. Performance on real claims is unknown.
+- **Synthetic data**: the 4 reference cases and the 62 generated cases (dev 22, hidden 40) follow the authors' assumptions. Performance on real claims is unknown.
+- **Evaluation labels and rules share one reading of the contract**: the evaluation shows that the documented rules are applied consistently on unseen variations, not that the rules are right. The hidden split is reported blind (92.5 % exact match) and after one fix (100 %).
+- **LLM-on evaluation run on demand**: the reported runs are in deterministic mode; the LLM run costs API calls and its quality is not part of the frozen results.
 - **Auto domain only**, French-language contract and documents.
 - **Image model**: trained on VehiDE photos. Accuracy can drop on other camera angles, lighting or vehicle types. The SVG pictures of the sample claim are illustrations, not real photos.
 - **No OCR**: scanned PDFs are not read.

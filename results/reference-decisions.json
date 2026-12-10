@@ -25,7 +25,9 @@
     "confidence": 0.95,
     "needs_human_review": false,
     "explanation": "The collision occurred within the policy period and collision damage is covered. The eligible amount is the repair estimate minus the deductible: 1550 EUR.",
-    "error_states": []
+    "error_states": [
+      "low_quality"
+    ]
   },
   {
     "claim_id": "CLM-SYN-002",
@@ -46,7 +48,9 @@
     "confidence": 0.95,
     "needs_human_review": true,
     "explanation": "No repair estimate is provided, so the damage amount cannot be verified. Missing evidence does not prove fraud; it requires human review.",
-    "error_states": []
+    "error_states": [
+      "low_quality"
+    ]
   },
   {
     "claim_id": "CLM-SYN-003",
@@ -77,7 +81,9 @@
     "confidence": 0.95,
     "needs_human_review": true,
     "explanation": "Material contradictions were found between the declaration and the repair estimate; these are signals, not proof of fraud. Collision damage is covered only if the damage is consistent with the declared event. Material contradictions require a fraud review.",
-    "error_states": []
+    "error_states": [
+      "low_quality"
+    ]
   },
   {
     "claim_id": "CLM-SYN-004",
@@ -128,6 +134,8 @@
     "confidence": 0.95,
     "needs_human_review": false,
     "explanation": "The collision occurred within the policy period and collision damage is covered. The eligible amount is the repair estimate minus the deductible: 1550 EUR.",
-    "error_states": []
+    "error_states": [
+      "low_quality"
+    ]
   }
 ]

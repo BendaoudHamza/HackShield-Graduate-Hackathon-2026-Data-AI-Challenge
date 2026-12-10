@@ -1,0 +1,616 @@
+[
+  {
+    "claim_id": "CLM-HIDDEN-001",
+    "policy_id": "POL-GEN-001",
+    "incident": {
+      "date": "2026-08-17",
+      "type": "collision",
+      "description": "Collision with another vehicle at a roundabout."
+    },
+    "estimated_amount_eur": 850,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-001-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-002",
+    "policy_id": "POL-GEN-002",
+    "incident": {
+      "date": "2026-10-27",
+      "type": "collision",
+      "description": "Side impact in a supermarket car park."
+    },
+    "estimated_amount_eur": 28057,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "../../data/sample-claim/damage-rear-view.svg",
+      "docs/clm-hidden-002-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-003",
+    "policy_id": "POL-GEN-003",
+    "incident": {
+      "date": "2026-11-02",
+      "type": "mechanical_failure",
+      "description": "Panne moteur sans collision."
+    },
+    "estimated_amount_eur": 4990,
+    "attachments": [
+      "docs/clm-hidden-003-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-004",
+    "policy_id": "POL-GEN-004",
+    "incident": {
+      "date": "2026-04-23",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 5410,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-004-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-005",
+    "policy_id": "POL-GEN-005",
+    "incident": {
+      "date": "2026-11-23",
+      "type": "collision",
+      "description": "Front impact with a pole while reversing out of a garage."
+    },
+    "estimated_amount_eur": 18461,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg",
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-005-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-006",
+    "policy_id": "POL-UNKNOWN-006",
+    "incident": {
+      "date": "2026-02-14",
+      "type": "collision",
+      "description": "Collision with another vehicle at a roundabout."
+    },
+    "estimated_amount_eur": 3350,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg",
+      "docs/clm-hidden-006-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-007",
+    "policy_id": "POL-GEN-007",
+    "incident": {
+      "date": "2026-10-16",
+      "type": "collision",
+      "description": "Accrochage lateral lors d'un depassement."
+    },
+    "estimated_amount_eur": 3169,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-007-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-008",
+    "policy_id": "POL-GEN-008",
+    "incident": {
+      "date": "2026-10-31",
+      "type": "collision",
+      "description": "Front impact with a pole while reversing out of a garage."
+    },
+    "estimated_amount_eur": 5080,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-008-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-009",
+    "policy_id": "POL-GEN-009",
+    "incident": {
+      "date": "2026-08-18",
+      "type": "collision",
+      "description": "Accrochage lateral lors d'un depassement."
+    },
+    "estimated_amount_eur": 5700,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-010",
+    "policy_id": "POL-GEN-010",
+    "incident": {
+      "date": "2026-03-29",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 727,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg",
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-010-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-011",
+    "policy_id": "POL-GEN-011",
+    "incident": {
+      "date": "2026-04-30",
+      "type": "collision",
+      "description": "Collision with another vehicle at a roundabout."
+    },
+    "estimated_amount_eur": 2711,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg",
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-011-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-012",
+    "policy_id": "POL-GEN-012",
+    "incident": {
+      "date": "2026-09-11",
+      "type": "collision",
+      "description": "Collision with another vehicle at a roundabout."
+    },
+    "estimated_amount_eur": 1007,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-012-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-013",
+    "policy_id": "POL-GEN-013",
+    "incident": {
+      "date": "2026-02-17",
+      "type": "collision",
+      "description": "Accrochage lateral lors d'un depassement."
+    },
+    "estimated_amount_eur": 8141,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "../../data/sample-claim/damage-rear-view.svg",
+      "docs/clm-hidden-013-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-014",
+    "policy_id": "POL-GEN-014",
+    "incident": {
+      "date": "2026-10-11",
+      "type": "collision",
+      "description": "Side impact in a supermarket car park."
+    },
+    "estimated_amount_eur": 6338,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "../../data/sample-claim/damage-rear-view.svg",
+      "docs/clm-hidden-014-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-015",
+    "policy_id": "POL-GEN-015",
+    "incident": {
+      "date": "2026-04-29",
+      "type": "collision",
+      "description": "Side impact in a supermarket car park."
+    },
+    "estimated_amount_eur": 11809,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-015-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-016",
+    "policy_id": "POL-GEN-016",
+    "incident": {
+      "date": "2026-03-17",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 2980,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "../../data/sample-claim/damage-rear-view.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-017",
+    "policy_id": "POL-GEN-017",
+    "incident": {
+      "date": "2026-09-29",
+      "type": "collision",
+      "description": "Side impact in a supermarket car park."
+    },
+    "estimated_amount_eur": 1182,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-017-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-018",
+    "policy_id": "POL-GEN-018",
+    "incident": {
+      "date": "2026-11-01",
+      "type": "collision",
+      "description": "Accrochage lateral lors d'un depassement."
+    },
+    "estimated_amount_eur": 2830,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-019",
+    "policy_id": "POL-GEN-019",
+    "incident": {
+      "date": "2026-08-02",
+      "type": "collision",
+      "description": "Rear-end collision at a traffic light."
+    },
+    "estimated_amount_eur": 4590,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg",
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-019-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-020",
+    "policy_id": "POL-GEN-020",
+    "incident": {
+      "date": "2026-05-10",
+      "type": "collision",
+      "description": "Front impact with a pole while reversing out of a garage."
+    },
+    "estimated_amount_eur": 4120,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "../../data/sample-claim/damage-rear-view.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-021",
+    "policy_id": "POL-GEN-021",
+    "incident": {
+      "date": "2026-05-11",
+      "type": "collision",
+      "description": "Side impact in a supermarket car park."
+    },
+    "estimated_amount_eur": 5380,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-021-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-022",
+    "policy_id": "POL-GEN-022",
+    "incident": {
+      "date": "2026-03-30",
+      "type": "collision",
+      "description": "Front impact with a pole while reversing out of a garage."
+    },
+    "estimated_amount_eur": 18671,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-022-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-023",
+    "policy_id": "POL-GEN-023",
+    "incident": {
+      "date": "2026-08-09",
+      "type": "collision",
+      "description": "Front impact with a pole while reversing out of a garage."
+    },
+    "estimated_amount_eur": 3932,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg",
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-023-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-024",
+    "policy_id": "POL-GEN-024",
+    "incident": {
+      "date": "2026-09-19",
+      "type": "collision",
+      "description": "Accrochage lateral lors d'un depassement."
+    },
+    "estimated_amount_eur": 2790,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg",
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-024-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-025",
+    "policy_id": "POL-GEN-025",
+    "incident": {
+      "date": "2026-08-12",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 1580,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-025-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-026",
+    "policy_id": "POL-GEN-026",
+    "incident": {
+      "date": "2026-10-27",
+      "type": "collision",
+      "description": "Front impact with a pole while reversing out of a garage."
+    },
+    "estimated_amount_eur": 1782,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg",
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-026-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-027",
+    "policy_id": "POL-GEN-027",
+    "incident": {
+      "date": "2026-06-21",
+      "type": "collision",
+      "description": "Front impact with a pole while reversing out of a garage."
+    },
+    "estimated_amount_eur": 4575,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-027-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-028",
+    "policy_id": "POL-GEN-028",
+    "incident": {
+      "date": "2026-07-21",
+      "type": "collision",
+      "description": "Side impact in a supermarket car park."
+    },
+    "estimated_amount_eur": 3865,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-028-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-029",
+    "policy_id": "POL-GEN-029",
+    "incident": {
+      "date": "2026-10-24",
+      "type": "collision",
+      "description": "Choc arriere a un feu rouge."
+    },
+    "estimated_amount_eur": 8457,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "../../data/sample-claim/damage-rear-view.svg",
+      "docs/clm-hidden-029-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-030",
+    "policy_id": "POL-GEN-030",
+    "incident": {
+      "date": "2026-07-29",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3436,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-030-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-031",
+    "policy_id": "POL-UNKNOWN-031",
+    "incident": {
+      "date": "2026-05-22",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 4100,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg",
+      "docs/clm-hidden-031-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-032",
+    "policy_id": "POL-GEN-032",
+    "incident": {
+      "date": "2026-08-10",
+      "type": "collision",
+      "description": "Collision with another vehicle at a roundabout."
+    },
+    "estimated_amount_eur": 22584,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-032-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-033",
+    "policy_id": "POL-GEN-033",
+    "incident": {
+      "date": "2026-08-25",
+      "type": "mechanical_failure",
+      "description": "Panne moteur sans collision."
+    },
+    "estimated_amount_eur": 2840,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-034",
+    "policy_id": "POL-GEN-034",
+    "incident": {
+      "date": "2026-11-14",
+      "type": "collision",
+      "description": "Front impact with a pole while reversing out of a garage."
+    },
+    "estimated_amount_eur": 2470,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "../../data/sample-claim/damage-left-side.svg",
+      "docs/clm-hidden-034-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-035",
+    "policy_id": "POL-GEN-035",
+    "incident": {
+      "date": "2026-09-11",
+      "type": "collision",
+      "description": "Accrochage lateral lors d'un depassement."
+    },
+    "estimated_amount_eur": 5500,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "../../data/sample-claim/damage-rear-view.svg",
+      "docs/clm-hidden-035-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-036",
+    "policy_id": "POL-GEN-036",
+    "incident": {
+      "date": "2026-06-25",
+      "type": "collision",
+      "description": "Rear-end collision at a traffic light."
+    },
+    "estimated_amount_eur": 5484,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "../../data/sample-claim/damage-rear-view.svg",
+      "docs/clm-hidden-036-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-037",
+    "policy_id": "POL-GEN-037",
+    "incident": {
+      "date": "2026-04-28",
+      "type": "collision",
+      "description": "Front impact with a pole while reversing out of a garage."
+    },
+    "estimated_amount_eur": 5800,
+    "attachments": [
+      "../../data/sample-claim/damage-rear-view.svg",
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-037-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-038",
+    "policy_id": "POL-GEN-038",
+    "incident": {
+      "date": "2026-05-23",
+      "type": "mechanical_failure",
+      "description": "Gearbox breakdown on the motorway, no impact."
+    },
+    "estimated_amount_eur": 2520,
+    "attachments": [
+      "docs/clm-hidden-038-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-039",
+    "policy_id": "POL-GEN-039",
+    "incident": {
+      "date": "2026-04-29",
+      "type": "collision",
+      "description": "Accrochage lateral lors d'un depassement."
+    },
+    "estimated_amount_eur": 18700,
+    "attachments": [
+      "../../data/sample-claim/damage-front-bumper.svg",
+      "docs/clm-hidden-039-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HIDDEN-040",
+    "policy_id": "POL-GEN-040",
+    "incident": {
+      "date": "2026-07-13",
+      "type": "collision",
+      "description": "Accrochage lateral lors d'un depassement."
+    },
+    "estimated_amount_eur": 1325,
+    "attachments": [
+      "../../data/sample-claim/damage-left-side.svg",
+      "../../data/sample-claim/damage-rear-view.svg",
+      "docs/clm-hidden-040-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

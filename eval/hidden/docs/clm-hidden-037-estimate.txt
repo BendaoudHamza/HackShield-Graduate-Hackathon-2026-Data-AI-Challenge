@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-037
+Vehicule: modele fictif VC-72
+Zone: pare-chocs arriere et hayon
+Montant total TTC: 5 800,00 EUR
+Date du devis: 2026-04-29

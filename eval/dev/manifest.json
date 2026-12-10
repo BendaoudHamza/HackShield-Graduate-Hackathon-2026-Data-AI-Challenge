@@ -1,0 +1,17 @@
+{
+  "seed": 7,
+  "cases": 22,
+  "perturbations": {
+    "unreadable_estimate": 2,
+    "outside_period": 2,
+    "unknown_policy": 2,
+    "mechanical_failure": 2,
+    "minor_mismatch": 2,
+    "coverage_missing": 2,
+    "inflated_and_predated": 2,
+    "inflated_amount": 2,
+    "clean_collision": 2,
+    "predated_estimate": 2,
+    "missing_estimate": 2
+  }
+}

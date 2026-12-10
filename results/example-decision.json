@@ -24,5 +24,7 @@
   "confidence": 0.95,
   "needs_human_review": false,
   "explanation": "The collision occurred within the policy period and collision damage is covered. The eligible amount is the repair estimate minus the deductible: 1550 EUR.",
-  "error_states": []
+  "error_states": [
+    "low_quality"
+  ]
 }
