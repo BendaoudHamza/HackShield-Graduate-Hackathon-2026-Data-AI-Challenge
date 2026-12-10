@@ -1,0 +1,154 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "claim": "The incident date is 2026-11-17.",
+      "confidence": 1.0,
+      "source_ref": "claims.json#/CLM-SYN-001/incident/date",
+      "attributes": {
+        "field": "incident.date",
+        "value": "2026-11-17"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "claim": "The incident type is collision.",
+      "confidence": 1.0,
+      "source_ref": "claims.json#/CLM-SYN-001/incident/type",
+      "attributes": {
+        "field": "incident.type",
+        "value": "collision"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-description",
+      "source_type": "form",
+      "claim": "Lateral impact while parking.",
+      "confidence": 1.0,
+      "source_ref": "claims.json#/CLM-SYN-001/incident/description",
+      "attributes": {
+        "field": "incident.description",
+        "value": "Lateral impact while parking."
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "claim": "The claimant declares 1850 EUR.",
+      "confidence": 1.0,
+      "source_ref": "claims.json#/CLM-SYN-001/estimated_amount_eur",
+      "attributes": {
+        "field": "estimated_amount_eur",
+        "value": 1850
+      }
+    },
+    {
+      "evidence_id": "ev-image-left-side-damage",
+      "source_type": "image",
+      "claim": "Damage is visible on the left side.",
+      "confidence": 0.9,
+      "source_ref": "damage-left-side.svg#bbox=460,275,165,125",
+      "attributes": {
+        "view": "left-side",
+        "damage_detected": true,
+        "bbox": [
+          460,
+          275,
+          165,
+          125
+        ],
+        "area_ratio": 0.021,
+        "method": "hsv-threshold"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "claim": "The repair estimate is 1850 EUR.",
+      "confidence": 1.0,
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "attributes": {
+        "amount_eur": 1850,
+        "currency": "EUR"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "claim": "The estimate is dated 2026-11-18.",
+      "confidence": 1.0,
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "attributes": {
+        "date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "claim": "Front left wing and front left door.",
+      "confidence": 1.0,
+      "source_ref": "repair-estimate.txt#Zone",
+      "attributes": {
+        "zone": "aile avant gauche et portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "claim": "The policy covers collision damage, theft and glass.",
+      "confidence": 1.0,
+      "source_ref": "policies.json#/POL-SYN-AUTO-001/coverage",
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-policy-collision-coverage",
+      "source_type": "contract",
+      "claim": "Collision damage is covered by the policy.",
+      "confidence": 1.0,
+      "source_ref": "policies.json#/POL-SYN-AUTO-001/coverage",
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "claim": "The deductible is 300 EUR.",
+      "confidence": 1.0,
+      "source_ref": "policies.json#/POL-SYN-AUTO-001/deductible_eur",
+      "attributes": {
+        "deductible_eur": 300
+      }
+    },
+    {
+      "evidence_id": "ev-policy-dates",
+      "source_type": "contract",
+      "claim": "The policy runs from 2026-01-01 to 2026-12-31.",
+      "confidence": 1.0,
+      "source_ref": "policies.json#/POL-SYN-AUTO-001/effective_from",
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  }
+}

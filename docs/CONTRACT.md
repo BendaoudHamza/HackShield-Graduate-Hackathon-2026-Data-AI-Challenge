@@ -1,0 +1,80 @@
+# Team contract, v0.1 (proposed, 2026-12-10)
+
+Agreement between **Aymane** (`@shank187`) and **Achraf** (`@achrafOuk`). It becomes active when Achraf approves it.
+It changes only through a pull request that both approve, with the version bumped and tests updated.
+
+## 1. Ownership
+
+| Aymane | Achraf | Both |
+| --- | --- | --- |
+| `main.py`, `cli.py`, `pipeline.py`, `store.py`, `llm.py` | `specialists/`, `reasoning/` | `models.py`, `errors.py` |
+| `intake/validate.py`, `adjudication/`, `output/` | `intake/router.py`, `evaluation/`, `config/` | this file, `pyproject.toml`, `uv.lock` |
+| `src/frontend/`, `db/`, `compose.yaml`, Dockerfiles | tests of Achraf's modules | `README.md`, `results/` |
+
+Edit only your files. Need a change in the other's file? Ask, or open a pull request for the owner to review.
+
+## 2. Function signatures
+
+All paths are relative to `src/backend/`. Types come from `models.py`.
+
+| Module | Signature |
+| --- | --- |
+| `intake/validate.py` | `load_claim(path, claim_id=None) -> Claim`, `classify(claim) -> Classification` |
+| `intake/router.py` | `route_domain(claim) -> "auto"` |
+| `specialists/form.py` | `extract_form(claim) -> list[Evidence]` |
+| `specialists/document.py` | `extract_document(path) -> list[Evidence]` |
+| `specialists/damage.py` | `extract_damage(path) -> list[Evidence]` |
+| `store.py` | `build_store(claim, evidences) -> EvidenceStore` |
+| `reasoning/consistency.py` | `run_checks(store, classification) -> list[Finding]`, `summarize(findings) -> Consistency` |
+| `reasoning/fraud.py` | `score_fraud(store, findings) -> Fraud` |
+| `reasoning/policy.py` | `retrieve_clauses(store, findings, contract) -> list[ClauseHit]` |
+| `adjudication/adjudicator.py` | `adjudicate(store, classification, findings, clauses, fraud) -> Decision` |
+| `adjudication/validator.py` | `validate_decision(decision, store, contract) -> None` |
+| `adjudication/decision.py` | `build_result(store, findings, decision) -> Result` |
+| `pipeline.py` | `run_claim(source, claim_id) -> Result` |
+| `evaluation/harness.py` | `run_eval(cases_dir) -> dict` |
+
+`run_claim` turns a failing step into an error record, but lets `NotImplementedError` through, so unfinished stubs stay visible.
+
+## 3. Evidence records
+
+`tests/fixtures/syn_001_store.json` is the example to match: Achraf's extractors reproduce its form, document and image ids and attributes; Aymane builds the `ev-policy-*` records.
+The image confidence and area in it are hand-written examples, not measurements.
+
+| Id | `attributes` |
+| --- | --- |
+| `ev-form-incident-date`, `-type`, `-description`, `ev-form-declared-amount` | `field`, `value` |
+| `ev-pdf-estimate-amount` | `amount_eur`, `currency` |
+| `ev-pdf-estimate-date` | `date` |
+| `ev-pdf-estimate-zone` | `zone` |
+| `ev-image-<view>-damage` or `-clear` | `view`, `damage_detected`, `bbox`, `area_ratio`, `method` |
+| `ev-policy-coverage`, `-collision-coverage`, `-deductible`, `-dates` | policy fields |
+| `ev-error-<file-stem>` (confidence 0, never citable) | `error_state`, `file`, `detail` |
+
+- `source_ref` is `<file>#<location>`.
+- A failed input becomes an error record; nothing is dropped. A missing attachment has no record: the checks report it.
+
+## 4. Findings
+
+Only `reasoning/consistency.py` creates them.
+
+| Code | Kind | When |
+| --- | --- | --- |
+| `DATE_ORDER` | contradiction | estimate dated before the incident |
+| `AMOUNT_MISMATCH` | contradiction | declared amount differs from the estimate by more than the tolerance |
+| `MISSING_DESCRIPTION`, `MISSING_IMAGE`, `MISSING_ESTIMATE` | missing | no usable evidence |
+| `OUT_OF_POLICY_DATES` | condition | incident outside the policy dates |
+
+`affects_payment` is true only for contradictions on a `collision_damage` claim, so CLM-SYN-004 is not scored as fraud.
+
+## 5. Fraud and decisions
+
+- Values live in `config/fraud.json`. Score: sum of weights for payment-affecting findings, capped at 1.
+- A signal reads `CODE: reason [ev-id, ev-id] (rule)`.
+- Risk: `unknown` if required evidence is missing and the claim is not excluded; `high` at or above the threshold; else `low`.
+- Decision rules and their order: `SYSTEM_DESIGN.md` section 4.
+- Citations are existing evidence ids (not error records) and clause ids from the policy file.
+
+## 6. Waiting for Achraf's yes
+
+Rules (not an LLM) as the first adjudicator; the values in `config/fraud.json`; the demo claim (no incident type) goes to human review.

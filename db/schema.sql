@@ -1,17 +1,18 @@
--- VeriClaim database schema, PROPOSAL v0 (not frozen; the second developer confirms at step 0).
+-- VeriClaim database schema, v0.
 -- Target: PostgreSQL 17 (image pgvector/pgvector:pg17). Plain SQL, loaded once by the db container on
--- first start (mounted into /docker-entrypoint-initdb.d). Reset with: docker compose down -v
--- Starts from the teammate's draft. Every change below has a reason in docs/DECISIONS.md.
--- When approved this file moves to db/schema.sql. Never copy or edit anything under data/.
+-- first start (compose.yaml mounts it into /docker-entrypoint-initdb.d). Reset: docker compose down -v
+-- Design: docs/SYSTEM_DESIGN.md.
+-- Owner: Aymane. The enum lists below must match src/backend/models.py (src/backend/tests/test_models.py checks).
+-- Never copy or edit anything under data/.
 --
 -- What is NOT stored here:
 --   * Contract clauses. The contract file stays the source of truth (data/synthetic-dataset/contracts/),
---     because the validator checks clause ids against it. A clauses table only appears with experiment X2.
+--     because the validator checks clause ids against it. A clauses table only appears if dense retrieval is added.
 --   * Uploaded files. They live under runs/<claim_id>/uploads (the extractors take a path); the database
 --     keeps path, size, detected type and sha256.
---   * Passwords. Users are demo identities, there is no login (see CONTRACTS.md section 13).
+--   * Passwords. Users are demo identities, there is no login (see CONTRACT.md).
 
--- pgvector ships in the image. Nothing uses it until gated experiment X2 (dense retrieval), which would run
+-- pgvector ships in the image. Nothing uses it unless dense retrieval is added, which would run
 --   ALTER TABLE clauses ADD COLUMN embedding vector(1024);
 CREATE EXTENSION IF NOT EXISTS vector;
 
@@ -28,7 +29,7 @@ CREATE TABLE policies (
     policy_id       VARCHAR(50) PRIMARY KEY,
     user_id         UUID REFERENCES users(user_id),    -- nullable: the synthetic policies have no owner
     product         VARCHAR(50),
-    effective_from  DATE,                              -- nullable: the demo policy has no dates, rule R6 is then skipped
+    effective_from  DATE,                              -- nullable: the demo policy has no dates, the policy-date rule is then skipped
     effective_to    DATE,
     coverage        TEXT[] NOT NULL,                   -- e.g. {collision_damage,theft,glass}; policies.json holds a list
     deductible_eur  NUMERIC(10, 2) NOT NULL CHECK (deductible_eur >= 0),

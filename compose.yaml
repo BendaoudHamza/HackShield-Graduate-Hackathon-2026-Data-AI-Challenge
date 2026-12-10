@@ -1,0 +1,92 @@
+# VeriClaim local stack: database, backend (FastAPI) and frontend (Next.js), in development mode:
+# the source folders are mounted into the containers, so a saved change shows up without a rebuild
+# (the API restarts itself; the frontend hot-reloads). Quick start:
+#   cp .env.example .env                   then set POSTGRES_PASSWORD in .env (letters and digits)
+#   docker compose up -d --build --wait    start all three; the first build downloads images
+#   open http://127.0.0.1:3000             frontend; the API answers on http://127.0.0.1:8000/health
+#   docker compose run --rm --no-deps backend pytest -q    backend tests, on the mounted source
+#   docker compose down                    stop; add -v to also delete the data and reload db/schema.sql
+# Rebuild only when a dependency file changes (src/backend/pyproject.toml, src/backend/uv.lock,
+# src/frontend/package.json, src/frontend/package-lock.json, or src/frontend/tsconfig.json):
+#   docker compose up -d --build           (add the service name to rebuild just one)
+# The frontend mounts only src/frontend/app and next.config.ts, so keep all frontend source under
+# src/frontend/app (components and helpers too); another top-level folder needs its own mount below.
+# Keep the repository on the Linux filesystem (in WSL: under /home, not /mnt/c), where file-change
+# events reach the containers.
+name: vericlaim
+
+services:
+  db:
+    # Pinned by digest for reproducibility; the tag is pg17.
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vericlaim}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
+      POSTGRES_DB: ${POSTGRES_DB:-vericlaim}
+    ports:
+      # Localhost only. The backend reaches the database as db:5432 on the compose network.
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs only on the first start, while the data volume is empty.
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      # The repository root, so the image can hold the starter files the tests read.
+      context: .
+      dockerfile: src/backend/Dockerfile
+    # --reload restarts the API when a .py file under /app/src/backend changes. Without the optional
+    # watchfiles package uvicorn polls the folder (about 10% of one CPU core while idle), and a save
+    # made in the half second right after a restart can be missed: save again to pick it up.
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    environment:
+      # Set for the web records code; nothing reads it yet.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-vericlaim}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-vericlaim}
+      # No .pyc files in the mounted source folder.
+      PYTHONDONTWRITEBYTECODE: "1"
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # The source: edit on the host, it changes in the container.
+      - ./src/backend:/app/src/backend
+      # Starter files the tests read; read-only, and a change on the host shows up here too.
+      - ./contracts:/app/contracts:ro
+      - ./data:/app/data:ro
+      - ./db:/app/db:ro
+      - ./RESULTS_EXPECTATIONS.md:/app/RESULTS_EXPECTATIONS.md:ro
+      - runs:/app/runs
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./src/frontend
+      target: dev
+    environment:
+      # Server-side calls from Next.js to the API use the compose network name.
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      # The source: edit on the host, the page hot-reloads. Only these two are mounted, so the
+      # container keeps its own node_modules (built for Alpine) and .next cache, and Docker creates
+      # no empty folders in your source tree.
+      - ./src/frontend/app:/app/app
+      - ./src/frontend/next.config.ts:/app/next.config.ts
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  runs:

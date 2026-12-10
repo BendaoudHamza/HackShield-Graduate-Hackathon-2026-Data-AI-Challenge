@@ -1,0 +1,8 @@
+{
+  "weights": {
+    "DATE_ORDER": 0.5,
+    "AMOUNT_MISMATCH": 0.4
+  },
+  "review_threshold": 0.4,
+  "amount_tolerance": 0.1
+}

@@ -1,3 +1,30 @@
+# VeriClaim - team Leetdata
+
+Auto-claim triage prototype with a blind adjudicator. **Status: project skeleton; the claim pipeline is not built yet.** Fictional data, not a real insurance decision.
+
+## Install and run
+
+Needs `uv` 0.13, Node 20.9+, and Docker for the web app. No API key.
+
+```bash
+make setup                 # install locked dependencies
+make check                 # lint, type check, tests
+cp .env.example .env       # set POSTGRES_PASSWORD (letters and digits)
+make up                    # http://127.0.0.1:3000, API on :8000/health
+```
+
+Without `make`:
+
+```bash
+cd src/backend && uv sync --frozen && uv run pytest -q
+```
+
+Team documents: [system design](docs/SYSTEM_DESIGN.md), [contract](docs/CONTRACT.md), [workflow](docs/WORKFLOW.md), [repository](docs/REPO.md), [judging checklist](docs/JUDGING.md).
+
+---
+
+The organizers' starter text follows.
+
 # VeriClaim Hackathon
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.

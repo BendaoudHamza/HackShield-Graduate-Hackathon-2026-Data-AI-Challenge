@@ -1,0 +1,17 @@
+# Used by the backend build, whose context is the repository root (compose.yaml).
+# Allowlist: only these paths can enter the image. Anything else (.env, .git, editor and tool
+# folders, runs/, uploads/, frontend/, notes) stays out even if a COPY line is widened later.
+*
+!src/backend
+!contracts
+!data
+!db
+!RESULTS_EXPECTATIONS.md
+
+# Never inside the image, even under an allowed folder.
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+data/vehide/*
