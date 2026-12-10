@@ -8,6 +8,7 @@ EvidenceStore; the Pydantic models mirror it and add no field.
 | --- | --- | --- | --- |
 | `Claim`, `Incident`, `Attachment`, `ClaimPolicyRef` | `models/claim.py` | intake (normalised claim form) | extraction agents |
 | `Policy` | `models/claim.py` | `policies.json` loader | form/policy agent, coverage |
+| `IntakeResult`, `AttachmentCheck`, `IntakeIssue` | `models/intake.py` | `vericlaim.intake` | extraction agents, orchestrator |
 | `Evidence`, `EvidenceStore` | `models/evidence.py` | extraction agents, contract RAG | every downstream step |
 | `FraudResult`, `FraudSignal` | `models/decision.py` | fraud aggregator | adjudicator; `.to_store()` fills `EvidenceStore.fraud` |
 | `ConsistencyResult`, `ConsistencyIssue` | `models/decision.py` | consistency auditor | adjudicator; `.to_store()` fills `EvidenceStore.consistency` |
@@ -72,3 +73,39 @@ Coherence enforced by the model: `needs_human_review` is true exactly when
 `outcome` follows from decision and route; `eligible_amount_eur` is only set on
 a covered decision. Citation ids are format-checked here; checking that they
 exist in the store or contract is the citation validator's job (later task).
+
+## Claim intake (`vericlaim.intake`)
+
+```python
+from vericlaim.intake import intake_file, load_policies
+
+policies = load_policies()  # data/synthetic-dataset/policies.json, keyed by policy_id
+results = intake_file("data/synthetic-dataset/claims.json", policies=policies)
+```
+
+`intake_file` accepts a single claim object (sample layout) or a list of claims
+(synthetic layout) and returns one `IntakeResult` per claim. `intake_claim(raw,
+policies=..., base_dir=...)` does the same for an in-memory dict. Neither raises
+for bad claim data; a bad policy file raises `PolicyFileError` (setup error).
+
+| Status | When | Pipeline |
+| --- | --- | --- |
+| `valid` | structure valid, all required items present and usable | continue |
+| `valid_with_gaps` | a required item or a referenced file is missing | continue; gaps force human review later (C-03) |
+| `low_quality` | an attachment is empty, unreadable or its bytes do not match its extension | continue on usable attachments; error state `low_quality` |
+| `invalid_input` | malformed JSON or fields, unknown policy, unsupported extension, unsafe path | stop; error state `invalid_input` |
+
+Precedence: invalid_input > low_quality > valid_with_gaps > valid.
+
+- Required items (PDF 8-A, clause C-03): a collision needs a description, at
+  least one usable image (damage photo) and at least one usable document
+  (repair estimate). Other documented types only need a description. A claim
+  with no type gets the collision rules (warning `incident_type_missing`).
+- Intake does not read documents, so any usable `.pdf`/`.txt` counts as the
+  repair estimate; the document agent confirms it.
+- Supported extensions: `.svg .png .jpg .jpeg` (image), `.pdf .txt` (document).
+  Only the first 4 KB are read, to check the format signature.
+- Attachment paths resolve against the claim file's directory and must stay
+  inside `data/` (the synthetic claims point to `../sample-claim/`). URLs and
+  paths escaping that root are `unsafe_path`.
+- Euro amounts are strict numbers: `"1850"` or `true` is rejected.

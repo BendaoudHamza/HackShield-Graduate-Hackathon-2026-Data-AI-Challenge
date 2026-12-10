@@ -16,6 +16,16 @@ from vericlaim.models.decision import (
     ReviewReason,
     Route,
 )
+from vericlaim.models.intake import (
+    AttachmentCheck,
+    AttachmentKind,
+    AttachmentStatus,
+    IntakeIssue,
+    IntakeResult,
+    IntakeStatus,
+    IssueCode,
+    RequiredItem,
+)
 from vericlaim.models.evidence import (
     ConsistencyAssessment,
     ConsistencyStatus,
@@ -28,6 +38,9 @@ from vericlaim.models.evidence import (
 
 __all__ = [
     "Attachment",
+    "AttachmentCheck",
+    "AttachmentKind",
+    "AttachmentStatus",
     "Claim",
     "ClaimPolicyRef",
     "ConsistencyAssessment",
@@ -46,9 +59,14 @@ __all__ = [
     "FraudRisk",
     "FraudSignal",
     "Incident",
+    "IntakeIssue",
+    "IntakeResult",
+    "IntakeStatus",
+    "IssueCode",
     "IssueSeverity",
     "Outcome",
     "Policy",
+    "RequiredItem",
     "ReviewReason",
     "Route",
     "SourceType",

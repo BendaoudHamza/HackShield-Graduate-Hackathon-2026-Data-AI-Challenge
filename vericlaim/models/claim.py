@@ -9,8 +9,10 @@ The starter repo has two claim layouts, and ``Claim`` accepts both:
   ``reported_by``.
 
 Only the shape is normalised here. Checking that attachments exist, that the
-policy is known, or which evidence is missing belongs to intake (a later task).
+policy is known, or which evidence is missing belongs to ``vericlaim.intake``.
 Attachment paths stay as written, relative to the claim file's directory.
+
+Euro amounts are strict numbers: "1850" or true is rejected, not coerced.
 """
 
 from __future__ import annotations
@@ -42,7 +44,7 @@ class ClaimPolicyRef(_Strict):
 
     policy_id: str = Field(min_length=1)
     coverage: list[str] = Field(default_factory=list)
-    deductible_eur: float | None = Field(default=None, ge=0)
+    deductible_eur: float | None = Field(default=None, ge=0, strict=True)
 
     @field_validator("coverage", mode="before")
     @classmethod
@@ -57,7 +59,7 @@ class Claim(_Strict):
     domain: str = "auto"
     policy_id: str = Field(min_length=1)
     incident: Incident
-    estimated_amount_eur: float = Field(gt=0)
+    estimated_amount_eur: float = Field(gt=0, strict=True)
     attachments: list[Attachment] = Field(default_factory=list)
     declared_at: dt.datetime | None = None
     reported_by: str | None = None
@@ -104,7 +106,7 @@ class Policy(_Strict):
     effective_from: dt.date
     effective_to: dt.date
     coverage: list[str]
-    deductible_eur: float = Field(ge=0)
+    deductible_eur: float = Field(ge=0, strict=True)
 
     @model_validator(mode="after")
     def _dates_ordered(self) -> Policy:
