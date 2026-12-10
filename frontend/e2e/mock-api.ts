@@ -46,6 +46,11 @@ const REVIEW_QUEUE = [
 export async function mockApi(page: Page, mode: ApiMode = "online", overrides: Record<string, unknown> = {}): Promise<Recorded[]> {
   const calls: Recorded[] = [];
 
+  // identity imposed by the Next.js review proxy (src/app/api/review/identity)
+  await page.route("**/api/review/identity", (route) =>
+    json(route, overrides["@review-identity"] ?? { reviewer_id: "reviewer-demo", configured: true }),
+  );
+
   await page.route("**/api/v1/**", async (route: Route, request: Request) => {
     const url = new URL(request.url());
     const path = url.pathname.replace(/^\/api\/v1/, "");

@@ -61,3 +61,22 @@ npm run test:e2e
 ```powershell
 npx openapi-typescript <chemin vers docs/openapi.json> -o src/lib/api/schema.d.ts
 ```
+
+## Revue humaine : jeton côté serveur
+
+Les routes `/api/v1/reviews/*` de l'API cœur exigent `x-review-token` et `x-reviewer-id`. Elles passent par un proxy côté serveur (`src/app/api/v1/reviews/[...path]/route.ts`) qui :
+
+- ajoute le jeton, que le navigateur ne voit jamais ;
+- **impose** l'identité du gestionnaire, dans l'en-tête et dans le corps de la requête. Un navigateur ne peut donc pas agir sous une autre identité ;
+- ne relaie que les 4 routes de revue du contrat.
+
+Les autres routes `/api/v1/*` restent servies par la réécriture `fallback` de `next.config.ts`. Ce mode est nécessaire : une réécriture déclarée en tableau passerait avant les routes dynamiques, donc avant le proxy.
+
+Configuration locale, dans `frontend/.env.local` (fichier ignoré par git) :
+
+```
+REVIEW_API_TOKEN=<même valeur que REVIEW_API_TOKEN dans le .env de l'API>
+# REVIEWER_ID=reviewer-demo   (identité de démonstration convenue, valeur par défaut)
+```
+
+Sans jeton, la page de revue l'indique et désactive l'enregistrement des actions.

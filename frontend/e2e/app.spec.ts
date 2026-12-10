@@ -134,15 +134,28 @@ test.describe("revue humaine", () => {
     await queue.getByRole("button", { name: /CLM-SYN-002/ }).click();
     await page.getByText("Demander des pièces").click();
     await page.getByLabel("Pièces demandées (une par ligne)").fill("Devis de réparation détaillé");
-    await page.getByLabel("Identifiant du gestionnaire").fill("gestionnaire-demo");
+    // the identity is imposed by the server: shown, never typed
+    await expect(page.getByLabel("Identifiant du gestionnaire")).toHaveCount(0);
+    await expect(page.getByText(/^Gestionnaire :/)).toContainText("reviewer-demo");
     await page.getByLabel(/Motif/).fill("Le devis de réparation manque au dossier.");
     await page.getByRole("button", { name: "Envoyer la demande" }).click();
     await expect(page.getByText(/Pièces demandées et enregistrée \(rev-e2e-0001\)/)).toBeVisible();
     const post = calls.find((c) => c.method === "POST" && c.path === "/reviews/CLM-SYN-002/request-documents");
     expect(JSON.parse(post?.body ?? "{}")).toMatchObject({
-      reviewer_id: "gestionnaire-demo",
+      reviewer_id: "reviewer-demo",
       requested_documents: ["Devis de réparation détaillé"],
     });
+    // the browser never carries the review token
+    expect(Object.keys(post?.headers ?? {}).filter((h) => h.startsWith("x-review"))).toEqual([]);
+  });
+
+  test("jeton de revue absent du serveur : aucune action possible, message explicite", async ({ page }) => {
+    await mockApi(page, "online", { "@review-identity": { reviewer_id: "reviewer-demo", configured: false } });
+    await page.goto("/review");
+    await page.getByRole("button", { name: /CLM-SYN-002/ }).click();
+    await page.getByLabel(/Motif/).fill("Contrôle du dossier par le gestionnaire.");
+    await expect(page.getByText("Le jeton de revue n'est pas configuré sur le serveur")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Confirmer", exact: true })).toBeDisabled();
   });
 
   test("authentification de revue non configurée : erreur explicite", async ({ page }) => {
