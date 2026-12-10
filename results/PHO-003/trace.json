@@ -2,7 +2,7 @@
   "claim_id": "PHO-003",
   "source": "data/demo-photo-claims/claims.json",
   "source_format": "B",
-  "generated_at": "2026-12-09T22:58:03+00:00",
+  "generated_at": "2026-12-10T03:24:20+00:00",
   "intake": {
     "status": "degraded",
     "warnings": [
@@ -13,19 +13,19 @@
     {
       "name": "intake",
       "status": "degraded",
-      "duration_ms": 1.61,
+      "duration_ms": 2.36,
       "detail": "attachment missing: attachments/PHO-003-photo-not-provided.jpg"
     },
     {
       "name": "agent:form",
       "status": "ok",
-      "duration_ms": 0.83,
+      "duration_ms": 0.88,
       "detail": "4 form evidences"
     },
     {
       "name": "agent:document",
       "status": "ok",
-      "duration_ms": 0.44,
+      "duration_ms": 0.42,
       "detail": "PHO-003-estimate.txt: 4 fields extracted"
     },
     {
@@ -37,55 +37,55 @@
     {
       "name": "agent:policy",
       "status": "ok",
-      "duration_ms": 0.03,
+      "duration_ms": 0.02,
       "detail": "policy POL-PHO-003"
     },
     {
       "name": "contract",
       "status": "ok",
-      "duration_ms": 0.29,
+      "duration_ms": 0.32,
       "detail": ""
     },
     {
       "name": "evidence_store",
       "status": "ok",
-      "duration_ms": 5.78,
+      "duration_ms": 5.03,
       "detail": ""
     },
     {
       "name": "consistency",
       "status": "ok",
-      "duration_ms": 0.06,
+      "duration_ms": 0.07,
       "detail": ""
     },
     {
       "name": "fraud",
       "status": "ok",
-      "duration_ms": 0.04,
+      "duration_ms": 0.06,
       "detail": ""
     },
     {
       "name": "store_validation",
       "status": "ok",
-      "duration_ms": 1.09,
+      "duration_ms": 0.83,
       "detail": ""
     },
     {
       "name": "arbiter",
       "status": "ok",
-      "duration_ms": 0.19,
+      "duration_ms": 0.14,
       "detail": ""
     },
     {
       "name": "validator",
       "status": "ok",
-      "duration_ms": 0.05,
+      "duration_ms": 0.03,
       "detail": ""
     },
     {
       "name": "outputs",
       "status": "ok",
-      "duration_ms": 1.74,
+      "duration_ms": 2.06,
       "detail": ""
     }
   ],
@@ -94,7 +94,7 @@
       "agent": "form",
       "status": "ok",
       "detail": "4 form evidences",
-      "duration_ms": 0.82,
+      "duration_ms": 0.87,
       "errors": [],
       "metrics": {}
     },
@@ -102,7 +102,7 @@
       "agent": "document",
       "status": "ok",
       "detail": "PHO-003-estimate.txt: 4 fields extracted",
-      "duration_ms": 0.43,
+      "duration_ms": 0.41,
       "errors": [],
       "metrics": {}
     },
@@ -110,7 +110,7 @@
       "agent": "image",
       "status": "failed",
       "detail": "0/1 images analyzed (none)",
-      "duration_ms": 0.01,
+      "duration_ms": 0.02,
       "errors": [
         {
           "state": "invalid_input",
@@ -161,5 +161,5 @@
     "annotated_images": []
   },
   "evidence_count": 16,
-  "total_duration_ms": 13.1
+  "total_duration_ms": 13.31
 }

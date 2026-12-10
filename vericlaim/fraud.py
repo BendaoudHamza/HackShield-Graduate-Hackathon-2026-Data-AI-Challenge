@@ -2,8 +2,10 @@
 
 Score = sum of the weights of the indicators found, capped at 1.0 (design section 7):
 0.35 estimate dated before the incident, 0.30 declared amount > 1.5 x estimate,
-0.20 severity words vs a single moderate damage zone, 0.15 collision with no visible damage,
-0.10 incident within 30 days of the policy start, 0.10 declared more than 30 days late.
+0.30 several estimates that disagree (amounts more than 10% apart or different dates; same weight
+as amount_gap: both mean the documents do not support one claimed amount), 0.20 severity words
+vs a single moderate damage zone, 0.15 collision with no visible damage, 0.10 incident within
+30 days of the policy start, 0.10 declared more than 30 days late.
 Labels: <0.25 low, 0.25-0.50 medium, >=0.50 high, "unknown" when required evidence is missing.
 Wording is deliberately neutral: every description is a "risk indicator".
 """
@@ -22,6 +24,7 @@ from vericlaim.models import EvidenceStore, FraudAssessment, FraudRisk, FraudSig
 WEIGHTS: dict[str, float] = {
     "estimate_before_incident": 0.35,
     "amount_gap": 0.30,
+    "estimates_disagree": 0.30,
     "severity_mismatch": 0.20,
     "collision_no_visible_damage": 0.15,
     "early_incident": 0.10,

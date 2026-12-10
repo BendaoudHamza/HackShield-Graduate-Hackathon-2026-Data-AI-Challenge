@@ -20,6 +20,8 @@ EVIDENCE_REQUIRED_TYPES = frozenset({"collision"})
 EXCLUDED_INCIDENT_TYPES = {"mechanical_failure": "C-02", "breakdown": "C-02", "engine_failure": "C-02"}
 
 AMOUNT_GAP_RATIO = 1.5
+# Several repair estimates disagree when the largest amount is more than 10% above the smallest.
+ESTIMATE_AGREEMENT_RATIO = 1.10
 LATE_DECLARATION_DAYS = 30
 EARLY_INCIDENT_DAYS = 30
 FRAUD_HIGH = 0.50
@@ -79,6 +81,9 @@ class ClaimFacts:
     severity_words: list[str] = field(default_factory=list)
     severity_hint: str | None = None
     estimate: EstimateFact = field(default_factory=EstimateFact)
+    # Every estimate document's amount and date (evidence id, value); `estimate` is the first one.
+    estimate_amounts: list[tuple[str, float]] = field(default_factory=list)
+    estimate_dates: list[tuple[str, date]] = field(default_factory=list)
     images: list[ImageFact] = field(default_factory=list)
     policy_from: date | None = None
     policy_to: date | None = None
@@ -159,6 +164,13 @@ def extract_facts(store: EvidenceStore) -> ClaimFacts:
         zone_id=zone_ev.evidence_id if zone_ev else None,
         category=zone_ev.attributes.get("damage_category") if zone_ev else None,
     )
+    for e in evs:
+        if e.source_type != "pdf":
+            continue
+        if (amount := _to_float(e.attributes.get("estimate_amount_eur"))) is not None:
+            f.estimate_amounts.append((e.evidence_id, amount))
+        if (issued := _to_date(e.attributes.get("estimate_date"))) is not None:
+            f.estimate_dates.append((e.evidence_id, issued))
 
     f.images = [
         ImageFact(
@@ -249,6 +261,33 @@ def _ids(*ids: str | None) -> tuple[str, ...]:
     return tuple(i for i in ids if i)
 
 
+def _estimates_disagree(f: ClaimFacts) -> Finding | None:
+    """Several estimates whose amounts differ by more than 10% or whose dates differ.
+
+    Cites every estimate amount and date evidence. One estimate (the usual case) never fires.
+    """
+    amounts = [a for _, a in f.estimate_amounts]
+    dates = sorted({d for _, d in f.estimate_dates})
+    amounts_differ = len(amounts) > 1 and max(amounts) > ESTIMATE_AGREEMENT_RATIO * min(amounts)
+    dates_differ = len(dates) > 1
+    if not (amounts_differ or dates_differ):
+        return None
+    parts = []
+    if amounts_differ:
+        listed = ", ".join(f"{a:g} EUR ({i})" for i, a in f.estimate_amounts)
+        parts.append(f"amounts {listed} differ by more than {ESTIMATE_AGREEMENT_RATIO - 1:.0%}")
+    if dates_differ:
+        listed = ", ".join(f"{d.isoformat()} ({i})" for i, d in f.estimate_dates)
+        parts.append(f"dates {listed} differ")
+    ids = _ids(*(i for i, _ in f.estimate_amounts), *(i for i, _ in f.estimate_dates))
+    n_docs = max(len(f.estimate_amounts), len(f.estimate_dates))
+    return Finding(
+        "estimates_disagree",
+        tuple(dict.fromkeys(ids)),
+        f"The {n_docs} repair estimates disagree: {'; '.join(parts)}.",
+    )
+
+
 def detect_findings(f: ClaimFacts) -> list[Finding]:
     """Run every cross-source check once; callers map codes to severities and weights."""
     out: list[Finding] = []
@@ -282,6 +321,8 @@ def detect_findings(f: ClaimFacts) -> list[Finding]:
                     f"total ({est.amount:g} EUR), above the {AMOUNT_GAP_RATIO:g}x threshold.",
                 )
             )
+        if disagreement := _estimates_disagree(f):
+            out.append(disagreement)
 
     damaged = f.damaged_images
     severe_images = [i for i in damaged if i.severity in {"severe", "major"}]

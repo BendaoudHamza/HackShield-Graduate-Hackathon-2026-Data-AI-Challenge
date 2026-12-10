@@ -14,7 +14,7 @@ import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -113,14 +113,21 @@ def run_claim(
     out_root: Path | None = RESULTS_DIR,
     agents: list[Agent] | None = None,
     contract: Contract | None = None,
+    processing_date: date | None = None,
 ) -> PipelineResult:
-    """Process one claim end to end; never raises for bad input. `out_root=None` skips writing files."""
+    """Process one claim end to end; never raises for bad input. `out_root=None` skips writing files.
+
+    `processing_date` (default: today) is the date future incident dates are checked against.
+    """
     claim_path = Path(claim_path)
     run = _Run()
 
     # 1. Intake
     intake: IntakeResult | None = run.step(
-        "intake", lambda: load_claim(claim_path, claim_id=claim_id), None, ErrorState.INVALID_INPUT
+        "intake",
+        lambda: load_claim(claim_path, claim_id=claim_id, processing_date=processing_date),
+        None,
+        ErrorState.INVALID_INPUT,
     )
     claim: ClaimInput | None = intake.claim if intake else None
     if intake:

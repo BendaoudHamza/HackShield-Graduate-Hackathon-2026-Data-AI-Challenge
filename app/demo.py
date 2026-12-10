@@ -214,11 +214,16 @@ def degrade(
     if "shift_date" in options:
         start, end = _policy_period(claim.claims_path, record)
         old = date.fromisoformat(incident["date"])
-        if end:
+        # A date after today would be "incident date in the future" (invalid input) instead of a
+        # date outside the policy period, so the date moves before the policy start when needed.
+        if end and end + timedelta(days=30) <= date.today():
             new = end + timedelta(days=30)
             notes.append(f"Incident date {old} -> {new} (policy period ends {end}).")
+        elif start:
+            new = start - timedelta(days=30)
+            notes.append(f"Incident date {old} -> {new} (policy period starts {start}).")
         else:
-            new = old + timedelta(days=200)
+            new = old - timedelta(days=200)
             notes.append(f"Incident date {old} -> {new} (policy period unknown in this claim).")
         incident["date"] = new.isoformat()
     if "corrupt_estimate" in options:

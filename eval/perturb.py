@@ -21,6 +21,9 @@ from vericlaim.config import SYNTHETIC_CLAIMS, SYNTHETIC_EXPECTED, SYNTHETIC_POL
 REPO_ROOT = Path(__file__).resolve().parents[1]
 HIDDEN_DIR = REPO_ROOT / "data" / "hidden-eval"
 SEED = 2026
+# Processing date of every evaluation run (incident dates after it are invalid input). Fixed so the
+# metrics do not depend on the day `evaluate` runs; the datasets' incidents are all in 2026.
+EVAL_PROCESSING_DATE = date(2026, 12, 10)
 KINDS = [
     "drop_attachment",
     "shift_date_plus_200",
@@ -99,11 +102,15 @@ def _expectations(
     if kind.startswith("shift_date"):
         start = policy.get("effective_from") if policy else None
         end = policy.get("effective_to") if policy else None
+        assert new_date is not None
+        if new_date > EVAL_PROCESSING_DATE:  # an error state precedes every coverage rule (R1)
+            return Expectation(
+                routes=["human_review"], error_state="invalid_input", note="incident date now in the future"
+            )
         if decision == "not_covered" and "C-02" in cites:
             return Expectation(decision="not_covered", note="exclusion still applies")
         if not (start and end):
             return Expectation(routes=["human_review"], citation="C-01", note="period unknown")
-        assert new_date is not None
         if not date.fromisoformat(start) <= new_date <= date.fromisoformat(end):
             return Expectation(decision="not_covered", citation="C-01", note="date now outside the period")
         return Expectation(note="date still inside the period: only a usable, explained state is required")
@@ -160,6 +167,7 @@ def make_case(
         new_date = date.fromisoformat(claim["incident"]["date"]) + timedelta(days=delta)
         claim["incident"] = {**claim["incident"], "date": new_date.isoformat()}
         details = f"incident date -> {new_date.isoformat()}"
+        error = new_date > EVAL_PROCESSING_DATE  # incident date in the future: invalid_input
     elif kind in {"truncate_estimate", "corrupt_estimate"}:
         if estimate is None:
             return None

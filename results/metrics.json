@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T22:58:06+00:00",
+  "generated_at": "2026-12-10T03:24:25+00:00",
   "config": {
     "hidden_sets": {
       "hidden_v1": {
@@ -1645,37 +1645,37 @@
   "operations": {
     "n": 145,
     "latency_ms": {
-      "mean": 6.51,
-      "p95": 9.41
+      "mean": 7.93,
+      "p95": 10.79
     },
     "cpu_ms_per_claim": {
-      "mean": 7.11,
-      "total_s": 1.031
+      "mean": 7.76,
+      "total_s": 1.125
     },
     "per_step_ms": {
       "intake": {
-        "mean": 1.866,
-        "p95": 2.94,
+        "mean": 2.934,
+        "p95": 4.52,
         "n": 145
       },
       "agent:form": {
-        "mean": 0.135,
+        "mean": 0.147,
         "p95": 0.21,
         "n": 145
       },
       "agent:document": {
-        "mean": 0.219,
-        "p95": 0.37,
+        "mean": 0.244,
+        "p95": 0.39,
         "n": 145
       },
       "agent:image": {
-        "mean": 0.302,
-        "p95": 0.58,
+        "mean": 0.333,
+        "p95": 0.73,
         "n": 145
       },
       "agent:policy": {
-        "mean": 0.024,
-        "p95": 0.03,
+        "mean": 0.027,
+        "p95": 0.05,
         "n": 145
       },
       "contract": {
@@ -1684,38 +1684,38 @@
         "n": 145
       },
       "evidence_store": {
-        "mean": 0.698,
-        "p95": 0.93,
+        "mean": 0.709,
+        "p95": 0.98,
         "n": 145
       },
       "consistency": {
-        "mean": 0.049,
-        "p95": 0.07,
+        "mean": 0.052,
+        "p95": 0.08,
         "n": 145
       },
       "fraud": {
-        "mean": 0.036,
-        "p95": 0.05,
+        "mean": 0.038,
+        "p95": 0.06,
         "n": 145
       },
       "store_validation": {
-        "mean": 0.586,
-        "p95": 0.81,
+        "mean": 0.593,
+        "p95": 0.82,
         "n": 145
       },
       "arbiter": {
-        "mean": 0.073,
+        "mean": 0.08,
         "p95": 0.14,
         "n": 145
       },
       "validator": {
-        "mean": 0.016,
+        "mean": 0.017,
         "p95": 0.02,
         "n": 145
       },
       "outputs": {
-        "mean": 1.961,
-        "p95": 2.99,
+        "mean": 2.18,
+        "p95": 3.29,
         "n": 145
       }
     },
@@ -1743,36 +1743,36 @@
   "operations_perturbations": {
     "n": 116,
     "latency_ms": {
-      "mean": 8.6,
-      "p95": 16.36
+      "mean": 20.02,
+      "p95": 32.53
     },
     "cpu_ms_per_claim": {
-      "mean": 6.47,
-      "total_s": 0.75
+      "mean": 9.97,
+      "total_s": 1.156
     },
     "per_step_ms": {
       "intake": {
-        "mean": 4.391,
-        "p95": 10.47,
+        "mean": 14.08,
+        "p95": 23.61,
         "n": 116
       },
       "agent:form": {
-        "mean": 0.151,
-        "p95": 0.27,
+        "mean": 0.199,
+        "p95": 0.31,
         "n": 102
       },
       "agent:document": {
-        "mean": 0.207,
-        "p95": 0.5,
+        "mean": 0.288,
+        "p95": 0.6,
         "n": 102
       },
       "agent:image": {
-        "mean": 0.29,
-        "p95": 0.75,
+        "mean": 0.413,
+        "p95": 1.0,
         "n": 102
       },
       "agent:policy": {
-        "mean": 0.026,
+        "mean": 0.031,
         "p95": 0.05,
         "n": 102
       },
@@ -1782,38 +1782,38 @@
         "n": 116
       },
       "evidence_store": {
-        "mean": 0.641,
-        "p95": 1.12,
+        "mean": 0.913,
+        "p95": 1.64,
         "n": 116
       },
       "consistency": {
-        "mean": 0.047,
-        "p95": 0.09,
+        "mean": 0.063,
+        "p95": 0.11,
         "n": 116
       },
       "fraud": {
-        "mean": 0.039,
-        "p95": 0.08,
+        "mean": 0.049,
+        "p95": 0.1,
         "n": 116
       },
       "store_validation": {
-        "mean": 0.576,
-        "p95": 1.02,
+        "mean": 0.787,
+        "p95": 1.53,
         "n": 116
       },
       "arbiter": {
-        "mean": 0.072,
-        "p95": 0.14,
+        "mean": 0.094,
+        "p95": 0.17,
         "n": 116
       },
       "validator": {
-        "mean": 0.014,
-        "p95": 0.02,
+        "mean": 0.023,
+        "p95": 0.04,
         "n": 116
       },
       "outputs": {
-        "mean": 1.598,
-        "p95": 2.74,
+        "mean": 2.321,
+        "p95": 3.78,
         "n": 116
       }
     },
@@ -1934,15 +1934,20 @@
         "base_claim_id": "CLM-SYN-001",
         "details": "incident date -> 2027-06-05",
         "expected": {
-          "decision": "not_covered",
-          "citation": "C-01",
-          "note": "date now outside the period"
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
-          "decision": "not_covered",
-          "route": "automatic",
-          "rule_fired": "R3_outside_period",
-          "error_states": []
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
         },
         "usable": true,
         "explained": true,
@@ -2161,15 +2166,20 @@
         "base_claim_id": "CLM-SYN-002",
         "details": "incident date -> 2027-06-08",
         "expected": {
-          "decision": "not_covered",
-          "citation": "C-01",
-          "note": "date now outside the period"
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
-          "decision": "not_covered",
-          "route": "automatic",
-          "rule_fired": "R3_outside_period",
-          "error_states": []
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
         },
         "usable": true,
         "explained": true,
@@ -2335,15 +2345,20 @@
         "base_claim_id": "CLM-SYN-003",
         "details": "incident date -> 2027-06-13",
         "expected": {
-          "decision": "not_covered",
-          "citation": "C-01",
-          "note": "date now outside the period"
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
-          "decision": "not_covered",
-          "route": "automatic",
-          "rule_fired": "R3_outside_period",
-          "error_states": []
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
         },
         "usable": true,
         "explained": true,
@@ -2559,14 +2574,20 @@
         "base_claim_id": "CLM-SYN-004",
         "details": "incident date -> 2027-06-16",
         "expected": {
-          "decision": "not_covered",
-          "note": "exclusion still applies"
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
-          "decision": "not_covered",
-          "route": "automatic",
-          "rule_fired": "R2_excluded",
-          "error_states": []
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
         },
         "usable": true,
         "explained": true,
@@ -2755,15 +2776,20 @@
         "base_claim_id": "HID-014",
         "details": "incident date -> 2027-01-05",
         "expected": {
-          "decision": "not_covered",
-          "citation": "C-01",
-          "note": "date now outside the period"
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
-          "decision": "not_covered",
-          "route": "automatic",
-          "rule_fired": "R3_outside_period",
-          "error_states": []
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
         },
         "usable": true,
         "explained": true,
@@ -3175,15 +3201,20 @@
         "base_claim_id": "HID-029",
         "details": "incident date -> 2027-01-14",
         "expected": {
-          "decision": "not_covered",
-          "citation": "C-01",
-          "note": "date now outside the period"
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
-          "decision": "not_covered",
-          "route": "automatic",
-          "rule_fired": "R3_outside_period",
-          "error_states": []
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
         },
         "usable": true,
         "explained": true,
@@ -3404,14 +3435,15 @@
           "routes": [
             "human_review"
           ],
-          "citation": "C-01",
-          "note": "period unknown"
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
           "decision": "undetermined",
           "route": "human_review",
-          "rule_fired": "R3_period_unknown",
+          "rule_fired": "R1_blocking_error",
           "error_states": [
+            "invalid_input",
             "needs_human_review"
           ]
         },
@@ -3638,15 +3670,20 @@
         "base_claim_id": "HID-037",
         "details": "incident date -> 2027-04-12",
         "expected": {
-          "decision": "not_covered",
-          "citation": "C-01",
-          "note": "date now outside the period"
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
-          "decision": "not_covered",
-          "route": "automatic",
-          "rule_fired": "R3_outside_period",
-          "error_states": []
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
         },
         "usable": true,
         "explained": true,
@@ -3839,15 +3876,20 @@
         "base_claim_id": "HID-041",
         "details": "incident date -> 2027-03-07",
         "expected": {
-          "decision": "not_covered",
-          "citation": "C-01",
-          "note": "date now outside the period"
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
-          "decision": "not_covered",
-          "route": "automatic",
-          "rule_fired": "R2_not_in_coverage",
-          "error_states": []
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
         },
         "usable": true,
         "explained": true,
@@ -4208,15 +4250,20 @@
         "base_claim_id": "HID-054",
         "details": "incident date -> 2027-02-09",
         "expected": {
-          "decision": "not_covered",
-          "citation": "C-01",
-          "note": "date now outside the period"
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
-          "decision": "not_covered",
-          "route": "automatic",
-          "rule_fired": "R3_outside_period",
-          "error_states": []
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule_fired": "R1_blocking_error",
+          "error_states": [
+            "invalid_input",
+            "needs_human_review"
+          ]
         },
         "usable": true,
         "explained": true,
@@ -4654,13 +4701,18 @@
         "base_claim_id": "HID-066",
         "details": "incident date -> 2027-05-22",
         "expected": {
-          "note": "date still inside the period: only a usable, explained state is required"
+          "routes": [
+            "human_review"
+          ],
+          "error_state": "invalid_input",
+          "note": "incident date now in the future"
         },
         "got": {
           "decision": "undetermined",
           "route": "human_review",
-          "rule_fired": "R4_missing_evidence",
+          "rule_fired": "R1_blocking_error",
           "error_states": [
+            "invalid_input",
             "needs_human_review"
           ]
         },

@@ -3,6 +3,8 @@
 Filled in by team **Exit code** (branch `BRANCH_ExitCode`). The organizers' items are kept as
 written; each one is followed by where it is in the repository.
 
+**Deadline: Thursday 10 Dec 2026, 23:59.**
+
 ## A remettre
 
 - [x] depot lisible avec instructions d'installation ;

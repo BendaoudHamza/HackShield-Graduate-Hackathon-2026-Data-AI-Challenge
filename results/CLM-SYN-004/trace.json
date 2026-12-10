@@ -2,7 +2,7 @@
   "claim_id": "CLM-SYN-004",
   "source": "data/synthetic-dataset/claims.json",
   "source_format": "B",
-  "generated_at": "2026-12-09T22:57:54+00:00",
+  "generated_at": "2026-12-10T03:24:07+00:00",
   "intake": {
     "status": "ok",
     "warnings": []
@@ -11,13 +11,13 @@
     {
       "name": "intake",
       "status": "ok",
-      "duration_ms": 0.7,
+      "duration_ms": 1.07,
       "detail": ""
     },
     {
       "name": "agent:form",
       "status": "ok",
-      "duration_ms": 0.11,
+      "duration_ms": 0.12,
       "detail": "4 form evidences"
     },
     {
@@ -47,31 +47,31 @@
     {
       "name": "evidence_store",
       "status": "ok",
-      "duration_ms": 0.58,
+      "duration_ms": 0.6,
       "detail": ""
     },
     {
       "name": "consistency",
       "status": "ok",
-      "duration_ms": 0.04,
+      "duration_ms": 0.05,
       "detail": ""
     },
     {
       "name": "fraud",
       "status": "ok",
-      "duration_ms": 0.03,
+      "duration_ms": 0.04,
       "detail": ""
     },
     {
       "name": "store_validation",
       "status": "ok",
-      "duration_ms": 0.56,
+      "duration_ms": 0.54,
       "detail": ""
     },
     {
       "name": "arbiter",
       "status": "ok",
-      "duration_ms": 0.05,
+      "duration_ms": 0.06,
       "detail": ""
     },
     {
@@ -83,7 +83,7 @@
     {
       "name": "outputs",
       "status": "ok",
-      "duration_ms": 1.98,
+      "duration_ms": 1.83,
       "detail": ""
     }
   ],
@@ -92,7 +92,7 @@
       "agent": "form",
       "status": "ok",
       "detail": "4 form evidences",
-      "duration_ms": 0.1,
+      "duration_ms": 0.11,
       "errors": [],
       "metrics": {}
     },
@@ -147,5 +147,5 @@
     "annotated_images": []
   },
   "evidence_count": 16,
-  "total_duration_ms": 4.73
+  "total_duration_ms": 5.08
 }

@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +46,8 @@ def test_estimate_file_deleted(synthetic_copy: Path, tmp_path: Path) -> None:
 @pytest.mark.parametrize("new_date", ["2027-01-15", "2025-12-15"])
 def test_incident_date_outside_policy_period(synthetic_copy: Path, tmp_path: Path, new_date: str) -> None:
     claims = _edit_claim(synthetic_copy, lambda c: c["incident"].update(date=new_date))
-    d = run_claim(claims, claim_id=CID, out_root=tmp_path / "out").decision
+    # Processed after both dates, so 2027-01-15 is outside the period, not in the future.
+    d = run_claim(claims, claim_id=CID, out_root=tmp_path / "out", processing_date=date(2027, 6, 1)).decision
     assert (d.decision, d.route, d.rule_fired) == ("not_covered", "automatic", "R3_outside_period")
     assert "C-01" in d.citations
 

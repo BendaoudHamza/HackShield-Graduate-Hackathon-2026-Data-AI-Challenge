@@ -114,6 +114,11 @@ the contract, or that they generalise to real claims, real documents or real pho
   decision is usable (a decision file is written and its citations are valid), the failure is
   explained (error states or clause citations, and an error in the trace for error perturbations),
   and the expectation is met.
+- **Processing date:** every evaluation run uses the fixed processing date 2026-12-10
+  (`eval.perturb.EVAL_PROCESSING_DATE`), so the metrics do not depend on the day they are computed.
+  Since the stress-test fixes (2026-12-10), a date shifted by +200 days that lands after it is an
+  "incident date in the future": the expected outcome is `human_review` with `invalid_input`
+  (11 of the 14 `shift_date_plus_200` cases) instead of `not_covered` for a date outside the period.
 
 ## 5. Seeds
 

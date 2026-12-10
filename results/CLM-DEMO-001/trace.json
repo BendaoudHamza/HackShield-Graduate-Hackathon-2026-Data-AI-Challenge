@@ -2,7 +2,7 @@
   "claim_id": "CLM-DEMO-001",
   "source": "data/sample-claim/claim.json",
   "source_format": "A",
-  "generated_at": "2026-12-09T22:57:54+00:00",
+  "generated_at": "2026-12-10T03:24:08+00:00",
   "intake": {
     "status": "ok",
     "warnings": []
@@ -11,7 +11,7 @@
     {
       "name": "intake",
       "status": "ok",
-      "duration_ms": 2.61,
+      "duration_ms": 3.33,
       "detail": ""
     },
     {
@@ -23,13 +23,13 @@
     {
       "name": "agent:document",
       "status": "ok",
-      "duration_ms": 0.55,
+      "duration_ms": 0.41,
       "detail": "repair-estimate.txt: 4 fields extracted"
     },
     {
       "name": "agent:image",
       "status": "ok",
-      "duration_ms": 0.71,
+      "duration_ms": 0.65,
       "detail": "3/3 images analyzed (svg_text_metadata)"
     },
     {
@@ -41,37 +41,37 @@
     {
       "name": "contract",
       "status": "ok",
-      "duration_ms": 0.28,
+      "duration_ms": 0.37,
       "detail": ""
     },
     {
       "name": "evidence_store",
       "status": "ok",
-      "duration_ms": 4.64,
+      "duration_ms": 4.79,
       "detail": ""
     },
     {
       "name": "consistency",
       "status": "ok",
-      "duration_ms": 0.07,
+      "duration_ms": 0.08,
       "detail": ""
     },
     {
       "name": "fraud",
       "status": "ok",
-      "duration_ms": 0.04,
+      "duration_ms": 0.05,
       "detail": ""
     },
     {
       "name": "store_validation",
       "status": "ok",
-      "duration_ms": 0.62,
+      "duration_ms": 0.67,
       "detail": ""
     },
     {
       "name": "arbiter",
       "status": "ok",
-      "duration_ms": 0.23,
+      "duration_ms": 0.13,
       "detail": ""
     },
     {
@@ -83,7 +83,7 @@
     {
       "name": "outputs",
       "status": "ok",
-      "duration_ms": 2.21,
+      "duration_ms": 2.27,
       "detail": ""
     }
   ],
@@ -100,7 +100,7 @@
       "agent": "document",
       "status": "ok",
       "detail": "repair-estimate.txt: 4 fields extracted",
-      "duration_ms": 0.54,
+      "duration_ms": 0.4,
       "errors": [],
       "metrics": {}
     },
@@ -108,7 +108,7 @@
       "agent": "image",
       "status": "ok",
       "detail": "3/3 images analyzed (svg_text_metadata)",
-      "duration_ms": 0.7,
+      "duration_ms": 0.64,
       "errors": [],
       "metrics": {}
     },
@@ -149,5 +149,5 @@
     "annotated_images": []
   },
   "evidence_count": 19,
-  "total_duration_ms": 13.63
+  "total_duration_ms": 14.41
 }

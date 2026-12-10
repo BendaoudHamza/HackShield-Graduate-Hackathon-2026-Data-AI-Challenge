@@ -32,7 +32,7 @@ The point is to win the HackShield Data & AI challenge (AXA GBS internship + cas
 ## 3. Constraints
 
 - Hardware: laptop, RTX 4060 (8 GB VRAM), i5 13th gen, 16 GB RAM, Windows.
-- Time: about 24 focused hours. Official deadline: Friday Dec 11, 12:00 PM (the second email says midnight; plan for 12:00).
+- Time: about 24 focused hours. Deadline: Thursday 10 Dec 2026, 23:59.
 - Submission: fork `Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`, branch `BRANCH_<SquadName>` (per the organizer email; this overrides `team-XX` in COLLABORATION.md). Never push to `main`.
 - The jury runs it on its own machines: everything must install from `requirements.txt` and run on CPU. The GPU is only needed for training.
 - No paid API. Any LLM is local and optional, and nothing in the decision depends on it.
@@ -183,6 +183,14 @@ Approved after the Step 3 review (2026-12-09). The arbiter's full precedence is 
 - **Vision model warm-up (2026-12-09):**
   - The demo app loads the YOLO model and runs one dummy CPU inference once at start (`st.cache_resource`, spinner "Loading vision model..."). This takes about 2 s to load plus 2 s of warm-up, so claim runs show warm latency instead of an 8 s first photo.
   - `trace.json` keeps the model load time separate from inference time, under `vision.timing`: `model_preloaded` says whether the model was already loaded and warmed up. `model_load_ms` is the load paid inside this run: about 0 when preloaded; otherwise load plus warm-up, which the detector then does itself, so the first photo is never timed cold. `inference_ms` is per photo, and `process_model_load` holds the one-off load and warm-up of the process. On this laptop's CPU a cold load is about 1.5 s plus 1.2 s of warm-up, and warm inference is about 110–150 ms per photo.
+
+- **Robustness fixes from a 39-claim stress test (2026-12-10):** no existing rule or threshold changed; each new check routes to review, never to an automatic outcome.
+  - *Several estimates (F1):* `facts.py` reads every estimate document's amount and date. Amounts more than 10% apart (largest > 1.10 × smallest) or different dates give the material issue `estimates_disagree`, citing every estimate amount and date evidence, with fraud weight 0.30. That is the weight of `amount_gap`: in both cases the documents do not support one claimed amount. The check is skipped, like the other estimate comparisons, when the estimate is "not applicable". The eligible amount still uses the first estimate, but a disagreement sends the claim to fraud review (R5) first.
+  - *Inverted policy period (F2):* `effective_from` after `effective_to` is a warning, and both dates are dropped. The arbiter then routes to `R3_period_unknown` (human review, C-01); comparing an incident with an inverted period would have been an automatic refusal.
+  - *Attachment paths (F3):* an attachment must resolve (symlinks followed) inside the claim file's folder or an allowed root. Otherwise intake records `invalid_input` "attachment outside the claim folder", reports only the file name, and never opens the file. Default roots are `data/vehide` (the demo photo claims) and `data/sample-claim`: the organisers' synthetic dataset itself uses `../sample-claim/...` paths, so allowing only `data/vehide` would have rejected the 4 official cases. `VERICLAIM_ATTACHMENT_ROOTS` replaces the list.
+  - *Amounts (F4):* `inf`/`nan` (which `json.loads` accepts) reject the claim like a negative amount. A declared amount of 0 is treated as missing, with a warning and `needs_human_review`. A warning alone would not do: a missing declared amount is not required evidence, so the claim would otherwise be paid automatically on the estimate.
+  - *Future incident (F5):* an incident date after `declared_at` or after the processing date is `invalid_input` (R1). The processing date is injectable (`load_claim(..., processing_date=)`, `run_claim(..., processing_date=)`), so tests do not depend on the calendar. `evaluate` fixes it at 2026-12-10 (`eval.perturb.EVAL_PROCESSING_DATE`). The `+200 days` date perturbations now land after that date, so their expected outcome is human review with `invalid_input` (an error state precedes every coverage rule). The demo's "shift the date" toggle moves the date before the policy start when the day after the period's end is still in the future.
+  - *Date formats (F6):* `intake.parse_input_date` accepts an ISO date, an ISO datetime (its date part, as written) and `dd/mm/yyyy` / `dd-mm-yyyy` read day first, and rejects impossible dates. The document agent's `find_dates` was not reused: it searches dates inside free text and accepts month names, which is too lenient for a structured field.
 
 ## 12. Left to the builder
 

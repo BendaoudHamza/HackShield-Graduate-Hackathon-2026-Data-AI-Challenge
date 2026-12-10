@@ -4,11 +4,24 @@ Format A: a single nested claim with an embedded policy and typed attachments
 (data/sample-claim/claim.json). Format B: an entry of a claims array selected by
 `claim_id`, policy resolved from a sibling policies.json, attachments given as path
 strings relative to the claims file (data/synthetic-dataset/claims.json).
+
+Input checks (each one routes the claim to human review rather than to an automatic outcome):
+- dates (incident, policy): ISO date, ISO datetime (date part kept), or dd/mm/yyyy and dd-mm-yyyy
+  read day first; impossible dates (2026-02-30) are rejected;
+- an attachment must resolve inside the claim file's folder or an allowed root
+  (`config.attachment_roots()`); otherwise `invalid_input` and the file is never opened;
+- a non-finite declared amount (inf, nan) rejects the claim; 0 is treated as missing
+  (`needs_human_review`);
+- an incident date after the declaration date or the processing date is `invalid_input`;
+- a policy whose effective_from is after effective_to gets an unknown period (R3_period_unknown).
 """
 
 import json
+import math
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -16,6 +29,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
+from vericlaim.config import attachment_roots
 from vericlaim.models import Attachment, AttachmentKind, ClaimInput, ErrorState, Policy, StageError
 
 IMAGE_EXT = {".svg", ".jpg", ".jpeg", ".png"}
@@ -34,6 +48,8 @@ COVERAGE_ALIASES = {
     "bris de glace": "glass",
     "responsabilite civile": "third_party_liability",
 }
+# dd/mm/yyyy or dd-mm-yyyy (same separator twice), always read day first.
+DAY_FIRST_DATE = re.compile(r"(?P<d>\d{1,2})(?P<sep>[/-])(?P<m>\d{1,2})(?P=sep)(?P<y>\d{4})")
 
 
 class IntakeResult(BaseModel):
@@ -50,16 +66,40 @@ class _Rejected(Exception):
     """Fatal intake problem: the claim cannot be processed."""
 
 
+@dataclass(frozen=True)
+class _Context:
+    """Settings of one intake run: the processing date and the allowed attachment roots."""
+
+    today: date
+    roots: tuple[Path, ...]
+
+
 def load_claim(
-    path: str | Path, claim_id: str | None = None, policies_path: str | Path | None = None
+    path: str | Path,
+    claim_id: str | None = None,
+    policies_path: str | Path | None = None,
+    *,
+    processing_date: date | None = None,
+    allowed_roots: Sequence[Path] | None = None,
 ) -> IntakeResult:
-    """Load a claim file (format A or B) and return a validated, normalized `IntakeResult`."""
+    """Load a claim file (format A or B) and return a validated, normalized `IntakeResult`.
+
+    `processing_date` (default: today) is the date incident dates are checked against;
+    `allowed_roots` (default: `config.attachment_roots()`) are the folders outside the claim
+    folder that attachments may point into.
+    """
     path = Path(path)
     errors: list[StageError] = []
     warnings: list[str] = []
+    ctx = _Context(
+        today=processing_date or date.today(),
+        roots=tuple(Path(r).resolve() for r in allowed_roots)
+        if allowed_roots is not None
+        else attachment_roots(),
+    )
     try:
         raw = _read_json(path)
-        claim = _normalize(raw, path, claim_id, policies_path, errors, warnings)
+        claim = _normalize(raw, path, claim_id, policies_path, ctx, errors, warnings)
     except _Rejected as exc:
         errors.append(StageError(state=ErrorState.INVALID_INPUT, detail=str(exc), source=path.name))
         return IntakeResult(status="rejected", errors=errors, warnings=warnings, source_path=path)
@@ -113,6 +153,7 @@ def _normalize(
     path: Path,
     claim_id: str | None,
     policies_path: str | Path | None,
+    ctx: _Context,
     errors: list[StageError],
     warnings: list[str],
 ) -> ClaimInput:
@@ -164,8 +205,26 @@ def _normalize(
     attachments_raw = raw.get("attachments", [])
     if not isinstance(attachments_raw, list):
         raise _Rejected("'attachments' must be a list")
+    declared_amount = _parse_amount(amount_raw, "estimated_amount_eur")
+    if declared_amount == 0:
+        # A claim for 0 EUR is not a usable amount: treat it as missing and have a human confirm it.
+        warnings.append("declared amount is 0, treated as missing")
+        errors.append(
+            StageError(
+                state=ErrorState.NEEDS_HUMAN_REVIEW,
+                detail="declared amount is 0: treated as missing, the claimed amount must be confirmed",
+                source="estimated_amount_eur",
+            )
+        )
+        declared_amount = None
+
+    declared_at = _parse_datetime(raw.get("declared_at"), warnings)
+    _check_incident_date(incident_date, declared_at, ctx.today, errors)
+
     attachments = [
-        a for item in attachments_raw if (a := _attachment(item, path.parent, errors, warnings)) is not None
+        a
+        for item in attachments_raw
+        if (a := _attachment(item, path.parent, ctx.roots, errors, warnings)) is not None
     ]
     if not attachments:
         warnings.append("no attachments provided")
@@ -173,12 +232,12 @@ def _normalize(
     try:
         return ClaimInput(
             claim_id=cid.strip(),
-            declared_at=_parse_datetime(raw.get("declared_at"), warnings),
+            declared_at=declared_at,
             incident_date=incident_date,
             incident_type=incident.get("type") if isinstance(incident.get("type"), str) else None,
             description=description.strip(),
             location=incident.get("location") if isinstance(incident.get("location"), str) else None,
-            declared_amount_eur=_parse_amount(amount_raw, "estimated_amount_eur"),
+            declared_amount_eur=declared_amount,
             policy=policy,
             attachments=attachments,
             reported_by=raw.get("reported_by") if isinstance(raw.get("reported_by"), str) else None,
@@ -190,13 +249,56 @@ def _normalize(
         raise _Rejected(f"invalid claim fields: {fields}") from exc
 
 
+def parse_input_date(value: str) -> date | None:
+    """Parse a claim or policy date; None if the format is unsupported or the date impossible.
+
+    Accepted: ISO date (2026-11-15), ISO datetime (2026-11-15T09:30:00Z: the date part as
+    written), dd/mm/yyyy and dd-mm-yyyy (15/11/2026, 15-11-2026), always read day first. The
+    whole string must be a date: unlike the document agent's `find_dates`, which searches dates
+    inside free text, nothing else may surround it.
+    """
+    s = value.strip()
+    try:
+        return date.fromisoformat(s)
+    except ValueError:
+        pass
+    if m := DAY_FIRST_DATE.fullmatch(s):
+        try:
+            return date(int(m["y"]), int(m["m"]), int(m["d"]))
+        except ValueError:  # impossible date, e.g. 30/02/2026
+            return None
+    try:
+        return datetime.fromisoformat(s.replace("Z", "+00:00")).date()
+    except ValueError:
+        return None
+
+
 def _parse_date(value: Any, field: str) -> date:
     if not isinstance(value, str):
         raise _Rejected(f"missing or non-string '{field}'")
-    try:
-        return date.fromisoformat(value.strip())
-    except ValueError as exc:
-        raise _Rejected(f"unparseable date in '{field}': {value!r}") from exc
+    parsed = parse_input_date(value)
+    if parsed is None:
+        raise _Rejected(f"unparseable date in '{field}': {value!r}")
+    return parsed
+
+
+def _check_incident_date(
+    incident_date: date, declared_at: datetime | None, today: date, errors: list[StageError]
+) -> None:
+    """An incident cannot happen after the claim was declared, or after the processing date."""
+    if declared_at is not None and incident_date > declared_at.date():
+        after = f"the declaration date {declared_at.date().isoformat()}"
+    elif incident_date > today:
+        after = f"the processing date {today.isoformat()}"
+    else:
+        return
+    errors.append(
+        StageError(
+            state=ErrorState.INVALID_INPUT,
+            detail=f"incident date in the future: {incident_date.isoformat()} is after {after}",
+            source="incident.date",
+        )
+    )
 
 
 def _parse_datetime(value: Any, warnings: list[str]) -> datetime | None:
@@ -214,6 +316,8 @@ def _parse_amount(value: Any, field: str) -> float | None:
         return None
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise _Rejected(f"'{field}' must be a number, got {value!r}")
+    if not math.isfinite(value):  # json.loads accepts NaN and Infinity; 1e400 overflows to inf
+        raise _Rejected(f"'{field}' must be a finite number, got {value!r}")
     if value < 0:
         raise _Rejected(f"'{field}' must not be negative, got {value!r}")
     return float(value)
@@ -222,11 +326,10 @@ def _parse_amount(value: Any, field: str) -> float | None:
 def _optional_date(value: Any, field: str, warnings: list[str]) -> date | None:
     if value is None:
         return None
-    try:
-        return date.fromisoformat(str(value))
-    except ValueError:
+    parsed = parse_input_date(value) if isinstance(value, str) else None
+    if parsed is None:
         warnings.append(f"ignored unparseable policy date {field}: {value!r}")
-        return None
+    return parsed
 
 
 def _policy_from_dict(data: dict[str, Any], warnings: list[str]) -> Policy | None:
@@ -234,12 +337,22 @@ def _policy_from_dict(data: dict[str, Any], warnings: list[str]) -> Policy | Non
     coverage_list = [coverage_raw] if isinstance(coverage_raw, str) else coverage_raw
     if not isinstance(coverage_list, list):
         coverage_list = []
+    start = _optional_date(data.get("effective_from"), "effective_from", warnings)
+    end = _optional_date(data.get("effective_to"), "effective_to", warnings)
+    if start and end and start > end:
+        # Never compare an incident with an inverted period (that would be an automatic refusal):
+        # the period is unknown, so the arbiter routes to human review (R3_period_unknown, C-01).
+        warnings.append(
+            f"invalid policy period: effective_from {start.isoformat()} is after effective_to "
+            f"{end.isoformat()}; the period is treated as unknown"
+        )
+        start = end = None
     try:
         return Policy(
             policy_id=data.get("policy_id", ""),
             product=data.get("product"),
-            effective_from=_optional_date(data.get("effective_from"), "effective_from", warnings),
-            effective_to=_optional_date(data.get("effective_to"), "effective_to", warnings),
+            effective_from=start,
+            effective_to=end,
             coverage=[normalize_coverage(c) for c in coverage_list if isinstance(c, str)],
             deductible_eur=data.get("deductible_eur", 0),
         )
@@ -265,7 +378,7 @@ def _lookup_policy(policy_id: Any, policies_file: Path, warnings: list[str]) -> 
 
 
 def _attachment(
-    item: Any, base_dir: Path, errors: list[StageError], warnings: list[str]
+    item: Any, base_dir: Path, roots: tuple[Path, ...], errors: list[StageError], warnings: list[str]
 ) -> Attachment | None:
     if isinstance(item, str):
         rel, declared = item, None
@@ -275,7 +388,19 @@ def _attachment(
         warnings.append(f"ignored malformed attachment entry: {item!r}")
         return None
 
-    path = (base_dir / rel).resolve()
+    path = (base_dir / rel).resolve()  # an absolute `rel` replaces base_dir; symlinks are followed
+    if not any(path.is_relative_to(root) for root in (base_dir.resolve(), *roots)):
+        # Never opened, not even checked for existence. Only the file name is reported, so no
+        # absolute path of this machine reaches the outputs.
+        how = "absolute path" if Path(rel).anchor else "'..' leaves the folder"
+        errors.append(
+            StageError(
+                state=ErrorState.INVALID_INPUT,
+                detail=f"attachment outside the claim folder ({how}), not read: {Path(rel).name}",
+                source=Path(rel).name,
+            )
+        )
+        return None
     kind = infer_kind(path, declared if isinstance(declared, str) else None)
     if not path.is_file():
         warnings.append(f"attachment missing: {rel}")

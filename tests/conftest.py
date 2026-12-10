@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from vericlaim.config import SAMPLE_CLAIM, SYNTHETIC_CLAIMS, SYNTHETIC_POLICIES
+from vericlaim.config import ATTACHMENT_ROOTS_ENV, SAMPLE_CLAIM, SYNTHETIC_CLAIMS, SYNTHETIC_POLICIES
 from vericlaim.intake import load_claim
 from vericlaim.models import ClaimInput
 
@@ -42,8 +42,13 @@ def sample_dir_copy(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def synthetic_copy(tmp_path: Path, sample_dir_copy: Path) -> Path:
-    """A writable copy of the synthetic dataset next to the sample-claim copy (keeps ../ paths valid)."""
+def synthetic_copy(tmp_path: Path, sample_dir_copy: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A writable copy of the synthetic dataset next to the sample-claim copy (keeps ../ paths valid).
+
+    The sample-claim copy replaces data/sample-claim as the allowed attachment root, as the real
+    dataset's "../sample-claim/..." paths point into the repository's data/sample-claim.
+    """
+    monkeypatch.setenv(ATTACHMENT_ROOTS_ENV, str(sample_dir_copy))
     dst = tmp_path / "synthetic-dataset"
     dst.mkdir()
     shutil.copy2(SYNTHETIC_CLAIMS, dst / "claims.json")

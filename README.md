@@ -135,7 +135,7 @@ The validator checks the clauses each rule must cite ([vericlaim/validator.py](v
 
 | Rule | Condition | Outcome | Cites |
 |---|---|---|---|
-| R1 `R1_blocking_error` | Any error state on the store (missing file, unreadable document, failed step) | undetermined, human review, fraud `unknown` | C-03 |
+| R1 `R1_blocking_error` | Any error state on the store (missing file, unreadable document, failed step, or an input check below) | undetermined, human review, fraud `unknown` | C-03 |
 | R2 `R2_excluded` | Incident type excluded (mechanical failure, breakdown, engine failure) | not covered, automatic | C-02 |
 | R2 `R2_not_in_coverage` | Incident type needs a coverage the policy does not list | not covered, automatic | C-01 |
 | R3 `R3_outside_period` | Incident date outside the policy period | not covered, automatic | C-01 |
@@ -153,6 +153,7 @@ The score is the sum of the indicators found, capped at 1.0.
 |---|---|---|---|
 | `estimate_before_incident` | Repair estimate dated before the incident | 0.35 | material |
 | `amount_gap` | Declared amount > 1.5 × estimate total | 0.30 | material |
+| `estimates_disagree` | Several repair estimates whose amounts differ by more than 10% (largest > 1.10 × smallest) or whose dates differ; cites every estimate amount and date | 0.30 (as `amount_gap`: the documents do not support one amount) | material |
 | `severity_mismatch` | Description uses severity words ("major", "severe", …) but the images show at most one moderate damage zone or region | 0.20 | minor |
 | `collision_no_visible_damage` | Collision declared, no image shows damage | 0.15 | minor |
 | `early_incident` | Incident within 30 days of the policy start | 0.10 | not a consistency issue |
@@ -164,11 +165,25 @@ The score is the sum of the indicators found, capped at 1.0.
   - **high** at 0.50 or above, which goes to fraud review (R5);
   - **unknown** when required evidence is missing.
 - **Consistency:** any material issue makes the claim "inconsistent", which goes to fraud review
-  (R5). A declaration dated before the incident is also material, with no fraud weight. An
+  (R5). A declaration dated before the incident is also material, with no fraud weight; since
+  intake also records it as "incident date in the future" (`invalid_input`), such a claim goes to
+  human review under R1 first. An
   estimate unrelated to the incident is "not applicable": an informational issue with no fraud
   weight.
 - **Wording:** every indicator is worded as a "risk indicator", never as proof
   ([docs/ETHICS.md](docs/ETHICS.md)).
+
+**Input checks at intake** ([vericlaim/intake.py](vericlaim/intake.py)). None of them can produce an
+automatic outcome:
+
+| Input | Accepted / result |
+|---|---|
+| `incident.date`, policy `effective_from` / `effective_to` | ISO date, ISO datetime (its date part, as written), `dd/mm/yyyy` or `dd-mm-yyyy`, always read **day first**. An impossible date (`2026-02-30`) rejects the claim (`invalid_input`); an unreadable policy date is ignored with a warning |
+| Policy with `effective_from` after `effective_to` | Warning "invalid policy period"; the period is unknown → R3 `R3_period_unknown` (human review, C-01), never an automatic refusal |
+| Incident date after `declared_at`, or after the processing date (today) | `invalid_input` "incident date in the future" → R1 |
+| Declared amount `inf` / `nan` (or a number too large for a float) | Claim rejected, `invalid_input` |
+| Declared amount 0 | Treated as missing, with a warning and `needs_human_review` → R1 |
+| Attachment that resolves outside the claim file's folder (absolute path, `..`) | `invalid_input` "attachment outside the claim folder"; the file is never opened → R1. Allowed roots outside the folder: `data/vehide` (demo photo claims) and `data/sample-claim` (the official synthetic dataset's `../sample-claim/...` paths). `VERICLAIM_ATTACHMENT_ROOTS` replaces the list (folders separated by `;` on Windows, `:` elsewhere, relative to the repository or absolute; empty = claim folder only) |
 
 ## Results
 
@@ -338,6 +353,14 @@ synthetic image is an SVG, whose text reader is capped at 0.6.
   non-deterministic (LLM) writer is added. With the rule-based arbiter, a regeneration returns the
   same draft, and an invalid citation ends in forced human review.
 - **Late declaration is only tested on format A.** Format B has no declaration date.
+- **Numeric dates are read day first.** `05/01/2026` is 5 January. A US-style `01/15/2026` is
+  rejected (no month 15), but `01/05/2026` meant as 5 January is read as 1 May.
+- **Several estimates are only compared with each other.** The eligible amount, the amount gap and
+  the "estimate before incident" check still use the first estimate document; a disagreement
+  between estimates sends the claim to fraud review, so no amount is computed from conflicting
+  documents.
+- **"Future" uses the local clock.** The processing date is the machine's date; `evaluate` fixes it
+  at 2026-12-10 so the metrics do not change with the day they are computed.
 
 ## Project structure
 

@@ -7,6 +7,7 @@ Checks (each issue string names the evidence ids involved):
   consistent and low risk instead of showing a false amount contradiction;
 - estimate dated before the incident (material);
 - declared amount > 1.5 x estimate total (material);
+- several repair estimates whose amounts differ by more than 10% or whose dates differ (material);
 - severity words ("major", "severe", "important", "total") vs at most one moderate damaged
   zone in the images (minor);
 - collision declared but every image shows no damage (minor);
@@ -23,6 +24,7 @@ SEVERITY_BY_CODE = {
     "estimate_not_applicable": "info",
     "estimate_before_incident": "material",
     "amount_gap": "material",
+    "estimates_disagree": "material",
     "declared_before_incident": "material",
     "severity_mismatch": "minor",
     "collision_no_visible_damage": "minor",

@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from eval.generate_hidden import NEW_V2_FAMILIES, VERSIONS
-from eval.perturb import KINDS, build_perturbations, check_case
+from eval.perturb import EVAL_PROCESSING_DATE, KINDS, build_perturbations, check_case
 from vericlaim.config import RESULTS_DIR, SAMPLE_CLAIM, SYNTHETIC_CLAIMS, SYNTHETIC_EXPECTED
 from vericlaim.contract import load_contract
 from vericlaim.facts import FRAUD_HIGH, FRAUD_MEDIUM, extract_facts
@@ -88,7 +88,7 @@ def _run(
 ) -> ClaimRun:
     clause_ids = set(load_contract().all_clause_ids())
     cpu0 = time.process_time()
-    res = run_claim(claims_path, claim_id=claim_id, out_root=out)
+    res = run_claim(claims_path, claim_id=claim_id, out_root=out, processing_date=EVAL_PROCESSING_DATE)
     cpu = time.process_time() - cpu0
     report = check_citations(res.decision, res.store, clause_ids)
     return ClaimRun(
