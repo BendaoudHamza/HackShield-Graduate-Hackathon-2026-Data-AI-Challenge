@@ -185,11 +185,53 @@ export interface VisionFinding {
   confidence: number;
 }
 
+export interface VehideBoxScores {
+  tp: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  mean_iou_matched: number;
+}
+
+/** Summary of the VehiDE photo benchmark (results/multimodal/vehide_eval_test.json, aggregates only). */
+export interface VehideSummary {
+  benchmark: string;
+  split: string;
+  images: number;
+  protocol: string;
+  seed: number;
+  model: string;
+  votes: number;
+  wall_time_s: number;
+  workers: number;
+  notes: string[];
+  summary: {
+    images: number;
+    gt_instances: number;
+    pred_boxes: number;
+    image_damage_recall: number;
+    iou50: VehideBoxScores;
+    iou30: VehideBoxScores;
+    ap50: number;
+    type_accuracy_strict: number;
+    type_accuracy_tolerant: number;
+    type_confusion: Record<string, Record<string, number>>;
+    latency_ms_mean: number;
+    latency_ms_p95: number;
+    llm_calls: number;
+    prompt_tokens: number;
+    completion_tokens: number;
+    cost_usd_total: number | null;
+    errors: Record<string, number>;
+  };
+}
+
 export interface Measurements {
   source: string;
   cases: CaseMeasure[];
   ocr_benchmark: Partial<Record<"tuning" | "heldout", OcrBenchmark>>;
   vision_findings: VisionFinding[];
+  vehide?: VehideSummary | null;
   vlm_stability: {
     model?: string;
     single_call_runs?: Record<string, { calls: number; answered: number; damage_detected: number; mean_latency_s: number | null; mean_tokens: number | null }>;
