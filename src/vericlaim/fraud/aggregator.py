@@ -11,7 +11,12 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from vericlaim.fraud.signals import FraudSignal
+from vericlaim.contracts.evidence import EvidenceStore
+from vericlaim.fraud.signals import (
+    FraudSignal,
+    signal_amount_mismatch,
+    signal_severity_amount_mismatch,
+)
 
 BASE_SCORE = 0.05
 LOW_THRESHOLD = 0.30
@@ -68,3 +73,13 @@ def aggregate(signals: list[FraudSignal]) -> tuple[float, str]:
     total = BASE_SCORE + sum(signal.contribution for signal in signals)
     score = round(min(1.0, total), 4)
     return score, band_for(score)
+
+
+def assess_fraud(store: EvidenceStore) -> FraudAssessment:
+    """Assess the fraud risk of a claim from its structured evidence."""
+    signals = [
+        signal_amount_mismatch(store),
+        signal_severity_amount_mismatch(store),
+    ]
+    score, band = aggregate(signals)
+    return FraudAssessment(score=score, band=band, signals=signals)

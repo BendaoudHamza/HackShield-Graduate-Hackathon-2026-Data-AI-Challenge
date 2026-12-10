@@ -10,6 +10,9 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from vericlaim.agents.common import fold_text
+from vericlaim.contracts.evidence import EvidenceStore
+
 
 class FraudSignal(BaseModel):
     """One weighted, explainable fraud indicator."""
@@ -34,3 +37,120 @@ CIRCUMSTANCES_WEIGHT = 0.15
 BACKDATING_WEIGHT = 0.20
 REPORT_DELAY_WEIGHT = 0.10
 ZONE_WEIGHT = 0.20
+
+_AMOUNT_MISMATCH_THRESHOLD = 0.30
+
+_SEVERITY_MINOR = ("leger", "minor", "petit")
+_SEVERITY_MAJOR = ("grave", "major", "important", "severe", "lourd")
+
+
+def _not_triggered(signal_id: str, weight: float, explanation: str) -> FraudSignal:
+    return FraudSignal(
+        signal_id=signal_id,
+        triggered=False,
+        strength=0.0,
+        weight=weight,
+        explanation=explanation,
+    )
+
+
+def signal_amount_mismatch(store: EvidenceStore) -> FraudSignal:
+    """Declared amount vs repair estimate, relative difference above 30 %."""
+    claim_id = "ev-form-estimated-amount"
+    estimate_id = "ev-pdf-estimate-amount"
+    claim_amount = store.attribute(claim_id, "amount_eur")
+    estimate_amount = store.attribute(estimate_id, "amount_eur")
+    signal_id = "amount_mismatch"
+    if not isinstance(claim_amount, (int, float)) or not isinstance(
+        estimate_amount, (int, float)
+    ):
+        return _not_triggered(
+            signal_id,
+            AMOUNT_WEIGHT,
+            "Montants absents: ecart non evaluable.",
+        )
+    largest = max(claim_amount, estimate_amount)
+    if largest <= 0:
+        return _not_triggered(
+            signal_id, AMOUNT_WEIGHT, "Montants nuls: ecart non evaluable."
+        )
+    ratio = abs(claim_amount - estimate_amount) / largest
+    if ratio <= _AMOUNT_MISMATCH_THRESHOLD:
+        return _not_triggered(
+            signal_id,
+            AMOUNT_WEIGHT,
+            "Le montant declare et le devis sont coherents.",
+        )
+    return FraudSignal(
+        signal_id=signal_id,
+        triggered=True,
+        strength=round(min(1.0, ratio), 4),
+        weight=AMOUNT_WEIGHT,
+        evidence_ids=[claim_id, estimate_id],
+        explanation=(
+            f"Le montant declare ({claim_amount:.0f} EUR) differe du devis "
+            f"({estimate_amount:.0f} EUR) de {ratio:.0%}."
+        ),
+    )
+
+
+def declared_severity(description: str) -> str | None:
+    """Severity keyword declared in the incident description, if any."""
+    folded = fold_text(description)
+    if any(marker in folded for marker in _SEVERITY_MAJOR):
+        return "major"
+    if any(marker in folded for marker in _SEVERITY_MINOR):
+        return "minor"
+    return None
+
+
+def amount_band(amount: float) -> str:
+    """Repair-cost magnitude band, used to test the declared severity."""
+    if amount < 1000:
+        return "minor"
+    if amount < 5000:
+        return "moderate"
+    if amount < 15000:
+        return "major"
+    return "severe"
+
+
+def signal_severity_amount_mismatch(store: EvidenceStore) -> FraudSignal:
+    """Declared damage severity vs the magnitude of the repair estimate."""
+    signal_id = "severity_amount_mismatch"
+    description_id = "ev-form-incident-description"
+    estimate_id = "ev-pdf-estimate-amount"
+    description = store.attribute(description_id, "description")
+    amount = store.attribute(estimate_id, "amount_eur")
+    if not isinstance(description, str) or not isinstance(amount, (int, float)):
+        return _not_triggered(
+            signal_id,
+            SEVERITY_WEIGHT,
+            "Description ou montant absents: coherence non evaluable.",
+        )
+    severity = declared_severity(description)
+    band = amount_band(float(amount))
+    if severity is None:
+        return _not_triggered(
+            signal_id,
+            SEVERITY_WEIGHT,
+            "Aucune gravite declaree dans la description.",
+        )
+    if severity == band:
+        return _not_triggered(
+            signal_id,
+            SEVERITY_WEIGHT,
+            "La gravite declaree est coherente avec le montant du devis.",
+        )
+    return FraudSignal(
+        signal_id=signal_id,
+        triggered=True,
+        strength=0.8,
+        weight=SEVERITY_WEIGHT,
+        evidence_ids=[description_id, estimate_id],
+        explanation=(
+            f"La gravite declaree ({severity}) ne correspond pas a l'ordre de "
+            f"grandeur du devis ({band})."
+        ),
+    )
+
