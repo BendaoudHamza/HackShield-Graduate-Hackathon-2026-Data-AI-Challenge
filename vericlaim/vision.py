@@ -30,6 +30,7 @@ at start. `load_stats()` reports the load and warm-up times for trace.json.
 import io
 import json
 import os
+import threading
 import time
 from dataclasses import dataclass
 from functools import lru_cache
@@ -236,6 +237,10 @@ class VisionUnavailable(RuntimeError):
 
 # model path -> {"load_ms": ..., "warmup_ms": ...}, filled once per process
 _STATS: dict[str, dict[str, float]] = {}
+# One shared YOLO model per process. Its predictor is not thread-safe, and the agents of a claim run
+# in parallel (and the web server handles several claims at once): loading and every inference go
+# through this lock. Re-entrant because load_model() is called with it held.
+_MODEL_LOCK = threading.RLock()
 
 
 @lru_cache(maxsize=2)
@@ -261,7 +266,8 @@ def model_imgsz(model: Any) -> int:
 
 def load_model(model_path: Path = DAMAGE_MODEL_PATH) -> Any:
     """The cached YOLO model; raises VisionUnavailable."""
-    return _load(str(Path(model_path).resolve()))
+    with _MODEL_LOCK:  # never two loads of the same file
+        return _load(str(Path(model_path).resolve()))
 
 
 def load_stats(model_path: Path = DAMAGE_MODEL_PATH) -> dict[str, float]:
@@ -279,13 +285,14 @@ def warm_up(model_path: Path = DAMAGE_MODEL_PATH) -> dict[str, Any]:
         return {"status": "unavailable", "reason": str(exc), "device": device()}
     imgsz = model_imgsz(model)
     start = time.perf_counter()
-    model.predict(
-        np.zeros((imgsz, imgsz, 3), dtype=np.uint8),
-        imgsz=imgsz,
-        conf=CONF_THRESHOLD,
-        device=device(),
-        verbose=False,
-    )
+    with _MODEL_LOCK:
+        model.predict(
+            np.zeros((imgsz, imgsz, 3), dtype=np.uint8),
+            imgsz=imgsz,
+            conf=CONF_THRESHOLD,
+            device=device(),
+            verbose=False,
+        )
     key = str(Path(model_path).resolve())
     _STATS.setdefault(key, {})["warmup_ms"] = round((time.perf_counter() - start) * 1000, 1)
     return {"status": "ready", "device": device(), "imgsz": imgsz, **_STATS[key]}
@@ -295,9 +302,10 @@ def detect(image_path: Path, model_path: Path = DAMAGE_MODEL_PATH) -> tuple[list
     """Run the detector on one photo; returns (detections >= threshold, width, height)."""
     model = load_model(model_path)
     names = class_names()
-    res = model.predict(
-        str(image_path), imgsz=model_imgsz(model), conf=CONF_THRESHOLD, device=device(), verbose=False
-    )[0]
+    with _MODEL_LOCK:
+        res = model.predict(
+            str(image_path), imgsz=model_imgsz(model), conf=CONF_THRESHOLD, device=device(), verbose=False
+        )[0]
     height, width = (int(v) for v in res.orig_shape)
     boxes = res.boxes
     out = [

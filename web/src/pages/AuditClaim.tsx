@@ -89,6 +89,58 @@ export function attachmentStatus(a: Attachment): string | null {
   return a.readable ? null : 'unreadable';
 }
 
+type TraceStep = {
+  name: string;
+  status: string;
+  duration_ms: number;
+  detail: string;
+  /** ms since the start of the run (trace.json); absent in traces written before the timeline */
+  start_ms?: number | null;
+  end_ms?: number | null;
+};
+
+const fmtMs = (ms: number) => (ms >= 100 ? ms.toFixed(0) : ms.toFixed(1));
+
+/**
+ * Gantt-style timeline of the run: x is time, one row per step. The five agents start together after
+ * intake when they run in parallel, so their bars overlap.
+ */
+function TraceTimeline({ steps, parallel }: { steps: TraceStep[]; parallel: boolean }) {
+  const timed = steps.filter((s) => s.start_ms != null && s.end_ms != null);
+  if (timed.length < 2) return null;
+  const total = Math.max(1, ...timed.map((s) => s.end_ms as number));
+  const pct = (v: number) => `${Math.min(100, (v / total) * 100)}%`;
+  return (
+    <figure className="vc-gantt">
+      <figcaption className="vc-helper">
+        Timeline: one row per step, time from left to right ({fmtMs(total)} ms).
+        {parallel ? ' The agents run at the same time, after intake.' : ' The agents ran one after the other.'}
+      </figcaption>
+      <ol className="vc-gantt__rows">
+        {timed.map((s) => (
+          <li key={s.name} className={`vc-gantt__row${s.name.startsWith('agent:') ? ' vc-gantt__row--agent' : ''}`}>
+            <code className="vc-gantt__name">{s.name}</code>
+            <span className="vc-gantt__track" aria-hidden="true">
+              <span
+                className="vc-gantt__bar"
+                style={{ left: pct(s.start_ms as number), width: pct((s.end_ms as number) - (s.start_ms as number)) }}
+              />
+            </span>
+            <span className="vc-sr-only">
+              from {fmtMs(s.start_ms as number)} to {fmtMs(s.end_ms as number)} ms
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="vc-gantt__axis" aria-hidden="true">
+        <span>0</span>
+        <span>{fmtMs(total / 2)} ms</span>
+        <span>{fmtMs(total)} ms</span>
+      </div>
+    </figure>
+  );
+}
+
 const JSON_COLLAPSED_LINES = 12;
 
 /**
@@ -322,7 +374,7 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
 
   const r = result;
   const d = r?.decision;
-  const steps = (r?.trace.steps as { name: string; status: string; duration_ms: number; detail: string }[] | undefined) ?? [];
+  const steps = (r?.trace.steps as TraceStep[] | undefined) ?? [];
   const traceAgents = (r?.trace.agents as { agent: string; status: string; detail: string; duration_ms: number }[] | undefined) ?? [];
   const validation = r?.trace.validation as
     | { regenerations: number; forced_review: boolean; reports: { valid: boolean; unknown_evidence: string[]; unknown_clauses: string[]; malformed: string[]; missing_required: string[] }[] }
@@ -330,7 +382,6 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
   const lastReport = validation?.reports[validation.reports.length - 1];
   const fraud = r?.store.fraud as { score: number; signals: unknown[] } | undefined;
   const consistency = r?.store.consistency as unknown as { status?: string; score?: number; issues: string[] } | undefined;
-  const maxStep = Math.max(1, ...steps.map((s) => s.duration_ms));
   const writer = r?.writer as { outcome?: string; reason?: string; reasons?: string[]; model?: string | null; attempts?: number; latency_ms?: number } | null;
 
   return (
@@ -685,6 +736,7 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                 <h3 className="vc-helper" style={{ marginBottom: '0.5rem' }}>
                   Trace ({Number(r.trace.total_duration_ms ?? 0).toFixed(0)} ms in total)
                 </h3>
+                <TraceTimeline steps={steps} parallel={!!r.trace.agents_parallel} />
                 <ol className="vc-checklist" aria-label="Pipeline trace, in order">
                   {steps.map((s) => (
                     <li key={s.name}>
@@ -700,15 +752,6 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                             {s.duration_ms.toFixed(1)} ms{s.status !== 'ok' ? ` · ${s.status}` : ''}
                           </span>
                         </div>
-                        <div
-                          aria-hidden="true"
-                          style={{
-                            height: 4,
-                            marginTop: 4,
-                            width: `${Math.max(1, (s.duration_ms / maxStep) * 100)}%`,
-                            background: 'var(--cds-border-interactive)',
-                          }}
-                        />
                         {s.detail && <div className="vc-helper">{s.detail}</div>}
                       </div>
                     </li>

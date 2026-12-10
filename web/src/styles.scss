@@ -645,6 +645,61 @@ html {
   margin-top: $spacing-02;
 }
 
+// Audit trace timeline (Gantt-style): one row per step, bars placed at their real start and end.
+.vc-gantt {
+  margin: 0 0 $spacing-05;
+  figcaption {
+    margin-bottom: $spacing-03;
+  }
+}
+
+.vc-gantt__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vc-gantt__row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: $spacing-03;
+  min-height: 1.25rem;
+}
+
+.vc-gantt__name {
+  @include type.type-style('code-01');
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vc-gantt__track {
+  position: relative;
+  height: 0.75rem;
+  background: var(--cds-layer-02);
+}
+
+.vc-gantt__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  background: var(--cds-border-strong-01);
+}
+
+.vc-gantt__row--agent .vc-gantt__bar {
+  background: var(--vc-primary);
+}
+
+.vc-gantt__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-left: calc(9rem + #{$spacing-03});
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+}
+
 .vc-inline-info {
   display: inline-flex;
   align-items: center;

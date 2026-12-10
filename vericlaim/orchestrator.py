@@ -10,9 +10,12 @@ plus vision/<stem>_pred.jpg (annotated photo) for every photo the YOLO detector 
 """
 
 import json
+import os
 import re
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -42,6 +45,16 @@ from vericlaim.writer import Backend, WriterResult, render_letter, write_natural
 
 T = TypeVar("T")
 
+# Per-agent time limit when the agents run in parallel: long enough for a cold speech-to-text model
+# load plus a 60 s recording on CPU. An agent still running after it is recorded as failed
+# (extraction_failed) and the claim goes on with the others; its thread is left to finish on its own.
+AGENT_TIMEOUT_S = 180.0
+
+
+def parallel_enabled() -> bool:
+    """Agents run concurrently unless VERICLAIM_PARALLEL=0 (one after the other, for comparison)."""
+    return os.environ.get("VERICLAIM_PARALLEL", "1").strip() != "0"
+
 
 @dataclass
 class StepRecord:
@@ -51,6 +64,9 @@ class StepRecord:
     status: str = "ok"
     duration_ms: float = 0.0
     detail: str = ""
+    # start and end, in ms since the start of the run (the audit page draws them as a timeline)
+    start_ms: float | None = None
+    end_ms: float | None = None
 
 
 @dataclass
@@ -67,7 +83,7 @@ class PipelineResult:
 
 
 def default_agents() -> list[Agent]:
-    """The four specialists, in execution order."""
+    """The five specialists, in the fixed order their evidences are merged in."""
     return [FormAgent(), DocumentAgent(), ImageAgent(), AudioAgent(), PolicyAgent()]
 
 
@@ -91,6 +107,10 @@ class _Run:
         self.errors: list[StageError] = []
         self.started = time.perf_counter()
 
+    def at(self, t: float) -> float:
+        """A perf_counter() time as ms since the start of the run."""
+        return round((t - self.started) * 1000, 2)
+
     def step(self, name: str, fn: Callable[[], T], fallback: T, state: ErrorState) -> T:
         """Run one step; on exception record `state` and return `fallback`."""
         rec = StepRecord(name=name)
@@ -105,8 +125,81 @@ class _Run:
             )
             return fallback
         finally:
-            rec.duration_ms = round((time.perf_counter() - start) * 1000, 2)
+            end = time.perf_counter()
+            rec.duration_ms = round((end - start) * 1000, 2)
+            rec.start_ms, rec.end_ms = self.at(start), self.at(end)
             self.steps.append(rec)
+
+    def failed(self, name: str, detail: str, start: float, end: float) -> None:
+        """Record a step that failed outside step() (an agent that raised or timed out in a thread)."""
+        detail = detail[:500]
+        self.steps.append(
+            StepRecord(name, "failed", round((end - start) * 1000, 2), detail, self.at(start), self.at(end))
+        )
+        self.errors.append(
+            StageError(
+                state=ErrorState.EXTRACTION_FAILED, detail=f"{name} step failed: {detail}", source=name
+            )
+        )
+
+    def agent_done(self, res: AgentResult) -> None:
+        """An agent's status and errors on its step record (the last one appended)."""
+        self.errors.extend(res.status.errors)
+        self.steps[-1].status = res.status.status
+        self.steps[-1].detail = res.status.detail[:500]
+
+
+def _timed_run(agent: Agent, claim: ClaimInput) -> tuple[AgentResult, float, float]:
+    start = time.perf_counter()
+    res = agent.run(claim)
+    return res, start, time.perf_counter()
+
+
+def run_agents(
+    run: _Run,
+    claim: ClaimInput,
+    agents: list[Agent],
+    parallel: bool,
+    timeout_s: float | None = None,
+) -> list[AgentResult]:
+    """Run the independent agents after intake, concurrently or one after the other.
+
+    Either way the results, steps and errors are collected in the fixed agent order, so the
+    EvidenceStore is byte-identical. In parallel each agent has `timeout_s` from submission; a failing
+    or slow agent is recorded as failed and never blocks the others (no evidences from it).
+    """
+    timeout_s = AGENT_TIMEOUT_S if timeout_s is None else timeout_s
+    results: list[AgentResult] = []
+    if not parallel or len(agents) < 2:
+        for agent in agents:
+            res = run.step(
+                f"agent:{agent.name}", lambda a=agent: a.run(claim), None, ErrorState.EXTRACTION_FAILED
+            )
+            if res is not None:
+                results.append(res)
+                run.agent_done(res)
+        return results
+    pool = ThreadPoolExecutor(max_workers=len(agents), thread_name_prefix="vericlaim-agent")
+    submitted = time.perf_counter()
+    try:
+        futures = [pool.submit(_timed_run, agent, claim) for agent in agents]
+        for agent, future in zip(agents, futures, strict=True):
+            name = f"agent:{agent.name}"
+            try:
+                res, start, end = future.result(timeout=max(0.0, submitted + timeout_s - time.perf_counter()))
+            except FutureTimeout:
+                run.failed(name, f"timed out after {timeout_s:g} s", submitted, time.perf_counter())
+                continue
+            except Exception as exc:  # Agent.run never raises; a broken agent object still must not stop us
+                run.failed(name, f"{type(exc).__name__}: {exc}", submitted, time.perf_counter())
+                continue
+            run.steps.append(StepRecord(name, duration_ms=round((end - start) * 1000, 2)))
+            run.steps[-1].start_ms, run.steps[-1].end_ms = run.at(start), run.at(end)
+            results.append(res)
+            run.agent_done(res)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)  # a timed-out agent's thread is not waited for
+    return results
 
 
 def run_claim(
@@ -118,12 +211,15 @@ def run_claim(
     processing_date: date | None = None,
     llm: bool | None = None,
     llm_backend: Backend | None = None,
+    parallel: bool | None = None,
 ) -> PipelineResult:
     """Process one claim end to end; never raises for bad input. `out_root=None` skips writing files.
 
     `processing_date` (default: today) is the date future incident dates are checked against.
     `llm` turns the optional natural-language writer on or off (None: `VERICLAIM_LLM=ollama`); it
     runs after the decision is final and never changes it. `llm_backend` replaces Ollama (tests).
+    `parallel` runs the agents concurrently (None: VERICLAIM_PARALLEL, default on); the decision and
+    the EvidenceStore are the same either way.
     """
     claim_path = Path(claim_path)
     run = _Run()
@@ -142,18 +238,12 @@ def run_claim(
         run.steps[-1].detail = "; ".join(intake.warnings)[:500]
     cid = claim.claim_id if claim else (claim_id or f"invalid-{claim_path.stem}")
 
-    # 2. Agents (each agent already catches its own exceptions)
+    # 2. Agents: independent of each other, concurrent by default (each catches its own exceptions)
+    parallel = parallel_enabled() if parallel is None else parallel
     agent_results: list[AgentResult] = []
     if claim is not None:
-        for agent in agents if agents is not None else default_agents():
-            res = run.step(
-                f"agent:{agent.name}", lambda a=agent: a.run(claim), None, ErrorState.EXTRACTION_FAILED
-            )
-            if res is not None:
-                agent_results.append(res)
-                run.errors.extend(res.status.errors)
-                run.steps[-1].status = res.status.status
-                run.steps[-1].detail = res.status.detail[:500]
+        agent_list = agents if agents is not None else default_agents()
+        agent_results = run_agents(run, claim, agent_list, parallel)  # timeout: AGENT_TIMEOUT_S
 
     # 3. Contract clauses (also stored as ev-contract-c-0X evidences)
     contract = run.step("contract", lambda: contract or load_contract(), None, ErrorState.EXTRACTION_FAILED)
@@ -232,11 +322,20 @@ def run_claim(
     writer_start = time.perf_counter()
     written = write_natural(decision, store, clauses, backend=llm_backend, enabled=llm)
     if written.enabled:
+        end = time.perf_counter()
         run.steps.append(
-            StepRecord("writer", written.outcome, round((time.perf_counter() - writer_start) * 1000, 2))
+            StepRecord(
+                "writer",
+                written.outcome,
+                round((end - writer_start) * 1000, 2),
+                "",
+                run.at(writer_start),
+                run.at(end),
+            )
         )
 
     trace = _trace(run, cid, claim_path, claim, intake, agent_results, outcome, store)
+    trace["agents_parallel"] = bool(parallel and claim is not None)
     trace["writer"] = written.to_trace()
     result = PipelineResult(claim_id=cid, decision=decision, store=store, trace=trace, writer=written)
     if out_root is not None:
@@ -369,8 +468,11 @@ def _write_outputs(
             annotated = {}
             result.trace["vision"]["annotated_images_error"] = f"{type(exc).__name__}: {exc}"[:500]
         result.trace["vision"]["annotated_images"] = [_display_path(p) for p in annotated.values()]
+        end = time.perf_counter()
         result.trace["steps"].append(
-            StepRecord("outputs", "ok", round((time.perf_counter() - start) * 1000, 2)).__dict__
+            StepRecord(
+                "outputs", "ok", round((end - start) * 1000, 2), "", run.at(start), run.at(end)
+            ).__dict__
         )
         result.trace["total_duration_ms"] = round((time.perf_counter() - run.started) * 1000, 2)
         _dump(files["trace"], result.trace)

@@ -375,7 +375,7 @@ flowchart LR
 
 | Component | What it does | File |
 |---|---|---|
-| Orchestrator | Fixed-order pipeline. Every step is timed and wrapped; a failure becomes an error state, never a crash | [vericlaim/orchestrator.py](../vericlaim/orchestrator.py) |
+| Orchestrator | Fixed-order pipeline; the five agents run in parallel after intake (one thread each, 180 s per-agent timeout, results merged in the fixed agent order so the EvidenceStore is identical to a sequential run; `VERICLAIM_PARALLEL=0` turns it off). Every step is timed and wrapped; a failure or timeout becomes an error state, never a crash. The audit page draws the trace as a timeline | [vericlaim/orchestrator.py](../vericlaim/orchestrator.py) |
 | Intake | Loads format A (one nested claim) and format B (claims array + policies.json); checks attachments | [vericlaim/intake.py](../vericlaim/intake.py) |
 | Form agent | Declared fields → `ev-form-*` evidences (date, type, description, amount) | [vericlaim/agents/form.py](../vericlaim/agents/form.py) |
 | Document agent | Repair estimate (.txt / .pdf) → amount, date and zone (`ev-pdf-*`) | [vericlaim/agents/document.py](../vericlaim/agents/document.py) |
