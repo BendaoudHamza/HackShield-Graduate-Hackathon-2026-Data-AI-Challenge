@@ -35,7 +35,7 @@ import { AiLabel, DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../
 import { eur, humanDateTime, sentence } from '../format';
 import { useEscape, useFetch, useFocusHeading } from '../hooks';
 import { href } from '../router';
-import type { AuditEntry, Check, Decision, HandlerView } from '../types';
+import type { AuditEntry, ChatTranscript as Transcript, Check, Decision, HandlerView } from '../types';
 import { DECISION_TEXT, ROUTE_TAG, StatusTag } from './HandlerQueue';
 
 type Action = AuditEntry['action'];
@@ -255,6 +255,41 @@ function AuditLog({ entries }: { entries: AuditEntry[] }) {
   );
 }
 
+/**
+ * The conversation the policyholder had with the claim assistant, collapsed by default. The
+ * description in the summary is their own words from this chat; the assistant decided nothing.
+ */
+function ChatTranscript({ chat }: { chat: Transcript }) {
+  return (
+    <Accordion align="start" className="vc-transcript">
+      <AccordionItem title="Conversation with the policyholder">
+        <p className="vc-helper" style={{ marginBottom: '0.75rem' }}>
+          Filed with the claim assistant ({chat.lang === 'fr' ? 'French' : 'English'}), sent on {humanDateTime(chat.submitted_at)}. The
+          assistant only asked questions and checked formats; the policyholder confirmed every answer before sending.
+          {chat.ai_assisted ? ' Some answers were read from their message by the local AI helper, then shown to them to check.' : ''}
+          {chat.ai_fields_not_edited.length
+            ? ` Values from the AI helper the policyholder kept unchanged: ${chat.ai_fields_not_edited.join(', ')}.`
+            : ''}
+        </p>
+        <ol className="vc-transcript__list">
+          {chat.transcript.map((m, i) => (
+            <li key={i} className={`vc-transcript__item vc-transcript__item--${m.role}${m.kind !== 'message' ? ' vc-transcript__item--event' : ''}`}>
+              <span className="vc-transcript__who">
+                {m.role === 'client' ? 'Policyholder' : 'Assistant'}
+                <span className="vc-muted"> · {humanDateTime(m.at)}</span>
+                {m.ai_used && (
+                  <AiLabel title="AI-assisted reply" text="The local language model read some fields from the policyholder's message; they were shown back for checking." />
+                )}
+              </span>
+              <span className="vc-transcript__text">{m.text}</span>
+            </li>
+          ))}
+        </ol>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
 export default function HandlerClaim({ claimRef }: { claimRef: string }) {
   const view = useFetch<HandlerView>(`/api/claims/${encodeURIComponent(claimRef)}/handler-view`);
   const [action, setAction] = useState<Action | null>(null);
@@ -282,6 +317,11 @@ export default function HandlerClaim({ claimRef }: { claimRef: string }) {
             </Tag>
           )}
           {v && <StatusTag row={{ current: v.current, needs_human_decision: v.decision.needs_human_decision }} />}
+          {v?.channel === 'assistant' && (
+            <Tag type="teal" size="md">
+              Filed via the assistant
+            </Tag>
+          )}
           <DemoDataTag />
         </div>
       </div>
@@ -316,7 +356,14 @@ export default function HandlerClaim({ claimRef }: { claimRef: string }) {
                   {v.summary.policy ?? '-'}
                   {v.summary.policy_period && <span className="vc-muted"> · {v.summary.policy_period}</span>}
                 </dd>
+                {v.chat && (
+                  <>
+                    <dt>Damaged parts (told in the chat)</dt>
+                    <dd>{v.chat.damaged_parts.length ? v.chat.damaged_parts.join(', ') : '-'}</dd>
+                  </>
+                )}
               </dl>
+              {v.chat && <ChatTranscript chat={v.chat} />}
             </section>
 
             <section className="vc-card" aria-labelledby="photos-title">

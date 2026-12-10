@@ -1,7 +1,8 @@
 """Client-facing pages use plain language only: no technical or internal vocabulary, in FR or EN.
 
 Scans every client-page string: the API's client texts (api/i18n.py and the document lists in
-api/views.py) and the string literals and JSX text of the client pages of the web app. Read-only.
+api/views.py), every sentence of the chat assistant (vericlaim/chat/texts.py, plus replies rendered
+through the API) and the string literals and JSX text of the client pages of the web app. Read-only.
 """
 
 import re
@@ -12,6 +13,7 @@ import pytest
 
 from api import i18n, views
 from vericlaim import APP_NAME
+from vericlaim.chat import texts as chat_texts
 
 REPO = Path(__file__).resolve().parents[1]
 WEB_SRC = REPO / "web" / "src"
@@ -19,6 +21,8 @@ CLIENT_FILES = [
     WEB_SRC / "i18n.ts",
     WEB_SRC / "pages" / "ClientHome.tsx",
     WEB_SRC / "pages" / "ClientClaim.tsx",
+    WEB_SRC / "pages" / "ChatAssistant.tsx",
+    WEB_SRC / "pages" / "claimDraft.ts",
     WEB_SRC / "components" / "common.tsx",
     WEB_SRC / "components" / "Shell.tsx",
 ]
@@ -72,6 +76,10 @@ def _api_strings() -> list[str]:
         i18n.DEFAULT_TITLE,
         views.MISSING_TO_DOCUMENT,
         views.EXTRA_CHECK_DOCUMENTS,
+        chat_texts.CHAT_TEXTS,
+        chat_texts.FIELD_LABELS,
+        chat_texts.TYPE_LABELS,
+        chat_texts.PART_LABELS,
     ]
     return [s for src in sources for s in _walk(src)]
 
@@ -142,3 +150,58 @@ def test_every_client_view_uses_plain_language(tmp_path: Path, lang: str) -> Non
         view = client.get(f"/api/claims/{item['claim_ref']}/client-view?lang={lang}").json()
         strings = [s for key, value in view.items() if key != "claim_id" for s in _walk(value)]
         assert _violations(strings) == [], item["claim_ref"]
+
+
+def test_chat_texts_never_promise_payment_and_name_the_handler() -> None:
+    """The assistant never says a claim will be paid or covered, and says a person checks the file."""
+    promises = (
+        r"sera (?:payé|couvert|remboursé|accepté|approuvé)|will be (?:paid|covered|approved|accepted)|garanti"
+    )
+    for lang, table in chat_texts.CHAT_TEXTS.items():
+        for key, text in table.items():
+            assert not re.search(promises, text, re.IGNORECASE), (lang, key)
+    assert "gestionnaire vérifie toujours votre dossier" in chat_texts.CHAT_TEXTS["fr"]["ready"]
+    assert "claims handler always checks your file" in chat_texts.CHAT_TEXTS["en"]["ready"]
+    assert chat_texts.CHAT_TEXTS["fr"]["ai_label"] == "Réponse aidée par IA — vérifiez les informations"
+
+
+@pytest.mark.parametrize("lang", ["fr", "en"])
+def test_chat_replies_through_the_api_use_plain_language(tmp_path: Path, lang: str) -> None:
+    """A whole conversation, including re-asks and an edit, passes the same scan."""
+    from fastapi.testclient import TestClient
+
+    from api.main import create_app
+
+    client = TestClient(create_app(runtime_dir=tmp_path / "runtime", web_dist=None))
+    state = client.post("/api/chat/start", json={"lang": lang}).json()
+    sid = state["session_id"]
+    answers = [
+        "???",
+        "POL-SYN-AUTO-001",
+        "demain",
+        "hier",
+        "ok",
+        "Lateral impact while parking.",
+        "peut-être",
+    ]
+    answers += [
+        "Collision",
+        "un peu partout",
+        "door",
+        "beaucoup",
+        "0",
+        "850",
+        "texte",
+        "no photo",
+        "no quote",
+    ]
+    replies = [state["reply"], *state["quick_replies"]]
+    for text in answers:
+        state = client.post("/api/chat/message", json={"session_id": sid, "text": text, "lang": lang}).json()
+        replies += [state["reply"], *state["quick_replies"]]
+    state = client.post(
+        "/api/chat/field", json={"session_id": sid, "field": "declared_amount", "value": "-3", "lang": lang}
+    ).json()
+    replies.append(state["reply"])
+    assert state["slot"] == "confirm"
+    assert _violations(replies) == []

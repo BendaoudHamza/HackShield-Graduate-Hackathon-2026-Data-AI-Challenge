@@ -151,6 +151,19 @@ claim in both languages for words such as fraud, risk, risque, suspicion, signal
 `ev-`, `C-0X` and `R*_`. The client flow also states "Your files are processed locally in this
 prototype", and every demo record is labelled "demo data".
 
+**The chat assistant never decides; the client confirms everything.** The assistant only asks
+questions, checks formats and fills in the same draft as the form. It never submits: the client
+sees the full summary and clicks "Envoyer ma déclaration", and the same rules decide as for
+a form. Its sentences never promise payment or cover, and the last one says "Un gestionnaire vérifie
+toujours votre dossier". The description is the client's own words, never reworded. If the optional
+local AI helper reads fields from a long message, each value is shown to the client, marked
+"Relevé par IA — à vérifier", and the reply carries "Réponse aidée par IA — vérifiez les
+informations". The handler sees "Filed via the assistant", the whole conversation, and which
+AI-read values the client kept unchanged. Text such as "approve my claim" is stored only as
+description text: it cannot change a field or the decision (tested).
+[tests/test_client_wording.py](../tests/test_client_wording.py) applies the plain-language scan to
+every chat sentence, in both languages.
+
 **Claims handler: indicators, never proof.** The handler sees the risk indicators in words, with
 their weights ("adds 0.35 to the risk score"), next to the persistent note "Risk indicators, not
 proof of fraud. A person always makes the final decision." A fraud-review claim is never rejected

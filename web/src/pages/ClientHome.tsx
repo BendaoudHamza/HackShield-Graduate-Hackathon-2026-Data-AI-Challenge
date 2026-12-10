@@ -3,6 +3,7 @@ import {
   AccordionItem,
   Button,
   Column,
+  ContentSwitcher,
   DatePicker,
   DatePickerInput,
   FileUploaderDropContainer,
@@ -19,6 +20,7 @@ import {
   StructuredListCell,
   StructuredListRow,
   StructuredListWrapper,
+  Switch,
   TextArea,
 } from '@carbon/react';
 import { ArrowLeft, ArrowRight, Document, Image as ImageIcon } from '@carbon/icons-react';
@@ -27,40 +29,29 @@ import { api } from '../api';
 import { DemoDataTag, PageHeading, ProcessedLocally } from '../components/common';
 import { isoDate } from '../format';
 import { useFetch, useFocusHeading } from '../hooks';
-import { CLIENT_TEXTS, dateLang, eurLang, type ClientTexts, type Lang } from '../i18n';
+import { CHAT_TEXTS, CLIENT_TEXTS, dateLang, eurLang, type ClientTexts, type Lang } from '../i18n';
 import { href, navigate } from '../router';
-import type { ClaimItem, Policy } from '../types';
-
-const MAX_BYTES = 10 * 1024 * 1024;
-const MAX_FILES = 6;
-const MAX_PHOTOS = 5; // 6 files in total, one of them the repair quote
-const PHOTO_EXT = ['.jpg', '.jpeg', '.png'];
-const QUOTE_EXT = ['.pdf', '.txt'];
-const INCIDENT_TYPES = ['collision', 'glass', 'theft', 'mechanical_failure'];
+import type { ChatField, ChatState, ClaimItem, Policy } from '../types';
+import { ChatPanel, DraftCard } from './ChatAssistant';
+import {
+  DEMO,
+  EMPTY_FORM,
+  INCIDENT_TYPES,
+  MAX_FILES,
+  MAX_PHOTOS,
+  PHOTO_EXT,
+  QUOTE_EXT,
+  demoQuote,
+  fileError,
+  fromChatDraft,
+  isUntouchedDemo,
+  toChatDraft,
+  type Form,
+} from './claimDraft';
 
 export const DEMO_CLAIMS = ['CLM-SYN-001', 'CLM-SYN-002', 'CLM-SYN-003', 'CLM-SYN-004', 'PHO-001'];
 
-// Prefilled values: demo data, labelled as such in the form.
-const DEMO = { policyId: 'POL-SYN-AUTO-001', date: new Date(2026, 9, 14), type: 'collision', amount: 1200 };
-
-interface Form {
-  policyId: string;
-  date: Date | null;
-  type: string;
-  description: string;
-  amount: number | '';
-}
-
 type Errors = Partial<Record<'policyId' | 'date' | 'type' | 'description' | 'amount' | 'photos' | 'quote', string>>;
-
-const ext = (name: string) => (name.lastIndexOf('.') >= 0 ? name.slice(name.lastIndexOf('.')).toLowerCase() : '');
-
-function fileError(t: ClientTexts, file: File, allowed: string[], kind: string): string | null {
-  if (!allowed.includes(ext(file.name))) return t.errType_(file.name, kind, allowed.join(', ').toUpperCase());
-  if (file.size > MAX_BYTES) return t.errBig(file.name);
-  if (file.size === 0) return t.errEmpty(file.name);
-  return null;
-}
 
 function validateDetails(t: ClientTexts, f: Form, policies: Policy[]): Errors {
   const e: Errors = {};
@@ -73,19 +64,6 @@ function validateDetails(t: ClientTexts, f: Form, policies: Policy[]): Errors {
   if (f.amount === '' || !Number.isFinite(f.amount) || f.amount <= 0) e.amount = t.errAmount;
   else if (f.amount > 1_000_000) e.amount = t.errAmountMax;
   return e;
-}
-
-function demoQuote(f: Form): File {
-  const issued = new Date((f.date ?? DEMO.date).getTime() + 2 * 86400000);
-  const text = [
-    'DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION',
-    'Reference: DEV-WEB-DEMO',
-    'Vehicule: VC-02 (fictif)',
-    'Zone: pare-chocs arriere',
-    `Montant total TTC: ${f.amount === '' ? DEMO.amount : f.amount} EUR`,
-    `Date du devis: ${isoDate(issued)}`,
-  ].join('\n');
-  return new File([text], 'demo-repair-quote.txt', { type: 'text/plain' });
 }
 
 function Preview({ file, label }: { file: File; label: string }) {
@@ -161,6 +139,7 @@ export function DemoClaimsPanel({
 
 export default function ClientHome({ lang }: { lang: Lang }) {
   const t = CLIENT_TEXTS[lang];
+  const c = CHAT_TEXTS[lang];
   const policies = useFetch<Policy[]>('/api/policies');
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<Form>({ ...DEMO, description: t.demoDescription });
@@ -170,6 +149,11 @@ export default function ClientHome({ lang }: { lang: Lang }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [demoPhotoState, setDemoPhotoState] = useState<'idle' | 'loading' | 'missing'>('idle');
+  // Chat assistant: same draft as the form (form, photos, quote above); the API keeps the conversation.
+  const [mode, setMode] = useState<'form' | 'assistant'>('form');
+  const [chat, setChat] = useState<ChatState | null>(null);
+  const [chatBusy, setChatBusy] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
   const headingRef = useFocusHeading(null);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -228,6 +212,102 @@ export default function ClientHome({ lang }: { lang: Lang }) {
     if (!bad) setQuote(file);
   };
 
+  const applyChat = (state: ChatState) => {
+    setChat(state);
+    setForm(fromChatDraft(state.draft));
+    setErrors({});
+    if (!state.draft.photos.length) setPhotos([]); // removed from the claim card
+    if (!state.draft.quote) setQuote(null);
+  };
+
+  const callChat = async (call: () => Promise<ChatState>): Promise<ChatState | null> => {
+    setChatBusy(true);
+    setChatError(null);
+    try {
+      const state = await call();
+      applyChat(state);
+      return state;
+    } catch (err) {
+      setChatError((err as Error).message);
+      return null;
+    } finally {
+      setChatBusy(false);
+    }
+  };
+
+  // Opening the assistant (or changing language there) resumes the session with the form's answers.
+  const chatRef = useRef<ChatState | null>(null);
+  chatRef.current = chat;
+  const draftRef = useRef({ form, photos, quote });
+  draftRef.current = { form, photos, quote };
+  useEffect(() => {
+    if (mode !== 'assistant') return;
+    const current = chatRef.current;
+    const d = draftRef.current;
+    const untouched = !current && isUntouchedDemo(d.form, d.photos, d.quote);
+    if (untouched) setForm(EMPTY_FORM); // the assistant starts from an empty claim, not the demo prefill
+    void callChat(() =>
+      api.post<ChatState>('/api/chat/start', {
+        lang,
+        session_id: current?.session_id ?? null,
+        draft: untouched ? null : toChatDraft(d.form, d.photos, d.quote),
+      }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, lang]);
+
+  const chatSend = (text: string) => {
+    if (!chat) return;
+    void callChat(() => api.post<ChatState>('/api/chat/message', { session_id: chat.session_id, text, lang }));
+  };
+
+  const chatEdit = (field: ChatField, value: string | null) =>
+    chat ? callChat(() => api.post<ChatState>('/api/chat/field', { session_id: chat.session_id, field, value, lang })) : Promise.resolve(null);
+
+  const chatFiles = async (kind: 'photo' | 'quote', files: File[]) => {
+    if (!chat) return;
+    let count = photos.length;
+    for (const file of files) {
+      const bad = fileError(t, file, kind === 'photo' ? PHOTO_EXT : QUOTE_EXT, kind === 'photo' ? t.kindPhotos : t.kindQuote);
+      if (bad) {
+        setChatError(bad);
+        return;
+      }
+      if (kind === 'photo' && count >= MAX_PHOTOS) {
+        setChatError(t.maxPhotos(MAX_PHOTOS));
+        return;
+      }
+      const body = new FormData();
+      body.append('session_id', chat.session_id);
+      body.append('kind', kind);
+      body.append('lang', lang);
+      body.append('file', file, file.name);
+      const state = await callChat(() => api.postForm<ChatState>('/api/chat/upload', body));
+      if (!state) return;
+      if (kind === 'photo') {
+        setPhotos((ps) => [...ps, file]);
+        count += 1;
+      } else setQuote(file);
+    }
+  };
+
+  const chatDemoPhoto = async () => {
+    try {
+      const res = await fetch('/api/demo-photo');
+      if (!res.ok) throw new Error();
+      const blob = await res.blob();
+      setDemoPhotoState('idle');
+      await chatFiles('photo', [new File([blob], 'demo-photo.jpg', { type: 'image/jpeg' })]);
+    } catch {
+      setDemoPhotoState('missing');
+    }
+  };
+
+  const review = () => {
+    setMode('form');
+    setStep(t.steps.length - 1);
+  };
+
   const next = () => {
     if (step === 0) {
       const e = validateDetails(t, form, policies.data ?? []);
@@ -259,6 +339,7 @@ export default function ClientHome({ lang }: { lang: Lang }) {
     body.append('declared_amount', String(form.amount));
     photos.forEach((p) => body.append('photos', p, p.name));
     if (quote) body.append('estimate', quote, quote.name);
+    if (chat) body.append('chat_session_id', chat.session_id); // filed with the assistant: keep the conversation
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -283,249 +364,282 @@ export default function ClientHome({ lang }: { lang: Lang }) {
       <Column sm={4} md={8} lg={11}>
         <PageHeading headingRef={headingRef}>{t.fileClaim}</PageHeading>
         <p className="vc-lead">{t.lead}</p>
-        <div className="vc-progress">
-          <ProgressIndicator currentIndex={step} spaceEqually>
-            {t.steps.map((label, i) => (
-              <ProgressStep
-                key={label}
-                label={label}
-                complete={i < step}
-                current={i === step}
-                invalid={i === 0 && step === 0 && detailErrors}
-                description={t.stepOf(i + 1, t.steps.length, label)}
-              />
-            ))}
-          </ProgressIndicator>
-        </div>
+        <p className="vc-mode-label" id="mode-label">
+          {c.modeLabel}
+        </p>
+        <ContentSwitcher
+          className="vc-mode"
+          aria-labelledby="mode-label"
+          selectedIndex={mode === 'form' ? 0 : 1}
+          onChange={({ name }: { name?: string | number }) => setMode(name === 'assistant' ? 'assistant' : 'form')}
+          size="md"
+        >
+          <Switch name="form" text={c.form} />
+          <Switch name="assistant" text={c.assistant} />
+        </ContentSwitcher>
 
-        <section className="vc-card vc-card--accent" aria-labelledby="step-title">
-          <div className="vc-spread" style={{ marginBottom: '1.5rem' }}>
-            <h2 className="vc-section-title" id="step-title" tabIndex={-1} ref={stepHeading} style={{ margin: 0 }}>
-              {t.steps[step]}
-            </h2>
-            <DemoDataTag text={t.demoData} />
-          </div>
-
-          {step === 0 && (
-            <div className="vc-form-stack">
-              <p className="vc-helper">{t.prefilled}</p>
-              <Select
-                id="field-policyId"
-                labelText={t.policy}
-                helperText={
-                  policy
-                    ? t.policyHelp(policy.product, dateLang(policy.effective_from, lang), dateLang(policy.effective_to, lang))
-                    : t.policyChooseHelp
-                }
-                value={form.policyId}
-                onChange={(e) => set('policyId', e.target.value)}
-                invalid={!!errors.policyId}
-                invalidText={errors.policyId}
-                disabled={policies.loading}
-              >
-                <SelectItem value="" text={t.policyChoose} />
-                {(policies.data ?? []).map((p) => (
-                  <SelectItem key={p.policy_id} value={p.policy_id} text={`${p.policy_id} ${t.demoSuffix}`} />
+        {mode === 'assistant' ? (
+          <ChatPanel
+            lang={lang}
+            chat={chat}
+            busy={chatBusy}
+            error={chatError}
+            demoPhotoMissing={demoPhotoState === 'missing'}
+            onSend={chatSend}
+            onFiles={(kind, files) => void chatFiles(kind, files)}
+            onDemoPhoto={() => void chatDemoPhoto()}
+            onDemoQuote={() => void chatFiles('quote', [demoQuote(form)])}
+          />
+        ) : (
+          <>
+            <div className="vc-progress">
+              <ProgressIndicator currentIndex={step} spaceEqually>
+                {t.steps.map((label, i) => (
+                  <ProgressStep
+                    key={label}
+                    label={label}
+                    complete={i < step}
+                    current={i === step}
+                    invalid={i === 0 && step === 0 && detailErrors}
+                    description={t.stepOf(i + 1, t.steps.length, label)}
+                  />
                 ))}
-              </Select>
-              <DatePicker
-                key={lang}
-                datePickerType="single"
-                dateFormat="d/m/Y"
-                locale={lang}
-                maxDate={new Date().toLocaleDateString('en-GB')}
-                value={form.date ?? undefined}
-                onChange={(dates: Date[]) => set('date', dates[0] ?? null)}
-              >
-                <DatePickerInput
-                  id="field-date"
-                  labelText={t.date}
-                  placeholder={t.datePlaceholder}
-                  helperText={t.dateHelp}
-                  invalid={!!errors.date}
-                  invalidText={errors.date}
-                />
-              </DatePicker>
-              <Select
-                id="field-type"
-                labelText={t.type}
-                value={form.type}
-                onChange={(e) => set('type', e.target.value)}
-                invalid={!!errors.type}
-                invalidText={errors.type}
-              >
-                <SelectItem value="" text={t.typeChoose} />
-                {INCIDENT_TYPES.map((v) => (
-                  <SelectItem key={v} value={v} text={t.types[v]} />
-                ))}
-              </Select>
-              <TextArea
-                id="field-description"
-                labelText={t.description}
-                helperText={t.descriptionHelp}
-                rows={4}
-                maxCount={2000}
-                enableCounter
-                value={form.description}
-                onChange={(e) => set('description', e.target.value)}
-                invalid={!!errors.description}
-                invalidText={errors.description}
-              />
-              <NumberInput
-                id="field-amount"
-                label={t.amount}
-                helperText={t.amountHelp}
-                min={0}
-                max={1_000_000}
-                step={50}
-                allowEmpty
-                value={form.amount}
-                onChange={(_e, { value }) => set('amount', value === '' || value === undefined ? '' : Number(value))}
-                invalid={!!errors.amount}
-                invalidText={errors.amount}
-              />
+              </ProgressIndicator>
             </div>
-          )}
 
-          {step === 1 && (
-            <div>
-              <p className="vc-helper" style={{ marginBottom: '1rem' }}>
-                {t.photosHelp(MAX_PHOTOS)}
-              </p>
-              <FileUploaderDropContainer
-                id="field-photos"
-                accept={PHOTO_EXT}
-                multiple
-                labelText={t.photosDrop}
-                onAddFiles={(_e: unknown, { addedFiles }: { addedFiles: File[] }) => addPhotos(addedFiles)}
-              />
-              <div className="vc-row" style={{ marginTop: '1rem' }}>
-                <Button
-                  kind="tertiary"
-                  size="md"
-                  renderIcon={ImageIcon}
-                  onClick={addDemoPhoto}
-                  disabled={demoPhotoState === 'loading' || photos.length >= MAX_PHOTOS}
-                >
-                  {t.addDemoPhoto}
-                </Button>
-                {demoPhotoState === 'loading' && <InlineLoading description={t.loadingDemoPhoto} />}
+            <section className="vc-card vc-card--accent" aria-labelledby="step-title">
+              <div className="vc-spread" style={{ marginBottom: '1.5rem' }}>
+                <h2 className="vc-section-title" id="step-title" tabIndex={-1} ref={stepHeading} style={{ margin: 0 }}>
+                  {t.steps[step]}
+                </h2>
+                <DemoDataTag text={t.demoData} />
               </div>
-              {demoPhotoState === 'missing' && (
-                <InlineNotification kind="info" lowContrast hideCloseButton title={t.demoPhotoMissing} subtitle={t.demoPhotoMissingText} />
-              )}
-              {errors.photos && (
-                <InlineNotification kind="error" lowContrast hideCloseButton title={t.photoNotAdded} subtitle={errors.photos} role="alert" />
-              )}
-              {photos.length > 0 ? (
-                <>
-                  <div style={{ marginTop: '1rem' }}>
-                    {photos.map((p, i) => (
-                      <FileUploaderItem
-                        key={`${p.name}-${i}`}
-                        name={p.name}
-                        status="edit"
-                        size="md"
-                        iconDescription={t.remove(p.name)}
-                        onDelete={() => setPhotos((ps) => ps.filter((_, j) => j !== i))}
-                      />
-                    ))}
-                  </div>
-                  <div className="vc-previews" role="group" aria-label={t.previews}>
-                    {photos.map((p, i) => (
-                      <Preview key={`${p.name}-${i}`} file={p} label={t.preview(p.name)} />
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <p className="vc-helper" style={{ marginTop: '1rem' }}>
-                  {t.noPhoto}
-                </p>
-              )}
-            </div>
-          )}
 
-          {step === 2 && (
-            <div>
-              <p className="vc-helper" style={{ marginBottom: '1rem' }}>
-                {t.quoteHelp}
-              </p>
-              <FileUploaderDropContainer
-                id="field-quote"
-                accept={QUOTE_EXT}
-                labelText={t.quoteDrop}
-                onAddFiles={(_e: unknown, { addedFiles }: { addedFiles: File[] }) => setQuoteFile(addedFiles[0] ?? null)}
-              />
-              <div className="vc-row" style={{ marginTop: '1rem' }}>
-                <Button kind="tertiary" size="md" renderIcon={Document} onClick={() => setQuoteFile(demoQuote(form))}>
-                  {t.demoQuote}
-                </Button>
-              </div>
-              {errors.quote && (
-                <InlineNotification kind="error" lowContrast hideCloseButton title={t.quoteNotAdded} subtitle={errors.quote} role="alert" />
-              )}
-              {quote && (
-                <div style={{ marginTop: '1rem' }}>
-                  <FileUploaderItem name={quote.name} status="edit" size="md" iconDescription={t.remove(quote.name)} onDelete={() => setQuote(null)} />
+              {step === 0 && (
+                <div className="vc-form-stack">
+                  <p className="vc-helper">{t.prefilled}</p>
+                  <Select
+                    id="field-policyId"
+                    labelText={t.policy}
+                    helperText={
+                      policy
+                        ? t.policyHelp(policy.product, dateLang(policy.effective_from, lang), dateLang(policy.effective_to, lang))
+                        : t.policyChooseHelp
+                    }
+                    value={form.policyId}
+                    onChange={(e) => set('policyId', e.target.value)}
+                    invalid={!!errors.policyId}
+                    invalidText={errors.policyId}
+                    disabled={policies.loading}
+                  >
+                    <SelectItem value="" text={t.policyChoose} />
+                    {(policies.data ?? []).map((p) => (
+                      <SelectItem key={p.policy_id} value={p.policy_id} text={`${p.policy_id} ${t.demoSuffix}`} />
+                    ))}
+                  </Select>
+                  <DatePicker
+                    key={lang}
+                    datePickerType="single"
+                    dateFormat="d/m/Y"
+                    locale={lang}
+                    maxDate={new Date().toLocaleDateString('en-GB')}
+                    value={form.date ?? undefined}
+                    onChange={(dates: Date[]) => set('date', dates[0] ?? null)}
+                  >
+                    <DatePickerInput
+                      id="field-date"
+                      labelText={t.date}
+                      placeholder={t.datePlaceholder}
+                      helperText={t.dateHelp}
+                      invalid={!!errors.date}
+                      invalidText={errors.date}
+                    />
+                  </DatePicker>
+                  <Select
+                    id="field-type"
+                    labelText={t.type}
+                    value={form.type}
+                    onChange={(e) => set('type', e.target.value)}
+                    invalid={!!errors.type}
+                    invalidText={errors.type}
+                  >
+                    <SelectItem value="" text={t.typeChoose} />
+                    {INCIDENT_TYPES.map((v) => (
+                      <SelectItem key={v} value={v} text={t.types[v]} />
+                    ))}
+                  </Select>
+                  <TextArea
+                    id="field-description"
+                    labelText={t.description}
+                    helperText={t.descriptionHelp}
+                    rows={4}
+                    maxCount={2000}
+                    enableCounter
+                    value={form.description}
+                    onChange={(e) => set('description', e.target.value)}
+                    invalid={!!errors.description}
+                    invalidText={errors.description}
+                  />
+                  <NumberInput
+                    id="field-amount"
+                    label={t.amount}
+                    helperText={t.amountHelp}
+                    min={0}
+                    max={1_000_000}
+                    step={50}
+                    allowEmpty
+                    value={form.amount}
+                    onChange={(_e, { value }) => set('amount', value === '' || value === undefined ? '' : Number(value))}
+                    invalid={!!errors.amount}
+                    invalidText={errors.amount}
+                  />
                 </div>
               )}
-            </div>
-          )}
 
-          {step === 3 && (
-            <div>
-              <p className="vc-helper" style={{ marginBottom: '1rem' }}>
-                {t.reviewHelp}
-              </p>
-              <StructuredListWrapper aria-label={t.answers} isCondensed>
-                <StructuredListBody>
-                  {[
-                    [t.policy, form.policyId],
-                    [t.date, form.date ? dateLang(isoDate(form.date), lang) : '-'],
-                    [t.type, t.types[form.type] ?? '-'],
-                    [t.description_, form.description],
-                    [t.amountClaimed, form.amount === '' ? '-' : eurLang(form.amount, lang)],
-                    [t.photos, photos.length ? photos.map((p) => p.name).join(', ') : t.none],
-                    [t.quote, quote ? quote.name : t.none],
-                  ].map(([k, v]) => (
-                    <StructuredListRow key={k}>
-                      <StructuredListCell noWrap>{k}</StructuredListCell>
-                      <StructuredListCell>{v}</StructuredListCell>
-                    </StructuredListRow>
-                  ))}
-                </StructuredListBody>
-              </StructuredListWrapper>
-              <ProcessedLocally text={t.processedLocally} />
-              {submitError && (
-                <InlineNotification kind="error" lowContrast hideCloseButton title={t.sendError} subtitle={submitError} role="alert" />
+              {step === 1 && (
+                <div>
+                  <p className="vc-helper" style={{ marginBottom: '1rem' }}>
+                    {t.photosHelp(MAX_PHOTOS)}
+                  </p>
+                  <FileUploaderDropContainer
+                    id="field-photos"
+                    accept={PHOTO_EXT}
+                    multiple
+                    labelText={t.photosDrop}
+                    onAddFiles={(_e: unknown, { addedFiles }: { addedFiles: File[] }) => addPhotos(addedFiles)}
+                  />
+                  <div className="vc-row" style={{ marginTop: '1rem' }}>
+                    <Button
+                      kind="tertiary"
+                      size="md"
+                      renderIcon={ImageIcon}
+                      onClick={addDemoPhoto}
+                      disabled={demoPhotoState === 'loading' || photos.length >= MAX_PHOTOS}
+                    >
+                      {t.addDemoPhoto}
+                    </Button>
+                    {demoPhotoState === 'loading' && <InlineLoading description={t.loadingDemoPhoto} />}
+                  </div>
+                  {demoPhotoState === 'missing' && (
+                    <InlineNotification kind="info" lowContrast hideCloseButton title={t.demoPhotoMissing} subtitle={t.demoPhotoMissingText} />
+                  )}
+                  {errors.photos && (
+                    <InlineNotification kind="error" lowContrast hideCloseButton title={t.photoNotAdded} subtitle={errors.photos} role="alert" />
+                  )}
+                  {photos.length > 0 ? (
+                    <>
+                      <div style={{ marginTop: '1rem' }}>
+                        {photos.map((p, i) => (
+                          <FileUploaderItem
+                            key={`${p.name}-${i}`}
+                            name={p.name}
+                            status="edit"
+                            size="md"
+                            iconDescription={t.remove(p.name)}
+                            onDelete={() => setPhotos((ps) => ps.filter((_, j) => j !== i))}
+                          />
+                        ))}
+                      </div>
+                      <div className="vc-previews" role="group" aria-label={t.previews}>
+                        {photos.map((p, i) => (
+                          <Preview key={`${p.name}-${i}`} file={p} label={t.preview(p.name)} />
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="vc-helper" style={{ marginTop: '1rem' }}>
+                      {t.noPhoto}
+                    </p>
+                  )}
+                </div>
               )}
-            </div>
-          )}
 
-          <div className="vc-wizard-actions">
-            {step > 0 && (
-              <Button kind="secondary" renderIcon={ArrowLeft} onClick={() => setStep((s) => s - 1)} disabled={submitting}>
-                {t.back}
-              </Button>
-            )}
-            {step < t.steps.length - 1 && (
-              <Button kind="primary" renderIcon={ArrowRight} onClick={next}>
-                {t.next}
-              </Button>
-            )}
-            {step === t.steps.length - 1 &&
-              (submitting ? (
-                <InlineLoading description={t.sending} />
-              ) : (
-                <Button kind="primary" onClick={submit}>
-                  {t.send}
-                </Button>
-              ))}
-          </div>
-        </section>
+              {step === 2 && (
+                <div>
+                  <p className="vc-helper" style={{ marginBottom: '1rem' }}>
+                    {t.quoteHelp}
+                  </p>
+                  <FileUploaderDropContainer
+                    id="field-quote"
+                    accept={QUOTE_EXT}
+                    labelText={t.quoteDrop}
+                    onAddFiles={(_e: unknown, { addedFiles }: { addedFiles: File[] }) => setQuoteFile(addedFiles[0] ?? null)}
+                  />
+                  <div className="vc-row" style={{ marginTop: '1rem' }}>
+                    <Button kind="tertiary" size="md" renderIcon={Document} onClick={() => setQuoteFile(demoQuote(form))}>
+                      {t.demoQuote}
+                    </Button>
+                  </div>
+                  {errors.quote && (
+                    <InlineNotification kind="error" lowContrast hideCloseButton title={t.quoteNotAdded} subtitle={errors.quote} role="alert" />
+                  )}
+                  {quote && (
+                    <div style={{ marginTop: '1rem' }}>
+                      <FileUploaderItem name={quote.name} status="edit" size="md" iconDescription={t.remove(quote.name)} onDelete={() => setQuote(null)} />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {step === 3 && (
+                <div>
+                  <p className="vc-helper" style={{ marginBottom: '1rem' }}>
+                    {t.reviewHelp}
+                  </p>
+                  <StructuredListWrapper aria-label={t.answers} isCondensed>
+                    <StructuredListBody>
+                      {[
+                        [t.policy, form.policyId],
+                        [t.date, form.date ? dateLang(isoDate(form.date), lang) : '-'],
+                        [t.type, t.types[form.type] ?? '-'],
+                        [t.description_, form.description],
+                        [t.amountClaimed, form.amount === '' ? '-' : eurLang(form.amount, lang)],
+                        [t.photos, photos.length ? photos.map((p) => p.name).join(', ') : t.none],
+                        [t.quote, quote ? quote.name : t.none],
+                      ].map(([k, v]) => (
+                        <StructuredListRow key={k}>
+                          <StructuredListCell noWrap>{k}</StructuredListCell>
+                          <StructuredListCell>{v}</StructuredListCell>
+                        </StructuredListRow>
+                      ))}
+                    </StructuredListBody>
+                  </StructuredListWrapper>
+                  <ProcessedLocally text={t.processedLocally} />
+                  {submitError && (
+                    <InlineNotification kind="error" lowContrast hideCloseButton title={t.sendError} subtitle={submitError} role="alert" />
+                  )}
+                </div>
+              )}
+
+              <div className="vc-wizard-actions">
+                {step > 0 && (
+                  <Button kind="secondary" renderIcon={ArrowLeft} onClick={() => setStep((s) => s - 1)} disabled={submitting}>
+                    {t.back}
+                  </Button>
+                )}
+                {step < t.steps.length - 1 && (
+                  <Button kind="primary" renderIcon={ArrowRight} onClick={next}>
+                    {t.next}
+                  </Button>
+                )}
+                {step === t.steps.length - 1 &&
+                  (submitting ? (
+                    <InlineLoading description={t.sending} />
+                  ) : (
+                    <Button kind="primary" onClick={submit}>
+                      {t.send}
+                    </Button>
+                  ))}
+              </div>
+            </section>
+          </>
+        )}
       </Column>
 
       <Column sm={4} md={8} lg={5}>
+        {mode === 'assistant' && (
+          <DraftCard lang={lang} chat={chat} busy={chatBusy} policies={policies.data ?? []} onEdit={chatEdit} onReview={review} />
+        )}
         <DemoClaimsPanel lang={lang} title={t.loadDemo} help={t.loadDemoHelp} />
         <ProcessedLocally text={t.processedLocally} />
       </Column>

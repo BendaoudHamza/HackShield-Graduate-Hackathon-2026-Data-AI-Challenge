@@ -27,6 +27,7 @@ from vericlaim.config import REPO_ROOT, RESULTS_DIR
 sys.path.insert(0, str(REPO_ROOT / "app"))
 import demo  # noqa: E402  (app/demo.py: catalog, run, blind proof, photo drawing)
 
+from api.chat import ChatStore, register_chat, transcript_record  # noqa: E402
 from api.views import client_view, handler_view  # noqa: E402
 from vericlaim.contract import load_contract  # noqa: E402
 from vericlaim.intake import load_claim, parse_input_date  # noqa: E402
@@ -214,6 +215,8 @@ def create_app(
     )
     if warm_vision:
         app.state.vision = demo.vision.warm_up()
+    chats = ChatStore(rt.root)
+    register_chat(app, chats, lambda: [p["policy_id"] for p in _policies()], _check_file)
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
@@ -276,6 +279,10 @@ def create_app(
         claim_id = result["decision"]["claim_id"]
         view = handler_view(result, clauses, rt.audit(claim_id), natural=rt.natural.get(ref))
         view["claim_ref"] = ref
+        chat_file = rt.claims_dir / ref / "chat_transcript.json"
+        chat = json.loads(chat_file.read_text(encoding="utf-8")) if chat_file.is_file() else None
+        view["channel"] = "assistant" if chat else ("form" if (rt.claims_dir / ref).is_dir() else None)
+        view["chat"] = chat
         view["attachments"] = _public_result(result, ref)["attachments"]
         return view
 
@@ -311,7 +318,9 @@ def create_app(
         declared_amount: float = Form(...),
         photos: Annotated[list[UploadFile] | None, File()] = None,
         estimate: Annotated[list[UploadFile] | None, File()] = None,
+        chat_session_id: str | None = Form(None),
     ) -> dict[str, Any]:
+        chat = chats.get(chat_session_id, [p["policy_id"] for p in _policies()]) if chat_session_id else None
         policy = next((p for p in _policies() if p["policy_id"] == policy_id), None)
         if policy is None:
             raise HTTPException(422, "Choose a policy number from the demo list.")
@@ -357,6 +366,12 @@ def create_app(
             json.dumps([record], indent=2, ensure_ascii=False), encoding="utf-8"
         )
         (folder / "policies.json").write_text(json.dumps([policy], indent=2), encoding="utf-8")
+        if chat is not None:  # filed through the assistant: keep the conversation for the handler
+            record_chat = transcript_record(chat, datetime.now(UTC).isoformat(timespec="seconds"))
+            (folder / "chat_transcript.json").write_text(
+                json.dumps(record_chat, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+            chats.close(chat)
         result = rt.run(claim_id)
         return {
             "submission_id": claim_id,

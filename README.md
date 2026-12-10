@@ -112,6 +112,49 @@ Rules the app enforces (tested in [tests/test_api.py](tests/test_api.py)):
   under generated names in `runtime/claims/` (gitignored); attachments are served only from known
   claim folders, and photos only blurred.
 
+### Client chat assistant
+
+On "Déclarer un sinistre", a switch offers **Formulaire** or **Assistant**. Both edit the same
+claim draft: answers given in the chat appear in the form and the other way round, so the client can
+switch at any time.
+
+- The assistant asks one question at a time: policy (chosen from the demo list), date, what happened
+  (in the client's own words), kind of incident, damaged parts, amount, photos and repair quote.
+  Suggested answers are buttons ("Collision", "Oui" / "Non", "Pas de photo"); photos and the quote
+  are added inside the chat, with the same file types, size limit and content checks as the form.
+- Answers are read by rule-based parsers in [vericlaim/chat/parse.py](vericlaim/chat/parse.py), FR
+  and EN:
+  - dates: "14/10/2026", "14 octobre", "hier", "avant-hier", ISO;
+  - amounts: "1 200 €", "1200 euros", "1,200 EUR";
+  - incident types from keywords;
+  - policy numbers.
+
+  A date in the future or too far back, an amount of zero, or an answer with two dates or two
+  amounts is never guessed: the assistant asks again, with an example.
+- The "Votre déclaration" card next to the chat shows every answer as soon as it is filled in, marks
+  missing ones "à compléter", and lets the client edit any of them (same validators).
+- "Vérifier et envoyer" opens the form's review step. Nothing is sent until the client clicks "Envoyer
+  ma déclaration", which calls the same `/api/submit` and the same pipeline as the form. The chat
+  never decides anything.
+- The description sent with the claim is the client's own words, verbatim; damaged parts are shown
+  to the handler only and do not feed the rules. The handler's claim page shows "Filed via the
+  assistant" and the whole conversation in a collapsed accordion, "Conversation with the policyholder"
+  (saved as `chat_transcript.json` in the claim's `runtime/` folder).
+- **Without Ollama** (the default), everything above is rule-based: each reply takes a few
+  milliseconds (tested under 300 ms).
+- **With the LLM setting on** (`VERICLAIM_LLM=ollama`) and Ollama answering, Qwen2.5 3B is used for
+  one thing only: reading date, incident type, damaged parts and amount out of a long description.
+  - The client's text is wrapped as data and the model must return a strict JSON schema.
+  - Every value goes through the same validators. A date or an amount is kept only if it is written
+    in the client's words.
+  - The values found are shown in the card, marked "Relevé par IA — à vérifier", and the reply
+    carries the AI label "Réponse aidée par IA — vérifiez les informations".
+  - On CPU this takes about 4–13 s. After a 20 s timeout or any error, the assistant silently falls
+    back to its usual questions.
+  - `VERICLAIM_LLM_NUM_GPU=99` runs the model on the GPU; the default is CPU.
+- Voice input is planned, not built: [vericlaim/chat/voice.py](vericlaim/chat/voice.py) holds the
+  interface, and there is no microphone button.
+
 ### Screenshots
 
 | | |
@@ -119,7 +162,8 @@ Rules the app enforces (tested in [tests/test_api.py](tests/test_api.py)):
 | ![Client home](docs/screenshots/client-wizard-1280x800.png) Client home: claim wizard and demo claims | ![Covered result](docs/screenshots/client-result-pho001-1280x800.png) Covered result: amount, photo finding with AI label, clauses |
 | ![Additional check](docs/screenshots/client-result-syn003-1280x800.png) Fraud review as the client sees it: "Additional check by our team" | ![Space switcher](docs/screenshots/header-panel-1280x800.png) Space switcher (demo, no sign-in) |
 | ![Handler queue](docs/screenshots/handler-queue-1280x800.png) Handler queue | ![Handler claim](docs/screenshots/handler-detail-syn003-1280x800.png) Handler claim page |
-| ![Evaluation](docs/screenshots/evaluation-1280x800.png) Evaluation (tables folded under each chart) | |
+| ![Chat assistant](docs/screenshots/client-chat-mid-1280x800.png) Chat assistant mid-conversation: a suggested incident type waits for "Oui" | ![Claim card](docs/screenshots/client-chat-card-1280x800.png) "Votre déclaration" filled in, ready for "Vérifier et envoyer" |
+| ![Handler transcript](docs/screenshots/handler-chat-transcript-1280x800.png) Handler: "Filed via the assistant" and the conversation | ![Evaluation](docs/screenshots/evaluation-1280x800.png) Evaluation (tables folded under each chart) |
 
 Every page also at 800 px wide, and the audit and how-it-works pages: [docs/screenshots/](docs/screenshots/).
 The header (AXA blue) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to

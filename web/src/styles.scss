@@ -870,3 +870,228 @@ html {
 .vc-demo-panel .cds--accordion__title {
   padding-inline-end: $spacing-03;
 }
+
+// Client space: form / assistant switch and the chat assistant ---------------------------------
+.vc-mode-label {
+  @include type.type-style('label-01');
+  color: var(--cds-text-secondary);
+  margin-bottom: $spacing-03;
+}
+
+.vc-mode {
+  max-width: 24rem;
+  margin-bottom: $spacing-06;
+}
+
+.vc-chat__log {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+  max-height: 26rem;
+  min-height: 12rem;
+  overflow-y: auto;
+  padding: $spacing-05;
+  margin-bottom: $spacing-05;
+  background: var(--cds-background);
+  border: 1px solid var(--cds-border-subtle-01);
+
+  &:focus {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
+}
+
+.vc-bubble {
+  max-width: 85%;
+  padding: $spacing-04 $spacing-05;
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.vc-bubble--assistant {
+  align-self: flex-start;
+  background: var(--cds-layer-01);
+  border-left: 3px solid $vc-primary;
+}
+
+.vc-bubble--client {
+  align-self: flex-end;
+  background: var(--cds-layer-accent-01);
+}
+
+.vc-bubble__who {
+  @include type.type-style('label-01');
+  display: block;
+  color: var(--cds-text-secondary);
+  margin-bottom: $spacing-02;
+}
+
+.vc-bubble__text {
+  @include type.type-style('body-01');
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.vc-bubble__ai {
+  @include type.type-style('helper-text-01');
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  margin-top: $spacing-03;
+  color: var(--cds-text-secondary);
+}
+
+.vc-chat__event {
+  @include type.type-style('helper-text-01');
+  align-self: center;
+  color: var(--cds-text-secondary);
+  text-align: center;
+}
+
+.vc-chat__quick,
+.vc-chat__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-03;
+  margin-bottom: $spacing-05;
+}
+
+.vc-chat__input {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-03;
+  margin-top: $spacing-03;
+
+  .cds--form-item {
+    flex: 1;
+    min-width: 0;
+  }
+
+  > .cds--btn {
+    margin-top: 1.5rem; // aligned with the input under its label
+    flex-shrink: 0;
+  }
+}
+
+@include breakpoint-down(md) {
+  .vc-bubble {
+    max-width: 95%;
+  }
+
+  .vc-chat__input {
+    flex-direction: column;
+    align-items: stretch;
+
+    > .cds--btn {
+      margin-top: 0;
+    }
+  }
+}
+
+// "Your claim" card next to the chat
+.vc-draft__list {
+  margin-bottom: $spacing-05;
+}
+
+.vc-draft__row {
+  padding: $spacing-03 0;
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+
+  dt {
+    @include type.type-style('label-01');
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-03;
+    color: var(--cds-text-secondary);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.vc-draft__value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-03;
+  min-height: 2rem;
+
+  > span:first-child {
+    @include type.type-style('body-compact-01');
+    overflow-wrap: anywhere;
+  }
+}
+
+.vc-draft__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vc-draft__ai {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-02;
+  color: var(--cds-text-primary);
+}
+
+.vc-draft__editor {
+  padding: $spacing-03 0;
+}
+
+.vc-draft__missing {
+  margin-bottom: $spacing-03;
+}
+
+.vc-draft__send {
+  width: 100%;
+  max-width: none;
+}
+
+// Handler: transcript of the chat, collapsed
+.vc-transcript {
+  margin-top: $spacing-05;
+}
+
+.vc-transcript .cds--accordion__content {
+  padding-inline-end: $spacing-05;
+}
+
+.vc-transcript__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+}
+
+.vc-transcript__item {
+  padding: $spacing-03 $spacing-04;
+  border-left: 3px solid var(--cds-border-subtle-01);
+  background: var(--cds-layer-02);
+}
+
+.vc-transcript__item--client {
+  border-left-color: $vc-primary;
+}
+
+.vc-transcript__item--event {
+  background: transparent;
+}
+
+.vc-transcript__who {
+  @include type.type-style('label-01');
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  color: var(--cds-text-secondary);
+}
+
+.vc-transcript__text {
+  @include type.type-style('body-compact-01');
+  display: block;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

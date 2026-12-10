@@ -141,6 +141,65 @@ export interface HandlerView {
     error_states: string[];
     confidence: number;
   };
+  /** "assistant" when filed through the chat, "form" for other web submissions, null for catalog claims. */
+  channel: 'assistant' | 'form' | null;
+  chat: ChatTranscript | null;
+}
+
+export interface ChatMessage {
+  role: 'assistant' | 'client';
+  kind: 'message' | 'edit' | 'upload';
+  text: string;
+  at: string;
+  ai_used?: boolean;
+}
+
+export interface ChatTranscript {
+  channel: 'assistant';
+  lang: 'fr' | 'en';
+  started_at: string;
+  submitted_at: string;
+  ai_assisted: boolean;
+  ai_fields_not_edited: string[];
+  damaged_parts: string[];
+  transcript: ChatMessage[];
+}
+
+export type ChatField =
+  | 'policy_id'
+  | 'incident_date'
+  | 'description'
+  | 'incident_type'
+  | 'damaged_parts'
+  | 'declared_amount'
+  | 'photos'
+  | 'quote';
+
+export interface ChatDraft {
+  policy_id: string | null;
+  incident_date: string | null;
+  description: string | null;
+  incident_type: string | null;
+  damaged_parts: string[];
+  declared_amount: number | null;
+  photos: string[];
+  quote: string | null;
+}
+
+/** Every /api/chat/* call returns the whole state: the UI just renders it. */
+export interface ChatState {
+  session_id: string;
+  lang: 'fr' | 'en';
+  reply: string;
+  ai_used: boolean;
+  quick_replies: string[];
+  draft: ChatDraft;
+  missing_fields: ChatField[];
+  ai_fields: ChatField[];
+  slot: ChatField | 'confirm';
+  ready: boolean;
+  error: string | null;
+  transcript: ChatMessage[];
 }
 
 export interface Evidence {
