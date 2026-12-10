@@ -1,6 +1,6 @@
 # backend/tests
 
-> Status: smoke, schema, tracing, LLM client, RAG, input-agent and analysis-agent tests implemented (139 offline tests + 2 opt-in live tests).
+> Status: smoke, schema, tracing, LLM client, RAG, input-agent, analysis-agent and decision tests implemented (167 offline tests + 2 opt-in live tests).
 
 ## Purpose
 
@@ -19,10 +19,10 @@ Automated pytest checks of the backend: configuration, API, and later each agent
 | `test_schemas.py` | the real data files parse (sample claim, 4 synthetic claims + policies, expected EvidenceStore, expected results); our export equals the organizers' EvidenceStore and passes the JSON Schema; invalid values are rejected by **both** Pydantic and jsonschema; duplicate ids, unknown fields, uncited statements and incoherent decisions are rejected; vocabularies match the official schema; trace totals add up |
 | `test_tracing.py` | step latency, `failed`/`timeout` capture with re-raise, fallback/error/skip fields, usage accumulation, message truncation, isolation of parallel steps (`asyncio.gather`) |
 | `test_llm_client.py` | scripted fake provider: parsing, call parameters, code fences, repair retry, output error, transient retries, timeouts, non-retryable 401, key redaction, disabled/keyless behavior, sync and async fallbacks, usage attached to the trace; **live** OpenRouter test (opt-in) |
-
 | `test_rag.py` | clause chunking of the real contract, malformed contracts, tokenization and stemming, BM25 top hit for the 4 cases (C-01/C-01/C-01/C-02) and for finding queries (C-03/C-04/C-05), empty results for unrelated queries, hybrid retrieval across languages and reranking (fake models), evidences valid against the official schema, BM25 fallback when models cannot load; **live** test with the real bge models (opt-in) |
 | `test_agents_input.py` | intake (4 cases + sample accepted; invalid claim rejected; missing file and unknown policy flagged), classifier (kinds, absence evidences, SVG not raster, unknown types), form (exact values, policy period, coverage normalization), document (regex on the real estimate, FR/EN number formats, grounded LLM extraction, **hallucinated amount rejected**, corrupted/empty/incomplete documents), contract (required clauses per case, no-hit error), and the merge of all outputs into a schema-valid store for the 4 cases |
 | `test_agents_analysis.py` | consistency status, fraud risk and signal codes for the 4 cases; case 003 details (values, cited evidences, exact noisy-OR score, no accusatory wording); case 004 unrelated estimate not compared; C-04 triggered only for suspicious claims; schema-valid blocks; each rule in isolation (amount tolerance/minor/under-declared, declaration dates, images without damage, recent policy); noisy-OR and risk thresholds |
+| `test_agents_decision.py` | the 4 cases give exactly the expected coverage, route, fraud risk and clauses (`expected-results.json`), 1550 EUR for case 001, every clause backed by a cited evidence; blind arbiter prompt (no paths, no raw text); citation validator (invented ids, unknown or uncited clauses, wrong amount); LLM arbiter with fakes (valid answer, regeneration, `citation_invalid` after 2 regenerations, rule fallback on LLM error); each guardrail, exclusion kept automatic, guardrails silent on the reference cases; template letters per route (no "fraude"), checked LLM rewrite |
 
 Live tests are marked `@pytest.mark.live` and skipped unless their variable is set:
 

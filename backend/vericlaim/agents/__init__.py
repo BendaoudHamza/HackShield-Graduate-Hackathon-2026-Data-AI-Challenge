@@ -1,5 +1,12 @@
 """Specialist agents: intake, classifier, extractors, fraud, consistency, arbiter, writer."""
 
+from vericlaim.agents.arbiter import (
+    ArbiterResult,
+    arbitrate,
+    rule_based_decision,
+    store_fraud_risk,
+)
+from vericlaim.agents.citations import CitationReport, validate_citations
 from vericlaim.agents.classifier import ClassificationResult, classify_attachments, classify_file
 from vericlaim.agents.consistency import ConsistencyResult, run_consistency_agent
 from vericlaim.agents.contract import (
@@ -11,14 +18,26 @@ from vericlaim.agents.contract import (
 from vericlaim.agents.document import DocumentFacts, run_document_agent
 from vericlaim.agents.form import normalize_coverage, run_form_agent
 from vericlaim.agents.fraud import FraudResult, noisy_or, risk_level, run_fraud_agent
+from vericlaim.agents.guardrails import GuardrailResult, apply_guardrails
 from vericlaim.agents.intake import (
     IntakeResult,
     load_sample_claim,
     load_synthetic_case,
     run_intake,
 )
+from vericlaim.agents.writer import template_letter, write_letter
 
 __all__ = [
+    "ArbiterResult",
+    "CitationReport",
+    "GuardrailResult",
+    "apply_guardrails",
+    "arbitrate",
+    "rule_based_decision",
+    "store_fraud_risk",
+    "template_letter",
+    "validate_citations",
+    "write_letter",
     "ClassificationResult",
     "ConsistencyResult",
     "DocumentFacts",

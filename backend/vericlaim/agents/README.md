@@ -1,8 +1,8 @@
 # vericlaim.agents
 
 > Status:
-> - **implemented and tested**: `intake`, `classifier`, `form`, `document`, `contract` (`tests/test_agents_input.py`), plus `consistency` and `fraud` (`tests/test_agents_analysis.py`);
-> - **to do**: `image` (M6), `arbiter` and `writer` (M8).
+> - **implemented and tested**: `intake`, `classifier`, `form`, `document`, `contract` (`tests/test_agents_input.py`); `consistency`, `fraud` (`tests/test_agents_analysis.py`); `arbiter`, citation validator, guardrails, `writer` (`tests/test_agents_decision.py`);
+> - **to do**: `image` (M6).
 
 ## Purpose
 
@@ -18,8 +18,10 @@ The agents of the pipeline. Each one has a narrow job and a typed contract. Spec
 | image | `image.py` *(M6)* | YOLOv8-seg damage detection + image quality | `ev-image-*` | no |
 | consistency | `consistency.py` | cross-source contradictions (reads evidences only) | `consistency` block + `Contradiction`s | no |
 | fraud | `fraud.py` | weighted, explainable signals → noisy-OR score and risk level | `fraud` block + `FraudSignal`s | no |
-| arbiter | *(M8)* | **blind** decision from the EvidenceStore only | `Decision` | yes, rule-based fallback |
-| writer | *(M8)* | customer letter | `Letter` | yes, template fallback |
+| arbiter | `arbiter.py` | **blind** decision from the EvidenceStore only | `ArbiterResult` (`Decision`) | yes, rule-based reference and fallback |
+| citation validator | `citations.py` | rejects invented ids, unknown or uncited clauses, wrong amounts | `CitationReport` | no |
+| guardrails | `guardrails.py` | deterministic route overrides after the arbiter | `GuardrailResult` | no |
+| writer | `writer.py` | French letter to the policyholder | `Letter` | optional, checked; template fallback |
 
 ## Inputs/Outputs
 
@@ -30,6 +32,11 @@ The agents of the pipeline. Each one has a narrow job and a typed contract. Spec
 - `await run_contract_agent(queries, retriever=None)` → `AgentOutput`. Queries come from `claim_queries(claim)` + `finding_queries(evidences)` + `analysis_queries(status, risk)`.
 - `await run_consistency_agent(evidences)` → `ConsistencyResult(assessment, contradictions, estimate_related)`
 - `await run_fraud_agent(evidences, consistency)` → `FraudResult(assessment, risk, signals)`
+- `rule_based_decision(store)` → `Decision` (deterministic reference)
+- `await arbitrate(store, llm=None)` → `ArbiterResult(decision, rule_decision, method, attempts, citation_problems, output)`
+- `validate_citations(decision, store)` → `CitationReport(valid, problems, unknown_evidence_ids, unknown_clause_ids)`
+- `apply_guardrails(decision, store, reference=None)` → `GuardrailResult(decision, applied)`
+- `template_letter(decision)` → `Letter`; `await write_letter(decision, llm=None)` → `(Letter, "template" | "llm")`
 
 Results on the reference cases (input agents → consistency → fraud):
 
@@ -39,6 +46,15 @@ Results on the reference cases (input agents → consistency → fraud):
 | CLM-SYN-002 | consistent | 0.00 / **unknown** (no estimate to cross-check) | none |
 | CLM-SYN-003 | **inconsistent** | **0.73 / high** | declared 9800 EUR = 5.3× estimate 1850 EUR (0.45); estimate dated 7 days before the incident (0.45); vague wording (0.10) |
 | CLM-SYN-004 | ambiguous | 0.15 / low | bodywork estimate unrelated to an engine failure (0.15) |
+
+Decisions on the reference cases (rule-based arbiter + guardrails, identical to `expected-results.json`):
+
+| Case | Coverage | Route | Fraud risk | Clauses | Eligible amount |
+|---|---|---|---|---|---|
+| CLM-SYN-001 | covered | automatic | low | C-01, C-05 | 1550 EUR (1850 − 300) |
+| CLM-SYN-002 | undetermined | human_review | unknown | C-03 | — |
+| CLM-SYN-003 | undetermined | fraud_review | high | C-01, C-04 | — |
+| CLM-SYN-004 | not_covered | automatic | low | C-02 | — |
 
 Evidences produced for case CLM-SYN-001:
 
@@ -85,6 +101,31 @@ ev-contract-c-01  ev-contract-c-02  ev-contract-c-05
   - Score = noisy-OR `1 − Π(1 − w)`. Risk: `high` from 0.6, `medium` from 0.3, else `low`.
   - Risk is `unknown` when no repair estimate exists to cross-check the claim (and no signal reaches 0.3).
   - Every signal starts with "Signal:" and cites its evidences: it is never worded as an accusation.
+- **arbiter** (blind: it receives the `EvidenceStore` only, never file paths, raw text or `policies.json`):
+  - `rule_based_decision` applies the rules in this order, first match wins:
+    1. policy not found → `undetermined`, `human_review`;
+    2. mechanical failure → `not_covered`, `automatic`, C-02;
+    3. incident outside the policy period → `not_covered`, C-01;
+    4. required coverage missing (collision, theft, glass) → `not_covered`;
+    5. unknown incident kind → `human_review`;
+    6. fraud risk high or claim inconsistent → `fraud_review`, C-01 + C-04;
+    7. missing repair estimate → `human_review`, C-03;
+    8. otherwise `covered`, amount = estimate − deductible, C-01 + C-05 (`human_review` if the claim is ambiguous).
+  - With an LLM, `arbitrate` asks for a `Decision` (structured output) from a JSON view of the store that lists the allowed evidence and clause ids. Each answer goes through the citation validator. An invalid answer is sent back with the problems, at most `MAX_REGENERATIONS = 2` times.
+  - The rule-based decision is always computed: it is the fallback (no LLM, LLM error) and the reference for the disagreement guardrail.
+- **citation validator** rejects a decision that:
+  - cites an evidence id absent from the store;
+  - lists a clause with no `ev-contract-c-XX` evidence, or whose evidence is never cited in a statement;
+  - is `covered` without any clause;
+  - has an eligible amount that differs from estimate − deductible by more than 0.5 EUR.
+- **guardrails** run after the arbiter and can only make the route more cautious:
+  - contradictions or high fraud risk → `fraud_review` (unless the claim is `not_covered` by a clear exclusion);
+  - policy missing → `human_review`;
+  - an `automatic` `covered` decision with missing evidence, ambiguity, no clause or confidence below 0.6 → `human_review`;
+  - LLM coverage different from the rule-based coverage → `human_review`.
+
+  A rerouted decision becomes `undetermined`, loses its amount and gets a cited "Guardrail: …" statement. `fraud_risk` is always recomputed from the store.
+- **writer**: `template_letter` writes a French letter per route and coverage (amount formatted `1 550 EUR`). The fraud-review letter speaks of additional checks and good faith, never of fraud. With an LLM, `write_letter` asks for a friendlier rewrite and keeps it only if it cites no new evidence and keeps every amount; otherwise the template is used.
 
 ## Design choices
 
@@ -98,6 +139,11 @@ ev-contract-c-01  ev-contract-c-02  ev-contract-c-05
 - **Noisy-OR**: independent weak signals add up, one weak signal stays low, and the score stays in [0, 1].
 - **Relevance before comparison**: a document that does not describe the incident cannot contradict it. Without this check, the kit's reused bodywork estimate would make the engine-failure case 004 look fraudulent (estimate dated before the incident).
 - **Consistency then fraud** (sequential): fraud signals are built from the contradictions, so each fact is detected once and cited the same way in both blocks.
+- **Rules as reference, LLM as arbiter**: the rules reproduce the 4 expected results exactly; the LLM adds wording and nuance. When both disagree on coverage, a human decides.
+- **Exclusion before fraud**: a claim clearly excluded by the contract (case 004) is declined automatically, even with weak signals; investigating a claim that is not covered anyway wastes the reviewer's time.
+- **Validator recomputes the amount**: the LLM never computes money unchecked.
+- **Guardrails only tighten**: they can move a decision to a review route, never to `automatic`.
+- **Template letter first**: the letter always exists, even without an LLM; the rewrite is checked like a decision.
 
 ## Error handling
 
@@ -112,6 +158,9 @@ ev-contract-c-01  ev-contract-c-02  ev-contract-c-05
 | document | estimate without total amount, or ungrounded LLM value | `extraction_failed` |
 | contract | no clause retrieved | `needs_human_review` |
 | consistency, fraud | missing evidences | no error: the corresponding check is skipped (absence is handled by the classifier) |
+| arbiter | LLM error or invalid structured output | `extraction_failed`; rule-based decision used |
+| arbiter | citations still invalid after 2 regenerations | `citation_invalid`; decision `undetermined`, `human_review` |
+| writer | LLM rewrite rejected or failed | no error: template letter used |
 
 ## How to run/test
 
@@ -119,6 +168,7 @@ ev-contract-c-01  ev-contract-c-02  ev-contract-c-05
 cd backend
 pytest tests/test_agents_input.py -v
 pytest tests/test_agents_analysis.py -v
+pytest tests/test_agents_decision.py -v
 ```
 
 ## Limitations
@@ -129,3 +179,5 @@ pytest tests/test_agents_analysis.py -v
 - Document kind detection is keyword-based.
 - Fraud weights and thresholds are expert choices, not calibrated on real fraud data. They were fixed before the hidden evaluation split.
 - The relevance check (bodywork vs mechanical) is keyword-based and covers only that distinction.
+- The rule-based arbiter knows the 5 clauses of the kit's contract. A new contract needs new rules (the LLM arbiter adapts, but its disagreement with the rules then routes to human review).
+- The amount rule is estimate − deductible; ceilings, VAT or depreciation are not modelled.
