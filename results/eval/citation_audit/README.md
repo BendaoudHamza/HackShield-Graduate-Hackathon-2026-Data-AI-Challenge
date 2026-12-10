@@ -23,5 +23,9 @@ python -m eval.citation_audit --summarise results/eval/citation_audit/sheet.csv
 writes `sheet.summary.json` (support rate per reviewer, agreement, rows where A and B disagree). Disagreements are
 discussed and the outcome written in `note`; the grades themselves are not changed afterwards.
 
+**Status (2026-12-10).** Graded by one reviewer only (member A, from an assisted first reading): 31 of 43 `yes`, 12
+`partly`, 0 `no`. The second reviewer did not grade before the deadline, so `support_B` is empty and no agreement is
+reported. Results and the four `partly` patterns: `eval/PROTOCOL.md` section 7.
+
 Regenerating the sheet needs the per-case outputs of each run (the hidden ones are not committed; see
 `eval/PROTOCOL.md` section 6 to regenerate the hidden split and run it).

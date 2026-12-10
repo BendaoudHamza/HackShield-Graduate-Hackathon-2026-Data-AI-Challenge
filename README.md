@@ -87,7 +87,7 @@ uv pip install --python .venv -e ".[dev,ocr,fixtures]"   # OCR and PDF fixtures 
 
 These numbers show that the pipeline follows the policy it was built from, on synthetic claims; they do not show that
 it generalises to real claims (PROTOCOL section 3). Field extraction is exact on `.txt` quotes, but a 45 DPI scan reads
-1 amount in 6 (all six go to human review). Citation support (manual audit, 43 statements): 72% fully supported, 28% partly (one fact's evidence cited in another reason), none unsupported; first reviewer only, second pending. Cost per claim is 0 EUR (no LLM stage). Vision: fine-tuned YOLO26s mAP50
+1 amount in 6 (all six go to human review). Citation support (manual audit, 43 statements): 72% fully supported, 28% partly (one fact's evidence cited in another reason), none unsupported; one assisted reviewer, no inter-rater agreement measured. Cost per claim is 0 EUR (no LLM stage). Vision: fine-tuned YOLO26s mAP50
 0.503 on the VehiDE test split vs 0.008 zero-shot (VehiDE images: non-commercial research and education only).
 
 Where to look during a review:
