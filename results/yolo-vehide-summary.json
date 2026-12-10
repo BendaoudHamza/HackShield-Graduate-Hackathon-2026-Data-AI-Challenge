@@ -1,0 +1,39 @@
+{
+  "weights": "models/vehide-yolov8-seg.pt",
+  "checkpoint": "yolov8s-seg",
+  "imgsz": 640,
+  "epochs": 20,
+  "seed": 7,
+  "map50": 0.41946123272800256,
+  "map50_95": 0.2278189534985254,
+  "per_class": {
+    "be_den": {
+      "precision": 0.5047844922973139,
+      "recall": 0.43231441048034935
+    },
+    "mat_bo_phan": {
+      "precision": 0.637117795024399,
+      "recall": 0.5892857142857143
+    },
+    "mop_lom": {
+      "precision": 0.45532692256511265,
+      "recall": 0.20404083020983746
+    },
+    "rach": {
+      "precision": 0.41866640537337285,
+      "recall": 0.2720664589823468
+    },
+    "thung": {
+      "precision": 0.5335539548886953,
+      "recall": 0.4701984133007103
+    },
+    "tray_son": {
+      "precision": 0.42528337136154454,
+      "recall": 0.25063078216989065
+    },
+    "vo_kinh": {
+      "precision": 0.7206184846228515,
+      "recall": 0.7222222222222222
+    }
+  }
+}

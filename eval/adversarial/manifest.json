@@ -1,0 +1,11 @@
+{
+  "seed": 4242,
+  "cases": 48,
+  "perturbations": {
+    "clean_collision": 29,
+    "inflated_and_predated": 2,
+    "missing_estimate": 7,
+    "minor_mismatch": 5,
+    "inflated_amount": 5
+  }
+}

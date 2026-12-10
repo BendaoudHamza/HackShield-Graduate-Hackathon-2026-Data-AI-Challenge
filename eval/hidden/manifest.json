@@ -1,0 +1,17 @@
+{
+  "seed": 2026,
+  "cases": 40,
+  "perturbations": {
+    "predated_estimate": 3,
+    "inflated_amount": 4,
+    "mechanical_failure": 3,
+    "coverage_missing": 2,
+    "inflated_and_predated": 3,
+    "unknown_policy": 2,
+    "clean_collision": 10,
+    "missing_estimate": 4,
+    "minor_mismatch": 4,
+    "outside_period": 3,
+    "unreadable_estimate": 2
+  }
+}

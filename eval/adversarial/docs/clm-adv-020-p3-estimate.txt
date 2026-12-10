@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-5023
+Vehicule: modele fictif VC-71
+Zone: pare-chocs avant et capot
+Montant total TTC: 2490 EUR
+Date du devis: 2026-07-14

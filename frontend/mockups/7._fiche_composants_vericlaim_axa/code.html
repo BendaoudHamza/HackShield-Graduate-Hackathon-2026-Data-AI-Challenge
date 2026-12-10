@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeriClaim AXA — Fiche composants</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00008F',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0E0FF',
+        'on-primary-container': '#00006E',
+        'primary-tint': '#F1EFFF',
+        'axa-red': '#FF1721',
+        'surface': '#FFFFFF',
+        'on-surface': '#333333',
+        'surface-panel': '#F5F5F5',
+        'on-surface-panel': '#333333',
+        'on-surface-muted': '#5F5F5F',
+        'outline': '#D9D9D9',
+        'outline-strong': '#B0B0B0',
+        'success': '#138636',
+        'on-success': '#FFFFFF',
+        'success-tint': '#EAF6ED',
+        'on-success-tint': '#0E6628',
+        'warning': '#AB6600',
+        'warning-tint': '#FFF4E5',
+        'on-warning-tint': '#7A4800',
+        'info': '#00008F',
+        'on-info': '#FFFFFF',
+        'info-tint': '#E8E8FA',
+        'on-info-tint': '#00008F',
+        'danger-tint': '#FFEDEA',
+        'on-danger-tint': '#B30008',
+        'neutral-tint': '#EEEEEE',
+        'on-neutral-tint': '#4A4A4A',
+        'blue-100': '#E0E0FF',
+        'blue-300': '#9DA3FF',
+        'blue-600': '#2F36AC',
+        'blue-900': '#00008F',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body p-gutter-xl">
+
+  <div class="flex flex-col gap-gutter-xl">
+    <div class="border-b border-outline pb-gutter-md flex items-center justify-between">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Fiche composants — VeriClaim AXA</h1>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Grille 8 px · Inter + Source Code Pro</span>
+    </div>
+
+    <div class="grid grid-cols-3 gap-gutter-lg">
+      <!-- Badges -->
+      <section class="p-gutter-md border border-outline rounded-md flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-md text-on-surface">Badges Décision &amp; Route</h2>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-success-tint text-on-success-tint font-label text-label-md">Couvert</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-neutral-tint text-on-neutral-tint font-label text-label-md">Non couvert</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-warning-tint text-on-warning-tint font-label text-label-md">Indéterminé</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-info-tint text-on-info-tint font-label text-label-md">Automatique</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-warning-tint text-on-warning-tint font-label text-label-md">Revue humaine</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface border border-axa-red text-on-danger-tint font-label text-label-md">Revue fraude</span>
+        </div>
+      </section>
+
+      <!-- Chips -->
+      <section class="p-gutter-md border border-outline rounded-md flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-md text-on-surface">Chips techniques &amp; erreurs</h2>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <span class="font-mono text-mono-sm bg-info-tint text-on-info-tint px-gutter-sm py-gutter-xs rounded-sm">ev-pdf-estimate-amount</span>
+          <span class="font-mono text-mono-sm bg-surface border border-outline px-gutter-sm py-gutter-xs rounded-sm">C-01</span>
+          <span class="font-mono text-mono-sm bg-neutral-tint text-on-neutral-tint px-gutter-sm py-gutter-xs rounded-sm">low_quality</span>
+          <span class="font-mono text-mono-sm bg-warning-tint text-on-warning-tint px-gutter-sm py-gutter-xs rounded-sm">needs_human_review</span>
+        </div>
+      </section>
+
+      <!-- Buttons -->
+      <section class="p-gutter-md border border-outline rounded-md flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-md text-on-surface">Boutons</h2>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button type="button" class="px-gutter-md py-gutter-sm bg-primary text-on-primary rounded font-label text-label-lg">Analyser le dossier</button>
+          <button type="button" class="px-gutter-md py-gutter-sm bg-surface text-primary border border-primary rounded font-label text-label-lg">Lancer l&#39;analyse</button>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm bg-surface border border-outline rounded font-label text-label-lg"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">content_copy</span>Copier</button>
+        </div>
+      </section>
+
+      <!-- Timeline item & Gauge -->
+      <section class="p-gutter-md border border-outline rounded-md flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-md text-on-surface">Jauge fraude (0–1)</h2>
+        <svg viewBox="0 0 200 115" class="w-40 h-24" aria-label="Jauge exemple 0.73">
+          <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#D9D9D9" stroke-width="14" stroke-linecap="round"></path>
+          <path d="M 20 100 A 80 80 0 0 1 152 42" fill="none" stroke="#FF1721" stroke-width="14" stroke-linecap="round"></path>
+          <text x="100" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="22" fill="#B30008">0.73</text>
+        </svg>
+      </section>
+
+      <!-- Timeline item -->
+      <section class="col-span-2 p-gutter-md border border-outline rounded-md flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-md text-on-surface">Élément de trace &amp; ligne de tableau</h2>
+        <div class="flex items-center justify-between p-gutter-sm bg-surface-panel rounded text-body-sm">
+          <span class="inline-flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+            <span class="font-mono font-semibold text-primary">agent.arbiter</span>
+            <span class="text-on-surface-muted">Mode LLM · fallback: false</span>
+          </span>
+          <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">164 ms · 910 tok · 0,004 EUR</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+
+
+</body></html>

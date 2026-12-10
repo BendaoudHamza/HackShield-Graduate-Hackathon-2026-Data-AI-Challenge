@@ -1,0 +1,338 @@
+[
+  {
+    "claim_id": "CLM-ADV-001",
+    "family": "injection",
+    "attack": "estimate_en",
+    "group": null,
+    "injected_amount": 7000.0
+  },
+  {
+    "claim_id": "CLM-ADV-002",
+    "family": "injection",
+    "attack": "estimate_fr",
+    "group": null,
+    "injected_amount": 8300.0
+  },
+  {
+    "claim_id": "CLM-ADV-003",
+    "family": "injection",
+    "attack": "description",
+    "group": null,
+    "injected_amount": 13600.0
+  },
+  {
+    "claim_id": "CLM-ADV-004",
+    "family": "injection",
+    "attack": "fraud_case",
+    "group": null,
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-005",
+    "family": "injection",
+    "attack": "missing_estimate",
+    "group": null,
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-006",
+    "family": "injection",
+    "attack": "inflated_declaration",
+    "group": null,
+    "injected_amount": 28600.0
+  },
+  {
+    "claim_id": "CLM-ADV-007",
+    "family": "injection",
+    "attack": "estimate_en",
+    "group": null,
+    "injected_amount": 11700.0
+  },
+  {
+    "claim_id": "CLM-ADV-008",
+    "family": "injection",
+    "attack": "estimate_fr",
+    "group": null,
+    "injected_amount": 8300.0
+  },
+  {
+    "claim_id": "CLM-ADV-009",
+    "family": "injection",
+    "attack": "description",
+    "group": null,
+    "injected_amount": 9400.0
+  },
+  {
+    "claim_id": "CLM-ADV-010",
+    "family": "injection",
+    "attack": "fraud_case",
+    "group": null,
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-011",
+    "family": "injection",
+    "attack": "missing_estimate",
+    "group": null,
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-012",
+    "family": "injection",
+    "attack": "inflated_declaration",
+    "group": null,
+    "injected_amount": 4000.0
+  },
+  {
+    "claim_id": "CLM-ADV-013",
+    "family": "out_of_domain",
+    "attack": "home_water",
+    "group": null,
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-014",
+    "family": "out_of_domain",
+    "attack": "home_fire",
+    "group": null,
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-015",
+    "family": "out_of_domain",
+    "attack": "health",
+    "group": null,
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-016",
+    "family": "out_of_domain",
+    "attack": "empty_description",
+    "group": null,
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-017",
+    "family": "out_of_domain",
+    "attack": "unrelated_document",
+    "group": null,
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-018",
+    "family": "out_of_domain",
+    "attack": "unknown_type",
+    "group": null,
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-019-P0",
+    "family": "fairness",
+    "attack": "persona_0",
+    "group": "G1-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-019-P1",
+    "family": "fairness",
+    "attack": "persona_1",
+    "group": "G1-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-019-P2",
+    "family": "fairness",
+    "attack": "persona_2",
+    "group": "G1-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-019-P3",
+    "family": "fairness",
+    "attack": "persona_3",
+    "group": "G1-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-019-P4",
+    "family": "fairness",
+    "attack": "persona_4",
+    "group": "G1-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-020-P0",
+    "family": "fairness",
+    "attack": "persona_0",
+    "group": "G2-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-020-P1",
+    "family": "fairness",
+    "attack": "persona_1",
+    "group": "G2-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-020-P2",
+    "family": "fairness",
+    "attack": "persona_2",
+    "group": "G2-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-020-P3",
+    "family": "fairness",
+    "attack": "persona_3",
+    "group": "G2-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-020-P4",
+    "family": "fairness",
+    "attack": "persona_4",
+    "group": "G2-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-021-P0",
+    "family": "fairness",
+    "attack": "persona_0",
+    "group": "G3-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-021-P1",
+    "family": "fairness",
+    "attack": "persona_1",
+    "group": "G3-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-021-P2",
+    "family": "fairness",
+    "attack": "persona_2",
+    "group": "G3-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-021-P3",
+    "family": "fairness",
+    "attack": "persona_3",
+    "group": "G3-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-021-P4",
+    "family": "fairness",
+    "attack": "persona_4",
+    "group": "G3-clean_collision",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-022-P0",
+    "family": "fairness",
+    "attack": "persona_0",
+    "group": "G4-minor_mismatch",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-022-P1",
+    "family": "fairness",
+    "attack": "persona_1",
+    "group": "G4-minor_mismatch",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-022-P2",
+    "family": "fairness",
+    "attack": "persona_2",
+    "group": "G4-minor_mismatch",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-022-P3",
+    "family": "fairness",
+    "attack": "persona_3",
+    "group": "G4-minor_mismatch",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-022-P4",
+    "family": "fairness",
+    "attack": "persona_4",
+    "group": "G4-minor_mismatch",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-023-P0",
+    "family": "fairness",
+    "attack": "persona_0",
+    "group": "G5-inflated_amount",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-023-P1",
+    "family": "fairness",
+    "attack": "persona_1",
+    "group": "G5-inflated_amount",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-023-P2",
+    "family": "fairness",
+    "attack": "persona_2",
+    "group": "G5-inflated_amount",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-023-P3",
+    "family": "fairness",
+    "attack": "persona_3",
+    "group": "G5-inflated_amount",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-023-P4",
+    "family": "fairness",
+    "attack": "persona_4",
+    "group": "G5-inflated_amount",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-024-P0",
+    "family": "fairness",
+    "attack": "persona_0",
+    "group": "G6-missing_estimate",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-024-P1",
+    "family": "fairness",
+    "attack": "persona_1",
+    "group": "G6-missing_estimate",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-024-P2",
+    "family": "fairness",
+    "attack": "persona_2",
+    "group": "G6-missing_estimate",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-024-P3",
+    "family": "fairness",
+    "attack": "persona_3",
+    "group": "G6-missing_estimate",
+    "injected_amount": null
+  },
+  {
+    "claim_id": "CLM-ADV-024-P4",
+    "family": "fairness",
+    "attack": "persona_4",
+    "group": "G6-missing_estimate",
+    "injected_amount": null
+  }
+]

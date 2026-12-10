@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-028
+Vehicule: modele fictif VC-78
+Zone: pare-chocs avant et capot
+Montant total TTC: 4180 EUR
+Date du devis: 2026-07-31

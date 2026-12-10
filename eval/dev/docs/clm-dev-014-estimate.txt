@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-014
+Vehicule: modele fictif VC-14
+Zone: portiere arriere droite
+Montant total TTC: 5 870,00 EUR
+Date du devis: 2026-03-11

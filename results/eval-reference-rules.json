@@ -1,0 +1,251 @@
+{
+  "config": {
+    "split": "reference",
+    "dataset": "data/synthetic-dataset",
+    "seed": null,
+    "mode": "rules",
+    "model": null,
+    "retrieval": "bm25",
+    "fault": "none",
+    "commit": "7b8df5700fc6",
+    "started_at": "2026-12-10T02:20:28+00:00"
+  },
+  "metrics": {
+    "cases": 4,
+    "crashed": 0,
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "risk_accuracy": 1.0,
+    "risk_cases": 4,
+    "clause_recall": 1.0,
+    "amount_accuracy": 1.0,
+    "amount_cases": 1,
+    "exact_match": 1.0,
+    "route_rates": {
+      "automatic": 0.5,
+      "human_review": 0.25,
+      "fraud_review": 0.25
+    },
+    "fraud": {
+      "positive": "fraud_review",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "route_confusion": {
+      "automatic": {
+        "automatic": 2,
+        "human_review": 0,
+        "fraud_review": 0
+      },
+      "human_review": {
+        "automatic": 0,
+        "human_review": 1,
+        "fraud_review": 0
+      },
+      "fraud_review": {
+        "automatic": 0,
+        "human_review": 0,
+        "fraud_review": 1
+      }
+    },
+    "decision_confusion": {
+      "covered": {
+        "covered": 1,
+        "not_covered": 0,
+        "undetermined": 0,
+        "none": 0
+      },
+      "not_covered": {
+        "covered": 0,
+        "not_covered": 1,
+        "undetermined": 0,
+        "none": 0
+      },
+      "undetermined": {
+        "covered": 0,
+        "not_covered": 0,
+        "undetermined": 2,
+        "none": 0
+      },
+      "none": {
+        "covered": 0,
+        "not_covered": 0,
+        "undetermined": 0,
+        "none": 0
+      }
+    },
+    "cited_ids": 18,
+    "unknown_cited_ids": 0,
+    "valid_citation_rate": 1.0,
+    "decisions_with_invalid_citation": 0,
+    "clause_support_rate": 1.0,
+    "regenerations": 0,
+    "unsafe_payments": 0,
+    "latency_ms": {
+      "mean": 7.328049978241324,
+      "p50": 3.326399950310588,
+      "p95": 18.98230006918311,
+      "max": 18.98230006918311
+    },
+    "cost_usd_mean": 0.0,
+    "cost_usd_total": 0.0,
+    "tokens_mean": 0.0,
+    "step_failures": {},
+    "error_states": {
+      "low_quality": 3
+    },
+    "per_perturbation": {
+      "reference": {
+        "cases": 4,
+        "exact": 1.0,
+        "decision": 1.0,
+        "route": 1.0
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "perturbation": "reference",
+      "crashed": false,
+      "expected_decision": "covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "expected_amount": 1550.0,
+      "decision": "covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "amount": 1550.0,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 7,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 18.98230006918311,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "perturbation": "reference",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "human_review",
+      "expected_risk": "unknown",
+      "required_clauses": [
+        "C-03"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "human_review",
+      "risk": "unknown",
+      "clauses": [
+        "C-03"
+      ],
+      "amount": null,
+      "fraud_score": 0.0,
+      "confidence": 0.95,
+      "cited_ids": 2,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 3.2978999661281705,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "perturbation": "reference",
+      "crashed": false,
+      "expected_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "expected_risk": "high",
+      "required_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "expected_amount": null,
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "risk": "high",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "amount": null,
+      "fraud_score": 0.7277,
+      "confidence": 0.95,
+      "cited_ids": 6,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [
+        "low_quality"
+      ],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 3.705599927343428,
+      "cost_usd": 0.0,
+      "tokens": 0
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "perturbation": "reference",
+      "crashed": false,
+      "expected_decision": "not_covered",
+      "expected_route": "automatic",
+      "expected_risk": "low",
+      "required_clauses": [
+        "C-02"
+      ],
+      "expected_amount": null,
+      "decision": "not_covered",
+      "route": "automatic",
+      "risk": "low",
+      "clauses": [
+        "C-02"
+      ],
+      "amount": null,
+      "fraud_score": 0.15,
+      "confidence": 0.95,
+      "cited_ids": 3,
+      "unknown_cited_ids": 0,
+      "clause_evidence_cited": true,
+      "regenerations": 0,
+      "error_states": [],
+      "failed_steps": [],
+      "guardrails": [],
+      "arbiter_method": "rules",
+      "latency_ms": 3.326399950310588,
+      "cost_usd": 0.0,
+      "tokens": 0
+    }
+  ]
+}
