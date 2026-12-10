@@ -4,7 +4,8 @@ Rules, in order:
 1. mechanical failure            -> not_covered, automatic (C-02)
 2. fraud score >= REVIEW_SCORE   -> undetermined, fraud_review (C-01, C-04)
 3. missing evidence / agent error -> undetermined, human_review (C-03)
-4. collision covered in period    -> covered, automatic, eligible = min(declared, estimate) - deductible (C-01, C-05)
+4. collision covered in period    -> covered, automatic, eligible = min(declared, estimate) - deductible (C-01, C-05);
+                                     confident image findings are cited as supporting evidence
 5. otherwise                      -> not_covered, automatic (C-01)
 """
 from __future__ import annotations
@@ -17,6 +18,7 @@ from vericlaim.models import Decision, EvidenceStore
 
 CONTRACT = Path(__file__).resolve().parent.parent / "data" / "synthetic-dataset" / "contracts" / "auto-policy-synthetic.md"
 REVIEW_SCORE = 0.5
+IMAGE_CITE_CONF = 0.8  # chosen on the VehiDE dev set; cartoons and unsure photos are not cited
 
 
 @cache
@@ -38,6 +40,8 @@ def arbitrate(store: EvidenceStore) -> Decision:
         return ev[ev_id].attributes[key] if ev_id in ev else None
 
     estimates = [e for e in store.evidences if e.source_type == "pdf" and "amount_eur" in e.attributes]
+    # Confident image findings support a covered decision; they never trigger one on their own.
+    seen = [e for e in store.evidences if "damage_type" in e.attributes and e.confidence >= IMAGE_CITE_CONF]
 
     def decide(decision: str, route: str, cites: list[str], why: str, eligible: float | None = None) -> Decision:
         conf = min([ev[c].confidence for c in cites if c in ev], default=0.5)
@@ -68,8 +72,11 @@ def arbitrate(store: EvidenceStore) -> Decision:
         eligible = max(base - deductible, 0)
         return decide("covered", "automatic",
                       ["ev-form-incident-date", "ev-policy-period", "ev-policy-coverage", "ev-form-declared-amount",
-                       *(e.evidence_id for e in estimates), "ev-policy-deductible", "C-01", "C-05"],
+                       *(e.evidence_id for e in estimates), *(e.evidence_id for e in seen), "ev-policy-deductible",
+                       "C-01", "C-05"],
                       f"Collision within the policy period. Eligible amount: {base:g} EUR (lower of declared and "
-                      f"estimate) minus {deductible} EUR deductible = {eligible:g} EUR.", eligible)
+                      f"estimate) minus {deductible} EUR deductible = {eligible:g} EUR."
+                      + "".join(f" Image shows {e.attributes['damage_type'].replace('_', ' ')} "
+                                f"(confidence {e.confidence:.2f})." for e in seen), eligible)
     return decide("not_covered", "automatic", ["ev-policy-coverage", "ev-form-incident-date", "C-01"],
                   "The policy does not cover collision damage for this incident.")

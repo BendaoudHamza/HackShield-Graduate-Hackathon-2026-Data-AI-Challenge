@@ -107,3 +107,13 @@ def test_invented_citation_rejected(monkeypatch):
                                        ("Front impact at low speed.", "front"), ("Lateral impact.", "unknown")])
 def test_zone_of(text, zone):
     assert zone_of(text) == zone
+
+
+def test_confident_image_cited():
+    claim, policy = _load("CLM-SYN-001")
+    store = EvidenceStore.model_validate(_run(claim, policy).evidence_store)
+    dtype = next(e for e in store.evidences if e.evidence_id.endswith("-damage-type"))
+    for conf, cited in ((0.95, True), (0.4, False)):
+        dtype.confidence = conf
+        d = arbiter.arbitrate(store)
+        assert d.decision == "covered" and (dtype.evidence_id in d.citations) == cited
