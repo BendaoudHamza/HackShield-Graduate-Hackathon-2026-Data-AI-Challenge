@@ -153,6 +153,15 @@ def _outline(png: bytes, bbox: list[float]) -> bytes:
     return buf.getvalue()
 
 
+def orientation_is_reliable(votes: vlm.VoteInfo) -> bool:
+    """Orientation is trusted only on a unanimous vote with at least two answers.
+
+    The voted key includes the front direction, so unanimity means every answer
+    agrees on it. Anything less leaves side and front/rear undetermined.
+    """
+    return votes.votes >= 2 and votes.agree == votes.votes
+
+
 def derive_side(front: str, bbox: list[float], vehicle_bbox: list[float] | None) -> str:
     """Vehicle side (driver's frame) from the orientation and the region position.
 
@@ -216,8 +225,17 @@ def _name_marked_region(det: opencv_detector.DetectorResult, png: bytes, usage: 
     art["vlm_part"] = named.model_dump()
     art["vlm_votes"] = {"votes": votes.votes, "agree": votes.agree, "cached": votes.cached}
     front = named.front_of_vehicle_in_image
-    side = derive_side(front, region.bbox, det.vehicle_bbox)
-    longitudinal, long_method = derive_longitudinal(front, region.bbox, det.vehicle_bbox, named.longitudinal_position)
+    orientation_note = None
+    if not orientation_is_reliable(votes):
+        # Side and front/rear are only asserted when every vote agrees: a 2/3 majority on the
+        # vehicle orientation was seen to flip between runs on the same drawing.
+        orientation_note = (f"Orientation du véhicule non retenue : votes non unanimes ({votes.agree}/{votes.votes}). "
+                            "Le côté et la position avant/arrière ne sont pas affirmés.")
+        front = "undetermined"
+        side, longitudinal, long_method = "undetermined", "undetermined", "withheld_split_vote"
+    else:
+        side = derive_side(front, region.bbox, det.vehicle_bbox)
+        longitudinal, long_method = derive_longitudinal(front, region.bbox, det.vehicle_bbox, named.longitudinal_position)
     zone, zone_raw = compose_zone(named.part_family, side, longitudinal)
     if not named.marked_region_is_damage_marker:
         # the model says the region is a normal part (lamp, logo...): keep it visible, low confidence
@@ -230,7 +248,9 @@ def _name_marked_region(det: opencv_detector.DetectorResult, png: bytes, usage: 
              "method": "opencv-localization+openai-part-naming", "agreement": "agree",
              "part_naming": {"front_of_vehicle": front, "side": side, "longitudinal": longitudinal,
                              "longitudinal_method": long_method, "part_family": named.part_family,
-                             "part_raw_vlm": named.part_raw[:120]},
+                             "part_raw_vlm": named.part_raw[:120],
+                             "orientation_votes": f"{votes.agree}/{votes.votes}"},
+             "orientation_note": orientation_note,
              "visual_evidence": named.visual_evidence}, named, votes)
 
 
@@ -309,7 +329,10 @@ def analyze_image(f: ClaimFile, usage: Usage) -> tuple[list[Evidence], list[Agen
                              "is_illustration": q.is_illustration}
     if vres is not None:
         attrs["view"] = vres.view
-        if vres.uncertainty_notes:
+        if fused.get("orientation_note"):
+            # the model's own note explains an orientation that was not retained
+            attrs["uncertainty"] = fused["orientation_note"]
+        elif vres.uncertainty_notes:
             attrs["uncertainty"] = vres.uncertainty_notes[:300]
         if vres.suspicious_instructions_found:
             attrs["injection_suspected"] = True

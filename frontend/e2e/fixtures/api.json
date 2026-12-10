@@ -1303,7 +1303,7 @@
      "evidence_id": "ev-image-left-side-damage",
      "source_type": "image",
      "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-     "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portière arrière droite'.",
+     "claim": "L'image damage-left-side.svg montre un dommage modere sur la zone 'portière (côté et avant/arrière non déterminable)'.",
      "confidence": 0.725,
      "attributes": {
       "image_width_px": 1200,
@@ -1315,8 +1315,8 @@
       "image_quality": "usable",
       "is_illustration": true,
       "view": "right_side",
-      "uncertainty": "L’avant est déduit de l’inclinaison du profil à droite et de la disposition des vitres, sans phare ni autre repère explicite.",
-      "zone": "right_rear_door",
+      "uncertainty": "Orientation du véhicule non retenue : votes non unanimes (2/3). Le côté et la position avant/arrière ne sont pas affirmés.",
+      "zone": "unknown",
       "severity": "moderate",
       "damage_type": "crack",
       "bbox_normalized": [
@@ -1325,16 +1325,17 @@
        0.5208,
        0.5714
       ],
-      "zone_raw": "portière arrière droite",
+      "zone_raw": "portière (côté et avant/arrière non déterminable)",
       "severity_method": "area_ratio",
       "vlm_vote": "2/3",
       "part_naming": {
-       "front_of_vehicle": "right",
-       "side": "right",
-       "longitudinal": "rear",
-       "longitudinal_method": "geometry",
+       "front_of_vehicle": "undetermined",
+       "side": "undetermined",
+       "longitudinal": "undetermined",
+       "longitudinal_method": "withheld_split_vote",
        "part_family": "door",
-       "part_raw_vlm": "Portière arrière (vitre latérale)"
+       "part_raw_vlm": "Portière arrière (vitre latérale)",
+       "orientation_votes": "2/3"
       },
       "damage_area_ratio": 0.1119,
       "mask_polygon_normalized": [
@@ -1377,7 +1378,7 @@
    "relations": [],
    "errors": [],
    "metrics": {
-    "latency_ms": 420.8,
+    "latency_ms": 163.06,
     "attempts": 1,
     "model": "gpt-6.2-sol",
     "prompt_tokens": null,
@@ -1500,8 +1501,8 @@
      },
      "fused": {
       "damage": true,
-      "zone": "right_rear_door",
-      "zone_raw": "portière arrière droite",
+      "zone": "unknown",
+      "zone_raw": "portière (côté et avant/arrière non déterminable)",
       "damage_type": "crack",
       "severity": "moderate",
       "severity_method": "area_ratio",
@@ -1515,17 +1516,19 @@
       "method": "opencv-localization+openai-part-naming",
       "agreement": "agree",
       "part_naming": {
-       "front_of_vehicle": "right",
-       "side": "right",
-       "longitudinal": "rear",
-       "longitudinal_method": "geometry",
+       "front_of_vehicle": "undetermined",
+       "side": "undetermined",
+       "longitudinal": "undetermined",
+       "longitudinal_method": "withheld_split_vote",
        "part_family": "door",
-       "part_raw_vlm": "Portière arrière (vitre latérale)"
+       "part_raw_vlm": "Portière arrière (vitre latérale)",
+       "orientation_votes": "2/3"
       },
+      "orientation_note": "Orientation du véhicule non retenue : votes non unanimes (2/3). Le côté et la position avant/arrière ne sont pas affirmés.",
       "visual_evidence": "Le rectangle bleu encadre une vitre latérale portant un aplat rouge bordé de pointillés et un trait blanc en zigzag qui symbolise une fissure.",
       "vlm_vote": "2/3"
      },
-     "latency_ms": 413.55
+     "latency_ms": 161.25
     }
    ],
    "cost_known": true,

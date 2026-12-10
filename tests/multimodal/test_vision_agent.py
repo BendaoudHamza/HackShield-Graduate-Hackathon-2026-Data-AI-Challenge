@@ -6,7 +6,7 @@ import pytest
 from backend.multimodal.agents import VisionAgent
 from backend.multimodal.common import llm
 from backend.multimodal.vision import opencv_detector, svg, vlm
-from backend.multimodal.vision.agent import _fuse, compose_zone, derive_side, iou
+from backend.multimodal.vision.agent import _fuse, compose_zone, derive_side, iou, orientation_is_reliable
 
 from .conftest import SAMPLE, png_file, run_agent
 
@@ -246,6 +246,33 @@ def test_illustration_undetermined_orientation_stays_explicit(monkeypatch):
                         lambda *a, **k: (_part(front_of_vehicle_in_image="undetermined"), vlm.VoteInfo(3, 3)))
     a = _run(SAMPLE / "damage-left-side.svg").evidences[0].attributes
     assert a["zone"] == "unknown" and "non déterminable" in a["zone_raw"]
+
+
+def test_split_orientation_vote_withholds_side_and_front_rear(monkeypatch):
+    """Seen on damage-left-side.svg: 2/3 votes said 'front points right' -> 'portière arrière droite'.
+
+    Without unanimity neither the side nor front/rear is asserted; the part family is kept.
+    """
+    monkeypatch.setattr(llm, "llm_configured", lambda role="VISION": True)
+    note = "L'avant est déduit de l'inclinaison du profil à droite."
+    monkeypatch.setattr(vlm, "name_region_voted",
+                        lambda *a, **k: (_part(front_of_vehicle_in_image="right", view="right_side",
+                                               longitudinal_position="rear", uncertainty_notes=note),
+                                         vlm.VoteInfo(3, 2)))
+    a = _run(SAMPLE / "damage-left-side.svg").evidences[0].attributes
+    assert a["zone"] == "unknown"
+    assert a["zone_raw"] == "portière (côté et avant/arrière non déterminable)"
+    assert "droite" not in a["zone_raw"] and "arrière droite" not in a["zone_raw"]
+    assert a["part_naming"]["side"] == "undetermined" and a["part_naming"]["longitudinal"] == "undetermined"
+    assert a["part_naming"]["longitudinal_method"] == "withheld_split_vote"
+    assert a["part_naming"]["orientation_votes"] == "2/3"
+    # the model's note justified an orientation that was not retained: it is replaced
+    assert "non unanimes (2/3)" in a["uncertainty"] and note not in a["uncertainty"]
+
+
+@pytest.mark.parametrize("votes,agree,reliable", [(3, 3, True), (2, 2, True), (3, 2, False), (2, 1, False), (1, 1, False)])
+def test_orientation_requires_unanimous_vote(votes, agree, reliable):
+    assert orientation_is_reliable(vlm.VoteInfo(votes, agree)) is reliable
 
 
 def test_region_not_a_damage_marker_is_flagged(monkeypatch):

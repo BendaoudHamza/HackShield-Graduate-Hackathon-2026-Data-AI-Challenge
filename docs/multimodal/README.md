@@ -48,6 +48,7 @@ Nouveau fonctionnement pour une illustration où OpenCV trouve une zone marquée
 3. Le modèle répond seulement à des questions fermées, avec 3 votes : la zone est-elle un marquage de dommage ou une pièce normale ? quelle famille de pièce ? où pointe l'avant du véhicule ?
 4. Le **côté** (gauche ou droite) et la position **avant/arrière** sont déduits géométriquement de cette orientation et de la position de la zone. Le modèle ne les devine pas d'un coup.
 5. Si l'orientation n'est pas déterminable, la zone reste `unknown`, avec un libellé explicite, par exemple « portière (côté et avant/arrière non déterminable) ». On n'invente pas.
+6. **L'orientation n'est retenue que si les votes sont unanimes** (3/3, ou 2/2 si un appel a échoué). Sinon, le côté et la position avant/arrière ne sont pas affirmés, et la raison est indiquée dans `uncertainty`. La famille de pièce reste donnée à la majorité. Le nombre de votes d'accord est tracé dans `part_naming.orientation_votes`.
 
 Les photos et les illustrations sans zone marquée gardent l'analyse libre votée, fusionnée avec OpenCV.
 
@@ -57,6 +58,8 @@ Les photos et les illustrations sans zone marquée gardent l'analyse libre voté
 - la pièce identifiée est une portière ;
 - l'orientation du dessin a été jugée « non déterminable » à l'unanimité, donc le côté n'est pas affirmé ;
 - aucune fausse alerte sur `front-bumper` ni sur `rear-view`.
+
+**Pourquoi l'unanimité (point 6).** Lors d'une nouvelle exécution, sans cache, sur `damage-left-side.svg`, 2 votes sur 3 ont affirmé que l'avant du véhicule était à droite. L'ancienne règle, à la majorité, en déduisait « portière arrière droite », alors que le dessin montre la portière avant gauche. L'orientation d'un dessin de profil sans phare ni repère n'est donc pas stable d'une exécution à l'autre. Avec la règle d'unanimité, ce vote donne « portière (côté et avant/arrière non déterminable) », et les 3 dossiers officiels donnent tous ce résultat prudent.
 
 Le cohérence-agent doit lire « portière, côté non déterminable » comme **compatible** avec une déclaration « portière avant gauche », et non comme une contradiction.
 
