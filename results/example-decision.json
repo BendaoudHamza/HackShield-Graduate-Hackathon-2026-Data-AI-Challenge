@@ -14,10 +14,12 @@
     "C-01",
     "C-05",
     "ev-form-incident-type",
-    "ev-policy-coverage"
+    "ev-policy-coverage",
+    "ev-pdf-estimate-date",
+    "ev-form-amount-declared"
   ],
   "confidence": 0.85,
   "needs_human_review": false,
-  "explanation": "Le sinistre déclaré le 2026-11-17 est une collision, couvert par la police POL-SYN-AUTO-001 qui inclut la garantie collision_damage. L'événement se situe dans la période de validité de la police (2026-01-01 au 2026-12-31) et le devis de réparation indique un montant de 1850 EUR. Selon la clause C-01, le dommage est couvert. La franchise de 300 EUR prévue par la clause C-05 est appliquée, ce qui donne un montant éligible de 1550 EUR. Aucun signal de fraude n'est relevé, la décision est donc «covered» en voie automatique.",
+  "explanation": "Conformément aux éléments fournis, le sinistre déclaré le 2026-11-17 est une collision, couvert par la police POL-SYN-AUTO-001 qui inclut la garantie collision_damage. Le devis du 2026-11-18 indique un montant de 1850 EUR. Après application de la franchise de 300 EUR, le montant éligible est de 1550 EUR.",
   "error_state": null
 }

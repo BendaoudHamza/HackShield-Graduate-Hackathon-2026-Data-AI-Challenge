@@ -14,12 +14,11 @@
     "ev-form-incident-date",
     "ev-form-incident-type",
     "ev-form-amount-declared",
-    "ev-policy-coverage",
     "ev-policy-deductible",
-    "C-04"
+    "ev-policy-period"
   ],
   "confidence": 0.5,
   "needs_human_review": true,
-  "explanation": "Le verdict indique que la décision est \"undetermined\" et que le dossier doit être soumis à un examen humain (human_review) en raison d’une pièce manquante : le devis de réparation (repair_estimate). Les informations disponibles montrent la date du sinistre (ev-form-incident-date), le type de sinistre (ev-form-incident-type), le montant déclaré (ev-form-amount-declared) ainsi que les conditions de la police (ev-policy-coverage, ev-policy-deductible). L’image fournie ne révèle aucun dommage notable (ev-image-damage-front-bumper). Selon la clause C-03, l’absence de preuve ne constitue pas une fraude mais nécessite une révision humaine, et la clause C-04 précise que les contradictions matérielles requièrent un examen de fraude, sans toutefois prouver une fraude. Ainsi, le verdict reste indéterminé en attendant les informations manquantes.",
+  "explanation": "Date du sinistre : 2026-11-20. Type déclaré : collision. Montant déclaré : 4200 EUR. Franchise de la police : 500 EUR. Période de validité de la police : du 2026-01-01 au 2026-12-31. Aucun devis de réparation n’a été fourni, ce qui empêche de confirmer le montant éligible. Conformément à la clause C-03, l’absence de pièce justificative nécessite un examen humain. La décision reste donc indéterminée et le dossier est orienté vers une révision manuelle.",
   "error_state": "needs_human_review"
 }

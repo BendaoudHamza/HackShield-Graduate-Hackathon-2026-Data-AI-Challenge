@@ -3,6 +3,6 @@
   "route": "4/4",
   "risque_fraude": "4/4",
   "citations_requises": "4/4",
-  "latence_moyenne_ms": 1499.44,
-  "latence_max_ms": 1765.81
+  "latence_moyenne_ms": 1962.74,
+  "latence_max_ms": 2268.56
 }

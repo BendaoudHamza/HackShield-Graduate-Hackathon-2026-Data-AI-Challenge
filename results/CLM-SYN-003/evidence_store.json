@@ -132,7 +132,7 @@
     }
   ],
   "fraud": {
-    "score": 0.75,
+    "score": 1.0,
     "signals": [
       "Ecart a verifier : 9800 EUR declares pour un devis de 1850 EUR.",
       "Devis date du 2026-11-18, avant le sinistre declare le 2026-11-25."

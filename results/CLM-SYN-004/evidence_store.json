@@ -119,15 +119,13 @@
     }
   ],
   "fraud": {
-    "score": 0.25,
-    "signals": [
-      "Devis date du 2026-11-18, avant le sinistre declare le 2026-11-28."
-    ]
+    "score": 0.0,
+    "signals": []
   },
   "consistency": {
-    "status": "inconsistent",
+    "status": "ambiguous",
     "issues": [
-      "Devis date du 2026-11-18, avant le sinistre declare le 2026-11-28."
+      "Photo absente."
     ]
   }
 }

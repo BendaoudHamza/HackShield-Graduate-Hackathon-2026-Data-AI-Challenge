@@ -2,7 +2,7 @@
   "claim_id": "CLM-SYN-003",
   "decision": "undetermined",
   "route": "fraud_review",
-  "fraud_score": 0.75,
+  "fraud_score": 1.0,
   "fraud_signals": [
     "Ecart a verifier : 9800 EUR declares pour un devis de 1850 EUR.",
     "Devis date du 2026-11-18, avant le sinistre declare le 2026-11-25."
@@ -15,10 +15,12 @@
     "ev-pdf-estimate-date",
     "C-01",
     "C-04",
-    "ev-policy-coverage"
+    "ev-policy-deductible",
+    "ev-policy-period",
+    "ev-pdf-estimate-ref"
   ],
   "confidence": 0.5,
   "needs_human_review": true,
-  "explanation": "Le verdict indique que la décision est indéterminée et que le dossier doit être soumis à un examen de fraude (route fraud_review) en raison de contradictions importantes entre la date du sinistre déclarée (ev-form-incident-date), le montant déclaré (ev-form-amount-declared) et le devis de réparation (ev-pdf-estimate-amount, ev-pdf-estimate-date). La police (ev-policy-coverage) couvre les dommages de collision, mais la clause C-04 précise que de telles contradictions nécessitent une revue de fraude, conformément à la clause C-01 qui définit les conditions de couverture. Aucun autre fait n’est ajouté.",
+  "explanation": "Selon les éléments fournis, le sinistre déclaré le 2026-11-25 est de type collision avec un montant déclaré de 9800 EUR. La police POL-SYN-AUTO-003 prévoit une franchise de 750 EUR et est valide du 2026-06-01 au 2026-12-31. Le devis de réparation, référence DEV-001, indique un montant de 1850 EUR TTC et est daté du 2026-11-18, soit avant la date du sinistre déclaré. Cette différence de montant et la chronologie du devis constituent des contradictions importantes à vérifier.",
   "error_state": "needs_human_review"
 }
