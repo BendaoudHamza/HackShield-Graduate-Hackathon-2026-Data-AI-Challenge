@@ -5,13 +5,20 @@ VeriClaim analyse un dossier de sinistre auto (formulaire, devis, image, police)
 
 **Principe : le code décide, le LLM rédige.** Décision, route et montant sont fixés par des règles déterministes. Le LLM ne voit que l'EvidenceStore, les clauses et le verdict, et rédige l'explication. Une citation inexistante est rejetée et le dossier passe en revue humaine.
 
-## Installation
+## Installation et lancement rapide
+
+**Windows** : double-cliquez sur `run_app.bat`
+**Mac / Linux** : `bash run_app.sh`
+
+Chaque script crée l'environnement virtuel, installe les dépendances (`requirements.txt`) et lance l'interface Streamlit.
+
+### Installation manuelle (si le script ne fonctionne pas)
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Windows  (source .venv/bin/activate sous Mac/Linux)
 pip install -r requirements.txt
+streamlit run app.py
 ```
-Sous Windows, `run_app.bat` fait tout cela et lance l'interface.
 
 Clé API (facultative) : copier `env.example` en `.env` et renseigner `GROQ_API_KEY`. Sans clé, le projet fonctionne avec une explication par gabarit ; seule l'analyse de vraies photos exige la clé. Ne jamais committer `.env`.
 
