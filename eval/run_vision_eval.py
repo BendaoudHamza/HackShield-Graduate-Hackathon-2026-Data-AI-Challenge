@@ -1,8 +1,9 @@
 """Measure the image agent on the VehiDE sample (data/vision-split/split.json).
 
 Usage: python -m eval.run_vision_eval --set dev|test [--limit N] [--concurrency 4] [--out results/vision-dev.json]
-Needs data/vehide/ (see data/vehide/README.md). Without LLM_API_KEY the agent runs in mock mode and the
-numbers are meaningless. Improve the prompt on --set dev only; run --set test once, for the final numbers.
+Needs data/vehide/ (see data/vehide/README.md). Uses the image agent's backend: the local trained model if
+models/damage-effnet-b0.pt exists, else an LLM if LLM_API_KEY is set, else mock (meaningless numbers).
+Tune on --set dev only; run --set test once, for the final numbers.
 """
 from __future__ import annotations
 
@@ -65,7 +66,7 @@ def compute_metrics(records: list[dict], zones: dict[str, str]) -> dict:
                 or (zones[r["image"]] == "side" and r["pred_area"] in SIDE)]
     lat = [r["latency_ms"] for r in records]
     usage = [{"model": r["model"], "prompt_tokens": r["prompt_tokens"], "completion_tokens": r["completion_tokens"]}
-             for r in ok if r.get("model") not in (None, "mock")]
+             for r in ok if r.get("model") and not r["model"].startswith(("mock", "local:"))]  # local = free
     cost = usage_cost_eur(usage) if usage else 0.0
     return {
         "n_images": n,
@@ -94,9 +95,10 @@ def main(argv: list[str] | None = None) -> int:
     if not (VEHIDE / "0Val_via_annos.json").is_file():
         print("error: VehiDE not found in data/vehide/ (see data/vehide/README.md)", file=sys.stderr)
         return 2
-    mock = image_agent._mock_mode()
-    if mock:
-        print("warning: no LLM_API_KEY (or VERICLAIM_MOCK=1): mock mode, the numbers are meaningless", file=sys.stderr)
+    backend = image_agent._backend()
+    if backend == "mock":
+        print("warning: mock mode (no trained model, no LLM key, or VERICLAIM_MOCK=1): numbers are meaningless",
+              file=sys.stderr)
     if args.set == "test":
         print("note: test set = final numbers only. Do not change the prompt based on these results.", file=sys.stderr)
 
@@ -110,7 +112,8 @@ def main(argv: list[str] | None = None) -> int:
 
     records = asyncio.run(run_all())
     out = args.out or ROOT / "results" / f"vision-{args.set}.json"
-    metrics = {"metadata": {"set": args.set, "mode": "mock" if mock else "live", "model": os.getenv("LLM_MODEL"),
+    metrics = {"metadata": {"set": args.set, "backend": backend,
+                            "model": {"llm": os.getenv("LLM_MODEL"), "local": image_agent.damage_model.WEIGHTS.stem}.get(backend, "mock"),
                             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                             "git_commit": _git_commit()},
                **compute_metrics(records, zones), "per_image": records}

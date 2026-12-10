@@ -10,6 +10,13 @@ from eval.fake_pipeline import process_claim as fake_process
 from eval.run_eval import ROOT, clause_ids, compute_metrics, main, run_claims
 
 
+@pytest.fixture(autouse=True)
+def isolate_env(monkeypatch):
+    # main() sets VERICLAIM_* in os.environ; registering them here makes monkeypatch restore them afterwards.
+    monkeypatch.setenv("VERICLAIM_MOCK", "0")
+    monkeypatch.setenv("VERICLAIM_VISION", "mock")
+
+
 def _run(tmp_path: Path, split: str) -> dict:
     out = tmp_path / "metrics.json"
     assert main(["--pipeline", "fake", "--split", split, "--out", str(out)]) == 0
@@ -20,7 +27,7 @@ def _run(tmp_path: Path, split: str) -> dict:
 @pytest.mark.parametrize("split", ["synthetic-dataset", "test-split"])
 def test_end_to_end(tmp_path, split):
     m = _run(tmp_path, split)
-    assert m["metadata"]["split"] == split and m["metadata"]["mode"] == "mock"
+    assert m["metadata"]["split"] == split and m["metadata"]["mode"] in ("mock", "local")
     assert m["n_claims"] == len(json.loads((ROOT / "data" / split / "claims.json").read_text()))
     assert m["operations"]["latency_ms"]["mean"] > 0
     assert report.main([str(tmp_path / "metrics.json")]) == 0

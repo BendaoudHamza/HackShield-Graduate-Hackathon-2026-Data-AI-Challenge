@@ -18,6 +18,7 @@ from dotenv import load_dotenv
 from PIL import Image, ImageOps
 from pydantic import BaseModel, Field, ValidationError
 
+from vericlaim.agents import damage_model
 from vericlaim.models import AgentError, Evidence
 
 load_dotenv()
@@ -28,7 +29,7 @@ class VisionResult(BaseModel):
     usable: bool
     damaged_area: Literal["front", "rear", "left_side", "right_side", "roof", "unknown"]
     damage_type: Literal["dent", "scratch", "crack", "broken_part", "none", "unknown"]
-    severity: Literal["none", "minor", "moderate", "severe"]
+    severity: Literal["none", "minor", "moderate", "severe", "unknown"]
     description: str
     confidence: float = Field(ge=0, le=1)
 
@@ -51,8 +52,27 @@ MOCK = {
 }
 
 
-def _mock_mode() -> bool:
-    return not os.getenv("LLM_API_KEY") or os.getenv("VERICLAIM_MOCK") == "1"
+def _backend() -> Literal["mock", "local", "llm"]:
+    """VERICLAIM_MOCK=1 -> mock; VERICLAIM_VISION=local|llm|mock forces one; else local model if trained,
+    else the LLM if a key is set, else mock."""
+    if os.getenv("VERICLAIM_MOCK") == "1":
+        return "mock"
+    forced = os.getenv("VERICLAIM_VISION")
+    if forced in ("mock", "local", "llm"):
+        return forced  # type: ignore[return-value]
+    if damage_model.WEIGHTS.is_file():
+        return "local"
+    return "llm" if os.getenv("LLM_API_KEY") else "mock"
+
+
+def _ask_local(data: bytes) -> VisionResult:
+    """Local classifier: damage type only (VehiDE has no zone or severity labels)."""
+    probs = damage_model.predict(Image.open(io.BytesIO(data)))
+    top = max(probs, key=probs.get)
+    ranked = ", ".join(f"{damage_model.CLASSES[c][0]} {p:.2f}" for c, p in sorted(probs.items(), key=lambda x: -x[1])[:3])
+    return VisionResult(usable=True, damaged_area="unknown", damage_type=damage_model.CLASSES[top][1][0],
+                        severity="unknown", confidence=probs[top],
+                        description=f"Local classifier, top classes: {ranked}.")
 
 
 def _load_image(path: Path) -> tuple[bytes, str]:
@@ -127,12 +147,16 @@ def _to_evidence(path: Path, r: VisionResult, meta: dict, mock: bool) -> list[Ev
 async def _analyse(path: Path) -> list[Evidence]:
     start = time.perf_counter()
     data, mime = _load_image(path)  # validate the file even in mock mode
-    if _mock_mode():
+    backend = _backend()
+    if backend == "mock":
         area, dtype, sev = MOCK.get(path.stem, ("unknown", "unknown", "none"))
         conf = 0.6 if path.stem in MOCK else 0.3
         result = VisionResult(usable=True, damaged_area=area, damage_type=dtype, severity=sev,
                               description="Mock analysis (no model called).", confidence=conf)
         model, usage = "mock", {}
+    elif backend == "local":
+        result = await asyncio.to_thread(_ask_local, data)
+        model, usage = f"local:{damage_model.WEIGHTS.stem}", {}
     else:
         model = os.getenv("LLM_MODEL") or ""
         if not model:

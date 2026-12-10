@@ -4,3 +4,5 @@ cairosvg
 python-dotenv
 pytest
 pillow
+torch
+torchvision

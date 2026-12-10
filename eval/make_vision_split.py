@@ -11,22 +11,13 @@ import json
 import random
 from pathlib import Path
 
+from vericlaim.agents.damage_model import CLASSES  # VehiDE class -> (meaning, accepted types)
+
 ROOT = Path(__file__).resolve().parent.parent
 VEHIDE = ROOT / "data" / "vehide"
 OUT = ROOT / "data" / "vision-split"
 IMAGE_DIR = "validation/validation"  # relative to data/vehide/
 PER_CLASS, DEV_PER_CLASS, ZONE_SAMPLE = 20, 6, 40
-
-# VehiDE class -> (English meaning, damage types we accept as a correct prediction)
-CLASSES = {
-    "tray_son": ("paint scratch", ["scratch"]),
-    "mop_lom": ("dent", ["dent"]),
-    "rach": ("tear", ["crack", "broken_part"]),
-    "vo_kinh": ("broken glass", ["broken_part", "crack"]),
-    "be_den": ("broken lamp", ["broken_part", "crack"]),
-    "mat_bo_phan": ("missing part", ["broken_part"]),
-    "thung": ("puncture", ["broken_part", "crack"]),
-}
 
 
 def main(out: Path = OUT) -> None:

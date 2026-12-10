@@ -55,6 +55,7 @@ def test_invalid_json_twice(monkeypatch):
     monkeypatch.setenv("VERICLAIM_MOCK", "0")
     monkeypatch.setenv("LLM_API_KEY", "fake")
     monkeypatch.setenv("LLM_MODEL", "fake-model")
+    monkeypatch.setenv("VERICLAIM_VISION", "llm")  # a trained local model would otherwise be used
     calls = []
 
     async def fake_completion(**kwargs):
@@ -66,3 +67,29 @@ def test_invalid_json_twice(monkeypatch):
         asyncio.run(run({}, {"l.svg": SAMPLE / "damage-left-side.svg"}))
     assert e.value.code == "extraction_failed"
     assert len(calls) == 2 and calls[0]["temperature"] == 0
+
+
+def test_backend_selection(monkeypatch, tmp_path):
+    monkeypatch.setattr(image_agent.damage_model, "WEIGHTS", tmp_path / "missing.pt")
+    monkeypatch.delenv("VERICLAIM_VISION", raising=False)
+    monkeypatch.setenv("LLM_API_KEY", "")
+    assert image_agent._backend() == "mock"  # autouse fixture sets VERICLAIM_MOCK=1
+    monkeypatch.setenv("VERICLAIM_MOCK", "0")
+    assert image_agent._backend() == "mock"  # no weights, no key
+    monkeypatch.setenv("LLM_API_KEY", "fake")
+    assert image_agent._backend() == "llm"
+    (tmp_path / "missing.pt").touch()
+    assert image_agent._backend() == "local"  # trained model wins over the paid LLM
+    monkeypatch.setenv("VERICLAIM_VISION", "llm")
+    assert image_agent._backend() == "llm"
+
+
+@pytest.mark.skipif(not image_agent.damage_model.WEIGHTS.is_file(), reason="local model not trained")
+def test_local_model(monkeypatch):
+    monkeypatch.setenv("VERICLAIM_MOCK", "0")
+    monkeypatch.setenv("VERICLAIM_VISION", "local")
+    evs = asyncio.run(run({}, {"l.svg": SAMPLE / "damage-left-side.svg"}))
+    area, dtype, sev = evs
+    assert area.attributes["damaged_area"] == "unknown" and sev.attributes["severity"] == "unknown"
+    assert dtype.attributes["damage_type"] in {"dent", "scratch", "crack", "broken_part"}
+    assert area.attributes["meta"]["model"] == "local:damage-effnet-b0"

@@ -214,11 +214,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pipeline", choices=["real", "fake"], default="real")
     ap.add_argument("--threshold", type=float, default=0.5)
     ap.add_argument("--out", type=Path, default=ROOT / "results" / "metrics.json")
-    ap.add_argument("--live", action="store_true", help="real LLM calls (costs money); default is mock mode")
+    ap.add_argument("--live", action="store_true",
+                    help="allow paid LLM calls; default: local image model if trained, else mock")
     args = ap.parse_args(argv)
 
-    if not args.live:
-        os.environ["VERICLAIM_MOCK"] = "1"
+    from vericlaim.agents.damage_model import WEIGHTS
+    if args.live:
+        mode = "live"
+    elif WEIGHTS.is_file():  # free local model, never the paid LLM
+        mode = os.environ["VERICLAIM_VISION"] = "local"
+    else:
+        mode, os.environ["VERICLAIM_MOCK"] = "mock", "1"
     try:
         process = load_pipeline(args.pipeline)
     except PipelineUnavailable as e:
@@ -232,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     expected = json.loads((base / "expected-results.json").read_text())
 
     records = asyncio.run(run_claims(process, claims, policies, base, args.live))
-    metrics = {"metadata": {"split": args.split, "pipeline": args.pipeline, "mode": "live" if args.live else "mock",
+    metrics = {"metadata": {"split": args.split, "pipeline": args.pipeline, "mode": mode,
                             "threshold": args.threshold, "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                             "git_commit": _git_commit(), "n_claims": len(claims)},
                **compute_metrics(records, expected, args.threshold, clause_ids())}
