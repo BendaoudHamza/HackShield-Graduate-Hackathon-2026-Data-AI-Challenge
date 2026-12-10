@@ -8,6 +8,8 @@ data and in common claim descriptions, and are matched longest-first so that
 
 from __future__ import annotations
 
+import re
+
 from vericlaim.agents.common import fold_text
 
 ZONE_DISPLAY: dict[str, str] = {
@@ -82,6 +84,23 @@ def canonical_zone(text: str) -> str | None:
         if phrase in folded:
             return zone
     return None
+
+
+def zones_in_text(text: str) -> set[str]:
+    """Every canonical zone mentioned in ``text``.
+
+    Matching is longest-first and each phrase is consumed once, so overlapping
+    vocabulary cannot double-count a single mention and multi-zone descriptions
+    (``aile avant gauche et portiere avant gauche``) return both zones.
+    """
+    folded = fold_text(text)
+    found: set[str] = set()
+    for phrase, zone in _ZONE_PHRASES:
+        pattern = re.compile(rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])")
+        if pattern.search(folded):
+            found.add(zone)
+            folded = pattern.sub(" ", folded)
+    return found
 
 
 def zone_display(zone: str) -> str:

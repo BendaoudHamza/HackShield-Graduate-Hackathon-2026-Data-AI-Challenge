@@ -14,6 +14,7 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from vericlaim.agents.zones import zones_in_text
 from vericlaim.contracts.evidence import ConsistencyStatus, EvidenceStore
 
 
@@ -143,6 +144,106 @@ def audit_dates(store: EvidenceStore) -> list[AuditFinding]:
                     f"{effective_to.isoformat()})."
                 ),
                 evidence_ids=[incident_id, "ev-policy-effective-dates"],
+            )
+        )
+    return findings
+
+
+_AMOUNT_MISMATCH_THRESHOLD = 0.30
+
+
+def audit_amounts(store: EvidenceStore) -> list[AuditFinding]:
+    """Declared amount vs repair estimate amount.
+
+    A relative difference above 30 % is a material contradiction (policy clause C-04)
+    and is reported as critical; smaller differences are normal negotiation noise.
+    """
+    findings: list[AuditFinding] = []
+    claim_id = "ev-form-estimated-amount"
+    estimate_id = "ev-pdf-estimate-amount"
+    claim_amount = _attribute(store, claim_id, "amount_eur")
+    estimate_amount = _attribute(store, estimate_id, "amount_eur")
+    if not isinstance(claim_amount, (int, float)) or not isinstance(
+        estimate_amount, (int, float)
+    ):
+        return findings
+    largest = max(claim_amount, estimate_amount)
+    if largest <= 0:
+        return findings
+    difference = abs(claim_amount - estimate_amount) / largest
+    if difference > _AMOUNT_MISMATCH_THRESHOLD:
+        findings.append(
+            AuditFinding(
+                code="amount_mismatch",
+                severity=AuditSeverity.CRITICAL,
+                message=(
+                    f"Le montant declare ({claim_amount:.0f} EUR) differe du devis "
+                    f"({estimate_amount:.0f} EUR) de {difference:.0%}."
+                ),
+                evidence_ids=[claim_id, estimate_id],
+            )
+        )
+    return findings
+
+
+def _image_zones(store: EvidenceStore) -> tuple[set[str], list[str]]:
+    zones: set[str] = set()
+    identifiers: list[str] = []
+    for entry in store.evidences:
+        if entry.source_type.value != "image":
+            continue
+        zone = entry.attributes.get("zone")
+        if isinstance(zone, str) and zone and zone != "unknown":
+            zones.add(zone)
+            identifiers.append(entry.evidence_id)
+    return zones, identifiers
+
+
+def audit_zones(store: EvidenceStore) -> list[AuditFinding]:
+    """Declared zones vs zones detected on the damage photos.
+
+    A mismatch between the repair estimate and the images is a material contradiction;
+    a mismatch with the free-text description is weaker and reported as a warning,
+    because descriptions are often imprecise.
+    """
+    findings: list[AuditFinding] = []
+    image_zones, image_ids = _image_zones(store)
+    if not image_zones:
+        return findings
+
+    estimate_raw = _attribute(store, "ev-pdf-estimate-zone", "zone")
+    estimate_zones = zones_in_text(str(estimate_raw)) if estimate_raw else set()
+    if estimate_zones and not (estimate_zones & image_zones):
+        findings.append(
+            AuditFinding(
+                code="zone_mismatch_estimate",
+                severity=AuditSeverity.CRITICAL,
+                message=(
+                    "La zone du devis ("
+                    + ", ".join(sorted(estimate_zones))
+                    + ") ne correspond pas aux zones detectees sur les photos ("
+                    + ", ".join(sorted(image_zones))
+                    + ")."
+                ),
+                evidence_ids=["ev-pdf-estimate-zone", *image_ids],
+            )
+        )
+
+    description_raw = _attribute(store, "ev-form-incident-description", "description")
+    description_zones = zones_in_text(str(description_raw)) if description_raw else set()
+    if description_zones and not (description_zones & image_zones):
+        findings.append(
+            AuditFinding(
+                code="zone_mismatch_description",
+                severity=AuditSeverity.WARNING,
+                message=(
+                    "La zone decrite dans la declaration ("
+                    + ", ".join(sorted(description_zones))
+                    + ") ne correspond pas aux zones detectees sur les photos ("
+                    + ", ".join(sorted(image_zones))
+                    + ")."
+                ),
+                evidence_ids=["ev-form-incident-description", *image_ids],
             )
         )
     return findings
