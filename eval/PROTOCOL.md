@@ -224,11 +224,13 @@ Every quote in public4, dev and hidden is a `.txt` in the kit's layout, so 100% 
 layout. The `docpert` row is the informative one. The kit's four expected fields are transcribed by hand in
 `eval/public4_fields.json` (the kit's `expected-results.json` has none).
 
-**Ablations** (`eval/ablations.py`, `results/eval/ablations.json`, commit `279f956`). Only CLM-SYN-004 (mechanical
+**Ablations** (`eval/ablations.py`, `results/eval/ablations.json`; public4 and dev in commit `279f956`, hidden added
+after the freeze, report only). Only CLM-SYN-004 (mechanical
 failure, unrelated body-work quote) is affected. Without the relevance gate its fraud score goes from 0.00 to 0.80, but
 the decision stays right because the exclusion is checked first. With the gate off and the fraud score checked before
 the cover rules, it goes to `fraud_review`: public4 decision and route accuracy fall to 75% and fraud precision to 50%.
-Dev and hidden are unchanged under every ablation, because the generator has no unrelated-document scenario; that is a
+Dev (54 cases) and hidden (184) are unchanged under every ablation: no decision, route or fraud score moves, because
+the generator has no unrelated-document scenario; that is a
 gap in the splits, not evidence that the gate is useless.
 
 **Vision** (`eval/vision/results/detector_metrics.json`, VehiDE test split; images are for non-commercial research and

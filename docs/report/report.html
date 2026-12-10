@@ -591,15 +591,16 @@ limit, not a guarantee (section 9).</p>
 </div>
 
 <h3>Ablations</h3>
-<p><code>eval/ablations.py</code> → <code>results/eval/ablations.json</code> (splits public4 and dev). <strong>Only
+<p><code>eval/ablations.py</code> → <code>results/eval/ablations.json</code> (splits public4, dev and hidden). <strong>Only
 CLM-SYN-004 changes</strong> (mechanical failure; the file carries an unrelated body-work quote):</p>
 <table>
-  <tr><th>Variant</th><th>Effect on CLM-SYN-004</th><th class="n">public4 decision / route</th><th class="n">Fraud precision</th><th>dev</th></tr>
+  <tr><th>Variant</th><th>Effect on CLM-SYN-004</th><th class="n">public4 decision / route</th><th class="n">Fraud precision</th><th>dev, hidden</th></tr>
   <tr><td>Relevance gate off</td><td>fraud score 0.00 → 0.80, decision still right: the exclusion (R2) is checked before the score</td><td class="n">100% / 100%</td><td class="n">100%</td><td>unchanged</td></tr>
   <tr><td>Fraud score checked first</td><td>no change: with the gate on, the score is 0</td><td class="n">100% / 100%</td><td class="n">100%</td><td>unchanged</td></tr>
   <tr class="hl"><td>Both</td><td>not_covered / automatic → <strong>undetermined / fraud_review</strong>: an excluded claim sent to fraud review because of a document unrelated to the loss</td><td class="n">75% / 75%</td><td class="n">50%</td><td>unchanged</td></tr>
 </table>
-<p>The gate and the rule order each protect against the same failure. Dev is unchanged because the generator has no
+<p>The gate and the rule order each protect against the same failure. Dev and hidden are unchanged (no decision, route or
+fraud score moves) because the generator has no
 unrelated-document scenario. That is a gap in the splits, not evidence that the gate is useless.</p>
 
 <h3>Citation support audit</h3>

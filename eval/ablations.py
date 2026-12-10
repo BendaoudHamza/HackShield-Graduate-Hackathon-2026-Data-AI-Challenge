@@ -36,7 +36,7 @@ from vericlaim.audit import consistency
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "data" / "synthetic-dataset"
-DEFAULT_SPLITS = ["public4", "eval/splits/dev"]
+DEFAULT_SPLITS = ["public4", "eval/splits/dev", "eval/splits/hidden"]  # hidden is skipped if not regenerated
 NOT_COVERED = ("outside_period", "excluded", "not_in_coverage")
 
 
