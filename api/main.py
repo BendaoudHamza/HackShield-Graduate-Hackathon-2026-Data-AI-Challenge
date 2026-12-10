@@ -32,6 +32,7 @@ from api.chat import ChatStore, register_chat, transcript_record  # noqa: E402
 from api.views import client_view, handler_view  # noqa: E402
 from vericlaim import writer  # noqa: E402
 from vericlaim.chat import voice  # noqa: E402
+from vericlaim.chat.parse import UNKNOWN_POLICY, check_policy_text  # noqa: E402
 from vericlaim.contract import load_contract  # noqa: E402
 from vericlaim.intake import load_claim, parse_input_date  # noqa: E402
 
@@ -371,7 +372,12 @@ def create_app(
         chat = chats.get(chat_session_id, [p["policy_id"] for p in _policies()]) if chat_session_id else None
         policy = next((p for p in _policies() if p["policy_id"] == policy_id), None)
         if policy is None:
-            raise HTTPException(422, "Choose a policy number from the demo list.")
+            # "I don't know my number / other policy", or a number that is not in the list: the claim
+            # is filed without a policy, so the pipeline cannot check the period (R3, C-01) and a
+            # claims handler finds the policy. A typed number is kept for the handler when it looks
+            # like one; anything else is dropped.
+            typed = policy_id.strip()
+            policy_id = "" if typed.lower() == UNKNOWN_POLICY else check_policy_text(typed) or ""
         when = parse_input_date(incident_date)
         if when is None:
             raise HTTPException(422, "Enter the incident date as a valid date.")
@@ -420,7 +426,8 @@ def create_app(
         (folder / "claims.json").write_text(
             json.dumps([record], indent=2, ensure_ascii=False), encoding="utf-8"
         )
-        (folder / "policies.json").write_text(json.dumps([policy], indent=2), encoding="utf-8")
+        policies_json = json.dumps([policy] if policy else [], indent=2)  # [] when the policy is unknown
+        (folder / "policies.json").write_text(policies_json, encoding="utf-8")
         if chat is not None:  # filed through the assistant: keep the conversation for the handler
             record_chat = transcript_record(chat, datetime.now(UTC).isoformat(timespec="seconds"))
             (folder / "chat_transcript.json").write_text(

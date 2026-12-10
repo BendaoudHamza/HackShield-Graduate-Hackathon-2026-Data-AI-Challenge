@@ -133,6 +133,17 @@ def human_decision(result: dict[str, Any], audit: list[dict[str, Any]]) -> dict[
     return current
 
 
+def policy_not_found(result: dict[str, Any]) -> bool:
+    """The claim was sent without a policy the system knows ("I don't know my number", or a number
+    that is not in the list) and is routed to a claims handler. The pipeline records "no policy could
+    be resolved" (R1, C-03); the client is told so in plain words. Never on the extra-check route, so
+    the message cannot hint at the reason for a check."""
+    if result["decision"]["route"] != "human_review":
+        return False
+    f = _facts(result["store"])
+    return f.coverage is None and f.policy_from is None and f.policy_to is None
+
+
 def documents_needed(result: dict[str, Any]) -> list[str]:
     """Documents that would help, in plain words (never the reason for a check)."""
     store, decision = result["store"], result["decision"]
@@ -264,7 +275,8 @@ def client_view(
         next_steps = i18n.lines(lang, "documents_next")
     else:
         status, title = "additional_check", i18n.text(lang, "check_title")
-        message = i18n.text(lang, "check_message")
+        not_found = current["by"] == "system" and policy_not_found(result)
+        message = i18n.text(lang, "policy_not_found_message" if not_found else "check_message")
         docs = documents_needed(result)
         next_steps = i18n.lines(lang, "check_next")
     decided = status in {"covered", "not_covered"}

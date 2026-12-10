@@ -51,6 +51,9 @@ TEXTS: dict[Lang, dict[str, str | list[str]]] = {
             "We will then finish our review.",
         ],
         "check_title": "Additional check by our team",
+        "policy_not_found_message": (
+            "We could not find your policy: a claims handler will check your claim and contact you."
+        ),
         "check_message": (
             "A member of our claims team will review your claim. This is a normal step when some "
             "information cannot be confirmed automatically. It says nothing about you."
@@ -114,6 +117,10 @@ TEXTS: dict[Lang, dict[str, str | list[str]]] = {
             "Nous terminerons ensuite l'examen de votre dossier.",
         ],
         "check_title": "Vérification complémentaire par notre équipe",
+        "policy_not_found_message": (
+            "Nous n'avons pas pu retrouver votre contrat : un gestionnaire va vérifier votre dossier et vous "
+            "recontacter."
+        ),
         "check_message": (
             "Un membre de notre équipe sinistres va examiner votre dossier. C'est une étape normale lorsque "
             "certaines informations ne peuvent pas être confirmées automatiquement. Cela ne dit rien sur vous."

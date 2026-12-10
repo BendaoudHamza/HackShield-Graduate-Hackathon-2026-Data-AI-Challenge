@@ -13,6 +13,12 @@ export const INCIDENT_TYPES = ['collision', 'glass', 'theft', 'mechanical_failur
 // Prefilled values: demo data, labelled as such in the form.
 export const DEMO = { policyId: 'POL-SYN-AUTO-001', date: new Date(2026, 9, 14), type: 'collision', amount: 1200 };
 
+// "I don't know my number / other policy" (same value as the chat, vericlaim/chat/parse.py): the claim
+// is sent without a policy and a claims handler finds it. A typed number that is not in the list is
+// kept as typed when it looks like one.
+export const UNKNOWN_POLICY = 'unknown';
+export const POLICY_TEXT = /^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,39}$/;
+
 export interface Form {
   policyId: string;
   date: Date | null;

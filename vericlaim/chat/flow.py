@@ -72,6 +72,8 @@ def display(field_name: str, value: Any, lang: str) -> str:
         return ", ".join(PART_LABELS[lang][tag] for tag in value)
     if field_name == "photos":
         return ", ".join(value)
+    if field_name == "policy_id" and value == parse.UNKNOWN_POLICY:
+        return CHAT_TEXTS[lang]["qr_policy_unknown"]
     return str(value)
 
 
@@ -133,7 +135,7 @@ class ChatSession:
     def quick_replies(self) -> list[str]:
         t, slot = self.t, self.current_slot()
         if slot == "policy_id":
-            return list(self.policies)
+            return [*self.policies, t["qr_policy_unknown"]]
         if slot == "incident_date":
             return [t["qr_today"], t["qr_yesterday"]]
         if slot == "incident_type":
@@ -270,6 +272,10 @@ class ChatSession:
             error = self._apply(slot, text, today)
             if error:
                 return self._reply([t[error]], error=error)
+            if slot == "policy_id" and self.draft["policy_id"] not in self.policies:
+                # Not in the list, or not known: the claim can still be sent; a person checks the policy.
+                unknown = self.draft["policy_id"] == parse.UNKNOWN_POLICY
+                parts.append(t["policy_dont_know" if unknown else "policy_not_listed"])
             if slot == "description":
                 ai_used = self._extract(text, extractor, today, parts)
                 if self.draft["incident_type"] is None:
@@ -386,6 +392,9 @@ class ChatSession:
                     merged = True
                 continue
             if self._apply(name, text, today) is None:
+                merged = True
+            elif name == "policy_id" and (typed := parse.check_policy_text(text)):
+                self._set(name, typed)  # a number typed in the form that is not in the list
                 merged = True
         photos = [str(p) for p in draft.get("photos") or []][:MAX_PHOTOS]
         if photos != self.draft["photos"]:

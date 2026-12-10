@@ -313,7 +313,6 @@ def test_upload_limits_and_types(client: TestClient, files: list, status: int, m
 @pytest.mark.parametrize(
     ("field", "value", "message"),
     [
-        ("policy_id", "POL-NOT-REAL", "policy number"),
         ("incident_date", "2026-02-30", "valid date"),
         ("incident_date", "2999-01-01", "future"),
         ("incident_type", "alien_attack", "what happened"),
@@ -325,6 +324,30 @@ def test_upload_limits_and_types(client: TestClient, files: list, status: int, m
 def test_form_validation(client: TestClient, field: str, value: str, message: str) -> None:
     res = client.post("/api/submit", data={**FORM, field: value}, files=[("estimate", QUOTE)])
     assert res.status_code == 422 and message in res.text
+
+
+@pytest.mark.parametrize(
+    ("policy_id", "kept"), [("unknown", ""), ("POL-NOT-REAL", "POL-NOT-REAL"), ("<b>", "")]
+)
+def test_an_unknown_policy_goes_to_a_claims_handler(client: TestClient, policy_id: str, kept: str) -> None:
+    """The "I don't know my number / other policy" option, or a number that is not in the list: the claim is
+    filed without a policy, never decided automatically, and the client reads one plain sentence."""
+    res = client.post("/api/submit", data={**FORM, "policy_id": policy_id}, files=[("estimate", QUOTE)])
+    assert res.status_code == 200, res.text
+    ref = res.json()["claim_ref"]
+    folder = client.app.state.runtime.claims_dir / ref
+    assert json.loads((folder / "claims.json").read_text("utf-8"))[0]["policy_id"] == kept
+    assert json.loads((folder / "policies.json").read_text("utf-8")) == []
+    d = client.app.state.runtime.run(ref)["decision"]
+    assert d["route"] == "human_review" and d["decision"] == "undetermined"
+    for lang, sentence in (
+        ("fr", "Nous n'avons pas pu retrouver votre contrat : un gestionnaire va vérifier votre dossier"),
+        ("en", "We could not find your policy: a claims handler will check your claim"),
+    ):
+        view = client.get(f"/api/claims/{ref}/client-view?lang={lang}").json()
+        assert view["status"] == "additional_check" and view["message"].startswith(sentence)
+        assert view["payable_amount_eur"] is None and view["policy_description"] is None
+        _assert_client_safe(view)
 
 
 # ---------------------------------------------------------------- attachments, blind proof, metrics

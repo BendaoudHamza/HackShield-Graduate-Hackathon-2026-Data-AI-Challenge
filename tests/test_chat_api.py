@@ -78,6 +78,31 @@ def _decision(client: TestClient, ref: str) -> dict[str, Any]:
     return {k: d[k] for k in ("decision", "route", "eligible_amount_eur", "rule_fired", "fraud_risk")}
 
 
+@pytest.mark.parametrize("lang", ["fr", "en"])
+def test_an_unknown_policy_through_the_chat_goes_to_a_claims_handler(client: TestClient, lang: str) -> None:
+    """The picker's last option ("I don't know my number / other policy"): the conversation goes on,
+    the claim can be sent, and it is never decided automatically."""
+    chat = Chat(client, lang)
+    label = chat.last["quick_replies"][-1]
+    out = chat.say(label)
+    assert out["draft"]["policy_id"] == "unknown" and out["slot"] == "incident_date"
+    chat.say("17/11/2026")
+    chat.say("Lateral impact while parking.")
+    chat.say("Collision")
+    chat.say("door")
+    chat.say("1850")
+    chat.say("Pas de photo" if lang == "fr" else "No photo")
+    out = chat.upload("quote", QUOTE_SYN, "text/plain")
+    assert out["ready"]
+    quote = [("estimate", (QUOTE_SYN.name, QUOTE_SYN.read_bytes(), "text/plain"))]
+    ref = _submit(client, out["draft"], quote, chat_id=chat.sid)
+    d = _decision(client, ref)
+    assert d["route"] == "human_review" and d["decision"] == "undetermined"
+    view = client.get(f"/api/claims/{ref}/client-view?lang={lang}").json()
+    assert view["status"] == "additional_check"
+    assert ("retrouver votre contrat" if lang == "fr" else "could not find your policy") in view["message"]
+
+
 def test_syn001_through_the_chat_gives_the_same_decision_as_the_form(client: TestClient) -> None:
     chat = Chat(client)
     assert "POL-SYN-AUTO-001" in chat.last["quick_replies"]

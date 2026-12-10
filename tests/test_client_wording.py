@@ -207,3 +207,25 @@ def test_chat_replies_through_the_api_use_plain_language(tmp_path: Path, lang: s
     replies.append(state["reply"])
     assert state["slot"] == "confirm"
     assert _violations(replies) == []
+
+
+def test_the_unknown_policy_strings_are_scanned_and_plain() -> None:
+    """The 'I don't know my number / other policy' option and what follows it are in the scan."""
+    api = _api_strings()
+    web = [s for path in CLIENT_FILES for s in _web_strings(path)]
+    new = [
+        i18n.TEXTS["fr"]["policy_not_found_message"],
+        i18n.TEXTS["en"]["policy_not_found_message"],
+        *(chat_texts.CHAT_TEXTS[lang][k] for lang in ("fr", "en") for k in (
+            "qr_policy_unknown", "policy_not_listed", "policy_dont_know"
+        )),
+    ]
+    assert all(s in api for s in new)
+    for text in (
+        "Je ne connais pas mon numéro / autre contrat",
+        "Dans la version réelle, votre contrat est rempli automatiquement depuis votre espace client.",
+        "In the real version, your policy is filled in automatically from your customer account.",
+    ):
+        assert text in web
+    assert _violations(new) == []
+    assert not any("démo)" in s or "(demo data)" in s for s in web)  # no "(données de démo)" suffix

@@ -152,13 +152,34 @@ def test_unknown_parts_are_refused() -> None:
     [
         ("POL-SYN-AUTO-001", "POL-SYN-AUTO-001", None),
         ("mon contrat : pol-pho-001", "POL-PHO-001", None),
-        ("POL-XYZ-999", None, "policy_unknown"),
+        ("POL-XYZ-999", "POL-XYZ-999", None),  # not in the list: kept, a claims handler checks it
+        ("Je ne connais pas mon numéro / autre contrat", parse.UNKNOWN_POLICY, None),
+        ("I don't know my number / other policy", parse.UNKNOWN_POLICY, None),
+        ("je ne sais pas", parse.UNKNOWN_POLICY, None),
         ("POL-SYN-AUTO-001 ou POL-PHO-001", None, "policy_unknown"),
         ("123", None, "policy_unreadable"),
     ],
 )
 def test_policy_ids(text: str, expected: str | None, error: str | None) -> None:
     assert parse.parse_policy_id(text, POLICIES) == parse.Parsed(expected, error)
+
+
+@pytest.mark.parametrize("lang", ["fr", "en"])
+def test_an_unknown_policy_can_still_be_sent(lang: str) -> None:
+    """The picker's last option, and a number that is not in the list: recorded, said in plain words,
+    and the conversation moves on (the claim goes to a claims handler, see tests/test_api.py)."""
+    s = ChatSession(session_id="0" * 32, policies=POLICIES)
+    first = s.start(lang)
+    label = CHAT_TEXTS[lang]["qr_policy_unknown"]
+    assert first["quick_replies"][-1] == label and first["quick_replies"][:-1] == POLICIES
+    out = s.handle_message(label, lang, today=TODAY)
+    assert s.draft["policy_id"] == parse.UNKNOWN_POLICY and out["slot"] == "incident_date"
+    assert CHAT_TEXTS[lang]["policy_dont_know"] in out["reply"]
+    s = ChatSession(session_id="1" * 32, policies=POLICIES)
+    s.start(lang)
+    out = s.handle_message("POL-XYZ-999", lang, today=TODAY)
+    assert s.draft["policy_id"] == "POL-XYZ-999" and out["slot"] == "incident_date"
+    assert CHAT_TEXTS[lang]["policy_not_listed"] in out["reply"]
 
 
 def _session() -> ChatSession:
@@ -207,7 +228,7 @@ def test_edits_use_the_same_validators() -> None:
     assert s.set_field("incident_date", "2030-01-01", "fr", today=TODAY)["error"] == "date_future"
     assert s.set_field("declared_amount", -5, "fr", today=TODAY)["error"] == "amount_not_positive"
     assert s.set_field("incident_type", "approve", "fr", today=TODAY)["error"] == "type_unknown"
-    assert s.set_field("policy_id", "POL-NOPE-1", "fr", today=TODAY)["error"] == "policy_unknown"
+    assert s.set_field("policy_id", "bonjour", "fr", today=TODAY)["error"] == "policy_unreadable"
     assert s.draft["incident_date"] is None and s.draft["declared_amount"] is None
     s.set_field("incident_type", "mechanical_failure", "fr", today=TODAY)
     s.set_field("declared_amount", "980.5", "fr", today=TODAY)

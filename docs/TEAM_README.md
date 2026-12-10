@@ -152,6 +152,14 @@ bubble** on the client pages only (not the handler or audit spaces):
   depuis le 1er juin 2026" (`policy_description` in [api/i18n.py](../api/i18n.py), from
   policies.json). The same text appears in the picker (second grey line), under the form's contract
   field, on the review step and on "Mon dossier". The product code stays on handler and audit pages.
+- **One contract picker, and "I don't know my number".** The form's contract field is the same
+  type-ahead picker as the chat (number, then the description), with one "Données de démo" tag
+  next to its label and the note "Dans la version réelle, votre contrat est rempli automatiquement
+  depuis votre espace client." Both pickers end with "Je ne connais pas mon numéro / autre contrat";
+  a number typed that is not in the list is kept as typed. Either way the claim can be sent without
+  a policy: the policy agent records "no policy could be resolved", so the existing rule R1 (C-03)
+  sends it to a claims handler, never to an automatic decision. The client reads "Nous n'avons pas
+  pu retrouver votre contrat : un gestionnaire va vérifier votre dossier et vous recontacter."
 - **Live form.** The chat and the form edit the same draft. Each field the assistant fills is
   written into the form at once, with a light-blue background for about 1.5 s, and announced to
   screen readers ("Rempli par l'assistant : Montant demandé."). The client can type in the form

@@ -166,6 +166,23 @@ _NAME_DATE = re.compile(
     rf"|(?P<mn4>[a-z]{{3,9}})\.?\s+(?P<d4>\d{{1,2}}){_ORD}(?:,?\s+(?P<y4>\d{{4}}))?)\b"
 )
 _POLICY = re.compile(r"\bpol(?:[\s_-]+[a-z0-9]+)+\b", re.IGNORECASE)
+# "I don't know my number / other policy": the form and the chat send this value; the claim is filed
+# without a policy and a claims handler finds it (same path as a number that is not in the list).
+UNKNOWN_POLICY = "unknown"
+POLICY_TEXT = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._/-]{0,39}")
+POLICY_UNKNOWN_TERMS = (
+    "connais pas",
+    "sais pas",
+    "pas mon numero",
+    "autre contrat",
+    "numero inconnu",
+    "don t know",
+    "dont know",
+    "do not know",
+    "not sure",
+    "other policy",
+    "another policy",
+)
 _NUMBER = r"\d{1,3}(?:[   .,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?"
 _CURRENCY = r"€|eur(?:os?)?\b"
 _AMOUNT = re.compile(
@@ -427,16 +444,39 @@ def check_parts(values: Any) -> list[str]:
     return [tag for tag in PART_TAGS if tag in values]
 
 
+def is_policy_unknown(text: str) -> bool:
+    """The client does not know their policy number, or has another policy ("je ne connais pas mon
+    numéro / autre contrat", "I don't know my number", the option value itself)."""
+    norm = _norm(text).strip(" .!")
+    return norm == UNKNOWN_POLICY or any(_has(norm, term) for term in POLICY_UNKNOWN_TERMS)
+
+
+def check_policy_text(value: str) -> str | None:
+    """A policy number typed by the client that is not in the list, kept as typed when it looks like
+    a number (letters, digits, spaces, . _ / -; up to 40 characters), else None."""
+    value = value.strip()
+    return value if POLICY_TEXT.fullmatch(value) else None
+
+
 def parse_policy_id(text: str, known: list[str]) -> Parsed:
-    """A policy number such as POL-SYN-AUTO-001 that exists in the demo list (case-insensitive)."""
+    """A policy number such as POL-SYN-AUTO-001 (case-insensitive). A number that is not in the demo
+    list is kept as typed, and "I don't know my number" gives UNKNOWN_POLICY: either way the claim can
+    be sent and the policy is checked by a claims handler (the pipeline cannot find it: R3, C-01)."""
+    if is_policy_unknown(text):
+        return Parsed(UNKNOWN_POLICY)
     by_upper = {k.upper(): k for k in known}
     hits = {re.sub(r"[\s_]+", "-", m.group(0)).upper() for m in _POLICY.finditer(text)}
     if not hits:
         return Parsed(error="policy_unreadable")
     matches = {by_upper[h] for h in hits if h in by_upper}
-    if len(matches) != 1:
-        return Parsed(error="policy_unknown")
-    return Parsed(matches.pop())
+    if len(matches) == 1:
+        return Parsed(matches.pop())
+    if not matches and len(hits) == 1:
+        hit = hits.pop()
+        several = "-POL-" in hit or any(k in hit for k in by_upper)  # "POL-A ou POL-B" reads as one
+        if not several and (typed := check_policy_text(hit)):
+            return Parsed(typed)
+    return Parsed(error="policy_unknown")  # several numbers: which one?
 
 
 def parse_yes_no(text: str) -> Parsed:

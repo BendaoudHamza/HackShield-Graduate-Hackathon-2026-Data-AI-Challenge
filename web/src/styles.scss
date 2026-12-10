@@ -1570,3 +1570,36 @@ html {
   @include type.type-style('helper-text-01');
   color: var(--cds-text-secondary);
 }
+
+// Form policy field: same two-line options as the chat picker; the demo tag sits next to the label.
+.vc-label-with-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-03;
+
+  .cds--tag {
+    margin: 0;
+  }
+}
+
+.vc-policy-pick {
+  .cds--list-box__menu-item,
+  .cds--list-box__menu-item__option {
+    block-size: auto;
+  }
+
+  .cds--list-box__menu-item__option {
+    padding-block: $spacing-03;
+    white-space: normal;
+  }
+
+  .cds--list-box__menu {
+    max-block-size: 20rem;
+  }
+}
+
+.vc-policy-pick__chosen {
+  display: block;
+  margin-bottom: $spacing-02;
+  color: var(--cds-text-primary);
+}

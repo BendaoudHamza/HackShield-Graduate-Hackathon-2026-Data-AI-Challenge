@@ -12,6 +12,7 @@ import {
   InlineNotification,
   NumberInput,
   ProgressIndicator,
+  ComboBox,
   ProgressStep,
   Select,
   SelectItem,
@@ -39,7 +40,9 @@ import {
   MAX_FILES,
   MAX_PHOTOS,
   PHOTO_EXT,
+  POLICY_TEXT,
   QUOTE_EXT,
+  UNKNOWN_POLICY,
   demoQuote,
   fileError,
   fromChatDraft,
@@ -75,7 +78,8 @@ function changedFields(before: ChatDraft | null, after: ChatDraft): ChatField[] 
 
 function validateDetails(t: ClientTexts, f: Form, policies: Policy[]): Errors {
   const e: Errors = {};
-  if (!policies.some((p) => p.policy_id === f.policyId)) e.policyId = t.errPolicy;
+  const known = policies.some((p) => p.policy_id === f.policyId);
+  if (!known && f.policyId !== UNKNOWN_POLICY && !POLICY_TEXT.test(f.policyId)) e.policyId = t.errPolicy;
   if (!f.date) e.date = t.errDate;
   else if (f.date > new Date()) e.date = t.errFuture;
   if (!INCIDENT_TYPES.includes(f.type)) e.type = t.errType;
@@ -84,6 +88,105 @@ function validateDetails(t: ClientTexts, f: Form, policies: Policy[]): Errors {
   if (f.amount === '' || !Number.isFinite(f.amount) || f.amount <= 0) e.amount = t.errAmount;
   else if (f.amount > 1_000_000) e.amount = t.errAmountMax;
   return e;
+}
+
+/**
+ * The policy field: the same type-ahead picker as the chat (number, then its plain description in
+ * grey), with "I don't know my number / other policy" last. A number typed that is not in the list is
+ * kept as typed. The picker owns its text while the client types; when the value changes from outside
+ * (the assistant, a reset), it is shown again with the new value.
+ */
+function PolicyField({
+  lang,
+  policies,
+  value,
+  onChange,
+  invalidText,
+  loading,
+}: {
+  lang: Lang;
+  policies: Policy[];
+  value: string;
+  onChange: (value: string) => void;
+  invalidText?: string;
+  loading: boolean;
+}) {
+  const t = CLIENT_TEXTS[lang];
+  // Values the picker itself sent: the page may render them a keystroke late, so all of them are
+  // remembered until seen. Any other value came from outside and is shown with a fresh picker.
+  const sent = useRef<string[]>([value]);
+  const [mount, setMount] = useState({ key: 0, start: value });
+  useEffect(() => {
+    const at = sent.current.indexOf(value);
+    if (at >= 0) {
+      sent.current = sent.current.slice(at);
+      return;
+    }
+    sent.current = [value];
+    setMount((m) => ({ key: m.key + 1, start: value }));
+  }, [value]);
+  const ids = policies.map((p) => p.policy_id);
+  const notes = Object.fromEntries(policies.map((p) => [p.policy_id, p.description[lang] ?? '']));
+  const custom = mount.start && !ids.includes(mount.start) && mount.start !== UNKNOWN_POLICY ? mount.start : null;
+  const items = [...ids, ...(custom ? [custom] : []), UNKNOWN_POLICY];
+  const label = (item: string | null | undefined) => (item === UNKNOWN_POLICY ? t.policyUnknown : (item ?? ''));
+  const update = (v: string) => {
+    sent.current = [...sent.current, v];
+    onChange(v);
+  };
+  const chosen =
+    value === UNKNOWN_POLICY
+      ? t.policyUnknownHelp
+      : notes[value] || (value && POLICY_TEXT.test(value) ? t.policyNotListedHelp : null);
+  return (
+    <ComboBox<string>
+      key={`${mount.key}-${lang}-${ids.length}`}
+      id="field-policyId"
+      className="vc-policy-pick"
+      titleText={
+        <span className="vc-label-with-tag">
+          {t.policy}
+          <DemoDataTag text={t.demoData} />
+        </span>
+      }
+      placeholder={t.policyChoose}
+      helperText={
+        <>
+          {chosen && <span className="vc-policy-pick__chosen">{chosen}</span>}
+          <span>{t.policyDemoHelp}</span>
+        </>
+      }
+      items={items}
+      initialSelectedItem={items.includes(mount.start) ? mount.start : undefined}
+      itemToString={label}
+      itemToElement={(item) => (
+        <span className="vc-chat__pick-item">
+          <span>{label(item)}</span>
+          {notes[item] && <span className="vc-chat__pick-note">{notes[item]}</span>}
+        </span>
+      )}
+      shouldFilterItem={({ item, inputValue }) =>
+        !inputValue ||
+        items.some((i) => label(i) === inputValue) ||
+        item === UNKNOWN_POLICY ||
+        label(item).toLowerCase().includes(inputValue.toLowerCase())
+      }
+      allowCustomValue
+      onChange={({ selectedItem }) => {
+        if (selectedItem && selectedItem !== sent.current[sent.current.length - 1]) update(selectedItem);
+      }}
+      onInputChange={(text) => {
+        // A choice from the list shows its label (picking the same item again sends no onChange).
+        const picked = items.find((i) => label(i) === text);
+        const typed = text.trim();
+        const next = picked ?? ids.find((id) => id.toLowerCase() === typed.toLowerCase()) ?? typed;
+        if (next !== sent.current[sent.current.length - 1]) update(next);
+      }}
+      invalid={!!invalidText}
+      invalidText={invalidText}
+      disabled={loading}
+    />
+  );
 }
 
 function Preview({ file, label }: { file: File; label: string }) {
@@ -475,25 +578,14 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                 <div className="vc-form-stack">
                   <p className="vc-helper">{t.prefilled}</p>
                   <div className={filledClass('policyId')}>
-                  <Select
-                    id="field-policyId"
-                    labelText={t.policy}
-                    helperText={
-                      policy
-                        ? (policy.description[lang] ?? t.policyChooseHelp)
-                        : t.policyChooseHelp
-                    }
+                  <PolicyField
+                    lang={lang}
+                    policies={policies.data ?? []}
                     value={form.policyId}
-                    onChange={(e) => set('policyId', e.target.value)}
-                    invalid={!!errors.policyId}
+                    onChange={(v) => set('policyId', v)}
                     invalidText={errors.policyId}
-                    disabled={policies.loading}
-                  >
-                    <SelectItem value="" text={t.policyChoose} />
-                    {(policies.data ?? []).map((p) => (
-                      <SelectItem key={p.policy_id} value={p.policy_id} text={`${p.policy_id} ${t.demoSuffix}`} />
-                    ))}
-                  </Select>
+                    loading={policies.loading}
+                  />
                   </div>
                   <div className={filledClass('date')}>
                   <DatePicker
@@ -656,7 +748,14 @@ export default function ClientHome({ lang }: { lang: Lang }) {
                   <StructuredListWrapper aria-label={t.answers} isCondensed>
                     <StructuredListBody>
                       {[
-                        [t.policy, policy?.description[lang] ? `${form.policyId} (${policy.description[lang]})` : form.policyId],
+                        [
+                          t.policy,
+                          form.policyId === UNKNOWN_POLICY
+                            ? t.policyUnknown
+                            : policy?.description[lang]
+                              ? `${form.policyId} (${policy.description[lang]})`
+                              : form.policyId,
+                        ],
                         [t.date, form.date ? dateLang(isoDate(form.date), lang) : '-'],
                         [t.type, t.types[form.type] ?? '-'],
                         [t.description_, form.description],

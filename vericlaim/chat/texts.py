@@ -57,7 +57,10 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
         "amount_too_high": "Le montant doit être inférieur à 1 000 000 €. Vérifiez le chiffre, par exemple « 1 200 € ».",
         "type_unknown": "Je n'ai pas reconnu le type d'incident. Choisissez une réponse ci-dessous.",
         "policy_unreadable": "Je n'ai pas trouvé de numéro de contrat. Choisissez-le dans la liste ci-dessous.",
-        "policy_unknown": "Je ne trouve pas ce numéro de contrat. Choisissez-le dans la liste ci-dessous.",
+        "policy_unknown": "J'ai trouvé plusieurs numéros de contrat. Choisissez le vôtre dans la liste ci-dessous.",
+        # policy not in the list, or not known: the claim can still be sent
+        "policy_not_listed": "Je ne trouve pas ce numéro dans nos contrats. Vous pouvez continuer : un gestionnaire vérifiera votre contrat.",
+        "policy_dont_know": "D'accord. Vous pouvez continuer : un gestionnaire retrouvera votre contrat.",
         "description_short": (
             "Décrivez ce qui s'est passé en une phrase au moins, par exemple « On m'a heurté à l'arrière à un feu rouge. »"
         ),
@@ -74,6 +77,7 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
         "qr_yes": "Oui",
         "qr_no": "Non",
         "qr_dont_know": "Je ne sais pas",
+        "qr_policy_unknown": "Je ne connais pas mon numéro / autre contrat",
         "qr_no_photo": "Pas de photo",
         "qr_photos_done": "C'est tout",
         "qr_no_quote": "Pas de devis",
@@ -129,7 +133,9 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
         "amount_too_high": "The amount must be under 1,000,000 EUR. Check the figure, for example “1,200 EUR”.",
         "type_unknown": "I did not recognise the kind of incident. Choose an answer below.",
         "policy_unreadable": "I did not find a policy number. Choose it from the list below.",
-        "policy_unknown": "I cannot find this policy number. Choose it from the list below.",
+        "policy_unknown": "I found several policy numbers. Choose yours from the list below.",
+        "policy_not_listed": "I cannot find this number among our policies. You can carry on: a claims handler will check your policy.",
+        "policy_dont_know": "All right. You can carry on: a claims handler will find your policy.",
         "description_short": (
             "Describe what happened in at least one sentence, for example “A car hit my rear bumper at a red light.”"
         ),
@@ -145,6 +151,7 @@ CHAT_TEXTS: dict[str, dict[str, str]] = {
         "qr_yes": "Yes",
         "qr_no": "No",
         "qr_dont_know": "I don't know",
+        "qr_policy_unknown": "I don't know my number / other policy",
         "qr_no_photo": "No photo",
         "qr_photos_done": "That's all",
         "qr_no_quote": "No quote",
