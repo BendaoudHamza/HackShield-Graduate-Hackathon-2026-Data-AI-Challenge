@@ -371,11 +371,15 @@ html {
   border-bottom: 1px solid var(--cds-border-subtle-01);
 }
 
+// "This space is in English" (French UI, handler and audit spaces): its own line under the tabs,
+// aligned with the first tab's text, so it wraps instead of ever being cut at the right edge.
 .vc-subnav__note {
   @include type.type-style('helper-text-01');
   color: var(--cds-text-secondary);
-  margin-inline-start: auto;
-  padding: $spacing-03 0;
+  flex: 1 0 100%;
+  min-width: 0;
+  padding: 0 $spacing-05 $spacing-03;
+  overflow-wrap: anywhere;
 }
 
 .vc-subnav a {
@@ -1602,4 +1606,231 @@ html {
   display: block;
   margin-bottom: $spacing-02;
   color: var(--cds-text-primary);
+}
+
+// ---------------------------------------------------------------- technical audit: control panel
+.vc-audit-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $spacing-05;
+  margin-bottom: $spacing-05;
+
+  > .vc-card {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 66rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vc-audit-writer {
+  margin-top: $spacing-06;
+
+  .cds--content-switcher {
+    max-width: 20rem;
+  }
+
+  .vc-helper {
+    margin-top: $spacing-03;
+  }
+}
+
+.vc-audit-writer__switch {
+  display: inline-block;
+  width: 100%;
+  max-width: 20rem;
+}
+
+.vc-live__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: $spacing-03;
+  min-height: 2rem;
+
+  .vc-subtitle {
+    margin: 0;
+  }
+}
+
+.vc-live__running .cds--inline-loading {
+  min-height: 0;
+}
+
+.vc-live__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-03;
+  min-height: 2rem;
+  margin: $spacing-03 0;
+
+  .cds--tag {
+    margin: 0;
+  }
+}
+
+.vc-live__list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: $spacing-03 $spacing-05;
+  margin: 0;
+
+  > div {
+    display: contents;
+  }
+
+  dt {
+    @include type.type-style('label-01');
+    color: var(--cds-text-secondary);
+    align-self: center;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.vc-degrade__note {
+  margin: $spacing-03 0 $spacing-05;
+}
+
+.vc-degrade-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $spacing-05;
+
+  @media (min-width: 42rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 82rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  > li {
+    display: flex;
+  }
+}
+
+.vc-degrade-tile.cds--tile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+  min-height: 0;
+  padding: $spacing-05;
+  background: var(--cds-layer-02);
+  border: 1px solid var(--cds-border-subtle-02);
+}
+
+.vc-degrade-tile--on.cds--tile {
+  border-color: var(--cds-border-interactive);
+  box-shadow: inset 3px 0 0 var(--cds-border-interactive);
+}
+
+.vc-degrade-tile__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: $spacing-03;
+
+  .cds--toggle {
+    flex: none;
+  }
+}
+
+.vc-degrade-tile__title {
+  @include type.type-style('heading-compact-01');
+  margin: 0;
+}
+
+.vc-degrade-tile__help {
+  @include type.type-style('body-compact-01');
+  color: var(--cds-text-secondary);
+  flex: 1;
+}
+
+.vc-degrade-tile__expected {
+  display: block;
+  margin-top: $spacing-03;
+  color: var(--cds-text-primary);
+}
+
+// Reserved height: what was applied and obtained appears after a run without moving anything below.
+.vc-degrade-tile__result {
+  @include type.type-style('body-compact-01');
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-02;
+  min-height: 6.5rem;
+  padding-top: $spacing-03;
+  border-top: 1px solid var(--cds-border-subtle-02);
+}
+
+.vc-degrade-tile__applied {
+  @include type.type-style('helper-text-01');
+  color: var(--cds-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.vc-degrade-tile__obtained {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-03;
+
+  svg {
+    flex: none;
+    margin-top: 1px;
+  }
+}
+
+.vc-icon-success {
+  fill: var(--cds-support-success);
+}
+
+.vc-icon-warning {
+  fill: var(--cds-support-warning);
+
+  // the exclamation mark inside the triangle
+  [data-icon-path='inner-path'] {
+    fill: #000;
+    opacity: 1;
+  }
+}
+
+// Compact copy of the live result, pinned under the header once the card has scrolled away.
+.vc-live-bar {
+  position: fixed;
+  top: $vc-header-h;
+  left: 0;
+  right: 0;
+  z-index: 8050;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-02 $spacing-05;
+  padding: $spacing-03 $spacing-05;
+  background: var(--cds-layer-01);
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
+  @include type.type-style('body-compact-01');
+
+  .cds--tag {
+    margin: 0;
+  }
+
+  .cds--inline-loading {
+    width: auto;
+    min-height: 0;
+  }
+}
+
+.vc-live-bar__key {
+  color: var(--cds-text-secondary);
 }

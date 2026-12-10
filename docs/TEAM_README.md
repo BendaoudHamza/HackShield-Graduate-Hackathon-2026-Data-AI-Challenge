@@ -99,6 +99,19 @@ Direct links still work (`#/client`, `#/handler`, `#/audit`); the default landin
 | **Claims handler** | Claims staff | Queue (filter by route, search, sort, "awaiting human decision" count) and a claim page: summary, blurred photos with detection boxes, repair quote, "What the system checked", risk indicators, decision and explanation, Approve / Override / Request documents with a required reason, audit log |
 | **Technical audit** | The jury | The pipeline in the demo order (claim, specialist outputs, EvidenceStore, consistency and fraud, decision with clickable citations, validator, blind arbiter proof, writer, letter and trace) with the degraded cases; an Evaluation page with charts and table views; "How it works" |
 
+The audit page's control panel: a **Claim** card (claim picker; explanation writer "Template | LLM
+(local)", the LLM option disabled when no local Ollama answers) next to a **Live result** card
+(status, route, eligible amount, rule, cited clauses, fraud score; a compact copy stays pinned under
+the header once the card scrolls away). Below, **Degrade this claim**: one tile per degradation with
+"Expected: …" computed by [eval/perturb.py](../eval/perturb.py)'s own `_expectations` (the
+perturbation evaluation's), and after a run what was applied and "Obtained: …" with a check or a
+warning, from the same `unmet()` check the evaluation uses. Nothing on the page restates a rule.
+
+If the audit page shows PHO-001's photo as "missing", the server answering is not running from a
+checkout with `data/vehide/validation/` (for example another clone served on the default port 8000,
+which the Vite dev server also proxies to). `tests/test_api.py` checks PHO-001 resolves its photo
+whenever the VehiDE folder is present.
+
 Rules the app enforces (tested in [tests/test_api.py](../tests/test_api.py)):
 
 - The client view is a **whitelist projection** ([api/views.py](../api/views.py), texts in

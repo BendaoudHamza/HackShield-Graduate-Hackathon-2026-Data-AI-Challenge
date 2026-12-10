@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from api.main import create_app
+from api.main import create_app, demo  # demo: app/demo.py (api.main puts app/ on the path)
 from vericlaim.config import DATA_DIR, RESULTS_DIR, SYNTHETIC_CLAIMS
 from vericlaim.orchestrator import run_claim
 
@@ -95,6 +95,54 @@ def test_run_matches_the_cli_for_a_photo_claim(client: TestClient) -> None:
     api = client.post("/api/run", json={"claim_ref": "PHO-001"}).json()
     cli = run_claim(PHOTO_CLAIMS, claim_id="PHO-001", out_root=None).decision.model_dump(mode="json")
     assert api["decision"] == cli
+
+
+@pytest.mark.skipif(not PHO_001_PHOTO.is_file(), reason="needs the VehiDE download")
+def test_pho001_resolves_its_photo_when_vehide_is_on_this_machine(client: TestClient) -> None:
+    """Regression guard for "02012020_082354image536102.jpg image · missing": with the VehiDE folder
+    present, PHO-001's photo is found, read, served blurred, and the claim is covered automatically."""
+    api = client.post("/api/run", json={"claim_ref": "PHO-001"}).json()
+    photo = next(a for a in api["attachments"] if a["name"] == PHO_001_PHOTO.name)
+    assert (photo["exists"], photo["readable"], photo["issue"], photo["kind"]) == (True, True, None, "image")
+    assert (api["decision"]["decision"], api["decision"]["route"]) == ("covered", "automatic")
+    served = client.get(photo["url"])
+    assert served.status_code == 200 and served.headers["content-type"] == "image/jpeg"
+    assert served.content != PHO_001_PHOTO.read_bytes()  # plate stamp blurred, never the raw file
+    for name in ("client-view", "handler-view"):
+        assert client.get(f"/api/claims/PHO-001/{name}").status_code == 200
+    assert client.get("/api/claims/PHO-001/client-view").json()["status"] == "covered"
+    for degrade in demo.DEGRADATIONS:  # degraded copies resolve it too (the photo is copied first)
+        run = client.post("/api/run", json={"claim_ref": "PHO-001", "degrade": {degrade: True}}).json()
+        assert any(a["name"] == PHO_001_PHOTO.name and a["exists"] for a in run["attachments"]), degrade
+
+
+@pytest.mark.parametrize("ref", ["CLM-DEMO-001", "CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"])
+def test_degradation_tiles_use_the_perturbation_expectations(client: TestClient, ref: str) -> None:
+    """Each tile's "Expected" is eval/perturb.py's expectation for this claim, and every degradation
+    run alone meets it (the audit page shows a check mark, never a warning, on the demo claims)."""
+    from eval.perturb import _expectations
+
+    base = client.post("/api/run", json={"claim_ref": ref}).json()
+    assert set(base["degradation_expectations"]) == set(demo.DEGRADATIONS)
+    assert base["degradation_basis"] == "label" and base["degradation_check"] == {}
+    claim = demo.get_claim(ref)
+    for key, exp in base["degradation_expectations"].items():
+        if exp is None:
+            continue
+        if key != "shift_date":  # its expectation also depends on the moved date
+            direct = _expectations(demo.PERTURB_KIND[key], claim.expected, None, None)
+            assert exp == {k: v for k, v in direct.__dict__.items() if v}, key
+        run = client.post("/api/run", json={"claim_ref": ref, "degrade": {key: True}}).json()
+        assert run["degradation_check"] == {key: {"met": True, "reasons": []}}, (key, run["decision"])
+        assert set(run["degradation_notes"]) == {key} and run["degradation_notes"][key]
+
+
+def test_degradation_notes_are_keyed_with_several_on(client: TestClient) -> None:
+    on = {"shift_date": True, "inflate_amount": True}
+    run = client.post("/api/run", json={"claim_ref": "CLM-SYN-001", "degrade": on}).json()
+    assert run["degradation_notes"]["shift_date"].startswith("Incident date")
+    assert run["degradation_notes"]["inflate_amount"].startswith("Declared amount")
+    assert set(run["degradation_check"]) == set(on)
 
 
 def test_unknown_claim_and_degradation_are_refused(client: TestClient) -> None:

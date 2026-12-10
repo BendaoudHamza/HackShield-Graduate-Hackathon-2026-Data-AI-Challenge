@@ -257,6 +257,26 @@ def build_perturbations(
     return cases
 
 
+def unmet(exp: Expectation, decision: dict[str, Any]) -> list[str]:
+    """What a decision misses of an expectation (route, decision, error state, citation, signal).
+
+    Shared by the perturbation evaluation (check_case) and the audit page's degradation tiles.
+    """
+    reasons: list[str] = []
+    route = decision.get("route")
+    if exp.routes and route not in exp.routes:
+        reasons.append(f"route {route} not in {exp.routes}")
+    if exp.decision and decision.get("decision") != exp.decision:
+        reasons.append(f"decision {decision.get('decision')} != {exp.decision}")
+    if exp.error_state and exp.error_state not in decision.get("error_states", []):
+        reasons.append(f"error state {exp.error_state} missing")
+    if exp.citation and exp.citation not in decision.get("citations", []):
+        reasons.append(f"citation {exp.citation} missing")
+    if exp.signal and exp.signal not in {s.get("name") for s in decision.get("fraud_signals", [])}:
+        reasons.append(f"signal {exp.signal} missing")
+    return reasons
+
+
 def check_case(
     case: PerturbationCase, decision: dict[str, Any] | None, trace: dict[str, Any], valid: bool
 ) -> dict[str, Any]:
@@ -277,17 +297,7 @@ def check_case(
     if case.error_perturbation and not trace.get("errors"):
         explained = False
         reasons.append("no error recorded in the trace")
-    exp = case.expected
-    if exp.routes and route not in exp.routes:
-        reasons.append(f"route {route} not in {exp.routes}")
-    if exp.decision and decision.get("decision") != exp.decision:
-        reasons.append(f"decision {decision.get('decision')} != {exp.decision}")
-    if exp.error_state and exp.error_state not in decision.get("error_states", []):
-        reasons.append(f"error state {exp.error_state} missing")
-    if exp.citation and exp.citation not in decision.get("citations", []):
-        reasons.append(f"citation {exp.citation} missing")
-    if exp.signal and exp.signal not in {s.get("name") for s in decision.get("fraud_signals", [])}:
-        reasons.append(f"signal {exp.signal} missing")
+    reasons += unmet(case.expected, decision)
     if not explained and "no error recorded in the trace" not in reasons:
         reasons.append("failure not explained")
     return {

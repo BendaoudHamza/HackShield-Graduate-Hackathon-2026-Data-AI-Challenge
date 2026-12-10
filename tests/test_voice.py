@@ -309,10 +309,14 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
 
 
 def test_capabilities(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    import api.main
+
     settings = voice.settings()
+    monkeypatch.setattr(api.main, "ollama_reachable", lambda: False)  # no network call in tests
     assert client.get("/api/capabilities").json() == {
         "voice": True,
         "llm": False,
+        "ollama": False,
         "voice_model": settings["model"],
         "voice_device": settings["device"],
     }

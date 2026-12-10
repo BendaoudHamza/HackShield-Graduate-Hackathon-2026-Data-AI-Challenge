@@ -8,8 +8,6 @@ import {
   InlineNotification,
   Link,
   Modal,
-  Select,
-  SelectItem,
   Table,
   TableBody,
   TableCell,
@@ -21,24 +19,18 @@ import {
   TableToolbarContent,
   TableToolbarSearch,
   Tag,
-  Toggle,
 } from '@carbon/react';
 import { CheckmarkFilled, ErrorFilled, Launch, Play } from '@carbon/icons-react';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { AiLabel, DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
+import { useCapabilities } from '../components/voice';
 import { eur } from '../format';
 import { useEscape, useFetch, useFocusHeading } from '../hooks';
-import { href, navigate } from '../router';
-import type { BlindProof, ClaimItem, Clause, Evidence, RunResult } from '../types';
+import { href } from '../router';
+import type { Attachment, BlindProof, ClaimItem, Clause, Evidence, RunResult } from '../types';
+import { AuditControls } from './AuditControls';
 import { ROUTE_TAG } from './HandlerQueue';
-
-const DEGRADATIONS: { key: string; label: string; expected: string }[] = [
-  { key: 'drop_attachment', label: 'Drop an attachment', expected: 'Missing evidence: the claim goes to human review, never to fraud review.' },
-  { key: 'shift_date', label: 'Move the incident date out of the policy period', expected: 'Rule R3: not covered, citing the policy period.' },
-  { key: 'corrupt_estimate', label: 'Corrupt the repair estimate', expected: 'Unreadable document: recorded error state, human review.' },
-  { key: 'inflate_amount', label: 'Inflate the declared amount x3', expected: 'Amount gap risk indicator: higher fraud score, a person reviews.' },
-];
 
 const SOURCE_TEXT: Record<string, string> = { form: 'Form', pdf: 'Document', image: 'Image', contract: 'Contract' };
 const CITATION = /(ev-[\w-]+(?:#\d+)?|\bC-\d{2}\b)/g;
@@ -65,6 +57,13 @@ function Status({ ok, yes, no }: { ok: boolean; yes: string; no: string }) {
       {ok ? yes : no}
     </span>
   );
+}
+
+/** An attachment's problem, said once: "missing", "unreadable", or the intake's own issue text. */
+export function attachmentStatus(a: Attachment): string | null {
+  if (!a.exists) return a.issue && a.issue !== 'missing' ? `missing (${a.issue})` : 'missing';
+  if (a.issue) return a.issue;
+  return a.readable ? null : 'unreadable';
 }
 
 function clausesOf(r: RunResult): Record<string, Clause> {
@@ -194,6 +193,7 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
   const claims = useFetch<ClaimItem[]>('/api/claims');
   const [degrade, setDegrade] = useState<Record<string, boolean>>({});
   const [llm, setLlm] = useState(false);
+  const caps = useCapabilities();
   const [result, setResult] = useState<RunResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
@@ -275,75 +275,23 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
         and fraud, decision with citations, validator, blind arbiter proof, writer, letter and trace.
       </p>
 
-      <section className="vc-card vc-card--accent" aria-labelledby="controls-title">
-        <h2 className="vc-subtitle" id="controls-title">
-          Claim and degraded cases
-        </h2>
-        <Grid narrow>
-          <Column sm={4} md={4} lg={6}>
-            <Select
-              id="audit-claim"
-              labelText="Claim"
-              value={claimRef}
-              onChange={(e) => navigate('audit', 'claim', e.target.value)}
-              disabled={claims.loading}
-            >
-              {(claims.data ?? [{ claim_ref: claimRef, label: claimRef, title: { fr: claimRef, en: claimRef }, group: '' } as ClaimItem]).map((c) => (
-                <SelectItem key={c.claim_ref} value={c.claim_ref} text={c.label} />
-              ))}
-            </Select>
-            <div style={{ marginTop: '1rem' }}>
-              <Toggle
-                id="toggle-llm"
-                labelText="Explanation writer"
-                labelA="Template only"
-                labelB="Local language model (slow, needs Ollama)"
-                toggled={llm}
-                onToggle={(on: boolean) => setLlm(on)}
-              />
-            </div>
-          </Column>
-          <Column sm={4} md={4} lg={10}>
-            <fieldset>
-              <legend className="cds--label">Degrade this claim (runs on a temporary copy; data/ and results/ are never written)</legend>
-              {DEGRADATIONS.map((g) => (
-                <div key={g.key} style={{ marginBottom: '0.5rem' }}>
-                  <Toggle
-                    id={`deg-${g.key}`}
-                    size="sm"
-                    labelText={g.label}
-                    hideLabel={false}
-                    labelA="Off"
-                    labelB="On"
-                    toggled={!!degrade[g.key]}
-                    onToggle={(on: boolean) => setDegrade((x) => ({ ...x, [g.key]: on }))}
-                  />
-                  {degrade[g.key] && <p className="vc-helper">Expected: {g.expected}</p>}
-                </div>
-              ))}
-            </fieldset>
-          </Column>
-        </Grid>
-        <div aria-live="polite" style={{ minHeight: '2rem', marginTop: '0.5rem' }}>
-          {running && <InlineLoading description={llm ? 'Running the pipeline and the language model (can take a minute)...' : 'Running the pipeline...'} />}
-        </div>
-      </section>
+      <AuditControls
+        claimRef={claimRef}
+        claims={claims.data}
+        degrade={degrade}
+        setDegrade={setDegrade}
+        llm={llm}
+        setLlm={setLlm}
+        ollama={!!caps.ollama}
+        result={result}
+        running={running}
+      />
 
       {error && <ErrorBlock message={error} title="The pipeline run failed" />}
       {!r && running && <LoadingBlock label="Running the pipeline..." />}
 
       {r && d && (
         <div style={{ opacity: running ? 0.6 : 1 }}>
-          {r.degradations.length > 0 && (
-            <InlineNotification
-              kind="warning"
-              lowContrast
-              hideCloseButton
-              title="Degraded run"
-              subtitle={`Applied: ${r.degradations.join('; ')}. The original claim files are unchanged.`}
-            />
-          )}
-
           <Section n={1} title="Incoming claim" id="s1">
             <dl className="vc-dl" style={{ marginBottom: '1rem' }}>
               <dt>Claim</dt>
@@ -362,8 +310,7 @@ export default function AuditClaim({ claimRef }: { claimRef: string }) {
                     </Link>{' '}
                     <span className="vc-helper">
                       {a.kind}
-                      {!a.exists ? ' · missing' : !a.readable ? ' · unreadable' : ''}
-                      {a.issue ? ` · ${a.issue}` : ''}
+                      {attachmentStatus(a) && ` · ${attachmentStatus(a)}`}
                     </span>
                   </div>
                 ))}

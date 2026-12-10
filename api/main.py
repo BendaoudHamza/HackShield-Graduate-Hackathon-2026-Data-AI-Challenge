@@ -8,9 +8,11 @@ nothing is ever written to data/ or results/.
 
 import json
 import math
+import os
 import secrets
 import sys
 import threading
+import urllib.request
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -178,6 +180,16 @@ def _public_result(result: dict[str, Any], ref: str) -> dict[str, Any]:
     return out
 
 
+def ollama_reachable(timeout: float = 1.0) -> bool:
+    """True when a local Ollama server answers (the audit page's "LLM (local)" writer needs it)."""
+    url = (os.environ.get(writer.URL_ENV) or writer.DEFAULT_URL).rstrip("/")
+    try:
+        with urllib.request.urlopen(f"{url}/api/tags", timeout=timeout) as resp:
+            return resp.status == 200
+    except (OSError, ValueError):
+        return False
+
+
 def _policies() -> list[dict[str, Any]]:
     seen: dict[str, dict[str, Any]] = {}
     for path in POLICY_FILES:
@@ -253,6 +265,7 @@ def create_app(
         return {
             "voice": voice.available(),
             "llm": writer.enabled_from_env(),
+            "ollama": ollama_reachable(),
             "voice_model": settings["model"],
             "voice_device": settings["device"],
         }
@@ -313,8 +326,20 @@ def create_app(
 
     @app.post("/api/run")
     def run(req: RunRequest) -> dict[str, Any]:
-        options = tuple(k for k, on in req.degrade.items() if on)
-        return _public_result(rt.run(req.claim_ref, options, req.llm), req.claim_ref)
+        options = tuple(sorted(k for k, on in req.degrade.items() if on))
+        out = _public_result(rt.run(req.claim_ref, options, req.llm), req.claim_ref)
+        # Degradation tiles: what each one must do (eval/perturb.py), and whether this run did it.
+        baseline = rt.run(req.claim_ref)["decision"] if options else out["decision"]
+        expectations = demo.degradation_expectations(rt.get(req.claim_ref), baseline)
+        out["degradation_basis"] = expectations.pop("basis")  # "label", or "pipeline" (submitted claim)
+        out["degradation_expectations"] = expectations
+        out["degradation_check"] = demo.degradation_check(expectations, options, out["decision"])
+        # demo.degrade writes exactly one note per active degradation, in DEGRADATIONS order.
+        active = [k for k in demo.DEGRADATIONS if k in options]
+        out["degradation_notes"] = dict(zip(active, out["degradations"], strict=True))
+        out["degradation_help"] = demo.DEGRADATION_HELP
+        out["degradation_labels"] = demo.DEGRADATIONS
+        return out
 
     @app.get("/api/claims/{ref}/client-view")
     def client(ref: str, lang: Literal["en", "fr"] = "en") -> dict[str, Any]:

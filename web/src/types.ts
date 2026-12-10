@@ -274,6 +274,25 @@ export interface RunResult {
   };
   agents: { agent: string; method: string }[];
   fraud_thresholds: { medium: number; high: number };
+  /** What each degradation must do to this claim (eval/perturb.py expectations); null: does not apply. */
+  degradation_expectations: Record<string, DegradationExpectation | null>;
+  /** "label": from the claim's label; "pipeline": from its undegraded decision (a submitted claim). */
+  degradation_basis: 'label' | 'pipeline';
+  /** For each active degradation: did this run meet its expectation? */
+  degradation_check: Record<string, { met: boolean; reasons: string[] }>;
+  degradation_help: Record<string, string>;
+  /** What each active degradation changed in the copy ("Declared amount 1200 -> 3600 EUR."). */
+  degradation_notes: Record<string, string>;
+  degradation_labels: Record<string, string>;
+}
+
+export interface DegradationExpectation {
+  routes?: Route[];
+  decision?: string;
+  citation?: string;
+  error_state?: string;
+  signal?: string;
+  note?: string;
 }
 
 export interface BlindProof {
@@ -284,6 +303,8 @@ export interface BlindProof {
 export interface Capabilities {
   voice: boolean;
   llm: boolean;
+  /** A local Ollama server answers (the audit page's "LLM (local)" writer). */
+  ollama?: boolean;
   /** Speech model and device in use, e.g. "small" on "cpu" or "medium" on "cuda". */
   voice_model?: string;
   voice_device?: string;

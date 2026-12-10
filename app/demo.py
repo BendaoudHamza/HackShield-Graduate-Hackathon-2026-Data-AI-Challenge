@@ -64,6 +64,20 @@ DEGRADATIONS = {
     "corrupt_estimate": "Corrupt the repair estimate",
     "inflate_amount": "Inflate the declared amount x3",
 }
+# One plain sentence per degradation (audit page tiles).
+DEGRADATION_HELP = {
+    "drop_attachment": "Removes the repair quote from the copy (the photo when there is no quote).",
+    "shift_date": "Moves the incident date 30 days outside the policy period.",
+    "corrupt_estimate": "Overwrites the repair quote with random bytes.",
+    "inflate_amount": "Multiplies the declared amount by three.",
+}
+# The perturbation of eval/perturb.py each degradation matches: its expectation is the tile's.
+PERTURB_KIND = {
+    "drop_attachment": "drop_attachment",
+    "shift_date": "shift_date",
+    "corrupt_estimate": "corrupt_estimate",
+    "inflate_amount": "inflate_amount_x3",
+}
 FRAUD_THRESHOLDS = (FRAUD_MEDIUM, FRAUD_HIGH)  # the pipeline's own thresholds
 AGENT_PREFIX = {
     "form": "ev-form-",
@@ -184,6 +198,79 @@ def _policy_period(claims_path: Path, record: dict[str, Any]) -> tuple[date | No
     return (date.fromisoformat(start) if start else None, date.fromisoformat(end) if end else None)
 
 
+def _shifted_date(old: date, start: date | None, end: date | None) -> date:
+    """The "shift_date" degradation: 30 days after the policy end, or before its start when that would
+    be in the future (a future date is invalid input, not a date outside the period)."""
+    if end and end + timedelta(days=30) <= date.today():
+        return end + timedelta(days=30)
+    if start:
+        return start - timedelta(days=30)
+    return old - timedelta(days=200)
+
+
+def degradation_expectations(claim: DemoClaim, baseline: dict[str, Any]) -> dict[str, Any]:
+    """What each degradation must do to this claim, from eval/perturb.py's own expectations.
+
+    The base is the claim's label when it has one, else the pipeline's undegraded decision
+    (`baseline`, a submitted claim). A degradation that does not apply to the claim (nothing to
+    drop or corrupt) maps to None.
+    """
+    from eval.perturb import _expectations
+
+    label = claim.expected or {}
+    labelled = all(k in label for k in ("coverage_decision", "route", "required_citations"))
+    base = (
+        label
+        if labelled
+        else {
+            "coverage_decision": baseline["decision"],
+            "route": baseline["route"],
+            "required_citations": [c for c in baseline.get("citations", []) if re.fullmatch(r"C-\d{2}", c)],
+        }
+    )
+    record = raw_record(claim.claims_path, claim.claim_id) or {}
+    paths = _attachment_paths(record)
+    estimate = any(p.lower().endswith((".txt", ".pdf")) for p in paths)
+    image = any(p.lower().endswith((".svg", ".jpg", ".jpeg", ".png")) for p in paths)
+    incident = record.get("incident") or {}
+    amount = record.get("estimated_amount_eur", incident.get("estimated_amount_eur"))
+    applies = {
+        "drop_attachment": estimate or image,
+        "shift_date": bool(incident.get("date")),
+        "corrupt_estimate": estimate,
+        "inflate_amount": isinstance(amount, int | float),
+    }
+    start, end = _policy_period(claim.claims_path, record)
+    policy = {
+        "effective_from": start.isoformat() if start else None,
+        "effective_to": end.isoformat() if end else None,
+    }
+    out: dict[str, Any] = {"basis": "label" if labelled else "pipeline"}
+    for key, kind in PERTURB_KIND.items():
+        if not applies[key]:
+            out[key] = None
+            continue
+        new = _shifted_date(date.fromisoformat(incident["date"]), start, end) if key == "shift_date" else None
+        exp = _expectations(kind, base, policy, new)
+        out[key] = {k: v for k, v in exp.__dict__.items() if v}
+    return out
+
+
+def degradation_check(
+    expectations: dict[str, Any], options: tuple[str, ...], decision: dict[str, Any]
+) -> dict[str, Any]:
+    """For each active degradation: does the degraded run meet its expectation (eval.perturb.unmet)?"""
+    from eval.perturb import Expectation, unmet
+
+    out = {}
+    for key in options:
+        exp = expectations.get(key)
+        if exp is not None:
+            reasons = unmet(Expectation(**exp), decision)
+            out[key] = {"met": not reasons, "reasons": reasons}
+    return out
+
+
 def degrade(
     claim: DemoClaim, options: list[str] | tuple[str, ...], work_dir: Path, seed: int = 2026
 ) -> tuple[Path, list[str]]:
@@ -220,16 +307,12 @@ def degrade(
     if "shift_date" in options:
         start, end = _policy_period(claim.claims_path, record)
         old = date.fromisoformat(incident["date"])
-        # A date after today would be "incident date in the future" (invalid input) instead of a
-        # date outside the policy period, so the date moves before the policy start when needed.
-        if end and end + timedelta(days=30) <= date.today():
-            new = end + timedelta(days=30)
+        new = _shifted_date(old, start, end)
+        if end and new > end:
             notes.append(f"Incident date {old} -> {new} (policy period ends {end}).")
         elif start:
-            new = start - timedelta(days=30)
             notes.append(f"Incident date {old} -> {new} (policy period starts {start}).")
         else:
-            new = old - timedelta(days=200)
             notes.append(f"Incident date {old} -> {new} (policy period unknown in this claim).")
         incident["date"] = new.isoformat()
     if "corrupt_estimate" in options:
