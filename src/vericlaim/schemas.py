@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 # Constantes
 # --------------------------------------------------------------------------
 EVIDENCE_ID_PATTERN = re.compile(r"^ev-[a-z0-9-]+$")  # identique au schema JSON du starter
-CLAUSE_ID_PATTERN = re.compile(r"^C-\d{2}$")  # clauses du contrat : C-01 ... C-05
+CLAUSE_ID_PATTERN = re.compile(r"^C-\d{2,3}$")  # clauses du contrat : C-01, C-02, ... C-999
 
 SourceType = Literal["form", "image", "pdf", "audio", "contract"]
 ConsistencyStatus = Literal["consistent", "ambiguous", "inconsistent"]

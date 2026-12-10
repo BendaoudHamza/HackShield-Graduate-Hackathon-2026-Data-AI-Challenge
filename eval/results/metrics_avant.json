@@ -1,5 +1,5 @@
 {
-  "llm": true,
+  "llm": false,
   "tous": {
     "n": 35,
     "decision": {
@@ -184,9 +184,13 @@
     "taux_revue_humaine_ou_fraude": "18/35",
     "decisions_sans_citation_inexistante": "35/35",
     "decisions_sans_aucune_citation": [
-      "EV-21"
+      "EV-19",
+      "EV-20",
+      "EV-21",
+      "PT-04",
+      "PT-05"
     ],
-    "citations_requises_presentes": "31/35"
+    "citations_requises_presentes": "27/35"
   },
   "cas": {
     "n": 30,
@@ -372,9 +376,11 @@
     "taux_revue_humaine_ou_fraude": "14/30",
     "decisions_sans_citation_inexistante": "30/30",
     "decisions_sans_aucune_citation": [
+      "EV-19",
+      "EV-20",
       "EV-21"
     ],
-    "citations_requises_presentes": "26/30"
+    "citations_requises_presentes": "24/30"
   },
   "perturbations": {
     "n": 5,
@@ -522,12 +528,15 @@
     "decisions_automatiques_fausses": [],
     "taux_revue_humaine_ou_fraude": "4/5",
     "decisions_sans_citation_inexistante": "5/5",
-    "decisions_sans_aucune_citation": [],
-    "citations_requises_presentes": "5/5"
+    "decisions_sans_aucune_citation": [
+      "PT-04",
+      "PT-05"
+    ],
+    "citations_requises_presentes": "3/5"
   },
   "latence_ms": {
-    "moyenne": 1669.8,
-    "p95": 2311.7
+    "moyenne": 1.4,
+    "p95": 1.8
   },
   "echecs_par_agent": {
     "image": 2,
@@ -535,9 +544,9 @@
   },
   "plantages": [],
   "llm_stats": {
-    "calls": 36,
-    "prompt_tokens": 25822,
-    "completion_tokens": 18409
+    "calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0
   },
   "llm_erreurs": []
 }

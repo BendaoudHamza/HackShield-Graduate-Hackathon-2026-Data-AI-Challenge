@@ -9,17 +9,8 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Optional
 
+from .loader import load_contract_rules
 from .schemas import EvidenceStore, RuleResult
-
-# Type de sinistre declare -> garantie necessaire dans la police
-COVERAGE_BY_INCIDENT = {
-    "collision": "collision_damage",
-    "theft": "theft",
-    "glass_breakage": "glass",
-}
-# Type de sinistre exclu d'office -> clause du contrat qui l'exclut (C-02 : panne mecanique)
-EXCLUDED_INCIDENT_TYPES = {"mechanical_failure": "C-02"}
-
 
 def _attr(store: EvidenceStore, evidence_id: str, key: str) -> Optional[Any]:
     ev = store.get(evidence_id)
@@ -44,11 +35,12 @@ def apply_rules(store: EvidenceStore) -> RuleResult:
 
     # -- exclusion et garantie ------------------------------------------------
     incident_type = _attr(store, "ev-form-incident-type", "incident_type")
-    exclusion_clause = EXCLUDED_INCIDENT_TYPES.get(incident_type)
+    contract = load_contract_rules()
+    exclusion_clause = contract["exclusions"].get(incident_type)
     if exclusion_clause:
         notes.append(f"type de sinistre exclu ({incident_type}) -> clause {exclusion_clause}")
     coverage_list = _attr(store, "ev-policy-coverage", "coverage") or []
-    needed = COVERAGE_BY_INCIDENT.get(incident_type)
+    needed = contract["coverage"].get(incident_type, {}).get("guarantee")
     coverage_applies = exclusion_clause is None and needed is not None and needed in coverage_list
     if exclusion_clause is None and not coverage_applies:
         notes.append(f"garantie requise {needed!r} absente de la police ou type de sinistre inconnu")

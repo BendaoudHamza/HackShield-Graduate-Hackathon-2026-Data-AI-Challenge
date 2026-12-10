@@ -16,6 +16,9 @@ from .garde_fou import Verdict, expected_decision
 from .llm import ERRORS, LLM, parse_json
 from .schemas import Clause, Decision, EvidenceStore, RuleResult
 from .text_checks import check_content, ids_in, normalize
+import re
+
+_ID = re.compile(r"\b(?:ev-[a-z0-9-]*[a-z0-9]|C-\d{2,3})\b")
 
 
 def _prompt_data(store: EvidenceStore, clauses: list[Clause], verdict: Verdict) -> dict:

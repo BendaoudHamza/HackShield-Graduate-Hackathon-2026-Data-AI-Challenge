@@ -34,7 +34,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 10.305199997674208
+    "ms": 6.737400006386451
   },
   {
     "claim_id": "EV-02",
@@ -71,7 +71,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 12.175500000012107
+    "ms": 5.027999999583699
   },
   {
     "claim_id": "EV-03",
@@ -108,7 +108,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 16.796800002339296
+    "ms": 4.715700000815559
   },
   {
     "claim_id": "EV-04",
@@ -145,7 +145,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 8.153199996741023
+    "ms": 5.306600003677886
   },
   {
     "claim_id": "EV-05",
@@ -182,7 +182,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 9.381800002302043
+    "ms": 5.321199998434167
   },
   {
     "claim_id": "EV-06",
@@ -219,7 +219,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 9.142399998381734
+    "ms": 12.565000004542526
   },
   {
     "claim_id": "EV-07",
@@ -256,7 +256,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 9.553900003083982
+    "ms": 4.902100001345389
   },
   {
     "claim_id": "EV-08",
@@ -293,7 +293,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 14.657600004284177
+    "ms": 5.2904999974998645
   },
   {
     "claim_id": "EV-09",
@@ -330,7 +330,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 9.645099999033846
+    "ms": 6.928900002094451
   },
   {
     "claim_id": "EV-10",
@@ -367,7 +367,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 10.782800003653392
+    "ms": 5.322500001057051
   },
   {
     "claim_id": "EV-11",
@@ -399,7 +399,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 3.9609000014024787
+    "ms": 4.372600000351667
   },
   {
     "claim_id": "EV-12",
@@ -431,7 +431,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 4.005999995570164
+    "ms": 5.558299999393057
   },
   {
     "claim_id": "EV-13",
@@ -462,7 +462,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 5.379300004278775
+    "ms": 4.932700001518242
   },
   {
     "claim_id": "EV-14",
@@ -494,7 +494,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 4.572799996822141
+    "ms": 5.427299998700619
   },
   {
     "claim_id": "EV-15",
@@ -526,7 +526,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 10.22269999521086
+    "ms": 5.022199999075383
   },
   {
     "claim_id": "EV-16",
@@ -558,7 +558,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 2.8691000043181702
+    "ms": 4.6289000019896775
   },
   {
     "claim_id": "EV-17",
@@ -589,7 +589,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 3.4519000037107617
+    "ms": 5.1844999979948625
   },
   {
     "claim_id": "EV-18",
@@ -620,7 +620,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 2.136400005838368
+    "ms": 4.498700000112876
   },
   {
     "claim_id": "EV-19",
@@ -648,7 +648,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 10.856500004592817
+    "ms": 4.599899999448098
   },
   {
     "claim_id": "EV-20",
@@ -676,7 +676,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 9.31049999780953
+    "ms": 5.212500000197906
   },
   {
     "claim_id": "EV-21",
@@ -704,7 +704,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 2.7905000024475157
+    "ms": 4.1203000000678
   },
   {
     "claim_id": "EV-22",
@@ -724,22 +724,24 @@
     },
     "got": {
       "decision": "undetermined",
-      "route": "human_review",
-      "risk": "low",
+      "route": "fraud_review",
+      "risk": "high",
       "amount": null,
       "citations": [
+        "ev-form-amount-declared",
         "ev-form-incident-date",
         "ev-pdf-estimate-amount",
-        "ev-image-damage",
+        "ev-pdf-estimate-date",
+        "C-01",
         "C-04"
       ],
       "valid": true,
       "signals": [
         "Devis date du 2026-09-20, avant le sinistre declare le 2026-10-10."
       ],
-      "score": 0.25
+      "score": 0.6
     },
-    "ms": 10.099699997226708
+    "ms": 5.9324000030756
   },
   {
     "claim_id": "EV-23",
@@ -759,22 +761,24 @@
     },
     "got": {
       "decision": "undetermined",
-      "route": "human_review",
-      "risk": "medium",
+      "route": "fraud_review",
+      "risk": "high",
       "amount": null,
       "citations": [
+        "ev-form-amount-declared",
         "ev-form-incident-date",
         "ev-pdf-estimate-amount",
-        "ev-image-damage",
+        "ev-pdf-estimate-date",
+        "C-01",
         "C-04"
       ],
       "valid": true,
       "signals": [
         "Ecart a verifier : 6000 EUR declares pour un devis de 1500 EUR."
       ],
-      "score": 0.5
+      "score": 0.6
     },
-    "ms": 4.178600000159349
+    "ms": 5.284799997752998
   },
   {
     "claim_id": "EV-24",
@@ -810,7 +814,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 4.005399998277426
+    "ms": 5.37159999657888
   },
   {
     "claim_id": "EV-25",
@@ -845,7 +849,7 @@
       ],
       "score": 0.3
     },
-    "ms": 13.809800002491102
+    "ms": 6.188399995153304
   },
   {
     "claim_id": "EV-26",
@@ -880,7 +884,7 @@
       ],
       "score": 0.3
     },
-    "ms": 9.831900002609473
+    "ms": 5.812800001876894
   },
   {
     "claim_id": "EV-27",
@@ -916,9 +920,9 @@
         "Ecart a verifier : 7500 EUR declares pour un devis de 1500 EUR.",
         "Aucune image ne montre de dommage."
       ],
-      "score": 0.8
+      "score": 0.9
     },
-    "ms": 4.579000000376254
+    "ms": 4.645000000891741
   },
   {
     "claim_id": "EV-28",
@@ -954,7 +958,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 4.298399995604996
+    "ms": 5.823100000270642
   },
   {
     "claim_id": "EV-29",
@@ -987,7 +991,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 3.4911000038846396
+    "ms": 4.884499998297542
   },
   {
     "claim_id": "EV-30",
@@ -1007,22 +1011,24 @@
     },
     "got": {
       "decision": "undetermined",
-      "route": "human_review",
-      "risk": "medium",
+      "route": "fraud_review",
+      "risk": "high",
       "amount": null,
       "citations": [
+        "ev-form-amount-declared",
         "ev-form-incident-date",
         "ev-pdf-estimate-amount",
-        "ev-image-damage",
+        "ev-pdf-estimate-date",
+        "C-01",
         "C-04"
       ],
       "valid": true,
       "signals": [
         "Ecart a verifier : 6000 EUR declares pour un devis de 1500 EUR."
       ],
-      "score": 0.5
+      "score": 0.6
     },
-    "ms": 10.991100003593601
+    "ms": 5.949099999270402
   },
   {
     "claim_id": "PT-01",
@@ -1054,7 +1060,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 3.53289999475237
+    "ms": 4.676199998357333
   },
   {
     "claim_id": "PT-02",
@@ -1086,7 +1092,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 8.647500006190967
+    "ms": 6.199300005391706
   },
   {
     "claim_id": "PT-03",
@@ -1106,22 +1112,24 @@
     },
     "got": {
       "decision": "undetermined",
-      "route": "human_review",
-      "risk": "low",
+      "route": "fraud_review",
+      "risk": "high",
       "amount": null,
       "citations": [
+        "ev-form-amount-declared",
         "ev-form-incident-date",
         "ev-pdf-estimate-amount",
-        "ev-image-damage",
+        "ev-pdf-estimate-date",
+        "C-01",
         "C-04"
       ],
       "valid": true,
       "signals": [
         "Devis date du 2026-10-12, avant le sinistre declare le 2026-10-20."
       ],
-      "score": 0.25
+      "score": 0.6
     },
-    "ms": 4.927800000587013
+    "ms": 6.683599996904377
   },
   {
     "claim_id": "PT-04",
@@ -1149,7 +1157,7 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 3.7961999987601303
+    "ms": 5.6904000011854805
   },
   {
     "claim_id": "PT-05",
@@ -1177,6 +1185,6 @@
       "signals": [],
       "score": 0.0
     },
-    "ms": 4.14410000666976
+    "ms": 5.808799993246794
   }
 ]

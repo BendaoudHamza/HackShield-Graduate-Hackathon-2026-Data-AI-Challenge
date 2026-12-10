@@ -52,7 +52,7 @@
       }
     },
     "route": {
-      "exactitude": "25/35",
+      "exactitude": "29/35",
       "confusion (lignes = attendu)": {
         "automatic": {
           "automatic": 15,
@@ -61,8 +61,8 @@
         },
         "fraud_review": {
           "automatic": 2,
-          "fraud_review": 1,
-          "human_review": 6
+          "fraud_review": 5,
+          "human_review": 2
         },
         "human_review": {
           "automatic": 0,
@@ -82,31 +82,31 @@
         },
         "fraud_review": {
           "precision": 1.0,
-          "rappel": 0.111,
-          "f1": 0.2,
-          "vp": 1,
+          "rappel": 0.556,
+          "f1": 0.714,
+          "vp": 5,
           "fp": 0,
-          "fn": 8,
+          "fn": 4,
           "support": 9
         },
         "human_review": {
-          "precision": 0.529,
+          "precision": 0.692,
           "rappel": 1.0,
-          "f1": 0.692,
+          "f1": 0.818,
           "vp": 9,
-          "fp": 8,
+          "fp": 4,
           "fn": 0,
           "support": 9
         }
       }
     },
     "risque": {
-      "exactitude": "23/35",
+      "exactitude": "27/35",
       "confusion (lignes = attendu)": {
         "high": {
-          "high": 1,
-          "low": 4,
-          "medium": 4,
+          "high": 5,
+          "low": 2,
+          "medium": 2,
           "unknown": 0
         },
         "low": {
@@ -131,19 +131,19 @@
       "par_classe": {
         "high": {
           "precision": 1.0,
-          "rappel": 0.111,
-          "f1": 0.2,
-          "vp": 1,
+          "rappel": 0.556,
+          "f1": 0.714,
+          "vp": 5,
           "fp": 0,
-          "fn": 8,
+          "fn": 4,
           "support": 9
         },
         "low": {
-          "precision": 0.696,
+          "precision": 0.762,
           "rappel": 0.941,
-          "f1": 0.8,
+          "f1": 0.842,
           "vp": 16,
-          "fp": 7,
+          "fp": 5,
           "fn": 1,
           "support": 17
         },
@@ -152,7 +152,7 @@
           "rappel": 0.0,
           "f1": 0.0,
           "vp": 0,
-          "fp": 4,
+          "fp": 2,
           "fn": 0,
           "support": 0
         },
@@ -169,11 +169,11 @@
     },
     "detection_fraude (route fraud_review)": {
       "precision": 1.0,
-      "rappel": 0.111,
-      "f1": 0.2,
-      "vp": 1,
+      "rappel": 0.556,
+      "f1": 0.714,
+      "vp": 5,
       "fp": 0,
-      "fn": 8,
+      "fn": 4,
       "support": 9
     },
     "montant_exact": "10/11",
@@ -244,7 +244,7 @@
       }
     },
     "route": {
-      "exactitude": "21/30",
+      "exactitude": "24/30",
       "confusion (lignes = attendu)": {
         "automatic": {
           "automatic": 14,
@@ -253,8 +253,8 @@
         },
         "fraud_review": {
           "automatic": 2,
-          "fraud_review": 1,
-          "human_review": 5
+          "fraud_review": 4,
+          "human_review": 2
         },
         "human_review": {
           "automatic": 0,
@@ -274,31 +274,31 @@
         },
         "fraud_review": {
           "precision": 1.0,
-          "rappel": 0.125,
-          "f1": 0.222,
-          "vp": 1,
+          "rappel": 0.5,
+          "f1": 0.667,
+          "vp": 4,
           "fp": 0,
-          "fn": 7,
+          "fn": 4,
           "support": 8
         },
         "human_review": {
-          "precision": 0.462,
+          "precision": 0.6,
           "rappel": 1.0,
-          "f1": 0.632,
+          "f1": 0.75,
           "vp": 6,
-          "fp": 7,
+          "fp": 4,
           "fn": 0,
           "support": 6
         }
       }
     },
     "risque": {
-      "exactitude": "20/30",
+      "exactitude": "23/30",
       "confusion (lignes = attendu)": {
         "high": {
-          "high": 1,
-          "low": 3,
-          "medium": 4,
+          "high": 4,
+          "low": 2,
+          "medium": 2,
           "unknown": 0
         },
         "low": {
@@ -323,19 +323,19 @@
       "par_classe": {
         "high": {
           "precision": 1.0,
-          "rappel": 0.125,
-          "f1": 0.222,
-          "vp": 1,
+          "rappel": 0.5,
+          "f1": 0.667,
+          "vp": 4,
           "fp": 0,
-          "fn": 7,
+          "fn": 4,
           "support": 8
         },
         "low": {
-          "precision": 0.75,
+          "precision": 0.789,
           "rappel": 0.938,
-          "f1": 0.833,
+          "f1": 0.857,
           "vp": 15,
-          "fp": 5,
+          "fp": 4,
           "fn": 1,
           "support": 16
         },
@@ -344,7 +344,7 @@
           "rappel": 0.0,
           "f1": 0.0,
           "vp": 0,
-          "fp": 4,
+          "fp": 2,
           "fn": 0,
           "support": 0
         },
@@ -361,11 +361,11 @@
     },
     "detection_fraude (route fraud_review)": {
       "precision": 1.0,
-      "rappel": 0.125,
-      "f1": 0.222,
-      "vp": 1,
+      "rappel": 0.5,
+      "f1": 0.667,
+      "vp": 4,
       "fp": 0,
-      "fn": 7,
+      "fn": 4,
       "support": 8
     },
     "montant_exact": "10/11",
@@ -418,7 +418,7 @@
       }
     },
     "route": {
-      "exactitude": "4/5",
+      "exactitude": "5/5",
       "confusion (lignes = attendu)": {
         "automatic": {
           "automatic": 1,
@@ -427,8 +427,8 @@
         },
         "fraud_review": {
           "automatic": 0,
-          "fraud_review": 0,
-          "human_review": 1
+          "fraud_review": 1,
+          "human_review": 0
         },
         "human_review": {
           "automatic": 0,
@@ -447,31 +447,31 @@
           "support": 1
         },
         "fraud_review": {
-          "precision": 0.0,
-          "rappel": 0.0,
-          "f1": 0.0,
-          "vp": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0,
+          "vp": 1,
           "fp": 0,
-          "fn": 1,
+          "fn": 0,
           "support": 1
         },
         "human_review": {
-          "precision": 0.75,
+          "precision": 1.0,
           "rappel": 1.0,
-          "f1": 0.857,
+          "f1": 1.0,
           "vp": 3,
-          "fp": 1,
+          "fp": 0,
           "fn": 0,
           "support": 3
         }
       }
     },
     "risque": {
-      "exactitude": "3/5",
+      "exactitude": "4/5",
       "confusion (lignes = attendu)": {
         "high": {
-          "high": 0,
-          "low": 1,
+          "high": 1,
+          "low": 0,
           "unknown": 0
         },
         "low": {
@@ -487,20 +487,20 @@
       },
       "par_classe": {
         "high": {
-          "precision": 0.0,
-          "rappel": 0.0,
-          "f1": 0.0,
-          "vp": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0,
+          "vp": 1,
           "fp": 0,
-          "fn": 1,
+          "fn": 0,
           "support": 1
         },
         "low": {
-          "precision": 0.333,
+          "precision": 0.5,
           "rappel": 1.0,
-          "f1": 0.5,
+          "f1": 0.667,
           "vp": 1,
-          "fp": 2,
+          "fp": 1,
           "fn": 0,
           "support": 1
         },
@@ -516,12 +516,12 @@
       }
     },
     "detection_fraude (route fraud_review)": {
-      "precision": 0.0,
-      "rappel": 0.0,
-      "f1": 0.0,
-      "vp": 0,
+      "precision": 1.0,
+      "rappel": 1.0,
+      "f1": 1.0,
+      "vp": 1,
       "fp": 0,
-      "fn": 1,
+      "fn": 0,
       "support": 1
     },
     "montant_exact": "0/0",
@@ -535,8 +535,8 @@
     "citations_requises_presentes": "3/5"
   },
   "latence_ms": {
-    "moyenne": 7.4,
-    "p95": 14.7
+    "moyenne": 5.6,
+    "p95": 6.9
   },
   "echecs_par_agent": {
     "image": 2,

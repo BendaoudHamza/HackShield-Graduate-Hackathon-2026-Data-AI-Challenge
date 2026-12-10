@@ -18,6 +18,6 @@
   ],
   "confidence": 0.85,
   "needs_human_review": false,
-  "explanation": "Le sinistre déclaré le 2026-11-17 est de type collision (ev-form-incident-type). La police POL-SYN-AUTO-001 couvre les dommages collision (ev-policy-coverage). Le devis de réparation indique un montant de 1850 € (ev-pdf-estimate-amount) et la franchise prévue par la police est de 300 € (ev-policy-deductible). Après déduction de la franchise, le montant éligible s’élève à 1550 €, ce qui satisfait les conditions de la clause C-01 et de la clause C-05. La décision est donc « covered », avec traitement automatique.",
+  "explanation": "Le sinistre déclaré le 2026-11-17 est une collision, couvert par la police POL-SYN-AUTO-001 qui inclut la garantie collision_damage. L'événement se situe dans la période de validité de la police (2026-01-01 au 2026-12-31) et le devis de réparation indique un montant de 1850 EUR. Selon la clause C-01, le dommage est couvert. La franchise de 300 EUR prévue par la clause C-05 est appliquée, ce qui donne un montant éligible de 1550 EUR. Aucun signal de fraude n'est relevé, la décision est donc «covered» en voie automatique.",
   "error_state": null
 }
