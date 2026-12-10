@@ -7,16 +7,19 @@ from pathlib import Path
 
 import pytest
 
+from vericlaim.agents import image as image_module
 from vericlaim.agents.classifier import classify_attachments, classify_file
 from vericlaim.agents.image import (
     CONFIDENCE_THRESHOLD,
     IMGSZ,
     MIN_SIDE_PX,
     MODEL_NAME,
+    VEHIDE_CLASSES,
     WEIGHTS_FILENAME,
     Detection,
     QualityReport,
     assess_image_quality,
+    english_class,
     run_image_agent,
 )
 from vericlaim.agents.intake import load_synthetic_case
@@ -253,3 +256,61 @@ def test_quality_library_or_real_check_does_not_raise(tmp_path: Path) -> None:
     assert report.ok is False
     assert report.state == "extraction_failed"
     assert cv2 is not None
+
+
+def test_vehide_codes_are_translated_and_kept() -> None:
+    """VehiDE's Vietnamese class codes become English damage classes; the code stays citable."""
+    assert english_class("mop_lom") == "dent"
+    assert english_class("vo_kinh") == "broken-glass"
+    assert english_class("unknown_class") == "unknown_class"
+    assert set(VEHIDE_CLASSES) == {
+        "be_den", "mat_bo_phan", "mop_lom", "rach", "thung", "tray_son", "vo_kinh",
+    }  # fmt: skip
+
+    found = Detection("broken-glass", 0.8, (0.0, 0.0, 5.0, 5.0), 0.1, source_class="vo_kinh")
+    output = _run([_photo()], quality_check=_ok, detector=lambda _path: [found])
+
+    evidence = output.evidences[0]
+    assert evidence.evidence_id == "ev-image-left-door-broken-glass-1"
+    assert "broken glass" in evidence.claim
+    assert evidence.attributes["damage_class"] == "broken-glass"
+    assert evidence.attributes["source_class"] == "vo_kinh"
+
+
+def test_model_is_loaded_once_per_weights_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The YOLO model is cached: a second claim does not reload the weights."""
+    weights = tmp_path / WEIGHTS_FILENAME
+    weights.write_bytes(b"fake")
+    loads: list[Path] = []
+
+    def fake_loader(path: Path):
+        loads.append(path)
+        return lambda _image: [Detection("dent", 0.9, (0.0, 0.0, 1.0, 1.0), 0.0)]
+
+    monkeypatch.setattr(image_module, "_yolo_detector", fake_loader)
+    monkeypatch.setattr(image_module, "_DETECTORS", {})
+    for _ in range(3):
+        output = asyncio.run(run_image_agent([_photo()], weights_path=weights, quality_check=_ok))
+        assert [e.evidence_id for e in output.evidences] == ["ev-image-left-door-dent-1"]
+    assert len(loads) == 1
+
+
+def test_unloadable_weights_are_an_extraction_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A corrupt weight file gives an explicit error, never a crash or invented damage."""
+    weights = tmp_path / WEIGHTS_FILENAME
+    weights.write_bytes(b"not a model")
+
+    def broken_loader(_path: Path):
+        raise RuntimeError("bad checkpoint")
+
+    monkeypatch.setattr(image_module, "_yolo_detector", broken_loader)
+    monkeypatch.setattr(image_module, "_DETECTORS", {})
+    output = asyncio.run(run_image_agent([_photo()], weights_path=weights, quality_check=_ok))
+
+    assert output.evidences == []
+    assert output.errors[0].state == "extraction_failed"
+    assert output.errors[0].message == "left-door.png: damage model could not be loaded"

@@ -2,7 +2,7 @@
 
 Follows the demonstration format of [SUBMISSION.md](../SUBMISSION.md): incoming claim → specialists' outputs → EvidenceStore → decision, citations and fraud score → degraded case. Then the numbers and the limits. Target: **7 minutes**, 1 minute of margin.
 
-Items marked **TO COMPLETE** wait for the image workstream.
+Items marked **TO COMPLETE** wait for the image workstream (weights file on the demo machine, real photos).
 
 ## Before the defense (10 minutes before)
 
@@ -31,7 +31,7 @@ cd frontend; npm run dev
 | 4:00–5:00 | Run CLM-SYN-003, tab **Fraude & cohérence** | gauge 0.73, 3 signals with their evidences | Declared amount 5.3× the estimate, estimate dated 7 days before the incident, vague wording. Score 0.73 ≥ 0.6 → fraud review. **A signal is not proof of fraud (C-04)**: a human decides. |
 | 5:00–6:00 | **Nouveau dossier**: degraded case | submit a collision claim with only the photo (no estimate) | No estimate → the amount cannot be verified → `human_review`, evidence `ev-form-missing-repair-estimate`; the SVG drawing is marked `low_quality`. The system explains why it stops; nothing is invented. Mention CLM-SYN-002 is the same case in the official set. |
 | 6:00–7:00 | **Évaluation** (blind run selected) | KPIs, confusion matrix, then switch to `document_down` | 40 hidden cases, seed never used in development, run once: 100 % decision and route, 92.5 % exact match. The blind run found a real bug (C-05 not cited for a 0 EUR deductible), fixed afterwards and reported as "not blind". Fault runs: an agent or the LLM down → accuracy drops **on purpose**, **0 unsafe payments**. |
-| 7:00–7:30 | (closing) | limits | Synthetic data, rule-based fraud score not calibrated on real fraud, BM25 weak on French. **TO COMPLETE**: YOLO results on real photos. |
+| 7:00–7:30 | (closing) | limits | Synthetic data, rule-based fraud score not calibrated on real fraud, BM25 weak on French. Damage model: mask mAP50 0.42, dents often missed, so image evidence supports but never decides. **TO COMPLETE**: one detection on a real photo. |
 
 ## Backup plans
 
@@ -57,7 +57,7 @@ The citation validator checks that every cited `evidence_id` exists in the store
 Missing estimate or unknown policy, minor inconsistencies, no clause justifying coverage, low confidence, an agent that failed, or disagreement between the LLM and the rules → `human_review`. Major contradictions or high fraud risk → `fraud_review`. Guardrails are code, not prompts ([docs/error-states.md](error-states.md)).
 
 **What did you measure, and what remains unmeasured?**
-Measured: decision, route, risk, clauses, amount, exact match, fraud precision / recall, citation validity, unsafe payments, latency and cost, on reference, dev and hidden splits, plus 3 fault scenarios. Not measured: real claims, real fraud (the labels follow our business rules), French-language retrieval quality, the LLM mode at scale, and **TO COMPLETE** the image model on real photos.
+Measured: decision, route, risk, clauses, amount, exact match, fraud precision / recall, citation validity, unsafe payments, latency and cost, on reference, dev and hidden splits, plus 3 fault scenarios. Not measured: real claims, real fraud (the labels follow our business rules), French-language retrieval quality, the LLM mode at scale, and the image model inside the claim-level evaluation (the detector alone has mAP50 0.42 on VehiDE validation; the generated cases have no real photos).
 
 ## Words to avoid
 

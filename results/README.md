@@ -1,10 +1,10 @@
 # results
 
-> Status: reference decisions (M9) and evaluation reports (M10). Image-model metrics come with the image workstream.
+> Status: reference decisions (M9), evaluation reports (M10) and the YOLO training summary (image workstream).
 
 ## Purpose
 
-Versioned outputs used in the submission and the defense: decisions of the reference cases, evaluation reports, and later the YOLO training summary.
+Versioned outputs used in the submission and the defense: decisions of the reference cases, evaluation reports and the YOLO training summary.
 
 ## Inputs/Outputs
 
@@ -14,6 +14,7 @@ Versioned outputs used in the submission and the defense: decisions of the refer
 | `reference-decisions.json` | the same summary for the 4 synthetic cases and the sample claim |
 | `eval-<split>-<mode>[-<fault>].{json,md}` | evaluation reports (latest run) |
 | [`blind/`](blind/README.md) | **official blind run** of the hidden split, frozen |
+| `yolo-vehide-summary.json` | training summary of the damage model (notebook `notebooks/train_vehide_yolov8_seg.ipynb`) |
 
 Splits: `reference` (the kit's 4 cases), `dev` (22 generated cases), `hidden` (40 generated cases, seed never used in development). Mode: `rules` (no LLM) or `llm`. Faults: `document_down`, `llm_down`, `image_down`.
 
@@ -32,6 +33,23 @@ Splits: `reference` (the kit's 4 cases), `dev` (22 generated cases), `hidden` (4
 How to read the fault runs: accuracy drops **on purpose**. When a component is down, claims that would have been paid automatically go to a human instead (guardrail `human_review_pipeline_error`), and claims whose estimate could not be read cannot be flagged for fraud (no contradiction to find: fraud F1 is undefined). What matters is the last column: **no claim is paid automatically when it should not be**.
 
 The fault rows are from the run after the fix; the blind fault runs are in [`blind/`](blind/README.md) (same conclusion: 0 unsafe payments). All runs above: rules mode (no LLM), BM25 retrieval. The LLM-on run is reported separately when it is made (it costs API calls).
+
+## Damage model (YOLOv8s-seg on VehiDE)
+
+Trained by the image workstream on a Kaggle T4 GPU: `yolov8s-seg` checkpoint, 640 px, 20 epochs, seed 7, official VehiDE split (11 607 train / 2 322 validation images). Metrics on the validation split, segmentation masks:
+
+| Damage class (VehiDE code) | Precision | Recall |
+|---|---|---|
+| broken glass (`vo_kinh`) | 0.72 | 0.72 |
+| missing part (`mat_bo_phan`) | 0.64 | 0.59 |
+| puncture (`thung`) | 0.53 | 0.47 |
+| broken lamp (`be_den`) | 0.50 | 0.43 |
+| dent (`mop_lom`) | 0.46 | 0.20 |
+| scratch (`tray_son`) | 0.43 | 0.25 |
+| tear (`rach`) | 0.42 | 0.27 |
+| **all classes** | mAP50 **0.42** | mAP50-95 **0.23** |
+
+Boxes: mAP50 0.45, mAP50-95 0.28. Inference: 4.8 ms per image on a T4. The checkpoint was selected on the same validation split (no separate test split) and validation mAP was still rising at epoch 20. These numbers measure the detector alone: the claim-level evaluation above has no real photos (the kit only has SVG drawings), so image evidences do not contribute to it.
 
 ## How it works
 

@@ -6,8 +6,10 @@ The agent still returns an ``AgentOutput`` and never writes the EvidenceStore.
 
 from __future__ import annotations
 
+import asyncio
 import math
 import re
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -37,6 +39,17 @@ MIN_LAPLACIAN_VARIANCE = 100.0
 MIN_BRIGHTNESS = 40.0
 MAX_BRIGHTNESS = 220.0
 
+#: VehiDE class codes (Vietnamese) -> English damage class used in evidences.
+VEHIDE_CLASSES: dict[str, str] = {
+    "be_den": "broken-lamp",
+    "mat_bo_phan": "missing-part",
+    "mop_lom": "dent",
+    "rach": "tear",
+    "thung": "puncture",
+    "tray_son": "scratch",
+    "vo_kinh": "broken-glass",
+}
+
 _SLUG = re.compile(r"[^a-z0-9]+")
 
 
@@ -48,6 +61,8 @@ class Detection:
     confidence: float
     bbox: tuple[float, float, float, float]
     mask_area_ratio: float
+    #: Class name as the model outputs it (VehiDE code), when it differs from ``damage_class``.
+    source_class: str | None = None
 
 
 @dataclass(frozen=True)
@@ -61,6 +76,10 @@ class QualityReport:
 
 Detector = Callable[[Path], Sequence[Detection]]
 QualityCheck = Callable[[Path], QualityReport]
+
+#: Loaded YOLO models, keyed by weights path and modification time (loaded once per process).
+_DETECTORS: dict[tuple[str, float], Detector] = {}
+_DETECTORS_LOCK = threading.Lock()
 
 
 async def run_image_agent(
@@ -99,7 +118,9 @@ async def run_image_agent(
             errors.append(_error("low_quality", f"{file.name}: vector illustration, not a photo"))
             continue
 
-        quality = check(file.path)
+        # OpenCV and YOLO are blocking: run them in a thread so the event loop (the API and
+        # the orchestrator's timeouts) keeps running.
+        quality = await asyncio.to_thread(check, file.path)
         if not quality.ok:
             errors.append(
                 _error(
@@ -110,13 +131,13 @@ async def run_image_agent(
             continue
 
         if resolved is None and detector_note is None:
-            resolved, detector_note = _load_detector(weights_path)
+            resolved, detector_note = await asyncio.to_thread(_load_detector, weights_path)
         if resolved is None:
             errors.append(_error("extraction_failed", f"{file.name}: {detector_note}"))
             continue
 
         try:
-            raw = list(resolved(file.path))
+            raw = await asyncio.to_thread(_run_detector, resolved, file.path)
         except Exception:
             errors.append(_error("extraction_failed", f"{file.name}: damage detection failed"))
             continue
@@ -187,10 +208,28 @@ def _load_detector(weights_path: Path | None) -> tuple[Detector | None, str | No
         weights_path = get_settings().yolo_weights_path
     if not weights_path.is_file():
         return None, "damage model unavailable"
-    try:
-        return _yolo_detector(weights_path), None
-    except ImportError:
-        return None, "damage model unavailable"
+    key = (str(weights_path.resolve()), weights_path.stat().st_mtime)
+    with _DETECTORS_LOCK:
+        cached = _DETECTORS.get(key)
+        if cached is not None:
+            return cached, None
+        try:
+            detector = _yolo_detector(weights_path)
+        except ImportError:
+            return None, "damage model unavailable"
+        except Exception:
+            return None, "damage model could not be loaded"
+        _DETECTORS[key] = detector
+        return detector, None
+
+
+def _run_detector(detector: Detector, path: Path) -> list[Detection]:
+    return list(detector(path))
+
+
+def english_class(name: str) -> str:
+    """English damage class for a model class name (VehiDE codes are translated)."""
+    return VEHIDE_CLASSES.get(name.strip().lower(), name)
 
 
 def _yolo_detector(weights: Path) -> Detector:
@@ -221,12 +260,15 @@ def _yolo_detector(weights: Path) -> Detector:
                     ratio = float(mask_data[index].sum()) / area
                 if len(coords) != 4:
                     continue
+                raw_class = str(names.get(class_id, class_id))
+                damage_class = english_class(raw_class)
                 found.append(
                     Detection(
-                        damage_class=str(names.get(class_id, class_id)),
+                        damage_class=damage_class,
                         confidence=float(box.conf[0]),
                         bbox=(coords[0], coords[1], coords[2], coords[3]),
                         mask_area_ratio=ratio,
+                        source_class=raw_class if raw_class != damage_class else None,
                     )
                 )
         return found
@@ -238,21 +280,23 @@ def _detection_evidence(file: ClassifiedFile, stem: str, index: int, item: Detec
     """One evidence for one detection, using the ids agreed in the integration guide."""
     class_slug = _slug(item.damage_class)
     ratio = min(item.mask_area_ratio, 1.0)
+    label = item.damage_class.replace("-", " ").replace("_", " ")
+    attributes: dict[str, object] = {
+        "damage_class": item.damage_class,
+        "bbox": [item.bbox[0], item.bbox[1], item.bbox[2], item.bbox[3]],
+        "mask_area_ratio": ratio,
+        "model": MODEL_NAME,
+        "image_quality": "ok",
+    }
+    if item.source_class:
+        attributes["source_class"] = item.source_class
     return Evidence(
         evidence_id=f"ev-image-{stem}-{class_slug}-{index}",
         source_type="image",
         source_ref=f"{file.name}#det-{index}",
-        claim=(
-            f"The photo shows a {item.damage_class} (YOLOv8-seg, confidence {item.confidence:.2f})."
-        ),
+        claim=f"The photo shows a {label} (YOLOv8-seg, confidence {item.confidence:.2f}).",
         confidence=item.confidence,
-        attributes={
-            "damage_class": item.damage_class,
-            "bbox": [item.bbox[0], item.bbox[1], item.bbox[2], item.bbox[3]],
-            "mask_area_ratio": ratio,
-            "model": MODEL_NAME,
-            "image_quality": "ok",
-        },
+        attributes=attributes,
     )
 
 

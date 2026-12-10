@@ -82,6 +82,12 @@ ev-contract-c-01  ev-contract-c-02  ev-contract-c-05
 - **document**:
   - The regex extractor handles the "Label: value" layout and French and English numbers (`1 850,50`).
   - When the LLM is configured, it extracts the same `DocumentFacts` model. Then every amount and date is **grounded**: a value absent from the text is replaced by the regex value and reported as `extraction_failed`.
+- **image** (YOLOv8s-seg fine-tuned on VehiDE, see `notebooks/` and `results/yolo-vehide-summary.json`):
+  - Vector drawings are `low_quality`; raster photos pass OpenCV checks (resolution, blur, brightness) first.
+  - The model is loaded once per process (cached by weights path and modification time). Quality checks, loading and detection run in a worker thread (`asyncio.to_thread`), so they never block the API or the orchestrator's timeouts.
+  - Each detection at confidence ≥ 0.25 becomes `ev-image-<photo>-<class>-<n>`. VehiDE's Vietnamese class codes are translated to English (`mop_lom` → `dent`, `tray_son` → `scratch`, `vo_kinh` → `broken-glass`, `be_den` → `broken-lamp`, `mat_bo_phan` → `missing-part`, `rach` → `tear`, `thung` → `puncture`); the original code stays in `attributes.source_class`.
+  - A readable photo with no detection gives `ev-image-<photo>-no-damage`, which the consistency agent uses.
+  - Check on local photos: `python -m vericlaim.agents.check_image photo.jpg`.
 - **contract**:
   - `claim_queries` builds the incident + coverage query, plus the deductible query (C-05) whenever the policy is known, even for a 0 EUR deductible (fix found by the hidden evaluation, D49).
   - `finding_queries` maps evidences to queries. For example, a missing estimate leads to C-03. Fraud and consistency triggers come in M7.
@@ -180,6 +186,7 @@ pytest tests/test_image_agent.py -v
 - The regex extractor targets the kit's "Label: value" documents. Free-form layouts need the LLM.
 - No OCR: scanned PDFs give empty text (`low_quality`).
 - The kit's damage pictures are SVG drawings (`raster=False`). The image agent cannot analyze them as photos.
+- Damage model: mask mAP50 0.42 on VehiDE validation; dents (recall 0.20) and paint scratches (0.25) are often missed, broken glass is the most reliable (0.72). An image evidence supports a decision, it never decides alone.
 - Document kind detection is keyword-based.
 - Fraud weights and thresholds are expert choices, not calibrated on real fraud data. They were fixed before the hidden evaluation split.
 - The relevance check (bodywork vs mechanical) is keyword-based and covers only that distinction.
