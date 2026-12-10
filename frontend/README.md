@@ -41,7 +41,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 npm run test:e2e
 ```
 
-- 21 scénarios, exécutés en **desktop et en mobile** (Pixel 7), soit 42 tests : vue d'ensemble, liste des dossiers, dossier couvert (CLM-SYN-001) avec ses citations, dossier en revue fraude (CLM-SYN-003), dossier inconnu, déclaration (validation, pièce refusée, envoi complet), revue humaine (file prioritaire, demande de pièces, authentification non configurée), API de décision non démarrée, serveur injoignable, labs document et vision, graphe des preuves (dont une citation inventée, qui doit rester visible), centre de contrôle des agents, signaux de risque et décision détaillée. Chaque page vérifie aussi l'absence de défilement horizontal.
+- 23 scénarios, exécutés en **desktop et en mobile** (Pixel 7), soit 46 tests : vue d'ensemble, liste des dossiers, dossier couvert (CLM-SYN-001) avec ses citations, dossier en revue fraude (CLM-SYN-003), dossier inconnu, déclaration (validation, pièce refusée, envoi complet), revue humaine (file prioritaire, demande de pièces, authentification non configurée), API de décision non démarrée, serveur injoignable, labs document et vision, graphe des preuves (dont une citation inventée, qui doit rester visible), centre de contrôle des agents, signaux de risque, décision détaillée et laboratoire d'évaluation. Chaque page vérifie aussi l'absence de défilement horizontal.
 - L'API est **simulée dans le navigateur** (`e2e/mock-api.ts`) à partir de **vraies réponses** de l'API cœur et du routeur multimodal, enregistrées dans `e2e/fixtures/api.json` pour les 4 dossiers officiels synthétiques. Les tests ne dépendent donc ni de MongoDB ni d'OpenAI, et n'envoient aucune requête hors du navigateur.
 - Ils utilisent le Google Chrome installé sur la machine. Pour utiliser le Chromium de Playwright à la place : `npx playwright install chromium`, puis `$env:PW_CHANNEL=""`.
 - Le serveur de développement est réutilisé s'il tourne déjà sur le port 3001. Sinon, il est lancé automatiquement.
@@ -93,3 +93,15 @@ Sans jeton, la page de revue l'indique et désactive l'enregistrement des action
   - l'indicateur de risque.
 
   Si le montant éligible dépend du devis alors que la décision ne le cite pas, la page l'indique. C'est le cas aujourd'hui de CLM-SYN-001.
+
+## Laboratoire d'évaluation
+
+`/lab/evaluation` réunit toutes les mesures réellement exécutées, chacune avec son protocole et ses limites :
+
+- **Décision et routage** : `GET /api/v1/evaluation/metrics` du cœur, sur les 4 dossiers officiels. Ces dossiers étaient connus pendant le développement : ce n'est pas un jeu de test indépendant.
+- **OCR** : corpus de réglage et corpus de contrôle, avec le détail par dégradation.
+- **Vision sur VehiDE** : 300 photos réelles. Le résumé seul est exposé par `measurements`, sans aucune ligne par image.
+- **Stabilité de la vision** : appel unique comparé à l'option 1 votée.
+- **Ce qui n'est pas mesuré.**
+
+Rien n'est recalculé ni estimé. Si un fichier de résultats manque, la page le dit.

@@ -317,3 +317,35 @@ test.describe("décision détaillée", () => {
     await expect(page.getByText("Absente de l'EvidenceStore et des clauses du dossier.")).toBeVisible();
   });
 });
+
+test.describe("laboratoire d'évaluation", () => {
+  test("mesures réelles de la décision, de l'OCR et de la vision, avec leurs limites", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/lab/evaluation");
+    await expect(page.getByRole("heading", { name: "Laboratoire d'évaluation" })).toBeVisible();
+    const decision = page.locator("section").filter({ has: page.getByRole("heading", { name: "Décision et routage" }) });
+    await expect(decision).toContainText(/Décisions exactes\s*100 %/);
+    await expect(decision).toContainText("ce n'est pas un jeu de test indépendant");
+    const ocr = page.getByRole("table", { name: "Benchmark OCR par corpus" });
+    await expect(ocr.getByRole("row").filter({ hasText: "Contrôle" })).toContainText("100,0 %");
+    const vehide = page.locator("section").filter({ has: page.getByRole("heading", { name: "Vision sur photos réelles (VehiDE)" }) });
+    await expect(vehide).toContainText("88,7 %");
+    await expect(vehide).toContainText("0,41");
+    await expect(vehide).toContainText("Images sans détection : 34");
+    await expect(vehide).toContainText("non calculé");
+    await expect(page.getByText("portière (côté et avant/arrière non déterminable)").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ce qui n'est pas mesuré" })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("mesures absentes : message explicite au lieu de chiffres inventés", async ({ page }) => {
+    await mockApi(page, "online", {
+      "/multimodal/measurements": { source: "vide", cases: [], ocr_benchmark: {}, vision_findings: [], vehide: null, vlm_stability: null },
+    });
+    await page.goto("/lab/evaluation");
+    await expect(page.getByText("Aucun benchmark OCR n'a encore été exécuté sur ce serveur.")).toBeVisible();
+    await expect(page.getByText("L'évaluation VehiDE n'a pas encore été exécutée sur ce serveur.")).toBeVisible();
+  });
+});

@@ -90,6 +90,7 @@ export async function mockApi(page: Page, mode: ApiMode = "online", overrides: R
     }
 
     if (path === "/health") return json(route, api.health);
+    if (path === "/evaluation/metrics") return json(route, api.evaluation);
     if (path === "/attachments/allowed") return json(route, api.allowed);
     if (path === "/claims" && method === "GET") return json(route, api.claims);
     if (path === "/claims" && method === "POST") {
