@@ -22,6 +22,7 @@ arbitre aveugle prouve par un test, portail de revue, tableau de bord d'evaluati
 - 4/4 cas conformes a `expected-results.json`, 8/8 perturbations gerees, 0 % de decisions sans citation valide.
 - Arbitre defaillant simule : 4/4 citations inventees rejetees puis decision regeneree identique.
 - Vision (YOLOv8n-seg sur VehiDE, split test de 1 162 images jamais vues) : mAP50 boites 0.44, masques 0.41.
+- Fraude tabulaire (`fraud_oracle.csv`, 15 419 dossiers, 6 % de fraudes, test separe de 3 084 dossiers) : gradient boosting ROC-AUC 0.82, PR-AUC 0.23 (hasard 0.06), 77 fraudes detectees sur 185 pour 310 dossiers honnetes en revue. Les donnees confirment les signaux « police recente » et « circonstances inverifiables ». Detail : [notebooks/01_fraud_eda_model.ipynb](notebooks/01_fraud_eda_model.ipynb), [results/fraud/metrics.json](results/fraud/metrics.json).
 - Latence : quelques ms par dossier une fois le modele de recherche charge (CPU), cout 0 EUR.
 
 Detail : [results/metrics.json](results/metrics.json), [results/decisions.json](results/decisions.json),
@@ -132,8 +133,10 @@ pas un signal de fraude. Un score n'est jamais presente comme une preuve.
 
 - 4 cas synthetiques seulement : les metriques de decision sont indicatives et les regles ont ete
   ecrites en connaissant ces cas. Les perturbations, ecrites ensuite, servent de controle.
-- Poids de fraude fixes a la main ; le modele appris sur `fraud_oracle.csv` n'utilise pas les memes
-  variables que les dossiers synthetiques et peut etre ajoute comme signal (`ml_score`).
+- Poids de fraude fixes a la main. Le modele appris sur        `fraud_oracle.csv` (ROC-AUC 0.82) n'est pas
+  branche sur la decision : ses variables (garantie, responsabilite, tranches d'anciennete) n'existent
+  pas dans les dossiers synthetiques. Il sert a mesurer et a verifier le sens des regles : 2 signaux
+  confirmes, l'historique de sinistres ecarte car contredit par les donnees.
 - Vision : rappel faible sur les petites rayures et bosses (0.27 et 0.23) ; le detecteur ne localise
   pas la piece du vehicule. Les photos tronquees (JPEG corrompus) ne sont pas encore filtrees.
 - Recherche contrat : sur ce petit contrat, vol et bris de glace remontent C-01 ; l'arbitre verifie
