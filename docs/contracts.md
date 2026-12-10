@@ -13,7 +13,8 @@ EvidenceStore; the Pydantic models mirror it and add no field.
 | `FraudResult`, `FraudSignal` | `models/decision.py` | fraud aggregator | adjudicator; `.to_store()` fills `EvidenceStore.fraud` |
 | `ConsistencyResult`, `ConsistencyIssue` | `models/decision.py` | consistency auditor | adjudicator; `.to_store()` fills `EvidenceStore.consistency` |
 | `CoverageResult` | `models/decision.py` | coverage rules (`vericlaim.contract.assess_coverage`, Task 05) | adjudicator |
-| `Decision` | `models/decision.py` | blind adjudicator | outputs, UI, evaluation |
+| `Decision`, `ExplanationStatement` | `models/decision.py` | blind adjudicator (`vericlaim.adjudicator`, Task 06) | outputs, UI, evaluation |
+| `CitationProblem`, `RejectedDecision` | `models/decision.py` | citation validator (`vericlaim.citations`, Task 06) | `decision.rejected.json`, UI |
 | `ErrorState` | `models/decision.py` | any step | outputs, UI |
 
 ## EvidenceStore rules
@@ -200,13 +201,85 @@ evaluates clause selection and retrieval against `expected-results.json`.
 - `fraud_risk`: low / medium / high / unknown (unknown when required evidence is missing);
 - `citations`: evidence ids (`ev-...`) and clause ids (`C-01`...);
 - `review_reason`: missing_evidence / fraud_signals / low_confidence / contradiction / invalid_input;
-- `error_states`: the five states from `ARCHITECTURE.md`.
+- `error_states`: the five states from `ARCHITECTURE.md`;
+- `explanation`: the text of `reasoning`, the structured explanation, one
+  `{statement, kind, cites}` per reason (`ExplanationStatement`).
 
 Coherence enforced by the model: `needs_human_review` is true exactly when
 `route != automatic`; an `undetermined` decision is always routed to review;
 `outcome` follows from decision and route; `eligible_amount_eur` is only set on
 a covered decision. Citation ids are format-checked here; checking that they
-exist in the store or contract is the citation validator's job (later task).
+exist and support the decision is the citation validator's job (below).
+
+## Blind adjudicator (`vericlaim.adjudicator`, Task 06)
+
+```python
+from vericlaim.adjudicator import decide
+from vericlaim.pipeline import save_decision
+
+outcome = decide(store, error_states=result.error_states)  # store: fraud + consistency assessed
+save_decision(outcome.record(), run_dir)  # decision.json, or decision.rejected.json (citation_invalid)
+```
+
+- **Blind:** `adjudicate(store)` is a pure function of the EvidenceStore. The
+  module imports no file or network library; tests check this, and check the
+  decision is unchanged with the attachments deleted and with `open` /
+  `Path.read_*` / sockets patched to raise. It never branches on the claim id.
+- **Precedence** (first match wins):
+  1. `invalid_input` from intake, or a provisional store (`is_provisional`):
+     raises `AdjudicationRefused` / `ProvisionalStoreError`, no decision;
+  2. exclusion (C-02): `not_covered`, `automatic`, fraud risk `low`;
+  3. outside the policy period, or the required guarantee absent (C-01):
+     `not_covered`, `automatic`;
+  4. required evidence missing or unreadable (C-03): `undetermined`,
+     `human_review`, fraud risk `unknown`;
+  5. fraud score >= 0.60, or any material consistency issue (C-04, e.g. a
+     backdated estimate at 0.35): `undetermined`, `fraud_review`;
+  6. fraud `medium`, a minor issue (`ambiguous`), a key fact with confidence
+     < 0.70 or `low_quality` (OCR), or a coverage condition the store cannot
+     establish (policy not in the registry, unknown incident type, conflicting
+     estimate amounts...): `undetermined`, `human_review`;
+  7. `covered`, `automatic`, `eligible_amount_eur = max(0, estimate - deductible)`.
+- **Inputs read:** the evidences (through the Task 05 coverage rules), the fraud
+  score (bands from `vericlaim.fraud`: low < 0.30 <= medium < 0.60 <= high) and
+  the parsed lines of the `fraud.signals` / `consistency.issues` blocks. An
+  unreadable block is refused rather than guessed.
+- **`confidence`:** the lowest confidence among the cited store evidences.
+- **`review_reason`** (rule 6, several triggers): fraud_signals >
+  missing_evidence > contradiction > low_confidence.
+
+## Citation validator (`vericlaim.citations`, Task 06)
+
+`validate_citations(decision, store, contract_clauses=None)` returns a
+`CitationReport`; `check_decision` turns a failing decision into a
+`RejectedDecision` (`error_state: citation_invalid`, with every problem).
+
+| Problem | Meaning |
+| --- | --- |
+| `unknown_evidence` | an `ev-*` id absent from the store (`ev-fake-999`) |
+| `unknown_clause` | a clause id not in the contract (default: the rules' C-01..C-05 plus `ev-contract-*` clauses in the store) |
+| `irrelevant` | a real id that does not support its statement's kind |
+| `missing_support` | a statement lacks a citation its kind requires |
+| `contradicted` | the cited facts do not show what the statement or decision says |
+| `not_explained` | a decision citation that no statement uses (an injected real id) |
+| `not_listed` | a statement citation missing from `citations` |
+| `incomplete_decision` | e.g. a covered decision without an `amount` statement |
+
+Typed support per statement kind (required citations; anything else must be relevant to the kind):
+
+| Kind | Must cite |
+| --- | --- |
+| `coverage` | C-01, incident date, policy effective-from and -to (dates must agree with the decision) |
+| `guarantee` | C-01, incident type, policy coverage (the guarantee must be absent) |
+| `exclusion` | C-02, incident type (the type must be excluded) |
+| `evidence_gap` | C-03 and >= 1 missing / unreadable evidence |
+| `chronology` | C-04, incident date, estimate date (the estimate must predate the incident) |
+| `discrepancy` | C-04 and ids recorded together in one consistency issue or fraud signal |
+| `fraud_risk` | C-04 and >= 1 id named by a fraud signal |
+| `ambiguity` | ids recorded together in one consistency issue |
+| `low_confidence` | >= 1 evidence with confidence < 0.70 or `low_quality` |
+| `unverified` | >= 1 policy / incident / estimate fact documenting the gap |
+| `amount` | C-05, estimate amount, policy deductible (eligible = estimate - deductible) |
 
 ## Claim intake (`vericlaim.intake`)
 

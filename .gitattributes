@@ -1,0 +1,2 @@
+# Frozen held-out fixtures are hashed byte for byte (MANIFEST.sha256): never convert line endings.
+data/heldout/** -text
