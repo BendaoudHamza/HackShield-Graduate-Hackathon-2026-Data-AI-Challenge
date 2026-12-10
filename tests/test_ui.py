@@ -17,9 +17,10 @@ def _page(name):
 
 @pytest.mark.parametrize("row", CASES, ids=[r["claim_id"] for r in CASES])
 def test_review_page_renders_every_case(row):
-    at = _page("review.py").run()
+    at = _page("review.py")
+    at.session_state["group"] = "Kit cases" if row["group"] == "kit" else "Demo scenarios"  # segmented control
+    at.run()
     assert not at.exception
-    at.sidebar.radio[0].set_value("Kit cases" if row["group"] == "kit" else "Demo scenarios").run()
     label = next(o for o in at.sidebar.selectbox[0].options if o.startswith(row["claim_id"]))
     at.sidebar.selectbox[0].set_value(label).run()
     assert not at.exception, at.exception

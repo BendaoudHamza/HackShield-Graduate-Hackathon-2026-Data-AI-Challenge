@@ -1,0 +1,86 @@
+# VeriClaim UI theme: IBM Carbon Design System tokens (g10 light theme) on Streamlit's theming options.
+# Run from the repo root (`streamlit run ui/app.py`) so this file is picked up.
+# Fonts: IBM Plex, self-hosted in ui/static/ (SIL Open Font License, ui/static/IBM-Plex-OFL.txt) so the demo
+# works offline.
+
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/IBMPlexSans-Regular.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/IBMPlexSans-SemiBold.woff2"
+weight = 600
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/IBMPlexSans-Bold.woff2"
+weight = 700
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/IBMPlexMono-Regular.woff2"
+weight = 400
+
+[theme]
+base = "light"
+font = "IBM Plex Sans, sans-serif"
+headingFont = "IBM Plex Sans, sans-serif"
+codeFont = "IBM Plex Mono, monospace"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+headingFontSizes = ["2.25rem", "1.75rem", "1.25rem", "1rem", "0.875rem", "0.875rem"]
+baseFontSize = 14                     # Carbon body-compact-01; zoom the browser for the room
+metricValueFontWeight = 400
+metricValueFontSize = "1.75rem"
+
+primaryColor = "#0f62fe"             # interactive-01 (blue 60)
+backgroundColor = "#ffffff"          # layer-01
+secondaryBackgroundColor = "#f4f4f4" # field / layer-02 (gray 10)
+textColor = "#161616"                # text-primary (gray 100)
+linkColor = "#0f62fe"                # link-primary
+borderColor = "#e0e0e0"              # border-subtle (gray 20)
+dataframeBorderColor = "#e0e0e0"
+dataframeHeaderBackgroundColor = "#e0e0e0"
+codeBackgroundColor = "#f4f4f4"
+codeTextColor = "#161616"
+baseRadius = "none"                  # Carbon uses square corners
+buttonRadius = "none"
+showWidgetBorder = true
+
+# Support colours (notification and tag tokens)
+redColor = "#da1e28"                 # support-error
+redBackgroundColor = "#fff1f1"
+redTextColor = "#a2191f"
+orangeColor = "#ff832b"
+orangeBackgroundColor = "#fff2e8"
+orangeTextColor = "#8a3800"
+yellowColor = "#f1c21b"              # support-warning
+yellowBackgroundColor = "#fcf4d6"
+yellowTextColor = "#684e00"
+greenColor = "#24a148"               # support-success
+greenBackgroundColor = "#defbe6"
+greenTextColor = "#0e6027"
+blueColor = "#0f62fe"                # support-info
+blueBackgroundColor = "#edf5ff"
+blueTextColor = "#0043ce"
+violetColor = "#8a3ffc"
+violetBackgroundColor = "#f6f2ff"
+violetTextColor = "#6929c4"
+grayColor = "#6f6f6f"
+grayBackgroundColor = "#f4f4f4"
+grayTextColor = "#525252"
+
+# Carbon data-visualisation palettes (light theme)
+# Categorical: Carbon purple 70, cyan 50, magenta 50, green 60 (passes the dataviz palette validator on white)
+chartCategoricalColors = ["#6929c4", "#1192e8", "#ee538b", "#198038"]
+chartSequentialColors = ["#d0e2ff", "#a6c8ff", "#78a9ff", "#4589ff", "#0f62fe", "#0043ce", "#002d9c", "#001d6c"]
+
+[theme.sidebar]
+backgroundColor = "#f4f4f4"
+secondaryBackgroundColor = "#ffffff"
+borderColor = "#e0e0e0"
+headingFontWeights = [600, 600, 600, 600, 600, 600]

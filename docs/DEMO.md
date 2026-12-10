@@ -17,11 +17,12 @@ the backup video.
 
 ## Main case: CLM-SYN-003 (kit case, fraud review)
 
-Sidebar: **Kit cases**, claim **CLM-SYN-003 - Quote predates the incident, inflated amount**.
+Sidebar: **Kit cases**, claim **CLM-SYN-003 - Quote predates the incident, inflated amount**. The decision banner
+and the key figures are at the top of the page; step 4 comes back to them.
 
 ### 1. The incoming claim (about 30 s)
 
-Open **Incoming claim - form and 2 attachment(s)**.
+Open **Incoming claim · form and 2 attachment(s)** (below the explanation).
 
 - The form: policy POL-SYN-AUTO-003, collision on 2026-11-25, "major damage", claimed **9800 EUR**.
 - The attachments: an illustration of side damage, and a repair quote of **1850 EUR dated 2026-11-18**, a week before
@@ -44,11 +45,11 @@ Click the citation pill **`ev-quote-date`**. The box shows the statement, source
 source reference (`repair-estimate.txt#date`) and the agent that produced it, and **Used by: R3_signal**.
 
 - Say: the arbiter never reads a raw file, only the EvidenceStore; each decision reason points to evidence ids.
-- Open **Reasons (rule, statement, citations)**: every statement carries its evidence and clause ids.
+- Open **Reasons · rule, statement, citations**: every statement carries its evidence and clause ids.
 
 ### 4. Decision, citations and fraud score (about 45 s)
 
-Top banner: **Undetermined - Fraud review**, fraud score 0.87, risk high, no eligible amount.
+Top banner: **Undetermined · Fraud review**, fraud score 0.87, risk high, no eligible amount.
 
 - **Fraud signals** column: quote predates the incident (0.60), claimed amount 5.3x the quote (0.60), severity
   overstated (0.20); each with weight x strength and its evidence ids. Thresholds are shown on the bar.
@@ -62,7 +63,7 @@ Top banner: **Undetermined - Fraud review**, fraud score 0.87, risk high, no eli
 Sidebar: **Demo scenarios**, claim **SCN-LOWDPI - Poor scan (45 DPI)**.
 
 - Incoming claim: the same claim with the quote as a 45 DPI scanned PDF.
-- Banner: **Undetermined - Human review**, badges `extraction_failed` and `needs_human_review`; the evidence shows the
+- Banner: **Undetermined · Human review**, badges `extraction_failed` and `needs_human_review`; the evidence shows the
   **OCR** badge, and the amount and date are missing. C-03 is cited.
 - Say: what is expected is that an unreadable field never leads to an automatic payout; the file goes to a person,
   who is told what is missing.
@@ -79,10 +80,11 @@ reports `low_quality`, and the claim goes to human review. (`EOF marker not foun
 
 ## If there is time: the evaluation page (about 30 s)
 
-**Evaluation**, split **hidden**: 184 cases generated after the rules freeze, decision and route accuracy 100%,
-required citations 95% (labels v1) and 100% (labels v2, D-26). Split **docpert**: the OCR reads 200 DPI scans exactly
-and 45 DPI scans poorly (1/6 amounts), and every one of those goes to human review. Say what this does **not** show:
-the splits are synthetic and built from the same policy as the rules (`eval/PROTOCOL.md` section 3).
+**Evaluation** (top navigation; it opens on split **dev**), split **hidden**: 184 cases generated after the rules
+freeze, decision and route accuracy 100%, required citations 95% (labels v1) and 100% (labels v2, D-26). Split
+**docpert**: the OCR reads 200 DPI scans exactly and 45 DPI scans poorly (1/6 amounts), and every one of those goes
+to human review. Say what this does **not** show: the splits are synthetic and built from the same policy as the
+rules (`eval/PROTOCOL.md` section 3).
 
 ## Questions likely after the demo (SUBMISSION.md)
 
