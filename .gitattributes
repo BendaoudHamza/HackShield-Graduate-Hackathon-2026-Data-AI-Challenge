@@ -4,3 +4,5 @@
 *.pdf binary
 *.docx binary
 *.pt binary
+# Evaluation attachments are stored byte for byte (corrupted-image cases depend on exact bytes)
+eval/splits/**/files/** binary
