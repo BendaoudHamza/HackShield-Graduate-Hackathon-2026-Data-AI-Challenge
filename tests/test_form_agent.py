@@ -18,8 +18,15 @@ def test_sample_claim_evidence(sample_claim_dir):
     assert by_id["ev-form-incident-date"].attributes == {"incident_date": "2026-11-17"}
     assert by_id["ev-form-incident-date"].source_ref == "claim.json#/incident/date"
     assert by_id["ev-form-estimated-amount"].attributes == {"amount_eur": 1850}
-    assert all(entry.source_type.value == "form" for entry in result.evidence)
-    assert all(entry.confidence == 1.0 for entry in result.evidence)
+    form_evidence = [
+        entry
+        for entry in result.evidence
+        if not entry.evidence_id.startswith("ev-policy-")
+    ]
+    assert all(entry.source_type.value == "form" for entry in form_evidence)
+    assert all(entry.confidence == 1.0 for entry in form_evidence)
+    assert by_id["ev-policy-deductible"].attributes == {"deductible_eur": 300}
+    assert by_id["ev-policy-deductible"].source_type.value == "contract"
 
 
 def _synthetic_folder(synthetic_dir, claim_id: str) -> ClaimFolder:
