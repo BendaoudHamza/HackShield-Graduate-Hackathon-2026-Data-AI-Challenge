@@ -50,9 +50,9 @@ export function SpaceSwitcher({ space, lang }: { space: Space; lang: Lang }) {
         aria-label={t.openSpaces(t.spaces[space].name)}
         onClick={() => setOpen((o) => !o)}
       >
-        <UserAvatar size={20} aria-hidden="true" />
+        <UserAvatar size={24} aria-hidden="true" />
         <span className="vc-space-button__text">{t.spaces[space].name}</span>
-        <ChevronDown size={16} aria-hidden="true" className="vc-space-button__chevron" />
+        <ChevronDown size={20} aria-hidden="true" className="vc-space-button__chevron" />
       </button>
       <HeaderPanel {...({ id: PANEL_ID } as object)} ref={panel} expanded={open} addFocusListeners={false} className="vc-space-panel">
         {open && (

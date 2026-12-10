@@ -166,7 +166,7 @@ switch at any time.
 | ![Handler transcript](docs/screenshots/handler-chat-transcript-1280x800.png) Handler: "Filed via the assistant" and the conversation | ![Evaluation](docs/screenshots/evaluation-1280x800.png) Evaluation (tables folded under each chart) |
 
 Every page also at 800 px wide, and the audit and how-it-works pages: [docs/screenshots/](docs/screenshots/).
-The header (AXA blue) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to
+The header (AXA blue, 64 px; [at 1920 px](docs/screenshots/header-1920.png)) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to
 the app name: an event credit, not the app's brand.
 
 Stack: FastAPI 0.166 + uvicorn 0.56

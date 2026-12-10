@@ -60,27 +60,39 @@ body {
 
 // Header on AXA blue (the partner logos are white). White text and icons: 15:1 on #00008F.
 // Focus inside the header is white so it stays visible on the blue.
+// Bar heights: header 64px (Carbon's default is 48px), page tabs 56px.
+$vc-header-h: 4rem;
+$vc-subnav-h: 3.5rem;
+
 html {
-  scroll-padding-top: 3rem; // anchors land below the fixed header
+  scroll-padding-top: $vc-header-h; // anchors land below the fixed header
 }
 
 .vc-header.cds--header {
   --cds-focus: #fff;
+  height: $vc-header-h;
   background: $vc-primary;
   border-bottom: 1px solid $vc-primary;
   color: #fff;
 }
 
 .vc-header .cds--header__name {
+  height: 100%;
   color: #fff;
-  padding-inline-end: $spacing-04;
+  padding-inline: $spacing-06 $spacing-05;
   &:focus {
     border-color: #fff;
   }
 }
 
+.vc-header .cds--header__global {
+  height: 100%;
+}
+
 .vc-header__name {
   color: #fff;
+  font-size: 1.25rem; // 20px semibold
+  line-height: 1;
   font-weight: 600;
 }
 
@@ -98,7 +110,7 @@ html {
 
 .vc-partners__divider {
   width: 1px;
-  height: 1.5rem;
+  height: 2rem;
   background: rgba(255, 255, 255, 0.5);
   margin-inline-end: $spacing-05;
 }
@@ -117,28 +129,30 @@ html {
 
 .vc-partners__times {
   color: rgba(255, 255, 255, 0.7);
-  font-size: 0.875rem;
-  padding: 0 $spacing-03;
+  font-size: 1rem;
+  padding: 0 $spacing-04;
 }
 
-// Balanced by eye, all centred in the 48px header. Width follows the height (no distortion).
+// Balanced by eye, all centred in the 64px header. Width follows the height (no distortion).
 .vc-partner {
   display: block;
   width: auto;
 }
 .vc-partner--axa {
-  height: 36px; // mark is 89 of 132 px of the file -> about 24px visible
-  margin: -6px 0;
+  height: 48px; // mark is 89 of 132 px of the file -> about 32px visible
+  margin: -8px 0;
 }
 .vc-partner--centrale {
-  height: 35px; // mostly swoosh: taller so "Centrale" stays readable
+  height: 44px; // mostly swoosh: taller so "Centrale" stays readable
 }
 .vc-partner--secdojo {
-  height: 20px; // wordmark, no padding
+  height: 26px; // wordmark, no padding
 }
 
 .vc-partners__caption {
-  @include type.type-style('label-01');
+  font-size: 0.875rem; // 14px
+  line-height: 1.25;
+  letter-spacing: 0.16px;
   color: #fff;
   margin-inline-start: $spacing-05;
   white-space: nowrap;
@@ -163,14 +177,14 @@ html {
     padding: 0 $spacing-02;
   }
   .vc-partner--axa {
-    height: 28px;
-    margin: -4px 0;
+    height: 36px;
+    margin: -6px 0;
   }
   .vc-partner--centrale {
-    height: 27px;
+    height: 34px;
   }
   .vc-partner--secdojo {
-    height: 14px;
+    height: 18px;
   }
   .vc-space-button__text {
     display: none;
@@ -191,9 +205,10 @@ html {
 }
 
 .vc-lang__button {
-  @include type.type-style('label-01');
-  min-width: 2.25rem;
-  height: 2rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-width: 2.75rem;
+  height: 2.5rem;
   padding: 0 $spacing-03;
   border: 0;
   background: transparent;
@@ -214,12 +229,12 @@ html {
 
 // Space switcher: text + user icon on the right of the header, opens a HeaderPanel.
 .vc-space-button {
-  @include type.type-style('body-compact-01');
+  @include type.type-style('body-compact-02'); // 16px
   display: inline-flex;
   align-items: center;
   gap: $spacing-03;
-  height: 3rem;
-  padding: 0 $spacing-04;
+  height: $vc-header-h;
+  padding: 0 $spacing-05;
   border: 0;
   border-inline-start: 1px solid rgba(255, 255, 255, 0.4);
   background: transparent;
@@ -254,6 +269,7 @@ html {
   color: var(--cds-text-primary);
   border-inline-start: 1px solid var(--cds-border-subtle-01);
   border-bottom: 1px solid var(--cds-border-subtle-01);
+  inset-block-start: $vc-header-h; // below the taller header
   bottom: auto;
   &.cds--header-panel--expanded {
     width: 20rem;
@@ -320,12 +336,13 @@ html {
 }
 
 .vc-subnav {
-  margin-top: 3rem; // below the fixed Carbon header
+  margin-top: $vc-header-h; // below the fixed Carbon header
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: $spacing-02;
-  padding: $spacing-03 $spacing-05 0;
+  min-height: $vc-subnav-h;
+  padding: 0 $spacing-05;
   background: var(--cds-layer-01);
   border-bottom: 1px solid var(--cds-border-subtle-01);
 }
@@ -338,12 +355,14 @@ html {
 }
 
 .vc-subnav a {
-  @include type.type-style('body-compact-01');
-  display: inline-block;
-  padding: $spacing-03 $spacing-04;
+  @include type.type-style('body-compact-02'); // 16px
+  display: inline-flex;
+  align-items: center;
+  height: $vc-subnav-h;
+  padding: 3px $spacing-05 0; // top padding balances the 3px underline
   color: var(--cds-text-secondary);
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
 
   &:hover {
     color: var(--cds-text-primary);
@@ -828,14 +847,20 @@ html {
     gap: $spacing-03;
   }
   .vc-partner--axa {
-    height: 26px;
-    margin: -4px 0;
+    height: 30px;
+    margin: -5px 0;
   }
   .vc-partner--centrale {
-    height: 24px;
+    height: 28px;
   }
   .vc-partner--secdojo {
-    height: 11px;
+    height: 13px;
+  }
+  .vc-subnav {
+    padding: 0 $spacing-03;
+  }
+  .vc-subnav a {
+    padding-inline: $spacing-04;
   }
   .vc-lang__button {
     min-width: 2rem;
@@ -847,6 +872,12 @@ html {
   }
   .vc-space-button {
     padding: 0 $spacing-03;
+  }
+  .vc-space-button__chevron {
+    display: none; // icon only: the user icon alone opens the panel
+  }
+  .vc-header__name {
+    font-size: 1.125rem;
   }
 }
 

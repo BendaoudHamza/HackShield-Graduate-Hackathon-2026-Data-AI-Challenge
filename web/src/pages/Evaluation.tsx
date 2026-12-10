@@ -245,9 +245,9 @@ export default function Evaluation() {
         <Kpi value={`${Math.round(pert.n * pert.pass_rate)}/${pert.n}`} label="Perturbation tests passed" />
         <Kpi value={`${ops.latency_ms.mean.toFixed(1)} ms`} label="Mean latency per claim" note={`p95 ${ops.latency_ms.p95.toFixed(1)} ms, rules only`} />
         <Kpi
-          value={m.vision_latency ? `${m.vision_latency.mean_ms.toFixed(0)} ms` : '-'}
-          label="Image model per photo (CPU, separate benchmark)"
-          note={m.vision_latency ? `p95 ${m.vision_latency.p95_ms.toFixed(0)} ms` : undefined}
+          value={shipped?.latency ? `${shipped.latency.cpu_mean_s.toFixed(2)} s` : '-'}
+          label="Image model per photo (CPU)"
+          note={shipped?.latency ? `p95 ${shipped.latency.cpu_p95_s.toFixed(2)} s, ${shipped.label}, same run as the comparison below` : undefined}
         />
         <Kpi value={`${ops.cost.api_cost_eur_per_claim} EUR`} label="API cost per claim" note="Everything runs locally" />
       </div>
@@ -340,8 +340,7 @@ export default function Evaluation() {
               </Column>
             </Grid>
             <p className="vc-helper" style={{ marginTop: '1rem' }}>
-              CPU timing: {cmp.latency_protocol ?? '-'} The 85 ms figure in the tiles above is an earlier, separate benchmark of the
-              shipped model (3 warm-up runs, recorded in results/vision/latency_cpu.json).
+              CPU timing: {cmp.latency_protocol ?? '-'} The image-model tile above uses this same run.
             </p>
           </ChartCard>
         </Column>
