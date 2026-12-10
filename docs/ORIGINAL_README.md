@@ -1,4 +1,4 @@
-> Original README of the organizers' starter kit, moved here unchanged except for link paths. The team README is [../README.md](../README.md).
+> Copy of the organizers' starter-kit README, unchanged except for link paths. The root [README.md](../README.md) is again the organizers' version; the team README is [TEAM_README.md](TEAM_README.md).
 
 # VeriClaim Hackathon
 

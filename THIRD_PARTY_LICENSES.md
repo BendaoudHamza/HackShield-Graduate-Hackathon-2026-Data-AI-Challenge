@@ -102,5 +102,5 @@ the built app makes no third-party calls.
 | COCO-pretrained `yolo11s.pt` (Ultralytics) | AGPL-3.0 (Ultralytics) | Starting point of the fine-tuning; not committed (`/*.pt` is gitignored) |
 | Synthetic claims, policies, estimates and voice clips (`data/`) | Made by the team for the hackathon | Demo, tests, evaluation; no real people |
 | Windows text-to-speech voices (Microsoft Hortense, Microsoft Zira) | Part of Windows | Generated the 4 synthetic clips in `data/demo-audio/` |
-| VeriClaim logo files (`web/src/assets/brand/`) | The team's own logo | Header, favicon, README |
+| VeriClaim logo files (`web/src/assets/brand/`) | The team's own logo | Header, favicon, team README |
 | AXA, Centrale Casablanca and SecDojo logos | Trademarks of their owners | Event credit only, unmodified |

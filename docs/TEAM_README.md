@@ -1,0 +1,606 @@
+<p><img src="../web/src/assets/brand/vericlaim-logo-blue.png" alt="VeriClaim" height="64"></p>
+
+> Team README (moved here from the repository root on 2026-12-10). The root
+> [README.md](../README.md) is the organizers' original version for now.
+
+# VeriClaim: explainable car-insurance claim decisions
+
+VeriClaim takes a car-insurance claim (form, repair estimate, photos, policy) and returns a draft
+decision: covered, not covered or undetermined. It also picks a route (automatic, human review or
+fraud review), gives a fraud-risk score with named indicators, and writes a draft letter. Four
+specialist agents write their findings into a schema-validated **EvidenceStore**. A **blind
+arbiter** decides from that store only, using fixed rules R1 to R7 that cite contract clauses. A
+**citation validator** rejects any decision that cites evidence or a clause that does not exist.
+Everything runs locally on CPU, with no external API and no LLM in the decision path. The only learned
+component that feeds the decision is a YOLO11s damage detector fine-tuned on VehiDE. An optional local
+LLM (Qwen2.5 3B) can rewrite the final decision in plain language, behind the citation validator; it
+is off by default and never changes the decision.
+
+- **Team:** Exit code
+- **Branch:** `BRANCH_ExitCode` on [Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge](https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge)
+- **Organizers' original README:** [docs/ORIGINAL_README.md](ORIGINAL_README.md)
+- **Defence Q&A:** [docs/DEFENCE.md](DEFENCE.md) · **Responsible AI:** [docs/ETHICS.md](ETHICS.md) · **Submission checklist:** [SUBMISSION.md](../SUBMISSION.md)
+
+## Quick start
+
+Requires **Python 3.11** (tested with 3.11.9). Check `python --version` first: if your default
+`python` is another version, create the venv with the 3.11 interpreter instead (Windows:
+`py -3.11 -m venv .venv`; macOS/Linux: `python3.11 -m venv .venv`). Everything below runs from a
+fresh clone, without VehiDE. VehiDE is only needed to retrain the detector and to run the three
+photo claims (`PHO-*`). The install downloads about 1.4 GB (CPU PyTorch included) and took 4.5
+minutes on our test machine.
+
+**Windows (PowerShell)**
+
+```powershell
+git clone -b BRANCH_ExitCode https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
+cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+.\.venv\Scripts\python.exe -m vericlaim serve                                    # web app, http://127.0.0.1:8000
+.\.venv\Scripts\python.exe -m vericlaim run-all                                  # the 4 synthetic cases
+.\.venv\Scripts\python.exe -m vericlaim run --claim data/sample-claim/claim.json # one claim
+.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py                 # fallback demo, http://localhost:8501
+.\.venv\Scripts\python.exe -m pytest                                             # tests
+.\.venv\Scripts\python.exe -m vericlaim evaluate                                 # writes results/metrics.md
+```
+
+**macOS / Linux**
+
+```bash
+git clone -b BRANCH_ExitCode https://github.com/Totito3GG/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
+cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+
+.venv/bin/python -m vericlaim serve
+.venv/bin/python -m vericlaim run-all
+.venv/bin/python -m vericlaim run --claim data/sample-claim/claim.json
+.venv/bin/python -m streamlit run app/streamlit_app.py
+.venv/bin/python -m pytest
+.venv/bin/python -m vericlaim evaluate
+```
+
+Notes:
+
+- **Use the venv's Python.** A plain `streamlit run …` may use another Python and fail with
+  `No module named 'rank_bm25'`. More commands are in [docs/run.md](run.md).
+- **The web app needs no Node.js.** The built front-end is committed in `web/dist`; `serve` starts
+  the API and the app on 127.0.0.1 only and opens the browser (`--no-browser`, `--port` to change).
+- **Both demos listen on localhost only and send no usage statistics**
+  ([.streamlit/config.toml](../.streamlit/config.toml); the web app makes no request outside the machine,
+  except FastAPI's optional `/api/docs` page, which loads Swagger UI from a CDN when opened).
+- **Re-running changes some committed files.** `run-all` and `evaluate` rewrite `results/`; only
+  timestamps and latencies change.
+- **Two tests skip without VehiDE.** They need the photo files.
+- **CPU-only torch is enough.** The detector runs on CPU unless `VERICLAIM_DEVICE` is set. A GPU is
+  only needed for training: [docs/install-gpu.md](install-gpu.md).
+- **One claim from a format-B dataset:**
+  `python -m vericlaim run --dataset data/synthetic-dataset/claims.json --claim-id CLM-SYN-003`.
+- **Outputs** go to `results/<claim_id>/`: `decision.json`, `evidence-store.json`, `trace.json` and
+  `letter.md`. Photo claims also get an annotated copy (plate stamp blurred, gitignored).
+
+## Web app (main demo)
+
+`python -m vericlaim serve` starts a local web app built on IBM's Carbon Design System. It is a
+student prototype for the AXA HackShield Challenge 2026, not an AXA product, and it only shows demo
+data. The space switcher at the top right (user icon, "Espace client") opens a panel with the three
+spaces; it is marked "Demo — no sign-in" and has no login form. The FR / EN toggle sits next to it.
+Direct links still work (`#/client`, `#/handler`, `#/audit`); the default landing page is the client space:
+
+| View | For | What it shows |
+|---|---|---|
+| **Client** (French by default, English switch) | Policyholders | "File a claim" wizard (what happened, photos, repair quote, review), demo claims listed by what happened (claim number in grey), then "My claim": progress, result card (covered with the amount after the deductible and every policy clause that applies, not covered with the clause title, or "Additional check by our team" with the documents that would help), draft letter. Plain language only |
+| **Claims handler** | Claims staff | Queue (filter by route, search, sort, "awaiting human decision" count) and a claim page: summary, blurred photos with detection boxes, repair quote, "What the system checked", risk indicators, decision and explanation, Approve / Override / Request documents with a required reason, audit log |
+| **Technical audit** | The jury | The pipeline in the demo order (claim, specialist outputs, EvidenceStore, consistency and fraud, decision with clickable citations, validator, blind arbiter proof, writer, letter and trace) with the degraded cases; an Evaluation page with charts and table views; "How it works" |
+
+Rules the app enforces (tested in [tests/test_api.py](../tests/test_api.py)):
+
+- The client view is a **whitelist projection** ([api/views.py](../api/views.py), texts in
+  [api/i18n.py](../api/i18n.py)): no fraud score, risk indicator, rule code, evidence ID or suspicion
+  wording, in English or French. A fraud review reads "Additional check by our team".
+- Client pages use plain language only: [tests/test_client_wording.py](../tests/test_client_wording.py)
+  scans every client string (API texts and the client pages of `web/src`, FR and EN) for technical
+  words such as score, model, agent, YOLO, pipeline, citation, JSON, fraud, risk or clause codes.
+- An **AI label** (Carbon `AILabel`) marks only AI-made content: the photo damage detection, and a
+  letter or explanation rephrased by the optional Qwen writer. The decision itself has none: it
+  comes from explicit rules.
+- Claim titles ("Side impact while parking") come from one FR/EN table derived from the declared
+  incident ([api/i18n.py](../api/i18n.py) `INCIDENT_TITLES`): never the outcome, never a suspicion.
+- The app name lives in one place, [vericlaim/brand.json](../vericlaim/brand.json) (header, page titles,
+  letter template, API title).
+- Handlers always see "Risk indicators, not proof of fraud". Nothing is rejected automatically.
+- Every handler action needs a reason and is appended to `runtime/audit_log.jsonl` (who, when,
+  previous decision, new decision, reason). It never changes the pipeline outputs.
+- Uploads are limited to 6 files of 10 MB (JPG/PNG photos, PDF/TXT quote, checked by content), saved
+  under generated names in `runtime/claims/` (gitignored); attachments are served only from known
+  claim folders, and photos only blurred.
+
+### Client chat assistant
+
+On "Déclarer un sinistre", a switch offers **Formulaire** or **Assistant**. Both edit the same
+claim draft: answers given in the chat appear in the form and the other way round, so the client can
+switch at any time.
+
+- The assistant asks one question at a time: policy (chosen from the demo list), date, what happened
+  (in the client's own words), kind of incident, damaged parts, amount, photos and repair quote.
+  Suggested answers are buttons ("Collision", "Oui" / "Non", "Pas de photo"); photos and the quote
+  are added inside the chat, with the same file types, size limit and content checks as the form.
+- Answers are read by rule-based parsers in [vericlaim/chat/parse.py](../vericlaim/chat/parse.py), FR
+  and EN:
+  - dates: "14/10/2026", "14 octobre", "hier", "avant-hier", ISO;
+  - amounts: "1 200 €", "1200 euros", "1,200 EUR";
+  - incident types from keywords;
+  - policy numbers.
+
+  A date in the future or too far back, an amount of zero, or an answer with two dates or two
+  amounts is never guessed: the assistant asks again, with an example.
+- The "Votre déclaration" card next to the chat shows every answer as soon as it is filled in, marks
+  missing ones "à compléter", and lets the client edit any of them (same validators).
+- "Vérifier et envoyer" opens the form's review step. Nothing is sent until the client clicks "Envoyer
+  ma déclaration", which calls the same `/api/submit` and the same pipeline as the form. The chat
+  never decides anything.
+- The description sent with the claim is the client's own words, verbatim; damaged parts are shown
+  to the handler only and do not feed the rules. The handler's claim page shows "Filed via the
+  assistant" and the whole conversation in a collapsed accordion, "Conversation with the policyholder"
+  (saved as `chat_transcript.json` in the claim's `runtime/` folder).
+- **Without Ollama** (the default), everything above is rule-based: each reply takes a few
+  milliseconds (tested under 300 ms).
+- **With the LLM setting on** (`VERICLAIM_LLM=ollama`) and Ollama answering, Qwen2.5 3B is used for
+  one thing only: reading date, incident type, damaged parts and amount out of a long description.
+  - The client's text is wrapped as data and the model must return a strict JSON schema.
+  - Every value goes through the same validators. A date or an amount is kept only if it is written
+    in the client's words.
+  - The values found are shown in the card, marked "Relevé par IA — à vérifier", and the reply
+    carries the AI label "Réponse aidée par IA — vérifiez les informations".
+  - On CPU this takes about 4–13 s. After a 20 s timeout or any error, the assistant silently falls
+    back to its usual questions.
+  - `VERICLAIM_LLM_NUM_GPU=99` runs the model on the GPU; the default is CPU.
+- A microphone button lets the client dictate an answer (see *Voice* below).
+
+### Voice
+
+Optional, local speech-to-text with [faster-whisper](https://github.com/SYSTRAN/faster-whisper)
+(Whisper `small`, CPU, int8). Install it after `requirements.txt`:
+
+```bash
+pip install -r requirements-voice.txt   # faster-whisper; the model (~460 MB) downloads on first use
+```
+
+Without it, or with `VERICLAIM_VOICE=off`, `GET /api/capabilities` returns `voice: false` and the app
+hides every microphone control; everything else works the same. Settings:
+`VERICLAIM_WHISPER_MODEL` (default `small`), `VERICLAIM_WHISPER_DEVICE` (default `cpu`).
+
+- **Dictation in the chat.** Click the microphone, speak (60 s at most, with a timer), click again.
+  The text goes **into the message box**, labelled "Texte transcrit par IA — vérifiez avant
+  d'envoyer"; the client corrects it and sends it, or not. Dictated messages are marked "dicté" in
+  the transcript and read by the same parsers as typed text. The recording is deleted right after
+  transcription.
+- **Voice statement as evidence.** "Ajouter une déclaration vocale (facultatif)" in the form's
+  documents step and next to the chat. The recording is kept only in the claim's folder. The audio
+  agent ([vericlaim/agents/audio.py](../vericlaim/agents/audio.py)) writes `ev-audio-*` evidences: the
+  transcript with timestamped segments, and the date, amount, kind of incident and severity words it
+  hears, each pointing at its segment.
+- **Cross-checks that never accuse.** If the statement seems to differ from the form on the date,
+  the amount, the kind of incident or the severity, the claim goes to **human review** (C-04), never
+  to fraud review, and fraud weights do not change. The handler sees "The voice statement seems to
+  differ from the form on: amount. Automatic transcription can be wrong: listen to the recording.",
+  an audio player and the transcript with timestamps. Unclear segments are not compared
+  (`audio_low_quality`). Claims without audio are unchanged: same decision metrics.
+- **Synthetic test clips** in [data/demo-audio/](../data/demo-audio) (Windows text-to-speech voices, no
+  real person) and demo claims PHO-AUD-001..003. Measured with `python -m eval.audio_eval`
+  ([results/audio/metrics.json](../results/audio/metrics.json), "Voice" card on the evaluation page),
+  CPU, language detected:
+
+  | Clip | small (shipped): WER, time | medium: WER, time | Flagged with small (expected) |
+  |---|---|---|---|
+  | 1 FR, agrees with the form | 0.11, 5.6 s | 0.00, 32.7 s | amount (none): heard "2200 €" for « mille deux cents euros » |
+  | 2 FR, says 3 000 EUR | 0.00, 5.6 s | 0.00, 31.4 s | amount (amount) |
+  | 3 FR, "dégâts très importants" | 0.10, 5.7 s | 0.00, 32.0 s | amount + severity (severity): same "2200" |
+  | 4 EN, agrees with the form | 0.00, 5.3 s | 0.00, 31.2 s | none (none) |
+
+  `small` misheard the same number twice, so PHO-AUD-001 goes to human review instead of being
+  covered: a transcription miss, reported as is (the expected label is not changed), and it costs a
+  human check, never a fraud review. `medium` heard every word but takes about 32 s per 8 s clip on
+  this CPU, too slow for dictation; it is a setting (`VERICLAIM_WHISPER_MODEL=medium`). These clips
+  are clean text-to-speech: real calls (noise, accents, phone lines) will do worse. Common Voice
+  ([DATASETS.md](../DATASETS.md)) is the next test set.
+
+### Screenshots
+
+| | |
+|---|---|
+| ![Client home](screenshots/client-wizard-1280x800.png) Client home: claim wizard and demo claims | ![Covered result](screenshots/client-result-pho001-1280x800.png) Covered result: amount, photo finding with AI label, clauses |
+| ![Additional check](screenshots/client-result-syn003-1280x800.png) Fraud review as the client sees it: "Additional check by our team" | ![Space switcher](screenshots/header-panel-1280x800.png) Space switcher (demo, no sign-in) |
+| ![Handler queue](screenshots/handler-queue-1280x800.png) Handler queue | ![Handler claim](screenshots/handler-detail-syn003-1280x800.png) Handler claim page |
+| ![Chat assistant](screenshots/client-chat-mid-1280x800.png) Chat assistant mid-conversation: a suggested incident type waits for "Oui" | ![Claim card](screenshots/client-chat-card-1280x800.png) "Votre déclaration" filled in, ready for "Vérifier et envoyer" |
+| ![Handler transcript](screenshots/handler-chat-transcript-1280x800.png) Handler: "Filed via the assistant" and the conversation | ![Evaluation](screenshots/evaluation-1280x800.png) Evaluation (tables folded under each chart) |
+| ![Dictation](screenshots/client-chat-mic-1280x800.png) Chat: recording a dictated answer (60 s timer) | ![Voice statement for the handler](screenshots/handler-voice-1280x800.png) Handler: voice statement, note and transcript with timestamps |
+
+Every page also at 800 px wide, and the audit and how-it-works pages: [docs/screenshots/](screenshots).
+The header (AXA blue, 64 px; [at 1920 px](screenshots/header-1920.png)) carries the event partners' logos (AXA, Centrale Casablanca, SecDojo) next to
+the app name: an event credit, not the app's brand.
+
+Stack: FastAPI 0.166 + uvicorn 0.56
+(API, [api/](../api)), React 19, TypeScript 5.9, Vite 8, `@carbon/react` 1.122, `@carbon/styles`
+1.121, `@carbon/charts-react` 1.27, IBM Plex from local packages ([web/](../web), exact versions in
+`web/package-lock.json`). To change the front-end: `cd web && npm ci && npm run build` (Node 18+),
+or `npm run dev` with `python -m vericlaim serve` running. The Streamlit app
+([app/streamlit_app.py](../app/streamlit_app.py)) stays as a fallback.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    IN[Claim folder<br/>form, estimate, photos, policy] --> INT[Intake<br/>format A / B, file checks]
+    INT --> FA[Form agent]
+    INT --> DA[Document agent]
+    INT --> IA[Image agent<br/>YOLO11s or SVG text]
+    INT --> PA[Policy agent]
+    CT[Contract clauses<br/>C-01..C-05] --> ES
+    FA & DA & IA & PA --> ES[(EvidenceStore<br/>JSON schema)]
+    ES --> CO[Consistency audit]
+    ES --> FR[Fraud score]
+    CO & FR --> ES2[(Validated EvidenceStore)]
+    ES2 --> AR[Blind arbiter<br/>rules R1-R7]
+    AR --> VA{Citation validator}
+    VA -- invalid, max 2 regenerations --> AR
+    VA -- still invalid --> HR[Human review]
+    VA -- valid --> D{Route}
+    D --> AUTO[Automatic<br/>covered / not covered]
+    D --> HR
+    D --> FRV[Fraud review]
+    AUTO & HR & FRV --> OUT[results/claim_id/<br/>decision, evidence store, trace, draft letter]
+```
+
+| Component | What it does | File |
+|---|---|---|
+| Orchestrator | Fixed-order pipeline. Every step is timed and wrapped; a failure becomes an error state, never a crash | [vericlaim/orchestrator.py](../vericlaim/orchestrator.py) |
+| Intake | Loads format A (one nested claim) and format B (claims array + policies.json); checks attachments | [vericlaim/intake.py](../vericlaim/intake.py) |
+| Form agent | Declared fields → `ev-form-*` evidences (date, type, description, amount) | [vericlaim/agents/form.py](../vericlaim/agents/form.py) |
+| Document agent | Repair estimate (.txt / .pdf) → amount, date and zone (`ev-pdf-*`) | [vericlaim/agents/document.py](../vericlaim/agents/document.py) |
+| Image agent | Photo → YOLO11s detections; SVG illustration → its embedded text (`ev-image-*`) | [vericlaim/agents/image.py](../vericlaim/agents/image.py), [vericlaim/vision.py](../vericlaim/vision.py) |
+| Policy agent | Policy period, coverage, deductible (`ev-policy-*`) | [vericlaim/agents/policy.py](../vericlaim/agents/policy.py) |
+| Contract | Parses clauses C-01 to C-05, BM25 retrieval, clause evidences (`ev-contract-c-0X`) | [vericlaim/contract.py](../vericlaim/contract.py) |
+| EvidenceStore | Pydantic models + JSON-schema validation, unique IDs | [vericlaim/models.py](../vericlaim/models.py), [vericlaim/evidence.py](../vericlaim/evidence.py), [contracts/evidence-store.schema.json](../contracts/evidence-store.schema.json) |
+| Facts | Typed facts and cross-source findings read from the store (shared by consistency, fraud and arbiter) | [vericlaim/facts.py](../vericlaim/facts.py) |
+| Consistency | Status consistent / ambiguous / inconsistent, with the evidence IDs of each issue | [vericlaim/consistency.py](../vericlaim/consistency.py) |
+| Fraud score | Weighted risk indicators, capped at 1.0 | [vericlaim/fraud.py](../vericlaim/fraud.py) |
+| Blind arbiter | Rules R1–R7 over the EvidenceStore and clause texts only | [vericlaim/arbiter.py](../vericlaim/arbiter.py) |
+| Citation validator | Rejects unknown `ev-*` / `C-0X` or missing required clauses; regenerates, then forces human review | [vericlaim/validator.py](../vericlaim/validator.py) |
+| Citation support (metric) | Checks that cited evidence actually supports the rule's conclusion | [vericlaim/traceability.py](../vericlaim/traceability.py) |
+| Draft letter | Template letter per outcome, marked DRAFT, neutral wording | [vericlaim/letter.py](../vericlaim/letter.py) |
+| CLI | `run`, `run-all`, `evaluate` | [vericlaim/cli.py](../vericlaim/cli.py) |
+| Evaluation | Hidden splits, perturbations, metrics and figures | [eval/evaluate.py](../eval/evaluate.py), [eval/generate_hidden.py](../eval/generate_hidden.py), [eval/perturb.py](../eval/perturb.py) |
+| Web app | Carbon front-end (client, handler, technical audit) over a local FastAPI | [web/](../web), [api/](../api) |
+| Fallback demo | Streamlit walkthrough in the official demo order | [app/streamlit_app.py](../app/streamlit_app.py), [app/demo.py](../app/demo.py) |
+
+Design document and decisions: [docs/design.md](design.md).
+
+## Deterministic vs probabilistic
+
+| Part | Kind |
+|---|---|
+| YOLO11s damage detector (image agent, raster photos only) | **Probabilistic**: a learned model with confidence scores, threshold 0.25 |
+| Intake, form / document / policy agents, SVG text reader, contract retrieval (BM25), consistency, fraud score, arbiter, validator, letter | **Deterministic**: rules and parsers, same input → same output |
+
+There is **no LLM anywhere in the decision path**. The arbiter is a pure function `decide(store, clauses)`.
+The optional explanation writer runs only after the decision is final and only adds text fields
+(see [Models and services](#models-and-services)).
+The detector's output enters the decision only as an `ev-image-*` evidence, with its confidence, like
+any other evidence.
+
+## Decision rules
+
+Rules are tried in order and the first match wins ([vericlaim/arbiter.py](../vericlaim/arbiter.py)).
+The validator checks the clauses each rule must cite ([vericlaim/validator.py](../vericlaim/validator.py)).
+
+| Rule | Condition | Outcome | Cites |
+|---|---|---|---|
+| R1 `R1_blocking_error` | Any error state on the store (missing file, unreadable document, failed step, or an input check below) | undetermined, human review, fraud `unknown` | C-03 |
+| R2 `R2_excluded` | Incident type excluded (mechanical failure, breakdown, engine failure) | not covered, automatic | C-02 |
+| R2 `R2_not_in_coverage` | Incident type needs a coverage the policy does not list | not covered, automatic | C-01 |
+| R3 `R3_outside_period` | Incident date outside the policy period | not covered, automatic | C-01 |
+| R3 `R3_period_unknown` / `R3_coverage_unknown` | Period, date or coverage cannot be verified | undetermined, human review | C-01 |
+| R4 `R4_missing_evidence` | Required evidence missing: an incident description always; for a collision, also an image showing damage and an applicable repair estimate amount | undetermined, human review, fraud `unknown` | C-03 |
+| R5 `R5_fraud_review` | Material contradiction, or fraud score ≥ 0.50 | undetermined, fraud review | C-01, C-04 |
+| R6 `R6_human_review` | Fraud risk medium (0.25–0.50), or consistency ambiguous | undetermined, human review | C-04 |
+| R7 `R7_no_estimate` | Covered, but no applicable estimate amount | undetermined, human review | C-03 |
+| R7 `R7_covered` | Otherwise | covered, automatic; eligible = min(estimate, declared) − deductible, floored at 0 | C-01, C-05 |
+
+**Fraud-risk indicators** ([vericlaim/fraud.py](../vericlaim/fraud.py), [vericlaim/facts.py](../vericlaim/facts.py)).
+The score is the sum of the indicators found, capped at 1.0.
+
+| Indicator | Condition | Weight | Consistency severity |
+|---|---|---|---|
+| `estimate_before_incident` | Repair estimate dated before the incident | 0.35 | material |
+| `amount_gap` | Declared amount > 1.5 × estimate total | 0.30 | material |
+| `estimates_disagree` | Several repair estimates whose amounts differ by more than 10% (largest > 1.10 × smallest) or whose dates differ; cites every estimate amount and date | 0.30 (as `amount_gap`: the documents do not support one amount) | material |
+| `severity_mismatch` | Description uses severity words ("major", "severe", …) but the images show at most one moderate damage zone or region | 0.20 | minor |
+| `collision_no_visible_damage` | Collision declared, no image shows damage | 0.15 | minor |
+| `early_incident` | Incident within 30 days of the policy start | 0.10 | not a consistency issue |
+| `late_declaration` | Declared more than 30 days after the incident (format A only) | 0.10 | minor |
+
+- **Risk labels:**
+  - **low** below 0.25;
+  - **medium** from 0.25 to below 0.50, which goes to human review (R6);
+  - **high** at 0.50 or above, which goes to fraud review (R5);
+  - **unknown** when required evidence is missing.
+- **Consistency:** any material issue makes the claim "inconsistent", which goes to fraud review
+  (R5). A declaration dated before the incident is also material, with no fraud weight; since
+  intake also records it as "incident date in the future" (`invalid_input`), such a claim goes to
+  human review under R1 first. An
+  estimate unrelated to the incident is "not applicable": an informational issue with no fraud
+  weight.
+- **Wording:** every indicator is worded as a "risk indicator", never as proof
+  ([docs/ETHICS.md](ETHICS.md)).
+
+**Input checks at intake** ([vericlaim/intake.py](../vericlaim/intake.py)). None of them can produce an
+automatic outcome:
+
+| Input | Accepted / result |
+|---|---|
+| `incident.date`, policy `effective_from` / `effective_to` | ISO date, ISO datetime (its date part, as written), `dd/mm/yyyy` or `dd-mm-yyyy`, always read **day first**. An impossible date (`2026-02-30`) rejects the claim (`invalid_input`); an unreadable policy date is ignored with a warning |
+| Policy with `effective_from` after `effective_to` | Warning "invalid policy period"; the period is unknown → R3 `R3_period_unknown` (human review, C-01), never an automatic refusal |
+| Incident date after `declared_at`, or after the processing date (today) | `invalid_input` "incident date in the future" → R1 |
+| Declared amount `inf` / `nan` (or a number too large for a float) | Claim rejected, `invalid_input` |
+| Declared amount 0 | Treated as missing, with a warning and `needs_human_review` → R1 |
+| Attachment that resolves outside the claim file's folder (absolute path, `..`) | `invalid_input` "attachment outside the claim folder"; the file is never opened → R1. Allowed roots outside the folder: `data/vehide` (demo photo claims) and `data/sample-claim` (the official synthetic dataset's `../sample-claim/...` paths). `VERICLAIM_ATTACHMENT_ROOTS` replaces the list (folders separated by `;` on Windows, `:` elsewhere, relative to the repository or absolute; empty = claim folder only) |
+
+## Results
+
+Full report: [results/metrics.md](../results/metrics.md) (machine-readable:
+[results/metrics.json](../results/metrics.json)). Protocol: [docs/eval-protocol.md](eval-protocol.md).
+History: [docs/eval-log.md](eval-log.md).
+
+### Decisions
+
+| Set | Claims | All fields match | Note |
+|---|---|---|---|
+| 4 synthetic cases (`run-all`) | 4 | **4/4** | [results/synthetic_results.json](../results/synthetic_results.json) |
+| Dev (4 synthetic + sample claim) | 5 | 100.0% (5/5) | used to build the rules |
+| Hidden v1, old extractor | 70 | **95.7% (67/70)** | first honest number, frozen in [results/eval_v1/metrics.json](../results/eval_v1/metrics.json) |
+| Hidden v1, new extractor | 70 | 100.0% | *not independent*: the extractor was changed after seeing the 3 v1 failures |
+| Hidden v2, new extractor | 70 | **100.0% (70/70)** | **the independent number**: generated before the change, never tuned on |
+
+"All fields match" means the decision, route and fraud-risk label all match the expected label.
+
+| Metric (hidden v2 unless stated) | Value |
+|---|---|
+| Decision / route / fraud-risk label accuracy | 100.0% / 100.0% / 100.0% |
+| Human-review rate, any non-automatic route (predicted = expected) | 40.0% (16 human review + 12 fraud review of 70) |
+| Eligible amount exact match | 100.0% |
+| Invalid-citation rate (must be 0) | **0.0%** on dev, v1 and v2 |
+| Cited evidence that exists | 100.0% |
+| Citations supporting the conclusion | **100.0%** on dev (5/5), v1 (70/70), v2 (70/70) and perturbations (116/116) |
+| Fraud review (positive = `fraud_review`), P / R / F1 | 100.0% / 100.0% / 100.0% (TP 12, FP 0, FN 0, TN 58); same on v1 |
+| Perturbations (9 types, 14 base claims) | **116/116** pass, 100% usable state, 100% explained |
+| Estimate amount / date / zone extracted exactly | 100.0% / 100.0% / **43.8%** (zone gap, see Limits) |
+| Schema errors, citation regenerations, forced reviews | 0, 0, 0 |
+
+Figures: [route confusion (v2)](../results/figures/route_confusion_hidden_v2.png) ·
+[fraud score histogram](../results/figures/fraud_score_histogram.png) ·
+[latency per step](../results/figures/latency_per_step.png)
+
+### Latency and cost
+
+| Measurement | Value | Context |
+|---|---|---|
+| Pipeline per claim, mean / p95 | 5.67 / 8.72 ms | 145 synthetic claims (dev + v1 + v2), CPU, warm caches; SVG images, so no YOLO inference ([results/metrics.md](../results/metrics.md)) |
+| YOLO per photo, separate benchmark, mean / p95 | 85.3 / 105.7 ms | earlier single-model benchmark: 50 VehiDE test photos after 3 warm-up runs, CPU, imgsz 640, 8 threads, includes JPEG decode ([results/vision/latency_cpu.json](../results/vision/latency_cpu.json)) |
+| YOLO per photo, 3-model comparison, mean / p95 | 0.103 / 0.120 s | Ultralytics predict, 5 warm-up runs, 50 test photos, CPU (see the vision section below) |
+| Demo app, once at start | ~1.5 s model load + ~1.2 s warm-up | `st.cache_resource`; recorded in `trace.json` under `vision.timing` |
+| Demo app, per photo after warm-up | ~110–150 ms inference; ~140–250 ms for a whole photo claim | PHO-001 / PHO-002 |
+| API cost per claim | **0 EUR** | no external API; the optional LLM writer is local (Ollama) |
+
+All YOLO and app figures were measured on one laptop CPU (Intel, 8 torch threads) **while a GPU
+training run was using the same machine**, so they may be pessimistic.
+
+### Vision: YOLO11s on the VehiDE test split
+
+| Box level (test split, 1,162 photos) | mAP50 | mAP50-95 | Precision | Recall |
+|---|---:|---:|---:|---:|
+| all classes | **0.476** | **0.301** | 0.565 | 0.466 |
+
+| Class | AP50 | AP50-95 | Image-level F1 (class present) |
+|---|---:|---:|---:|
+| scratch | 0.298 | 0.168 | 0.773 |
+| dent | 0.311 | 0.137 | 0.628 |
+| crack | 0.275 | 0.168 | 0.635 |
+| missing_part | 0.634 | 0.463 | 0.814 |
+| broken_lamp | 0.525 | 0.295 | 0.767 |
+| puncture | 0.451 | 0.267 | 0.657 |
+| broken_glass | 0.838 | 0.608 | 0.901 |
+
+- **Image level, damage present (1,161 photos, threshold 0.25):** recall **89.8%**, F1 0.946.
+  Precision is 1.0 but not meaningful, because every test photo shows damage.
+- **Sources:** [results/vision/test_metrics.json](../results/vision/test_metrics.json),
+  [results/vision/image_level_metrics.json](../results/vision/image_level_metrics.json),
+  [models/README.md](../models/README.md).
+
+#### Three detectors on the same test split
+
+| Test split, 1,162 photos | mAP50 | mAP50-95 | Precision | Recall | CPU mean / p95 per photo | GPU | Size |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **YOLO11s @ 640 (shipped)** | 0.476 | **0.301** | 0.565 | **0.466** | **0.103 / 0.120 s** | 4.7 ms | 19 MB |
+| YOLO11s @ 896 | **0.478** | 0.295 | **0.588** | 0.456 | 0.174 / 0.219 s | 8.7 ms | 19 MB |
+| YOLO11m @ 896 | 0.471 | 0.292 | 0.574 | 0.444 | 0.455 / 0.504 s | 19.8 ms | 40.5 MB |
+
+| mAP50 per class | scratch | dent | crack | missing part | broken lamp | puncture | broken glass |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| YOLO11s @ 640 | 0.298 | **0.311** | 0.275 | **0.634** | **0.525** | 0.451 | **0.838** |
+| YOLO11s @ 896 | 0.309 | **0.311** | **0.301** | 0.613 | 0.522 | **0.463** | 0.825 |
+| YOLO11m @ 896 | **0.331** | 0.284 | 0.285 | 0.606 | 0.519 | 0.456 | 0.818 |
+
+CPU latency for the comparison: Ultralytics predict, batch 1, 5 warm-up runs, then 50 test images, `device=cpu`, Intel Core i5 (13th gen), the same protocol for the three models.
+
+**Decision: keep YOLO11s @ 640.** Same overall accuracy, the best box precision (mAP50-95) and the best results on large damage (missing part, broken glass), which drives the severity checks; and the fastest on CPU (0.103 s per photo vs 0.174 s and 0.455 s).
+
+**Finding:** 896 px input helps thin or small damage (YOLO11s @ 896: crack +2.6, puncture +1.2, scratch +1.1 mAP50 points; YOLO11m @ 896 is the best on scratches, +3.3) but loses on large damage (missing part -2.1 to -2.8, broken glass -1.3 to -2.0) and costs more CPU time. The bigger model did not help overall.
+
+Source: [results/vision/model_comparison.json](../results/vision/model_comparison.json)
+(`python -m eval.model_comparison`); also on the web app's Evaluation page.
+
+**Demo photo claims** ([data/demo-photo-claims/](../data/demo-photo-claims/README.md); expected
+outcomes written before the first run):
+
+| Claim | Expected | Got |
+|---|---|---|
+| PHO-001, one clear dent | covered, automatic, C-01 + C-05, 1000 EUR | same (dent 0.74, moderate) |
+| PHO-002, "major damage" text, small scratch | human review under C-04 (severity mismatch) | human review under **C-03**: the 1.4% scratch was not detected (a reported miss) |
+| PHO-003, photo missing | human review, C-03, `invalid_input` | same |
+
+## Example decision
+
+[results/example-decision.json](../results/example-decision.json) (CLM-SYN-001):
+
+```json
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "coverage_decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "ev-policy-period",
+    "ev-policy-coverage",
+    "ev-pdf-estimate-amount",
+    "ev-form-declared-amount",
+    "ev-policy-deductible",
+    "ev-image-damage-left-side",
+    "ev-contract-c-01",
+    "ev-contract-c-05",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.6,
+  "needs_human_review": false,
+  "explanation": "Covered: the incident date 2026-11-17 (ev-form-incident-date) is within the policy period 2026-01-01 to 2026-12-31 (ev-policy-period), 'collision_damage' is covered (ev-policy-coverage) and the evidence is consistent (C-01 (Collision damage)). Eligible amount = min(estimate 1850 EUR (ev-pdf-estimate-amount), declared 1850 EUR (ev-form-declared-amount)) - deductible 300 EUR (ev-policy-deductible) = 1550 EUR (C-05 (Deductible)).",
+  "rule_fired": "R7_covered",
+  "error_states": []
+}
+```
+
+The confidence is the lowest confidence among the cited evidences. Here it is 0.6 because the
+synthetic image is an SVG, whose text reader is capped at 0.6.
+
+## Datasets and licences
+
+- **Repository data is synthetic:**
+  - the sample claim, the 4 synthetic cases, the hidden splits v1 and v2 (generated by
+    [eval/generate_hidden.py](../eval/generate_hidden.py)) and the demo photo-claim forms and estimates;
+  - no real people, vehicles, addresses or signatures.
+- **VehiDE**, used to fine-tune and test the detector:
+  - source: [Kaggle, hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection),
+    which states the **Apache 2.0** licence;
+  - download steps: [data/vehide/README.md](../data/vehide/README.md);
+  - **images are never committed**. Photos shown in the app or written as annotated copies have the
+    licence-plate stamp blurred ([docs/privacy.md](privacy.md)).
+- **No personal data and no secrets** are in the repository.
+
+## Licences
+
+Checked on 2026-12-10 from the installed package metadata, `node_modules/*/package.json`, the local
+model cards and `ollama show qwen2.5:3b --license`. Full table (name, version, licence, link, how
+we use it): [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md).
+
+- **No LICENSE file for this repository**, on purpose: the base repository belongs to the hackathon
+  organisers, so the team does not choose its licence.
+- **Ultralytics (AGPL-3.0)** and our weights derived from it (`models/damage_yolo11s.pt`): fine for
+  this open prototype; a closed production service needs an Ultralytics Enterprise licence or a
+  detector under a permissive licence.
+- **Qwen2.5 3B: Qwen Research License**, non-commercial only (as `ollama show` reports). It is
+  optional and never decides; production would use a model under Apache-2.0.
+- **VehiDE (Apache 2.0)**: attribution given here and in [models/README.md](../models/README.md);
+  images are never committed; a few test photos appear in the screenshots with the plate stamp
+  blurred.
+- **Voice:** faster-whisper and CTranslate2 are MIT; the `Systran/faster-whisper-small` model card
+  says MIT (the original `openai/whisper-small` card says Apache-2.0); PyAV bundles FFmpeg (LGPL).
+- **Everything else is permissive:**
+  - Python: FastAPI, pydantic, jsonschema and typer are MIT; uvicorn, starlette, httpx, pypdf,
+    pandas, torch and numpy are BSD; python-multipart, rank_bm25, Streamlit and OpenCV are
+    Apache-2.0; Pillow is MIT-CMU.
+  - Web: React, Vite and Sass are MIT; the Carbon packages and TypeScript are Apache-2.0; d3 is
+    ISC; IBM Plex is under the SIL Open Font License 1.1.
+  - Ollama is MIT according to its repository; it is installed separately.
+- **Partner logos** (AXA, Centrale Casablanca, SecDojo) are trademarks of their owners, shown
+  unmodified only as event credit.
+
+## Models and services
+
+| Item | Detail |
+|---|---|
+| Damage detector | Ultralytics **YOLO11s**, COCO-pretrained, fine-tuned on VehiDE (7 classes, imgsz 640, 40 epochs): [models/damage_yolo11s.pt](../models/damage_yolo11s.pt), card in [models/README.md](../models/README.md) |
+| Contract retrieval | BM25 (`rank_bm25`), local |
+| LLM (optional, off by default) | **Qwen2.5 3B** (`qwen2.5:3b`, Q4) through a local [Ollama](https://ollama.com) server, **CPU only by default**. Rewrites the final decision into `explanation_natural` and a draft `letter_natural.md`; never decides. Enable with `--llm` (or `VERICLAIM_LLM=ollama`, or the app toggle "Natural-language explanation"). Settings: `VERICLAIM_LLM_MODEL` (default `qwen2.5:3b`), `VERICLAIM_LLM_NUM_GPU` (Ollama `num_gpu`: GPU layers; default `0` = CPU only, set e.g. `99` to run on the GPU when no training is running), `VERICLAIM_LLM_URL` (default `http://localhost:11434`). Temperature 0, fixed seed, 60 s timeout per call. Every output is validated (citation IDs, required clauses, numbers and dates present in the input, forbidden wording, DRAFT marking), regenerated at most twice with the reasons, else the template is kept. Measured in [results/metrics.md](../results/metrics.md#explanation-writer-optional-llm) |
+| External APIs / cloud services | **None**: everything runs locally |
+
+## Limits
+
+- **SVG images are read as text.** The synthetic claims' images are SVG files read through their
+  embedded text, not by vision. Their confidence is capped at 0.6, and every synthetic-set figure
+  above uses this fallback.
+- **The detector is weak on subtle damage.** AP50 is 0.27–0.31 on cracks, dents and scratches, and
+  about 1 damaged photo in 10 gets no detection at all (image-level recall 89.8%). PHO-002 is a
+  real example: its 1.4% scratch was missed, so the claim went to human review for "no image shows
+  damage" (C-03) instead of the severity mismatch (C-04).
+- **False-alarm rate: not measured.** Every VehiDE test photo shows damage, so the detector's rate
+  of false alarms on undamaged cars is unknown.
+- **Zone extraction gap.** The estimate zone is read only from a "Zone:" / "Damaged area:" line. It
+  fails on the new v2 layouts (43.8% on v2). Decisions are unaffected on v2, but a body-work
+  estimate on a non-body incident in those layouts would not be flagged. Reported, not fixed: no
+  tuning on v2.
+- **No claim history.** C-04 mentions history, but the fraud score only uses signals from within
+  one claim.
+- **The labels are circular.** Hidden labels come from templates written against the same contract
+  the rules implement. 100% shows the rules are implemented as specified, not that they generalise
+  to real claims.
+- **Languages: French and English only.** Lexicons and estimate parsers cover only these; real PDFs
+  and scans (OCR) are not covered.
+- **Decision regeneration is a no-op; text regeneration is not.** With the rule-based arbiter, a
+  decision regeneration returns the same draft, so an invalid decision citation ends in forced human
+  review. Regeneration does matter for the optional LLM writer: a rejected text is regenerated with
+  the validator's reasons (at most twice), then the template is kept.
+- **The LLM writer's facts are checked only partly.** The validator checks IDs, required clauses,
+  numbers, dates and wording, not every non-numeric statement (e.g. a damage location the evidence
+  does not state). The LLM text is a draft for a human, never the canonical explanation. On this
+  laptop's CPU it takes about 32 s per attempt (64 s per claim on average, p95 119 s); 29% of texts
+  pass on the first try, 88% after regeneration, 12% fall back to the template (mostly a missing
+  required clause), measured on 24 claims.
+- **Late declaration is only tested on format A.** Format B has no declaration date.
+- **Numeric dates are read day first.** `05/01/2026` is 5 January. A US-style `01/15/2026` is
+  rejected (no month 15), but `01/05/2026` meant as 5 January is read as 1 May.
+- **Several estimates are only compared with each other.** The eligible amount, the amount gap and
+  the "estimate before incident" check still use the first estimate document; a disagreement
+  between estimates sends the claim to fraud review, so no amount is computed from conflicting
+  documents.
+- **"Future" uses the local clock.** The processing date is the machine's date; `evaluate` fixes it
+  at 2026-12-10 so the metrics do not change with the day they are computed.
+
+## Project structure
+
+```text
+api/                    Local web API (FastAPI): client-safe and handler views, audit log, uploads
+app/                    Streamlit fallback demo and the helpers shared with the web app
+contracts/              EvidenceStore JSON schema (organizers' contract)
+data/sample-claim/      Organizers' synthetic sample claim (format A)
+data/synthetic-dataset/ The 4 synthetic cases, policies, contract clauses, expected results
+data/hidden-eval/       Hidden split v1 (70 claims, seed 2026, frozen)
+data/hidden-eval-v2/    Hidden split v2 (70 claims, seed 2027, the independent test)
+data/demo-photo-claims/ 3 claims that reference VehiDE test photos (photos not committed)
+data/vehide/            VehiDE download instructions (images are gitignored)
+docs/                   Design, defence Q&A, ethics, privacy, evaluation protocol and log, run and GPU guides
+eval/                   Evaluation harness, hidden-split generator, perturbations, vision metrics
+models/                 Fine-tuned YOLO11s weights and model card
+results/                Per-claim outputs, metrics.md/json, figures, vision metrics, frozen v1 metrics
+tests/                  pytest suite (cases, blind arbiter, validator, perturbations, vision, app)
+training/               VehiDE → YOLO conversion, training and test-evaluation scripts
+vericlaim/              The pipeline package (agents, EvidenceStore, consistency, fraud, arbiter, validator)
+web/                    Carbon web app source (React + TypeScript) and its committed build (web/dist)
+```

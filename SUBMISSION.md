@@ -8,7 +8,7 @@ written; each one is followed by where it is in the repository.
 ## A remettre
 
 - [x] depot lisible avec instructions d'installation ;
-  → [README.md](README.md#quick-start) (Windows and macOS/Linux), [docs/run.md](docs/run.md), [docs/install-gpu.md](docs/install-gpu.md) (GPU, training only)
+  → [docs/TEAM_README.md](docs/TEAM_README.md#quick-start) (Windows and macOS/Linux), [docs/run.md](docs/run.md), [docs/install-gpu.md](docs/install-gpu.md) (GPU, training only)
 - [x] prototype executable sur au moins un dossier complet ;
   → `python -m vericlaim run --claim data/sample-claim/claim.json` and `python -m vericlaim run-all` (4/4 synthetic cases, [results/synthetic_results.json](results/synthetic_results.json)); outputs in `results/<claim_id>/`; demo app [app/streamlit_app.py](app/streamlit_app.py)
 - [x] schema ou contrat de l'EvidenceStore ;
@@ -16,13 +16,13 @@ written; each one is followed by where it is in the repository.
 - [x] au moins une decision avec citations verifiables ;
   → [results/example-decision.json](results/example-decision.json) (CLM-SYN-001, covered, 12 citations); validator [vericlaim/validator.py](vericlaim/validator.py); invalid-citation rate 0.0% ([results/metrics.md](results/metrics.md))
 - [x] score de fraude et explication des signaux ;
-  → [vericlaim/fraud.py](vericlaim/fraud.py), weights and thresholds in [README.md](README.md#decision-rules); example [results/CLM-SYN-003/decision.json](results/CLM-SYN-003/decision.json) (score 0.85, fraud review, 3 named risk indicators with evidence IDs)
+  → [vericlaim/fraud.py](vericlaim/fraud.py), weights and thresholds in [docs/TEAM_README.md](docs/TEAM_README.md#decision-rules); example [results/CLM-SYN-003/decision.json](results/CLM-SYN-003/decision.json) (score 0.85, fraud review, 3 named risk indicators with evidence IDs)
 - [x] cas d'erreur ou de revue humaine ;
   → CLM-SYN-002 (missing evidence, human review, C-03), PHO-003 (photo missing, `invalid_input`), sample claim (unknown policy period); 116/116 perturbations end in a usable, explained state ([results/metrics.md](results/metrics.md#perturbations-explains-its-failure-and-keeps-a-usable-state)); live "Degrade this claim" toggles in the demo
 - [x] evaluation avec protocole et chiffres ;
   → protocol [docs/eval-protocol.md](docs/eval-protocol.md), log [docs/eval-log.md](docs/eval-log.md), results [results/metrics.md](results/metrics.md) and [results/metrics.json](results/metrics.json); vision [models/README.md](models/README.md) and [results/vision/](results/vision/)
 - [x] limites, cout, latence et risques ;
-  → [README.md](README.md#limits) (limits), [README.md](README.md#latency-and-cost) (latency, 0 EUR API cost), [docs/ETHICS.md](docs/ETHICS.md) (risks, biases), [docs/DEFENCE.md](docs/DEFENCE.md#5-what-did-you-measure-and-which-errors-remain-unmeasured) (unmeasured errors)
+  → [docs/TEAM_README.md](docs/TEAM_README.md#limits) (limits), [docs/TEAM_README.md](docs/TEAM_README.md#latency-and-cost) (latency, 0 EUR API cost), [docs/ETHICS.md](docs/ETHICS.md) (risks, biases), [docs/DEFENCE.md](docs/DEFENCE.md#5-what-did-you-measure-and-which-errors-remain-unmeasured) (unmeasured errors)
 - [ ] presentation de 5 a 8 minutes ;
   → not stored in the repository (prepared separately for the defence)
 - [x] aucune donnee personnelle ni secret dans le depot.
@@ -64,5 +64,5 @@ All five are answered, each with the code or test that proves it, in [docs/DEFEN
 | The 4 minimum test cases (SYN-001 covered + deductible, SYN-002 human review, SYN-003 fraud review without accusation, SYN-004 not covered citing the exclusion) | [tests/test_cases.py](tests/test_cases.py); 4/4 in [results/synthetic_results.json](results/synthetic_results.json) (SYN-004 cites C-02) |
 | Metrics to report: decision and routing, fraud, extraction and evidence, operations | [results/metrics.md](results/metrics.md) |
 | Code to show (schema, validator, orchestrator, fraud score, tests) | [docs/DEFENCE.md](docs/DEFENCE.md#code-to-show), with file paths and line ranges |
-| Dataset licences and citations | [README.md](README.md#datasets-and-licences) |
-| Models and services used | [README.md](README.md#models-and-services), [models/README.md](models/README.md) |
+| Dataset licences and citations | [docs/TEAM_README.md](docs/TEAM_README.md#datasets-and-licences) |
+| Models and services used | [docs/TEAM_README.md](docs/TEAM_README.md#models-and-services), [models/README.md](models/README.md) |
