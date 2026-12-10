@@ -10,6 +10,8 @@ document_extractions  step 2: the fields read in each document by the document m
 claims_json        a view that returns each claim in the exact claims.json shape
 evidences          the facts found by the step 2 agents (contracts/evidence-store.schema.json), one row per record
 agent_runs         one row each time an agent runs on a claim: ok or error, which model, how many records
+contract_versions  each version of the general conditions (the contract), loaded from Markdown
+clauses            the clauses of each version, one row per clause (C-01...), quoted word for word
 """
 
 from __future__ import annotations
@@ -57,6 +59,7 @@ class PolicyRow(Base):
     effective_to: Mapped[date] = mapped_column(Date, nullable=False)
     coverage: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
     deductible_eur: Mapped[float] = mapped_column(Numeric, nullable=False)
+    contract_version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")  # general conditions
 
 
 class ClaimRow(Base):
@@ -124,7 +127,33 @@ class AgentRunRow(Base):
     model: Mapped[str | None] = mapped_column(Text)
     evidence_count: Mapped[int] = mapped_column(Integer, nullable=False)
     errors: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
+    seconds: Mapped[float | None] = mapped_column(Float)  # how long the run took
     ran_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ContractVersionRow(Base):
+    """Table `contract_versions`: one row per version of the general conditions. A version is never changed: a new
+    text is a new version, so a decision always cites the text it was made with.
+    """
+    __tablename__ = "contract_versions"
+
+    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    source_name: Mapped[str] = mapped_column(Text, nullable=False)  # the file it was read from
+    sha256: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ClauseRow(Base):
+    """Table `clauses`: one row per clause of a contract version, with its text exactly as written."""
+    __tablename__ = "clauses"
+
+    version: Mapped[int] = mapped_column(Integer, ForeignKey("contract_versions.version", ondelete="CASCADE"),
+                                         primary_key=True)
+    clause_id: Mapped[str] = mapped_column(Text, primary_key=True)  # C-01
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False)  # order in the document
 
 
 
@@ -222,6 +251,8 @@ def init_db(reset: bool = False) -> None:
         Base.metadata.create_all(conn)
         # create_all never changes a table that already exists: add the step 2 column to older databases.
         conn.execute(text("alter table attachment_files add column if not exists phash text"))
+        conn.execute(text("alter table policies add column if not exists contract_version integer not null default 1"))
+        conn.execute(text("alter table agent_runs add column if not exists seconds double precision"))
         conn.execute(text(CLAIMS_JSON_VIEW))
 
 

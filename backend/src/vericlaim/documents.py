@@ -707,6 +707,7 @@ def extract_claim(session: Session, claim_id: str, client: ModelClient, settings
     claim = session.get(ClaimRow, claim_id)
     if claim is None:
         raise KeyError(claim_id)
+    start = time.perf_counter()
     files = session.scalars(select(AttachmentFileRow).where(AttachmentFileRow.path.in_(claim.attachments))).all()
     results = []
     for file in files:
@@ -720,7 +721,7 @@ def extract_claim(session: Session, claim_id: str, client: ModelClient, settings
         save_extraction(session, claim_id, file.path, file.sha256, result, declared)
         session.commit()
         results.append((file.path, result))
-    save_evidences(session, claim_id)
+    save_evidences(session, claim_id, seconds=round(time.perf_counter() - start, 2))
     return results
 
 
@@ -873,7 +874,7 @@ def evidence_records(rows: list[DocumentExtractionRow]) -> list[EvidenceRecord]:
     return records
 
 
-def save_evidences(session: Session, claim_id: str) -> list[EvidenceRecord]:
+def save_evidences(session: Session, claim_id: str, seconds: float | None = None) -> list[EvidenceRecord]:
     """Write the document records (ev-pdf-*) of a claim to `evidences` as the agent 'document_agent' and log the
     run in `agent_runs`, through the shared evidence_store (the image agent writes there the same way). Only this
     agent's earlier records are replaced. An unreadable document makes the run status 'error' with its reason.
@@ -883,5 +884,6 @@ def save_evidences(session: Session, claim_id: str) -> list[EvidenceRecord]:
     rows = list(session.scalars(select(DocumentExtractionRow).where(DocumentExtractionRow.claim_id == claim_id)))
     records = evidence_records(rows)
     errors = [f"{r.path}: {r.error}" for r in rows if r.status != "ok"]
-    save_agent_result(session, claim_id, DOCUMENT_AGENT, records, errors, rows[0].model if rows else None)
+    save_agent_result(session, claim_id, DOCUMENT_AGENT, records, errors, rows[0].model if rows else None,
+                      seconds=seconds)
     return records

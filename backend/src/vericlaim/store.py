@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from vericlaim.clauses import load_default_contract
 from vericlaim.config import Settings
 from vericlaim.db import AttachmentFileRow, ClaimRow, PolicyRow
 from vericlaim.intake import FileCheck, IntakeResult, Policy, check_file, validate_claim
@@ -113,12 +114,13 @@ def save_claim(
 
 
 def load_dataset(session: Session, settings: Settings) -> list[ClaimRow]:
-    """Load the synthetic dataset into Postgres: policies.json first, then each claim of claims.json with its
-    files, after running step 1 on it. Paths like '../sample-claim/x.svg' are stored as 'data/sample-
-    claim/x.svg'. Safe to run again.
+    """Load the synthetic dataset into Postgres: policies.json and the contract first, then each claim of
+    claims.json with its files, after running step 1 on it. Paths like '../sample-claim/x.svg' are stored as
+    'data/sample-claim/x.svg'. Safe to run again.
     """
     dataset = settings.dataset_dir
     seed_policies(session, dataset / "policies.json")
+    load_default_contract(session, settings.contract_path)
     policies = load_policies(session)
     data_root = (settings.repo_root / "data").resolve()
     rows = []

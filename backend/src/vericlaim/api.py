@@ -17,6 +17,8 @@ from pydantic import BaseModel
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from vericlaim.admin_api import router as admin_router
+from vericlaim.clauses import load_default_contract
 from vericlaim.config import get_settings
 from vericlaim.db import AttachmentFileRow, ClaimRow, DocumentExtractionRow, get_session, init_db, new_session
 from vericlaim.documents import extract_claim_in_background, warm_up_in_background
@@ -30,13 +32,15 @@ SessionDep = Annotated[Session, Depends(get_session)]
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     """Runs once when the server starts: create the tables if needed, load policies.json if the policies table
-    is empty, and start loading the document model in the background (so the first claim is not slow).
+    is empty and the general conditions if they are not stored yet, and start loading the document model in the
+    background (so the first claim is not slow).
     """
     settings = get_settings()
     init_db()
     with new_session() as session:
         if not load_policies(session):
             seed_policies(session, settings.dataset_dir / "policies.json")
+        load_default_contract(session, settings.contract_path)
     if settings.warm_up_model:
         warm_up_in_background(settings)
     yield
@@ -45,6 +49,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="VeriClaim intake API", version="0.2.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=get_settings().cors_origins, allow_methods=["GET", "POST"],
                    allow_headers=["*"])
+app.include_router(admin_router)  # the admin workspace (specs/002-admin-workspace)
 
 
 class PolicyCheck(BaseModel):

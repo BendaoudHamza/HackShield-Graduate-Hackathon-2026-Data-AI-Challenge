@@ -51,6 +51,11 @@ class Settings(BaseSettings):
         return self.repo_root / "data" / "synthetic-dataset"
 
     @property
+    def contract_path(self) -> Path:
+        """The general conditions loaded as contract version 1."""
+        return self.dataset_dir / "contracts" / "auto-policy-synthetic.md"
+
+    @property
     def uploads_dir(self) -> Path:
         """Folder where the files sent from the customer portal are saved (data/uploads)."""
         return self.repo_root / "data" / "uploads"

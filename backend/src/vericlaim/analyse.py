@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import time
 
 from sqlalchemy.orm import Session
 
@@ -23,10 +24,11 @@ IMAGE_AGENT = "image_agent"
 def run_image_agent(session: Session, claim: ClaimRow, detector: DamageDetector, config: AgentConfig,
                     locator: PanelLocator | None = None) -> AgentRunRow:
     """Analyse one claim's images and store the result. Never raises because of a photo or a model."""
+    start = time.perf_counter()
     report = analyse_images(claim_images(session, claim), detector, earlier_photos(session, claim), config, locator)
     model = f"{detector.name} + {locator.name}" if locator else detector.name
     return save_agent_result(session, claim.claim_id, IMAGE_AGENT, report.evidences, report.errors,
-                             model=model, hashes=report.hashes)
+                             model=model, hashes=report.hashes, seconds=round(time.perf_counter() - start, 2))
 
 
 def main(argv: list[str] | None = None) -> int:

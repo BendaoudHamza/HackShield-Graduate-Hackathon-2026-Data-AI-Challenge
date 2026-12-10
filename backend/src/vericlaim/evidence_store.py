@@ -57,14 +57,17 @@ def earlier_photos(session: Session, claim: ClaimRow) -> list[KnownPhoto]:
 
 
 def save_agent_result(session: Session, claim_id: str, agent: str, evidences: list[Evidence], errors: list[str],
-                      model: str | None, hashes: dict[str, str] | None = None) -> AgentRunRow:
-    """Replace the agent's records for this claim, store the photo hashes, and log the run. One transaction."""
+                      model: str | None, hashes: dict[str, str] | None = None,
+                      seconds: float | None = None) -> AgentRunRow:
+    """Replace the agent's records for this claim, store the photo hashes, and log the run with how long it took.
+    One transaction.
+    """
     session.execute(delete(EvidenceRow).where(EvidenceRow.claim_id == claim_id, EvidenceRow.agent == agent))
     session.add_all(EvidenceRow(claim_id=claim_id, agent=agent, **e.model_dump()) for e in evidences)
     for path, phash in (hashes or {}).items():
         session.execute(update(AttachmentFileRow).where(AttachmentFileRow.path == path).values(phash=phash))
     run = AgentRunRow(claim_id=claim_id, agent=agent, status="error" if errors else "ok", model=model,
-                      evidence_count=len(evidences), errors=errors)
+                      evidence_count=len(evidences), errors=errors, seconds=seconds)
     session.add(run)
     session.commit()
     return run
