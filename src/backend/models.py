@@ -16,6 +16,7 @@ Design notes
 from __future__ import annotations
 
 import datetime as dt
+import re
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -45,11 +46,14 @@ FindingKind = Literal["contradiction", "missing", "condition"]
 # Error records are evidence that is kept but can never be cited.
 ERROR_EVIDENCE_PREFIX = "ev-error-"
 
+# Used in file paths (runs/<claim_id>/), so no separators or dots.
+ClaimId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9-]+$")]
 EvidenceId = Annotated[str, StringConstraints(pattern=r"^ev-[a-z0-9-]+$")]
 ClauseId = Annotated[str, StringConstraints(pattern=r"^C-[0-9]+$")]
 Citation = Annotated[str, StringConstraints(pattern=r"^(ev-[a-z0-9-]+|C-[0-9]+)$")]
 UnitInterval = Annotated[float, Field(ge=0, le=1, strict=True)]
-Money = Annotated[float, Field(ge=0, strict=True)]  # strict: a boolean or a string is not an amount
+# strict: a boolean or a string is not an amount
+Money = Annotated[float, Field(ge=0, strict=True, allow_inf_nan=False)]
 
 
 class _Model(BaseModel):
@@ -68,6 +72,19 @@ class Evidence(_Model):
     confidence: UnitInterval
     source_ref: str | None = None  # "<file>#<location>", always filled by our extractors
     attributes: dict[str, Any] = Field(default_factory=dict)
+
+    @classmethod
+    def error(cls, file: str, source_type: SourceType, state: ErrorState, detail: str) -> Evidence:
+        """The record for an input that could not be used. Kept, shown, never cited."""
+        slug = re.sub(r"[^a-z0-9]+", "-", file.lower()).strip("-")
+        return cls(
+            evidence_id=f"{ERROR_EVIDENCE_PREFIX}{slug}",
+            source_type=source_type,
+            claim=f"{file} could not be used: {detail}",
+            confidence=0.0,
+            source_ref=file,
+            attributes={"error_state": state, "file": file, "detail": detail},
+        )
 
     @property
     def is_error(self) -> bool:
@@ -118,6 +135,15 @@ class Policy(_Model):
     product: str | None = None
     effective_from: dt.date | None = None  # the demo policy has no dates: the date rule is skipped
     effective_to: dt.date | None = None
+    source_ref: str = "policy#"  # where the policy was read from
+
+    @model_validator(mode="after")
+    def _dates_are_a_period(self) -> Policy:
+        if (self.effective_from is None) != (self.effective_to is None):
+            raise ValueError("a policy needs both effective dates or neither")
+        if self.effective_from and self.effective_from > self.effective_to:
+            raise ValueError("effective_from is after effective_to")
+        return self
 
 
 class Incident(_Model):
@@ -132,10 +158,13 @@ class Attachment(_Model):
         None  # what the claim says (the estimate is typed "pdf" but is .txt)
     )
     detected_type: str | None = None  # what the content says; both are kept
+    problem: str | None = None  # why the file is unusable; the pipeline makes an error record
+    problem_state: ErrorState | None = None  # the state of that record
 
 
 class Claim(_Model):
-    claim_id: str = Field(min_length=1)
+    claim_id: ClaimId
+    source_ref: str  # prefix for form evidence: f"{source_ref}/incident/date"
     policy: Policy
     incident: Incident
     declared_amount_eur: Money
