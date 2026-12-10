@@ -178,19 +178,23 @@ def test_amount_and_date_words_are_picked() -> None:
 
     spoken = w(("devis", 0.9), ("est", 0.9), ("de", 0.9), ("mille", 0.5), ("deux", 0.6), ("cents", 0.55))
     picked = audio_agent.amount_words([*spoken, *w(("euros.", 0.96))])
-    assert [x["word"] for x in picked] == ["mille", "deux", "cents", "euros."]
+    assert [x["word"] for x in picked] == ["mille", "deux", "cents"]  # the currency word is not gated
     assert audio_agent.lowest(picked) == 0.5
     assert [x["word"] for x in audio_agent.amount_words(w(("is", 0.9), ("€1,200.", 0.4)))] == ["€1,200."]
-    assert [x["word"] for x in audio_agent.amount_words(w(("EUR", 0.9), ("1200", 0.8)))] == ["EUR", "1200"]
+    assert [x["word"] for x in audio_agent.amount_words(w(("EUR", 0.9), ("1200", 0.8)))] == ["1200"]
+    said_ = w(("de", 0.2), ("vingt", 0.9), ("et", 0.1), ("un", 0.9), ("dollars", 0.1))
+    assert [x["word"] for x in audio_agent.amount_words(said_)] == ["vingt", "un"]  # no filler, no unit
     dated = w(("Hier", 0.3), ("soir,", 0.9), ("le", 0.9), ("14", 0.8), ("octobre.", 0.7))
     assert [x["word"] for x in audio_agent.date_words(dated, True)] == ["Hier", "14", "octobre."]
     assert [x["word"] for x in audio_agent.date_words(dated, False)] == ["14", "octobre."]
+    split = w(("avant", 0.5), ("hier", 0.9), ("soir", 0.1))
+    assert [x["word"] for x in audio_agent.date_words(split, True)] == ["avant", "hier"]
     assert audio_agent.lowest([]) is None  # no word timings: the gate lets the value through
 
 
 def test_unclear_amount_is_not_compared() -> None:
     """A word of the amount below MIN_WORD_PROBABILITY: no mismatch, an 'unclear' note instead."""
-    res = run("PHO-AUD-002", said(AMOUNT_SAID, word_probs={"trois": 0.95, "mille": 0.95, "euros": 0.41}))
+    res = run("PHO-AUD-002", said(AMOUNT_SAID, word_probs={"trois": 0.95, "mille": 0.41, "euros": 0.95}))
     found = codes(res)
     assert "audio_amount_mismatch" not in found and "audio_amount_unclear" in found
     ev = next(e for e in res.store.evidences if e.evidence_id.endswith("-amount-unclear"))
@@ -207,7 +211,11 @@ def test_unclear_amount_is_not_compared() -> None:
 
 
 def test_clear_amount_is_still_compared() -> None:
-    res = run("PHO-AUD-002", said(AMOUNT_SAID, word_probs={"trois": 0.9, "mille": 0.9, "euros": 0.61}))
+    """Only the value words are gated: an unsure "euros" (0.43, as medium heard clip 2) does not hide
+    a clearly heard "trois mille"."""
+    res = run(
+        "PHO-AUD-002", said(AMOUNT_SAID, word_probs={"trois": 0.9, "mille": 0.9, "euros": 0.43, "de": 0.2})
+    )
     found = codes(res)
     assert "audio_amount_mismatch" in found and "audio_amount_unclear" not in found
 

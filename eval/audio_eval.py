@@ -50,8 +50,10 @@ NOTE = (
     "audio with no noise, accent or hesitation, so these numbers are optimistic for real phone calls. "
     "Four clips are a smoke test, not an accuracy measurement; Common Voice (DATASETS.md) is the next "
     "test set. Decoding: beam 5, temperature 0, a short claim-domain initial prompt, word timestamps; an "
-    "amount or date is compared only when each of its words has probability >= 0.6, otherwise it is "
-    "reported as unclear (no flag, the handler is asked to listen). WER is computed after lower-casing, "
+    "amount or date is compared only when each word carrying the value (digits, number words; day, "
+    "month, relative words) has probability >= 0.6 (currency and filler words are not gated), "
+    "otherwise it is reported as unclear (no flag, the handler is asked to listen). WER is computed "
+    "after lower-casing, "
     "removing punctuation and writing numbers as digits "
     "on both sides ('mille deux cents' = '1200'), so a misheard number counts as one wrong word."
 )

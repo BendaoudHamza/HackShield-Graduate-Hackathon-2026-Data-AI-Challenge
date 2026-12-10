@@ -39,8 +39,9 @@ the claim to **human review** (C-04), never to fraud review, with a plain note t
 voice statement seems to differ from the form on: amount. Automatic transcription can be wrong:
 listen to the recording." A value is only compared when its segment is confident enough; an unclear
 recording is marked "audio_low_quality" and not compared at all. A spoken amount or date is compared
-only when every word of it has a word probability of at least 0.6; otherwise it is "unclear": no
-difference is flagged and the handler reads "The amount is unclear in the recording: listen to it."
+only when every word carrying the value (the digits or number words; the day, month or "hier")
+has a word probability of at least 0.6; the currency word is not part of this check. Otherwise it is
+"unclear": no difference is flagged and the handler reads "The amount is unclear in the recording: listen to it."
 A person listens before relying on it. The client is never told about these checks.
 
 ## 2. Human in the loop

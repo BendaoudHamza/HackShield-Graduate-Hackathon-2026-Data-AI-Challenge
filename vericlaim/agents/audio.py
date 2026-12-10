@@ -9,14 +9,16 @@ For each audio attachment (optional; most claims have none, and then the agent i
 
 Speech recognition can mishear. A value is only written when its segment is confident enough
 (Whisper average log-probability >= MIN_SEGMENT_LOGPROB and no-speech probability below
-MAX_NO_SPEECH). A spoken amount or date is only compared when every word of it (the number words
-and the currency word; the day, month and relative words such as "hier") has a word probability of
-at least MIN_WORD_PROBABILITY. Otherwise the agent writes ev-audio-<file>-amount-unclear /
--date-unclear instead of the value: no comparison, a note asking the handler to listen. A statement
-that is too unclear gets `audio_quality: "low"` and no values, and a statement that could not be
-transcribed (voice off, file too long) gets `audio_quality: "unavailable"`. The consistency auditor
-compares these values with the form; the comparison only ever asks for a human check (never a
-fraud review), see vericlaim/facts.py.
+MAX_NO_SPEECH). A spoken amount or date is only compared when every word that carries its value
+(digits and number words such as "mille", "deux", "cents"; the day, the month and relative words
+such as "hier" or "avant-hier") has a word probability of at least MIN_WORD_PROBABILITY. The
+currency word ("euros", "EUR", "€") and filler words ("de", "et", "le") only locate the value and
+are not gated. Otherwise the agent writes ev-audio-<file>-amount-unclear / -date-unclear instead
+of the value: no comparison, a note asking the handler to listen. A statement that is too unclear
+gets `audio_quality: "low"` and no values, and a statement that could not be transcribed (voice
+off, file too long) gets `audio_quality: "unavailable"`. The consistency auditor compares these
+values with the form; the comparison only ever asks for a human check (never a fraud review), see
+vericlaim/facts.py.
 """
 
 import math
@@ -35,8 +37,9 @@ from vericlaim.models import Attachment, ClaimInput, Evidence
 MIN_SEGMENT_LOGPROB = -1.0  # Whisper's own threshold for a usable segment
 MAX_NO_SPEECH = 0.6
 MIN_QUALITY_LOGPROB = -1.0  # mean over the statement
-MIN_WORD_PROBABILITY = 0.6  # every word of a spoken amount or date, else it is "unclear"
-CURRENCY_WORDS = frozenset({"euro", "euros", "eur"})
+MIN_WORD_PROBABILITY = 0.6  # every value word of a spoken amount or date, else it is "unclear"
+CURRENCY_WORDS = frozenset({"euro", "euros", "eur", "dollar", "dollars", "usd"})  # locate, never gated
+CONNECTORS = frozenset({"et", "and"})  # inside a number ("vingt et un"), not gated
 RELATIVE_WORDS = frozenset({"hier", "yesterday", "today", "aujourd", "aujourdhui", "demain", "tomorrow"})
 
 Transcriber = Callable[[Path, str | None], dict[str, Any]]
@@ -56,43 +59,59 @@ def _tokens(word: str) -> list[str]:
     return re.sub(r"[^a-z0-9€]+", " ", parse._norm(word.replace("€", " € ").replace("  ", " "))).split()
 
 
+def _has_digit(word: str) -> bool:
+    return any(c.isdigit() for c in word)
+
+
 def _is_currency(word: str) -> bool:
-    return "€" in word or any(t in CURRENCY_WORDS for t in _tokens(word))
+    return "€" in word or "$" in word or any(t in CURRENCY_WORDS for t in _tokens(word))
 
 
 def _is_number(word: str) -> bool:
-    toks = _tokens(word)
-    return bool(toks) and all(
-        any(c.isdigit() for c in t) or t in parse.NUMBER_WORDS or t in ("et", "and", "€") for t in toks
-    )
+    """Part of a spoken number: digits, number words, or a connector inside the number."""
+    toks = [t for t in _tokens(word) if t != "€"]
+    return bool(toks) and all(_has_digit(t) or t in parse.NUMBER_WORDS or t in CONNECTORS for t in toks)
+
+
+def _is_value_word(word: str) -> bool:
+    """A word that carries the amount's value (gated): digits or a number word, not a connector."""
+    return _has_digit(word) or any(t in parse.NUMBER_WORDS for t in _tokens(word))
 
 
 def amount_words(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The words that say an amount: each currency word and the number words right before it
-    (or right after it, as in "EUR 1200"). Empty when the segment has no word timings."""
+    """The words that carry a spoken amount's value: the digits and number words right before a
+    currency word (or right after it, as in "EUR 1200"), or a currency word written with its digits
+    ("€1,200"). The currency word itself and connectors are not returned. Empty when the segment has
+    no word timings."""
     picked: set[int] = set()
     for i, w in enumerate(words):
         if not _is_currency(w["word"]):
             continue
-        picked.add(i)
+        if _has_digit(w["word"]):  # "€1,200." or "1200€": the value is in this word
+            picked.add(i)
+        run: list[int] = []
         j = i - 1
         while j >= 0 and _is_number(words[j]["word"]):
-            picked.add(j)
+            run.append(j)
             j -= 1
-        if j == i - 1 and not any(c.isdigit() for c in w["word"]):  # nothing before: "EUR 1200"
+        if not run and not _has_digit(w["word"]):  # nothing before: "EUR 1200"
             j = i + 1
             while j < len(words) and _is_number(words[j]["word"]):
-                picked.add(j)
+                run.append(j)
                 j += 1
+        picked.update(k for k in run if _is_value_word(words[k]["word"]))
     return [words[i] for i in sorted(picked)]
 
 
 def date_words(words: list[dict[str, Any]], relative: bool) -> list[dict[str, Any]]:
-    """The words that say a date: month names with the numbers next to them, numeric dates
-    (14/10), and relative words such as "hier" when relative dates are read."""
+    """The words that carry a date: month names with the day or year numbers next to them, numeric
+    dates (14/10), and relative words such as "hier" or "avant-hier" when relative dates are read.
+    Filler words ("le", "soir", "of") are not returned."""
     picked: set[int] = set()
     for i, w in enumerate(words):
         toks = _tokens(w["word"])
+        if relative and "avant" in toks and i + 1 < len(words) and "hier" in _tokens(words[i + 1]["word"]):
+            picked.add(i)  # "avant" + "hier" written as two words
         if any(t in MONTHS for t in toks):
             picked.add(i)
             for j in (i - 2, i - 1, i + 1, i + 2):

@@ -227,8 +227,11 @@ euros. Dates comme hier, le 14 octobre." / its English version).
   an audio player and the transcript with timestamps. Unclear segments are not compared
   (`audio_low_quality`). Claims without audio are unchanged: same decision metrics.
 - **Word-confidence gate.** A spoken amount or date is compared with the form only when every word
-  of it (number words and the currency word; day, month, "hier") has a word probability of at least
-  0.6 (`MIN_WORD_PROBABILITY`). Below that, nothing is flagged: the agent writes an
+  that carries the value (digits and number words such as "mille", "deux", "cents", "thousand";
+  day, month and relative words such as "14", "octobre", "hier", "avant-hier") has a word
+  probability of at least 0.6 (`MIN_WORD_PROBABILITY`). The currency word ("euros", "EUR", "€",
+  "dollars") and filler words only locate the value and are not gated. Below that, nothing is
+  flagged: the agent writes an
   `ev-audio-*-amount-unclear` (or `-date-unclear`) evidence and the handler reads "The amount is
   unclear in the recording: listen to it."
 - **"Hier" needs a date to count from.** A web claim records when it was declared (`declared_at`:
@@ -246,21 +249,23 @@ euros. Dates comme hier, le 14 octobre." / its English version).
 
   | Clip | small, CPU int8 | medium, GPU float16 | medium, CPU int8 | Expected |
   |---|---|---|---|---|
-  | 1 FR, agrees with the form | WER 0.11, 3.0 s: none flagged, amount unclear ("2200 euros", "euros" 0.32) | 0.00, 1.0 s: none, amount unclear | 0.00, 40.8 s: none, amount unclear | none |
-  | 2 FR, says 3 000 EUR | 0.00, 3.3 s: **amount** | 0.00, 0.8 s: none, amount unclear ("euros" 0.43) | 0.00, 36.4 s: none, amount unclear | amount |
-  | 3 FR, "dégâts très importants" | 0.10, 3.1 s: **severity**, amount unclear | 0.00, 0.9 s: **severity** | 0.00, 19.1 s: **severity** | severity |
-  | 4 EN, agrees with the form | 0.00, 5.8 s: none, amount unclear | 0.00, 1.0 s: none, amount unclear | 0.00, 17.8 s: none, amount unclear | none |
-  | **Clips as expected** | **4 of 4** (mean WER 0.05, 3.8 s) | 3 of 4 (WER 0.00, 0.9 s) | 3 of 4 (WER 0.00, 28.5 s) | |
+  | 1 FR, agrees with the form | WER 0.11, 5.5 s: **amount** (false: hears "2200") | 0.00, 1.1 s: none, amount unclear | 0.00, 36.0 s: none, amount unclear | none |
+  | 2 FR, says 3 000 EUR | 0.00, 5.4 s: **amount** | 0.00, 0.8 s: **amount** | 0.00, 39.1 s: **amount** | amount |
+  | 3 FR, "dégâts très importants" | 0.10, 5.9 s: **severity** and **amount** (false: hears "2200") | 0.00, 1.3 s: **severity** | 0.00, 43.1 s: **severity** | severity |
+  | 4 EN, agrees with the form | 0.00, 5.9 s: none, amount unclear | 0.00, 1.0 s: none, amount unclear | 0.00, 41.9 s: none, amount unclear | none |
+  | **Clips as expected** | **2 of 4** (mean WER 0.05, 5.7 s) | **4 of 4** (WER 0.00, 1.0 s) | **4 of 4** (WER 0.00, 40.0 s) | |
 
-  With the initial prompt, beam 5 at temperature 0 and the 0.6 word gate, `small` on CPU no longer
-  flags clip 1: it still writes "2200 euros" for « mille deux cents euros », but the word "euros" has
-  probability 0.32, so the amount is held back as unclear instead of raising a false difference
-  (PHO-AUD-001 is covered again). The gate has a cost, reported as is: `medium` hears clip 2's
-  "3000 euros" correctly but gives "euros" 0.43, so the real amount difference is not flagged; the
-  handler gets "The amount is unclear in the recording: listen to it." and the claim is not routed to
-  a human check by the voice alone. The expected labels are unchanged. The GPU makes `medium` usable
-  for dictation (0.9 s per clip on an RTX 4060, 4.2 s to load); on CPU it takes about 28 s per clip
-  (timings on CPU vary with machine load: 18 to 41 s here), so the CPU default stays `small`. Every
+  The gate covers only the words that carry the value (one global rule, threshold 0.6, not tuned
+  per clip; the expected labels are unchanged). `medium` now flags clip 2's real difference: it
+  hears "3000" confidently, and the low "euros" (0.43) no longer holds it back. The cost, reported
+  as is: `small` on CPU writes "2200 euros" for « mille deux cents euros » on clips 1 and 3 with a
+  confident "2200" (0.84 on clip 1), so it raises a false amount difference on both. Each one only
+  sends the claim to a person, who reads "Automatic transcription can be wrong: listen to the
+  recording."; never a fraud review. With `medium`, amounts said in words (clips 1 and 4) often come
+  out with a low-probability number word and are reported as unclear, not compared. The GPU makes
+  `medium` usable for dictation (1.0 s per clip on an RTX 4060, 4.5 s to load); on CPU it takes
+  about 40 s per clip here (timings on CPU vary with machine load), so the CPU default stays
+  `small` and its false amount differences are a known limit. Every
   difference only ever asks for a human check, never a fraud review. These clips are clean
   text-to-speech: real calls (noise, accents, phone lines) will do worse. Common Voice
   ([DATASETS.md](../DATASETS.md)) is the next test set.

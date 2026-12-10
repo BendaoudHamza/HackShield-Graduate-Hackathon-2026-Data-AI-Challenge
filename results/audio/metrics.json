@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-10T13:28:06+00:00",
+  "generated_at": "2026-12-10T14:15:40+00:00",
   "shipped_model": "small",
   "auto_choice": "medium on cuda float16 when a GPU is usable, else small on CPU int8",
   "min_word_probability": 0.6,
-  "note": "Synthetic Windows text-to-speech voices (Microsoft Hortense fr-FR, Microsoft Zira en-US): clean audio with no noise, accent or hesitation, so these numbers are optimistic for real phone calls. Four clips are a smoke test, not an accuracy measurement; Common Voice (DATASETS.md) is the next test set. Decoding: beam 5, temperature 0, a short claim-domain initial prompt, word timestamps; an amount or date is compared only when each of its words has probability >= 0.6, otherwise it is reported as unclear (no flag, the handler is asked to listen). WER is computed after lower-casing, removing punctuation and writing numbers as digits on both sides ('mille deux cents' = '1200'), so a misheard number counts as one wrong word.",
+  "note": "Synthetic Windows text-to-speech voices (Microsoft Hortense fr-FR, Microsoft Zira en-US): clean audio with no noise, accent or hesitation, so these numbers are optimistic for real phone calls. Four clips are a smoke test, not an accuracy measurement; Common Voice (DATASETS.md) is the next test set. Decoding: beam 5, temperature 0, a short claim-domain initial prompt, word timestamps; an amount or date is compared only when each word carrying the value (digits, number words; day, month, relative words) has probability >= 0.6 (currency and filler words are not gated), otherwise it is reported as unclear (no flag, the handler is asked to listen). WER is computed after lower-casing, removing punctuation and writing numbers as digits on both sides ('mille deux cents' = '1200'), so a misheard number counts as one wrong word.",
   "models": [
     {
       "config": "small:cpu:int8",
       "model": "small",
       "device": "cpu",
       "compute_type": "int8",
-      "model_load_and_first_clip_s": 3.25,
+      "model_load_and_first_clip_s": 4.0,
       "runs_per_clip": 3,
       "mean_wer": 0.051,
-      "mean_transcribe_s": 3.8,
-      "detected_as_expected": 4,
+      "mean_transcribe_s": 5.66,
+      "detected_as_expected": 2,
       "any_fraud_route": false,
       "clips": [
         {
@@ -27,23 +27,23 @@
           "language_detected": "fr",
           "duration_s": 7.5,
           "wer": 0.105,
-          "transcribe_s_mean": 2.95,
+          "transcribe_s_mean": 5.52,
           "transcribe_s_runs": [
-            2.91,
-            2.89,
-            3.04
+            5.52,
+            5.35,
+            5.69
           ],
-          "real_time_factor": 0.39,
+          "real_time_factor": 0.74,
           "expected_mismatches": [],
-          "flagged_mismatches": [],
-          "detected_as_expected": true,
-          "unclear": [
+          "flagged_mismatches": [
             "amount"
           ],
+          "detected_as_expected": false,
+          "unclear": [],
           "low_quality": false,
-          "decision": "covered",
-          "route": "automatic",
-          "rule": "R7_covered",
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule": "R6_human_review",
           "fraud_route": false
         },
         {
@@ -56,13 +56,13 @@
           "language_detected": "fr",
           "duration_s": 7.37,
           "wer": 0.0,
-          "transcribe_s_mean": 3.3,
+          "transcribe_s_mean": 5.35,
           "transcribe_s_runs": [
-            3.12,
-            3.33,
-            3.44
+            4.22,
+            5.95,
+            5.89
           ],
-          "real_time_factor": 0.45,
+          "real_time_factor": 0.73,
           "expected_mismatches": [
             "amount"
           ],
@@ -87,23 +87,22 @@
           "language_detected": "fr",
           "duration_s": 8.59,
           "wer": 0.1,
-          "transcribe_s_mean": 3.14,
+          "transcribe_s_mean": 5.87,
           "transcribe_s_runs": [
-            3.08,
-            3.29,
-            3.06
+            5.94,
+            5.73,
+            5.95
           ],
-          "real_time_factor": 0.37,
+          "real_time_factor": 0.68,
           "expected_mismatches": [
             "severity"
           ],
           "flagged_mismatches": [
+            "amount",
             "severity"
           ],
-          "detected_as_expected": true,
-          "unclear": [
-            "amount"
-          ],
+          "detected_as_expected": false,
+          "unclear": [],
           "low_quality": false,
           "decision": "undetermined",
           "route": "human_review",
@@ -120,13 +119,13 @@
           "language_detected": "en",
           "duration_s": 8.66,
           "wer": 0.0,
-          "transcribe_s_mean": 5.82,
+          "transcribe_s_mean": 5.89,
           "transcribe_s_runs": [
-            5.59,
-            6.04,
-            5.83
+            5.98,
+            5.98,
+            5.72
           ],
-          "real_time_factor": 0.67,
+          "real_time_factor": 0.68,
           "expected_mismatches": [],
           "flagged_mismatches": [],
           "detected_as_expected": true,
@@ -146,11 +145,11 @@
       "model": "medium",
       "device": "cuda",
       "compute_type": "float16",
-      "model_load_and_first_clip_s": 4.16,
+      "model_load_and_first_clip_s": 4.46,
       "runs_per_clip": 3,
       "mean_wer": 0.0,
-      "mean_transcribe_s": 0.89,
-      "detected_as_expected": 3,
+      "mean_transcribe_s": 1.03,
+      "detected_as_expected": 4,
       "any_fraud_route": false,
       "clips": [
         {
@@ -163,13 +162,13 @@
           "language_detected": "fr",
           "duration_s": 7.5,
           "wer": 0.0,
-          "transcribe_s_mean": 0.96,
+          "transcribe_s_mean": 1.08,
           "transcribe_s_runs": [
-            1.04,
-            0.99,
-            0.84
+            1.17,
+            1.03,
+            1.04
           ],
-          "real_time_factor": 0.13,
+          "real_time_factor": 0.14,
           "expected_mismatches": [],
           "flagged_mismatches": [],
           "detected_as_expected": true,
@@ -192,25 +191,25 @@
           "language_detected": "fr",
           "duration_s": 7.37,
           "wer": 0.0,
-          "transcribe_s_mean": 0.76,
+          "transcribe_s_mean": 0.82,
           "transcribe_s_runs": [
-            0.75,
-            0.75,
-            0.77
+            0.84,
+            0.81,
+            0.82
           ],
-          "real_time_factor": 0.1,
+          "real_time_factor": 0.11,
           "expected_mismatches": [
             "amount"
           ],
-          "flagged_mismatches": [],
-          "detected_as_expected": false,
-          "unclear": [
+          "flagged_mismatches": [
             "amount"
           ],
+          "detected_as_expected": true,
+          "unclear": [],
           "low_quality": false,
-          "decision": "covered",
-          "route": "automatic",
-          "rule": "R7_covered",
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule": "R6_human_review",
           "fraud_route": false
         },
         {
@@ -223,13 +222,13 @@
           "language_detected": "fr",
           "duration_s": 8.59,
           "wer": 0.0,
-          "transcribe_s_mean": 0.87,
+          "transcribe_s_mean": 1.25,
           "transcribe_s_runs": [
-            0.86,
-            0.86,
-            0.89
+            1.25,
+            1.24,
+            1.25
           ],
-          "real_time_factor": 0.1,
+          "real_time_factor": 0.15,
           "expected_mismatches": [
             "severity"
           ],
@@ -254,11 +253,11 @@
           "language_detected": "en",
           "duration_s": 8.66,
           "wer": 0.0,
-          "transcribe_s_mean": 0.98,
+          "transcribe_s_mean": 0.97,
           "transcribe_s_runs": [
-            0.94,
-            1.07,
-            0.92
+            0.97,
+            0.97,
+            0.97
           ],
           "real_time_factor": 0.11,
           "expected_mismatches": [],
@@ -280,11 +279,11 @@
       "model": "medium",
       "device": "cpu",
       "compute_type": "int8",
-      "model_load_and_first_clip_s": 30.58,
+      "model_load_and_first_clip_s": 31.14,
       "runs_per_clip": 3,
       "mean_wer": 0.0,
-      "mean_transcribe_s": 28.5,
-      "detected_as_expected": 3,
+      "mean_transcribe_s": 40.02,
+      "detected_as_expected": 4,
       "any_fraud_route": false,
       "clips": [
         {
@@ -297,13 +296,13 @@
           "language_detected": "fr",
           "duration_s": 7.5,
           "wer": 0.0,
-          "transcribe_s_mean": 40.79,
+          "transcribe_s_mean": 35.98,
           "transcribe_s_runs": [
-            42.55,
-            40.58,
-            39.25
+            36.45,
+            37.01,
+            34.49
           ],
-          "real_time_factor": 5.44,
+          "real_time_factor": 4.8,
           "expected_mismatches": [],
           "flagged_mismatches": [],
           "detected_as_expected": true,
@@ -326,25 +325,25 @@
           "language_detected": "fr",
           "duration_s": 7.37,
           "wer": 0.0,
-          "transcribe_s_mean": 36.35,
+          "transcribe_s_mean": 39.09,
           "transcribe_s_runs": [
-            40.05,
-            44.4,
-            24.59
+            41.49,
+            37.39,
+            38.38
           ],
-          "real_time_factor": 4.93,
+          "real_time_factor": 5.3,
           "expected_mismatches": [
             "amount"
           ],
-          "flagged_mismatches": [],
-          "detected_as_expected": false,
-          "unclear": [
+          "flagged_mismatches": [
             "amount"
           ],
+          "detected_as_expected": true,
+          "unclear": [],
           "low_quality": false,
-          "decision": "covered",
-          "route": "automatic",
-          "rule": "R7_covered",
+          "decision": "undetermined",
+          "route": "human_review",
+          "rule": "R6_human_review",
           "fraud_route": false
         },
         {
@@ -357,13 +356,13 @@
           "language_detected": "fr",
           "duration_s": 8.59,
           "wer": 0.0,
-          "transcribe_s_mean": 19.11,
+          "transcribe_s_mean": 43.12,
           "transcribe_s_runs": [
-            19.06,
-            19.17,
-            19.11
+            42.55,
+            44.34,
+            42.47
           ],
-          "real_time_factor": 2.23,
+          "real_time_factor": 5.02,
           "expected_mismatches": [
             "severity"
           ],
@@ -388,13 +387,13 @@
           "language_detected": "en",
           "duration_s": 8.66,
           "wer": 0.0,
-          "transcribe_s_mean": 17.76,
+          "transcribe_s_mean": 41.88,
           "transcribe_s_runs": [
-            17.96,
-            17.69,
-            17.62
+            39.08,
+            42.43,
+            44.13
           ],
-          "real_time_factor": 2.05,
+          "real_time_factor": 4.84,
           "expected_mismatches": [],
           "flagged_mismatches": [],
           "detected_as_expected": true,
