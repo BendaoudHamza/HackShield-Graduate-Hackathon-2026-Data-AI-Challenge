@@ -60,10 +60,11 @@ detection at all. Small scratches are the most common miss.
 
 ### CPU latency
 
-Mean **85 ms**, p95 **106 ms** per photo (50 test photos after 3 warm-up runs, imgsz 640, 8 torch
+Separate benchmark of this model: mean **85 ms**, p95 **106 ms** per photo (50 test photos after 3 warm-up runs, imgsz 640, 8 torch
 threads, Intel CPU). This includes decoding and resizing the full-resolution JPEG. It was measured
 while a GPU training run was using the same machine, so it may be pessimistic. Loading the model the
 first time takes a few seconds; the pipeline caches it. Details: `results/vision/latency_cpu.json`.
+The three-model comparison below uses its own protocol (5 warm-up runs): 0.103 s mean for this model.
 
 ### How the pipeline uses it
 
@@ -90,9 +91,33 @@ stamp blurred. The detector reads the original pixels. See [docs/privacy.md](../
 The demo app loads and warms up the model once at start; `trace.json` reports the model load time
 separately from the per-photo inference time (`vision.timing`).
 
-## YOLO11m at imgsz 896: comparison run in progress, results will be added
+## Detector comparison: why YOLO11s @ 640 is the shipped model
 
-A larger YOLO11m model at imgsz 896 is being trained with the same splits and the same script
-(`--model yolo11m.pt --imgsz 896`). No results yet. It will replace `damage_yolo11s.pt` only if it scores better on
-the same test split. The pipeline reads the image size from the checkpoint, so swapping the file
-needs no code change.
+Two larger settings were trained with the same splits and the same script
+([training/train_yolo.py](../training/train_yolo.py), 40 epochs each): YOLO11s at imgsz 896 and
+YOLO11m at imgsz 896. All three were evaluated on the same 1,162 test images.
+
+| Test split, 1,162 photos | mAP50 | mAP50-95 | Precision | Recall | CPU mean / p95 per photo | GPU | Size |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **YOLO11s @ 640 (shipped)** | 0.476 | **0.301** | 0.565 | **0.466** | **0.103 / 0.120 s** | 4.7 ms | 19 MB |
+| YOLO11s @ 896 | **0.478** | 0.295 | **0.588** | 0.456 | 0.174 / 0.219 s | 8.7 ms | 19 MB |
+| YOLO11m @ 896 | 0.471 | 0.292 | 0.574 | 0.444 | 0.455 / 0.504 s | 19.8 ms | 40.5 MB |
+
+| mAP50 per class | scratch | dent | crack | missing part | broken lamp | puncture | broken glass |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| YOLO11s @ 640 | 0.298 | **0.311** | 0.275 | **0.634** | **0.525** | 0.451 | **0.838** |
+| YOLO11s @ 896 | 0.309 | **0.311** | **0.301** | 0.613 | 0.522 | **0.463** | 0.825 |
+| YOLO11m @ 896 | **0.331** | 0.284 | 0.285 | 0.606 | 0.519 | 0.456 | 0.818 |
+
+CPU latency for the comparison: Ultralytics predict, batch 1, 5 warm-up runs, then 50 test images, `device=cpu`, Intel Core i5 (13th gen), the same protocol for the three models. This is a separate measurement from the 85 ms benchmark above (3 warm-up runs,
+`latency_cpu.json`); compare models only with this table.
+
+**Decision: keep YOLO11s @ 640.** Same overall accuracy, the best box precision (mAP50-95) and the best results on large damage (missing part, broken glass), which drives the severity checks; and the fastest on CPU (0.103 s per photo vs 0.174 s and 0.455 s).
+
+**Finding:** 896 px input helps thin or small damage (YOLO11s @ 896: crack +2.6, puncture +1.2, scratch +1.1 mAP50 points; YOLO11m @ 896 is the best on scratches, +3.3) but loses on large damage (missing part -2.1 to -2.8, broken glass -1.3 to -2.0) and costs more CPU time. The bigger model did not help overall.
+
+The test numbers of the shipped model come from `results/vision/test_metrics.json`; those of the two
+896 px runs from the Ultralytics validator on the same split (output folders
+`runs/detect/runs/vehide/yolo11s_896_test` and `yolo11m_896_test`, not committed). All are collected
+in [results/vision/model_comparison.json](../results/vision/model_comparison.json). The 896 px
+weights are not committed; `damage_yolo11s.pt` is unchanged.

@@ -808,17 +808,12 @@ html {
   }
 }
 
-.vc-model-status {
-  list-style: none;
-  padding: 0;
-  margin: $spacing-04 0;
-  li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: $spacing-03;
-    padding: $spacing-02 0;
-  }
+.vc-decision {
+  @include type.type-style('body-01');
+  max-width: 60rem;
+  margin-bottom: $spacing-05;
+  padding-inline-start: $spacing-04;
+  border-inline-start: 3px solid $vc-primary;
 }
 
 // Small phones: the logos shrink further (never cropped) and the separators go.

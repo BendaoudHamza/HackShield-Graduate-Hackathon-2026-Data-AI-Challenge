@@ -244,7 +244,31 @@ The pipeline asks whether a photo shows damage and of which kinds, not where eac
 | puncture | 175 | 70.1% | 61.7% | 65.6% |
 | broken_glass | 182 | 93.0% | 87.4% | 90.1% |
 
-### CPU inference latency
+### Detector comparison (test split)
+
+VehiDE test half, 1,162 images, the same split for every model (training/vehide_to_yolo.py). CPU latency: Ultralytics predict, batch 1, 5 warm-up runs, then 50 test images, device=cpu, Intel Core i5 (13th gen); the same protocol for the three models. GPU: inference time per image on the training GPU.
+
+| Model | mAP50 | mAP50-95 | Precision | Recall | CPU mean s | CPU p95 s | GPU ms | Size MB | Shipped |
+|---|---|---|---|---|---|---|---|---|---|
+| YOLO11s @ 640 | 0.476 | 0.301 | 0.565 | 0.466 | 0.103 | 0.120 | 4.7 | 19.0 | yes |
+| YOLO11s @ 896 | 0.478 | 0.295 | 0.588 | 0.456 | 0.174 | 0.219 | 8.7 | 19.0 | no |
+| YOLO11m @ 896 | 0.471 | 0.292 | 0.574 | 0.444 | 0.455 | 0.504 | 19.8 | 40.5 | no |
+
+| Class (mAP50) | YOLO11s @ 640 | YOLO11s @ 896 | YOLO11m @ 896 |
+|---|---|---|---|
+| scratch | 0.298 | 0.309 | 0.331 |
+| dent | 0.311 | 0.311 | 0.284 |
+| crack | 0.275 | 0.301 | 0.285 |
+| missing_part | 0.634 | 0.613 | 0.606 |
+| broken_lamp | 0.525 | 0.522 | 0.519 |
+| puncture | 0.451 | 0.463 | 0.456 |
+| broken_glass | 0.838 | 0.825 | 0.818 |
+
+**Decision:** Keep YOLO11s @ 640. Same overall accuracy as the 896 px runs, the best box precision (mAP50-95) and the best results on large damage (missing part, broken glass), which drives the severity checks; and the fastest on CPU (0.103 s per photo vs 0.174 s and 0.455 s).
+
+**Finding:** 896 px input helps thin or small damage (YOLO11s @ 896: crack +2.6, puncture +1.2, scratch +1.1 mAP50 points; YOLO11m @ 896 is the best on scratches, +3.3) but loses on large damage (missing part -2.1 to -2.8, broken glass -1.3 to -2.0) and costs more CPU time. The bigger model did not help overall.
+
+### CPU inference latency (separate benchmark, shipped model)
 
 | Device | Images (warm) | Mean ms | p95 ms | Torch threads |
 |---|---|---|---|---|

@@ -20,7 +20,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  Tag,
 } from '@carbon/react';
 import { DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
 import { useFetch, useFocusHeading } from '../hooks';
@@ -152,18 +151,25 @@ export default function Evaluation() {
     { group: 'AP50-95', key: cls.replace('_', ' '), value: s.ap50_95 },
   ]);
 
-  // Detector comparison on the VehiDE TEST split only. A run still training shows no number at all
-  // (never a partial-epoch value); a finished run without test metrics yet shows "pending".
-  const models: Any[] = res.data?.model_comparison?.models ?? [];
-  const training = (x: Any) => x.status !== 'complete';
-  const tested = models.filter((x) => !training(x) && x.test);
-  const modelData = tested.flatMap((x) => [
-    { group: 'mAP50', key: x.label, value: x.test.mAP50 },
-    { group: 'mAP50-95', key: x.label, value: x.test.mAP50_95 },
+  // Detector comparison: three models on the same VehiDE test split (results/vision/model_comparison.json).
+  const cmp: Any = res.data?.model_comparison ?? {};
+  const models: Any[] = (cmp.models ?? []).filter((x: Any) => x.test);
+  const classes: string[] = Object.keys(models[0]?.test?.per_class_mAP50 ?? {});
+  const accuracyData = models.flatMap((x) => [
+    { group: x.label, key: 'Overall', value: x.test.mAP50 },
+    ...classes.map((c) => ({ group: x.label, key: c.replace('_', ' '), value: x.test.per_class_mAP50[c] })),
   ]);
-  const testCell = (x: Any, key: string) => (training(x) ? '-' : x.test ? Number(x.test[key]).toFixed(3) : 'pending');
-  const modelStatus = (x: Any) =>
-    training(x) ? 'Training in progress' : x.test ? 'Complete, tested' : 'Complete, test-split numbers pending';
+  const cpuData = models.flatMap((x) =>
+    x.latency
+      ? [
+          { group: 'Mean', key: x.label, value: x.latency.cpu_mean_s },
+          { group: 'p95', key: x.label, value: x.latency.cpu_p95_s },
+        ]
+      : [],
+  );
+  const shipped = models.find((x) => x.shipped);
+  const others = models.filter((x) => !x.shipped && x.latency);
+  const f3 = (v: number) => v.toFixed(3);
 
   const heatOptions: HeatmapChartOptions = {
     ...base,
@@ -200,11 +206,21 @@ export default function Evaluation() {
       bottom: { mapsTo: 'key', scaleType: ScaleTypes.LABELS, title: 'Damage class', truncation: noTruncate },
     },
   };
-  const modelOptions: BarChartOptions = {
+  const accuracyOptions: BarChartOptions = {
     ...base,
-    title: 'Detector comparison (VehiDE test split)',
+    height: '360px',
+    title: 'mAP50 per damage class, VehiDE test split',
     axes: {
-      left: { mapsTo: 'value', title: 'mAP', domain: [0, 0.6] },
+      left: { mapsTo: 'value', title: 'mAP50', domain: [0, 1] },
+      bottom: { mapsTo: 'key', scaleType: ScaleTypes.LABELS, title: 'Damage class', truncation: noTruncate },
+    },
+  };
+  const cpuOptions: BarChartOptions = {
+    ...base,
+    height: '360px',
+    title: 'CPU time per photo (seconds)',
+    axes: {
+      left: { mapsTo: 'value', title: 'Seconds per photo', domain: [0, 0.6] },
       bottom: { mapsTo: 'key', scaleType: ScaleTypes.LABELS, title: 'Model', truncation: noTruncate },
     },
   };
@@ -230,7 +246,7 @@ export default function Evaluation() {
         <Kpi value={`${ops.latency_ms.mean.toFixed(1)} ms`} label="Mean latency per claim" note={`p95 ${ops.latency_ms.p95.toFixed(1)} ms, rules only`} />
         <Kpi
           value={m.vision_latency ? `${m.vision_latency.mean_ms.toFixed(0)} ms` : '-'}
-          label="Image model per photo (CPU)"
+          label="Image model per photo (CPU, separate benchmark)"
           note={m.vision_latency ? `p95 ${m.vision_latency.p95_ms.toFixed(0)} ms` : undefined}
         />
         <Kpi value={`${ops.cost.api_cost_eur_per_claim} EUR`} label="API cost per claim" note="Everything runs locally" />
@@ -282,43 +298,51 @@ export default function Evaluation() {
         <Column sm={4} md={8} lg={16}>
           <ChartCard
             title="Detector comparison"
-            description="Test-split metrics (VehiDE test half, never used for training or model choice). A model appears in the chart once its test numbers are computed."
+            description={`Three detectors on the same ${cmp.test_split ?? 'VehiDE test split'}, never used for training or model choice.`}
           >
-            {modelData.length > 0 && <GroupedBarChart data={modelData} options={modelOptions} />}
-            <ul className="vc-model-status" aria-label="Detector status">
-              {models.map((x) => (
-                <li key={x.run}>
-                  <strong>{x.label}</strong>
-                  {x.shipped && (
-                    <Tag size="sm" type="blue">
-                      Shipped
-                    </Tag>
-                  )}
-                  {training(x) ? (
-                    <Tag size="sm" type="warm-gray">
-                      Training in progress
-                    </Tag>
-                  ) : !x.test ? (
-                    <Tag size="sm" type="cool-gray">
-                      Test numbers pending
-                    </Tag>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            <DataView
-              caption="Detector comparison, VehiDE test split"
-              columns={['Model', 'Status', 'Test mAP50', 'Test mAP50-95', 'Test precision', 'Test recall', 'Shipped']}
-              rows={models.map((x) => [
-                x.label,
-                modelStatus(x),
-                testCell(x, 'mAP50'),
-                testCell(x, 'mAP50_95'),
-                testCell(x, 'precision'),
-                testCell(x, 'recall'),
-                x.shipped ? 'yes' : 'no',
-              ])}
-            />
+            {shipped && others.length === 2 && (
+              <p className="vc-decision">
+                Decision: we keep {shipped.label}, which is as accurate overall as the 896 px models, the best on large damage
+                (missing parts, broken glass) that the severity check relies on, and the fastest on CPU ({f3(shipped.latency.cpu_mean_s)} s
+                per photo against {f3(others[0].latency.cpu_mean_s)} s and {f3(others[1].latency.cpu_mean_s)} s), while the 896 px
+                input only helps thin damage such as cracks and scratches.
+              </p>
+            )}
+            <Grid narrow>
+              <Column sm={4} md={8} lg={10}>
+                <GroupedBarChart data={accuracyData} options={accuracyOptions} />
+                <DataView
+                  caption="Detector accuracy, VehiDE test split"
+                  columns={['Measure', ...models.map((x) => x.label + (x.shipped ? ' (shipped)' : ''))]}
+                  rows={[
+                    ['mAP50, all classes', ...models.map((x) => f3(x.test.mAP50))],
+                    ['mAP50-95, all classes', ...models.map((x) => f3(x.test.mAP50_95))],
+                    ['Precision', ...models.map((x) => f3(x.test.precision))],
+                    ['Recall', ...models.map((x) => f3(x.test.recall))],
+                    ...classes.map((c) => [`mAP50, ${c.replace('_', ' ')}`, ...models.map((x) => f3(x.test.per_class_mAP50[c]))]),
+                  ]}
+                />
+              </Column>
+              <Column sm={4} md={8} lg={6}>
+                <GroupedBarChart data={cpuData} options={cpuOptions} />
+                <DataView
+                  caption="Detector speed and size"
+                  columns={['Model', 'CPU mean (s)', 'CPU p95 (s)', 'GPU (ms)', 'Size (MB)', 'Shipped']}
+                  rows={models.map((x) => [
+                    x.label,
+                    x.latency ? f3(x.latency.cpu_mean_s) : '-',
+                    x.latency ? f3(x.latency.cpu_p95_s) : '-',
+                    x.latency?.gpu_ms ?? '-',
+                    x.latency?.size_mb ?? '-',
+                    x.shipped ? 'yes' : 'no',
+                  ])}
+                />
+              </Column>
+            </Grid>
+            <p className="vc-helper" style={{ marginTop: '1rem' }}>
+              CPU timing: {cmp.latency_protocol ?? '-'} The 85 ms figure in the tiles above is an earlier, separate benchmark of the
+              shipped model (3 warm-up runs, recorded in results/vision/latency_cpu.json).
+            </p>
           </ChartCard>
         </Column>
       </Grid>

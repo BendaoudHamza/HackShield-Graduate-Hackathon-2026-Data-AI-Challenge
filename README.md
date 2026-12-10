@@ -291,7 +291,8 @@ Figures: [route confusion (v2)](results/figures/route_confusion_hidden_v2.png) �
 | Measurement | Value | Context |
 |---|---|---|
 | Pipeline per claim, mean / p95 | 5.67 / 8.72 ms | 145 synthetic claims (dev + v1 + v2), CPU, warm caches; SVG images, so no YOLO inference ([results/metrics.md](results/metrics.md)) |
-| YOLO per photo, benchmark, mean / p95 | 85.3 / 105.7 ms | 50 VehiDE test photos after 3 warm-up runs, CPU, imgsz 640, 8 threads, includes JPEG decode ([results/vision/latency_cpu.json](results/vision/latency_cpu.json)) |
+| YOLO per photo, separate benchmark, mean / p95 | 85.3 / 105.7 ms | earlier single-model benchmark: 50 VehiDE test photos after 3 warm-up runs, CPU, imgsz 640, 8 threads, includes JPEG decode ([results/vision/latency_cpu.json](results/vision/latency_cpu.json)) |
+| YOLO per photo, 3-model comparison, mean / p95 | 0.103 / 0.120 s | Ultralytics predict, 5 warm-up runs, 50 test photos, CPU (see the vision section below) |
 | Demo app, once at start | ~1.5 s model load + ~1.2 s warm-up | `st.cache_resource`; recorded in `trace.json` under `vision.timing` |
 | Demo app, per photo after warm-up | ~110–150 ms inference; ~140–250 ms for a whole photo claim | PHO-001 / PHO-002 |
 | API cost per claim | **0 EUR** | no external API; the optional LLM writer is local (Ollama) |
@@ -320,7 +321,29 @@ training run was using the same machine**, so they may be pessimistic.
 - **Sources:** [results/vision/test_metrics.json](results/vision/test_metrics.json),
   [results/vision/image_level_metrics.json](results/vision/image_level_metrics.json),
   [models/README.md](models/README.md).
-- **YOLO11m @ 896:** comparison run in progress, results will be added.
+
+#### Three detectors on the same test split
+
+| Test split, 1,162 photos | mAP50 | mAP50-95 | Precision | Recall | CPU mean / p95 per photo | GPU | Size |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **YOLO11s @ 640 (shipped)** | 0.476 | **0.301** | 0.565 | **0.466** | **0.103 / 0.120 s** | 4.7 ms | 19 MB |
+| YOLO11s @ 896 | **0.478** | 0.295 | **0.588** | 0.456 | 0.174 / 0.219 s | 8.7 ms | 19 MB |
+| YOLO11m @ 896 | 0.471 | 0.292 | 0.574 | 0.444 | 0.455 / 0.504 s | 19.8 ms | 40.5 MB |
+
+| mAP50 per class | scratch | dent | crack | missing part | broken lamp | puncture | broken glass |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| YOLO11s @ 640 | 0.298 | **0.311** | 0.275 | **0.634** | **0.525** | 0.451 | **0.838** |
+| YOLO11s @ 896 | 0.309 | **0.311** | **0.301** | 0.613 | 0.522 | **0.463** | 0.825 |
+| YOLO11m @ 896 | **0.331** | 0.284 | 0.285 | 0.606 | 0.519 | 0.456 | 0.818 |
+
+CPU latency for the comparison: Ultralytics predict, batch 1, 5 warm-up runs, then 50 test images, `device=cpu`, Intel Core i5 (13th gen), the same protocol for the three models.
+
+**Decision: keep YOLO11s @ 640.** Same overall accuracy, the best box precision (mAP50-95) and the best results on large damage (missing part, broken glass), which drives the severity checks; and the fastest on CPU (0.103 s per photo vs 0.174 s and 0.455 s).
+
+**Finding:** 896 px input helps thin or small damage (YOLO11s @ 896: crack +2.6, puncture +1.2, scratch +1.1 mAP50 points; YOLO11m @ 896 is the best on scratches, +3.3) but loses on large damage (missing part -2.1 to -2.8, broken glass -1.3 to -2.0) and costs more CPU time. The bigger model did not help overall.
+
+Source: [results/vision/model_comparison.json](results/vision/model_comparison.json)
+(`python -m eval.model_comparison`); also on the web app's Evaluation page.
 
 **Demo photo claims** ([data/demo-photo-claims/](data/demo-photo-claims/README.md); expected
 outcomes written before the first run):

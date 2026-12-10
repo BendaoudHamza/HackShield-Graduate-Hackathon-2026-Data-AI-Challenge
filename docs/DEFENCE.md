@@ -148,7 +148,7 @@ On hidden v2, the predicted human-review rate equals the expected one (40.0%), a
   form 0.0%. All are 0% on clean sets.
 - **Latency and cost:**
   - pipeline: 5.67 / 8.72 ms per claim (mean / p95), SVG claims;
-  - YOLO benchmark: 85.3 / 105.7 ms per photo on CPU;
+  - YOLO benchmark: 85.3 / 105.7 ms per photo on CPU (separate single-model benchmark);
   - in the app: ~1.5 s load + ~1.2 s warm-up once, then ~110–150 ms per photo;
   - cost: 0 EUR per claim;
   - the YOLO and app figures were measured while GPU training was running.
@@ -178,7 +178,30 @@ On hidden v2, the predicted human-review rate equals the expected one (40.0%), a
 - **Calibration of the decision confidence.** It is the lowest confidence among the cited
   evidences, not a calibrated probability.
 - **Latency without CPU contention.** It has not been measured.
-- **YOLO11m @ 896.** Comparison run in progress, results will be added.
+
+## 6. Why not a bigger model or higher resolution?
+
+We tried both, on the same splits and with the same training script, and evaluated all three on
+the same 1,162 test photos with the same CPU timing protocol
+([results/vision/model_comparison.json](../results/vision/model_comparison.json)):
+
+| | Test mAP50 | mAP50-95 | CPU per photo (mean / p95) | Size |
+|---|---:|---:|---:|---:|
+| **YOLO11s @ 640 (shipped)** | 0.476 | **0.301** | **0.103 / 0.120 s** | 19 MB |
+| YOLO11s @ 896 | 0.478 | 0.295 | 0.174 / 0.219 s | 19 MB |
+| YOLO11m @ 896 | 0.471 | 0.292 | 0.455 / 0.504 s | 40.5 MB |
+
+- **Overall accuracy is the same** (0.471–0.478 mAP50, within 0.007). The bigger model did not help.
+- **Higher resolution helps thin damage:** YOLO11s @ 896 gains on cracks (+2.6 mAP50 points),
+  punctures (+1.2) and scratches (+1.1); YOLO11m @ 896 is the best on scratches (+3.3).
+- **It loses on large damage:** missing part -2.1 to -2.8, broken glass -1.3 to -2.0. Those two
+  classes make a photo `severe` in our severity rule, so they matter more to the decision than a
+  thin scratch.
+- **The shipped model places boxes best** (mAP50-95 0.301) and is **1.7× to 4.4× faster on CPU**,
+  where the app runs.
+- **So we kept YOLO11s @ 640.** The pipeline reads the image size from the checkpoint, so a better
+  model could replace the file without a code change. Small scratches remain the main miss (PHO-002);
+  the 896 px runs would help a little there, at a CPU cost.
 
 ## Code to show
 

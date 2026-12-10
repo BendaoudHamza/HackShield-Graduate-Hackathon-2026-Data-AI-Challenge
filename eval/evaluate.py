@@ -46,6 +46,7 @@ ROUND1_LAYOUTS = {"fr", "en", "fr_alt"}
 VISION_METRICS = RESULTS_DIR / "vision" / "test_metrics.json"
 VISION_IMAGE_LEVEL = RESULTS_DIR / "vision" / "image_level_metrics.json"
 VISION_LATENCY = RESULTS_DIR / "vision" / "latency_cpu.json"
+VISION_COMPARISON = RESULTS_DIR / "vision" / "model_comparison.json"
 LLM_WRITER_METRICS = RESULTS_DIR / "llm_writer_metrics.json"  # written by eval/llm_writer_eval.py
 ROUTES = ["automatic", "human_review", "fraud_review"]
 
@@ -980,9 +981,10 @@ def _vision_section(m: dict[str, Any]) -> list[str]:
             ),
             "",
         ]
+    lines += _comparison_section(m.get("vision_comparison"))
     if lat:
         lines += [
-            "### CPU inference latency",
+            "### CPU inference latency (separate benchmark, shipped model)",
             "",
             _table(
                 ["Device", "Images (warm)", "Mean ms", "p95 ms", "Torch threads"],
@@ -992,6 +994,64 @@ def _vision_section(m: dict[str, Any]) -> list[str]:
             lat.get("note", ""),
             "",
         ]
+    return lines
+
+
+def _secs(value: float | None) -> str:
+    return "-" if value is None else f"{value:.3f}"
+
+
+def _comparison_section(c: dict[str, Any] | None) -> list[str]:
+    """Three detectors on the same test split, with CPU latency (results/vision/model_comparison.json)."""
+    models = [x for x in (c or {}).get("models", []) if x.get("test")]
+    if not models:
+        return []
+    classes = list(models[0]["test"].get("per_class_mAP50", {}))
+    lines = [
+        "### Detector comparison (test split)",
+        "",
+        f"{c.get('test_split', '')}. CPU latency: {c.get('latency_protocol', '')}",
+        "",
+        _table(
+            [
+                "Model",
+                "mAP50",
+                "mAP50-95",
+                "Precision",
+                "Recall",
+                "CPU mean s",
+                "CPU p95 s",
+                "GPU ms",
+                "Size MB",
+                "Shipped",
+            ],
+            [
+                [
+                    x["label"],
+                    round(x["test"]["mAP50"], 3),
+                    round(x["test"]["mAP50_95"], 3),
+                    round(x["test"]["precision"], 3),
+                    round(x["test"]["recall"], 3),
+                    _secs(x.get("latency", {}).get("cpu_mean_s")),
+                    _secs(x.get("latency", {}).get("cpu_p95_s")),
+                    x.get("latency", {}).get("gpu_ms", "-"),
+                    x.get("latency", {}).get("size_mb", "-"),
+                    "yes" if x.get("shipped") else "no",
+                ]
+                for x in models
+            ],
+        ),
+        "",
+        _table(
+            ["Class (mAP50)", *(x["label"] for x in models)],
+            [[cls, *(round(x["test"]["per_class_mAP50"][cls], 3) for x in models)] for cls in classes],
+        ),
+        "",
+    ]
+    if c.get("decision"):
+        lines += [f"**Decision:** {c['decision']}", ""]
+    if c.get("finding"):
+        lines += [f"**Finding:** {c['finding']}", ""]
     return lines
 
 
@@ -1181,6 +1241,7 @@ def run_evaluation(
             "vision": _load_json(VISION_METRICS),
             "vision_image_level": _load_json(VISION_IMAGE_LEVEL),
             "vision_latency": _load_json(VISION_LATENCY),
+            "vision_comparison": _load_json(VISION_COMPARISON),
             "llm_writer": _load_json(LLM_WRITER_METRICS),
             "limits": LIMITS,
         }

@@ -1,5 +1,9 @@
 {
-  "note": "Validation metrics are the best epoch (by mAP50-95) on the VehiDE validation half, from each run's training log; only the shipped model has test-split metrics.",
+  "note": "Compare models on the test split ('test'). 'val' is the best epoch (by mAP50-95) on the validation half, from each run's training log, and was used only to monitor training.",
+  "test_split": "VehiDE test half, 1,162 images, the same split for every model (training/vehide_to_yolo.py)",
+  "latency_protocol": "Ultralytics predict, batch 1, 5 warm-up runs, then 50 test images, device=cpu, Intel Core i5 (13th gen); the same protocol for the three models. GPU: inference time per image on the training GPU.",
+  "decision": "Keep YOLO11s @ 640. Same overall accuracy as the 896 px runs, the best box precision (mAP50-95) and the best results on large damage (missing part, broken glass), which drives the severity checks; and the fastest on CPU (0.103 s per photo vs 0.174 s and 0.455 s).",
+  "finding": "896 px input helps thin or small damage (YOLO11s @ 896: crack +2.6, puncture +1.2, scratch +1.1 mAP50 points; YOLO11m @ 896 is the best on scratches, +3.3) but loses on large damage (missing part -2.1 to -2.8, broken glass -1.3 to -2.0) and costs more CPU time. The bigger model did not help overall.",
   "models": [
     {
       "run": "yolo11s",
@@ -21,7 +25,62 @@
         "mAP50": 0.476,
         "mAP50_95": 0.3008,
         "precision": 0.5653,
-        "recall": 0.4659
+        "recall": 0.4659,
+        "per_class_mAP50": {
+          "scratch": 0.298,
+          "dent": 0.3106,
+          "crack": 0.2749,
+          "missing_part": 0.6343,
+          "broken_lamp": 0.525,
+          "puncture": 0.451,
+          "broken_glass": 0.8382
+        },
+        "source": "results/vision/test_metrics.json"
+      },
+      "latency": {
+        "cpu_mean_s": 0.103,
+        "cpu_p95_s": 0.12,
+        "gpu_ms": 4.7,
+        "size_mb": 19.0
+      }
+    },
+    {
+      "run": "yolo11s_896",
+      "label": "YOLO11s @ 896",
+      "model": "runs\\vehide\\yolo11s_896\\weights\\last",
+      "imgsz": 896,
+      "epochs_done": 40,
+      "epochs_planned": 40,
+      "status": "complete",
+      "shipped": false,
+      "best_epoch": 37,
+      "val": {
+        "mAP50": 0.4824,
+        "mAP50_95": 0.307,
+        "precision": 0.5924,
+        "recall": 0.4637
+      },
+      "test": {
+        "source": "runs/detect/runs/vehide/yolo11s_896_test",
+        "mAP50": 0.478,
+        "mAP50_95": 0.295,
+        "precision": 0.588,
+        "recall": 0.456,
+        "per_class_mAP50": {
+          "scratch": 0.309,
+          "dent": 0.311,
+          "crack": 0.301,
+          "missing_part": 0.613,
+          "broken_lamp": 0.522,
+          "puncture": 0.463,
+          "broken_glass": 0.825
+        }
+      },
+      "latency": {
+        "cpu_mean_s": 0.174,
+        "cpu_p95_s": 0.219,
+        "gpu_ms": 8.7,
+        "size_mb": 19.0
       }
     },
     {
@@ -39,23 +98,28 @@
         "mAP50_95": 0.3079,
         "precision": 0.5606,
         "recall": 0.486
-      }
-    },
-    {
-      "run": "yolo11s_896",
-      "label": "YOLO11s @ 896",
-      "model": "runs\\vehide\\yolo11s_896\\weights\\last",
-      "imgsz": 896,
-      "epochs_done": 15,
-      "epochs_planned": 40,
-      "status": "in progress",
-      "shipped": false,
-      "best_epoch": 15,
-      "val": {
-        "mAP50": 0.3821,
-        "mAP50_95": 0.2216,
-        "precision": 0.4799,
-        "recall": 0.3817
+      },
+      "test": {
+        "source": "runs/detect/runs/vehide/yolo11m_896_test",
+        "mAP50": 0.471,
+        "mAP50_95": 0.292,
+        "precision": 0.574,
+        "recall": 0.444,
+        "per_class_mAP50": {
+          "scratch": 0.331,
+          "dent": 0.284,
+          "crack": 0.285,
+          "missing_part": 0.606,
+          "broken_lamp": 0.519,
+          "puncture": 0.456,
+          "broken_glass": 0.818
+        }
+      },
+      "latency": {
+        "cpu_mean_s": 0.455,
+        "cpu_p95_s": 0.504,
+        "gpu_ms": 19.8,
+        "size_mb": 40.5
       }
     }
   ]
