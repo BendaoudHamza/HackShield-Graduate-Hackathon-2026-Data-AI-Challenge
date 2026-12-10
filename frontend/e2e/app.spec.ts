@@ -400,3 +400,19 @@ test.describe("analyse vocale", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("graphe des preuves, lisibilité", () => {
+  test("preuves non reliées masquées par défaut, affichables d'un clic", async ({ page }) => {
+    await mockApi(page);
+    await page.goto("/claims/CLM-SYN-001");
+    const panel = page.locator("#graphe");
+    const toggle = panel.getByRole("button", { name: /Afficher les \d+ preuves non reliées/ });
+    await expect(toggle).toBeVisible();
+    await expect(panel.getByText(/preuves? non reliées? masquées? : elles restent listées dans l'EvidenceStore/)).toBeVisible();
+    const hidden = await panel.locator(".react-flow__node").count();
+    await toggle.click();
+    await expect(panel.getByRole("button", { name: "Masquer les preuves non reliées" })).toHaveAttribute("aria-pressed", "true");
+    await expect(panel.locator(".react-flow__node")).not.toHaveCount(hidden);
+    expect(await panel.locator(".react-flow__node").count()).toBeGreaterThan(hidden);
+  });
+});

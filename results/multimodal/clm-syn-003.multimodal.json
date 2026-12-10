@@ -12,7 +12,7 @@
           "evidence_id": "ev-form-incident-date",
           "source_type": "form",
           "source_ref": "claims.json#/incident/date",
-          "claim": "La date du sinistre declaree est le 2026-11-25.",
+          "claim": "La date du sinistre déclarée est le 2026-11-25.",
           "confidence": 1.0,
           "attributes": {
             "incident_date": "2026-11-25",
@@ -23,7 +23,7 @@
           "evidence_id": "ev-form-incident-type",
           "source_type": "form",
           "source_ref": "claims.json#/incident/type",
-          "claim": "Le type d'incident declare est 'collision'.",
+          "claim": "Le type d'incident déclaré est « collision ».",
           "confidence": 1.0,
           "attributes": {
             "incident_type": "collision",
@@ -34,7 +34,7 @@
           "evidence_id": "ev-form-description",
           "source_type": "form",
           "source_ref": "claims.json#/incident/description",
-          "claim": "Description declaree par l'assure (texte rapporte, non verifie).",
+          "claim": "Description déclarée par l'assuré (texte rapporté, non vérifié).",
           "confidence": 1.0,
           "attributes": {
             "incident_description": "Major damage reported after an alleged overnight incident.",
@@ -45,7 +45,7 @@
           "evidence_id": "ev-form-declared-amount",
           "source_type": "form",
           "source_ref": "claims.json#/estimated_amount_eur",
-          "claim": "Le montant estime declare par l'assure est de 9800 EUR.",
+          "claim": "Le montant estimé déclaré par l'assuré est de 9800 EUR.",
           "confidence": 1.0,
           "attributes": {
             "amount_eur": 9800.0,
@@ -56,7 +56,7 @@
           "evidence_id": "ev-form-policy-reference",
           "source_type": "form",
           "source_ref": "claims.json#/policy_id",
-          "claim": "Le dossier reference la police POL-SYN-AUTO-003.",
+          "claim": "Le dossier référence la police POL-SYN-AUTO-003.",
           "confidence": 1.0,
           "attributes": {
             "policy_id": "POL-SYN-AUTO-003",
@@ -67,7 +67,7 @@
           "evidence_id": "ev-form-reported-by",
           "source_type": "form",
           "source_ref": "claims.json#/reported_by",
-          "claim": "La declaration est faite par 'policyholder'.",
+          "claim": "La déclaration est faite par « policyholder ».",
           "confidence": 1.0,
           "attributes": {
             "reported_by": "policyholder",
@@ -78,7 +78,7 @@
           "evidence_id": "ev-form-attachments",
           "source_type": "form",
           "source_ref": "claims.json#/attachments",
-          "claim": "Le formulaire declare 2 piece(s) jointe(s): 1 image(s), 1 document(s), 0 audio.",
+          "claim": "Le formulaire déclare 2 pièce(s) jointe(s) : 1 image(s), 1 document(s), 0 audio.",
           "confidence": 1.0,
           "attributes": {
             "attachment_count": 2,
@@ -105,7 +105,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 8.92,
+        "latency_ms": 11.14,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -122,7 +122,7 @@
           "evidence_id": "ev-pdf-estimate-amount",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Montant total TTC",
-          "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+          "claim": "Le devis de réparation indique un montant total de 1850 EUR TTC.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -142,7 +142,7 @@
           "evidence_id": "ev-pdf-estimate-date",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Date du devis",
-          "claim": "Le devis de reparation est date du 2026-11-18.",
+          "claim": "Le devis de réparation est daté du 2026-11-18.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -160,7 +160,7 @@
           "evidence_id": "ev-pdf-estimate-reference",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Reference",
-          "claim": "Le devis de reparation porte la reference DEV-001.",
+          "claim": "Le devis de réparation porte la référence DEV-001.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -178,7 +178,7 @@
           "evidence_id": "ev-pdf-vehicle",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Vehicule",
-          "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+          "claim": "Le devis de réparation concerne le véhicule : modele fictif VC-01.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -196,7 +196,7 @@
           "evidence_id": "ev-pdf-damaged-zones",
           "source_type": "pdf",
           "source_ref": "repair-estimate.txt#Zone",
-          "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+          "claim": "Le devis de réparation mentionne les zones : aile avant gauche, portiere avant gauche.",
           "confidence": 0.99,
           "attributes": {
             "document_type": "repair_estimate",
@@ -217,7 +217,7 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 6.69,
+        "latency_ms": 6.65,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -234,7 +234,7 @@
           "evidence_id": "ev-image-left-side-damage",
           "source_type": "image",
           "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-          "claim": "L'image damage-left-side.svg montre un dommage modere (tiers central de l'image du vehicule, moitie haute).",
+          "claim": "L'image damage-left-side.svg montre un dommage modéré (tiers central de l'image du véhicule, moitie haute).",
           "confidence": 0.6,
           "attributes": {
             "image_width_px": 1200,
@@ -254,7 +254,7 @@
               0.5208,
               0.5714
             ],
-            "position_hint": "tiers central de l'image du vehicule, moitie haute",
+            "position_hint": "tiers central de l'image du véhicule, moitie haute",
             "damage_area_ratio": 0.1119,
             "mask_polygon_normalized": [
               [
@@ -296,7 +296,23 @@
       "relations": [],
       "errors": [],
       "metrics": {
-        "latency_ms": 116.12,
+        "latency_ms": 135.97,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "agent_name": "audio",
+      "claim_id": "CLM-SYN-003",
+      "status": "skipped",
+      "evidences": [],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 0.01,
         "attempts": 1,
         "model": null,
         "prompt_tokens": null,
@@ -376,7 +392,7 @@
           },
           "injection_hits": [],
           "engine": "txt-regex",
-          "latency_ms": 0.33
+          "latency_ms": 0.3
         }
       ],
       "cost_known": true,
@@ -403,7 +419,7 @@
           "quality": {
             "width": 1200,
             "height": 700,
-            "sharpness": 333.66,
+            "sharpness": 982.69,
             "brightness": 215.46,
             "contrast": 49.63,
             "unique_color_ratio": 0.0031,
@@ -474,12 +490,13 @@
                   120.9,
                   200.4
                 ],
-                "position_hint": "tiers central de l'image du vehicule, moitie haute"
+                "position_hint": "tiers central de l'image du véhicule, moitie haute"
               }
             ]
           },
+          "vision_mode": "illustration-part-naming",
           "vlm": null,
-          "vlm_note": "OpenAI vision non configure: analyse limitee a l'heuristique OpenCV.",
+          "vlm_note": "Vision OpenAI non configurée : analyse limitée à l'heuristique OpenCV.",
           "fused": {
             "damage": true,
             "zone": "unknown",
@@ -491,18 +508,24 @@
               0.5208,
               0.5714
             ],
-            "position_hint": "tiers central de l'image du vehicule, moitie haute",
+            "position_hint": "tiers central de l'image du véhicule, moitie haute",
             "confidence": 0.6,
             "method": "opencv",
             "agreement": "single-path"
           },
-          "latency_ms": 114.75
+          "latency_ms": 126.89
         }
       ],
       "cost_known": true,
       "engines_tried": [
         "opencv"
       ],
+      "llm_calls": 0
+    },
+    "audio": {
+      "audio": [],
+      "configured": false,
+      "engines_tried": [],
       "llm_calls": 0
     }
   },
@@ -511,7 +534,7 @@
       "evidence_id": "ev-form-incident-date",
       "source_type": "form",
       "source_ref": "claims.json#/incident/date",
-      "claim": "La date du sinistre declaree est le 2026-11-25.",
+      "claim": "La date du sinistre déclarée est le 2026-11-25.",
       "confidence": 1.0,
       "attributes": {
         "incident_date": "2026-11-25",
@@ -522,7 +545,7 @@
       "evidence_id": "ev-form-incident-type",
       "source_type": "form",
       "source_ref": "claims.json#/incident/type",
-      "claim": "Le type d'incident declare est 'collision'.",
+      "claim": "Le type d'incident déclaré est « collision ».",
       "confidence": 1.0,
       "attributes": {
         "incident_type": "collision",
@@ -533,7 +556,7 @@
       "evidence_id": "ev-form-description",
       "source_type": "form",
       "source_ref": "claims.json#/incident/description",
-      "claim": "Description declaree par l'assure (texte rapporte, non verifie).",
+      "claim": "Description déclarée par l'assuré (texte rapporté, non vérifié).",
       "confidence": 1.0,
       "attributes": {
         "incident_description": "Major damage reported after an alleged overnight incident.",
@@ -544,7 +567,7 @@
       "evidence_id": "ev-form-declared-amount",
       "source_type": "form",
       "source_ref": "claims.json#/estimated_amount_eur",
-      "claim": "Le montant estime declare par l'assure est de 9800 EUR.",
+      "claim": "Le montant estimé déclaré par l'assuré est de 9800 EUR.",
       "confidence": 1.0,
       "attributes": {
         "amount_eur": 9800.0,
@@ -555,7 +578,7 @@
       "evidence_id": "ev-form-policy-reference",
       "source_type": "form",
       "source_ref": "claims.json#/policy_id",
-      "claim": "Le dossier reference la police POL-SYN-AUTO-003.",
+      "claim": "Le dossier référence la police POL-SYN-AUTO-003.",
       "confidence": 1.0,
       "attributes": {
         "policy_id": "POL-SYN-AUTO-003",
@@ -566,7 +589,7 @@
       "evidence_id": "ev-form-reported-by",
       "source_type": "form",
       "source_ref": "claims.json#/reported_by",
-      "claim": "La declaration est faite par 'policyholder'.",
+      "claim": "La déclaration est faite par « policyholder ».",
       "confidence": 1.0,
       "attributes": {
         "reported_by": "policyholder",
@@ -577,7 +600,7 @@
       "evidence_id": "ev-form-attachments",
       "source_type": "form",
       "source_ref": "claims.json#/attachments",
-      "claim": "Le formulaire declare 2 piece(s) jointe(s): 1 image(s), 1 document(s), 0 audio.",
+      "claim": "Le formulaire déclare 2 pièce(s) jointe(s) : 1 image(s), 1 document(s), 0 audio.",
       "confidence": 1.0,
       "attributes": {
         "attachment_count": 2,
@@ -604,7 +627,7 @@
       "evidence_id": "ev-pdf-estimate-amount",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Montant total TTC",
-      "claim": "Le devis de reparation indique un montant total de 1850 EUR TTC.",
+      "claim": "Le devis de réparation indique un montant total de 1850 EUR TTC.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -624,7 +647,7 @@
       "evidence_id": "ev-pdf-estimate-date",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Date du devis",
-      "claim": "Le devis de reparation est date du 2026-11-18.",
+      "claim": "Le devis de réparation est daté du 2026-11-18.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -642,7 +665,7 @@
       "evidence_id": "ev-pdf-estimate-reference",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Reference",
-      "claim": "Le devis de reparation porte la reference DEV-001.",
+      "claim": "Le devis de réparation porte la référence DEV-001.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -660,7 +683,7 @@
       "evidence_id": "ev-pdf-vehicle",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Vehicule",
-      "claim": "Le devis de reparation concerne le vehicule: modele fictif VC-01.",
+      "claim": "Le devis de réparation concerne le véhicule : modele fictif VC-01.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -678,7 +701,7 @@
       "evidence_id": "ev-pdf-damaged-zones",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Zone",
-      "claim": "Le devis de reparation mentionne les zones: aile avant gauche, portiere avant gauche.",
+      "claim": "Le devis de réparation mentionne les zones : aile avant gauche, portiere avant gauche.",
       "confidence": 0.99,
       "attributes": {
         "document_type": "repair_estimate",
@@ -699,7 +722,7 @@
       "evidence_id": "ev-image-left-side-damage",
       "source_type": "image",
       "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
-      "claim": "L'image damage-left-side.svg montre un dommage modere (tiers central de l'image du vehicule, moitie haute).",
+      "claim": "L'image damage-left-side.svg montre un dommage modéré (tiers central de l'image du véhicule, moitie haute).",
       "confidence": 0.6,
       "attributes": {
         "image_width_px": 1200,
@@ -719,7 +742,7 @@
           0.5208,
           0.5714
         ],
-        "position_hint": "tiers central de l'image du vehicule, moitie haute",
+        "position_hint": "tiers central de l'image du véhicule, moitie haute",
         "damage_area_ratio": 0.1119,
         "mask_polygon_normalized": [
           [
@@ -758,5 +781,5 @@
       }
     }
   ],
-  "total_latency_ms": 133.92
+  "total_latency_ms": 156.98
 }
