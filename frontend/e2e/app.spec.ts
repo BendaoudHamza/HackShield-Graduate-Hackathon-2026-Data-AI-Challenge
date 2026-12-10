@@ -194,7 +194,7 @@ test.describe("graphe des preuves", () => {
     await expect(panel.locator(".react-flow__node").filter({ hasText: "Décision : Non déterminé" })).toBeVisible();
     // clicking a node shows its detail, taken from the EvidenceStore
     await panel.locator(".react-flow__node").filter({ hasText: "ev-pdf-estimate-date" }).click();
-    await expect(panel.getByRole("status")).toContainText("Estimate date is 2026-11-18.");
+    await expect(panel.getByRole("status")).toContainText("Date du devis : 18/11/2026.");
     // text version of the graph
     await panel.getByText("Liste des liens (11)").click();
     const links = panel.getByRole("table", { name: /Liens entre preuves/ });
@@ -282,7 +282,10 @@ test.describe("signaux de risque", () => {
     // a claim without enough evidence is "non évaluable", with the engine's own reason
     await table.getByRole("button", { name: "CLM-SYN-002" }).click();
     await expect(page).toHaveURL(/\/fraud\?claim=CLM-SYN-002$/);
-    await expect(page.getByText(/Motif d'origine/)).toContainText("Insufficient evidence");
+    const motif = page.getByText(/^Motif :/);
+    await expect(motif).toContainText("Preuves insuffisantes pour estimer le risque.");
+    // the engine's original text stays available
+    await expect(motif.locator("[title]")).toHaveAttribute("title", /Insufficient evidence to estimate fraud risk\./);
     await expect(page.locator("main")).not.toContainText(/fraude (confirmée|avérée|prouvée)/i);
     await expectNoHorizontalScroll(page);
     expect(errors).toEqual([]);
@@ -303,7 +306,7 @@ test.describe("décision détaillée", () => {
     await expect(amount).toContainText(/Écart devis − éligible\s*300,00\s€/);
     await expect(amount).toContainText("ne cite pas ev-pdf-estimate-amount");
     await expect(page.getByText("4/4 vérifiées")).toBeVisible();
-    await expect(page.getByText("C-05 · Deductible")).toBeVisible();
+    await expect(page.getByText("C-05 · Franchise")).toBeVisible();
     await expectNoHorizontalScroll(page);
     expect(errors).toEqual([]);
   });
@@ -347,5 +350,31 @@ test.describe("laboratoire d'évaluation", () => {
     await page.goto("/lab/evaluation");
     await expect(page.getByText("Aucun benchmark OCR n'a encore été exécuté sur ce serveur.")).toBeVisible();
     await expect(page.getByText("L'évaluation VehiDE n'a pas encore été exécutée sur ce serveur.")).toBeVisible();
+  });
+});
+
+test.describe("interface en français", () => {
+  test("textes du moteur traduits, valeurs techniques et citations d'origine conservées", async ({ page }) => {
+    await mockApi(page);
+    await page.goto("/claims/CLM-SYN-003");
+    const evidence = page.locator("section").filter({ has: page.getByRole("heading", { name: "Preuves (EvidenceStore)" }) });
+    await expect(evidence).toContainText("Montant déclaré : 9 800 €.");
+    await expect(evidence).toContainText("Date du devis : 18/11/2026.");
+    await expect(evidence).not.toContainText("Declared amount is");
+    // identifiers and source references are technical values: unchanged
+    await expect(evidence.getByText("ev-pdf-estimate-amount", { exact: true })).toBeVisible();
+    await expect(evidence).toContainText("repair-estimate.txt#Montant total TTC");
+    // contract clauses are quotations: translation AND original text
+    await expect(evidence).toContainText("Un signal de fraude ne constitue pas, à lui seul, une preuve de fraude.");
+    await expect(evidence.locator("q").filter({ hasText: "A fraud signal is not, by itself, proof of fraud." })).toHaveCount(1);
+    await expect(page.getByText("Incohérences relevées").locator("..")).toContainText("Le devis de réparation est antérieur au sinistre déclaré.");
+  });
+
+  test("texte inconnu du moteur : affiché tel quel, jamais à moitié traduit", async ({ page }) => {
+    const decision = { ...fixtures.claim["CLM-SYN-001"].decision, explanation: "Your claim is covered. A sentence the interface does not know." };
+    await mockApi(page, "online", { "/claims/CLM-SYN-001/decision": decision });
+    await page.goto("/claims/CLM-SYN-001/decision");
+    await expect(page.getByText("Your claim is covered. A sentence the interface does not know.")).toBeVisible();
+    await expect(page.getByText(/Votre sinistre est couvert\. A sentence/)).toHaveCount(0);
   });
 });

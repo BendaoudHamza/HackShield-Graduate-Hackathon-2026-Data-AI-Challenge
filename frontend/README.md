@@ -41,7 +41,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 npm run test:e2e
 ```
 
-- 23 scénarios, exécutés en **desktop et en mobile** (Pixel 7), soit 46 tests : vue d'ensemble, liste des dossiers, dossier couvert (CLM-SYN-001) avec ses citations, dossier en revue fraude (CLM-SYN-003), dossier inconnu, déclaration (validation, pièce refusée, envoi complet), revue humaine (file prioritaire, demande de pièces, authentification non configurée), API de décision non démarrée, serveur injoignable, labs document et vision, graphe des preuves (dont une citation inventée, qui doit rester visible), centre de contrôle des agents, signaux de risque, décision détaillée et laboratoire d'évaluation. Chaque page vérifie aussi l'absence de défilement horizontal.
+- 25 scénarios, exécutés en **desktop et en mobile** (Pixel 7), soit 50 tests : vue d'ensemble, liste des dossiers, dossier couvert (CLM-SYN-001) avec ses citations, dossier en revue fraude (CLM-SYN-003), dossier inconnu, déclaration (validation, pièce refusée, envoi complet), revue humaine (file prioritaire, demande de pièces, authentification non configurée), API de décision non démarrée, serveur injoignable, labs document et vision, graphe des preuves (dont une citation inventée, qui doit rester visible), centre de contrôle des agents, signaux de risque, décision détaillée, laboratoire d'évaluation et règles de traduction. Chaque page vérifie aussi l'absence de défilement horizontal.
 - L'API est **simulée dans le navigateur** (`e2e/mock-api.ts`) à partir de **vraies réponses** de l'API cœur et du routeur multimodal, enregistrées dans `e2e/fixtures/api.json` pour les 4 dossiers officiels synthétiques. Les tests ne dépendent donc ni de MongoDB ni d'OpenAI, et n'envoient aucune requête hors du navigateur.
 - Ils utilisent le Google Chrome installé sur la machine. Pour utiliser le Chromium de Playwright à la place : `npx playwright install chromium`, puis `$env:PW_CHANNEL=""`.
 - Le serveur de développement est réutilisé s'il tourne déjà sur le port 3001. Sinon, il est lancé automatiquement.
@@ -105,3 +105,14 @@ Sans jeton, la page de revue l'indique et désactive l'enregistrement des action
 - **Ce qui n'est pas mesuré.**
 
 Rien n'est recalculé ni estimé. Si un fichier de résultats manque, la page le dit.
+
+## Interface en français
+
+L'API cœur renvoie certains textes en anglais : preuves, décision, assertions, incohérences, signaux, lettres et clauses. La décision prise avec l'équipe cœur est d'afficher une interface entièrement en français, tout en conservant les valeurs techniques du contrat et les citations d'origine. Le module `src/lib/fr.ts` et le composant `FrText` appliquent les règles suivantes :
+
+- seules les phrases et les motifs connus sont traduits (« Declared amount is 9800 EUR. » devient « Montant déclaré : 9 800 €. ») ;
+- un texte n'est traduit que si **toutes** ses phrases sont connues. Sinon, il reste tel quel : jamais de traduction partielle ni devinée ;
+- le texte d'origine reste disponible en infobulle. Pour les **clauses du contrat**, qui sont des citations, il est affiché sous la traduction ;
+- les identifiants (`ev-…`, `C-01`), les références de source (`repair-estimate.txt#…`), les codes et les valeurs d'énumération ne sont jamais traduits.
+
+Pour une nouvelle phrase du moteur, ajoutez-la à `SENTENCES` ou à `PATTERNS` dans `src/lib/fr.ts`.
