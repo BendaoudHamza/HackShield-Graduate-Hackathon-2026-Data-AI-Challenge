@@ -32,6 +32,7 @@ async def test_langgraph_runs_all_mandatory_controls_for_official_cases() -> Non
         assert state["citation_validation"].valid is True
         assert state["citation_validation"].relevance_valid is True
         assert state["decision"].citations
+        assert "audio" in {result.agent_name for result in state["agent_results"]}
 
 
 @pytest.mark.asyncio

@@ -226,7 +226,7 @@ async def execute_claim_graph(
     embedding_provider: object | None = None,
 ) -> ClaimGraphState:
     if agent_input is None:
-        from backend.multimodal.agents import DocumentAgent, FormAgent, VisionAgent
+        from backend.multimodal.agents import AudioAgent, DocumentAgent, FormAgent, VisionAgent
         from backend.multimodal.pipeline import build_agent_input
 
         agent_input, routing_errors = build_agent_input(
@@ -239,6 +239,7 @@ async def execute_claim_graph(
             FormAgent(form_ref_base="claims.json", form_source_id="claims"),
             DocumentAgent(),
             VisionAgent(),
+            AudioAgent(),
         ]
     return await claim_graph.ainvoke(
         {
