@@ -21,7 +21,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": false,
-      "explanation": "Collision within the policy period. Eligible amount: 1850 EUR (lower of declared and estimate) minus 300 EUR deductible = 1550 EUR. Clauses: C-01 Collision damage; C-05 Deductible."
+      "explanation": "Collision within the policy period. Eligible amount: 1850 EUR (lower of declared and estimate) minus 300 EUR deductible = 1550 EUR. Clauses: C-01 Collision damage; C-05 Deductible.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -38,10 +39,12 @@
       "ev-image-damage-left-side-severity",
       "ev-pdf-repair-estimate-amount",
       "ev-pdf-repair-estimate-date",
-      "ev-pdf-repair-estimate-zone"
+      "ev-pdf-repair-estimate-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 2164.43
+    "latency_ms": 2167.33
   },
   {
     "claim_id": "CLM-SYN-002",
@@ -50,7 +53,7 @@
       "claim_id": "CLM-SYN-002",
       "decision": "undetermined",
       "route": "human_review",
-      "fraud_score": 0.05,
+      "fraud_score": null,
       "fraud_signals": [],
       "eligible_amount_eur": null,
       "citations": [
@@ -60,7 +63,8 @@
       ],
       "confidence": 1.0,
       "needs_human_review": true,
-      "explanation": "Evidence is missing or unusable: No repair estimate was provided.. Clauses: C-03 Evidence requirement."
+      "explanation": "Evidence is missing or unusable: No repair estimate was provided.. Clauses: C-03 Evidence requirement.",
+      "fraud_risk": "unknown"
     },
     "status": "needs_human_review",
     "errors": [],
@@ -74,10 +78,12 @@
       "ev-policy-deductible",
       "ev-image-damage-front-bumper-area",
       "ev-image-damage-front-bumper-damage-type",
-      "ev-image-damage-front-bumper-severity"
+      "ev-image-damage-front-bumper-severity",
+      "ev-contract-c-01",
+      "ev-contract-c-03"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 23.97
+    "latency_ms": 26.31
   },
   {
     "claim_id": "CLM-SYN-003",
@@ -102,7 +108,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": true,
-      "explanation": "Material contradictions found (2 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review."
+      "explanation": "Material contradictions found (2 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review.",
+      "fraud_risk": "high"
     },
     "status": "needs_human_review",
     "errors": [],
@@ -119,10 +126,12 @@
       "ev-image-damage-left-side-severity",
       "ev-pdf-repair-estimate-amount",
       "ev-pdf-repair-estimate-date",
-      "ev-pdf-repair-estimate-zone"
+      "ev-pdf-repair-estimate-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-04"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 23.47
+    "latency_ms": 23.07
   },
   {
     "claim_id": "CLM-SYN-004",
@@ -131,11 +140,8 @@
       "claim_id": "CLM-SYN-004",
       "decision": "not_covered",
       "route": "automatic",
-      "fraud_score": 0.85,
-      "fraud_signals": [
-        "Repair estimate is dated 2026-11-18, before the incident (2026-11-28).",
-        "Repair estimate (1850 EUR) differs from the declared amount (3100 EUR) by more than 30%."
-      ],
+      "fraud_score": 0.05,
+      "fraud_signals": [],
       "eligible_amount_eur": null,
       "citations": [
         "ev-form-incident-type",
@@ -144,7 +150,8 @@
       ],
       "confidence": 1.0,
       "needs_human_review": false,
-      "explanation": "Mechanical failure without an insured collision is excluded. Clauses: C-02 Mechanical failure."
+      "explanation": "Mechanical failure without an insured collision is excluded. Clauses: C-02 Mechanical failure.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -158,9 +165,10 @@
       "ev-policy-deductible",
       "ev-pdf-repair-estimate-amount",
       "ev-pdf-repair-estimate-date",
-      "ev-pdf-repair-estimate-zone"
+      "ev-pdf-repair-estimate-zone",
+      "ev-contract-c-02"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 0.37
+    "latency_ms": 0.55
   }
 ]

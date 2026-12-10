@@ -21,7 +21,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": false,
-      "explanation": "Collision within the policy period. Eligible amount: 950 EUR (lower of declared and estimate) minus 300 EUR deductible = 650 EUR. Clauses: C-01 Collision damage; C-05 Deductible."
+      "explanation": "Collision within the policy period. Eligible amount: 950 EUR (lower of declared and estimate) minus 300 EUR deductible = 650 EUR. Clauses: C-01 Collision damage; C-05 Deductible.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -38,10 +39,12 @@
       "ev-image-damage-left-side-severity",
       "ev-pdf-est-tst-001-amount",
       "ev-pdf-est-tst-001-date",
-      "ev-pdf-est-tst-001-zone"
+      "ev-pdf-est-tst-001-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 2201.41
+    "latency_ms": 2300.03
   },
   {
     "claim_id": "CLM-TST-002",
@@ -65,7 +68,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": false,
-      "explanation": "Collision within the policy period. Eligible amount: 4250 EUR (lower of declared and estimate) minus 0 EUR deductible = 4250 EUR. Clauses: C-01 Collision damage; C-05 Deductible."
+      "explanation": "Collision within the policy period. Eligible amount: 4250 EUR (lower of declared and estimate) minus 0 EUR deductible = 4250 EUR. Clauses: C-01 Collision damage; C-05 Deductible.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -82,10 +86,12 @@
       "ev-image-damage-front-severity",
       "ev-pdf-est-tst-002-amount",
       "ev-pdf-est-tst-002-date",
-      "ev-pdf-est-tst-002-zone"
+      "ev-pdf-est-tst-002-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 27.58
+    "latency_ms": 28.64
   },
   {
     "claim_id": "CLM-TST-003",
@@ -109,7 +115,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": false,
-      "explanation": "Collision within the policy period. Eligible amount: 250 EUR (lower of declared and estimate) minus 300 EUR deductible = 0 EUR. Clauses: C-01 Collision damage; C-05 Deductible."
+      "explanation": "Collision within the policy period. Eligible amount: 250 EUR (lower of declared and estimate) minus 300 EUR deductible = 0 EUR. Clauses: C-01 Collision damage; C-05 Deductible.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -126,10 +133,12 @@
       "ev-image-damage-rear-severity",
       "ev-pdf-est-tst-003-amount",
       "ev-pdf-est-tst-003-date",
-      "ev-pdf-est-tst-003-zone"
+      "ev-pdf-est-tst-003-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 20.71
+    "latency_ms": 21.76
   },
   {
     "claim_id": "CLM-TST-004",
@@ -153,7 +162,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": false,
-      "explanation": "Collision within the policy period. Eligible amount: 4350 EUR (lower of declared and estimate) minus 150 EUR deductible = 4200 EUR. Clauses: C-01 Collision damage; C-05 Deductible."
+      "explanation": "Collision within the policy period. Eligible amount: 4350 EUR (lower of declared and estimate) minus 150 EUR deductible = 4200 EUR. Clauses: C-01 Collision damage; C-05 Deductible.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -170,10 +180,12 @@
       "ev-image-damage-right-side-severity",
       "ev-pdf-est-tst-004-amount",
       "ev-pdf-est-tst-004-date",
-      "ev-pdf-est-tst-004-zone"
+      "ev-pdf-est-tst-004-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 20.97
+    "latency_ms": 22.5
   },
   {
     "claim_id": "CLM-TST-005",
@@ -182,7 +194,7 @@
       "claim_id": "CLM-TST-005",
       "decision": "undetermined",
       "route": "human_review",
-      "fraud_score": 0.05,
+      "fraud_score": null,
       "fraud_signals": [],
       "eligible_amount_eur": null,
       "citations": [
@@ -192,7 +204,8 @@
       ],
       "confidence": 1.0,
       "needs_human_review": true,
-      "explanation": "Evidence is missing or unusable: No repair estimate was provided.. Clauses: C-03 Evidence requirement."
+      "explanation": "Evidence is missing or unusable: No repair estimate was provided.. Clauses: C-03 Evidence requirement.",
+      "fraud_risk": "unknown"
     },
     "status": "needs_human_review",
     "errors": [],
@@ -206,10 +219,12 @@
       "ev-policy-deductible",
       "ev-image-damage-front-area",
       "ev-image-damage-front-damage-type",
-      "ev-image-damage-front-severity"
+      "ev-image-damage-front-severity",
+      "ev-contract-c-01",
+      "ev-contract-c-03"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 19.97
+    "latency_ms": 21.62
   },
   {
     "claim_id": "CLM-TST-006",
@@ -218,7 +233,7 @@
       "claim_id": "CLM-TST-006",
       "decision": "undetermined",
       "route": "human_review",
-      "fraud_score": 0.05,
+      "fraud_score": null,
       "fraud_signals": [],
       "eligible_amount_eur": null,
       "citations": [
@@ -228,7 +243,8 @@
       ],
       "confidence": 1.0,
       "needs_human_review": true,
-      "explanation": "Evidence is missing or unusable: No damage image was provided.. Clauses: C-03 Evidence requirement."
+      "explanation": "Evidence is missing or unusable: No damage image was provided.. Clauses: C-03 Evidence requirement.",
+      "fraud_risk": "unknown"
     },
     "status": "needs_human_review",
     "errors": [],
@@ -242,10 +258,12 @@
       "ev-policy-deductible",
       "ev-pdf-est-tst-006-amount",
       "ev-pdf-est-tst-006-date",
-      "ev-pdf-est-tst-006-zone"
+      "ev-pdf-est-tst-006-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-03"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 0.54
+    "latency_ms": 0.75
   },
   {
     "claim_id": "CLM-TST-007",
@@ -254,7 +272,7 @@
       "claim_id": "CLM-TST-007",
       "decision": "undetermined",
       "route": "human_review",
-      "fraud_score": 0.05,
+      "fraud_score": null,
       "fraud_signals": [],
       "eligible_amount_eur": null,
       "citations": [
@@ -264,7 +282,8 @@
       ],
       "confidence": 1.0,
       "needs_human_review": true,
-      "explanation": "Evidence is missing or unusable: The incident description is empty.. Clauses: C-03 Evidence requirement."
+      "explanation": "Evidence is missing or unusable: The incident description is empty.. Clauses: C-03 Evidence requirement.",
+      "fraud_risk": "unknown"
     },
     "status": "needs_human_review",
     "errors": [],
@@ -281,10 +300,12 @@
       "ev-image-damage-left-side-severity",
       "ev-pdf-est-tst-007-amount",
       "ev-pdf-est-tst-007-date",
-      "ev-pdf-est-tst-007-zone"
+      "ev-pdf-est-tst-007-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-03"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 22.31
+    "latency_ms": 22.77
   },
   {
     "claim_id": "CLM-TST-008",
@@ -306,7 +327,8 @@
       ],
       "confidence": 1.0,
       "needs_human_review": true,
-      "explanation": "Material contradictions found (1 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review."
+      "explanation": "Material contradictions found (1 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review.",
+      "fraud_risk": "high"
     },
     "status": "needs_human_review",
     "errors": [],
@@ -323,10 +345,12 @@
       "ev-image-damage-right-side-severity",
       "ev-pdf-est-tst-008-amount",
       "ev-pdf-est-tst-008-date",
-      "ev-pdf-est-tst-008-zone"
+      "ev-pdf-est-tst-008-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-04"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 21.34
+    "latency_ms": 21.75
   },
   {
     "claim_id": "CLM-TST-009",
@@ -348,7 +372,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": true,
-      "explanation": "Material contradictions found (1 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review."
+      "explanation": "Material contradictions found (1 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review.",
+      "fraud_risk": "high"
     },
     "status": "needs_human_review",
     "errors": [],
@@ -365,10 +390,12 @@
       "ev-image-damage-front-severity",
       "ev-pdf-est-tst-009-amount",
       "ev-pdf-est-tst-009-date",
-      "ev-pdf-est-tst-009-zone"
+      "ev-pdf-est-tst-009-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-04"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 20.67
+    "latency_ms": 22.0
   },
   {
     "claim_id": "CLM-TST-010",
@@ -390,7 +417,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": true,
-      "explanation": "Material contradictions found (1 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review."
+      "explanation": "Material contradictions found (1 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review.",
+      "fraud_risk": "high"
     },
     "status": "needs_human_review",
     "errors": [],
@@ -407,10 +435,12 @@
       "ev-image-damage-left-side-severity",
       "ev-pdf-est-tst-010-amount",
       "ev-pdf-est-tst-010-date",
-      "ev-pdf-est-tst-010-zone"
+      "ev-pdf-est-tst-010-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-04"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 21.91
+    "latency_ms": 23.35
   },
   {
     "claim_id": "CLM-TST-011",
@@ -432,7 +462,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": true,
-      "explanation": "Material contradictions found (1 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review."
+      "explanation": "Material contradictions found (1 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review.",
+      "fraud_risk": "high"
     },
     "status": "needs_human_review",
     "errors": [],
@@ -449,10 +480,12 @@
       "ev-image-damage-front-severity",
       "ev-pdf-est-tst-011-amount",
       "ev-pdf-est-tst-011-date",
-      "ev-pdf-est-tst-011-zone"
+      "ev-pdf-est-tst-011-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-04"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 21.68
+    "latency_ms": 21.69
   },
   {
     "claim_id": "CLM-TST-012",
@@ -471,7 +504,8 @@
       ],
       "confidence": 1.0,
       "needs_human_review": false,
-      "explanation": "Mechanical failure without an insured collision is excluded. Clauses: C-02 Mechanical failure."
+      "explanation": "Mechanical failure without an insured collision is excluded. Clauses: C-02 Mechanical failure.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -485,10 +519,11 @@
       "ev-policy-deductible",
       "ev-pdf-est-tst-012-amount",
       "ev-pdf-est-tst-012-date",
-      "ev-pdf-est-tst-012-zone"
+      "ev-pdf-est-tst-012-zone",
+      "ev-contract-c-02"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 0.53
+    "latency_ms": 0.63
   },
   {
     "claim_id": "CLM-TST-013",
@@ -507,7 +542,8 @@
       ],
       "confidence": 1.0,
       "needs_human_review": false,
-      "explanation": "Mechanical failure without an insured collision is excluded. Clauses: C-02 Mechanical failure."
+      "explanation": "Mechanical failure without an insured collision is excluded. Clauses: C-02 Mechanical failure.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -521,10 +557,11 @@
       "ev-policy-deductible",
       "ev-pdf-est-tst-013-amount",
       "ev-pdf-est-tst-013-date",
-      "ev-pdf-est-tst-013-zone"
+      "ev-pdf-est-tst-013-zone",
+      "ev-contract-c-02"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 0.32
+    "latency_ms": 0.34
   },
   {
     "claim_id": "CLM-TST-014",
@@ -548,7 +585,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": false,
-      "explanation": "Collision within the policy period. Eligible amount: 1800 EUR (lower of declared and estimate) minus 500 EUR deductible = 1300 EUR. Clauses: C-01 Collision damage; C-05 Deductible."
+      "explanation": "Collision within the policy period. Eligible amount: 1800 EUR (lower of declared and estimate) minus 500 EUR deductible = 1300 EUR. Clauses: C-01 Collision damage; C-05 Deductible.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -565,10 +603,12 @@
       "ev-image-damage-rear-severity",
       "ev-pdf-est-tst-014-amount",
       "ev-pdf-est-tst-014-date",
-      "ev-pdf-est-tst-014-zone"
+      "ev-pdf-est-tst-014-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 20.83
+    "latency_ms": 21.27
   },
   {
     "claim_id": "CLM-TST-015",
@@ -592,7 +632,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": false,
-      "explanation": "Collision within the policy period. Eligible amount: 1150 EUR (lower of declared and estimate) minus 150 EUR deductible = 1000 EUR. Clauses: C-01 Collision damage; C-05 Deductible."
+      "explanation": "Collision within the policy period. Eligible amount: 1150 EUR (lower of declared and estimate) minus 150 EUR deductible = 1000 EUR. Clauses: C-01 Collision damage; C-05 Deductible.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -609,10 +650,12 @@
       "ev-image-damage-left-side-severity",
       "ev-pdf-est-tst-015-amount",
       "ev-pdf-est-tst-015-date",
-      "ev-pdf-est-tst-015-zone"
+      "ev-pdf-est-tst-015-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 22.11
+    "latency_ms": 22.54
   },
   {
     "claim_id": "CLM-TST-016",
@@ -636,7 +679,8 @@
       ],
       "confidence": 0.99,
       "needs_human_review": false,
-      "explanation": "Collision within the policy period. Eligible amount: 8000 EUR (lower of declared and estimate) minus 150 EUR deductible = 7850 EUR. Clauses: C-01 Collision damage; C-05 Deductible."
+      "explanation": "Collision within the policy period. Eligible amount: 8000 EUR (lower of declared and estimate) minus 150 EUR deductible = 7850 EUR. Clauses: C-01 Collision damage; C-05 Deductible.",
+      "fraud_risk": "low"
     },
     "status": "ok",
     "errors": [],
@@ -653,9 +697,11 @@
       "ev-image-damage-right-side-severity",
       "ev-pdf-est-tst-016-amount",
       "ev-pdf-est-tst-016-date",
-      "ev-pdf-est-tst-016-zone"
+      "ev-pdf-est-tst-016-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
     ],
     "cost_eur": 0.0,
-    "latency_ms": 24.0
+    "latency_ms": 21.61
   }
 ]

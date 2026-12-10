@@ -4,8 +4,8 @@
     "pipeline": "real",
     "mode": "local",
     "threshold": 0.5,
-    "timestamp": "2026-12-10T18:53:15+00:00",
-    "git_commit": "1a6bc2fe5297ba0dd232512ae24e0ef1104fcf62",
+    "timestamp": "2026-12-10T21:24:13+00:00",
+    "git_commit": "28819734c8c5ccae043c5612f203e519e663cdcd",
     "n_claims": 4
   },
   "n_claims": 4,
@@ -62,6 +62,8 @@
     "precision": null,
     "recall": null,
     "f1": null,
+    "risk_accuracy": 1.0,
+    "n_unscored_labelled": 0,
     "confusion": {
       "tp": 0,
       "fp": 0,
@@ -137,9 +139,9 @@
   },
   "operations": {
     "latency_ms": {
-      "mean": 553.06,
-      "p50": 23.47,
-      "p95": 2164.43
+      "mean": 554.31,
+      "p50": 23.07,
+      "p95": 2167.33
     },
     "failure_rate": 0.0,
     "failures": [],

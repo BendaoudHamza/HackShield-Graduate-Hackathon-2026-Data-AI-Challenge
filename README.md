@@ -163,10 +163,11 @@ All numbers come from `python -m eval.run_eval` and `python -m eval.run_vision_e
 | Route accuracy | 100% | 100% |
 | Invalid citation rate | 0% | 0% |
 | Required clause citations found | 100% | 100% |
+| Fraud risk level (low / high / unknown) | 100% | 100% |
 | Fraud precision / recall | no labels | 100% / 100% (4 fraud, 9 not fraud) |
 | False positives on the 3 "hard negative" cases | n/a | 0 |
 | Eligible amount exact match | no labels | 100% (7 cases) |
-| Latency p50 / p95 per claim | 23 ms / 2.2 s | 21 ms / 2.2 s |
+| Latency p50 / p95 per claim | 23 ms / 2.2 s | 22 ms / 2.3 s |
 | Cost per claim | 0 EUR | 0 EUR |
 
 p95 latency is the first claim loading the image model; later claims take about 20 ms.

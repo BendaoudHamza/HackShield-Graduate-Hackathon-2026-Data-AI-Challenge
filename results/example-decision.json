@@ -17,5 +17,6 @@
   ],
   "confidence": 0.99,
   "needs_human_review": false,
-  "explanation": "Collision within the policy period. Eligible amount: 1850 EUR (lower of declared and estimate) minus 300 EUR deductible = 1550 EUR. Clauses: C-01 Collision damage; C-05 Deductible."
+  "explanation": "Collision within the policy period. Eligible amount: 1850 EUR (lower of declared and estimate) minus 300 EUR deductible = 1550 EUR. Clauses: C-01 Collision damage; C-05 Deductible.",
+  "fraud_risk": "low"
 }
