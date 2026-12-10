@@ -1,6 +1,8 @@
 import { Grid, Column, Header, HeaderGlobalBar, HeaderName, SkipToContent } from '@carbon/react';
 import { useEffect, useState } from 'react';
 import { APP_NAME } from './brand';
+import logoWhite from './assets/brand/vericlaim-logo-white.png';
+import markWhite from './assets/brand/vericlaim-mark-white.png';
 import { CLIENT_TEXTS, SHELL_TEXTS, loadLang, saveLang, type Lang, type Space } from './i18n';
 import { href, useRoute } from './router';
 import { LanguageToggle, PageFooter, PartnerLogos, SpaceSwitcher } from './components/Shell';
@@ -73,7 +75,11 @@ export default function App() {
       <Header aria-label={APP_NAME} className="vc-header">
         <SkipToContent href="#main-content">{shell.skip}</SkipToContent>
         <HeaderName href="#/" prefix="">
-          <span className="vc-header__name">{APP_NAME}</span>
+          {/* White logo on the AXA-blue header; the V mark alone below 672 px. Alt text from brand.json. */}
+          <picture className="vc-header__logo">
+            <source media="(max-width: 41.99rem)" srcSet={markWhite} />
+            <img src={logoWhite} alt={APP_NAME} />
+          </picture>
         </HeaderName>
         <PartnerLogos lang={lang} />
         <HeaderGlobalBar className="vc-header__actions">

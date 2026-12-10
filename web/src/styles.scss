@@ -89,11 +89,15 @@ html {
   height: 100%;
 }
 
-.vc-header__name {
-  color: #fff;
-  font-size: 1.25rem; // 20px semibold
-  line-height: 1;
-  font-weight: 600;
+// App logo (web/src/assets/brand): the white wordmark, 32 px tall; below 672 px the V mark alone.
+.vc-header__logo {
+  display: flex;
+  align-items: center;
+}
+.vc-header__logo img {
+  display: block;
+  block-size: 2rem; // 32 px; the wordmark PNG has almost no margin
+  inline-size: auto;
 }
 
 .vc-header :focus-visible {
@@ -166,9 +170,14 @@ html {
 }
 
 // Phones: smaller logos and icon-only space button, so nothing overlaps the switcher.
-@media (max-width: 42rem) {
+// 800px and below the wordmark is wider than the old typed name was: smaller logos so the
+// partners never reach the language toggle (checked down to 673 px with "Espace gestionnaire").
+@media (max-width: 50rem) {
   .vc-header .cds--header__name {
     padding-inline: $spacing-04 $spacing-03;
+  }
+  .vc-header__logo img {
+    block-size: 1.625rem; // 26 px
   }
   .vc-partners__divider {
     margin-inline-end: $spacing-03;
@@ -186,6 +195,21 @@ html {
   .vc-partner--secdojo {
     height: 18px;
   }
+}
+
+@media (max-width: 41.99rem) {
+  // Below 672 px the V mark alone (<picture> source). Its PNG is square with a transparent band
+  // above and below the V (art is ~63% of the height): a 50 px box with -9 px margins shows a
+  // ~32 px mark without changing the bar height. After the 50rem block so it wins.
+  .vc-header__logo img {
+    block-size: 3.125rem;
+    margin-block: -0.5625rem;
+  }
+}
+
+// Below 720 px the space button shows its icon only (it keeps its accessible name), so the
+// wordmark and logos fit next to the language toggle in the handler space.
+@media (max-width: 45rem) {
   .vc-space-button__text {
     display: none;
   }
@@ -875,9 +899,6 @@ html {
   }
   .vc-space-button__chevron {
     display: none; // icon only: the user icon alone opens the panel
-  }
-  .vc-header__name {
-    font-size: 1.125rem;
   }
 }
 

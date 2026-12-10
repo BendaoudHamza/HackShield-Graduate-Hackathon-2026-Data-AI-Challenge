@@ -1,3 +1,5 @@
+<p><img src="web/src/assets/brand/vericlaim-logo-blue.png" alt="VeriClaim" height="64"></p>
+
 # VeriClaim: explainable car-insurance claim decisions
 
 VeriClaim takes a car-insurance claim (form, repair estimate, photos, policy) and returns a draft
