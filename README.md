@@ -20,6 +20,7 @@ python -m pytest                           # run the test suite
 python -m vericlaim.demo                   # normal, suspicious and degraded case, step by step
 python -m eval.run_eval --pipeline real --split test-split   # metrics -> results/metrics.json
 python -m eval.report results/metrics.json                   # readable summary -> results/metrics.md
+python -m eval.run_perturbations --split test-split          # robustness -> results/perturbations-test-split.md
 ```
 
 Other commands:
@@ -206,6 +207,33 @@ On all 2,322 VehiDE validation photos: mean average precision 0.86. Details:
 - **Where false positives would come from in real data:** an estimate legitimately revised upward by more than
   30%, a claim filed just after a policy renewal recorded with the old dates, or a description naming the wrong
   side. All of these go to a human, never to an automatic refusal.
+
+### Perturbation benchmark
+
+`python -m eval.run_perturbations` damages every claim of a split in 10 known ways, on a temporary copy, and
+checks each result against a rule taken from the contract (not from the pipeline's own output):
+
+| Kind | Perturbations | Pass rule |
+| --- | --- | --- |
+| blocking | estimate deleted, photo removed, photo corrupted, estimate unreadable, description emptied | no automatic payment; human review (C-03), or decline for a mechanical failure (C-02) |
+| contradiction | incident moved before the policy start, estimate dated before the incident, declared amount = 2 x estimate | fraud review (C-04) |
+| benign | declared amount +5% | same decision and route as expected |
+| invalid | incident date removed | `invalid_input`, human review |
+
+| Split | Perturbed runs | Robustness | Crashes |
+| --- | ---: | ---: | ---: |
+| Test (16 claims) | 143 | 100% | 0 |
+| Dev (4 claims) | 30 | 100% | 0 |
+
+Every perturbed run that was not paid automatically carries its reason (an error, a missing-evidence issue or
+a fraud signal). Errors by stage on the test split: estimate agent 30 (15 missing, 15 unreadable), image
+agent 13 (corrupted photos), input validation 16. Per-perturbation tables:
+[results/perturbations-test-split.md](results/perturbations-test-split.md).
+
+The benchmark is tested against a deliberately unsafe pipeline that always pays: it scores under 30% and every
+blocking, invalid and contradiction perturbation fails (`tests/test_perturbations.py`). While building it, one
+perturbation was wrong (doubling the declared amount moved it *closer* to an estimate that was already 60% higher),
+so it now declares twice the estimate.
 
 ### Tested failure cases
 

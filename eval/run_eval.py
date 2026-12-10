@@ -214,6 +214,18 @@ def _git_commit() -> str | None:
         return None
 
 
+def configure_mode(live: bool) -> str:
+    """Image backend for an eval run: paid LLM only with --live, else the free local model, else mock."""
+    from vericlaim.agents.damage_model import WEIGHTS
+    if live:
+        return "live"
+    if WEIGHTS.is_file():
+        os.environ["VERICLAIM_VISION"] = "local"
+        return "local"
+    os.environ["VERICLAIM_MOCK"] = "1"
+    return "mock"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--split", choices=["test-split", "synthetic-dataset"], default="test-split")
@@ -224,13 +236,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="allow paid LLM calls; default: local image model if trained, else mock")
     args = ap.parse_args(argv)
 
-    from vericlaim.agents.damage_model import WEIGHTS
-    if args.live:
-        mode = "live"
-    elif WEIGHTS.is_file():  # free local model, never the paid LLM
-        mode = os.environ["VERICLAIM_VISION"] = "local"
-    else:
-        mode, os.environ["VERICLAIM_MOCK"] = "mock", "1"
+    mode = configure_mode(args.live)
     try:
         process = load_pipeline(args.pipeline)
     except PipelineUnavailable as e:
