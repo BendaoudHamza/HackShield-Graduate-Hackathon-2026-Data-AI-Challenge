@@ -455,19 +455,39 @@ def checks(result: dict[str, Any]) -> list[dict[str, str]]:
     return out
 
 
+AUDIO_UNCLEAR = {
+    "audio_amount_unclear": "The amount is unclear in the recording: listen to it.",
+    "audio_date_unclear": "The date is unclear in the recording: listen to it.",
+}
+
+
+def unclear_note(codes: set[str]) -> str | None:
+    """Plain note when a spoken amount or date was too unclear to be compared."""
+    notes = [text for code, text in AUDIO_UNCLEAR.items() if code in codes]
+    return " ".join(notes) or None
+
+
 def audio_note(codes: set[str]) -> str | None:
-    """Plain note for the handler when the voice statement differs from the form (never an accusation)."""
+    """Plain note for the handler: where the voice statement differs from the form (never an
+    accusation), and which spoken values were too unclear to compare."""
     fields = [label for code, label in AUDIO_FIELDS.items() if code in codes]
-    if not fields:
-        return None
-    return f"The voice statement seems to differ from the form on: {', '.join(fields)}. {AUDIO_CAVEAT}"
+    parts = []
+    if fields:
+        parts.append(
+            f"The voice statement seems to differ from the form on: {', '.join(fields)}. {AUDIO_CAVEAT}"
+        )
+    if unclear := unclear_note(codes):
+        parts.append(unclear)
+    return " ".join(parts) or None
 
 
 def audio_check(codes: set[str]) -> dict[str, str]:
     """'What the system checked' row for the voice statement."""
     title = "Voice statement consistent with the form"
-    if note := audio_note(codes):
-        return _check(title, "warning", note)
+    if any(code in codes for code in AUDIO_FIELDS):
+        return _check(title, "warning", audio_note(codes) or "")
+    if unclear := unclear_note(codes):
+        return _check(title, "unknown", unclear)
     if codes & {"audio_low_quality", "audio_not_transcribed"}:
         return _check(
             title, "unknown", "The recording could not be transcribed reliably, so it was not compared."

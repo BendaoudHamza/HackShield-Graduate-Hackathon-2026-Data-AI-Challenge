@@ -162,15 +162,23 @@ switch at any time.
 ### Voice
 
 Optional, local speech-to-text with [faster-whisper](https://github.com/SYSTRAN/faster-whisper)
-(Whisper `small`, CPU, int8). Install it after `requirements.txt`:
+(Whisper `small` on CPU int8, or `medium` on the GPU in float16 when one is usable). Install it after
+`requirements.txt`:
 
 ```bash
 pip install -r requirements-voice.txt   # faster-whisper; the model (~460 MB) downloads on first use
 ```
 
 Without it, or with `VERICLAIM_VOICE=off`, `GET /api/capabilities` returns `voice: false` and the app
-hides every microphone control; everything else works the same. Settings:
-`VERICLAIM_WHISPER_MODEL` (default `small`), `VERICLAIM_WHISPER_DEVICE` (default `cpu`).
+hides every microphone control; everything else works the same. The device and model are chosen
+automatically: `medium` on cuda float16 when CTranslate2 sees a GPU and its CUDA libraries load,
+otherwise `small` on CPU int8 (`/api/capabilities` reports `voice_model` and `voice_device`).
+Settings override it: `VERICLAIM_WHISPER_DEVICE` (`cpu` / `cuda`), `VERICLAIM_WHISPER_MODEL`,
+`VERICLAIM_WHISPER_COMPUTE`; `CUDA_VISIBLE_DEVICES=` or `-1` keeps everything on CPU.
+
+Decoding: beam 5, temperature 0, word timestamps, and a short initial prompt in the speaker's
+language ("Déclaration de sinistre automobile. Montants en euros, par exemple mille deux cents
+euros. Dates comme hier, le 14 octobre." / its English version).
 
 - **Dictation in the chat.** Click the microphone, speak (60 s at most, with a timer), click again.
   The text goes **into the message box**, labelled "Texte transcrit par IA — vérifiez avant
@@ -188,23 +196,43 @@ hides every microphone control; everything else works the same. Settings:
   differ from the form on: amount. Automatic transcription can be wrong: listen to the recording.",
   an audio player and the transcript with timestamps. Unclear segments are not compared
   (`audio_low_quality`). Claims without audio are unchanged: same decision metrics.
+- **Word-confidence gate.** A spoken amount or date is compared with the form only when every word
+  of it (number words and the currency word; day, month, "hier") has a word probability of at least
+  0.6 (`MIN_WORD_PROBABILITY`). Below that, nothing is flagged: the agent writes an
+  `ev-audio-*-amount-unclear` (or `-date-unclear`) evidence and the handler reads "The amount is
+  unclear in the recording: listen to it."
+- **"Hier" needs a date to count from.** A web claim records when it was declared (`declared_at`:
+  the first chat message when filed with the assistant, otherwise the submission time), so "hier"
+  in the voice statement is compared with the form's incident date.
+- **Plain human-review explanations.** The handler reads the actual reasons, e.g. "The voice
+  statement differs from the form on: amount (form 1 200 EUR, voice 3 000 EUR). Automatic
+  transcription can be wrong, so a person checks." A risk score is mentioned only when risk
+  indicators made it medium; clause C-04 ("Fraud review") is quoted for what it says, and a voice
+  difference is never presented as a fraud matter.
 - **Synthetic test clips** in [data/demo-audio/](../data/demo-audio) (Windows text-to-speech voices, no
   real person) and demo claims PHO-AUD-001..003. Measured with `python -m eval.audio_eval`
   ([results/audio/metrics.json](../results/audio/metrics.json), "Voice" card on the evaluation page),
-  CPU, language detected:
+  language detected, three configurations (seconds per 8 s clip, mean of 3 runs after a warm-up):
 
-  | Clip | small (shipped): WER, time | medium: WER, time | Flagged with small (expected) |
-  |---|---|---|---|
-  | 1 FR, agrees with the form | 0.11, 5.6 s | 0.00, 32.7 s | amount (none): heard "2200 €" for « mille deux cents euros » |
-  | 2 FR, says 3 000 EUR | 0.00, 5.6 s | 0.00, 31.4 s | amount (amount) |
-  | 3 FR, "dégâts très importants" | 0.10, 5.7 s | 0.00, 32.0 s | amount + severity (severity): same "2200" |
-  | 4 EN, agrees with the form | 0.00, 5.3 s | 0.00, 31.2 s | none (none) |
+  | Clip | small, CPU int8 | medium, GPU float16 | medium, CPU int8 | Expected |
+  |---|---|---|---|---|
+  | 1 FR, agrees with the form | WER 0.11, 3.0 s: none flagged, amount unclear ("2200 euros", "euros" 0.32) | 0.00, 1.0 s: none, amount unclear | 0.00, 40.8 s: none, amount unclear | none |
+  | 2 FR, says 3 000 EUR | 0.00, 3.3 s: **amount** | 0.00, 0.8 s: none, amount unclear ("euros" 0.43) | 0.00, 36.4 s: none, amount unclear | amount |
+  | 3 FR, "dégâts très importants" | 0.10, 3.1 s: **severity**, amount unclear | 0.00, 0.9 s: **severity** | 0.00, 19.1 s: **severity** | severity |
+  | 4 EN, agrees with the form | 0.00, 5.8 s: none, amount unclear | 0.00, 1.0 s: none, amount unclear | 0.00, 17.8 s: none, amount unclear | none |
+  | **Clips as expected** | **4 of 4** (mean WER 0.05, 3.8 s) | 3 of 4 (WER 0.00, 0.9 s) | 3 of 4 (WER 0.00, 28.5 s) | |
 
-  `small` misheard the same number twice, so PHO-AUD-001 goes to human review instead of being
-  covered: a transcription miss, reported as is (the expected label is not changed), and it costs a
-  human check, never a fraud review. `medium` heard every word but takes about 32 s per 8 s clip on
-  this CPU, too slow for dictation; it is a setting (`VERICLAIM_WHISPER_MODEL=medium`). These clips
-  are clean text-to-speech: real calls (noise, accents, phone lines) will do worse. Common Voice
+  With the initial prompt, beam 5 at temperature 0 and the 0.6 word gate, `small` on CPU no longer
+  flags clip 1: it still writes "2200 euros" for « mille deux cents euros », but the word "euros" has
+  probability 0.32, so the amount is held back as unclear instead of raising a false difference
+  (PHO-AUD-001 is covered again). The gate has a cost, reported as is: `medium` hears clip 2's
+  "3000 euros" correctly but gives "euros" 0.43, so the real amount difference is not flagged; the
+  handler gets "The amount is unclear in the recording: listen to it." and the claim is not routed to
+  a human check by the voice alone. The expected labels are unchanged. The GPU makes `medium` usable
+  for dictation (0.9 s per clip on an RTX 4060, 4.2 s to load); on CPU it takes about 28 s per clip
+  (timings on CPU vary with machine load: 18 to 41 s here), so the CPU default stays `small`. Every
+  difference only ever asks for a human check, never a fraud review. These clips are clean
+  text-to-speech: real calls (noise, accents, phone lines) will do worse. Common Voice
   ([DATASETS.md](../DATASETS.md)) is the next test set.
 
 ### Screenshots

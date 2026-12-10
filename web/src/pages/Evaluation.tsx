@@ -103,37 +103,49 @@ const base = {
   legend: { truncation: noTruncate },
 };
 
+/** "small · CPU int8" / "medium · GPU float16". */
+const configLabel = (x: Any) => `${x.model} · ${x.device === 'cuda' ? 'GPU' : 'CPU'} ${x.compute_type}`;
+
 /** Speech-to-text on the four synthetic clips (results/audio/metrics.json, eval/audio_eval.py). */
 function VoiceCard({ audio }: { audio: Any }) {
   const models: Any[] = audio.models ?? [];
-  const shipped = models.find((x) => x.model === audio.shipped_model) ?? models[0];
+  const shipped = models.find((x) => x.model === audio.shipped_model && x.device === 'cpu') ?? models[0];
   if (!shipped) return null;
   const others = models.filter((x) => x !== shipped);
   const n = shipped.clips.length;
   return (
     <ChartCard
       title="Voice"
-      description={`Speech-to-text (faster-whisper, CPU, ${shipped.compute_type}) on ${n} synthetic clips: each clip is attached to the PHO-001 claim and the voice/form check runs as in the app.`}
+      description={`Speech-to-text (faster-whisper) on ${n} synthetic clips, three configurations: ${models.map(configLabel).join(', ')}. Each clip is attached to the PHO-001 claim and the voice/form check runs as in the app. The app picks medium on a GPU when one is usable, small on CPU otherwise.`}
     >
       <div className="vc-kpis">
-        <Kpi value={shipped.mean_wer.toFixed(2)} label={`Mean word error rate, ${shipped.model} (shipped)`} note={others.map((o) => `${o.model}: ${o.mean_wer.toFixed(2)}`).join(' · ')} />
-        <Kpi value={`${shipped.mean_transcribe_s.toFixed(1)} s`} label="Transcription per clip (CPU)" note={others.map((o) => `${o.model}: ${o.mean_transcribe_s.toFixed(1)} s`).join(' · ')} />
-        <Kpi value={`${shipped.detected_as_expected} of ${n}`} label="Clips with exactly the expected voice/form differences" note={`${shipped.model} model`} />
-        <Kpi value={shipped.any_fraud_route ? 'yes' : 'none'} label="Clips sent to fraud review" note="Differences only ask for a human check" />
+        <Kpi value={shipped.mean_wer.toFixed(2)} label={`Mean word error rate, ${configLabel(shipped)}`} note={others.map((o) => `${configLabel(o)}: ${o.mean_wer.toFixed(2)}`).join(' · ')} />
+        <Kpi value={`${shipped.mean_transcribe_s.toFixed(1)} s`} label={`Transcription per clip, ${configLabel(shipped)}`} note={others.map((o) => `${configLabel(o)}: ${o.mean_transcribe_s.toFixed(1)} s`).join(' · ')} />
+        <Kpi value={`${shipped.detected_as_expected} of ${n}`} label="Clips with exactly the expected voice/form differences" note={others.map((o) => `${configLabel(o)}: ${o.detected_as_expected} of ${n}`).join(' · ')} />
+        <Kpi value={models.some((x) => x.any_fraud_route) ? 'yes' : 'none'} label="Clips sent to fraud review" note="Differences only ask for a human check" />
       </div>
       <p className="vc-helper" style={{ marginTop: '1rem' }}>
         {audio.note}
       </p>
       <DataView
-        caption="Voice evaluation per clip"
-        columns={['Clip', 'Case', ...models.flatMap((x) => [`WER ${x.model}`, `CPU s ${x.model}`, `Flagged ${x.model}`]), 'Expected', `Route (${shipped.model})`]}
-        rows={shipped.clips.map((c: Any, i: number) => [
-          `${c.clip} (${c.lang})`,
-          c.case,
-          ...models.flatMap((x) => [x.clips[i].wer.toFixed(2), x.clips[i].transcribe_s_mean.toFixed(1), x.clips[i].flagged_mismatches.join(', ') || 'none']),
-          c.expected_mismatches.join(', ') || 'none',
-          ROUTE_NAMES[c.route] ?? c.route,
-        ])}
+        caption="Voice evaluation per clip and configuration"
+        columns={['Clip', 'Case', 'Configuration', 'WER', 'Seconds', 'Flagged', 'Unclear (not compared)', 'Expected', 'Route']}
+        rows={shipped.clips.flatMap((c: Any, i: number) =>
+          models.map((x) => {
+            const r = x.clips[i];
+            return [
+              `${c.clip} (${c.lang})`,
+              c.case,
+              configLabel(x),
+              r.wer.toFixed(2),
+              r.transcribe_s_mean.toFixed(1),
+              r.flagged_mismatches.join(', ') || 'none',
+              (r.unclear ?? []).join(', ') || 'none',
+              c.expected_mismatches.join(', ') || 'none',
+              ROUTE_NAMES[r.route] ?? r.route,
+            ];
+          }),
+        )}
       />
     </ChartCard>
   );

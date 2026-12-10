@@ -209,6 +209,20 @@ def _check_file(upload: UploadFile, data: bytes, allowed: str) -> str:
     return ".jpg" if ext == ".jpeg" else ext
 
 
+def declaration_time(chat: Any, incident: date) -> str:
+    """When the client declared the claim, in local time: the first message of the chat session when
+    the claim was filed through the assistant, else now (the web submission). A voice statement's
+    "hier" is read against this date. Never earlier than the incident date."""
+    now = datetime.now().astimezone()
+    first = chat.transcript[0].get("at") if chat is not None and chat.transcript else None
+    try:
+        started = datetime.fromisoformat(str(first)).astimezone() if first else None
+    except ValueError:
+        started = None
+    when = started if started is not None and incident <= started.date() <= now.date() else now
+    return when.isoformat(timespec="seconds")
+
+
 def create_app(
     runtime_dir: Path | None = None, web_dist: Path | None = WEB_DIST, warm_vision: bool = False
 ) -> FastAPI:
@@ -230,9 +244,16 @@ def create_app(
         return {"status": "ok", "vision": getattr(app.state, "vision", None)}
 
     @app.get("/api/capabilities")
-    def capabilities() -> dict[str, bool]:
-        """Optional features of this server: voice=false hides every microphone control."""
-        return {"voice": voice.available(), "llm": writer.enabled_from_env()}
+    def capabilities() -> dict[str, Any]:
+        """Optional features of this server: voice=false hides every microphone control; the
+        speech model and device in use (medium on a GPU, small on CPU) are shown on the evaluation page."""
+        settings = voice.settings()
+        return {
+            "voice": voice.available(),
+            "llm": writer.enabled_from_env(),
+            "voice_model": settings["model"],
+            "voice_device": settings["device"],
+        }
 
     @app.get("/api/policies")
     def policies() -> list[dict[str, Any]]:
@@ -376,6 +397,7 @@ def create_app(
         record = {
             "claim_id": claim_id,
             "policy_id": policy_id,
+            "declared_at": declaration_time(chat, when),
             "incident": {"date": when.isoformat(), "type": incident_type, "description": description.strip()},
             "estimated_amount_eur": declared_amount,
             "attachments": [f"attachments/{name}" for name, _ in checked],

@@ -113,6 +113,8 @@ class ClaimFacts:
     audio_severity: str | None = None
     audio_severity_id: str | None = None
     audio_severity_words: list[str] = field(default_factory=list)
+    audio_amount_unclear_id: str | None = None  # heard, but a word of it below MIN_WORD_PROBABILITY
+    audio_date_unclear_id: str | None = None
 
     @property
     def incident_type_norm(self) -> str:
@@ -234,6 +236,10 @@ def extract_facts(store: EvidenceStore) -> ClaimFacts:
     if ev := _first(evs, "audio", "audio_severity_hint"):
         f.audio_severity, f.audio_severity_id = ev.attributes["audio_severity_hint"], ev.evidence_id
         f.audio_severity_words = list(ev.attributes.get("audio_severity_words") or [])
+    if ev := _first(evs, "audio", "audio_amount_unclear"):
+        f.audio_amount_unclear_id = ev.evidence_id
+    if ev := _first(evs, "audio", "audio_date_unclear"):
+        f.audio_date_unclear_id = ev.evidence_id
     return f
 
 
@@ -441,6 +447,22 @@ def _audio_findings(f: ClaimFacts, severe_images: list[ImageFact], damaged_zones
                     else "The voice statement could not be transcribed on this machine; it was not compared.",
                 )
             )
+    if f.audio_amount_unclear_id:
+        out.append(
+            Finding(
+                "audio_amount_unclear",
+                (f.audio_amount_unclear_id,),
+                "The amount is unclear in the recording; it was not compared with the form.",
+            )
+        )
+    if f.audio_date_unclear_id:
+        out.append(
+            Finding(
+                "audio_date_unclear",
+                (f.audio_date_unclear_id,),
+                "The date is unclear in the recording; it was not compared with the form.",
+            )
+        )
     if f.audio_date and f.incident_date and f.audio_date != f.incident_date:
         out.append(
             Finding(

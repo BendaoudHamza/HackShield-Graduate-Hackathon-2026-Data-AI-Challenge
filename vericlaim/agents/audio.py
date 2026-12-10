@@ -9,19 +9,25 @@ For each audio attachment (optional; most claims have none, and then the agent i
 
 Speech recognition can mishear. A value is only written when its segment is confident enough
 (Whisper average log-probability >= MIN_SEGMENT_LOGPROB and no-speech probability below
-MAX_NO_SPEECH). A statement that is too unclear gets `audio_quality: "low"` and no values, and a
-statement that could not be transcribed (voice off, file too long) gets `audio_quality:
-"unavailable"`. The consistency auditor compares these values with the form; the comparison
-only ever asks for a human check (never a fraud review), see vericlaim/facts.py.
+MAX_NO_SPEECH). A spoken amount or date is only compared when every word of it (the number words
+and the currency word; the day, month and relative words such as "hier") has a word probability of
+at least MIN_WORD_PROBABILITY. Otherwise the agent writes ev-audio-<file>-amount-unclear /
+-date-unclear instead of the value: no comparison, a note asking the handler to listen. A statement
+that is too unclear gets `audio_quality: "low"` and no values, and a statement that could not be
+transcribed (voice off, file too long) gets `audio_quality: "unavailable"`. The consistency auditor
+compares these values with the form; the comparison only ever asks for a human check (never a
+fraud review), see vericlaim/facts.py.
 """
 
 import math
+import re
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from vericlaim.agents.base import Agent, AgentOutcome, slugify
+from vericlaim.agents.document import MONTHS
 from vericlaim.chat import parse, voice
 from vericlaim.lexicon import SEVERITY_TERMS, find_terms
 from vericlaim.models import Attachment, ClaimInput, Evidence
@@ -29,6 +35,9 @@ from vericlaim.models import Attachment, ClaimInput, Evidence
 MIN_SEGMENT_LOGPROB = -1.0  # Whisper's own threshold for a usable segment
 MAX_NO_SPEECH = 0.6
 MIN_QUALITY_LOGPROB = -1.0  # mean over the statement
+MIN_WORD_PROBABILITY = 0.6  # every word of a spoken amount or date, else it is "unclear"
+CURRENCY_WORDS = frozenset({"euro", "euros", "eur"})
+RELATIVE_WORDS = frozenset({"hier", "yesterday", "today", "aujourd", "aujourdhui", "demain", "tomorrow"})
 
 Transcriber = Callable[[Path, str | None], dict[str, Any]]
 
@@ -40,6 +49,64 @@ def segment_confidence(avg_logprob: float) -> float:
 
 def _usable(seg: dict[str, Any]) -> bool:
     return seg.get("avg_logprob", -9) >= MIN_SEGMENT_LOGPROB and seg.get("no_speech_prob", 0) < MAX_NO_SPEECH
+
+
+def _tokens(word: str) -> list[str]:
+    """A transcribed word as normalised sub-tokens ("aujourd'hui," -> ["aujourd", "hui"])."""
+    return re.sub(r"[^a-z0-9€]+", " ", parse._norm(word.replace("€", " € ").replace("  ", " "))).split()
+
+
+def _is_currency(word: str) -> bool:
+    return "€" in word or any(t in CURRENCY_WORDS for t in _tokens(word))
+
+
+def _is_number(word: str) -> bool:
+    toks = _tokens(word)
+    return bool(toks) and all(
+        any(c.isdigit() for c in t) or t in parse.NUMBER_WORDS or t in ("et", "and", "€") for t in toks
+    )
+
+
+def amount_words(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The words that say an amount: each currency word and the number words right before it
+    (or right after it, as in "EUR 1200"). Empty when the segment has no word timings."""
+    picked: set[int] = set()
+    for i, w in enumerate(words):
+        if not _is_currency(w["word"]):
+            continue
+        picked.add(i)
+        j = i - 1
+        while j >= 0 and _is_number(words[j]["word"]):
+            picked.add(j)
+            j -= 1
+        if j == i - 1 and not any(c.isdigit() for c in w["word"]):  # nothing before: "EUR 1200"
+            j = i + 1
+            while j < len(words) and _is_number(words[j]["word"]):
+                picked.add(j)
+                j += 1
+    return [words[i] for i in sorted(picked)]
+
+
+def date_words(words: list[dict[str, Any]], relative: bool) -> list[dict[str, Any]]:
+    """The words that say a date: month names with the numbers next to them, numeric dates
+    (14/10), and relative words such as "hier" when relative dates are read."""
+    picked: set[int] = set()
+    for i, w in enumerate(words):
+        toks = _tokens(w["word"])
+        if any(t in MONTHS for t in toks):
+            picked.add(i)
+            for j in (i - 2, i - 1, i + 1, i + 2):
+                if 0 <= j < len(words) and any(c.isdigit() for c in words[j]["word"]):
+                    picked.add(j)
+        elif re.search(r"\d{1,4}[/.-]\d{1,2}", w["word"]) or (relative and RELATIVE_WORDS & set(toks)):
+            picked.add(i)
+    return [words[i] for i in sorted(picked)]
+
+
+def lowest(words: list[dict[str, Any]]) -> float | None:
+    """Lowest word probability, or None when there are no word timings (the gate then passes)."""
+    probs = [float(w["probability"]) for w in words if w.get("probability") is not None]
+    return round(min(probs), 3) if probs else None
 
 
 class AudioAgent(Agent):
@@ -149,28 +216,64 @@ class AudioAgent(Agent):
         found = sorted({d for _, ds in dated for d in ds})
         if len(found) == 1:
             seg = next(s for s, ds in dated if ds)
-            out.append(
-                ev(
-                    "date",
-                    seg,
-                    f"The voice statement gives the incident date {found[0].isoformat()}.",
-                    {"audio_date": found[0].isoformat()},
+            words = date_words(seg.get("words") or [], relative)
+            low = lowest(words)
+            if low is not None and low < MIN_WORD_PROBABILITY:
+                out.append(
+                    ev(
+                        "date-unclear",
+                        seg,
+                        f"The date in the voice statement is unclear (heard {found[0].isoformat()}, lowest "
+                        f"word confidence {low:.2f}); it is not compared with the form.",
+                        {
+                            "audio_date_unclear": True,
+                            "audio_date_heard": found[0].isoformat(),
+                            "min_word_probability": low,
+                            "unclear_words": [w["word"] for w in words],
+                        },
+                    )
                 )
-            )
+            else:
+                out.append(
+                    ev(
+                        "date",
+                        seg,
+                        f"The voice statement gives the incident date {found[0].isoformat()}.",
+                        {"audio_date": found[0].isoformat(), "min_word_probability": low},
+                    )
+                )
         # Amount: one amount next to a currency word, numbers spelled out included.
         amounts = [(s, parse.parse_amount(s["text"], require_currency=True)) for s in usable]
         values = {a.value for _, a in amounts if a.ok}
         if len(values) == 1:
             seg = next(s for s, a in amounts if a.ok)
             amount = values.pop()
-            out.append(
-                ev(
-                    "amount",
-                    seg,
-                    f"The voice statement mentions an amount of {amount:g} EUR.",
-                    {"audio_amount_eur": amount},
+            words = amount_words(seg.get("words") or [])
+            low = lowest(words)
+            if low is not None and low < MIN_WORD_PROBABILITY:
+                out.append(
+                    ev(
+                        "amount-unclear",
+                        seg,
+                        f"The amount in the voice statement is unclear (heard {amount:g} EUR, lowest word "
+                        f"confidence {low:.2f}); it is not compared with the form.",
+                        {
+                            "audio_amount_unclear": True,
+                            "audio_amount_heard_eur": amount,
+                            "min_word_probability": low,
+                            "unclear_words": [w["word"] for w in words],
+                        },
+                    )
                 )
-            )
+            else:
+                out.append(
+                    ev(
+                        "amount",
+                        seg,
+                        f"The voice statement mentions an amount of {amount:g} EUR.",
+                        {"audio_amount_eur": amount, "min_word_probability": low},
+                    )
+                )
         # Incident type: exactly one type named in the whole statement.
         kinds = parse.incident_type_candidates(" ".join(s["text"] for s in usable))
         if len(kinds) == 1:

@@ -12,8 +12,14 @@ prototype avoids harming them, and where it still could. Privacy details for Veh
   claimant.
 - **Wording rules:**
   - every signal description starts with "Risk indicator:";
-  - the fraud-review and human-review explanations end with "These are risk indicators only, not a
-    conclusion about the claimant." ([vericlaim/arbiter.py](../vericlaim/arbiter.py));
+  - the fraud-review explanation ends with "These are risk indicators only, not a conclusion about
+    the claimant." ([vericlaim/arbiter.py](../vericlaim/arbiter.py));
+  - the human-review explanation (R6) states the actual reasons in plain words, for example "The
+    voice statement differs from the form on: amount (form 1 200 EUR, voice 3 000 EUR). Automatic
+    transcription can be wrong, so a person checks." It mentions a risk score only when risk
+    indicators made it medium, and it quotes clause C-04 ("Fraud review") for what it says: a fraud
+    review only for material contradictions, a signal is not proof. So it adds "here a person checks
+    the claim, it is not sent to a fraud review";
   - draft letters use neutral wording and never accuse ([vericlaim/letter.py](../vericlaim/letter.py));
   - `tests/test_cases.py::test_wording_never_accuses` checks the outputs of the 4 synthetic cases
     against a list of accusing words.
@@ -32,8 +38,10 @@ kind of incident, severity words) is a **minor** inconsistency with **no fraud w
 the claim to **human review** (C-04), never to fraud review, with a plain note to the handler: "The
 voice statement seems to differ from the form on: amount. Automatic transcription can be wrong:
 listen to the recording." A value is only compared when its segment is confident enough; an unclear
-recording is marked "audio_low_quality" and not compared at all. A person listens before relying on
-it. The client is never told about these checks.
+recording is marked "audio_low_quality" and not compared at all. A spoken amount or date is compared
+only when every word of it has a word probability of at least 0.6; otherwise it is "unclear": no
+difference is flagged and the handler reads "The amount is unclear in the recording: listen to it."
+A person listens before relying on it. The client is never told about these checks.
 
 ## 2. Human in the loop
 

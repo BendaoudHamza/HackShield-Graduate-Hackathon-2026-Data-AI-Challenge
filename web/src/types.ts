@@ -281,6 +281,9 @@ export interface BlindProof {
 export interface Capabilities {
   voice: boolean;
   llm: boolean;
+  /** Speech model and device in use, e.g. "small" on "cpu" or "medium" on "cuda". */
+  voice_model?: string;
+  voice_device?: string;
 }
 
 export interface VoiceSegment {

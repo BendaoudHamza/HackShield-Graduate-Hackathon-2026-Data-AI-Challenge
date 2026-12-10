@@ -8,16 +8,19 @@ Voice differences must only ever ask for a human check: never fraud review, neve
 import json
 import re
 import shutil
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
+from api import views
 from api.main import create_app
 from tests.conftest import DEMO_AUDIO
 from vericlaim import fraud, writer
 from vericlaim.agents import AudioAgent, DocumentAgent, FormAgent, ImageAgent, PolicyAgent
+from vericlaim.agents import audio as audio_agent
 from vericlaim.chat import parse, voice
 from vericlaim.config import REPO_ROOT, SYNTHETIC_CLAIMS
 from vericlaim.consistency import SEVERITY_BY_CODE
@@ -36,27 +39,44 @@ AUDIO_CODES = {
     "audio_severity_mismatch",
     "audio_low_quality",
     "audio_not_transcribed",
+    "audio_amount_unclear",
+    "audio_date_unclear",
 }
 needs_photo = pytest.mark.skipif(not PHOTO.is_file(), reason="VehiDE images not on this machine")
 
 
-def said(text: str, avg_logprob: float = -0.2, no_speech: float = 0.01):
-    """A transcriber that hears `text` in one segment with the given confidence."""
+def said(
+    text: str, avg_logprob: float = -0.2, no_speech: float = 0.01, word_probs: dict[str, float] | None = None
+):
+    """A transcriber that hears `text` in one segment with the given confidence.
+
+    With `word_probs`, the segment carries word timings like faster-whisper's: each word gets the
+    probability given for it (punctuation stripped), 0.95 otherwise.
+    """
+    words = (
+        [
+            {"word": w, "start": 0.0, "end": 0.0, "probability": word_probs.get(w.strip(".,"), 0.95)}
+            for w in text.split()
+        ]
+        if word_probs is not None
+        else None
+    )
 
     def transcribe(audio_path: Any, lang: Any = None, use_cache: bool = True) -> dict[str, Any]:
+        segment: dict[str, Any] = {
+            "start": 0.0,
+            "end": 6.0,
+            "text": text,
+            "avg_logprob": avg_logprob,
+            "no_speech_prob": no_speech,
+        }
+        if words is not None:
+            segment["words"] = words
         return {
             "text": text,
             "language": "fr",
             "duration_s": 6.0,
-            "segments": [
-                {
-                    "start": 0.0,
-                    "end": 6.0,
-                    "text": text,
-                    "avg_logprob": avg_logprob,
-                    "no_speech_prob": no_speech,
-                }
-            ],
+            "segments": [segment],
             "transcribe_s": 0.0,
             "method": "fake",
         }
@@ -147,6 +167,59 @@ def test_audio_evidences_are_schema_valid() -> None:
     assert amount.source_ref == "clip2-fr-amount-synthetic.wav#t=0.0-8.0"
 
 
+# --- word-confidence gate --------------------------------------------------------------------------
+
+AMOUNT_SAID = "Hier soir une voiture m'a percuté, le devis est de trois mille euros."
+
+
+def test_amount_and_date_words_are_picked() -> None:
+    def w(*pairs: tuple[str, float]) -> list[dict[str, Any]]:
+        return [{"word": word, "probability": prob} for word, prob in pairs]
+
+    spoken = w(("devis", 0.9), ("est", 0.9), ("de", 0.9), ("mille", 0.5), ("deux", 0.6), ("cents", 0.55))
+    picked = audio_agent.amount_words([*spoken, *w(("euros.", 0.96))])
+    assert [x["word"] for x in picked] == ["mille", "deux", "cents", "euros."]
+    assert audio_agent.lowest(picked) == 0.5
+    assert [x["word"] for x in audio_agent.amount_words(w(("is", 0.9), ("€1,200.", 0.4)))] == ["€1,200."]
+    assert [x["word"] for x in audio_agent.amount_words(w(("EUR", 0.9), ("1200", 0.8)))] == ["EUR", "1200"]
+    dated = w(("Hier", 0.3), ("soir,", 0.9), ("le", 0.9), ("14", 0.8), ("octobre.", 0.7))
+    assert [x["word"] for x in audio_agent.date_words(dated, True)] == ["Hier", "14", "octobre."]
+    assert [x["word"] for x in audio_agent.date_words(dated, False)] == ["14", "octobre."]
+    assert audio_agent.lowest([]) is None  # no word timings: the gate lets the value through
+
+
+def test_unclear_amount_is_not_compared() -> None:
+    """A word of the amount below MIN_WORD_PROBABILITY: no mismatch, an 'unclear' note instead."""
+    res = run("PHO-AUD-002", said(AMOUNT_SAID, word_probs={"trois": 0.95, "mille": 0.95, "euros": 0.41}))
+    found = codes(res)
+    assert "audio_amount_mismatch" not in found and "audio_amount_unclear" in found
+    ev = next(e for e in res.store.evidences if e.evidence_id.endswith("-amount-unclear"))
+    assert ev.attributes["audio_amount_heard_eur"] == 3000
+    assert ev.attributes["min_word_probability"] == 0.41
+    assert not any(
+        e.evidence_id.startswith("ev-audio") and e.evidence_id.endswith("-amount")
+        for e in res.store.evidences
+    )
+    assert views.audio_note(found) == "The amount is unclear in the recording: listen to it."
+    check = views.audio_check(found)
+    assert check["status"] == "unknown" and "listen to it" in check["detail"]
+    validate_store(res.store)
+
+
+def test_clear_amount_is_still_compared() -> None:
+    res = run("PHO-AUD-002", said(AMOUNT_SAID, word_probs={"trois": 0.9, "mille": 0.9, "euros": 0.61}))
+    found = codes(res)
+    assert "audio_amount_mismatch" in found and "audio_amount_unclear" not in found
+
+
+def test_unclear_date_is_not_compared() -> None:
+    text = "Le 15 octobre une voiture m'a percuté, le devis est de mille deux cents euros."
+    res = run("PHO-AUD-001", said(text, word_probs={"octobre": 0.3}))  # the form says 14 October
+    found = codes(res)
+    assert "audio_date_unclear" in found and "audio_date_mismatch" not in found
+    assert views.audio_note(found) == "The date is unclear in the recording: listen to it."
+
+
 # --- cross-checks: human review only ---------------------------------------------------------------
 
 
@@ -227,7 +300,14 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
 
 
 def test_capabilities(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    assert client.get("/api/capabilities").json() == {"voice": True, "llm": False}
+    settings = voice.settings()
+    assert client.get("/api/capabilities").json() == {
+        "voice": True,
+        "llm": False,
+        "voice_model": settings["model"],
+        "voice_device": settings["device"],
+    }
+    assert settings["device"] in {"cpu", "cuda"}
     monkeypatch.setattr(voice, "available", lambda: False)
     assert client.get("/api/capabilities").json()["voice"] is False
 
@@ -293,14 +373,14 @@ def test_dictation_unavailable(client: TestClient, monkeypatch: pytest.MonkeyPat
     assert client.post("/api/chat/voice", data={"session_id": sid}, files=files).status_code == 503
 
 
-def _submit(client: TestClient, audio: tuple[str, bytes] | None) -> Any:
+def _submit(client: TestClient, audio: tuple[str, bytes] | None, incident_date: str | None = None) -> Any:
     quote = (DEMO_AUDIO / "attachments" / "PHO-AUD-estimate.txt").read_bytes()
     files: list[tuple[str, tuple[str, bytes, str]]] = [("estimate", ("quote.txt", quote, "text/plain"))]
     if audio:
         files.append(("audio", (audio[0], audio[1], "audio/wav")))
     data = {
         "policy_id": "POL-PHO-001",
-        "incident_date": "2026-10-14",
+        "incident_date": incident_date or (date.today() - timedelta(days=1)).isoformat(),  # clips say "hier"
         "incident_type": "collision",
         "description": "Hit by another car at a traffic light; one panel is dented.",
         "declared_amount": "1200",
@@ -335,6 +415,25 @@ def test_submit_without_voice_statement_has_no_voice_block(client: TestClient) -
     view = client.get(f"/api/claims/{res.json()['claim_ref']}/handler-view").json()
     assert view["voice"] == []
     assert all(c["label"] != "Voice statement consistent with the form" for c in view["checks"])
+
+
+@pytest.mark.parametrize(("days_ago", "date_flagged"), [(1, False), (3, True)])
+def test_web_claim_reads_hier_against_the_submission_date(
+    client: TestClient, tmp_path: Path, days_ago: int, date_flagged: bool
+) -> None:
+    """A web claim records when it was declared, so "hier" in the voice statement is compared with the
+    form's incident date (clip 1 says "Hier soir")."""
+    incident = date.today() - timedelta(days=days_ago)
+    res = _submit(client, (CLIP1.name, CLIP1.read_bytes()), incident_date=incident.isoformat())
+    assert res.status_code == 200, res.text
+    ref = res.json()["claim_ref"]
+    [record] = json.loads((tmp_path / "runtime" / "claims" / ref / "claims.json").read_text(encoding="utf-8"))
+    assert datetime.fromisoformat(record["declared_at"]).date() == date.today()
+    store = client.get(f"/api/claims/{ref}/handler-view").json()
+    [statement] = store["voice"]
+    assert ("date" in (statement["note"] or "")) is date_flagged
+    result = load_claim(tmp_path / "runtime" / "claims" / ref / "claims.json", claim_id=ref)
+    assert result.claim is not None and result.claim.declared_at is not None
 
 
 def test_submit_rejects_a_fake_recording(client: TestClient) -> None:

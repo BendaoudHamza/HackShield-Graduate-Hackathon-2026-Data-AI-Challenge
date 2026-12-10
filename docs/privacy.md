@@ -37,7 +37,7 @@ Licence plates or people visible elsewhere in a photo (not in the stamp) are not
 A voice is personal data: it identifies a person, and a statement can carry health or location
 details. The voice features are built so that the recording stays with the claim and nowhere else.
 
-- **Processed on this machine.** Speech-to-text runs locally with faster-whisper (CPU). No audio and
+- **Processed on this machine.** Speech-to-text runs locally with faster-whisper (CPU, or the local GPU when one is usable). No audio and
   no transcript is sent to any external service. The Whisper model is downloaded once to the local
   Hugging Face cache; nothing is uploaded.
 - **Chat dictation.** The recording is written to a temporary folder, transcribed and deleted at

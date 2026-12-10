@@ -9,11 +9,14 @@ R3 incident outside the policy period            -> not_covered, automatic (C-01
    period or coverage cannot be verified         -> undetermined, human_review (C-01)
 R4 required evidence missing (C-03)              -> undetermined, human_review, fraud "unknown"
 R5 material contradiction or fraud score >= 0.50 -> undetermined, fraud_review (C-01, C-04)
-R6 fraud medium or consistency ambiguous         -> undetermined, human_review (C-04)
+R6 fraud medium or consistency ambiguous         -> undetermined, human_review (C-04); the
+   explanation names the actual reasons (which values differ, with both values), mentions a
+   risk score only when there are indicators, and never presents a voice difference as fraud
 R7 otherwise                                     -> covered, automatic (C-01, C-05),
    eligible = min(estimate, declared) - deductible, floored at 0
 """
 
+import re
 from collections.abc import Iterable, Sequence
 
 from vericlaim.facts import (
@@ -233,13 +236,78 @@ def decide(store: EvidenceStore, clauses: dict[str, Clause]) -> Decision:
             "R6_human_review",
             ["C-04"],
             [*signal_ids, *issue_ids],
-            f"Minor inconsistencies or a medium risk score ({b.score:.2f}; indicators: {names}) need a "
-            f"human check under {b.ref('C-04')}. These are risk indicators only, not a conclusion about "
-            "the claimant.",
+            _human_review_explanation(b, store.consistency.issues, names),
         )
 
     # R7 - covered.
     return _covered(b)
+
+
+ISSUE_RE = re.compile(r"^\[(?P<severity>\w+)\] (?P<code>[a-z_]+) \([^)]*\): (?P<text>.*)$")
+AUDIO_MISMATCHES = (
+    "audio_amount_mismatch",
+    "audio_date_mismatch",
+    "audio_type_mismatch",
+    "audio_severity_mismatch",
+)
+
+
+def _eur(value: float) -> str:
+    """1200 -> "1 200 EUR", 99.5 -> "99.50 EUR"."""
+    text = f"{value:,.0f}" if float(value).is_integer() else f"{value:,.2f}"
+    return f"{text.replace(',', ' ')} EUR"
+
+
+def _voice_differences(f: ClaimFacts, found: dict[str, str]) -> list[str]:
+    """Each value the voice statement disagrees on, with what the form and the voice say."""
+    out = []
+    if "audio_amount_mismatch" in found and f.audio_amount is not None:
+        reference = f.declared_amount if f.declared_amount is not None else f.estimate.amount
+        source = "form" if f.declared_amount is not None else "repair quote"
+        form = _eur(reference) if reference is not None else "?"
+        out.append(f"amount ({source} {form}, voice {_eur(f.audio_amount)})")
+    if "audio_date_mismatch" in found and f.audio_date and f.incident_date:
+        out.append(f"date (form {f.incident_date.isoformat()}, voice {f.audio_date.isoformat()})")
+    if "audio_type_mismatch" in found and f.audio_type:
+        out.append(f"kind of incident (form {f.incident_type_norm}, voice {f.audio_type})")
+    if "audio_severity_mismatch" in found:
+        words = ", ".join(f'"{w}"' for w in f.audio_severity_words)
+        shown = found["audio_severity_mismatch"].partition(" while ")[2].rstrip(".")
+        detail = "; ".join(x for x in (f"voice: {words}" if words else "", shown) if x)
+        out.append(f"how serious the damage is ({detail})" if detail else "how serious the damage is")
+    return out
+
+
+def _human_review_explanation(b: _Builder, issues: Sequence[str], names: str) -> str:
+    """R6 in plain words: the actual reasons, then what C-04 says and why this is only a human check.
+
+    A risk score is mentioned only when risk indicators made it medium; a voice difference is never
+    presented as a fraud matter (speech recognition can mishear).
+    """
+    parsed = [m.groupdict() for m in (ISSUE_RE.match(i) for i in issues) if m]
+    minor = [p for p in parsed if p["severity"] == "minor"]
+    found = {p["code"]: p["text"] for p in minor}
+    parts = []
+    if voice := _voice_differences(b.facts, found):
+        parts.append(
+            f"The voice statement differs from the form on: {'; '.join(voice)}. Automatic transcription "
+            "can be wrong, so a person checks."
+        )
+    others = [p["text"].rstrip(".") for p in minor if p["code"] not in AUDIO_MISMATCHES]
+    if others:
+        parts.append(f"Minor differences to check: {'; '.join(others)}.")
+    if b.risk == "medium" and b.signals:
+        parts.append(
+            f"Risk indicators ({names}) give a medium risk score (score {b.score:.2f}); they are indicators "
+            "only, not a conclusion about the claimant."
+        )
+    if not parts:
+        parts.append("Some details of the claim need a human check.")
+    parts.append(
+        f"{b.ref('C-04')} asks for a fraud review only when contradictions are material, and a signal is "
+        "not, by itself, proof of fraud: here a person checks the claim, it is not sent to a fraud review."
+    )
+    return " ".join(parts)
 
 
 def _summary(clauses: dict[str, Clause], clause_id: str) -> str:

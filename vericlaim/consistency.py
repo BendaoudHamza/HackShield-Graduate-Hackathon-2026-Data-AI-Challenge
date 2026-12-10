@@ -39,6 +39,8 @@ SEVERITY_BY_CODE = {
     "audio_severity_mismatch": "minor",
     "audio_low_quality": "info",
     "audio_not_transcribed": "info",
+    "audio_amount_unclear": "info",
+    "audio_date_unclear": "info",
 }
 
 
