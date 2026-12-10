@@ -11,13 +11,16 @@ python ui/precompute.py            # only if the code changed since the last com
 streamlit run ui/app.py            # http://localhost:8501
 ```
 
-Open a terminal next to the browser, in the repo, with the virtual environment active. Zoom the browser to about 125 %.
+If Streamlit says `Port 8501 is not available`, an older instance is still running: stop it (it serves the code it
+started with), or add `--server.port 8502`. Open a terminal next to the browser, in the repo, with the virtual
+environment active (`.venv\Scripts\activate` on Windows). Zoom the browser to about 125 %.
 Fallback if anything fails: the committed outputs in `results/cases/` and `results/demo/` (open the JSON files), and
 the backup video.
 
 ## Main case: CLM-SYN-003 (kit case, fraud review)
 
-Sidebar: **Kit cases**, claim **CLM-SYN-003 - Quote predates the incident, inflated amount**. The decision banner
+Sidebar: **Kit cases**, claim **CLM-SYN-003 - Quote predates the incident, inflated amount** (the dropdown cuts long
+names: pick by the id; the app opens on CLM-SYN-001). The decision banner
 and the key figures are at the top of the page; step 4 comes back to them.
 
 ### 1. The incoming claim (about 30 s)
@@ -45,14 +48,15 @@ Click the citation pill **`ev-quote-date`**. The box shows the statement, source
 source reference (`repair-estimate.txt#date`) and the agent that produced it, and **Used by: R3_signal**.
 
 - Say: the arbiter never reads a raw file, only the EvidenceStore; each decision reason points to evidence ids.
-- Open **Reasons · rule, statement, citations**: every statement carries its evidence and clause ids.
+- Open **Reasons · rule, statement, citations**: each row shows the rule, its clause ids (C-04 for the three signals,
+  C-01 for the consistency check), the statement and its evidence ids.
 
 ### 4. Decision, citations and fraud score (about 45 s)
 
 Top banner: **Undetermined · Fraud review**, fraud score 0.87, risk high, no eligible amount.
 
-- **Fraud signals** column: quote predates the incident (0.60), claimed amount 5.3x the quote (0.60), severity
-  overstated (0.20); each with weight x strength and its evidence ids. Thresholds are shown on the bar.
+- **Fraud signals** column, top to bottom: quote predates the incident (0.60), severity overstated (0.20), claimed
+  amount 5.3x the quote (0.60); each with weight x strength and its evidence ids. Thresholds are shown on the bar.
 - **Contract clauses**: C-04 (fraud review) and C-01 are cited, with their BM25 retrieval scores.
 - Say: a fraud route is a review signal, never an accusation (C-04 says so; the letter says so). Every citation was
   checked by the validator: an invented id fails the run.
@@ -64,15 +68,15 @@ Sidebar: **Demo scenarios**, claim **SCN-LOWDPI - Poor scan (45 DPI)**.
 
 - Incoming claim: the same claim with the quote as a 45 DPI scanned PDF.
 - Banner: **Undetermined · Human review**, badges `extraction_failed` and `needs_human_review`; the evidence shows the
-  **OCR** badge, and the amount and date are missing. C-03 is cited.
+  **OCR** badge: the OCR read the date (confidence 0.79) but not the amount, so there is no `ev-quote-amount` and no
+  eligible amount. C-03 is cited.
 - Say: what is expected is that an unreadable field never leads to an automatic payout; the file goes to a person,
   who is told what is missing.
 
-Then run it live in the terminal (2 to 5 s):
+Then run it live in the terminal (about 2.5 s; one line, so it pastes the same in PowerShell and bash):
 
 ```bash
-vericlaim run --claims results/demo/_inputs/claims/SCN-TRUNCATED/claims.json \
-    --policies data/synthetic-dataset/policies.json --out runs/live
+vericlaim run --claims results/demo/_inputs/claims/SCN-TRUNCATED/claims.json --policies data/synthetic-dataset/policies.json --out runs/live
 ```
 
 It prints `SCN-TRUNCATED  undetermined  human_review ... C-03`: a truncated PDF cannot be opened, the document stage

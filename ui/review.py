@@ -100,9 +100,11 @@ if focus:
         used_by = [r["rule_id"] for r in d["reasons"] if focus in r["evidence_ids"] + r["clause_ids"]]
         st.caption(f"Used by: {', '.join(used_by) or '-'}")
 with st.expander("Reasons · rule, statement, citations", icon=":material/rule:"):
-    st.dataframe(pd.DataFrame([{"rule": r["rule_id"], "statement": r["statement"],
-                                "evidence": ", ".join(r["evidence_ids"]), "clauses": ", ".join(r["clause_ids"])}
-                               for r in d["reasons"]]), hide_index=True, width="stretch")
+    # clauses before the long statement so the clause ids stay on screen at presentation zoom
+    st.dataframe(pd.DataFrame([{"rule": r["rule_id"], "clauses": ", ".join(r["clause_ids"]),
+                                "statement": r["statement"], "evidence": ", ".join(r["evidence_ids"])}
+                               for r in d["reasons"]]), hide_index=True, width="stretch",
+                 column_config={"statement": st.column_config.TextColumn(width="large")})
 
 
 def _badges(e: dict) -> None:
