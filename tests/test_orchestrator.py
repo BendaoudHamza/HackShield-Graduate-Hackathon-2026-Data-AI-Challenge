@@ -567,16 +567,20 @@ def test_outputs_for_several_claims(tmp_path, synthetic):
         assert "intake" not in result
 
 
-def test_invalid_store_is_not_written_and_stale_store_is_removed(tmp_path, policies, settings):
+@pytest.mark.parametrize("decisions", [(), ("decision.json", "decision.rejected.json")])
+def test_invalid_store_is_not_written_and_stale_outputs_are_removed(tmp_path, policies, settings, decisions):
     runs = tmp_path / "runs"
     names = folder(tmp_path)
     good = orchestrator(policies, settings, tmp_path).process_claim(raw_claim(*names), base_dir=tmp_path)
-    save_result(good, runs)
-    assert (runs / "CLM-T-001" / "evidence-store.json").exists()
+    previous = save_result(good, runs)
+    assert previous.evidence_store.exists()
+    for filename in decisions:
+        (previous.directory / filename).write_text("{}", encoding="utf-8")
     bad = orchestrator(policies, settings, tmp_path, extractors=[fake("a", ev("ev-form-x")), fake("b", ev("ev-form-x"))]
                        ).process_claim(raw_claim(*names), base_dir=tmp_path)
     paths = save_result(bad, runs)
-    assert paths.evidence_store is None and not (runs / "CLM-T-001" / "evidence-store.json").exists()
+    assert paths.evidence_store is None and not previous.evidence_store.exists()
+    assert all(not (paths.directory / filename).exists() for filename in decisions)
     saved = json.loads(paths.result.read_text(encoding="utf-8"))
     assert saved["processing_status"] == "store_invalid" and saved["rejected_store"]["evidences"]
 
@@ -615,6 +619,17 @@ def test_cli_processes_and_saves(tmp_path, capsys):
     out = capsys.readouterr().out
     assert code == 0 and "4/4 claim(s) processed" in out and "analysis_complete=false" in out
     assert sorted(p.name for p in (tmp_path / "runs").iterdir()) == [f"CLM-SYN-00{n}" for n in range(1, 5)]
+
+
+def test_cli_accepts_attachments_under_allowed_root(tmp_path):
+    claims = tmp_path / "claim.json"
+    claims.write_text(json.dumps(raw_claim(*folder(tmp_path))), encoding="utf-8")
+    runs = tmp_path / "runs"
+
+    assert cli_main([str(claims), "--allowed-root", str(tmp_path), "--runs-dir", str(runs)]) == 0
+    store = load_evidence_store(runs / "CLM-T-001" / "evidence-store.json")
+    amount = store.get("ev-pdf-estimate-amount")
+    assert amount is not None and amount.attributes["amount_eur"] == 1850.0
 
 
 def test_cli_setup_error(tmp_path, capsys):

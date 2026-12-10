@@ -295,6 +295,20 @@ def test_build_retriever_reports_why_dense_is_off(index, monkeypatch):
     assert retriever.mode == "bm25" and "unavailable" in retriever.dense_error
 
 
+def test_bm25_works_without_sentence_transformers(index, monkeypatch):
+    monkeypatch.setitem(sys.modules, "sentence_transformers", None)
+    retriever = build_retriever(index, "unused/missing-dependency-test")
+    assert retriever.mode == "bm25" and "sentence-transformers is not installed" in retriever.dense_error
+    assert retriever.search("deductible")[0].clause_id == "C-05"
+
+
+def test_sentence_transformers_is_an_optional_requirement():
+    required = (REPO_ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    optional = (REPO_ROOT / "requirements-optional.txt").read_text(encoding="utf-8").splitlines()
+    assert all(not line.partition("#")[0].strip().startswith("sentence-transformers") for line in required)
+    assert any(line.partition("#")[0].strip().startswith("sentence-transformers") for line in optional)
+
+
 def test_embedding_model_setting(monkeypatch):
     monkeypatch.delenv("VERICLAIM_EMBEDDING_MODEL", raising=False)
     assert get_settings().embedding_model == DEFAULT_EMBEDDING_MODEL == "BAAI/bge-small-en-v1.5"
@@ -430,6 +444,13 @@ def test_claimant_deductible_conflict_uses_the_registry():
 def test_without_a_deductible_c05_is_not_listed():
     result = assess_coverage(make_store(deductible=None))
     assert result.deductible_eur is None and result.applicable_clauses == ["C-01"]
+
+
+@pytest.mark.parametrize("deductible", [True, False])
+def test_boolean_policy_deductible_is_ignored(deductible):
+    result = assess_coverage(make_store(deductible=deductible))
+    assert result.deductible_eur is None and result.applicable_clauses == ["C-01"]
+    assert "ev-policy-deductible" not in result.evidence_ids
 
 
 def test_policy_named_only_on_the_form_is_not_found():
@@ -609,6 +630,24 @@ def test_contract_cli(tmp_path):
     assert "citation recall (in scope): 100%" in proc.stdout and "deferred: C-04" in proc.stdout
     report = json.loads(out.read_text(encoding="utf-8"))
     assert report["retrieval_mode"] == "bm25" and report["citation_recall_in_scope"] == 1.0
+
+
+def test_contract_cli_accepts_attachments_under_allowed_root(tmp_path):
+    claim = json.loads(CLAIMS_FILE.read_text(encoding="utf-8"))[0]
+    attachments = []
+    for attachment in claim["attachments"]:
+        source = CLAIMS_FILE.parent / attachment
+        (tmp_path / source.name).write_bytes(source.read_bytes())
+        attachments.append(source.name)
+    claim["attachments"] = attachments
+    claims = tmp_path / "claim.json"
+    claims.write_text(json.dumps(claim), encoding="utf-8")
+    out = tmp_path / "report.json"
+
+    proc = _run("vericlaim.contract", str(claims), "--allowed-root", str(tmp_path), "--json", str(out))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    [result] = json.loads(out.read_text(encoding="utf-8"))["claims"]
+    assert result["status"] == "completed" and result["found"] == result["applicable"] == ["C-01", "C-05"]
 
 
 def test_pipeline_cli_contract_flag():

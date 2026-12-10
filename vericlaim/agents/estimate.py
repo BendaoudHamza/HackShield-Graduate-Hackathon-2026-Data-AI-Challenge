@@ -26,13 +26,15 @@ from typing import Any
 _SEP = r"[ \t]*[:\-][ \t]*"  # never crosses a line break
 _TITLE = re.compile(r"\bdevis\b|\brepair\s+estimate\b", re.IGNORECASE)
 _LABELS: dict[str, re.Pattern[str]] = {
-    "amount": re.compile(rf"^[ \t]*montant\s+total\s+ttc{_SEP}(?P<value>.+?)[ \t]*$", re.IGNORECASE | re.MULTILINE),
-    "date": re.compile(rf"^[ \t]*date\s+du\s+devis{_SEP}(?P<value>.+?)[ \t]*$", re.IGNORECASE | re.MULTILINE),
-    "zones": re.compile(rf"^[ \t]*zones?{_SEP}(?P<value>.+?)[ \t]*$", re.IGNORECASE | re.MULTILINE),
+    "amount": re.compile(rf"^[ \t]*(?:montant\s+total\s+ttc|total\s+amount){_SEP}(?P<value>.+?)[ \t]*$",
+                         re.IGNORECASE | re.MULTILINE),
+    "date": re.compile(rf"^[ \t]*(?:date\s+du\s+devis|estimate\s+date){_SEP}(?P<value>.+?)[ \t]*$",
+                       re.IGNORECASE | re.MULTILINE),
+    "zones": re.compile(rf"^[ \t]*(?:repair\s+)?zones?{_SEP}(?P<value>.+?)[ \t]*$", re.IGNORECASE | re.MULTILINE),
     "reference": re.compile(rf"^[ \t]*reference{_SEP}(?P<value>.+?)[ \t]*$", re.IGNORECASE | re.MULTILINE),
-    "vehicle": re.compile(rf"^[ \t]*vehicule{_SEP}(?P<value>.+?)[ \t]*$", re.IGNORECASE | re.MULTILINE),
+    "vehicle": re.compile(rf"^[ \t]*(?:vehicule|vehicle){_SEP}(?P<value>.+?)[ \t]*$", re.IGNORECASE | re.MULTILINE),
 }
-# Label text as printed in the estimate, used in source references.
+# Canonical label text used in source references.
 LABEL_TEXT = {"amount": "Montant total TTC", "date": "Date du devis", "zones": "Zone",
               "reference": "Reference", "vehicle": "Vehicule"}
 REQUIRED_FIELDS = ("amount", "date", "zones")
@@ -48,6 +50,7 @@ class FieldValue:
     raw: str  # text after the label, as written
     value: Any = None  # parsed value; None when parsing failed
     error: str | None = None
+    page: int | None = None  # 1-based PDF page, when available
 
 
 @dataclass
@@ -67,8 +70,11 @@ def parse_amount(raw: str) -> float:
     if not match:
         raise ValueError(f"'{raw}' is not an amount in EUR")
     number = re.sub(r"[\s  ]", "", match["number"])
-    if "," in number and "." in number:  # 1.850,00 -> thousands '.', decimal ','
-        number = number.replace(".", "").replace(",", ".")
+    if "," in number and "." in number:
+        if number.rfind(",") > number.rfind("."):  # 1.850,00
+            number = number.replace(".", "").replace(",", ".")
+        else:  # 1,850.00
+            number = number.replace(",", "")
     elif "," in number:  # 1850,50
         number = number.replace(",", ".")
     elif re.fullmatch(r"\d{1,3}(\.\d{3})+", number):  # 1.850 -> thousands separator
@@ -103,26 +109,27 @@ def parse_zones(raw: str) -> list[str]:
 _PARSERS = {"amount": parse_amount, "date": parse_date, "zones": parse_zones}
 
 
-def parse_estimate(text: str) -> EstimateFields:
+def parse_estimate(text: str, *, page_texts: tuple[tuple[int, str], ...] = ()) -> EstimateFields:
     """Find every labelled field in ``text``; parse amounts, dates and zones."""
-    folded = _fold(text)
+    pages = [(page, _fold(page_text)) for page, page_text in (page_texts or ((None, text),))]
     found: dict[str, list[FieldValue]] = {}
     for name, pattern in _LABELS.items():
         values: list[FieldValue] = []
-        for match in pattern.finditer(folded):
+        matches = ((page, match) for page, page_text in pages for match in pattern.finditer(page_text))
+        for page, match in matches:
             raw = match["value"].strip()
             if any(v.raw == raw for v in values):
                 continue  # same value repeated: one fact
             parser = _PARSERS.get(name)
             if parser is None:
-                values.append(FieldValue(raw=raw, value=raw))
+                values.append(FieldValue(raw=raw, value=raw, page=page))
                 continue
             try:
-                values.append(FieldValue(raw=raw, value=parser(raw)))
+                values.append(FieldValue(raw=raw, value=parser(raw), page=page))
             except ValueError as exc:
-                values.append(FieldValue(raw=raw, error=str(exc)))
+                values.append(FieldValue(raw=raw, error=str(exc), page=page))
         if values:
             found[name] = values
-    title_found = bool(_TITLE.search(folded))
+    title_found = any(_TITLE.search(page_text) for _, page_text in pages)
     has_estimate_label = any(name in found for name in ("amount", "date"))
     return EstimateFields(is_estimate=title_found or has_estimate_label, title_found=title_found, fields=found)

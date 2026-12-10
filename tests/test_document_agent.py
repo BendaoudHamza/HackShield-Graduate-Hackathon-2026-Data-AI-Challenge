@@ -34,11 +34,11 @@ def make_pdf(path: Path, text: str | None, password: str | None = None) -> Path:
     return path
 
 
-def run_on(tmp_path, policies, *files: str):
+def run_on(base_dir, policies, *files: str):
     raw = {"claim_id": "CLM-DOC", "policy_id": "POL-SYN-AUTO-001",
            "incident": {"date": "2026-11-17", "type": "mechanical_failure", "description": "x"},
            "estimated_amount_eur": 1850, "attachments": list(files)}
-    intake = intake_claim(raw, policies=policies, base_dir=tmp_path, allowed_root=tmp_path)
+    intake = intake_claim(raw, policies=policies, base_dir=base_dir, allowed_root=base_dir)
     assert intake.can_proceed, intake.errors
     return intake, {e.evidence_id: e for e in document.run(intake)}
 
@@ -93,7 +93,9 @@ def test_pdf_without_text_and_encrypted_pdf(tmp_path):
 
 
 @pytest.mark.parametrize("raw, value", [("1850 EUR", 1850), ("1 850,00 €", 1850), ("1.850,50 EUR", 1850.5),
-                                        ("1850.50", 1850.5), ("1.850", 1850), ("1 850 euros", 1850)])
+                                        ("1850.50", 1850.5), ("1.850", 1850), ("1 850 euros", 1850),
+                                        ("1,850.00 EUR", 1850.0), ("1.850,00 EUR", 1850.0),
+                                        ("1 850,50 EUR", 1850.5), ("1.850 EUR", 1850.0)])
 def test_parse_amount(raw, value):
     assert parse_amount(raw) == value
 
@@ -133,6 +135,17 @@ def test_label_variants_and_empty_value_does_not_steal_next_line():
     assert "zones" not in parsed.fields  # "Zone:" with nothing after it is not a value
 
 
+def test_english_estimate_labels():
+    parsed = parse_estimate("REPAIR ESTIMATE\nTotal amount: 1,850.00 EUR\nEstimate date: 2026-11-18\n"
+                            "Repair zones: front left fender, front left door\nReference: DEV-001\nVehicle: VC-01\n")
+    assert parsed.is_estimate and parsed.title_found
+    assert parsed.fields["amount"][0].value == 1850.0
+    assert parsed.fields["date"][0].value == dt.date(2026, 11, 18)
+    assert parsed.fields["zones"][0].value == ["front left fender", "front left door"]
+    assert parsed.fields["reference"][0].value == "DEV-001"
+    assert parsed.fields["vehicle"][0].value == "VC-01"
+
+
 # --- Agent on real repository claims ---------------------------------------------
 
 
@@ -166,6 +179,36 @@ def test_pdf_estimate_end_to_end(tmp_path, policies):
     assert evs["ev-pdf-estimate-amount"].source_ref == "estimate.pdf#page=1&field=Montant total TTC"
     assert evs["ev-pdf-estimate-date"].attributes["estimate_date"] == "2026-11-18"
     assert evs["ev-pdf-document"].attributes["extraction_method"] == "pymupdf"
+
+
+def test_multipage_pdf_estimate_field_sources(tmp_path, policies):
+    path = tmp_path / "estimate.pdf"
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((72, 72), "DEVIS\nMontant total TTC: 1850 EUR\nZone: capot")
+        pdf.new_page().insert_text((72, 72), "Date du devis: 2026-11-18\nDate du devis: invalide\n"
+                                   "Montant total TTC: 1850 EUR\nMontant total TTC: 1900 EUR")
+        pdf.save(path)
+
+    _, evs = run_on(tmp_path, policies, path.name)
+    assert evs["ev-pdf-estimate-amount"].source_ref == "estimate.pdf#page=1&field=Montant total TTC"
+    assert evs["ev-pdf-estimate-date"].source_ref == "estimate.pdf#page=2&field=Date du devis"
+    assert evs["ev-pdf-estimate-amount-v2"].source_ref == "estimate.pdf#page=2&field=Montant total TTC"
+    assert evs["ev-pdf-estimate-amount-v2"].attributes["amount_eur"] == 1900.0
+    assert "ev-pdf-estimate-amount-v3" not in evs
+    assert evs["ev-pdf-estimate-date-v2"].status == "extraction_failed"
+    assert evs["ev-pdf-estimate-date-v2"].source_ref == "estimate.pdf#page=2&field=Date du devis"
+
+
+@pytest.mark.parametrize("filename, estimate_date", [("repair-estimate.pdf", "2026-11-18"),
+                                                     ("repair-estimate-backdated.pdf", "2026-11-16")])
+def test_team_pdf_estimates(policies, filename, estimate_date):
+    _, evs = run_on(DATA_DIR / "team-fixtures", policies, filename)
+    amount = evs["ev-pdf-estimate-amount"]
+    date = evs["ev-pdf-estimate-date"]
+    assert amount.attributes["amount_eur"] == 1850.0
+    assert amount.source_ref == f"{filename}#page=1&field=Montant total TTC"
+    assert date.attributes["estimate_date"] == estimate_date
+    assert date.source_ref == f"{filename}#page=1&field=Date du devis"
 
 
 def test_missing_required_field_reported(tmp_path, policies):

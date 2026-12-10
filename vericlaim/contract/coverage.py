@@ -196,7 +196,9 @@ def assess(store: EvidenceStore) -> CoverageAssessment:
 
     # Deductible (C-05).
     deductible = facts.value("ev-policy-deductible", "deductible_eur")
-    deductible_eur = float(deductible) if isinstance(deductible, (int, float)) and deductible >= 0 else None
+    deductible_eur = None
+    if isinstance(deductible, (int, float)) and not isinstance(deductible, bool) and deductible >= 0:
+        deductible_eur = float(deductible)
     if deductible_eur is not None:
         use("ev-policy-deductible")
     stated = facts.value("ev-form-policy-deductible", "deductible_eur")

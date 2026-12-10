@@ -1,6 +1,6 @@
 """Command line: evaluate contract analysis (Task 05) on labelled claims.
 
-    python -m vericlaim.contract [claims.json] [--expected FILE] [--top-k 3] [--bm25-only] [--json OUT]
+    python -m vericlaim.contract [claims.json] [--allowed-root DIR] [--expected FILE] [--top-k 3] [--bm25-only] [--json OUT]
 
 Runs the pipeline on each claim (no output written to runs/), applies the
 coverage rules and clause retrieval, and compares the selected clauses with the
@@ -39,6 +39,7 @@ def main(argv: list[str] | None = None) -> int:
                                      description="Evaluate coverage rules and clause retrieval (VeriClaim Task 05).")
     parser.add_argument("claims", type=Path, nargs="?", default=DEFAULT_CLAIMS, help="claim JSON file")
     parser.add_argument("--expected", type=Path, default=DEFAULT_EXPECTED, help="labels with required_citations")
+    parser.add_argument("--allowed-root", type=Path, default=None, help="attachment root directory (default: data/)")
     parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K, help="retrieval depth (default 3)")
     parser.add_argument("--bm25-only", action="store_true", help="disable dense retrieval")
     parser.add_argument("--json", type=Path, default=None, help="also write the report as JSON to this file")
@@ -53,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         analyzer = ContractAnalyzer.default(settings, top_k=args.top_k)
         expected = load_expected(args.expected)
-        results = Orchestrator(settings=settings).process_file(args.claims)
+        results = Orchestrator(settings=settings, allowed_root=args.allowed_root or DATA_DIR).process_file(args.claims)
     except (ContractFileError, PolicyFileError, OSError, ValueError) as exc:
         print(f"setup error: {exc}", file=sys.stderr)
         return 2

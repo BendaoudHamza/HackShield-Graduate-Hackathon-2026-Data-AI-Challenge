@@ -54,6 +54,7 @@ class ExtractedText:
     ocr_pages: tuple[int, ...] = ()  # 1-based pages whose text comes from OCR
     ocr_confidence: float | None = None  # lowest mean OCR confidence over ocr_pages; None without OCR
     ocr_warning: str | None = None  # OCR failed on some scanned page, but other pages had text
+    page_texts: tuple[tuple[int, str], ...] = ()  # 1-based PDF page numbers and their text
 
 
 def extract_text(path: Path, settings: Settings | None = None) -> ExtractedText:
@@ -135,7 +136,8 @@ def _extract_pdf(path: Path, settings: Settings) -> ExtractedText:
             reason = "OCR is disabled"
         raise TextExtractionError(f"PDF has no extractable text (scanned image?); {reason}")
 
-    text_pages = [i for i, p in enumerate(pages, start=1) if p.strip()]
+    page_texts = tuple(enumerate(pages, start=1))
+    text_pages = [i for i, p in page_texts if p.strip()]
     ocr_page_numbers = tuple(i + 1 for i in ocr_pages)
     if not ocr_page_numbers:
         method = METHOD_PDF
@@ -154,13 +156,14 @@ def _extract_pdf(path: Path, settings: Settings) -> ExtractedText:
         ocr_pages=ocr_page_numbers,
         ocr_confidence=min(ocr_results[i].confidence for i in ocr_pages) if ocr_pages else None,
         ocr_warning=warning,
+        page_texts=page_texts,
     )
 
 
-def _ref(attachment: AttachmentCheck, extracted: ExtractedText | None, label: str | None = None) -> str:
+def _ref(attachment: AttachmentCheck, page: int | None, label: str | None = None) -> str:
     ref = attachment.path
-    if extracted is not None and extracted.page is not None:
-        ref += f"#page={extracted.page}"
+    if page is not None:
+        ref += f"#page={page}"
         return f"{ref}&field={label}" if label else ref
     return f"{ref}#{label}" if label else ref
 
@@ -196,7 +199,7 @@ def _document_evidences(attachment: AttachmentCheck, suffix: str, settings: Sett
         return [_failed(doc_id, f"The text of document '{attachment.path}' could not be extracted.",
                         _ref(attachment, None), str(exc), **common)]
 
-    parsed = parse_estimate(extracted.text)
+    parsed = parse_estimate(extracted.text, page_texts=extracted.page_texts)
     common["extraction_method"] = extracted.method
     confidence = CONFIDENCE_REGEX
     quality: dict[str, Any] = {}  # status of the facts that were read; failures keep extraction_failed
@@ -210,25 +213,26 @@ def _document_evidences(attachment: AttachmentCheck, suffix: str, settings: Sett
         common["ocr_warning"] = extracted.ocr_warning
     if not parsed.is_estimate:
         return [_failed(doc_id, f"Document '{attachment.path}' was not recognised as a repair estimate.",
-                        _ref(attachment, extracted), "no repair-estimate title or labelled estimate field found",
+                        _ref(attachment, extracted.page), "no repair-estimate title or labelled estimate field found",
                         document_type="unknown", **common)]
 
-    evidences = [_evidence(doc_id, f"Document '{attachment.path}' is a repair estimate.", _ref(attachment, extracted),
+    evidences = [_evidence(doc_id, f"Document '{attachment.path}' is a repair estimate.", _ref(attachment, extracted.page),
                            confidence, document_type="repair_estimate", title_found=parsed.title_found,
                            **quality, **common)]
     for name in (*REQUIRED_FIELDS, "reference", "vehicle"):
         base_id = f"ev-pdf-estimate-{name}{suffix}"
-        ref = _ref(attachment, extracted, LABEL_TEXT[name])
+        label = LABEL_TEXT[name]
         values = parsed.fields.get(name, [])
         if not values:
             if name in REQUIRED_FIELDS:
-                evidences.append(_failed(base_id, f"The repair estimate field '{LABEL_TEXT[name]}' was not found.",
-                                         ref, "label not found", field=name, **common))
+                evidences.append(_failed(base_id, f"The repair estimate field '{label}' was not found.",
+                                         _ref(attachment, extracted.page, label), "label not found", field=name, **common))
             continue
         for k, fv in enumerate(values, start=1):
             evidence_id = base_id if k == 1 else f"{base_id}-v{k}"
+            ref = _ref(attachment, fv.page or extracted.page, label)
             if fv.error:
-                evidences.append(_failed(evidence_id, f"The repair estimate field '{LABEL_TEXT[name]}' "
+                evidences.append(_failed(evidence_id, f"The repair estimate field '{label}' "
                                          f"could not be parsed ('{fv.raw}').", ref, fv.error,
                                          field=name, raw_value=fv.raw, **common))
                 continue

@@ -1,6 +1,6 @@
 """Command line: process a claim file and write ``runs/<claim_id>/`` outputs.
 
-    python -m vericlaim.pipeline data/synthetic-dataset/claims.json [--contract] [--runs-dir DIR] [--no-save] [-v]
+    python -m vericlaim.pipeline claims.json [--allowed-root DIR] [--contract] [--runs-dir DIR] [--no-save] [-v]
 
 ``--contract`` adds the Task 05 contract analysis (coverage rules + clause
 retrieval) and its ``ev-contract-c-0x`` evidences to each store.
@@ -18,7 +18,7 @@ import logging
 import sys
 from pathlib import Path
 
-from vericlaim.config import get_settings
+from vericlaim.config import DATA_DIR, get_settings
 from vericlaim.contract import ContractAnalyzer, ContractFileError
 from vericlaim.intake import DEFAULT_POLICIES_PATH, PolicyFileError, load_policies
 from vericlaim.intake.loader import display_path
@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
                                      description="Build one validated EvidenceStore per claim (VeriClaim Task 04).")
     parser.add_argument("claims", type=Path, help="claim JSON file (one claim object or a list of claims)")
     parser.add_argument("--policies", type=Path, default=DEFAULT_POLICIES_PATH, help="policy registry JSON")
+    parser.add_argument("--allowed-root", type=Path, default=None, help="attachment root directory (default: data/)")
     parser.add_argument("--runs-dir", type=Path, default=None, help="output folder (default: VERICLAIM_RUNS_DIR or runs/)")
     parser.add_argument("--no-save", action="store_true", help="do not write runs/ outputs")
     parser.add_argument("--contract", action="store_true",
@@ -57,7 +58,9 @@ def main(argv: list[str] | None = None) -> int:
         except ContractFileError as exc:
             print(f"setup error: {exc}", file=sys.stderr)
             return 2
-    results = Orchestrator(policies=policies, settings=settings, contract_analyzer=analyzer).process_file(args.claims)
+    orchestrator = Orchestrator(policies=policies, settings=settings, contract_analyzer=analyzer,
+                                allowed_root=args.allowed_root or DATA_DIR)
+    results = orchestrator.process_file(args.claims)
     outputs = [None] * len(results) if args.no_save else save_results(results, args.runs_dir or settings.runs_dir)
 
     print(f"{'claim':<16} {'intake':<16} {'processing':<14} {'evid.':>5} {'miss.':>5} {'warn.':>5} {'err.':>5}  output")

@@ -3,9 +3,9 @@
 * ``evidence-store.json``: the validated EvidenceStore (only when there is one);
 * ``result.json``: the processing result, step log included.
 
-Files are written atomically (temporary file, then rename). A stale
-``evidence-store.json`` from an earlier run is removed when the new run has no
-valid store, so the folder never shows an outdated store as current.
+Files are written atomically (temporary file, then rename). When the new run
+has no valid store, any earlier evidence store and downstream decision files
+are removed.
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ from vericlaim.models.processing import ProcessingResult, StepRecord, StepStatus
 
 STORE_FILE = "evidence-store.json"
 RESULT_FILE = "result.json"
+DECISION_FILE = "decision.json"
+REJECTED_DECISION_FILE = "decision.rejected.json"
 STEP_OUTPUT = "output_persistence"
 
 
@@ -80,7 +82,8 @@ def save_result(result: ProcessingResult, runs_dir: str | Path, *, dir_name: str
             store_path = directory / STORE_FILE
             _write_json(store_path, result.evidence_store.to_json_dict())
         else:
-            (directory / STORE_FILE).unlink(missing_ok=True)  # never leave a stale store behind
+            for filename in (STORE_FILE, DECISION_FILE, REJECTED_DECISION_FILE):
+                (directory / filename).unlink(missing_ok=True)
     except OSError as exc:
         failure = f"{type(exc).__name__}: {exc}"
 
