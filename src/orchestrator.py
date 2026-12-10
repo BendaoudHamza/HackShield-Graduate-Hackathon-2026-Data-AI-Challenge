@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 from litellm.exceptions import APIError
 from litellm.llms.vertex_ai.common_utils import VertexAIError
 
+from src.llm.aggregator import EvidenceAggregator
 from src.llm.text_provider import TextAnalyzer
 from src.read_claim_inputs import DEFAULT_MANIFEST, load_claim_inputs
 from src.schemas import Claim, Evidence, EvidenceCandidate, SourceType
@@ -121,6 +122,16 @@ def validate_evidence_candidate(
     )[0]
 
 
+def aggregate_and_write_evidence_store(
+    aggregator: EvidenceAggregator,
+    evidences: list[Evidence],
+) -> Path:
+    """Assess a collected evidence set and write its EvidenceStore file."""
+    aggregator.evidences = evidences
+    assessment = aggregator.aggregate()
+    return aggregator.build_evidence_store_file(assessment)
+
+
 def resolve_analysis_result(
     job: AnalysisJob,
     future: Future[list[EvidenceCandidate]],
@@ -212,6 +223,13 @@ def main() -> None:
     except ValueError as error:
         text_analyzer = None
         print(f"Text analyzer unavailable: {error}", file=sys.stderr)
+
+    aggregator: EvidenceAggregator | None = None
+    if text_analyzer is not None:
+        try:
+            aggregator = EvidenceAggregator(claim, [])
+        except (OSError, ValueError) as error:
+            print(f"Evidence aggregator unavailable: {error}", file=sys.stderr)
 
     # ------------------------------- Loop over claims
     for synthetic_claim in claims_data:
@@ -334,14 +352,33 @@ def main() -> None:
             if form_evidence is not None:
                 collected_evidences.append(form_evidence)
 
-        print(f"\nCollected evidence for {claim_id}:")
-        print(
-            json.dumps(
-                [evidence.model_dump(mode="json") for evidence in collected_evidences],
-                ensure_ascii=False,
-                indent=2,
-            )
-        )
+        # print(f"\nCollected evidence for {claim_id}:")
+        # print(
+        #     json.dumps(
+        #         [evidence.model_dump(mode="json") for evidence in collected_evidences],
+        #         ensure_ascii=False,
+        #         indent=2,
+        #     )
+        # )
+
+        # Start aggregator to calculate the fraud and consistency and build evidence-store.json file
+
+        if aggregator is not None:
+            try:
+                output_path = aggregate_and_write_evidence_store(
+                    aggregator, collected_evidences
+                )
+            except (
+                APIError, OSError, RuntimeError, ValueError, VertexAIError ) as error:
+                status_code = getattr(error, "status_code", None)
+                details = f"{status_code} {error}" if status_code else str(error)
+                print(
+                    "Evidence aggregation failed; EvidenceStore was not "
+                    f"written: {details}",
+                    file=sys.stderr,
+                )
+            else:
+                print(f"EvidenceStore written: {output_path}")
         sys.exit(0)
 
     # analysis_jobs: list[AnalysisJob] = []

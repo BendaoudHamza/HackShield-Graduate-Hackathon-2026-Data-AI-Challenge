@@ -126,10 +126,15 @@ def get_aggregator_sys_prompt() -> str:
         "not proof or an accusation; use a low score and an empty signals list "
         "when no supported indicators are present. Use 'ambiguous' when "
         "evidence or policy matching is insufficient to determine consistency.\n\n"
-        "Return only a JSON object with exactly these fields:\n"
-        '{ "fraud": { "score": 0.0, "signals": [] }, '
-        '"consistency": { "status": "consistent", "issues": [] } }\n'
-        "The fraud score must be between 0 and 1. Consistency status must be "
+        "Return only a JSON object with exactly this structure and no extra "
+        "keys:\n"
+        '{ "fraud": { "score": 0.0, "signals": ["short explanation"] }, '
+        '"consistency": { "status": "consistent", '
+        '"issues": ["short explanation"] } }\n'
+        "The fraud score must be a JSON number between 0 and 1. Both "
+        "'signals' and 'issues' must be arrays of strings, including when "
+        "they contain only one item; use [] when there are none. Consistency "
+        "status must be "
         "'consistent', 'ambiguous', or 'inconsistent'. Do not return an "
         "EvidenceStore, decision, coverage outcome, or any extra fields."
     )

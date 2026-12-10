@@ -39,8 +39,14 @@ def parse_aggregator_response(response: str) -> AggregatorAssessment:
     try:
         return AggregatorAssessment.model_validate(payload)
     except ValidationError as error:
+        details = "; ".join(
+            f"{'.'.join(str(part) for part in issue['loc'])}: "
+            f"{issue['msg']}"
+            for issue in error.errors()
+        )
         raise ValueError(
-            "Aggregator response does not match expected schema."
+            "Aggregator response does not match expected schema: "
+            f"{details}"
         ) from error
 
 
@@ -89,7 +95,9 @@ class EvidenceAggregator:
         )
 
     def build_evidence_store_file(
-        self, assessment: AggregatorAssessment, output_path: Path | None = None
+        self,
+        assessment: AggregatorAssessment,
+        output_path: Path | None = None,
     ) -> Path:
         """
         Based on arguments and model fraud/consistency calculations
@@ -99,7 +107,7 @@ class EvidenceAggregator:
         if not output_path:
             output_path: Path = Path(
                 REPOSITORY_ROOT / "data" / "output" / "evidence-store.json",
-            )  # TODO: FIX INTO ABSOLUTE PATH LATER
+            )
         store = EvidenceStore(
             claim_id=self.claim.claim_id,
             domain=self.claim.domain,
