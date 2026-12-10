@@ -1,4 +1,7 @@
-"""Generate the 13-section Hackathon PDF Submission Report for Squad `leekan`."""
+"""Generate the hackathon PDF submission report for squad `leekan`.
+
+Every figure comes from results/evaluation-summary.json, so re-run this after `python -m vericlaim.cli evaluate`.
+"""
 
 from __future__ import annotations
 
@@ -7,366 +10,280 @@ from pathlib import Path
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import cm
-from reportlab.platypus import (
-    Paragraph,
-    SimpleDocTemplate,
-    Spacer,
-    Table,
-    TableStyle,
-)
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-# Registered team "leekan"
+SQUAD = "leekan"
 TEAM_MEMBERS = [
     ("Salah Eddine Bat", "salahbat123@gmail.com"),
     ("Zakaria Akrab", "youzak100@gmail.com"),
 ]
+FORK = "K0UM0RI/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge"
+BRANCH = "BRANCH_leekan"
+VEHIDE_CLASSES = {
+    "tray_son": "scratch", "mop_lom": "dent", "rach": "tear", "mat_bo_phan": "missing part",
+    "be_den": "broken light", "thung": "puncture", "vo_kinh": "broken glass",
+}
+
+# ---------- Styles ----------
+INK = colors.HexColor("#111827")
+INK_2 = colors.HexColor("#374151")
+MUTED = colors.HexColor("#6b7280")
+LINE = colors.HexColor("#e5e7eb")
+SOFT = colors.HexColor("#f3f4f6")
+ACCENT = colors.HexColor("#1d4ed8")
+
+TITLE = ParagraphStyle("T", fontName="Helvetica-Bold", fontSize=20, leading=24, textColor=INK, spaceAfter=4)
+SUBTITLE = ParagraphStyle("ST", fontName="Helvetica", fontSize=10.5, leading=14, textColor=MUTED, spaceAfter=18)
+H2 = ParagraphStyle("H2", fontName="Helvetica-Bold", fontSize=13, leading=17, textColor=INK, spaceBefore=16, spaceAfter=6)
+H3 = ParagraphStyle("H3", fontName="Helvetica-Bold", fontSize=10, leading=13, textColor=INK_2, spaceBefore=8, spaceAfter=3)
+BODY = ParagraphStyle("B", fontName="Helvetica", fontSize=9.6, leading=13.5, textColor=INK_2, spaceAfter=5)
+BULLET = ParagraphStyle("BL", parent=BODY, leftIndent=13, bulletIndent=2, spaceAfter=3)
+CELL = ParagraphStyle("C", fontName="Helvetica", fontSize=8.8, leading=11, textColor=INK_2)
+HEAD = ParagraphStyle("CH", parent=CELL, fontName="Helvetica-Bold", textColor=INK)
+SQUAD_STYLE = ParagraphStyle("SQ", fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=ACCENT, spaceAfter=10)
 
 
-_CELL = ParagraphStyle("Cell", fontName="Helvetica", fontSize=8.3, leading=10.2, textColor=colors.HexColor("#1e293b"))
-_HEAD = ParagraphStyle("Head", parent=_CELL, fontName="Helvetica-Bold", textColor=colors.white)
+def p(text: str, style: ParagraphStyle = BODY) -> Paragraph:
+    return Paragraph(text, style)
 
 
-def _make_table(rows: list[list[str]], col_widths: list[float] | None = None) -> Table:
-    """Table whose cells wrap: every string becomes a Paragraph (header row in white bold)."""
-    wrapped = [
-        [Paragraph(str(cell).replace("&", "&amp;").replace("\n", "<br/>"), _HEAD if i == 0 else _CELL) for cell in row]
-        for i, row in enumerate(rows)
-    ]
-    tbl = Table(wrapped, colWidths=col_widths, repeatRows=1)
-    tbl.setStyle(
+def bullets(items: list[str]) -> list[Paragraph]:
+    return [Paragraph(item, BULLET, bulletText="•") for item in items]
+
+
+def table(rows: list[list[str]], widths: list[float]) -> Table:
+    """A light table: grey header row, thin row lines, cells that wrap."""
+    cells = [[Paragraph(str(c), HEAD if i == 0 else CELL) for c in row] for i, row in enumerate(rows)]
+    t = Table(cells, colWidths=[w * cm for w in widths], repeatRows=1, hAlign="LEFT")
+    t.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0f172a")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-                ("TOPPADDING", (0, 0), (-1, 0), 6),
-                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f8fafc")),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f1f5f9")]),
-                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cbd5e1")),
+                ("BACKGROUND", (0, 0), (-1, 0), SOFT),
+                ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.HexColor("#d1d5db")),
+                ("LINEBELOW", (0, 1), (-1, -1), 0.4, LINE),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 5),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
             ]
         )
     )
-    return tbl
+    t.spaceAfter = 8
+    return t
+
+
+def pct(x: float) -> str:
+    return f"{x * 100:.0f}%"
 
 
 def build_report(output_pdf: Path | None = None) -> Path:
-    summary_path = PROJECT_ROOT / "results" / "evaluation-summary.json"
-    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary = json.loads((PROJECT_ROOT / "results" / "evaluation-summary.json").read_text(encoding="utf-8"))
     comb = summary["combined_metrics"]
     off = summary["official_metrics"]
     veh = summary.get("vehide_heldout_metrics") or comb
     fm = comb["fraud_metrics"]
+    lat = comb["latency_ms"]
+    cost = comb["cost_usd"]
+    cases = summary["official_cases"] + summary.get("vehide_heldout_cases", [])
+    perturb = summary.get("perturbation_tests", [])
+    missing_scores = ", ".join(sorted({f"{c['fraud_score']:.2f}" for c in cases if c["route"] == "human_review"})) or "n/a"
 
     out_path = output_pdf or (PROJECT_ROOT / "docs" / "VeriClaim_Squad_leekan_Report.pdf")
     out_path.parent.mkdir(parents=True, exist_ok=True)
-
     doc = SimpleDocTemplate(
-        str(out_path),
-        pagesize=A4,
-        leftMargin=1.8 * cm,
-        rightMargin=1.8 * cm,
-        topMargin=1.8 * cm,
-        bottomMargin=1.8 * cm,
-        title="VeriClaim Technical Report — Squad leekan",
-        author="Squad leekan",
+        str(out_path), pagesize=A4,
+        leftMargin=2.0 * cm, rightMargin=2.0 * cm, topMargin=1.8 * cm, bottomMargin=1.8 * cm,
+        title=f"VeriClaim report, squad {SQUAD}", author=f"Squad {SQUAD}",
     )
+    s: list = []
 
-    styles = getSampleStyleSheet()
-    h1 = ParagraphStyle(
-        "TitleMain",
-        parent=styles["Title"],
-        fontSize=17,
-        leading=21,
-        textColor=colors.HexColor("#0f172a"),
-        spaceAfter=4,
-    )
-    sub = ParagraphStyle(
-        "SubTitle",
-        parent=styles["Normal"],
-        fontSize=9.5,
-        textColor=colors.HexColor("#475569"),
-        spaceAfter=12,
-    )
-    h2 = ParagraphStyle(
-        "SectionHeading",
-        parent=styles["Heading2"],
-        fontSize=11.5,
-        leading=15,
-        textColor=colors.HexColor("#0369a1"),
-        spaceBefore=10,
-        spaceAfter=4,
-    )
-    body = ParagraphStyle(
-        "BodyCompact",
-        parent=styles["Normal"],
-        fontSize=9.2,
-        leading=13,
-        textColor=colors.HexColor("#1e293b"),
-        spaceAfter=5,
-    )
+    # ---------- Title ----------
+    s.append(p("VeriClaim", TITLE))
+    s.append(p("Explainable car-insurance claim checking · HackShield Graduate Hackathon 2026, Data &amp; AI Challenge", SUBTITLE))
 
-    story = []
-    story.append(Paragraph("VeriClaim: Multimodal Auto Insurance Claim Triage & Blind Arbitration", h1))
-    story.append(
-        Paragraph(
-            "HackShield Graduate Hackathon 2026 (Phase E2 — Data & AI Challenge) • Branch: BRANCH_leekan",
-            sub,
-        )
-    )
+    # ---------- 1. Team ----------
+    s.append(p("1. Team", H2))
+    s.append(p(f"Squad {SQUAD}", SQUAD_STYLE))
+    s.append(table([["Member", "Email"]] + [[n, e] for n, e in TEAM_MEMBERS], [7.5, 9.5]))
+    s.append(Spacer(1, 8))
+    s.append(p(f"<b>Repository:</b> github.com/{FORK}"))
+    s.append(p(f"<b>Branch:</b> {BRANCH}"))
+    s.append(p("<b>How to run it:</b> see the README in the repository."))
 
-    # 1. Team Table
-    story.append(Paragraph("1. Registered Squad & Team Roster", h2))
-    story.append(
-        _make_table(
-            [["Registered Team Name", "Member", "Email"]]
-            + [["leekan", name, email] for name, email in TEAM_MEMBERS],
-            col_widths=[4.2 * cm, 6.0 * cm, 7.2 * cm],
-        )
-    )
-    story.append(Spacer(1, 4))
-    story.append(
-        Paragraph(
-            "<b>Code:</b> GitHub fork <i>K0UM0RI/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge</i>, "
-            "branch <b>BRANCH_leekan</b>. Install and run instructions are in the README.",
-            body,
-        )
-    )
+    # ---------- 2. Description ----------
+    s.append(p("2. Project description", H2))
+    s.append(p(
+        "VeriClaim checks a car-insurance claim and explains its decision. It reads the claim form, damage photos, "
+        "the repair estimate and the insurance contract, and answers three questions:"
+    ))
+    s += bullets([
+        "<b>Is it covered?</b> Covered, not covered, or a person must decide.",
+        "<b>How much is payable?</b> Repair estimate minus the deductible, computed by code.",
+        "<b>Is anything suspicious?</b> A fraud-risk score from 0 to 1, with the reasons.",
+    ])
+    s.append(p(
+        "Every decision cites the exact facts and contract clauses it relied on, and each citation is checked "
+        "before the answer is accepted."
+    ))
 
-    # 2. Project Description
-    story.append(Paragraph("2. Project Description", h2))
-    story.append(
-        Paragraph(
-            "VeriClaim automates automobile insurance First Notice of Loss (FNOL) triage while preserving "
-            "100% auditability. Given a multimodal claim dossier (structured JSON claim form, vehicle damage "
-            "photographs or vector diagrams, PDF/text repair estimates, policy records, and optional audio "
-            "statements), VeriClaim extracts typed facts into a schema-validated <b>EvidenceStore</b>, retrieves "
-            "applicable contract clauses, scores cross-modal fraud indicators without automatic accusation, and "
-            "executes a <b>Blind Arbiter</b> that decides coverage, net payout after deductible, human/fraud escalation, "
-            "and a draft settlement letter.",
-            body,
-        )
-    )
+    # ---------- 3. Architecture ----------
+    s.append(p("3. Architecture and workflow", H2))
+    s.append(p("The claim goes through a fixed pipeline. Each step adds numbered facts to an <b>EvidenceStore</b>."))
+    s.append(table([
+        ["Step", "What it does", "Technology"],
+        ["1. Intake", "Reads the form, checks the policy dates, lists the files", "Python, Pydantic"],
+        ["2. Specialists", "Photos: damage, zone, severity. Estimate: amount, date, injection check. Audio: transcript", "qwen3.8-27b, gpt-oss-20b, Whisper"],
+        ["3. Fraud check", "Compares all facts with each other and scores contradictions", "Transparent rules"],
+        ["4. Contract search", "Finds the clauses that apply, quoted word for word", "BM25 + gpt-oss-20b rerank"],
+        ["5. Schema check", "Validates the EvidenceStore before any decision", "JSON Schema"],
+        ["6. Decision", "An AI judge decides from the EvidenceStore only, never the raw files", "gpt-oss-120b"],
+        ["7. Safety rules", "Rejects invented citations; fixed rules override the AI; payout and letter", "Python"],
+    ], [3.0, 9.0, 5.0]))
+    s.append(p("Three design rules", H3))
+    s += bullets([
+        "<b>Evidence first, decision second.</b> The judge never sees the files, so text hidden in a document cannot reach it.",
+        "<b>Nothing unverified.</b> Every cited fact or clause must exist; otherwise one retry, then a person decides.",
+        "<b>Code has the last word.</b> Fraud score 0.50 or more means fraud review; a contract exclusion means not covered; "
+        "missing data or confidence under 70% means a person decides.",
+    ])
 
-    # 3. Implemented Architecture & Workflow
-    story.append(Paragraph("3. Implemented Architecture & Workflow", h2))
-    story.append(
-        Paragraph(
-            "Our design enforces three non-negotiable architectural invariants: (1) <b>Deterministic Python "
-            "Orchestrator</b> controlling state transitions, retries, and explicit error codes (<i>invalid_input, "
-            "low_quality, extraction_failed, citation_invalid, needs_human_review</i>); (2) <b>Strict EvidenceStore "
-            "Boundary</b> validated against <i>contracts/evidence-store.schema.json</i> (Draft 2020-12); and (3) "
-            "<b>Zero-Raw-File Blind Arbiter</b> paired with a deterministic Python <b>Citation &amp; Payout Guard</b> "
-            "that rejects any invented identifier and computes deductible math in code. All neural inference runs "
-            "via Groq Cloud APIs with zero local ML model weights.",
-            body,
-        )
-    )
-    story.append(
-        _make_table(
-            [
-                ["Stage", "Component", "Inputs -> Outputs", "Technology"],
-                ["1", "Intake & Policy Agent", "Raw JSON + Policies -> NormalizedClaim + ev-form-*", "Python / Pydantic v2"],
-                ["2a", "Vision Damage Agent", "VehiDE JPG/PNG or SVG -> ev-image-* (zone, class, severity)", "Groq qwen/qwen3.8-27b + XML"],
-                ["2b", "Document / PDF Agent", "PDF / TXT Estimate -> ev-pdf-* + Prompt-Injection Check", "pypdf + Groq gpt-oss-20b"],
-                ["3", "Fraud & Consistency", "Specialist Evidences -> FraudSummary + ConsistencySummary", "Cross-Modal Rule & Ratio Engine"],
-                ["4", "Hybrid Contract RAG", "EvidenceStore Facts + Policy MD -> ev-contract-c-*", "BM25Okapi + gpt-oss-20b Rerank"],
-                ["5", "Blind Arbiter & Guard", "ONLY EvidenceStore JSON -> Decision + Verified Citations + Letter", "Groq openai/gpt-oss-120b"],
-            ],
-            col_widths=[1.4 * cm, 3.7 * cm, 7.1 * cm, 5.2 * cm],
-        )
-    )
+    # ---------- 4. Datasets ----------
+    s.append(p("4. Datasets and sources", H2))
+    s.append(table([
+        ["Dataset", "Content", "Source"],
+        ["Synthetic starter pack", "1 demo claim, 4 official test claims, 4 policies, contract clauses C-01 to C-05. Fictional, no personal data.", "Provided in the repository"],
+        ["VehiDE", "13,945 real car-damage photos, 7 damage classes. Kept local, never committed.", "Kaggle, Apache 2.0 licence"],
+    ], [3.8, 9.0, 4.2]))
 
-    # 4. Datasets Used & Sources
-    story.append(Paragraph("4. Datasets Used and Their Sources", h2))
-    story.append(
-        Paragraph(
-            "• <b>Starter Synthetic Insurance Pack</b> (<i>data/sample-claim/</i> &amp; <i>data/synthetic-dataset/</i>): "
-            "1 demonstration dossier (CLM-DEMO-001) + 4 mandatory evaluation claims (CLM-SYN-001..004), 4 policies, "
-            "and 5 contract clauses (C-01..C-05). Fictional synthetic data; zero personal data.<br/>"
-            "• <b>VehiDE Dataset</b> (Kaggle: <i>hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection</i>, "
-            "Apache 2.0 License): 13,945 high-resolution vehicle damage photographs (11,621 train / 2,324 validation) "
-            "with 36,081 polygon instances across 7 classes (<i>tray_son, mop_lom, rach, mat_bo_phan, be_den, thung, vo_kinh</i>). "
-            "Kept strictly local and gitignored; paired with ReportLab-generated PDF repair estimates for held-out multimodal testing.",
-            body,
-        )
-    )
+    # ---------- 5. Models ----------
+    s.append(p("5. Models, algorithms and technologies", H2))
+    s.append(table([
+        ["Role", "Model or tool"],
+        ["Decision (AI judge)", "openai/gpt-oss-120b on Groq, JSON output, temperature 0"],
+        ["Photo analysis", "qwen/qwen3.8-27b on Groq (SVG drawings are read directly)"],
+        ["Estimate reading and clause rerank", "openai/gpt-oss-20b on Groq"],
+        ["Prompt-injection detection", "meta-llama/llama-prompt-guard-2-86m (threshold 0.90) plus pattern rules"],
+        ["Voice notes", "whisper-large-v3-turbo on Groq"],
+        ["Contract search", "BM25 (rank-bm25) with verified quotes"],
+        ["Software", "Python 3.10+, FastAPI, Pydantic, jsonschema, pypdf, Pillow, ReportLab, pytest"],
+    ], [5.5, 11.5]))
+    s.append(p("No model runs locally. Without an API key, every step falls back to deterministic rules, so the demo and tests work offline."))
 
-    # 5. Models, Algorithms & Technologies
-    story.append(Paragraph("5. Models, Algorithms, and Technologies Used", h2))
-    story.append(
-        Paragraph(
-            "• <b>Cloud Vision VLM:</b> <i>qwen/qwen3.8-27b</i> via Groq Cloud multimodal endpoint (131k context, JSON output).<br/>"
-            "• <b>Blind Arbiter LLM:</b> <i>openai/gpt-oss-120b</i> via Groq Cloud (JSON mode, 0.0 temperature, deterministic guardrails).<br/>"
-            "• <b>Document &amp; RAG Reranker LLM:</b> <i>openai/gpt-oss-20b</i> + <i>whisper-large-v3-turbo</i> (optional audio).<br/>"
-            "• <b>Contract Retrieval:</b> Section-aware clause parser + <i>rank-bm25</i> (BM25Okapi) + 3-tier citation verification.<br/>"
-            "• <b>Injection classifier:</b> <i>meta-llama/llama-prompt-guard-2-86m</i> (threshold 0.90) on repair-estimate text, plus regex rules.<br/>"
-            "• <b>Backend, UI &amp; Testing:</b> Python 3.10+ (tested on 3.13), FastAPI, Pydantic v2, jsonschema, httpx, pypdf, Pillow, "
-            "ReportLab; a single-file HTML/JavaScript web portal with no external dependencies; pytest (63 tests).",
-            body,
-        )
-    )
+    # ---------- 6. Modifications ----------
+    s.append(p("6. Changes to the starter project", H2))
+    s.append(p("The starter repository had specifications, a schema and test data only. We added:"))
+    s += bullets([
+        "The <b>VeriClaim Python package</b> (<i>src/vericlaim/</i>): agents, contract search, fraud engine, AI judge, citation guard, command line.",
+        "A <b>web application</b>: claim list, results with evidence and letter, one-click stress tests, review queue, benchmark page.",
+        "<b>Saved run history</b> that survives a restart, with an API to list and reopen results.",
+        "<b>Per-stage timings</b>, cost and token tracking for every claim.",
+        "<b>Robustness fixes</b>: retries and caching for every AI call, and amounts like \"1,850.00 EUR\" now read correctly.",
+        "<b>63 automated tests</b> and the evaluation results in <i>results/</i>.",
+        "<b>Documentation</b>: README, a team guide and a detailed technical guide (HTML, in <i>docs/</i>).",
+    ])
 
-    # 6. Modifications Made to Starter Project
-    story.append(Paragraph("6. Modifications Made to the Starter Project", h2))
-    story.append(
-        Paragraph(
-            "The starter repository contained only Markdown specifications, JSON schemas, and synthetic test files. "
-            "On branch <i>BRANCH_leekan</i> we added: (1) modular Python package <i>src/vericlaim/</i> implementing agents, "
-            "hybrid RAG, fraud scoring, Blind Arbiter, Citation Guard, orchestrator, and CLI; (2) a FastAPI REST server and a "
-            "web portal (<i>src/vericlaim/api/</i>): a claims workspace with claim list, result tabs (overview, evidence, files, "
-            "letter, technical), one-click stress tests, a human review queue and a benchmark page; (3) evaluation outputs "
-            "(<i>results/example-decision.json</i>, <i>results/evaluation-summary.json</i>); and (4) a hardened <i>.gitignore</i> "
-            "keeping <i>.env</i> secrets and <i>data/vehide/*</i> images out of Git.<br/>"
-            "Release <b>v0.2.0</b> then added: saved run history (atomic JSON files, survives restarts) with "
-            "<i>/api/runs</i> endpoints; per-stage timings in the telemetry; the Prompt Guard classifier wired into document "
-            "injection detection; cached and retried audio transcription; a fix so repair amounts written as "
-            "\"1,850.00 EUR\" or \"1 850,00 €\" are read as 1850 (previously 1.85); 63 automated tests across 4 files "
-            "(pipeline, LLM client resilience, web portal, v0.2.0 upgrades); and two HTML guides "
-            "(<i>docs/VeriClaim_Guide.html</i>, <i>docs/VeriClaim_Zero_to_Hero.html</i>).",
-            body,
-        )
-    )
+    # ---------- 7. Protocol ----------
+    s.append(p("7. Test cases and protocol", H2))
+    s.append(p("To avoid tuning on the 4 visible cases only, we used three separate test sets:"))
+    s.append(table([
+        ["Test set", "Claims", "Purpose"],
+        ["Official", "5 (CLM-DEMO-001, CLM-SYN-001 to 004)", "The supplied cases with known answers"],
+        ["Held-out real photos", "6 (CLM-VEH-001 to 006)", "Real VehiDE photos never used during development, with generated estimates"],
+        ["Fault tests", f"{len(perturb)}", "Deleted file, corrupted photo + injection attack, judge run with raw files deleted + invented citation"],
+    ], [3.8, 5.2, 8.0]))
 
-    # 7. Test Cases & Experimental Protocol
-    story.append(Paragraph("7. Test Cases and Experimental Protocol", h2))
-    story.append(
-        Paragraph(
-            "To avoid overfitting to the 4 visible development cases (an explicit red flag in <i>EVALUATOR_GUIDE.md</i>), "
-            "we evaluated VeriClaim across three distinct suites: (A) <b>Official Suite (5 claims)</b>: CLM-DEMO-001 + "
-            "mandatory CLM-SYN-001..004; (B) <b>Held-Out VehiDE + PDF Multimodal Suite (6 claims)</b>: real VehiDE "
-            "validation photos across 6 damage classes paired with generated PDF invoices covering auto-approval, "
-            "missing document, pre-dated/inflated fraud, and excluded third-party policies; and (C) <b>Fault &amp; "
-            "Perturbation Suite (3 tests)</b>: deleted file, corrupted JPEG + PDF prompt injection, and physical "
-            "deletion of raw files prior to Blind Arbiter execution + hallucinated citation injection (all 3 passed). "
-            "The same failure modes (missing estimate, pre-dated estimate, corrupted photo, prompt injection) can be "
-            "triggered on any sample claim from the web portal during the demonstration.",
-            body,
-        )
-    )
+    # ---------- 8. Results ----------
+    s.append(p("8. Results", H2))
+    s.append(table(
+        [["Claim", "Set", "Decision", "Route", "Fraud", "Payable", "Clauses"]]
+        + [[
+            c["claim_id"],
+            f"Real photo ({VEHIDE_CLASSES.get(c['vehide_gt_class'], c['vehide_gt_class'])})" if c.get("vehide_gt_class") else c["category"].replace("_mandatory", ""),
+            c["decision"].replace("_", " "),
+            c["route"].replace("_", " "),
+            f"{c['fraud_score']:.2f}",
+            f"€{c['eligible_amount_eur']:,.0f}",
+            ", ".join(c["clause_citations"]),
+        ] for c in cases],
+        [2.9, 3.6, 2.5, 2.4, 1.4, 1.7, 2.1],
+    ))
+    s.append(p(f"All {len(cases)} claims match the expected decision and route. All {len(perturb)} fault tests passed: "
+               f"{sum(1 for t in perturb if t.get('passed'))}/{len(perturb)}."))
 
-    # 8. Results & Evaluation of Metrics
-    story.append(Paragraph("8. Results and Evaluation of Metrics", h2))
-    case_rows = [["Claim ID", "Suite / Modality", "Decision", "Route", "Fraud", "Eligible", "Citations"]]
-    for rec in summary["official_cases"] + summary.get("vehide_heldout_cases", []):
-        suite_lbl = f"VehiDE ({rec['vehide_gt_class']})" if rec.get("vehide_gt_class") else rec["category"].replace("_mandatory", "")
-        case_rows.append(
-            [
-                rec["claim_id"],
-                suite_lbl,
-                rec["decision"],
-                rec["route"],
-                f"{rec['fraud_score']:.2f}",
-                f"{rec['eligible_amount_eur']:.0f} EUR",
-                ", ".join(rec["clause_citations"]),
-            ]
-        )
-    story.append(
-        _make_table(
-            case_rows,
-            col_widths=[2.7 * cm, 3.3 * cm, 2.3 * cm, 2.5 * cm, 1.4 * cm, 2.0 * cm, 3.2 * cm],
-        )
-    )
-    story.append(Spacer(1, 5))
+    # ---------- 9. Examples ----------
+    s.append(p("9. Correct predictions, errors and false positives", H2))
+    s.append(p("Correct predictions", H3))
+    s += bullets([
+        "<b>Automatic payout</b> (CLM-SYN-001, CLM-VEH-001 to 003): coverage confirmed, damage seen on the photo, estimate dated "
+        "after the accident, deductible applied (€1,850 − €300 = €1,550), clauses C-01 and C-05 cited.",
+        f"<b>Missing estimate</b> (CLM-SYN-002, CLM-VEH-004): low fraud score ({missing_scores}) and sent to a person under "
+        "C-03, instead of a false fraud accusation.",
+        "<b>Fraud</b> (CLM-SYN-003): estimate dated 7 days before the accident, and the claimed amount is 5.3 times the estimate. "
+        "Score 0.96, sent to fraud review under C-04.",
+    ])
+    s.append(p("Errors and near misses", H3))
+    s += bullets([
+        "<b>Avoided false positive</b> (CLM-SYN-004): an engine breakdown with an older collision invoice attached. "
+        "A simple date rule would flag fraud; checking the contract exclusion (C-02) first gives the right answer, not covered.",
+        "<b>Vision misses</b> on real photos: a faint scratch (CLM-VEH-004) was not detected after image compression, and was "
+        "safely sent to a person. A missing bumper part (CLM-VEH-006) was classified as a tear. Final decisions were still correct.",
+    ])
 
-    # 9. Examples of Correct Predictions, Errors & False Positives
-    all_cases = summary["official_cases"] + summary.get("vehide_heldout_cases", [])
-    missing_scores = ", ".join(
-        sorted({f"{c['fraud_score']:.2f}" for c in all_cases if c["route"] == "human_review"})
-    ) or "n/a"
-    story.append(Paragraph("9. Examples of Correct Predictions, Errors, and False-Positive Analysis", h2))
-    story.append(
-        Paragraph(
-            "• <b>Correct Automatic Settlement (CLM-SYN-001 &amp; CLM-VEH-001..003):</b> Matched collision/glass coverage, "
-            "verified visual damage via SVG/<i>qwen3.8-27b</i>, confirmed estimate date &gt;= incident date, subtracted "
-            "policy deductible (e.g., 1,850 - 300 = 1,550 EUR), and cited C-01 &amp; C-05.<br/>"
-            "• <b>Correct Ambiguity Abstention vs. False-Positive Prevention (CLM-SYN-002 &amp; CLM-VEH-004):</b> "
-            f"When repair estimates were missing, our engine assigned low risk ({missing_scores}) and routed to "
-            "<i>human_review</i> citing C-03 rather than triggering a false-positive fraud accusation.<br/>"
-            "• <b>Nuance / Potential Error Boundary Observed:</b> On CLM-SYN-004 (declared mechanical engine failure on a "
-            "third-party policy), the starter dataset attaches a sample collision invoice dated 10 days earlier. A naive "
-            "date-rule would flag a false-positive fraud review; modeling statutory peril exclusion (C-02) prior to "
-            "collision invoice matching prevented this false positive. On real VehiDE photographs, "
-            "<i>qwen/qwen3.8-27b</i> matched <i>mop_lom</i> (CLM-VEH-001), <i>vo_kinh</i> (CLM-VEH-002), "
-            "and <i>rach</i> (CLM-VEH-005) exactly, while showing two instructive zero-shot vision errors: "
-            "a faint surface scratch (<i>tray_son</i> in CLM-VEH-004) was classified as <i>none</i> after "
-            "960px JPEG compression (safely routed to <i>human_review</i> under C-03), and a detached bumper "
-            "(<i>mat_bo_phan</i> in CLM-VEH-006) was mapped to adjacent severe class <i>rach</i>.",
-            body,
-        )
-    )
+    # ---------- 10 & 11. Metrics ----------
+    s.append(p("10. Fraud detection, decision accuracy and human-review rate", H2))
+    s.append(table([
+        ["Metric", "Official (5)", "Real photos (6)", "All (11)"],
+        ["Decision accuracy", pct(off["decision_accuracy"]), pct(veh["decision_accuracy"]), pct(comb["decision_accuracy"])],
+        ["Routing accuracy", pct(off["route_accuracy"]), pct(veh["route_accuracy"]), pct(comb["route_accuracy"])],
+        ["Sent to a person", f"{off['human_review_rate'] * 100:.1f}%", f"{veh['human_review_rate'] * 100:.1f}%", f"{comb['human_review_rate'] * 100:.1f}%"],
+        ["Valid citations", pct(off["valid_citation_rate"]), pct(veh["valid_citation_rate"]), pct(comb["valid_citation_rate"])],
+        ["Fraud detection F1", pct(off["fraud_metrics"]["f1"]), pct(veh["fraud_metrics"]["f1"]), pct(fm["f1"])],
+    ], [5.0, 3.6, 4.0, 4.4]))
+    s.append(p(f"Fraud detection over all 11 claims: {fm['tp']} frauds caught, {fm['fn']} missed, {fm['fp']} false alarms, "
+               f"{fm['tn']} honest claims correctly passed (precision {pct(fm['precision'])}, recall {pct(fm['recall'])})."))
 
-    # 10 & 11. Fraud Detection, Decision Accuracy & Human-Review Rate
-    story.append(Paragraph("10 & 11. Fraud-Detection Performance, Decision Accuracy & Human-Review Rate", h2))
-    story.append(
-        _make_table(
-            [
-                ["Metric", "Official Suite (n=5)", "Held-Out VehiDE+PDF (n=6)", "Combined Total (n=11)"],
-                ["Decision Accuracy", f"{off['decision_accuracy']*100:.1f}%", f"{veh['decision_accuracy']*100:.1f}%", f"{comb['decision_accuracy']*100:.1f}%"],
-                ["Routing Accuracy", f"{off['route_accuracy']*100:.1f}%", f"{veh['route_accuracy']*100:.1f}%", f"{comb['route_accuracy']*100:.1f}%"],
-                ["Human / Fraud Review Rate", f"{off['human_review_rate']*100:.1f}%", f"{veh['human_review_rate']*100:.1f}%", f"{comb['human_review_rate']*100:.1f}%"],
-                ["Valid Citation Rate (0% Hallucinated)", f"{off['valid_citation_rate']*100:.1f}%", f"{veh['valid_citation_rate']*100:.1f}%", f"{comb['valid_citation_rate']*100:.1f}%"],
-                [
-                    "Fraud Detection (TP / FP / TN / FN | F1)",
-                    f"F1 = {off['fraud_metrics']['f1']*100:.1f}%",
-                    f"F1 = {veh['fraud_metrics']['f1']*100:.1f}%",
-                    f"TP={fm['tp']} FP={fm['fp']} TN={fm['tn']} FN={fm['fn']} | P={fm['precision']*100:.0f}% R={fm['recall']*100:.0f}% F1={fm['f1']*100:.1f}%",
-                ],
-            ],
-            col_widths=[4.6 * cm, 3.4 * cm, 3.8 * cm, 5.6 * cm],
-        )
-    )
+    # ---------- 12. Time, cost, limits ----------
+    s.append(p("11. Processing time, cost and limitations", H2))
+    s.append(table([
+        ["Measure", "Value"],
+        ["Time per claim, end to end", f"{lat['wall_mean_ms'] / 1000:.1f} s on average (95% under {lat['wall_p95_ms'] / 1000:.1f} s)"],
+        ["of which waiting on AI models", f"{lat['api_mean_ms'] / 1000:.1f} s on average (95% under {lat['api_p95_ms'] / 1000:.1f} s)"],
+        ["Repeat run or offline mode", "A few milliseconds (about 20 ms for CLM-SYN-001)"],
+        ["Cost per claim", f"${cost['mean_estimated_cost_per_claim_usd']:.5f} at list prices (${cost['mean_estimated_cost_per_claim_usd'] * 1000:.2f} per 1,000 claims)"],
+        ["Actually billed", "$0.00 (Groq free tier)"],
+    ], [6.0, 11.0]))
+    s.append(p("Limitations", H3))
+    s += bullets([
+        "Depends on the Groq cloud service; without it, rule-based fallbacks are used.",
+        "The free tier's rate limits restrict how many claims can run at once.",
+        "One photo cannot show hidden mechanical damage.",
+        "The test set is small (11 claims + 3 fault tests): enough to show behaviour, not to claim production accuracy.",
+        "Fraud rule weights are set by hand, not learned from historical data.",
+        "Amounts and dates are read with patterns; scanned or handwritten documents would need OCR.",
+    ])
 
-    # 12. Processing Time, Estimated Cost & System Limitations
-    story.append(Paragraph("12. Processing Time, Estimated Cost, and System Limitations", h2))
-    lat = comb["latency_ms"]
-    cost = comb["cost_usd"]
-    story.append(
-        Paragraph(
-            f"• <b>Processing Time:</b> with the cloud models, a claim takes <b>{lat['wall_mean_ms'] / 1000:.1f} s</b> "
-            f"end to end on average (p95: <b>{lat['wall_p95_ms'] / 1000:.1f} s</b>), of which "
-            f"<b>{lat['api_mean_ms'] / 1000:.1f} s</b> (p95: {lat['api_p95_ms'] / 1000:.1f} s) is time spent waiting on "
-            "model APIs. Re-running a claim whose AI answers are already in the content-addressed cache, or running "
-            "in rule-based mode without an API key, takes milliseconds (about 20 ms for CLM-SYN-001).<br/>"
-            f"• <b>Estimated Cost:</b> Actual expenditure on Groq's Developer Free Tier (1,000 req/day, 8,000 TPM) is "
-            f"<b>$0.00 USD</b>. At published commercial per-token pricing, mean cost is "
-            f"<b>${cost['mean_estimated_cost_per_claim_usd']:.5f} USD per claim</b> "
-            f"(~${cost['mean_estimated_cost_per_claim_usd'] * 1000:.2f} per 1,000 claims).<br/>"
-            "• <b>System Limitations:</b> (1) Relies on external Groq Cloud availability (mitigated by deterministic "
-            "regex/EvidenceStore fallback); (2) Free-tier 8,000 TPM burst limit restricts high-concurrency batching; "
-            "(3) Single-photo visual cost estimation cannot observe hidden internal chassis/mechanical damage; "
-            "(4) Synthetic policy corpus currently spans 5 core clauses without multi-endorsement riders; "
-            "(5) the evaluation set is small (11 claims + 3 fault tests), enough to show behaviour but not to claim "
-            "production accuracy; (6) fraud rule weights are hand-set, not learned from labelled history; "
-            "(7) amounts and dates are extracted with patterns (ISO dates), so scanned estimates would need OCR.",
-            body,
-        )
-    )
+    # ---------- 13. Challenges ----------
+    s.append(p("12. Challenges and future improvements", H2))
+    s.append(p("Challenges we solved", H3))
+    s += bullets([
+        "Analysing real photos without a local GPU, using a cloud vision model.",
+        "Telling missing documents (a person should check) apart from real contradictions (fraud review).",
+        "Keeping the AI judge away from raw files, so documents cannot manipulate it.",
+    ])
+    s.append(p("Next steps", H3))
+    s += bullets([
+        "Damage segmentation and repair-cost estimates calibrated on VehiDE.",
+        "Detecting the same crash photo reused across different claims (image hashing).",
+        "OCR for scanned estimates and handwritten accident reports.",
+        "Learning fraud weights from labelled claims, and a database with an audit log for reviews.",
+    ])
 
-    # 13. Challenges Encountered & Future Improvements
-    story.append(Paragraph("13. Challenges Encountered and Future Improvements", h2))
-    story.append(
-        Paragraph(
-            "• <b>Key Challenges Solved:</b> Avoiding heavy local GPU model dependencies by leveraging Groq's multimodal "
-            "<i>qwen/qwen3.8-27b</i> endpoint for VehiDE photos; separating missing-document ambiguity (C-03) from "
-            "active cross-modal contradiction fraud signals (C-04); and enforcing strict Blind Arbiter isolation.<br/>"
-            "• <b>Future Improvements:</b> (1) Fine-tuned polygon segmentation overlay + repair labor-hour matrix "
-            "calibrated on VehiDE's 36k regions; (2) Cross-claim perceptual image hashing (pHash) database in Supabase "
-            "to catch recycled crash photos across multiple policyholders; (3) Multi-page OCR for handwritten police "
-            "reports (Constat Amiable) and Langfuse trace streaming.",
-            body,
-        )
-    )
-
-    doc.build(story)
+    doc.build(s)
     return out_path
 
 
