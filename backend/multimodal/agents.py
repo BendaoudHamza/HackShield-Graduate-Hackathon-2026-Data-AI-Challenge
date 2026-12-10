@@ -1,6 +1,6 @@
 """SpecialistAgent implementations for Douaa's orchestrator (contract 1.1.0).
 
-    from backend.multimodal.agents import FormAgent, DocumentAgent, VisionAgent
+    from backend.multimodal.agents import FormAgent, DocumentAgent, VisionAgent, AudioAgent
     result = await VisionAgent().analyze(agent_input)   # -> AgentResult
 
 Each agent:
@@ -21,12 +21,14 @@ from pathlib import Path
 from backend.multimodal.common.security import check_file
 from backend.multimodal.compat import AgentInput, AgentResult, AttachmentRef
 from backend.multimodal.contracts import AgentReport, ClaimFile, TaskInput, Usage, err, finalize
+from backend.multimodal.audio.agent import run_audio_agent
 from backend.multimodal.document.agent import run_document_agent
 from backend.multimodal.form.agent import run_form_agent
 from backend.multimodal.vision.agent import run_vision_agent
 
 IMAGE_KINDS = {"svg", "png", "jpeg", "webp"}
 DOC_KINDS = {"pdf", "text"}
+AUDIO_KINDS = {"audio"}
 _DECLARED = {"image": "image", "pdf": "pdf", "document": "document", "audio": "audio", "form": "form"}
 
 
@@ -51,7 +53,7 @@ def select_attachments(agent_input: AgentInput, kinds: set[str]) -> tuple[list[C
         try:
             kind = check_file(cf.path).kind
         except (FileNotFoundError, ValueError) as exc:
-            if att.media_type in ({"image"} if kinds is IMAGE_KINDS else {"pdf", "document"}):
+            if att.media_type in ({"image"} if kinds is IMAGE_KINDS else {"audio"} if kinds is AUDIO_KINDS else {"pdf", "document"}):
                 errors.append(err("invalid_input", str(exc), cf.original_name))
             continue
         if kind in kinds:
@@ -124,4 +126,14 @@ class VisionAgent(_Base):
         return run_vision_agent(task)
 
 
-ALL_AGENTS = (FormAgent, DocumentAgent, VisionAgent)
+class AudioAgent(_Base):
+    """Timestamped transcription and explicitly spoken facts; never emotion or credibility."""
+
+    name = "audio"
+    kinds = AUDIO_KINDS
+
+    def _run(self, task: TaskInput) -> AgentReport:
+        return run_audio_agent(task)
+
+
+ALL_AGENTS = (FormAgent, DocumentAgent, VisionAgent, AudioAgent)
