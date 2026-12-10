@@ -20,6 +20,7 @@ Single source of truth for every data structure exchanged between modules: the c
 | `decision.py` | `Statement`, `Decision`, `Letter`, `ExpectedResult` |
 | `trace.py` | `LLMUsage`, `TraceStep`, `ClaimTrace` |
 | `result.py` | `ErrorRecord`, `ClaimResult` |
+| `agent.py` | `AgentOutput` (what every agent returns), `ClassifiedFile`, `FileKind` |
 
 ## How it works
 

@@ -29,3 +29,7 @@ Each entry records a decision, the reason behind it and the alternative we rejec
 | D23 | Incident query = incident type + policy coverage codes + description | coverage codes use the contract's vocabulary; widens the margin of the right clause | description only |
 | D24 | In RRF, a ranker votes only for documents it retrieved (no BM25 vote without term overlap) | zero BM25 scores have an arbitrary order that biased the fusion (bug caught by a test) | textbook RRF over all documents |
 | D25 | Dense + reranker optional, with automatic BM25 fallback; small English bge models by default | light install still works; the contract is English; CPU inference | mandatory heavy multilingual models |
+| D26 | Agents return an `AgentOutput`; only the orchestrator writes the EvidenceStore | single writer, no shared mutable state between parallel agents | agents appending to a shared store |
+| D27 | Absence of a piece is an evidence (`ev-form-missing-*`, confidence 1.0) | the arbiter must be able to cite why a claim goes to human review (C-03) | absence only as an error state |
+| D28 | Policy terms exposed as `ev-policy-*` evidences | the blind arbiter needs deductible/coverage/period without reading `policies.json` | arbiter reading the policy file |
+| D29 | LLM document extraction is grounded: amounts/dates absent from the text are replaced by regex values and reported | an invented figure can never reach the decision | trusting the LLM extraction |

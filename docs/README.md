@@ -12,6 +12,7 @@ Project documentation for VeriClaim (team bigote's). Start with the [root README
 | [api.md](api.md) | call the HTTP API |
 | [configuration.md](configuration.md) | set the environment variables (`.env`) |
 | [development.md](development.md) | install, test, follow the team conventions, fix common problems |
+| [integration-guide.md](integration-guide.md) | write an agent that plugs into the pipeline (AgentOutput, evidence ids, errors, image agent interface) |
 | [starter-kit/README.md](starter-kit/README.md) | read the organizers' original starter-kit README |
 
 Each code folder also has its own `README.md` (Purpose, Inputs/Outputs, How it works, Design choices, Error handling, How to run/test, Limitations).

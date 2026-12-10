@@ -1,5 +1,6 @@
 """Pydantic models shared by all modules (claim, EvidenceStore, decisions, traces)."""
 
+from vericlaim.schemas.agent import AgentOutput, ClassifiedFile, FileKind
 from vericlaim.schemas.claim import (
     Attachment,
     Claim,
@@ -37,11 +38,13 @@ from vericlaim.schemas.trace import ClaimTrace, LLMUsage, StepStatus, TraceStep
 __all__ = [
     "CLAUSE_ID_PATTERN",
     "EVIDENCE_ID_PATTERN",
+    "AgentOutput",
     "Attachment",
     "AttachmentType",
     "Claim",
     "ClaimResult",
     "ClaimTrace",
+    "ClassifiedFile",
     "ClauseId",
     "ConsistencyAssessment",
     "ConsistencyStatus",
@@ -54,6 +57,7 @@ __all__ = [
     "EvidenceId",
     "EvidenceStore",
     "ExpectedResult",
+    "FileKind",
     "FraudAssessment",
     "FraudRisk",
     "Incident",

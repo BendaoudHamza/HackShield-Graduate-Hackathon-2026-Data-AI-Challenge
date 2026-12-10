@@ -1,6 +1,6 @@
 # backend/tests
 
-> Status: smoke, schema, tracing, LLM client and RAG tests implemented (76 offline tests + 2 opt-in live tests).
+> Status: smoke, schema, tracing, LLM client, RAG and input-agent tests implemented (113 offline tests + 2 opt-in live tests).
 
 ## Purpose
 
@@ -21,6 +21,7 @@ Automated pytest checks of the backend: configuration, API, and later each agent
 | `test_llm_client.py` | scripted fake provider: parsing, call parameters, code fences, repair retry, output error, transient retries, timeouts, non-retryable 401, key redaction, disabled/keyless behavior, sync and async fallbacks, usage attached to the trace; **live** OpenRouter test (opt-in) |
 
 | `test_rag.py` | clause chunking of the real contract, malformed contracts, tokenization and stemming, BM25 top hit for the 4 cases (C-01/C-01/C-01/C-02) and for finding queries (C-03/C-04/C-05), empty results for unrelated queries, hybrid retrieval across languages and reranking (fake models), evidences valid against the official schema, BM25 fallback when models cannot load; **live** test with the real bge models (opt-in) |
+| `test_agents_input.py` | intake (4 cases + sample accepted; invalid claim rejected; missing file and unknown policy flagged), classifier (kinds, absence evidences, SVG not raster, unknown types), form (exact values, policy period, coverage normalization), document (regex on the real estimate, FR/EN number formats, grounded LLM extraction, **hallucinated amount rejected**, corrupted/empty/incomplete documents), contract (required clauses per case, no-hit error), and the merge of all outputs into a schema-valid store for the 4 cases |
 
 Live tests are marked `@pytest.mark.live` and skipped unless their variable is set:
 

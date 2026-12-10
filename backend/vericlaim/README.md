@@ -1,6 +1,6 @@
 # vericlaim (package)
 
-> Status: `config.py`, `api/` (health), `schemas/`, `llm/`, `tracing/` and `rag/` are implemented. The other sub-packages are empty skeletons.
+> Status: `config.py`, `api/` (health), `schemas/`, `llm/`, `tracing/`, `rag/` and the input agents (`intake`, `classifier`, `form`, `document`, `contract`) are implemented. `orchestrator/` and `storage/` are still skeletons.
 
 ## Purpose
 
