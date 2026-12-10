@@ -1,0 +1,28 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0024,
+  "fraud_risk": "low",
+  "fraud_signals": [
+    "No material temporal, financial, or cross-modal fraud indicators detected."
+  ],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "ev-form-declared-amount",
+    "ev-pdf-estimate-amount",
+    "ev-pdf-estimate-date",
+    "ev-pdf-damage-zone",
+    "ev-image-damage-left-side",
+    "ev-policy-coverage",
+    "ev-policy-validity",
+    "ev-policy-deductible",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.9046,
+  "needs_human_review": false,
+  "explanation": "Collision damage covered under Clause C-01. Repair estimate of 1850.00 EUR minus policy deductible of 300.00 EUR yields an eligible settlement of 1550.00 EUR under Clause C-05."
+}
