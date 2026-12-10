@@ -1,6 +1,6 @@
 # vericlaim (package)
 
-> Status: `config.py` and `api/` are implemented. The other sub-packages are empty skeletons.
+> Status: `config.py`, `api/` (health) and `schemas/` are implemented. The other sub-packages are empty skeletons.
 
 ## Purpose
 

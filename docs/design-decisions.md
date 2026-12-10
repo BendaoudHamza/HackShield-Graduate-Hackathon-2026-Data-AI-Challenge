@@ -17,3 +17,7 @@ Each entry records a decision, the reason behind it and the alternative we rejec
 | D11 | Settings via pydantic-settings, `SecretStr` key, paths resolved against repo root | typed config, no secret leaks, start from any directory | `os.getenv` spread across the code |
 | D12 | `/health` exposes booleans only | never leaks keys or local paths | dumping the config |
 | D13 | Starter-kit files kept in place, starter README moved to `docs/starter-kit/` | comparable evaluation, references stay valid | rewriting kit documents |
+| D14 | Lenient `RawModel` for input files, strict `StrictModel` (`extra="forbid"`) for everything we produce | data files with extra metadata still load; hallucinated LLM fields are rejected | one policy for both |
+| D15 | One canonical `Claim` + one adapter per raw format (`from_sample`, `from_synthetic`) | agents handle a single shape; new formats only need an adapter | agents reading every raw format |
+| D16 | Pydantic models **and** jsonschema check of the EvidenceStore, plus a vocabulary drift test | our types cannot silently diverge from the organizers' contract | trusting the Pydantic mirror alone |
+| D17 | Business rules inside `Decision` (cited statements, no `undetermined` + `automatic`, amount only when covered) | an incoherent decision cannot exist, so the arbiter must regenerate | checking rules after the fact |

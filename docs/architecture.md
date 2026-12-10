@@ -23,7 +23,7 @@
 
 | Package | Responsibility |
 |---|---|
-| `schemas` | Pydantic models, conformance to `contracts/evidence-store.schema.json` |
+| `schemas` | Pydantic models, conformance to `contracts/evidence-store.schema.json` *(implemented)* |
 | `agents` | 10 single-purpose agents (see `backend/vericlaim/agents/README.md`) |
 | `orchestrator` | deterministic asyncio pipeline, timeouts, retries, error states, guardrails |
 | `rag` | clause-level chunks, BM25 + bge embeddings (RRF), reranker |
