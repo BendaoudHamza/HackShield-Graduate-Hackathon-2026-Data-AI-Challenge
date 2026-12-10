@@ -74,6 +74,25 @@ def build_brief(
             effective_from=policy.effective_from.isoformat(),
             effective_to=policy.effective_to.isoformat(),
         )
+    else:
+        coverage_raw = store.attribute("ev-policy-coverage", "coverage")
+        deductible_raw = store.attribute("ev-policy-deductible", "deductible_eur")
+        policy_reference = store.attribute("ev-form-policy-reference", "policy_id")
+        coverage = (
+            [str(item) for item in coverage_raw]
+            if isinstance(coverage_raw, list)
+            else []
+        )
+        if coverage or isinstance(deductible_raw, (int, float)):
+            policy_facts = PolicyFacts(
+                policy_id=str(policy_reference) if policy_reference else None,
+                coverage=coverage,
+                deductible_eur=(
+                    float(deductible_raw)
+                    if isinstance(deductible_raw, (int, float))
+                    else None
+                ),
+            )
     return ArbiterBrief(
         claim_id=store.claim_id,
         evidences=list(store.evidences),

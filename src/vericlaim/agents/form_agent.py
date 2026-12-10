@@ -145,5 +145,31 @@ def process_form(folder: ClaimFolder, taken: set[str]) -> FormResult:
             source_type=SourceType.CONTRACT,
             confidence=0.99,
         )
+    elif form.policy is not None:
+        inline = form.policy
+        if inline.deductible_eur is not None:
+            add(
+                "ev-policy-deductible",
+                (
+                    "La franchise declaree dans le dossier est de "
+                    f"{format_amount(inline.deductible_eur)} EUR."
+                ),
+                {"deductible_eur": json_number(inline.deductible_eur)},
+                "claim.json#/policy/deductible_eur",
+                source_type=SourceType.CONTRACT,
+                confidence=0.9,
+            )
+        if inline.coverage:
+            add(
+                "ev-policy-coverage",
+                (
+                    "La garantie declaree dans le dossier est : "
+                    f"{inline.coverage}."
+                ),
+                {"coverage": [inline.coverage]},
+                "claim.json#/policy/coverage",
+                source_type=SourceType.CONTRACT,
+                confidence=0.9,
+            )
 
     return FormResult(evidence=items)
