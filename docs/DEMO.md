@@ -57,14 +57,16 @@ source reference (`repair-estimate.txt#date`) and the agent that produced it, an
 Top banner: **Undetermined · Fraud review**, fraud score 0.87, risk high, no eligible amount.
 
 - **Fraud signals** column, top to bottom: quote predates the incident (0.60), severity overstated (0.20), claimed
-  amount 5.3x the quote (0.60); each with weight x strength and its evidence ids. Thresholds are shown on the bar.
+  amount 5.3x the quote (0.60); each with weight x strength and its evidence ids. The thresholds are in the caption
+  above the score bar.
 - **Contract clauses**: C-04 (fraud review) and C-01 are cited, with their BM25 retrieval scores.
 - Say: a fraud route is a review signal, never an accusation (C-04 says so; the letter says so). Every citation was
   checked by the validator: an invented id fails the run.
 
 ### 5. A degraded case (about 60 s)
 
-Sidebar: **Demo scenarios**, claim **SCN-LOWDPI - Poor scan (45 DPI)**.
+Sidebar: **Demo scenarios**, claim **SCN-LOWDPI - Poor scan (45 DPI)**. The page keeps its scroll position when the
+claim changes: scroll back to the top for the banner.
 
 - Say: the same claim, with the quote as a 45 DPI scanned PDF (no need to open the incoming claim again).
 - Banner: **Undetermined · Human review**, badges `extraction_failed` and `needs_human_review`; the evidence shows the
@@ -86,9 +88,9 @@ reports `low_quality`, and the claim goes to human review. (`EOF marker not foun
 
 **Evaluation** (top navigation; it opens on split **dev**), split **hidden**: 184 cases generated after the rules
 freeze, decision and route accuracy 100%, required citations 95% (labels v1) and 100% (labels v2, D-26). Split
-**docpert**: the OCR reads 200 DPI scans exactly and 45 DPI scans poorly (1/6 amounts), and every one of those goes
-to human review. Say what this does **not** show: the splits are synthetic and built from the same policy as the
-rules (`eval/PROTOCOL.md` section 3).
+**docpert**: the second table under **Field extraction** shows the OCR reads 200 DPI scans exactly and 45 DPI scans
+poorly (1/6 amounts), and every one of those goes to human review. Say what this does **not** show: the splits are
+synthetic and built from the same policy as the rules (`eval/PROTOCOL.md` section 3).
 
 ## Questions likely after the demo (SUBMISSION.md)
 
