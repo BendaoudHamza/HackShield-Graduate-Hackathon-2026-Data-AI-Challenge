@@ -33,7 +33,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { DemoDataTag, ErrorBlock, LoadingBlock, PageHeading } from '../components/common';
 import { eur, humanDateTime, sentence } from '../format';
-import { useFetch, useFocusHeading } from '../hooks';
+import { useEscape, useFetch, useFocusHeading } from '../hooks';
 import { href } from '../router';
 import type { AuditEntry, Check, Decision, HandlerView } from '../types';
 import { DECISION_TEXT, ROUTE_TAG, StatusTag } from './HandlerQueue';
@@ -148,6 +148,7 @@ function ActionModal({
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useEscape(!!action && !busy, onClose);
   if (!action) return null;
 
   const reasonError = reason.trim().length < 3 ? 'Give a reason of at least 3 characters. It is stored in the audit log.' : null;

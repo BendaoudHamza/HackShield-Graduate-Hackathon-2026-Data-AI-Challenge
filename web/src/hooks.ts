@@ -49,3 +49,15 @@ export function useFocusHeading(dep: unknown): React.RefObject<HTMLHeadingElemen
   }, [dep]);
   return ref;
 }
+
+/** Closes a dialog on Escape (keyboard users), in addition to the Carbon close button. */
+export function useEscape(open: boolean, close: () => void): void {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', onKey, true); // capture: Carbon stops propagation inside the modal
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [open, close]);
+}
