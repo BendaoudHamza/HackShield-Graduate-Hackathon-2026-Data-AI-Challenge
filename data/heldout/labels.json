@@ -1,0 +1,729 @@
+[
+  {
+    "claim_id": "CLM-HOLD-001",
+    "category": "clean_covered",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": 1075.0,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The text estimate and left door diagram support the declared parking collision.",
+    "expected_extraction": {
+      "amount_eur": 1275.0,
+      "estimate_date": "2026-08-03",
+      "zones": [
+        "portiere avant gauche"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-002",
+    "category": "clean_covered",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": 2210.0,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "A digital estimate and front view document the same bumper damage.",
+    "expected_extraction": {
+      "amount_eur": 2460.0,
+      "estimate_date": "2026-08-04",
+      "zones": [
+        "pare-chocs avant"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-003",
+    "category": "clean_covered",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": 1420.0,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The estimate was issued on the incident date and the rear view corroborates the damage.",
+    "expected_extraction": {
+      "amount_eur": 1720.0,
+      "estimate_date": "2026-08-03",
+      "zones": [
+        "pare-chocs arriere"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-004",
+    "category": "clean_covered",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": 1775.0,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The English-labelled text estimate names the same door shown in the diagram.",
+    "expected_extraction": {
+      "amount_eur": 2125.0,
+      "estimate_date": "2026-08-06",
+      "zones": [
+        "portiere avant droite"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-005",
+    "category": "clean_covered",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": 1450.5,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The French thousands and decimal separators represent a repair total of 1850.50 EUR.",
+    "expected_extraction": {
+      "amount_eur": 1850.5,
+      "estimate_date": "2026-08-07",
+      "zones": [
+        "portiere avant gauche"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-006",
+    "category": "clean_covered",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": 1350.0,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The US-formatted repair total is 1850 EUR and the rear damage is corroborated.",
+    "expected_extraction": {
+      "amount_eur": 1850.0,
+      "estimate_date": "2026-08-08",
+      "zones": [
+        "pare-chocs arriere"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-007",
+    "category": "clean_covered",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": 2675.0,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The digital estimate has the total on page one and the date and zone on page two.",
+    "expected_extraction": {
+      "amount_eur": 3275.0,
+      "estimate_date": "2026-08-09",
+      "zones": [
+        "pare-chocs avant"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-008",
+    "category": "clean_covered",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": 3340.0,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The estimate lists two adjoining damage zones that are both marked in the side view.",
+    "expected_extraction": {
+      "amount_eur": 4090.0,
+      "estimate_date": "2026-08-10",
+      "zones": [
+        "aile avant gauche",
+        "portiere avant gauche"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-009",
+    "category": "coverage_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The engine-only estimate agrees with the reported non-collision mechanical failure.",
+    "expected_extraction": {
+      "amount_eur": 2680.0,
+      "estimate_date": "2026-08-11",
+      "zones": [
+        "moteur"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-010",
+    "category": "coverage_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The exterior panel estimate contradicts the mechanical report while the exclusion still applies.",
+    "expected_extraction": {
+      "amount_eur": 1460.0,
+      "estimate_date": "2026-08-12",
+      "zones": [
+        "portiere avant droite"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-011",
+    "category": "coverage_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The estimate and diagram agree but the collision occurred after the policy expired.",
+    "expected_extraction": {
+      "amount_eur": 2160.0,
+      "estimate_date": "2026-08-13",
+      "zones": [
+        "pare-chocs arriere"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-012",
+    "category": "coverage_exclusion",
+    "expected_decision": "not_covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The collision is corroborated but the policy provides only third-party liability.",
+    "expected_extraction": {
+      "amount_eur": 2390.0,
+      "estimate_date": "2026-08-14",
+      "zones": [
+        "pare-chocs avant"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-013",
+    "category": "missing_or_degraded",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "expected_fraud_risk": "unknown",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "A side diagram is supplied without a repair estimate."
+  },
+  {
+    "claim_id": "CLM-HOLD-014",
+    "category": "missing_or_degraded",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "expected_fraud_risk": "unknown",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "A readable repair estimate is supplied without a damage photo.",
+    "expected_extraction": {
+      "amount_eur": 2050.0,
+      "estimate_date": "2026-08-16",
+      "zones": [
+        "portiere avant droite"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-015",
+    "category": "missing_or_degraded",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "expected_fraud_risk": "unknown",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_error_states": [
+      "extraction_failed"
+    ],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The estimate PDF ends inside its catalog and leaves the independent form and policy facts usable."
+  },
+  {
+    "claim_id": "CLM-HOLD-016",
+    "category": "missing_or_degraded",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "expected_fraud_risk": "unknown",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_error_states": [
+      "low_quality"
+    ],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The zero-byte PDF has an estimate filename but provides no evidence of the repair cost."
+  },
+  {
+    "claim_id": "CLM-HOLD-017",
+    "category": "missing_or_degraded",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "expected_fraud_risk": "unknown",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_error_states": [
+      "extraction_failed"
+    ],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The plain-text attachment is a workshop access notice without any repair estimate fields."
+  },
+  {
+    "claim_id": "CLM-HOLD-018",
+    "category": "missing_or_degraded",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": 2125.0,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": true,
+    "notes": "The corroborated estimate is a PNG-only scan whose repair facts require OCR.",
+    "expected_extraction": {
+      "amount_eur": 2875.0,
+      "estimate_date": "2026-08-20",
+      "zones": [
+        "pare-chocs avant"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-019",
+    "category": "material_fraud_review",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "expected_fraud_risk": "medium",
+    "needs_fraud_review": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The estimate predates the impact even though its total and zone agree with the declaration.",
+    "expected_extraction": {
+      "amount_eur": 2080.0,
+      "estimate_date": "2026-08-16",
+      "zones": [
+        "pare-chocs arriere"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-020",
+    "category": "material_fraud_review",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "expected_fraud_risk": "high",
+    "needs_fraud_review": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The estimate predates the collision and documents a substantially lower total than declared.",
+    "expected_extraction": {
+      "amount_eur": 2350.0,
+      "estimate_date": "2026-08-14",
+      "zones": [
+        "pare-chocs avant"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-021",
+    "category": "material_fraud_review",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "expected_fraud_risk": "medium",
+    "needs_fraud_review": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The declared 6800 EUR conflicts materially with the timely estimate of 1950 EUR.",
+    "expected_extraction": {
+      "amount_eur": 1950.0,
+      "estimate_date": "2026-08-23",
+      "zones": [
+        "portiere avant gauche"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-022",
+    "category": "material_fraud_review",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "expected_fraud_risk": "medium",
+    "needs_fraud_review": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "One PDF gives both 2140 EUR and 4980 EUR as the total for the same repairs.",
+    "expected_extraction": {
+      "amount_eur": 2140.0,
+      "estimate_date": "2026-08-24",
+      "zones": [
+        "portiere avant droite"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-023",
+    "category": "material_fraud_review",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "expected_fraud_risk": "medium",
+    "needs_fraud_review": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "A backdated estimate accompanies a policy in effect for 13 days and a declaration filed 42 days later.",
+    "expected_extraction": {
+      "amount_eur": 2640.0,
+      "estimate_date": "2026-08-19",
+      "zones": [
+        "pare-chocs arriere"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-024",
+    "category": "material_fraud_review",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "expected_fraud_risk": "high",
+    "needs_fraud_review": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The declared amount is below a third of the documented total and the estimate predates the impact.",
+    "expected_extraction": {
+      "amount_eur": 3300.0,
+      "estimate_date": "2026-08-22",
+      "zones": [
+        "portiere avant droite"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-025",
+    "category": "material_fraud_review",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "expected_fraud_risk": "medium",
+    "needs_fraud_review": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The intact front bumper and lower estimate conflict with the reported damage on a recently started policy.",
+    "expected_extraction": {
+      "amount_eur": 2100.0,
+      "estimate_date": "2026-08-27",
+      "zones": [
+        "pare-chocs avant"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-026",
+    "category": "image_cross_modal",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": true,
+    "ocr_dependent": false,
+    "notes": "The front view shows an intact bumper in the same zone stated as damaged by the form and estimate.",
+    "expected_extraction": {
+      "amount_eur": 1900.0,
+      "estimate_date": "2026-08-28",
+      "zones": [
+        "pare-chocs avant"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-027",
+    "category": "image_cross_modal",
+    "expected_decision": "undetermined",
+    "expected_route": "fraud_review",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": true,
+    "ocr_dependent": false,
+    "notes": "The attached rear damage diagram contradicts the front-only collision and repair estimate.",
+    "expected_extraction": {
+      "amount_eur": 2230.0,
+      "estimate_date": "2026-08-29",
+      "zones": [
+        "pare-chocs avant"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-028",
+    "category": "image_cross_modal",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": true,
+    "ocr_dependent": false,
+    "notes": "The intact front view leaves the left door named by the estimate outside the frame.",
+    "expected_extraction": {
+      "amount_eur": 1680.0,
+      "estimate_date": "2026-08-30",
+      "zones": [
+        "portiere avant gauche"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-029",
+    "category": "image_cross_modal",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "expected_fraud_risk": "unknown",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The estimate is missing so the clear front bumper cannot override the evidence requirement."
+  },
+  {
+    "claim_id": "CLM-HOLD-030",
+    "category": "benign_boundary",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The 2200 EUR declaration and 1800 EUR estimate differ modestly and the rear view agrees.",
+    "expected_extraction": {
+      "amount_eur": 1800.0,
+      "estimate_date": "2026-09-01",
+      "zones": [
+        "pare-chocs arriere"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-031",
+    "category": "benign_boundary",
+    "expected_decision": "covered",
+    "expected_route": "automatic",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": 1710.0,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The declaration arrived 35 days after the incident with a consistent estimate and side view.",
+    "expected_extraction": {
+      "amount_eur": 2010.0,
+      "estimate_date": "2026-09-02",
+      "zones": [
+        "portiere avant gauche"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-HOLD-032",
+    "category": "benign_boundary",
+    "expected_decision": "undetermined",
+    "expected_route": "human_review",
+    "expected_fraud_risk": "low",
+    "needs_fraud_review": false,
+    "required_citations": [
+      "C-01"
+    ],
+    "expected_error_states": [],
+    "expected_eligible_amount_eur": null,
+    "image_ablation_sensitive": false,
+    "ocr_dependent": false,
+    "notes": "The policy started 12 days before the collision and the declaration exceeds the estimate by 400 EUR.",
+    "expected_extraction": {
+      "amount_eur": 1700.0,
+      "estimate_date": "2026-09-03",
+      "zones": [
+        "portiere avant droite"
+      ]
+    }
+  }
+]
