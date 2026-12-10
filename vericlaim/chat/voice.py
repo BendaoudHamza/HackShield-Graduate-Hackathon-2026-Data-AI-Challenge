@@ -70,7 +70,6 @@ _model: Any = None
 _failed: str | None = None
 _lock = threading.Lock()
 _cache: "OrderedDict[tuple[str, str | None, str], dict[str, Any]]" = OrderedDict()
-_stats: dict[str, float] = {}
 
 
 def _cuda_dll_dirs() -> list[Path]:
@@ -174,9 +173,7 @@ def _get_model() -> Any:
     try:
         from faster_whisper import WhisperModel
 
-        started = time.perf_counter()
         _model = WhisperModel(model_name(), device=device(), compute_type=compute_type())
-        _stats["model_load_s"] = round(time.perf_counter() - started, 2)
     except Exception as exc:  # missing model files, no network on first use, bad device...
         _failed = f"{type(exc).__name__}: {exc}"
         raise VoiceUnavailable(_failed) from exc
@@ -189,13 +186,7 @@ def reset() -> None:
     with _lock:
         _model, _failed = None, None
         _cache.clear()
-        _stats.clear()
         cuda_available.cache_clear()
-
-
-def stats() -> dict[str, float]:
-    """Model load time of this process (seconds), for traces and the metrics script."""
-    return dict(_stats)
 
 
 def transcribe(audio_path: str | Path, lang: str | None = None, use_cache: bool = True) -> dict[str, Any]:

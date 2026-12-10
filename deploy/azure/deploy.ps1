@@ -21,10 +21,11 @@ $stage = Join-Path $env:TEMP "vericlaim-container"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory $stage | Out-Null
 
-# What the app needs at run time. Not copied: .git, .venv, tests, eval, training scripts, datasets,
-# runs, runtime, docs, VehiDE images (only data/vehide/README.md is in Git).
+# What the app needs at run time. Not copied: .git, .venv, tests, training scripts, datasets, runs,
+# runtime, docs, VehiDE images (only data/vehide/README.md is in Git). From eval/ only perturb.py: the
+# audit page's degradation tiles read their expectations from it (api/demo.py).
 $items = @(
-    "vericlaim", "api", "app", "web\dist", "contracts", "data", "results",
+    "vericlaim", "api", "eval\__init__.py", "eval\perturb.py", "web\dist", "contracts", "data", "results",
     "models\damage_yolo11s.pt", "training\classes.json",
     "requirements.txt", "requirements-voice.txt"
 )

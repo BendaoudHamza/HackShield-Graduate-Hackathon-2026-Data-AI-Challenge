@@ -1,7 +1,0 @@
-# VeriClaim demo: local only, no telemetry (the project makes no external calls).
-[browser]
-gatherUsageStats = false
-
-[server]
-# Listen on this machine only (default: every network interface). Remove to share on a LAN.
-address = "localhost"

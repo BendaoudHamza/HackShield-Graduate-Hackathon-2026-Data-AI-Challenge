@@ -140,7 +140,7 @@ export default function HowItWorks() {
             </h2>
             <ul className="vc-list">
               <li>
-                <Link href={`${REPO}/docs/TEAM_README.md`} target="_blank" rel="noopener noreferrer" renderIcon={Launch}>
+                <Link href={`${REPO}/README.md`} target="_blank" rel="noopener noreferrer" renderIcon={Launch}>
                   README: overview and how to run
                 </Link>
               </li>

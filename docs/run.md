@@ -1,7 +1,7 @@
 # Running VeriClaim
 
 All commands run from the repository root and use the project virtual environment `.venv`.
-Call that environment's Python directly. A plain `streamlit run …`, `uvicorn …` or `python …` may pick up
+Call that environment's Python directly. A plain `uvicorn …` or `python …` may pick up
 another Python that lacks the dependencies, and fails with `ModuleNotFoundError: No module named 'rank_bm25'`.
 
 ## Install (once)
@@ -50,20 +50,6 @@ listens on 127.0.0.1 only. The image model is loaded once at start-up (a few sec
   `web/.npmrc` sets `ignore-scripts=true`, which also disables the install-time telemetry of
   IBM's Carbon packages.
 
-## Streamlit demo (fallback)
-
-```powershell
-# Windows
-.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py
-```
-
-```bash
-# macOS / Linux
-.venv/bin/python -m streamlit run app/streamlit_app.py
-```
-
-Then open http://localhost:8501.
-
 ## Command line
 
 Replace `.\.venv\Scripts\python.exe` with `.venv/bin/python` on macOS / Linux.
@@ -83,8 +69,8 @@ Replace `.\.venv\Scripts\python.exe` with `.venv/bin/python` on macOS / Linux.
 ```
 
 The photo claims (`PHO-*`) need the VehiDE images locally; see [data/demo-photo-claims/README.md](../data/demo-photo-claims/README.md).
-Without them, seven tests are skipped (`pytest -rs` lists them); one more needs the voice extra and
-its model. With both, the suite is 597 tests.
+Without them, six tests are skipped (`pytest -rs` lists them); one more needs the voice extra and
+its model. With both, the suite is 590 tests.
 
 The five agents run in parallel after intake (one thread each, 180 s per-agent timeout). Set
 `VERICLAIM_PARALLEL=0` to run them one after the other; the decisions and the EvidenceStore are the
@@ -98,7 +84,7 @@ same either way (`tests/test_parallel.py`).
 ```
 
 Restart `serve`; `http://127.0.0.1:8000/api/capabilities` then reports `"voice": true`. The Whisper
-model (~460 MB for `small`) downloads on the first dictation. Details: docs/TEAM_README.md, *Voice*.
+model (~460 MB for `small`) downloads on the first dictation. Details: [README.md](../README.md#voice), *Voice*.
 
 ## CPU or GPU
 
@@ -121,8 +107,7 @@ ollama ps                                                              # PROCESS
 
 It runs on CPU (`VERICLAIM_LLM_NUM_GPU=0`, the default). To use the GPU when nothing else is training,
 set `VERICLAIM_LLM_NUM_GPU=99` (number of layers offloaded). In the web app, turn on "Explanation
-writer" in the Technical audit view; in the Streamlit app, "Natural-language explanation (Qwen2.5,
-local)" in the sidebar. If Ollama is not running, the
+writer: LLM (local)" in the Technical audit view. If Ollama is not running, the
 template text is kept and `trace.json` (`writer.reason`) says why.
 
 ## Hosting (optional)

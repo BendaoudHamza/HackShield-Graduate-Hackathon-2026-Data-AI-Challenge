@@ -1,14 +1,14 @@
 # VeriClaim: Design
 
-Date: 2026-12-09 · Author: solo builder (team member 2 not coding) · Status: Approved
+Date: 2026-12-09 · Team Exit code: Mustapha Hamdaoui Alaoui and Yassir Drissi · Status: Approved
 
 > **Status at submission (2026-12-10).** Sections 1–10 are the plan written before building; §11
 > records the decisions made while building. Since the plan: the main demo is a local web app
-> (FastAPI + React/Carbon, client / handler / audit spaces, FR/EN, phone-ready) and Streamlit is the
-> fallback; a fifth agent reads an optional voice statement (faster-whisper); the five agents run
+> (FastAPI + React/Carbon, client / handler / audit spaces, FR/EN, phone-ready); the planned
+> Streamlit page was built first and removed before submission; a fifth agent reads an optional voice statement (faster-whisper); the five agents run
 > in parallel after intake with a fixed merge order; a chat assistant fills the same claim form;
 > the app can be hosted on Azure Container Apps ([DEPLOYMENT.md](DEPLOYMENT.md)). The current state
-> of everything is in [TEAM_README.md](TEAM_README.md).
+> of everything is in the root [README.md](../README.md).
 
 ## 1. Intent
 
@@ -27,7 +27,7 @@ The point is to win the HackShield Data & AI challenge (AXA GBS internship + cas
 - Measured results: decision accuracy, routing, human-review rate, fraud P/R/F1 + confusion matrix, vision mAP, latency mean/p95, cost per claim, failure rate per agent.
 - Deliverables: fork branch with code + README, test results, `results/example-decision.json`, a PDF report, and a 5–8 min demo (plus a backup video).
 
-**Non-goals (dropped because the build is solo and time is limited)**
+**Non-goals (dropped because time is limited)**
 - Audio/Whisper, Supabase, Langfuse, multi-domain classification, a full review portal, LLM-as-judge.
 
 **Anti-goals (a failure even if it runs)**
@@ -67,8 +67,8 @@ Approach A is built so that C is always the fallback: the image agent has a sing
 | Vision | `ultralytics` (YOLO11s detection), PyTorch CUDA build | Fast to train on 8 GB, runs on CPU for inference |
 | Clause retrieval | `rank_bm25` + clause-ID lookup | 5 clauses; deterministic, explainable retrieval |
 | CLI | `typer` | `python -m vericlaim run ...`, `evaluate`, `perturb` |
-| Tests | `pytest`, `pytest-cov` | The 4 cases, perturbations, validator, blind arbiter (597 tests at submission, incl. parallel = sequential, voice, chat and web API) |
-| Demo UI | `streamlit` (plan) → FastAPI + React/Carbon web app (built; Streamlit kept as fallback) | One page: claim → evidence → decision → signals; the web app adds client and handler spaces |
+| Tests | `pytest`, `pytest-cov` | The 4 cases, perturbations, validator, blind arbiter (590 tests at submission, incl. parallel = sequential, voice, chat and web API) |
+| Demo UI | `streamlit` (plan) → FastAPI + React/Carbon web app (built; the Streamlit page was removed before submission) | One page: claim → evidence → decision → signals; the web app adds client and handler spaces |
 | Speech-to-text (added) | `faster-whisper` (optional extra) | Voice statement as evidence and chat dictation, local |
 | Quality | `ruff` | Lint/format |
 | Data download | Kaggle CLI | VehiDE, token kept local |
@@ -129,7 +129,7 @@ claim (format A or B)
 
 Labels: < 0.25 low · 0.25–0.50 medium (human review) · ≥ 0.50 high (fraud review) · `unknown` when required evidence is missing.
 
-**Relevance rule (builder's call, documented in the report):** amount and date comparisons only run when the document describes the same kind of damage as the claim. In CLM-SYN-004 the body-panel estimate doesn't relate to an engine failure, so it's flagged "not applicable" and not used as a fraud contradiction. That's why case 004 stays low risk.
+**Relevance rule (team's call, documented in the report):** amount and date comparisons only run when the document describes the same kind of damage as the claim. In CLM-SYN-004 the body-panel estimate doesn't relate to an engine failure, so it's flagged "not applicable" and not used as a fraud contradiction. That's why case 004 stays low risk.
 
 **Citations:** decisions cite both `ev-*` evidence IDs and clause IDs `C-0X`. Clauses are also stored as `ev-contract-c-0X` evidences, so traceability checks work either way.
 
@@ -161,7 +161,7 @@ vericlaim/            package: models, intake, agents/, evidence, retrieval, con
 training/             vehide_to_yolo.py, train_yolo.py, eval_yolo.py, data.yaml
 eval/                 generate_hidden.py, perturb.py, evaluate.py
 tests/                test_cases.py, test_perturbations.py, test_validator.py, test_blind_arbiter.py, ...
-app/streamlit_app.py  (fallback demo; the main demo is api/ + web/, added while building)
+api/, web/            the web app (replaced the planned app/streamlit_app.py)
 models/               damage_yolo11s.pt (~20 MB, or a GitHub Release link)
 results/              example-decision.json, metrics.json, vision/, per-claim outputs
 docs/                 design, report source
@@ -179,7 +179,7 @@ docs/                 design, report source
 | 10–12 h | Tests: 4 cases, perturbations, fake citation rejection, arbiter with raw files removed |
 | 12–13 h | Plug in the YOLO image agent, run vision eval on the test split |
 | 13–16 h | Hidden split generator, metrics script, latency/cost |
-| 16–18 h | Streamlit demo, letter template |
+| 16–18 h | Streamlit demo (later replaced by the web app), letter template |
 | 18–21 h | README, PDF report |
 | 21–23 h | Record the backup demo video, rehearse, scan for secrets |
 | 23–24 h | Buffer, final push, submit |
@@ -203,7 +203,7 @@ Approved after the Step 3 review (2026-12-09). The arbiter's full precedence is 
   - Every VehiDE photo has a stamp burnt into its top-left corner, with the inspector login, the licence plate ("BKS: ...") and a timestamp.
   - Before a photo is shown in the app or written as an annotated copy (`results/<claim>/vision/*_pred.jpg`, the copies used for report figures), `vision.blur_stamp` pixelates and blurs that region. The default region is the top 12% of the height by 45% of the width; set `VERICLAIM_STAMP_REGION="w,h"` to change it.
   - The detector reads the original, unblurred file, so detections and decisions are unchanged.
-  - Checked visually on the PHO photos and on a 1632x1224 photo: the plate text is unreadable. Covered by tests in `tests/test_vision.py` and `tests/test_streamlit_app.py`. See [privacy.md](privacy.md).
+  - Checked visually on the PHO photos and on a 1632x1224 photo: the plate text is unreadable. Covered by tests in `tests/test_vision.py` and `tests/test_demo.py`. See [privacy.md](privacy.md).
 - **Vision model warm-up (2026-12-09):**
   - The demo app loads the YOLO model and runs one dummy CPU inference once at start (`st.cache_resource`, spinner "Loading vision model..."). This takes about 2 s to load plus 2 s of warm-up, so claim runs show warm latency instead of an 8 s first photo.
   - `trace.json` keeps the model load time separate from inference time, under `vision.timing`: `model_preloaded` says whether the model was already loaded and warmed up. `model_load_ms` is the load paid inside this run: about 0 when preloaded; otherwise load plus warm-up, which the detector then does itself, so the first photo is never timed cold. `inference_ms` is per photo, and `process_model_load` holds the one-off load and warm-up of the process. On this laptop's CPU a cold load is about 1.5 s plus 1.2 s of warm-up, and warm inference is about 110–150 ms per photo.
@@ -234,7 +234,7 @@ Approved after the Step 3 review (2026-12-09). The arbiter's full precedence is 
   - *Event partners (moved into the header, 2026-12-10):* the Carbon header is AXA blue (#00008F) with white text and icons (about 15:1, WCAG AAA) and a white focus outline (the accent focus would vanish on blue; the light space panel keeps the blue focus). Left: the app logo, a thin divider, the three white logos (AXA, Centrale Casablanca, SecDojo) separated by a light "×", and the caption "HackShield Graduate Hackathon 2026". Each logo has its own height, set by eye so the marks look equal (AXA box 48 px for a ~32 px mark because the file has transparent padding, Centrale 44 px so "Centrale" stays readable under the swoosh, SecDojo 26 px); none is recoloured, distorted or cropped, and they never sit on white. At 800 px and below the caption is hidden; below 672 px the space button shows its icon only and the logos shrink; below 480 px the "×" go. The page content starts below the fixed header (`margin-top` and `scroll-padding-top` from one `$vc-header-h` variable).
   - *Larger bars (2026-12-10):* on a 1920 px screen the default Carbon 48 px header looked small. The header is now 64 px: app name 20 px semibold (now the 32 px logo, see *App logo*), caption 14 px, language buttons 40 px high, space switcher text 16 px with a 24 px user icon; the space panel opens below it. The page tabs are 56 px high, 16 px text, 3 px active underline. Checked at 1920, 1280, 800, 600 and 375 px: no overlap and no horizontal scroll; below 480 px the space button drops its chevron, so the three logos still fit next to the language toggle. The bottom of every page keeps one small grey line: "Prototype réalisé pour le HackShield Graduate Hackathon 2026. Données de démonstration uniquement." / English.
   - *App name:* `vericlaim/brand.json` is the one place (Python `vericlaim.APP_NAME`: letter template, CLI, API title; web `src/brand.ts` and `index.html` through a Vite plugin: page titles and the logo's alt text).
-  - *App logo (2026-12-10):* the header shows the team's logo files from `web/src/assets/brand/` instead of the typed name: the white wordmark (`vericlaim-logo-white.png`, 32 px tall) on the AXA-blue bar, and below 672 px the white V mark alone (`vericlaim-mark-white.png`, a 50 px box with negative margins so the visible V is ~32 px; the file has transparent bands). The switch is a `<picture>` media source, so only one file loads. The favicon (16/32/48 px `.ico`, 32 px and 192 px PNG) and the 180 px Apple touch icon (white background, since iOS paints transparency black) are generated from `vericlaim-mark-blue.png` by `web/make_icons.py` into `web/public/`: the transparent margin is trimmed and the mark resized, never recoloured or redrawn. The team README ([TEAM_README.md](TEAM_README.md)) opens with `vericlaim-logo-blue.png`. The wordmark is wider than the typed name was, so at 800 px and below it is 26 px tall and the partner logos take their small sizes, and below 720 px (was 672) the space button shows its icon only; checked at 1920, 1280, 900, 800, 760, 721, 719, 700, 673, 671, 600 and 375 px in the handler space (the longest button label): at least 32 px between the last logo and the language toggle, no horizontal scroll.
+  - *App logo (2026-12-10):* the header shows the team's logo files from `web/src/assets/brand/` instead of the typed name: the white wordmark (`vericlaim-logo-white.png`, 32 px tall) on the AXA-blue bar, and below 672 px the white V mark alone (`vericlaim-mark-white.png`, a 50 px box with negative margins so the visible V is ~32 px; the file has transparent bands). The switch is a `<picture>` media source, so only one file loads. The favicon (16/32/48 px `.ico`, 32 px and 192 px PNG) and the 180 px Apple touch icon (white background, since iOS paints transparency black) are generated from `vericlaim-mark-blue.png` by `web/make_icons.py` into `web/public/`: the transparent margin is trimmed and the mark resized, never recoloured or redrawn. The README ([README.md](../README.md)) opens with `vericlaim-logo-blue.png`. The wordmark is wider than the typed name was, so at 800 px and below it is 26 px tall and the partner logos take their small sizes, and below 720 px (was 672) the space button shows its icon only; checked at 1920, 1280, 900, 800, 760, 721, 719, 700, 673, 671, 600 and 375 px in the handler space (the longest button label): at least 32 px between the last logo and the language toggle, no horizontal scroll.
 
 - **Client chat assistant (2026-12-10):** `vericlaim/chat/` (parsers, texts, flow, optional extraction, voice), `api/chat.py` (`/api/chat/start`, `/message`, `/sync`, `/field`, `/upload`), `web/src/pages/ChatAssistant.tsx`, `web/src/components/ChatBubble.tsx`.
   - *Floating bubble (2026-12-10).* The form is the main path; the assistant is a launcher (56 px AXA-blue circle, white V mark) on the client pages only, opening a non-modal dialog (400 × 600 px, max 80vh; a full-screen sheet below 720 px). Why: the jury and most clients see a plain form first, and the chat stays one click away without a mode switch that hid the form. The chat and the form share one draft: assistant answers write only the fields they changed into the form (so typing elsewhere is never overwritten), highlighted for 1.5 s and announced in a polite live region; form typing goes to `/api/chat/sync` after 0.7 s, which merges silently and speaks only when the form answered the open question. The side card is gone: "Voir ma déclaration" gives the same summary inside the panel. Checked in Edge at 1280 and 375 px: focus in on open and back to the launcher on close, Esc, minimise, "Vérifier et envoyer" lands on the review step with the panel minimised, no horizontal scroll, no console errors.
@@ -255,7 +255,7 @@ Approved after the Step 3 review (2026-12-09). The arbiter's full precedence is 
   - *Claims without audio do not change:* the agent is skipped, no evidence is added, and the evaluation's decision metrics are identical (checked on 2026-12-10; `tests/test_voice.py::test_claims_without_audio_are_unchanged`).
   - *Synthetic clips* (`data/demo-audio/`, Windows voices, labelled synthetic) and demo claims PHO-AUD-001..003; `python -m eval.audio_eval` writes results/audio/metrics.json (WER, time, detection and "unclear" values per clip, for small CPU int8, medium GPU float16 and medium CPU int8), shown in the "Voice" card of the evaluation page. Text-to-speech audio is cleaner than real calls; Common Voice is the next test set.
 
-## 12. Left to the builder (resolved)
+## 12. Left open at design time (resolved)
 
 - VehiDE class names: 7 classes in `training/classes.json` (polygons converted to boxes, `training/vehide_to_yolo.py`).
 - YOLO hyperparameters: YOLO11s, imgsz 640, 40 epochs, batch 16, AdamW, seed 42 ([models/README.md](../models/README.md)); two larger configurations were trained and compared on the same test split and not kept.

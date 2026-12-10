@@ -2,7 +2,7 @@
 
 Runtime state (gitignored `runtime/`, or `runtime_dir`): submitted claims in
 `claims/<id>/` (a format-B claims.json, policies.json and attachments/), and the handler audit
-log `audit_log.jsonl`. Pipeline runs go through `app/demo.py` (temporary output folder), so
+log `audit_log.jsonl`. Pipeline runs go through `api/demo.py` (temporary output folder), so
 nothing is ever written to data/ or results/.
 """
 
@@ -10,7 +10,6 @@ import json
 import math
 import os
 import secrets
-import sys
 import threading
 import urllib.request
 from datetime import UTC, date, datetime
@@ -23,20 +22,15 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from vericlaim import APP_NAME
+from api import demo, i18n  # demo: catalog, runs, degradations, blind proof, photo drawing
+from api.chat import ChatStore, register_chat, transcript_record
+from api.views import client_view, handler_view
+from vericlaim import APP_NAME, writer
+from vericlaim.chat import voice
+from vericlaim.chat.parse import UNKNOWN_POLICY, check_policy_text
 from vericlaim.config import REPO_ROOT, RESULTS_DIR
-
-sys.path.insert(0, str(REPO_ROOT / "app"))
-import demo  # noqa: E402  (app/demo.py: catalog, run, blind proof, photo drawing)
-
-from api import i18n  # noqa: E402
-from api.chat import ChatStore, register_chat, transcript_record  # noqa: E402
-from api.views import client_view, handler_view  # noqa: E402
-from vericlaim import writer  # noqa: E402
-from vericlaim.chat import voice  # noqa: E402
-from vericlaim.chat.parse import UNKNOWN_POLICY, check_policy_text  # noqa: E402
-from vericlaim.contract import load_contract  # noqa: E402
-from vericlaim.intake import load_claim, parse_input_date  # noqa: E402
+from vericlaim.contract import load_contract
+from vericlaim.intake import load_claim, parse_input_date
 
 RUNTIME_DIR = REPO_ROOT / "runtime"
 WEB_DIST = REPO_ROOT / "web" / "dist"

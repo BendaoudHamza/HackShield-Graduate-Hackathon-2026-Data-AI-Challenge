@@ -28,7 +28,6 @@ from vericlaim.facts import (
 from vericlaim.models import Clause, EvidenceStore
 
 NOT_PROOF_NOTE = "Risk indicators, not proof of fraud. A person always makes the final decision."
-PROCESSED_LOCALLY = i18n.TEXTS["en"]["notice"]
 
 INCIDENT_LABELS = i18n.INCIDENT_LABELS["en"]
 RISK_LABELS = {

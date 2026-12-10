@@ -112,7 +112,7 @@ expected labels exactly.
 - **Drafts.** Every letter starts with "DRAFT generated automatically by VeriClaim. It must be
   reviewed before it is sent."
 - **Limits are documented.** The SVG images of the synthetic claims are read as text, not by
-  vision, and every result that depends on this says so ([TEAM_README.md](TEAM_README.md#limits)).
+  vision, and every result that depends on this says so ([README.md](../README.md#limits)).
 
 ## 5. Known biases
 

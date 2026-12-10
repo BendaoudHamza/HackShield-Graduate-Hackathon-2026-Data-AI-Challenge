@@ -41,7 +41,6 @@ the organisers set.
 | pandas | 3.1.2 | BSD-3-Clause | https://pandas.pydata.org | Evaluation tables |
 | matplotlib | 3.11.2 | Matplotlib licence (PSF-style) | https://matplotlib.org | Evaluation figures |
 | httpx | 0.29.0 | BSD-3-Clause | https://github.com/encode/httpx | API tests (FastAPI test client) |
-| streamlit | 1.68.0 | Apache-2.0 | https://streamlit.io | Fallback demo app (`app/streamlit_app.py`) |
 
 ## Python (development)
 

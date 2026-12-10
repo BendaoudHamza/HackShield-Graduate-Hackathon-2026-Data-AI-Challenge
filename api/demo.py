@@ -1,8 +1,8 @@
-"""Logic behind the Streamlit demo (no Streamlit imports, so it can be unit-tested).
+"""Demo logic behind the web app's API (unit-tested in tests/test_demo.py and tests/test_api.py).
 
-- `catalog()`: the claims offered in the sidebar (sample claim, 4 synthetic, a few hidden v2).
+- `catalog()`: the demo claims (sample claim, 4 synthetic, photo and voice claims, a few hidden v2).
 - `degrade()`: a perturbed copy of a claim in a temporary folder; data/ is never written.
-- `run_demo()`: runs the real pipeline and returns plain, display-ready data.
+- `run_demo_claim()`: runs the real pipeline and returns plain, display-ready data.
 - `blind_arbiter_proof()`: re-runs arbiter + validator from a copy of evidence-store.json while
   every file open is blocked, and compares with the pipeline decision.
 - `draw_detections()`: vision-model boxes drawn on a raster photo, plate stamp blurred (vericlaim.vision).
@@ -25,21 +25,20 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(REPO_ROOT) not in sys.path:  # `streamlit run app/streamlit_app.py` only adds app/
+if str(REPO_ROOT) not in sys.path:  # eval/ (perturbation expectations) lives next to vericlaim/
     sys.path.insert(0, str(REPO_ROOT))
 
 from api import i18n  # noqa: E402
 from vericlaim import vision  # noqa: E402
 from vericlaim.agents.image import RASTER_EXT  # noqa: E402
 from vericlaim.config import (  # noqa: E402
-    RESULTS_DIR,
     SAMPLE_CLAIM,
     SYNTHETIC_CLAIMS,
     SYNTHETIC_EXPECTED,
 )
 from vericlaim.contract import load_contract  # noqa: E402
 from vericlaim.evidence import EvidenceStoreError, store_to_dict, validate_store_dict  # noqa: E402
-from vericlaim.facts import FRAUD_HIGH, FRAUD_MEDIUM, risk_label  # noqa: E402
+from vericlaim.facts import FRAUD_HIGH, FRAUD_MEDIUM  # noqa: E402
 from vericlaim.intake import load_claim  # noqa: E402
 from vericlaim.models import EvidenceStore  # noqa: E402
 from vericlaim.orchestrator import run_claim  # noqa: E402
@@ -381,16 +380,10 @@ def clause_texts() -> dict[str, dict[str, str]]:
     return {cid: {"title": c.title, "text": c.text} for cid, c in load_contract().as_dict().items()}
 
 
-def run_demo(key: str, options: tuple[str, ...] = (), llm: bool = False) -> dict[str, Any]:
-    """Run the pipeline on a catalog claim (optionally degraded) inside a temporary folder.
-
-    `llm` also runs the optional natural-language writer (local Ollama); the decision is unchanged.
-    """
-    return run_demo_claim(get_claim(key), options, llm)
-
-
 def run_demo_claim(claim: DemoClaim, options: tuple[str, ...] = (), llm: bool = False) -> dict[str, Any]:
-    """`run_demo` for any DemoClaim (catalog or submitted in the web app); outputs go to a temp folder."""
+    """Run the pipeline on a DemoClaim (catalog or submitted in the web app), optionally degraded,
+    inside a temporary folder. `llm` also runs the optional natural-language writer (local Ollama);
+    the decision is unchanged."""
     key = claim.key
     tmp = Path(tempfile.mkdtemp(prefix="vericlaim-demo-"))
     try:
@@ -457,11 +450,6 @@ def agent_method(agent: str, evidences: list[dict[str, Any]]) -> str:
         "document": "Rule-based text extraction (labels, amounts, dates)",
         "policy": "Policy lookup (period, coverage, deductible)",
     }.get(agent, "-")
-
-
-def risk_band(score: float) -> str:
-    """Fraud-risk band of a score, using the pipeline's thresholds."""
-    return risk_label(score, evidence_missing=False)
 
 
 # ---------------------------------------------------------------- blind arbiter
@@ -543,36 +531,3 @@ def citation_support(store: dict[str, Any], decision: dict[str, Any]) -> dict[st
         "unsupported_citations": check.unsupported_citations,
         "missing_required": check.missing_required,
     }
-
-
-def letter_markdown(letter: str | None) -> str:
-    """The draft letter with its top-level title shown as bold text instead of a page heading."""
-    if not letter:
-        return "_No letter written._"
-    lines = letter.splitlines()
-    if lines and lines[0].startswith("#"):
-        lines[0] = f"**{lines[0].lstrip('#').strip()}**"
-    return "\n".join(lines)
-
-
-# ---------------------------------------------------------------- evaluation tab
-
-IMAGE_LINE = re.compile(r"^!\[(?P<alt>[^\]]*)\]\((?P<src>[^)]+)\)\s*$")
-
-
-def split_markdown_images(markdown: str, base: Path = RESULTS_DIR) -> list[tuple[str, str, Path | None]]:
-    """Split a Markdown report into ("md", text, None) and ("img", alt, path) blocks."""
-    blocks: list[tuple[str, str, Path | None]] = []
-    buf: list[str] = []
-    for line in markdown.splitlines():
-        m = IMAGE_LINE.match(line)
-        if m:
-            if buf:
-                blocks.append(("md", "\n".join(buf), None))
-                buf = []
-            blocks.append(("img", m["alt"], base / m["src"]))
-        else:
-            buf.append(line)
-    if buf:
-        blocks.append(("md", "\n".join(buf), None))
-    return blocks

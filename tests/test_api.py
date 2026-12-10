@@ -11,7 +11,8 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from api.main import create_app, demo  # demo: app/demo.py (api.main puts app/ on the path)
+from api import demo
+from api.main import create_app
 from vericlaim.config import DATA_DIR, RESULTS_DIR, SYNTHETIC_CLAIMS
 from vericlaim.orchestrator import run_claim
 

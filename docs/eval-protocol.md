@@ -78,17 +78,17 @@ reporting a tuned-on number, the work followed a fixed order, with a commit at e
 ## 3. Circularity risk (honest statement)
 
 The hidden labels come from templates written against the **same contract** that the rules
-implement, by the same person who wrote the rules. A high hidden score therefore shows that the
+implement, by the team that wrote the rules. A high hidden score therefore shows that the
 rules are implemented as specified and are robust to varied values (amounts, dates, zones,
 layouts, attachment combinations). It does **not** show that the rules are the right reading of
 the contract, or that they generalise to real claims, real documents or real photos. In particular:
 
 - The scenario families mirror the rule families, so a reading of the contract shared by the
   templates and the rules cannot be detected here.
-- The estimate layouts were chosen by the builder. Three "undocumented layout" claims are
+- The estimate layouts were chosen by the team. Three "undocumented layout" claims are
   included on purpose to measure what happens outside the known formats.
-- The same person wrote the v2 layouts and the new extractor. v2 is independent of
-  tuning-by-observation, but not of the builder's idea of what an estimate looks like. Real garage
+- The team wrote both the v2 layouts and the new extractor. v2 is independent of
+  tuning-by-observation, but not of the team's idea of what an estimate looks like. Real garage
   PDFs and scans would be a stronger test.
 - All synthetic images are SVG illustrations whose embedded text states the answer. The image
   agent reads that text (SVG fallback). This is **not** vision. Vision quality is only claimed

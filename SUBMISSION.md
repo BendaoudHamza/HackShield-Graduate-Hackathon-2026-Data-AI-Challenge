@@ -6,38 +6,37 @@ followed by where it is in the repository.
 
 - **Run it (one command, after `pip install -r requirements.txt` in a Python 3.11 venv):**
   `python -m vericlaim serve` opens the web app on http://127.0.0.1:8000.
-  `python -m vericlaim run-all` runs the 4 synthetic cases (4/4). Details: [docs/TEAM_README.md](docs/TEAM_README.md#quick-start).
-- Report: docs/VeriClaim_Report_ExitCode.pdf
+  `python -m vericlaim run-all` runs the 4 synthetic cases (4/4). Details: [README.md](README.md#quick-start).
+- Report: added before the deadline
 - Final tag: v2.0-final
 
 ## A remettre
 
 - [x] depot lisible avec instructions d'installation ;
-  → [docs/TEAM_README.md](docs/TEAM_README.md#quick-start) (Windows and macOS/Linux), [docs/run.md](docs/run.md) (every command, voice, LLM, CPU/GPU), [docs/install-gpu.md](docs/install-gpu.md) (GPU, training only), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (one container, Azure Container Apps)
+  → [README.md](README.md#quick-start) (Windows and macOS/Linux), [docs/run.md](docs/run.md) (every command, voice, LLM, CPU/GPU), [docs/install-gpu.md](docs/install-gpu.md) (GPU, training only), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (one container, Azure Container Apps)
 - [x] prototype executable sur au moins un dossier complet ;
-  → `python -m vericlaim run --claim data/sample-claim/claim.json` and `python -m vericlaim run-all` (4/4 synthetic cases, [results/synthetic_results.json](results/synthetic_results.json)); per-claim outputs in `results/<claim_id>/` (`decision.json`, `evidence-store.json`, `letter.md`, `trace.json`), for example [results/CLM-SYN-003/](results/CLM-SYN-003/); web app `python -m vericlaim serve` ([web/](web/), [api/](api/)); Streamlit fallback [app/streamlit_app.py](app/streamlit_app.py)
+  → `python -m vericlaim run --claim data/sample-claim/claim.json` and `python -m vericlaim run-all` (4/4 synthetic cases, [results/synthetic_results.json](results/synthetic_results.json)); per-claim outputs in `results/<claim_id>/` (`decision.json`, `evidence-store.json`, `letter.md`, `trace.json`), for example [results/CLM-SYN-003/](results/CLM-SYN-003/); web app `python -m vericlaim serve` ([web/](web/), [api/](api/))
 - [x] schema ou contrat de l'EvidenceStore ;
   → [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json), Pydantic models in [vericlaim/models.py](vericlaim/models.py), validation in [vericlaim/evidence.py](vericlaim/evidence.py); example [results/CLM-SYN-001/evidence-store.json](results/CLM-SYN-001/evidence-store.json)
 - [x] au moins une decision avec citations verifiables ;
   → [results/example-decision.json](results/example-decision.json) (CLM-SYN-001, covered, 12 citations, every one in the EvidenceStore or the contract); validator [vericlaim/validator.py](vericlaim/validator.py); invalid-citation rate 0.0% and citations supporting the conclusion 100% ([results/metrics.md](results/metrics.md)); traceability proofs: [docs/DEFENCE.md §2–3](docs/DEFENCE.md#2-how-do-you-prevent-the-arbiter-from-using-a-raw-file), [tests/test_blind_arbiter.py](tests/test_blind_arbiter.py), [tests/test_traceability.py](tests/test_traceability.py), [tests/test_validator.py](tests/test_validator.py)
 - [x] score de fraude et explication des signaux ;
-  → [vericlaim/fraud.py](vericlaim/fraud.py), weights and thresholds in [docs/TEAM_README.md](docs/TEAM_README.md#decision-rules); example [results/CLM-SYN-003/decision.json](results/CLM-SYN-003/decision.json) (score 0.85, fraud review, 3 named risk indicators with evidence IDs, no accusation)
+  → [vericlaim/fraud.py](vericlaim/fraud.py), weights and thresholds in [README.md](README.md#decision-rules); example [results/CLM-SYN-003/decision.json](results/CLM-SYN-003/decision.json) (score 0.85, fraud review, 3 named risk indicators with evidence IDs, no accusation)
 - [x] cas d'erreur ou de revue humaine ;
   → CLM-SYN-002 (missing evidence, human review, C-03), PHO-003 (photo missing, `invalid_input`), sample claim (unknown policy period); 116/116 perturbations end in a usable, explained state ([results/metrics.md](results/metrics.md#perturbations-explains-its-failure-and-keeps-a-usable-state)); a failing or timed-out agent becomes an error state ([tests/test_parallel.py](tests/test_parallel.py)); live "Degrade this claim" tiles in the web app's Technical audit
 - [x] evaluation avec protocole et chiffres ;
-  → protocol [docs/eval-protocol.md](docs/eval-protocol.md), log [docs/eval-log.md](docs/eval-log.md), results [results/metrics.md](results/metrics.md) and [results/metrics.json](results/metrics.json) (hidden v2, never tuned on: 100% all fields; first honest number frozen in [results/eval_v1/metrics.md](results/eval_v1/metrics.md): 95.7%); vision [models/README.md](models/README.md) and [results/vision/](results/vision/) (3 detectors on the same test split); voice [results/audio/metrics.json](results/audio/metrics.json); tests [tests/](tests/) (597, `python -m pytest`)
+  → protocol [docs/eval-protocol.md](docs/eval-protocol.md), log [docs/eval-log.md](docs/eval-log.md), results [results/metrics.md](results/metrics.md) and [results/metrics.json](results/metrics.json) (hidden v2, never tuned on: 100% all fields; first honest number frozen in [results/eval_v1/metrics.md](results/eval_v1/metrics.md): 95.7%); vision [models/README.md](models/README.md) and [results/vision/](results/vision/) (3 detectors on the same test split); voice [results/audio/metrics.json](results/audio/metrics.json); tests [tests/](tests/) (590, `python -m pytest`)
 - [x] limites, cout, latence et risques ;
-  → [docs/TEAM_README.md](docs/TEAM_README.md#limits) (limits), [docs/TEAM_README.md](docs/TEAM_README.md#latency-and-cost) (latency, 0 EUR API cost, sequential vs parallel), [docs/ETHICS.md](docs/ETHICS.md) (risks, biases), [docs/DEFENCE.md](docs/DEFENCE.md#5-what-did-you-measure-and-which-errors-remain-unmeasured) (unmeasured errors)
+  → [README.md](README.md#limits) (limits), [README.md](README.md#latency-and-cost) (latency, 0 EUR API cost, sequential vs parallel), [docs/ETHICS.md](docs/ETHICS.md) (risks, biases), [docs/DEFENCE.md](docs/DEFENCE.md#5-what-did-you-measure-and-which-errors-remain-unmeasured) (unmeasured errors)
 - [ ] presentation de 5 a 8 minutes ;
-  → given at the defence; the report (docs/VeriClaim_Report_ExitCode.pdf) is added with the final submission
+  → given at the defence; the report is added before the deadline
 - [x] aucune donnee personnelle ni secret dans le depot.
   → synthetic data only (claims, hidden splits, text-to-speech voice clips), VehiDE images never committed, plate stamp blurred in every displayed or written photo, no `.env` / `kaggle.json`: [docs/privacy.md](docs/privacy.md), [docs/ETHICS.md](docs/ETHICS.md#3-privacy); licences of every dependency, model and dataset: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
 
 ## Format de demonstration
 
 The main demo is the web app: `python -m vericlaim serve`, then "Audit technique" / "Technical audit"
-in the space switcher (top right). Its sections follow this order (the Streamlit app, `python -m
-streamlit run app/streamlit_app.py`, stays as a fallback with the same order):
+in the space switcher (top right). Its sections follow this order:
 
 1. Presenter le dossier entrant. → "1. Incoming claim" (form fields, attachments, raw JSON)
 2. Montrer les sorties des specialistes. → "2. Specialist outputs" (the 5 agents: form, document, image, policy, audio; method, status, timing, evidences) and the trace timeline in section 9 (the agents run in parallel)
@@ -80,8 +79,8 @@ All five are answered, each with the code or test that proves it, in [docs/DEFEN
 | The 4 minimum test cases (SYN-001 covered + deductible, SYN-002 human review, SYN-003 fraud review without accusation, SYN-004 not covered citing the exclusion) | [tests/test_cases.py](tests/test_cases.py); 4/4 in [results/synthetic_results.json](results/synthetic_results.json) (SYN-004 cites C-02) |
 | Metrics to report: decision and routing, fraud, extraction and evidence, operations | [results/metrics.md](results/metrics.md) |
 | Code to show (schema, validator, orchestrator, fraud score, tests) | [docs/DEFENCE.md](docs/DEFENCE.md#code-to-show), with file paths and line ranges |
-| Dataset licences and citations | [docs/TEAM_README.md](docs/TEAM_README.md#datasets-and-licences), [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) |
-| Models and services used | [docs/TEAM_README.md](docs/TEAM_README.md#models-and-services), [models/README.md](models/README.md) |
+| Dataset licences and citations | [README.md](README.md#datasets-and-licences), [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) |
+| Models and services used | [README.md](README.md#models-and-services), [models/README.md](models/README.md) |
 | Deployment | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [deploy/](deploy/) (container, Azure Container Apps script) |
 
 ## Known limits (short)
@@ -92,4 +91,4 @@ All five are answered, each with the code or test that proves it, in [docs/DEFEN
 - No claim history: fraud indicators come from within one claim.
 - Voice is tested on 4 clean synthetic clips only; Whisper `small` on CPU raises a false amount difference on 2 of them (human review only, never fraud review).
 - Parallel agents do not shorten these claims (one agent dominates each run).
-- Full list: [docs/TEAM_README.md](docs/TEAM_README.md#limits).
+- Full list: [README.md](README.md#limits).
