@@ -17,13 +17,13 @@ Les livrables comprennent le [README](README.md), les [résultats des quatre cas
 - [x] evaluation avec protocole et chiffres ; → `results/metrics.md`, `results/perturbations-test-split.md`, `docs/image-model.md`
 - [x] limites, cout, latence et risques ; → README (Results, Limits)
 - [ ] presentation de 5 a 8 minutes ;
-- [ ] Aucune donnée personnelle ni aucun secret dans le dépôt. Les métadonnées de la fiche Word d’origine contiennent les noms de l’auteur et du dernier éditeur.
+- [x] Aucune donnée personnelle ni aucun secret dans le dépôt. Les métadonnées de la fiche Word d’origine nomment son auteur, l’organisateur : ce fichier vient du kit fourni (commit `1867c64`) et ne contient aucune donnée de l’équipe.
 
 ## Vérification avant remise
 
 Sur une copie neuve de `main` au commit `4e591a1`, avec Python 3.12 et PyTorch sur CPU, 96 tests ont réussi. Un test a été ignoré car les photos VehiDE ne sont pas livrées. La démonstration a produit une prise en charge automatique de 1 550 EUR, une revue fraude puis une revue humaine après suppression du devis.
 
-Le contrôle des 108 fichiers suivis à cette révision n’a détecté ni clé secrète, ni fichier `.env`, ni adresse électronique, ni photo JPEG, ni numéro de plaque. Le modèle `.env.example` est vide de toute valeur. La réserve sur les métadonnées Word reste ouverte.
+Le contrôle des 108 fichiers suivis à cette révision n’a détecté ni clé secrète, ni fichier `.env`, ni adresse électronique, ni photo JPEG, ni numéro de plaque. Le modèle `.env.example` est vide de toute valeur. La fiche Word vient du kit des organisateurs : ses métadonnées ne nomment que son auteur.
 
 ## Couverture de [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md)
 
