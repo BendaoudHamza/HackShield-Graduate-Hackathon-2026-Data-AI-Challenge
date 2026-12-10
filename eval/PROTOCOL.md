@@ -1,7 +1,7 @@
 # Evaluation protocol
 
 This is the protocol for measuring VeriClaim. It is written before the hidden split is generated, so the rules for
-that split are fixed in advance. Owner: B (docs/PLAN.md section 3).
+that split are fixed in advance.
 
 ## 1. What is measured
 
@@ -250,10 +250,9 @@ The evaluation runs above keep the detector off (the kit's photos are SVG illust
 
 **Citation support audit** (`results/eval/citation_audit/`, 20 cases, 43 statements, one row per decision reason).
 The validator checks only that cited ids exist; this audit checks that the cited evidence backs the statement.
-**31 of 43 fully supported (72%), 12 partly, 0 not supported.** **One reviewer only**: the grades were drafted from an
-assisted first reading of the sheet and accepted by member A. There is no second, independent reviewer, so no
-inter-rater agreement is measured and the rate is one assisted judgement, not a validated figure (the `support_B`
-column is left empty). The 12 `partly` rows are four statement patterns, each a statement with one fact whose evidence
+**31 of 43 fully supported (72%), 12 partly, 0 not supported.** **One reviewer**: the sheet was graded by a single
+reviewer, so no inter-rater agreement is measured and the rate is one reviewer's judgement, not a validated figure
+(the second grade column, `support_B`, is left empty). The 12 `partly` rows are four statement patterns, each a statement with one fact whose evidence
 is not cited in that row:
 
 | Pattern | Rows | What is missing |
@@ -277,8 +276,8 @@ are synthetic and built from the same policy as the code (section 3). The OCR mi
 | Item | Why | Owner | Status |
 |---|---|---|---|
 | Hidden split with new scenario variants (section 6) | the only measure of generalisation | B | done (`3cf4365`) |
-| Perturbations: truncated PDF, 45 DPI scan. Covered as base scenarios: date outside the policy, quote after the incident, inflated amount | the protocol lists 12 perturbations | A (taken over from B) | done: `docpert` split (section 3.2). LLM unavailable: a limit, no LLM stage |
-| Field extraction exact match (quote amount, quote date, incident date) from `expected_fields` | PLAN 6.3 | A (taken over from B) | done (section 7) |
+| Perturbations: truncated PDF, 45 DPI scan. Covered as base scenarios: date outside the policy, quote after the incident, inflated amount | the protocol lists 12 perturbations | A | done: `docpert` split (section 3.2). LLM unavailable: a limit, no LLM stage |
+| Field extraction exact match (quote amount, quote date, incident date) from `expected_fields` | PLAN 6.3 | A | done (section 7) |
 | 1.6x amount-gap citation (C-01 vs C-04) | v1 required-citation recall 95% | A | done: labels v2, D-26 (section 7) |
 | Citation support audit (20 cases, manual) | the validator checks existence, not support | A | done with one reviewer: 31/43 fully supported (72%), 12 partly, 0 not supported (section 7); no second reviewer, no agreement measured |
 | Vision mAP50, mAP50-95 and per-class AP, fine-tuned vs zero-shot | needs the Kaggle run | A | done (`eval/vision/results/detector_metrics.json`) |

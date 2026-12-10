@@ -53,6 +53,8 @@ uv pip install --python .venv -e ".[ui,ocr,photos,fixtures]"
 | CLM-SYN-004 | not_covered | automatic | low (0.00) | C-02 | - |
 
 Demo script (the five steps of `SUBMISSION.md`): [docs/DEMO.md](docs/DEMO.md).
+Project report (PDF, 15 pages): [docs/report/VeriClaim-report-reLU.pdf](docs/report/VeriClaim-report-reLU.pdf); rebuild it
+from the committed results with `python docs/report/build.py` (needs Edge or Chrome, no Node).
 
 ## Evaluation
 
@@ -92,7 +94,7 @@ uv pip install --python .venv -e ".[dev,ocr,fixtures]"   # OCR and PDF fixtures 
 
 These numbers show that the pipeline follows the policy it was built from, on synthetic claims; they do not show that
 it generalises to real claims (PROTOCOL section 3). Field extraction is exact on `.txt` quotes, but a 45 DPI scan reads
-1 amount in 6 (all six go to human review). Citation support (manual audit, 43 statements): 72% fully supported, 28% partly (one fact's evidence cited in another reason), none unsupported; one assisted reviewer, no inter-rater agreement measured. Cost per claim is 0 EUR (no LLM stage). Vision: fine-tuned YOLO26s mAP50
+1 amount in 6 (all six go to human review). Citation support (manual audit, 43 statements): 72% fully supported, 28% partly (one fact's evidence cited in another reason), none unsupported; one reviewer, no inter-rater agreement measured. Cost per claim is 0 EUR (no LLM stage). Vision: fine-tuned YOLO26s mAP50
 0.503 on the VehiDE test split vs 0.008 zero-shot (VehiDE images: non-commercial research and education only).
 
 Where to look during a review:

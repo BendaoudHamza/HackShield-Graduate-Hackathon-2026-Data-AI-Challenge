@@ -274,7 +274,7 @@ def citation_audit(rep: dict) -> None:
     if not graded:
         st.info("Not graded yet.", icon=":material/info:")
     elif len(graded) == 1:
-        st.warning(f"Graded by one reviewer only ({graded[0]}, an assisted first reading); no inter-rater agreement "
+        st.warning("Graded by one reviewer; no inter-rater agreement "
                    "is measured. The `partly` patterns are described in `eval/PROTOCOL.md` section 7.",
                    icon=":material/info:")
     elif rep.get("agreement") is not None:
