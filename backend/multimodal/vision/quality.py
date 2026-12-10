@@ -2,22 +2,23 @@
 
 from __future__ import annotations
 
+from backend.multimodal.common.env import getenv
 import os
 from dataclasses import asdict, dataclass
 
 import cv2
 import numpy as np
 
-MIN_SIDE = int(os.getenv("MM_IMG_MIN_SIDE", "224"))
+MIN_SIDE = int(getenv("MM_IMG_MIN_SIDE", "224"))
 # Sharpness = 90th percentile of the Laplacian variance over an 8x8 tile grid @ 1024px.
 # A whole-image variance falsely flagged sharp close-ups of smooth panels as blurry
 # (9/149 usable VehiDE dev photos). Threshold calibrated on the VehiDE DEV split only:
 # sharp photos min 27.7, the same photos blurred (sigma ~4 @ 1024px) max 9.0 -> 15.
-BLUR_THRESHOLD = float(os.getenv("MM_IMG_BLUR_THRESHOLD", "15"))
+BLUR_THRESHOLD = float(getenv("MM_IMG_BLUR_THRESHOLD", "15"))
 TILE_GRID = 8
-DARK_THRESHOLD = float(os.getenv("MM_IMG_DARK_THRESHOLD", "35"))
-BRIGHT_THRESHOLD = float(os.getenv("MM_IMG_BRIGHT_THRESHOLD", "235"))
-LOW_CONTRAST_THRESHOLD = float(os.getenv("MM_IMG_LOW_CONTRAST", "12"))
+DARK_THRESHOLD = float(getenv("MM_IMG_DARK_THRESHOLD", "35"))
+BRIGHT_THRESHOLD = float(getenv("MM_IMG_BRIGHT_THRESHOLD", "235"))
+LOW_CONTRAST_THRESHOLD = float(getenv("MM_IMG_LOW_CONTRAST", "12"))
 
 
 @dataclass

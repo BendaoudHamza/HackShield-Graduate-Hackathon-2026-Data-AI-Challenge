@@ -6,6 +6,7 @@ interprets them; we only decide which engine may read them.
 
 from __future__ import annotations
 
+from backend.multimodal.common.env import getenv
 import hashlib
 import os
 import re
@@ -14,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-MAX_FILE_BYTES = int(os.getenv("MM_MAX_FILE_BYTES", str(20 * 1024 * 1024)))
+MAX_FILE_BYTES = int(getenv("MM_MAX_FILE_BYTES", str(20 * 1024 * 1024)))
 
 SniffedKind = Literal["svg", "png", "jpeg", "webp", "pdf", "text", "audio", "unknown"]
 

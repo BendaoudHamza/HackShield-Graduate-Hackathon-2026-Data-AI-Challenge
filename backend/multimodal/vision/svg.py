@@ -7,6 +7,7 @@ or leak the expected answer as readable text (<text>, <title>, <desc>,
 
 from __future__ import annotations
 
+from backend.multimodal.common.env import getenv
 import os
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -15,8 +16,8 @@ import defusedxml.ElementTree as DET
 
 SVG_NS = "http://www.w3.org/2000/svg"
 XLINK_NS = "http://www.w3.org/1999/xlink"
-MAX_SVG_BYTES = int(os.getenv("MM_MAX_SVG_BYTES", str(2 * 1024 * 1024)))
-MAX_RASTER_SIDE = int(os.getenv("MM_MAX_RASTER_SIDE", "2048"))
+MAX_SVG_BYTES = int(getenv("MM_MAX_SVG_BYTES", str(2 * 1024 * 1024)))
+MAX_RASTER_SIDE = int(getenv("MM_MAX_RASTER_SIDE", "2048"))
 
 # Elements removed entirely (local names)
 DANGEROUS = {"script", "foreignObject", "iframe", "embed", "object", "handler", "listener", "style"}

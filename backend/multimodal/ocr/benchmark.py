@@ -20,6 +20,7 @@ Usage:
 
 from __future__ import annotations
 
+from backend.multimodal.common.env import getenv
 import argparse
 import io
 import json
@@ -296,7 +297,7 @@ def run(with_openai: bool, limit: int | None, corpus: Path = CORPUS, tag: str = 
     report = {
         "benchmark": "ocr-router", "mode": "router+openai" if with_openai else "ocr-only",
         "engine": "rapidocr-onnxruntime (PP-OCRv4 ch det/rec, ONNX, CPU)",
-        "openai_model": os.getenv("OPENAI_MODEL_DOCUMENT") or None,
+        "openai_model": getenv("OPENAI_MODEL_DOCUMENT") or None,
         "corpus": {"seed": manifest["seed"], "documents": manifest["n_documents"], "pages": len(pages),
                    "synthetic": True, "personal_data": False},
         "machine": {"cpu_count": os.cpu_count()},

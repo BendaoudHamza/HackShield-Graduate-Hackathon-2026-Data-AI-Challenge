@@ -2,15 +2,7 @@ from __future__ import annotations
 
 import io
 import json
-import os
 from pathlib import Path
-
-# Tests must never call a paid API, whatever the local .env contains. Setting the
-# variables to "" (instead of deleting them) also stops python-dotenv from loading
-# them later, because load_dotenv() never overrides an existing variable.
-for _var in ("OPENAI_API_KEY", "LLM_API_KEY", "OPENAI_MODEL_VISION", "OPENAI_MODEL_DOCUMENT"):
-    os.environ[_var] = ""
-os.environ["MM_VLM_CACHE"] = "0"
 
 import numpy as np
 import pytest
@@ -23,9 +15,15 @@ SYNTH = REPO / "data" / "synthetic-dataset"
 
 @pytest.fixture(autouse=True)
 def _no_llm(monkeypatch):
-    """Tests never call the real API; LLM paths are exercised with fakes."""
+    """Tests never call the real API; LLM paths are exercised with fakes.
+
+    An empty variable in the process environment wins over the local .env
+    (see backend.multimodal.common.env), and monkeypatch restores everything
+    after each test, so nothing leaks into the core test suite.
+    """
     for var in ("OPENAI_API_KEY", "LLM_API_KEY", "OPENAI_MODEL_VISION", "OPENAI_MODEL_DOCUMENT"):
         monkeypatch.setenv(var, "")
+    monkeypatch.setenv("MM_VLM_CACHE", "0")
 
 
 @pytest.fixture

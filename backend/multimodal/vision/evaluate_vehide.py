@@ -21,6 +21,7 @@ Usage:
 
 from __future__ import annotations
 
+from backend.multimodal.common.env import getenv
 import argparse
 import json
 import os
@@ -225,7 +226,7 @@ def run(split: str, limit: int | None, workers: int, tag: str) -> dict[str, Any]
     report = {
         "benchmark": "vehide-vision", "split": split, "images": len(rows),
         "protocol": splits["protocol"], "seed": splits["seed"],
-        "model": os.getenv("OPENAI_MODEL_VISION") or None, "votes": int(os.getenv("MM_VLM_VOTES", "3")),
+        "model": getenv("OPENAI_MODEL_VISION") or None, "votes": int(getenv("MM_VLM_VOTES", "3")),
         "wall_time_s": round(time.perf_counter() - t0, 1), "workers": workers,
         "notes": ["Every VehiDE image is damaged: image-level false alarms are not measurable on this set.",
                   "Ground-truth boxes are the bounding boxes of VehiDE polygons; severity has no ground truth."],

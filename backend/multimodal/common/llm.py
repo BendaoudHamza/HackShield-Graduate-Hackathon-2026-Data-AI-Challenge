@@ -9,21 +9,14 @@
 
 from __future__ import annotations
 
+from backend.multimodal.common.env import getenv
 import base64
-import os
 import time
 from typing import Any, TypeVar
 
 from pydantic import BaseModel
 
 from backend.multimodal.contracts import Usage
-
-try:  # optional: load a local, git-ignored .env
-    from dotenv import load_dotenv
-
-    load_dotenv()
-except Exception:  # pragma: no cover
-    pass
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -52,8 +45,8 @@ LLMUsage = Usage
 
 def _price(model_env_prefix: str) -> tuple[float, float] | None:
     """Prices per 1M tokens from env, e.g. MM_PRICE_VISION_IN / MM_PRICE_VISION_OUT."""
-    p_in = os.getenv(f"MM_PRICE_{model_env_prefix}_IN")
-    p_out = os.getenv(f"MM_PRICE_{model_env_prefix}_OUT")
+    p_in = getenv(f"MM_PRICE_{model_env_prefix}_IN")
+    p_out = getenv(f"MM_PRICE_{model_env_prefix}_OUT")
     if not p_in or not p_out:
         return None
     try:
@@ -63,7 +56,7 @@ def _price(model_env_prefix: str) -> tuple[float, float] | None:
 
 
 def llm_configured(role: str = "VISION") -> bool:
-    return bool(os.getenv("OPENAI_API_KEY")) and bool(os.getenv(f"OPENAI_MODEL_{role}"))
+    return bool(getenv("OPENAI_API_KEY")) and bool(getenv(f"OPENAI_MODEL_{role}"))
 
 
 def image_part(png_bytes: bytes, detail: str = "high") -> dict[str, Any]:
@@ -82,17 +75,17 @@ def structured_call(
     max_retries: int | None = None,
 ) -> T:
     """Call the Responses API and parse into `schema`. Raises LLMUnavailable."""
-    model = os.getenv(f"OPENAI_MODEL_{role}")
-    if not os.getenv("OPENAI_API_KEY") or not model:
+    model = getenv(f"OPENAI_MODEL_{role}")
+    if not getenv("OPENAI_API_KEY") or not model:
         raise LLMUnavailable(f"OpenAI non configure (OPENAI_API_KEY / OPENAI_MODEL_{role}).")
     try:
         from openai import APIConnectionError, APITimeoutError, OpenAI, RateLimitError
     except ImportError as exc:  # pragma: no cover
         raise LLMUnavailable("SDK openai non installe.") from exc
 
-    timeout_s = timeout_s or float(os.getenv("MM_LLM_TIMEOUT_S", "45"))
-    max_retries = max_retries if max_retries is not None else int(os.getenv("MM_LLM_MAX_RETRIES", "2"))
-    client = OpenAI(timeout=timeout_s, max_retries=0)
+    timeout_s = timeout_s or float(getenv("MM_LLM_TIMEOUT_S", "45"))
+    max_retries = max_retries if max_retries is not None else int(getenv("MM_LLM_MAX_RETRIES", "2"))
+    client = OpenAI(api_key=getenv("OPENAI_API_KEY"), timeout=timeout_s, max_retries=0)
     usage.model = model
     usage.engines_tried.append(f"openai:{role.lower()}")
 

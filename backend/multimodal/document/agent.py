@@ -10,6 +10,7 @@ Routing (decided from real content, not from the declared type):
 
 from __future__ import annotations
 
+from backend.multimodal.common.env import getenv
 import io
 import os
 import time
@@ -35,10 +36,10 @@ from backend.multimodal.ocr import engines as ocr
 VERSION = "document-agent/0.2.0"
 DOCUMENT_TYPES = {"repair_estimate", "police_report", "invoice", "other", "unknown"}
 REQUIRED_FIELDS = ("total_amount", "estimate_date")
-MIN_TEXT_CHARS_PER_PAGE = int(os.getenv("MM_PDF_MIN_TEXT_CHARS", "25"))
-MIN_OCR_CONFIDENCE = float(os.getenv("MM_OCR_MIN_CONFIDENCE", "0.80"))
+MIN_TEXT_CHARS_PER_PAGE = int(getenv("MM_PDF_MIN_TEXT_CHARS", "25"))
+MIN_OCR_CONFIDENCE = float(getenv("MM_OCR_MIN_CONFIDENCE", "0.80"))
 PDF_RENDER_SCALE = 2.0  # ~144 dpi
-MAX_PDF_PAGES = int(os.getenv("MM_PDF_MAX_PAGES", "10"))
+MAX_PDF_PAGES = int(getenv("MM_PDF_MAX_PAGES", "10"))
 
 
 class _LLMDocFields(BaseModel):

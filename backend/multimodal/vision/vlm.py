@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from backend.multimodal.common.env import getenv
 import hashlib
 import json
-import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -59,7 +59,7 @@ INSTRUCTIONS = (
 
 
 PROMPT_VERSION = hashlib.sha256(INSTRUCTIONS.encode("utf-8")).hexdigest()[:12]
-CACHE_DIR = Path(os.getenv("MM_VLM_CACHE_DIR", str(Path(__file__).resolve().parents[3] / ".cache" / "multimodal-vlm")))
+CACHE_DIR = Path(getenv("MM_VLM_CACHE_DIR", str(Path(__file__).resolve().parents[3] / ".cache" / "multimodal-vlm")))
 
 
 @dataclass
@@ -82,7 +82,7 @@ def _single(png_bytes: bytes, usage: Usage) -> VLMImageAnalysis:
 
 
 def _cache_path(png_bytes: bytes) -> Path:
-    model = os.getenv("OPENAI_MODEL_VISION", "none")
+    model = getenv("OPENAI_MODEL_VISION", "none")
     key = hashlib.sha256(png_bytes + model.encode() + PROMPT_VERSION.encode()).hexdigest()
     return CACHE_DIR / f"{key}.json"
 
@@ -106,8 +106,8 @@ def _voted(cache_key: Path, schema: type[T], call: Callable[[Usage], T], key: Ca
     `tie_key` when given (the conservative side), else to the first group seen.
     Results are cached by (input, model, prompt version) for reproducibility.
     """
-    votes = votes or int(os.getenv("MM_VLM_VOTES", "3"))
-    use_cache = os.getenv("MM_VLM_CACHE", "1") == "1"
+    votes = votes or int(getenv("MM_VLM_VOTES", "3"))
+    use_cache = getenv("MM_VLM_CACHE", "1") == "1"
     if use_cache and cache_key.exists():
         data = json.loads(cache_key.read_text(encoding="utf-8"))
         usage.engines_tried.append(f"openai:{tag}(cache)")
@@ -211,7 +211,7 @@ def _single_part(marked_png: bytes, bbox: list[float], usage: Usage) -> VLMPartN
 def name_region_voted(marked_png: bytes, bbox: list[float], usage: Usage,
                       votes: int | None = None) -> tuple[VLMPartNaming, VoteInfo]:
     """Majority on (is it a damage marker, part, front/rear, front direction)."""
-    model = os.getenv("OPENAI_MODEL_VISION", "none")
+    model = getenv("OPENAI_MODEL_VISION", "none")
     digest = hashlib.sha256(marked_png + model.encode() + PART_PROMPT_VERSION.encode()
                             + json.dumps(bbox).encode()).hexdigest()
     return _voted(

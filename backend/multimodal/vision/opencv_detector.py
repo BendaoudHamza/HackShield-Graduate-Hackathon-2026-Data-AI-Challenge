@@ -11,6 +11,7 @@ It produces real pixel masks, bounding boxes and an area-ratio severity.
 
 from __future__ import annotations
 
+from backend.multimodal.common.env import getenv
 import os
 from dataclasses import dataclass, field
 
@@ -20,8 +21,8 @@ import numpy as np
 MIN_REGION_FRAC = 0.002  # of image area
 # Severity thresholds on damaged-area / vehicle-area. Provisional a-priori values,
 # fixed BEFORE looking at any expected label; to be recalibrated on a VehiDE dev split.
-SEV_MINOR_MAX = float(os.getenv("MM_SEV_MINOR_MAX", "0.03"))
-SEV_MODERATE_MAX = float(os.getenv("MM_SEV_MODERATE_MAX", "0.15"))
+SEV_MINOR_MAX = float(getenv("MM_SEV_MINOR_MAX", "0.03"))
+SEV_MODERATE_MAX = float(getenv("MM_SEV_MODERATE_MAX", "0.15"))
 
 
 @dataclass

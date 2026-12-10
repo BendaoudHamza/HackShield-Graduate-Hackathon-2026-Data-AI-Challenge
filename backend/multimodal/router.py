@@ -15,10 +15,10 @@ GET  /api/v1/multimodal/capabilities
 
 from __future__ import annotations
 
+from backend.multimodal.common.env import getenv
 import base64
 import hashlib
 import io
-import os
 import re
 import tempfile
 import uuid
@@ -68,9 +68,9 @@ def capabilities() -> Capabilities:
         openai_vision=llm.llm_configured("VISION"),
         openai_document=llm.llm_configured("DOCUMENT"),
         # model ids are configuration, not secrets
-        vision_model=os.getenv("OPENAI_MODEL_VISION") or None if llm.llm_configured("VISION") else None,
-        document_model=os.getenv("OPENAI_MODEL_DOCUMENT") or None if llm.llm_configured("DOCUMENT") else None,
-        vlm_votes=int(os.getenv("MM_VLM_VOTES", "3")),
+        vision_model=getenv("OPENAI_MODEL_VISION") or None if llm.llm_configured("VISION") else None,
+        document_model=getenv("OPENAI_MODEL_DOCUMENT") or None if llm.llm_configured("DOCUMENT") else None,
+        vlm_votes=int(getenv("MM_VLM_VOTES", "3")),
         rapidocr=rapidocr_available(),
         max_upload_bytes=MAX_FILE_BYTES,
         accepted={k: sorted(v) for k, v in ALLOWED.items()},
