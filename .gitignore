@@ -19,3 +19,10 @@ data/vehide/*
 *.pt
 *.safetensors
 models/
+
+# Backend virtualenv and local tool caches
+.venv/
+*.egg-info/
+
+# Files uploaded through the customer portal (also stored in Postgres)
+data/uploads/
