@@ -1,8 +1,9 @@
 """OCR fallback for scanned estimate attachments.
 
-RapidOCR runs on CPU through ONNX and is an optional dependency. OCR lines often lose
-spaces between words and confuse digits with letters; a numeric-repair pass fixes the
-common cases (``185o`` → ``1850``) before field parsing.
+RapidOCR runs on CPU through ONNX and is an optional dependency. Scanned PDFs are
+rendered page by page with pypdfium2 before OCR. OCR lines often lose spaces between
+words and confuse digits with letters; a numeric-repair pass fixes the common cases
+(``185o`` → ``1850``) before field parsing.
 """
 
 from __future__ import annotations
@@ -47,22 +48,62 @@ def repair_numeric_confusions(text: str) -> str:
     )
 
 
-def extract_text(path: Path) -> tuple[str, list[str]]:
-    """OCR an image attachment; returns text and notes."""
-    try:
-        engine = _engine()
-    except ImportError:
-        return "", ["ocr_backend_unavailable"]
-    try:
-        result, _elapsed = engine(str(path))
-    except Exception as exc:  # backend/model failure must not abort the claim
-        return "", [f"ocr_failed: {exc}"]
+def _lines_to_text(result) -> tuple[str, list[str]]:
     lines = [
         str(item[1])
         for item in (result or [])
         if isinstance(item, (list, tuple)) and len(item) >= 2
     ]
     text = repair_numeric_confusions("\n".join(lines)).strip()
+    return text, ([] if text else ["no_text_detected"])
+
+
+def extract_text_from_image(image) -> tuple[str, list[str]]:
+    """OCR a PIL image; returns text and notes."""
+    try:
+        import numpy as np
+
+        engine = _engine()
+    except ImportError:
+        return "", ["ocr_backend_unavailable"]
+    try:
+        result, _elapsed = engine(np.array(image.convert("RGB")))
+    except Exception as exc:  # backend/model failure must not abort the claim
+        return "", [f"ocr_failed: {exc}"]
+    return _lines_to_text(result)
+
+
+def extract_text(path: Path) -> tuple[str, list[str]]:
+    """OCR an image attachment; returns text and notes."""
+    try:
+        from PIL import Image
+
+        image = Image.open(path)
+    except Exception as exc:
+        return "", [f"image_unreadable: {exc}"]
+    return extract_text_from_image(image)
+
+
+def extract_pdf_text(path: Path) -> tuple[str, list[str]]:
+    """Render a scanned PDF page by page and OCR it."""
+    try:
+        import pypdfium2 as pdfium
+    except ImportError:
+        return "", ["pdf_ocr_backend_unavailable"]
+    try:
+        document = pdfium.PdfDocument(str(path))
+        pages: list[str] = []
+        for index in range(len(document)):
+            page = document[index]
+            bitmap = page.render(scale=2.0)
+            image = bitmap.to_pil()
+            text, _notes = extract_text_from_image(image)
+            if text:
+                pages.append(text)
+        document.close()
+    except Exception as exc:
+        return "", [f"pdf_ocr_failed: {exc}"]
+    text = "\n".join(pages).strip()
     return text, ([] if text else ["no_text_detected"])
 
 

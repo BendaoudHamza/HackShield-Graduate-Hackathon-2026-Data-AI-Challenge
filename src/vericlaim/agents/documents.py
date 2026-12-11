@@ -25,6 +25,7 @@ from vericlaim.agents.common import (
     json_number,
     unique_evidence_id,
 )
+from vericlaim.agents.ocr import extract_pdf_text as ocr_extract_pdf_text
 from vericlaim.agents.ocr import extract_text as ocr_extract_text
 from vericlaim.agents.ocr import looks_like_estimate
 from vericlaim.contracts.claim import Attachment, AttachmentKind
@@ -351,6 +352,10 @@ def process_estimate(attachment: Attachment, taken: set[str]) -> DocumentResult:
         notes: list[str] = []
     elif attachment.kind is AttachmentKind.PDF:
         text, notes = extract_pdf_text(attachment.path)
+        if not text:
+            ocr_text, ocr_notes = ocr_extract_pdf_text(attachment.path)
+            notes = notes + ocr_notes
+            text = ocr_text
         if not text:
             detail = "; ".join(notes) or "empty document"
             return DocumentResult(
