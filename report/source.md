@@ -57,11 +57,12 @@ a provider the deterministic fallback runs the full chain.
   (`data/sample-claim`, `data/synthetic-dataset`): one demonstration dossier, four
   complete synthetic cases, fictional policies and a synthetic policy contract with five
   clauses. No licence restrictions; all names and events are fictional.
-- **VehiDE** (Kaggle, Apache 2.0) is the recommended vehicle-damage dataset. Download
-  instructions are documented in `data/vehide/README.md`; the images are never committed.
-  Real-photo evaluation requires the optional vision backend; in its absence the adapter
-  reports a skip reason instead of failing. The committed metrics are the offline
-  synthetic results.
+- **VehiDE** (Kaggle, Apache 2.0) is the recommended vehicle-damage dataset. It was
+  downloaded locally (11,621 annotated training images, 2,324 validation images; all
+  annotated images contain damage regions, so the dataset has no clean class). The
+  images are never committed. A 30-image sample was assessed with the zero-shot photo
+  detector: the measured detection rate is 0.00 (`results/vehide-evaluation.json`).
+  Download instructions are documented in `data/vehide/README.md`.
 
 No personal or customer data is used anywhere in the project.
 
@@ -76,7 +77,8 @@ No personal or customer data is used anywhere in the project.
   their severity graded from the damaged-area ratio (bands 1/4/12 %). Printed labels are
   reconciled with geometry; contradictions lower confidence and are surfaced. Real
   photographs use an optional zero-shot detector (YOLO-World) with a CPU timeout and a
-  content-hash cache.
+  content-hash cache; its measured baseline on VehiDE is 0/30 detected, which is
+  reported as a limitation rather than hidden.
 - **Contract reasoning**: clause registry parsed from Markdown; BM25 retrieval with a
   small multilingual sentence-transformer reranker when the optional extra is installed.
 - **Fraud**: transparent weighted-signal aggregation (amount mismatch 0.35, severity vs
@@ -131,6 +133,9 @@ Synthetic pack (from `results/METRICS.md`):
   (insufficient data); precision = recall = F1 = 1.00 on this small pack.
 - Extraction accuracy: estimate amount 3/3, estimate date 3/3.
 - Latency: mean 4.37 ms, p95 9.95 ms per claim (offline, no provider call).
+- VehiDE zero-shot photo baseline: 30 annotated damage images, detection rate 0.00
+  (no damage region detected); documented as a false-negative limitation of the
+  zero-shot configuration.
 
 All six perturbations met their expectations.
 
@@ -149,6 +154,10 @@ All six perturbations met their expectations.
   conservative: a false positive would send a legitimate claim to review, which the
   protocol treats as a routing cost, not an accusation. The small pack cannot estimate a
   false-positive rate with statistical meaning; this is stated as a limitation.
+- **Measured real-photo error**: on the 30-image VehiDE sample the zero-shot detector
+  detected no damage region, so the photo path would classify damaged vehicles as clear.
+  This false-negative mode is the reason real-photo use requires a detector fine-tuned on
+  annotated damage data; the demonstrated image path is the synthetic vector assessor.
 
 ## 9. Fraud-detection performance
 
@@ -173,8 +182,8 @@ review recall are both 1.00. Every decision carried zero invalid citations.
   and the provider price; the LLM path is optional and validated identically to the
   fallback.
 - Limitations: no OCR for scanned PDFs; audio out of scope; fraud metrics measured on a
-  tiny pack; real-photo evaluation requires the optional detector and downloaded VehiDE
-  images; the API is local-only (no authentication or upload handling).
+  tiny pack; the zero-shot photo detector measured 0/30 on VehiDE and needs fine-tuning
+  before real-photo use; the API is local-only (no authentication or upload handling).
 
 ## 12. Challenges encountered and future improvements
 
@@ -187,8 +196,9 @@ documents whose dates and amounts legitimately contradict later cases (solved by
 coverage-first routing).
 
 Future improvements: OCR for scanned documents, audio statements, a calibrated fraud
-model trained on a public tabular dataset, VehiDE evaluation with a fine-tuned detector,
-a reviewer workflow with feedback capture, and an authenticated upload API.
+model trained on a public tabular dataset, a damage detector fine-tuned on the VehiDE
+annotations (the measured zero-shot baseline justifies this priority), a reviewer
+workflow with feedback capture, and an authenticated upload API.
 
 ## 13. Demonstration
 
