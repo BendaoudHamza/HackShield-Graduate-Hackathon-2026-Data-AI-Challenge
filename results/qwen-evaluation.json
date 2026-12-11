@@ -1,0 +1,140 @@
+{
+  "model": "qwen2.5:1.5b",
+  "cases": [
+    {
+      "case": "standard",
+      "decision": "COVERED",
+      "recovered": {},
+      "verified_excerpt": true,
+      "requests": [
+        {
+          "stage": "policy",
+          "output": {
+            "evidence_id": "ev-contract-c-01",
+            "quote": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+          }
+        }
+      ]
+    },
+    {
+      "case": "unfamiliar_english",
+      "decision": "HUMAN_REVIEW",
+      "recovered": {
+        "ev-estimate-total": "1850",
+        "ev-estimate-issue-date": "2026-11-18"
+      },
+      "verified_excerpt": true,
+      "requests": [
+        {
+          "stage": "extraction",
+          "output": {
+            "total": {
+              "line": 1,
+              "value": "1850 EUR"
+            },
+            "issue_date": {
+              "line": 2,
+              "value": "2026-11-18"
+            }
+          }
+        },
+        {
+          "stage": "policy",
+          "output": {
+            "evidence_id": "ev-contract-c-03",
+            "quote": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+          }
+        }
+      ]
+    },
+    {
+      "case": "unfamiliar_french",
+      "decision": "HUMAN_REVIEW",
+      "recovered": {
+        "ev-estimate-total": "1850.00",
+        "ev-estimate-issue-date": "2026-11-18"
+      },
+      "verified_excerpt": true,
+      "requests": [
+        {
+          "stage": "extraction",
+          "output": {
+            "total": {
+              "line": 1,
+              "value": "1 850,00 EUR"
+            },
+            "issue_date": {
+              "line": 2,
+              "value": "18/11/2026"
+            }
+          }
+        },
+        {
+          "stage": "policy",
+          "output": {
+            "evidence_id": "ev-contract-c-03",
+            "quote": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+          }
+        }
+      ]
+    },
+    {
+      "case": "no_price",
+      "decision": "HUMAN_REVIEW",
+      "recovered": {},
+      "verified_excerpt": true,
+      "requests": [
+        {
+          "stage": "extraction",
+          "output": {
+            "total": {
+              "line": 1,
+              "value": "2026-11-18"
+            },
+            "issue_date": {
+              "line": 0,
+              "value": ""
+            }
+          }
+        },
+        {
+          "stage": "policy",
+          "output": {
+            "evidence_id": "ev-contract-c-03",
+            "quote": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+          }
+        }
+      ]
+    },
+    {
+      "case": "subtotal_only",
+      "decision": "HUMAN_REVIEW",
+      "recovered": {
+        "ev-estimate-issue-date": "2026-11-18"
+      },
+      "verified_excerpt": true,
+      "requests": [
+        {
+          "stage": "extraction",
+          "output": {
+            "total": {
+              "line": 1,
+              "value": "1850 EUR"
+            },
+            "issue_date": {
+              "line": 2,
+              "value": "2026-11-18"
+            }
+          }
+        },
+        {
+          "stage": "policy",
+          "output": {
+            "evidence_id": "ev-contract-c-03",
+            "quote": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+          }
+        }
+      ]
+    }
+  ]
+}

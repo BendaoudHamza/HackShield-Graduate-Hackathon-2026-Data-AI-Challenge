@@ -1,0 +1,152 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "COVERED",
+  "route": "automatic",
+  "confidence": null,
+  "fraud_risk_score": 0.0,
+  "eligible_amount_eur": 1550.0,
+  "issues": [],
+  "explanation": "Collision coverage applies. EUR 1550.00 is eligible after the policy deductible.",
+  "matched_clauses": [
+    {
+      "clause_id": "C-01",
+      "evidence_id": "ev-contract-c-01"
+    },
+    {
+      "clause_id": "C-05",
+      "evidence_id": "ev-contract-c-05"
+    }
+  ],
+  "citations": [
+    "ev-form-incident",
+    "ev-policy",
+    "ev-estimate-total",
+    "ev-estimate-issue-date",
+    "ev-estimate-repair-area",
+    "ev-contract-c-01",
+    "ev-contract-c-05"
+  ],
+  "fraud_signals": [],
+  "evidence_store": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident",
+        "source_type": "form",
+        "source_ref": "claim#/incident",
+        "claim": "Lateral impact while parking.",
+        "confidence": 1.0,
+        "attributes": {
+          "date": "2026-11-17",
+          "type": "collision"
+        }
+      },
+      {
+        "evidence_id": "ev-form-amount",
+        "source_type": "form",
+        "source_ref": "claim#/estimated_amount_eur",
+        "claim": "Declared estimate: EUR 1850.00.",
+        "confidence": 1.0,
+        "attributes": {
+          "amount": "1850"
+        }
+      },
+      {
+        "evidence_id": "ev-policy",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-001",
+        "claim": "Policy POL-SYN-AUTO-001 applies from 2026-01-01 to 2026-12-31.",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-001",
+          "product": "auto-premium",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": "300"
+        }
+      },
+      {
+        "evidence_id": "ev-estimate-total",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#page=1&line=5",
+        "claim": "Montant total TTC: 1850 EUR",
+        "confidence": 1.0,
+        "attributes": {
+          "value": "1850",
+          "filename": "repair-estimate.txt",
+          "page": 1,
+          "line": 5,
+          "text": "Montant total TTC: 1850 EUR",
+          "method": "python"
+        }
+      },
+      {
+        "evidence_id": "ev-estimate-issue-date",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#page=1&line=6",
+        "claim": "Date du devis: 2026-11-18",
+        "confidence": 1.0,
+        "attributes": {
+          "value": "2026-11-18",
+          "filename": "repair-estimate.txt",
+          "page": 1,
+          "line": 6,
+          "text": "Date du devis: 2026-11-18",
+          "method": "python"
+        }
+      },
+      {
+        "evidence_id": "ev-estimate-repair-area",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#page=1&line=4",
+        "claim": "Zone: aile avant gauche et portiere avant gauche",
+        "confidence": 1.0,
+        "attributes": {
+          "value": "aile avant gauche et portiere avant gauche",
+          "filename": "repair-estimate.txt",
+          "page": 1,
+          "line": 4,
+          "text": "Zone: aile avant gauche et portiere avant gauche",
+          "method": "python"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-01",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-01",
+        "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-01"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-05",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-05",
+        "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-05"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": [],
+      "details": []
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": [],
+      "details": {}
+    }
+  },
+  "processing_time_ms": 40.21
+}

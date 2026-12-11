@@ -1,0 +1,16 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      VERICLAIM_OLLAMA_MODEL: ${VERICLAIM_OLLAMA_MODEL:-}
+      VERICLAIM_OLLAMA_URL: ${VERICLAIM_OLLAMA_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+  web:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:${VERICLAIM_PORT:-8081}:80"

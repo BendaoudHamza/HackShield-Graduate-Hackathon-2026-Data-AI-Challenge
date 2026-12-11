@@ -1,0 +1,32 @@
+:root { font: 16px/1.55 system-ui, sans-serif; color: #17263c; background: #f3f6fb; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { display: flex; align-items: center; gap: .65rem; padding: .8rem max(1rem, calc((100% - 42rem) / 2)); background: white; border-bottom: 1px solid #dce4ef; font-weight: 680; }
+header span { color: #546884; font-size: .85rem; }
+.mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .55rem; background: #2451bc; color: white; }
+main { width: min(42rem, calc(100% - 2rem)); margin: 2.25rem auto; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -.03em; margin: 0; }
+.intro { margin: .55rem 0 1.4rem; color: #52637a; }
+.card { padding: clamp(1rem, 4vw, 1.5rem); background: white; border: 1px solid #dce4ef; border-radius: .8rem; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: .6rem; }
+label, summary { font-weight: 650; }
+textarea { resize: vertical; width: 100%; font: .85rem/1.5 ui-monospace, monospace; padding: .6rem; border: 1px solid #bccbdf; border-radius: .45rem; }
+button, select, input { font: inherit; }
+input { min-width: 0; max-width: 100%; }
+button, select { padding: .45rem .7rem; border: 1px solid #bfcde1; border-radius: .5rem; }
+button { background: #2451bc; color: white; border-color: transparent; cursor: pointer; font-weight: 650; }
+button.secondary, select { background: white; color: #17263c; border-color: #bfcde1; }
+button.text-button { background: transparent; color: #2451bc; padding: 0 .3rem; text-decoration: underline; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #426de7; outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+p { margin: .55rem 0; }
+[role=status]:empty { display: none; }
+.result { margin-top: 1rem; border-left: .3rem solid #8b5a08; overflow-wrap: anywhere; }
+.result[data-decision=COVERED] { border-left-color: #137249; }
+.result[data-decision=NOT_COVERED] { border-left-color: #a3433b; }
+.result h2 { margin: 0; }
+.muted, small { color: #52637a; }
+small { display: block; }
+.comparison { background: #edf3ff; padding: .5rem; border-radius: .35rem; }
+summary { cursor: pointer; margin-top: .75rem; }

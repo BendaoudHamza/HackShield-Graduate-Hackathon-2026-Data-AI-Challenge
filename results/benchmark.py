@@ -112,4 +112,4 @@ if __name__ == "__main__":
         parser.error("Configured models do not match the verified pricing table.")
     raw = {"run_at": datetime.now(ZoneInfo("Africa/Casablanca")).isoformat(timespec="seconds"),
            "models": models, "usd_per_million": RATES, "runs": asyncio.run(run(args.repeats))}
-    Path("results/evaluation.json").write_text(json.dumps(raw, indent=2) + "\n")
+    Path("results/legacy-provider-evaluation.json").write_text(json.dumps(raw, indent=2) + "\n")

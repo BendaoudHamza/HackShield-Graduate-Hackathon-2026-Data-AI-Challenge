@@ -3,48 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VeriClaim · Claims workspace</title>
+  <title>Check your coverage | VeriClaim</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <aside class="sidebar">
-    <a class="brand" href="#claims"><span class="brand-icon" aria-hidden="true">V</span>VeriClaim</a>
-    <div class="side-label">WORKSPACE</div>
-    <nav aria-label="Workspace">
-      <a href="#claims" data-nav="claims"><span aria-hidden="true">▤</span> Claims overview</a>
-      <a href="#policy" data-nav="policy"><span aria-hidden="true">▧</span> Policy library</a>
-    </nav>
-    <div class="sidebar-footer"><span class="avatar">VC</span><div><strong>Review workspace</strong><small>HackShield E2 prototype</small></div></div>
-  </aside>
+  <header class="top"><span class="mark" aria-hidden="true">V</span> VeriClaim</header>
   <main>
-    <header class="topbar"><div>Workspace <span aria-hidden="true">/</span> <strong id="breadcrumb">Claims overview</strong></div><span class="environment"><i aria-hidden="true"></i> <span id="connection" role="status">Checking analysis service…</span></span></header>
-    <div class="content">
-      <div id="claims-view">
-        <div class="page-heading"><div><h1>Claims overview</h1><p>Review auto claims, evidence and coverage decisions in one place.</p></div><div class="filters"><button class="secondary" id="import-button"><span aria-hidden="true">↥</span> Import result</button><input id="import-file" type="file" accept=".json,application/json" hidden><button class="primary" id="upload-button">Upload claim</button></div></div>
-        <div id="notice" role="status" hidden></div>
-        <section id="stats" class="stats" aria-label="Claim totals"></section>
-        <section class="panel queue" aria-labelledby="queue-title">
-          <div class="panel-heading"><div><h2 id="queue-title">Claim queue</h2><p id="queue-count"></p></div><div class="filters"><input id="search" type="search" placeholder="Search claims…" aria-label="Search claims"><select id="status-filter" aria-label="Filter by outcome"><option value="">All outcomes</option><option value="covered">Covered</option><option value="not_covered">Not covered</option><option value="review">Needs review</option></select></div></div>
-          <div class="table-scroll"><table><thead><tr><th>Claim</th><th>Incident date</th><th>Estimate</th><th>Fraud risk</th><th>Outcome</th><th><span class="sr-only">Open claim</span></th></tr></thead><tbody id="claim-rows"></tbody></table></div>
-        </section>
-        <section class="panel detail" id="detail" aria-label="Claim details" tabindex="-1" hidden></section>
+    <h1>Is my claim covered?</h1>
+    <p class="intro">Upload your auto claim to check coverage under the demo policy.</p>
+    <form id="coverage-form" class="card">
+      <label>Claim form <span>Required · JSON</span>
+        <input name="claim_file" type="file" accept=".json,application/json" required>
+      </label>
+      <label>Repair estimate <span>PDF or TXT</span>
+        <input name="estimate" type="file" accept=".pdf,.txt">
+      </label>
+      <label>Vehicle photos <span>Optional · Up to 3 JPEG, PNG or WebP files</span>
+        <input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      </label>
+      <p class="hint">Use synthetic data for this demo. Uploaded photos are sent to Gemini for analysis.</p>
+      <div class="actions">
+        <button id="submit">Check coverage</button>
+        <button class="secondary" id="example" type="button">Load example</button>
       </div>
-      <section id="policy-view" hidden><div class="page-heading"><div><h1>Policy library</h1><p>Coverage clauses from the supplied synthetic auto policy.</p></div></div><div class="panel policy-list" id="policy-clauses"></div></section>
-    </div>
-  </main>
-  <dialog id="upload-dialog" aria-labelledby="upload-title">
-    <form id="upload-form">
-      <h2 id="upload-title">Upload a claim</h2>
-      <p>Submit a JSON claim form with a repair estimate and optional vehicle photos.</p>
-      <p class="source">Example files: <a href="../data/upload-demo/claim.json" download>claim form</a>, <a href="../data/upload-demo/repair-estimate.txt" download>estimate</a>, <a href="../data/upload-demo/vehicle-left-side.png" download>side image</a>, <a href="../data/upload-demo/vehicle-damage-closeup.png" download>close-up</a>.</p>
-      <label>Claim form (.json)<input name="claim_file" type="file" accept=".json,application/json" required></label>
-      <label>Repair estimate (.pdf or .txt)<input name="estimate" type="file" accept=".pdf,.txt"></label>
-      <label>Vehicle photos (up to 3 JPEG, PNG or WebP files)<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-      <p class="source">Use synthetic or authorized data. Photos are sent to Gemini. Groq receives the policy clauses and rule summary.</p>
-      <p id="upload-status" role="status"></p>
-      <div class="dialog-actions"><button class="secondary" id="load-example" type="button">Load example files</button><button class="secondary" id="close-upload" type="button">Cancel</button><button class="primary" id="submit-upload">Analyze claim</button></div>
+      <p id="status" role="status" hidden></p>
     </form>
-  </dialog>
+    <section class="card result" id="result" aria-labelledby="outcome" tabindex="-1" hidden>
+      <h2 id="outcome"></h2>
+      <p id="explanation"></p>
+      <p id="amount" hidden></p>
+      <details id="details" hidden>
+        <summary>See how we checked your claim</summary>
+        <ul id="evidence"></ul>
+      </details>
+    </section>
+  </main>
 </body>
 </html>

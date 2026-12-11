@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!nginx.conf
+!package.json
+!package-lock.json
+!review.html
+!tsconfig.json
+!vite.config.js
+!src/
+!src/**
