@@ -268,3 +268,29 @@ def test_photo_without_document_text_is_not_a_scan(tmp_path):
     result = process_scanned_estimate(_attachment(path, AttachmentKind.IMAGE), set())
 
     assert result.evidence == []
+
+
+def test_processes_scanned_pdf(tmp_path):
+    pytest.importorskip("rapidocr_onnxruntime")
+    pytest.importorskip("pypdfium2")
+    from PIL import Image, ImageDraw, ImageFont
+
+    path = tmp_path / "scan.pdf"
+    image = Image.new("RGB", (900, 300), "white")
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.truetype(
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 34
+    )
+    draw.text((30, 40), "DEVIS DE REPARATION", font=font, fill="black")
+    draw.text((30, 110), "Montant total TTC: 1850 EUR", font=font, fill="black")
+    draw.text((30, 180), "Date du devis: 2026-11-18", font=font, fill="black")
+    image.save(path, "PDF")
+
+    result = process_estimate(_attachment(path, AttachmentKind.PDF), set())
+
+    assert result.issues == []
+    assert result.fields.amount_eur == Decimal("1850.00")
+    assert result.fields.date.isoformat() == "2026-11-18"
+    assert "ev-pdf-estimate-amount" in {
+        entry.evidence_id for entry in result.evidence
+    }
