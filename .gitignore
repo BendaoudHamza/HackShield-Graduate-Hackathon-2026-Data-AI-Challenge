@@ -27,3 +27,8 @@ data/vehide/*annos*.json
 
 # report build intermediate
 report/*.html
+
+# dataset splits and model weights are never committed
+data/vehide/validation/
+weights/
+*.pt
