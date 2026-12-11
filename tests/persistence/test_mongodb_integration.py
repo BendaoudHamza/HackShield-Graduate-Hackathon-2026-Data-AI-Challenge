@@ -19,6 +19,9 @@ from backend.persistence.repositories import OptimisticLockError
 from backend.services.persistence import PersistenceService
 
 
+SPECIALIST_AGENTS = {"audio", "document", "form", "vision"}
+
+
 @pytest_asyncio.fixture
 async def mongo():
     name = f"deepvision_test_{uuid.uuid4().hex}"
@@ -122,19 +125,24 @@ def test_fastapi_processes_claim_through_langgraph_and_firewall() -> None:
         assert processed.json()["state"] == "completed"
         assert client.get("/api/v1/claims/CLM-PIPELINE-001/evidence").status_code == 200
         events = client.get("/api/v1/claims/CLM-PIPELINE-001/events").json()
-        assert {item["agent_name"] for item in events} >= {"coordinator", "form", "document", "vision"}
-        for agent_name in ("form", "document", "vision"):
+        assert {item["agent_name"] for item in events} >= {"coordinator", *SPECIALIST_AGENTS}
+        for agent_name in SPECIALIST_AGENTS:
             types = {item["event_type"] for item in events if item["agent_name"] == agent_name}
             assert {"pending", "started"} <= types
             assert types & {"completed", "failed", "skipped"}
         results = client.get("/api/v1/claims/CLM-PIPELINE-001/results").json()
-        assert {item["agent_name"] for item in results} == {"form", "document", "vision"}
+        results_by_agent = {item["agent_name"]: item for item in results}
+        assert set(results_by_agent) == SPECIALIST_AGENTS
+        assert results_by_agent["audio"]["status"] == "skipped"
+        assert results_by_agent["audio"]["evidences"] == []
+        audio_events = {item["event_type"] for item in events if item["agent_name"] == "audio"}
+        assert audio_events == {"pending", "started", "skipped"}
         assert len(client.get("/api/v1/claims/CLM-PIPELINE-001/relations").json()) == 1
         assert client.get("/api/v1/claims/CLM-PIPELINE-001/letter").status_code == 200
         assert len(client.get("/api/v1/claims/CLM-PIPELINE-001/clauses").json()) == 2
         history = client.get("/api/v1/claims/CLM-PIPELINE-001/history").json()
         assert len(history) >= len(events)
-        assert {item["agent_name"] for item in history} >= {"coordinator", "form", "document", "vision"}
+        assert {item["agent_name"] for item in history} >= {"coordinator", *SPECIALIST_AGENTS}
         decision = client.get("/api/v1/claims/CLM-PIPELINE-001/decision")
         assert decision.status_code == 200
         assert decision.json()["decision"] == "covered"
@@ -249,7 +257,11 @@ def test_real_uploaded_image_and_estimate_drive_evidence_and_decision(tmp_path, 
         assert {"C-01", "C-05"} <= set(decision["citations"])
         assert client.get("/api/v1/claims/CLM-E2E-001/letter").status_code == 200
         assert len(client.get("/api/v1/claims/CLM-E2E-001/history").json()) >= 2
-        assert {item["agent_name"] for item in client.get("/api/v1/claims/CLM-E2E-001/results").json()} == {"form", "document", "vision"}
+        results = client.get("/api/v1/claims/CLM-E2E-001/results").json()
+        results_by_agent = {item["agent_name"]: item for item in results}
+        assert set(results_by_agent) == SPECIALIST_AGENTS
+        assert results_by_agent["audio"]["status"] == "skipped"
+        assert results_by_agent["audio"]["evidences"] == []
 
     async def cleanup() -> None:
         manager = MongoDatabase(settings)
