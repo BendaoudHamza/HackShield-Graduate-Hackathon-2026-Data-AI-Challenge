@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Field } from "./ui";
+import { useI18n } from "./i18n";
+import { Field, inputTone } from "./ui";
 
 export interface VoiceNote {
   blob: Blob;
@@ -11,28 +12,28 @@ export interface VoiceNote {
   extension: string;
 }
 
-/** Show a duration as minutes:seconds, for example 42 -> '0:42'. */
+/** A duration as minutes:seconds, for example 42 -> '0:42'. */
 function formatSeconds(total: number) {
   return `${Math.floor(total / 60)}:${String(Math.floor(total % 60)).padStart(2, "0")}`;
 }
 
-/** Draw the sound bars of the recording. `live` makes the bars move while recording. */
+/** The sound bars of the recording. `live` makes them move while recording. */
 function Waveform({ levels, live }: { levels: number[]; live?: boolean }) {
-  const bars = levels.length > 24 ? levels.filter((_, i) => i % Math.ceil(levels.length / 24) === 0) : levels;
+  const bars = levels.length > 32 ? levels.filter((_, i) => i % Math.ceil(levels.length / 32) === 0) : levels;
   return (
-    <div className="flex h-8 flex-1 items-center gap-[5px]">
-      <span className="h-[3px] w-10 rounded bg-blue-600" />
+    <div className="flex h-8 flex-1 items-center gap-[3px]" aria-hidden>
       {bars.map((level, i) => (
-        <span key={i} className={`w-[3px] rounded bg-blue-600 ${live ? "transition-all" : ""}`}
-              style={{ height: `${Math.max(6, Math.min(30, 6 + level * 60))}px` }} />
+        <span key={i} className={`w-[3px] rounded-full ${live ? "bg-danger transition-all" : "bg-brand"}`}
+              style={{ height: `${Math.max(4, Math.min(30, 4 + level * 64))}px` }} />
       ))}
-      <span className="h-[3px] flex-1 rounded bg-blue-600" />
+      <span className="h-px flex-1 bg-line-2" />
     </div>
   );
 }
 
-/** The voice card: a microphone button to record, stop, listen again or clear the voice statement. */
+/** The voice card: a microphone button to record, stop, listen again or delete the voice statement. */
 function VoiceRecorder({ voice, onChange }: { voice: VoiceNote | null; onChange: (v: VoiceNote | null) => void }) {
+  const { t } = useI18n();
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [liveLevels, setLiveLevels] = useState<number[]>([]);
@@ -43,8 +44,8 @@ function VoiceRecorder({ voice, onChange }: { voice: VoiceNote | null; onChange:
   useEffect(() => () => stopRef.current?.(), []);
 
   /**
-   * Start recording: ask for the microphone, record the sound, and measure its loudness every 150 ms to draw
-   * the bars. When it stops, the recording is given to the parent with its length.
+   * Start recording: ask for the microphone, record, and measure the loudness every 150 ms to draw the bars.
+   * When it stops, the recording is given to the parent with its length.
    */
   async function start() {
     setError(null);
@@ -52,7 +53,7 @@ function VoiceRecorder({ voice, onChange }: { voice: VoiceNote | null; onChange:
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      setError("We could not use your microphone. Check the browser permission, or write your description.");
+      setError(t.micError);
       return;
     }
     const recorder = new MediaRecorder(stream);
@@ -69,14 +70,14 @@ function VoiceRecorder({ voice, onChange }: { voice: VoiceNote | null; onChange:
       let peak = 0;
       for (const v of buffer) peak = Math.max(peak, Math.abs(v - 128) / 128);
       levels.push(peak);
-      setLiveLevels(levels.slice(-24));
+      setLiveLevels(levels.slice(-32));
       setElapsed((Date.now() - began) / 1000);
     }, 150);
 
     recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     recorder.onstop = () => {
       clearInterval(tick);
-      stream.getTracks().forEach((t) => t.stop());
+      stream.getTracks().forEach((track) => track.stop());
       void audio.close();
       const type = recorder.mimeType || "audio/webm";
       onChange({
@@ -94,9 +95,7 @@ function VoiceRecorder({ voice, onChange }: { voice: VoiceNote | null; onChange:
     setRecording(true);
   }
 
-  /**
-   * A link to the recording so the audio player can play it. The link is freed when the recording changes.
-   */
+  /** A link to the recording for the audio player, freed when the recording changes. */
   const audioUrl = useMemo(() => (voice ? URL.createObjectURL(voice.blob) : null), [voice]);
   useEffect(() => () => {
     if (audioUrl) URL.revokeObjectURL(audioUrl);
@@ -104,73 +103,90 @@ function VoiceRecorder({ voice, onChange }: { voice: VoiceNote | null; onChange:
 
   const levels = recording ? liveLevels : voice?.levels ?? [];
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-6 rounded-xl border border-slate-200 bg-white px-6 py-6">
-        <button
-          type="button"
-          onClick={() => (recording ? stopRef.current?.() : start())}
-          aria-label={recording ? "Stop recording" : "Record a voice statement"}
-          className={`flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-full text-white transition ${
-            recording ? "animate-pulse bg-rose-600" : "bg-blue-600 hover:brightness-110"
-          }`}
-        >
-          {recording ? (
-            <span className="h-5 w-5 rounded-sm bg-white" />
-          ) : (
-            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
-              <rect x="9" y="3" width="6" height="11" rx="3" />
-              <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" strokeLinecap="round" />
-            </svg>
-          )}
-        </button>
-        <div className="min-w-0 flex-1">
-          <div className="text-lg font-semibold text-slate-900">
-            {recording ? `Recording · ${formatSeconds(elapsed)}` : voice ? `Voice statement · ${formatSeconds(voice.seconds)}` : "Voice statement"}
-          </div>
-          {recording || voice ? (
-            <div className="mt-2 flex items-center gap-6">
-              <Waveform levels={levels} live={recording} />
-              {voice && !recording && (
-                <button type="button" onClick={() => onChange(null)} className="text-[15px] font-medium text-emerald-800 hover:underline">
-                  Clear audio
-                </button>
-              )}
+    <div className="space-y-3">
+      <div className={`rounded-[var(--radius-card)] border bg-surface p-5 ${recording ? "border-danger/40" : "border-line"}`}>
+        <div className="flex items-center gap-5">
+          <button
+            type="button"
+            onClick={() => (recording ? stopRef.current?.() : start())}
+            aria-label={recording ? t.stopAria : t.recordAria}
+            aria-pressed={recording}
+            className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white transition ${
+              recording ? "bg-danger" : "bg-brand hover:bg-brand-hover"}`}
+          >
+            {recording && <span className="absolute inset-0 animate-ping rounded-full bg-danger/30" />}
+            {recording ? (
+              <span className="relative h-4 w-4 rounded-[3px] bg-white" />
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" strokeLinecap="round" />
+              </svg>
+            )}
+          </button>
+          <div className="min-w-0 flex-1">
+            <div className="text-[16px] font-semibold text-ink tabular" aria-live="polite">
+              {recording ? t.recording(formatSeconds(elapsed)) : voice ? t.voiceDone(formatSeconds(voice.seconds)) : t.voiceTitle}
             </div>
-          ) : (
-            <div className="mt-1 text-[15px] text-slate-500">Tap the microphone and speak. Tap again to stop.</div>
-          )}
+            {recording || voice ? (
+              <div className="mt-2"><Waveform levels={levels} live={recording} /></div>
+            ) : (
+              <div className="mt-0.5 text-[14px] text-ink-3">{t.voiceIdle}</div>
+            )}
+          </div>
         </div>
+        {audioUrl && !recording && (
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+            <audio controls src={audioUrl} className="h-9 max-w-full flex-1" />
+            <button type="button" onClick={() => onChange(null)}
+                    className="text-[14px] font-semibold text-danger underline-offset-4 hover:underline">
+              {t.clearAudio}
+            </button>
+          </div>
+        )}
       </div>
-      {audioUrl && !recording && <audio controls src={audioUrl} className="h-10 w-full max-w-md" />}
-      {error && <p className="text-sm text-rose-700">{error}</p>}
-      <p className="text-[15px] text-slate-500">
-        We turn your recording into text so an advisor can read it. Nothing is shared outside VeriClaim.
-      </p>
+      {error && <p role="alert" className="text-[14px] text-danger">{error}</p>}
+      <p className="text-[14px] leading-snug text-ink-3">{t.voicePrivacy}</p>
     </div>
   );
 }
 
-/** Screen 2, 'What happened?': the written description and the voice recorder. */
+/** At least this many characters, unless there is a voice statement (same rule as the backend triage). */
+export const MIN_STORY = 30;
+
+/** Screen 2, 'What happened?': the written description (30 characters at least), or a voice statement. */
 export function StoryStep({
-  description, onDescription, voice, onVoice,
+  description, onDescription, voice, onVoice, error,
 }: {
   description: string;
   onDescription: (v: string) => void;
   voice: VoiceNote | null;
   onVoice: (v: VoiceNote | null) => void;
+  error?: string;
 }) {
+  const { t } = useI18n();
+  const length = description.trim().length;
+  const missing = voice ? 0 : Math.max(0, MIN_STORY - length);
   return (
-    <div className="max-w-[960px] space-y-6">
-      <Field label="Your description">
-        <textarea
-          value={description}
-          onChange={(e) => onDescription(e.target.value)}
-          rows={5}
-          maxLength={5000}
-          placeholder="Where were you, what happened, which part of the car is damaged?"
-          className="w-full resize-y rounded-lg border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
-        />
+    <div className="space-y-6">
+      <Field id="field-description" label={t.description} required={!voice} error={error}
+             hint={<span className="flex justify-between gap-3"><span>{t.storyHint}</span>
+               <span className="shrink-0 tabular">{missing && length ? t.charsMissing(missing) : t.charCount(description.length)}</span></span>}>
+        {(input) => (
+          <textarea
+            {...input}
+            value={description}
+            onChange={(e) => onDescription(e.target.value)}
+            rows={6}
+            maxLength={5000}
+            placeholder={t.descriptionPlaceholder}
+            className={`w-full resize-y rounded-[var(--radius-field)] border bg-surface px-4 py-3 text-[16px] leading-relaxed text-ink outline-none transition placeholder:text-ink-3 focus:ring-2 ${inputTone(error)}`}
+          />
+        )}
       </Field>
+      <div className="flex items-center gap-4 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-3" aria-hidden>
+        <span className="h-px flex-1 bg-line" />{t.or}<span className="h-px flex-1 bg-line" />
+      </div>
       <VoiceRecorder voice={voice} onChange={onVoice} />
     </div>
   );

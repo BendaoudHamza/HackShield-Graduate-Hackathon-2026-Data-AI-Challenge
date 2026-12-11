@@ -4,20 +4,16 @@ import { useRef, useState } from "react";
 
 import { checkFile, type FileCheck } from "./api";
 import type { CheckedFile } from "./files";
-import { Field, inputClass } from "./ui";
+import { useI18n } from "./i18n";
+import { CheckIcon, Field, inputClass, inputTone, Notice, Spinner } from "./ui";
 
 export type DocSlot = "repair_estimate" | "constat" | "garage_invoice";
 
-/** The 3 document rows: repair estimate, constat amiable and garage invoice. */
-const ROWS: { slot: DocSlot; title: string; hint: string }[] = [
-  { slot: "repair_estimate", title: "Repair estimate", hint: "from your garage" },
-  { slot: "constat", title: "Constat amiable", hint: "only if another vehicle was involved" },
-  { slot: "garage_invoice", title: "Garage invoice", hint: "after the repair" },
-];
+export const ROWS: DocSlot[] = ["repair_estimate", "constat", "garage_invoice"];
 
 /**
- * Choose the row of a dropped document from what the backend read in it (estimate, invoice or constat). An
- * unknown document goes to the first free row.
+ * The row of a dropped document, from what the backend read in it (estimate, invoice or constat). An unknown
+ * document goes to the first free row.
  */
 function slotFor(check: FileCheck, taken: Set<DocSlot>): DocSlot {
   if (check.doc_kind === "invoice") return "garage_invoice";
@@ -26,98 +22,157 @@ function slotFor(check: FileCheck, taken: Set<DocSlot>): DocSlot {
   return taken.has("garage_invoice") ? "constat" : "garage_invoice";
 }
 
+function DocIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinejoin="round" aria-hidden>
+      <path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 12h6M9 16h6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** '1850', '1 850,50', '1850.5' -> a number; NaN when it is not one. */
+export const parseAmount = (v: string) => Number(v.replace(/\s/g, "").replace(",", "."));
+
 /**
- * Screen 4, 'Documents': the drop zone, the list of documents with what was read in each, and the amount
- * claimed (filled from the estimate).
+ * Screen 4, 'Documents': one drop zone (several files at once), the three expected documents with what was
+ * read in each and their own Add / Replace button, and the amount claimed. The rule, said the same way in the
+ * label and the error: the amount is required; a repair estimate is recommended, and when its total can be read
+ * it fills the amount in.
  */
 export function DocumentsStep({
-  files, onAdd, onRemove, estimateRequired, amount, onAmount,
+  files, onAdd, onRemove, estimateRecommended, amount, onAmount, error,
 }: {
   files: Partial<Record<DocSlot, CheckedFile>>;
   onAdd: (slot: DocSlot, file: File, check: FileCheck) => void;
   onRemove: (slot: DocSlot) => void;
-  estimateRequired: boolean;
+  estimateRecommended: boolean;
   amount: string;
-  onAmount: (v: string) => void;
+  onAmount: (v: string, fromEstimate: boolean) => void;
+  error?: string;
 }) {
+  const { t, note, money } = useI18n();
   const input = useRef<HTMLInputElement>(null);
+  const rowInput = useRef<HTMLInputElement>(null);
+  const [rowSlot, setRowSlot] = useState<DocSlot>("repair_estimate");
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
-  /**
-   * Handle dropped or chosen files: check each one with the backend, put it in the right row, and fill the
-   * amount from the repair estimate if it is still empty.
-   */
-  async function take(list: FileList | null) {
-    if (!list?.length) return;
-    setError(null);
-    const taken = new Set(Object.keys(files) as DocSlot[]);
-    for (const file of Array.from(list)) {
-      setBusy((n) => n + 1);
-      try {
-        const check = await checkFile(file);
-        const slot = slotFor(check, taken);
-        taken.add(slot);
-        onAdd(slot, file, check);
-        if (slot === "repair_estimate" && check.amount_eur && !amount) onAmount(String(check.amount_eur));
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Upload failed");
-      } finally {
-        setBusy((n) => n - 1);
-      }
+  /** Check one file (with its row when known), put it in its row, and fill the amount from the estimate. */
+  async function takeOne(file: File, taken: Set<DocSlot>, slot?: DocSlot) {
+    setBusy((n) => n + 1);
+    try {
+      // A photo cannot be read before sending: check it as a document for the row it will go to.
+      const firstFree = ROWS.find((r) => !taken.has(r)) ?? "repair_estimate";
+      const sent = slot ?? (file.type.startsWith("image/") ? firstFree : undefined);
+      const check = await checkFile(file, sent);
+      const row = slot ?? slotFor(check, taken);
+      taken.add(row);
+      onAdd(row, file, check);
+      // The amount field is in euros: only a total in euros fills it in.
+      const euros = !check.currency || check.currency === "EUR";
+      if (row === "repair_estimate" && check.amount_eur && euros) onAmount(String(check.amount_eur), true);
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : t.uploadFailed);
+    } finally {
+      setBusy((n) => n - 1);
     }
   }
 
+  async function take(list: FileList | null, slot?: DocSlot) {
+    if (!list?.length) return;
+    setUploadError(null);
+    const taken = new Set(Object.keys(files) as DocSlot[]);
+    if (slot) taken.delete(slot);
+    for (const file of Array.from(list)) await takeOne(file, taken, slot);
+  }
+
+  const estimate = files.repair_estimate?.check;
+  const estimateEuros = !estimate?.currency || estimate.currency === "EUR";
+  const fromEstimate = estimate?.amount_eur != null && estimateEuros && parseAmount(amount) === estimate.amount_eur;
+
   return (
-    <div className="max-w-[1010px] space-y-6">
-      <input ref={input} type="file" multiple accept=".pdf,.txt,image/*" className="hidden"
+    <div className="space-y-6">
+      <input ref={input} type="file" multiple accept=".pdf,.txt,image/*" className="hidden" tabIndex={-1} aria-hidden
              onChange={(e) => { void take(e.target.files); e.target.value = ""; }} />
+      <input ref={rowInput} type="file" accept=".pdf,.txt,image/*" className="hidden" tabIndex={-1} aria-hidden
+             onChange={(e) => { void take(e.target.files, rowSlot); e.target.value = ""; }} />
       <div
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); void take(e.dataTransfer.files); }}
-        className={`flex h-[165px] flex-col items-center justify-center rounded-xl border-2 border-dashed bg-white text-center transition ${
-          dragging ? "border-blue-600 bg-blue-50" : "border-slate-300"}`}
+        className={`flex flex-col items-center justify-center rounded-[var(--radius-card)] border-[1.5px] border-dashed px-6 py-9 text-center transition ${
+          dragging ? "border-brand bg-brand-soft" : "border-line-2 bg-surface"}`}
       >
-        <div className="text-lg font-semibold text-slate-900">{busy ? "Reading your document…" : "Drop files here"}</div>
-        <div className="mt-1 text-[15px] text-slate-600">
-          or{" "}
-          <button type="button" onClick={() => input.current?.click()} className="text-blue-700 underline underline-offset-2">
-            browse your device
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-paper-2 text-ink-2">
+          {busy ? <Spinner className="h-5 w-5" /> : <DocIcon />}
+        </span>
+        <div className="mt-3 text-[16px] font-semibold text-ink" aria-live="polite">{busy ? t.dropReading : t.dropTitle}</div>
+        <div className="mt-1 text-[15px] text-ink-2">
+          {t.dropOr}{" "}
+          <button type="button" onClick={() => input.current?.click()} className="font-semibold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">
+            {t.browse}
           </button>
         </div>
+        <div className="mt-2 text-[13px] text-ink-3">{t.dropTypes}</div>
       </div>
-      {error && <p className="text-sm text-rose-700">{error}</p>}
+      {uploadError && <p role="alert" className="text-[14px] text-danger">{uploadError}</p>}
 
-      <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-        {ROWS.map(({ slot, title, hint }) => {
+      <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
+        {ROWS.map((slot) => {
           const item = files[slot];
-          const low = item?.check?.quality === "low";
-          const required = slot === "repair_estimate" && estimateRequired;
+          const { title, hint } = t.docRows[slot];
+          const low = item?.check?.quality === "low" || !!item?.error;
+          const recommended = slot === "repair_estimate" && estimateRecommended;
           return (
-            <li key={slot} className="flex items-center gap-4 px-6 py-5">
-              <span className={`h-3 w-3 shrink-0 rounded-full ${item ? (low ? "bg-orange-600" : "bg-emerald-600") : "bg-slate-400"}`} />
-              <div className="min-w-0 flex-1 truncate text-[17px] text-slate-900">
-                <strong className="font-semibold">{title}</strong> · {item ? item.file.name : hint}
+            <li key={slot} id={`doc-${slot}`} className="flex items-center gap-4 px-4 py-4 sm:px-5">
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                !item ? "border border-dashed border-line-2 text-ink-3" : low ? "bg-attention text-white" : item.check ? "bg-ok-soft text-ok" : "bg-paper-2 text-ink-3"}`}>
+                {!item ? <DocIcon className="h-4 w-4" /> : low ? <span className="text-[13px] font-bold">!</span> : item.check ? <CheckIcon /> : <Spinner className="h-4 w-4" />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-[15.5px] font-semibold text-ink">{title}</span>
+                  {!item && (
+                    <span className={`text-[12.5px] font-semibold uppercase tracking-wide ${recommended ? "text-warn" : "text-ink-3"}`}>
+                      {recommended ? t.recommended : t.optional}
+                    </span>
+                  )}
+                </div>
+                <div className={`text-[14px] leading-snug ${low ? "font-medium text-warn" : "text-ink-3"}`}>
+                  {item ? <><span className="break-all text-ink-2">{item.file.name}</span> · {item.error ? t.couldNotCheck(item.error) : item.check ? note(item.check) : t.reading}</> : hint}
+                </div>
               </div>
-              <div className={`shrink-0 text-[15px] ${low ? "text-orange-700" : "text-slate-600"}`}>
-                {item ? (item.check?.note ?? "Reading…") : required ? "Needed" : "Optional"}
-              </div>
+              <button type="button" onClick={() => { setRowSlot(slot); rowInput.current?.click(); }}
+                      aria-label={`${item ? t.replacePhoto : t.addFile}: ${title}`}
+                      className="h-9 shrink-0 rounded-[var(--radius-field)] border border-line-2 px-3 text-[14px] font-semibold text-ink transition hover:bg-paper-2">
+                {item ? t.replacePhoto : t.addFile}
+              </button>
               {item && (
-                <button type="button" onClick={() => onRemove(slot)} className="text-sm text-slate-400 hover:text-rose-700" aria-label={`Remove ${title}`}>
-                  ✕
+                <button type="button" onClick={() => onRemove(slot)} aria-label={t.remove(title)}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition hover:bg-danger-soft hover:text-danger">
+                  <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+                    <path d="m5 5 10 10M15 5 5 15" />
+                  </svg>
                 </button>
               )}
             </li>
           );
         })}
       </ul>
+      {estimateRecommended && !files.repair_estimate && <Notice tone="info">{t.estimateRecommended}</Notice>}
 
       <div className="max-w-sm">
-        <Field label="Amount you claim (EUR)" hint={files.repair_estimate?.check?.amount_eur ? "Filled from your repair estimate. You can change it." : undefined}>
-          <input className={inputClass} inputMode="decimal" value={amount} placeholder="1850"
-                 onChange={(e) => onAmount(e.target.value.replace(/[^0-9.,]/g, ""))} />
+        <Field id="field-amount" label={t.amountLabel} required error={error}
+               hint={fromEstimate ? t.amountHint : estimate?.amount_eur != null ? t.amountFromEstimate(money(estimate.amount_eur, estimate.currency)) : t.amountHintEmpty}>
+          {(field) => (
+            <span className="relative block">
+              <input {...field} className={`${inputClass} ${inputTone(error)} pr-12 text-right font-semibold tabular`} inputMode="decimal"
+                     value={amount} placeholder="0" autoComplete="off"
+                     onChange={(e) => onAmount(e.target.value.replace(/[^0-9.,\s]/g, ""), false)} />
+              <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[16px] font-semibold text-ink-3">€</span>
+            </span>
+          )}
         </Field>
       </div>
     </div>

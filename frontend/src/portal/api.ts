@@ -5,16 +5,13 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 
 export type IncidentType = "collision" | "theft" | "glass" | "mechanical_failure";
 
-/**
- * The choices of 'What kind of event?': the value sent to the backend, the label shown, and the sentence
- * shown when the policy does or does not cover it.
- */
-export const EVENT_TYPES: { value: IncidentType; label: string; covered: string; notCovered: string }[] = [
-  { value: "collision", label: "Collision", covered: "Collision damage is covered.", notCovered: "Collision damage is not covered by this policy." },
-  { value: "theft", label: "Theft", covered: "Theft is covered.", notCovered: "Theft is not covered by this policy." },
-  { value: "glass", label: "Glass", covered: "Glass damage is covered.", notCovered: "Glass damage is not covered by this policy." },
-  { value: "mechanical_failure", label: "Breakdown", covered: "Breakdown is covered.", notCovered: "A breakdown without a collision is not covered by this policy." },
-];
+/** The kinds of event the claim form offers, in the order shown. Their labels are in i18n.tsx. */
+export const EVENT_ORDER: IncidentType[] = ["collision", "theft", "glass", "mechanical_failure"];
+
+/** The guarantee each kind of event needs (same as the backend's COVERAGE_FOR_TYPE). A breakdown has none. */
+export const COVERAGE_FOR_TYPE: Record<IncidentType, string | null> = {
+  collision: "collision_damage", theft: "theft", glass: "glass", mechanical_failure: null,
+};
 
 export interface PolicyCheck {
   found: boolean;
@@ -33,8 +30,14 @@ export interface FileCheck {
   quality: "ok" | "low";
   note: string;
   doc_kind: "estimate" | "invoice" | "constat" | "other" | null;
-  amount_eur: number | null;
+  amount_eur: number | null; // the total read, in `currency`
+  currency?: string | null;
   document_date: string | null;
+  issuer?: string | null;
+  /** Key fields of an estimate or invoice the check could not find: "total", "date", "issuer". */
+  missing_fields?: string[];
+  /** What the check found, stable: no_car, no_plate, doc_no_total... (the portal's sentences are keyed on it). */
+  code?: string | null;
 }
 
 export interface ClaimOut {
@@ -44,7 +47,19 @@ export interface ClaimOut {
   validation_errors: { field: string; message: string }[];
   missing_documents: string[];
   attachments: { path: string; detected_type: string; quality: string; note: string | null }[];
+  contact_email?: string | null;
   created_at: string;
+}
+
+/** What the customer sees of a claim on the "Track my claim" page. Never a fraud score. */
+export interface TrackOut {
+  claim_id: string;
+  created_at: string;
+  stage: "received" | "checking" | "advisor" | "decided";
+  outcome: "covered" | "not_covered" | null;
+  amount_eur: number | null;
+  files: { slot: string | null; name: string; readable: boolean; note: string | null }[];
+  missing_documents: string[];
 }
 
 /**
@@ -60,20 +75,20 @@ async function asJson<T>(response: Response): Promise<T> {
 }
 
 /**
- * Ask the backend if the policy exists, is active on the accident date and covers this kind of event (GET
- * /policies/{id}).
+ * Ask the backend if the policy exists, is active on the incident date, and what it covers (GET /policies/{id}).
+ * Which kind of event is covered is worked out here from `coverage`, so changing the kind needs no new call.
  */
-export async function checkPolicy(policyId: string, date: string, type: IncidentType): Promise<PolicyCheck> {
+export async function checkPolicy(policyId: string, date: string): Promise<PolicyCheck> {
   const params = new URLSearchParams();
   if (date) params.set("incident_date", date);
-  params.set("incident_type", type);
   return asJson(await fetch(`${API_URL}/policies/${encodeURIComponent(policyId)}?${params}`));
 }
 
 /** Send one file to the backend to be checked right away (POST /files/check). Nothing is saved. */
-export async function checkFile(file: File): Promise<FileCheck> {
+export async function checkFile(file: File, slot?: string): Promise<FileCheck> {
   const body = new FormData();
   body.append("file", file, file.name);
+  if (slot) body.append("slot", slot);
   return asJson(await fetch(`${API_URL}/files/check`, { method: "POST", body }));
 }
 
@@ -82,11 +97,27 @@ export async function sendClaim(body: FormData): Promise<ClaimOut> {
   return asJson(await fetch(`${API_URL}/claims`, { method: "POST", body }));
 }
 
-/**
- * Show a date the way people read it: '2026-11-17' -> '17 Nov 2026' (read as a local date, so it never moves
- * by a day).
- */
-export function formatDay(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+/** The claim for this reference and email (POST /claims/track). The same error for a wrong reference or email. */
+export async function trackClaim(reference: string, email: string): Promise<TrackOut> {
+  return asJson(await fetch(`${API_URL}/claims/track`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reference: reference.trim(), email: email.trim() }),
+  }));
+}
+
+/** Send a new file for a claim already sent: a better photo, or a missing document (POST /claims/track/files). */
+export async function sendLaterFile(reference: string, email: string, slot: string, file: File): Promise<TrackOut> {
+  const body = new FormData();
+  body.append("reference", reference.trim());
+  body.append("email", email.trim());
+  body.append("slot", slot);
+  body.append("file", file, file.name);
+  return asJson(await fetch(`${API_URL}/claims/track/files`, { method: "POST", body }));
+}
+
+/** The same rules as the backend (api.py EMAIL and PHONE), so the portal and the server agree. */
+export const EMAIL_RE = /^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$/;
+export function validPhone(value: string): boolean {
+  return /^\+?[0-9 ().-]{6,20}$/.test(value.trim());
 }

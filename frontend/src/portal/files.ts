@@ -3,56 +3,115 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { checkFile, type FileCheck } from "./api";
+import { forget, forgetAll, keep, recallAll } from "./device-store";
+import type { QualityIssue } from "./photo-quality";
 
 export interface CheckedFile {
   file: File;
   previewUrl: string | null;
-  check: FileCheck | null; // null while the check runs
-  error: string | null;
+  check: FileCheck | null; // the server's check; null while it runs
+  error: string | null; // the server's check could not run
+  quality: QualityIssue | null; // the instant check in the browser (photos only); null when fine or not run
+}
+
+/** What is kept on the device for one file. */
+interface Kept {
+  file: File;
+  check: FileCheck | null;
+  quality: QualityIssue | null;
 }
 
 /**
  * Keep the files the customer added, one per slot (for example 'whole_car'). Each file is sent to the backend
- * to be checked as soon as it is added, and its result is stored next to it.
+ * to be checked as soon as it is added, and its result is stored next to it. With `quickCheck`, a photo is also
+ * checked at once in the browser. With `saveAs`, the files are kept on the device and come back after a reload.
  */
-export function useCheckedFiles<Slot extends string>() {
+export function useCheckedFiles<Slot extends string>(options: {
+  saveAs?: string;
+  quickCheck?: (file: File) => Promise<QualityIssue | null | undefined>;
+} = {}) {
+  const { saveAs, quickCheck } = options;
   const [files, setFiles] = useState<Partial<Record<Slot, CheckedFile>>>({});
   const urls = useRef(new Set<string>());
+  const touched = useRef(new Set<string>()); // slots the customer changed since the page opened
+  const restored = useRef(false);
 
   useEffect(() => {
     const created = urls.current;
     return () => created.forEach((u) => URL.revokeObjectURL(u));
   }, []);
 
-  /**
-   * Put a file in a slot and check it with the backend. If the check is already known (`knownCheck`), it is
-   * not checked again.
-   */
-  const add = useCallback(async (slot: Slot, file: File, knownCheck?: FileCheck) => {
+  const store = useCallback((slot: Slot, kept: Kept) => {
+    if (saveAs) void keep(`${saveAs}:${slot}`, kept);
+  }, [saveAs]);
+
+  /** Change one slot's entry, only if it still holds `file` (the customer may have replaced it meanwhile). */
+  const patch = useCallback((slot: Slot, file: File, change: Partial<CheckedFile>) => {
+    setFiles((prev) => {
+      const item = prev[slot];
+      if (item?.file !== file) return prev;
+      const next = { ...item, ...change };
+      store(slot, { file, check: next.check, quality: next.quality });
+      return { ...prev, [slot]: next };
+    });
+  }, [store]);
+
+  /** Show a file in a slot, keep it on the device, and run the checks not known yet. */
+  const put = useCallback(async (slot: Slot, file: File, knownCheck?: FileCheck | null, knownQuality?: QualityIssue | null) => {
     const previewUrl = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
     if (previewUrl) urls.current.add(previewUrl);
-    setFiles((prev) => ({ ...prev, [slot]: { file, previewUrl, check: knownCheck ?? null, error: null } }));
+    const quality = knownQuality ?? null;
+    setFiles((prev) => ({ ...prev, [slot]: { file, previewUrl, check: knownCheck ?? null, error: null, quality } }));
+    store(slot, { file, check: knownCheck ?? null, quality });
+    if (quickCheck && knownQuality === undefined && previewUrl) {
+      // Never wait for, nor block on, the instant check: if it cannot run, there is just no warning.
+      void quickCheck(file).then((issue) => issue && patch(slot, file, { quality: issue }));
+    }
     if (knownCheck) return;
     try {
-      const check = await checkFile(file);
-      setFiles((prev) => (prev[slot]?.file === file ? { ...prev, [slot]: { ...prev[slot]!, check } } : prev));
+      patch(slot, file, { check: await checkFile(file, slot) });
     } catch (e) {
-      const error = e instanceof Error ? e.message : "Check failed";
-      setFiles((prev) => (prev[slot]?.file === file ? { ...prev, [slot]: { ...prev[slot]!, error } } : prev));
+      patch(slot, file, { error: e instanceof Error ? e.message : "Check failed" });
     }
-  }, []);
+  }, [patch, quickCheck, store]);
+
+  /**
+   * Put a file in a slot and check it. A check already known (`knownCheck`, `knownQuality`) is not run again.
+   */
+  const add = useCallback(async (slot: Slot, file: File, knownCheck?: FileCheck | null, knownQuality?: QualityIssue | null) => {
+    touched.current.add(slot);
+    await put(slot, file, knownCheck, knownQuality);
+  }, [put]);
+
+  // Bring back the files kept on the device, once. A slot the customer filled meanwhile keeps the new file.
+  useEffect(() => {
+    if (!saveAs || restored.current) return;
+    restored.current = true;
+    void recallAll<Kept>(`${saveAs}:`).then((kept) => {
+      for (const [slot, k] of Object.entries(kept)) {
+        if (touched.current.has(slot) || !(k?.file instanceof Blob)) continue;
+        // A check that never finished (the page was closed) runs again; a finished one is kept.
+        void put(slot as Slot, k.file, k.check, k.check ? (k.quality ?? null) : undefined);
+      }
+    });
+  }, [saveAs, put]);
 
   /** Take the file out of a slot. */
   const remove = useCallback((slot: Slot) => {
+    touched.current.add(slot);
+    if (saveAs) void forget(`${saveAs}:${slot}`);
     setFiles((prev) => {
       const next = { ...prev };
       delete next[slot];
       return next;
     });
-  }, []);
+  }, [saveAs]);
 
-  /** Remove every file (used by 'Start again'). */
-  const clear = useCallback(() => setFiles({}), []);
+  /** Remove every file (used by 'Start again' and once the claim is sent). */
+  const clear = useCallback(() => {
+    if (saveAs) void forgetAll(`${saveAs}:`);
+    setFiles({});
+  }, [saveAs]);
 
   return { files, add, remove, clear };
 }

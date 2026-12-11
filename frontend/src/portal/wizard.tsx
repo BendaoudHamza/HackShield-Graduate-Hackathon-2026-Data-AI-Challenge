@@ -1,149 +1,200 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 import { sendClaim, type ClaimOut, type FileCheck } from "./api";
+import { forget, keep, recall } from "./device-store";
 import { useCheckedFiles } from "./files";
-import { DocumentsStep, type DocSlot } from "./step-documents";
-import { PhotosStep, type PhotoSlot } from "./step-photos";
-import { PolicyStep, type PolicyFields } from "./step-policy";
+import { LocaleProvider, useI18n } from "./i18n";
+import { DocumentsStep, parseAmount, type DocSlot } from "./step-documents";
+import { quickPhotoCheck } from "./photo-quality";
+import { photoRejected, PHOTO_SLOTS, PhotosStep, type PhotoSlot } from "./step-photos";
+import { EMPTY_POLICY, fieldId, POLICY_FIELDS, policyErrors, PolicyStep, toDayText, usePolicyLookup, type PolicyFields } from "./step-policy";
+import { ReviewStep } from "./step-review";
 import { SentStep } from "./step-sent";
-import { StoryStep, type VoiceNote } from "./step-story";
-import { CheckIcon, ShieldLogo } from "./ui";
-
-/** The 5 steps: the name and sub-text in the left list, and the title and intro of each screen. */
-const STEPS = [
-  { label: "Policy and accident", sub: "Contract, date, place", title: "Policy and accident", intro: "Tell us which contract and when it happened." },
-  { label: "What happened", sub: "Text or voice", title: "What happened?", intro: "Write it, or record it in your own words. French or English." },
-  { label: "Photos", sub: "3 guided shots", title: "Photos of the car", intro: "Three photos help us decide faster. Daylight is best." },
-  { label: "Documents", sub: "Estimate, constat", title: "Documents", intro: "PDF, scan or phone photo. We read them for you." },
-  { label: "Review and send", sub: "Follow your claim", title: "Claim sent", intro: "" },
-];
+import { MIN_STORY, StoryStep, type VoiceNote } from "./step-story";
+import { Button, CheckIcon, LanguageSwitch, Wordmark } from "./ui";
 
 const DRAFT_KEY = "vericlaim.claim-draft.v1";
+const SENT_KEY = "vericlaim.sent-claim.v1";
+
+/** The screens: 0 policy, 1 story, 2 photos, 3 documents, 4 check and send, 5 sent. */
+const PHOTOS = 2;
+const REVIEW = 4;
+const LAST_PHOTO = PHOTO_SLOTS.length - 1;
+const SENT = 5;
 
 interface Draft {
   step: number; // the screen shown now
-  visited: number[]; // the screens the customer has opened, to show a green check on the finished ones
+  photo: number; // on the photos screen, the photo shown (0 to 2)
+  visited: number[]; // the screens the customer has opened, to show a check on the finished ones
+  tried: number[]; // the screens where Continue was pressed: their errors are shown from then on
   policy: PolicyFields;
   description: string;
   amount: string;
+  amountFromEstimate: boolean; // the amount was filled from the estimate (and the customer did not change it)
 }
 
-const EMPTY: Draft = {
-  step: 0,
-  visited: [0],
-  policy: { policyId: "", date: "", place: "", type: "collision" },
-  description: "",
-  amount: "",
-};
+const EMPTY: Draft = { step: 0, photo: 0, visited: [0], tried: [], policy: EMPTY_POLICY, description: "", amount: "", amountFromEstimate: false };
 
 /**
- * Read the draft saved in the browser. Files cannot be saved there, so a reloaded draft goes back at most to
- * the photos screen.
+ * Read the draft saved in the browser. The files are kept apart, on the device (device-store.ts), and come back
+ * on their own; a draft never reopens on the Sent screen.
  */
 function readDraft(): Draft {
   try {
     const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null") as Partial<Draft> | null;
     if (!saved) return EMPTY;
-    // Files cannot be kept in the browser, so a reloaded draft restarts at most at the photos step.
-    const step = Math.min(saved.step ?? 0, 2);
-    const visited = Array.isArray(saved.visited) ? saved.visited.filter((n) => n <= 2) : [];
-    return { ...EMPTY, ...saved, policy: { ...EMPTY.policy, ...saved.policy }, step, visited: [...new Set([...visited, step])] };
+    const step = Math.min(saved.step ?? 0, REVIEW);
+    const visited = Array.isArray(saved.visited) ? saved.visited.filter((n) => n <= REVIEW) : [];
+    const photo = Math.min(Math.max(Number(saved.photo) || 0, 0), LAST_PHOTO);
+    const policy = { ...EMPTY_POLICY, ...saved.policy };
+    if (!policy.dateText && policy.date) policy.dateText = toDayText(policy.date); // drafts saved before dd/mm/yyyy
+    return { ...EMPTY, ...saved, policy, step, photo, visited: [...new Set([...visited, step])], tried: [] };
   } catch {
     return EMPTY;
   }
 }
 
-/**
- * The whole customer portal: header, left list of steps, the current screen, and the Back / Continue footer.
- * It keeps all the answers until the claim is sent.
- */
+/** The claim sent from this device, kept so the confirmation is still there after a reload. */
+function readSent(): { claim: ClaimOut; email: string } | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SENT_KEY) ?? "null");
+    return saved?.claim?.claim_id ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The portal, in the customer's language. */
 export default function ClaimWizard() {
+  return (
+    <LocaleProvider>
+      <Wizard />
+    </LocaleProvider>
+  );
+}
+
+/**
+ * The whole customer portal: header, the list of steps, the current screen, and the Back / Continue bar. It
+ * keeps every answer until the claim is sent.
+ */
+function Wizard() {
+  const { t, locale } = useI18n();
   const [draft, setDraft] = useState<Draft>(readDraft);
   const [voice, setVoice] = useState<VoiceNote | null>(null);
-  const [sent, setSent] = useState<ClaimOut | null>(null);
+  const [sent, setSent] = useState(readSent);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const photos = useCheckedFiles<PhotoSlot>();
-  const docs = useCheckedFiles<DocSlot>();
+  const [retake, setRetake] = useState<PhotoSlot[] | null>(null); // rejected photos, asking 'continue anyway?'
+  const photos = useCheckedFiles<PhotoSlot>({ saveAs: "photo", quickCheck: quickPhotoCheck });
+  const docs = useCheckedFiles<DocSlot>({ saveAs: "doc" });
+  const policyCheck = usePolicyLookup(draft.policy.policyId, draft.policy.date);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
 
-  // Save the draft in the browser every time an answer changes (this is the 'saved automatically').
+  // Save the draft in the browser every time an answer changes.
   useEffect(() => {
     if (!sent) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
   }, [draft, sent]);
 
-  const step = sent ? 4 : draft.step;
-  /** Change some answers of the draft and keep the others. The last error message is hidden: the customer is fixing it. */
+  const step = sent ? SENT : draft.step;
+
+  // The voice note is kept on the device with the files, and comes back after a reload.
+  useEffect(() => {
+    void recall<VoiceNote>("voice").then((kept) => kept?.blob instanceof Blob && setVoice((now) => now ?? kept));
+  }, []);
+  const changeVoice = (v: VoiceNote | null) => {
+    setProblem(null);
+    setVoice(v);
+    void (v ? keep("voice", v) : forget("voice"));
+  };
+
+  // A new screen starts at the top, and its title takes the focus so a screen reader reads where we are.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    if (firstRender.current) firstRender.current = false;
+    else heading.current?.focus();
+  }, [step]);
+
+  /** Change some answers and keep the others. The bar's message is hidden: the customer is fixing it. */
   const update = (patch: Partial<Draft>) => {
     setProblem(null);
+    setRetake(null);
     setDraft((d) => ({ ...d, ...patch }));
   };
-  /** Go to another screen, remember it was opened, and hide the last error message. */
-  const goTo = (n: number) => {
+  /** Go to another screen, remember it was opened, and hide the last message. */
+  const goTo = (n: number, photo?: number) => {
     setProblem(null);
-    setDraft((d) => ({ ...d, step: n, visited: d.visited.includes(n) ? d.visited : [...d.visited, n] }));
+    setRetake(null);
+    setDraft((d) => ({ ...d, step: n, photo: photo ?? d.photo, visited: d.visited.includes(n) ? d.visited : [...d.visited, n] }));
   };
 
-  /**
-   * Click on a step in the left list: screens 1 to 4 open directly, in any order. Screen 5 only exists once
-   * the claim is sent, so before that it opens the documents screen, where the 'Send my claim' button is.
-   */
-  function jumpTo(target: number) {
-    if (target === 4) {
-      goTo(3);
-      setProblem("Your claim is not sent yet. Check your documents, then press Send my claim.");
-      return;
+  /** What is wrong on screen `n`, field by field (empty: nothing). */
+  function errorsOf(n: number): Record<string, string> {
+    if (n === 0) return policyErrors(draft.policy, t);
+    if (n === 1 && !voice && draft.description.trim().length < MIN_STORY) return { description: t.needStory };
+    if (n === 3) {
+      const amount = parseAmount(draft.amount);
+      if (!draft.amount.trim()) return { amount: t.needAmount };
+      if (!(amount > 0)) return { amount: t.badAmount };
     }
-    goTo(target);
+    return {};
+  }
+  /** Why screen `n` cannot be left yet, for a reason that is not one field (a check still running). */
+  function waiting(n: number): string | null {
+    if (n === 0 && policyCheck.checking) return t.policyStillChecking;
+    if (n === 3 && Object.values(docs.files).some((f) => f && !f.check && !f.error)) return t.waitDocs;
+    return null;
+  }
+  const shown = (n: number) => (draft.tried.includes(n) ? errorsOf(n) : {});
+
+  /** A step gets its check once it is complete; the photos step once the 3 photos are there and none is rejected. */
+  function complete(n: number): boolean {
+    if (n === PHOTOS) return PHOTO_SLOTS.every((s) => photos.files[s] && !photoRejected(photos.files[s]));
+    if (n >= REVIEW) return false;
+    return Object.keys(errorsOf(n)).length === 0 && !waiting(n);
   }
 
-  /**
-   * Before sending: check screens 1 to 4 in order. The first one that misses something is opened, with a
-   * message saying what is missing. Returns true when everything is there.
-   */
+  /** Show the errors of screen `n` and put the focus on the first wrong field. */
+  function showErrors(n: number, errors: Record<string, string>) {
+    const count = Object.keys(errors).length;
+    setDraft((d) => ({ ...d, tried: d.tried.includes(n) ? d.tried : [...d.tried, n] }));
+    setProblem(t.fixFields(count));
+    const order: string[] = n === 0 ? [...POLICY_FIELDS] : Object.keys(errors);
+    const first = order.find((f) => errors[f]);
+    if (first) setTimeout(() => document.getElementById(fieldId(first))?.focus(), 0);
+  }
+
+  /** Before sending: open the first screen that misses something, with its errors. True when all is there. */
   function readyToSend(): boolean {
-    for (let n = 0; n <= 3; n++) {
-      const why = blocker(n);
-      if (why) {
+    for (let n = 0; n < REVIEW; n++) {
+      const errors = errorsOf(n);
+      const wait = waiting(n);
+      if (Object.keys(errors).length || wait) {
         goTo(n);
-        setProblem(why);
+        if (wait) setTimeout(() => setProblem(wait), 0);
+        else setTimeout(() => showErrors(n, errors), 0);
         return false;
       }
     }
     return true;
   }
 
-  /**
-   * Say why the customer cannot leave screen `n` yet (for example 'Enter your policy number.'), or null if
-   * they can.
-   */
-  function blocker(n: number): string | null {
-    if (n === 0) {
-      if (!draft.policy.policyId.trim()) return "Enter your policy number.";
-      if (!draft.policy.date) return "Enter the date of the accident.";
-    }
-    if (n === 1 && !draft.description.trim() && !voice) return "Write what happened, or record it.";
-    if (n === 3) {
-      if (Object.values(docs.files).some((f) => f && !f.check && !f.error)) return "Wait until your documents are read.";
-      const amount = Number(draft.amount.replace(",", "."));
-      if (!(amount > 0)) return "Enter the amount you claim, or add your repair estimate.";
-    }
-    return null;
-  }
-
-  /**
-   * Build the form with every answer and file, send it to the backend, then show screen 5. The saved draft is
-   * deleted once the claim is sent.
-   */
+  /** Send every answer and file to the backend, then show the last screen. The confirmation is kept on the device. */
   async function send() {
+    const p = draft.policy;
     const form = new FormData();
-    form.set("policy_id", draft.policy.policyId.trim());
-    form.set("incident_date", draft.policy.date);
-    form.set("incident_type", draft.policy.type);
-    form.set("incident_location", draft.policy.place.trim());
+    form.set("policy_id", p.policyId.trim());
+    form.set("incident_date", p.date);
+    form.set("incident_type", p.type);
+    form.set("incident_location", p.place.trim());
     form.set("description", draft.description.trim() || "Statement given by voice recording (see attachment).");
-    form.set("estimated_amount_eur", draft.amount.replace(",", "."));
+    form.set("estimated_amount_eur", String(parseAmount(draft.amount)));
+    form.set("contact_email", p.email.trim());
+    if (p.phone.trim()) form.set("contact_phone", p.phone.trim());
+    form.set("locale", locale);
     for (const [slot, item] of Object.entries({ ...photos.files, ...docs.files })) {
       if (item) form.set(slot, item.file, item.file.name);
     }
@@ -151,138 +202,232 @@ export default function ClaimWizard() {
 
     setSending(true);
     try {
-      setSent(await sendClaim(form));
+      const claim = await sendClaim(form);
+      const done = { claim, email: p.email.trim() };
+      localStorage.setItem(SENT_KEY, JSON.stringify(done));
       localStorage.removeItem(DRAFT_KEY);
+      photos.clear();
+      docs.clear();
+      void forget("voice");
+      setSent(done);
     } catch (e) {
-      setProblem(`Your claim was not sent: ${e instanceof Error ? e.message : "network error"}. Try again.`);
+      setProblem(t.sendFailed(e instanceof Error ? e.message : t.networkError));
     } finally {
       setSending(false);
     }
   }
 
-  /**
-   * The Continue button: stop with a message if something is missing; on the documents screen send the claim;
-   * otherwise go to the next screen.
-   */
+  /** Continue: stop with the errors if something is missing; on the last screen before sending, send. */
   function next() {
-    if (step === 3) return void (readyToSend() && send());
-    const why = blocker(step);
-    if (why) return setProblem(why);
+    if (step === REVIEW) return void (readyToSend() && send());
+    const wait = waiting(step);
+    if (wait) return setProblem(wait);
+    const errors = errorsOf(step);
+    if (Object.keys(errors).length) return showErrors(step, errors);
+    if (step === PHOTOS) {
+      // One photo per screen: a photo to take again is asked about before moving on (never forced).
+      const slot = PHOTO_SLOTS[draft.photo];
+      if (!retake && photoRejected(photos.files[slot])) return setRetake([slot]);
+      return nextPhoto();
+    }
+    if (step === 1) return goTo(PHOTOS, 0);
     goTo(step + 1);
   }
 
-  /** The 'Start again' button: forget the claim, the files and the draft, and go back to screen 1. */
+  /** The next photo, or the documents after the last one. */
+  function nextPhoto() {
+    if (draft.photo < LAST_PHOTO) return showPhoto(draft.photo + 1);
+    goTo(PHOTOS + 1);
+  }
+  function showPhoto(n: number) {
+    setProblem(null);
+    setRetake(null);
+    setDraft((d) => ({ ...d, photo: n }));
+    window.scrollTo({ top: 0 });
+  }
+
+  /** Back: the previous photo on the photos screen, else the previous screen (the documents go back to the last photo). */
+  function back() {
+    if (step === PHOTOS && draft.photo > 0) return showPhoto(draft.photo - 1);
+    goTo(step - 1, step - 1 === PHOTOS ? LAST_PHOTO : undefined);
+  }
+
+  /** 'Take it again': close the question and put the focus on the photo's 'Take it again' button. */
+  function retakeFirst() {
+    const first = retake?.[0];
+    setRetake(null);
+    const button = first && document.getElementById(`retake-${first}`);
+    button?.scrollIntoView({ block: "center", behavior: "smooth" });
+    button?.focus();
+  }
+
+  /** Forget the claim, the files and the draft, and go back to screen 1. */
   function restart() {
     localStorage.removeItem(DRAFT_KEY);
+    localStorage.removeItem(SENT_KEY);
     photos.clear();
     docs.clear();
+    void forget("voice");
     setVoice(null);
     setSent(null);
     setProblem(null);
+    setRetake(null);
     setDraft(EMPTY);
   }
 
-  const current = STEPS[step];
+  const current = t.steps[step];
+  const total = t.steps.length;
+  // "Still checking your policy" goes away by itself once the check has answered.
+  const message = problem === t.policyStillChecking && !policyCheck.checking ? null : problem;
   return (
-    <div className="flex min-h-screen flex-col bg-[#f7f8fa] text-slate-900">
-      <header className="flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 bg-white px-8">
-        <div className="flex items-center gap-3">
-          <ShieldLogo />
-          <span className="text-[22px] font-bold tracking-tight">VeriClaim</span>
-          <span className="ml-1 text-[17px] text-slate-500">Customer portal</span>
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 md:px-8">
+          <Link href="/" aria-label="VeriClaim"><Wordmark sub={t.tag} /></Link>
+          <div className="flex items-center gap-4">
+            {sent ? <span className="hidden text-[14px] text-ink-3 sm:inline">{t.claimRef(sent.claim.claim_id)}</span> : (
+              <span className="hidden items-center gap-1.5 rounded-full bg-notice px-3 py-1 text-[13px] font-medium text-ink sm:flex">
+                <CheckIcon className="h-3.5 w-3.5" /> {t.saved}
+              </span>
+            )}
+            <LanguageSwitch />
+          </div>
         </div>
-        <div className="text-[15px] text-slate-500">{sent ? `Claim ${sent.claim_id}` : "Claim draft · saved automatically"}</div>
       </header>
 
-      <div className="flex flex-1">
-        <aside className="hidden w-[360px] shrink-0 flex-col justify-between border-r border-slate-200 bg-white px-6 py-8 md:flex">
-          <div>
-            <div className="px-3 text-[13px] font-semibold tracking-[0.12em] text-slate-500">YOUR CLAIM</div>
-            <ol className="mt-5 space-y-1.5">
-              {STEPS.map((s, i) => {
-                // A step is done when the customer went past it and nothing is missing in it any more.
-                const done = sent !== null || (i < 4 && i !== step && draft.visited.includes(i) && !blocker(i));
+      <div className="mx-auto flex w-full max-w-[1200px] flex-1 gap-12 px-5 md:px-8">
+        <aside className="hidden w-[272px] shrink-0 py-10 md:block">
+          <nav className="sticky top-26" aria-label={t.railTitle}>
+            <div className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-ink-3">{t.railTitle}</div>
+            <ol className="relative mt-5">
+              {t.steps.map((s, i) => {
+                const done = sent !== null || (i < SENT && draft.visited.includes(i) && complete(i));
                 const active = i === step && !sent;
-                // Every step can be clicked, until the claim is sent.
-                const reachable = !sent && i !== step;
+                const reachable = !sent && i !== step && i < SENT;
+                const state = active ? t.stepState.current : done ? t.stepState.done : t.stepState.todo;
                 return (
-                  <li key={s.label}>
+                  <li key={i} className="relative pb-1">
+                    {i < SENT && <span aria-hidden className={`absolute left-[19px] top-[42px] h-[calc(100%-38px)] w-px ${done ? "bg-ok/40" : "bg-line-2"}`} />}
                     <button
                       type="button"
                       disabled={!reachable}
-                      onClick={() => jumpTo(i)}
-                      className={`flex w-full items-center gap-4 rounded-xl px-3 py-3 text-left ${
-                        active || (sent && i === 4) ? "bg-blue-50" : reachable ? "hover:bg-slate-50" : ""}`}
+                      onClick={() => goTo(i)}
+                      aria-current={active ? "step" : undefined}
+                      aria-label={`${t.stepOf(i + 1, total)}: ${s.label}, ${state}`}
+                      className={`flex w-full items-start gap-3.5 rounded-[var(--radius-field)] px-1.5 py-2 text-left transition ${reachable ? "hover:bg-paper-2" : ""}`}
                     >
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold ${
-                          done ? "bg-emerald-700 text-white" : active ? "bg-blue-600 text-white" : "border-2 border-slate-300 text-slate-500"}`}
-                      >
-                        {done ? <CheckIcon /> : i + 1}
+                      <span aria-hidden className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold tabular ${
+                        active ? "bg-brand text-white" : done ? "bg-ok text-white" : "border border-line-2 bg-surface text-ink-3"}`}>
+                        {done && !active ? <CheckIcon className="h-3.5 w-3.5" /> : i + 1}
+                        {done && active && <CheckIcon className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-ok p-0.5 text-white" />}
                       </span>
-                      <span>
-                        <span className="block text-[17px] font-semibold text-slate-900">{s.label}</span>
-                        <span className="block text-[15px] text-slate-500">{s.sub}</span>
+                      <span className="pt-0.5" aria-hidden>
+                        <span className={`block text-[15.5px] font-semibold leading-tight ${active || done ? "text-ink" : "text-ink-2"}`}>{s.label}</span>
+                        <span className="mt-0.5 block text-[13.5px] text-ink-3">{s.sub}</span>
                       </span>
                     </button>
                   </li>
                 );
               })}
             </ol>
-          </div>
-          <div className="rounded-xl bg-slate-100 px-5 py-4 text-[15px] leading-relaxed text-slate-600">
-            Each file is checked as soon as you add it, so you can fix problems before you send.
-          </div>
+            <div className="mt-8 space-y-3 border-t border-line pt-6 text-[14px] leading-relaxed text-ink-3">
+              {sent ? <p>{t.railSent}</p> : <><p>{t.railTime}</p><p>{t.railFiles}</p></>}
+            </div>
+          </nav>
         </aside>
 
-        <main className="flex min-w-0 flex-1 flex-col">
-          <div className="flex-1 px-6 py-10 md:px-12">
-            <h1 className="text-[34px] font-bold tracking-tight">{current.title}</h1>
-            {current.intro && <p className="mt-2 text-[17px] text-slate-600">{current.intro}</p>}
-            <div className="mt-8">
-              {step === 0 && <PolicyStep value={draft.policy} onChange={(policy) => update({ policy })} />}
-              {step === 1 && (
-                <StoryStep description={draft.description} onDescription={(description) => update({ description })}
-                           voice={voice} onVoice={setVoice} />
-              )}
-              {step === 2 && <PhotosStep files={photos.files} onAdd={(slot, file) => void photos.add(slot, file)} />}
-              {step === 3 && (
-                <DocumentsStep
-                  files={docs.files}
-                  onAdd={(slot: DocSlot, file: File, check: FileCheck) => void docs.add(slot, file, check)}
-                  onRemove={docs.remove}
-                  estimateRequired={draft.policy.type === "collision" || draft.policy.type === "mechanical_failure"}
-                  amount={draft.amount}
-                  onAmount={(amount) => update({ amount })}
-                />
-              )}
-              {step === 4 && sent && <SentStep claim={sent} />}
+        <main className="flex min-w-0 flex-1 flex-col md:border-l md:border-line md:pl-12">
+          <div className="flex-1 pb-10 pt-6 md:pt-12">
+            <div className="md:hidden">
+              <div className="flex items-center justify-between text-[13.5px] text-ink-3">
+                <span className="font-semibold text-ink-2">{t.stepOf(step + 1, total)}</span>
+                {!sent && <span className="flex items-center gap-1 rounded-full bg-notice px-2.5 py-0.5 font-medium text-ink"><CheckIcon className="h-3 w-3" /> {t.savedShort}</span>}
+              </div>
+              <div className="mt-2 grid grid-cols-6 gap-1" aria-hidden>
+                {t.steps.map((_, i) => (
+                  <span key={i} className={`h-1 rounded-full ${sent || (i !== step && complete(i) && draft.visited.includes(i)) ? "bg-ok" : i === step ? "bg-brand" : "bg-line-2"}`} />
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-6 max-w-[760px] md:mt-0">
+              <div className="hidden text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-3 md:block">{t.stepOf(step + 1, total)}</div>
+              <h1 ref={heading} tabIndex={-1} className="mt-2 font-serif text-[36px] font-semibold leading-[1.1] tracking-[-0.02em] text-ink outline-none md:text-[46px]">
+                {current.title}
+              </h1>
+              {current.intro && <p className="mt-3 text-[16px] leading-normal text-ink-3">{current.intro}</p>}
+              <div className="mt-12">
+                {step === 0 && (
+                  <PolicyStep value={draft.policy} onChange={(policy) => update({ policy })}
+                              lookup={policyCheck.lookup} checking={policyCheck.checking} errors={shown(0)} />
+                )}
+                {step === 1 && (
+                  <StoryStep description={draft.description} onDescription={(description) => update({ description })}
+                             voice={voice} onVoice={changeVoice} error={shown(1).description} />
+                )}
+                {step === PHOTOS && (
+                  <PhotosStep files={photos.files} index={draft.photo} onIndex={showPhoto}
+                              onAdd={(slot, file) => { setRetake(null); void photos.add(slot, file); }}
+                              onRemove={(slot) => { setRetake(null); photos.remove(slot); }} />
+                )}
+                {step === 3 && (
+                  <DocumentsStep
+                    files={docs.files}
+                    onAdd={(slot: DocSlot, file: File, check: FileCheck) => void docs.add(slot, file, check)}
+                    onRemove={docs.remove}
+                    estimateRecommended={draft.policy.type === "collision" || draft.policy.type === "mechanical_failure"}
+                    amount={draft.amount}
+                    onAmount={(amount, fromEstimate) => {
+                      if (!fromEstimate) return update({ amount, amountFromEstimate: false });
+                      // The estimate fills the amount in, unless the customer typed their own.
+                      setDraft((d) => (!d.amount.trim() || d.amountFromEstimate ? { ...d, amount, amountFromEstimate: true } : d));
+                    }}
+                    error={shown(3).amount}
+                  />
+                )}
+                {step === REVIEW && (
+                  <ReviewStep policy={draft.policy} description={draft.description} voice={voice} photos={photos.files}
+                              docs={docs.files} amount={draft.amount} onEdit={goTo} />
+                )}
+                {step === SENT && sent && <SentStep claim={sent.claim} email={sent.email} />}
+              </div>
             </div>
           </div>
 
-          <footer className="sticky bottom-0 border-t border-slate-200 bg-white px-6 py-5 md:px-12">
-            {problem && <p role="alert" className="mb-3 text-[15px] text-rose-700">{problem}</p>}
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => goTo(step - 1)}
-                disabled={step === 0 || !!sent || sending}
-                className="h-[52px] rounded-lg border border-slate-300 px-7 text-[17px] font-medium text-slate-900 hover:bg-slate-50 disabled:opacity-40"
-              >
-                Back
-              </button>
-              <span className="text-[15px] text-slate-500">Step {step + 1} of 5</span>
-              {sent ? (
-                <button type="button" onClick={restart}
-                        className="h-[52px] rounded-lg bg-blue-600 px-8 text-[17px] font-semibold text-white hover:bg-blue-700">
-                  Start again
-                </button>
-              ) : (
-                <button type="button" onClick={next} disabled={sending}
-                        className="h-[52px] rounded-lg bg-blue-600 px-8 text-[17px] font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
-                  {step === 3 ? (sending ? "Sending…" : "Send my claim") : "Continue"}
-                </button>
+          <footer className="sticky bottom-0 -mx-5 border-t border-line bg-paper/95 px-5 py-4 backdrop-blur md:mx-0 md:px-0">
+            <div className="max-w-[760px]">
+              {retake && (
+                <div role="alertdialog" aria-labelledby="retake-text" className="mb-3 rounded-[var(--radius-field)] border border-attention/30 bg-warn-soft px-4 py-3">
+                  <p id="retake-text" className="text-[15px] font-medium text-ink">
+                    {t.photoNeedsRetake(retake.map((s) => t.photoN(PHOTO_SLOTS.indexOf(s) + 1)))}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button kind="outline" className="h-10 px-4 text-[15px]" onClick={retakeFirst} autoFocus>{t.retakeFirst}</Button>
+                    <Button kind="quiet" className="h-10 px-4 text-[15px]" onClick={nextPhoto}>{t.continueAnyway}</Button>
+                  </div>
+                </div>
               )}
+              {message && (
+                <p role="alert" className="mb-3 flex items-start gap-2 text-[15px] font-medium text-danger">
+                  <span aria-hidden className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-danger text-[11px] font-bold text-white">!</span>
+                  {message}
+                </p>
+              )}
+              <div className="flex items-center justify-between gap-3">
+                {sent || step === 0 ? <span /> : (
+                  <Button kind="outline" onClick={back} disabled={sending} className="px-5">
+                    <span aria-hidden>←</span> {t.back}
+                  </Button>
+                )}
+                {sent ? (
+                  <Button kind="outline" onClick={restart}>{t.startAgain}</Button>
+                ) : (
+                  <Button onClick={next} disabled={sending} className="min-w-[150px]">
+                    {step === REVIEW ? (sending ? t.sending : t.send)
+                      : <>{step === PHOTOS && draft.photo < LAST_PHOTO ? t.nextPhoto : t.continue} <span aria-hidden>→</span></>}
+                  </Button>
+                )}
+              </div>
             </div>
           </footer>
         </main>

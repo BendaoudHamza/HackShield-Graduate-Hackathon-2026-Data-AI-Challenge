@@ -1,6 +1,6 @@
-import { WizardLoader } from "@/portal/wizard-loader";
+import { HomeLoader } from "@/portal/wizard-loader";
 
-/** The home page: the customer portal. */
+/** The home page: what VeriClaim does, and the way in to declare or track a claim. */
 export default function Home() {
-  return <WizardLoader />;
+  return <HomeLoader />;
 }
