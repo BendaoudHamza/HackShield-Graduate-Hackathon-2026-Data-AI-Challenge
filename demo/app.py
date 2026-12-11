@@ -11,8 +11,16 @@ from pathlib import Path
 from vericlaim.config import load_settings
 from vericlaim.evaluation.harness import apply_perturbation, load_synthetic_cases
 from vericlaim.ingest.policy import PolicyBook
+from vericlaim.persistence import RunStore
 from vericlaim.pipeline import Pipeline
 from vericlaim.reasoning.clauses import load_clause_registry
+from vericlaim.review import (
+    OUTCOMES,
+    ReviewEntry,
+    load_reviews,
+    pending_reviews,
+    record_review,
+)
 
 DATA_DIR = Path("data/synthetic-dataset")
 SAMPLE_CLAIM = Path("data/sample-claim")
@@ -26,6 +34,55 @@ def build_pipeline() -> Pipeline:
     return Pipeline(registry, book, load_settings())
 
 
+def render_review_queue(st) -> None:
+    """Pending claims and reviewer decision capture."""
+    settings = load_settings()
+    db_path = Path(settings.var_dir) / "vericlaim.db"
+    if not db_path.is_file():
+        st.caption("Aucun dossier traite pour le moment.")
+        return
+    with RunStore(db_path) as store:
+        runs = store.list_runs(100)
+    pending = pending_reviews(runs)
+    st.write(f"{len(pending)} dossier(s) en revue.")
+    if pending:
+        labels = [
+            f"{run.get('claim_id')} · {run.get('decision')} · {run.get('route')}"
+            for run in pending
+        ]
+        index = st.selectbox(
+            "Dossier a examiner",
+            range(len(pending)),
+            format_func=lambda position: labels[position],
+        )
+        run = pending[index]
+        st.json(run)
+        reviewer = st.text_input("Examinateur", key="reviewer")
+        outcome = st.selectbox("Decision", OUTCOMES, key="review_outcome")
+        reason = st.text_area("Motif", key="review_reason")
+        if st.button("Enregistrer la revue", key="save_review"):
+            try:
+                entry = ReviewEntry(
+                    claim_id=str(run.get("claim_id")),
+                    reviewer=reviewer,
+                    outcome=outcome,
+                    reason=reason,
+                )
+                record_review(Path(settings.var_dir) / "reviews.jsonl", entry)
+                st.success("Revue enregistree dans le journal local.")
+            except Exception as exc:
+                st.error(f"Revue invalide: {exc}")
+    else:
+        st.caption("Aucun dossier en attente de revue.")
+
+    reviews = load_reviews(Path(settings.var_dir) / "reviews.jsonl")
+    if reviews:
+        st.dataframe(
+            [review.model_dump() for review in reviews],
+            use_container_width=True,
+        )
+
+
 def main() -> None:
     import streamlit as st
 
@@ -35,6 +92,9 @@ def main() -> None:
         "Toutes les donnees sont synthetiques. Le score de fraude est un indice "
         "de revue, jamais une preuve."
     )
+
+    with st.expander("File de revue", expanded=False):
+        render_review_queue(st)
 
     selection = st.radio(
         "Dossier a analyser",
