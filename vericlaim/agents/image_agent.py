@@ -169,12 +169,26 @@ def analyze_svg(path: Path, ref: str) -> ImageAnalysis:
 
 
 # --- Chemin 2 : photo ---------------------------------------------------------
+def jpeg_truncated(path: Path) -> bool:
+    """Un JPEG complet se termine par le marqueur EOI (FF D9), eventuellement suivi d'octets de bourrage.
+    Les fichiers tronques de VehiDE ("Corrupt JPEG data: premature end") ne l'ont pas."""
+    with open(path, "rb") as fh:
+        fh.seek(0, 2)
+        size = fh.tell()
+        fh.seek(max(0, size - 1024))
+        tail = fh.read().rstrip(b"\x00\r\n ")
+    return not tail.endswith(b"\xff\xd9")
+
+
 def check_quality(path: Path) -> tuple[dict, list[str]]:
     """Controle qualite : lisibilite, taille, nettete, luminosite."""
     import cv2
     import numpy as np
     from PIL import Image
 
+    issues = []
+    if path.suffix.lower() in (".jpg", ".jpeg") and jpeg_truncated(path):
+        issues.append("fichier JPEG tronque ou corrompu (marqueur de fin absent)")
     with Image.open(path) as im:
         im.verify()
     with Image.open(path) as im:
@@ -182,7 +196,6 @@ def check_quality(path: Path) -> tuple[dict, list[str]]:
         gray = np.asarray(im.convert("L").resize((512, max(1, int(512 * h / w)))))
     sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
     brightness = float(gray.mean())
-    issues = []
     if min(w, h) < MIN_SIDE_PX:
         issues.append(f"image trop petite ({w}x{h} px)")
     if sharpness < SHARPNESS_MIN:

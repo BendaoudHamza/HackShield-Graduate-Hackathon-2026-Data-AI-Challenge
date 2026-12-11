@@ -1,0 +1,5 @@
+DEVIS FICTIF
+Reference: DEV-6006
+Zone: portiere avant gauche
+Montant total TTC: 1900 EUR
+Date du devis: 2026-11-05

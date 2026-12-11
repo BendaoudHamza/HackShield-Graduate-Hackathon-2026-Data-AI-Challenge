@@ -32,10 +32,12 @@ class FraudAssessment:
 
 
 def risk_level(score: float, sufficient: bool) -> str:
-    if not sufficient:
-        return "unknown"
+    """Des signaux forts suffisent a classer "high" meme si une piece manque (l'absence d'une piece ne
+    peut pas faire baisser le risque). Sous le seuil, sans preuves suffisantes : "unknown"."""
     if score >= FRAUD_REVIEW_THRESHOLD:
         return "high"
+    if not sufficient:
+        return "unknown"
     return "medium" if score >= MEDIUM_THRESHOLD else "low"
 
 

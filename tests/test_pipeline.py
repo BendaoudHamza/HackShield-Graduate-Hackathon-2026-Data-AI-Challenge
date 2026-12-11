@@ -150,8 +150,8 @@ def test_perturbations(data, tmp_path):
     claims, policies, _ = data
     failures = []
     for p in build_perturbations(claims, SYNTHETIC_DIR, tmp_path):
-        r = process_claim(p.claim, policies, p.base_dir, use_dense=False)
-        if not check(r.decision.model_dump(mode="json"), p.expect):
+        r = process_claim(p.claim, policies, p.base_dir, use_dense=False, image_detector=p.detector)
+        if not check(r.decision.model_dump(mode="json"), p.expect, p.degraded):
             failures.append((p.name, r.decision.decision, r.decision.route))
         assert validate_citations(r.decision, r.store, clause_ids()) == [], p.name
     assert not failures
@@ -161,3 +161,22 @@ def test_letter_for_each_decision(results):
     for r in results.values():
         letter = write_letter(r.decision)
         assert r.claim_id in letter and "PROJET" in letter
+
+
+# --- Vraie photo + vrai detecteur YOLO dans la chaine ----------------------------------
+def test_real_photo_through_chain_with_yolo(data, tmp_path):
+    from vericlaim.agents.image_agent import DEFAULT_MODEL
+    if not DEFAULT_MODEL.exists():
+        pytest.skip("modele YOLO absent")
+    pytest.importorskip("ultralytics")
+    from evaluation.perturbations import _photo
+    claims, policies, _ = data
+    photo = tmp_path / "photo.jpg"
+    _photo(photo, sharp=True)
+    claim = json.loads(json.dumps(claims[0]))
+    claim["attachments"] = [str(photo), "../sample-claim/repair-estimate.txt"]
+    r = process_claim(claim, policies, SYNTHETIC_DIR, use_dense=False)
+    image_steps = [s for s in r.steps if s.name.startswith("image:")]
+    assert image_steps and image_steps[0].status == "ok"
+    assert any(e.evidence_id.startswith("ev-image-photo-") for e in r.store.evidences)
+    assert validate_citations(r.decision, r.store, clause_ids()) == []

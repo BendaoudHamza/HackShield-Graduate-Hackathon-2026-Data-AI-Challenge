@@ -300,24 +300,48 @@ def dashboard():
                                        "<code>python -m evaluation.metrics</code> puis recharger.</p>")
     dr, ex, ci, fr = m["decision_routage"], m["exploitation"], m["citations"], m["fraude_regles"]
     pert = m["robustesse_perturbations"]
-    tiles = [("Cas synthetiques conformes", dr["cas_conformes"]),
-             ("Perturbations reussies", f"{pert['taux_reussite']:.0%}"),
+    ho = m.get("jeu_test_cache") or {}
+    fm = m.get("fraude_modele_appris")
+    tiles = [("4 cas de l'organisateur", dr["cas_conformes"]),
+             ("Jeu de test cache (gele)", ho.get("cas_conformes", "-")),
+             (f"Perturbations reussies ({pert.get('n', len(pert['cas']))})", f"{pert['taux_reussite']:.0%}"),
              ("Decisions sans citation valide", f"{dr['taux_decisions_sans_citation_valide']:.0%}"),
+             ("Paiements automatiques a tort", str(len(ho.get("automatique_a_tort", [])))),
              ("Citations inventees rejetees", str(ci["test_arbitre_defaillant"]["citations_inventees_rejetees"])),
              ("Latence moyenne / p95", f"{ex['latence_moyenne_ms']:.0f} / {ex['latence_p95_ms']:.0f} ms"),
              ("Cout par dossier", f"{ex['cout_estime_par_dossier_eur']:.2f} EUR")]
     tiles_html = "".join(f'<div class="tile"><div class="l">{e(l)}</div><div class="v">{e(v)}</div></div>' for l, v in tiles)
-    case_rows = "".join(
-        f"<tr><td>{e(r['claim_id'])}</td><td>{e(r['expected']['coverage_decision'])} / {e(r['expected']['route'])} / "
-        f"{e(r['expected']['fraud_risk'])}</td><td>{e(r['got']['decision'])} / {e(r['got']['route'])} / {e(r['got']['fraud_risk'])}</td>"
-        f"<td>{e(', '.join(c for c in r['got']['citations'] if c.startswith('C-')))}</td>"
-        f"<td>{OK_BADGE if r['pass'] else KO_BADGE}</td></tr>"
-        for r in dr["par_cas"])
+
+    def exp_txt(x):
+        route = x.get("route") or "/".join(x.get("route_in", []))
+        return f"{x['coverage_decision']} / {route} / {x.get('fraud_risk') or '-'}"
+
+    def case_table(rows):
+        return "".join(
+            f"<tr><td>{e(r['claim_id'])}</td><td>{e(exp_txt(r['expected']))}</td>"
+            f"<td>{e(r['got']['decision'])} / {e(r['got']['route'])} / {e(r['got']['fraud_risk'])}</td>"
+            f"<td>{e(', '.join(c for c in r['got']['citations'] if c.startswith('C-')))}</td>"
+            f"<td>{OK_BADGE if r['pass'] else KO_BADGE}"
+            f"{'' if r['pass'] else ' <span class=sub>' + e(', '.join(k for k, v in r['checks'].items() if not v)) + '</span>'}</td></tr>"
+            for r in rows)
+    case_rows = case_table(dr["par_cas"])
+    hold_rows = case_table(ho.get("cas", []))
+    hold_html = (f"<table><tr><th>Dossier</th><th>Attendu</th><th>Obtenu</th><th>Clauses</th><th></th></tr>{hold_rows}</table>"
+                 f"<p class='sub'>Exactitude par champ : {e(json.dumps(ho.get('exactitude_par_champ', {})))}. "
+                 "Etiquettes ecrites a partir du contrat et figees (empreinte SHA-256) avant la premiere execution ; "
+                 "les ecarts sont laisses tels quels.</p>") if ho else "<p class='sub'>non calcule</p>"
+    by_name: dict[str, list] = {}
+    for p in pert["cas"]:
+        by_name.setdefault(p["name"], []).append(p)
     pert_rows = "".join(
-        f"<tr><td>{e(p['name'])}</td><td>{e(json.dumps(p['expected'], ensure_ascii=False))}</td>"
-        f"<td>{e(p['decision'])} / {e(p['route'])}</td><td>{e(', '.join(p['errors']))}</td>"
-        f"<td>{OK_BADGE if p['pass'] else KO_BADGE}</td></tr>"
-        for p in pert["cas"])
+        f"<tr><td>{e(name)}</td><td>{sum(x['pass'] for x in ps)}/{len(ps)}</td>"
+        f"<td>{e(', '.join(sorted({x['route'] for x in ps})))}</td>"
+        f"<td>{e(', '.join(sorted({er for x in ps for er in x['errors'] if er != 'needs_human_review'})) or '-')}</td>"
+        f"<td>{OK_BADGE if all(x['pass'] for x in ps) else KO_BADGE}</td></tr>"
+        for name, ps in by_name.items())
+    step_err = pert.get("erreurs_par_etape", {})
+    step_html = "".join(f"<tr><td>{e(k)}</td><td class='num'>{v['pannes_detectees']}</td><td class='num'>{v['executions']}</td></tr>"
+                        for k, v in step_err.items())
     lat = sorted(ex["latence_moyenne_par_agent_ms"].items(), key=lambda kv: -kv[1])
     scores = sorted(fr["scores"].items())
     cm = fr["matrice_confusion"]
@@ -329,9 +353,42 @@ def dashboard():
         vis_html = (f"<p class='sub'>YOLOv8n-seg, split test VehiDE (images jamais vues a l'entrainement). "
                     f"mAP50 boites {vision['box_mAP50']:.2f}, masques {vision['mask_mAP50']:.2f}.</p>"
                     + grouped_hbars([(k, v["precision"], v["rappel"]) for k, v in per.items()], ("precision", "rappel")))
-    fm = m.get("fraude_modele_appris")
-    fm_html = (f"<pre>{e(json.dumps(fm, indent=2, ensure_ascii=False))[:2000]}</pre>" if fm else
-               "<p class='sub'>results/fraud/metrics.json absent (notebook 01_fraud_eda_model.ipynb).</p>")
+    vc = m.get("vision_chaine")
+    vc_html = ("<p class='sub'>Lancer <code>python -m evaluation.eval_vision</code> sur la machine qui a le dataset.</p>"
+               if not vc else
+               f"<p>{vc['images_evaluees']} photos test passees dans l'agent complet : rejet qualite "
+               f"{(vc.get('taux_rejet_qualite') or 0):.0%}, JPEG tronques {vc['jpeg_tronques']}, rappel « au moins un dommage » "
+               f"{vc.get('rappel_au_moins_un_dommage')}, micro precision {vc['micro']['precision']} / rappel {vc['micro']['rappel']}, "
+               f"latence CPU {vc['latence_cpu_ms']['moyenne']} ms (p95 {vc['latence_cpu_ms']['p95']} ms).</p>")
+    if fm and isinstance(fm.get("test"), list):
+        retenu = fm.get("modele_retenu")
+        rows = "".join(
+            f"<tr><td>{e(t['modele'])}{' (retenu)' if t['modele'] == retenu else ''}</td><td class='num'>{t['roc_auc']}</td>"
+            f"<td class='num'>{t['pr_auc']}</td><td class='num'>{t['precision']}</td><td class='num'>{t['rappel']}</td>"
+            f"<td class='num'>{t['f1']}</td><td class='num'>{t['vp']} / {t['fp']} / {t['fn']}</td></tr>" for t in fm["test"])
+        best = next((t for t in fm["test"] if t["modele"] == retenu), fm["test"][-1])
+        prot = fm.get("protocole", {})
+        top = ", ".join(v["variable"] for v in fm.get("top_variables", [])[:5])
+        fm_html = (f"<p class='sub'>{e(str(prot.get('split', '')))}, graine {e(str(prot.get('graine', '')))}, seuil : "
+                   f"{e(str(prot.get('seuil', '')))} ; test utilise une seule fois. Taux de fraude "
+                   f"{fm.get('dataset', {}).get('taux_fraude', '')}.</p>"
+                   f"<div class='grid'><div class='tile'><div class='l'>ROC-AUC test ({e(str(retenu))})</div>"
+                   f"<div class='v'>{best['roc_auc']}</div></div><div class='tile'><div class='l'>PR-AUC test</div>"
+                   f"<div class='v'>{best['pr_auc']}</div></div></div>"
+                   "<table><tr><th>Modele</th><th>ROC-AUC</th><th>PR-AUC</th><th>Precision</th><th>Rappel</th><th>F1</th>"
+                   f"<th>VP / FP / FN</th></tr>{rows}</table>"
+                   f"<p class='sub'>Variables les plus utiles : {e(top)}. Precision faible : un score est un motif de revue, "
+                   "jamais une preuve. Detail : notebooks/01_fraud_eda_model.ipynb.</p>")
+    elif fm:
+        fm_html = f"<pre>{e(json.dumps(fm, indent=2, ensure_ascii=False))[:2000]}</pre>"
+    else:
+        fm_html = "<p class='sub'>results/fraud/metrics.json absent (notebooks/01_fraud_eda_model.ipynb).</p>"
+    sp = m.get("sample_claim_organisateur")
+    sp_html = ("" if not sp else
+               f"<p>{e(sp['decision']['claim_id'])} : {e(sp['decision']['decision'])} / {e(sp['decision']['route'])}. "
+               f"Faits conformes a expected-evidence-store.json : "
+               f"{sum(c['ok'] for c in sp['comparaison_expected_evidence_store'])}/{len(sp['comparaison_expected_evidence_store'])} "
+               "(ecart : coherence « ambigue » car les dates de la police ne sont pas fournies dans ce dossier).</p>")
     body = f"""<h1>Tableau de bord d'evaluation</h1>
 <p class="sub">{e(m['jeu'])} · recherche contrat : {e(str(m.get('contract_retrieval_mode')))} · {ex['repetitions']} repetitions pour la latence</p>
 <div class="grid">{tiles_html}</div>
@@ -339,20 +396,25 @@ def dashboard():
 <th>Obtenu</th><th>Clauses citees</th><th></th></tr>{case_rows}</table>
 <p class="sub">Precision du routage automatique {dr['precision_routage_automatique']} · rappel revue humaine {dr['rappel_revue_humaine']}
 · taux de revue {dr['taux_abstention_revue']:.0%}</p></div>
-<div class="two"><div class="card"><b>Score de fraude par dossier</b> <span class="sub">(seuil de revue {fr['seuil_revue']})</span>
+<h2>Jeu de test cache (12 dossiers jamais utilises pour regler les regles)</h2><div class="card">{hold_html}</div>
+<div class="two"><div class="card"><b>Score de fraude des 4 cas</b> <span class="sub">(seuil de revue {fr['seuil_revue']})</span>
 {hbars(scores, vmax=1.0, threshold=fr['seuil_revue'], threshold_label='seuil')}
-<p class="sub">Positif = revue fraude. VP {cm['vrai_positif']} · FP {cm['faux_positif']} · FN {cm['faux_negatif']} · VN {cm['vrai_negatif']}
-· precision {fr['precision']} · rappel {fr['recall']} · F1 {fr['f1']}. {e(fr['remarque'])}</p></div>
-<div class="card"><b>Latence moyenne par etape (ms)</b>{hbars([(k, round(v, 2)) for k, v in lat], unit=' ms')}</div></div>
-<h2>Robustesse : perturbations</h2><div class="card"><table><tr><th>Perturbation</th><th>Attendu</th><th>Obtenu</th><th>Etats</th><th></th></tr>{pert_rows}</table></div>
+<p class="sub">Positif = revue fraude. VP {cm['vrai_positif']} · FP {cm['faux_positif']} · FN {cm['faux_negatif']} · VN {cm['vrai_negatif']}. {e(fr['remarque'])}</p></div>
+<div class="card"><b>Modele de fraude appris (fraud_oracle, CC0)</b>{fm_html}</div></div>
+<h2>Robustesse : {pert.get('n', len(pert['cas']))} perturbations sur les 4 cas</h2><div class="two">
+<div class="card"><table><tr><th>Perturbation</th><th>Reussies</th><th>Routes obtenues</th><th>Etats d'erreur</th><th></th></tr>{pert_rows}</table></div>
+<div class="card"><b>Pannes detectees par etape</b> <span class="sub">(sur toutes les perturbations)</span>
+<table><tr><th>Etape</th><th style="text-align:right">Pannes</th><th style="text-align:right">Executions</th></tr>{step_html}</table></div></div>
 <div class="two"><div class="card"><b>Vision : precision et rappel par classe (boites)</b>{vis_html}</div>
-<div class="card"><b>Modele de fraude appris (fraud_oracle)</b>{fm_html}</div></div>
+<div class="card"><b>Vision dans la chaine</b>{vc_html}<b>Latence moyenne par etape (ms)</b>{hbars([(k, round(v, 2)) for k, v in lat], unit=' ms')}</div></div>
+<h2>Dossier de demonstration de l'organisateur (data/sample-claim)</h2><div class="card">{sp_html}</div>
 <h2>Limites connues</h2><div class="card"><ul>
-<li>4 cas synthetiques : les metriques de decision sont indicatives, pas statistiquement significatives.</li>
-<li>Les poids des signaux de fraude sont fixes a la main et documentes ; ils ne sont pas appris.</li>
-<li>Le detecteur d'images trouve mal les petites rayures et bosses (rappel faible sur ces classes).</li>
-<li>La recherche contrat renvoie C-01 pour le vol ou le bris de glace : l'arbitre verifie donc la garantie dans la police.</li>
-<li>Un score de fraude n'est jamais une preuve : il ne fait que router vers une revue humaine.</li></ul></div>"""
+<li>Peu de dossiers etiquetes (4 + 12, ecrits par l'equipe) : chiffres indicatifs ; un jeu de 200 dossiers ecrit par un tiers serait plus probant.</li>
+<li>Poids des signaux de fraude fixes a la main ; le modele appris (fraud_oracle) n'est pas branche sur la decision : ses variables n'existent pas dans les dossiers synthetiques.</li>
+<li>Regle prudente : une police de moins de 180 jours rend le dossier « ambigu » et bloque l'automatisation (ecart HLD-012).</li>
+<li>Le detecteur d'images trouve mal les petites rayures et bosses et ne localise pas la piece du vehicule.</li>
+<li>Recherche contrat : vol et bris de glace remontent C-01 ; l'arbitre verifie donc toujours la garantie dans la police.</li>
+<li>Pas de modalite audio. Un score de fraude n'est jamais une preuve : il route vers une revue humaine.</li></ul></div>"""
     return page("Tableau de bord", body)
 
 

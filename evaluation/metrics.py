@@ -4,7 +4,7 @@ Usage : python -m evaluation.metrics [--no-dense] [--repeat 5]
 
 - Decision et routage : exactitude sur les 4 cas, precision du routage automatique,
   rappel de la revue humaine, taux d'abstention, taux de decisions sans citation valide.
-- Robustesse : 8 perturbations (pieces supprimees, illisibles, dates, montants, injection...).
+- Robustesse : 11 perturbations appliquees aux 4 cas (pieces, dates, montants, injection, photos, detecteur).
 - Citations : existence dans l'EvidenceStore, clauses attendues citees, sorties regenerees
   (avec un arbitre volontairement defaillant qui invente une citation).
 - Fraude : precision / rappel / F1 et matrice de confusion (positif = revue fraude),
@@ -23,6 +23,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from evaluation.perturbations import build_perturbations, check
+from evaluation import run_holdout, run_sample
 from evaluation.run_synthetic import compare, load_synthetic
 from vericlaim.agents import arbiter as arbiter_mod
 from vericlaim.agents.contract_agent import clause_ids, get_retriever
@@ -78,11 +79,17 @@ def compute(use_dense: bool = True, repeat: int = 5) -> dict:
 
     # --- Perturbations ---------------------------------------------------------------
     pert_rows = []
+    pert_steps = defaultdict(lambda: [0, 0])
     with tempfile.TemporaryDirectory() as tmp:
         for p in build_perturbations(claims, SYNTHETIC_DIR, Path(tmp)):
-            r = process_claim(p.claim, policies, p.base_dir, use_dense=use_dense)
+            r = process_claim(p.claim, policies, p.base_dir, use_dense=use_dense, image_detector=p.detector)
+            for st in r.steps:
+                key = st.name.split(":")[0]
+                pert_steps[key][1] += 1
+                if st.status in ("extraction_failed", "failed", "low_quality", "invalid_input"):
+                    pert_steps[key][0] += 1
             d = r.decision.model_dump(mode="json")
-            pert_rows.append({"name": p.name, "base": p.base_claim_id, "pass": check(d, p.expect),
+            pert_rows.append({"name": p.name, "base": p.base_claim_id, "pass": check(d, p.expect, p.degraded),
                               "expected": p.expect, "decision": d["decision"], "route": d["route"],
                               "fraud_risk": d["fraud_risk"], "errors": d["errors"],
                               "invalid_citations": validate_citations(r.decision, r.store, cids)})
@@ -98,6 +105,11 @@ def compute(use_dense: bool = True, repeat: int = 5) -> dict:
         regenerated += sum(1 for j in journal if j["status"] == "citation_invalid")
         faulty_ok += int(dec == r.decision)
 
+    holdout = run_holdout.run(use_dense=use_dense)
+    sample_res = run_sample.run(use_dense=use_dense)
+    sample = {"decision": sample_res.decision.model_dump(mode="json"),
+              "comparaison_expected_evidence_store": run_sample.compare_to_expected(sample_res)}
+
     all_decisions = [r.decision for r in results]
     cited = [(c, r) for r in results for c in r.decision.citations]
     invalid_final = sum(1 for r in results if validate_citations(r.decision, r.store, cids))
@@ -110,7 +122,7 @@ def compute(use_dense: bool = True, repeat: int = 5) -> dict:
     tn = n - tp - fp - fn
 
     return {
-        "jeu": "data/synthetic-dataset (4 cas) + 8 perturbations",
+        "jeu": "4 cas de l'organisateur + perturbations sur les 4 cas + jeu de test cache (12 cas) + data/sample-claim",
         "contract_retrieval_mode": results[0].contract_trace and next(iter(results[0].contract_trace.values()))["mode"],
         "decision_routage": {
             "exactitude_decision": round(sum(r["checks"]["decision"] for r in reports) / n, 3),
@@ -125,8 +137,12 @@ def compute(use_dense: bool = True, repeat: int = 5) -> dict:
         },
         "robustesse_perturbations": {
             "taux_reussite": round(sum(p["pass"] for p in pert_rows) / len(pert_rows), 3),
+            "n": len(pert_rows),
+            "erreurs_par_etape": {k: {"pannes_detectees": f, "executions": t} for k, (f, t) in pert_steps.items()},
             "cas": pert_rows,
         },
+        "jeu_test_cache": holdout,
+        "sample_claim_organisateur": sample,
         "citations": {
             "taux_citations_existantes": round(
                 sum(1 for c, r in cited if not validate_citations(r.decision.model_copy(update={"citations": [c]}),
@@ -145,6 +161,7 @@ def compute(use_dense: bool = True, repeat: int = 5) -> dict:
         },
         "fraude_modele_appris": _read_json(RESULTS_DIR / "fraud" / "metrics.json"),
         "vision_test_vehide": (_read_json(RESULTS_DIR / "vision" / "test_metrics.json") or {}).get("global"),
+        "vision_chaine": _read_json(RESULTS_DIR / "vision" / "eval_pipeline.json"),
         "exploitation": {
             "repetitions": repeat,
             "latence_moyenne_ms": round(statistics.mean(latencies), 1),
@@ -169,6 +186,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Cas conformes : {dr['cas_conformes']} | perturbations : {m['robustesse_perturbations']['taux_reussite']:.0%}"
           f" | citations invalides : {dr['taux_decisions_sans_citation_valide']:.0%}"
           f" | latence moyenne {m['exploitation']['latence_moyenne_ms']} ms (p95 {m['exploitation']['latence_p95_ms']} ms)")
+    print(f"Jeu de test cache : {m['jeu_test_cache']['cas_conformes']} | automatique a tort : "
+          f"{m['jeu_test_cache']['automatique_a_tort'] or 'aucun'}")
     print(f"Ecrit : {RESULTS_DIR / 'metrics.json'}")
     return 0
 

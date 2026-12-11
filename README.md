@@ -19,13 +19,20 @@ arbitre aveugle prouve par un test, portail de revue, tableau de bord d'evaluati
 | CLM-SYN-003 | undetermined | fraud_review | high (0.69) | - | C-01, C-04 | conforme |
 | CLM-SYN-004 | not_covered | automatic | low (0.00) | - | C-02 | conforme |
 
-- 4/4 cas conformes a `expected-results.json`, 8/8 perturbations gerees, 0 % de decisions sans citation valide.
-- Arbitre defaillant simule : 4/4 citations inventees rejetees puis decision regeneree identique.
-- Vision (YOLOv8n-seg sur VehiDE, split test de 1 162 images jamais vues) : mAP50 boites 0.44, masques 0.41.
-- Fraude tabulaire (`fraud_oracle.csv`, 15 419 dossiers, 6 % de fraudes, test separe de 3 084 dossiers) : gradient boosting ROC-AUC 0.82, PR-AUC 0.23 (hasard 0.06), 77 fraudes detectees sur 185 pour 310 dossiers honnetes en revue. Les donnees confirment les signaux « police recente » et « circonstances inverifiables ». Detail : [notebooks/01_fraud_eda_model.ipynb](notebooks/01_fraud_eda_model.ipynb), [results/fraud/metrics.json](results/fraud/metrics.json).
-- Latence : quelques ms par dossier une fois le modele de recherche charge (CPU), cout 0 EUR.
+| Mesure | Resultat |
+|---|---|
+| 4 cas de l'organisateur | 4/4 conformes |
+| **Jeu de test cache** (12 dossiers, etiquettes figees avant execution) | **11/12** conformes, **0 paiement automatique a tort** |
+| Perturbations (11 types appliques aux 4 cas) | 39/39 comportements attendus |
+| Decisions sans citation valide | 0 % |
+| Arbitre defaillant simule (citation inventee) | 4/4 rejetees puis regenerees |
+| `data/sample-claim` de l'organisateur | 6/7 faits conformes a `expected-evidence-store.json` |
+| Vision YOLOv8n-seg (split test VehiDE, 1 162 images) | mAP50 boites 0.44, masques 0.41 |
+| Modele de fraude (fraud_oracle, test separe de 3 084 dossiers) | gradient boosting ROC-AUC 0.82, PR-AUC 0.23 (hasard 0.06) |
+| Latence / cout | quelques ms par dossier une fois les modeles charges (CPU), 0 EUR |
 
-Detail : [results/metrics.json](results/metrics.json), [results/decisions.json](results/decisions.json),
+Detail : [results/metrics.json](results/metrics.json), [results/holdout_report.json](results/holdout_report.json),
+[results/fraud/metrics.json](results/fraud/metrics.json), [results/decisions.json](results/decisions.json),
 [results/example-decision.json](results/example-decision.json), [results/letters/](results/letters/).
 
 ## Installation (Windows, Git Bash ; identique sous Linux/macOS)
@@ -44,13 +51,18 @@ la recherche passe automatiquement en BM25 seul (`--no-dense`).
 ## Lancer
 
 ```bash
-python -m pytest -q                 # 63 tests : 4 cas, perturbations, arbitre aveugle, citations, portail
-python -m vericlaim                 # traite les 4 dossiers, ecrit results/
-python -m evaluation.metrics        # ecrit results/metrics.json
-python -m vericlaim.portal          # http://127.0.0.1:8000 (revue) et /dashboard (evaluation)
+python -m pytest -q                  # 64 tests : 4 cas, perturbations, arbitre aveugle, citations, portail, YOLO
+python -m vericlaim                  # 4 dossiers de l'organisateur -> results/
+python -m evaluation.run_sample      # data/sample-claim (format de demonstration) -> results/sample-claim-result.json
+python -m evaluation.run_holdout     # jeu de test cache -> results/holdout_report.json
+python -m evaluation.eval_vision     # agent images sur le split test VehiDE (necessite le dataset)
+python -m evaluation.metrics         # toutes les metriques -> results/metrics.json
+python -m vericlaim.portal           # http://127.0.0.1:8000 (revue) et /dashboard (evaluation)
 ```
 
-Analyser une photo seule : `python -m vericlaim.agents.image_agent chemin/photo.jpg`.
+Demo avec une vraie photo : `python -m evaluation.demo_photo chemin/vers/photo.jpg`
+(la photo n'est jamais copiee dans le depot). Analyser une photo seule :
+`python -m vericlaim.agents.image_agent chemin/photo.jpg`.
 
 ## Architecture
 
@@ -75,6 +87,7 @@ dossier -> intake (validation)
 
 | Module | Role | Deterministe ? |
 |---|---|---|
+| `vericlaim/adapters.py` | convertit le format de `data/sample-claim` sans rien inventer | oui |
 | `vericlaim/agents/intake.py` | champs, dates, police connue, pieces presentes et supportees | oui |
 | `vericlaim/agents/form_agent.py` | formulaire et police -> preuves `ev-form-*`, `ev-policy-*` | oui |
 | `vericlaim/agents/image_agent.py` | qualite photo + YOLOv8n-seg (7 classes de dommages) -> `ev-image-*` | modele appris |
@@ -107,7 +120,7 @@ et ne lit aucun fichier. Le test `test_blind_arbiter_works_without_raw_files` co
 revue humaine (tests `test_invented_citation_is_rejected_then_regenerated` et suivants).
 
 **Quels cas vont obligatoirement a un humain ?** Piece manquante ou illisible (C-03), risque de
-fraude eleve (revue fraude, C-04), risque moyen ou contradiction, confiance < 0.7, citation
+fraude eleve ou contradiction materielle date / montant / gravite / document (revue fraude, C-04), risque moyen ou contradiction, confiance < 0.7, citation
 invalide persistante, dossier invalide. Une exclusion contractuelle claire (C-02) ou un sinistre
 hors periode reste automatique.
 
@@ -119,31 +132,49 @@ pas un signal de fraude. Un score n'est jamais presente comme une preuve.
 
 ## Evaluation (protocole)
 
-- **Decision** : les 4 cas de `data/synthetic-dataset`, compares champ par champ a `expected-results.json`.
-- **Robustesse** : 8 perturbations generees (`evaluation/perturbations.py`) : piece supprimee,
-  fichier illisible, format non supporte, sinistre hors periode, devis anterieur, montant gonfle,
-  injection de texte, champ obligatoire manquant.
+- **Decision, cas de developpement** : les 4 cas de `data/synthetic-dataset`, compares champ par champ
+  a `expected-results.json` (les regles ont ete ecrites en connaissant ces cas).
+- **Decision, jeu de test cache** : `data/holdout-dataset`, 12 dossiers nouveaux (PDF, francais, vol,
+  bris de glace, hors periode, scan illisible, injection...). Etiquettes ecrites a partir du seul
+  contrat et figees avant la premiere execution (empreinte SHA-256 dans son README). Ecart rapporte
+  tel quel : HLD-012 part en revue humaine au lieu d'un paiement automatique (police de moins de
+  180 jours jugee « ambigue ») - erreur prudente, jamais l'inverse.
+- **Robustesse** : 11 perturbations appliquees aux 4 cas (`evaluation/perturbations.py`) : piece
+  supprimee, fichier illisible, format non supporte, hors periode, devis anterieur, montant gonfle,
+  injection de texte, champ manquant, photo floue, JPEG tronque, detecteur indisponible. Pannes
+  comptees par etape.
 - **Citations** : existence de chaque citation, clauses attendues citees, arbitre volontairement
   defaillant pour mesurer le rejet et la regeneration.
-- **Vision** : validation officielle VehiDE coupee 50/50 (seed 42) en val (early stopping) et test
-  (mesure finale, jamais vue). Notebook : `notebooks/03_train_yolo_kaggle.ipynb` (Kaggle, GPU T4).
+- **Fraude** : `fraud_oracle.csv` (15 419 dossiers, 6 % de fraudes), decoupage stratifie 60/20/20
+  (graine 42), seuil choisi sur la validation, test utilise une seule fois ; 3 modeles compares
+  (reference naive, regression logistique, gradient boosting). Gradient boosting : ROC-AUC 0.82,
+  PR-AUC 0.23 (hasard 0.06), 77 fraudes detectees sur 185 pour 310 dossiers honnetes en revue. Les
+  donnees confirment les signaux « police recente » et « circonstances inverifiables »
+  ([notebooks/01_fraud_eda_model.ipynb](notebooks/01_fraud_eda_model.ipynb),
+  [results/fraud/metrics.json](results/fraud/metrics.json)).
+- **Vision** : validation officielle VehiDE coupee 50/50 (seed 42) en val (early stopping) et test.
+  `eval_vision.py` mesure en plus l'agent complet au niveau image (rejets qualite, JPEG tronques,
+  precision/rappel par classe, latence CPU).
 - **Exploitation** : latence moyenne et p95 par dossier et par etape, taux d'echec par agent.
 
 ## Limites connues
 
-- 4 cas synthetiques seulement : les metriques de decision sont indicatives et les regles ont ete
-  ecrites en connaissant ces cas. Les perturbations, ecrites ensuite, servent de controle.
-- Poids de fraude fixes a la main. Le modele appris sur        `fraud_oracle.csv` (ROC-AUC 0.82) n'est pas
-  branche sur la decision : ses variables (garantie, responsabilite, tranches d'anciennete) n'existent
-  pas dans les dossiers synthetiques. Il sert a mesurer et a verifier le sens des regles : 2 signaux
-  confirmes, l'historique de sinistres ecarte car contredit par les donnees.
+- Peu de dossiers etiquetes (4 + 12), ecrits par l'equipe : chiffres indicatifs. La fiche projet
+  prevoit 200 dossiers ecrits par un tiers ; c'est la prochaine etape.
+- Poids de fraude fixes a la main. Le modele appris sur `fraud_oracle.csv` (ROC-AUC 0.82, precision
+  0.20) n'est pas branche sur la decision : ses variables (garantie, responsabilite, tranches
+  d'anciennete) n'existent pas dans les dossiers synthetiques. Il sert a mesurer et a verifier le sens
+  des regles : 2 signaux confirmes, l'historique de sinistres ecarte car contredit par les donnees.
 - Vision : rappel faible sur les petites rayures et bosses (0.27 et 0.23) ; le detecteur ne localise
-  pas la piece du vehicule. Les photos tronquees (JPEG corrompus) ne sont pas encore filtrees.
+  pas la piece du vehicule. Les JPEG tronques sont rejetes (`low_quality`).
 - Recherche contrat : sur ce petit contrat, vol et bris de glace remontent C-01 ; l'arbitre verifie
   donc toujours la garantie dans la police.
 - Extraction du devis par expressions regulieres : un devis a la mise en page inhabituelle donne
   `extraction_failed` et part en revue humaine.
-- Pas de modalite audio.
+- `data/sample-claim` ne fournit pas les dates de la police : la periode n'est pas verifiable, le dossier
+  part en revue humaine (au lieu d'une acceptation).
+- Pas de modalite audio, pas de modele de langage : arbitre par regles, choisi pour qu'aucune decision
+  ne puisse s'appuyer sur une information inventee.
 
 ## Donnees, modeles et licences
 
@@ -154,7 +185,8 @@ pas un signal de fraude. Un score n'est jamais presente comme une preuve.
 | `data/synthetic-dataset`, `data/sample-claim` | cas de test | fournis par l'organisateur |
 | [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics) | detection et segmentation | AGPL-3.0 |
 | [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) | recherche dense | Apache 2.0 |
-| rank-bm25, FastAPI, Pydantic, pypdf | BM25, portail, schemas, PDF | licences libres (Apache 2.0 / MIT / BSD) |
+| rank-bm25, FastAPI, Pydantic, pypdf, scikit-learn | BM25, portail, schemas, PDF, modele de fraude | licences libres (Apache 2.0 / MIT / BSD) |
+| `data/holdout-dataset` | jeu de test cache | cree par l'equipe, entierement fictif |
 
 Les datasets externes sont telecharges localement (`data/vehide/`, `data/raw/`) et exclus par `.gitignore`.
 

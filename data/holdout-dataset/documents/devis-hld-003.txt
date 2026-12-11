@@ -1,0 +1,6 @@
+DEVIS FICTIF - VITRAGE
+Reference: VIT-3003
+Zone: pare-brise
+Prestation: remplacement du pare-brise
+Montant total TTC: 650 EUR
+Date du devis: 2026-09-10

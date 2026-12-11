@@ -25,3 +25,5 @@ data/vehide_yolo/
 
 # Journal des revues humaines (contient des noms de gestionnaires)
 results/reviews.jsonl
+# Modele de fraude regenerable (python -m evaluation.train_fraud)
+models/fraud_hgb.joblib

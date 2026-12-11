@@ -43,20 +43,31 @@ def analyze_form(intake: IntakeResult) -> list[Evidence]:
     circumstances = _find(desc, CIRCUMSTANCE_WORDS)
     incident = parse_date(claim.incident.date)
     start, end = parse_date(policy.effective_from), parse_date(policy.effective_to)
-    in_period = start <= incident <= end
-    policy_age_days = (incident - start).days
+    if start and end:
+        in_period = start <= incident <= end
+        policy_age_days = (incident - start).days
+        period_claim = (f"La police est valable du {start} au {end} ; le sinistre du {incident} "
+                        + ("est dans la periode." if in_period else "est HORS periode."))
+        period_conf = 1.0
+    else:   # dates de police non fournies : on ne conclut pas
+        in_period, policy_age_days = None, None
+        period_claim = "Les dates de validite de la police ne sont pas fournies : periode non verifiable."
+        period_conf = 0.5
+    type_claim = (f"Le type de sinistre deduit de la description est : {claim.incident.type}."
+                  if claim.incident.type_inferred else f"Le type de sinistre declare est : {claim.incident.type}.")
 
     images = [a for a in intake.attachments if a.modality == "image" and a.exists]
     documents = [a for a in intake.attachments if a.modality == "document" and a.exists]
-    pref = f"policies.json#{policy.policy_id}"
+    pref = (f"claim.json#/policy/{policy.policy_id}" if claim.incident.type_inferred
+            else f"policies.json#{policy.policy_id}")
 
     return [
         Evidence(evidence_id="ev-form-incident-date", source_type="form", source_ref=f"{ref}/incident/date",
                  claim=f"La date du sinistre declaree est le {incident.isoformat()}.", confidence=1.0,
                  attributes={"incident_date": incident.isoformat()}),
         Evidence(evidence_id="ev-form-incident-type", source_type="form", source_ref=f"{ref}/incident/type",
-                 claim=f"Le type de sinistre declare est : {claim.incident.type}.", confidence=1.0,
-                 attributes={"incident_type": claim.incident.type}),
+                 claim=type_claim, confidence=0.8 if claim.incident.type_inferred else 1.0,
+                 attributes={"incident_type": claim.incident.type, "inferred": claim.incident.type_inferred}),
         Evidence(evidence_id="ev-form-description", source_type="form", source_ref=f"{ref}/incident/description",
                  claim=f"Description declaree : \"{desc}\"", confidence=1.0,
                  attributes={"description": desc, "declared_severity": severity[0] if severity else None,
@@ -77,9 +88,8 @@ def analyze_form(intake: IntakeResult) -> list[Evidence]:
                  claim=f"La franchise prevue par la police est de {policy.deductible_eur:.0f} EUR.", confidence=1.0,
                  attributes={"deductible_eur": policy.deductible_eur}),
         Evidence(evidence_id="ev-policy-period", source_type="contract", source_ref=f"{pref}/effective",
-                 claim=(f"La police est valable du {start} au {end} ; le sinistre du {incident} "
-                        + ("est dans la periode." if in_period else "est HORS periode.")),
-                 confidence=1.0,
-                 attributes={"effective_from": start.isoformat(), "effective_to": end.isoformat(),
+                 claim=period_claim, confidence=period_conf,
+                 attributes={"effective_from": start.isoformat() if start else None,
+                             "effective_to": end.isoformat() if end else None,
                              "incident_in_period": in_period, "policy_age_days": policy_age_days}),
     ]

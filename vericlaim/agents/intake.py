@@ -21,6 +21,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from vericlaim.adapters import normalize_claim
 from vericlaim.schemas import Claim, ErrorState, Policy
 from vericlaim.utils import parse_date
 
@@ -58,6 +59,8 @@ def _classify(path: Path) -> str:
 def validate_claim(raw_claim: dict, policies: list[dict], base_dir: Path,
                    today: date | None = None) -> IntakeResult:
     issues: list[str] = []
+    raw_claim, extra_policies = normalize_claim(raw_claim)   # format data/sample-claim -> format natif
+    policies = list(policies) + extra_policies
 
     # 1) Structure du dossier
     try:
@@ -87,7 +90,8 @@ def validate_claim(raw_claim: dict, policies: list[dict], base_dir: Path,
     except ValidationError as e:
         return IntakeResult(ErrorState.INVALID_INPUT.value, claim=claim,
                             issues=[f"police invalide : {e.errors()[0]['msg']}"], errors=[ErrorState.INVALID_INPUT])
-    if parse_date(policy.effective_from) is None or parse_date(policy.effective_to) is None:
+    dates_given = policy.effective_from is not None or policy.effective_to is not None
+    if dates_given and (parse_date(policy.effective_from) is None or parse_date(policy.effective_to) is None):
         return IntakeResult(ErrorState.INVALID_INPUT.value, claim=claim, policy=policy,
                             issues=["dates de la police illisibles"], errors=[ErrorState.INVALID_INPUT])
 

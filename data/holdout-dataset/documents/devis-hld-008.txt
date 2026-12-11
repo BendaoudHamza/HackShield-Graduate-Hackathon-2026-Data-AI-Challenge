@@ -1,0 +1,5 @@
+DEVIS FICTIF
+Reference: DEV-8008
+Zone: portiere avant gauche
+Montant total TTC: 2000 EUR
+Date du devis: 2026-09-29

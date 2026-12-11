@@ -10,10 +10,13 @@ Regles, dans l'ordre (la premiere qui s'applique decide) :
 1. preuves de base absentes (type, date, police)      -> undetermined, human_review (C-03)
 2. sinistre hors periode de la police                 -> not_covered, automatic (clause de garantie)
 3. garantie necessaire absente de la police/exclusion -> not_covered, automatic (clause d'exclusion)
-4. risque de fraude eleve                             -> undetermined, fraud_review (C-04)
+4. risque de fraude eleve OU contradiction materielle -> undetermined, fraud_review (C-04 : "material
+   (date / montant / description / devis / document)     contradictions ... require a fraud review")
 5. preuves insuffisantes ou ambigues                  -> undetermined, human_review (C-03)
 6. risque moyen ou contradiction                      -> undetermined, human_review (C-04)
-7. sinon covered : devis - franchise (C-01, C-05) ; revue humaine si confiance < seuil.
+7. sinon covered : devis - franchise (C-01, C-05). Si confiance < seuil, ambiguite ou periode non
+   verifiable : undetermined + human_review, avec le montant indicatif dans l'explication (meme
+   convention que le cas CLM-SYN-002 de l'organisateur : revue humaine => pas de conclusion).
 """
 from __future__ import annotations
 
@@ -22,6 +25,9 @@ from vericlaim.agents.fraud_agent import risk_level
 from vericlaim.agents.checks import evidence_sufficient
 from vericlaim.config import MIN_CONFIDENCE_AUTOMATIC
 from vericlaim.schemas import Decision, ErrorState, EvidenceStore
+
+# Contradictions materielles au sens de la clause C-04 (codes produits par agents/checks.py).
+MATERIAL_CODES = {"estimate_before_incident", "amount_gap", "severity_mismatch", "suspicious_document_text"}
 
 
 def _clauses_by_question(store: EvidenceStore) -> dict[str, str]:
@@ -90,8 +96,9 @@ def decide(store: EvidenceStore, rejected: set[str] | None = None) -> Decision:
         return make("not_covered", "automatic", ["ev-form-incident-type", "ev-policy-coverage", cov_clause],
                     f"{why}. {_clause_text(store, cov_clause) if cov_clause else ''}".strip())
 
-    # 4. Fraude elevee : jamais d'accusation, revue specialisee
-    if risk == "high":
+    # 4. Fraude elevee ou contradiction materielle (C-04) : jamais d'accusation, revue specialisee
+    material = [i.split(":")[0] for i in store.consistency.issues if i.split(":")[0] in MATERIAL_CODES]
+    if risk == "high" or material:
         sig_ids = [i for s in signals for i in s.split("[")[-1].rstrip("]").split(", ") if i.startswith("ev-")]
         codes = ", ".join(s.split(":")[0] for s in signals)
         return make("undetermined", "fraud_review", sig_ids + [cov_clause, q.get("fraud_review")],
@@ -133,9 +140,16 @@ def decide(store: EvidenceStore, rejected: set[str] | None = None) -> Decision:
                     f"{f.incident_type.capitalize()} couverte par la garantie '{req}'. Le montant eligible est le "
                     f"devis de {repair:.0f} EUR moins la franchise de {deductible:.0f} EUR, soit {amount:.0f} EUR.",
                     amount=amount)
-    if decision.confidence < MIN_CONFIDENCE_AUTOMATIC or store.consistency.status == "ambiguous":
-        decision.route = "human_review"
-        decision.needs_human_review = True
-        decision.errors = list(dict.fromkeys(decision.errors + [ErrorState.NEEDS_HUMAN_REVIEW]))
-        decision.explanation += (" Confiance insuffisante ou ambiguite : validation par un gestionnaire.")
+    if f.incident_in_period is None:
+        decision.explanation += " Les dates de validite de la police ne sont pas fournies : periode a verifier."
+    if (decision.confidence < MIN_CONFIDENCE_AUTOMATIC or store.consistency.status == "ambiguous"
+            or f.incident_in_period is None):
+        why = "; ".join(i.split(" [")[0] for i in store.consistency.issues) or "confiance insuffisante"
+        decision = decision.model_copy(update={
+            "decision": "undetermined", "route": "human_review", "needs_human_review": True,
+            "eligible_amount_eur": None,
+            "errors": list(dict.fromkeys(decision.errors + [ErrorState.NEEDS_HUMAN_REVIEW])),
+            "explanation": decision.explanation.replace("couverte par la garantie", "relevant de la garantie")
+                           .replace("Le montant eligible est", "Le montant indicatif serait")
+                           + f" A verifier par un gestionnaire avant toute conclusion ({why})."})
     return decision

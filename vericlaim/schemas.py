@@ -27,6 +27,7 @@ class Incident(BaseModel):
     date: str
     type: str
     description: str
+    type_inferred: bool = False      # type deduit de la description (format data/sample-claim)
 
 
 class Claim(BaseModel):
@@ -41,8 +42,8 @@ class Claim(BaseModel):
 class Policy(BaseModel):
     policy_id: str
     product: str
-    effective_from: str
-    effective_to: str
+    effective_from: str | None = None    # absent dans data/sample-claim : periode non verifiable
+    effective_to: str | None = None
     coverage: list[str]
     deductible_eur: float = Field(ge=0)
 

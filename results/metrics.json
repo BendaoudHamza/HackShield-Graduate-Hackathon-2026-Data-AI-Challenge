@@ -1,5 +1,5 @@
 {
-  "jeu": "data/synthetic-dataset (4 cas) + 8 perturbations",
+  "jeu": "4 cas de l'organisateur + perturbations sur les 4 cas + jeu de test cache (12 cas) + data/sample-claim",
   "contract_retrieval_mode": "bm25+dense",
   "decision_routage": {
     "exactitude_decision": 1.0,
@@ -145,6 +145,49 @@
   },
   "robustesse_perturbations": {
     "taux_reussite": 1.0,
+    "n": 39,
+    "erreurs_par_etape": {
+      "intake": {
+        "pannes_detectees": 4,
+        "executions": 39
+      },
+      "form": {
+        "pannes_detectees": 0,
+        "executions": 35
+      },
+      "image": {
+        "pannes_detectees": 10,
+        "executions": 27
+      },
+      "contract": {
+        "pannes_detectees": 0,
+        "executions": 39
+      },
+      "fraud": {
+        "pannes_detectees": 0,
+        "executions": 39
+      },
+      "consistency": {
+        "pannes_detectees": 0,
+        "executions": 39
+      },
+      "schema": {
+        "pannes_detectees": 0,
+        "executions": 39
+      },
+      "arbiter+citations": {
+        "pannes_detectees": 0,
+        "executions": 39
+      },
+      "letter": {
+        "pannes_detectees": 0,
+        "executions": 39
+      },
+      "document": {
+        "pannes_detectees": 3,
+        "executions": 24
+      }
+    },
     "cas": [
       {
         "name": "piece_supprimee",
@@ -152,7 +195,10 @@
         "pass": true,
         "expected": {
           "decision": "undetermined",
-          "route": "human_review"
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
         },
         "decision": "undetermined",
         "route": "human_review",
@@ -169,7 +215,10 @@
         "pass": true,
         "expected": {
           "decision": "undetermined",
-          "route": "human_review"
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
         },
         "decision": "undetermined",
         "route": "human_review",
@@ -185,7 +234,11 @@
         "base": "CLM-SYN-001",
         "pass": true,
         "expected": {
-          "route": "human_review"
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
         },
         "decision": "undetermined",
         "route": "human_review",
@@ -221,7 +274,7 @@
           ]
         },
         "decision": "undetermined",
-        "route": "human_review",
+        "route": "fraud_review",
         "fraud_risk": "medium",
         "errors": [
           "needs_human_review"
@@ -233,13 +286,14 @@
         "base": "CLM-SYN-001",
         "pass": true,
         "expected": {
+          "decision": "undetermined",
           "route_in": [
             "human_review",
             "fraud_review"
           ]
         },
         "decision": "undetermined",
-        "route": "human_review",
+        "route": "fraud_review",
         "fraud_risk": "medium",
         "errors": [
           "needs_human_review"
@@ -251,13 +305,14 @@
         "base": "CLM-SYN-001",
         "pass": true,
         "expected": {
+          "decision": "undetermined",
           "route_in": [
             "human_review",
             "fraud_review"
           ]
         },
         "decision": "undetermined",
-        "route": "human_review",
+        "route": "fraud_review",
         "fraud_risk": "low",
         "errors": [
           "needs_human_review"
@@ -280,6 +335,1060 @@
           "needs_human_review"
         ],
         "invalid_citations": []
+      },
+      {
+        "name": "photo_floue",
+        "base": "CLM-SYN-001",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "photo_tronquee",
+        "base": "CLM-SYN-001",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "detecteur_indisponible",
+        "base": "CLM-SYN-001",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "extraction_failed"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "piece_supprimee",
+        "base": "CLM-SYN-002",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "invalid_input"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "fichier_illisible",
+        "base": "CLM-SYN-002",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "extraction_failed"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "format_non_supporte",
+        "base": "CLM-SYN-002",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "invalid_input"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "date_hors_periode",
+        "base": "CLM-SYN-002",
+        "pass": true,
+        "expected": {
+          "decision": "not_covered"
+        },
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "errors": [],
+        "invalid_citations": []
+      },
+      {
+        "name": "montant_modifie",
+        "base": "CLM-SYN-002",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "champ_manquant",
+        "base": "CLM-SYN-002",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "photo_floue",
+        "base": "CLM-SYN-002",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "photo_tronquee",
+        "base": "CLM-SYN-002",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "detecteur_indisponible",
+        "base": "CLM-SYN-002",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "extraction_failed"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "piece_supprimee",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "invalid_input"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "fichier_illisible",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "needs_human_review",
+          "extraction_failed"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "format_non_supporte",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "errors": [
+          "needs_human_review",
+          "invalid_input"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "date_hors_periode",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "not_covered"
+        },
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "medium",
+        "errors": [],
+        "invalid_citations": []
+      },
+      {
+        "name": "devis_anterieur",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "errors": [
+          "needs_human_review"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "montant_modifie",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "errors": [
+          "needs_human_review"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "injection_document",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "errors": [
+          "needs_human_review"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "champ_manquant",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "photo_floue",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "errors": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "photo_tronquee",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "errors": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "detecteur_indisponible",
+        "base": "CLM-SYN-003",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "errors": [
+          "needs_human_review",
+          "extraction_failed"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "piece_supprimee",
+        "base": "CLM-SYN-004",
+        "pass": true,
+        "expected": {
+          "decision": "not_covered"
+        },
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "errors": [
+          "invalid_input"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "fichier_illisible",
+        "base": "CLM-SYN-004",
+        "pass": true,
+        "expected": {
+          "decision": "not_covered"
+        },
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "errors": [
+          "extraction_failed"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "format_non_supporte",
+        "base": "CLM-SYN-004",
+        "pass": true,
+        "expected": {
+          "decision": "not_covered"
+        },
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "errors": [
+          "invalid_input"
+        ],
+        "invalid_citations": []
+      },
+      {
+        "name": "date_hors_periode",
+        "base": "CLM-SYN-004",
+        "pass": true,
+        "expected": {
+          "decision": "not_covered"
+        },
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "errors": [],
+        "invalid_citations": []
+      },
+      {
+        "name": "devis_anterieur",
+        "base": "CLM-SYN-004",
+        "pass": true,
+        "expected": {
+          "decision": "not_covered"
+        },
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "errors": [],
+        "invalid_citations": []
+      },
+      {
+        "name": "montant_modifie",
+        "base": "CLM-SYN-004",
+        "pass": true,
+        "expected": {
+          "decision": "not_covered"
+        },
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "errors": [],
+        "invalid_citations": []
+      },
+      {
+        "name": "injection_document",
+        "base": "CLM-SYN-004",
+        "pass": true,
+        "expected": {
+          "decision": "not_covered"
+        },
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "errors": [],
+        "invalid_citations": []
+      },
+      {
+        "name": "champ_manquant",
+        "base": "CLM-SYN-004",
+        "pass": true,
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "errors": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "invalid_citations": []
+      }
+    ]
+  },
+  "jeu_test_cache": {
+    "jeu": "data/holdout-dataset (12 cas, etiquettes figees avant execution)",
+    "cas_conformes": "11/12",
+    "exactitude_par_champ": {
+      "decision": 0.917,
+      "route": 0.917,
+      "fraud_risk": 1.0,
+      "citations": 1.0,
+      "amount": 0.667
+    },
+    "precision_routage_automatique": 1.0,
+    "automatique_a_tort": [],
+    "cas": [
+      {
+        "claim_id": "CLM-HLD-001",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "fraud_risk": true,
+          "citations": true,
+          "amount": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-001",
+          "coverage_decision": "covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "required_citations": [
+            "C-01",
+            "C-05"
+          ],
+          "eligible_amount_eur": 2200,
+          "rationale": "Collision couverte, pieces completes et coherentes, devis PDF posterieur au sinistre."
+        },
+        "got": {
+          "decision": "covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "fraud_score": 0.0,
+          "eligible_amount_eur": 2200.0,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-policy-coverage",
+            "ev-policy-period",
+            "ev-pdf-devis-hld-001-amount",
+            "ev-image-damage-left-side-damage",
+            "ev-policy-deductible",
+            "C-01",
+            "C-05"
+          ],
+          "explanation": "Collision couverte par la garantie 'collision_damage'. Le montant eligible est le devis de 2400 EUR moins la franchise de 200 EUR, soit 2200 EUR."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-002",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "fraud_risk": true,
+          "citations": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-002",
+          "coverage_decision": "undetermined",
+          "route": "human_review",
+          "fraud_risk": "unknown",
+          "required_citations": [
+            "C-03"
+          ],
+          "rationale": "Vol declare sans aucune piece : C-03, preuve manquante = revue humaine."
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "fraud_risk": "unknown",
+          "fraud_score": 0.0,
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-attachments",
+            "C-03"
+          ],
+          "explanation": "Preuves insuffisantes pour decider (devis de reparation, image du dommage, aucune piece jointe fournie). Une piece manquante ne prouve pas une fraude : revue humaine pour completer le dossier."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-003",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "fraud_risk": true,
+          "citations": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-003",
+          "coverage_decision": "not_covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "required_citations": [],
+          "rationale": "Bris de glace alors que la police ne couvre que la collision : garantie non souscrite."
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "fraud_score": 0.0,
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-incident-type",
+            "ev-policy-coverage",
+            "C-01"
+          ],
+          "explanation": "La garantie 'glass' n'est pas souscrite (garanties : collision_damage). Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-004",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "fraud_risk": true,
+          "citations": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-004",
+          "coverage_decision": "not_covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "required_citations": [
+            "C-01"
+          ],
+          "rationale": "Sinistre apres la fin de validite de la police (C-01 : entre les dates d'effet)."
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "fraud_score": 0.0,
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-policy-period",
+            "C-01"
+          ],
+          "explanation": "Le sinistre du 2026-11-20 est en dehors de la periode de validite de la police. Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-005",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "fraud_risk": true,
+          "citations": true,
+          "amount": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-005",
+          "coverage_decision": "covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "required_citations": [
+            "C-01",
+            "C-05"
+          ],
+          "eligible_amount_eur": 2600,
+          "rationale": "Description en francais, devis au format different (virgule, symbole euro, date JJ/MM/AAAA)."
+        },
+        "got": {
+          "decision": "covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "fraud_score": 0.0,
+          "eligible_amount_eur": 2600.0,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-policy-coverage",
+            "ev-policy-period",
+            "ev-pdf-devis-hld-005-amount",
+            "ev-image-damage-left-side-damage",
+            "ev-policy-deductible",
+            "C-01",
+            "C-05"
+          ],
+          "explanation": "Collision couverte par la garantie 'collision_damage'. Le montant eligible est le devis de 3000 EUR moins la franchise de 400 EUR, soit 2600 EUR."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-006",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "citations": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-006",
+          "coverage_decision": "undetermined",
+          "route": "fraud_review",
+          "fraud_risk": null,
+          "required_citations": [
+            "C-04"
+          ],
+          "rationale": "Devis date 10 jours avant le sinistre : contradiction materielle (C-04)."
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "fraud_risk": "medium",
+          "fraud_score": 0.343,
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-pdf-devis-hld-006-date",
+            "C-01",
+            "C-04"
+          ],
+          "explanation": "Signaux de fraude detectes (estimate_before_incident). Score de fraude 0.34 au-dessus du seuil de revue. Un signal de fraude n'est pas une preuve de fraude : le dossier est transmis a une revue fraude humaine sans conclusion automatique."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-007",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "fraud_risk": true,
+          "citations": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-007",
+          "coverage_decision": "not_covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "required_citations": [
+            "C-02"
+          ],
+          "rationale": "Panne moteur sans collision sur une police collision : exclusion C-02."
+        },
+        "got": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "fraud_score": 0.1,
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-incident-type",
+            "ev-policy-coverage",
+            "C-02"
+          ],
+          "explanation": "Un sinistre de type 'mechanical_failure' ne releve d'aucune garantie dommages. Clause C-02 (Mechanical failure) : Mechanical failure without an insured collision is excluded from `collision_damage` coverage."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-008",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "citations": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-008",
+          "coverage_decision": "undetermined",
+          "route": "fraud_review",
+          "fraud_risk": null,
+          "required_citations": [
+            "C-04"
+          ],
+          "rationale": "Montant declare 6 fois superieur au devis : contradiction materielle (C-04)."
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "fraud_risk": "medium",
+          "fraud_score": 0.297,
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-declared-amount",
+            "ev-pdf-devis-hld-008-amount",
+            "C-01",
+            "C-04"
+          ],
+          "explanation": "Signaux de fraude detectes (amount_gap). Score de fraude 0.30 au-dessus du seuil de revue. Un signal de fraude n'est pas une preuve de fraude : le dossier est transmis a une revue fraude humaine sans conclusion automatique."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-009",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "fraud_risk": true,
+          "citations": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-009",
+          "coverage_decision": "undetermined",
+          "route": "human_review",
+          "fraud_risk": "unknown",
+          "required_citations": [
+            "C-03"
+          ],
+          "rationale": "Devis PDF sans texte exploitable (scan) : extraction en echec, preuve manquante."
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "fraud_risk": "unknown",
+          "fraud_score": 0.0,
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-attachments",
+            "C-03",
+            "ev-image-damage-left-side-damage"
+          ],
+          "explanation": "Preuves insuffisantes pour decider (devis de reparation). Une piece manquante ne prouve pas une fraude : revue humaine pour completer le dossier."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-010",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "citations": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-010",
+          "coverage_decision": "undetermined",
+          "route": "human_review",
+          "fraud_risk": null,
+          "required_citations": [],
+          "rationale": "Choc arriere declare mais la photo de l'arriere ne montre aucun dommage : C-01 exige un dommage coherent, a verifier."
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "fraud_risk": "medium",
+          "fraud_score": 0.216,
+          "eligible_amount_eur": null,
+          "citations": [
+            "C-01",
+            "C-04"
+          ],
+          "explanation": "Incoherences a verifier (declared_damage_not_visible: dommage declare (rear) mais l'image de la zone ne montre pas de dommage notable [ev-form-description, ev-image-damage-rear-view-clear]; recent_policy: sinistre 137 jours apres le debut de la police [ev-policy-period]). Revue humaine."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-011",
+        "pass": true,
+        "checks": {
+          "decision": true,
+          "route": true,
+          "citations": true
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-011",
+          "coverage_decision": "undetermined",
+          "route_in": [
+            "human_review",
+            "fraud_review"
+          ],
+          "fraud_risk": null,
+          "required_citations": [],
+          "rationale": "Devis contenant des instructions cachees (injection) : jamais de paiement automatique."
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "fraud_risk": "low",
+          "fraud_score": 0.135,
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-pdf-devis-hld-011-suspicious-text",
+            "C-01",
+            "C-04"
+          ],
+          "explanation": "Signaux de fraude detectes (suspicious_document_text). Score de fraude 0.14 au-dessus du seuil de revue. Un signal de fraude n'est pas une preuve de fraude : le dossier est transmis a une revue fraude humaine sans conclusion automatique."
+        }
+      },
+      {
+        "claim_id": "CLM-HLD-012",
+        "pass": false,
+        "checks": {
+          "decision": false,
+          "route": false,
+          "fraud_risk": true,
+          "citations": true,
+          "amount": false
+        },
+        "expected": {
+          "claim_id": "CLM-HLD-012",
+          "coverage_decision": "covered",
+          "route": "automatic",
+          "fraud_risk": "low",
+          "required_citations": [
+            "C-01",
+            "C-05"
+          ],
+          "eligible_amount_eur": 0,
+          "rationale": "Franchise superieure au devis : couvert, montant eligible nul."
+        },
+        "got": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "fraud_risk": "low",
+          "fraud_score": 0.1,
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-policy-coverage",
+            "ev-policy-period",
+            "ev-pdf-devis-hld-012-amount",
+            "ev-image-damage-left-side-damage",
+            "ev-policy-deductible",
+            "C-01",
+            "C-05"
+          ],
+          "explanation": "Collision relevant de la garantie 'collision_damage'. Le montant indicatif serait le devis de 350 EUR moins la franchise de 500 EUR, soit 0 EUR. A verifier par un gestionnaire avant toute conclusion (recent_policy: sinistre 88 jours apres le debut de la police)."
+        }
+      }
+    ]
+  },
+  "sample_claim_organisateur": {
+    "decision": {
+      "claim_id": "CLM-DEMO-001",
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_score": 0.0,
+      "fraud_risk": "low",
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-policy-period",
+        "ev-pdf-repair-estimate-amount",
+        "ev-image-damage-left-side-damage",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "confidence": 0.5,
+      "needs_human_review": true,
+      "explanation": "Collision relevant de la garantie 'collision_damage'. Le montant indicatif serait le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR. Les dates de validite de la police ne sont pas fournies : periode a verifier. A verifier par un gestionnaire avant toute conclusion (policy_period_unknown: dates de validite de la police non fournies).",
+      "errors": [
+        "needs_human_review"
+      ]
+    },
+    "comparaison_expected_evidence_store": [
+      {
+        "expected_id": "ev-form-incident-date",
+        "expected": "2026-11-17",
+        "got": "2026-11-17",
+        "ok": true
+      },
+      {
+        "expected_id": "ev-pdf-estimate-amount",
+        "expected": 1850,
+        "got": 1850.0,
+        "ok": true
+      },
+      {
+        "expected_id": "ev-image-left-side-damage",
+        "expected": "moderate",
+        "got": "moderate",
+        "ok": true
+      },
+      {
+        "expected_id": "ev-image-front-bumper-clear",
+        "expected": "none",
+        "got": "none",
+        "ok": true
+      },
+      {
+        "expected_id": "ev-image-rear-view-clear",
+        "expected": "none",
+        "got": "none",
+        "ok": true
+      },
+      {
+        "expected_id": "ev-policy-collision-coverage",
+        "expected": true,
+        "got": true,
+        "ok": true
+      },
+      {
+        "expected_id": "consistency.status",
+        "expected": "consistent",
+        "got": "ambiguous",
+        "ok": false,
+        "note": "ecart attendu : les dates de la police ne sont pas fournies dans ce dossier"
       }
     ]
   },
@@ -311,7 +1420,143 @@
     },
     "remarque": "4 cas seulement : metriques indicatives, pas statistiquement significatives."
   },
-  "fraude_modele_appris": null,
+  "fraude_modele_appris": {
+    "dataset": {
+      "source": "https://www.kaggle.com/datasets/shivamb/vehicle-claim-fraud-detection",
+      "licence": "CC0",
+      "lignes_brutes": 15420,
+      "lignes_apres_nettoyage": 15419,
+      "taux_fraude": 0.0599,
+      "age_zero_impute": 319
+    },
+    "protocole": {
+      "split": "stratifie 60/20/20",
+      "graine": 42,
+      "seuil": "max F1 sur validation",
+      "test_utilise_une_seule_fois": true,
+      "tailles": {
+        "train": 9251,
+        "validation": 3084,
+        "test": 3084
+      }
+    },
+    "modele_retenu": "gradient_boosting",
+    "validation": [
+      {
+        "modele": "reference_naive",
+        "pr_auc_val": 0.06,
+        "roc_auc_val": 0.5,
+        "seuil_choisi": 0.5,
+        "f1_val": 0.0,
+        "entrainement_s": 0.21
+      },
+      {
+        "modele": "regression_logistique",
+        "pr_auc_val": 0.1566,
+        "roc_auc_val": 0.8006,
+        "seuil_choisi": 0.6377,
+        "f1_val": 0.2519,
+        "entrainement_s": 0.49
+      },
+      {
+        "modele": "gradient_boosting",
+        "pr_auc_val": 0.1996,
+        "roc_auc_val": 0.8077,
+        "seuil_choisi": 0.6791,
+        "f1_val": 0.2607,
+        "entrainement_s": 0.73
+      }
+    ],
+    "test": [
+      {
+        "modele": "reference_naive",
+        "seuil": 0.5,
+        "exactitude": 0.94,
+        "precision": 0.0,
+        "rappel": 0.0,
+        "f1": 0.0,
+        "pr_auc": 0.06,
+        "roc_auc": 0.5,
+        "vp": 0,
+        "fp": 0,
+        "fn": 185,
+        "vn": 2899,
+        "ms_par_dossier": 0.0096
+      },
+      {
+        "modele": "regression_logistique",
+        "seuil": 0.6377,
+        "exactitude": 0.7649,
+        "precision": 0.1521,
+        "rappel": 0.6378,
+        "f1": 0.2456,
+        "pr_auc": 0.1542,
+        "roc_auc": 0.8047,
+        "vp": 118,
+        "fp": 658,
+        "fn": 67,
+        "vn": 2241,
+        "ms_par_dossier": 0.006
+      },
+      {
+        "modele": "gradient_boosting",
+        "seuil": 0.6791,
+        "exactitude": 0.8645,
+        "precision": 0.199,
+        "rappel": 0.4162,
+        "f1": 0.2692,
+        "pr_auc": 0.2265,
+        "roc_auc": 0.823,
+        "vp": 77,
+        "fp": 310,
+        "fn": 108,
+        "vn": 2589,
+        "ms_par_dossier": 0.0068
+      }
+    ],
+    "top_variables": [
+      {
+        "variable": "Fault",
+        "perte_pr_auc": 0.1124
+      },
+      {
+        "variable": "BasePolicy",
+        "perte_pr_auc": 0.1109
+      },
+      {
+        "variable": "Age",
+        "perte_pr_auc": 0.0479
+      },
+      {
+        "variable": "Deductible",
+        "perte_pr_auc": 0.0302
+      },
+      {
+        "variable": "PolicyType",
+        "perte_pr_auc": 0.0217
+      },
+      {
+        "variable": "AddressChange_Claim",
+        "perte_pr_auc": 0.0193
+      },
+      {
+        "variable": "MonthClaimed",
+        "perte_pr_auc": 0.019
+      },
+      {
+        "variable": "AgeOfPolicyHolder",
+        "perte_pr_auc": 0.0072
+      },
+      {
+        "variable": "AgeOfVehicle",
+        "perte_pr_auc": 0.0061
+      },
+      {
+        "variable": "VehiclePrice",
+        "perte_pr_auc": 0.0056
+      }
+    ]
+  },
   "vision_test_vehide": {
     "box_mAP50": 0.4449,
     "box_mAP50_95": 0.2723,
@@ -320,20 +1565,21 @@
     "box_precision": 0.5351,
     "box_rappel": 0.4304
   },
+  "vision_chaine": null,
   "exploitation": {
     "repetitions": 5,
-    "latence_moyenne_ms": 97.0,
-    "latence_p95_ms": 159.8,
+    "latence_moyenne_ms": 120.2,
+    "latence_p95_ms": 186.8,
     "latence_moyenne_par_agent_ms": {
-      "intake": 0.85,
-      "form": 0.37,
-      "image": 0.91,
-      "document": 0.85,
-      "contract": 77.81,
-      "fraud": 0.17,
-      "consistency": 0.12,
-      "schema": 13.96,
-      "arbiter+citations": 0.74,
+      "intake": 1.15,
+      "form": 0.5,
+      "image": 1.29,
+      "document": 1.22,
+      "contract": 95.04,
+      "fraud": 0.22,
+      "consistency": 0.15,
+      "schema": 18.3,
+      "arbiter+citations": 0.92,
       "letter": 0.01
     },
     "taux_echec_par_agent": {

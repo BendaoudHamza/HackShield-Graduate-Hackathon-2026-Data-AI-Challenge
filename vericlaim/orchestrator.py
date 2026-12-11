@@ -98,7 +98,9 @@ def _dedupe(evidences: list[Evidence]) -> list[Evidence]:
 
 def process_claim(raw_claim: dict, policies: list[dict], base_dir: Path, *, use_dense: bool = True,
                   arbiter: Callable[..., Decision] | None = None, parallel: bool = True,
-                  ml_score: float | None = None) -> ClaimResult:
+                  ml_score: float | None = None, image_detector=None) -> ClaimResult:
+    """`image_detector` : detecteur a utiliser pour les photos (None = YOLO par defaut ; un objet qui
+    leve une exception simule un modele indisponible)."""
     t_start = time.perf_counter()
     arbiter = arbiter or arbiter_mod.decide
     steps: list[StepTrace] = []
@@ -123,7 +125,7 @@ def process_claim(raw_claim: dict, policies: list[dict], base_dir: Path, *, use_
             if not a.exists:
                 continue
             if a.modality == "image":
-                jobs.append((f"image:{a.ref}", analyze_image, (a.path, a.ref)))
+                jobs.append((f"image:{a.ref}", analyze_image, (a.path, a.ref, image_detector)))
             elif a.modality == "document":
                 jobs.append((f"document:{a.ref}", analyze_document, (a.path, a.ref)))
 

@@ -47,7 +47,8 @@
           "claim": "Le type de sinistre declare est : collision.",
           "confidence": 1.0,
           "attributes": {
-            "incident_type": "collision"
+            "incident_type": "collision",
+            "inferred": false
           }
         },
         {
@@ -260,31 +261,31 @@
       {
         "name": "intake",
         "status": "ok",
-        "latency_ms": 2.1929000213276595,
+        "latency_ms": 2.0078999805264175,
         "issues": []
       },
       {
         "name": "form",
         "status": "ok",
-        "latency_ms": 1.2209999840706587,
+        "latency_ms": 2.6861000224016607,
         "issues": []
       },
       {
         "name": "image:../sample-claim/damage-left-side.svg",
         "status": "ok",
-        "latency_ms": 1.4018999936524779,
+        "latency_ms": 2.431200002320111,
         "issues": []
       },
       {
         "name": "document:../sample-claim/repair-estimate.txt",
         "status": "ok",
-        "latency_ms": 0.7891999848652631,
+        "latency_ms": 1.3894999865442514,
         "issues": []
       },
       {
         "name": "contract",
         "status": "ok",
-        "latency_ms": 28973.65840000566,
+        "latency_ms": 24386.97350001894,
         "issues": [
           "mode=bm25+dense"
         ]
@@ -292,31 +293,31 @@
       {
         "name": "fraud",
         "status": "low",
-        "latency_ms": 0.16060000052675605,
+        "latency_ms": 0.23929995950311422,
         "issues": []
       },
       {
         "name": "consistency",
         "status": "consistent",
-        "latency_ms": 0.5122000002302229,
+        "latency_ms": 0.4569999873638153,
         "issues": []
       },
       {
         "name": "schema",
         "status": "ok",
-        "latency_ms": 13.585600012447685,
+        "latency_ms": 19.863600027747452,
         "issues": []
       },
       {
         "name": "arbiter+citations",
         "status": "automatic",
-        "latency_ms": 0.8280000183731318,
+        "latency_ms": 0.8919000392779708,
         "issues": []
       },
       {
         "name": "letter",
         "status": "ok",
-        "latency_ms": 0.014299992471933365,
+        "latency_ms": 0.014499993994832039,
         "issues": []
       }
     ],
@@ -411,7 +412,7 @@
         ]
       }
     },
-    "total_latency_ms": 29001.5
+    "total_latency_ms": 24432.9
   },
   {
     "claim_id": "CLM-SYN-002",
@@ -459,7 +460,8 @@
           "claim": "Le type de sinistre declare est : collision.",
           "confidence": 1.0,
           "attributes": {
-            "incident_type": "collision"
+            "incident_type": "collision",
+            "inferred": false
           }
         },
         {
@@ -635,25 +637,25 @@
       {
         "name": "intake",
         "status": "ok",
-        "latency_ms": 0.6136999872978777,
+        "latency_ms": 0.6210000137798488,
         "issues": []
       },
       {
         "name": "form",
         "status": "ok",
-        "latency_ms": 1.118899992434308,
+        "latency_ms": 2.307399990968406,
         "issues": []
       },
       {
         "name": "image:../sample-claim/damage-front-bumper.svg",
         "status": "ok",
-        "latency_ms": 0.9286999993491918,
+        "latency_ms": 1.2047000345773995,
         "issues": []
       },
       {
         "name": "contract",
         "status": "ok",
-        "latency_ms": 119.66340002254583,
+        "latency_ms": 163.66220003692433,
         "issues": [
           "mode=bm25+dense"
         ]
@@ -661,7 +663,7 @@
       {
         "name": "fraud",
         "status": "unknown",
-        "latency_ms": 0.13729999773204327,
+        "latency_ms": 0.13890000991523266,
         "issues": [
           "declared_damage_not_visible: dommage declare (front) mais l'image de la zone ne montre pas de dommage notable [ev-form-description, ev-image-damage-front-bumper-clear]"
         ]
@@ -669,7 +671,7 @@
       {
         "name": "consistency",
         "status": "ambiguous",
-        "latency_ms": 0.09079999290406704,
+        "latency_ms": 0.11570000788196921,
         "issues": [
           "declared_damage_not_visible: dommage declare (front) mais l'image de la zone ne montre pas de dommage notable [ev-form-description, ev-image-damage-front-bumper-clear]",
           "missing_repair_estimate: aucun devis de reparation exploitable [ev-form-attachments]"
@@ -678,19 +680,19 @@
       {
         "name": "schema",
         "status": "ok",
-        "latency_ms": 13.238699990324676,
+        "latency_ms": 11.844099964946508,
         "issues": []
       },
       {
         "name": "arbiter+citations",
         "status": "human_review",
-        "latency_ms": 0.6349000032059848,
+        "latency_ms": 0.6522000185213983,
         "issues": []
       },
       {
         "name": "letter",
         "status": "ok",
-        "latency_ms": 0.009600014891475439,
+        "latency_ms": 0.010399962775409222,
         "issues": []
       }
     ],
@@ -779,7 +781,7 @@
         ]
       }
     },
-    "total_latency_ms": 138.6
+    "total_latency_ms": 183.1
   },
   {
     "claim_id": "CLM-SYN-003",
@@ -837,7 +839,8 @@
           "claim": "Le type de sinistre declare est : collision.",
           "confidence": 1.0,
           "attributes": {
-            "incident_type": "collision"
+            "incident_type": "collision",
+            "inferred": false
           }
         },
         {
@@ -1061,31 +1064,31 @@
       {
         "name": "intake",
         "status": "ok",
-        "latency_ms": 0.996499991742894,
+        "latency_ms": 1.201000006403774,
         "issues": []
       },
       {
         "name": "form",
         "status": "ok",
-        "latency_ms": 0.7954000029712915,
+        "latency_ms": 0.8874000050127506,
         "issues": []
       },
       {
         "name": "image:../sample-claim/damage-left-side.svg",
         "status": "ok",
-        "latency_ms": 1.000499993097037,
+        "latency_ms": 1.268699998036027,
         "issues": []
       },
       {
         "name": "document:../sample-claim/repair-estimate.txt",
         "status": "ok",
-        "latency_ms": 1.265900005819276,
+        "latency_ms": 1.4375000027939677,
         "issues": []
       },
       {
         "name": "contract",
         "status": "ok",
-        "latency_ms": 119.79850000352599,
+        "latency_ms": 154.5355999842286,
         "issues": [
           "mode=bm25+dense"
         ]
@@ -1093,7 +1096,7 @@
       {
         "name": "fraud",
         "status": "high",
-        "latency_ms": 0.20830001449212432,
+        "latency_ms": 0.3103999770246446,
         "issues": [
           "estimate_before_incident: le devis est date du 2026-11-18 alors que le sinistre est declare le 2026-11-25 [ev-form-incident-date, ev-pdf-repair-estimate-date]",
           "amount_gap: montant declare 9800 EUR = 5.3 x le devis (1850 EUR) [ev-form-declared-amount, ev-pdf-repair-estimate-amount]",
@@ -1105,7 +1108,7 @@
       {
         "name": "consistency",
         "status": "inconsistent",
-        "latency_ms": 0.14830002328380942,
+        "latency_ms": 0.21490000654011965,
         "issues": [
           "estimate_before_incident: le devis est date du 2026-11-18 alors que le sinistre est declare le 2026-11-25 [ev-form-incident-date, ev-pdf-repair-estimate-date]",
           "amount_gap: montant declare 9800 EUR = 5.3 x le devis (1850 EUR) [ev-form-declared-amount, ev-pdf-repair-estimate-amount]",
@@ -1117,19 +1120,19 @@
       {
         "name": "schema",
         "status": "ok",
-        "latency_ms": 13.171200000215322,
+        "latency_ms": 16.56409999122843,
         "issues": []
       },
       {
         "name": "arbiter+citations",
         "status": "fraud_review",
-        "latency_ms": 0.6123000057414174,
+        "latency_ms": 0.9248999995179474,
         "issues": []
       },
       {
         "name": "letter",
         "status": "ok",
-        "latency_ms": 0.00790000194683671,
+        "latency_ms": 0.013599987141788006,
         "issues": []
       }
     ],
@@ -1224,7 +1227,7 @@
         ]
       }
     },
-    "total_latency_ms": 139.1
+    "total_latency_ms": 178.8
   },
   {
     "claim_id": "CLM-SYN-004",
@@ -1268,7 +1271,8 @@
           "claim": "Le type de sinistre declare est : mechanical_failure.",
           "confidence": 1.0,
           "attributes": {
-            "incident_type": "mechanical_failure"
+            "incident_type": "mechanical_failure",
+            "inferred": false
           }
         },
         {
@@ -1467,25 +1471,25 @@
       {
         "name": "intake",
         "status": "ok",
-        "latency_ms": 0.4969000001437962,
+        "latency_ms": 0.7725000032223761,
         "issues": []
       },
       {
         "name": "form",
         "status": "ok",
-        "latency_ms": 0.2888999879360199,
+        "latency_ms": 0.3961000475101173,
         "issues": []
       },
       {
         "name": "document:../sample-claim/repair-estimate.txt",
         "status": "ok",
-        "latency_ms": 0.5401999806053936,
+        "latency_ms": 0.6862999871373177,
         "issues": []
       },
       {
         "name": "contract",
         "status": "ok",
-        "latency_ms": 144.52889998210594,
+        "latency_ms": 144.32059996761382,
         "issues": [
           "mode=bm25+dense"
         ]
@@ -1493,13 +1497,13 @@
       {
         "name": "fraud",
         "status": "low",
-        "latency_ms": 0.14219997683539987,
+        "latency_ms": 0.17720001051202416,
         "issues": []
       },
       {
         "name": "consistency",
         "status": "ambiguous",
-        "latency_ms": 0.14230000670067966,
+        "latency_ms": 0.12099999003112316,
         "issues": [
           "irrelevant_document: le devis (bodywork) ne correspond pas a un sinistre 'mechanical_failure' ; il n'est pas utilise pour le montant ni pour la fraude [ev-pdf-repair-estimate-zone, ev-pdf-repair-estimate-amount]"
         ]
@@ -1507,19 +1511,19 @@
       {
         "name": "schema",
         "status": "ok",
-        "latency_ms": 19.889599992893636,
+        "latency_ms": 17.65599998179823,
         "issues": []
       },
       {
         "name": "arbiter+citations",
         "status": "automatic",
-        "latency_ms": 0.8735999872442335,
+        "latency_ms": 0.8871000027284026,
         "issues": []
       },
       {
         "name": "letter",
         "status": "ok",
-        "latency_ms": 0.0109999964479357,
+        "latency_ms": 0.010999967344105244,
         "issues": []
       }
     ],
@@ -1608,6 +1612,6 @@
         ]
       }
     },
-    "total_latency_ms": 168.8
+    "total_latency_ms": 167.3
   }
 ]

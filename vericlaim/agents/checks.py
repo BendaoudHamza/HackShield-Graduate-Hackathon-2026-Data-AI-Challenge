@@ -243,6 +243,10 @@ def run_checks(evidences: list[Evidence]) -> list[Finding]:
                            f"sinistre {f.policy_age_days} jours apres le debut de la police",
                            ["ev-policy-period"], "ambiguity", 0.10))
 
+    if f.incident_in_period is None and "ev-policy-period" in f.by_id:
+        out.append(Finding("policy_period_unknown", "dates de validite de la police non fournies",
+                           ["ev-policy-period"], "ambiguity"))
+
     # --- Pieces manquantes ou inexploitables (C-03, pas de la fraude) ----------
     if f.attachment_issues:
         out.append(Finding("attachment_issue", "; ".join(f.attachment_issues), ["ev-form-attachments"], "ambiguity"))
