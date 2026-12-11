@@ -158,6 +158,19 @@ test.describe("revue humaine", () => {
     await expect(page.getByRole("button", { name: "Confirmer", exact: true })).toBeDisabled();
   });
 
+  test("proxy de revue : requêtes d'un autre site et corps non JSON refusés (CSRF)", async ({ request }) => {
+    const url = "/api/v1/reviews/CLM-SYN-002/request-documents";
+    const body = JSON.stringify({ reason: "csrf", requested_documents: ["photo"] });
+    const textPlain = await request.post(url, { data: body, headers: { "content-type": "text/plain" } });
+    expect(textPlain.status()).toBe(415);
+    const form = await request.post(url, { data: body, headers: { "content-type": "application/x-www-form-urlencoded" } });
+    expect(form.status()).toBe(415);
+    const otherOrigin = await request.post(url, { data: body, headers: { "content-type": "application/json", origin: "http://site-malveillant.test" } });
+    expect(otherOrigin.status()).toBe(403);
+    const crossSite = await request.post(url, { data: body, headers: { "content-type": "application/json", "sec-fetch-site": "cross-site" } });
+    expect(crossSite.status()).toBe(403);
+  });
+
   test("authentification de revue non configurée : erreur explicite", async ({ page }) => {
     await mockApi(page, "review_unconfigured");
     await page.goto("/review");
@@ -202,6 +215,14 @@ test.describe("graphe des preuves", () => {
     await expect(links.getByRole("row").filter({ hasText: "pris en compte" })).toHaveCount(2);
     await expect(panel).not.toContainText(/fraude (confirmée|avérée|prouvée)/i);
     expect(errors).toEqual([]);
+  });
+
+  test("dossier retraité : une relation répétée par un second run n'est affichée qu'une fois", async ({ page }) => {
+    const relations = fixtures.claim["CLM-SYN-003"].relations;
+    const rerun = relations.map((r: { relation_id: string }) => ({ ...r, relation_id: `${r.relation_id}-run2` }));
+    await mockApi(page, "online", { "/claims/CLM-SYN-003/relations": [...relations, ...rerun] });
+    await page.goto("/claims/CLM-SYN-003");
+    await expect(page.locator("#graphe")).toContainText("9 nœuds · 11 liens");
   });
 
   test("citation inventée : l'identifiant absent de l'EvidenceStore est signalé, pas masqué", async ({ page }) => {
