@@ -1,0 +1,26 @@
+{
+  "images": {
+    "train": 11621,
+    "test": 1162,
+    "val": 1162
+  },
+  "corrections": {
+    "corrige_coordonnees_hors_image": 3037,
+    "corrige_polygone_invalide": 608,
+    "retire_surface_nulle": 2,
+    "zones_test": 3052,
+    "zones_train": 30044,
+    "zones_val": 2983
+  },
+  "classes": {
+    "0": "rayure",
+    "1": "bosse",
+    "2": "dechirure",
+    "3": "piece_manquante",
+    "4": "phare_casse",
+    "5": "perforation",
+    "6": "vitre_brisee"
+  },
+  "seed": 42,
+  "test_fraction": 0.5
+}

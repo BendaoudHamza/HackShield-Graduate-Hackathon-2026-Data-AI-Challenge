@@ -11,3 +11,24 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# Datasets externes telecharges en local (jamais commites)
+data/vehide/image/
+data/vehide/validation/
+data/vehide/*.json
+*.zip
+
+# Environnement virtuel et sorties d entrainement
+.venv/
+runs/
+notebooks/.ipynb_checkpoints/
+data/vehide_yolo/
+
+# Journal des revues humaines (contient des noms de gestionnaires)
+results/reviews.jsonl
+# Photos deposees dans le portail (/tester) : restent sur la machine locale
+results/uploads/
+# Modele de fraude regenerable (notebooks/01_fraud_eda_model.ipynb)
+models/fraud_hgb.joblib
+
+# Versions HTML intermediaires du rapport et de la presentation (les PDF sont commites)
+report/*.html

@@ -1,0 +1,431 @@
+{
+  "jeu": "data/holdout-dataset (12 cas, etiquettes figees avant execution)",
+  "cas_conformes": "11/12",
+  "exactitude_par_champ": {
+    "decision": 0.917,
+    "route": 0.917,
+    "fraud_risk": 1.0,
+    "citations": 1.0,
+    "amount": 0.667
+  },
+  "precision_routage_automatique": 1.0,
+  "automatique_a_tort": [],
+  "cas": [
+    {
+      "claim_id": "CLM-HLD-001",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "citations": true,
+        "amount": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-001",
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "eligible_amount_eur": 2200,
+        "rationale": "Collision couverte, pieces completes et coherentes, devis PDF posterieur au sinistre."
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": 2200.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-devis-hld-001-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ],
+        "explanation": "Collision couverte par la garantie 'collision_damage'. Le montant eligible est le devis de 2400 EUR moins la franchise de 200 EUR, soit 2200 EUR."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-002",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "citations": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-002",
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "required_citations": [
+          "C-03"
+        ],
+        "rationale": "Vol declare sans aucune piece : C-03, preuve manquante = revue humaine."
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-attachments",
+          "C-03"
+        ],
+        "explanation": "Preuves insuffisantes pour decider (devis de reparation, image du dommage, aucune piece jointe fournie). Une piece manquante ne prouve pas une fraude : revue humaine pour completer le dossier."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-003",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "citations": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-003",
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [],
+        "rationale": "Bris de glace alors que la police ne couvre que la collision : garantie non souscrite."
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-01"
+        ],
+        "explanation": "La garantie 'glass' n'est pas souscrite (garanties : collision_damage). Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-004",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "citations": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-004",
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01"
+        ],
+        "rationale": "Sinistre apres la fin de validite de la police (C-01 : entre les dates d'effet)."
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-policy-period",
+          "C-01"
+        ],
+        "explanation": "Le sinistre du 2026-11-20 est en dehors de la periode de validite de la police. Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-005",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "citations": true,
+        "amount": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-005",
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "eligible_amount_eur": 2600,
+        "rationale": "Description en francais, devis au format different (virgule, symbole euro, date JJ/MM/AAAA)."
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": 2600.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-devis-hld-005-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ],
+        "explanation": "Collision couverte par la garantie 'collision_damage'. Le montant eligible est le devis de 3000 EUR moins la franchise de 400 EUR, soit 2600 EUR."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-006",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "citations": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-006",
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": null,
+        "required_citations": [
+          "C-04"
+        ],
+        "rationale": "Devis date 10 jours avant le sinistre : contradiction materielle (C-04)."
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "medium",
+        "fraud_score": 0.343,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-devis-hld-006-date",
+          "C-01",
+          "C-04"
+        ],
+        "explanation": "Signaux de fraude detectes (estimate_before_incident). Score de fraude 0.34 au-dessus du seuil de revue. Un signal de fraude n'est pas une preuve de fraude : le dossier est transmis a une revue fraude humaine sans conclusion automatique."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-007",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "citations": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-007",
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-02"
+        ],
+        "rationale": "Panne moteur sans collision sur une police collision : exclusion C-02."
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.1,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-02"
+        ],
+        "explanation": "Un sinistre de type 'mechanical_failure' ne releve d'aucune garantie dommages. Clause C-02 (Mechanical failure) : Mechanical failure without an insured collision is excluded from `collision_damage` coverage."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-008",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "citations": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-008",
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": null,
+        "required_citations": [
+          "C-04"
+        ],
+        "rationale": "Montant declare 6 fois superieur au devis : contradiction materielle (C-04)."
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "medium",
+        "fraud_score": 0.297,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-declared-amount",
+          "ev-pdf-devis-hld-008-amount",
+          "C-01",
+          "C-04"
+        ],
+        "explanation": "Signaux de fraude detectes (amount_gap). Score de fraude 0.30 au-dessus du seuil de revue. Un signal de fraude n'est pas une preuve de fraude : le dossier est transmis a une revue fraude humaine sans conclusion automatique."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-009",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "citations": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-009",
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "required_citations": [
+          "C-03"
+        ],
+        "rationale": "Devis PDF sans texte exploitable (scan) : extraction en echec, preuve manquante."
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-attachments",
+          "C-03",
+          "ev-image-damage-left-side-damage"
+        ],
+        "explanation": "Preuves insuffisantes pour decider (devis de reparation). Une piece manquante ne prouve pas une fraude : revue humaine pour completer le dossier."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-010",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "citations": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-010",
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": null,
+        "required_citations": [],
+        "rationale": "Choc arriere declare mais la photo de l'arriere ne montre aucun dommage : C-01 exige un dommage coherent, a verifier."
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium",
+        "fraud_score": 0.216,
+        "eligible_amount_eur": null,
+        "citations": [
+          "C-01",
+          "C-04"
+        ],
+        "explanation": "Incoherences a verifier (declared_damage_not_visible: dommage declare (rear) mais l'image de la zone ne montre pas de dommage notable [ev-form-description, ev-image-damage-rear-view-clear]; recent_policy: sinistre 137 jours apres le debut de la police [ev-policy-period]). Revue humaine."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-011",
+      "pass": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "citations": true
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-011",
+        "coverage_decision": "undetermined",
+        "route_in": [
+          "human_review",
+          "fraud_review"
+        ],
+        "fraud_risk": null,
+        "required_citations": [],
+        "rationale": "Devis contenant des instructions cachees (injection) : jamais de paiement automatique."
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "low",
+        "fraud_score": 0.135,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-pdf-devis-hld-011-suspicious-text",
+          "C-01",
+          "C-04"
+        ],
+        "explanation": "Signaux de fraude detectes (suspicious_document_text). Score de fraude 0.14 au-dessus du seuil de revue. Un signal de fraude n'est pas une preuve de fraude : le dossier est transmis a une revue fraude humaine sans conclusion automatique."
+      }
+    },
+    {
+      "claim_id": "CLM-HLD-012",
+      "pass": false,
+      "checks": {
+        "decision": false,
+        "route": false,
+        "fraud_risk": true,
+        "citations": true,
+        "amount": false
+      },
+      "expected": {
+        "claim_id": "CLM-HLD-012",
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "eligible_amount_eur": 0,
+        "rationale": "Franchise superieure au devis : couvert, montant eligible nul."
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "fraud_score": 0.1,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-devis-hld-012-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ],
+        "explanation": "Collision relevant de la garantie 'collision_damage'. Le montant indicatif serait le devis de 350 EUR moins la franchise de 500 EUR, soit 0 EUR. A verifier par un gestionnaire avant toute conclusion (recent_policy: sinistre 88 jours apres le debut de la police)."
+      }
+    }
+  ]
+}

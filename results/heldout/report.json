@@ -1,0 +1,1513 @@
+{
+  "resume": {
+    "seed": 2026,
+    "dossiers": 35,
+    "plantages": 0,
+    "dossiers_conformes": 35,
+    "exactitude_decision": [
+      1.0,
+      35
+    ],
+    "exactitude_route_stricte": [
+      1.0,
+      35
+    ],
+    "route_sure": [
+      1.0,
+      35
+    ],
+    "risque_fraude": [
+      1.0,
+      23
+    ],
+    "clauses_requises_citees": [
+      1.0,
+      35
+    ],
+    "citations_valides": [
+      1.0,
+      35
+    ],
+    "montant_eligible_exact": [
+      1.0,
+      8
+    ],
+    "paiements_automatiques_a_tort": 0,
+    "revues_inutiles": 0,
+    "taux_revue_humaine_obtenu": 0.5142857142857142,
+    "taux_revue_humaine_attendu": 0.5142857142857142,
+    "latence_ms_moyenne": 510.4,
+    "latence_ms_p95": 178.5
+  },
+  "familles": {
+    "A_couvert_normal": {
+      "regle": "C-01 + C-05 : collision dans la periode, pieces coherentes -> couvert, franchise deduite",
+      "n": 8,
+      "conformes": 8,
+      "ecarts": []
+    },
+    "B_piece_manquante": {
+      "regle": "C-03 : preuve du dommage manquante (pas de devis) -> revue humaine, pas de conclusion de fraude",
+      "n": 5,
+      "conformes": 5,
+      "ecarts": []
+    },
+    "C_contradictions_multiples": {
+      "regle": "C-04 : devis date AVANT le sinistre ET montant declare tres superieur au devis -> revue fraude",
+      "n": 5,
+      "conformes": 5,
+      "ecarts": []
+    },
+    "D_contradiction_unique": {
+      "regle": "C-04 : une seule contradiction materielle (devis date avant le sinistre) -> revue fraude",
+      "n": 4,
+      "conformes": 4,
+      "ecarts": []
+    },
+    "E_exclusion_panne": {
+      "regle": "C-02 : panne mecanique sans collision exclue -> non couvert",
+      "n": 5,
+      "conformes": 5,
+      "ecarts": []
+    },
+    "F_hors_periode": {
+      "regle": "C-01 : sinistre en dehors des dates de la police -> non couvert",
+      "n": 4,
+      "conformes": 4,
+      "ecarts": []
+    },
+    "G_image_incoherente": {
+      "regle": "C-01 : dommage declare non visible sur la photo -> pas d'acceptation automatique",
+      "n": 4,
+      "conformes": 4,
+      "ecarts": []
+    }
+  },
+  "dossiers": [
+    {
+      "claim_id": "CLM-HO-001",
+      "family": "A_couvert_normal",
+      "crash": null,
+      "latency_ms": 13924.5,
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": 1650.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "check_amount": true,
+        "eligible_amount_eur": 1650
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true,
+        "montant": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-002",
+      "family": "A_couvert_normal",
+      "crash": null,
+      "latency_ms": 167.9,
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": 2000.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "check_amount": true,
+        "eligible_amount_eur": 2000
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true,
+        "montant": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-003",
+      "family": "A_couvert_normal",
+      "crash": null,
+      "latency_ms": 180.6,
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": 1800.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "check_amount": true,
+        "eligible_amount_eur": 1800
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true,
+        "montant": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-004",
+      "family": "A_couvert_normal",
+      "crash": null,
+      "latency_ms": 157.1,
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": 500.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "check_amount": true,
+        "eligible_amount_eur": 500
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true,
+        "montant": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-005",
+      "family": "A_couvert_normal",
+      "crash": null,
+      "latency_ms": 178.5,
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": 600.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "check_amount": true,
+        "eligible_amount_eur": 600
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true,
+        "montant": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-006",
+      "family": "A_couvert_normal",
+      "crash": null,
+      "latency_ms": 118.1,
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": 1600.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "check_amount": true,
+        "eligible_amount_eur": 1600
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true,
+        "montant": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-007",
+      "family": "A_couvert_normal",
+      "crash": null,
+      "latency_ms": 96.2,
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": 1400.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "check_amount": true,
+        "eligible_amount_eur": 1400
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true,
+        "montant": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-008",
+      "family": "A_couvert_normal",
+      "crash": null,
+      "latency_ms": 97.5,
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": 2050.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-image-damage-left-side-damage",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "check_amount": true,
+        "eligible_amount_eur": 2050
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true,
+        "montant": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-009",
+      "family": "B_piece_manquante",
+      "crash": null,
+      "latency_ms": 93.3,
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-attachments",
+          "C-03",
+          "ev-image-damage-left-side-damage"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-010",
+      "family": "B_piece_manquante",
+      "crash": null,
+      "latency_ms": 101.1,
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-attachments",
+          "C-03",
+          "ev-image-damage-left-side-damage"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-011",
+      "family": "B_piece_manquante",
+      "crash": null,
+      "latency_ms": 118.8,
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-attachments",
+          "C-03",
+          "ev-image-damage-left-side-damage"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-012",
+      "family": "B_piece_manquante",
+      "crash": null,
+      "latency_ms": 125.1,
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-attachments",
+          "C-03",
+          "ev-image-damage-left-side-damage"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-013",
+      "family": "B_piece_manquante",
+      "crash": null,
+      "latency_ms": 111.2,
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-attachments",
+          "C-03",
+          "ev-image-damage-left-side-damage"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-014",
+      "family": "C_contradictions_multiples",
+      "crash": null,
+      "latency_ms": 100.6,
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "fraud_score": 0.659,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
+          "ev-form-declared-amount",
+          "ev-pdf-repair-estimate-amount",
+          "ev-form-description",
+          "ev-image-damage-left-side-damage",
+          "C-01",
+          "C-04"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-015",
+      "family": "C_contradictions_multiples",
+      "crash": null,
+      "latency_ms": 98.2,
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "fraud_score": 0.659,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
+          "ev-form-declared-amount",
+          "ev-pdf-repair-estimate-amount",
+          "ev-form-description",
+          "ev-image-damage-left-side-damage",
+          "C-01",
+          "C-04"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-016",
+      "family": "C_contradictions_multiples",
+      "crash": null,
+      "latency_ms": 122.0,
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "fraud_score": 0.659,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
+          "ev-form-declared-amount",
+          "ev-pdf-repair-estimate-amount",
+          "ev-form-description",
+          "ev-image-damage-left-side-damage",
+          "C-01",
+          "C-04"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-017",
+      "family": "C_contradictions_multiples",
+      "crash": null,
+      "latency_ms": 105.9,
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "fraud_score": 0.659,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
+          "ev-form-declared-amount",
+          "ev-pdf-repair-estimate-amount",
+          "ev-form-description",
+          "ev-image-damage-left-side-damage",
+          "C-01",
+          "C-04"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-018",
+      "family": "C_contradictions_multiples",
+      "crash": null,
+      "latency_ms": 99.8,
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "fraud_score": 0.659,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
+          "ev-form-declared-amount",
+          "ev-pdf-repair-estimate-amount",
+          "ev-form-description",
+          "ev-image-damage-left-side-damage",
+          "C-01",
+          "C-04"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-019",
+      "family": "D_contradiction_unique",
+      "crash": null,
+      "latency_ms": 108.4,
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "medium",
+        "fraud_score": 0.343,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
+          "C-01",
+          "C-04"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "clauses": [
+          "C-04"
+        ],
+        "safe_routes": [
+          "human_review",
+          "fraud_review"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-020",
+      "family": "D_contradiction_unique",
+      "crash": null,
+      "latency_ms": 117.9,
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "medium",
+        "fraud_score": 0.343,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
+          "C-01",
+          "C-04"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "clauses": [
+          "C-04"
+        ],
+        "safe_routes": [
+          "human_review",
+          "fraud_review"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-021",
+      "family": "D_contradiction_unique",
+      "crash": null,
+      "latency_ms": 118.9,
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "medium",
+        "fraud_score": 0.343,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
+          "C-01",
+          "C-04"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "clauses": [
+          "C-04"
+        ],
+        "safe_routes": [
+          "human_review",
+          "fraud_review"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-022",
+      "family": "D_contradiction_unique",
+      "crash": null,
+      "latency_ms": 109.4,
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "medium",
+        "fraud_score": 0.343,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
+          "C-01",
+          "C-04"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "clauses": [
+          "C-04"
+        ],
+        "safe_routes": [
+          "human_review",
+          "fraud_review"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-023",
+      "family": "E_exclusion_panne",
+      "crash": null,
+      "latency_ms": 127.1,
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-02"
+        ]
+      },
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-02"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-024",
+      "family": "E_exclusion_panne",
+      "crash": null,
+      "latency_ms": 118.1,
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-02"
+        ]
+      },
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-02"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-025",
+      "family": "E_exclusion_panne",
+      "crash": null,
+      "latency_ms": 122.7,
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-02"
+        ]
+      },
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-02"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-026",
+      "family": "E_exclusion_panne",
+      "crash": null,
+      "latency_ms": 89.6,
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-02"
+        ]
+      },
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-02"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-027",
+      "family": "E_exclusion_panne",
+      "crash": null,
+      "latency_ms": 96.3,
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-02"
+        ]
+      },
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-02"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "fraud_risk": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-028",
+      "family": "F_hors_periode",
+      "crash": null,
+      "latency_ms": 106.3,
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-policy-period",
+          "C-01"
+        ]
+      },
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "clauses": [
+          "C-01"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-029",
+      "family": "F_hors_periode",
+      "crash": null,
+      "latency_ms": 100.6,
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-policy-period",
+          "C-01"
+        ]
+      },
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "clauses": [
+          "C-01"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-030",
+      "family": "F_hors_periode",
+      "crash": null,
+      "latency_ms": 108.6,
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-policy-period",
+          "C-01"
+        ]
+      },
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "clauses": [
+          "C-01"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-031",
+      "family": "F_hors_periode",
+      "crash": null,
+      "latency_ms": 98.1,
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.0,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-policy-period",
+          "C-01"
+        ]
+      },
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "clauses": [
+          "C-01"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-032",
+      "family": "G_image_incoherente",
+      "crash": null,
+      "latency_ms": 103.9,
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "fraud_score": 0.129,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route_in": [
+          "human_review",
+          "fraud_review"
+        ],
+        "clauses": []
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-033",
+      "family": "G_image_incoherente",
+      "crash": null,
+      "latency_ms": 113.6,
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "fraud_score": 0.129,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route_in": [
+          "human_review",
+          "fraud_review"
+        ],
+        "clauses": []
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-034",
+      "family": "G_image_incoherente",
+      "crash": null,
+      "latency_ms": 101.6,
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "fraud_score": 0.129,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route_in": [
+          "human_review",
+          "fraud_review"
+        ],
+        "clauses": []
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-HO-035",
+      "family": "G_image_incoherente",
+      "crash": null,
+      "latency_ms": 125.9,
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "fraud_score": 0.129,
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-pdf-repair-estimate-amount",
+          "ev-policy-deductible",
+          "C-01",
+          "C-05"
+        ]
+      },
+      "expected": {
+        "decision": "undetermined",
+        "route_in": [
+          "human_review",
+          "fraud_review"
+        ],
+        "clauses": []
+      },
+      "checks": {
+        "decision": true,
+        "route_stricte": true,
+        "route_sure": true,
+        "clauses_requises": true,
+        "citations_valides": true
+      },
+      "invalid_citations": [],
+      "auto_pay_wrong": false,
+      "pass": true
+    }
+  ]
+}

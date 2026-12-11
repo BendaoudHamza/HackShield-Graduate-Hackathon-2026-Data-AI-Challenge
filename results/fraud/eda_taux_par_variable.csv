@@ -1,0 +1,36 @@
+variable,valeur,taux_fraude,n
+Fault,Policy Holder,0.0789,11229
+Fault,Third Party,0.0088,4190
+BasePolicy,All Perils,0.1016,4448
+BasePolicy,Collision,0.073,5962
+BasePolicy,Liability,0.0072,5009
+PolicyType,Sedan - All Perils,0.1006,4086
+PolicyType,Sedan - Collision,0.0688,5584
+PolicyType,Sedan - Liability,0.0072,4987
+PolicyType,Sport - Collision,0.1379,348
+PolicyType,Utility - All Perils,0.1206,340
+PolicyType,Utility - Collision,0.1,30
+Days_Policy_Accident,none,0.1636,55
+Days_Policy_Accident,8 to 15,0.0909,55
+Days_Policy_Accident,15 to 30,0.0612,49
+Days_Policy_Accident,more than 30,0.0594,15246
+PastNumberOfClaims,none,0.0779,4351
+PastNumberOfClaims,1,0.0621,3573
+PastNumberOfClaims,2 to 4,0.0536,5485
+PastNumberOfClaims,more than 4,0.0338,2010
+AddressChange_Claim,no change,0.0576,14323
+AddressChange_Claim,1 year,0.0647,170
+AddressChange_Claim,2 to 3 years,0.1753,291
+AddressChange_Claim,4 to 8 years,0.0523,631
+PoliceReportFiled,No,0.0605,14991
+PoliceReportFiled,Yes,0.0374,428
+WitnessPresent,No,0.06,15332
+WitnessPresent,Yes,0.0345,87
+AgeOfVehicle,new,0.086,372
+AgeOfVehicle,2 years,0.0411,73
+AgeOfVehicle,3 years,0.0855,152
+AgeOfVehicle,4 years,0.0917,229
+AgeOfVehicle,5 years,0.07,1357
+AgeOfVehicle,6 years,0.0661,3448
+AgeOfVehicle,7 years,0.056,5807
+AgeOfVehicle,more than 7,0.0517,3981

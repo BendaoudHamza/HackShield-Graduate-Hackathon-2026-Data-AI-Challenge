@@ -1,0 +1,6 @@
+[
+  {"policy_id": "POL-HLD-A", "product": "auto-confort", "effective_from": "2026-02-01", "effective_to": "2027-01-31", "coverage": ["collision_damage", "glass"], "deductible_eur": 200},
+  {"policy_id": "POL-HLD-B", "product": "auto-premium", "effective_from": "2026-01-01", "effective_to": "2026-12-31", "coverage": ["collision_damage", "theft", "glass"], "deductible_eur": 400},
+  {"policy_id": "POL-HLD-C", "product": "auto-standard", "effective_from": "2025-11-01", "effective_to": "2026-10-31", "coverage": ["collision_damage"], "deductible_eur": 300},
+  {"policy_id": "POL-HLD-D", "product": "auto-essentiel", "effective_from": "2026-03-15", "effective_to": "2027-03-14", "coverage": ["collision_damage"], "deductible_eur": 500}
+]
