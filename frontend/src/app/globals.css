@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+/* DeepVision — VeriClaim AI · « salle de contrôle » sombre premium aux codes AXA
+   (inspirations : écrans Stitch sombres, axa.ma — titres serif, boutons en pastille, bleu #00008F, rouge #E3000A)
+   ink*: texte sur fond nuit · paper: puits · panel: cartes · evidence: cyan, réservé aux preuves et à l'IA
+   covered/alert/excluded: sémantique de décision uniquement · axa*: marque */
+@theme {
+  --color-ink: #e8ecf8;
+  --color-ink-soft: #b8c1dd;
+  --color-ink-faint: #8b95ba;
+  --color-paper: #0d1430;
+  --color-panel: #10183a;
+  --color-line: #1d2852;
+  --color-line-strong: #2d3a6e;
+  --color-evidence: #22d3ee;
+  --color-evidence-tint: rgb(34 211 238 / 12%);
+  --color-covered: #34d399;
+  --color-covered-tint: rgb(52 211 153 / 12%);
+  --color-alert: #f6b26b;
+  --color-alert-tint: rgb(246 178 107 / 13%);
+  --color-excluded: #ff6b78;
+  --color-excluded-tint: rgb(255 107 120 / 12%);
+
+  --color-axa: #00008f;
+  --color-axa-deep: #00005b;
+  --color-axa-sky: #3d5afe;
+  --color-axa-red: #e3000a;
+  --color-axa-mist: rgb(61 90 254 / 18%);
+  --color-cyan-neon: #22d3ee;
+  --color-night: #070b1e;
+
+  /* system fonts only: the build never downloads a font (offline-safe, as on integration) */
+  --font-sans: "Segoe UI", Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-display: Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  --radius-chip: 999px;
+  --radius-panel: 16px;
+}
+
+html {
+  background: var(--color-night);
+  color: var(--color-ink);
+  color-scheme: dark;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-evidence);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* drawn overlays on analysed images */
+.overlay-box {
+  fill: color-mix(in srgb, var(--color-alert) 14%, transparent);
+  stroke: var(--color-alert);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.overlay-mask {
+  fill: color-mix(in srgb, var(--color-evidence) 22%, transparent);
+  stroke: var(--color-evidence);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Surfaces : nuit AXA, verre et lueur cyan ---------- */
+.app-backdrop {
+  background:
+    radial-gradient(60rem 30rem at 85% -12%, rgb(0 0 143 / 55%), transparent 70%),
+    radial-gradient(40rem 26rem at -5% 55%, rgb(34 211 238 / 6%), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 4%) 1px, transparent 0) 0 0 / 26px 26px,
+    var(--color-night);
+}
+.glass {
+  border: 1px solid rgb(34 211 238 / 13%);
+  background: linear-gradient(165deg, rgb(20 30 72 / 82%), rgb(11 17 44 / 90%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 20px 44px -26px rgb(0 0 0 / 85%);
+  backdrop-filter: blur(10px) saturate(1.15);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+}
+.glass-axa {
+  position: relative;
+  border: 1px solid rgb(34 211 238 / 22%);
+  background:
+    radial-gradient(34rem 16rem at 100% 0%, rgb(34 211 238 / 16%), transparent 70%),
+    radial-gradient(30rem 18rem at 0% 100%, rgb(61 90 254 / 28%), transparent 70%),
+    linear-gradient(120deg, #00008f 0%, #0a1a7a 45%, #0b1036 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 0 0 1px rgb(0 0 0 / 20%), 0 26px 60px -30px rgb(34 211 238 / 35%);
+}
+.glass-axa::after {
+  content: ""; position: absolute; top: 0; right: 0; width: 8rem; height: 4px;
+  background: var(--color-axa-red); pointer-events: none;
+}
+.hud-corners { position: relative; }
+.hud-corners::before {
+  content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none;
+  top: 12px; left: 12px; border-top: 2px solid; border-left: 2px solid;
+  border-color: rgb(34 211 238 / 70%);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass { background: var(--color-panel); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* Dark mode: brand navy is a surface colour; as text on the night background it becomes a light indigo. */
+html:not([data-theme="light"]) .text-axa { color: #c7d2fe; }
+html:not([data-theme="light"]) .text-axa-deep { color: #e0e7ff; }
+html:not([data-theme="light"]) .hover\:text-axa:hover,
+html:not([data-theme="light"]) .group:hover .group-hover\:text-axa { color: #e0e7ff; }
+
+.sidebar-surface { background: linear-gradient(180deg, rgb(0 0 143 / 35%), var(--color-night) 45%); }
+.chip-demo { border: 1px solid rgb(167 139 250 / 30%); background: rgb(109 40 217 / 25%); color: #ddd6fe; }
+
+/* ---------- Mode clair : identité AXA claire (axa.ma, prototype Stitch) ---------- */
+html[data-theme="light"] {
+  --color-ink: #191c1e;
+  --color-ink-soft: #454653;
+  --color-ink-faint: #6b6b7b;
+  --color-paper: #f2f4f7;
+  --color-panel: #ffffff;
+  --color-line: #e0e3e6;
+  --color-line-strong: #c6c5d5;
+  --color-evidence: #0058e6;
+  --color-evidence-tint: rgb(0 102 255 / 9%);
+  --color-covered: #006c4a;
+  --color-covered-tint: rgb(0 108 74 / 10%);
+  --color-alert: #904d00;
+  --color-alert-tint: rgb(217 119 6 / 13%);
+  --color-excluded: #bf0715;
+  --color-excluded-tint: rgb(191 7 21 / 9%);
+  --color-axa-mist: #dae1ff;
+  --color-cyan-neon: #00b4d8;
+  --color-night: #f7f9fc;
+  background: #f7f9fc;
+  color-scheme: light;
+}
+html[data-theme="light"] .app-backdrop {
+  background:
+    radial-gradient(60rem 28rem at 85% -12%, rgb(0 0 143 / 7%), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgb(0 0 143 / 5%) 1px, transparent 0) 0 0 / 26px 26px,
+    #f7f9fc;
+}
+html[data-theme="light"] .glass {
+  border: 1px solid rgb(198 197 213 / 60%);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 143 / 4%), 0 10px 28px -18px rgb(0 0 143 / 22%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-theme="light"] .glass-axa {
+  border: 1px solid rgb(0 0 143 / 30%);
+  background:
+    radial-gradient(36rem 18rem at 100% 0%, rgb(0 180 216 / 22%), transparent 70%),
+    linear-gradient(110deg, #00008f 0%, #0050cc 62%, #0066ff 100%);
+  box-shadow: 0 22px 48px -26px rgb(0 0 143 / 55%);
+}
+html[data-theme="light"] .sidebar-surface { background: #ffffff; }
+html[data-theme="light"] .chip-demo { border-color: transparent; background: #dae1ff; color: #00005b; }
+
+/* theme switch: no transition flash on load, smooth afterwards */
+html.theme-anim, html.theme-anim * { transition: background-color 280ms cubic-bezier(.16, 1, .3, 1), border-color 280ms, color 280ms !important; }
+
+/* React Flow controls on the night canvas */
+.react-flow__controls-button { background: var(--color-panel); border-color: var(--color-line); fill: var(--color-ink-soft); color: var(--color-ink-soft); }
+.react-flow__controls-button:hover { background: var(--color-paper); }
+
+/* ---------- Animated car scan (hero) ---------- */
+.car-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: car-draw 1.6s cubic-bezier(.6, .1, .2, 1) .2s forwards;
+}
+.car-fill { opacity: 0; animation: fade-in .6s ease 1.5s forwards; }
+.car-bob { animation: car-bob 1.4s ease-in-out infinite; transform-box: fill-box; }
+.car-wheel { animation: spin .9s linear infinite; transform-box: fill-box; transform-origin: center; }
+.road-dash { animation: road 1s linear infinite; }
+.scan-beam { animation: scan 3.2s ease-in-out 1.8s infinite; opacity: 0; }
+.damage-box { opacity: 0; animation: damage-in 3.2s ease-in-out 1.8s infinite; }
+.evidence-pop { opacity: 0; animation: evidence-in 3.2s ease-in-out 1.8s infinite; transform-box: fill-box; transform-origin: left center; }
+.brand-stripe { animation: stripe 6s ease-in-out infinite; }
+
+@keyframes car-draw { to { stroke-dashoffset: 0; } }
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes car-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes road { to { stroke-dashoffset: -40; } }
+@keyframes scan {
+  0% { transform: translateX(-60px); opacity: 0; }
+  10% { opacity: 1; }
+  55% { transform: translateX(470px); opacity: 1; }
+  60%, 100% { transform: translateX(470px); opacity: 0; }
+}
+@keyframes damage-in { 0%, 38% { opacity: 0; } 46%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes evidence-in {
+  0%, 48% { opacity: 0; transform: scale(.85); }
+  56%, 92% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; }
+}
+@keyframes stripe { 0%, 100% { opacity: .9; } 50% { opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .car-draw, .car-fill, .car-bob, .car-wheel, .road-dash, .scan-beam, .damage-box, .evidence-pop, .brand-stripe {
+    animation: none !important;
+  }
+  .car-draw { stroke-dashoffset: 0; }
+  .car-fill, .damage-box, .evidence-pop { opacity: 1; }
+  .scan-beam { opacity: 0; }
+}
+
+/* ---------- Motion of the Stitch prototype (state-change 150ms · surface-enter 280ms · scan-sweep) ---------- */
+.reveal { animation: surface-enter 420ms cubic-bezier(.16, 1, .3, 1) both; }
+.grow-x { transform-origin: left center; animation: grow-x 700ms cubic-bezier(.16, 1, .3, 1) both; }
+.flow-dash path { stroke-dasharray: 6 8; animation: flow 3.2s linear infinite; }
+.row-in { animation: surface-enter 360ms cubic-bezier(.16, 1, .3, 1) both; }
+.scan-line { animation: scan-sweep 3.2s linear infinite; }
+.lift { transition: transform 150ms cubic-bezier(.2, 0, 0, 1), box-shadow 150ms; }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgb(0 0 143 / 35%); }
+@keyframes surface-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes flow { to { stroke-dashoffset: -56; } }
+@keyframes scan-sweep { 0% { top: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .grow-x, .row-in, .flow-dash path, .scan-line { animation: none !important; }
+  .lift:hover { transform: none; }
+}

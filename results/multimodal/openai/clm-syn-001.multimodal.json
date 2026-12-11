@@ -1,0 +1,842 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "run_id": "run-local-clm-syn-001",
+  "routing_errors": [],
+  "results": [
+    {
+      "agent_name": "form",
+      "claim_id": "CLM-SYN-001",
+      "status": "success",
+      "evidences": [
+        {
+          "evidence_id": "ev-form-incident-date",
+          "source_type": "form",
+          "source_ref": "claims.json#/incident/date",
+          "claim": "La date du sinistre déclarée est le 2026-11-17.",
+          "confidence": 1.0,
+          "attributes": {
+            "incident_date": "2026-11-17",
+            "source_id": "form-CLM-SYN-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-incident-type",
+          "source_type": "form",
+          "source_ref": "claims.json#/incident/type",
+          "claim": "Le type d'incident déclaré est « collision ».",
+          "confidence": 1.0,
+          "attributes": {
+            "incident_type": "collision",
+            "source_id": "form-CLM-SYN-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-description",
+          "source_type": "form",
+          "source_ref": "claims.json#/incident/description",
+          "claim": "Description déclarée par l'assuré (texte rapporté, non vérifié).",
+          "confidence": 1.0,
+          "attributes": {
+            "incident_description": "Lateral impact while parking.",
+            "source_id": "form-CLM-SYN-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-declared-amount",
+          "source_type": "form",
+          "source_ref": "claims.json#/estimated_amount_eur",
+          "claim": "Le montant estimé déclaré par l'assuré est de 1850 EUR.",
+          "confidence": 1.0,
+          "attributes": {
+            "amount_eur": 1850.0,
+            "source_id": "form-CLM-SYN-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-policy-reference",
+          "source_type": "form",
+          "source_ref": "claims.json#/policy_id",
+          "claim": "Le dossier référence la police POL-SYN-AUTO-001.",
+          "confidence": 1.0,
+          "attributes": {
+            "policy_id": "POL-SYN-AUTO-001",
+            "source_id": "form-CLM-SYN-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-reported-by",
+          "source_type": "form",
+          "source_ref": "claims.json#/reported_by",
+          "claim": "La déclaration est faite par « policyholder ».",
+          "confidence": 1.0,
+          "attributes": {
+            "reported_by": "policyholder",
+            "source_id": "form-CLM-SYN-001"
+          }
+        },
+        {
+          "evidence_id": "ev-form-attachments",
+          "source_type": "form",
+          "source_ref": "claims.json#/attachments",
+          "claim": "Le formulaire déclare 2 pièce(s) jointe(s) : 1 image(s), 1 document(s), 0 audio.",
+          "confidence": 1.0,
+          "attributes": {
+            "attachment_count": 2,
+            "image_count": 1,
+            "repair_document_count": 1,
+            "audio_count": 0,
+            "unknown_count": 0,
+            "files": [
+              {
+                "name": "damage-left-side.svg",
+                "kind": "image",
+                "declared_type": "unknown"
+              },
+              {
+                "name": "repair-estimate.txt",
+                "kind": "document",
+                "declared_type": "unknown"
+              }
+            ],
+            "source_id": "form-CLM-SYN-001"
+          }
+        }
+      ],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 12.75,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "agent_name": "document",
+      "claim_id": "CLM-SYN-001",
+      "status": "success",
+      "evidences": [
+        {
+          "evidence_id": "ev-pdf-estimate-amount",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Montant total TTC",
+          "claim": "Le devis de réparation indique un montant total de 1850 EUR TTC.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-syn-001-2-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "amount_eur": 1850.0,
+            "currency": "EUR",
+            "tax_basis": "TTC",
+            "source_line": 5,
+            "source_text": "Montant total TTC: 1850 EUR"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-estimate-date",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Date du devis",
+          "claim": "Le devis de réparation est daté du 2026-11-18.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-syn-001-2-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "estimate_date": "2026-11-18",
+            "source_line": 6,
+            "source_text": "Date du devis: 2026-11-18"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-estimate-reference",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Reference",
+          "claim": "Le devis de réparation porte la référence DEV-001.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-syn-001-2-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "document_reference": "DEV-001",
+            "source_line": 2,
+            "source_text": "Reference: DEV-001"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-vehicle",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Vehicule",
+          "claim": "Le devis de réparation concerne le véhicule : modele fictif VC-01.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-syn-001-2-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "vehicle_model": "modele fictif VC-01",
+            "source_line": 3,
+            "source_text": "Vehicule: modele fictif VC-01"
+          }
+        },
+        {
+          "evidence_id": "ev-pdf-damaged-zones",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.txt#Zone",
+          "claim": "Le devis de réparation mentionne les zones : aile avant gauche, portiere avant gauche.",
+          "confidence": 0.99,
+          "attributes": {
+            "document_type": "repair_estimate",
+            "extraction_engine": "txt-regex",
+            "extraction_quality": 1.0,
+            "source_id": "att-clm-syn-001-2-repair-estimate",
+            "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+            "field_method": "regex",
+            "zones": [
+              "aile avant gauche",
+              "portiere avant gauche"
+            ],
+            "source_line": 4,
+            "source_text": "Zone: aile avant gauche et portiere avant gauche"
+          }
+        }
+      ],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 6.44,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "agent_name": "vision",
+      "claim_id": "CLM-SYN-001",
+      "status": "success",
+      "evidences": [
+        {
+          "evidence_id": "ev-image-left-side-damage",
+          "source_type": "image",
+          "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
+          "claim": "L'image damage-left-side.svg montre un dommage modéré sur la zone « portière (côté et avant/arrière non déterminable) ».",
+          "confidence": 0.918,
+          "attributes": {
+            "image_width_px": 1200,
+            "image_height_px": 700,
+            "source_id": "att-clm-syn-001-1-damage-left-side",
+            "source_sha256": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
+            "analysis_method": "opencv-localization+openai-part-naming",
+            "paths_agreement": "agree",
+            "image_quality": "usable",
+            "is_illustration": true,
+            "view": "unknown",
+            "uncertainty": "Le véhicule est vu de profil, mais le dessin ne permet pas d’identifier le côté visible, le sens de l’avant ni de déterminer si la portière est avant ou arrière.",
+            "zone": "unknown",
+            "severity": "moderate",
+            "damage_type": "crack",
+            "bbox_normalized": [
+              0.3833,
+              0.3929,
+              0.5208,
+              0.5714
+            ],
+            "zone_raw": "portière (côté et avant/arrière non déterminable)",
+            "severity_method": "area_ratio",
+            "vlm_vote": "3/3",
+            "part_naming": {
+              "front_of_vehicle": "undetermined",
+              "side": "undetermined",
+              "longitudinal": "undetermined",
+              "longitudinal_method": "vlm",
+              "part_family": "door",
+              "part_raw_vlm": "Vitre latérale de portière",
+              "orientation_votes": "3/3"
+            },
+            "damage_area_ratio": 0.1119,
+            "mask_polygon_normalized": [
+              [
+                0.3875,
+                0.3929
+              ],
+              [
+                0.3875,
+                0.4157
+              ],
+              [
+                0.3833,
+                0.4171
+              ],
+              [
+                0.3833,
+                0.57
+              ],
+              [
+                0.5158,
+                0.57
+              ],
+              [
+                0.5158,
+                0.5471
+              ],
+              [
+                0.52,
+                0.5457
+              ],
+              [
+                0.52,
+                0.3929
+              ]
+            ]
+          }
+        }
+      ],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 174.92,
+        "attempts": 1,
+        "model": "gpt-6.2-sol",
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "agent_name": "audio",
+      "claim_id": "CLM-SYN-001",
+      "status": "skipped",
+      "evidences": [],
+      "relations": [],
+      "errors": [],
+      "metrics": {
+        "latency_ms": 0.02,
+        "attempts": 1,
+        "model": null,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "estimated_cost_usd": 0.0
+      }
+    }
+  ],
+  "artifacts": {
+    "form": {
+      "attachments": [
+        {
+          "ref": "../sample-claim/damage-left-side.svg",
+          "name": "damage-left-side.svg",
+          "declared_type": "unknown",
+          "kind": "image"
+        },
+        {
+          "ref": "../sample-claim/repair-estimate.txt",
+          "name": "repair-estimate.txt",
+          "declared_type": "unknown",
+          "kind": "document"
+        }
+      ],
+      "warnings": [],
+      "engines_tried": [
+        "form-normalizer"
+      ],
+      "llm_calls": 0
+    },
+    "document": {
+      "documents": [
+        {
+          "file": "repair-estimate.txt",
+          "detected_kind": "text",
+          "declared_type": "pdf",
+          "text": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+          "fields": {
+            "document_reference": {
+              "value": "DEV-001",
+              "line": 2,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "vehicle": {
+              "value": "modele fictif VC-01",
+              "line": 3,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "zones": {
+              "value": [
+                "aile avant gauche",
+                "portiere avant gauche"
+              ],
+              "line": 4,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "total_amount": {
+              "value": {
+                "amount": 1850.0,
+                "currency": "EUR",
+                "tax_basis": "TTC",
+                "currency_explicit": true
+              },
+              "line": 5,
+              "method": "regex",
+              "confidence": 0.99
+            },
+            "estimate_date": {
+              "value": "2026-11-18",
+              "line": 6,
+              "method": "regex",
+              "confidence": 0.99
+            }
+          },
+          "injection_hits": [],
+          "engine": "txt-regex",
+          "latency_ms": 0.48
+        }
+      ],
+      "cost_known": true,
+      "engines_tried": [
+        "txt-reader"
+      ],
+      "llm_calls": 0
+    },
+    "vision": {
+      "images": [
+        {
+          "file": "damage-left-side.svg",
+          "file_id": "att-clm-syn-001-1-damage-left-side",
+          "detected_kind": "svg",
+          "svg_sanitized": {
+            "removed_elements": {
+              "title": 1,
+              "desc": 1,
+              "text": 2
+            },
+            "removed_attributes": 1,
+            "removed_text_chars": 189
+          },
+          "quality": {
+            "width": 1200,
+            "height": 700,
+            "sharpness": 982.69,
+            "brightness": 215.46,
+            "contrast": 49.63,
+            "unique_color_ratio": 0.0031,
+            "is_illustration": true,
+            "issues": [],
+            "usable": true
+          },
+          "image_size": [
+            1200,
+            700
+          ],
+          "opencv": {
+            "applicable": true,
+            "reason": "",
+            "vehicle_bbox": [
+              0.1325,
+              0.3414,
+              0.8667,
+              0.7729
+            ],
+            "regions": [
+              {
+                "bbox": [
+                  0.3833,
+                  0.3929,
+                  0.5208,
+                  0.5714
+                ],
+                "polygon": [
+                  [
+                    0.3875,
+                    0.3929
+                  ],
+                  [
+                    0.3875,
+                    0.4157
+                  ],
+                  [
+                    0.3833,
+                    0.4171
+                  ],
+                  [
+                    0.3833,
+                    0.57
+                  ],
+                  [
+                    0.5158,
+                    0.57
+                  ],
+                  [
+                    0.5158,
+                    0.5471
+                  ],
+                  [
+                    0.52,
+                    0.5457
+                  ],
+                  [
+                    0.52,
+                    0.3929
+                  ]
+                ],
+                "area_px": 20455,
+                "area_ratio_vehicle": 0.1119,
+                "severity": "moderate",
+                "mean_hsv": [
+                  130.7,
+                  120.9,
+                  200.4
+                ],
+                "position_hint": "tiers central de l'image du véhicule, moitie haute"
+              }
+            ]
+          },
+          "vision_mode": "illustration-part-naming",
+          "vlm_part": {
+            "vehicle_present": true,
+            "view": "unknown",
+            "front_of_vehicle_in_image": "undetermined",
+            "marked_region_is_damage_marker": true,
+            "part_family": "door",
+            "longitudinal_position": "undetermined",
+            "part_raw": "Vitre latérale de portière",
+            "damage_type": "crack",
+            "confidence": 0.92,
+            "visual_evidence": "Un zigzag blanc évoquant une fissure apparaît dans une zone rouge en pointillés sur la vitre latérale.",
+            "uncertainty_notes": "Le véhicule est vu de profil, mais le dessin ne permet pas d’identifier le côté visible, le sens de l’avant ni de déterminer si la portière est avant ou arrière.",
+            "suspicious_instructions_found": false
+          },
+          "vlm_votes": {
+            "votes": 3,
+            "agree": 3,
+            "cached": true
+          },
+          "fused": {
+            "damage": true,
+            "zone": "unknown",
+            "zone_raw": "portière (côté et avant/arrière non déterminable)",
+            "damage_type": "crack",
+            "severity": "moderate",
+            "severity_method": "area_ratio",
+            "bbox": [
+              0.3833,
+              0.3929,
+              0.5208,
+              0.5714
+            ],
+            "confidence": 0.9180000000000001,
+            "method": "opencv-localization+openai-part-naming",
+            "agreement": "agree",
+            "part_naming": {
+              "front_of_vehicle": "undetermined",
+              "side": "undetermined",
+              "longitudinal": "undetermined",
+              "longitudinal_method": "vlm",
+              "part_family": "door",
+              "part_raw_vlm": "Vitre latérale de portière",
+              "orientation_votes": "3/3"
+            },
+            "orientation_note": null,
+            "visual_evidence": "Un zigzag blanc évoquant une fissure apparaît dans une zone rouge en pointillés sur la vitre latérale.",
+            "vlm_vote": "3/3"
+          },
+          "latency_ms": 173.47
+        }
+      ],
+      "cost_known": true,
+      "engines_tried": [
+        "opencv",
+        "openai:vision-part(cache)"
+      ],
+      "llm_calls": 0
+    },
+    "audio": {
+      "audio": [],
+      "configured": true,
+      "engines_tried": [],
+      "llm_calls": 0
+    }
+  },
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/date",
+      "claim": "La date du sinistre déclarée est le 2026-11-17.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-17",
+        "source_id": "form-CLM-SYN-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/type",
+      "claim": "Le type d'incident déclaré est « collision ».",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision",
+        "source_id": "form-CLM-SYN-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/description",
+      "claim": "Description déclarée par l'assuré (texte rapporté, non vérifié).",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_description": "Lateral impact while parking.",
+        "source_id": "form-CLM-SYN-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#/estimated_amount_eur",
+      "claim": "Le montant estimé déclaré par l'assuré est de 1850 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 1850.0,
+        "source_id": "form-CLM-SYN-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-policy-reference",
+      "source_type": "form",
+      "source_ref": "claims.json#/policy_id",
+      "claim": "Le dossier référence la police POL-SYN-AUTO-001.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "source_id": "form-CLM-SYN-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-reported-by",
+      "source_type": "form",
+      "source_ref": "claims.json#/reported_by",
+      "claim": "La déclaration est faite par « policyholder ».",
+      "confidence": 1.0,
+      "attributes": {
+        "reported_by": "policyholder",
+        "source_id": "form-CLM-SYN-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-attachments",
+      "source_type": "form",
+      "source_ref": "claims.json#/attachments",
+      "claim": "Le formulaire déclare 2 pièce(s) jointe(s) : 1 image(s), 1 document(s), 0 audio.",
+      "confidence": 1.0,
+      "attributes": {
+        "attachment_count": 2,
+        "image_count": 1,
+        "repair_document_count": 1,
+        "audio_count": 0,
+        "unknown_count": 0,
+        "files": [
+          {
+            "name": "damage-left-side.svg",
+            "kind": "image",
+            "declared_type": "unknown"
+          },
+          {
+            "name": "repair-estimate.txt",
+            "kind": "document",
+            "declared_type": "unknown"
+          }
+        ],
+        "source_id": "form-CLM-SYN-001"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de réparation indique un montant total de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-syn-001-2-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "amount_eur": 1850.0,
+        "currency": "EUR",
+        "tax_basis": "TTC",
+        "source_line": 5,
+        "source_text": "Montant total TTC: 1850 EUR"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis de réparation est daté du 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-syn-001-2-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "estimate_date": "2026-11-18",
+        "source_line": 6,
+        "source_text": "Date du devis: 2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-reference",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Reference",
+      "claim": "Le devis de réparation porte la référence DEV-001.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-syn-001-2-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "document_reference": "DEV-001",
+        "source_line": 2,
+        "source_text": "Reference: DEV-001"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-vehicle",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Vehicule",
+      "claim": "Le devis de réparation concerne le véhicule : modele fictif VC-01.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-syn-001-2-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "vehicle_model": "modele fictif VC-01",
+        "source_line": 3,
+        "source_text": "Vehicule: modele fictif VC-01"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-damaged-zones",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "Le devis de réparation mentionne les zones : aile avant gauche, portiere avant gauche.",
+      "confidence": 0.99,
+      "attributes": {
+        "document_type": "repair_estimate",
+        "extraction_engine": "txt-regex",
+        "extraction_quality": 1.0,
+        "source_id": "att-clm-syn-001-2-repair-estimate",
+        "source_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+        "field_method": "regex",
+        "zones": [
+          "aile avant gauche",
+          "portiere avant gauche"
+        ],
+        "source_line": 4,
+        "source_text": "Zone: aile avant gauche et portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-image-left-side-damage",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#bbox=0.383,0.393,0.521,0.571",
+      "claim": "L'image damage-left-side.svg montre un dommage modéré sur la zone « portière (côté et avant/arrière non déterminable) ».",
+      "confidence": 0.918,
+      "attributes": {
+        "image_width_px": 1200,
+        "image_height_px": 700,
+        "source_id": "att-clm-syn-001-1-damage-left-side",
+        "source_sha256": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
+        "analysis_method": "opencv-localization+openai-part-naming",
+        "paths_agreement": "agree",
+        "image_quality": "usable",
+        "is_illustration": true,
+        "view": "unknown",
+        "uncertainty": "Le véhicule est vu de profil, mais le dessin ne permet pas d’identifier le côté visible, le sens de l’avant ni de déterminer si la portière est avant ou arrière.",
+        "zone": "unknown",
+        "severity": "moderate",
+        "damage_type": "crack",
+        "bbox_normalized": [
+          0.3833,
+          0.3929,
+          0.5208,
+          0.5714
+        ],
+        "zone_raw": "portière (côté et avant/arrière non déterminable)",
+        "severity_method": "area_ratio",
+        "vlm_vote": "3/3",
+        "part_naming": {
+          "front_of_vehicle": "undetermined",
+          "side": "undetermined",
+          "longitudinal": "undetermined",
+          "longitudinal_method": "vlm",
+          "part_family": "door",
+          "part_raw_vlm": "Vitre latérale de portière",
+          "orientation_votes": "3/3"
+        },
+        "damage_area_ratio": 0.1119,
+        "mask_polygon_normalized": [
+          [
+            0.3875,
+            0.3929
+          ],
+          [
+            0.3875,
+            0.4157
+          ],
+          [
+            0.3833,
+            0.4171
+          ],
+          [
+            0.3833,
+            0.57
+          ],
+          [
+            0.5158,
+            0.57
+          ],
+          [
+            0.5158,
+            0.5471
+          ],
+          [
+            0.52,
+            0.5457
+          ],
+          [
+            0.52,
+            0.3929
+          ]
+        ]
+      }
+    }
+  ],
+  "total_latency_ms": 196.62
+}

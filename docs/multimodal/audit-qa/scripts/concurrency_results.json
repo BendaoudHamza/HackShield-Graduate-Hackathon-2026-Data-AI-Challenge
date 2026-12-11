@@ -1,0 +1,196 @@
+[
+  {
+    "id": "S1",
+    "titre": "8 uploads simultanés de la même pièce",
+    "attendu": "1 seule pièce (ou 409/200 idempotent pour les doublons)",
+    "observé": "codes [201, 201, 201, 201, 201, 201, 201, 201] ; 8 documents `attachments` de même SHA-256, 8 ids liés au dossier, 8 fichiers disque distincts",
+    "verdict": "ANOMALIE",
+    "données": {
+      "claim_id": "CLM-AUDIT-S1-90D66F",
+      "codes": [
+        201,
+        201,
+        201,
+        201,
+        201,
+        201,
+        201,
+        201
+      ],
+      "attachments": 8
+    }
+  },
+  {
+    "id": "S1b",
+    "titre": "Traitement d'un dossier contenant 8 copies du même devis",
+    "attendu": "les copies n'ajoutent pas de preuves en double",
+    "observé": "process 202, état completed ; 40 preuves documentaires",
+    "verdict": "ANOMALIE",
+    "données": {
+      "pdf_evidence_ids": [
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-estimate-reference",
+        "ev-pdf-vehicle",
+        "ev-pdf-damaged-zones",
+        "ev-pdf-estimate-amount-2",
+        "ev-pdf-estimate-date-2",
+        "ev-pdf-estimate-reference-2",
+        "ev-pdf-vehicle-2",
+        "ev-pdf-damaged-zones-2",
+        "ev-pdf-estimate-amount-3",
+        "ev-pdf-estimate-date-3",
+        "ev-pdf-estimate-reference-3",
+        "ev-pdf-vehicle-3",
+        "ev-pdf-damaged-zones-3",
+        "ev-pdf-estimate-amount-4",
+        "ev-pdf-estimate-date-4",
+        "ev-pdf-estimate-reference-4",
+        "ev-pdf-vehicle-4",
+        "ev-pdf-damaged-zones-4"
+      ]
+    }
+  },
+  {
+    "id": "S2",
+    "titre": "5 traitements simultanés du même dossier",
+    "attendu": "1 exécution (202), les autres refusées (409), 1 run et 1 décision",
+    "observé": "codes [202, 409, 409, 409, 409] ; 1 runs, 1 décisions",
+    "verdict": "OK",
+    "données": {
+      "claim_id": "CLM-AUDIT-S2-D5EE04",
+      "codes": [
+        202,
+        409,
+        409,
+        409,
+        409
+      ]
+    }
+  },
+  {
+    "id": "S3",
+    "titre": "Réponse réseau perdue puis nouvel envoi de /process (pas de clé d'idempotence)",
+    "attendu": "rejeu idempotent, ou nouvelle exécution sans doublon visible",
+    "observé": "process 202 ; relations exposées par l'API 2 → 4 ; événements exposés 28 ; compteurs Mongo {'decisions': 1, 'evidence_relations': 2, 'agent_events': 14, 'agent_results': 4, 'letters': 1, 'fraud_assessments': 1} → {'decisions': 2, 'evidence_relations': 4, 'agent_events': 28, 'agent_results': 8, 'letters': 2, 'fraud_assessments': 2}",
+    "verdict": "ANOMALIE",
+    "données": {
+      "before": {
+        "decisions": 1,
+        "evidence_relations": 2,
+        "agent_events": 14,
+        "agent_results": 4,
+        "letters": 1,
+        "fraud_assessments": 1
+      },
+      "after": {
+        "decisions": 2,
+        "evidence_relations": 4,
+        "agent_events": 28,
+        "agent_results": 8,
+        "letters": 2,
+        "fraud_assessments": 2
+      }
+    }
+  },
+  {
+    "id": "S4",
+    "titre": "Serveur interrompu pendant un traitement (dossier figé en processing depuis 10 jours)",
+    "attendu": "reprise possible : bail expiré, ou route de reprise ; le run orphelin passe en failed",
+    "observé": "3 relances → [409, 409, 409] ; état processing ; aucun délai d'expiration ni route de reprise dans l'API",
+    "verdict": "ANOMALIE",
+    "données": {
+      "claim_id": "CLM-AUDIT-S4-2E233D"
+    }
+  },
+  {
+    "id": "S5",
+    "titre": "Pièce présente mais lien absent du dossier (crash au milieu de save_attachment)",
+    "attendu": "pièce orpheline détectée et réparée ou ignorée ; dossier traitable",
+    "observé": "process 422 (Les métadonnées des pièces ne correspondent pas à l'inventaire du dossier.) → état failed ; relance 422 ; /artifacts liste 2 pièces (dont l'orpheline) ; aucune route de réparation",
+    "verdict": "ANOMALIE",
+    "données": {
+      "claim_id": "CLM-AUDIT-S5-57F721"
+    }
+  },
+  {
+    "id": "S6",
+    "titre": "Upload d'une pièce sur un dossier déjà décidé",
+    "attendu": "refus (409) ou dossier marqué « à retraiter »",
+    "observé": "upload 201 ; état reste completed ; la décision v2 (covered) ignore la nouvelle pièce sans le signaler",
+    "verdict": "ANOMALIE",
+    "données": {}
+  },
+  {
+    "id": "S7",
+    "titre": "Revue humaine sur un dossier inexistant",
+    "attendu": "404, rien n'est écrit",
+    "observé": "request-documents 200, decision 200 ; documents écrits pour le dossier fantôme : {'reviews': 3, 'decisions': 1, 'letters': 1}",
+    "verdict": "ANOMALIE",
+    "données": {
+      "ghost": "CLM-AUDIT-GHOST-AD9351"
+    }
+  },
+  {
+    "id": "S8",
+    "titre": "Décision humaine sur un dossier sans revue en attente (décision déjà existante)",
+    "attendu": "refus (409) : seul un dossier en file de revue peut être tranché",
+    "observé": "0 revue en attente ; override 200 ; versions de décision : 3",
+    "verdict": "ANOMALIE",
+    "données": {}
+  },
+  {
+    "id": "S9",
+    "titre": "4 décisions humaines simultanées sur le même dossier",
+    "attendu": "1 acceptée, les autres 409 ; aucune écriture partielle",
+    "observé": "codes [200, 200, 200, 200] ; revues completed 5, décisions 7, lettres 7",
+    "verdict": "ANOMALIE",
+    "données": {
+      "codes": [
+        200,
+        200,
+        200,
+        200
+      ]
+    }
+  },
+  {
+    "id": "S10",
+    "titre": "4 demandes de pièces simultanées",
+    "attendu": "1 seule revue en attente, aucune erreur 500",
+    "observé": "codes [200, 500, 500, 500] ; revues en attente : 1",
+    "verdict": "ANOMALIE",
+    "données": {
+      "codes": [
+        200,
+        500,
+        500,
+        500
+      ]
+    }
+  },
+  {
+    "id": "S11",
+    "titre": "Dossier en échec (empreinte SHA-256 incohérente)",
+    "attendu": "état failed, run failed, erreur explicite et non 500",
+    "observé": "process 422 (L'empreinte SHA-256 de la pièce est invalide.) ; état failed ; run failed",
+    "verdict": "OK",
+    "données": {}
+  },
+  {
+    "id": "S12",
+    "titre": "Surface sans authentification",
+    "attendu": "lecture des dossiers et labs coûteux protégés",
+    "observé": "GET /claims 200 (7 dossiers lisibles) ; POST /multimodal/analyze 200 sans jeton ; /reviews/pending sans jeton 401",
+    "verdict": "ANOMALIE",
+    "données": {}
+  },
+  {
+    "id": "S13",
+    "titre": "Corps de 40 Mo envoyé à l'upload",
+    "attendu": "refus avant lecture complète (limite de corps au niveau serveur/proxy)",
+    "observé": "413 {\"detail\":\"attachment exceeds size limit\"} : refus correct, mais seulement après chargement complet en mémoire (request.body / bytes)",
+    "verdict": "RISQUE",
+    "données": {}
+  }
+]

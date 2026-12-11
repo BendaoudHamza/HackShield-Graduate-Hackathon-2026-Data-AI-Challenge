@@ -1,0 +1,28 @@
+{
+  "train": {
+    "images": 11621,
+    "instances": 30046,
+    "classes": {
+      "tray_son": 12267,
+      "mop_lom": 4709,
+      "rach": 4546,
+      "mat_bo_phan": 2370,
+      "be_den": 2324,
+      "thung": 2006,
+      "vo_kinh": 1824
+    }
+  },
+  "val": {
+    "images": 2324,
+    "instances": 6035,
+    "classes": {
+      "tray_son": 2380,
+      "mop_lom": 972,
+      "rach": 963,
+      "be_den": 458,
+      "mat_bo_phan": 448,
+      "thung": 417,
+      "vo_kinh": 397
+    }
+  }
+}
