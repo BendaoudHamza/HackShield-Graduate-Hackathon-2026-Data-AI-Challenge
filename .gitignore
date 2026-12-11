@@ -32,3 +32,6 @@ report/*.html
 data/vehide/validation/
 weights/
 *.pt
+
+# generated slide source
+report/*.pptx
