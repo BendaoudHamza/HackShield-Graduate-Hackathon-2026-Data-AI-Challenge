@@ -1,0 +1,14 @@
+[
+  {
+    "claim_id": "CLM-SYN-001",
+    "claim_index": 0,
+    "status": "error",
+    "errors": [
+      {
+        "code": "invalid_input",
+        "source_ref": null,
+        "message": "[Errno 2] No such file or directory: 'HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/custom-test/attachments/CLM-SYN-001/repair-estimate.txt'"
+      }
+    ]
+  }
+]

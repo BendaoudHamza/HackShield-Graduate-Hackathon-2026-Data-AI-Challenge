@@ -6,8 +6,11 @@ __pycache__/
 .next/
 node_modules/
 data/raw/
+data/user-claims/
+data/output/user-claims/
 *.log
 participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+.vscode

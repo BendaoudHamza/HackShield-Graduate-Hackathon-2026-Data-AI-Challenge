@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#51217d">
+    <title>VeriClaim — Claims desk</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="rail">
+        <a class="brand" href="/" aria-label="VeriClaim home">
+          <svg class="axa-mark" viewBox="0 0 64 64" role="img" aria-label="AXA">
+            <rect x="2.5" y="2.5" width="59" height="59" fill="none" stroke="currentColor" stroke-width="2" />
+            <text x="8" y="44" fill="currentColor" font-family="Arial, sans-serif" font-size="27" font-style="italic" font-weight="900" letter-spacing="-2">AXA</text>
+            <path d="M31 45 49 10" fill="none" stroke="#ef3340" stroke-width="5" />
+          </svg>
+          <span><strong>VeriClaim</strong><small data-i18n="claims_desk">CLAIMS DESK</small></span>
+        </a>
+
+        <div class="event-identity">
+          <span>AXA HackShield Graduate Hackathon 2026</span>
+          <strong>Data &amp; AI Challenge</strong>
+        </div>
+
+        <div class="dataset-field">
+          <label for="dataset">DEMO DATASET</label>
+          <select id="dataset" aria-label="Select a demo dataset"></select>
+        </div>
+
+        <div class="rail-heading">
+          <span data-i18n="claim_queue">CLAIM QUEUE</span>
+          <span id="claim-count" class="count">—</span>
+        </div>
+        <nav id="claim-list" class="claim-list" aria-label="Demo claims"></nav>
+
+        <div class="rail-footer">
+          <span class="live-dot"></span>
+          <span>LOCAL WORKSPACE</span>
+          <span class="api-state" id="api-state" data-i18n="checking">checking</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="crumb"><span data-i18n="operations">OPERATIONS</span><i>/</i><span data-i18n="triage">TRIAGE</span></div>
+          <label class="claim-search topbar-search"><span aria-hidden="true">⌕</span><input id="claim-search" type="search" placeholder="Search claim ID" aria-label="Search claims by ID" data-i18n-placeholder="search_placeholder"></label>
+          <div class="topbar-actions">
+            <div class="topbar-note"><span class="topbar-icon">✳</span> <span data-i18n="synthetic_only">Synthetic claims only</span></div>
+            <button id="language-toggle" class="theme-toggle language-toggle" type="button" aria-label="Switch to French">FR</button>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button>
+          </div>
+        </header>
+
+        <section class="intro">
+          <div>
+            <p class="eyebrow" data-i18n="intro_eyebrow">AUTOMOBILE · EVIDENCE-LED REVIEW</p>
+            <h1><span data-i18n="workbench_title">Claim workbench</span><span class="period">.</span></h1>
+            <p class="intro-copy" data-i18n="intro_copy">Choose one case to assemble its evidence and review the resulting decision.</p>
+          </div>
+          <div class="run-wrap">
+            <span id="selection-label" class="selection-label" data-i18n="no_claim_selected">NO CLAIM SELECTED</span>
+            <button id="run-button" class="run-button" type="button" disabled>
+              <span class="run-symbol">↗</span> Process selected claim
+            </button>
+          </div>
+        </section>
+
+        <section id="empty-state" class="home-dashboard">
+          <div class="home-hero">
+            <div class="home-hero-copy">
+              <p class="home-eyebrow" data-i18n="overview_eyebrow">CLAIMS OVERVIEW · LIVE STATUS</p>
+              <h2 data-i18n="overview_title">Your claims, at a glance.</h2>
+              <p data-i18n="overview_copy">Follow each case from intake through evidence review to its final decision.</p>
+              <button id="open-create-claim" class="create-claim-button" type="button" data-i18n="create_claim_button">＋ Create a claim</button>
+            </div>
+            <span class="hero-orbit orbit-one" aria-hidden="true"></span>
+            <span class="hero-orbit orbit-two" aria-hidden="true"></span>
+            <span class="hero-spark" aria-hidden="true">✳</span>
+          </div>
+
+          <div class="home-stats" aria-label="Claim summary">
+            <article class="home-stat"><span data-i18n="all_claims">ALL CLAIMS</span><strong id="home-total">0</strong></article>
+            <article class="home-stat review-stat"><span data-i18n="in_review">IN REVIEW</span><strong id="home-review-count">0</strong></article>
+            <article class="home-stat complete-stat"><span data-i18n="completed">COMPLETED</span><strong id="home-complete-count">0</strong></article>
+          </div>
+          <p id="home-claim-notice" class="home-claim-notice" hidden></p>
+
+          <div class="home-list-heading"><div><p class="eyebrow" data-i18n="work_queue">YOUR WORK QUEUE</p><h3 data-i18n="claim_progress">Claim progress</h3></div>
+            <div class="home-list-controls">
+              <span id="home-queue-note" data-i18n="select_case">Select a case to inspect</span>
+            </div>
+          </div>
+          <div id="home-claim-list" class="home-claim-list"></div>
+          <p id="home-no-results" class="home-no-results" hidden data-i18n="no_search_results">No claims match that ID. Try another search.</p>
+        </section>
+
+        <dialog id="create-claim-dialog" class="create-claim-dialog">
+          <form id="create-claim-form" class="create-claim-form">
+            <header class="create-form-heading">
+              <div><p class="eyebrow" data-i18n="new_submission">NEW SUBMISSION</p><h2 data-i18n="create_claim_title">Create a claim</h2></div>
+              <button id="close-create-claim" class="dialog-close" type="button" aria-label="Close form" data-i18n-aria-label="close_form">×</button>
+            </header>
+            <p class="form-intro" data-i18n="generated_fields">Claim ID and submission date are generated when you submit.</p>
+            <label class="form-field"><span data-i18n="policy_coverage">Policy and coverage</span>
+              <select id="new-policy" required><option value="" data-i18n="choose_policy">Choose a supported policy</option></select>
+            </label>
+            <div class="form-row">
+              <label class="form-field"><span data-i18n="incident_date">Incident date</span><input id="new-incident-date" type="date" required></label>
+              <label class="form-field"><span data-i18n="estimated_amount">Estimated amount (€)</span><input id="new-estimated-amount" type="number" min="0" step="0.01" placeholder="e.g. 1850" required data-i18n-placeholder="amount_placeholder"></label>
+            </div>
+            <label class="form-field"><span data-i18n="incident_location">Incident location</span><input id="new-location" type="text" maxlength="250" placeholder="City or area" required data-i18n-placeholder="location_placeholder"></label>
+            <label class="form-field"><span data-i18n="what_happened">What happened?</span><textarea id="new-description" minlength="8" maxlength="2000" rows="3" placeholder="Describe the incident" required data-i18n-placeholder="description_placeholder"></textarea></label>
+            <label class="form-field"><span><span data-i18n="attachments">Attachments</span> <span class="optional-label" data-i18n="optional_files">Optional · up to 5 files</span></span>
+              <input id="new-attachments" type="file" multiple accept=".txt,.md,.csv,.png,.jpg,.jpeg,.webp,.svg">
+              <small class="file-help" data-i18n="file_help">TXT, MD, CSV, PNG, JPG, WEBP, or SVG. Maximum 10 MB per file, 20 MB total.</small>
+            </label>
+            <p class="processing-note" data-i18n="processing_note">Details and files are saved locally, then sent to configured AI providers when you process the claim.</p>
+            <p id="create-claim-error" class="form-error" role="alert" hidden></p>
+            <footer class="form-actions">
+              <button id="cancel-create-claim" class="form-cancel" type="button" data-i18n="cancel">Cancel</button>
+              <button id="submit-create-claim" class="form-submit" type="submit" data-i18n="submit_claim">Submit claim</button>
+            </footer>
+          </form>
+        </dialog>
+
+        <section id="workspace" class="workspace" hidden>
+          <div class="claim-summary">
+            <div class="summary-title">
+              <span class="summary-icon">▤</span>
+              <div><p class="eyebrow" data-i18n="selected_file">SELECTED FILE</p><h2 id="claim-title">—</h2></div>
+            </div>
+            <div class="summary-cell"><span data-i18n="incident">INCIDENT</span><strong id="incident-date">—</strong></div>
+            <div class="summary-cell"><span data-i18n="policy">POLICY</span><strong id="policy-id">—</strong></div>
+            <div class="summary-cell"><span data-i18n="attachments">ATTACHMENTS</span><strong id="attachment-count">—</strong></div>
+          </div>
+
+          <div id="run-status" class="run-status" hidden></div>
+
+          <div id="json-tools" class="json-tools" hidden>
+            <button id="show-decision-json" class="json-button" type="button">Show decision JSON</button>
+            <button id="show-evidence-json" class="json-button" type="button">Show evidences JSON</button>
+          </div>
+          <section id="json-viewer" class="json-viewer" aria-label="Saved JSON output" hidden>
+            <pre id="json-content"></pre>
+          </section>
+
+          <section id="decision-panel" class="decision-panel" hidden>
+            <div class="decision-head">
+              <div><p class="eyebrow" data-i18n="arbitrator_output">ARBITRATOR OUTPUT</p><h2 data-i18n="decision">Decision</h2></div>
+              <span id="decision-route" class="route-badge">—</span>
+            </div>
+            <div class="decision-grid">
+              <div class="decision-call">
+                <span class="field-label" data-i18n="coverage">COVERAGE</span>
+                <strong id="decision-value">—</strong>
+                <p id="decision-explanation">—</p>
+              </div>
+              <div class="stat-card"><span data-i18n="fraud_risk">FRAUD RISK</span><strong id="fraud-risk">—</strong><small id="fraud-score">Score —</small></div>
+              <div class="stat-card"><span data-i18n="confidence">CONFIDENCE</span><strong id="confidence">—</strong><small data-i18n="model_assessment">Model assessment</small></div>
+              <div class="stat-card"><span data-i18n="human_review">HUMAN REVIEW</span><strong id="human-review">—</strong><small data-i18n="routing_flag">Routing flag</small></div>
+            </div>
+            <div class="citation-row"><span class="field-label" data-i18n="citations">CITATIONS</span><div id="citations" class="chips"></div></div>
+            <div id="fraud-signals-wrap" class="signals" hidden><span class="field-label" data-i18n="fraud_signals">FRAUD SIGNALS</span><ul id="fraud-signals"></ul></div>
+          </section>
+
+          <section id="evidence-panel" class="evidence-panel" hidden>
+            <div class="section-head"><div><p class="eyebrow" data-i18n="specialist_findings">SPECIALIST FINDINGS</p><h2 data-i18n="evidence_store">EvidenceStore</h2></div><span id="evidence-count" class="evidence-count">0 ITEMS</span></div>
+            <div id="evidence-list" class="evidence-list"></div>
+          </section>
+
+          <section id="error-panel" class="error-panel" hidden>
+            <div class="error-mark">!</div>
+            <div><p class="eyebrow" data-i18n="processing_issue">CLAIM PROCESSING ISSUE</p><h2 id="error-title" data-i18n="claim_needs_attention">Claim needs attention</h2><div id="error-list"></div></div>
+          </section>
+        </section>
+
+        <footer class="page-footer"><span>VERICLAIM / <span data-i18n="local_demo">LOCAL DEMONSTRATION</span></span><span data-i18n="footer_tagline">Evidence first. Decisions traceable.</span></footer>
+      </main>
+    </div>
+    <aside id="last-claim-card" class="last-claim-card" aria-live="polite" hidden>
+      <button id="last-claim-toggle" class="last-claim-toggle" type="button" aria-expanded="true">
+        <span class="last-claim-indicator"></span>
+        <span class="last-claim-heading" data-i18n="last_processed">LAST PROCESSED</span>
+        <span id="last-claim-id" class="last-claim-id">—</span>
+        <span id="last-claim-chevron" class="last-claim-chevron">⌄</span>
+      </button>
+      <div id="last-claim-details" class="last-claim-details">
+        <div class="last-claim-result"><span data-i18n="decision">DECISION</span><strong id="last-claim-decision">—</strong></div>
+        <div class="last-claim-result"><span data-i18n="route">ROUTE</span><strong id="last-claim-route">—</strong></div>
+        <div class="last-claim-footer"><span id="last-claim-confidence">Confidence —</span><span id="last-claim-time">—</span></div>
+      </div>
+    </aside>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,252 @@
+[
+  {
+    "claim_id": "CLM-SYN-002",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-policy-pol-syn-auto-002",
+        "source_type": "contract",
+        "source_ref": "POL-SYN-AUTO-002",
+        "claim": "policy covers collision_damage, theft, glass",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-002",
+          "coverage": "collision_damage, theft, glass",
+          "deductible_eur": 500
+        }
+      },
+      {
+        "evidence_id": "ev-form-incident-description",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-002",
+        "claim": "Front impact at low speed.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-20",
+          "amount_eur": 4200,
+          "policy_id": "POL-SYN-AUTO-002"
+        }
+      },
+      {
+        "evidence_id": "ev-image-front-bumper-no-damage",
+        "source_type": "image",
+        "source_ref": "damage-front-bumper.svg",
+        "claim": "Le pare-chocs avant ne présente aucun dommage notable visible.",
+        "confidence": 1.0,
+        "attributes": {
+          "zone": "front bumper",
+          "severity": "none"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.75,
+      "signals": [
+        "Inconsistency between the claimed collision damage (estimated 4200 €) and the image evidence (ev-image-front-bumper-no-damage reports no damage to the front bumper)."
+      ]
+    },
+    "consistency": {
+      "status": "inconsistent",
+      "issues": [
+        "The image evidence (ev-image-front-bumper-no-damage) indicates no visible damage to the front bumper, which conflicts with the claim’s description of a front impact and the estimated repair amount."
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-SYN-004",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-policy-policy-details",
+        "source_type": "contract",
+        "source_ref": "POL-SYN-AUTO-004#policy_id",
+        "claim": "The policy POL-SYN-AUTO-004 covers third_party_liability and has a deductible of 0 euros, effective from 2026-01-01 to 2026-12-31.",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-004",
+          "coverage": "third_party_liability",
+          "deductible_eur": 0
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-repair-estimate",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt",
+        "claim": "Montant total TTC: 1850 EUR",
+        "confidence": 1.0,
+        "attributes": {
+          "vehicle_model": "modele fictif VC-01",
+          "zone": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ],
+          "amount_eur": 1850,
+          "estimate_date": "2026-11-18"
+        }
+      },
+      {
+        "evidence_id": "ev-form-clm-syn-004",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-004",
+        "claim": "Engine failure without a collision.",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 3100,
+          "incident_date": "2026-11-28",
+          "policy_id": "POL-SYN-AUTO-004"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.82,
+      "signals": [
+        "Declared repair amount (3100 €) exceeds the documented estimate (1850 €) by 1250 € (evidence ev-form-clm-syn-004 vs ev-pdf-repair-estimate).",
+        "Policy POL-SYN-AUTO-004 covers only third_party_liability; it does not cover mechanical failure repairs, yet the claim documents an engine failure repair (evidence ev-policy-policy-details)."
+      ]
+    },
+    "consistency": {
+      "status": "inconsistent",
+      "issues": [
+        "Policy coverage does not include mechanical failure repairs (coverage list mismatch: claim vs policy - see ev-policy-policy-details).",
+        "Claimed amount exceeds repair estimate by a significant margin (3100 € vs 1850 € - see ev-pdf-repair-estimate).",
+        "Claim is not covered by the policy’s product (auto-basic) which only lists third_party_liability (evidence ev-form-clm-syn-004)."
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-SYN-003",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-policy-deductible-750",
+        "source_type": "contract",
+        "source_ref": "POL-SYN-AUTO-003",
+        "claim": "The policy has a deductible of 750 euros.",
+        "confidence": 1.0,
+        "attributes": {
+          "deductible_eur": 750
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-repair-estimate",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt",
+        "claim": "The repair estimate DEV-001 for vehicle VC-01 lists a total amount of 1850 EUR.",
+        "confidence": 0.99,
+        "attributes": {
+          "amount_eur": 1850,
+          "estimate_date": "2026-11-18",
+          "vehicle_model": "modele fictif VC-01",
+          "zone": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        }
+      },
+      {
+        "evidence_id": "ev-form-incident-date",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-003",
+        "claim": "Incident date: 2026-11-25",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-25",
+          "amount_eur": 9800,
+          "policy_id": "POL-SYN-AUTO-003"
+        }
+      },
+      {
+        "evidence_id": "ev-image-left-front-door-damage",
+        "source_type": "image",
+        "source_ref": "damage-left-side.svg",
+        "claim": "La portière avant gauche présente un dommage symbolisé dans une zone encadrée en rouge.",
+        "confidence": 0.9,
+        "attributes": {
+          "zone": "portière avant gauche",
+          "severity": "unclear"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.75,
+      "signals": [
+        "Declared repair amount (9800 EUR) exceeds documented repair estimate (1850 EUR) by 7950 EUR, indicating a significant overstatement potential"
+      ]
+    },
+    "consistency": {
+      "status": "inconsistent",
+      "issues": [
+        "Claimed repair amount 9800 EUR is markedly higher than the repair estimate of 1850 EUR, revealing inconsistency between claim and specialist evidence"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-policy-pol-syn-auto-001",
+        "source_type": "contract",
+        "source_ref": "POL-SYN-AUTO-001#policy_id",
+        "claim": "policy_id is POL-SYN-AUTO-001",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-001",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": 300
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-montant-total-tc",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Montant total TTC",
+        "claim": "Montant total TTC: 1850 EUR",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 1850,
+          "vehicle_model": "modele fictif VC-01",
+          "zone": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ],
+          "estimate_date": "2026-11-18"
+        }
+      },
+      {
+        "evidence_id": "ev-form-claims-json-clm-syn-001",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-001",
+        "claim": "The estimated repair amount is 1850 €.",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 1850,
+          "incident_date": "2026-11-17",
+          "policy_id": "POL-SYN-AUTO-001"
+        }
+      },
+      {
+        "evidence_id": "ev-image-left-front-door-damage",
+        "source_type": "image",
+        "source_ref": "damage-left-side.svg",
+        "claim": "Graphic diagram indicating damage on the left front door.",
+        "confidence": 0.95,
+        "attributes": {
+          "zone": "portiere avant gauche",
+          "severity": "unclear"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": []
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
+    }
+  }
+]
