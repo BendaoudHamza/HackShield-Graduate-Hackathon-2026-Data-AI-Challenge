@@ -42,9 +42,14 @@ Real-photo assessment is optional. Two options are supported:
 
 - **Our own detector**: YOLO11n fine-tuned on 2,500 VehiDE images (20 epochs, CPU,
   imgsz 320) — 7 damage classes, **mAP50 0.314 / mAP50-95 0.183**, image-level detection
-  **237/400 (59.3 %)** on the validation split (`results/vehide-own-model.json`).
+  **304/400 (76 %)** at the tuned confidence 0.15 (`results/vehide-own-model.json`,
+  `results/detector-thresholds-v1.json`).
 - **Public two-class model** (Apache-2.0, dents/scratches): **387/400 (96.8 %)** image
   detection on the same split; used as the recall default. Weights are never committed.
+
+A class-balanced longer run (5,000 images, 25 epochs) was attempted and stopped after
+2 epochs: CPU throughput made it a ~5 h run. The negative result, diagnosis and lessons
+are documented in `docs/vision-error-analysis.md`; the scripts remain for GPU users.
 
 The zero-shot fallback detected 0/30 on the early sample.
 

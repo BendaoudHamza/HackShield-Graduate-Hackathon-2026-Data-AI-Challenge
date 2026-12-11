@@ -45,7 +45,7 @@ rejeter la décision.
 | Extraction devis : montant / date | 3/3 · 3/3 |
 | Latence moyenne / p95 | 5,58 ms / 10,66 ms (hors ligne) |
 | Coût par dossier | 0 EUR sans fournisseur |
-| Photos réelles (VehiDE, 400 images de validation) | **modèle entraîné par l'équipe** (7 classes) : mAP50 0,314 · 237/400 (59,3 %) ; modèle public 2 classes : 387/400 (96,8 %) ; 0/30 en zero-shot |
+| Photos réelles (VehiDE, 400 images de validation) | **modèle entraîné par l'équipe** (7 classes) : mAP50 0,314 · 304/400 (76,0 %) au seuil 0,15 ; modèle public 2 classes : 387/400 (96,8 %) ; 0/30 en zero-shot |
 
 ## Choix techniques
 

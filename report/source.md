@@ -27,9 +27,9 @@ The pipeline separates reading from deciding:
 1. **Ingestion and validation** — the claim folder is parsed (`claim.json` plus
    attachments), attachments are classified, and structural problems become typed issues
    (`invalid_input`, `low_quality`, `extraction_failed`).
-2. **Specialist agents** — a form agent, a document agent and an image agent run
-   concurrently; each writes typed evidence entries with confidence values into the
-   evidence store.
+2. **Specialist agents** — a form agent, a document agent, an image agent and an audio
+   agent run concurrently; each writes typed evidence entries with confidence values
+   into the evidence store.
 3. **Consistency audit** — chronology, amounts, declared versus detected zones and
    required evidence are checked. Contradictions are critical (claim inconsistent);
    missing evidence is a warning and routes to human review, never to a fraud conclusion.
@@ -85,6 +85,11 @@ No personal or customer data is used anywhere in the project.
 - **Audio statements**: Whisper `base` (faster-whisper, CPU) transcribes a French voice
   statement; dates, amounts and damage zones are extracted and cross-checked against the
   form. The demo voice is synthetic TTS; no real recording is used.
+- **Detector threshold**: chosen on the validation split; 0.15 is the product default
+  (76 % image-level detection on run 1), with 0.10–0.25 documented in
+  `docs/vision-error-analysis.md`. A class-balanced 5,000-image/25-epoch run was
+  attempted; 4-core CPU throughput (~12 min/epoch) made it infeasible and it is
+  documented as a negative result with the lessons and the GPU path.
 - **Contract reasoning**: clause registry parsed from Markdown; BM25 retrieval with a
   small multilingual sentence-transformer reranker when the optional extra is installed.
 - **Fraud**: transparent weighted-signal aggregation (amount mismatch 0.35, severity vs
@@ -141,8 +146,9 @@ Synthetic pack (from `results/METRICS.md`):
 - Latency: mean 5.58 ms, p95 10.66 ms per claim (offline, no provider call).
 - VehiDE photo results: our own 7-class detector (YOLO11n, 2,500 training images,
   20 epochs, CPU) reaches **mAP50 0.314 / mAP50-95 0.183** and detects damage in
-  **237/400 validation images (59.3 %)**; the public two-class Apache-2.0 model detects
-  **387/400 (96.8 %)** on the same split but distinguishes only dents and scratches.
+  **304/400 validation images (76.0 %)** at the tuned confidence 0.15; the public
+  two-class Apache-2.0 model detects **387/400 (96.8 %)** on the same split but
+  distinguishes only dents and scratches.
 - Held-out benchmark: 40 generated claims (8 scenarios × 5), decision accuracy 1.00,
   route accuracy 1.00, 0 unsafe automatic payments, 0 invalid citations.
 - Audio: the synthetic French voice statement is transcribed correctly (base Whisper) and
@@ -167,9 +173,9 @@ All nine perturbations met their expectations (including the scanned estimate, p
   protocol treats as a routing cost, not an accusation. The small pack cannot estimate a
   false-positive rate with statistical meaning; this is stated as a limitation.
 - **Measured real-photo behaviour**: our 7-class detector reaches mAP50 0.314 and detects
-  damage in 59.3 % of validation images; the public two-class model reaches 96.8 %
-  image-level detection but only recognises dents and scratches. Neither localises
-  zones, so real photos cannot catch wrong-side contradictions.
+  damage in 76 % of validation images at the tuned threshold; the public two-class model
+  reaches 96.8 % image-level detection but only recognises dents and scratches. Neither
+  localises zones, so real photos cannot catch wrong-side contradictions.
   The zero-shot fallback detected nothing, which is why fine-tuned weights are the
   recommended photo path; a multi-class detector with part localisation is the next step.
 

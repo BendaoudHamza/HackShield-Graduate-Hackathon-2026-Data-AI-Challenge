@@ -64,12 +64,12 @@
   "letter": "Projet de lettre - a valider par un gestionnaire\n\nDossier: CLM-SYN-001\nDecision: covered\nVotre dossier est couvert par le contrat. Le montant eligible s'eleve a 1550.00 EUR, apres application de la franchise prevue au contrat.\n\nLes clauses et les preuves citees figurent dans la decision jointe.",
   "timings_ms": {
     "load": 0.14,
-    "agents": 2.26,
-    "audit": 2.14,
-    "fraud": 0.34,
-    "arbiter": 0.79,
+    "agents": 3.55,
+    "audit": 2.16,
+    "fraud": 0.35,
+    "arbiter": 0.25,
     "decision": 0.08,
-    "total": 5.76
+    "total": 6.53
   },
   "token_usage": {
     "prompt": 0,

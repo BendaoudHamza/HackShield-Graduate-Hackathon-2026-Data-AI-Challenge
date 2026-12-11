@@ -60,13 +60,13 @@
   "policy_id": "POL-SYN-AUTO-002",
   "letter": "Projet de lettre - a valider par un gestionnaire\n\nDossier: CLM-SYN-002\nDecision: undetermined\nVotre dossier est en cours d'examen par un gestionnaire. Des elements complementaires peuvent vous etre demandes avant toute decision.\n\nLes clauses et les preuves citees figurent dans la decision jointe.",
   "timings_ms": {
-    "load": 0.1,
-    "agents": 2.89,
-    "audit": 0.05,
-    "fraud": 0.17,
-    "arbiter": 0.41,
+    "load": 0.11,
+    "agents": 1.67,
+    "audit": 0.06,
+    "fraud": 0.2,
+    "arbiter": 0.2,
     "decision": 0.05,
-    "total": 3.68
+    "total": 2.31
   },
   "token_usage": {
     "prompt": 0,

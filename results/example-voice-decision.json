@@ -1,0 +1,78 @@
+{
+  "claim_id": "CLM-DEMO-VOICE-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.05,
+  "fraud_status": "assessable",
+  "fraud_signals": [
+    {
+      "signal_id": "amount_mismatch",
+      "weight": 0.35,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Le montant declare et le devis sont coherents."
+    },
+    {
+      "signal_id": "severity_amount_mismatch",
+      "weight": 0.2,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Aucune gravite declaree dans la description."
+    },
+    {
+      "signal_id": "unverified_circumstances",
+      "weight": 0.15,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Aucune circonstance difficile a verifier n'est mentionnee."
+    },
+    {
+      "signal_id": "backdating",
+      "weight": 0.2,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Police ou date du sinistre absente: non evaluable."
+    },
+    {
+      "signal_id": "report_delay",
+      "weight": 0.1,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Date de declaration absente: non evaluable."
+    },
+    {
+      "signal_id": "zone_mismatch",
+      "weight": 0.2,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Aucune zone detectee sur les photos: comparaison impossible."
+    }
+  ],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "C-01",
+    "C-05",
+    "ev-pdf-estimate-amount",
+    "ev-policy-deductible"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "explanation": "Le sinistre du 2026-11-17 est couvert par la garantie collision. Le devis de 1850 EUR, moins la franchise de 300 EUR, donne un montant eligible de 1550 EUR.",
+  "decision_basis": "deterministic_fallback",
+  "policy_id": "POL-SYN-001",
+  "letter": "Projet de lettre - a valider par un gestionnaire\n\nDossier: CLM-DEMO-VOICE-001\nDecision: covered\nVotre dossier est couvert par le contrat. Le montant eligible s'eleve a 1550.00 EUR, apres application de la franchise prevue au contrat.\n\nLes clauses et les preuves citees figurent dans la decision jointe.",
+  "timings_ms": {
+    "load": 0.3,
+    "agents": 1640.95,
+    "audit": 0.09,
+    "fraud": 0.4,
+    "arbiter": 0.28,
+    "decision": 0.09,
+    "total": 1642.12
+  },
+  "token_usage": {
+    "prompt": 0,
+    "completion": 0
+  }
+}

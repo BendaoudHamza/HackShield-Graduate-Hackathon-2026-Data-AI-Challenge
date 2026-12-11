@@ -59,7 +59,7 @@ SLIDES: list[tuple[str, list[str]]] = [
     (
         "Measured results",
         [
-            "Official cases 4/4 · held-out benchmark 40/40 · perturbations 9/9",
+            "Official cases 4/4 · held-out benchmark 40/40 · perturbations 9/9 · 202 tests",
             "0 decisions with invalid citations · 0 unsafe automatic payments",
             "189+ automated tests (contract, agents, fraud, arbiter, eval)",
             "Fraud P/R/F1 1.00 on the small pack; latency ~5 ms/claim offline",
@@ -70,8 +70,8 @@ SLIDES: list[tuple[str, list[str]]] = [
         "Vision and documents",
         [
             "SVG drawings: colour-band overlay detection, zone, severity, labels",
-            "Real photos: own 7-class detector trained on VehiDE (mAP50 0.31)",
-            "Public two-class model reaches 96.8% image-level detection",
+            "Real photos: own 7-class detector (mAP50 0.31, 76% detection @0.15)",
+            "Public 2-class model: 96.8% detection; audio: Whisper base, French",
             "Documents: text/PDF parser, RapidOCR for scans, pypdfium2 for PDFs",
             "OCR numeric repair: “185o” → “1850”, compact labels for lost spaces",
         ],
@@ -98,6 +98,7 @@ SLIDES: list[tuple[str, list[str]]] = [
         "Demo",
         [
             "vericlaim run data/sample-claim --out results/example-decision.json",
+            "vericlaim run data/sample-voice-claim   # audio modality",
             "vericlaim eval        # cases + perturbations + metrics",
             "vericlaim demo        # review portal, perturbations, review queue",
             "python scripts/run_benchmark.py   # 40-claim held-out benchmark",

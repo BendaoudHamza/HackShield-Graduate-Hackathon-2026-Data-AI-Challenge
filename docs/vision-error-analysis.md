@@ -55,10 +55,33 @@ puncture 0.297 · scratch 0.171 · dent 0.137 · tear 0.077.
 
 ## Run 2 (class-aware, 5,000 images, 25 epochs)
 
-Status: training in progress; results will be appended here with the same table and a
-short interpretation. The best checkpoint is copied to
-`models/vehide_damage_yolo11n_balanced.pt` and evaluated with
-`python scripts/evaluate_damage_model.py`.
+Attempted with class-aware sampling: 5,000 selected, 4,902 usable images, 12,958 boxes.
+Training was **stopped after 2 epochs** because CPU throughput made the plan
+infeasible:
+
+| Measurement | Value |
+|---|---|
+| Epoch 1 time | 534 s (~8.9 min) |
+| Epoch 2 time | 710 s (~11.8 min) |
+| Projected 25 epochs | **~5 h** on the 4-core CPU |
+| Epoch-2 mAP50 / mAP50-95 | 0.118 / 0.056 (below run 1 at the same point) |
+
+**Root cause**: compute-bound, not a data bug. The first run trained 2,500 images at
+~2.9 min/epoch early on; the sustained 5,000-image run on the same 4-core CPU ran 4×
+slower per epoch (2× images × ~2× thermal/contention slowdown). The 1-epoch speed test
+was measured on the smaller, colder workload and did not predict sustained throughput.
+
+**Decision**: keep run 1 (20 epochs, mAP50 0.314) as the committed model, keep the
+class-aware converter/balanced script for GPU users, and document the negative result.
+The threshold fix (0.15) improves image-level detection from 59.3 % to 76.0 % without
+retraining.
+
+**Lessons**:
+1. Measure sustained throughput on the exact workload, not a short warm-up.
+2. Time-box long runs and evaluate the live `best.pt` early; stop when the trajectory
+   cannot beat the incumbent.
+3. CPU-only fine-tuning caps mAP in a hackathon window; the documented path for better
+   accuracy is GPU training (same scripts), segmentation labels, and more epochs.
 
 ## Audio ASR — measured finding and fix
 
