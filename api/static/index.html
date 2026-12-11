@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#173d36">
+    <meta name="theme-color" content="#51217d">
     <title>VeriClaim — Claims desk</title>
     <link rel="stylesheet" href="/static/styles.css">
   </head>
@@ -11,9 +11,18 @@
     <div class="shell">
       <aside class="rail">
         <a class="brand" href="/" aria-label="VeriClaim home">
-          <span class="brand-mark">V<span>/</span>C</span>
+          <svg class="axa-mark" viewBox="0 0 64 64" role="img" aria-label="AXA">
+            <rect x="2.5" y="2.5" width="59" height="59" fill="none" stroke="currentColor" stroke-width="2" />
+            <text x="8" y="44" fill="currentColor" font-family="Arial, sans-serif" font-size="27" font-style="italic" font-weight="900" letter-spacing="-2">AXA</text>
+            <path d="M31 45 49 10" fill="none" stroke="#ef3340" stroke-width="5" />
+          </svg>
           <span><strong>VeriClaim</strong><small>CLAIMS DESK</small></span>
         </a>
+
+        <div class="event-identity">
+          <span>AXA HackShield Graduate Hackathon 2026</span>
+          <strong>Data &amp; AI Challenge</strong>
+        </div>
 
         <div class="dataset-field">
           <label for="dataset">DEMO DATASET</label>
@@ -36,7 +45,10 @@
       <main class="main">
         <header class="topbar">
           <div class="crumb"><span>OPERATIONS</span><i>/</i><span>TRIAGE</span></div>
-          <div class="topbar-note"><span class="topbar-icon">✳</span> Synthetic claims only</div>
+          <div class="topbar-actions">
+            <div class="topbar-note"><span class="topbar-icon">✳</span> Synthetic claims only</div>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button>
+          </div>
         </header>
 
         <section class="intro">
@@ -53,11 +65,32 @@
           </div>
         </section>
 
-        <section id="empty-state" class="empty-state">
-          <div class="empty-glyph"><span>01</span><b>→</b><span>02</span></div>
-          <p class="eyebrow">READY WHEN YOU ARE</p>
-          <h2>Select a claim from the queue</h2>
-          <p>Each run processes one claim only. Its EvidenceStore, decision, and any errors appear here.</p>
+        <section id="empty-state" class="home-dashboard">
+          <div class="home-hero">
+            <div class="home-hero-copy">
+              <p class="home-eyebrow">CLAIMS OVERVIEW · LIVE STATUS</p>
+              <h2>Your claims, at a glance.</h2>
+              <p>Follow each case from intake through evidence review to its final decision.</p>
+            </div>
+            <span class="hero-orbit orbit-one" aria-hidden="true"></span>
+            <span class="hero-orbit orbit-two" aria-hidden="true"></span>
+            <span class="hero-spark" aria-hidden="true">✳</span>
+          </div>
+
+          <div class="home-stats" aria-label="Claim summary">
+            <article class="home-stat"><span>ALL CLAIMS</span><strong id="home-total">0</strong></article>
+            <article class="home-stat review-stat"><span>IN REVIEW</span><strong id="home-review-count">0</strong></article>
+            <article class="home-stat complete-stat"><span>COMPLETED</span><strong id="home-complete-count">0</strong></article>
+          </div>
+
+          <div class="home-list-heading"><div><p class="eyebrow">YOUR WORK QUEUE</p><h3>Claim progress</h3></div>
+            <div class="home-list-controls">
+              <label class="claim-search"><span aria-hidden="true">⌕</span><input id="claim-search" type="search" placeholder="Search claim ID" aria-label="Search claims by ID"></label>
+              <span id="home-queue-note">Select a case to inspect</span>
+            </div>
+          </div>
+          <div id="home-claim-list" class="home-claim-list"></div>
+          <p id="home-no-results" class="home-no-results" hidden>No claims match that ID. Try another search.</p>
         </section>
 
         <section id="workspace" class="workspace" hidden>
@@ -114,6 +147,19 @@
         <footer class="page-footer"><span>VERICLAIM / LOCAL DEMONSTRATION</span><span>Evidence first. Decisions traceable.</span></footer>
       </main>
     </div>
+    <aside id="last-claim-card" class="last-claim-card" aria-live="polite" hidden>
+      <button id="last-claim-toggle" class="last-claim-toggle" type="button" aria-expanded="true">
+        <span class="last-claim-indicator"></span>
+        <span class="last-claim-heading">LAST PROCESSED</span>
+        <span id="last-claim-id" class="last-claim-id">—</span>
+        <span id="last-claim-chevron" class="last-claim-chevron">⌄</span>
+      </button>
+      <div id="last-claim-details" class="last-claim-details">
+        <div class="last-claim-result"><span>DECISION</span><strong id="last-claim-decision">—</strong></div>
+        <div class="last-claim-result"><span>ROUTE</span><strong id="last-claim-route">—</strong></div>
+        <div class="last-claim-footer"><span id="last-claim-confidence">Confidence —</span><span id="last-claim-time">—</span></div>
+      </div>
+    </aside>
     <script src="/static/app.js" defer></script>
   </body>
 </html>

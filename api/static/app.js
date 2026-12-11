@@ -1,16 +1,64 @@
 const datasetSelect = document.querySelector("#dataset");
 const claimList = document.querySelector("#claim-list");
+const homeClaimList = document.querySelector("#home-claim-list");
+const claimSearch = document.querySelector("#claim-search");
 const claimCount = document.querySelector("#claim-count");
 const runButton = document.querySelector("#run-button");
 const emptyState = document.querySelector("#empty-state");
 const workspace = document.querySelector("#workspace");
 const apiState = document.querySelector("#api-state");
 const selectionLabel = document.querySelector("#selection-label");
+const themeToggle = document.querySelector("#theme-toggle");
+const lastClaimCard = document.querySelector("#last-claim-card");
 let activeClaimId = null;
 let activeClaim = null;
 let claimStatuses = {};
 let activeJsonKind = null;
 let activeJsonData = null;
+let allClaimIds = [];
+
+function applyTheme(theme) {
+  const dark = theme === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeToggle.textContent = dark ? "☀ Light mode" : "☾ Dark mode";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+}
+
+applyTheme(localStorage.getItem("vericlaim-theme") || "light");
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("vericlaim-theme", nextTheme);
+  applyTheme(nextTheme);
+});
+
+function showLastClaim(run) {
+  const decision = run.decision || null;
+  document.querySelector("#last-claim-id").textContent = run.claim_id;
+  document.querySelector("#last-claim-decision").textContent = decision?.coverage_decision?.replaceAll("_", " ") || "Needs attention";
+  document.querySelector("#last-claim-route").textContent = decision?.route?.replaceAll("_", " ") || run.status.replaceAll("_", " ");
+  document.querySelector("#last-claim-confidence").textContent = decision?.confidence == null
+    ? "Confidence unavailable"
+    : `Confidence ${Math.round(Number(decision.confidence) * 100)}%`;
+  document.querySelector("#last-claim-time").textContent = new Date(run.processed_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  lastClaimCard.hidden = false;
+}
+
+const savedLastClaim = localStorage.getItem("vericlaim-last-claim");
+if (savedLastClaim) {
+  try {
+    showLastClaim(JSON.parse(savedLastClaim));
+  } catch {
+    localStorage.removeItem("vericlaim-last-claim");
+  }
+}
+
+document.querySelector("#last-claim-toggle").addEventListener("click", (event) => {
+  const button = event.currentTarget;
+  const expanded = button.getAttribute("aria-expanded") === "true";
+  button.setAttribute("aria-expanded", String(!expanded));
+  document.querySelector("#last-claim-details").hidden = expanded;
+  document.querySelector("#last-claim-chevron").textContent = expanded ? "⌃" : "⌄";
+});
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -41,19 +89,81 @@ function setBusy(busy) {
     : '<span class="run-symbol">↗</span> Process selected claim';
 }
 
+function claimStatusFromResult(result) {
+  if (result.errors?.length || result.status === "failed") return "attention";
+  const decision = result.decisions?.[0];
+  if (!decision) return "ready";
+  if (
+    decision.needs_human_review
+    || decision.coverage_decision === "undetermined"
+    || ["human_review", "fraud_review"].includes(decision.route)
+  ) return "review";
+  return "done";
+}
+
+const claimStatusLabels = {
+  ready: "Not started",
+  "in-progress": "In progress",
+  review: "Under review",
+  done: "Complete",
+  attention: "Needs attention",
+};
+
+function renderHomeDashboard(claimIds, visibleClaimIds) {
+  const reviewCount = claimIds.filter((id) => claimStatuses[id] === "review").length;
+  const completeCount = claimIds.filter((id) => claimStatuses[id] === "done").length;
+  document.querySelector("#home-total").textContent = String(claimIds.length).padStart(2, "0");
+  document.querySelector("#home-review-count").textContent = String(reviewCount).padStart(2, "0");
+  document.querySelector("#home-complete-count").textContent = String(completeCount).padStart(2, "0");
+  document.querySelector("#home-queue-note").textContent = claimSearch.value.trim()
+    ? `${visibleClaimIds.length} of ${claimIds.length} matching`
+    : `${claimIds.length} case${claimIds.length === 1 ? "" : "s"} · select one to inspect`;
+  document.querySelector("#home-no-results").hidden = !claimSearch.value.trim() || visibleClaimIds.length > 0;
+  homeClaimList.replaceChildren();
+
+  for (const claimId of visibleClaimIds) {
+    const status = claimStatuses[claimId] || "ready";
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `home-claim-card ${status}`;
+    card.setAttribute("aria-label", `Open ${claimId}, ${claimStatusLabels[status]}`);
+    card.innerHTML = `
+      <span class="home-card-top"><span class="home-card-id">${escapeHtml(claimId)}</span><span class="home-status-pill">${claimStatusLabels[status]}</span></span>
+      <span class="home-card-caption">${status === "review" ? "Decision needs a human review" : status === "in-progress" ? "Evidence and decision are being prepared" : status === "done" ? "Decision is ready to view" : status === "attention" ? "Processing needs attention" : "Ready to begin claim processing"}</span>
+      <span class="home-progress-track" aria-hidden="true"><span class="home-progress-fill"></span></span>
+      <span class="home-card-foot"><span>${status === "done" ? "DECISION READY" : status === "review" ? "REVIEW PENDING" : status === "in-progress" ? "PROCESSING" : status === "attention" ? "ACTION NEEDED" : "AWAITING INTAKE"}</span><span class="home-card-arrow">↗</span></span>`;
+    card.addEventListener("click", () => selectClaim(claimId));
+    homeClaimList.append(card);
+  }
+}
+
 function renderClaimQueue(claimIds) {
-  claimCount.textContent = String(claimIds.length).padStart(2, "0");
+  if (claimIds) allClaimIds = claimIds;
+  const query = claimSearch.value.trim().toLowerCase();
+  const visibleClaimIds = allClaimIds.filter((claimId) => claimId.toLowerCase().includes(query));
+  claimCount.textContent = String(visibleClaimIds.length).padStart(2, "0");
   claimList.replaceChildren();
-  for (const claimId of claimIds) {
+  for (const claimId of visibleClaimIds) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "claim-item";
     button.setAttribute("aria-current", String(claimId === activeClaimId));
-    const status = claimStatuses[claimId];
-    button.innerHTML = `<span class="claim-id">${escapeHtml(claimId)}</span><span class="claim-state ${status || ""}"></span>`;
+    const status = claimStatuses[claimId] || "ready";
+    const progress = status === "done" || status === "attention" ? 100 : status === "review" ? 85 : status === "in-progress" ? null : 0;
+    button.classList.add(status);
+    button.setAttribute("aria-label", `${claimId}, ${claimStatusLabels[status]}`);
+    button.innerHTML = `
+      <span class="claim-item-head">
+        <span class="claim-id">${escapeHtml(claimId)}</span>
+        <span class="claim-status-label">${claimStatusLabels[status]}</span>
+      </span>
+      <span class="claim-progress" role="progressbar" aria-label="${claimStatusLabels[status]}${progress == null ? "" : `: ${progress}%`}" aria-valuemin="0" aria-valuemax="100" ${progress == null ? "aria-valuetext=\"Processing\"" : `aria-valuenow="${progress}"`}>
+        <span class="claim-progress-fill"></span>
+      </span>`;
     button.addEventListener("click", () => selectClaim(claimId));
     claimList.append(button);
   }
+  renderHomeDashboard(allClaimIds, visibleClaimIds);
 }
 
 function renderClaimSummary(claim) {
@@ -209,8 +319,7 @@ async function selectClaim(claimId) {
     activeClaim = claim;
     renderClaimSummary(claim);
     renderResults(results);
-    const state = results.errors?.length ? "failed" : results.decisions?.length ? "done" : "";
-    claimStatuses[claimId] = state;
+    claimStatuses[claimId] = claimStatusFromResult(results);
     renderClaimQueue((await requestJson("/datasets")).find((entry) => entry.dataset === datasetSelect.value)?.claim_ids || []);
   } catch (error) {
     setStatus(error.message, "failure");
@@ -240,9 +349,9 @@ async function loadClaimQueue() {
   const existing = await Promise.all(claimIds.map(async (claimId) => {
     try {
       const result = await requestJson(`/results?dataset=${encodeURIComponent(datasetSelect.value)}&claim_id=${encodeURIComponent(claimId)}`);
-      return [claimId, result.errors?.length ? "failed" : result.decisions?.length ? "done" : ""];
+      return [claimId, claimStatusFromResult(result)];
     } catch {
-      return [claimId, ""];
+      return [claimId, "ready"];
     }
   }));
   claimStatuses = Object.fromEntries(existing);
@@ -261,6 +370,8 @@ async function loadClaimQueue() {
 runButton.addEventListener("click", async () => {
   if (!activeClaimId || !activeClaim) return;
   setBusy(true);
+  claimStatuses[activeClaimId] = "in-progress";
+  renderClaimQueue();
   setStatus("Working through source extraction, evidence aggregation, and adjudication…", "info");
   document.querySelector("#error-panel").hidden = true;
   try {
@@ -270,10 +381,19 @@ runButton.addEventListener("click", async () => {
       body: JSON.stringify({ dataset: datasetSelect.value, claim_id: activeClaimId }),
     });
     renderResults(result);
-    const state = result.errors?.length ? "failed" : result.decisions?.length ? "done" : "";
-    claimStatuses[activeClaimId] = state;
+    const lastRun = {
+      claim_id: result.claim_id,
+      decision: result.decisions?.[0] || null,
+      status: result.status,
+      processed_at: new Date().toISOString(),
+    };
+    localStorage.setItem("vericlaim-last-claim", JSON.stringify(lastRun));
+    showLastClaim(lastRun);
+    claimStatuses[activeClaimId] = claimStatusFromResult(result);
     renderClaimQueue((await requestJson("/datasets")).find((entry) => entry.dataset === datasetSelect.value)?.claim_ids || []);
   } catch (error) {
+    claimStatuses[activeClaimId] = "attention";
+    renderClaimQueue();
     setStatus(error.message, "failure");
   } finally {
     setBusy(false);
@@ -286,8 +406,11 @@ document.querySelector("#show-evidence-json").addEventListener("click", () => to
 datasetSelect.addEventListener("change", () => {
   activeClaimId = null;
   activeClaim = null;
+  claimSearch.value = "";
   loadClaimQueue().catch((error) => setStatus(error.message, "failure"));
 });
+
+claimSearch.addEventListener("input", () => renderClaimQueue());
 
 async function start() {
   try {

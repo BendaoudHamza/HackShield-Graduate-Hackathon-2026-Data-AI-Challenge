@@ -1,18 +1,5 @@
 [
   {
-    "claim_id": "CLM-SYN-001",
-    "coverage_decision": "covered",
-    "route": "automatic",
-    "fraud_risk": "low",
-    "required_citations": [
-      "C-01",
-      "C-05"
-    ],
-    "confidence": 0.92,
-    "needs_human_review": false,
-    "explanation": "The claim incident date (2026‑11‑17) falls within the policy effective period (2026‑01‑01 to 2026‑12‑31), satisfying the condition in Clause C‑01 that collision damage is covered when the incident occurs during the effective dates and the damage is consistent with the declared event. The evidence shows damage to the left front door, matching the repair estimate’s zone list, confirming consistency with the declared collision. Since collision damage is listed in the policy coverage, the claim is covered. Clause C‑05 states that a deductible must be subtracted from the repair amount when the claim is accepted. The policy deductible is 300 EUR, so the eligible repair compensation is 1850 EUR – 300 EUR = 1550 EUR. No fraud indicators are present and the declared repair amount matches the estimate, so the claim can be processed automatically as covered with an eligible amount of 1550 EUR."
-  },
-  {
     "claim_id": "CLM-SYN-002",
     "coverage_decision": "undetermined",
     "route": "fraud_review",
@@ -49,5 +36,18 @@
     "confidence": 0.86,
     "needs_human_review": true,
     "explanation": "Clause C-01 confirms that collision damage is covered when the incident occurs within the policy period and the damage is consistent with the event, but the evidence shows a significant inconsistency between the declared repair amount (9800 EUR), the repair estimate (1850 EUR), and the incident date. Clause C-04 states that material contradictions between the declared date, damage description, repair estimate, and available history require a fraud review. Therefore the claim coverage status cannot be confirmed and the case must be forwarded to fraud review."
+  },
+  {
+    "claim_id": "CLM-SYN-001",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 0.95,
+    "needs_human_review": false,
+    "explanation": "The claim documents a collision incident on 2026‑11‑17 with damage to the left front door, consistent with the repair estimate of 1850 € dated 2026‑11‑18. Clause C‑01 confirms that collision damage is covered when the incident occurs within policy dates and the damage matches the reported event, which is satisfied here. No evidence of excluded causes or fraud is present; the fraud score is 0.0 and clause C‑04 indicates that a fraud review is unnecessary. Clause C‑05 dictates that the policy deductible of 300 € applies, so the eligible repair amount is 1850 € − 300 € = 1550 €."
   }
 ]

@@ -1,73 +1,5 @@
 [
   {
-    "claim_id": "CLM-SYN-001",
-    "domain": "auto",
-    "evidences": [
-      {
-        "evidence_id": "ev-policy-pol-syn-auto-001",
-        "source_type": "contract",
-        "source_ref": "POL-SYN-AUTO-001",
-        "claim": "Policy effective dates are 2026-01-01 to 2026-12-31",
-        "confidence": 1.0,
-        "attributes": {
-          "policy_id": "POL-SYN-AUTO-001",
-          "coverage": [
-            "collision_damage",
-            "theft",
-            "glass"
-          ],
-          "deductible_eur": 300
-        }
-      },
-      {
-        "evidence_id": "ev-pdf-repair-estimate",
-        "source_type": "pdf",
-        "source_ref": "repair-estimate.txt",
-        "claim": "Montant total TTC: 1850 EUR",
-        "confidence": 1.0,
-        "attributes": {
-          "amount_eur": 1850,
-          "vehicle_model": "modele fictif VC-01",
-          "zone": [
-            "aile avant gauche",
-            "portiere avant gauche"
-          ],
-          "estimate_date": "2026-11-18"
-        }
-      },
-      {
-        "evidence_id": "ev-form-claim-incident",
-        "source_type": "form",
-        "source_ref": "claims.json#CLM-SYN-001",
-        "claim": "Estimated repair amount is 1850 euros.",
-        "confidence": 1.0,
-        "attributes": {
-          "amount_eur": 1850,
-          "incident_date": "2026-11-17"
-        }
-      },
-      {
-        "evidence_id": "ev-image-left-front-door-damage",
-        "source_type": "image",
-        "source_ref": "damage-left-side.svg",
-        "claim": "Synthetic diagram highlighting damage on the left front door with a red dashed indicator zone.",
-        "confidence": 1.0,
-        "attributes": {
-          "zone": "portiere avant gauche",
-          "severity": "unclear"
-        }
-      }
-    ],
-    "fraud": {
-      "score": 0.0,
-      "signals": []
-    },
-    "consistency": {
-      "status": "consistent",
-      "issues": []
-    }
-  },
-  {
     "claim_id": "CLM-SYN-002",
     "domain": "auto",
     "evidences": [
@@ -246,6 +178,75 @@
       "issues": [
         "Claimed repair amount 9800 EUR is markedly higher than the repair estimate of 1850 EUR, revealing inconsistency between claim and specialist evidence"
       ]
+    }
+  },
+  {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-policy-pol-syn-auto-001",
+        "source_type": "contract",
+        "source_ref": "POL-SYN-AUTO-001#policy_id",
+        "claim": "policy_id is POL-SYN-AUTO-001",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-001",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": 300
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-montant-total-tc",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Montant total TTC",
+        "claim": "Montant total TTC: 1850 EUR",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 1850,
+          "vehicle_model": "modele fictif VC-01",
+          "zone": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ],
+          "estimate_date": "2026-11-18"
+        }
+      },
+      {
+        "evidence_id": "ev-form-claims-json-clm-syn-001",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-001",
+        "claim": "The estimated repair amount is 1850 €.",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 1850,
+          "incident_date": "2026-11-17",
+          "policy_id": "POL-SYN-AUTO-001"
+        }
+      },
+      {
+        "evidence_id": "ev-image-left-front-door-damage",
+        "source_type": "image",
+        "source_ref": "damage-left-side.svg",
+        "claim": "Graphic diagram indicating damage on the left front door.",
+        "confidence": 0.95,
+        "attributes": {
+          "zone": "portiere avant gauche",
+          "severity": "unclear"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": []
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
     }
   }
 ]
