@@ -137,6 +137,31 @@ def test_perturbations_pass(pipeline, sample_claim_dir, synthetic_dir, tmp_path)
     ]
 
 
+def test_apply_perturbation_changes_the_folder(synthetic_dir):
+    from vericlaim.evaluation.harness import apply_perturbation, load_synthetic_cases
+
+    base = next(
+        case
+        for case in load_synthetic_cases(synthetic_dir)
+        if case.form.claim_id == "CLM-SYN-001"
+    )
+
+    stripped = apply_perturbation(base, "missing_estimate")
+    tampered = apply_perturbation(base, "amount_tampered")
+    moved = apply_perturbation(base, "date_outside_window")
+
+    assert all(
+        "repair-estimate" not in attachment.relative_path
+        for attachment in stripped.attachments
+    )
+    assert tampered.form.amount_eur == 9800
+    assert moved.form.incident.date.isoformat() == "2027-02-15"
+    assert base.form.amount_eur == 1850
+
+    with pytest.raises(ValueError):
+        apply_perturbation(base, "unknown")
+
+
 def test_metrics_empty_defaults():
     assert decision_metrics([])["decision_accuracy"] == 0.0
     assert fraud_metrics([])["excluded"] == 0

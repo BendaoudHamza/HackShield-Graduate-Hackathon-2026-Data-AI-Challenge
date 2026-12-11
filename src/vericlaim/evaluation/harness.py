@@ -158,7 +158,6 @@ def run_synthetic_suite(
 
 class FaultyLLM:
     """Stub provider returning invalid JSON, to exercise the fallback path."""
-
     def __init__(self) -> None:
         self.calls = 0
 
@@ -200,6 +199,28 @@ def _with_declared_amount(folder: ClaimFolder, value: int) -> ClaimFolder:
     if clone.form.incident.estimated_amount_eur is not None:
         clone.form.incident.estimated_amount_eur = Decimal(value)
     return clone
+
+
+PERTURBATION_KINDS = (
+    "missing_estimate",
+    "amount_tampered",
+    "date_outside_window",
+)
+
+
+def apply_perturbation(folder: ClaimFolder, kind: str) -> ClaimFolder:
+    """Apply one named perturbation to an in-memory claim folder.
+
+    Used by the review portal to demonstrate degraded and contradictory dossiers
+    without touching the shipped data.
+    """
+    if kind == "missing_estimate":
+        return _without_estimate(folder)
+    if kind == "amount_tampered":
+        return _with_declared_amount(folder, 9800)
+    if kind == "date_outside_window":
+        return _with_incident_date(folder, "2027-02-15")
+    raise ValueError(f"unknown perturbation: {kind}")
 
 
 def run_perturbations(

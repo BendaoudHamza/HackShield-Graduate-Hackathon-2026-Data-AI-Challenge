@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from vericlaim.config import load_settings
-from vericlaim.evaluation.harness import load_synthetic_cases
+from vericlaim.evaluation.harness import apply_perturbation, load_synthetic_cases
 from vericlaim.ingest.policy import PolicyBook
 from vericlaim.pipeline import Pipeline
 from vericlaim.reasoning.clauses import load_clause_registry
@@ -52,6 +52,18 @@ def main() -> None:
         st.info("Choisissez un dossier puis lancez l'analyse.")
         return
 
+    perturbation = "none"
+    if not selection.startswith("Demonstration"):
+        perturbation = st.selectbox(
+            "Perturbation appliquee au dossier",
+            ["none", "missing_estimate", "amount_tampered", "date_outside_window"],
+            help=(
+                "missing_estimate retire le devis, amount_tampered declare un "
+                "montant incoherent, date_outside_window sort le sinistre de la "
+                "periode de couverture."
+            ),
+        )
+
     pipeline = build_pipeline()
     if selection.startswith("Demonstration"):
         result = pipeline.run_sync(SAMPLE_CLAIM)
@@ -62,6 +74,8 @@ def main() -> None:
             for case in load_synthetic_cases(DATA_DIR)
             if case.form.claim_id == claim_id
         )
+        if perturbation != "none":
+            folder = apply_perturbation(folder, perturbation)
         result = pipeline.run_sync(folder)
 
     decision = result.decision
