@@ -41,7 +41,7 @@ puncture 0.297 · scratch 0.171 · dent 0.137 · tear 0.077.
    more boxes per image. Since every validation image is damaged, precision cannot be
    measured; 0.15 is chosen for the product path and documented as recall-oriented.
 5. **Task difficulty difference.** The public two-class model (dents/scratches only)
-   reaches 96.8 % image-level detection on the same split; it has more training data and
+   reaches 97.8 % image-level detection at 0.15 on the same split (377/400 at 0.25); it has more training data and
    an easier label space. It remains the recall default, our model the class-aware option.
 
 ## Fixes applied (run 2)

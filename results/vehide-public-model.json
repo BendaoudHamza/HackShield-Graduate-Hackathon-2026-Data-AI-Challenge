@@ -1,0 +1,42 @@
+{
+  "model": {
+    "name": "scythe410/vehicle-damage-detection-yolo (v2)",
+    "classes": [
+      "dents",
+      "scratches"
+    ],
+    "license": "Apache-2.0",
+    "runtime": "ultralytics YOLO, CPU, imgsz 640",
+    "weights_committed": false
+  },
+  "dataset": {
+    "name": "VehiDE",
+    "license": "Apache-2.0",
+    "split": "validation",
+    "images": 400,
+    "note": "all annotated images contain damage; no clean class"
+  },
+  "thresholds": {
+    "0.1": {
+      "images_with_detection": 396,
+      "detection_rate": 0.99,
+      "total_detections": 6313
+    },
+    "0.15": {
+      "images_with_detection": 391,
+      "detection_rate": 0.9775,
+      "total_detections": 4776
+    },
+    "0.25": {
+      "images_with_detection": 377,
+      "detection_rate": 0.9425,
+      "total_detections": 3174
+    },
+    "0.4": {
+      "images_with_detection": 356,
+      "detection_rate": 0.89,
+      "total_detections": 1951
+    }
+  },
+  "command": "python scripts/evaluate_public_model.py"
+}
