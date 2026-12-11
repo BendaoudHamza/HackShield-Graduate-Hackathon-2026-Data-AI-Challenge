@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AdminShell } from "@/admin/shell";
 
 // Next.js checks in development that a navigation can show its page at once from the server. The workspace waits
-// for the browser (the role is in localStorage), so the layout and every page opt out.
+// for the browser to confirm the session with the API, so the layout and every page opt out.
 export const instant = false;
 
 export const metadata: Metadata = {
@@ -12,11 +12,13 @@ export const metadata: Metadata = {
   description: "Claims, evidence, policies and general conditions, for the insurer's staff.",
 };
 
-/** Every /admin page: the workspace frame, rendered in the browser only (the role is kept in localStorage). */
+/** Every /admin page: the workspace frame, rendered in the browser once the API confirms the session. */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f7f8fa]" />}>
-      <AdminShell>{children}</AdminShell>
-    </Suspense>
+    <div className="admin min-h-screen">
+      <Suspense fallback={<div className="min-h-screen bg-paper" />}>
+        <AdminShell>{children}</AdminShell>
+      </Suspense>
+    </div>
   );
 }

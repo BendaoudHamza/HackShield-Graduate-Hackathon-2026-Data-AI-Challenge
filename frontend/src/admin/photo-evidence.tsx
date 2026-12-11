@@ -25,7 +25,7 @@ export function PhotoEvidence({ claimId, file, records }: { claimId: string; fil
   const boxes = records.filter((r) => Array.isArray(r.attributes.box_px));
   return (
     <figure className="space-y-3">
-      <div className="relative inline-block max-w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+      <div className="relative inline-block max-w-full overflow-hidden rounded-[var(--radius-field)] border border-line bg-paper-2/50">
         {/* The photo comes from our own API; next/image would need it configured as a remote image source. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={fileUrl(claimId, file.path)} alt={`${fileName(file.path)}, sent with claim ${claimId}`}
@@ -42,7 +42,7 @@ export function PhotoEvidence({ claimId, file, records }: { claimId: string; fil
                        height: `${((y2 - y1) / h) * 100}%` }}
             >
               <span className={`absolute left-[-2px] top-[-2px] -translate-y-full whitespace-nowrap rounded-t px-1.5 py-0.5 text-[12px] font-medium ${
-                confirmed ? "bg-rose-600 text-white" : "bg-amber-400 text-slate-900"}`}>
+                confirmed ? "bg-rose-600 text-white" : "bg-amber-400 text-ink"}`}>
                 {boxLabel(r)}
               </span>
             </div>
@@ -50,20 +50,20 @@ export function PhotoEvidence({ claimId, file, records }: { claimId: string; fil
         })}
       </div>
       <figcaption>
-        <div className="mb-2 flex flex-wrap items-center gap-2 text-[14px] text-slate-600">
-          <span className="font-medium text-slate-900">{fileName(file.path)}</span>
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
+          <span className="font-medium text-ink">{fileName(file.path)}</span>
           <Badge>{file.detected_type === "svg" ? "drawing" : "photo"}</Badge>
           {file.quality === "low" && <Badge tone="amber">low quality</Badge>}
           {boxes.length > 0 && <span>{boxes.length} damage box{boxes.length > 1 ? "es" : ""}</span>}
         </div>
         {records.length === 0 ? (
-          <p className="text-[14px] text-slate-500">The image agent has not written anything about this file.</p>
+          <p className="text-[14px] text-ink-3">The image agent has not written anything about this file.</p>
         ) : (
           <ul className="space-y-1.5">
             {records.map((r) => (
-              <li key={r.evidence_id} className="flex items-start justify-between gap-4 text-[14px]">
-                <span className="text-slate-800">{r.claim}</span>
-                <span className="shrink-0 font-mono text-[12px] text-slate-500">{r.evidence_id} · {r.confidence.toFixed(2)}</span>
+              <li key={r.evidence_id} className="flex flex-col gap-0.5 text-[14px] sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <span className="text-ink">{r.claim}</span>
+                <span className="shrink-0 text-[12.5px] text-ink-3 tabular">{Math.round(r.confidence * 100)}% sure</span>
               </li>
             ))}
           </ul>

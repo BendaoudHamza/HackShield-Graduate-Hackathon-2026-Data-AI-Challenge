@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
+import { chooseRole, signOut, useSession } from "./role";
+
 /**
  * Load data when `key` changes, or when reload() is called. `data` belongs to the current key only, so a page
  * never shows the previous claim while the next one loads.
@@ -33,17 +35,17 @@ export function useLoad<T>(key: string, load: () => Promise<T>) {
 export type Tone = "slate" | "blue" | "green" | "amber" | "red";
 
 const TONES: Record<Tone, string> = {
-  slate: "bg-slate-100 text-slate-700 ring-slate-200",
-  blue: "bg-blue-50 text-blue-800 ring-blue-200",
-  green: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  amber: "bg-amber-50 text-amber-900 ring-amber-200",
-  red: "bg-rose-50 text-rose-800 ring-rose-200",
+  slate: "bg-paper-2 text-ink-2 ring-line",
+  blue: "bg-brand-soft text-brand ring-brand/15",
+  green: "bg-ok-soft text-ok ring-ok/20",
+  amber: "bg-warn-soft text-warn ring-warn/20",
+  red: "bg-danger-soft text-danger ring-danger/20",
 };
 
 /** A small coloured label. The colour repeats the words; it never replaces them. */
 export function Badge({ tone = "slate", children }: { tone?: Tone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-medium ring-1 ring-inset ${TONES[tone]}`}>
+    <span className={`inline-flex items-center whitespace-nowrap rounded-[var(--radius-tag)] px-2 py-0.5 text-[13px] font-semibold ring-1 ring-inset ${TONES[tone]}`}>
       {children}
     </span>
   );
@@ -54,12 +56,12 @@ export function Card({ title, sub, actions, children, className = "" }: {
   title?: string; sub?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string;
 }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white ${className}`}>
+    <section className={`rounded-[var(--radius-card)] border border-line bg-surface ${className}`}>
       {(title || actions) && (
-        <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+        <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-3.5">
           <div>
-            {title && <h2 className="text-[17px] font-semibold text-slate-900">{title}</h2>}
-            {sub && <p className="mt-0.5 text-sm text-slate-500">{sub}</p>}
+            {title && <h2 className="text-[16px] font-semibold text-ink">{title}</h2>}
+            {sub && <p className="mt-0.5 text-sm text-ink-3">{sub}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </header>
@@ -74,8 +76,8 @@ export function PageTitle({ title, sub, actions }: { title: ReactNode; sub?: Rea
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[28px] font-bold tracking-tight text-slate-900">{title}</h1>
-        {sub && <p className="mt-1 text-[15px] text-slate-600">{sub}</p>}
+        <h1 className="font-serif text-[30px] font-semibold leading-tight tracking-[-0.02em] text-ink">{title}</h1>
+        {sub && <p className="mt-1 text-[15px] text-ink-2">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -87,20 +89,36 @@ export function Fact({ label, children }: { label: string; children: ReactNode }
   const empty = children === null || children === undefined || children === "";
   return (
     <div className="grid grid-cols-[124px_1fr] gap-3 py-1.5 text-[15px]">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className={empty ? "text-slate-400" : "text-slate-900"}>{empty ? "—" : children}</dd>
+      <dt className="text-ink-3">{label}</dt>
+      <dd className={empty ? "text-ink-3" : "text-ink"}>{empty ? "—" : children}</dd>
     </div>
   );
 }
 
 export const buttonClass =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-[15px] font-medium text-slate-900 hover:bg-slate-50 disabled:opacity-50";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-field)] border border-line-2 bg-surface px-4 text-[15px] font-medium text-ink hover:bg-paper-2 disabled:opacity-50";
 export const primaryClass =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-[15px] font-semibold text-white hover:bg-blue-700 disabled:opacity-60";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-field)] bg-brand px-4 text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60";
 export const dangerClass =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-rose-700 px-4 text-[15px] font-semibold text-white hover:bg-rose-800 disabled:opacity-60";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-field)] bg-danger px-4 text-[15px] font-semibold text-white hover:brightness-110 disabled:opacity-60";
 export const fieldClass =
-  "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-[15px] text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900";
+  "h-10 w-full rounded-[var(--radius-field)] border border-line-2 bg-surface px-3 text-[15px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15";
+
+/**
+ * Shown to the roles that cannot change data, where the Admin has a button: the action is not gone, it belongs
+ * to another role. The server refuses it for them anyway; this only says where it is.
+ */
+export function AdminOnly({ what, className = "" }: { what: string; className?: string }) {
+  return (
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--radius-field)] border border-line bg-surface px-4 py-2.5 text-[14px] text-ink-2 ${className}`}>
+      <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-ink-3" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden>
+        <rect x="4.5" y="9" width="11" height="8" rx="1.5" /><path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+      </svg>
+      <span>{what} is done by the <strong className="font-semibold text-ink">Admin</strong> role.</span>
+      <AdminSwitch />
+    </div>
+  );
+}
 
 /** A spinning circle, for work in progress. */
 export function Spinner() {
@@ -111,28 +129,29 @@ export function Spinner() {
 export function LoadState({ error }: { error?: string }) {
   if (error) {
     return (
-      <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-[15px] text-rose-900">
+      <div role="alert" className="rounded-[var(--radius-card)] border border-danger/25 bg-danger-soft px-5 py-4 text-[15px] text-danger">
         Could not load this page: {error}. Is the API running on port 8000?
       </div>
     );
   }
-  return <div className="flex items-center gap-3 py-10 text-slate-500"><Spinner /> Loading…</div>;
+  return <div className="flex items-center gap-3 py-10 text-ink-3"><Spinner /> Loading…</div>;
 }
 
 // --------------------------------------------------------------------------- words and numbers
 
 export const AGENT_LABEL: Record<string, string> = {
   form_agent: "Form and policy",
-  image_agent: "Image agent",
-  document_agent: "Document agent",
-  policy_rag: "Policy search",
+  image_agent: "Photo reading",
+  document_agent: "Document reading",
+  policy_rag: "Contract search",
+  arbiter: "Decision",
 };
 
 /** The routes of a decision, as queues of the claims list. The colour repeats the words. */
 export const ROUTE: Record<string, { label: string; tone: Tone }> = {
-  human_review: { label: "Human review", tone: "amber" },
-  fraud_review: { label: "Fraud review", tone: "red" },
-  automatic: { label: "Automatic", tone: "green" },
+  human_review: { label: "Needs a handler", tone: "amber" },
+  fraud_review: { label: "Fraud check", tone: "red" },
+  automatic: { label: "Settled automatically", tone: "green" },
   undecided: { label: "Not decided yet", tone: "slate" },
 };
 
@@ -148,8 +167,8 @@ export function queueOf(claim: { decision: { route: string } | null }): string {
 }
 
 export const STATUS: Record<string, { label: string; tone: Tone }> = {
-  received: { label: "Received", tone: "blue" },
-  human_review: { label: "Human review", tone: "amber" },
+  received: { label: "Complete", tone: "blue" },
+  human_review: { label: "Incomplete at arrival", tone: "amber" },
 };
 
 export const MISSING_LABEL: Record<string, string> = {
@@ -190,10 +209,11 @@ export function period(from: string, to: string) {
   return `${day(from)?.replace(/ \d{4}$/, "")} – ${day(to)}`;
 }
 
-/** 1850 -> '1,850 EUR'. */
+/** 1850 -> '€1,850'; another currency keeps its code: '1,850 MAD'. */
 export function money(value: number | null | undefined, currency = "EUR") {
   if (value === null || value === undefined) return null;
-  return `${value.toLocaleString("en-GB", { maximumFractionDigits: 2 })} ${currency}`;
+  if (currency === "EUR") return new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(value);
+  return `${value.toLocaleString("en-GB", { maximumFractionDigits: 2 })} ${currency}`.trim();
 }
 
 /** 1234567 -> '1.2 MB'. */
@@ -207,4 +227,38 @@ export function size(bytes: number | null | undefined) {
 /** The last part of a path: 'data/uploads/CLM-1/damage_closeup.jpg' -> 'damage_closeup.jpg'. */
 export function fileName(path: string) {
   return path.split("/").pop() ?? path;
+}
+
+/**
+ * The points a person should look at in a claim (backend triage), problems first in red, points to check in
+ * ochre. `compact` is the short form of the claims list.
+ */
+export function Flags({ flags, compact }: { flags: { code: string; message: string; level: "problem" | "check" }[]; compact?: boolean }) {
+  if (!flags.length) return compact ? <span className="text-ink-3">—</span> : <p className="text-[14.5px] text-ok">Nothing to look at: the claim is complete.</p>;
+  const shown = compact ? flags.slice(0, 3) : flags;
+  return (
+    <ul className={compact ? "space-y-0.5 text-[13.5px]" : "space-y-1.5 text-[14.5px]"}>
+      {shown.map((f) => (
+        <li key={`${f.code}${f.message}`} className="flex items-start gap-1.5">
+          <span aria-hidden className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${f.level === "problem" ? "bg-danger" : "bg-attention"}`} />
+          <span className={f.level === "problem" ? "text-ink" : "text-ink-2"}>
+            <span className="sr-only">{f.level === "problem" ? "Problem: " : "To check: "}</span>{f.message}
+          </span>
+        </li>
+      ))}
+      {compact && flags.length > 3 && <li className="pl-3 text-ink-3">+{flags.length - 3} more</li>}
+    </ul>
+  );
+}
+
+/** "Switch to Admin" when only a role is asked for; "Sign in as Admin" when a password is. */
+function AdminSwitch() {
+  const session = useSession();
+  const noLogin = session.status !== "loading" && !session.loginRequired;
+  return (
+    <button type="button" onClick={() => (noLogin ? void chooseRole("admin") : void signOut())}
+            className="font-semibold text-brand underline-offset-4 hover:underline">
+      {noLogin ? "Switch to Admin" : "Sign in as Admin"}
+    </button>
+  );
 }

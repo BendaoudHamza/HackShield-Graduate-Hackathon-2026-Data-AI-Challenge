@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Notice } from "@/portal/ui";
 
 import { getOperations, resetDemo } from "./api";
+import { DeletionsCard } from "./delete-claim";
 import { useRole } from "./role";
 import {
   AGENT_LABEL, Badge, Card, LoadState, PageTitle, STATUS, buttonClass, dangerClass, moment, useLoad,
@@ -14,8 +15,8 @@ import {
 function Figure({ label, value, tone }: { label: string; value: string | number; tone?: string }) {
   return (
     <div>
-      <div className={`text-[26px] font-bold tabular-nums ${tone ?? "text-slate-900"}`}>{value}</div>
-      <div className="text-[13px] text-slate-500">{label}</div>
+      <div className={`text-[26px] font-bold tabular-nums ${tone ?? "text-ink"}`}>{value}</div>
+      <div className="text-[13px] text-ink-3">{label}</div>
     </div>
   );
 }
@@ -42,15 +43,15 @@ export function OperationsPage() {
               <Card key={a.agent} title={AGENT_LABEL[a.agent] ?? a.agent} sub={a.last_run ? `Last run ${moment(a.last_run)}` : "Never run"}>
                 <div className="grid grid-cols-4 gap-4">
                   <Figure label="runs" value={a.runs} />
-                  <Figure label="ok" value={a.ok} tone="text-emerald-700" />
-                  <Figure label="failed" value={a.error} tone={a.error ? "text-rose-700" : undefined} />
+                  <Figure label="ok" value={a.ok} tone="text-ok" />
+                  <Figure label="failed" value={a.error} tone={a.error ? "text-danger" : undefined} />
                   <Figure label="mean time" value={a.mean_seconds === null ? "—" : `${a.mean_seconds.toFixed(1)} s`} />
                 </div>
                 {a.last_errors.length > 0 && (
                   <div className="mt-4">
-                    <div className="text-[13px] font-semibold text-slate-500">Last errors</div>
+                    <div className="text-[13px] font-semibold text-ink-3">Last errors</div>
                     <ul className="mt-1 space-y-1">
-                      {a.last_errors.map((e) => <li key={e} className="rounded bg-rose-50 px-2 py-1 text-[13px] text-rose-900">{e}</li>)}
+                      {a.last_errors.map((e) => <li key={e} className="rounded bg-danger-soft px-2 py-1 text-[13px] text-danger">{e}</li>)}
                     </ul>
                   </div>
                 )}
@@ -68,6 +69,7 @@ export function OperationsPage() {
             </div>
           </Card>
           {role === "admin" && <ResetCard onDone={ops.reload} />}
+          {role === "admin" && <DeletionsCard />}
         </div>
       )}
     </div>
@@ -94,10 +96,10 @@ function ResetCard({ onDone }: { onDone: () => void }) {
 
   return (
     <Card title="Reset the demo data" sub="Start a demo from a known state">
-      <p className="text-[15px] text-slate-700">
+      <p className="text-[15px] text-ink-2">
         Deletes every claim (including the ones sent from the portal), every evidence record and run, every added
         policy and every uploaded contract version. Then loads the 4 synthetic claims, their 4 policies and the
-        general conditions version 1 again, and runs the agents on them.
+        general conditions version 1 again, and runs the agents on them. The record of deleted claims is kept.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {!confirming ? (

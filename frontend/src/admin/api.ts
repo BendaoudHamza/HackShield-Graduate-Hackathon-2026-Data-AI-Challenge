@@ -2,7 +2,7 @@
 
 import { API_URL } from "@/portal/api";
 
-import { savedRole } from "./role";
+import { sessionEnded } from "./role";
 
 export interface LastRun {
   status: "ok" | "error";
@@ -32,12 +32,22 @@ export interface ClaimRow {
   evidence_count: number;
   last_runs: Record<string, LastRun>;
   decision: DecisionSummary | null;
+  attention: Flag[];
   created_at: string;
+}
+
+/** Something a person should look at in a claim (backend triage.py): a problem, or a point to check. */
+export interface Flag {
+  code: string;
+  message: string;
+  level: "problem" | "check";
 }
 
 export interface AdminFile {
   path: string;
   stored: boolean;
+  slot: string | null; // the portal slot it was sent in (whole_car, repair_estimate...)
+  group: "photo" | "document" | "voice" | "other"; // where the claim page shows it
   detected_type: string | null;
   content_type: string | null;
   quality: string | null;
@@ -71,6 +81,9 @@ export interface Claim {
   missing_documents: string[];
   files: AdminFile[];
   policy: Policy | null;
+  attention: Flag[];
+  contact_email: string | null;
+  contact_phone: string | null;
   created_at: string;
 }
 
@@ -117,6 +130,31 @@ export interface DocumentRead {
   model: string;
 }
 
+/** What the arbiter decided for a claim (GET /admin/claims/{id}/decision). */
+export interface DecisionRecord {
+  claim_id: string;
+  decision: "covered" | "not_covered" | "undetermined" | string;
+  route: "automatic" | "human_review" | "fraud_review" | string;
+  fraud_score: number;
+  fraud_risk: string;
+  fraud_signals: string[];
+  eligible_amount_eur: number | null;
+  citations: string[];
+  confidence: number;
+  needs_human_review: boolean;
+  explanation: string;
+  error_state: string | null;
+  review_threshold: number;
+  rule: number;
+  contract_version: number | null;
+}
+
+export interface DecisionOut {
+  record: DecisionRecord;
+  decided_at: string;
+  times_decided: number;
+}
+
 export interface ContractVersion {
   version: number;
   title: string;
@@ -158,12 +196,10 @@ export interface NewPolicy {
   contract_version: number | null;
 }
 
-/** Send a request with the chosen role, and read the JSON answer; an error answer throws the API's message. */
+/** Send a request with the session cookie, and read the JSON answer; an error answer throws the API's message. */
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const headers = new Headers(init.headers);
-  const role = savedRole();
-  if (role) headers.set("X-VeriClaim-Role", role);
-  const response = await fetch(`${API_URL}${path}`, { ...init, headers });
+  const response = await fetch(`${API_URL}${path}`, { ...init, credentials: "include" });
+  if (response.status === 401) sessionEnded();
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const detail = body?.detail;
@@ -186,14 +222,55 @@ export const listClaims = (status?: string) =>
 export const getClaim = (id: string) => call<Claim>(`/admin/claims/${encodeURIComponent(id)}`);
 export const getEvidences = (id: string) =>
   call<{ claim_id: string; evidences: Evidence[]; runs: AgentRun[] }>(`/claims/${encodeURIComponent(id)}/evidences`);
+/** The latest decision, or null when the claim was not decided yet (the API answers 404). */
+export async function getDecision(id: string): Promise<DecisionOut | null> {
+  try {
+    return await call<DecisionOut>(`/admin/claims/${encodeURIComponent(id)}/decision`);
+  } catch (e) {
+    if (e instanceof Error && e.message === "no decision yet") return null;
+    throw e;
+  }
+}
 export const getDocuments = (id: string) => call<DocumentRead[]>(`/claims/${encodeURIComponent(id)}/documents`);
 export const rerunAgent = (id: string, agent: "image" | "document") =>
   call<{ status: string }>(`/admin/claims/${encodeURIComponent(id)}/rerun?agent=${agent}`, post());
+/** One line of a claim's history: a review with its reason, a file the customer sent later, a download. */
+export interface HistoryEvent {
+  kind: string;
+  actor: string;
+  role: string | null;
+  detail: Record<string, unknown>;
+  at: string;
+}
+export interface ReviewIn {
+  action: "confirm" | "override";
+  decision?: "covered" | "not_covered";
+  amount_eur?: number | null;
+  reason: string;
+}
+export const getHistory = (id: string) => call<HistoryEvent[]>(`/admin/claims/${encodeURIComponent(id)}/history`);
+/** Confirm or override the system's decision, with a reason (claims handler or admin). Returns the new history. */
+export const reviewDecision = (id: string, review: ReviewIn) =>
+  call<HistoryEvent[]>(`/admin/claims/${encodeURIComponent(id)}/review`, { ...post(review) });
 export const listPolicies = () => call<Policy[]>("/admin/policies");
 export const addPolicy = (policy: NewPolicy) => call<Policy>("/admin/policies", post(policy));
 export const listContracts = () => call<ContractVersion[]>("/admin/contracts");
 export const getContract = (version: number) => call<Clause[]>(`/admin/contracts/${version}`);
 export const getOperations = () => call<Operations>("/admin/operations");
+export interface Deletion {
+  claim_id: string;
+  actor: string;
+  role: string | null;
+  reason: string;
+  detail: Record<string, unknown>;
+  at: string;
+}
+/** Delete a claim for good (Admin): the reference typed again, and a reason. */
+export const deleteClaim = (id: string, body: { confirm: string; reason: string }) =>
+  call<Deletion>(`/admin/claims/${encodeURIComponent(id)}/delete`, post(body));
+/** The record of deleted claims, newest first (Admin). */
+export const getDeletions = () => call<Deletion[]>("/admin/deletions");
+
 export const resetDemo = () => call<{ claims: string[] }>("/admin/reset-demo", post());
 
 /** Upload a Markdown contract; it becomes the next version. */
