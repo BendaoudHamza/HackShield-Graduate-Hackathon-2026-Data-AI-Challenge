@@ -8,14 +8,10 @@ PIP := $(VENV)/bin/pip
 PY := $(VENV)/bin/python
 PORT ?= 8501
 API_PORT ?= 8000
-IMAGE ?= vericlaim
-DOCKER ?= docker
-COMPOSE ?= docker compose
 EXTRAS ?= dev,ocr,audio,demo
-DOCKER_EXTRAS ?= ocr,audio,demo
 STAMP := $(VENV)/.installed
 
-.PHONY: help venv install install-core install-vision run demo api sample eval test e2e benchmark report slides docker-build docker-build-vision docker-run docker-api compose-up compose-down clean distclean
+.PHONY: help venv install install-core install-vision run demo api sample eval test e2e benchmark report slides clean distclean
 
 help: ## Show this help
 	@echo "VeriClaim targets:"
@@ -66,24 +62,6 @@ report: install ## Rebuild the EN + FR PDFs (requires Chrome/Chromium)
 
 slides: install ## Rebuild the 12-slide PDF deck (requires Chrome/Chromium)
 	$(PY) scripts/build_slides.py
-
-docker-build: ## Build the Docker image (default extras: OCR, audio, portal)
-	$(DOCKER) build --build-arg EXTRAS="$(DOCKER_EXTRAS)" -t $(IMAGE) .
-
-docker-build-vision: ## Build the Docker image with the optional vision stack
-	$(DOCKER) build --build-arg EXTRAS="$(DOCKER_EXTRAS),vision" -t $(IMAGE)-vision .
-
-docker-run: docker-build ## Run the portal in Docker on PORT (default 8501)
-	$(DOCKER) run --rm -p $(PORT):8501 $(IMAGE)
-
-docker-api: docker-build ## Run the API in Docker on API_PORT (default 8000)
-	$(DOCKER) run --rm -p $(API_PORT):8000 $(IMAGE) vericlaim serve --host 0.0.0.0 --port 8000
-
-compose-up: ## Start portal + API with Docker Compose
-	$(COMPOSE) up --build
-
-compose-down: ## Stop Docker Compose services
-	$(COMPOSE) down
 
 clean: ## Remove caches, local runs and temporary report HTML
 	rm -rf .pytest_cache var report/*.html
