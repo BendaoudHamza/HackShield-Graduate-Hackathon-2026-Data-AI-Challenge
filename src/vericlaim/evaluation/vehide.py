@@ -54,6 +54,7 @@ class VehideEvaluation(BaseModel):
     detection_rate: float = 0.0
     false_positive_rate: float = 0.0
     skipped_reason: str | None = None
+    notes: list[str] = Field(default_factory=list)
 
 
 def find_dataset(root: Path) -> Path | None:
@@ -80,6 +81,15 @@ def _damage_index(dataset: Path) -> tuple[dict[str, bool], list[str]]:
     return index, names
 
 
+def _image_paths(dataset: Path) -> list[Path]:
+    """Every image under ``image/``, tolerating the dataset's nested layout."""
+    return sorted(
+        path
+        for path in (dataset / "image").rglob("*")
+        if path.is_file() and path.suffix.lower() in _IMAGE_SUFFIXES
+    )
+
+
 def load_subset(root: Path, limit_per_class: int = 30) -> VehideSubset:
     """Load a balanced subset of damaged and clean images."""
     dataset = find_dataset(root)
@@ -88,9 +98,7 @@ def load_subset(root: Path, limit_per_class: int = 30) -> VehideSubset:
     index, annotation_files = _damage_index(dataset)
     damaged: list[VehideImage] = []
     clean: list[VehideImage] = []
-    for image_path in sorted((dataset / "image").iterdir()):
-        if image_path.suffix.lower() not in _IMAGE_SUFFIXES:
-            continue
+    for image_path in _image_paths(dataset):
         entry = VehideImage(
             path=image_path,
             damaged=index.get(image_path.name, False),
@@ -121,9 +129,10 @@ def evaluate(
         return VehideEvaluation(skipped_reason=str(exc))
 
     damaged_total = damaged_hit = clean_total = clean_flagged = 0
+    detection_failures = 0
     cache = ImageCache(settings.var_dir / "vericlaim.db")
     try:
-        for item in subset.images:
+        for index, item in enumerate(subset.images):
             attachment = Attachment(
                 path=item.path,
                 relative_path=item.path.name,
@@ -131,10 +140,13 @@ def evaluate(
                 exists=True,
                 size_bytes=item.path.stat().st_size,
             )
+            # The first call includes the one-off model load on CPU; give it a
+            # generous budget, then apply the configured per-image timeout.
+            timeout = 300.0 if index == 0 else settings.image_detect_timeout_s
             result = process_photo(
                 attachment,
                 set(),
-                timeout_s=settings.image_detect_timeout_s,
+                timeout_s=timeout,
                 cache=cache,
             )
             if result.issues:
@@ -146,9 +158,12 @@ def evaluate(
                             "extra and rerun"
                         )
                     )
-                return VehideEvaluation(
-                    skipped_reason=f"image evaluation failed: {code}"
-                )
+                detection_failures += 1
+                if item.damaged:
+                    damaged_total += 1
+                else:
+                    clean_total += 1
+                continue
             detected = bool(result.findings)
             if item.damaged:
                 damaged_total += 1
@@ -159,6 +174,17 @@ def evaluate(
     finally:
         cache.close()
 
+    notes: list[str] = []
+    if clean_total == 0:
+        notes.append(
+            "VehiDE annotations contain no clean class; false-positive rate is "
+            "not measurable on this dataset."
+        )
+    if detection_failures:
+        notes.append(
+            f"{detection_failures} image(s) could not be assessed and were "
+            "counted as not detected."
+        )
     return VehideEvaluation(
         images=len(subset.images),
         damaged_found=damaged_hit,
@@ -169,4 +195,5 @@ def evaluate(
         false_positive_rate=(
             round(clean_flagged / clean_total, 4) if clean_total else 0.0
         ),
+        notes=notes,
     )
