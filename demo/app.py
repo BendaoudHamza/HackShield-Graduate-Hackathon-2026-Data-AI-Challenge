@@ -110,10 +110,6 @@ def main() -> None:
         horizontal=True,
     )
 
-    if not st.button("Analyser le dossier", type="primary"):
-        st.info("Choisissez un dossier puis lancez l'analyse.")
-        return
-
     perturbation = "none"
     if not selection.startswith("Demonstration"):
         perturbation = st.selectbox(
@@ -126,21 +122,29 @@ def main() -> None:
             ),
         )
 
-    pipeline = build_pipeline()
-    if selection.startswith("Demonstration vocale"):
-        result = pipeline.run_sync(SAMPLE_VOICE)
-    elif selection.startswith("Demonstration"):
-        result = pipeline.run_sync(SAMPLE_CLAIM)
-    else:
-        claim_id = selection
-        folder = next(
-            case
-            for case in load_synthetic_cases(DATA_DIR)
-            if case.form.claim_id == claim_id
-        )
-        if perturbation != "none":
-            folder = apply_perturbation(folder, perturbation)
-        result = pipeline.run_sync(folder)
+    result = st.session_state.get("last_result")
+
+    if st.button("Analyser le dossier", type="primary"):
+        pipeline = build_pipeline()
+        if selection.startswith("Demonstration vocale"):
+            result = pipeline.run_sync(SAMPLE_VOICE)
+        elif selection.startswith("Demonstration"):
+            result = pipeline.run_sync(SAMPLE_CLAIM)
+        else:
+            claim_id = selection
+            folder = next(
+                case
+                for case in load_synthetic_cases(DATA_DIR)
+                if case.form.claim_id == claim_id
+            )
+            if perturbation != "none":
+                folder = apply_perturbation(folder, perturbation)
+            result = pipeline.run_sync(folder)
+        st.session_state.last_result = result
+
+    if result is None:
+        st.info("Choisissez un dossier puis lancez l'analyse.")
+        return
 
     decision = result.decision
     st.subheader(
