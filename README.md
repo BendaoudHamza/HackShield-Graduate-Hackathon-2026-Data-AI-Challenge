@@ -10,6 +10,19 @@ arbitre aveugle prouve par un test, portail de revue, tableau de bord d'evaluati
 > API payante. Le texte d'origine du kit de l'organisateur est conserve dans
 > [docs/KIT_ORGANISATEUR.md](docs/KIT_ORGANISATEUR.md).
 
+## Sommaire
+
+1. [Resultats en bref](#resultats-en-bref)
+2. [Installation](#installation-windows-git-bash--identique-sous-linuxmacos)
+3. [Lancer](#lancer)
+4. [Structure du depot](#structure-du-depot)
+5. [Architecture](#architecture)
+6. [Questions de soutenance](#questions-de-soutenance)
+7. [Evaluation (protocole)](#evaluation-protocole)
+8. [Limites connues](#limites-connues)
+9. [Donnees, modeles et licences](#donnees-modeles-et-licences)
+10. [Equipe](#equipe)
+
 ## Resultats en bref
 
 | Dossier | Decision | Route | Risque fraude (score) | Montant | Clauses citees | Attendu |
@@ -77,6 +90,26 @@ examiner, questions de soutenance).
 Demo avec une vraie photo : `python -m evaluation.demo_photo chemin/vers/photo.jpg`
 (la photo n'est jamais copiee dans le depot). Analyser une photo seule :
 `python -m vericlaim.agents.image_agent chemin/photo.jpg`.
+
+## Structure du depot
+
+```text
+vericlaim/            code du prototype
+  agents/             agents specialises, controles croises, arbitre, lettre
+  validators/         validation du schema, des citations et de leur soutien
+  vision/             conversion VehiDE -> format YOLO
+  portal/             portail de revue et tableau de bord (FastAPI)
+  orchestrator.py     graphe fixe : agents en parallele, etats d'erreur, latence
+evaluation/           scripts de mesure (cas officiels, perturbations, jeux de test, vision)
+tests/                tests automatises (pytest)
+contracts/            contrat JSON de l'EvidenceStore (organisateur)
+data/                 cas synthetiques de l'organisateur + jeu de test cache de l'equipe
+models/               detecteur YOLOv8n-seg entraine (le modele de fraude est regenerable)
+notebooks/            01 fraude (EDA + modele), 02 EDA VehiDE, 03 entrainement YOLO (Kaggle)
+results/              sorties generees : decisions, lettres, metriques, rapports d'evaluation
+report/               rapport PDF et presentation
+docs/                 kit d'origine de l'organisateur et suivi des consignes
+```
 
 ## Architecture
 
