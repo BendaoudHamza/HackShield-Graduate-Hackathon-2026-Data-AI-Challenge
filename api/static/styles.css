@@ -348,6 +348,9 @@ h1 { margin: 0; color: var(--pine-deep); font: 500 clamp(38px, 4.2vw, 58px)/1 va
   .page-footer { font-size: 7px; }
   .last-claim-card { right: 12px; bottom: 12px; }
 }
+@media (max-width: 520px) {
+  .topbar-note { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
