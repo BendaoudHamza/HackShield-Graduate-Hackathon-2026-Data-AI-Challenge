@@ -16,8 +16,13 @@ data/vehide/*
 !models/*.json
 results/vision/val_batch*.jpg
 notebooks/*.zip
+notebooks/vericlaim_yolo_bundle/
 *.log
 participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+experiments/
+ui-backup/
+results/vericlaim.db
+results/uploads/
