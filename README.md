@@ -73,3 +73,68 @@ Une implementation locale est acceptable. Les services suivants sont facultatifs
 ## Licence des donnees
 
 Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+## Frontend VeriClaim
+
+Depuis la racine du dépôt, installez les dépendances et lancez FastAPI.
+
+```bash
+python3 -m venv /tmp/vericlaim-venv
+source /tmp/vericlaim-venv/bin/activate
+pip install -r requirements.txt
+uvicorn backend.main:app --host 127.0.0.1 --port 8001
+```
+
+Ouvrez [le tableau de bord](http://127.0.0.1:8001/frontend/) et choisissez
+**Upload claim**. Configurez `GEMINI_API_KEY` et `GROQ_API_KEY` dans
+l'environnement du serveur ou dans un fichier privé chargé avec
+`uvicorn --env-file /chemin/vers/le/fichier backend.main:app`.
+
+L'API `POST /api/claims/analyze` accepte un formulaire multipart avec
+`claim_file` (un objet JSON comme une entrée de
+`data/synthetic-dataset/claims.json`), `estimate` (PDF texte ou TXT avec
+un total en euros) et jusqu'à trois fichiers `photos` (JPEG, PNG ou WebP).
+Les pièces jointes référencées dans le JSON doivent être envoyées séparément.
+Le serveur renvoie la décision, la franchise appliquée le cas échéant,
+les alertes et l'EvidenceStore. Le catalogue et les règles de couverture
+sont ceux de la police auto synthétique fournie.
+
+Gemini reçoit les photos redimensionnées et renvoie ses observations.
+Groq reçoit les clauses locales sélectionnées et le résumé de la règle
+pour rédiger une note sourcée. Le score est un indicateur heuristique
+de contradiction entre le montant déclaré et le devis, sur une échelle
+de 0 à 100 dans l'interface. Il ne représente pas une probabilité de fraude.
+Les pièces manquantes ou illisibles peuvent déclencher une revue humaine.
+Une panne de Groq laisse l'explication déterministe disponible.
+
+Le tableau de bord affiche les résultats attendus des quatre dossiers
+synthétiques et une décision de démonstration liée à l'EvidenceStore fourni.
+Il permet de rechercher les dossiers, filtrer les décisions et consulter les
+preuves, documents et clauses disponibles.
+
+Pour ouvrir un résultat produit par un autre service, utilisez **Import result**.
+Le fichier JSON doit contenir un objet `result` au format de
+`data/synthetic-dataset/expected-results.json` (une entrée) et un objet
+`evidence_store` au format de `contracts/evidence-store.schema.json`.
+Les deux objets doivent avoir le même `claim_id`, distinct des dossiers
+déjà affichés. Un champ `result.explanation` facultatif permet d'afficher
+la justification de la décision. Les imports restent en mémoire dans
+l'onglet jusqu'au rechargement.
+
+### Vérification reproductible
+
+Dans **Upload claim**, sélectionnez **Load example files**, puis **Analyze claim**.
+Avec Gemini configuré, le démo charge aussi deux illustrations de dommages.
+Le cas complet donne une couverture de 1 550 € après franchise, avec un score de
+0/100. Retirez le devis pour vérifier la revue humaine, ou remplacez le montant
+déclaré par 9 800 € dans une copie du JSON pour vérifier la revue fraude.
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Ce test exécute les quatre cas synthétiques et des perturbations par API, avec
+les fournisseurs simulés pour rendre les résultats reproductibles. Les cas
+couvrent deux décisions automatiques et deux revues. Ce jeu de quatre dossiers
+a servi au développement et ne permet pas de mesurer la performance réelle
+de détection de fraude. Les dossiers analysés sont conservés dans l'onglet
+jusqu'au rechargement.
