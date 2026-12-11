@@ -13,6 +13,7 @@ from typing import Literal
 from dotenv import load_dotenv
 from litellm.exceptions import APIError
 from litellm.llms.vertex_ai.common_utils import VertexAIError
+from pydantic import ValidationError
 
 from src.llm.aggregator import EvidenceAggregator
 from src.llm.judger import ClaimJudger
@@ -39,6 +40,19 @@ class AnalysisJob:
     source_type: SourceType
     source_ref: str
     payload: str | Path
+
+
+@dataclass(frozen=True)
+class ClaimIssue:
+    code: str
+    message: str
+    source_ref: str | None = None
+
+
+class ClaimProcessingError(Exception):
+    def __init__(self, issues: list[ClaimIssue]) -> None:
+        self.issues = issues
+        super().__init__("; ".join(issue.message for issue in issues))
 
 
 # TODO:
@@ -201,7 +215,7 @@ def analyze_text_jobs(
     analyzer: TextAnalyzer,
     jobs: list[AnalysisJob],
 ) -> list[Evidence]:
-    """Analyze independent text sources concurrently and keep valid results."""
+    """Analyze text sources concurrently; fail the claim if any source fails."""
     if not jobs:
         return []
 
@@ -220,6 +234,7 @@ def analyze_text_jobs(
         ]
 
         evidences = []
+        issues = []
         for job, future in pending:
             try:
                 candidate = future.result()
@@ -233,17 +248,19 @@ def analyze_text_jobs(
             except (
                 APIError,
                 OSError,
+                RuntimeError,
                 UnicodeError,
                 ValueError,
                 VertexAIError,
             ) as error:
                 status_code = getattr(error, "status_code", None)
                 details = f"{status_code} {error}" if status_code else str(error)
-                print(
-                    f"Text analysis failed for {job.source_ref}: {details}",
-                    file=sys.stderr,
+                issues.append(
+                    ClaimIssue("extraction_failed", details, job.source_ref)
                 )
 
+    if issues:
+        raise ClaimProcessingError(issues)
     return evidences
 
 
@@ -270,20 +287,26 @@ def analyze_image_jobs(
             )
 
         evidences = []
+        issues = []
         for job, future in zip(jobs, futures, strict=True):
             result = resolve_analysis_result(job, future)
             if result is not None:
-                _, validated_evidences = result
-                evidences.extend(validated_evidences)
+                if isinstance(result, ClaimIssue):
+                    issues.append(result)
+                else:
+                    _, validated_evidences = result
+                    evidences.extend(validated_evidences)
 
+    if issues:
+        raise ClaimProcessingError(issues)
     return evidences
 
 
 def resolve_analysis_result(
     job: AnalysisJob,
     future: Future[list[EvidenceCandidate]],
-) -> tuple[list[EvidenceCandidate], list[Evidence]] | None:
-    """Return one job's results, reporting expected provider/validation errors."""
+) -> tuple[list[EvidenceCandidate], list[Evidence]] | ClaimIssue:
+    """Return validated results or the source's extraction error."""
     try:
         candidates = future.result()
         evidences = validate_evidence_candidates(
@@ -292,18 +315,14 @@ def resolve_analysis_result(
     except (
         APIError,
         OSError,
+        RuntimeError,
         UnicodeError,
         ValueError,
         VertexAIError,
     ) as error:
         status_code = getattr(error, "status_code", None)
         details = f"{status_code} {error}" if status_code else str(error)
-        print(
-            f"{job.modality.capitalize()} analysis failed for "
-            f"{job.source_ref}: {details}",
-            file=sys.stderr,
-        )
-        return None
+        return ClaimIssue("extraction_failed", details, job.source_ref)
 
     return candidates, evidences
 
@@ -332,6 +351,180 @@ def _parse_cmd_args(project_root: Path) -> argparse.Namespace:
     )
     args = parser.parse_args()
     return args
+
+
+def write_claim_error(
+    error_path: Path,
+    claim_index: int,
+    claim_id: str | None,
+    issues: list[ClaimIssue],
+    previous_errors: list[dict],
+) -> None:
+    """Append a failed claim record and persist the run's error list."""
+    error_record = {
+        "claim_id": claim_id,
+        "claim_index": claim_index,
+        "status": "error",
+        "errors": [
+            {
+                "code": issue.code,
+                "source_ref": issue.source_ref,
+                "message": issue.message,
+            }
+            for issue in issues
+        ],
+    }
+    previous_errors.append(error_record)
+    error_path.parent.mkdir(parents=True, exist_ok=True)
+    error_path.write_text(
+        json.dumps(previous_errors, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def process_claim(
+    synthetic_claim: object,
+    policies_data: list,
+    dataset_dir: Path,
+    project_root: Path,
+    text_analyzer: TextAnalyzer | None,
+    image_analyzer: ImageAnalyzer | None,
+    aggregator: EvidenceAggregator | None,
+    judger: ClaimJudger | None,
+) -> None:
+    """Run all processing stages for one claim; raise on claim-level failure."""
+    if not isinstance(synthetic_claim, dict):
+        raise ValueError("Each synthetic claim must be a JSON object.")
+
+    claim_id = synthetic_claim.get("claim_id")
+    if not isinstance(claim_id, str) or not claim_id:
+        raise ValueError("Each synthetic claim must have a claim_id.")
+
+    policy_id = synthetic_claim.get("policy_id")
+    if not isinstance(policy_id, str) or not policy_id:
+        raise ValueError(f"Synthetic claim {claim_id!r} must have a policy_id.")
+
+    policy = next(
+        (
+            item
+            for item in policies_data
+            if isinstance(item, dict) and item.get("policy_id") == policy_id
+        ),
+        None,
+    )
+    if policy is None:
+        raise ValueError(
+            f"No policy found for policy_id {policy_id!r} on claim {claim_id!r}."
+        )
+
+    claim_attachments, loaded_attachments = load_synthetic_attachments(
+        synthetic_claim.get("attachments"), dataset_dir, project_root
+    )
+    claim = build_claim_from_synthetic_record(
+        synthetic_claim, policy, claim_attachments
+    )
+    print(claim_id)
+
+    if text_analyzer is None:
+        raise ClaimProcessingError(
+            [ClaimIssue("extraction_failed", "Text analyzer is unavailable.")]
+        )
+    if aggregator is None:
+        raise ClaimProcessingError(
+            [ClaimIssue("aggregation_failed", "Evidence aggregator is unavailable.")]
+        )
+    if judger is None:
+        raise ClaimProcessingError(
+            [ClaimIssue("adjudication_failed", "Claim judger is unavailable.")]
+        )
+
+    analysis_jobs = [
+        AnalysisJob(
+            modality="text",
+            source_type="contract",
+            source_ref=policy_id,
+            payload=json.dumps(policy, ensure_ascii=False, indent=2),
+        )
+    ]
+    image_jobs = []
+    for attachment, (loaded_metadata, path, content) in zip(
+        claim.attachments, loaded_attachments, strict=True
+    ):
+        source_ref = loaded_metadata["path"]
+        if attachment.type == "image":
+            if image_analyzer is None:
+                raise ClaimProcessingError(
+                    [ClaimIssue(
+                        "extraction_failed",
+                        "Image analyzer is unavailable.",
+                        source_ref,
+                    )]
+                )
+            mime_type, _ = mimetypes.guess_type(path.name)
+            if mime_type not in SUPPORTED_IMAGE_TYPES:
+                raise ClaimProcessingError(
+                    [ClaimIssue(
+                        "low_quality", "Unsupported image format.", source_ref
+                    )]
+                )
+            image_jobs.append(
+                AnalysisJob("image", attachment.type, source_ref, path)
+            )
+            continue
+
+        if path.suffix.lower() == ".pdf":
+            raise ClaimProcessingError(
+                [ClaimIssue(
+                    "extraction_failed",
+                    "PDF text extraction is not supported.",
+                    source_ref,
+                )]
+            )
+        if path.suffix.lower() not in TEXT_FILE_SUFFIXES:
+            raise ValueError(f"Unsupported attachment type: {source_ref}")
+
+        try:
+            attachment_text = content.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ClaimProcessingError(
+                [ClaimIssue("low_quality", str(error), source_ref)]
+            ) from error
+        analysis_jobs.append(
+            AnalysisJob("text", attachment.type, source_ref, attachment_text)
+        )
+
+    analysis_jobs.append(
+        AnalysisJob(
+            modality="text",
+            source_type="form",
+            source_ref=f"claims.json#{claim_id}",
+            payload=json.dumps(synthetic_claim, ensure_ascii=False, indent=2),
+        )
+    )
+    collected_evidences = analyze_text_jobs(text_analyzer, analysis_jobs)
+    if image_analyzer is not None:
+        collected_evidences.extend(analyze_image_jobs(image_analyzer, image_jobs))
+
+    try:
+        output_path = aggregate_and_write_evidence_store(
+            aggregator, claim, collected_evidences
+        )
+    except (APIError, OSError, RuntimeError, ValueError, VertexAIError) as error:
+        raise ClaimProcessingError(
+            [ClaimIssue("aggregation_failed", str(error))]
+        ) from error
+    print(f"EvidenceStore written: {output_path}")
+
+    try:
+        decision_path = judger.judge_file(output_path, claim_id)
+    except (APIError, OSError, RuntimeError, ValueError, VertexAIError) as error:
+        code = (
+            "citation_invalid"
+            if "cited clauses that were not retrieved" in str(error)
+            else "adjudication_failed"
+        )
+        raise ClaimProcessingError([ClaimIssue(code, str(error))]) from error
+    print(f"Claim decision written: {decision_path}")
 
 
 def main() -> None:
@@ -388,145 +581,55 @@ def main() -> None:
         except ValueError as error:
             print(f"Claim judger unavailable: {error}", file=sys.stderr)
 
-    # ------------------------------- Loop over claims
+    error_path = project_root / "data" / "output" / "errors.json"
+    claim_errors: list[dict] = []
+    error_path.parent.mkdir(parents=True, exist_ok=True)
+    error_path.write_text("[]\n", encoding="utf-8")
     for claim_index, synthetic_claim in enumerate(claims_data):
-        if not isinstance(synthetic_claim, dict):
-            raise ValueError("Each synthetic claim must be a JSON object.")
-
-        claim_id = synthetic_claim.get("claim_id")
-        if not isinstance(claim_id, str) or not claim_id:
-            raise ValueError("Each synthetic claim must have a claim_id.")
-
-        policy_id = synthetic_claim.get("policy_id")
-        if not isinstance(policy_id, str) or not policy_id:
-            raise ValueError(
-                f"Synthetic claim {claim_id!r} must have a policy_id."
+        raw_claim_id = (
+            synthetic_claim.get("claim_id")
+            if isinstance(synthetic_claim, dict)
+            else None
+        )
+        claim_id = (
+            raw_claim_id
+            if isinstance(raw_claim_id, str) and raw_claim_id
+            else None
+        )
+        try:
+            process_claim(
+                synthetic_claim,
+                policies_data,
+                dataset_dir,
+                project_root,
+                text_analyzer,
+                image_analyzer,
+                aggregator,
+                judger,
             )
-        
-        # Extract policy text from policies file based on policy_id in claim
-        policy = next(
-            (
-                item
-                for item in policies_data
-                if isinstance(item, dict) and item.get("policy_id") == policy_id
-            ),
-            None,
-        )
-        if policy is None:
-            raise ValueError(
-                f"No policy found for policy_id {policy_id!r} "
-                f"on claim {claim_id!r}."
-            )
-
-        claim_attachments, loaded_attachments = load_synthetic_attachments(
-            synthetic_claim.get("attachments"), dataset_dir, project_root
-        )
-        claim = build_claim_from_synthetic_record(
-            synthetic_claim, policy, claim_attachments
-        )
-
-        # DEBUG:
-        print(claim_id)
-
-        if text_analyzer is None:
+        except ClaimProcessingError as error:
+            issues = error.issues
+        except (OSError, ValueError, ValidationError) as error:
+            issues = [ClaimIssue("invalid_input", str(error))]
+        except Exception as error:
+            issues = [
+                ClaimIssue("processing_failed", f"{type(error).__name__}: {error}")
+            ]
+        else:
+            if claim_index < len(claims_data) - 1:
+                time.sleep(3)
             continue
 
-        analysis_jobs = [
-            AnalysisJob(
-                modality="text",
-                source_type="contract",
-                source_ref=policy_id,
-                payload=json.dumps(policy, ensure_ascii=False, indent=2),
-            )
-        ]
-        image_jobs = []
-        for attachment, (loaded_metadata, path, content) in zip(
-            claim.attachments, loaded_attachments, strict=True
-        ):
-            source_ref = loaded_metadata["path"]
-            if attachment.type == "image":
-                if image_analyzer is None:
-                    continue
-                mime_type, _ = mimetypes.guess_type(path.name)
-                if mime_type not in SUPPORTED_IMAGE_TYPES:
-                    print(
-                        f"Skipping image {source_ref}: unsupported image format.",
-                        file=sys.stderr,
-                    )
-                    continue
-                image_jobs.append(
-                    AnalysisJob("image", attachment.type, source_ref, path)
-                )
-                continue
-
-            if path.suffix.lower() not in TEXT_FILE_SUFFIXES:
-                continue
-
-            try:
-                attachment_text = content.decode("utf-8")
-            except UnicodeDecodeError as error:
-                print(
-                    f"Skipping attachment {source_ref}: text is not valid "
-                    f"UTF-8 ({error}).",
-                    file=sys.stderr,
-                )
-                continue
-            analysis_jobs.append(
-                AnalysisJob(
-                    "text", attachment.type, source_ref, attachment_text
-                )
-            )
-
-        form_ref = f"claims.json#{claim_id}"
-        analysis_jobs.append(
-            AnalysisJob(
-                modality="text",
-                source_type="form",
-                source_ref=form_ref,
-                payload=json.dumps(synthetic_claim, ensure_ascii=False, indent=2),
-            )
+        write_claim_error(
+            error_path, claim_index, claim_id, issues, claim_errors
         )
-        # Analyze evidences as jobs on parallel
-        collected_evidences = analyze_text_jobs(text_analyzer, analysis_jobs)
-        if image_analyzer is not None:
-            collected_evidences.extend(
-                analyze_image_jobs(image_analyzer, image_jobs)
+        for issue in issues:
+            source = f" ({issue.source_ref})" if issue.source_ref else ""
+            print(
+                f"Claim {claim_id or f'#{claim_index + 1}'} skipped: "
+                f"{issue.code}{source}: {issue.message}",
+                file=sys.stderr,
             )
-
-        # Start aggregator to calculate the fraud and consistency and build evidence-store.json file
-        if aggregator is not None:
-            try:
-                output_path = aggregate_and_write_evidence_store(
-                    aggregator, claim, collected_evidences
-                )
-            except ( APIError, OSError, RuntimeError, ValueError, VertexAIError ) as error:
-                status_code = getattr(error, "status_code", None)
-                details = f"{status_code} {error}" if status_code else str(error)
-                print(
-                    "Evidence aggregation failed; EvidenceStore was not "
-                    f"written: {details}",
-                    file=sys.stderr,
-                )
-            else:
-                print(f"EvidenceStore written: {output_path}")
-                if judger is not None:
-                    try:
-                        decision_path = judger.judge_file(output_path, claim_id)
-                    except (
-                        APIError, OSError, RuntimeError, ValueError, VertexAIError) as error:
-                        status_code = getattr(error, "status_code", None)
-                        details = (
-                            f"{status_code} {error}"
-                            if status_code
-                            else str(error)
-                        )
-                        print(
-                            f"Claim arbitration failed: {details}",
-                            file=sys.stderr,
-                        )
-                    else:
-                        print(f"Claim decision written: {decision_path}")
-
         if claim_index < len(claims_data) - 1:
             time.sleep(3)
 

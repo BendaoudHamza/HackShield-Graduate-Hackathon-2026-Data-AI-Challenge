@@ -108,8 +108,9 @@ For each synthetic claim, the orchestrator performs these steps:
    analyzer. SVG inputs are rasterized to PNG before encoding. Unsupported
    image formats and provider failures are reported per source.
 4. **Run specialist jobs concurrently.** Text jobs and image jobs each use a
-   bounded thread pool. Results are gathered in source order; an individual
-   failed source does not discard successful evidence from other sources.
+   bounded thread pool. If a source extraction fails, the claim is recorded as
+   failed and the remaining claim stages are skipped; processing continues with
+   the next claim.
 5. **Validate and collect evidence.** The orchestrator checks candidate
    fields, source type, evidence ID prefix, source reference, confidence, and
    duplicate IDs within each source response. Valid candidates become
@@ -132,7 +133,12 @@ For each synthetic claim, the orchestrator performs these steps:
    `ClaimDecision`. The judger checks that the response's claim ID matches the
    store and that every cited clause ID was retrieved. It upserts the decision
    into `data/output/decision.json`, also a JSON array keyed by `claim_id`.
-10. **Wait between claims.** The orchestrator pauses for three seconds before
+10. **Record claim errors.** A failed claim is written to
+    `data/output/errors.json` with its claim ID, input index, error code, source
+    reference when available, and message. The file is reset for each run.
+    Invalid claims, extraction failures, and processing errors do not stop the
+    rest of the claims loop.
+11. **Wait between claims.** The orchestrator pauses for three seconds before
     starting the next claim to reduce provider request bursts.
 
 ## 4. Models and validation
