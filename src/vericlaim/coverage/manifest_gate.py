@@ -12,7 +12,12 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from vericlaim.coverage.models import CoverageAssessment, EvidenceId
+from vericlaim.coverage.models import (
+    CoverageAssessment,
+    CoverageValidationError,
+    EvidenceId,
+    validate_assessment_provenance,
+)
 from vericlaim.fraud.models import ClaimFraudAssessment
 from vericlaim.policy.models import (
     ClauseId,
@@ -21,7 +26,7 @@ from vericlaim.policy.models import (
     PolicyPackage,
 )
 from vericlaim.schemas.claim import AttachmentRef, NormalizedClaim
-from vericlaim.schemas.evidence import NonEmptyStr
+from vericlaim.schemas.evidence import EvidenceStore, NonEmptyStr
 
 if TYPE_CHECKING:
     from vericlaim.orchestration.basic_facts import BasicClaimFacts
@@ -405,11 +410,12 @@ def evaluate_early_exit_guards(
     manifest_result: ManifestAssessment,
     *,
     claim: NormalizedClaim | None = None,
+    evidence_store: EvidenceStore | None = None,
 ) -> EarlyExitEvaluation:
-    """Evaluate all 7 mandatory deterministic early-exit safety guards (shadow mode in M5).
+    """Evaluate all 7 mandatory deterministic early-exit safety guards.
 
     Every guard must pass for ``early_exit_eligible`` to be True; any failed or unknown
-    guard cancels early exit and preserves full S4 analysis.
+    guard blocks early exit and forces full S4 evidence analysis.
     """
     if preliminary_coverage.stage != "preliminary":
         raise ValueError(
@@ -419,11 +425,13 @@ def evaluate_early_exit_guards(
 
     guards: list[EarlyExitGuardResult] = []
 
-    # Guard 1: Policy resolved, revision-pinned, and in force on incident date
+    # Guard 1: Policy resolved, revision-pinned, in force on incident date, and intake facts established
     g1_passed = (
         policy_package.resolution_status == "resolved"
         and policy_package.validity_status == "in_force"
         and bool(policy_package.source_revision_id)
+        and basic_facts.policy_id.status == "established"
+        and basic_facts.incident_date.status == "established"
     )
     guards.append(
         EarlyExitGuardResult(
@@ -436,7 +444,9 @@ def evaluate_early_exit_guards(
                 else (
                     f"Policy resolution/validity not established in force "
                     f"(resolution_status={policy_package.resolution_status!r}, "
-                    f"validity_status={policy_package.validity_status!r})."
+                    f"validity_status={policy_package.validity_status!r}, "
+                    f"policy_id_status={basic_facts.policy_id.status!r}, "
+                    f"incident_date_status={basic_facts.incident_date.status!r})."
                 )
             ),
             fact_keys=("policy_id", "incident_date"),
@@ -444,30 +454,36 @@ def evaluate_early_exit_guards(
     )
 
     # Guard 2: Preliminary coverage is determinate not_covered across all parts (outcome-invariant)
+    # and no policy-triggered mandatory requirement is blocking.
     g2_passed = (
         preliminary_coverage.decision == "not_covered"
         and preliminary_coverage.determinacy == "determinate"
         and not preliminary_coverage.blocking_unknowns
+        and bool(preliminary_coverage.rule_trace)
+        and not manifest_result.has_blocking_missing_requirement
     )
     guards.append(
         EarlyExitGuardResult(
             guard_id="guard_2_determinate_not_covered_all_parts",
             passed=g2_passed,
             reason=(
-                "Preliminary coverage is outcome-invariant 'not_covered' across all evaluated parts."
+                "Preliminary coverage is outcome-invariant 'not_covered' across all evaluated parts "
+                "with no blocking missing manifest requirements."
                 if g2_passed
                 else (
                     f"Preliminary coverage is not determinate 'not_covered' "
                     f"(decision={preliminary_coverage.decision!r}, "
-                    f"determinacy={preliminary_coverage.determinacy!r})."
+                    f"determinacy={preliminary_coverage.determinacy!r}, "
+                    f"has_blocking_missing_requirement={manifest_result.has_blocking_missing_requirement})."
                 )
             ),
             clause_ids=preliminary_coverage.applicable_clause_ids,
         )
     )
 
-    # Guard 3: Exclusion-triggering facts have acceptable provenance (never model_inferred only)
+    # Guard 3: Exclusion-triggering facts have acceptable non-model-inferred provenance
     exclusion_facts = (
+        basic_facts.incident_description,
         basic_facts.declared_incident_category,
         basic_facts.declared_mechanical_failure,
         basic_facts.declared_collision_involvement,
@@ -477,6 +493,7 @@ def evaluate_early_exit_guards(
         for f in exclusion_facts
         if f.status != "established"
         or f.provenance_tier not in _ACCEPTABLE_EXCLUSION_PROVENANCE_TIERS
+        or (f.evidence_id is None and f.source_ref is None)
     ]
     g3_passed = len(bad_prov_facts) == 0
     g3_eids = _ordered_unique([f.evidence_id for f in exclusion_facts if f.evidence_id])
@@ -501,47 +518,64 @@ def evaluate_early_exit_guards(
         )
     )
 
-    # Guard 4: No conflict between available preliminary sources or attached-document indicators
+    # Guard 4: No preliminary source conflicts and no potentially material unprocessed attachments.
+    # Never assume an unprocessed attachment (image, PDF, document, or audio) is irrelevant from
+    # its filename or extension: unextracted content may contradict declared causation or expose
+    # C-04 fraud indicators.
     conflict_reasons: list[str] = list(basic_facts.cheap_source_conflict_reasons)
     if manifest_result.missing_referenced_attachments:
         conflict_reasons.append(
             f"Missing referenced attachment(s): {', '.join(manifest_result.missing_referenced_attachments)}."
         )
-    if (
-        claim is not None
-        and basic_facts.declared_mechanical_failure.value is True
-        and basic_facts.declared_collision_involvement.value is False
-    ):
-        visual_atts = [att.filename for att in claim.image_attachments if att.exists]
-        if visual_atts:
+    if claim is not None:
+        missing_on_claim = [
+            att.original_path
+            for att in claim.attachments
+            if not att.exists and att.original_path not in manifest_result.missing_referenced_attachments
+        ]
+        if missing_on_claim:
             conflict_reasons.append(
-                f"Unanalyzed damage image attachment(s) ({', '.join(visual_atts)}) could contradict "
-                "declared non-collision mechanical failure."
+                f"Missing referenced attachment(s) on claim: {', '.join(missing_on_claim)}."
             )
+        unprocessed_atts = [
+            f"{att.filename} ({att.attachment_type})"
+            for att in claim.attachments
+            if att.exists
+        ]
+        if unprocessed_atts:
+            conflict_reasons.append(
+                f"Unprocessed submitted attachment(s) ({', '.join(unprocessed_atts)}) have not been "
+                "analyzed and could materially affect coverage causation or Fraud L2."
+            )
+    elif manifest_result.existing_attachment_count > 0:
+        conflict_reasons.append(
+            f"{manifest_result.existing_attachment_count} submitted attachment(s) remain unprocessed "
+            "and could materially affect coverage causation or Fraud L2."
+        )
     g4_passed = len(conflict_reasons) == 0
     guards.append(
         EarlyExitGuardResult(
             guard_id="guard_4_no_preliminary_source_conflict",
             passed=g4_passed,
             reason=(
-                "No preliminary source conflicts or contradictory attachment indicators detected."
+                "No preliminary source conflicts or unprocessed potentially material attachments detected."
                 if g4_passed
-                else "Preliminary source conflict(s): " + "; ".join(conflict_reasons)
+                else "Preliminary source/attachment guard failed: " + "; ".join(conflict_reasons)
             ),
             fact_keys=("declared_incident_type", "incident_description"),
         )
     )
 
-    # Guard 5: All declared coverages have grounded rules and no overriding endorsement applies
+    # Guard 5: All declared coverages have grounded rules and no coverage-expanding/overriding endorsement applies
     ungrounded = [
         cov.canonical_name
         for cov in policy_package.declared_coverages
         if not cov.has_grounded_contractual_rule
     ]
-    overriding_ends = [
-        end.endorsement_id
+    expanding_ends = [
+        f"{end.endorsement_id}({end.effect})"
         for end in policy_package.endorsements
-        if end.effect == "override_exclusion"
+        if end.effect in ("override_exclusion", "extend_coverage")
     ]
     g5_issues: list[str] = []
     if not policy_package.declared_coverages:
@@ -550,9 +584,9 @@ def evaluate_early_exit_guards(
         g5_issues.append(
             f"Declared coverage(s) lack grounded contractual rules: {', '.join(ungrounded)}."
         )
-    if overriding_ends:
+    if expanding_ends:
         g5_issues.append(
-            f"Exclusion-overriding endorsement(s) present: {', '.join(overriding_ends)}."
+            f"Coverage-extending or exclusion-overriding endorsement(s) present: {', '.join(expanding_ends)}."
         )
     g5_passed = len(g5_issues) == 0
     guards.append(
@@ -560,24 +594,50 @@ def evaluate_early_exit_guards(
             guard_id="guard_5_all_coverages_and_endorsements_considered",
             passed=g5_passed,
             reason=(
-                "All declared coverages have grounded contractual rules and no overriding endorsement applies."
+                "All declared coverages have grounded contractual rules and no overriding/extending endorsement applies."
                 if g5_passed
                 else " ".join(g5_issues)
             ),
         )
     )
 
-    # Guard 6: Policy clause and revision provenance valid
-    missing_clauses = [
-        cid for cid in preliminary_coverage.applicable_clause_ids if cid not in policy_package.clauses
-    ]
-    g6_passed = (
-        preliminary_coverage.policy_id == policy_package.policy_id
-        and preliminary_coverage.policy_source_revision == policy_package.source_revision_id
-        and preliminary_coverage.policy_catalogue_revision == policy_package.catalogue_revision
-        and bool(preliminary_coverage.applicable_clause_ids)
-        and not missing_clauses
+    # Guard 6: Policy clause, revision, and (when provided) EvidenceStore provenance valid
+    missing_clauses = _ordered_unique(
+        [
+            cid
+            for cid in (
+                *preliminary_coverage.applicable_clause_ids,
+                *(cid for rt in preliminary_coverage.rule_trace for cid in rt.clause_ids),
+            )
+            if cid not in policy_package.clauses
+        ]
     )
+    g6_issues: list[str] = []
+    if preliminary_coverage.policy_id != policy_package.policy_id:
+        g6_issues.append("policy_id mismatch")
+    if preliminary_coverage.policy_source_revision != policy_package.source_revision_id:
+        g6_issues.append("policy_source_revision mismatch")
+    if preliminary_coverage.policy_catalogue_revision != policy_package.catalogue_revision:
+        g6_issues.append("policy_catalogue_revision mismatch")
+    if preliminary_coverage.policy_resolution_status != policy_package.resolution_status:
+        g6_issues.append("policy_resolution_status mismatch")
+    if preliminary_coverage.policy_validity_status != policy_package.validity_status:
+        g6_issues.append("policy_validity_status mismatch")
+    if not preliminary_coverage.applicable_clause_ids:
+        g6_issues.append("no applicable_clause_ids cited")
+    if missing_clauses:
+        g6_issues.append(f"unknown clause_ids={list(missing_clauses)}")
+    if evidence_store is not None and not g6_issues:
+        try:
+            validate_assessment_provenance(
+                preliminary_coverage,
+                policy_package=policy_package,
+                evidence_store=evidence_store,
+            )
+        except CoverageValidationError as exc:
+            g6_issues.append(str(exc))
+
+    g6_passed = len(g6_issues) == 0
     guards.append(
         EarlyExitGuardResult(
             guard_id="guard_6_clause_and_policy_provenance_valid",
@@ -587,8 +647,9 @@ def evaluate_early_exit_guards(
                 f"{list(preliminary_coverage.applicable_clause_ids)} verified."
                 if g6_passed
                 else (
-                    "Policy or clause provenance incomplete/unverified for early exit "
-                    f"(missing_clauses={missing_clauses}, cited={list(preliminary_coverage.applicable_clause_ids)})."
+                    "Policy or clause provenance incomplete/unverified for early exit: "
+                    + "; ".join(g6_issues)
+                    + "."
                 )
             ),
             clause_ids=tuple(
@@ -597,19 +658,49 @@ def evaluate_early_exit_guards(
         )
     )
 
-    # Guard 7: Fraud L1 is sufficiently assessable and not elevated
-    g7_passed = fraud_l1.risk == "low" and not fraud_l1.escalation_required
+    # Guard 7: Fraud L1 is sufficiently complete, clear, and strictly low risk
+    g7_issues: list[str] = []
+    if fraud_l1.claim_id != basic_facts.claim_id:
+        g7_issues.append(
+            f"claim_id mismatch ({fraud_l1.claim_id!r} != {basic_facts.claim_id!r})"
+        )
+    if fraud_l1.level != "basic":
+        g7_issues.append(f"expected Fraud L1 level='basic', got {fraud_l1.level!r}")
+    if fraud_l1.risk != "low":
+        g7_issues.append(f"risk={fraud_l1.risk!r}")
+    if fraud_l1.escalation_required:
+        g7_issues.append("escalation_required=True")
+    if fraud_l1.investigation_recommended:
+        g7_issues.append("investigation_recommended=True")
+    if fraud_l1.signals:
+        g7_issues.append(f"{len(fraud_l1.signals)} signal(s) raised")
+    if fraud_l1.unknown_reasons:
+        g7_issues.append(f"unknown_reasons={list(fraud_l1.unknown_reasons)}")
+    blocked_or_raised = [
+        chk.check_id
+        for chk in fraud_l1.checks
+        if chk.status in ("blocked_missing_evidence", "signal_raised")
+    ]
+    if blocked_or_raised:
+        g7_issues.append(f"blocked/raised L1 check(s): {blocked_or_raised}")
+    completed_mandatory = [
+        chk.check_id
+        for chk in fraud_l1.checks
+        if chk.mandatory and chk.status == "completed_clear"
+    ]
+    if not completed_mandatory:
+        g7_issues.append("no mandatory L1 fraud check completed clear")
+
+    g7_passed = len(g7_issues) == 0
     guards.append(
         EarlyExitGuardResult(
             guard_id="guard_7_fraud_l1_clear",
             passed=g7_passed,
             reason=(
-                "Fraud L1 basic screening is 'low' with no escalation required."
+                f"Fraud L1 basic screening is 'low' with {len(completed_mandatory)} mandatory "
+                "check(s) completed clear and no signals or escalation required."
                 if g7_passed
-                else (
-                    f"Fraud L1 cancels early exit (risk={fraud_l1.risk!r}, "
-                    f"escalation_required={fraud_l1.escalation_required})."
-                )
+                else "Fraud L1 blocks early exit: " + "; ".join(g7_issues) + "."
             ),
             evidence_ids=fraud_l1.supporting_evidence_ids,
         )
@@ -618,7 +709,7 @@ def evaluate_early_exit_guards(
     failed_ids = tuple(g.guard_id for g in guards if not g.passed)
     eligible = len(failed_ids) == 0
     summary = (
-        "All 7 early-exit guards passed (shadow evaluation only — early exit NOT executed in M5)."
+        "All 7 early-exit guards passed (early exit executes only when early_exit_mode='enabled')."
         if eligible
         else (
             f"Early exit ineligible ({len(failed_ids)}/7 guard(s) failed: {', '.join(failed_ids)}); "

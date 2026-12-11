@@ -1,9 +1,13 @@
-"""Full end-to-end ClaimsPipeline with M5 shadow-mode preliminary gate.
+"""Full end-to-end ClaimsPipeline with M6 guarded opt-in Early Exit.
 
-Milestone 5 adds BasicClaimFacts, ManifestGate, Preliminary Coverage, and Early-Exit Guard
-evaluation in shadow mode (``early_exit_mode="disabled" | "shadow"``). Every claim ALWAYS
-executes the complete M4 evidence analysis, final coverage, Fraud L2, and DecisionRouter path.
-Early exit is NEVER performed in Milestone 5 (``early_exit_used`` is always ``False``).
+Supported ``early_exit_mode`` values:
+- ``"disabled"``: M4 full pipeline without preliminary gate computation.
+- ``"shadow"`` (default): Runs BasicClaimFacts, ManifestGate, Preliminary Coverage, and all 7
+  early-exit guards, then ALWAYS executes the full M4 S4–S6 pipeline (``early_exit_used=False``).
+- ``"enabled"`` (explicit opt-in): Skips S4–S5B ONLY when all 7 guards pass and DecisionRouter
+  coherence succeeds, recording ``evidence_analysis_status="not_analyzed_early_exit"`` and
+  preserving the preliminary decision basis. Falls back to full M4 analysis whenever any guard
+  fails or is unknown.
 """
 
 from __future__ import annotations
@@ -47,8 +51,13 @@ from vericlaim.schemas.evidence import (
 )
 from vericlaim.schemas.multimodal_contracts import ImageAnalysisOutput, PDFAnalysisOutput
 
-EarlyExitMode = Literal["disabled", "shadow"]
-_ALLOWED_EARLY_EXIT_MODES = frozenset({"disabled", "shadow"})
+EarlyExitMode = Literal["disabled", "shadow", "enabled"]
+DecisionBasis = Literal["validated_full_analysis", "preliminary_early_exit"]
+_ALLOWED_EARLY_EXIT_MODES = frozenset({"disabled", "shadow", "enabled"})
+
+
+def _ordered_unique(items: list[str] | tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(dict.fromkeys(items))
 
 
 def _compute_artifact_hashes(
@@ -79,8 +88,8 @@ class ClaimPipelineResult(BaseModel):
     claim_id: NonEmptyStr
     policy_package: PolicyPackage
     fraud_l1: ClaimFraudAssessment
-    final_analysis: FinalAnalysisResult
-    evidence_sufficiency: tuple[EvaluatedRequirement, ...]
+    final_analysis: FinalAnalysisResult | None = None
+    evidence_sufficiency: tuple[EvaluatedRequirement, ...] = ()
     coverage_assessment: CoverageAssessment
     fraud_assessment: ClaimFraudAssessment
     final_decision: FinalDecision
@@ -93,18 +102,20 @@ class ClaimPipelineResult(BaseModel):
     manifest_assessment: ManifestAssessment | None = None
     preliminary_coverage: CoverageAssessment | None = None
     early_exit_evaluation: EarlyExitEvaluation | None = None
-    early_exit_used: Literal[False] = False
+    early_exit_used: bool = False
+    decision_basis: DecisionBasis = "validated_full_analysis"
 
     @model_validator(mode="after")
     def _validate_claim_id_alignment(self) -> "ClaimPipelineResult":
         ids = {
             self.claim_id,
             self.fraud_l1.claim_id,
-            self.final_analysis.claim_id,
             self.fraud_assessment.claim_id,
             self.final_decision.claim_id,
             self.evidence_store.claim_id,
         }
+        if self.final_analysis is not None:
+            ids.add(self.final_analysis.claim_id)
         if self.basic_facts is not None:
             ids.add(self.basic_facts.claim_id)
         if self.manifest_assessment is not None:
@@ -118,11 +129,76 @@ class ClaimPipelineResult(BaseModel):
                 f"preliminary_coverage must have stage='preliminary', "
                 f"got {self.preliminary_coverage.stage!r}."
             )
-        if self.coverage_assessment.stage != "final":
-            raise ValueError(
-                f"coverage_assessment must have stage='final', "
-                f"got {self.coverage_assessment.stage!r}."
-            )
+
+        if self.early_exit_used:
+            if self.early_exit_mode != "enabled":
+                raise ValueError(
+                    f"early_exit_used=True is only permitted when early_exit_mode='enabled', "
+                    f"got {self.early_exit_mode!r}."
+                )
+            if self.decision_basis != "preliminary_early_exit":
+                raise ValueError(
+                    "early_exit_used=True requires decision_basis='preliminary_early_exit'."
+                )
+            if self.final_analysis is not None:
+                raise ValueError("early_exit_used=True requires final_analysis=None.")
+            if self.image_outputs or self.pdf_outputs:
+                raise ValueError(
+                    "early_exit_used=True requires empty image_outputs and pdf_outputs."
+                )
+            if self.evidence_sufficiency:
+                raise ValueError(
+                    "early_exit_used=True requires empty post-extraction evidence_sufficiency."
+                )
+            if self.early_exit_evaluation is None or not self.early_exit_evaluation.early_exit_eligible:
+                raise ValueError(
+                    "early_exit_used=True requires early_exit_evaluation.early_exit_eligible=True."
+                )
+            if self.coverage_assessment.stage != "preliminary":
+                raise ValueError(
+                    "early_exit_used=True must preserve preliminary CoverageAssessment "
+                    f"(stage='preliminary'), got {self.coverage_assessment.stage!r}."
+                )
+            if self.coverage_assessment.fact_basis != "declared":
+                raise ValueError(
+                    "early_exit_used=True must preserve fact_basis='declared', "
+                    f"got {self.coverage_assessment.fact_basis!r}."
+                )
+            if self.fraud_assessment.level != "basic":
+                raise ValueError(
+                    "early_exit_used=True must preserve Fraud L1 level='basic', "
+                    f"got {self.fraud_assessment.level!r}."
+                )
+            if self.final_decision.evidence_analysis_status != "not_analyzed_early_exit":
+                raise ValueError(
+                    "early_exit_used=True requires "
+                    "final_decision.evidence_analysis_status='not_analyzed_early_exit'."
+                )
+            if self.final_decision.fraud_assessment_level != "basic":
+                raise ValueError(
+                    "early_exit_used=True requires final_decision.fraud_assessment_level='basic'."
+                )
+        else:
+            if self.decision_basis != "validated_full_analysis":
+                raise ValueError(
+                    "early_exit_used=False requires decision_basis='validated_full_analysis'."
+                )
+            if self.final_analysis is None:
+                raise ValueError("early_exit_used=False requires a non-None final_analysis.")
+            if self.coverage_assessment.stage != "final":
+                raise ValueError(
+                    f"coverage_assessment must have stage='final', "
+                    f"got {self.coverage_assessment.stage!r}."
+                )
+            if self.fraud_assessment.level != "full":
+                raise ValueError(
+                    f"fraud_assessment must have level='full' after full analysis, "
+                    f"got {self.fraud_assessment.level!r}."
+                )
+            if self.final_decision.evidence_analysis_status == "not_analyzed_early_exit":
+                raise ValueError(
+                    "early_exit_used=False must not report evidence_analysis_status='not_analyzed_early_exit'."
+                )
         return self
 
     def to_evaluator_dict(self) -> dict[str, Any]:
@@ -131,12 +207,14 @@ class ClaimPipelineResult(BaseModel):
 
 
 class ClaimsPipeline:
-    """Thin deterministic coordinator executing the VeriClaim workflow with shadow-mode S3 gate.
+    """Thin deterministic coordinator executing the VeriClaim workflow with guarded opt-in Early Exit.
 
-    In ``early_exit_mode="shadow"`` (default), executes BasicClaimFacts, PolicyService, Fraud L1,
-    ManifestGate, Preliminary Coverage, and Early-Exit Guard evaluation, then ALWAYS executes the
-    full M4 evidence pipeline, final coverage, Fraud L2, and DecisionRouter.
-    In ``early_exit_mode="disabled"``, skips the preliminary gate and runs the M4 workflow directly.
+    - ``early_exit_mode="shadow"`` (default): executes BasicClaimFacts, PolicyService, Fraud L1,
+      ManifestGate, Preliminary Coverage, and all 7 Early-Exit Guards, then ALWAYS executes the
+      full M4 evidence pipeline, final coverage, Fraud L2, and DecisionRouter.
+    - ``early_exit_mode="disabled"``: skips the preliminary gate and runs the M4 workflow directly.
+    - ``early_exit_mode="enabled"`` (explicit opt-in): skips S4–S5B only when all 7 guards pass
+      and DecisionRouter coherence succeeds; otherwise falls back to the full M4 workflow.
     """
 
     def __init__(
@@ -151,7 +229,7 @@ class ClaimsPipeline:
         if early_exit_mode not in _ALLOWED_EARLY_EXIT_MODES:
             raise ValueError(
                 f"Unsupported early_exit_mode={early_exit_mode!r}. "
-                "Milestone 5 supports only 'disabled' or 'shadow' (no automatic early exit)."
+                "Supported modes are 'disabled', 'shadow', or 'enabled'."
             )
         self._policy_service = policy_service or PolicyService()
         self._orchestrator = orchestrator or AgentOrchestrator()
@@ -193,7 +271,7 @@ class ClaimsPipeline:
         if mode not in _ALLOWED_EARLY_EXIT_MODES:
             raise ValueError(
                 f"Unsupported early_exit_mode={mode!r}. "
-                "Milestone 5 supports only 'disabled' or 'shadow' (no automatic early exit)."
+                "Supported modes are 'disabled', 'shadow', or 'enabled'."
             )
 
         # Step 1: Claim intake validation, attachment fingerprinting, and base EvidenceStore
@@ -210,9 +288,9 @@ class ClaimsPipeline:
             consistency=ConsistencyReport(status="consistent", issues=[]),
         )
 
-        # Step 2 (shadow): Extract BasicClaimFacts projection over claim + base EvidenceStore
+        # Step 2 (shadow/enabled): Extract BasicClaimFacts projection over claim + base EvidenceStore
         basic_facts: BasicClaimFacts | None = None
-        if mode == "shadow":
+        if mode in ("shadow", "enabled"):
             basic_facts = extract_basic_claim_facts(claim_copy, base_store)
 
         # Step 3: Policy resolution (S2A)
@@ -235,11 +313,11 @@ class ClaimsPipeline:
             artifact_hashes=computed_hashes,
         )
 
-        # Steps 5–7 (shadow): ManifestGate, Preliminary Coverage, Early-Exit Guards (NO skip!)
+        # Steps 5–7 (shadow/enabled): ManifestGate, Preliminary Coverage, and 7 Early-Exit Guards
         manifest_assessment: ManifestAssessment | None = None
         preliminary_coverage: CoverageAssessment | None = None
         early_exit_evaluation: EarlyExitEvaluation | None = None
-        if mode == "shadow":
+        if mode in ("shadow", "enabled"):
             assert basic_facts is not None
             manifest_assessment = evaluate_manifest(policy_package, claim_copy, basic_facts)
             preliminary_coverage = self._coverage_engine.evaluate_preliminary(
@@ -256,9 +334,95 @@ class ClaimsPipeline:
                 fraud_l1,
                 manifest_assessment,
                 claim=claim_copy,
+                evidence_store=base_store,
             )
 
-        # Step 8: ALWAYS execute full evidence analysis via existing AgentOrchestrator (S4)
+        # Guarded opt-in Early Exit (ONLY when mode="enabled" AND all 7 guards pass)
+        if (
+            mode == "enabled"
+            and basic_facts is not None
+            and preliminary_coverage is not None
+            and early_exit_evaluation is not None
+            and early_exit_evaluation.early_exit_eligible
+        ):
+            supporting_fact_ids = tuple(
+                f.fact_id
+                for f in (
+                    basic_facts.policy_id,
+                    basic_facts.incident_date,
+                    basic_facts.incident_description,
+                    basic_facts.declared_incident_category,
+                    basic_facts.declared_mechanical_failure,
+                    basic_facts.declared_collision_involvement,
+                )
+            )
+            passed_guard_ids = tuple(g.guard_id for g in early_exit_evaluation.guards)
+            early_exit_coverage = preliminary_coverage.model_copy(
+                update={
+                    "reason_codes": _ordered_unique(
+                        [
+                            *preliminary_coverage.reason_codes,
+                            "early_exit_preliminary_basis",
+                            "evidence_not_analyzed_early_exit",
+                        ]
+                    ),
+                    "limitations": _ordered_unique(
+                        [
+                            *preliminary_coverage.limitations,
+                            (
+                                "Early exit executed on preliminary declared-fact basis "
+                                "(stage='preliminary', fact_basis='declared'); full multimodal "
+                                "evidence analysis and Fraud L2 were not performed."
+                            ),
+                            f"Supporting BasicClaimFacts fact_ids: {', '.join(supporting_fact_ids)}.",
+                            f"Early-exit guards passed (7/7): {', '.join(passed_guard_ids)}.",
+                            (
+                                "Fraud assessment reflects Fraud L1 basic screening only "
+                                "(level='basic'); not equivalent to full Fraud L2 analysis."
+                            ),
+                        ]
+                    ),
+                }
+            )
+            early_decision = self._decision_router.assemble_and_route(
+                claim_id=claim_copy.claim_id,
+                policy_package=policy_package,
+                coverage_assessment=early_exit_coverage,
+                fraud_assessment=fraud_l1,
+                evidence_store=base_store,
+                final_analysis=None,
+                evidence_analysis_status="not_analyzed_early_exit",
+            )
+            # Fail closed: accept early exit only if DecisionRouter coherence and automatic routing succeed.
+            if (
+                early_decision.coherence_passed
+                and early_decision.final_route == "automatic"
+                and early_decision.coverage_decision == "not_covered"
+                and early_decision.fraud_risk == "low"
+            ):
+                return ClaimPipelineResult(
+                    claim_id=claim_copy.claim_id,
+                    policy_package=policy_package,
+                    fraud_l1=fraud_l1,
+                    final_analysis=None,
+                    evidence_sufficiency=(),
+                    coverage_assessment=early_exit_coverage,
+                    fraud_assessment=fraud_l1,
+                    final_decision=early_decision,
+                    evidence_store=base_store,
+                    image_outputs=(),
+                    pdf_outputs=(),
+                    artifact_hashes=computed_hashes,
+                    early_exit_mode=mode,
+                    basic_facts=basic_facts,
+                    manifest_assessment=manifest_assessment,
+                    preliminary_coverage=preliminary_coverage,
+                    early_exit_evaluation=early_exit_evaluation,
+                    early_exit_used=True,
+                    decision_basis="preliminary_early_exit",
+                )
+
+        # Step 8: Full evidence analysis via existing AgentOrchestrator (S4)
         final_analysis, image_outputs, pdf_outputs = (
             self._orchestrator.run_multimodal_with_diagnostics(
                 claim_copy,
@@ -330,6 +494,7 @@ class ClaimsPipeline:
             preliminary_coverage=preliminary_coverage,
             early_exit_evaluation=early_exit_evaluation,
             early_exit_used=False,
+            decision_basis="validated_full_analysis",
         )
 
     def run_from_sample_claim(
@@ -339,14 +504,19 @@ class ClaimsPipeline:
         allowed_root: Path | None = None,
         strict_attachments: bool = False,
         task_instructions: str = "",
+        early_exit_mode: EarlyExitMode | None = None,
     ) -> ClaimPipelineResult:
-        """Load a sample-format claim via the existing loader and run the full pipeline."""
+        """Load a sample-format claim via the existing loader and run the pipeline."""
         claim = load_sample_claim(
             claim_path,
             allowed_root=allowed_root,
             strict_attachments=strict_attachments,
         )
-        return self.run(claim, task_instructions=task_instructions)
+        return self.run(
+            claim,
+            task_instructions=task_instructions,
+            early_exit_mode=early_exit_mode,
+        )
 
     def run_from_synthetic_claim(
         self,
@@ -357,8 +527,9 @@ class ClaimsPipeline:
         allowed_root: Path | None = None,
         strict_attachments: bool = False,
         task_instructions: str = "",
+        early_exit_mode: EarlyExitMode | None = None,
     ) -> ClaimPipelineResult:
-        """Load a synthetic-dataset claim via the existing loader and run the full pipeline."""
+        """Load a synthetic-dataset claim via the existing loader and run the pipeline."""
         claim = load_synthetic_claim(
             claim_id,
             claims_path,
@@ -366,4 +537,8 @@ class ClaimsPipeline:
             allowed_root=allowed_root,
             strict_attachments=strict_attachments,
         )
-        return self.run(claim, task_instructions=task_instructions)
+        return self.run(
+            claim,
+            task_instructions=task_instructions,
+            early_exit_mode=early_exit_mode,
+        )

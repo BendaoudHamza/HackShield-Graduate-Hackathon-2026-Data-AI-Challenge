@@ -590,11 +590,13 @@ def test_shadow_mode_never_skips_s4_even_when_all_seven_guards_pass(monkeypatch)
     assert res.final_decision.final_route == "automatic"
 
 
-def test_enabled_early_exit_mode_is_rejected_in_milestone_5():
-    with pytest.raises(ValueError, match="disabled"):
-        ClaimsPipeline(early_exit_mode="enabled")  # type: ignore[arg-type]
-
+def test_invalid_early_exit_mode_is_rejected_and_default_remains_shadow():
     pipeline = ClaimsPipeline()
+    assert pipeline.early_exit_mode == "shadow"
+
+    with pytest.raises(ValueError, match="Unsupported early_exit_mode"):
+        ClaimsPipeline(early_exit_mode="invalid_mode")  # type: ignore[arg-type]
+
     claim = load_synthetic_claim("CLM-SYN-001", CLAIMS_PATH, POLICIES_PATH)
-    with pytest.raises(ValueError, match="disabled"):
-        pipeline.run(claim, early_exit_mode="enabled")  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="Unsupported early_exit_mode"):
+        pipeline.run(claim, early_exit_mode="invalid_mode")  # type: ignore[arg-type]
