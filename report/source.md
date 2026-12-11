@@ -60,9 +60,10 @@ a provider the deterministic fallback runs the full chain.
 - **VehiDE** (Kaggle, Apache 2.0) is the recommended vehicle-damage dataset. It was
   downloaded locally (11,621 annotated training images, 2,324 validation images; all
   annotated images contain damage regions, so the dataset has no clean class). The
-  images are never committed. A 30-image sample was assessed with the zero-shot photo
-  detector: the measured detection rate is 0.00 (`results/vehide-evaluation.json`).
-  Download instructions are documented in `data/vehide/README.md`.
+  images are never committed. A 30-image sample was assessed with the optional
+  fine-tuned two-class damage model (Apache-2.0): the measured detection rate is
+  **1.00 (30/30)**; the zero-shot fallback detected 0/30 on the same sample. Both
+  numbers are recorded in `results/vehide-evaluation.json`.
 
 No personal or customer data is used anywhere in the project.
 
@@ -76,9 +77,9 @@ No personal or customer data is used anywhere in the project.
   translucent overlays are detected, their zones inferred from body-relative position and
   their severity graded from the damaged-area ratio (bands 1/4/12 %). Printed labels are
   reconciled with geometry; contradictions lower confidence and are surfaced. Real
-  photographs use an optional zero-shot detector (YOLO-World) with a CPU timeout and a
-  content-hash cache; its measured baseline on VehiDE is 0/30 detected, which is
-  reported as a limitation rather than hidden.
+  photographs optionally use a fine-tuned two-class damage model (Apache-2.0, downloaded
+  locally) that detected damage in 30/30 sample images; the default zero-shot detector
+  detected none and remains only as a fallback.
 - **Contract reasoning**: clause registry parsed from Markdown; BM25 retrieval with a
   small multilingual sentence-transformer reranker when the optional extra is installed.
 - **Fraud**: transparent weighted-signal aggregation (amount mismatch 0.35, severity vs
@@ -133,9 +134,9 @@ Synthetic pack (from `results/METRICS.md`):
   (insufficient data); precision = recall = F1 = 1.00 on this small pack.
 - Extraction accuracy: estimate amount 3/3, estimate date 3/3.
 - Latency: mean 4.37 ms, p95 9.95 ms per claim (offline, no provider call).
-- VehiDE zero-shot photo baseline: 30 annotated damage images, detection rate 0.00
-  (no damage region detected); documented as a false-negative limitation of the
-  zero-shot configuration.
+- VehiDE photo baseline (30 annotated damage images): detection rate 1.00 (30/30) with
+  the fine-tuned two-class Apache-2.0 model; 0.00 with the zero-shot fallback. The model
+  does not localise zones and covers only dents and scratches.
 
 All six perturbations met their expectations.
 
@@ -154,10 +155,11 @@ All six perturbations met their expectations.
   conservative: a false positive would send a legitimate claim to review, which the
   protocol treats as a routing cost, not an accusation. The small pack cannot estimate a
   false-positive rate with statistical meaning; this is stated as a limitation.
-- **Measured real-photo error**: on the 30-image VehiDE sample the zero-shot detector
-  detected no damage region, so the photo path would classify damaged vehicles as clear.
-  This false-negative mode is the reason real-photo use requires a detector fine-tuned on
-  annotated damage data; the demonstrated image path is the synthetic vector assessor.
+- **Measured real-photo behaviour**: on the 30-image VehiDE sample the fine-tuned
+  two-class model detected damage in every image, but it recognises only dents and
+  scratches and provides no zone, so real photos cannot catch wrong-side contradictions.
+  The zero-shot fallback detected nothing, which is why fine-tuned weights are the
+  recommended photo path; a multi-class detector with part localisation is the next step.
 
 ## 9. Fraud-detection performance
 
@@ -182,8 +184,8 @@ review recall are both 1.00. Every decision carried zero invalid citations.
   and the provider price; the LLM path is optional and validated identically to the
   fallback.
 - Limitations: no OCR for scanned PDFs; audio out of scope; fraud metrics measured on a
-  tiny pack; the zero-shot photo detector measured 0/30 on VehiDE and needs fine-tuning
-  before real-photo use; the API is local-only (no authentication or upload handling).
+  tiny pack; the real-photo model covers two damage classes and does not localise zones;
+  the API is local-only (no authentication or upload handling).
 
 ## 12. Challenges encountered and future improvements
 
@@ -196,8 +198,8 @@ documents whose dates and amounts legitimately contradict later cases (solved by
 coverage-first routing).
 
 Future improvements: OCR for scanned documents, audio statements, a calibrated fraud
-model trained on a public tabular dataset, a damage detector fine-tuned on the VehiDE
-annotations (the measured zero-shot baseline justifies this priority), a reviewer
+model trained on a public tabular dataset, a multi-class damage detector fine-tuned on
+all seven VehiDE damage classes with part segmentation for zone localisation, a reviewer
 workflow with feedback capture, and an authenticated upload API.
 
 ## 13. Demonstration

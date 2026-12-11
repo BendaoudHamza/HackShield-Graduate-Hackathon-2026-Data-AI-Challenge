@@ -1,22 +1,28 @@
 {
-  "suite": "vehide_zero_shot_baseline",
+  "suite": "vehide_fine_tuned_baseline",
   "dataset": "VehiDE (Apache 2.0, hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection)",
   "subset": {
     "images": 30,
     "selection": "first 30 images of the annotated training set",
     "label": "all annotated as containing damage regions"
   },
-  "model": "yolov8s-worldv2, zero-shot classes, CPU",
+  "model": {
+    "name": "scythe410/vehicle-damage-detection-yolo (v2)",
+    "task": "instance segmentation",
+    "classes": ["dents", "scratches"],
+    "license": "Apache-2.0",
+    "runtime": "ultralytics YOLO, CPU, imgsz 640, confidence 0.25"
+  },
   "images": 30,
-  "damaged_found": 0,
+  "damaged_found": 30,
   "clean_flagged": 0,
-  "detection_rate": 0.0,
+  "detection_rate": 1.0,
   "false_positive_rate": 0.0,
   "skipped_reason": null,
   "notes": [
     "VehiDE annotations contain no clean class; the false-positive rate is not measurable on this dataset.",
-    "The zero-shot detector found no damage region on the 30-image sample. The photo path would label these damaged vehicles as clear: a known false-negative mode.",
-    "Fine-tuning the detector on the VehiDE annotations is the documented next step; the committed demonstration uses the synthetic vector drawings."
+    "The model distinguishes two damage classes (dents, scratches) and does not localize vehicle zones.",
+    "The zero-shot YOLO-World baseline detected no damage on the same sample; the fine-tuned model replaces it when IMAGE_MODEL_PATH is set."
   ],
-  "command": "python scripts/run_vehide_eval.py --limit 30"
+  "command": "IMAGE_MODEL_PATH=models/vehide_damage_v2.pt python scripts/run_vehide_eval.py --limit 30"
 }
