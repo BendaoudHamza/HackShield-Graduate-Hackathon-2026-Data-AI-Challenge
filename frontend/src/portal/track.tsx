@@ -31,6 +31,8 @@ function Track() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [claim, setClaim] = useState<TrackOut | null>(null);
+  const [checkedAt, setCheckedAt] = useState<string | null>(null);
+  const [moved, setMoved] = useState<string | null>(null);
   const first = useRef<HTMLInputElement>(null);
   const emailInput = useRef<HTMLInputElement>(null);
 
@@ -49,6 +51,7 @@ function Track() {
     setProblem(null);
     try {
       setClaim(await trackClaim(reference, email));
+      setCheckedAt(new Date().toISOString());
     } catch (err) {
       setClaim(null);
       setProblem(err instanceof Error && /no claim/i.test(err.message) ? t.trackNotFound : t.sendFailed(t.networkError));
@@ -56,6 +59,38 @@ function Track() {
       setBusy(false);
     }
   }
+
+  // Until the decision and its letter are there, look again by itself: every 5 s for the first 3 minutes (the
+  // system usually decides within a minute), then every 30 s, never while the tab is hidden. A new stage is said
+  // once to screen readers.
+  const live = !!claim && !(claim.stage === "decided" && claim.letter);
+  useEffect(() => {
+    if (!claim || !live) return;
+    const stages: Record<string, string> = { received: t.timelineReceived, reviewing: t.timelineChecking,
+                                             expert: t.timelineExpert, decided: t.timelineDecision };
+    const started = Date.now();
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = async () => {
+      if (document.visibilityState === "visible") {
+        try {
+          const next = await trackClaim(claim.claim_id, email);
+          if (stopped) return;
+          setCheckedAt(new Date().toISOString());
+          if (next.stage !== claim.stage) setMoved(t.trackMoved(stages[next.stage] ?? next.stage));
+          if (JSON.stringify(next) !== JSON.stringify(claim)) {
+            setClaim(next); // this effect starts again with the new claim
+            return;
+          }
+        } catch {
+          // a network blip: the next look tries again
+        }
+      }
+      if (!stopped) timer = setTimeout(tick, Date.now() - started < 180_000 ? 5_000 : 30_000);
+    };
+    timer = setTimeout(tick, 5_000);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [claim, email, live, t]);
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
@@ -92,6 +127,8 @@ function Track() {
             <p className="text-[15px] text-ink-3">{t.sentAt(dateTime(claim.created_at))}</p>
             <Reference id={claim.claim_id} />
             <h2 className="pt-2 text-[18px] font-semibold">{t.trackStatus}</h2>
+            {live && checkedAt && <p className="-mt-3 text-[13.5px] text-ink-3">{t.trackLive(dateTime(checkedAt))}</p>}
+            <p className="sr-only" aria-live="polite">{moved ?? ""}</p>
             <Timeline track={claim} files={claim.files} />
             {claim.letter && (
               <section aria-labelledby="letter-title" className="rounded-[var(--radius-card)] border border-line bg-surface px-5 py-5 sm:px-6">
