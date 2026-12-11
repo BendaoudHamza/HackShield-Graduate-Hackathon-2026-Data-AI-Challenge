@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+
 from conftest import claim_records, ev
-from vericlaim.consistency import audit_consistency
+from vericlaim.consistency import audit_consistency, sides
 from vericlaim.fraud import assess_fraud, fraud_label
 
 
@@ -13,7 +15,7 @@ def names(fraud) -> list[str]:
 
 def test_a_clean_claim_has_no_signal():
     fraud = assess_fraud(claim_records())
-    assert (fraud.score, fraud.signals, fraud.not_checked) == (0.0, [], ["damage_story_mismatch"])
+    assert (fraud.score, fraud.signals, fraud.not_checked) == (0.0, [], [])
 
 
 def test_three_contradictions_give_0_88_and_cite_their_records():
@@ -71,3 +73,54 @@ def test_two_documents_naming_different_plates_are_inconsistent_and_the_same_pla
     assert audit_consistency(claim_records() + same).status == "consistent"
     other = [same[0], ev("ev-pdf-invoice-vehicle", "pdf", plate="ZZ-999-ZZ")]
     assert audit_consistency(claim_records() + other).issues[0].startswith("vehicle_plate_mismatch")
+
+
+def zones(story: str, drawing: str, repaired: str):
+    """A claim whose story, drawing and repair estimate each say where the damage is."""
+    return claim_records(damage=None) + [
+        ev("ev-form-description", text=story),
+        ev("ev-image-damage-closeup-damage", "image", 0.5, level="damage", zone=drawing),
+        ev("ev-pdf-estimate-zone", "pdf", 0.95, zone=repaired, parts=[], document_type="repair_estimate")]
+
+
+def test_the_side_of_the_car_a_text_names():
+    assert sides("avant droit") == {"front_rear": "front", "left_right": "right"}
+    assert sides("Feu arrière gauche") == {"front_rear": "rear", "left_right": "left"}
+    assert sides("the rear-view mirror broke right away; I was in front of a shop") == {}
+    assert sides("damage at the front and the rear, on the left") == {"left_right": "left"}
+
+
+def test_opposite_sides_are_a_contradiction_and_a_story_mismatch():
+    """The mock data's 'damaged zone differs': the estimate repairs the front right, the story and drawing say rear
+    left.
+    """
+    records = zones("A car reversed into mine; the rear left door is damaged.", "carrosserie arrière gauche",
+                    "avant droit")
+    consistency, fraud = audit_consistency(records), assess_fraud(records)
+    assert consistency.status == "inconsistent"
+    assert consistency.issues[0].startswith("damage_zone_mismatch: the sources put the damage on opposite sides")
+    assert names(fraud) == ["damage_story_mismatch"] and (fraud.score, fraud_label(fraud.score)) == (0.3, "medium")
+    assert set(fraud.evidence_ids) == {"ev-form-description", "ev-pdf-estimate-zone"}
+
+
+@pytest.mark.parametrize(("story", "drawing", "repaired"), [
+    ("Side impact; the left front door and mirror are damaged.", "latéral gauche", "latéral gauche"),
+    ("Lateral impact while parking.", "latéral gauche", "avant gauche"),
+    ("The car in front braked; my front bumper is damaged.", "avant", "Pare-chocs avant"),
+])
+def test_sides_that_are_not_opposite_do_not_contradict(story, drawing, repaired):
+    records = zones(story, drawing, repaired)
+    assert audit_consistency(records).status == "consistent" and assess_fraud(records).signals == []
+
+
+def test_an_accident_report_in_another_city_is_a_contradiction():
+    report = {"document_type": "constat"}
+    elsewhere = claim_records() + [ev("ev-form-incident-location", location="Lyon"),
+                                   ev("ev-pdf-constat-location", "pdf", 0.9, location="Rue Nationale, Lille", **report)]
+    consistency = audit_consistency(elsewhere)
+    assert consistency.status == "inconsistent"
+    assert consistency.issues == ["location_mismatch: the constat places the accident at Rue Nationale, Lille, the "
+                                  "customer declared Lyon (ev-pdf-constat-location, ev-form-incident-location)"]
+    same = claim_records() + [ev("ev-form-incident-location", location="Lille"),
+                              ev("ev-pdf-constat-location", "pdf", 0.9, location="12 rue de Paris, Lille", **report)]
+    assert audit_consistency(same).status == "consistent"

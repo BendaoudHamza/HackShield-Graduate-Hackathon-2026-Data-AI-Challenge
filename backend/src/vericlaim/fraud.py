@@ -10,6 +10,7 @@ import math
 from collections.abc import Iterable
 from datetime import date
 
+from vericlaim.consistency import opposite, zone_sources
 from vericlaim.evidence import Evidence
 from vericlaim.models import REVIEW_THRESHOLD, Fraud
 
@@ -20,7 +21,7 @@ WEIGHTS = {
     "damage_story_mismatch": 0.3,
     "policy_started_recently": 0.2,
 }
-NOT_CHECKED = ["damage_story_mismatch"]  # needs one damage vocabulary for photos, documents and the story
+NOT_CHECKED: list[str] = []  # every signal of the plan is checked
 RECENT_POLICY_DAYS = 30
 
 
@@ -64,6 +65,15 @@ def assess_fraud(evidences: list[Evidence]) -> Fraud:
                          for c in e.attributes.get("other_claim_ids") or [e.attributes["other_claim_id"]]})
         fired.append(("attachment_reused", f"{len(reused)} file(s) were already sent with claim {', '.join(others)}",
                       [e.evidence_id for e in reused]))
+
+    zones = zone_sources(evidences)
+    story = next(((e, said, side) for e, said, side in zones if e.evidence_id == "ev-form-description"), None)
+    shown = [(e, said) for e, said, side in zones if story and e is not story[0] and opposite(story[2], side)]
+    if story and shown:
+        fired.append(("damage_story_mismatch",
+                      f"the description puts the damage on the {' '.join(story[2].values())} of the car, while "
+                      + ", ".join(f"{e.evidence_id} says '{said}'" for e, said in shown),
+                      [story[0].evidence_id] + [e.evidence_id for e, _ in shown]))
 
     dates = by_id.get("ev-policy-dates")
     if dates and incident_day:

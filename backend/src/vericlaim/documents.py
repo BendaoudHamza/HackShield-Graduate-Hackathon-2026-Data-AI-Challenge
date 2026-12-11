@@ -562,7 +562,7 @@ def confidence_score(checks: list[Check], rules_agree: bool | None) -> float:
 # --------------------------------------------------------------------------- where a value is written
 
 LOCATED_FIELDS = ("total_incl_tax", "total_excl_tax", "vat", "document_date", "incident_date", "reference",
-                  "damage_zone", "vehicle_plate", "vehicle_make_model", "third_party_plate")
+                  "damage_zone", "vehicle_plate", "vehicle_make_model", "third_party_plate", "location")
 
 
 def _squash(value: str) -> str:
@@ -936,6 +936,11 @@ def evidence_records(rows: list[DocumentExtractionRow]) -> list[EvidenceRecord]:
                       .replace("  ", " "),
                 confidence=confidence,
                 attributes={**common, "plate": row.vehicle_plate, "make_model": row.vehicle_make_model}))
+        if row.location and kind == "constat":  # the accident report says where the accident happened
+            records.append(EvidenceRecord(
+                evidence_id=f"{base}-location", source_type="pdf", source_ref=ref("location"),
+                claim=f"The {label} places the accident at {row.location}.", confidence=confidence,
+                attributes={**common, "location": row.location}))
         if row.third_party_plate or row.third_party_insurer:
             records.append(EvidenceRecord(
                 evidence_id=f"{base}-third-party", source_type="pdf", source_ref=ref("third_party_plate"),
