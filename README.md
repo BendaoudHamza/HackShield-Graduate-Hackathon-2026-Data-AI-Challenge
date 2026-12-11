@@ -43,6 +43,10 @@ Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de c
 
 
 
+## Experiments vision NOVA
+
+Les scripts dans [notebooks/](notebooks/) couvrent les essais d'inference, d'entrainement YOLO, de fusion des detections et de validation de leurs associations. Voir le [raccordement a VeriClaim](frontend/docs/integration-contracts.md#nova-vehicle-analysis-experiments) pour le format d'echange et le statut de l'integration.
+
 ## Principes non negociables
 
 - Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
