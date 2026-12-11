@@ -1,6 +1,6 @@
 # Repository design
 
-One backend folder per layer of `architecture.png`, one concern per folder.
+One backend folder per layer of `architecture.svg`, one concern per folder.
 
 ## Tree
 
@@ -44,7 +44,7 @@ compose.yaml         db, backend, frontend, optional vision
 | --- | --- |
 | Backend | Python 3.12, `uv`, FastAPI, Pydantic, pytest, ruff |
 | Specialists and retrieval | OpenCV (headless), `pypdf`, `rank_bm25`, `resvg-py` for SVG |
-| Frontend | Next.js, TypeScript |
+| Frontend | Next.js, TypeScript, Tailwind; fonts served by the app |
 | Storage | Files in `runs/`; a Postgres service is set up for later |
 | Models | optional: a damage model in its own container, Gemini or Ollama for the assistant |
 
