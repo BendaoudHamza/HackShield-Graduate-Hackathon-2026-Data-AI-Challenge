@@ -20,6 +20,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", default="data/vehide")
     parser.add_argument("--limit", type=int, default=30)
+    parser.add_argument("--out", help="write the metrics JSON to this file")
     args = parser.parse_args()
 
     result = evaluate(
@@ -27,7 +28,14 @@ def main() -> int:
         load_settings(),
         limit_per_class=args.limit,
     )
-    print(json.dumps(result.model_dump(), indent=2))
+    payload = json.dumps(result.model_dump(), indent=2)
+    if args.out:
+        output = Path(args.out)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(payload + "\n", encoding="utf-8")
+        print(f"metrics written to {output}")
+    else:
+        print(payload)
     return 0 if result.skipped_reason is None else 2
 
 

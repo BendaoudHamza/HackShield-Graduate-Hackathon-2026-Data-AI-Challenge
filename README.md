@@ -192,8 +192,10 @@ are fictional.
   attention and is never presented as a certain conclusion.
 - The reference pack is small: fraud precision and recall are measured on four cases and
   one positive label, so they demonstrate the mechanism rather than statistical power.
-- Real-photo assessment requires the optional vision backend and downloaded images; the
-  committed results are the offline demonstration results.
+- Real-photo assessment uses a zero-shot detector. On a 30-image VehiDE sample it
+  detected no damage region (`results/vehide-evaluation.json`): the photo path is a
+  documented baseline, not a production detector, and it would miss damage without
+  fine-tuning. The demonstrated image path is the synthetic vector-drawing assessor.
 - The API intends local use only: no authentication, no upload handling.
 
 ## Privacy
