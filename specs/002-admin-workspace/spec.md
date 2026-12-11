@@ -1,7 +1,7 @@
 # 002: Admin workspace (review portal)
 
-Phase: specify (see `skills/vericlaim-specify/SKILL.md`). Status: agreed by the team member who owns it (31 design
-questions answered on 10 Dec 2026); phase A is being built.
+Phase: verify (see `verify.md`). Status: phase A built and verified; agreed by the team member who owns it (31 design
+questions answered on 10 Dec 2026).
 
 ## Goal
 
