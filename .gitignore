@@ -11,3 +11,55 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+
+# VeriClaim local-only files (never commit)
+.venv/
+data/vehide/*
+!data/vehide/README.md
+*.pt
+kaggle.json
+runs/
+
+# Local runtime state and caches (never commit)
+uploads/
+*.sqlite3
+.ruff_cache/
+
+# Model weights and large artifacts (the VehiDE detector, embeddings, ...)
+*.safetensors
+*.onnx
+*.pth
+*.h5
+*.keras
+
+# Build output, tool caches, editor and OS files (never commit)
+*.py[cod]
+*.egg-info/
+dist/
+.mypy_cache/
+.coverage
+htmlcov/
+*.tsbuildinfo
+next-env.d.ts
+.turbo/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+*.bak
+*.orig
+
+# Secrets and credentials (never commit)
+*.pem
+*.key
+*.p12
+id_rsa*
+credentials.json
+secrets/
+
+# Database data and dumps (the schema is db/schema.sql; never commit data)
+*.dump
+pgdata/
+postgres_data/

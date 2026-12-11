@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* The app has one light theme: shadcn's dark styles must not follow the operating system. */
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* Arctic Ice palette from the supplied reference. */
+  --color-ice-950: #0b2a3d;
+  --color-ice-800: #104e6f;
+  --color-ice-600: #1e7ea0;
+  --color-ice-400: #4db6d6;
+  --color-ice-200: #a9e4f7;
+  --color-ice-50: #e6f8ff;
+  --color-paper: #ffffff;
+  --color-ink: var(--color-ice-950);
+  --color-desk: color-mix(in srgb, var(--color-ice-50) 55%, var(--color-paper));
+  --color-soft: color-mix(in srgb, var(--color-ink) 76%, var(--color-ice-50));
+  --color-line: color-mix(in srgb, var(--color-ink) 9%, var(--color-ice-50));
+  --color-band: color-mix(in srgb, var(--color-ice-200) 26%, var(--color-ice-50));
+  --color-link: var(--color-ice-800);
+  --color-selected: var(--color-ice-50);
+  --color-shell: var(--color-ice-950);
+  --color-shell-text: var(--color-ice-50);
+  --color-shell-soft: var(--color-ice-200);
+  --color-shell-accent: var(--color-ice-400);
+  --color-shell-hover: color-mix(in srgb, var(--color-ice-400) 13%, var(--color-shell));
+  --color-shell-active: var(--color-ice-800);
+  /* Status colours stay apart from the brand: they carry meaning. */
+  --color-ok: #067647;
+  --color-ok-bg: #ecfdf3;
+  --color-wait: #93370d;
+  --color-wait-bg: #fffaeb;
+  --color-flag: #b42318;
+  --color-flag-bg: #fef3f2;
+  --color-mark: #fef7c3;
+  --color-highlight: #facc15;
+  --color-highlight-2: var(--color-ice-400);
+  /* The names shadcn components use, pointed at the colors above. */
+  --color-background: var(--color-paper);
+  --color-foreground: var(--color-ink);
+  --color-primary: var(--color-ice-800);
+  --color-primary-foreground: var(--color-paper);
+  --color-secondary: var(--color-desk);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--color-desk);
+  --color-muted-foreground: var(--color-soft);
+  --color-destructive: var(--color-flag);
+  --color-border: var(--color-line);
+  --color-input: color-mix(in srgb, var(--color-ice-800) 65%, var(--color-ice-50));
+  --color-ring: var(--color-ice-600);
+  --spacing-control: 2.75rem;
+  --font-sans: var(--font-vericlaim), system-ui, "Segoe UI", Arial, sans-serif;
+  --font-display: var(--font-vericlaim-display), Georgia, serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    accent-color: var(--color-primary);
+    caret-color: var(--color-link);
+  }
+  body {
+    @apply bg-desk text-ink font-sans antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  a {
+    @apply text-link underline-offset-2 hover:underline;
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-ice-200);
+    color: var(--color-ink);
+  }
+}
+
+.page-title {
+  @apply font-display text-[2rem] leading-[1.15] font-semibold tracking-[-0.025em] md:text-[2.5rem];
+}
+
+.page-intro {
+  @apply mt-3 max-w-[65ch] text-base/7 text-pretty text-soft sm:text-lg/7;
+}
+
+.brand-symbol {
+  @apply grid size-10 shrink-0 place-items-center rounded-lg border border-shell-accent/40 bg-shell-active text-shell-text;
+}
+
+.skip-link {
+  @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-paper focus:px-4 focus:py-2 focus:font-semibold;
+}
+
+/* A followed reference marks the evidence or clause it points to. */
+.exhibit {
+  scroll-margin-block: 5rem 2rem;
+}
+.exhibit:target {
+  background: var(--color-band);
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+
+/* The dark bars: a lighter focus ring, so it stays visible on petrol. */
+.shell :focus-visible {
+  outline-color: var(--color-shell-accent);
+}
+button.bg-primary:not(:disabled):hover,
+a.bg-primary:hover {
+  background-color: var(--color-ice-950);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
