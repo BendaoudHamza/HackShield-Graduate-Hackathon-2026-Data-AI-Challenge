@@ -4,6 +4,8 @@
     uv run python -m vericlaim run ../data/other-dataset   # another folder with policies.json and claims.json
     uv run python -m vericlaim decide                      # decide every stored claim again from its records
     uv run python -m vericlaim decide --claim CLM-SYN-003
+    uv run python -m vericlaim mock                        # writes data/mock-dataset/dev and holdout (spec 004)
+    uv run python -m vericlaim eval data/mock-dataset/dev  # measure a set (on a vericlaim_eval* database)
 
 `run` writes one DecisionRecord per claim in results/<claim_id>.json and, when the folder has an
 expected-results.json, compares each decision with it and exits with 1 if one differs.
@@ -36,10 +38,14 @@ HEADER = f"{'claim_id':<18} {'rule':<5} {'decision':<13} {'route':<13} {'risk':<
 
 
 def differences(record: DecisionRecord, expected: dict) -> list[str]:
-    """What differs from one line of expected-results.json (decision, route, fraud risk, clause ids cited)."""
+    """What differs from one line of expected-results.json (decision, route, fraud risk, clause ids cited). A line
+    without required_citations does not check the clauses (the plan's rule 6 only says "the clauses involved").
+    """
     got = {"coverage_decision": record.decision, "route": record.route, "fraud_risk": record.fraud_risk,
            "required_citations": sorted(c for c in record.citations if c.startswith("C-"))}
-    want = {**expected, "required_citations": sorted(expected.get("required_citations", []))}
+    want = dict(expected)
+    if "required_citations" in want:
+        want["required_citations"] = sorted(want["required_citations"])
     return [f"{key}: expected {want[key]}, got {got[key]}" for key in got if key in want and got[key] != want[key]]
 
 
@@ -93,9 +99,23 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument("--results", type=Path, default=settings.repo_root / "results")
     decide_parser = commands.add_parser("decide", help="decide the stored claims again from their records")
     decide_parser.add_argument("--claim", help="only this claim id")
+    mock_parser = commands.add_parser("mock", help="write the mock dataset (dev and holdout) from its fixed seeds")
+    mock_parser.add_argument("--out", type=Path, default=settings.repo_root / "data" / "mock-dataset")
+    eval_parser = commands.add_parser("eval", help="run one set of the mock dataset with the real models and measure "
+                                                   "it (empties a vericlaim_eval* database first)")
+    eval_parser.add_argument("dataset", type=Path, help="e.g. data/mock-dataset/dev")
+    eval_parser.add_argument("--without", choices=["documents", "images"], help="run with that model switched off")
     args = parser.parse_args(argv)
     if args.command == "run":
         return run(args.dataset.resolve(), args.results.resolve())
+    if args.command == "mock":
+        from vericlaim import mock_data
+
+        return mock_data.main(args.out.resolve())
+    if args.command == "eval":
+        from vericlaim import evaluate
+
+        return evaluate.main(args.dataset.resolve(), args.without)
     return decide(args.claim)
 
 

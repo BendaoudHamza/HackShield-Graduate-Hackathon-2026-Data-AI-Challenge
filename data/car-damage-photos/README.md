@@ -23,6 +23,24 @@ for f in F_Breakage/FB_1.jpg F_Breakage/FB_10.jpg F_Crushed/FC_1.jpg F_Crushed/F
 done
 ```
 
+The mock dataset (`data/mock-dataset`, spec 004) uses 20 more, all with a short side of at least 640 px. Each is
+used by one claim only, dev and holdout use different ones, and no two are near-duplicates (pHash distance 18 or
+more; `R_Breakage/RB_244.jpg` is left out because it is the same photo as `RB_154.jpg`). Without them, the photo
+cases of the mock dataset are skipped.
+
+```bash
+REV=355b0990ec008e15963055e6bb448045a65040a3
+for f in F_Breakage/FB_321.jpg F_Breakage/FB_327.jpg F_Crushed/FC_247.jpg F_Crushed/FC_40.jpg \
+         R_Breakage/RB_156.jpg R_Breakage/RB_269.jpg R_Crushed/RC_136.jpg F_Normal/FN_267.png \
+         R_Normal/RN_177.jpg R_Normal/RN_183.jpg \
+         F_Breakage/FB_402.jpg F_Breakage/FB_29.jpg F_Crushed/FC_79.jpg F_Crushed/FC_80.jpg \
+         R_Breakage/RB_154.jpg R_Crushed/RC_182.jpg R_Crushed/RC_240.jpg F_Normal/FN_270.png \
+         R_Normal/RN_158.jpg R_Normal/RN_185.jpg; do
+  curl -sfL -o "data/car-damage-photos/$(echo "$f" | tr / _)" \
+    "https://huggingface.co/datasets/DrBimmer/comprehensive-car-damage/resolve/$REV/$f"
+done
+```
+
 ## What the damage model finds on them
 
 `car-damage-yolo11m-ft`, boxes scoring 0.25 or more, at full size and shrunk to a 451 px short side:

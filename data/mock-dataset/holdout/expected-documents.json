@@ -1,0 +1,1329 @@
+{
+  "data/mock-dataset/holdout/files/CLM-MOCK-H001/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-20",
+    "incident_date": null,
+    "reference": "DEV-47427",
+    "vehicle_plate": "PW-813-ME",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 3300.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H002/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-14",
+    "incident_date": null,
+    "reference": "DEV-80989",
+    "vehicle_plate": "MX-683-BL",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 1050.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H003/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-10",
+    "incident_date": null,
+    "reference": "DEV-62930",
+    "vehicle_plate": "LX-252-KA",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 2250.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H004/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-21",
+    "incident_date": null,
+    "reference": "DEV-87778",
+    "vehicle_plate": "RH-741-PX",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 950.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H007/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-19",
+    "incident_date": null,
+    "reference": "DEV-72160",
+    "vehicle_plate": "XA-574-RE",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 2600.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H008/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-29",
+    "incident_date": null,
+    "reference": "DEV-77229",
+    "vehicle_plate": "WN-545-TL",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 3200.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H009/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-16",
+    "incident_date": null,
+    "reference": "DEV-80871",
+    "vehicle_plate": "VY-226-AV",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 1100.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H010/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-09",
+    "incident_date": null,
+    "reference": "DEV-96633",
+    "vehicle_plate": "RG-237-CN",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 2800.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H011/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-09",
+    "incident_date": null,
+    "reference": "DEV-46608",
+    "vehicle_plate": "XW-834-KX",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 1950.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H012/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-26",
+    "incident_date": null,
+    "reference": "DEV-63347",
+    "vehicle_plate": "TS-843-TW",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 1800.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H013/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-01",
+    "incident_date": null,
+    "reference": "DEV-90596",
+    "vehicle_plate": "ZH-205-BG",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 750.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H014/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-06",
+    "incident_date": null,
+    "reference": "DEV-81281",
+    "vehicle_plate": "CN-594-EZ",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 2050.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H015/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-30",
+    "incident_date": null,
+    "reference": "DEV-71253",
+    "vehicle_plate": "ZM-773-MR",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 1450.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H016/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-23",
+    "incident_date": null,
+    "reference": "DEV-32583",
+    "vehicle_plate": "HY-243-SG",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 2650.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H017/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-10",
+    "incident_date": null,
+    "reference": "DEV-69524",
+    "vehicle_plate": "ZV-669-NM",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 12400.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H018/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-04",
+    "incident_date": null,
+    "reference": "DEV-25613",
+    "vehicle_plate": "LL-685-JT",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 12400.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H019/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-09",
+    "incident_date": null,
+    "reference": "DEV-16265",
+    "vehicle_plate": "AS-404-DG",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 3150.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H021/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-03",
+    "incident_date": null,
+    "reference": "DEV-79914",
+    "vehicle_plate": "LK-982-XP",
+    "damage_zone": "latéral gauche",
+    "total_incl_tax": 3450.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H023/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-27",
+    "incident_date": "2026-09-23",
+    "reference": "DEV-2256",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Dacia Sandero",
+    "vehicle_plate": "TZ-199-WS",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3718.19,
+    "vat": 743.64,
+    "total_incl_tax": 4461.83,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H024/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-11",
+    "incident_date": "2026-08-08",
+    "reference": "DEV-7610",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Toyota Yaris",
+    "vehicle_plate": "RP-488-CH",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 4220.21,
+    "vat": 844.04,
+    "total_incl_tax": 5064.25,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H025/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-21",
+    "incident_date": "2026-08-16",
+    "reference": "DEV-5336",
+    "issuer": "Auto Services Lyon",
+    "vehicle_make_model": "Toyota Yaris",
+    "vehicle_plate": "XS-874-NE",
+    "damage_zone": "avant gauche",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant gauche",
+      "Aile avant gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 8332.5,
+    "vat": 1666.5,
+    "total_incl_tax": 9999.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H026/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-19",
+    "incident_date": "2026-09-18",
+    "reference": "DEV-4546",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "YM-832-AA",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 8334.17,
+    "vat": 1666.83,
+    "total_incl_tax": 10001.0,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H027/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-09",
+    "incident_date": "2026-09-03",
+    "reference": "DEV-3101",
+    "issuer": "Auto Services Lyon",
+    "vehicle_make_model": "Peugeot 208",
+    "vehicle_plate": "KC-982-ZW",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 887.35,
+    "vat": 177.47,
+    "total_incl_tax": 1064.82,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H028/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-29",
+    "incident_date": "2026-10-26",
+    "reference": "DEV-9695",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Peugeot 208",
+    "vehicle_plate": "KD-109-WR",
+    "damage_zone": "avant gauche",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant gauche",
+      "Aile avant gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3850.97,
+    "vat": 770.19,
+    "total_incl_tax": 4621.16,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H029/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-24",
+    "incident_date": "2026-08-18",
+    "reference": "DEV-3354",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Toyota Yaris",
+    "vehicle_plate": "ZB-559-RZ",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 5033.83,
+    "vat": 1006.76,
+    "total_incl_tax": 6040.59,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H030/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-24",
+    "incident_date": "2026-09-21",
+    "reference": "DEV-3139",
+    "issuer": "Auto Services Lyon",
+    "vehicle_make_model": "Volkswagen Golf",
+    "vehicle_plate": "GG-902-HF",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 4123.94,
+    "vat": 824.79,
+    "total_incl_tax": 4948.73,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H031/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-22",
+    "incident_date": "2026-10-19",
+    "reference": "DEV-9922",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Toyota Yaris",
+    "vehicle_plate": "SM-977-SV",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2319.65,
+    "vat": 463.93,
+    "total_incl_tax": 2783.58,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H032/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-12",
+    "incident_date": "2026-09-07",
+    "reference": "DEV-2904",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Volkswagen Golf",
+    "vehicle_plate": "HY-852-WK",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 4745.13,
+    "vat": 949.03,
+    "total_incl_tax": 5694.16,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H033/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-17",
+    "incident_date": "2026-08-14",
+    "reference": "DEV-8238",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Peugeot 208",
+    "vehicle_plate": "GD-806-TE",
+    "damage_zone": "avant gauche",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant gauche",
+      "Aile avant gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2603.76,
+    "vat": 520.75,
+    "total_incl_tax": 3124.51,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H034/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-07",
+    "incident_date": "2026-08-01",
+    "reference": "DEV-2488",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Volkswagen Golf",
+    "vehicle_plate": "NY-407-PG",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 4658.15,
+    "vat": 931.63,
+    "total_incl_tax": 5589.78,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H035/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-14",
+    "incident_date": "2026-08-08",
+    "reference": "DEV-7842",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "HM-906-HD",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 4027.37,
+    "vat": 805.47,
+    "total_incl_tax": 4832.84,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H036/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-06",
+    "incident_date": "2026-08-04",
+    "reference": "DEV-5036",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "YK-733-DN",
+    "damage_zone": "avant gauche",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant gauche",
+      "Aile avant gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2010.87,
+    "vat": 402.17,
+    "total_incl_tax": 2413.04,
+    "currency": "USD"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H037/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-26",
+    "incident_date": "2026-09-21",
+    "reference": "DEV-9526",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Dacia Sandero",
+    "vehicle_plate": "CY-967-PR",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3011.25,
+    "vat": 602.25,
+    "total_incl_tax": 3613.5,
+    "currency": "USD"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H038/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-18",
+    "incident_date": "2026-09-16",
+    "reference": "DEV-9193",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Toyota Yaris",
+    "vehicle_plate": "CB-419-HF",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1064.86,
+    "vat": 212.97,
+    "total_incl_tax": 1277.83,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H038/repair_estimate_2.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-19",
+    "incident_date": "2026-09-16",
+    "reference": "DEV-6654",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Renault Clio V",
+    "vehicle_plate": "CB-419-HF",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1437.56,
+    "vat": 287.51,
+    "total_incl_tax": 1725.07,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H039/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-15",
+    "incident_date": "2026-08-13",
+    "reference": "DEV-1702",
+    "issuer": "Auto Services Lyon",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "YE-759-DG",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3057.87,
+    "vat": 611.57,
+    "total_incl_tax": 3669.44,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H039/repair_estimate_2.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-16",
+    "incident_date": "2026-08-13",
+    "reference": "DEV-6786",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Renault Clio V",
+    "vehicle_plate": "YE-759-DG",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 4128.12,
+    "vat": 825.62,
+    "total_incl_tax": 4953.74,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H040/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-02",
+    "incident_date": "2026-08-28",
+    "reference": "DEV-5775",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Dacia Sandero",
+    "vehicle_plate": "PX-291-EC",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2594.87,
+    "vat": 518.97,
+    "total_incl_tax": 3113.84,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H040/garage_invoice.pdf": {
+    "document_type": "invoice",
+    "document_date": "2026-09-10",
+    "reference": "INV-2026-346",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "JC-661-DV",
+    "damage_zone": "rear left",
+    "damaged_parts": [
+      "Rear bumper",
+      "Left tail light",
+      "Left rear door"
+    ],
+    "line_items_count": 4,
+    "total_excl_tax": 2594.87,
+    "vat": 518.97,
+    "total_incl_tax": 3113.84,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H041/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-11-09",
+    "incident_date": "2026-11-06",
+    "reference": "DEV-5320",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Renault Clio V",
+    "vehicle_plate": "TM-775-WR",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3795.5,
+    "vat": 759.1,
+    "total_incl_tax": 4554.6,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H041/garage_invoice.pdf": {
+    "document_type": "invoice",
+    "document_date": "2026-11-17",
+    "reference": "INV-2026-628",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Peugeot 208",
+    "vehicle_plate": "FV-160-KB",
+    "damage_zone": "front right",
+    "damaged_parts": [
+      "Front bumper",
+      "Right headlight",
+      "Right front wing"
+    ],
+    "line_items_count": 4,
+    "total_excl_tax": 3795.5,
+    "vat": 759.1,
+    "total_incl_tax": 4554.6,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H042/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-18",
+    "incident_date": "2026-10-16",
+    "reference": "DEV-7563",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Dacia Sandero",
+    "vehicle_plate": "EH-489-XJ",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3744.18,
+    "vat": 748.83,
+    "total_incl_tax": 4493.01,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H042/constat.pdf": {
+    "document_type": "constat",
+    "incident_date": "2026-10-13",
+    "location": "Avenue de la Gare, Nantes",
+    "plates": [
+      "EH-489-XJ",
+      "MB-437-XE"
+    ],
+    "total_incl_tax": null,
+    "vehicle_plate": "EH-489-XJ"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H043/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-26",
+    "incident_date": "2026-10-22",
+    "reference": "DEV-3283",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Volkswagen Golf",
+    "vehicle_plate": "CC-383-WP",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2722.16,
+    "vat": 544.43,
+    "total_incl_tax": 3266.59,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H043/constat.pdf": {
+    "document_type": "constat",
+    "incident_date": "2026-10-19",
+    "location": "Avenue de la Gare, Nantes",
+    "plates": [
+      "BE-774-WH",
+      "CC-383-WP"
+    ],
+    "total_incl_tax": null,
+    "vehicle_plate": "CC-383-WP"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H045/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-23",
+    "incident_date": "2026-10-20",
+    "reference": "DEV-6184",
+    "issuer": "Auto Services Lyon",
+    "vehicle_make_model": "Volkswagen Golf",
+    "vehicle_plate": "LG-699-KG",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 4045.13,
+    "vat": 809.03,
+    "total_incl_tax": 4854.16,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H046/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-28",
+    "incident_date": "2026-09-23",
+    "reference": "DEV-9734",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Toyota Yaris",
+    "vehicle_plate": "KF-297-FX",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3201.39,
+    "vat": 640.28,
+    "total_incl_tax": 3841.67,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H047/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-04",
+    "incident_date": "2026-10-02",
+    "reference": "DEV-9799",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Renault Clio V",
+    "vehicle_plate": "FE-274-GG",
+    "damage_zone": "avant gauche",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant gauche",
+      "Aile avant gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1732.44,
+    "vat": 346.49,
+    "total_incl_tax": 2078.93,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H048/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-12-21",
+    "incident_date": "2026-12-20",
+    "reference": "DEV-1920",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Renault Clio V",
+    "vehicle_plate": "NA-730-FN",
+    "damage_zone": "avant gauche",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant gauche",
+      "Aile avant gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3820.7,
+    "vat": 764.14,
+    "total_incl_tax": 4584.84,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H054/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-02",
+    "incident_date": "2026-08-27",
+    "reference": "DEV-4099",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "DX-217-XT",
+    "damage_zone": "avant gauche",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant gauche",
+      "Aile avant gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 794.39,
+    "vat": 158.88,
+    "total_incl_tax": 953.27,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H055/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-31",
+    "incident_date": "2026-08-29",
+    "reference": "DEV-7244",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "MK-710-NV",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2331.75,
+    "vat": 466.35,
+    "total_incl_tax": 2798.1,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H056/repair_estimate.jpg": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-17",
+    "incident_date": "2026-08-14",
+    "reference": "DEV-6648",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "LA-455-PY",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 4592.25,
+    "vat": 918.45,
+    "total_incl_tax": 5510.7,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H057/repair_estimate.jpg": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-12",
+    "incident_date": "2026-10-07",
+    "reference": "DEV-3210",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "TN-466-JL",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 971.12,
+    "vat": 194.22,
+    "total_incl_tax": 1165.34,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H058/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-06",
+    "incident_date": "2026-10-03",
+    "reference": "DEV-2486",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Renault Clio V",
+    "vehicle_plate": "JY-591-GW",
+    "damage_zone": "avant gauche",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant gauche",
+      "Aile avant gauche",
+      "Joint de porte",
+      "Capteur de stationnement",
+      "Garniture intérieure",
+      "Lave-phare",
+      "Grille de calandre",
+      "Moulure de porte",
+      "Écrou de roue",
+      "Support de plaque"
+    ],
+    "line_items_count": 14,
+    "total_excl_tax": 1632.82,
+    "vat": 326.56,
+    "total_incl_tax": 1959.38,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H059/repair_estimate.txt": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-11",
+    "incident_date": null,
+    "reference": "DEV-24669",
+    "vehicle_plate": "HM-662-DM",
+    "damage_zone": "arrière gauche",
+    "total_incl_tax": 4512.64,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H060/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-23",
+    "incident_date": "2026-09-18",
+    "reference": "DEV-6875",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "NS-595-BD",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1469.38,
+    "vat": 293.87,
+    "total_incl_tax": 1763.25,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H060/garage_invoice.pdf": {
+    "document_type": "invoice",
+    "document_date": "2026-10-02",
+    "reference": "INV-2026-577",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Renault Clio V",
+    "vehicle_plate": "NS-595-BD",
+    "damage_zone": "left side",
+    "damaged_parts": [
+      "Left front door",
+      "Left mirror",
+      "Left sill"
+    ],
+    "line_items_count": 4,
+    "total_excl_tax": 1469.38,
+    "vat": 293.87,
+    "total_incl_tax": 1763.25,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H061/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-10",
+    "incident_date": "2026-10-05",
+    "reference": "DEV-1656",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Dacia Sandero",
+    "vehicle_plate": "ZH-705-HY",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3164.44,
+    "vat": 632.89,
+    "total_incl_tax": 3797.33,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H061/garage_invoice.pdf": {
+    "document_type": "invoice",
+    "document_date": "2026-10-19",
+    "reference": "INV-2026-164",
+    "issuer": "Auto Services Lyon",
+    "vehicle_make_model": "Volkswagen Golf",
+    "vehicle_plate": "ZH-705-HY",
+    "damage_zone": "left side",
+    "damaged_parts": [
+      "Left front door",
+      "Left mirror",
+      "Left sill"
+    ],
+    "line_items_count": 4,
+    "total_excl_tax": 3164.44,
+    "vat": 632.89,
+    "total_incl_tax": 3797.33,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H062/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-05",
+    "incident_date": "2026-08-30",
+    "reference": "DEV-6528",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Renault Clio V",
+    "vehicle_plate": "WS-386-SY",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3753.8,
+    "vat": 750.76,
+    "total_incl_tax": 4504.56,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H063/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-13",
+    "incident_date": "2026-09-09",
+    "reference": "DEV-1892",
+    "issuer": "Auto Services Lyon",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "XT-255-PA",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2728.48,
+    "vat": 545.69,
+    "total_incl_tax": 3274.17,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H064/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-16",
+    "incident_date": "2026-08-11",
+    "reference": "DEV-4333",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "WW-962-SK",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1778.26,
+    "vat": 355.65,
+    "total_incl_tax": 2133.91,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H065/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-14",
+    "incident_date": "2026-08-12",
+    "reference": "DEV-8445",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Renault Clio V",
+    "vehicle_plate": "TG-740-BW",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1749.46,
+    "vat": 349.89,
+    "total_incl_tax": 2099.35,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H066/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-09",
+    "incident_date": "2026-09-03",
+    "reference": "DEV-9712",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Volkswagen Golf",
+    "vehicle_plate": "HB-818-KM",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1562.03,
+    "vat": 312.4,
+    "total_incl_tax": 1874.43,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H067/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-20",
+    "incident_date": "2026-08-19",
+    "reference": "DEV-1495",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Dacia Sandero",
+    "vehicle_plate": "DW-156-MZ",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3458.98,
+    "vat": 691.79,
+    "total_incl_tax": 4150.77,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H068/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-11",
+    "incident_date": "2026-10-07",
+    "reference": "DEV-8139",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Renault Clio V",
+    "vehicle_plate": "EB-835-HH",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 4935.88,
+    "vat": 987.17,
+    "total_incl_tax": 5923.05,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H069/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-24",
+    "incident_date": "2026-10-18",
+    "reference": "DEV-8570",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "KM-946-EY",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1887.49,
+    "vat": 377.5,
+    "total_incl_tax": 2264.99,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H070/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-11-02",
+    "incident_date": "2026-10-28",
+    "reference": "DEV-9862",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Volkswagen Golf",
+    "vehicle_plate": "EC-811-TH",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2608.32,
+    "vat": 521.67,
+    "total_incl_tax": 3129.99,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H071/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-25",
+    "incident_date": "2026-09-24",
+    "reference": "DEV-4997",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Dacia Sandero",
+    "vehicle_plate": "ET-497-VP",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2978.03,
+    "vat": 595.61,
+    "total_incl_tax": 3573.64,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H072/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-12",
+    "incident_date": "2026-08-11",
+    "reference": "DEV-1895",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Volkswagen Golf",
+    "vehicle_plate": "LH-978-AX",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1235.86,
+    "vat": 247.17,
+    "total_incl_tax": 1483.03,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H073/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-11",
+    "incident_date": "2026-10-10",
+    "reference": "DEV-1953",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Dacia Sandero",
+    "vehicle_plate": "WL-813-ME",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 3738.25,
+    "vat": 747.65,
+    "total_incl_tax": 4485.9,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H074/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-16",
+    "incident_date": "2026-08-10",
+    "reference": "DEV-6833",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Toyota Yaris",
+    "vehicle_plate": "XA-405-YV",
+    "damage_zone": "avant gauche",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant gauche",
+      "Aile avant gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1493.71,
+    "vat": 298.74,
+    "total_incl_tax": 1792.45,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H075/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-18",
+    "incident_date": "2026-09-12",
+    "reference": "DEV-7336",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Volkswagen Golf",
+    "vehicle_plate": "AP-957-FL",
+    "damage_zone": "latéral gauche",
+    "damaged_parts": [
+      "Portière avant gauche",
+      "Rétroviseur gauche",
+      "Bas de caisse gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1873.04,
+    "vat": 374.61,
+    "total_incl_tax": 2247.65,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H076/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-13",
+    "incident_date": "2026-09-11",
+    "reference": "DEV-2034",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Peugeot 208",
+    "vehicle_plate": "JS-339-PS",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 800.38,
+    "vat": 160.07,
+    "total_incl_tax": 960.45,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H077/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-15",
+    "incident_date": "2026-10-13",
+    "reference": "DEV-6345",
+    "issuer": "Atlas Auto Repair",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "FX-414-AB",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2366.29,
+    "vat": 473.26,
+    "total_incl_tax": 2839.55,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H078/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-07",
+    "incident_date": "2026-10-03",
+    "reference": "DEV-1627",
+    "issuer": "Garage du Centre",
+    "vehicle_make_model": "Peugeot 208",
+    "vehicle_plate": "GR-352-EF",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 4398.28,
+    "vat": 879.66,
+    "total_incl_tax": 5277.94,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/holdout/files/CLM-MOCK-H078/constat.pdf": {
+    "document_type": "constat",
+    "incident_date": "2026-10-03",
+    "location": "Rue Nationale, Lille",
+    "plates": [
+      "GR-352-EF",
+      "VY-336-DG"
+    ],
+    "total_incl_tax": null,
+    "vehicle_plate": "GR-352-EF"
+  }
+}

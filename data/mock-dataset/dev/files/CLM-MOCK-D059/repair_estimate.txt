@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-48252
+Vehicule: modele fictif VC-01 - Immatriculation: LV-934-WP
+Zone: avant droit
+Montant total TTC: 1709.94 EUR
+Date du devis: 2026-08-19

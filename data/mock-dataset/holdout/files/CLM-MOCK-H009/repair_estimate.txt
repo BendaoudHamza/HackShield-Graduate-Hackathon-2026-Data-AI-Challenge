@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-80871
+Vehicule: modele fictif VC-01 - Immatriculation: VY-226-AV
+Zone: latéral gauche
+Montant total TTC: 1100 EUR
+Date du devis: 2026-10-16
