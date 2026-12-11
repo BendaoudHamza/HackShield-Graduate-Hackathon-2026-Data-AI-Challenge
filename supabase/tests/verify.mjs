@@ -74,6 +74,7 @@ try {
   await db.exec(await readFile(new URL('../migrations/202612110001_vericlaim_policy_contracts.sql', import.meta.url), 'utf8'));
   await db.exec(await readFile(new URL('../migrations/202612110002_vericlaim_evidence.sql', import.meta.url), 'utf8'));
   await db.exec(await readFile(new URL('../migrations/202612110003_vericlaim_publish_evidence.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/202612110004_vericlaim_evidence_jobs.sql', import.meta.url), 'utf8'));
   await db.exec(await readFile(new URL('../seed.sql', import.meta.url), 'utf8'));
   await db.query(`insert into auth.users (id, raw_user_meta_data) values ($1, '{"display_name":"Demo investigator"}'), ($2, '{}')`, [owner, other]);
   const bucket = (await db.query(`select public, file_size_limit from storage.buckets where id='claim-attachments'`)).rows[0];
@@ -222,11 +223,52 @@ try {
   const withMissing = (await db.query('select * from public.submit_claim($1)', [reserve])).rows[0];
   assert.match(withMissing.validation_warnings[0], /Repair estimate missing/);
 
+
+  await asUser(owner);
+  assert.equal(await count("select count(*) from public.evidence_jobs where status = 'queued'"), 1);
+  await denied(() => db.query('select * from public.take_evidence_job($1)', [claim]), '42501');
+
+  await db.exec('reset role; set role service_role;');
+  const [job] = (await db.query('select * from public.take_evidence_job($1)', [claim])).rows;
+  assert.equal(job.claim_id, claim);
+  assert.equal((await db.query('select * from public.take_evidence_job($1)', [claim])).rows.length, 0);
+  const jobRun = {
+    ...extractionRun, run_id: job.run_id,
+    document_routes: [{ attachment_id: estimate, readers: ['direct_text'], status: 'extracted' }],
+    evidence: [
+      { ...extractionRun.evidence[0], evidence_id: 'ev-quote-total', value: { amount: 2150, currency: 'EUR' } },
+      { ...extractionRun.evidence[0], evidence_id: 'ev-declaration-total', attachment_id: null,
+        field: 'declared_amount', original_text: null, summary: 'Declared amount 1850 EUR',
+        source_type: 'claim', source_ref: 'CLM-SQL-001', method: 'parsed_claim',
+        value: { amount: 1850, currency: 'EUR' }, location: { json_pointer: '/estimated_amount_eur' } },
+    ],
+  };
+  const completeJob = (token) => db.query(
+    'select public.complete_evidence_job($1,$2,$3::jsonb) as run_id', [claim, token, JSON.stringify(jobRun)]
+  );
+  await denied(() => completeJob(firstRun), '23514');
+  assert.equal((await completeJob(job.lease_token)).rows[0].run_id, job.run_id);
+  assert.equal((await completeJob(job.lease_token)).rows[0].run_id, job.run_id);
+  assert.equal((await db.query('select * from public.take_evidence_job($1)', [claim])).rows.length, 0);
+  const verified = await db.query(`select evidence_id, field, value, source_ref, location
+    from public.evidence where run_id = $1 order by evidence_id`, [job.run_id]);
+  assert.deepEqual(verified.rows.map((row) => row.value.amount), [1850,2150]);
+  assert.equal(await count('select count(*) from public.investigation_runs where run_id=$1', [job.run_id]), 1);
+  assert.equal(await count("select count(*) from public.evidence_jobs where status='completed' and claim_id=$1",[claim]), 1);
+
+  await asUser(other);
+  assert.equal(await count('select count(*) from public.evidence_jobs where claim_id=$1',[claim]), 0);
+  const missingJob = (await db.query('select status from public.evidence_jobs where claim_id=$1', [reserve])).rows[0];
+  assert.equal(missingJob.status, 'queued');
+  if (process.env.VERICLAIM_SHOW_TEST_EVIDENCE === '1') {
+    console.log(JSON.stringify(verified.rows, null, 2));
+  }
+
   await db.exec('reset role; set role anon;');
   await denied(() => db.query('select * from public.claims'), '42501');
   await denied(() => db.query('select * from public.policy_contracts'), '42501');
   await denied(() => db.query('select * from public.submit_claim($1)', [claim]), '42501');
-  console.log('PASS: PostgreSQL migrations, catalog contract, two-owner isolation, document metadata and object checks, idempotent submission, atomic extraction publication, idempotent retries, run history and links, and investigation permissions.');
+  console.log('PASS: PostgreSQL migrations, catalog contract, two-owner isolation, document metadata and object checks, idempotent submission, atomic extraction publication, idempotent retries, run history and links, Submit-triggered worker queue, and investigation permissions.');
 } catch (error) {
   console.error('FAIL:', error.code ?? '', error.message, error.detail ?? '', error.where ?? '');
   process.exitCode = 1;

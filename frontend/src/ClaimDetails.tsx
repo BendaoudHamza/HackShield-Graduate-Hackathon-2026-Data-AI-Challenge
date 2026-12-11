@@ -2,10 +2,10 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { AlertCircle, ArrowLeft, Check, ChevronRight, CircleHelp, Clipboard, Clock3, CodeXml, Download, File, FileText, Image, Paperclip, ShieldCheck } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { strToU8, zip } from 'fflate'
-import { buildClaimPackage, downloadClaimJSON, type Attachment, type Claim, type Policy } from './domain'
+import { attachmentCategories, buildClaimPackage, downloadClaimJSON, type Attachment, type Claim, type Policy } from './domain'
 import { AttachmentPreview } from './Preview'
 import { store, type PolicyContract } from './store'
-import { evidenceLocation, evidenceValue, loadEvidenceRun, openLocalEvidenceRun, type EvidenceRun } from './evidenceRuns'
+import { evidenceJson, evidenceLocation, evidenceValue, loadEvidenceJob, loadEvidenceRun, openLocalEvidenceRun, type EvidenceJob, type EvidenceRun } from './evidenceRuns'
 import { getInvestigation, stages, subscribeToInvestigation, type Investigation, type InvestigationResult } from './investigations'
 import { Badge, money, shortDate, titleCase } from './Claims'
 import { Button } from './components/ui/button'
@@ -124,6 +124,7 @@ export function ClaimDetails() {
   const [fileId, setFileId] = useState('')
   const [evidenceId, setEvidenceId] = useState('')
   const [evidenceRun, setEvidenceRun] = useState<EvidenceRun | null>(null)
+  const [evidenceJob, setEvidenceJob] = useState<EvidenceJob | null>(null)
   const [evidenceError, setEvidenceError] = useState('')
   const [exporting, setExporting] = useState(false)
   const [actionMessage, setActionMessage] = useState('')
@@ -140,6 +141,7 @@ export function ClaimDetails() {
     setPolicyLoading(true)
     setInvestigation(null)
     setEvidenceRun(null)
+    setEvidenceJob(null)
     setEvidenceError('')
     setEvidenceId('')
     void store.getClaim(id).then((record) => {
@@ -154,7 +156,7 @@ export function ClaimDetails() {
         if (active) setContract(selectedContract)
       }).catch(() => { if (active) setPolicyError('Some policy or catalog contract details are unavailable.') })
         .finally(() => { if (active) setPolicyLoading(false) })
-      void loadEvidenceRun(record).then((run) => {
+      if (store.isDemo) void loadEvidenceRun(record).then((run) => {
         if (active) setEvidenceRun(run)
       }).catch(() => { if (active) setEvidenceError('Evidence reports are temporarily unavailable.') })
       void getInvestigation(record).then((result) => {
@@ -171,6 +173,33 @@ export function ClaimDetails() {
     return () => { active = false; stop() }
   }, [claim])
 
+  useEffect(() => {
+    if (store.isDemo || claim?.status !== 'submitted') return
+    let active = true
+    let timer: number | undefined
+    const refresh = async () => {
+      try {
+        const job = await loadEvidenceJob(claim)
+        if (!active) return
+        setEvidenceJob(job)
+        if (!job || job.status === 'completed') {
+          const report = await loadEvidenceRun(claim)
+          if (active) setEvidenceRun(report)
+        }
+        if (!active) return
+        setEvidenceError('')
+        if (job?.status === 'queued' || job?.status === 'processing') timer = window.setTimeout(() => void refresh(), 2000)
+      } catch {
+        if (active) {
+          setEvidenceError('Could not refresh the evidence. Retrying…')
+          timer = window.setTimeout(() => void refresh(), 4000)
+        }
+      }
+    }
+    void refresh()
+    return () => { active = false; window.clearTimeout(timer) }
+  }, [claim])
+
   if (loading) return <div className="card empty-state" role="status">Loading claim…</div>
   if (error || !claim) return <div className="card empty-state"><span className="empty-icon"><CircleHelp size={22} /></span><h1>{error ? 'Claim unavailable' : 'Claim not found'}</h1><p role={error ? 'alert' : undefined}>{error || 'This claim is unavailable in your workspace.'}</p><div className="actions"><Button variant="secondary" asChild><Link to="/claims">Back to claims</Link></Button>{error && <Button onClick={() => setRetry(retry + 1)}>Retry</Button>}</div></div>
 
@@ -178,6 +207,7 @@ export function ClaimDetails() {
   const currentFile = claim.attachments.find((file) => file.id === fileId) ?? claim.attachments[0]
   const result = investigation?.result ?? undefined
   const report = evidenceRun?.claim_uuid === claim.id ? evidenceRun : null
+  const extractionInProgress = evidenceJob?.status === 'queued' || evidenceJob?.status === 'processing'
   const supported = report ? report.evidence.map((item) => ({
     evidence_id: item.evidence_id, claim: item.summary, source_type: item.source_type,
     source_ref: item.source_ref, attachment_id: item.attachment_id ?? undefined,
@@ -186,6 +216,28 @@ export function ClaimDetails() {
     related_ids: report.evidence_links.filter((link) => link.finding_evidence_id === item.evidence_id)
       .map((link) => link.supporting_evidence_id),
   })) : result?.evidence_store?.evidences ?? []
+  const groups = new Map<string, { heading: string; filename: string; items: typeof supported }>([
+    ['claim', { heading: 'Web form', filename: '', items: [] }],
+  ])
+  for (const file of claim.attachments) {
+    groups.set(file.id, { heading: attachmentCategories[file.category], filename: file.filename, items: [] })
+  }
+  groups.set('catalog', { heading: 'Policy catalog', filename: '', items: [] })
+  groups.set('other', { heading: 'Other sources', filename: '', items: [] })
+  for (const item of supported) {
+    const group = (item.attachment_id && groups.get(item.attachment_id)) ||
+      groups.get(item.source_type === 'contract' || item.method === 'catalog_lookup' ? 'catalog'
+        : ['claim', 'form'].includes(item.source_type) ? 'claim' : 'other')
+    group?.items.push(item)
+  }
+  const documentRoutes = report && report.run_id !== evidenceJob?.run_id
+    ? claim.attachments.flatMap((file) => {
+      const readers = [...new Set(report.evidence.filter((item) => item.attachment_id === file.id).map((item) => item.method))]
+      const hasIssue = report.issues.some((issue) => issue.attachment_id === file.id)
+      if (!readers.length && !hasIssue) return []
+      return [{ attachment_id: file.id, readers, status: readers.length ? hasIssue ? 'partial' : 'extracted' : 'needs_review' }]
+    })
+    : evidenceJob?.document_routes ?? []
   const reportRecord = report?.evidence.find((item) => item.evidence_id === evidenceId)
   const selectedEvidence = supported.find((item) => item.evidence_id === evidenceId)
   const document = result?.documents?.find((item) => item.attachment_id === currentFile?.id)
@@ -273,14 +325,29 @@ export function ClaimDetails() {
             </label>}
           </div>
           {evidenceError && <p role="alert" className="notice warning">{evidenceError}</p>}
+          {evidenceJob && <p className="subtle" role="status">
+            {{
+              queued: 'Waiting for the OCR worker. Extracted fields will appear here.',
+              processing: 'Reading your documents. Extracted fields will appear here when they are saved.',
+              completed: 'Evidence saved',
+              failed: 'Document extraction failed.',
+            }[evidenceJob.status]}
+            {evidenceJob.last_error && ' · ' + evidenceJob.last_error}
+          </p>}
           {supported.length ? <>
-            <div className="citations">{supported.map((item) => (
-              <button key={item.evidence_id} type="button" aria-pressed={evidenceId === item.evidence_id} className="citation" onClick={() => cite(item.evidence_id)}>
-                {report ? item.claim : item.evidence_id}
-              </button>
-            ))}</div>
+            {[...groups].filter(([, group]) => group.items.length).map(([key, group]) => (
+              <section key={key} className="result-section" aria-label={group.heading}>
+                <h3>{group.heading}</h3>
+                {group.filename && <p className="subtle">{group.filename}</p>}
+                <div className="citations">{group.items.map((item) => (
+                  <button key={item.evidence_id} type="button" aria-pressed={evidenceId === item.evidence_id} className="citation" onClick={() => cite(item.evidence_id)}>
+                    {report ? item.claim : item.evidence_id}
+                  </button>
+                ))}</div>
+              </section>
+            ))}
             {selectedEvidence && <dl className="details-list">
-              <DataRow label="Finding">{selectedEvidence.claim}</DataRow>
+              <DataRow label={reportRecord?.kind === 'observation' ? 'Observation' : 'Finding'}>{selectedEvidence.claim}</DataRow>
               {reportRecord && <><DataRow label="Field">{titleCase(reportRecord.field)}</DataRow><DataRow label="Value">{evidenceValue(reportRecord.value)}</DataRow></>}
               <DataRow label="Source">{selectedEvidence.source_ref || titleCase(selectedEvidence.source_type)}</DataRow>
               <DataRow label="Location">{selectedEvidence.location || '—'}</DataRow>
@@ -296,7 +363,21 @@ export function ClaimDetails() {
                 ))}
               </span></DataRow> : null}
             </dl>}
-          </> : <p className="subtle">No evidence extracted yet.</p>}
+          </> : !extractionInProgress && <p className="subtle">No evidence extracted yet.</p>}
+          {report && <details className="result-section">
+            <summary>EvidenceStore JSON</summary>
+            <pre aria-label="EvidenceStore JSON">{JSON.stringify(evidenceJson(report, claim), null, 2)}</pre>
+          </details>}
+          {documentRoutes.length > 0 && <details className="result-section">
+            <summary>Document readers</summary>
+            <ul>{documentRoutes.map((route) => (
+              <li key={route.attachment_id}>
+                {claim.attachments.find((file) => file.id === route.attachment_id)?.filename ?? route.attachment_id}
+                {' · '}{titleCase(route.status)}
+                {route.readers.length > 0 && ' · ' + route.readers.map(titleCase).join(', ')}
+              </li>
+            ))}</ul>
+          </details>}
           {report?.issues.map((issue, index) => <p key={index} className="subtle">{titleCase(issue.code)}{issue.detail && ' · ' + issue.detail}</p>)}
         </section>
         {result?.comparisons?.length ? <section className="card panel"><MiniHeading>Consistency checks</MiniHeading>{result.comparisons.map((item) => <article className="signal" key={item.label}><strong>{item.label} · {item.status}</strong><p>Declared: {item.declaration} · Evidence: {item.finding}</p><div className="citations">{item.evidence_ids.map((evidence) => <button type="button" className="citation" key={evidence} onClick={() => cite(evidence)}>{evidence}</button>)}</div></article>)}</section> : null}

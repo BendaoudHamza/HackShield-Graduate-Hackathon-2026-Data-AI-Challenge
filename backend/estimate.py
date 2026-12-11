@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import unicodedata
+from contextlib import closing
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from importlib.metadata import version
@@ -17,7 +18,10 @@ from .claim_reader import EvidenceFile
 
 MAX_PDF_PAGES = 30
 MAX_IMAGE_PIXELS = 25_000_000
-MODEL = "PP-OCRv5_mobile_det + latin_PP-OCRv5_mobile_rec"
+PDF_SCAN_SCALE = 2.5
+DETECTION_MODEL = "PP-OCRv5_mobile_det"
+RECOGNITION_MODEL = "latin_PP-OCRv5_mobile_rec"
+MODEL = f"{DETECTION_MODEL} + {RECOGNITION_MODEL}"
 MONEY = re.compile(r"(?<![\d.,])(\d{1,3}(?:[ .,]\d{3})+(?:[,.]\d{2})?|\d+(?:[,.]\d{2})?)(?![\d.,])")
 CURRENCY = re.compile(r"€|\bEUR(?:OS?)?\b|\bMAD\b|\bDH\b|\bUSD\b|\bCAD\b", re.IGNORECASE)
 
@@ -31,13 +35,22 @@ class SourceLine:
     model_version: str | None = None
 
 
+def paddle_models_cached() -> bool:
+    cache = Path(os.environ.get("PADDLE_PDX_CACHE_HOME") or Path.home() / ".paddlex")
+    return all((cache / "official_models" / model / name).is_file()
+               for model in (DETECTION_MODEL, RECOGNITION_MODEL)
+               for name in ("inference.json", "inference.pdiparams", "inference.yml"))
+
+
 class PaddleReader:
     def __init__(self):
+        if paddle_models_cached():
+            os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
         from paddleocr import PaddleOCR
 
         self.pipeline = PaddleOCR(
-            device="cpu", text_detection_model_name="PP-OCRv5_mobile_det",
-            text_recognition_model_name="latin_PP-OCRv5_mobile_rec",
+            device="cpu", text_detection_model_name=DETECTION_MODEL,
+            text_recognition_model_name=RECOGNITION_MODEL,
             use_doc_orientation_classify=False, use_doc_unwarping=False,
             use_textline_orientation=False, enable_mkldnn=False,
         )
@@ -138,9 +151,12 @@ class WindowsReader:
         return lines
 
 
-def read_document_lines(attachment: EvidenceFile, get_ocr) -> list[SourceLine]:
+def read_document_lines(attachment: EvidenceFile, get_ocr, *, readers: set[str] | None = None,
+                        scan_scale: float = PDF_SCAN_SCALE) -> list[SourceLine]:
+    readers = readers if readers is not None else set()
     mime_type = attachment.metadata["mime_type"]
     if mime_type == "text/plain":
+        readers.add("direct_text")
         return [
             SourceLine(text, {"line": index}, "direct_text")
             for index, text in enumerate(attachment.data.decode("utf-8-sig").splitlines(), start=1)
@@ -148,32 +164,42 @@ def read_document_lines(attachment: EvidenceFile, get_ocr) -> list[SourceLine]:
         ]
     if mime_type == "application/pdf":
         from pypdf import PdfReader
+        from pypdf.errors import PyPdfError
 
-        pdf = PdfReader(BytesIO(attachment.data))
-        if pdf.is_encrypted or len(pdf.pages) > MAX_PDF_PAGES:
-            raise ValueError("The estimate PDF is encrypted or exceeds the page limit.")
+        try:
+            pdf = PdfReader(BytesIO(attachment.data))
+            if pdf.is_encrypted or len(pdf.pages) > MAX_PDF_PAGES:
+                raise ValueError("The PDF is encrypted or exceeds the page limit.")
+            page_text = [(page.extract_text() or "").splitlines() for page in pdf.pages]
+        except PyPdfError as exc:
+            raise ValueError("The PDF text layer could not be read.") from exc
         lines = []
-        for index, page in enumerate(pdf.pages, start=1):
-            extracted = (page.extract_text() or "").splitlines()
-            if any(text.strip() for text in extracted):
+        for index, extracted in enumerate(page_text, start=1):
+            readable = " ".join(extracted)
+            if len(re.findall(r"[^\W_]", readable)) >= 8 and "\ufffd" not in readable:
+                readers.add("direct_pdf_text")
                 lines.extend(
                     SourceLine(text, {"page": index, "line": number}, "direct_pdf_text")
                     for number, text in enumerate(extracted, start=1)
                     if text.strip()
                 )
             else:
+                readers.add("ocr")
                 import pypdfium2 as pdfium
 
-                with pdfium.PdfDocument(attachment.data) as document:
-                    with document[index - 1] as rendered_page:
+                try:
+                    with closing(pdfium.PdfDocument(attachment.data)) as document, closing(document[index - 1]) as rendered_page:
                         width, height = rendered_page.get_size()
                         if width <= 0 or height <= 0:
                             raise ValueError("The scanned page has invalid dimensions.")
-                        scale = min(2.5, (MAX_IMAGE_PIXELS / (2 * width * height)) ** 0.5)
-                        with rendered_page.render(scale=scale) as bitmap:
+                        scale = min(scan_scale, (MAX_IMAGE_PIXELS / (2 * width * height)) ** 0.5)
+                        with closing(rendered_page.render(scale=scale)) as bitmap:
                             lines.extend(get_ocr().lines(bitmap.to_pil(), page=index))
+                except pdfium.PdfiumError as exc:
+                    raise ValueError("The scanned PDF page could not be rendered.") from exc
         return lines
     if mime_type in {"image/png", "image/jpeg", "image/webp"}:
+        readers.add("ocr")
         from PIL import Image
 
         with Image.open(BytesIO(attachment.data)) as image:

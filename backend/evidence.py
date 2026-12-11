@@ -2,18 +2,29 @@
 
 import json
 import re
+from collections import OrderedDict
+from copy import deepcopy
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from uuid import uuid4
 
 from jsonschema import Draft202012Validator
 
-from .claim_reader import ClaimCase
-from .document_fields import DOCUMENT_CATEGORIES, extract_document_fields, extract_structured_fields
-from .estimate import PaddleReader, WindowsReader, read_document_lines
+from .claim_reader import ClaimCase, EvidenceFile
+from .document_fields import DOCUMENT_CATEGORIES, Field, extract_document_fields, extract_structured_fields
+from .estimate import PDF_SCAN_SCALE, PaddleReader, SourceLine, WindowsReader, read_document_lines
 
 CONTRACT = Path(__file__).resolve().parents[1] / "contracts" / "evidence-store.schema.json"
 ID_PATTERN = re.compile(r"ev-[a-z0-9-]+")
+OCR_CACHE_SIZE = 16
+ACCIDENT_REQUIRED_FIELDS = {"reported_accident_date", "reported_circumstances", "reported_claim_amount"}
+FAST_SCAN_FIELDS = {
+    "accident_declaration": ACCIDENT_REQUIRED_FIELDS | {"reported_policy_id"},
+    "repair_estimate": {"repair_estimate_total", "repair_estimate_reference", "repair_estimate_date", "repair_item"},
+}
+FAST_SCAN_SCALE = 1.5
+_ocr_lines: OrderedDict[tuple[str, str, str, str], tuple[list[SourceLine], frozenset[str]]] = OrderedDict()
 
 
 def new_run(manifest: dict) -> dict:
@@ -21,7 +32,7 @@ def new_run(manifest: dict) -> dict:
         "schema_version": "1.0", "run_id": str(uuid4()),
         "claim_uuid": manifest["claim_uuid"], "claim_id": manifest["claim_id"],
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "evidence": [], "evidence_links": [], "issues": [],
+        "evidence": [], "evidence_links": [], "issues": [], "document_routes": [],
     }
 
 
@@ -64,8 +75,7 @@ def _claim_observations(run: dict, manifest: dict) -> None:
         if value is not None and value != "":
             observation(run, evidence_id="ev-claim-" + field.replace("_", "-"),
                         field=field, value=value, source_type="claim", source_ref=manifest["claim_id"],
-                        location={"json_pointer": pointer}, summary=field.replace("_", " ").capitalize(),
-                        method="parsed_claim")
+                        location={"json_pointer": pointer}, summary=_statement(field, value), method="parsed_claim")
 
 
 def _policy_observations(run: dict, case: ClaimCase) -> None:
@@ -110,51 +120,123 @@ def _policy_observations(run: dict, case: ClaimCase) -> None:
         _issue(run, "catalog_clause_extraction_unavailable")
 
 
+@lru_cache(maxsize=2)
+def get_ocr_reader(engine: str) -> PaddleReader | WindowsReader:
+    return WindowsReader() if engine == "windows" else PaddleReader()
+
+
+def _extract_line_fields(item: EvidenceFile, engine: str, readers: set[str]) -> tuple[list[Field], list[str]]:
+    mime_type, category = item.metadata["mime_type"], item.metadata["category"]
+    digest = item.metadata.get("sha256")
+    key = (digest, mime_type, engine, category) if item.sha256_verified and digest else None
+    if key is not None and key in _ocr_lines:
+        lines, used_readers = _ocr_lines[key]
+        _ocr_lines.move_to_end(key)
+        readers.update(used_readers)
+        return extract_document_fields(category, lines)
+
+    def get_ocr():
+        return get_ocr_reader(engine)
+
+    target = FAST_SCAN_FIELDS.get(category) if mime_type == "application/pdf" and engine == "paddle" else None
+    lines = read_document_lines(item, get_ocr, readers=readers, scan_scale=FAST_SCAN_SCALE if target else PDF_SCAN_SCALE)
+    fields, issues = extract_document_fields(category, lines)
+    if target and "ocr" in readers and (
+        issues or not target.issubset(field.name for field in fields)
+        or any(field.source.confidence is not None and field.source.confidence < 0.85 for field in fields)
+    ):
+        readers.clear()
+        lines = read_document_lines(item, get_ocr, readers=readers)
+        fields, issues = extract_document_fields(category, lines)
+    if key is not None and "ocr" in readers and 0 < len(lines) <= 2000:
+        _ocr_lines[key] = (lines, frozenset(readers))
+        if len(_ocr_lines) > OCR_CACHE_SIZE:
+            _ocr_lines.popitem(last=False)
+    return fields, issues
+
+
+def _statement(field: str, value) -> str:
+    label = field.replace("_", " ").capitalize()
+    if isinstance(value, dict) and "amount" in value:
+        if field == "repair_item":
+            label = value["description"]
+        return f"{label}: {value['amount']:g} {value.get('currency') or '(currency unknown)'}"
+    if isinstance(value, (str, int, float)):
+        return f"{label}: {value}"
+    return label
+
+
 def extract_case_evidence(case: ClaimCase, *, ocr_engine: str = "paddle") -> dict:
     run = new_run(case.manifest)
     run["issues"].extend(case.retrieval_issues)
     _claim_observations(run, case.manifest)
     _policy_observations(run, case)
-    ocr = None
 
-    def get_ocr():
-        nonlocal ocr
-        if ocr is None:
-            ocr = WindowsReader() if ocr_engine == "windows" else PaddleReader()
-        return ocr
-
-    documents = [item for item in case.attachments if item.metadata["category"] in DOCUMENT_CATEGORIES]
+    documents = {item.metadata["attachment_id"]: item for item in case.attachments
+                 if item.metadata["category"] in DOCUMENT_CATEGORIES}
     declared_uploads = case.manifest.get("attachments") or [item.metadata for item in case.attachments]
     if not any(item["category"] == "repair_estimate" for item in declared_uploads):
         _issue(run, "repair_estimate_missing")
-    for item in documents:
-        attachment_id = item.metadata["attachment_id"]
+    for upload in declared_uploads:
+        attachment_id = upload["attachment_id"]
+        category = upload["category"]
+        mime_type = upload["mime_type"]
+        route = {
+            "attachment_id": attachment_id, "business_category": category,
+            "mime_type": mime_type, "readers": [], "status": "skipped",
+        }
+        run["document_routes"].append(route)
+        if category == "vehicle_photo":
+            route["status"] = "vision_pending"
+            route["readers"] = ["vision_handoff"]
+            continue
+        if category not in DOCUMENT_CATEGORIES:
+            continue
+        item = documents.get(attachment_id)
+        if item is None:
+            route["status"] = "retrieval_failed"
+            continue
+        route["sha256_verified"] = item.sha256_verified
         filename = item.metadata["filename"]
-        category = item.metadata["category"]
-        mime_type = item.metadata["mime_type"]
-        source_type = "image" if mime_type.startswith("image/") else "document"
+        source_type = ("image" if mime_type.startswith("image/") else "claim"
+                       if mime_type == "application/json" else "document")
+        readers: set[str] = set()
         try:
             if not item.sha256_verified:
                 raise ValueError("Missing original checksum.")
             if mime_type == "application/json":
+                readers.add("parsed_document_json")
                 body = json.loads(item.data)
                 fields = extract_structured_fields(category, body) if isinstance(body, dict) else []
-                issues = ([] if fields else ["document_fields_unavailable"])
+                issues = [] if fields else ["document_fields_unavailable"]
+                if category == "repair_estimate" and not any(field.name == "repair_estimate_total" for field in fields):
+                    issues.append("repair_estimate_total_unreadable")
             else:
-                fields, issues = extract_document_fields(category, read_document_lines(item, get_ocr))
-            for issue in issues:
+                fields, issues = _extract_line_fields(item, ocr_engine, readers)
+            if category == "accident_declaration":
+                missing_fields = ACCIDENT_REQUIRED_FIELDS - {field.name for field in fields}
+                issues.extend(field + "_unavailable" for field in sorted(missing_fields))
+            if ocr_engine == "windows" and any(field.source.method == "windows_ocr" for field in fields):
+                issues.append("ocr_confidence_unavailable")
+            for issue in dict.fromkeys(issues):
                 _issue(run, issue, attachment_id)
+            route["status"] = "partial" if fields and issues else "extracted" if fields else "unreadable"
             for index, field in enumerate(fields, start=1):
                 source = field.source
                 observation(
                     run, evidence_id=f"ev-{field.name.replace('_', '-')}-{attachment_id.lower()}-{index}",
                     field=field.name, value=field.value, source_type=source_type, source_ref=filename,
-                    attachment_id=attachment_id, location=source.location, method=source.method,
+                    attachment_id=attachment_id, location=deepcopy(source.location), method=source.method,
                     original_text=source.text or None, confidence=source.confidence,
-                    model_version=source.model_version, summary=field.name.replace("_", " ").capitalize(),
+                    model_version=source.model_version, summary=_statement(field.name, field.value),
                 )
         except (ImportError, OSError, RuntimeError, ValueError) as error:
+            route["status"] = "extraction_failed"
             _issue(run, "document_extraction_failed", attachment_id, type(error).__name__)
+        route["readers"] = sorted(
+            ("windows_ocr" if ocr_engine == "windows" else "paddleocr") if reader == "ocr" else reader
+            for reader in readers
+        )
     validate_run(run, {file.metadata["attachment_id"] for file in case.attachments})
     return run
 
@@ -226,42 +308,57 @@ def validate_run(run: dict, attachment_ids: set[str] | None = None) -> None:
         raise ValueError("A finding has no supporting observations.")
 
 
-def official_evidence_store(run: dict) -> dict:
-    """Project the validated run into the organizer's EvidenceStore schema."""
+@lru_cache(maxsize=1)
+def _contract() -> dict:
+    return json.loads(CONTRACT.read_text(encoding="utf-8"))
+
+
+def official_evidence_store(run: dict, *, fraud: dict | None = None, consistency: dict | None = None) -> dict:
+    """Validate observed items now and validate the full contract when later results exist."""
     validate_run(run)
-    sources = {"claim": "form", "document": "pdf", "image": "image",
-               "contract": "contract", "audio": "audio", "check": "form"}
+    schema = _contract()
+    item_validator = Draft202012Validator(schema["properties"]["evidences"]["items"])
+    sources = {"claim": "form", "document": "pdf", "image": "image", "contract": "contract",
+               "audio": "audio", "check": "form"}
+    categories = {route["attachment_id"]: route["business_category"] for route in run.get("document_routes", [])}
     links = {}
     for link in run["evidence_links"]:
         links.setdefault(link["finding_evidence_id"], []).append(link["supporting_evidence_id"])
-    items = [{
-        "evidence_id": record["evidence_id"],
-        "source_type": sources[record["source_type"]],
-        "source_ref": record["source_ref"],
-        "claim": record["summary"],
-        "confidence": record["confidence"] if record["confidence"] is not None else 0,
-        "attributes": {
-            key: record[key] for key in (
-                "kind", "field", "value", "source_type", "location", "attachment_id",
-                "method", "model_version", "original_text",
-            )
-        } | {
-            "confidence_available": record["confidence"] is not None,
-            "supporting_ids": links.get(record["evidence_id"], []),
-        },
-    } for record in run["evidence"]]
-    comparison = next((record["value"] for record in run["evidence"]
-                       if record["field"] == "amount_comparison"), "unknown")
-    consistency = {"match": "consistent", "mismatch": "inconsistent", "unknown": "ambiguous"}
-    issues = [issue["code"] for issue in run["issues"]]
-    if comparison == "mismatch":
-        issues.append("amount_mismatch")
+    items = []
+    for record in run["evidence"]:
+        confidence = record["confidence"]
+        confidence_basis = "model"
+        if confidence is None:
+            direct = record["method"] in {
+                "parsed_claim", "parsed_document_json", "direct_pdf_text", "direct_text",
+                "catalog_lookup", "catalog_contract_text",
+            }
+            confidence, confidence_basis = (1, "direct_source") if direct else (0, "unavailable")
+        item = {
+            "evidence_id": record["evidence_id"],
+            "source_type": sources[record["source_type"]],
+            "source_ref": record["source_ref"],
+            "claim": record["summary"],
+            "confidence": confidence,
+            "attributes": {
+                key: record[key] for key in (
+                    "kind", "field", "value", "source_type", "location", "attachment_id",
+                    "method", "model_version", "original_text",
+                )
+            } | {
+                "confidence_available": confidence_basis != "unavailable",
+                "confidence_basis": confidence_basis,
+                "business_category": categories.get(record["attachment_id"]),
+                "supporting_ids": links.get(record["evidence_id"], []),
+            },
+        }
+        item_validator.validate(item)
+        items.append(item)
     payload = {
         "claim_id": run["claim_id"], "domain": "auto", "evidences": items,
-        "fraud": {"score": 0, "signals": [], "assessed": False},
-        "consistency": {"status": consistency[comparison], "issues": issues,
-                        "assessed": comparison != "unknown",
-                        "scope": "document_extraction" if comparison == "unknown" else "amount_comparison"},
+        "fraud": fraud if fraud is not None else {"status": "pending"},
+        "consistency": consistency if consistency is not None else {"status": "pending"},
     }
-    Draft202012Validator(json.loads(CONTRACT.read_text(encoding="utf-8"))).validate(payload)
+    if fraud is not None and consistency is not None:
+        Draft202012Validator(schema).validate(payload)
     return payload
