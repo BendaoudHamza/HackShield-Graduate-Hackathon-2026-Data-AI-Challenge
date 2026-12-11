@@ -138,6 +138,8 @@ Synthetic pack (from `results/METRICS.md`):
 - VehiDE photo baseline (30 annotated validation images): detection rate 1.00 (30/30)
   with the fine-tuned two-class Apache-2.0 model; 0.00 with the zero-shot fallback. The
   model does not localise zones and covers only dents and scratches.
+- Held-out benchmark: 40 generated claims (8 scenarios × 5), decision accuracy 1.00,
+  route accuracy 1.00, 0 unsafe automatic payments, 0 invalid citations.
 
 All six perturbations met their expectations.
 

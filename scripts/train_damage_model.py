@@ -46,7 +46,7 @@ def main() -> int:
         plots=False,
         verbose=True,
     )
-    best = Path(args.project) / args.name / "weights" / "best.pt"
+    best = Path(model.trainer.save_dir) / "weights" / "best.pt"
     target = Path(args.model_out)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(best, target)
