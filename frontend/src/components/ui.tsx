@@ -5,9 +5,10 @@ import { ApiError, type ClaimState } from "@/lib/api/client";
 
 export function PageHeader({ title, intro, actions }: { title: string; intro?: string; actions?: React.ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line-strong/60 pb-5">
       <div className="max-w-2xl">
-        <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-ink">{title}</h1>
+        <span aria-hidden className="mb-3 block h-1 w-10 rounded-full bg-axa-red" />
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.015em] text-axa">{title}</h1>
         {intro && <p className="mt-2 text-ink-soft">{intro}</p>}
       </div>
       {actions && <div className="flex gap-2">{actions}</div>}
@@ -27,10 +28,10 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={clsx("rounded-[var(--radius-panel)] border border-line bg-panel", className)}>
+    <section className={clsx("glass rounded-[16px]", className)}>
       {title && (
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-          <h2 className="text-[0.95rem] font-semibold text-ink">{title}</h2>
+          <h2 className="text-[1rem] font-semibold text-axa">{title}</h2>
           {aside && <div className="text-sm text-ink-faint">{aside}</div>}
         </div>
       )}

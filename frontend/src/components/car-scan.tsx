@@ -62,7 +62,7 @@ export function CarScan({ className }: { className?: string }) {
         {/* wheels */}
         {[128, 398].map((cx) => (
           <g key={cx}>
-            <circle cx={cx} cy="154" r="23" fill="#03061a" stroke={CYAN} strokeWidth="2" />
+            <circle cx={cx} cy="154" r="23" fill="#00005b" stroke={CYAN} strokeWidth="2" />
             <g className="car-wheel">
               <circle cx={cx} cy="154" r="10" fill="none" stroke={BLUE} strokeWidth="1.5" />
               <path d={`M${cx - 18} 154 H${cx + 18} M${cx} 136 V172`} stroke={BLUE} strokeWidth="1.5" />
@@ -75,7 +75,7 @@ export function CarScan({ className }: { className?: string }) {
       <rect className="damage-box" x="290" y="106" width="42" height="40" rx="3" fill="rgb(255 164 92 / 14%)" stroke="#ffa45c" strokeWidth="1.5" strokeDasharray="4 3" />
       <g className="evidence-pop">
         <path d="M332 110 L376 44" stroke={CYAN} strokeWidth="1" strokeDasharray="3 3" />
-        <rect x="370" y="24" width="138" height="30" rx="6" fill="#03061a" stroke={CYAN} strokeOpacity=".7" />
+        <rect x="370" y="24" width="138" height="30" rx="6" fill="#00005b" stroke={CYAN} strokeOpacity=".7" />
         <circle cx="385" cy="39" r="4" fill={CYAN} />
         <text x="396" y="43" fontSize="12" fontFamily="var(--font-plex-mono), monospace" fill={CYAN}>
           preuve citée

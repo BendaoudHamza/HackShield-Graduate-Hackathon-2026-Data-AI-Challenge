@@ -57,7 +57,7 @@ function EvidenceNode({ data, selected }: NodeProps<FlowNode>) {
     <div
       style={{ width: NODE_WIDTH }}
       className={clsx(
-        "rounded-[var(--radius-panel)] border px-3 py-2 text-left shadow-[0_6px_20px_rgb(0_0_0/35%)] transition-opacity",
+        "rounded-[var(--radius-panel)] border px-3 py-2 text-left shadow-[0_6px_18px_-8px_rgb(0_0_143/25%)] transition-opacity",
         TONE_CLASS[n.tone],
         n.kind === "missing" && "border-dashed",
         selected && "ring-2 ring-evidence",

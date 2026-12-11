@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Commissioner, Fragment_Mono, Mona_Sans } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
-const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
+// Typographie du prototype Stitch : Mona Sans (titres), Commissioner (texte), Fragment Mono (références, montants, scores)
+const mona = Mona_Sans({ variable: "--font-mona", subsets: ["latin"], weight: ["600", "700"] });
+const commissioner = Commissioner({ variable: "--font-commissioner", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const fragmentMono = Fragment_Mono({ variable: "--font-fragment-mono", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   title: { default: "VeriClaim AI — DeepVision", template: "%s · VeriClaim AI" },
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="fr" className={`${mona.variable} ${commissioner.variable} ${fragmentMono.variable}`}>
       <body>
         <a
           href="#contenu"
