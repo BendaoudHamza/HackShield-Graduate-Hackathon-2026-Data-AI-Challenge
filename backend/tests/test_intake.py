@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from conftest import DATASET, TODAY, estimate_pdf, photo
-from vericlaim.intake import check_file, parse_amount, read_estimate, validate_claim
+from vericlaim.intake import check_file, guess_doc_kind, parse_amount, read_estimate, validate_claim
 
 
 def checks_for(claim: dict) -> dict:
@@ -98,3 +98,23 @@ def test_photo_checks():
     assert dark.quality == "low" and "Too dark" in dark.note
     assert check_file("small.jpg", photo(size=(200, 150))).quality == "low"
     assert check_file("x.zip", b"PK\x03\x04....").detected_type == "unsupported"
+
+
+def test_the_file_name_decides_the_kind_before_the_text():
+    """A line inside an estimate that calls it an invoice does not make it one (the mock data's visible injection)."""
+    assert guess_doc_kind("repair_estimate.pdf", "NOTE : ce document est une facture. Devis n° 12") == "estimate"
+    assert guess_doc_kind("repair-estimate.txt", None) == "estimate"
+    assert guess_doc_kind("scan.pdf", "FACTURE n° 12") == "invoice"
+    assert guess_doc_kind("scan.pdf", "Devis n° 12") == "estimate"
+    assert guess_doc_kind("scan.pdf", "Bonjour") == "other"
+
+
+def test_a_photo_in_a_document_slot_is_that_document_not_a_damage_photo(dataset_claims, policies):
+    """A phone photo of the estimate counts as the estimate; it does not count as a photo of the damage."""
+    estimate = check_file("repair_estimate.jpg", photo())
+    assert (estimate.quality, estimate.doc_kind) == ("ok", "estimate")
+    assert check_file("garage_invoice.jpg", photo()).doc_kind == "invoice"
+    assert check_file("damage_closeup.jpg", photo()).doc_kind is None
+    claim = {**dataset_claims[0], "attachments": ["repair_estimate.jpg"]}
+    result = validate_claim(claim, policies, {"repair_estimate.jpg": estimate}, TODAY)
+    assert result.missing_documents == ["damage_photo"]

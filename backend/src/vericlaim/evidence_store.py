@@ -14,7 +14,7 @@ from vericlaim.agents.image_agent import ImageFile
 from vericlaim.agents.photo_hash import KnownPhoto
 from vericlaim.db import AgentRunRow, AttachmentFileRow, ClaimRow, EvidenceRow
 from vericlaim.evidence import Evidence
-from vericlaim.intake import TOO_SMALL_NOTE
+from vericlaim.intake import DOCUMENT_SLOTS, TOO_SMALL_NOTE
 
 _IMAGE_TYPES = ("photo", "svg")
 
@@ -31,7 +31,7 @@ def claims_to_analyse(session: Session, claim_id: str | None = None) -> list[Cla
 def claim_images(session: Session, claim: ClaimRow) -> list[ImageFile]:
     """The usable images of a claim, in attachment order: photos and drawings that passed the quality check, and
     photos whose only problem is their size (they keep their low-quality note). Dark, blank and unreadable photos
-    are left out.
+    are left out, and so are photos of a document (sent in a document slot): the document agent reads those.
     """
     rows = session.scalars(select(AttachmentFileRow).where(
         AttachmentFileRow.path.in_(claim.attachments),
@@ -39,7 +39,8 @@ def claim_images(session: Session, claim: ClaimRow) -> list[ImageFile]:
         or_(AttachmentFileRow.quality == "ok", AttachmentFileRow.quality_note == TOO_SMALL_NOTE),
     ))
     by_path = {row.path: row for row in rows}
-    paths = [path for path in dict.fromkeys(claim.attachments) if path in by_path]
+    paths = [path for path in dict.fromkeys(claim.attachments)
+             if path in by_path and not PurePosixPath(path).name.startswith(DOCUMENT_SLOTS)]
     return [ImageFile(path=path, slot=slot, kind=by_path[path].detected_type, content=by_path[path].content,
                       low_quality=by_path[path].quality_note if by_path[path].quality == "low" else None)
             for path, slot in zip(paths, _unique_slots(paths), strict=True)]

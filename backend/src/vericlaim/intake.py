@@ -28,6 +28,10 @@ REQUIRED_DOCUMENTS: dict[str, tuple[str, ...]] = {
     "mechanical_failure": ("repair_estimate",),
 }
 
+# Portal file names that hold a document. A photo sent under one of them is a photo of that document, not of the
+# damage: it counts as the document, and the document agent reads it.
+DOCUMENT_SLOTS = ("repair_estimate", "constat", "garage_invoice")
+
 # Which policy guarantee covers which incident type. Mechanical failure without a
 # collision is excluded from collision_damage (clause C-02), so no guarantee covers it.
 COVERAGE_FOR_TYPE: dict[str, str | None] = {
@@ -237,15 +241,17 @@ def read_estimate(text: str) -> tuple[float | None, date | None]:
 
 
 def guess_doc_kind(file_name: str, text: str | None) -> str:
-    """Guess what a document is from its file name and its text: 'constat', 'invoice', 'estimate' or 'other'.
+    """Guess what a document is: 'constat', 'invoice', 'estimate' or 'other'. The file name decides first, since it
+    is the slot the customer chose; the text only when the name says nothing. So a line written inside an estimate
+    ("ce document est une facture") cannot change what the customer sent.
     """
-    haystack = _fold(file_name.replace("_", " ").replace("-", " ")) + "\n" + _fold((text or "")[:4000])
-    if re.search(r"constat", haystack):
-        return "constat"
-    if re.search(r"\bfacture\b|\binvoice\b", haystack):
-        return "invoice"
-    if re.search(r"\bdevis\b|\bestimate\b|\bquote\b", haystack):
-        return "estimate"
+    for haystack in (_fold(file_name.replace("_", " ").replace("-", " ")), _fold((text or "")[:4000])):
+        if re.search(r"constat", haystack):
+            return "constat"
+        if re.search(r"\bfacture\b|\binvoice\b", haystack):
+            return "invoice"
+        if re.search(r"\bdevis\b|\bestimate\b|\bquote\b", haystack):
+            return "estimate"
     return "other"
 
 
@@ -284,6 +290,9 @@ def check_file(file_name: str, data: bytes) -> FileCheck:
             return FileCheck(**base, quality="low", note="The photo looks blank. Please retake it.")
         if short_side < 640:
             return FileCheck(**base, quality="low", note=TOO_SMALL_NOTE)
+        if file_name.startswith(DOCUMENT_SLOTS):
+            return FileCheck(**base, quality="ok", note="Photo of the document received. We will read it for you.",
+                             doc_kind=guess_doc_kind(file_name, None))
         return FileCheck(**base, quality="ok", note="Looks good")
 
     # Drawings (the sample claim photos are SVG) and voice recordings are kept as they are.
@@ -366,7 +375,7 @@ def validate_claim(
     if claim is not None:
         usable = [files[p] for p in claim.attachments if p in files and files[p].quality == "ok"]
         present = {
-            "damage_photo": any(f.detected_type in ("photo", "svg") for f in usable),
+            "damage_photo": any(f.detected_type in ("photo", "svg") and f.doc_kind is None for f in usable),
             "repair_estimate": any(f.doc_kind == "estimate" for f in usable),
         }
         missing = [doc for doc in REQUIRED_DOCUMENTS.get(claim.incident.type, ()) if not present[doc]]

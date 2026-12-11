@@ -36,7 +36,7 @@ from sqlalchemy.orm import Session
 from vericlaim.config import Settings, get_settings
 from vericlaim.db import AttachmentFileRow, ClaimRow, DocumentExtractionRow
 from vericlaim.evidence import Evidence as EvidenceRecord
-from vericlaim.intake import read_totals
+from vericlaim.intake import DOCUMENT_SLOTS, read_totals
 
 DocumentType = Literal["repair_estimate", "invoice", "expert_report", "constat", "other"]
 
@@ -75,8 +75,6 @@ INSTRUCTIONS = (
 
 # Words that mean "no plate given" in French or English.
 _NO_VALUE = re.compile(r"masqu|non\s*fourni|not\s*provided|n/?a\b|inconnu|unknown|none|aucun|^[-\s.]*$", re.I)
-
-DOCUMENT_SLOTS = ("repair_estimate", "constat", "garage_invoice")  # portal file names that hold a document
 
 # The portal slot a customer put the file in, and the document types the model may find for it. An expert report
 # also contains the repair estimate, so it is accepted in the estimate slot.

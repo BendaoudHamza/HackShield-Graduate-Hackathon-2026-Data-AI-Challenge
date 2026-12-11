@@ -16,11 +16,19 @@ from pathlib import PurePosixPath
 
 from vericlaim.db import AttachmentFileRow, ClaimRow, PolicyRow
 from vericlaim.evidence import Evidence
+from vericlaim.intake import DOCUMENT_SLOTS
 
 FORM_AGENT = "form_agent"
 
 _ROUTE = {"photo": "image", "svg": "image", "pdf": "document", "text": "document", "audio": "audio",
           "unsupported": "refused"}
+
+
+def _route(name: str, detected_type: str) -> str:
+    """The agent that reads a file; a photo sent in a document slot is a document."""
+    return "document" if detected_type == "photo" and name.startswith(DOCUMENT_SLOTS) else _ROUTE[detected_type]
+
+
 _KIND = {"photo": "a photo", "svg": "a drawing", "pdf": "a PDF", "text": "a text file", "audio": "an audio file",
          "unsupported": "a type we do not accept"}
 # A missing document: its record id, its sentence, and which files could have been it.
@@ -100,7 +108,7 @@ def _attachments(claim: ClaimRow, files: dict[str, AttachmentFileRow], earlier: 
             sentence += " No agent reads audio yet."
         records.append(_form(f"attachment-{n}", "attachments", sentence, path=path, exists=True,
                              detected_type=file.detected_type, quality=file.quality, note=file.quality_note,
-                             route_to=_ROUTE[file.detected_type], sha256=file.sha256, size_bytes=file.size_bytes))
+                             route_to=_route(name, file.detected_type), sha256=file.sha256, size_bytes=file.size_bytes))
         if others := earlier.get(file.sha256):
             records.append(_form(f"attachment-{n}-reused", "attachments",
                                  f"File {name} has the same content as a file of claim {', '.join(others)}, "
