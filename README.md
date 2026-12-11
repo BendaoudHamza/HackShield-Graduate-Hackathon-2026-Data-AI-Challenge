@@ -41,6 +41,9 @@ detected in **30/30 annotated VehiDE validation images**; the model distinguishe
 and scratches only and does not localise zones. The zero-shot fallback detected 0/30 on
 the training sample — both numbers are recorded in `results/vehide-evaluation.json`.
 
+Charts: `results/figures/fraud_scores.png`, `results/figures/route_confusion.png` and
+`results/figures/latency.png` (regenerate with `python scripts/make_figures.py`).
+
 ## Architecture
 
 ```
