@@ -29,8 +29,9 @@ Use a database of its own for the demo: `prepare` deletes every claim of the dat
 docker compose up -d postgres
 ollama pull numind/nuextract3:q4_k_m && ollama pull qwen3-vl:8b-instruct   # once
 cd backend
+uv sync --inexact --extra rerank                                            # once: the speech model's transformers
 VERICLAIM_DATABASE_URL=postgresql+psycopg://vericlaim:vericlaim@localhost:5432/vericlaim_demo \
-VERICLAIM_DOCUMENT_KEEP_ALIVE=1h VERICLAIM_SIDE_KEEP_ALIVE=1h \
+VERICLAIM_DOCUMENT_KEEP_ALIVE=1h VERICLAIM_SIDE_KEEP_ALIVE=1h VERICLAIM_CHECK_CONDITIONS=false \
   uv run uvicorn vericlaim.api:app --port 8000
 cd ../frontend && npm run dev                                               # http://localhost:3000
 ```
@@ -38,6 +39,11 @@ cd ../frontend && npm run dev                                               # ht
 The models must be in `models/` (`damage_best.pt`, `parts_segmentation.pt`). The two `KEEP_ALIVE` settings keep
 NuExtract3 and Qwen3-VL loaded in Ollama for an hour instead of 5 minutes, so the live claim does not wait for a
 model to load. `prepare` reads an estimate, so it also loads them.
+
+`VERICLAIM_CHECK_CONDITIONS=false` keeps the clause search's optional LLM condition check off, as it is by default,
+even when a local `backend/.env` turns it on. With it on (11 Dec), the check read the live claim's crack and dent
+boxes as a mechanical failure and said exclusion C-02 applies, so the claim went to a person (rule 6) instead of
+being paid. `rehearse` catches it: the live claim's checks fail.
 
 ### Rehearse (the day before), then prepare (5 minutes before)
 
@@ -85,7 +91,8 @@ goes to a person."
 
 **Do.** On the portal, click **Déclarer un sinistre**. Fill the first screen with the values above.
 
-**Show.** Once the policy number and the date are typed, the portal checks the contract: "Les dommages d'accident sont couverts."
+**Show.** Once the policy number and the date are typed, the portal checks the contract: "Contrat trouvé. En
+vigueur le 30 oct. 2026. Votre franchise est de 300 €." The **Panne** card is marked **Non couvert**.
 
 **Do.** Write the story. On the photos screen, add `F_Normal_FN_1.jpg` as the damage close-up.
 
@@ -123,7 +130,8 @@ code: it decides the steps, and a failing agent becomes an error record, never a
 
 ### 2:50 Step 3: the EvidenceStore (50 s)
 
-**Do.** Still in **Photos and documents**, open **For audit: every fact found (31)**.
+**Do.** Still in **Photos and documents**, scroll to **Every fact found (31)**: a radar of how sure each fact is,
+with the list below it.
 
 **Show.** The ids: `ev-form-incident-date`, `ev-policy-dates`, `ev-policy-deductible`, `ev-image-whole-car-broken-lamp-1`,
 `ev-pdf-estimate-amount`, and `ev-contract-dates-c-01` (a clause found by the clause search). Each record carries
@@ -175,16 +183,18 @@ The score is 1 − (0.4 × 0.5 × 0.6) = 0.88. Nothing is paid or refused: the f
 
 **2. A missing estimate (30 s).** Open **CLM-SYN-002**.
 
-**Show.** **Needs a handler**, rule 4, clause C-03. The fraud risk is **unknown**, not low and not high: "Missing
-evidence is not a sign of anything; it only means the claim cannot be settled yet." The claim is never refused for
-a missing file.
+**Show.** **Needs a handler**, rule 4, with the tag **Missing documents** and the task "Repair estimate missing".
+The panel shows **Fraud risk: Unknown**, not low and not high: "Not weighed: the evidence is incomplete, and missing
+evidence is not a sign of fraud." Clause C-03 says the same: "Missing evidence does not prove fraud; it requires
+human review." The claim is never refused for a missing file.
 
 **3. A refusal a person must sign (1 min).** Open the breakdown claim that `prepare` sent (the `CLM-WEB-…` reference
 you wrote down).
 
 **Show.** The rules decided it: a mechanical failure without a collision is excluded (rule 3, clause C-02). But
 the **Letter to the customer** is a **Draft, not sent**. In the 'Track my claim' tab, open that reference with
-`camille.demo@example.com`: the customer sees **Vérifiée par un conseiller**, not a refusal.
+`camille.demo@example.com`: the customer sees **En cours d'examen**, "Certains points demandent l'avis d'une
+personne", not a refusal, and no letter yet.
 
 **Do.** Back in the workspace, as Claire Martin, read the draft and click **Sign and send**. Reload 'Track my
 claim'.
@@ -229,6 +239,8 @@ they can understand and contest."
 | The wrong photo is accepted | Say the check is a model with a threshold, and carry on; the claim still needs the damage photo to pay |
 | The portal will not send | Open **CLM-SYN-001**, the kit's sample claim: it went the same way (covered, rule 7, 1,550 EUR, letter sent by the system) |
 | A claim shows "reused" files | `prepare` was not run after `rehearse`. Run it again: it takes about a minute |
+| The live claim goes to **Fraud check** with "Estimate before incident" | The date was entered wrong: it must be 30/10/2026 (the portal writes it in words under the field). Show it as a degraded case: the system caught a date that does not fit the estimate |
+| The live claim goes to a person: "the condition check found that the exclusion C-02 applies" | The backend runs with the optional condition check on (a local `backend/.env`). Restart it with `VERICLAIM_CHECK_CONDITIONS=false` |
 
 ## The jury's questions (SUBMISSION.md)
 
