@@ -269,15 +269,86 @@ def photo_for_model(data: bytes, long_side: int = 1600) -> bytes:
 
 
 def pdf_page_texts(data: bytes) -> list[str]:
-    """The text layer of each page of a PDF (empty strings for a scan). Used by the rules reader and to find on
+    """The visible text of each page of a PDF (empty strings for a scan). Used by the rules reader and to find on
     which page a value is written; never sent to the model.
+    """
+    return pdf_layers(data)[0]
+
+
+def pdf_layers(data: bytes) -> tuple[list[str], list[str]]:
+    """The visible text of each page of a PDF, and the lines of its text layer a reader cannot see: written in the
+    'invisible' mode, or in white where the page is white. A hidden 'Total TTC : 99 999,00 EUR' must not change
+    what the rules read, and is reported instead. White text on a dark band (a table header) stays visible.
     """
     from pypdf import PdfReader
 
     try:
-        return [(page.extract_text() or "") for page in PdfReader(io.BytesIO(data)).pages]
+        texts, hidden, rendered = [], [], None
+        for number, page in enumerate(PdfReader(io.BytesIO(data)).pages):
+            text, unseen, light = _text_and_unseen(page)
+            if light:
+                if rendered is None:
+                    import pypdfium2 as pdfium
+
+                    rendered = pdfium.PdfDocument(data)
+                unseen += _on_white(rendered[number].render(scale=2).to_pil().convert("L"),
+                                    float(page.mediabox.top), light)
+            for line in unseen:
+                text = text.replace(line, "", 1)
+            texts.append(text)
+            hidden += unseen
+        return texts, hidden
     except Exception:  # a PDF the text library cannot open is still read by the model from its images
-        return []
+        return [], []
+
+
+def _text_and_unseen(page) -> tuple[str, list[str], list[tuple[str, float, float, float]]]:
+    """The text of one page, the pieces written in the invisible mode, and the pieces written in white (with their
+    position and height, to look at the page under them).
+    """
+    state: dict[str, Any] = {"fill": (0.0,), "mode": 0}
+    stack: list[dict[str, Any]] = []
+    unseen: list[str] = []
+    light: list[tuple[str, float, float, float]] = []
+
+    def before(operator, operands, cm, tm):
+        if operator == b"q":
+            stack.append(dict(state))
+        elif operator == b"Q" and stack:
+            state.update(stack.pop())
+        elif operator in (b"g", b"rg", b"k", b"sc", b"scn") and all(isinstance(v, int | float) for v in operands):
+            state["fill"] = tuple(float(v) for v in operands)
+        elif operator == b"Tr" and operands:
+            state["mode"] = int(operands[0])
+
+    def piece(text, cm, tm, font, size):
+        if not text.strip():
+            return
+        fill = state["fill"]
+        white = all(v <= 0.05 for v in fill) if len(fill) == 4 else all(v >= 0.95 for v in fill)
+        if state["mode"] in (3, 7):
+            unseen.append(text.strip())
+        elif white:
+            x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]
+            y = tm[4] * cm[1] + tm[5] * cm[3] + cm[5]
+            light.append((text.strip(), x, y, max(size * abs(tm[3] or 1) * abs(cm[3] or 1), 2)))
+
+    text = page.extract_text(visitor_operand_before=before, visitor_text=piece) or ""
+    return text, unseen, light
+
+
+def _on_white(image, top: float, light: list[tuple[str, float, float, float]]) -> list[str]:
+    """The white pieces drawn where the rendered page (at scale 2, in grey) is white too, so nobody sees them."""
+    from PIL import ImageStat
+
+    found = []
+    for text, x, y, height in light:
+        box = (max(int(x * 2), 0), max(int((top - y - height) * 2), 0),
+               min(int((x + max(len(text) * height * 0.5, height)) * 2), image.width),
+               min(int((top - y + height * 0.2) * 2), image.height))
+        if box[2] <= box[0] or box[3] <= box[1] or ImageStat.Stat(image.crop(box)).mean[0] > 230:
+            found.append(text)
+    return found
 
 
 def pdf_text(data: bytes) -> str:
@@ -459,12 +530,16 @@ def _rules_checks(f: DocumentFields, rules_text: str) -> tuple[list[Check], bool
     return checks, (all(c.ok for c in checks) if checks else None)
 
 
-def run_checks(fields: DocumentFields, rules_text: str, today: date) -> tuple[list[Check], bool | None]:
-    """The checks done on every answer. Returns the checks and whether the rules reader agrees with the model
-    (None when the rules could not read anything to compare).
+def run_checks(fields: DocumentFields, rules_text: str, today: date,
+               hidden: list[str] | None = None) -> tuple[list[Check], bool | None]:
+    """The checks done on every answer, and a failed 'no_hidden_text' when the PDF holds text nobody can see on the
+    page (`hidden`). Returns the checks and whether the rules reader agrees with the model (None when the rules could
+    not read anything to compare).
     """
     rules, agree = _rules_checks(fields, rules_text)
-    return _sum_checks(fields) + _date_checks(fields, today) + rules, agree
+    unseen = [Check(name="no_hidden_text", ok=False, detail="; ".join(f"'{line}'" for line in hidden))
+              ] if hidden else []
+    return _sum_checks(fields) + _date_checks(fields, today) + rules + unseen, agree
 
 
 def confidence_score(checks: list[Check], rules_agree: bool | None) -> float:
@@ -577,14 +652,14 @@ def extract_document(path: str, detected_type: str, content: bytes, client: Mode
     answer. Never raises: a failure is returned with status 'extraction_failed' and the reason.
     """
     started = time.monotonic()
-    text, images, rules_text, kind, pages, page_texts = "", [], "", None, 0, []
+    text, images, rules_text, kind, pages, page_texts, hidden = "", [], "", None, 0, [], []
     try:
         if detected_type == "text":
             text = rules_text = content.decode("utf-8-sig", errors="replace")
             kind, pages, page_texts = "text", 1, [text]
         elif detected_type == "pdf":
             images, pages = pdf_pages_as_images(content, settings.document_dpi, settings.document_max_pages)
-            page_texts = pdf_page_texts(content)
+            page_texts, hidden = pdf_layers(content)
             rules_text, kind = "\n".join(page_texts), "pdf_pages"
         elif detected_type == "photo":
             images, kind, pages = [photo_for_model(content)], "image", 1
@@ -612,7 +687,7 @@ def extract_document(path: str, detected_type: str, content: bytes, client: Mode
         fields.damaged_parts = [new for _, new in fixed]
         type_checks.append(Check(name="parts_spelling_from_document", ok=None, detail="; ".join(
             f"{old!r} -> {new!r}" for old, new in fixed if old != new)))
-    checks, agree = run_checks(fields, rules_text, settings.effective_today())
+    checks, agree = run_checks(fields, rules_text, settings.effective_today(), hidden)
     if pages > settings.document_max_pages:
         checks.append(Check(name="all_pages_read", ok=False,
                             detail=f"only the first {settings.document_max_pages} of {pages} pages were read"))
@@ -787,7 +862,16 @@ def _slug(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", _fold(value.rsplit(".", 1)[0])).strip("-") or "document"
 
 
-def evidence_records(rows: list[DocumentExtractionRow]) -> list[EvidenceRecord]:
+def _common_attributes(row: DocumentExtractionRow, kind: str) -> dict[str, Any]:
+    """The attributes every record of one document carries, and what it hides if it holds text nobody can see."""
+    failed = {c["name"]: c.get("detail") for c in row.checks if c.get("ok") is False}
+    common = {"reader": row.model, "document_type": kind, "reference": row.reference, "checks_failed": list(failed)}
+    if "no_hidden_text" in failed:
+        common["hidden_text"] = failed["no_hidden_text"]
+    return common
+
+
+def evidence_records(rows: list[DocumentExtractionRow]) -> list[EvidenceRecord]:  # noqa: C901 - a block per record
     """Turn the documents read for one claim into EvidenceStore records (ev-pdf-*), each with a precise source_ref
     (file#page or file#label). A document that could not be read gives one 'unreadable' record, so the next steps
     know it is there but unusable. When a claim has two documents of the same type, the second gets '-2'.
@@ -806,8 +890,7 @@ def evidence_records(rows: list[DocumentExtractionRow]) -> list[EvidenceRecord]:
         seen[kind] = seen.get(kind, 0) + 1
         base = f"ev-pdf-{_SLUG[kind]}" + (f"-{seen[kind]}" if seen[kind] > 1 else "")
         label, refs = _LABEL[kind], row.source_refs or {}
-        common = {"reader": row.model, "document_type": kind, "reference": row.reference,
-                  "checks_failed": [c["name"] for c in row.checks if c.get("ok") is False]}
+        common = _common_attributes(row, kind)
         confidence = float(row.confidence)
 
         def ref(field_name: str, path: str = row.path, refs: dict[str, str] = refs) -> str:

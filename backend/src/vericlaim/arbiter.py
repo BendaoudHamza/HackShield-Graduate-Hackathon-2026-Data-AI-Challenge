@@ -7,7 +7,7 @@ the clause ids of the policy's general conditions. It never receives a file, a p
     4 required evidence missing or unreadable   -> undetermined, human_review (C-03)
     5 fraud score >= 0.5 or inconsistent        -> undetermined, fraud_review (C-01, C-04)
     6 no clause, unclear amount, > 10,000 EUR,
-      ambiguous or low confidence               -> undetermined, human_review
+      ambiguous, low confidence or hidden text  -> undetermined, human_review
     7 otherwise                                 -> covered, automatic (C-01, C-05)
 
 Fraud is weighed from rule 5 on (spec 003, D1). A decision's confidence is that of its weakest cited record (D2).
@@ -165,8 +165,13 @@ def decide(store: EvidenceStore, clause_ids: Collection[str],  # noqa: C901 - th
     if weakest.confidence < MIN_CONFIDENCE:
         reasons.append(f"the weakest fact ({weakest.evidence_id}) has confidence {weakest.confidence}, below "
                        f"{MIN_CONFIDENCE}")
+    hidden = list({(e.attributes["document_type"], e.attributes["hidden_text"]): e  # one per document
+                   for e in c.records if e.attributes.get("hidden_text")}.values())
+    for e in hidden:
+        reasons.append(f"the {e.attributes['document_type'].replace('_', ' ')} holds text that cannot be seen on the "
+                       f"page ({e.attributes['hidden_text']}); a person compares it with what the page shows")
     if reasons:
-        return record(6, "undetermined", "human_review", basis + c.estimate_amounts, clauses,
+        return record(6, "undetermined", "human_review", basis + c.estimate_amounts + hidden, clauses,
                       "A person must decide this claim: " + "; ".join(reasons) + ".", error_state="needs_human_review")
 
     # 7. Covered (C-01), minus the deductible (C-05).

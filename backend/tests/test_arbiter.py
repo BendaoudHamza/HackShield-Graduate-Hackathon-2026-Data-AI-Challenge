@@ -150,3 +150,16 @@ def test_no_explanation_speaks_of_fraud():
     for records in cases:
         text = decision(records).explanation.lower()
         assert "fraud" not in text, text
+
+
+def test_rule_6_a_document_hiding_text_is_checked_by_a_person():
+    """Agreed on 11 Dec: an estimate with text nobody can see on the page (a second total) goes to a person, who is
+    told what is hidden.
+    """
+    records = [e.model_copy(update={"attributes": {**e.attributes, "hidden_text": "'Total TTC : 99 999,00 EUR'"}})
+               if e.evidence_id.startswith("ev-pdf-estimate") else e for e in claim_records()]
+    record = decision(records)
+    assert (record.rule, record.route, record.decision) == (6, "human_review", "undetermined")
+    assert record.explanation.count("holds text") == 1
+    assert ("the repair estimate holds text that cannot be seen on the page ('Total TTC : 99 999,00 EUR')"
+            in record.explanation)

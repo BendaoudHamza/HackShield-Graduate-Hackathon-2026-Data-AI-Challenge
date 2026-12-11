@@ -312,7 +312,9 @@ def check_file(file_name: str, data: bytes) -> FileCheck:
             reader = PdfReader(io.BytesIO(data))
             if reader.is_encrypted:
                 return FileCheck(**base, quality="low", note="This PDF is password protected.")
-            text = "\n".join((page.extract_text() or "") for page in reader.pages[:5])
+            from vericlaim.documents import pdf_page_texts  # the visible text only (documents imports intake)
+
+            text = "\n".join(pdf_page_texts(data)[:5])
         except (PdfReadError, OSError, ValueError, KeyError):
             return FileCheck(**base, quality="low", note="We could not open this PDF.")
     else:
