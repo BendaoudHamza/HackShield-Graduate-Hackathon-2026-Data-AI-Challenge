@@ -133,7 +133,7 @@ class ClaimJudger:
             decision_path = REPOSITORY_ROOT / "data" / "output" / "decision.json"
 
         decision_path.parent.mkdir(parents=True, exist_ok=True)
-        decisions: list[ClaimDecision] = []
+        decisions: list[ClaimDecision | dict] = []
         if decision_path.exists():
             existing = json.loads(decision_path.read_text(encoding="utf-8"))
             if isinstance(existing, dict):
@@ -141,13 +141,36 @@ class ClaimJudger:
             if not isinstance(existing, list):
                 raise ValueError("Decision file must contain an object or array.")
             for item in existing:
-                existing_decision = ClaimDecision.model_validate(item)
-                if existing_decision.claim_id != decision.claim_id:
-                    decisions.append(existing_decision)
+                if not isinstance(item, dict):
+                    raise ValueError("Each decision entry must be an object.")
+                if item.get("claim_id") == decision.claim_id:
+                    continue
+
+                new_fields = {"confidence", "needs_human_review", "explanation"}
+                if new_fields.issubset(item):
+                    decisions.append(ClaimDecision.model_validate(item))
+                    continue
+
+                legacy_fields = {
+                    "claim_id",
+                    "coverage_decision",
+                    "route",
+                    "fraud_risk",
+                    "required_citations",
+                }
+                if legacy_fields.issubset(item):
+                    decisions.append(item)
+                    continue
+                raise ValueError("Existing decision entry has an invalid schema.")
         decisions.append(decision)
         decision_path.write_text(
             json.dumps(
-                [item.model_dump(mode="json") for item in decisions],
+                [
+                    item
+                    if isinstance(item, dict)
+                    else item.model_dump(mode="json")
+                    for item in decisions
+                ],
                 ensure_ascii=False,
                 indent=2,
             )

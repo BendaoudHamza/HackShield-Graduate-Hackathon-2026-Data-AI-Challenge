@@ -1,6 +1,7 @@
 """Shared helpers for LiteLLM analyzers."""
 
 import json
+import re
 
 from pydantic import TypeAdapter
 
@@ -8,6 +9,14 @@ from src.schemas import EvidenceCandidate
 
 _EVIDENCE_CANDIDATES = TypeAdapter(list[EvidenceCandidate])
 _EVIDENCE_CANDIDATE = TypeAdapter(EvidenceCandidate)
+
+
+def normalize_evidence_id(payload: object) -> object:
+    """Normalize model IDs to lowercase kebab case before schema validation."""
+    if isinstance(payload, dict) and isinstance(payload.get("evidence_id"), str):
+        evidence_id = re.sub(r"[^a-z0-9]+", "-", payload["evidence_id"].lower())
+        return {**payload, "evidence_id": evidence_id.strip("-")}
+    return payload
 
 
 def response_text(response: object) -> str:
@@ -33,7 +42,8 @@ def parse_evidence_candidates(response: str) -> list[EvidenceCandidate]:
     if not isinstance(payload, list):
         raise ValueError("Analyzer response must be a JSON array.")
 
-    return _EVIDENCE_CANDIDATES.validate_python(payload)
+    normalized = [normalize_evidence_id(item) for item in payload]
+    return _EVIDENCE_CANDIDATES.validate_python(normalized)
 
 
 # Text analysis currently returns one evidence item per source.
@@ -60,4 +70,4 @@ def parse_evidence_candidate(response: str) -> EvidenceCandidate | None:
     if payload is None:
         return None
 
-    return _EVIDENCE_CANDIDATE.validate_python(payload)
+    return _EVIDENCE_CANDIDATE.validate_python(normalize_evidence_id(payload))

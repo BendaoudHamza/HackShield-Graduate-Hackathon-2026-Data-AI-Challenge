@@ -137,16 +137,17 @@ def aggregate_and_write_evidence_store(
     aggregator: EvidenceAggregator,
     claim: Claim,
     evidences: list[Evidence],
+    output_path: Path | None = None,
 ) -> Path:
     """Assess a collected evidence set and write its EvidenceStore file."""
     assessment = aggregator.aggregate(claim, evidences)
-    return aggregator.build_evidence_store_file(assessment)
+    return aggregator.build_evidence_store_file(assessment, output_path)
 
 
 def load_synthetic_attachments(
     references: object,
-    dataset_dir: Path,
-    project_root: Path,
+    attachment_dir: Path,
+    allowed_root: Path,
 ) -> tuple[list[ClaimAttachment], list[tuple[dict, Path, bytes]]]:
     """Load attachment files referenced by one synthetic claim record."""
     if not isinstance(references, list):
@@ -158,12 +159,12 @@ def load_synthetic_attachments(
         if not isinstance(reference, str) or not reference:
             raise ValueError("Synthetic attachment paths must be non-empty strings.")
 
-        path = (dataset_dir / reference).resolve()
+        path = (attachment_dir / reference).resolve()
         try:
-            path.relative_to(project_root.resolve())
+            path.relative_to(allowed_root.resolve())
         except ValueError as error:
             raise ValueError(
-                f"Synthetic attachment path escapes the project: {reference}"
+                f"Synthetic attachment path escapes its allowed root: {reference}"
             ) from error
 
         suffix = path.suffix.lower()
@@ -245,14 +246,7 @@ def analyze_text_jobs(
                         candidate, job.source_type, job.source_ref
                     )
                 )
-            except (
-                APIError,
-                OSError,
-                RuntimeError,
-                UnicodeError,
-                ValueError,
-                VertexAIError,
-            ) as error:
+            except Exception as error:
                 status_code = getattr(error, "status_code", None)
                 details = f"{status_code} {error}" if status_code else str(error)
                 issues.append(
@@ -312,14 +306,7 @@ def resolve_analysis_result(
         evidences = validate_evidence_candidates(
             candidates, job.source_type, job.source_ref
         )
-    except (
-        APIError,
-        OSError,
-        RuntimeError,
-        UnicodeError,
-        ValueError,
-        VertexAIError,
-    ) as error:
+    except Exception as error:
         status_code = getattr(error, "status_code", None)
         details = f"{status_code} {error}" if status_code else str(error)
         return ClaimIssue("extraction_failed", details, job.source_ref)
@@ -348,6 +335,14 @@ def _parse_cmd_args(project_root: Path) -> argparse.Namespace:
         default=project_root / "data" / "synthetic-dataset",
         help="Path to the synthetic dataset directory "
         "(default: data/synthetic-dataset).",
+    )
+    parser.add_argument(
+        "--output-dir",
+        "--output_dir",
+        type=Path,
+        default=project_root / "data" / "output",
+        help="Directory for EvidenceStore, decision, and error files "
+        "(default: data/output).",
     )
     args = parser.parse_args()
     return args
@@ -385,8 +380,9 @@ def write_claim_error(
 def process_claim(
     synthetic_claim: object,
     policies_data: list,
-    dataset_dir: Path,
-    project_root: Path,
+    attachment_dir: Path,
+    allowed_attachment_root: Path,
+    output_dir: Path,
     text_analyzer: TextAnalyzer | None,
     image_analyzer: ImageAnalyzer | None,
     aggregator: EvidenceAggregator | None,
@@ -418,7 +414,9 @@ def process_claim(
         )
 
     claim_attachments, loaded_attachments = load_synthetic_attachments(
-        synthetic_claim.get("attachments"), dataset_dir, project_root
+        synthetic_claim.get("attachments"),
+        attachment_dir,
+        allowed_attachment_root,
     )
     claim = build_claim_from_synthetic_record(
         synthetic_claim, policy, claim_attachments
@@ -507,16 +505,21 @@ def process_claim(
 
     try:
         output_path = aggregate_and_write_evidence_store(
-            aggregator, claim, collected_evidences
+            aggregator,
+            claim,
+            collected_evidences,
+            output_dir / "evidence-store.json",
         )
     except (APIError, OSError, RuntimeError, ValueError, VertexAIError) as error:
         raise ClaimProcessingError(
             [ClaimIssue("aggregation_failed", str(error))]
         ) from error
-    print(f"EvidenceStore written: {output_path}")
-
     try:
-        decision_path = judger.judge_file(output_path, claim_id)
+        judger.judge_file(
+            output_path,
+            claim_id,
+            output_dir / "decision.json",
+        )
     except (APIError, OSError, RuntimeError, ValueError, VertexAIError) as error:
         code = (
             "citation_invalid"
@@ -524,7 +527,6 @@ def process_claim(
             else "adjudication_failed"
         )
         raise ClaimProcessingError([ClaimIssue(code, str(error))]) from error
-    print(f"Claim decision written: {decision_path}")
 
 
 def main() -> None:
@@ -535,15 +537,20 @@ def main() -> None:
     args = _parse_cmd_args(project_root)
     load_dotenv(project_root / ".env")
 
+    default_dataset_dir = (project_root / "data" / "synthetic-dataset").resolve()
     dataset_dir = args.dataset_path.resolve()
+    claims_path = dataset_dir / "claims.json"
+    policies_path = dataset_dir / "policies.json"
+    attachment_dir = dataset_dir
+    allowed_attachment_root = (
+        project_root if dataset_dir == default_dataset_dir else dataset_dir
+    )
+    output_dir = args.output_dir.resolve()
 
-    # TODO: ADD FLAGS FOR THOSE FILES ALSO SO THEY CAN PROVIDED EITHER WITH FLAG OR DEFAULT
-    with (dataset_dir / "claims.json").open(encoding="utf-8") as claims_file:
+    with claims_path.open(encoding="utf-8") as claims_file:
         claims_data = json.load(claims_file)
 
-    with (dataset_dir / "policies.json").open(
-        encoding="utf-8"
-    ) as policies_file:
+    with policies_path.open(encoding="utf-8") as policies_file:
         policies_data = json.load(policies_file)
 
     # Checks may differ if its one claim, ill check later
@@ -581,7 +588,7 @@ def main() -> None:
         except ValueError as error:
             print(f"Claim judger unavailable: {error}", file=sys.stderr)
 
-    error_path = project_root / "data" / "output" / "errors.json"
+    error_path = output_dir / "errors.json"
     claim_errors: list[dict] = []
     error_path.parent.mkdir(parents=True, exist_ok=True)
     error_path.write_text("[]\n", encoding="utf-8")
@@ -600,8 +607,9 @@ def main() -> None:
             process_claim(
                 synthetic_claim,
                 policies_data,
-                dataset_dir,
-                project_root,
+                attachment_dir,
+                allowed_attachment_root,
+                output_dir,
                 text_analyzer,
                 image_analyzer,
                 aggregator,

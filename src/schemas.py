@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SourceType = Literal["form", "image", "pdf", "audio", "contract"]
 
@@ -115,6 +115,19 @@ class ClaimDecision(BaseModel):
     route: Literal["automatic", "fraud_review", "human_review"]
     fraud_risk: Literal["low", "medium", "high", "unknown"]
     required_citations: list[str]
+    confidence: float = Field(ge=0, le=1, strict=True)
+    needs_human_review: bool
+    explanation: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def review_flag_matches_route(self) -> "ClaimDecision":
+        expected = self.route != "automatic"
+        if self.needs_human_review != expected:
+            raise ValueError(
+                "needs_human_review must be true for review routes and false "
+                "for automatic routing."
+            )
+        return self
 
 
 # ----- Analyzer Evidence Candidate -----

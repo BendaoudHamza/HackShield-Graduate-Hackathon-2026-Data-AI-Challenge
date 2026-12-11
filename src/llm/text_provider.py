@@ -65,6 +65,7 @@ class TextAnalyzer:
         response = completion(
             model=self.model,
             api_key=self.api_key,
+            num_retries=3,
             messages=[
                 {"role": "system", "content": self.sys_prompt},
                 {"role": "user", "content": user_message},

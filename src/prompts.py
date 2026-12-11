@@ -7,7 +7,8 @@ Each item must contain exactly these fields:
 - "evidence_id": a stable, meaningful ID in the form
   "ev-" + the supplied source_type + "-" + a concise lowercase kebab-case
   description of this evidence, such as "ev-image-left-side-damage". For
-  contract sources, "ev-policy-" is also an allowed prefix.
+  contract sources, "ev-policy-" is also an allowed prefix. Use only
+  lowercase letters, numbers, and hyphens; convert underscores to hyphens.
 - "source_type": exactly the source_type supplied in the user message.
 - "source_ref": the supplied source reference; you may append "#" and an
   exact field, heading, or image region when it is supported by the input.
@@ -26,7 +27,9 @@ Return exactly one JSON object, without Markdown or surrounding prose, with
 these fields:
 - "evidence_id": a stable ID in the form "ev-" + the supplied source_type
   + "-" + a concise lowercase kebab-case description. For contract sources,
-  "ev-policy-" is also an allowed prefix.
+  "ev-policy-" is also an allowed prefix. Use only lowercase letters, numbers,
+  and hyphens; convert uppercase letters to lowercase and underscores to
+  hyphens.
 - "source_type": exactly the source_type supplied in the user message.
 - "source_ref": the supplied source reference; you may append "#" and an
   exact field or heading supported by the input.
@@ -161,11 +164,18 @@ def get_judger_sys_prompt() -> str:
         "Return only one JSON object with exactly these fields:\n"
         '{ "claim_id": "...", "coverage_decision": "covered", '
         '"route": "automatic", "fraud_risk": "low", '
-        '"required_citations": ["C-01"] }\n'
+        '"required_citations": ["C-01"], "confidence": 0.91, '
+        '"needs_human_review": false, "explanation": "..." }\n'
         "Allowed coverage_decision values: 'covered', 'not_covered', "
         "'undetermined'. Allowed route values: 'automatic', 'fraud_review', "
         "'human_review'. Allowed fraud_risk values: 'low', 'medium', 'high', "
         "'unknown'. required_citations must be an array of retrieved clause "
-        "IDs; use [] if no clause supports the result. Do not add fields or "
-        "Markdown."
+        "IDs; use [] if no clause supports the result. confidence must be a "
+        "number from 0 to 1 describing how strongly the decision is supported; "
+        "it is a judgment, not a calibrated probability. Set "
+        "needs_human_review to true for 'human_review' or 'fraud_review' and "
+        "false for 'automatic'. Write a concise explanation grounded in the "
+        "EvidenceStore and retrieved clauses. Only state eligible amounts when "
+        "the required amount and deductible are present in those inputs. Do "
+        "not add fields or Markdown."
     )
