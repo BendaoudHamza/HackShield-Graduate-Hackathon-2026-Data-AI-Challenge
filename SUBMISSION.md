@@ -26,7 +26,7 @@ Toutes les données du projet sont synthétiques.
 - [x] **Limites, coût, latence et risques** — rapport §11 : latence moyenne 5,58 ms /
   p95 10,66 ms hors ligne, coût 0 EUR sans fournisseur, limites OCR/audio/photos,
   absence d'authentification et de données réelles.
-- [x] **Présentation de 5 à 8 minutes** — `report/vericlaim-slides.pdf` (9 slides) et
+- [x] **Présentation de 5 à 8 minutes** — `report/vericlaim-slides.pdf` (12 slides) et
   `docs/demo-script.md` (script de 7 minutes + réponses aux questions du jury).
 - [x] **Aucune donnée personnelle ni secret dans le dépôt** — données synthétiques,
   `.env` ignoré, poids et datasets volumineux ignorés ; contrôle de conformité effectué
@@ -77,7 +77,7 @@ période. Voir `CLM-SYN-002`, `CLM-SYN-003` et les 9 perturbations.
 **Qu'avez-vous mesuré, et quelles erreurs restent non mesurées ?**
 Mesuré : 4 cas officiels (4/4), 9 perturbations (9/9), 40 dossiers générés (40/40,
 0 paiement automatique non sûr), 400 images VehiDE (modèle maison mAP50 0,314 ; 76 % de
-détection au seuil 0,15 ; modèle public 96,8 %), latence, coût, ASR, OCR.
+détection au seuil 0,15 ; modèle public 97,8 % au seuil 0,15), latence, coût, ASR, OCR.
 Non mesuré : faux positifs sur photos propres (VehiDE n'a pas de classe « propre »),
 audio réel (la démo est une voix de synthèse), labels de fraude réels, charge de
 production et authentification.
