@@ -1,0 +1,5 @@
+idea_id,tech_depth,tech_depth_low,tech_depth_high,ethics,report_clarity,creativity,time_risk,time_risk_low,time_risk_high,qualitative_review,uncertainties
+L1_no_LLM_rules_only,2,2,3,4,3,1,1,1,1,"Fully reproducible, 0 EUR, offline","Looks less like AI"
+L2_local_small_LLM_letter_explanation,3,3,4,5,4,3,3,2,4,"No data leaves the laptop; behind citation validator","Weak laptops: slow on CPU"
+L3_hosted_free_LLM_letter_explanation,3,3,4,4,4,3,2,2,3,"GitHub Models or Azure credit; synthetic data only; behind validator + regen counter","Free quota and key handling"
+L4_LLM_arbiter_with_rule_fallback,5,4,5,3,4,5,4,3,5,"Most agentic; must prove blindness and 0 invalid citations","Hallucinated citations, nondeterminism"

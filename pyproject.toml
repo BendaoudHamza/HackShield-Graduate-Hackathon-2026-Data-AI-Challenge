@@ -1,0 +1,33 @@
+[project]
+name = "vericlaim"
+version = "0.1.0"
+description = "VeriClaim: traceable auto-claim triage with a blind arbiter (Team Impact Makers)"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "pydantic>=2.7",
+    "jsonschema>=4.22",
+    "pypdf>=4.2",
+    "rank-bm25>=0.2.2",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.2", "ruff>=0.5"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["vericlaim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

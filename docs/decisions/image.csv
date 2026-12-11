@@ -1,0 +1,5 @@
+idea_id,tech_depth,tech_depth_low,tech_depth_high,ethics,report_clarity,creativity,time_risk,time_risk_low,time_risk_high,qualitative_review,uncertainties
+I1_SVG_text_parse_only,1,1,2,3,3,1,1,1,1,"Honest only if labelled parsing","Not vision"
+I2_zero_shot_CLIP_on_VehiDE,3,3,4,4,4,3,2,2,3,"No training, measured on held-out VehiDE split via Kaggle","Zone accuracy may be low"
+I3_YOLOv8_finetune_VehiDE_Kaggle,5,4,5,4,4,4,4,3,5,"Real mAP on our split; Kaggle GPU","Annotation conversion VIA to YOLO, GPU quota"
+I4_hybrid_SVG_demo_plus_measured_model,4,3,5,5,5,4,3,2,4,"Synthetic cases stay deterministic; model plugs into the same ev-image interface and is measured separately","Two paths to maintain"

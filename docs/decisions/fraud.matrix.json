@@ -1,0 +1,404 @@
+{
+  "decision": null,
+  "limitations": [
+    "The additive model permits compensation across criteria; keep hard gates outside the score.",
+    "Input intervals are combined as simultaneous criterion-wise bounds and are not calibrated probability intervals.",
+    "Omitted or blank bounds hold the corresponding central rating fixed for calculation; they do not establish zero uncertainty.",
+    "Weight sensitivity changes one weight at a time and does not cover all plausible weights, criterion dependence, scale uncertainty, or model-form uncertainty.",
+    "Ratings and weights are judgments, not empirical measurements of scientific truth."
+  ],
+  "method": {
+    "criteria": [
+      {
+        "description": "Technical depth shown and measurable (grid 30)",
+        "direction": "higher",
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "name": "tech_depth"
+      },
+      {
+        "description": "Privacy, fairness, human oversight, transparency (grid 20)",
+        "direction": "higher",
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "name": "ethics"
+      },
+      {
+        "description": "Makes the demo and report easy to follow (grid 20)",
+        "direction": "higher",
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "name": "report_clarity"
+      },
+      {
+        "description": "Original beyond the baseline (grid 15)",
+        "direction": "higher",
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "name": "creativity"
+      },
+      {
+        "description": "Risk of not finishing in 12-24h with weak laptops (not in grid, controlling)",
+        "direction": "lower",
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "name": "time_risk"
+      }
+    ],
+    "formula": "score_i = 100 * sum_j(normalized_weight_j * direction_normalized_rating_ij)",
+    "higher_normalization": "(x - minimum) / (maximum - minimum)",
+    "lower_normalization": "(maximum - x) / (maximum - minimum)",
+    "name": "weighted-additive-normalized-matrix",
+    "normalized_weights": {
+      "creativity": 0.136364,
+      "ethics": 0.181818,
+      "report_clarity": 0.181818,
+      "tech_depth": 0.272727,
+      "time_risk": 0.227273
+    },
+    "supplied_weights": {
+      "creativity": 15.0,
+      "ethics": 20.0,
+      "report_clarity": 20.0,
+      "tech_depth": 30.0,
+      "time_risk": 25.0
+    },
+    "tie_rule": "Scores are ordered descending for presentation; exact ties are broken by lexical idea_id. Rank is not a decision.",
+    "weight_sensitivity": {
+      "delta": 0.1,
+      "scenario_count": 10,
+      "scenarios": [
+        "tech_depth:minus",
+        "tech_depth:plus",
+        "ethics:minus",
+        "ethics:plus",
+        "report_clarity:minus",
+        "report_clarity:plus",
+        "creativity:minus",
+        "creativity:plus",
+        "time_risk:minus",
+        "time_risk:plus"
+      ],
+      "type": "one-at-a-time proportional perturbation",
+      "weights_renormalized_in_each_scenario": true
+    }
+  },
+  "notice": "No idea was selected and no scientific conclusion was made. Review qualitative reasons, uncertainty, dissent, evidence, and noncompensatory feasibility/ethics/safety gates.",
+  "results": [
+    {
+      "base_presentation_rank": 2,
+      "base_score": 71.590909,
+      "criteria": {
+        "creativity": {
+          "bounds_supplied": false,
+          "contribution_to_score": 3.409091,
+          "normalized_interval": [
+            0.25,
+            0.25
+          ],
+          "normalized_score": 0.25,
+          "normalized_weight": 0.136364,
+          "raw_interval": [
+            2.0,
+            2.0
+          ],
+          "raw_score": 2.0
+        },
+        "ethics": {
+          "bounds_supplied": false,
+          "contribution_to_score": 13.636364,
+          "normalized_interval": [
+            0.75,
+            0.75
+          ],
+          "normalized_score": 0.75,
+          "normalized_weight": 0.181818,
+          "raw_interval": [
+            4.0,
+            4.0
+          ],
+          "raw_score": 4.0
+        },
+        "report_clarity": {
+          "bounds_supplied": false,
+          "contribution_to_score": 18.181818,
+          "normalized_interval": [
+            1.0,
+            1.0
+          ],
+          "normalized_score": 1.0,
+          "normalized_weight": 0.181818,
+          "raw_interval": [
+            5.0,
+            5.0
+          ],
+          "raw_score": 5.0
+        },
+        "tech_depth": {
+          "bounds_supplied": true,
+          "contribution_to_score": 13.636364,
+          "normalized_interval": [
+            0.25,
+            0.5
+          ],
+          "normalized_score": 0.5,
+          "normalized_weight": 0.272727,
+          "raw_interval": [
+            2.0,
+            3.0
+          ],
+          "raw_score": 3.0
+        },
+        "time_risk": {
+          "bounds_supplied": true,
+          "contribution_to_score": 22.727273,
+          "normalized_interval": [
+            0.75,
+            1.0
+          ],
+          "normalized_score": 1.0,
+          "normalized_weight": 0.227273,
+          "raw_interval": [
+            1.0,
+            2.0
+          ],
+          "raw_score": 1.0
+        }
+      },
+      "criteria_without_uncertainty_bounds": [
+        "ethics",
+        "report_clarity",
+        "creativity"
+      ],
+      "idea_id": "F1_weighted_named_rules",
+      "input_uncertainty_score_interval": [
+        59.090909,
+        71.590909
+      ],
+      "qualitative": {
+        "qualitative_review": "Every signal named and cited",
+        "uncertainties": "Weights hand-set, only 4 labels"
+      },
+      "weight_sensitivity_rank_range": [
+        2,
+        2
+      ],
+      "weight_sensitivity_score_range": [
+        70.930233,
+        72.235023
+      ]
+    },
+    {
+      "base_presentation_rank": 1,
+      "base_score": 76.136364,
+      "criteria": {
+        "creativity": {
+          "bounds_supplied": false,
+          "contribution_to_score": 10.227273,
+          "normalized_interval": [
+            0.75,
+            0.75
+          ],
+          "normalized_score": 0.75,
+          "normalized_weight": 0.136364,
+          "raw_interval": [
+            4.0,
+            4.0
+          ],
+          "raw_score": 4.0
+        },
+        "ethics": {
+          "bounds_supplied": false,
+          "contribution_to_score": 13.636364,
+          "normalized_interval": [
+            0.75,
+            0.75
+          ],
+          "normalized_score": 0.75,
+          "normalized_weight": 0.181818,
+          "raw_interval": [
+            4.0,
+            4.0
+          ],
+          "raw_score": 4.0
+        },
+        "report_clarity": {
+          "bounds_supplied": false,
+          "contribution_to_score": 13.636364,
+          "normalized_interval": [
+            0.75,
+            0.75
+          ],
+          "normalized_score": 0.75,
+          "normalized_weight": 0.181818,
+          "raw_interval": [
+            4.0,
+            4.0
+          ],
+          "raw_score": 4.0
+        },
+        "tech_depth": {
+          "bounds_supplied": true,
+          "contribution_to_score": 27.272727,
+          "normalized_interval": [
+            0.75,
+            1.0
+          ],
+          "normalized_score": 1.0,
+          "normalized_weight": 0.272727,
+          "raw_interval": [
+            4.0,
+            5.0
+          ],
+          "raw_score": 5.0
+        },
+        "time_risk": {
+          "bounds_supplied": true,
+          "contribution_to_score": 11.363636,
+          "normalized_interval": [
+            0.25,
+            0.75
+          ],
+          "normalized_score": 0.5,
+          "normalized_weight": 0.227273,
+          "raw_interval": [
+            2.0,
+            4.0
+          ],
+          "raw_score": 3.0
+        }
+      },
+      "criteria_without_uncertainty_bounds": [
+        "ethics",
+        "report_clarity",
+        "creativity"
+      ],
+      "idea_id": "F2_rules_plus_GBM_on_Kaggle_FraudFound_P_with_fairness_audit",
+      "input_uncertainty_score_interval": [
+        63.636364,
+        81.818182
+      ],
+      "qualitative": {
+        "qualitative_review": "Real P/R/F1, SHAP, per-group false positive audit",
+        "uncertainties": "Dataset has age/sex: must drop or audit"
+      },
+      "weight_sensitivity_rank_range": [
+        1,
+        1
+      ],
+      "weight_sensitivity_score_range": [
+        75.46729,
+        76.769912
+      ]
+    },
+    {
+      "base_presentation_rank": 3,
+      "base_score": 29.545455,
+      "criteria": {
+        "creativity": {
+          "bounds_supplied": false,
+          "contribution_to_score": 6.818182,
+          "normalized_interval": [
+            0.5,
+            0.5
+          ],
+          "normalized_score": 0.5,
+          "normalized_weight": 0.136364,
+          "raw_interval": [
+            3.0,
+            3.0
+          ],
+          "raw_score": 3.0
+        },
+        "ethics": {
+          "bounds_supplied": false,
+          "contribution_to_score": 0.0,
+          "normalized_interval": [
+            0.0,
+            0.0
+          ],
+          "normalized_score": 0.0,
+          "normalized_weight": 0.181818,
+          "raw_interval": [
+            1.0,
+            1.0
+          ],
+          "raw_score": 1.0
+        },
+        "report_clarity": {
+          "bounds_supplied": false,
+          "contribution_to_score": 4.545455,
+          "normalized_interval": [
+            0.25,
+            0.25
+          ],
+          "normalized_score": 0.25,
+          "normalized_weight": 0.181818,
+          "raw_interval": [
+            2.0,
+            2.0
+          ],
+          "raw_score": 2.0
+        },
+        "tech_depth": {
+          "bounds_supplied": true,
+          "contribution_to_score": 6.818182,
+          "normalized_interval": [
+            0.0,
+            0.5
+          ],
+          "normalized_score": 0.25,
+          "normalized_weight": 0.272727,
+          "raw_interval": [
+            1.0,
+            3.0
+          ],
+          "raw_score": 2.0
+        },
+        "time_risk": {
+          "bounds_supplied": true,
+          "contribution_to_score": 11.363636,
+          "normalized_interval": [
+            0.25,
+            0.75
+          ],
+          "normalized_score": 0.5,
+          "normalized_weight": 0.227273,
+          "raw_interval": [
+            2.0,
+            4.0
+          ],
+          "raw_score": 3.0
+        }
+      },
+      "criteria_without_uncertainty_bounds": [
+        "ethics",
+        "report_clarity",
+        "creativity"
+      ],
+      "idea_id": "F3_LLM_judged_suspicion",
+      "input_uncertainty_score_interval": [
+        17.045455,
+        42.045455
+      ],
+      "qualitative": {
+        "qualitative_review": "Opaque",
+        "uncertainties": "Red flag: certainty claims"
+      },
+      "weight_sensitivity_rank_range": [
+        3,
+        3
+      ],
+      "weight_sensitivity_score_range": [
+        29.017857,
+        30.092593
+      ]
+    }
+  ],
+  "schema_version": "1.0",
+  "warnings": [
+    "F1_weighted_named_rules has no supplied uncertainty bounds for ethics, report_clarity, creativity; those ratings are held at their central values for calculation, not known to be certain",
+    "F2_rules_plus_GBM_on_Kaggle_FraudFound_P_with_fairness_audit has no supplied uncertainty bounds for ethics, report_clarity, creativity; those ratings are held at their central values for calculation, not known to be certain",
+    "F3_LLM_judged_suspicion has no supplied uncertainty bounds for ethics, report_clarity, creativity; those ratings are held at their central values for calculation, not known to be certain"
+  ]
+}

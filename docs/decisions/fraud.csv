@@ -1,0 +1,4 @@
+idea_id,tech_depth,tech_depth_low,tech_depth_high,ethics,report_clarity,creativity,time_risk,time_risk_low,time_risk_high,qualitative_review,uncertainties
+F1_weighted_named_rules,3,2,3,4,5,2,1,1,2,"Every signal named and cited","Weights hand-set, only 4 labels"
+F2_rules_plus_GBM_on_Kaggle_FraudFound_P_with_fairness_audit,5,4,5,4,4,4,3,2,4,"Real P/R/F1, SHAP, per-group false positive audit","Dataset has age/sex: must drop or audit"
+F3_LLM_judged_suspicion,2,1,3,1,2,3,3,2,4,"Opaque","Red flag: certainty claims"

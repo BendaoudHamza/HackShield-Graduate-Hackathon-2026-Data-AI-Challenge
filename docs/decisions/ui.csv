@@ -1,0 +1,5 @@
+idea_id,tech_depth,tech_depth_low,tech_depth_high,ethics,report_clarity,creativity,time_risk,time_risk_low,time_risk_high,qualitative_review,uncertainties
+U1_CLI_markdown,2,2,3,3,2,1,1,1,1,"Safe, reproducible, weak on stage","Jury may see it as minimal"
+U2_Streamlit_review_portal,3,3,4,5,5,4,2,2,3,"Shows evidence, citations, signals and a human approve/override button","Streamlit state quirks"
+U3_FastAPI_plus_HTML,4,3,4,4,4,3,3,2,4,"API reusable, page must be hand-built","Front-end time"
+U4_NextJS_portal,4,3,4,4,5,4,5,4,5,"Polished but second language","Very likely to eat the deadline"

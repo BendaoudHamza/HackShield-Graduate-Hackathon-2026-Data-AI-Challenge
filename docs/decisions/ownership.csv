@@ -1,0 +1,4 @@
+idea_id,tech_depth,tech_depth_low,tech_depth_high,ethics,report_clarity,creativity,time_risk,time_risk_low,time_risk_high,qualitative_review,uncertainties
+O1_by_layer_core_vs_specialists,4,4,5,4,4,3,2,2,3,"Zineb: contracts, intake, EvidenceStore, arbiter, citations, UI, report. Mohamed: document and image agents, fraud ML, Kaggle, eval harness","Mohamed blocked until schema frozen (first hour)"
+O2_by_modality_vertical,3,3,4,4,3,3,3,2,4,"Each owns full slices","Two people editing core files: conflicts"
+O3_pair_on_everything,3,3,3,4,3,2,4,3,5,"Max shared knowledge","Halves throughput"

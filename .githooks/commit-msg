@@ -1,0 +1,6 @@
+#!/bin/sh
+# Reject AI co-author / attribution trailers (team rule: humans only as contributors).
+if grep -qiE 'co-authored-by:.*(claude|anthropic|codex|openai|copilot|chatgpt)|generated with \[?claude|noreply@anthropic\.com' "$1"; then
+  echo "commit-msg: AI attribution trailer found - remove it (team rule)." >&2
+  exit 1
+fi

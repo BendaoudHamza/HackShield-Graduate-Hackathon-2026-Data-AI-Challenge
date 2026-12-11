@@ -1,0 +1,6 @@
+{"schema_version":"1.0","criteria":[
+{"name":"tech_depth","description":"Technical depth shown and measurable (grid 30)","weight":30,"direction":"higher","minimum":1,"maximum":5},
+{"name":"ethics","description":"Privacy, fairness, human oversight, transparency (grid 20)","weight":20,"direction":"higher","minimum":1,"maximum":5},
+{"name":"report_clarity","description":"Makes the demo and report easy to follow (grid 20)","weight":20,"direction":"higher","minimum":1,"maximum":5},
+{"name":"creativity","description":"Original beyond the baseline (grid 15)","weight":15,"direction":"higher","minimum":1,"maximum":5},
+{"name":"time_risk","description":"Risk of not finishing in 12-24h with weak laptops (not in grid, controlling)","weight":25,"direction":"lower","minimum":1,"maximum":5}]}
