@@ -9,7 +9,9 @@ from vericlaim.agents.documents import (
     estimate_evidence,
     parse_estimate_text,
     process_estimate,
+    process_scanned_estimate,
 )
+from vericlaim.agents.ocr import repair_numeric_confusions
 from vericlaim.contracts.claim import Attachment, AttachmentKind
 from vericlaim.contracts.errors import ErrorState
 
@@ -220,3 +222,49 @@ def test_unsupported_attachment_kind(tmp_path):
     result = process_estimate(_attachment(path, AttachmentKind.AUDIO), set())
 
     assert [issue.code for issue in result.issues] == ["document_type_unsupported"]
+
+
+def _scan_image(tmp_path: Path) -> Path:
+    from PIL import Image, ImageDraw, ImageFont
+
+    path = tmp_path / "scan.png"
+    image = Image.new("RGB", (900, 300), "white")
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.truetype(
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 34
+    )
+    draw.text((30, 40), "DEVIS DE REPARATION", font=font, fill="black")
+    draw.text((30, 110), "Montant total TTC: 1850 EUR", font=font, fill="black")
+    draw.text((30, 180), "Date du devis: 2026-11-18", font=font, fill="black")
+    image.save(path)
+    return path
+
+
+def test_ocr_repairs_numeric_confusions():
+    assert repair_numeric_confusions("Montant: 185o EUR") == "Montant: 1850 EUR"
+
+
+def test_processes_scanned_estimate(tmp_path):
+    pytest.importorskip("rapidocr_onnxruntime")
+    path = _scan_image(tmp_path)
+
+    result = process_scanned_estimate(_attachment(path, AttachmentKind.IMAGE), set())
+
+    assert result.issues == []
+    assert result.fields.amount_eur == Decimal("1850.00")
+    assert result.fields.date.isoformat() == "2026-11-18"
+    assert {
+        entry.evidence_id for entry in result.evidence
+    } >= {"ev-pdf-estimate-amount", "ev-pdf-estimate-date"}
+
+
+def test_photo_without_document_text_is_not_a_scan(tmp_path):
+    pytest.importorskip("rapidocr_onnxruntime")
+    from PIL import Image
+
+    path = tmp_path / "plain.png"
+    Image.new("RGB", (200, 150), (150, 150, 150)).save(path)
+
+    result = process_scanned_estimate(_attachment(path, AttachmentKind.IMAGE), set())
+
+    assert result.evidence == []

@@ -115,3 +115,41 @@ def test_pipeline_runs_from_a_claim_folder_object(pipeline, sample_claim_dir):
 
     assert result.decision.claim_id == "CLM-DEMO-001"
     assert result.decision.eligible_amount_eur == 1550.0
+
+
+def test_pipeline_handles_scanned_estimate(tmp_path, pipeline):
+    pytest.importorskip("rapidocr_onnxruntime")
+    import json
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    scan = tmp_path / "scan.png"
+    image = Image.new("RGB", (900, 300), "white")
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.truetype(
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 34
+    )
+    draw.text((30, 40), "DEVIS DE REPARATION", font=font, fill="black")
+    draw.text((30, 110), "Montant total TTC: 1850 EUR", font=font, fill="black")
+    draw.text((30, 180), "Date du devis: 2026-11-18", font=font, fill="black")
+    image.save(scan)
+    payload = {
+        "claim_id": "CLM-SCAN-001",
+        "incident": {
+            "date": "2026-11-17",
+            "description": "Collision laterale.",
+            "estimated_amount_eur": 1850,
+        },
+        "policy": {"policy_id": "POL-SCAN", "deductible_eur": 300},
+        "attachments": [{"type": "image", "path": "scan.png"}],
+    }
+    (tmp_path / "claim.json").write_text(json.dumps(payload), encoding="utf-8")
+
+    result = pipeline.run_sync(tmp_path)
+
+    assert result.decision.decision.value == "covered"
+    assert result.decision.eligible_amount_eur == 1550.0
+    assert result.store is not None
+    amount = result.store.get("ev-pdf-estimate-amount")
+    assert amount is not None
+    assert amount.attributes["amount_eur"] == 1850
