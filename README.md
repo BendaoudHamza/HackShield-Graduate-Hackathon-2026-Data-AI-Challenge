@@ -95,6 +95,9 @@ Requires Python 3.11+.
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+# optional: scanned estimates (OCR) and real-photo weights
+pip install -e ".[ocr]"
+python scripts/download_vision_model.py
 ```
 
 Process the bundled demonstration claim:
@@ -120,8 +123,10 @@ vericlaim demo
 The HTTP API exposes `POST /claims` with `{"path": "<claim folder>"}` and
 `GET /claims/{run_id}` for stored decisions.
 
-The full PDF report is committed at `report/vericlaim-report.pdf`; rebuild it with
-`python scripts/build_report.py` after editing `report/source.md`.
+The full PDF report is committed at `report/vericlaim-report.pdf`; a French executive
+summary is at `report/vericlaim-resume-fr.pdf`. Rebuild both with
+`python scripts/build_report.py` after editing `report/source.md` or
+`report/resume-fr.md`.
 
 Without a language-model key the pipeline stays fully functional: the arbiter switches
 to its deterministic fallback. With a key (`LLM_API_KEY`, `LLM_MODEL`, optional
@@ -227,9 +232,10 @@ The repository ships a synthetic claim pack (`data/sample-claim`,
 `data/synthetic-dataset`) with four complete cases, fictional policies and a synthetic
 policy contract. The recommended vehicle-damage dataset for image-model evaluation is
 VehiDE (Apache 2.0); download instructions are in `data/vehide/README.md`. Dataset files
-are never committed. Image assessment of real photographs uses an optional zero-shot
-detector (`[vision]` extra); without it the photo path reports a typed issue and the rest
-of the pipeline continues.
+are never committed. Image assessment of real photographs uses an optional fine-tuned
+damage model (Apache-2.0 weights, `scripts/download_vision_model.py`) with the zero-shot
+detector as fallback; without the `[vision]` extra the photo path reports a typed issue
+and the rest of the pipeline continues.
 
 No personal data is used. All names, identifiers, amounts and events in the shipped data
 are fictional. Third-party licenses (VehiDE, model weights, software) are listed in
@@ -237,8 +243,8 @@ are fictional. Third-party licenses (VehiDE, model weights, software) are listed
 
 ## Limitations
 
-- Scanned PDFs without a text layer are not OCR-processed; they are reported as
-  `extraction_failed`.
+- Scanned estimate images are read with the optional `[ocr]` extra (RapidOCR on CPU);
+  multi-page PDFs without a text layer are still reported as `extraction_failed`.
 - Audio statements are outside the prototype's scope; an audio attachment is reported as
   an unsupported type.
 - The fraud score is a review prior, not a proof of fraud. It ranks cases for human

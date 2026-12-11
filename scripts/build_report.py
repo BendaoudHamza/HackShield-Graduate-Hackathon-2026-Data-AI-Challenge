@@ -13,9 +13,11 @@ from pathlib import Path
 import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "report" / "source.md"
-HTML = ROOT / "report" / "vericlaim-report.html"
-PDF = ROOT / "report" / "vericlaim-report.pdf"
+REPORT_DIR = ROOT / "report"
+DOCUMENTS = (
+    ("source.md", "vericlaim-report"),
+    ("resume-fr.md", "vericlaim-resume-fr"),
+)
 
 _CSS = """
 body { font-family: 'Liberation Sans', Arial, sans-serif; font-size: 10.5pt;
@@ -33,10 +35,10 @@ li { margin-bottom: 3px; }
 """
 
 
-def build_html() -> None:
-    text = SOURCE.read_text(encoding="utf-8")
+def build_html(source: Path, html: Path) -> None:
+    text = source.read_text(encoding="utf-8")
     body = markdown.markdown(text, extensions=["tables", "sane_lists"])
-    HTML.write_text(
+    html.write_text(
         "<!DOCTYPE html><html><head><meta charset='utf-8'>"
         f"<style>{_CSS}</style></head><body>{body}</body></html>",
         encoding="utf-8",
@@ -51,7 +53,7 @@ def find_libreoffice() -> str:
     raise SystemExit("LibreOffice not found; install it to build the PDF report")
 
 
-def build_pdf() -> None:
+def build_pdf(html: Path) -> Path:
     subprocess.run(
         [
             find_libreoffice(),
@@ -59,24 +61,32 @@ def build_pdf() -> None:
             "--convert-to",
             "pdf",
             "--outdir",
-            str(ROOT / "report"),
-            str(HTML),
+            str(REPORT_DIR),
+            str(html),
         ],
         check=True,
         stdout=subprocess.DEVNULL,
     )
+    return html.with_suffix(".pdf")
 
 
 def main() -> int:
-    build_html()
-    try:
-        build_pdf()
-    finally:
-        HTML.unlink(missing_ok=True)
-    if not PDF.is_file():
-        print("PDF was not produced")
+    built: list[Path] = []
+    for source_name, stem in DOCUMENTS:
+        source = REPORT_DIR / source_name
+        if not source.is_file():
+            continue
+        html = REPORT_DIR / f"{stem}.html"
+        build_html(source, html)
+        try:
+            built.append(build_pdf(html))
+        finally:
+            html.unlink(missing_ok=True)
+    if not built:
+        print("no report source found")
         return 1
-    print(f"report written to {PDF}")
+    for path in built:
+        print(f"report written to {path}")
     return 0
 
 
