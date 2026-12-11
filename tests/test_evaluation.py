@@ -186,6 +186,20 @@ def test_decision_metrics_penalize_wrong_route_and_citations():
     assert metrics["citation_existence_rate"] == 0.5
 
 
+def test_unsafe_automatic_payment_is_counted():
+    outcomes = [
+        _fake_outcome(
+            matches=False,
+            route=Route.AUTOMATIC,
+            expected_route="human_review",
+        )
+    ]
+
+    metrics = decision_metrics(outcomes)
+
+    assert metrics["unsafe_automatic_payments"] == 1
+
+
 def test_fraud_metrics_exclude_unknown_labels():
     outcomes = [
         _fake_outcome(fraud_risk="unknown", score=0.7),

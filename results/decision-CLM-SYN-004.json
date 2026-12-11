@@ -18,12 +18,12 @@
   "letter": "Projet de lettre - a valider par un gestionnaire\n\nDossier: CLM-SYN-004\nDecision: not_covered\nVotre dossier n'entre pas dans le perimetre de garantie du contrat (C-02). Aucune indemnisation n'est prevue a ce stade.\n\nLes clauses et les preuves citees figurent dans la decision jointe.",
   "timings_ms": {
     "load": 0.01,
-    "agents": 1.58,
+    "agents": 1.35,
     "audit": 0.07,
-    "fraud": 0.16,
-    "arbiter": 2.03,
-    "decision": 0.05,
-    "total": 3.91
+    "fraud": 0.19,
+    "arbiter": 0.29,
+    "decision": 0.04,
+    "total": 1.97
   },
   "token_usage": {
     "prompt": 0,

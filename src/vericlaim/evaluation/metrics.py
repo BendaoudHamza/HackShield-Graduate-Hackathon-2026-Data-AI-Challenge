@@ -30,6 +30,7 @@ def decision_metrics(outcomes: list[CaseOutcome]) -> dict:
             "review_recall": 0.0,
             "invalid_citation_decisions": 0,
             "citation_existence_rate": 1.0,
+            "unsafe_automatic_payments": 0,
         }
 
     correct = sum(1 for outcome in outcomes if outcome.matches)
@@ -53,6 +54,13 @@ def decision_metrics(outcomes: list[CaseOutcome]) -> dict:
     abstention = sum(
         1 for outcome in outcomes if outcome.decision.route.value != "automatic"
     ) / total
+    unsafe_payments = sum(
+        1
+        for outcome in outcomes
+        if outcome.expected_route in ("human_review", "fraud_review")
+        and outcome.decision.route.value == "automatic"
+        and outcome.decision.decision.value == "covered"
+    )
 
     return {
         "total": total,
@@ -69,6 +77,7 @@ def decision_metrics(outcomes: list[CaseOutcome]) -> dict:
         ),
         "invalid_citation_decisions": invalid,
         "citation_existence_rate": round(1.0 - invalid / total, 4),
+        "unsafe_automatic_payments": unsafe_payments,
     }
 
 

@@ -69,13 +69,13 @@
   "policy_id": "POL-SYN-AUTO-003",
   "letter": "Projet de lettre - a valider par un gestionnaire\n\nDossier: CLM-SYN-003\nDecision: undetermined\nVotre dossier fait l'objet d'un controle approfondi en raison d'informations contradictoires ou d'indices necessitant une verification. Cette etape ne constitue pas une accusation de fraude.\n\nLes clauses et les preuves citees figurent dans la decision jointe.",
   "timings_ms": {
-    "load": 0.11,
-    "agents": 2.31,
-    "audit": 0.26,
-    "fraud": 0.32,
-    "arbiter": 0.22,
-    "decision": 0.05,
-    "total": 3.29
+    "load": 0.18,
+    "agents": 5.16,
+    "audit": 0.55,
+    "fraud": 0.59,
+    "arbiter": 0.35,
+    "decision": 0.1,
+    "total": 6.96
   },
   "token_usage": {
     "prompt": 0,

@@ -72,6 +72,8 @@ def render_metrics(
         f"- abstention (human or fraud review) rate: {decision['abstention_rate']}",
         f"- decisions with an invalid citation: {decision['invalid_citation_decisions']}",
         f"- citation existence rate: {decision['citation_existence_rate']}",
+        f"- unsafe automatic payments (expected review, paid automatically): "
+        f"{decision['unsafe_automatic_payments']}",
         "",
         "## Fraud metrics",
         "",
