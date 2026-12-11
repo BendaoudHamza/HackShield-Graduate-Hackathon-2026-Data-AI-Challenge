@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="AXA">
+  <rect width="100" height="100" fill="#00008f" />
+  <!-- AXA Switch: collinear with the upward-right stroke of X into the top-right corner -->
+  <polygon points="37,87 91.7,0 100,0 100,1.2 44.5,87" fill="#ff1721" />
+  <!-- White AXA wordmark -->
+  <g fill="#ffffff">
+    <!-- Left A -->
+    <path fill-rule="evenodd" d="M19.5,56 H24.5 L35,87 H26.8 L24.6,80.2 H17.8 L15.6,87 H9 Z M21.2,62.8 L18.9,74.8 H23.5 Z" />
+    <!-- Center X -->
+    <polygon points="36.5,56 44.2,56 64,87 56.3,87" />
+    <polygon points="56.5,56 64,56 44.5,87 37,87" />
+    <!-- Right A -->
+    <path fill-rule="evenodd" d="M75.5,56 H80.5 L91,87 H82.8 L80.6,80.2 H73.8 L71.6,87 H65 Z M77.2,62.8 L74.9,74.8 H79.5 Z" />
+  </g>
+</svg>

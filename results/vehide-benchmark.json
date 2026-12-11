@@ -1,0 +1,664 @@
+{
+  "generated_at_utc": "2026-12-09T19:16:32.615831+00:00",
+  "dataset": "VehiDE (Kaggle — validation split 0Val_via_annos.json)",
+  "validation_split_size": 2324,
+  "sample_size": 28,
+  "evaluated_successfully": 28,
+  "api_errors": 0,
+  "blur_or_unknown_flagged": 0,
+  "vision_model": "gemini-3.5-flash-lite",
+  "seed": 42,
+  "metrics": {
+    "damage_detection_recall": 1.0,
+    "severity_exact_accuracy": 0.6786,
+    "severity_within_1_tier_accuracy": 0.8571,
+    "structured_zone_extraction_rate": 0.9643,
+    "mean_latency_ms": 6752.7,
+    "p95_latency_ms": 15108.0
+  },
+  "per_class": {
+    "tray_son": {
+      "english_label": "paint_scratch",
+      "mapped_gt_severity": "minor",
+      "total": 4,
+      "detected": 4,
+      "exact_sev": 4,
+      "adjacent_sev": 4,
+      "detection_rate": 1.0,
+      "exact_severity_rate": 1.0
+    },
+    "mop_lom": {
+      "english_label": "dent",
+      "mapped_gt_severity": "moderate",
+      "total": 4,
+      "detected": 4,
+      "exact_sev": 4,
+      "adjacent_sev": 4,
+      "detection_rate": 1.0,
+      "exact_severity_rate": 1.0
+    },
+    "be_den": {
+      "english_label": "broken_lamp",
+      "mapped_gt_severity": "moderate",
+      "total": 4,
+      "detected": 4,
+      "exact_sev": 3,
+      "adjacent_sev": 4,
+      "detection_rate": 1.0,
+      "exact_severity_rate": 0.75
+    },
+    "rach": {
+      "english_label": "tear_or_crack",
+      "mapped_gt_severity": "severe",
+      "total": 4,
+      "detected": 4,
+      "exact_sev": 1,
+      "adjacent_sev": 3,
+      "detection_rate": 1.0,
+      "exact_severity_rate": 0.25
+    },
+    "mat_bo_phan": {
+      "english_label": "missing_part",
+      "mapped_gt_severity": "severe",
+      "total": 4,
+      "detected": 4,
+      "exact_sev": 3,
+      "adjacent_sev": 4,
+      "detection_rate": 1.0,
+      "exact_severity_rate": 0.75
+    },
+    "thung": {
+      "english_label": "puncture_hole",
+      "mapped_gt_severity": "severe",
+      "total": 4,
+      "detected": 4,
+      "exact_sev": 2,
+      "adjacent_sev": 3,
+      "detection_rate": 1.0,
+      "exact_severity_rate": 0.5
+    },
+    "vo_kinh": {
+      "english_label": "shattered_glass",
+      "mapped_gt_severity": "severe",
+      "total": 4,
+      "detected": 4,
+      "exact_sev": 2,
+      "adjacent_sev": 2,
+      "detection_rate": 1.0,
+      "exact_severity_rate": 0.5
+    }
+  },
+  "severity_confusion_matrix": {
+    "minor": {
+      "minor": 4
+    },
+    "moderate": {
+      "moderate": 7,
+      "minor": 1
+    },
+    "severe": {
+      "minor": 4,
+      "severe": 8,
+      "moderate": 4
+    }
+  },
+  "end_to_end_pipeline_checks": [
+    {
+      "claim_id": "CLM-VEHIDE-E2E-01",
+      "image": "03012020_094447image426172.jpg",
+      "decision": "undetermined",
+      "route": "human_review",
+      "eligible_amount_eur": null,
+      "citations_valid": true,
+      "mode": "gemini",
+      "latency_ms": 4933.88
+    },
+    {
+      "claim_id": "CLM-VEHIDE-E2E-02",
+      "image": "20012020_101556image912802.jpg",
+      "decision": "covered",
+      "route": "automatic",
+      "eligible_amount_eur": 350.0,
+      "citations_valid": true,
+      "mode": "gemini",
+      "latency_ms": 13720.48
+    },
+    {
+      "claim_id": "CLM-VEHIDE-E2E-03",
+      "image": "06012020_080758image752014.jpg",
+      "decision": "covered",
+      "route": "automatic",
+      "eligible_amount_eur": 350.0,
+      "citations_valid": true,
+      "mode": "gemini",
+      "latency_ms": 9242.76
+    }
+  ],
+  "samples": [
+    {
+      "filename": "03012020_094447image426172.jpg",
+      "primary_class": "tray_son",
+      "primary_label": "paint_scratch",
+      "all_classes": [
+        "tray_son"
+      ],
+      "region_count": 1,
+      "gt_severity": "minor",
+      "pred_severity": "minor",
+      "pred_zone": "bumper rear",
+      "confidence": 0.85,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 8604.7,
+      "error": null
+    },
+    {
+      "filename": "20012020_101556image912802.jpg",
+      "primary_class": "tray_son",
+      "primary_label": "paint_scratch",
+      "all_classes": [
+        "tray_son"
+      ],
+      "region_count": 2,
+      "gt_severity": "minor",
+      "pred_severity": "minor",
+      "pred_zone": "bumper rear",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 3621.0,
+      "error": null
+    },
+    {
+      "filename": "06012020_080758image752014.jpg",
+      "primary_class": "tray_son",
+      "primary_label": "paint_scratch",
+      "all_classes": [
+        "tray_son"
+      ],
+      "region_count": 1,
+      "gt_severity": "minor",
+      "pred_severity": "minor",
+      "pred_zone": "bumper rear",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 1717.5,
+      "error": null
+    },
+    {
+      "filename": "08012020_094002image610599.jpg",
+      "primary_class": "tray_son",
+      "primary_label": "paint_scratch",
+      "all_classes": [
+        "tray_son"
+      ],
+      "region_count": 1,
+      "gt_severity": "minor",
+      "pred_severity": "minor",
+      "pred_zone": "bumper rear",
+      "confidence": 0.85,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 11593.7,
+      "error": null
+    },
+    {
+      "filename": "21012020_081852image708643.jpg",
+      "primary_class": "mop_lom",
+      "primary_label": "dent",
+      "all_classes": [
+        "mop_lom"
+      ],
+      "region_count": 1,
+      "gt_severity": "moderate",
+      "pred_severity": "moderate",
+      "pred_zone": "rear trunk",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 2897.1,
+      "error": null
+    },
+    {
+      "filename": "20012020_144404image915796.jpg",
+      "primary_class": "mop_lom",
+      "primary_label": "dent",
+      "all_classes": [
+        "mop_lom"
+      ],
+      "region_count": 1,
+      "gt_severity": "moderate",
+      "pred_severity": "moderate",
+      "pred_zone": "fender rear right",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 9595.2,
+      "error": null
+    },
+    {
+      "filename": "17012020_110250image738005.jpg",
+      "primary_class": "mop_lom",
+      "primary_label": "dent",
+      "all_classes": [
+        "mop_lom"
+      ],
+      "region_count": 2,
+      "gt_severity": "moderate",
+      "pred_severity": "moderate",
+      "pred_zone": "fender front right",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 8415.1,
+      "error": null
+    },
+    {
+      "filename": "06012020_112141image111614.jpg",
+      "primary_class": "mop_lom",
+      "primary_label": "dent",
+      "all_classes": [
+        "mop_lom"
+      ],
+      "region_count": 1,
+      "gt_severity": "moderate",
+      "pred_severity": "moderate",
+      "pred_zone": "door front left",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 11020.6,
+      "error": null
+    },
+    {
+      "filename": "03012020_143043image765323.jpg",
+      "primary_class": "be_den",
+      "primary_label": "broken_lamp",
+      "all_classes": [
+        "be_den"
+      ],
+      "region_count": 1,
+      "gt_severity": "moderate",
+      "pred_severity": "minor",
+      "pred_zone": "mirror right",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": false,
+      "adjacent_severity": true,
+      "latency_ms": 2025.6,
+      "error": null
+    },
+    {
+      "filename": "13102020_104134image52968.jpg",
+      "primary_class": "be_den",
+      "primary_label": "broken_lamp",
+      "all_classes": [
+        "be_den",
+        "tray_son"
+      ],
+      "region_count": 7,
+      "gt_severity": "moderate",
+      "pred_severity": "moderate",
+      "pred_zone": "front light",
+      "confidence": 0.98,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 16254.7,
+      "error": null
+    },
+    {
+      "filename": "20012020_142131image375083.jpg",
+      "primary_class": "be_den",
+      "primary_label": "broken_lamp",
+      "all_classes": [
+        "be_den"
+      ],
+      "region_count": 1,
+      "gt_severity": "moderate",
+      "pred_severity": "moderate",
+      "pred_zone": "bumper front light right",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 11318.7,
+      "error": null
+    },
+    {
+      "filename": "16102020_100755image517465.jpg",
+      "primary_class": "be_den",
+      "primary_label": "broken_lamp",
+      "all_classes": [
+        "be_den",
+        "tray_son"
+      ],
+      "region_count": 2,
+      "gt_severity": "moderate",
+      "pred_severity": "moderate",
+      "pred_zone": "light rear right",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 5921.3,
+      "error": null
+    },
+    {
+      "filename": "16012020_091539image351778.jpg",
+      "primary_class": "rach",
+      "primary_label": "tear_or_crack",
+      "all_classes": [
+        "mop_lom",
+        "rach",
+        "tray_son"
+      ],
+      "region_count": 5,
+      "gt_severity": "severe",
+      "pred_severity": "minor",
+      "pred_zone": "fender front right",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": false,
+      "adjacent_severity": false,
+      "latency_ms": 2701.9,
+      "error": null
+    },
+    {
+      "filename": "20022020_140440image432508.jpg",
+      "primary_class": "rach",
+      "primary_label": "tear_or_crack",
+      "all_classes": [
+        "mop_lom",
+        "rach",
+        "thung",
+        "tray_son"
+      ],
+      "region_count": 4,
+      "gt_severity": "severe",
+      "pred_severity": "severe",
+      "pred_zone": "door left rear",
+      "confidence": 0.98,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 7443.1,
+      "error": null
+    },
+    {
+      "filename": "27102020_104927image504665.jpg",
+      "primary_class": "rach",
+      "primary_label": "tear_or_crack",
+      "all_classes": [
+        "rach",
+        "thung",
+        "tray_son"
+      ],
+      "region_count": 7,
+      "gt_severity": "severe",
+      "pred_severity": "moderate",
+      "pred_zone": "bumper front right",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": false,
+      "adjacent_severity": true,
+      "latency_ms": 1597.5,
+      "error": null
+    },
+    {
+      "filename": "09012020_140357image518670.jpg",
+      "primary_class": "rach",
+      "primary_label": "tear_or_crack",
+      "all_classes": [
+        "be_den",
+        "rach"
+      ],
+      "region_count": 3,
+      "gt_severity": "severe",
+      "pred_severity": "moderate",
+      "pred_zone": "left mirror",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": false,
+      "adjacent_severity": true,
+      "latency_ms": 12143.2,
+      "error": null
+    },
+    {
+      "filename": "08012020_085300image168202.jpg",
+      "primary_class": "mat_bo_phan",
+      "primary_label": "missing_part",
+      "all_classes": [
+        "mat_bo_phan"
+      ],
+      "region_count": 1,
+      "gt_severity": "severe",
+      "pred_severity": "severe",
+      "pred_zone": "unknown",
+      "confidence": 0.99,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 13997.0,
+      "error": null
+    },
+    {
+      "filename": "07102020_074710image600594.jpg",
+      "primary_class": "mat_bo_phan",
+      "primary_label": "missing_part",
+      "all_classes": [
+        "be_den",
+        "mat_bo_phan",
+        "tray_son"
+      ],
+      "region_count": 6,
+      "gt_severity": "severe",
+      "pred_severity": "moderate",
+      "pred_zone": "front light right",
+      "confidence": 0.98,
+      "detected": true,
+      "exact_severity": false,
+      "adjacent_severity": true,
+      "latency_ms": 15108.0,
+      "error": null
+    },
+    {
+      "filename": "13012020_104110image38031.jpg",
+      "primary_class": "mat_bo_phan",
+      "primary_label": "missing_part",
+      "all_classes": [
+        "mat_bo_phan",
+        "mop_lom",
+        "tray_son"
+      ],
+      "region_count": 3,
+      "gt_severity": "severe",
+      "pred_severity": "severe",
+      "pred_zone": "front grille",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 5046.6,
+      "error": null
+    },
+    {
+      "filename": "09102020_090816image562223.jpg",
+      "primary_class": "mat_bo_phan",
+      "primary_label": "missing_part",
+      "all_classes": [
+        "mat_bo_phan"
+      ],
+      "region_count": 1,
+      "gt_severity": "severe",
+      "pred_severity": "severe",
+      "pred_zone": "bumper rear",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 4944.2,
+      "error": null
+    },
+    {
+      "filename": "13012020_102828image875274.jpg",
+      "primary_class": "thung",
+      "primary_label": "puncture_hole",
+      "all_classes": [
+        "mat_bo_phan",
+        "mop_lom",
+        "rach",
+        "thung"
+      ],
+      "region_count": 7,
+      "gt_severity": "severe",
+      "pred_severity": "severe",
+      "pred_zone": "bumper rear",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 1903.3,
+      "error": null
+    },
+    {
+      "filename": "04012020_151828image944332.jpg",
+      "primary_class": "thung",
+      "primary_label": "puncture_hole",
+      "all_classes": [
+        "thung",
+        "tray_son"
+      ],
+      "region_count": 2,
+      "gt_severity": "severe",
+      "pred_severity": "minor",
+      "pred_zone": "bumper front",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": false,
+      "adjacent_severity": false,
+      "latency_ms": 5513.0,
+      "error": null
+    },
+    {
+      "filename": "19012020_090214image305446.jpg",
+      "primary_class": "thung",
+      "primary_label": "puncture_hole",
+      "all_classes": [
+        "thung",
+        "tray_son"
+      ],
+      "region_count": 5,
+      "gt_severity": "severe",
+      "pred_severity": "moderate",
+      "pred_zone": "bumper front right",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": false,
+      "adjacent_severity": true,
+      "latency_ms": 5960.1,
+      "error": null
+    },
+    {
+      "filename": "10102020_090101image947937.jpg",
+      "primary_class": "thung",
+      "primary_label": "puncture_hole",
+      "all_classes": [
+        "mop_lom",
+        "thung"
+      ],
+      "region_count": 5,
+      "gt_severity": "severe",
+      "pred_severity": "severe",
+      "pred_zone": "rear trunk",
+      "confidence": 0.98,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 2870.8,
+      "error": null
+    },
+    {
+      "filename": "25112020_090951image443487.jpg",
+      "primary_class": "vo_kinh",
+      "primary_label": "shattered_glass",
+      "all_classes": [
+        "vo_kinh"
+      ],
+      "region_count": 1,
+      "gt_severity": "severe",
+      "pred_severity": "minor",
+      "pred_zone": "windshield",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": false,
+      "adjacent_severity": false,
+      "latency_ms": 1508.2,
+      "error": null
+    },
+    {
+      "filename": "16012020_090207image365529.jpg",
+      "primary_class": "vo_kinh",
+      "primary_label": "shattered_glass",
+      "all_classes": [
+        "mop_lom",
+        "vo_kinh"
+      ],
+      "region_count": 2,
+      "gt_severity": "severe",
+      "pred_severity": "severe",
+      "pred_zone": "bumper front",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 1514.6,
+      "error": null
+    },
+    {
+      "filename": "03012020_092828image202709.jpg",
+      "primary_class": "vo_kinh",
+      "primary_label": "shattered_glass",
+      "all_classes": [
+        "vo_kinh"
+      ],
+      "region_count": 1,
+      "gt_severity": "severe",
+      "pred_severity": "minor",
+      "pred_zone": "windshield",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": false,
+      "adjacent_severity": false,
+      "latency_ms": 12237.0,
+      "error": null
+    },
+    {
+      "filename": "06012020_155053image946512.jpg",
+      "primary_class": "vo_kinh",
+      "primary_label": "shattered_glass",
+      "all_classes": [
+        "vo_kinh"
+      ],
+      "region_count": 1,
+      "gt_severity": "severe",
+      "pred_severity": "severe",
+      "pred_zone": "front windshield",
+      "confidence": 0.95,
+      "detected": true,
+      "exact_severity": true,
+      "adjacent_severity": true,
+      "latency_ms": 1602.8,
+      "error": null
+    }
+  ]
+}

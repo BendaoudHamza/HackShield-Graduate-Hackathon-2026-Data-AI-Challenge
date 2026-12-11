@@ -1,0 +1,100 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.08,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-form-incident-description",
+    "ev-policy-summary",
+    "ev-pdf-estimate-amount",
+    "C-01",
+    "C-05",
+    "ev-contract-c-01",
+    "ev-contract-c-05"
+  ],
+  "evidence_ids": [
+    "ev-form-incident-date",
+    "ev-form-incident-description",
+    "ev-pdf-estimate-amount",
+    "ev-policy-summary",
+    "ev-contract-c-01",
+    "ev-contract-c-05"
+  ],
+  "confidence": 0.92,
+  "needs_human_review": false,
+  "explanation": "Collision couverte (C-01). Devis de 1850.0 EUR moins franchise de 300.0 EUR (C-05), soit 1550.0 EUR.",
+  "letter_draft": "Dossier CLM-SYN-001 : Collision couverte (C-01). Devis de 1850.0 EUR moins franchise de 300.0 EUR (C-05), soit 1550.0 EUR.",
+  "status": "OK",
+  "checklist": [],
+  "trace": [
+    {
+      "step": "ingestion",
+      "status": "OK",
+      "elapsed_ms": 0.078,
+      "event": null,
+      "attempt": null
+    },
+    {
+      "step": "routing",
+      "status": "OK",
+      "elapsed_ms": 0.04,
+      "event": null,
+      "attempt": null
+    },
+    {
+      "step": "extraction",
+      "status": "OK",
+      "elapsed_ms": 4.656,
+      "event": null,
+      "attempt": null
+    },
+    {
+      "step": "policy",
+      "status": "OK",
+      "elapsed_ms": 0.884,
+      "event": null,
+      "attempt": null
+    },
+    {
+      "step": "fraud_consistency",
+      "status": "OK",
+      "elapsed_ms": 0.235,
+      "event": null,
+      "attempt": null
+    },
+    {
+      "step": "arbitration",
+      "status": "OK",
+      "elapsed_ms": 0.459,
+      "event": null,
+      "attempt": 1
+    },
+    {
+      "step": "handoff",
+      "status": "OK",
+      "elapsed_ms": 0.023,
+      "event": null,
+      "attempt": null
+    }
+  ],
+  "reasoning": [
+    {
+      "statement": "Collision couverte (C-01). Devis de 1850.0 EUR moins franchise de 300.0 EUR (C-05), soit 1550.0 EUR.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-description",
+        "ev-pdf-estimate-amount",
+        "ev-policy-summary",
+        "ev-contract-c-01",
+        "ev-contract-c-05"
+      ]
+    }
+  ],
+  "error_state": null,
+  "latency_ms": 6.39,
+  "mode": "fallback_deterministic"
+}

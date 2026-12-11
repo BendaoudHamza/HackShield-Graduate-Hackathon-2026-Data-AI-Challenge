@@ -1,0 +1,430 @@
+[
+  {
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.08,
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "ev-pdf-estimate-amount",
+      "C-01",
+      "C-05",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
+    ],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-pdf-estimate-amount",
+      "ev-policy-summary",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
+    ],
+    "confidence": 0.92,
+    "needs_human_review": false,
+    "explanation": "Collision couverte (C-01). Devis de 1850.0 EUR moins franchise de 300.0 EUR (C-05), soit 1550.0 EUR.",
+    "letter_draft": "Dossier CLM-SYN-001 : Collision couverte (C-01). Devis de 1850.0 EUR moins franchise de 300.0 EUR (C-05), soit 1550.0 EUR.",
+    "status": "OK",
+    "checklist": [],
+    "trace": [
+      {
+        "step": "ingestion",
+        "status": "OK",
+        "elapsed_ms": 0.078,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "routing",
+        "status": "OK",
+        "elapsed_ms": 0.04,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "extraction",
+        "status": "OK",
+        "elapsed_ms": 4.656,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "policy",
+        "status": "OK",
+        "elapsed_ms": 0.884,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "fraud_consistency",
+        "status": "OK",
+        "elapsed_ms": 0.235,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "arbitration",
+        "status": "OK",
+        "elapsed_ms": 0.459,
+        "event": null,
+        "attempt": 1
+      },
+      {
+        "step": "handoff",
+        "status": "OK",
+        "elapsed_ms": 0.023,
+        "event": null,
+        "attempt": null
+      }
+    ],
+    "reasoning": [
+      {
+        "statement": "Collision couverte (C-01). Devis de 1850.0 EUR moins franchise de 300.0 EUR (C-05), soit 1550.0 EUR.",
+        "evidence_ids": [
+          "ev-form-incident-date",
+          "ev-form-incident-description",
+          "ev-pdf-estimate-amount",
+          "ev-policy-summary",
+          "ev-contract-c-01",
+          "ev-contract-c-05"
+        ]
+      }
+    ],
+    "error_state": null,
+    "latency_ms": 6.39,
+    "mode": "fallback_deterministic"
+  },
+  {
+    "claim_id": "CLM-SYN-002",
+    "decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": 0.0,
+    "fraud_risk": "unknown",
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "ev-check-1",
+      "C-03",
+      "ev-contract-c-03"
+    ],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "ev-contract-c-03",
+      "ev-check-1"
+    ],
+    "confidence": 0.0,
+    "needs_human_review": true,
+    "explanation": "Obtenir les justificatifs manquants : devis de reparation exploitable.",
+    "letter_draft": "Dossier CLM-SYN-002 : une verification humaine est necessaire avant toute decision. Obtenir les justificatifs manquants : devis de reparation exploitable.",
+    "status": "MISSING_DOCUMENT",
+    "checklist": [
+      {
+        "status": "MISSING_DOCUMENT",
+        "action": "Obtenir les justificatifs manquants : devis de reparation exploitable.",
+        "evidence_ids": [
+          "ev-check-1"
+        ]
+      }
+    ],
+    "trace": [
+      {
+        "step": "ingestion",
+        "status": "OK",
+        "elapsed_ms": 0.067,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "routing",
+        "status": "OK",
+        "elapsed_ms": 0.031,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "extraction",
+        "status": "MISSING_DOCUMENT",
+        "elapsed_ms": 2.871,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "policy",
+        "status": "OK",
+        "elapsed_ms": 0.731,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "fraud_consistency",
+        "status": "OK",
+        "elapsed_ms": 0.072,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "arbitration",
+        "status": "OK",
+        "elapsed_ms": 0.333,
+        "event": null,
+        "attempt": 1
+      },
+      {
+        "step": "handoff",
+        "status": "MISSING_DOCUMENT",
+        "elapsed_ms": 0.02,
+        "event": null,
+        "attempt": null
+      }
+    ],
+    "reasoning": [
+      {
+        "statement": "Obtenir les justificatifs manquants : devis de reparation exploitable.",
+        "evidence_ids": [
+          "ev-check-1"
+        ]
+      }
+    ],
+    "error_state": "needs_human_review",
+    "latency_ms": 4.13,
+    "mode": "fallback_deterministic"
+  },
+  {
+    "claim_id": "CLM-SYN-003",
+    "decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_score": 0.88,
+    "fraud_risk": "high",
+    "fraud_signals": [
+      "Contradiction temporelle : le devis (2026-11-18) est anterieur de 7 jour(s) a la date d'incident declaree (2026-11-25).",
+      "Ecart majeur de montant : 9800 EUR declares contre 1850 EUR sur le devis (ecart de 430 %)."
+    ],
+    "eligible_amount_eur": null,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "ev-fraud-timeline",
+      "ev-pdf-estimate-date",
+      "ev-fraud-amount",
+      "ev-form-estimated-amount",
+      "ev-pdf-estimate-amount",
+      "C-01",
+      "C-04",
+      "ev-contract-c-01",
+      "ev-contract-c-04"
+    ],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-form-estimated-amount",
+      "ev-pdf-estimate-amount",
+      "ev-pdf-estimate-date",
+      "ev-policy-summary",
+      "ev-contract-c-01",
+      "ev-fraud-timeline",
+      "ev-fraud-amount",
+      "ev-contract-c-04"
+    ],
+    "confidence": 0.0,
+    "needs_human_review": true,
+    "explanation": "Verification des contradictions : Contradiction temporelle : le devis (2026-11-18) est anterieur de 7 jour(s) a la date d'incident declaree (2026-11-25). Ecart majeur de montant : 9800 EUR declares contre 1850 EUR sur le devis (ecart de 430 %).",
+    "letter_draft": "Dossier CLM-SYN-003 : une verification humaine est necessaire avant toute decision. Verification des contradictions : Contradiction temporelle : le devis (2026-11-18) est anterieur de 7 jour(s) a la date d'incident declaree (2026-11-25). Ecart majeur de montant : 9800 EUR declares contre 1850 EUR sur le devis (ecart de 430 %).",
+    "status": "CONFLICT_DETECTED",
+    "checklist": [
+      {
+        "status": "CONFLICT_DETECTED",
+        "action": "Contradiction temporelle : le devis (2026-11-18) est anterieur de 7 jour(s) a la date d'incident declaree (2026-11-25).",
+        "evidence_ids": [
+          "ev-fraud-timeline",
+          "ev-form-incident-date",
+          "ev-pdf-estimate-date"
+        ]
+      },
+      {
+        "status": "CONFLICT_DETECTED",
+        "action": "Ecart majeur de montant : 9800 EUR declares contre 1850 EUR sur le devis (ecart de 430 %).",
+        "evidence_ids": [
+          "ev-fraud-amount",
+          "ev-form-estimated-amount",
+          "ev-pdf-estimate-amount"
+        ]
+      }
+    ],
+    "trace": [
+      {
+        "step": "ingestion",
+        "status": "OK",
+        "elapsed_ms": 0.025,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "routing",
+        "status": "OK",
+        "elapsed_ms": 0.016,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "extraction",
+        "status": "OK",
+        "elapsed_ms": 4.385,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "policy",
+        "status": "OK",
+        "elapsed_ms": 0.968,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "fraud_consistency",
+        "status": "CONFLICT_DETECTED",
+        "elapsed_ms": 0.283,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "arbitration",
+        "status": "OK",
+        "elapsed_ms": 0.691,
+        "event": null,
+        "attempt": 1
+      },
+      {
+        "step": "handoff",
+        "status": "CONFLICT_DETECTED",
+        "elapsed_ms": 0.037,
+        "event": null,
+        "attempt": null
+      }
+    ],
+    "reasoning": [
+      {
+        "statement": "Contradiction temporelle : le devis (2026-11-18) est anterieur de 7 jour(s) a la date d'incident declaree (2026-11-25).",
+        "evidence_ids": [
+          "ev-fraud-timeline",
+          "ev-form-incident-date",
+          "ev-pdf-estimate-date"
+        ]
+      },
+      {
+        "statement": "Ecart majeur de montant : 9800 EUR declares contre 1850 EUR sur le devis (ecart de 430 %).",
+        "evidence_ids": [
+          "ev-fraud-amount",
+          "ev-form-estimated-amount",
+          "ev-pdf-estimate-amount"
+        ]
+      }
+    ],
+    "error_state": "needs_human_review",
+    "latency_ms": 6.42,
+    "mode": "fallback_deterministic"
+  },
+  {
+    "claim_id": "CLM-SYN-004",
+    "decision": "not_covered",
+    "route": "automatic",
+    "fraud_score": 0.08,
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": 0.0,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "C-02",
+      "ev-contract-c-02"
+    ],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-description",
+      "ev-policy-summary",
+      "ev-contract-c-02"
+    ],
+    "confidence": 0.95,
+    "needs_human_review": false,
+    "explanation": "La panne mecanique hors collision est exclue par C-02.",
+    "letter_draft": "Dossier CLM-SYN-004 : La panne mecanique hors collision est exclue par C-02.",
+    "status": "OK",
+    "checklist": [],
+    "trace": [
+      {
+        "step": "ingestion",
+        "status": "OK",
+        "elapsed_ms": 0.04,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "routing",
+        "status": "OK",
+        "elapsed_ms": 0.023,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "extraction",
+        "status": "OK",
+        "elapsed_ms": 2.775,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "policy",
+        "status": "OK",
+        "elapsed_ms": 0.682,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "fraud_consistency",
+        "status": "OK",
+        "elapsed_ms": 0.029,
+        "event": null,
+        "attempt": null
+      },
+      {
+        "step": "arbitration",
+        "status": "OK",
+        "elapsed_ms": 0.287,
+        "event": null,
+        "attempt": 1
+      },
+      {
+        "step": "handoff",
+        "status": "OK",
+        "elapsed_ms": 0.018,
+        "event": null,
+        "attempt": null
+      }
+    ],
+    "reasoning": [
+      {
+        "statement": "La panne mecanique hors collision est exclue par C-02.",
+        "evidence_ids": [
+          "ev-form-incident-date",
+          "ev-form-incident-description",
+          "ev-policy-summary",
+          "ev-contract-c-02"
+        ]
+      }
+    ],
+    "error_state": null,
+    "latency_ms": 3.86,
+    "mode": "fallback_deterministic"
+  }
+]

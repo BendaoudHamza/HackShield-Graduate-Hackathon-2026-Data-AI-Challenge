@@ -1,41 +1,730 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "VeriClaim EvidenceStore",
-  "type": "object",
-  "required": ["claim_id", "domain", "evidences", "fraud", "consistency"],
-  "properties": {
-    "claim_id": { "type": "string" },
-    "domain": { "type": "string", "enum": ["auto"] },
-    "evidences": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["evidence_id", "source_type", "claim", "confidence"],
-        "properties": {
-          "evidence_id": { "type": "string", "pattern": "^ev-[a-z0-9-]+$" },
-          "source_type": { "type": "string", "enum": ["form", "image", "pdf", "audio", "contract"] },
-          "source_ref": { "type": "string" },
-          "claim": { "type": "string" },
-          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
-          "attributes": { "type": "object" }
+  "$defs": {
+    "ClaimClassification": {
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "out_of_domain"
+          ],
+          "title": "Domain",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "zero_shot",
+            "declared",
+            "unavailable"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
         }
-      }
+      },
+      "required": [
+        "label",
+        "method"
+      ],
+      "title": "ClaimClassification",
+      "type": "object"
+    },
+    "ClauseHit": {
+      "additionalProperties": false,
+      "properties": {
+        "clause_id": {
+          "title": "Clause Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "COVERAGE",
+            "EXCLUSION",
+            "ENDORSEMENT",
+            "PROCEDURE"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clause_id",
+        "kind",
+        "score",
+        "method"
+      ],
+      "title": "ClauseHit",
+      "type": "object"
+    },
+    "ConsistencyReport": {
+      "properties": {
+        "status": {
+          "default": "consistent",
+          "enum": [
+            "consistent",
+            "ambiguous",
+            "inconsistent"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "title": "ConsistencyReport",
+      "type": "object"
+    },
+    "EvidenceAttributes": {
+      "additionalProperties": false,
+      "properties": {
+        "incident_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Incident Date"
+        },
+        "incident_type": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Incident Type"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "declared_amount_eur": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Declared Amount Eur"
+        },
+        "amount_eur": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Eur"
+        },
+        "estimate_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimate Date"
+        },
+        "zone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Zone"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "minor",
+                "moderate",
+                "severe",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Severity"
+        },
+        "raw_labels": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Labels"
+        },
+        "needs_vision_api": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Needs Vision Api"
+        },
+        "policy_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Id"
+        },
+        "coverages": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverages"
+        },
+        "has_collision_coverage": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Has Collision Coverage"
+        },
+        "deductible_eur": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deductible Eur"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective To"
+        },
+        "within_effective_dates": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Within Effective Dates"
+        },
+        "clause_id": {
+          "anyOf": [
+            {
+              "pattern": "^C-\\d+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clause Id"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "COVERAGE",
+                "EXCLUSION",
+                "ENDORSEMENT",
+                "PROCEDURE"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kind"
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "enum": [
+                "allow",
+                "deny"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effect"
+        },
+        "points": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Points"
+        },
+        "sources": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sources"
+        },
+        "transcript": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transcript"
+        },
+        "duration_sec": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Sec"
+        },
+        "reported_zone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reported Zone"
+        },
+        "reported_incident_type": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reported Incident Type"
+        },
+        "transcription_method": {
+          "anyOf": [
+            {
+              "enum": [
+                "whisper",
+                "gemini",
+                "transcript_file",
+                "unavailable"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transcription Method"
+        }
+      },
+      "title": "EvidenceAttributes",
+      "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "pattern": "^ev-[a-z0-9-]+$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "form",
+            "image",
+            "pdf",
+            "audio",
+            "contract",
+            "audit"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "source_ref": {
+          "default": "",
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "claim": {
+          "title": "Claim",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "attributes": {
+          "$ref": "#/$defs/EvidenceAttributes"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "source_type",
+        "claim",
+        "confidence"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "FraudAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "base_points": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Base Points",
+          "type": "integer"
+        },
+        "scorecard": {
+          "items": {
+            "$ref": "#/$defs/ScoreItem"
+          },
+          "title": "Scorecard",
+          "type": "array"
+        },
+        "total_points": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Total Points",
+          "type": "integer"
+        },
+        "score": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Score",
+          "type": "number"
+        },
+        "signals": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Signals",
+          "type": "array"
+        },
+        "risk_level": {
+          "default": "low",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "unknown"
+          ],
+          "title": "Risk Level",
+          "type": "string"
+        }
+      },
+      "required": [
+        "score"
+      ],
+      "title": "FraudAssessment",
+      "type": "object"
+    },
+    "ReviewItem": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/StageStatus"
+        },
+        "action": {
+          "minLength": 1,
+          "title": "Action",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "action"
+      ],
+      "title": "ReviewItem",
+      "type": "object"
+    },
+    "ScoreItem": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "points": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Points",
+          "type": "integer"
+        },
+        "sources": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "points",
+        "sources",
+        "reason"
+      ],
+      "title": "ScoreItem",
+      "type": "object"
+    },
+    "StageStatus": {
+      "enum": [
+        "OK",
+        "DEGRADED_LOW_CONFIDENCE",
+        "MISSING_DOCUMENT",
+        "EXTRACTION_FAILED",
+        "CONFLICT_DETECTED",
+        "OUT_OF_DOMAIN"
+      ],
+      "title": "StageStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "retrieval": {
+      "items": {
+        "$ref": "#/$defs/ClauseHit"
+      },
+      "title": "Retrieval",
+      "type": "array"
+    },
+    "checklist": {
+      "items": {
+        "$ref": "#/$defs/ReviewItem"
+      },
+      "title": "Checklist",
+      "type": "array"
+    },
+    "claim_id": {
+      "title": "Claim Id",
+      "type": "string"
+    },
+    "domain": {
+      "default": "auto",
+      "enum": [
+        "auto",
+        "out_of_domain"
+      ],
+      "title": "Domain",
+      "type": "string"
+    },
+    "classification": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ClaimClassification"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "evidences": {
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "title": "Evidences",
+      "type": "array"
     },
     "fraud": {
-      "type": "object",
-      "required": ["score", "signals"],
-      "properties": {
-        "score": { "type": "number", "minimum": 0, "maximum": 1 },
-        "signals": { "type": "array", "items": { "type": "string" } }
-      }
+      "$ref": "#/$defs/FraudAssessment"
     },
     "consistency": {
-      "type": "object",
-      "required": ["status", "issues"],
-      "properties": {
-        "status": { "type": "string", "enum": ["consistent", "ambiguous", "inconsistent"] },
-        "issues": { "type": "array", "items": { "type": "string" } }
-      }
+      "$ref": "#/$defs/ConsistencyReport"
     }
-  }
+  },
+  "required": [
+    "claim_id"
+  ],
+  "title": "EvidenceStore",
+  "type": "object"
 }

@@ -3,6 +3,10 @@
 !.env.example
 __pycache__/
 .pytest_cache/
+.venv/
+results/human-reviews.json
+output/pdf/private/
+/VeriClaim*.pdf
 .next/
 node_modules/
 data/raw/
@@ -11,3 +15,7 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+results/review-queue.sqlite3*
+data/vehide/*
+!data/vehide/README.md
+~$*.docx
