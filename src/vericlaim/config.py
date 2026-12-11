@@ -23,7 +23,10 @@ class Settings(BaseSettings):
 
     llm_api_key: str = ""
     llm_model: str = ""
+    llm_provider: str = ""
     llm_base_url: str = ""
+    llm_extra_headers: str = ""
+    llm_query: str = ""
     llm_session_id: str = ""
     llm_timeout_s: float = 60.0
 
