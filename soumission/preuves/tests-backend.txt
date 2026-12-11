@@ -1,0 +1,2 @@
+250 passed, 5 skipped, 1 warning in 2.51s
+Cinq tests ignorés sur cet hôte Windows (quatre liens symboliques et une FIFO).

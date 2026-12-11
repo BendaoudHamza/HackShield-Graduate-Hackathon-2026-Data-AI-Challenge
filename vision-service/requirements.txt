@@ -1,0 +1,8 @@
+fastapi==0.115.12
+pydantic-settings==2.8.1
+uvicorn[standard]==0.34.0
+torch==2.11.0
+torchvision==0.26.0
+ultralytics==8.4.233
+pillow==13.0.0
+python-multipart==0.0.34

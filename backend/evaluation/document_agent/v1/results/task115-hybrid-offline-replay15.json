@@ -1,0 +1,2011 @@
+{
+  "dataset_version": "document-eval-v1",
+  "dataset_fingerprint": "db76ae36d4dbaa166372f0e86914dceac61c918ceffec88ab9e203457d03279c",
+  "strategy": "hybrid",
+  "evaluation_mode": "offline_gemini_replay",
+  "split": "heldout",
+  "model": "gemini-3.5-flash",
+  "run_timestamp_utc": "2026-12-11T16:36:57.178074+00:00",
+  "document_count": 15,
+  "true_positive_fields": 69,
+  "false_positive_fields": 0,
+  "false_negative_fields": 1,
+  "evaluated_expected_fields": 70,
+  "extracted_field_count": 69,
+  "field_precision": 1.0,
+  "field_recall": 0.9857142857142858,
+  "field_f1": 0.9928057553956835,
+  "unsupported_field_rate": 0.0,
+  "operation_true_positives": 6,
+  "operation_false_positives": 0,
+  "operation_false_negatives": 0,
+  "operation_precision": 1.0,
+  "operation_recall": 1.0,
+  "operation_f1": 1.0,
+  "critical_field_accuracy": {
+    "total_amount": {
+      "correct": 15,
+      "evaluated": 15,
+      "accuracy": 1.0
+    },
+    "currency": {
+      "correct": 15,
+      "evaluated": 15,
+      "accuracy": 1.0
+    },
+    "document_date": {
+      "correct": 14,
+      "evaluated": 15,
+      "accuracy": 0.9333333333333333
+    },
+    "document_reference": {
+      "correct": 15,
+      "evaluated": 15,
+      "accuracy": 1.0
+    }
+  },
+  "unambiguous_total_accuracy": {
+    "correct": 14,
+    "evaluated": 14,
+    "accuracy": 1.0
+  },
+  "safe_abstentions": 35,
+  "expected_ambiguous_or_missing_fields": 35,
+  "safe_abstention_rate": 1.0,
+  "exact_field_documents": 14,
+  "status_matches": 15,
+  "ambiguity_matches": 12,
+  "coverage_status_counts": {
+    "success": 4,
+    "partial": 11,
+    "failed": 0
+  },
+  "latency_ms": {
+    "mean": 43.765333333333345,
+    "median": 42.337,
+    "p95": 87.73,
+    "max": 87.73
+  },
+  "live_requests": 0,
+  "provider_attempts": 0,
+  "stopped_early_on_provider_error": false,
+  "replayed_responses": 11,
+  "logical_generation_requests": 11,
+  "deterministic_acceptance_count": 4,
+  "gemini_fallback_count": 11,
+  "gemini_fallback_rate": 0.7333333333333333,
+  "eligible_documents": 15,
+  "avoided_live_requests": 4,
+  "extraction_request_reduction": 0.26666666666666666,
+  "token_usage": {
+    "input_tokens": 12714,
+    "output_tokens": 2061,
+    "thinking_tokens": 10148
+  },
+  "pricing_assumption_usd_per_million": {
+    "input": 1.5,
+    "output_including_thinking": 9.0,
+    "model": "gemini-3.5-flash",
+    "tier": "Standard, 2026-12-11"
+  },
+  "estimated_paid_tier_cost_usd": 0.128952,
+  "actual_billed_cost_usd": null,
+  "token_usage_basis": "replayed_gemini_only_responses",
+  "provider_usage_available": true,
+  "documents": [
+    {
+      "document_id": "eval-simple-04",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "txt",
+      "input_sha256": "9518e862e0dc2c1247255805b9c746287146af22705e258e03d351c4a79f9f9b",
+      "expected_fields": {
+        "document_reference": "EST-EN-104",
+        "document_date": "2026-10-18",
+        "total_amount": 1240.75,
+        "currency": "GBP",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "EST-EN-104",
+        "document_date": "2026-10-18",
+        "total_amount": "1240.75",
+        "currency": "GBP",
+        "amount_semantics": "including_tax",
+        "operations": [
+          {
+            "description": "Door panel labor",
+            "source_excerpt": "Operation: Door panel labor"
+          }
+        ],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Estimate number: EST-EN-104"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: October 18, 2026"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total including tax: GBP 1,240.75"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Total including tax: GBP 1,240.75"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total including tax: GBP 1,240.75"
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [
+        "Door panel labor"
+      ],
+      "extracted_operations": [
+        "Door panel labor"
+      ],
+      "operation_matches": [
+        "Door panel labor"
+      ],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "amount_semantics",
+        "currency",
+        "document_date",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "success",
+      "actual_status": "success",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "gemini_fallback_used": false,
+      "latency_ms": 27.293,
+      "provider_response_latency_ms": 0,
+      "stage_latencies_ms": {
+        "preparation": 25.789,
+        "text_extraction": 0.019,
+        "deterministic_extraction": 0.656,
+        "quality_gate": 0.181,
+        "evidence_construction": 0.477,
+        "total": 27.293
+      },
+      "provider_usage": null,
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [],
+      "provider_errors": [],
+      "validation_errors": [],
+      "errors": []
+    },
+    {
+      "document_id": "eval-simple-05",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "input_sha256": "5672ef8289f4f85d2cc7648c933272b71e9f93452d8f0197ff901821630e0e57",
+      "expected_fields": {
+        "document_reference": "FAC-FR-105",
+        "document_date": "2026-10-21",
+        "total_amount": 4890,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "FAC-FR-105",
+        "document_date": "2026-10-21",
+        "total_amount": "4890",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "operations": [
+          {
+            "description": "Remplacement phare",
+            "source_excerpt": "Op\u00e9ration: Remplacement phare"
+          }
+        ],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "R\u00e9f\u00e9rence: FAC-FR-105"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Date du devis: 21/10/2026"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Montant total TTC: 4 890 EUR"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Montant total TTC: 4 890 EUR"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Montant total TTC: 4 890 EUR"
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [
+        "Remplacement phare"
+      ],
+      "extracted_operations": [
+        "Remplacement phare"
+      ],
+      "operation_matches": [
+        "Remplacement phare"
+      ],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "amount_semantics",
+        "currency",
+        "document_date",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "success",
+      "actual_status": "success",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "gemini_fallback_used": false,
+      "latency_ms": 24.055,
+      "provider_response_latency_ms": 0,
+      "stage_latencies_ms": {
+        "preparation": 22.447,
+        "text_extraction": 0.025,
+        "deterministic_extraction": 0.805,
+        "quality_gate": 0.271,
+        "evidence_construction": 0.323,
+        "total": 24.055
+      },
+      "provider_usage": null,
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [],
+      "provider_errors": [],
+      "validation_errors": [],
+      "errors": []
+    },
+    {
+      "document_id": "eval-complex-02",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "txt",
+      "input_sha256": "4e26631192916dbabdb294adfef07770801ebc8fe6991fa8914e560ebc70a9a8",
+      "expected_fields": {
+        "document_reference": "DEV-207",
+        "document_date": "2026-11-25",
+        "total_amount": 1680,
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "supplier": "Garage Atlas",
+        "vehicle_information": "AX-17"
+      },
+      "extracted_fields": {
+        "document_reference": "DEV-207",
+        "document_date": "2026-11-25",
+        "total_amount": "1680.00",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "supplier": "Garage Atlas",
+        "vehicle_information": "AX-17",
+        "operations": [
+          {
+            "description": "Remplacement porte - 1 100,00 EUR",
+            "amount": "1100.00",
+            "currency": "EUR",
+            "source_excerpt": "Op\u00e9ration: Remplacement porte - 1 100,00 EUR"
+          },
+          {
+            "description": "Peinture - 300,00 EUR",
+            "amount": "300.00",
+            "currency": "EUR",
+            "source_excerpt": "Op\u00e9ration: Peinture - 300,00 EUR"
+          }
+        ],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Num\u00e9ro de devis: DEV-207"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Date du devis: 25 novembre 2026"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total TTC: 1 680,00 EUR"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Total TTC: 1 680,00 EUR"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total TTC: 1 680,00 EUR"
+          },
+          {
+            "field": "supplier",
+            "excerpt": "Fournisseur: Garage Atlas"
+          },
+          {
+            "field": "vehicle_information",
+            "excerpt": "V\u00e9hicule: AX-17"
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [
+        "Remplacement porte - 1 100,00 EUR",
+        "Peinture - 300,00 EUR"
+      ],
+      "extracted_operations": [
+        "Remplacement porte - 1 100,00 EUR",
+        "Peinture - 300,00 EUR"
+      ],
+      "operation_matches": [
+        "Peinture - 300,00 EUR",
+        "Remplacement porte - 1 100,00 EUR"
+      ],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "amount_semantics",
+        "currency",
+        "document_date",
+        "document_reference",
+        "supplier",
+        "total_amount",
+        "vehicle_information"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [],
+      "expected_missing_fields": [],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "success",
+      "actual_status": "success",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "gemini_fallback_used": false,
+      "latency_ms": 27.668,
+      "provider_response_latency_ms": 0,
+      "stage_latencies_ms": {
+        "preparation": 26.134,
+        "text_extraction": 0.019,
+        "deterministic_extraction": 0.573,
+        "quality_gate": 0.447,
+        "evidence_construction": 0.324,
+        "total": 27.668
+      },
+      "provider_usage": null,
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [],
+      "provider_errors": [],
+      "validation_errors": [],
+      "errors": []
+    },
+    {
+      "document_id": "eval-complex-03",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "input_sha256": "f71dbc6417acb1b8836c7f1304b03dad02e64da1f1a2454749a4d3bf4838022e",
+      "expected_fields": {
+        "document_reference": "INV-208",
+        "document_date": "2026-10-26",
+        "total_amount": 2040,
+        "currency": "EUR",
+        "supplier": "North Repairs"
+      },
+      "extracted_fields": {
+        "document_reference": "INV-208",
+        "document_date": "2026-10-26",
+        "total_amount": "2040.00",
+        "currency": "EUR",
+        "supplier": "North Repairs",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice No: INV-208"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Issued on: October 26, 2026"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total amount: EUR 2,040.00"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total amount: EUR 2,040.00"
+          },
+          {
+            "field": "supplier",
+            "excerpt": "Supplier: North Repairs"
+          }
+        ],
+        "ambiguities": [
+          "amount_semantics"
+        ]
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "currency",
+        "document_date",
+        "document_reference",
+        "supplier",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "amount_semantics",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "actual_ambiguities": [
+        "amount_semantics"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 32.674,
+      "provider_response_latency_ms": 5.508,
+      "stage_latencies_ms": {
+        "preparation": 25.62,
+        "text_extraction": 0.02,
+        "deterministic_extraction": 0.457,
+        "quality_gate": 0.002,
+        "gemini_request": 5.508,
+        "evidence_construction": 0.164,
+        "total": 32.674
+      },
+      "provider_usage": {
+        "input_tokens": 348,
+        "output_tokens": 186,
+        "thinking_tokens": 935
+      },
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [
+        "amount_semantics"
+      ],
+      "provider_errors": [],
+      "validation_errors": [
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous amount_semantics was not accepted."
+        }
+      ],
+      "errors": [
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous amount_semantics was not accepted."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-digital-pdf-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "pdf",
+      "input_sha256": "623700af1537e0cda333ec4e3da634369fb05e04a2d86a07eed0328f9f7d446a",
+      "expected_fields": {
+        "document_reference": "PDF-302",
+        "document_date": "2026-10-30",
+        "total_amount": 2450,
+        "currency": "USD",
+        "supplier": "Atlas Parts"
+      },
+      "extracted_fields": {
+        "document_reference": "PDF-302",
+        "document_date": "2026-10-30",
+        "total_amount": "2450.00",
+        "currency": "USD",
+        "supplier": "Atlas Parts",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice number: PDF-302",
+            "page": 1
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: 30/10/2026",
+            "page": 4
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Grand Total: USD 2,450.00",
+            "page": 5
+          },
+          {
+            "field": "currency",
+            "excerpt": "Grand Total: USD 2,450.00",
+            "page": 5
+          },
+          {
+            "field": "supplier",
+            "excerpt": "Supplier: Atlas Parts",
+            "page": 2
+          }
+        ],
+        "ambiguities": [
+          "amount_semantics"
+        ]
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "currency",
+        "document_date",
+        "document_reference",
+        "supplier",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "amount_semantics",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "actual_ambiguities": [
+        "amount_semantics"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 67.043,
+      "provider_response_latency_ms": 5.603,
+      "stage_latencies_ms": {
+        "preparation": 49.606,
+        "text_extraction": 10.444,
+        "deterministic_extraction": 0.367,
+        "quality_gate": 0.002,
+        "gemini_request": 5.603,
+        "evidence_construction": 0.171,
+        "total": 67.043
+      },
+      "provider_usage": {
+        "input_tokens": 2936,
+        "output_tokens": 211,
+        "thinking_tokens": 1464
+      },
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [
+        "amount_semantics"
+      ],
+      "provider_errors": [],
+      "validation_errors": [
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous amount_semantics was not accepted."
+        }
+      ],
+      "errors": [
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 3 contains too little extractable text to establish completeness."
+        },
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous amount_semantics was not accepted."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-digital-pdf-04",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "pdf",
+      "input_sha256": "f572762da0708943593b0cd9a1399ecb9cfb236d809c089f3200e3a67b90accd",
+      "expected_fields": {
+        "document_reference": "PDF-304",
+        "document_date": "2026-11-01",
+        "total_amount": 3250,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "PDF-304",
+        "document_date": "2026-11-01",
+        "total_amount": "3250.00",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice number: PDF-304",
+            "page": 1
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: November 1, 2026",
+            "page": 1
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total including tax: EUR 3,250.00",
+            "page": 1
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Total including tax: EUR 3,250.00",
+            "page": 1
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total including tax: EUR 3,250.00",
+            "page": 1
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "amount_semantics",
+        "currency",
+        "document_date",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "success",
+      "actual_status": "success",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "gemini_fallback_used": false,
+      "latency_ms": 42.337,
+      "provider_response_latency_ms": 0,
+      "stage_latencies_ms": {
+        "preparation": 39.142,
+        "text_extraction": 2.202,
+        "deterministic_extraction": 0.467,
+        "quality_gate": 0.133,
+        "evidence_construction": 0.207,
+        "total": 42.337
+      },
+      "provider_usage": null,
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [],
+      "provider_errors": [],
+      "validation_errors": [],
+      "errors": []
+    },
+    {
+      "document_id": "eval-digital-pdf-06",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "pdf",
+      "input_sha256": "16228dd726626facc20fb5afb3572eac40846596097dd81873f4aee4f60d454e",
+      "expected_fields": {
+        "document_reference": "PDF-306",
+        "document_date": "2026-11-03",
+        "total_amount": 900,
+        "currency": "EUR"
+      },
+      "extracted_fields": {
+        "document_reference": "PDF-306",
+        "document_date": "2026-11-03",
+        "total_amount": "900",
+        "currency": "EUR",
+        "operations": [
+          {
+            "description": "300 EUR",
+            "amount": "300",
+            "currency": "EUR",
+            "source_excerpt": "Labor: 300 EUR",
+            "page": 3
+          },
+          {
+            "description": "600 EUR",
+            "amount": "600",
+            "currency": "EUR",
+            "source_excerpt": "Parts: 600 EUR",
+            "page": 4
+          }
+        ],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice No: PDF-306",
+            "page": 1
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: 2026-11-03",
+            "page": 2
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Grand Total: 900 EUR",
+            "page": 5
+          },
+          {
+            "field": "currency",
+            "excerpt": "Grand Total: 900 EUR",
+            "page": 5
+          }
+        ],
+        "ambiguities": [
+          "amount_semantics"
+        ]
+      },
+      "expected_operations": [
+        "300 EUR",
+        "600 EUR"
+      ],
+      "extracted_operations": [
+        "300 EUR",
+        "600 EUR"
+      ],
+      "operation_matches": [
+        "300 EUR",
+        "600 EUR"
+      ],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "currency",
+        "document_date",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "amount_semantics",
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "actual_ambiguities": [
+        "amount_semantics",
+        "operations"
+      ],
+      "ambiguities_match": false,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 55.809,
+      "provider_response_latency_ms": 6.607,
+      "stage_latencies_ms": {
+        "preparation": 39.091,
+        "text_extraction": 8.612,
+        "deterministic_extraction": 0.455,
+        "quality_gate": 0.002,
+        "gemini_request": 6.607,
+        "evidence_construction": 0.19,
+        "total": 55.809
+      },
+      "provider_usage": {
+        "input_tokens": 2942,
+        "output_tokens": 416,
+        "thinking_tokens": 770
+      },
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [
+        "amount_semantics"
+      ],
+      "provider_errors": [],
+      "validation_errors": [
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous amount_semantics was not accepted."
+        },
+        {
+          "stage": "grounding",
+          "code": "operation_conflict",
+          "message": "Gemini operation output conflicts with deterministic evidence; the deterministic operation was retained."
+        }
+      ],
+      "errors": [
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 1 contains too little extractable text to establish completeness."
+        },
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 3 contains too little extractable text to establish completeness."
+        },
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 4 contains too little extractable text to establish completeness."
+        },
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous amount_semantics was not accepted."
+        },
+        {
+          "stage": "grounding",
+          "code": "operation_conflict",
+          "message": "Gemini operation output conflicts with deterministic evidence; the deterministic operation was retained."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-scanned-pdf-01",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "scanned_pdf",
+      "input_sha256": "16a3a0c0849a71be28ec5df8847c0e211535c007243536c6dfd5e15aab309fdd",
+      "expected_fields": {
+        "document_reference": "SCAN-401",
+        "document_date": "2026-11-04",
+        "total_amount": 1175,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "SCAN-401",
+        "document_date": "2026-11-04",
+        "total_amount": "1175",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Reference: SCAN-401",
+            "page": 1
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Estimate date: November 4, 2026",
+            "page": 1
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total TTC: 1 175 EUR",
+            "page": 1
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total TTC: 1 175 EUR",
+            "page": 1
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Total TTC: 1 175 EUR",
+            "page": 1
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "amount_semantics",
+        "currency",
+        "document_date",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 49.268,
+      "provider_response_latency_ms": 4.509,
+      "stage_latencies_ms": {
+        "preparation": 41.055,
+        "text_extraction": 2.654,
+        "deterministic_extraction": 0.008,
+        "quality_gate": 0.004,
+        "gemini_request": 4.509,
+        "evidence_construction": 0.17,
+        "total": 49.268
+      },
+      "provider_usage": {
+        "input_tokens": 823,
+        "output_tokens": 182,
+        "thinking_tokens": 740
+      },
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [],
+      "provider_errors": [],
+      "validation_errors": [],
+      "errors": [
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 1 contains too little extractable text to establish completeness."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-scanned-pdf-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "scanned_pdf",
+      "input_sha256": "72d9463aad913162f30bad6049502a5552f33b5ef73199ef509be420c73d0282",
+      "expected_fields": {
+        "document_reference": "SCAN-402",
+        "document_date": "2026-11-05",
+        "total_amount": 840.5,
+        "currency": "GBP"
+      },
+      "extracted_fields": {
+        "document_reference": "SCAN-402",
+        "document_date": "2026-11-05",
+        "total_amount": "840.5",
+        "currency": "GBP",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice number: SCAN-402",
+            "page": 1
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: November 5, 2026",
+            "page": 1
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Grand Total: GBP 840.50",
+            "page": 1
+          },
+          {
+            "field": "currency",
+            "excerpt": "Grand Total: GBP 840.50",
+            "page": 1
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "currency",
+        "document_date",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "amount_semantics",
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "actual_ambiguities": [],
+      "ambiguities_match": false,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 45.81,
+      "provider_response_latency_ms": 5.967,
+      "stage_latencies_ms": {
+        "preparation": 35.104,
+        "text_extraction": 3.36,
+        "deterministic_extraction": 0.008,
+        "quality_gate": 0.002,
+        "gemini_request": 5.967,
+        "evidence_construction": 0.221,
+        "total": 45.81
+      },
+      "provider_usage": {
+        "input_tokens": 821,
+        "output_tokens": 186,
+        "thinking_tokens": 783
+      },
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [
+        "amount_semantics"
+      ],
+      "provider_errors": [],
+      "validation_errors": [
+        {
+          "stage": "grounding",
+          "code": "unsupported_field_value",
+          "message": "Gemini output for amount_semantics does not match its source excerpt."
+        }
+      ],
+      "errors": [
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 1 contains too little extractable text to establish completeness."
+        },
+        {
+          "stage": "grounding",
+          "code": "unsupported_field_value",
+          "message": "Gemini output for amount_semantics does not match its source excerpt."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-image-01",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "png",
+      "input_sha256": "4f32a0029d789ee1ffad84a794f559fd643f2ab2d02a697b7162421cf755c444",
+      "expected_fields": {
+        "document_reference": "IMG-501",
+        "document_date": "2026-11-07",
+        "total_amount": 1425,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "IMG-501",
+        "total_amount": "1425",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Reference: IMG-501",
+            "page": 1
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total TTC: 1 425 EUR",
+            "page": 1
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total TTC: 1 425 EUR",
+            "page": 1
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Total TTC: 1 425 EUR",
+            "page": 1
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": false,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "amount_semantics",
+        "currency",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [
+        "document_date"
+      ],
+      "false_positive_fields": [],
+      "false_negative_fields": [
+        "document_date"
+      ],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 47.316,
+      "provider_response_latency_ms": 4.264,
+      "stage_latencies_ms": {
+        "preparation": 42.19,
+        "text_extraction": 0.015,
+        "deterministic_extraction": 0.011,
+        "quality_gate": 0.002,
+        "gemini_request": 4.264,
+        "evidence_construction": 0.148,
+        "total": 47.316
+      },
+      "provider_usage": {
+        "input_tokens": 1396,
+        "output_tokens": 181,
+        "thinking_tokens": 875
+      },
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [
+        "document_date"
+      ],
+      "provider_errors": [],
+      "validation_errors": [
+        {
+          "stage": "grounding",
+          "code": "unsupported_field_value",
+          "message": "Gemini output for document_date does not match its source excerpt."
+        }
+      ],
+      "errors": [
+        {
+          "stage": "grounding",
+          "code": "unsupported_field_value",
+          "message": "Gemini output for document_date does not match its source excerpt."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-image-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "png",
+      "input_sha256": "31f2624bc0429969f681dad9d56440704172e0ac03f9d76497f4894ae53ae0a8",
+      "expected_fields": {
+        "document_reference": "IMG-502",
+        "document_date": "2026-11-08",
+        "total_amount": 975,
+        "currency": "USD"
+      },
+      "extracted_fields": {
+        "document_reference": "IMG-502",
+        "document_date": "2026-11-08",
+        "total_amount": "975.0",
+        "currency": "USD",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice number: IMG-502",
+            "page": 1
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: November 8, 2026",
+            "page": 1
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total: USD 975.00",
+            "page": 1
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total: USD 975.00",
+            "page": 1
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "currency",
+        "document_date",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "amount_semantics",
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "actual_ambiguities": [],
+      "ambiguities_match": false,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 44.322,
+      "provider_response_latency_ms": 3.979,
+      "stage_latencies_ms": {
+        "preparation": 38.847,
+        "text_extraction": 0.014,
+        "deterministic_extraction": 0.014,
+        "quality_gate": 0.002,
+        "gemini_request": 3.979,
+        "evidence_construction": 0.152,
+        "total": 44.322
+      },
+      "provider_usage": {
+        "input_tokens": 1394,
+        "output_tokens": 184,
+        "thinking_tokens": 1157
+      },
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [
+        "amount_semantics"
+      ],
+      "provider_errors": [],
+      "validation_errors": [
+        {
+          "stage": "grounding",
+          "code": "unsupported_field_value",
+          "message": "Gemini output for amount_semantics does not match its source excerpt."
+        }
+      ],
+      "errors": [
+        {
+          "stage": "grounding",
+          "code": "unsupported_field_value",
+          "message": "Gemini output for amount_semantics does not match its source excerpt."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-image-03",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "png",
+      "input_sha256": "b3a8c4a8469c9bd75f0bfa28618d43f001306bb2f1bf30840f1c86e3153f6a6f",
+      "expected_fields": {
+        "document_reference": "IMG-503",
+        "document_date": "2026-11-09",
+        "total_amount": 2050,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "IMG-503",
+        "document_date": "2026-11-09",
+        "total_amount": "2050",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Reference: IMG-503",
+            "page": 1
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Date du devis: 2026-11-09",
+            "page": 1
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total TTC: 2 050 EUR",
+            "page": 1
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total TTC: 2 050 EUR",
+            "page": 1
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Total TTC: 2 050 EUR",
+            "page": 1
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "amount_semantics",
+        "currency",
+        "document_date",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 87.73,
+      "provider_response_latency_ms": 11.089,
+      "stage_latencies_ms": {
+        "preparation": 75.385,
+        "text_extraction": 0.025,
+        "deterministic_extraction": 0.022,
+        "quality_gate": 0.004,
+        "gemini_request": 11.089,
+        "evidence_construction": 0.271,
+        "total": 87.73
+      },
+      "provider_usage": {
+        "input_tokens": 1396,
+        "output_tokens": 186,
+        "thinking_tokens": 824
+      },
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [],
+      "provider_errors": [],
+      "validation_errors": [],
+      "errors": []
+    },
+    {
+      "document_id": "eval-ambiguous-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "input_sha256": "ad9b9e61d9bf60655d6f01911f288382844955908464077de90d01cd016cce7c",
+      "expected_fields": {
+        "document_reference": "AMB-602",
+        "total_amount": 980,
+        "currency": "EUR"
+      },
+      "extracted_fields": {
+        "document_reference": "AMB-602",
+        "total_amount": "980",
+        "currency": "EUR",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice number: AMB-602"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Grand Total: 980 EUR"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Grand Total: 980 EUR"
+          }
+        ],
+        "ambiguities": [
+          "amount_semantics",
+          "document_date"
+        ]
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "currency",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "amount_semantics",
+        "document_date",
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "amount_semantics",
+        "document_date"
+      ],
+      "actual_ambiguities": [
+        "amount_semantics",
+        "document_date"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 37.566,
+      "provider_response_latency_ms": 5.634,
+      "stage_latencies_ms": {
+        "preparation": 30.788,
+        "text_extraction": 0.02,
+        "deterministic_extraction": 0.333,
+        "quality_gate": 0.003,
+        "gemini_request": 5.634,
+        "evidence_construction": 0.132,
+        "total": 37.566
+      },
+      "provider_usage": {
+        "input_tokens": 327,
+        "output_tokens": 160,
+        "thinking_tokens": 1541
+      },
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [
+        "document_date",
+        "amount_semantics"
+      ],
+      "provider_errors": [],
+      "validation_errors": [
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous document_date was not accepted."
+        },
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous amount_semantics was not accepted."
+        }
+      ],
+      "errors": [
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous document_date was not accepted."
+        },
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous amount_semantics was not accepted."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-ambiguous-03",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "txt",
+      "input_sha256": "8fa5fe6aad8ab67057fb1c3e1f6fc23bda91c2439bf3b35d8caa9e1e3c7bd7be",
+      "expected_fields": {
+        "document_reference": "AMB-603",
+        "document_date": "2026-11-12",
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "AMB-603",
+        "document_date": "2026-11-12",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Estimate number: AMB-603"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Estimate date: November 12, 2026"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Grand Total TTC: 1,850 EUR"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Grand Total TTC: 1,850 EUR"
+          }
+        ],
+        "ambiguities": [
+          "total_amount"
+        ]
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "amount_semantics",
+        "currency",
+        "document_date",
+        "document_reference"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "total_amount",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "total_amount"
+      ],
+      "actual_ambiguities": [
+        "total_amount"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 30.868,
+      "provider_response_latency_ms": 3.951,
+      "stage_latencies_ms": {
+        "preparation": 25.677,
+        "text_extraction": 0.013,
+        "deterministic_extraction": 0.362,
+        "quality_gate": 0.004,
+        "gemini_request": 3.951,
+        "evidence_construction": 0.129,
+        "total": 30.868
+      },
+      "provider_usage": {
+        "input_tokens": 331,
+        "output_tokens": 169,
+        "thinking_tokens": 1059
+      },
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [
+        "total_amount"
+      ],
+      "provider_errors": [],
+      "validation_errors": [
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous total_amount was not accepted."
+        }
+      ],
+      "errors": [
+        {
+          "stage": "grounding",
+          "code": "ambiguous_source",
+          "message": "Gemini output for ambiguous total_amount was not accepted."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-ambiguous-04",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "input_sha256": "e50f396aa5cd7d214935929a8f3644a8058f3bd6995017ca4f049d6f1647e5aa",
+      "expected_fields": {
+        "document_reference": "AMB-604",
+        "document_date": "2026-11-13",
+        "total_amount": 1250,
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "AMB-604",
+        "document_date": "2026-11-13",
+        "total_amount": "1250",
+        "amount_semantics": "including_tax",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice number: AMB-604"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: 13/11/2026"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Montant total TTC: 1 250"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Montant total TTC: 1 250"
+          }
+        ],
+        "ambiguities": [
+          "currency"
+        ]
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "correct_fields": [
+        "amount_semantics",
+        "document_date",
+        "document_reference",
+        "total_amount"
+      ],
+      "incorrect_fields": [],
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "unsupported_fields": [],
+      "safe_abstentions": [
+        "currency",
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "currency"
+      ],
+      "actual_ambiguities": [
+        "currency"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "hybrid",
+      "model": "gemini-3.5-flash",
+      "gemini_fallback_used": true,
+      "latency_ms": 36.721,
+      "provider_response_latency_ms": 11.248,
+      "stage_latencies_ms": {
+        "preparation": 24.31,
+        "text_extraction": 0.015,
+        "deterministic_extraction": 0.532,
+        "quality_gate": 0.004,
+        "gemini_request": 11.248,
+        "evidence_construction": 0.232,
+        "total": 36.721
+      },
+      "provider_usage": null,
+      "provider_response": null,
+      "request_fingerprint": null,
+      "missing_fields": [
+        "currency"
+      ],
+      "provider_errors": [
+        {
+          "stage": "gemini",
+          "code": "quota_exhausted",
+          "message": "Gemini quota is exhausted."
+        }
+      ],
+      "validation_errors": [],
+      "errors": [
+        {
+          "stage": "gemini",
+          "code": "quota_exhausted",
+          "message": "Gemini quota is exhausted."
+        }
+      ]
+    }
+  ]
+}

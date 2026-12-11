@@ -1,0 +1,85 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-declared-incident",
+      "source_type": "form",
+      "claim": "Lateral impact while parking.",
+      "confidence": 1,
+      "source_ref": "claims.json#/0/incident",
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "incident_date": "2026-11-17",
+        "incident_description": "Lateral impact while parking.",
+        "estimated_amount_eur": 1850,
+        "incident_type": "collision",
+        "damage_side": "lateral"
+      }
+    },
+    {
+      "evidence_id": "ev-image-left-side-damage",
+      "source_type": "image",
+      "claim": "L'image synthetique montre un dommage lateral sur la portiere avant gauche.",
+      "confidence": 0.9,
+      "source_ref": "damage-left-side.svg#left-door",
+      "attributes": {
+        "zone": "portiere avant gauche",
+        "severity": "moderate",
+        "damage_side": "left"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate",
+      "source_type": "pdf",
+      "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+      "confidence": 1,
+      "source_ref": "../sample-claim/repair-estimate.txt",
+      "attributes": {
+        "amount_eur": 1850,
+        "estimate_date": "2026-11-18"
+      }
+    }
+  ],
+  "contract_reasoning": {
+    "claim_id": "CLM-SYN-001",
+    "coverage_decision": "covered",
+    "reason": "collision_covered",
+    "explanation": "Collision couverte. Montant du devis de 1850.00 EUR moins la franchise de 300.00 EUR, avec un minimum de zéro.",
+    "explanation_source": "local",
+    "policy_id": "POL-SYN-AUTO-001",
+    "eligible_amount_eur": "1550",
+    "citations": [
+      {
+        "clause_id": "C-01",
+        "source_ref": "auto-policy-synthetic.md#C-01",
+        "quote": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "evidence_ids": [
+          "ev-form-declared-incident",
+          "ev-image-left-side-damage"
+        ]
+      },
+      {
+        "clause_id": "C-05",
+        "source_ref": "auto-policy-synthetic.md#C-05",
+        "quote": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "evidence_ids": [
+          "ev-form-declared-incident",
+          "ev-pdf-estimate"
+        ]
+      }
+    ]
+  },
+  "fraud": {
+    "score": 0,
+    "signals": [],
+    "risk_level": "low",
+    "signal_details": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": [],
+    "issue_details": [],
+    "requires_review": false
+  }
+}

@@ -1,0 +1,601 @@
+[
+  {
+    "input": {
+      "claim_id": "CLM-VAR-001",
+      "policy_id": "POL-SYN-AUTO-001",
+      "incident": {
+        "date": "2026-11-16",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 1850,
+      "attachments": [
+        "../sample-claim/damage-left-side.svg",
+        "../sample-claim/repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    "result": {
+      "case": "CLM-VAR-001",
+      "perturbation": null,
+      "elapsed_seconds": 0.047,
+      "checks": {
+        "ingestion": true,
+        "attachment_errors": true,
+        "contract": true,
+        "fraud_risk": true,
+        "audit": true,
+        "decision": true,
+        "route": true,
+        "amount": true,
+        "required_citations": true,
+        "valid_citations": true,
+        "supported_conclusion": true,
+        "draft_letter": true
+      },
+      "ingestion": {
+        "status": "success",
+        "attachments": [
+          {
+            "reference": "../sample-claim/damage-left-side.svg",
+            "format": "svg"
+          },
+          {
+            "reference": "../sample-claim/repair-estimate.txt",
+            "format": "txt"
+          }
+        ],
+        "errors": []
+      },
+      "evidence": {
+        "claim_id": "CLM-VAR-001",
+        "domain": "auto",
+        "evidences": [
+          {
+            "evidence_id": "ev-form-declared-incident",
+            "source_type": "form",
+            "claim": "Lateral impact while parking.",
+            "source_ref": "variant-input#/incident",
+            "confidence": 1,
+            "attributes": {
+              "policy_id": "POL-SYN-AUTO-001",
+              "incident_date": "2026-11-16",
+              "incident_description": "Lateral impact while parking.",
+              "estimated_amount_eur": 1850.0,
+              "incident_type": "collision",
+              "damage_side": "lateral"
+            }
+          },
+          {
+            "evidence_id": "ev-image-left-side-damage",
+            "source_type": "image",
+            "source_ref": "damage-left-side.svg#left-door",
+            "claim": "L'image synthetique montre un dommage lateral sur la portiere avant gauche.",
+            "confidence": 0.9,
+            "attributes": {
+              "zone": "portiere avant gauche",
+              "severity": "moderate",
+              "damage_side": "left"
+            }
+          },
+          {
+            "evidence_id": "ev-pdf-estimate",
+            "source_type": "pdf",
+            "source_ref": "../sample-claim/repair-estimate.txt",
+            "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+            "confidence": 1,
+            "attributes": {
+              "amount_eur": 1850,
+              "estimate_date": "2026-11-18"
+            }
+          }
+        ]
+      },
+      "arbitration_input": {
+        "claim_id": "CLM-VAR-001",
+        "domain": "auto",
+        "evidences": [
+          {
+            "evidence_id": "ev-form-declared-incident",
+            "source_type": "form",
+            "claim": "Lateral impact while parking.",
+            "confidence": 1.0,
+            "source_ref": "variant-input#/incident",
+            "attributes": {
+              "policy_id": "POL-SYN-AUTO-001",
+              "incident_date": "2026-11-16",
+              "incident_description": "Lateral impact while parking.",
+              "estimated_amount_eur": 1850.0,
+              "incident_type": "collision",
+              "damage_side": "lateral"
+            }
+          },
+          {
+            "evidence_id": "ev-image-left-side-damage",
+            "source_type": "image",
+            "claim": "L'image synthetique montre un dommage lateral sur la portiere avant gauche.",
+            "confidence": 0.9,
+            "source_ref": "damage-left-side.svg#left-door",
+            "attributes": {
+              "zone": "portiere avant gauche",
+              "severity": "moderate",
+              "damage_side": "left"
+            }
+          },
+          {
+            "evidence_id": "ev-pdf-estimate",
+            "source_type": "pdf",
+            "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+            "confidence": 1.0,
+            "source_ref": "../sample-claim/repair-estimate.txt",
+            "attributes": {
+              "amount_eur": 1850,
+              "estimate_date": "2026-11-18"
+            }
+          }
+        ],
+        "contract_reasoning": {
+          "claim_id": "CLM-VAR-001",
+          "coverage_decision": "covered",
+          "reason": "collision_covered",
+          "explanation": "Collision couverte. Montant du devis de 1850.00 EUR moins la franchise de 300.00 EUR, avec un minimum de zéro.",
+          "explanation_source": "local",
+          "policy_id": "POL-SYN-AUTO-001",
+          "eligible_amount_eur": "1550",
+          "citations": [
+            {
+              "clause_id": "C-01",
+              "source_ref": "auto-policy-synthetic.md#C-01",
+              "quote": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-image-left-side-damage"
+              ]
+            },
+            {
+              "clause_id": "C-05",
+              "source_ref": "auto-policy-synthetic.md#C-05",
+              "quote": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ]
+            }
+          ]
+        },
+        "fraud": {
+          "score": 0.0,
+          "signals": [],
+          "risk_level": "low",
+          "signal_details": []
+        },
+        "consistency": {
+          "status": "consistent",
+          "issues": [],
+          "issue_details": [],
+          "requires_review": false
+        }
+      },
+      "contract": {
+        "claim_id": "CLM-VAR-001",
+        "coverage_decision": "covered",
+        "reason": "collision_covered",
+        "explanation": "Collision couverte. Montant du devis de 1850.00 EUR moins la franchise de 300.00 EUR, avec un minimum de zéro.",
+        "explanation_source": "local",
+        "policy_id": "POL-SYN-AUTO-001",
+        "eligible_amount_eur": "1550",
+        "citations": [
+          {
+            "clause_id": "C-01",
+            "source_ref": "auto-policy-synthetic.md#C-01",
+            "quote": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+            "evidence_ids": [
+              "ev-form-declared-incident",
+              "ev-image-left-side-damage"
+            ]
+          },
+          {
+            "clause_id": "C-05",
+            "source_ref": "auto-policy-synthetic.md#C-05",
+            "quote": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+            "evidence_ids": [
+              "ev-form-declared-incident",
+              "ev-pdf-estimate"
+            ]
+          }
+        ]
+      },
+      "fraud": {
+        "claim_id": "CLM-VAR-001",
+        "score": 0.0,
+        "risk_level": "low",
+        "signals": [],
+        "unavailable_checks": [],
+        "review_threshold": 0.7,
+        "method": "prototype_rules"
+      },
+      "audit": {
+        "claim_id": "CLM-VAR-001",
+        "consistency": {
+          "status": "consistent",
+          "issues": []
+        },
+        "issue_details": [],
+        "requires_review": false,
+        "llm_status": "disabled"
+      },
+      "decision": {
+        "claim_id": "CLM-VAR-001",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "eligible_amount_eur": "1550",
+        "citations": [
+          "ev-form-declared-incident",
+          "ev-image-left-side-damage",
+          "ev-pdf-estimate",
+          "C-01",
+          "C-05"
+        ],
+        "confidence": 0.9,
+        "needs_human_review": false,
+        "explanation": "La collision relève de la garantie. Le montant éligible proposé est de 1550.00 EUR.",
+        "llm_status": "disabled"
+      },
+      "letter": {
+        "claim_id": "CLM-VAR-001",
+        "subject": "Proposition de prise en charge de votre sinistre",
+        "body": "Madame, Monsieur,\n\nDossier : CLM-VAR-001\n\nNous vous écrivons au sujet de votre déclaration de sinistre automobile.\n\nVotre sinistre est considéré comme couvert dans la proposition établie pour votre dossier. Le montant éligible proposé est de 1 550,00 €. Références contractuelles : C-01, C-05.\n\nNous vous remercions de votre attention.\n\nVeuillez agréer, Madame, Monsieur, l’expression de nos salutations distinguées.",
+        "letter_type": "coverage_proposal",
+        "status": "draft",
+        "llm_status": "disabled"
+      }
+    }
+  },
+  {
+    "input": {
+      "claim_id": "CLM-VAR-003",
+      "policy_id": "POL-SYN-AUTO-003",
+      "incident": {
+        "date": "2026-11-27",
+        "type": "collision",
+        "description": "Major damage reported after an alleged overnight incident."
+      },
+      "estimated_amount_eur": 8500,
+      "attachments": [
+        "../sample-claim/damage-left-side.svg",
+        "../sample-claim/repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    "result": {
+      "case": "CLM-VAR-003",
+      "perturbation": null,
+      "elapsed_seconds": 0.032,
+      "checks": {
+        "ingestion": true,
+        "attachment_errors": true,
+        "contract": true,
+        "fraud_risk": true,
+        "audit": true,
+        "decision": true,
+        "route": true,
+        "amount": true,
+        "required_citations": true,
+        "valid_citations": true,
+        "supported_conclusion": true,
+        "draft_letter": true
+      },
+      "ingestion": {
+        "status": "success",
+        "attachments": [
+          {
+            "reference": "../sample-claim/damage-left-side.svg",
+            "format": "svg"
+          },
+          {
+            "reference": "../sample-claim/repair-estimate.txt",
+            "format": "txt"
+          }
+        ],
+        "errors": []
+      },
+      "evidence": {
+        "claim_id": "CLM-VAR-003",
+        "domain": "auto",
+        "evidences": [
+          {
+            "evidence_id": "ev-form-declared-incident",
+            "source_type": "form",
+            "claim": "Major damage reported after an alleged overnight incident.",
+            "source_ref": "variant-input#/incident",
+            "confidence": 1,
+            "attributes": {
+              "policy_id": "POL-SYN-AUTO-003",
+              "incident_date": "2026-11-27",
+              "incident_description": "Major damage reported after an alleged overnight incident.",
+              "estimated_amount_eur": 8500.0,
+              "incident_type": "collision"
+            }
+          },
+          {
+            "evidence_id": "ev-image-left-side-damage",
+            "source_type": "image",
+            "source_ref": "damage-left-side.svg#left-door",
+            "claim": "L'image synthetique montre un dommage lateral sur la portiere avant gauche.",
+            "confidence": 0.9,
+            "attributes": {
+              "zone": "portiere avant gauche",
+              "severity": "moderate",
+              "damage_side": "left"
+            }
+          },
+          {
+            "evidence_id": "ev-pdf-estimate",
+            "source_type": "pdf",
+            "source_ref": "../sample-claim/repair-estimate.txt",
+            "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+            "confidence": 1,
+            "attributes": {
+              "amount_eur": 1850,
+              "estimate_date": "2026-11-18"
+            }
+          }
+        ]
+      },
+      "arbitration_input": {
+        "claim_id": "CLM-VAR-003",
+        "domain": "auto",
+        "evidences": [
+          {
+            "evidence_id": "ev-form-declared-incident",
+            "source_type": "form",
+            "claim": "Major damage reported after an alleged overnight incident.",
+            "confidence": 1.0,
+            "source_ref": "variant-input#/incident",
+            "attributes": {
+              "policy_id": "POL-SYN-AUTO-003",
+              "incident_date": "2026-11-27",
+              "incident_description": "Major damage reported after an alleged overnight incident.",
+              "estimated_amount_eur": 8500.0,
+              "incident_type": "collision"
+            }
+          },
+          {
+            "evidence_id": "ev-image-left-side-damage",
+            "source_type": "image",
+            "claim": "L'image synthetique montre un dommage lateral sur la portiere avant gauche.",
+            "confidence": 0.9,
+            "source_ref": "damage-left-side.svg#left-door",
+            "attributes": {
+              "zone": "portiere avant gauche",
+              "severity": "moderate",
+              "damage_side": "left"
+            }
+          },
+          {
+            "evidence_id": "ev-pdf-estimate",
+            "source_type": "pdf",
+            "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+            "confidence": 1.0,
+            "source_ref": "../sample-claim/repair-estimate.txt",
+            "attributes": {
+              "amount_eur": 1850,
+              "estimate_date": "2026-11-18"
+            }
+          }
+        ],
+        "contract_reasoning": {
+          "claim_id": "CLM-VAR-003",
+          "coverage_decision": "undetermined",
+          "reason": "estimate_precedes_incident",
+          "explanation": "Le devis précède le sinistre déclaré. La couverture reste indéterminée.",
+          "explanation_source": "local",
+          "policy_id": "POL-SYN-AUTO-003",
+          "eligible_amount_eur": null,
+          "citations": [
+            {
+              "clause_id": "C-01",
+              "source_ref": "auto-policy-synthetic.md#C-01",
+              "quote": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+              "evidence_ids": [
+                "ev-form-declared-incident"
+              ]
+            },
+            {
+              "clause_id": "C-04",
+              "source_ref": "auto-policy-synthetic.md#C-04",
+              "quote": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ]
+            }
+          ]
+        },
+        "fraud": {
+          "score": 0.8,
+          "signals": [
+            "Le devis précède de 9 jour(s) le sinistre déclaré.",
+            "Le montant déclaré et celui du devis diffèrent de 6650.00 EUR."
+          ],
+          "risk_level": "high",
+          "signal_details": [
+            {
+              "code": "estimate_precedes_incident",
+              "explanation": "Le devis précède de 9 jour(s) le sinistre déclaré.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ],
+              "source": "rule"
+            },
+            {
+              "code": "material_amount_gap",
+              "explanation": "Le montant déclaré et celui du devis diffèrent de 6650.00 EUR.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ],
+              "source": "rule"
+            }
+          ]
+        },
+        "consistency": {
+          "status": "inconsistent",
+          "issues": [
+            "Le devis précède de 9 jour(s) le sinistre déclaré.",
+            "Le montant déclaré et celui du devis diffèrent de 6650.00 EUR."
+          ],
+          "issue_details": [
+            {
+              "code": "estimate_precedes_incident",
+              "severity": "contradiction",
+              "description": "Le devis précède de 9 jour(s) le sinistre déclaré.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ],
+              "evidence_quotes": {},
+              "source": "fraud_agent"
+            },
+            {
+              "code": "material_amount_gap",
+              "severity": "contradiction",
+              "description": "Le montant déclaré et celui du devis diffèrent de 6650.00 EUR.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ],
+              "evidence_quotes": {},
+              "source": "fraud_agent"
+            }
+          ],
+          "requires_review": true
+        }
+      },
+      "contract": {
+        "claim_id": "CLM-VAR-003",
+        "coverage_decision": "undetermined",
+        "reason": "estimate_precedes_incident",
+        "explanation": "Le devis précède le sinistre déclaré. La couverture reste indéterminée.",
+        "explanation_source": "local",
+        "policy_id": "POL-SYN-AUTO-003",
+        "eligible_amount_eur": null,
+        "citations": [
+          {
+            "clause_id": "C-01",
+            "source_ref": "auto-policy-synthetic.md#C-01",
+            "quote": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+            "evidence_ids": [
+              "ev-form-declared-incident"
+            ]
+          },
+          {
+            "clause_id": "C-04",
+            "source_ref": "auto-policy-synthetic.md#C-04",
+            "quote": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+            "evidence_ids": [
+              "ev-form-declared-incident",
+              "ev-pdf-estimate"
+            ]
+          }
+        ]
+      },
+      "fraud": {
+        "claim_id": "CLM-VAR-003",
+        "score": 0.8,
+        "risk_level": "high",
+        "signals": [
+          {
+            "code": "estimate_precedes_incident",
+            "explanation": "Le devis précède de 9 jour(s) le sinistre déclaré.",
+            "evidence_ids": [
+              "ev-form-declared-incident",
+              "ev-pdf-estimate"
+            ],
+            "source": "rule"
+          },
+          {
+            "code": "material_amount_gap",
+            "explanation": "Le montant déclaré et celui du devis diffèrent de 6650.00 EUR.",
+            "evidence_ids": [
+              "ev-form-declared-incident",
+              "ev-pdf-estimate"
+            ],
+            "source": "rule"
+          }
+        ],
+        "unavailable_checks": [],
+        "review_threshold": 0.7,
+        "method": "prototype_rules"
+      },
+      "audit": {
+        "claim_id": "CLM-VAR-003",
+        "consistency": {
+          "status": "inconsistent",
+          "issues": [
+            "Le devis précède de 9 jour(s) le sinistre déclaré.",
+            "Le montant déclaré et celui du devis diffèrent de 6650.00 EUR."
+          ]
+        },
+        "issue_details": [
+          {
+            "code": "estimate_precedes_incident",
+            "severity": "contradiction",
+            "description": "Le devis précède de 9 jour(s) le sinistre déclaré.",
+            "evidence_ids": [
+              "ev-form-declared-incident",
+              "ev-pdf-estimate"
+            ],
+            "evidence_quotes": {},
+            "source": "fraud_agent"
+          },
+          {
+            "code": "material_amount_gap",
+            "severity": "contradiction",
+            "description": "Le montant déclaré et celui du devis diffèrent de 6650.00 EUR.",
+            "evidence_ids": [
+              "ev-form-declared-incident",
+              "ev-pdf-estimate"
+            ],
+            "evidence_quotes": {},
+            "source": "fraud_agent"
+          }
+        ],
+        "requires_review": true,
+        "llm_status": "disabled"
+      },
+      "decision": {
+        "claim_id": "CLM-VAR-003",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_score": 0.8,
+        "fraud_signals": [
+          "Le devis précède de 9 jour(s) le sinistre déclaré.",
+          "Le montant déclaré et celui du devis diffèrent de 6650.00 EUR."
+        ],
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-declared-incident",
+          "ev-pdf-estimate",
+          "C-01",
+          "C-04"
+        ],
+        "confidence": 0.0,
+        "needs_human_review": true,
+        "explanation": "Les signaux documentés justifient une revue spécialisée avant de conclure sur la couverture.",
+        "llm_status": "disabled"
+      },
+      "letter": {
+        "claim_id": "CLM-VAR-003",
+        "subject": "Votre dossier est en cours d’examen",
+        "body": "Madame, Monsieur,\n\nDossier : CLM-VAR-003\n\nNous vous écrivons au sujet de votre déclaration de sinistre automobile.\n\nVotre dossier doit faire l’objet d’un examen complémentaire par un gestionnaire. La prise en charge reste à déterminer.\n\nNous vous remercions de votre attention.\n\nVeuillez agréer, Madame, Monsieur, l’expression de nos salutations distinguées.",
+        "letter_type": "review_notice",
+        "status": "draft",
+        "llm_status": "disabled"
+      }
+    }
+  }
+]

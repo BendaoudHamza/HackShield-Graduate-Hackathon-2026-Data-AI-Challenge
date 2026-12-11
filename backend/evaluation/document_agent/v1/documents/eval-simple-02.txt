@@ -1,0 +1,4 @@
+Estimate number: INV-EN-102
+Invoice date: November 18, 2026
+Operation: Front bumper replacement
+Total including tax: USD 2,750.00

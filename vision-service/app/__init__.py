@@ -1,0 +1,1 @@
+"""VeriClaim vision service application."""

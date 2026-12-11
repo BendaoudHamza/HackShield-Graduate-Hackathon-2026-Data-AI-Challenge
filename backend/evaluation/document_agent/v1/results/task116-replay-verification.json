@@ -1,0 +1,56 @@
+﻿{
+    "task":  "11.6",
+    "created_at":  "2026-12-11T17:53:48.6014900Z",
+    "live_api_calls_added":  0,
+    "model":  "gemini-3.5-flash",
+    "client_source_sha256":  "cbe67ee56868c85b2146e1d000005164fe322171b5cec739d609872fd424a403",
+    "client_source_matches_task115_freeze":  true,
+    "configuration":  {
+                          "timeout_seconds":  30,
+                          "automatic_retries":  0,
+                          "automatic_model_fallback":  false,
+                          "response_mime_type":  "application/json",
+                          "response_schema":  "Gemini-adapted Pydantic DocumentFields",
+                          "effective_response_schema_sha256":  "4b44d3f8af4d3aae7c9cccd9255eecdafb069a38ea0db3b62a7e09d5427547a9",
+                          "sampling_parameters":  "None explicitly set; SDK defaults",
+                          "request_fingerprint_fields":  [
+                                                             "model",
+                                                             "formatted prompt",
+                                                             "Pydantic response schema",
+                                                             "extracted text content",
+                                                             "attachment MIME and byte SHA-256"
+                                                         ]
+                      },
+    "replay_evidence":  {
+                            "all15_gemini":  {
+                                                 "selected":  15,
+                                                 "validated_responses":  14,
+                                                 "matched_provider_failures":  1,
+                                                 "not_evaluated":  0,
+                                                 "fingerprinted_rows":  15
+                                             },
+                            "all15_hybrid":  {
+                                                 "selected":  15,
+                                                 "cached_validated_responses":  10,
+                                                 "matched_provider_failures":  1,
+                                                 "deterministic_gate_accepts":  4,
+                                                 "not_evaluated":  0
+                                             },
+                            "structured14_gemini":  {
+                                                        "selected":  14,
+                                                        "validated_responses":  14,
+                                                        "provider_failures":  0,
+                                                        "not_evaluated":  0,
+                                                        "fingerprinted_rows":  14
+                                                    },
+                            "structured14_hybrid":  {
+                                                        "selected":  14,
+                                                        "cached_validated_responses":  10,
+                                                        "provider_failures":  0,
+                                                        "deterministic_gate_accepts":  4,
+                                                        "not_evaluated":  0
+                                                    }
+                        },
+    "source_run":  "task115-gemini35-live15.json",
+    "detail":  "Successful cached responses were replayed only after matching the per-document model/prompt/schema/text/attachment fingerprint. The all-15 provider quota failure was replayed as a provider failure and retained in scoring. Four deterministic hybrid accepts made no provider request."
+}

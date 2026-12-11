@@ -1,0 +1,698 @@
+\documentclass[a4paper,12pt]{article}
+
+% ==================== PACKAGES ====================
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{textcomp}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Calibri}
+  \setsansfont{Calibri}
+  \setmonofont{Consolas}
+\fi
+\usepackage[french,shorthands=off]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\providecommand{\texteuro}{€}
+\usepackage[top=2.2cm, bottom=2.2cm, left=2.0cm, right=2.0cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+
+% ==================== COLORS (AXA / VeriClaim Theme) ====================
+\definecolor{axablue}{HTML}{00008F}
+\definecolor{axared}{HTML}{FF1721}
+\definecolor{slatebg}{HTML}{F3F5FB}
+\definecolor{darktext}{HTML}{17253E}
+\definecolor{bordergray}{HTML}{D4DAEA}
+\definecolor{codebg}{HTML}{F7F8FC}
+
+% ==================== PAGE SETUP & HEADERS ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{axablue}{\textbf{VeriClaim — HackShield Graduate Hackathon 2026}}}
+\fancyhead[R]{\small\textcolor{darktext}{\textbf{Team : Tensor Duo}}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{axablue}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\linespread{1.12}
+\renewcommand{\arraystretch}{1.35}
+
+% ==================== SECTION STYLING ====================
+\titleformat{\section}
+  {\color{axablue}\Large\bfseries}
+  {\thesection.}{0.6em}{}
+  [\vspace{2pt}{\color{axablue}\titlerule[1pt]}]
+
+\titleformat{\subsection}
+  {\color{darktext}\large\bfseries}
+  {\thesubsection}{0.6em}{}
+
+\titleformat{\subsubsection}
+  {\color{axablue}\normalsize\bfseries}
+  {\thesubsubsection}{0.6em}{}
+
+% ==================== CODE LISTINGS ====================
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{bordergray},
+  breaklines=true,
+  postbreak=\mbox{\textcolor{axared}{$\hookrightarrow$}\space},
+  showstringspaces=false,
+  tabsize=2,
+  literate=
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+    {à}{{\`a}}1 {â}{{\^a}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+    {î}{{\^i}}1 {ï}{{\"i}}1 {ô}{{\^o}}1 {ç}{{\c{c}}}1
+    {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {€}{{\texteuro}}1
+}
+
+\hypersetup{
+  pdftitle={VeriClaim - Rapport Technique - Tensor Duo},
+  pdfauthor={Ayoub Samy, Youssef Falag},
+  pdfsubject={HackShield Graduate Hackathon 2026 - Data and AI Challenge}
+}
+
+% ==================== DOCUMENT ====================
+\begin{document}
+
+% -------------------- TITLE BLOCK --------------------
+\begin{center}
+  {\LARGE\bfseries\color{axablue} HackShield Graduate Hackathon 2026 — Data \& AI Challenge}\\[0.3cm]
+  {\Huge\bfseries\color{darktext} VeriClaim : Tri, Audit et Arbitrage Explicable de Sinistres Automobiles}\\[0.2cm]
+  {\large\textit{Rapport Technique d'Implémentation et d'Évaluation Expérimentale}}\\[0.4cm]
+  {\normalsize Date : 11 Décembre 2026}
+\end{center}
+\vspace{0.2cm}
+
+% ====================================================================
+% 1. TEAM IDENTIFICATION TABLE
+% ====================================================================
+\section{Identification de l'Équipe (Team \& Members)}
+
+Le tableau ci-dessous présente le nom de l'équipe utilisé lors de l'inscription officielle (branche de soumission \texttt{BRANCH\_Tensor-Duo}) ainsi que les membres du groupe et leurs adresses e-mail académiques :
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Nom de l'équipe (Team Name)} & \textbf{Membre du groupe (Group Member)} & \textbf{Adresse Email (Email)} \\
+\midrule
+\textbf{Tensor Duo} & Ayoub Samy & \nolinkurl{ayoub.samy1-etu@etu.univh2c.ma} \\
+\textbf{Tensor Duo} & Youssef Falag & \nolinkurl{youssef.falag-etu@etu.univh2c.ma} \\
+\bottomrule
+\end{tabularx}
+\caption{Identification de l'équipe inscrite et coordonnées des membres.}
+\label{tab:team}
+\end{table}
+
+% ====================================================================
+% 2. PROJECT DESCRIPTION
+% ====================================================================
+\section{Description du Projet (Project Description)}
+
+\textbf{VeriClaim} est un système multi-agents d'évaluation, de détection de fraude et d'arbitrage de sinistres d'assurance automobile développé dans le cadre du défi AXA \textit{HackShield Graduate Hackathon 2026}. L'instruction d'un dossier de sinistre automobile nécessite de recouper des pièces hétérogènes : déclaration structurée du client, justificatifs documentaires (devis de réparation, factures, constat) et preuves visuelles (photographies ou schémas de dommages).
+
+L'objectif de VeriClaim est d'accélérer le traitement des dossiers standards tout en garantissant une traçabilité totale et une sécurité stricte face aux erreurs d'extraction, aux pièces manquantes et aux tentatives de fraude :
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Validation et ingestion sécurisée :} Réception d'un dossier de sinistre, normalisation déterministe et classification technique et sémantique des pièces jointes.
+  \item \textbf{Extraction multimodale :} Analyse combinée des formulaires, des documents financiers (texte et PDF) et des images de dommages automobiles, convertie en faits atomiques typés au sein d'un contrat unique (\texttt{EvidenceStore}).
+  \item \textbf{Raisonnement contractuel vérifiable :} Recherche hybride des clauses d'assurance applicables, vérification des périodes de validité et calcul exact des franchises en Python.
+  \item \textbf{Détection de fraude explicable :} Croisement chronologique et financier entre la déclaration et le devis, complété par l'étude hors ligne d'un modèle tabulaire supervisé (\texttt{GradientBoostingClassifier}).
+  \item \textbf{Frontière stricte de l'Arbitre Aveugle (\textit{Blind Arbitrator}) :} L'agent de décision finale ne consulte jamais les fichiers bruts ni le disque ; il statue exclusivement à partir de l'\texttt{EvidenceStore} validé et doit citer des identifiants de preuves (\texttt{evidence\_id}) et de clauses (\texttt{C-01} à \texttt{C-05}) existants.
+  \item \textbf{Humain dans la boucle (\textit{Human-in-the-loop}) :} Aucun signal de fraude n'est traité comme une accusation automatique. Tout dossier ambigu, incomplet ou présentant un risque élevé est orienté vers une file de revue humaine ou spécialisée (\texttt{human\_review} ou \texttt{fraud\_review}), accompagné d'un portail Web AXA dédié aux clients et aux gestionnaires.
+\end{itemize}
+
+% ====================================================================
+% 3. IMPLEMENTED ARCHITECTURE AND WORKFLOW
+% ====================================================================
+\section{Architecture Implémentée et Workflow (Architecture \& Workflow)}
+
+\subsection{Architecture Système Conteneurisée}
+
+L'infrastructure repose sur trois conteneurs Docker interconnectés sur le réseau bridge \texttt{vericlaim-network} :
+\begin{enumerate}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Portail Web (\texttt{web} — Next.js 16 / React 19 / TypeScript, port \texttt{3000}) :} Fournit l'\textit{Espace Client} (dépôt de déclaration avec pièces jointes et suivi par référence \texttt{VC-...}) et l'\textit{Espace Agent} (\texttt{/agent}, file de revue manuelle, téléchargement des pièces et enregistrement des décisions motivées).
+  \item \textbf{Backend et orchestrateur (\texttt{backend} — FastAPI / Python 3.11, port \texttt{8000}) :} Héberge le pipeline d'ingestion, les agents d'extraction, les moteurs de raisonnement contractuel, d'analyse de fraude, d'audit de cohérence, d'arbitrage aveugle et de rédaction de courrier, ainsi que la persistance SQLite (\texttt{portal.sqlite3}) sur le volume \texttt{vericlaim-uploads}.
+  \item \textbf{Service d'Inférence Vision (\texttt{vision-service} — FastAPI / PyTorch CPU / Ultralytics YOLO11s, port \texttt{8001}) :} Microservice isolé réalisant l'inférence visuelle sur CPU à partir du checkpoint vérifié V6 (\texttt{best.pt}) monté en lecture seule.
+\end{enumerate}
+
+\subsection{Workflow d'Orchestration Déterministe}
+
+Conformément aux principes d'architecture retenus, \textbf{le coordinateur est entièrement écrit en code Python déterministe} (\texttt{claim\_coordinator.py}). Aucun modèle de langage (LLM) ne choisit dynamiquement quelles étapes de contrôle exécuter ou ignorer.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.8cm,
+  box/.style={rectangle, rounded corners=4pt, draw=axablue, fill=slatebg, thick, minimum width=3.3cm, minimum height=0.75cm, align=center, font=\footnotesize\bfseries, text=darktext},
+  agent/.style={rectangle, rounded corners=3pt, draw=darktext, fill=white, semithick, minimum width=3.1cm, minimum height=0.7cm, align=center, font=\footnotesize, text=darktext},
+  store/.style={rectangle, draw=axared, fill=white, very thick, minimum width=9.5cm, minimum height=0.8cm, align=center, font=\footnotesize\bfseries, text=axablue},
+  arrow/.style={-{Stealth[length=2.2mm]}, thick, color=axablue}
+]
+  \node[box] (in) {Dossier Entrant (JSON + Pièces)};
+  \node[box, below=of in] (ingest) {Ingestion, Normalisation \& Préparation SVG/PDF};
+  
+  \node[agent, below left=0.6cm and 0.4cm of ingest] (form) {Form Agent\\(Déterministe)};
+  \node[agent, below=0.6cm of ingest] (doc) {Document Agent\\(Hybride Règles + Gemini)};
+  \node[agent, below right=0.6cm and 0.4cm of ingest] (vis) {Vision Agent\\(YOLO11s CPU V6)};
+  
+  \node[store, below=1.6cm of ingest] (evstore) {Frontière EvidenceStore (Validation JSON Schema \& Références)};
+  
+  \node[agent, below left=0.6cm and -0.8cm of evstore] (contract) {Raisonneur Contrat\\(BM25 + Vecteurs + Python)};
+  \node[agent, below right=0.6cm and -0.8cm of evstore] (fraud) {Agrégateur Fraude\\(Règles Chronologie / Écart)};
+  
+  \node[box, below=1.6cm of evstore] (audit) {Auditeur de Cohérence (\texttt{/claims/consistency-audit})};
+  \node[store, below=0.5cm of audit] (blind) {Arbitre Aveugle (\texttt{/claims/arbitration}) — Sans accès aux fichiers bruts};
+  \node[box, below=0.5cm of blind] (out) {Décision Tracée (\texttt{automatic} | \texttt{human\_review} | \texttt{fraud\_review}) + Lettre};
+
+  \draw[arrow] (in) -- (ingest);
+  \draw[arrow] (ingest) -| (form);
+  \draw[arrow] (ingest) -- (doc);
+  \draw[arrow] (ingest) -| (vis);
+  \draw[arrow] (form) |- (evstore);
+  \draw[arrow] (doc) -- (evstore);
+  \draw[arrow] (vis) |- (evstore);
+  \draw[arrow] (evstore) -| (contract);
+  \draw[arrow] (evstore) -| (fraud);
+  \draw[arrow] (contract) |- (audit);
+  \draw[arrow] (fraud) |- (audit);
+  \draw[arrow] (audit) -- (blind);
+  \draw[arrow] (blind) -- (out);
+\end{tikzpicture}
+\caption{Chaîne d'orchestration déterministe VeriClaim et frontière d'isolation de l'\texttt{EvidenceStore}.}
+\label{fig:workflow}
+\end{figure}
+
+Les étapes séquentielles du workflow sont les suivantes :
+\begin{enumerate}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Ingestion et Sécurisation (\texttt{ingest\_claim} \& \texttt{prepare\_attachment}) :} Validation du schéma du sinistre (\texttt{Claim} DTO), confinement strict des chemins sur le système de fichiers (anti-\textit{path traversal}) et classification technique. Les schémas vectoriels SVG sont analysés via \texttt{defusedxml} (liste blanche stricte d'éléments sans scripts ni entités externes) puis rastérisés en PNG (max $1024\times1024$) dans un sous-processus isolé (\texttt{multiprocessing} en mode \texttt{spawn}) avec un délai maximal (\texttt{SVG\_RENDER\_TIMEOUT\_SECONDS = 10s}).
+  \item \textbf{Extraction Spécialisée par Modalité :}
+  \begin{itemize}[leftmargin=14pt, itemsep=1pt]
+    \item \textit{Formulaire :} Extraction déterministe immédiate (\texttt{ev-form-*}).
+    \item \textit{Classification sémantique :} Identification de la nature des pièces (\texttt{REPAIR\_ESTIMATE}, \texttt{INVOICE}, \texttt{VEHICLE\_PHOTO}, etc.) via Gemini ou repli déterministe local sur l'en-tête des fichiers texte.
+    \item \textit{Documents :} Stratégie hybride privilégiant l'extraction par expressions régulières locales sur TXT/PDF numériques, avec repli sur Gemini uniquement en cas de champ manquant ou d'ambiguïté.
+    \item \textit{Vision :} Envoi des octets PNG/JPEG préparés au microservice \texttt{vision-service} (\texttt{POST /api/v1/predict}).
+  \end{itemize}
+  \item \textbf{Raisonnement Contractuel (\texttt{POST /claims/contract-reasoning}) :} Recherche des clauses dans \texttt{auto-policy-synthetic.md}, vérification de la couverture temporelle, des exclusions (\texttt{C-02}) et soustraction de la franchise (\texttt{C-05}).
+  \item \textbf{Analyse de Fraude (\texttt{POST /claims/fraud-analysis}) :} Calcul déterministe des signaux d'incohérence temporelle et financière par rapport au seuil de revue ($0{,}70$).
+  \item \textbf{Audit de Cohérence (\texttt{POST /claims/consistency-audit}) :} Synthèse des contradictions et des preuves manquantes (\texttt{consistent}, \texttt{ambiguous}, \texttt{inconsistent}).
+  \item \textbf{Arbitrage Aveugle (\texttt{POST /claims/arbitration}) :} Assemblage de l'\texttt{ArbitrationEvidenceStore} validé contre \texttt{contracts/evidence-store.schema.json}. Vérification stricte que 100\,\% des citations existent. Si le LLM facultatif propose un routage ou une citation invalide après deux tentatives ou est indisponible, le dossier bascule automatiquement en \texttt{human\_review}.
+  \item \textbf{Rédaction du Courrier (\texttt{POST /claims/output-letter}) :} Génération d'un projet de lettre en français (\texttt{coverage\_proposal}, \texttt{decline\_proposal} ou \texttt{review\_notice}) sans jamais divulguer le score ou les signaux internes de fraude au client.
+\end{enumerate}
+
+\subsection{Illustrations du Workflow sur le Portail Web}
+
+Les captures suivantes, issues de \texttt{soumission/captures/}, illustrent le parcours complet côté client et côté gestionnaire pour un dossier accepté (\texttt{CLM-SYN-001}) et un dossier retenu en revue (\texttt{CLM-SYN-003}).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{CLM-SYN-001-1-declaration.png}
+  \caption{Déclaration client du dossier \texttt{CLM-SYN-001} (1\,850\,€).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{CLM-SYN-001-2-revue.png}
+  \caption{Portail Agent : examen de la fiche \texttt{VC-D5B2D8B0FB4C4A36}.}
+\end{subfigure}
+\vspace{0.2cm}
+\begin{subfigure}[b]{0.55\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{CLM-SYN-001-3-suivi.png}
+  \caption{Suivi client : dossier couvert, proposition de 1\,550\,€ après franchise de 300\,€.}
+\end{subfigure}
+\caption{Parcours de bout en bout sur le portail VeriClaim pour le dossier \texttt{CLM-SYN-001}.}
+\label{fig:portal001}
+\end{figure}
+
+% ====================================================================
+% 4. DATASETS USED AND THEIR SOURCES
+% ====================================================================
+\section{Jeux de Données Utilisés et Sources (Datasets \& Sources)}
+
+Le tableau \ref{tab:datasets} récapitule l'ensemble des jeux de données mobilisés dans le projet, leur volumétrie, leur licence et leur rôle exact :
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.3cm} p{2.8cm} p{3.2cm} X@{}}
+\toprule
+\textbf{Jeu de données} & \textbf{Source \& Licence} & \textbf{Volumétrie / Format} & \textbf{Usage dans VeriClaim} \\
+\midrule
+\textbf{Pack Synthétique Officiel} (\texttt{data/synthetic-dataset/}) & Kit Hackathon AXA (Données synthétiques internes) & 4 dossiers (\texttt{claims.json}), 4 polices (\texttt{policies.json}), 5 clauses (\texttt{auto-policy-synthetic.md}) & Évaluation de conformité de bout en bout des 5 API d'agents et validation des règles d'arbitrage. \\
+\addlinespace
+\textbf{Dossier de Démo} (\texttt{data/sample-claim/}) & Kit Hackathon AXA (Synthétique) & 1 JSON (\texttt{CLM-DEMO-001}), 3 images SVG, 1 devis TXT (\texttt{DEV-001}) & Test de fumée (\textit{smoke test}), test d'abstention sur police inconnue (\texttt{POL-SYN-001}) et démonstration portail. \\
+\addlinespace
+\textbf{Variantes Synthétiques} (\texttt{evaluation-variants.json}) & Créé par Tensor Duo (\texttt{evaluate\_variants.py}) & 2 dossiers (\texttt{CLM-VAR-001}, \texttt{CLM-VAR-003}) & Vérification de non-surapprentissage des règles figées en modifiant les dates et montants déclarés. \\
+\addlinespace
+\textbf{Corpus Document Agent v1} (\texttt{evaluation/document\_agent/v1}) & Généré localement (\texttt{build\_document\_eval\_dataset.py}) & 30 documents (TXT, PDF numériques, PDF scannés, PNG, cas ambigus et corrompus) : 6 dev / 24 held-out & Évaluation quantitative de l'extracteur documentaire (déterministe, Gemini seul et hybride). \\
+\addlinespace
+\textbf{Fraude Tabulaire} (\texttt{fraud\_oracle.csv}) & Kaggle — \textit{Vehicle Insurance Claim Fraud Detection} (Licence CC0) & 15\,420 lignes (10\,794 train / 2\,313 val / 2\,313 test), cible binaire \texttt{FraudFound\_P} (5,97\,\% positifs) & Entraînement et évaluation hors ligne du modèle \texttt{GradientBoostingClassifier} (\texttt{train\_fraud\_model.py}). \\
+\addlinespace
+\textbf{Dommages Visuels (VehiDE / Package V6)} & Kaggle \textit{VehiDE Dataset} (Apache 2.0) / Checkpoint V6 fourni & 13\,945 photos haute résolution, $>32\,000$ instances annotées, 7 classes de dommages & Poids pré-entraînés du modèle YOLO11s (\texttt{best.pt}) vérifiés par empreinte SHA-256 pour le microservice Vision. \\
+\bottomrule
+\end{tabularx}
+\caption{Récapitulatif des jeux de données utilisés et de leurs sources.}
+\label{tab:datasets}
+\end{table}
+
+\textbf{Confidentialité :} Conformément aux règles non négociables du défi, aucune donnée personnelle réelle (client, immatriculation, adresse ou clé API) n'est présente dans le dépôt.
+
+% ====================================================================
+% 5. MODELS, ALGORITHMS AND TECHNOLOGIES USED
+% ====================================================================
+\section{Modèles, Algorithmes et Technologies (Models, Algorithms \& Tech)}
+
+\subsection{Modèles d'IA et Algorithmes Métier}
+
+\begin{itemize}[leftmargin=18pt, itemsep=3pt]
+  \item \textbf{Vision par Ordinateur — Ultralytics YOLO11s (Checkpoint V6) :} Modèle de détection d'objets exécuté sur CPU (\texttt{torch==2.11.0}, \texttt{ultralytics==8.4.233}) sur les 7 classes ordonnées : \texttt{paint\_scratch}, \texttt{dent}, \texttt{tear}, \texttt{missing\_part}, \texttt{broken\_light}, \texttt{puncture} et \texttt{broken\_glass}. Paramètres d'inférence : résolution $640\times640$, seuil de confiance $0{,}20$, NMS IoU $0{,}50$, maximum 100 détections, 4 threads CPU. Le fichier de poids (\texttt{19\,166\,170} octets) est verrouillé par vérification cryptographique SHA-256 au démarrage (\texttt{42561b892842...bb6af1}).
+  \item \textbf{Extraction Documentaire Hybride \& Classification — Google Gemini (\texttt{google-genai}) :} Utilisation de \texttt{gemini-3.5-flash} / \texttt{gemini-3.8-flash} avec schéma JSON typé Pydantic (en omettant \texttt{additionalProperties} pour compatibilité API puis en revalidant strictement côté serveur). La porte de qualité hybride (\textit{hybrid quality gate}) exécute d'abord un extracteur déterministe bilingue (FR/EN) par expressions régulières et \texttt{pypdf} ; Gemini n'est appelé en repli que si des champs essentiels manquent ou sont ambigus.
+  \item \textbf{Recherche Contractuelle (RAG Hybride Local) :} Découpage du contrat Markdown par clause et recherche combinant le score lexical \textbf{BM25} et la \textbf{similarité cosinus} sur des vecteurs de concepts bilingues du domaine automobile, suivie d'un reclassement (\textit{reranking}) sur les titres de clauses. Le calcul d'éligibilité et de franchise ($M_{\text{éligible}} = \max(0, M_{\text{devis}} - \text{Franchise})$) est 100\,\% déterministe en Python avec le type exact \texttt{Decimal}.
+  \item \textbf{Scoring de Fraude à Règles Explicables :} Sur les sinistres de collision, comparaison entre la date du sinistre ($t_{\text{sinistre}}$) et la date du devis ($t_{\text{devis}}$), ainsi qu'entre le montant déclaré ($M_{\text{déclaré}}$) et le montant du devis ($M_{\text{devis}}$) :
+  \[
+    S_{\text{fraude}} = \min\left(1{,}00,\; 0{,}45 \cdot \mathbb{I}(t_{\text{devis}} < t_{\text{sinistre}}) + 0{,}35 \cdot \mathbb{I}\left(\frac{|M_{\text{déclaré}} - M_{\text{devis}}|}{\max(M_{\text{déclaré}}, M_{\text{devis}})} > 0{,}30\right)\right)
+  \]
+  Le seuil d'orientation en revue fraude (\texttt{fraud\_review}) est fixé à $0{,}70$. Si une preuve requise manque et que le seuil n'est pas atteint, le score vaut \texttt{null} et le risque est \texttt{unknown}.
+  \item \textbf{Modèle de Fraude Tabulaire Supervisé (\texttt{scikit-learn}) :} Pipeline \texttt{DictVectorizer} + \texttt{GradientBoostingClassifier} sélectionné par validation croisée stratifiée à 3 plis selon la règle d'une erreur-type (\textit{one-standard-error rule}) sur l'\textit{Average Precision}. La variante retenue \texttt{context\_shallow} utilise 19 variables contextuelles (\texttt{max\_depth=2}, \texttt{min\_samples\_leaf=35}, \texttt{learning\_rate=0.05}, \texttt{n\_estimators=140}), en excluant délibérément les identifiants, les variables démographiques et la variable \texttt{Fault} (risque de fuite de données post-sinistre).
+  \item \textbf{Enrichissement et Arbitrage LLM avec Garde-fous — Groq (\texttt{openai/gpt-oss-20b}) :} Utilisé de manière facultative pour rédiger les explications contractuelles, détecter des signaux faibles texte/image, auditer la cohérence inter-modalités, formuler la justification d'arbitrage et rédiger les formules d'ouverture/clôture des courriers. Chaque sortie LLM est validée contre les contraintes Python ; toute divergence de citation, de route ou l'inclusion d'un montant chiffré non autorisé dans l'introduction d'une lettre déclenche un rejet et un repli déterministe sûr.
+\end{itemize}
+
+\subsection{Stack Technologique}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Couche} & \textbf{Technologies et Bibliothèques} \\
+\midrule
+\textbf{Backend \& API} & Python 3.11, FastAPI 0.115.12, Pydantic 2.14.4, Pydantic-Settings 2.8.1, Uvicorn 0.34.0, HTTPX 0.28.1, JSONSchema 4.26.0, SQLite3 \\
+\textbf{Traitement Fichiers} & PyPDF 7.3.1 (limite 20 pages / $10^6$ caractères), DefusedXML 0.7.1, CairoSVG 2.9.1 + \texttt{libcairo2} (worker isolé \texttt{multiprocessing}) \\
+\textbf{Service Vision} & Python 3.11, PyTorch 2.11.0+cpu, TorchVision 0.26.0+cpu, Ultralytics 8.4.233, Pillow 13.0.0 \\
+\textbf{Machine Learning / LLM} & Scikit-Learn 1.5.0, Joblib 1.3.2, Google GenAI SDK 2.34.0 (\texttt{gemini-3.5-flash}), API REST Groq (\texttt{openai/gpt-oss-20b}) \\
+\textbf{Portail Web Frontend} & Next.js 16.2.0, React 19.2.0, TypeScript 5.9.0, Tailwind CSS 4.1.0, Lucide React \\
+\textbf{Qualité \& Déploiement} & Docker \& Docker Compose v2, Pytest 8.3.5, Pytest-Asyncio 0.25.3, Bundle Git autonome (\texttt{vericlaim.bundle}) \\
+\bottomrule
+\end{tabularx}
+\caption{Stack technologique complète du projet VeriClaim.}
+\label{tab:techstack}
+\end{table}
+
+% ====================================================================
+% 6. MODIFICATIONS MADE TO THE STARTER PROJECT
+% ====================================================================
+\section{Modifications Apportées au Projet de Départ (Modifications to Starter)}
+
+Le dépôt de départ (\textit{starter kit}, commit initial \texttt{0209b9e}) contenait uniquement les consignes Markdown (\texttt{BRIEF.md}, \texttt{ARCHITECTURE.md}, \texttt{EVALUATION.md}, etc.), le schéma \texttt{contracts/evidence-store.schema.json} et les fichiers de données synthétiques (\texttt{data/sample-claim/} et \texttt{data/synthetic-dataset/}). Aucune ligne de code applicatif n'était fournie.
+
+L'équipe \textbf{Tensor Duo} a conçu et implémenté l'intégralité de la plateforme logicielle (plus de 50 commits structurés et 4 Pull Requests d'intégration) :
+\begin{enumerate}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Infrastructure Docker multi-services (\texttt{docker-compose.yml}) :} Création des trois images Docker (\texttt{backend}, \texttt{vision-service}, \texttt{web}), configuration des contrôles de santé (\texttt{/health}, \texttt{/ready}, \texttt{/health/vision}), montage des volumes en lecture seule pour les données/contrats/modèles et volume persistant \texttt{vericlaim-uploads}.
+  \item \textbf{Pipeline d'ingestion et préparation sécurisée (\texttt{backend/app/ingestion/} \& \texttt{processing/}) :} Implémentation du chargeur JSON, du normaliseur de schémas (compatible format démo et format synthétique), du résolveur de fichiers confiné et du worker de rastérisation SVG anti-XXE/SSRF avec délai de garde porté à 10\,s pour supporter la surcharge \texttt{spawn} sous Docker Windows.
+  \item \textbf{Développement des agents d'extraction (\texttt{backend/app/agents/}) :}
+  \begin{itemize}[leftmargin=14pt, itemsep=1pt]
+    \item \texttt{form\_agent.py} : extraction déterministe des déclarations du formulaire.
+    \item \texttt{attachment\_classifier.py} : classification sémantique en 7 catégories avec repli local.
+    \item \texttt{document\_agent.py} : extracteur hybride (règles locales + repli Gemini) et banc d'évaluation de 30 documents (\texttt{backend/evaluation/document\_agent/v1/}) incluant la correction d'un défaut d'annotation sur la sémantique fiscale (\texttt{amount\_semantics}).
+    \item \texttt{vision\_agent.py} \& microservice \texttt{vision-service/} : serveur d'inférence YOLO11s CPU avec vérification SHA-256 du poids V6 et client HTTP asynchrone.
+  \end{itemize}
+  \item \textbf{Développement des 5 services métier et routes FastAPI (\texttt{backend/app/services/}) :}
+  \begin{itemize}[leftmargin=14pt, itemsep=1pt]
+    \item \texttt{contract\_retrieval.py} \& \texttt{contract\_reasoner.py} : indexation BM25 + vecteurs bilingues et raisonnement contractuel avec explications Groq optionnelles.
+    \item \texttt{fraud\_analysis.py} \& \texttt{scripts/train\_fraud\_model.py} : règles de détection de contradictions et pipeline d'entraînement Gradient Boosting sur \texttt{fraud\_oracle.csv}.
+    \item \texttt{consistency\_audit.py} : audit déterministe et recoupement inter-modalités par LLM avec vérification stricte des extraits cités.
+    \item \texttt{arbitration.py} : arbitre aveugle isolé avec validation des citations et double tentative LLM avant repli en revue humaine.
+    \item \texttt{output\_letter.py} : générateur de courriers types protégé contre l'hallucination de montants.
+  \end{itemize}
+  \item \textbf{Orchestrateur global et API Multipart (\texttt{POST /api/v1/claims/analyze}) :} Coordination complète de bout en bout (\texttt{claim\_coordinator.py}) et validation JSON Schema de l'\texttt{EvidenceStore}.
+  \item \textbf{Portails Web AXA et remplacement du tableau de bord initial (\texttt{web/}) :} Remplacement de la page de statut Streamlit initiale par une application Next.js 16 complète (Espace Client et File de Revue Agent) adossée à un dépôt SQLite (\texttt{portal\_claims.py}).
+  \item \textbf{Suite de tests et dossier de soumission (\texttt{soumission/}) :} Écriture de \textbf{252 tests automatisés} (\texttt{backend/tests/} et \texttt{vision-service/tests/}), des scripts de validation (\texttt{evaluate\_workflow.py}, \texttt{evaluate\_variants.py}) et de l'interface de démonstration autonome hors ligne (\texttt{soumission/demonstration.html}).
+\end{enumerate}
+
+% ====================================================================
+% 7. TEST CASES AND EXPERIMENTAL PROTOCOL
+% ====================================================================
+\section{Cas de Test et Protocole Expérimental (Test Cases \& Protocol)}
+
+Le protocole expérimental évalue séparément la conformité du workflow multi-agents de bout en bout, la robustesse aux pannes/perturbations, l'extraction documentaire et la détection de fraude tabulaire :
+
+\subsection{Protocole 1 : Conformité et Perturbations du Workflow Global}
+Exécuté via \texttt{scripts/evaluate\_workflow.py} selon deux modes :
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Mode Local (sans LLM, déterministe) :} Exécution en mémoire via \texttt{TestClient} FastAPI sur \textbf{7 scénarios} :
+  \begin{enumerate}[leftmargin=16pt, itemsep=1pt]
+    \item \texttt{CLM-SYN-001} : Collision latérale au parking (17/11/2026), police \texttt{POL-SYN-AUTO-001} (franchise 300\,€), devis de 1\,850\,€ daté du 18/11/2026 et image SVG de portière gauche endommagée.
+    \item \texttt{CLM-SYN-002} : Choc avant à basse vitesse (20/11/2026, 4\,200\,€ déclarés), image avant sans dommage notable, \textbf{devis de réparation absent}.
+    \item \texttt{CLM-SYN-003} : Dommage majeur déclaré (25/11/2026, 9\,800\,€ déclarés), mais devis de 1\,850\,€ daté du 18/11/2026 (\textbf{antérieur de 7 jours au sinistre} et écart de 7\,950\,€).
+    \item \texttt{CLM-SYN-004} : Panne moteur sans collision (28/11/2026, 3\,100\,€), police au tiers \texttt{POL-SYN-AUTO-004}.
+    \item \texttt{CLM-DEMO-001} : Dossier de démonstration faisant référence à une police \texttt{POL-SYN-001} absente du catalogue de polices synthétiques.
+    \item \textbf{Perturbation 1 (\texttt{missing\_estimate}) :} Suppression du fichier de devis sur \texttt{CLM-SYN-001} (remplacé par \texttt{nonexistent-estimate.txt}) pour tester la dégradation gracieuse.
+    \item \textbf{Perturbation 2 (\texttt{invalid\_json\_fields}) :} Injection d'une date illisible (\texttt{"not-a-date"}) dans \texttt{CLM-SYN-001} pour vérifier le blocage immédiat à l'ingestion.
+  \end{enumerate}
+  \item \textbf{Mode Docker avec LLM (\texttt{--docker}) :} Exécution HTTP réelle contre les conteneurs déployés avec la clé \texttt{GROQ\_API\_KEY} active (\texttt{openai/gpt-oss-20b}) sur les 4 cas officiels, suivie d'une relance isolée du cas 4 (\texttt{--docker --case=4}).
+  \item \textbf{Variantes hors-échantillon initial (\texttt{scripts/evaluate\_variants.py}) :} Deux nouveaux cas créés après gel des règles (\texttt{CLM-VAR-001} avec sinistre déplacé au 16/11/2026 ; \texttt{CLM-VAR-003} avec sinistre déplacé au 27/11/2026 et montant déclaré ramené à 8\,500\,€) dont les attentes ont été figées avant exécution.
+\end{itemize}
+\textit{Note méthodologique :} Dans ce banc d'essai global, un adaptateur de test (\texttt{bridge}) lit le formulaire et le devis TXT et charge les observations visuelles de référence du kit pour isoler l'évaluation des 5 routes décisionnelles.
+
+\subsection{Protocole 2 : Évaluation de l'Agent d'Extraction Documentaire (v1)}
+Sur le corpus synthétique de 30 documents (\texttt{backend/evaluation/document\_agent/v1/}), comparaison contrôlée sur un sous-ensemble pré-sélectionné de 15 documents (\texttt{task115-benchmark-freeze.json}) entre trois stratégies : \textbf{Déterministe seul}, \textbf{Gemini seul} (\texttt{gemini-3.5-flash}, timeout 30\,s, 0 retry) et \textbf{Hybride par rejeu hors ligne} (vérifié par empreinte SHA-256 de la requête). Les résultats sont analysés sur la cohorte A (les 15 documents incluant l'erreur de quota API) et la cohorte B (les 14 réponses structurées).
+
+\subsection{Protocole 3 : Évaluation du Modèle de Fraude Tabulaire}
+Découpage stratifié reproductible (\texttt{SEED = 42}) de \texttt{fraud\_oracle.csv} en \textbf{70\,\% entraînement} (10\,794 lignes), \textbf{15\,\% validation} (2\,313 lignes) et \textbf{15\,\% test} (2\,313 lignes). Validation croisée 3 plis sur l'entraînement, sélection du seuil de classification optimal ($0{,}0783$) par maximisation du score F1 sur l'ensemble de validation, puis mesure finale unique sur l'ensemble de test.
+
+% ====================================================================
+% 8. RESULTS AND EVALUATION OF METRICS
+% ====================================================================
+\section{Résultats et Évaluation des Métriques (Results \& Evaluation)}
+
+\subsection{Autoévaluation Globale selon la Grille du Jury}
+
+Dans \texttt{soumission/EVALUATION-FINALE.md}, l'équipe a réalisé une autoévaluation rigoureuse et transparente de son livrable à \textbf{68 / 100} :
+\begin{itemize}[leftmargin=18pt, itemsep=1pt]
+  \item \textbf{Fonctionnement et complétude : 16/25} (Portails, stockage SQLite, 5 API métier et orchestrateur fonctionnels ; raccordement automatique direct du portail vers les agents restant à finaliser).
+  \item \textbf{Multimodalité : 9/20} (Formulaire et devis TXT recoupés ; pipeline Vision V6 et Document Agent évalués séparément ; annotations d'image synthétiques dans le banc global).
+  \item \textbf{Fraude et décision : 11/15} (Signaux explicables, revue humaine, refus motivé et modèle de boosting évalué sur split séparé).
+  \item \textbf{Rigueur des mesures : 10/15} (4 cas officiels, 2 variantes, 3 perturbations, latences local/Docker et benchmark documentaire).
+  \item \textbf{Traçabilité : 9/10} (\texttt{EvidenceStore} complet, 100\,\% des citations valides et contrôlées automatiquement).
+  \item \textbf{Code et documentation : 9/10} (\textbf{252 tests réussis} — 250 backend + 2 vision, 5 tests POSIX ignorés sous Windows — schémas Pydantic stricts et reproductibilité Docker).
+  \item \textbf{Présentation : 4/5} (Démonstration hors ligne interactive et conducteur chronométré de 6 minutes).
+\end{itemize}
+
+\subsection{Résultats du Workflow sur les Cas Synthétiques et Perturbations}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l l l l l r@{}}
+\toprule
+\textbf{Cas / Scénario} & \textbf{Ingestion} & \textbf{Risque Fraude} & \textbf{Audit} & \textbf{Décision \& Route (Local)} & \textbf{Citations} & \textbf{Temps} \\
+\midrule
+\texttt{CLM-SYN-001} (Collision) & \texttt{success} & \texttt{low} ($0{,}0$) & \texttt{consistent} & \texttt{covered} / \texttt{automatic} (1\,550\,€) & \texttt{C-01, C-05} + 3 preuves & 17 ms \\
+\texttt{CLM-SYN-002} (Sans devis) & \texttt{success} & \texttt{unknown} (\texttt{null}) & \texttt{ambiguous} & \texttt{undetermined} / \texttt{human\_review} & \texttt{C-03} + 1 preuve & 11 ms \\
+\texttt{CLM-SYN-003} (Contradictions) & \texttt{success} & \texttt{high} ($0{,}8$) & \texttt{inconsistent} & \texttt{undetermined} / \texttt{fraud\_review} & \texttt{C-01, C-04} + 2 preuves & 20 ms \\
+\texttt{CLM-SYN-004} (Panne moteur) & \texttt{success} & \texttt{low} ($0{,}0$) & \texttt{consistent} & \texttt{not\_covered} / \texttt{automatic} & \texttt{C-02} + 1 preuve & 13 ms \\
+\midrule
+\texttt{CLM-DEMO-001} (Police inconnue) & \texttt{success} & \texttt{unknown} (\texttt{null}) & \texttt{ambiguous} & \texttt{undetermined} / \texttt{human\_review} & \textit{Aucune (abstention)} & 19 ms \\
+\texttt{CLM-SYN-001} (\texttt{missing\_estimate}) & \texttt{partial} & \texttt{unknown} (\texttt{null}) & \texttt{ambiguous} & \texttt{undetermined} / \texttt{human\_review} & \texttt{C-03} + 1 preuve & 14 ms \\
+\texttt{CLM-SYN-001} (\texttt{invalid\_json}) & \texttt{failed} & — & — & \textit{Rejeté à l'ingestion} & — & $<5$ ms \\
+\midrule
+\texttt{CLM-VAR-001} (Variante 16 nov.) & \texttt{success} & \texttt{low} ($0{,}0$) & \texttt{consistent} & \texttt{covered} / \texttt{automatic} (1\,550\,€) & \texttt{C-01, C-05} + 3 preuves & 47 ms \\
+\texttt{CLM-VAR-003} (Variante 8\,500\,€) & \texttt{success} & \texttt{high} ($0{,}8$) & \texttt{inconsistent} & \texttt{undetermined} / \texttt{fraud\_review} & \texttt{C-01, C-04} + 2 preuves & 32 ms \\
+\bottomrule
+\end{tabularx}
+\caption{Résultats détaillés des 7 exécutions locales et des 2 variantes synthétiques (100\,\% des contrôles réussis).}
+\label{tab:workflow_results}
+\end{table}
+
+\textbf{Qualité des citations :} Sur les 4 dossiers officiels, les \textbf{13 occurrences de citations} pointent vers des identifiants existants dans l'\texttt{EvidenceStore} ou vers des clauses valides du contrat (\textbf{0\,\% de citations inventées ou invalides}).
+
+\subsection{Métriques d'Évaluation de l'Agent Documentaire Hybride}
+
+Sur la partition complète de développement (24 documents corrigés), l'extracteur déterministe seul obtient une précision de \textbf{100\,\%} (69/101 champs attendus extraits, rappel 68,3\,\%, F1 81,2\,\%) et une abstention sûre de \textbf{67/67 (100\,\%)}. Le tableau \ref{tab:doc_eval} présente la comparaison des trois stratégies sur le benchmark gelé de 15 documents (Cohorte A, incluant l'échec de quota API sur \texttt{eval-ambiguous-04}) :
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l r r r r r r r X@{}}
+\toprule
+\textbf{Stratégie} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1} & \textbf{Total exact} & \textbf{Opérations P/R} & \textbf{Abstention sûre} & \textbf{Rappel Ambiguïté} & \textbf{Appels Gemini / Coût estimé} \\
+\midrule
+\textbf{Déterministe seul} & 100,0\,\% & 67,14\,\% & 80,34\,\% & 9/14 (64,3\,\%) & 100\,\% / 100\,\% & 35/35 (100\,\%) & 7/9 (77,8\,\%) & 0 appel / $0{,}00\,\$$ \\
+\textbf{Gemini seul} & 100,0\,\% & 87,14\,\% & 93,13\,\% & 13/14 (92,9\,\%) & 33,3\,\% / 33,3\,\% & 35/35 (100\,\%) & 0/9 (0,0\,\%) & 15 appels (1 quota err.) / $0{,}18285\,\$$ \\
+\textbf{Hybride (replay)} & \textbf{100,0\,\%} & \textbf{98,57\,\%} & \textbf{99,28\,\%} & \textbf{14/14 (100\,\%)} & \textbf{100\,\% / 100\,\%} & \textbf{35/35 (100\,\%)} & \textbf{7/9 (77,8\,\%)} & 11 replis (-26,7\,\% appels) / $0{,}12895\,\$$ \\
+\bottomrule
+\end{tabularx}
+\caption{Comparaison des stratégies d'extraction documentaire (Cohorte A : 15 documents, \texttt{gemini-3.5-flash}).}
+\label{tab:doc_eval}
+\end{table}
+
+L'architecture \textbf{Hybride} surpasse Gemini seul de \textbf{+6,15 points de F1} (99,28\,\% contre 93,13\,\%) tout en réduisant le nombre de requêtes LLM de 26,67\,\% et le coût estimé de 29,48\,\%, car l'extracteur déterministe préserve 100\,\% des opérations de réparation et détecte explicitement les ambiguïtés fiscales que le LLM omettait.
+
+\subsection{Métriques du Service d'Inférence Vision (V6 YOLO11s)}
+Sur l'ensemble de test de référence du package d'entraînement V6 (résolution 640, seuil de confiance $0{,}20$), les performances du modèle YOLO11s sont : \textbf{mAP@50 = 44,01\,\%}, \textbf{mAP@50-95 = 26,32\,\%}, \textbf{Précision = 48,62\,\%}, \textbf{Rappel = 36,72\,\%}, \textbf{F1 = 41,84\,\%} et \textbf{Rappel moyen = 49,55\,\%}.
+
+% ====================================================================
+% 9. EXAMPLES OF CORRECT PREDICTIONS, ERRORS, AND FALSE POSITIVES
+% ====================================================================
+\section{Exemples de Prédictions Correctes, d'Erreurs et de Faux Positifs}
+
+\subsection{Exemples de Prédictions Correctes et Décisions Tracées}
+
+\begin{itemize}[leftmargin=18pt, itemsep=3pt]
+  \item \textbf{Acceptation automatique avec calcul de franchise (\texttt{CLM-SYN-001}) :} Le système recoupe la date du choc (17/11/2026, couverte par \texttt{POL-SYN-AUTO-001} valide du 01/01 au 31/12/2026), l'observation latérale gauche (\texttt{ev-image-left-side-damage}) et le devis de 1\,850\,€ du 18/11/2026 (\texttt{ev-pdf-estimate}). Il cite les clauses \texttt{C-01} et \texttt{C-05}, retranche la franchise de 300\,€ et propose automatiquement \textbf{1\,550,00\,€} avec une confiance de $0{,}90$.
+  \item \textbf{Refus automatique sur clause d'exclusion (\texttt{CLM-SYN-004}) :} La déclaration indique une panne moteur sans collision (\texttt{mechanical\_failure}, \texttt{collision\_reported: false}). Le raisonneur et l'arbitre appliquent automatiquement la clause d'exclusion \texttt{C-02} (\texttt{decision: not\_covered}, \texttt{route: automatic}, confiance $1{,}00$) et génèrent un projet de lettre de refus motivé (\texttt{decline\_proposal}).
+  \item \textbf{Détection de contradictions et orientation en revue fraude (\texttt{CLM-SYN-003}) :} Le système détecte que le devis (18/11/2026, 1\,850\,€) précède le sinistre déclaré (25/11/2026) de 7 jours ($+0{,}45$) et présente un écart de 7\,950\,€ avec les 9\,800\,€ réclamés ($+0{,}35$). Le score atteint $0{,}80 \ge 0{,}70$ : le dossier est orienté en \texttt{fraud\_review} en citant \texttt{C-01} et \texttt{C-04}, sans formuler d'accusation dans le courrier d'attente envoyé à l'assuré (Figure \ref{fig:portal003}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{CLM-SYN-003-1-declaration.png}
+  \caption{Déclaration \texttt{CLM-SYN-003} (25/11/2026, 9\,800\,€).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{CLM-SYN-003-2-revue.png}
+  \caption{Mise en revue dans la file Agent (\texttt{VC-9BBF34B8B17C4469}).}
+\end{subfigure}
+\vspace{0.2cm}
+\begin{subfigure}[b]{0.55\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{CLM-SYN-003-3-suivi.png}
+  \caption{Suivi client : statut « En revue » sans divulgation du score de fraude.}
+\end{subfigure}
+\caption{Traitement d'un dossier contradictoire (\texttt{CLM-SYN-003}) orienté vers un gestionnaire.}
+\label{fig:portal003}
+\end{figure}
+
+\begin{lstlisting}[caption={Extrait de la décision générée pour CLM-SYN-001 (soumission/preuves/example-decision.json).}]
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0,
+  "fraud_signals": [],
+  "eligible_amount_eur": "1550",
+  "citations": ["ev-form-declared-incident", "ev-image-left-side-damage", "ev-pdf-estimate", "C-01", "C-05"],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "explanation": "La collision relève de la garantie. Le montant éligible proposé est de 1550.00 EUR."
+}
+\end{lstlisting}
+
+\subsection{Exemples d'Erreurs Rencontrées et Gérées par le Système}
+
+\begin{enumerate}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Indisponibilité transitoire du LLM lors du premier passage Docker (\texttt{CLM-SYN-004}) :} Lors du premier passage complet sous Docker avec Groq (\texttt{global-workflow-docker-validation.json}), l'appel LLM de l'arbitre sur \texttt{CLM-SYN-004} a échoué (\texttt{llm\_status: "unavailable"}). Au lieu de planter ou d'accepter une sortie non vérifiée, le garde-fou Python a basculé le dossier de \texttt{not\_covered / automatic} vers \texttt{undetermined / human\_review}, ce qui a fait échouer le test de conformité strict (3/4 au premier passage). Lors de la relance isolée (\texttt{global-workflow-docker-validation-cases-4.json}), l'API Groq a répondu en $2{,}479\,\text{s}$ et la décision \texttt{not\_covered} avec citation \texttt{C-02} a été validée.
+  \item \textbf{Épuisement de quota Gemini et erreurs d'extraction d'opérations :} Sur le benchmark documentaire de 15 cas, la 15\textsuperscript{e} requête (\texttt{eval-ambiguous-04}) en mode Gemini seul a échoué avec une erreur \texttt{quota\_exhausted}. De plus, Gemini seul n'a extrait correctement que 2/6 opérations de réparation (4 opérations omises et 4 non supportées), tandis que le mode Hybride a obtenu 6/6 grâce à la priorité donnée aux règles déterministes.
+  \item \textbf{Défaut initial d'annotation sur \texttt{amount\_semantics} (corrigé en Task 11.6) :} Quatre documents de développement (\texttt{eval-complex-03}, \texttt{eval-digital-pdf-02}, \texttt{eval-digital-pdf-06}, \texttt{eval-ambiguous-02}) comportaient un total générique sans mention HT/TTC. L'extracteur initial émettait \texttt{amount\_semantics="unspecified"} au lieu de s'abstenir (\texttt{null}). Ce comportement a été identifié, documenté et corrigé pour garantir 100\,\% d'abstention sûre.
+  \item \textbf{Erreurs provoquées par perturbations :} Sur \texttt{CLM-SYN-001} avec devis supprimé, l'ingestion renvoie \texttt{status: "partial"} et l'erreur \texttt{attachment\_not\_found}, puis le dossier est proprement routé en \texttt{human\_review} (clause \texttt{C-03}). Avec une date invalide (\texttt{not-a-date}), l'ingestion renvoie \texttt{status: "failed"} (\texttt{claim\_validation\_failed}) et arrête immédiatement le pipeline.
+\end{enumerate}
+
+\subsection{Exemples de Faux Positifs et Faux Négatifs}
+
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Faux Positifs et Faux Négatifs du modèle de fraude tabulaire (\texttt{fraud\_oracle.csv}) :} Sur les 2\,313 dossiers de test (dont 138 fraudes réelles et 2\,175 dossiers légitimes), au seuil choisi sur validation ($0{,}0783$), le modèle \texttt{GradientBoostingClassifier} génère \textbf{624 faux positifs} (dossiers légitimes signalés à tort comme suspects, nécessitant une vérification manuelle par un gestionnaire) et \textbf{62 faux négatifs} (fraudes non détectées), pour \textbf{76 vrais positifs} et \textbf{1\,551 vrais négatifs}. Comme documenté dans \texttt{EVALUATION-FINALE.md}, le script d'évaluation sauvegarde les métriques agrégées mais n'archive pas les lignes individuelles des faux positifs.
+  \item \textbf{Alerte de revue sur le routage global lors d'une panne LLM :} Lors du premier passage Docker, le dossier \texttt{CLM-SYN-004} (panne mécanique non couverte, 0 fraude) a été envoyé en \texttt{human\_review} à cause de l'indisponibilité de l'API Groq, constituant un faux positif de revue humaine (précision de la route \texttt{human\_review} de $1/2 = 50\,\%$ sur ce passage).
+\end{itemize}
+
+% ====================================================================
+% 10. FRAUD-DETECTION PERFORMANCE
+% ====================================================================
+\section{Performance de Détection de Fraude (Fraud-Detection Performance)}
+
+VeriClaim combine deux approches complémentaires : un moteur de règles explicables en ligne (intégré à l'API) et un modèle d'apprentissage supervisé hors ligne évalué sur \texttt{fraud\_oracle.csv}.
+
+\subsection{Validation Croisée et Sélection du Modèle Tabulaire}
+
+Quatre candidats \texttt{GradientBoostingClassifier} ont été comparés par validation croisée stratifiée à 3 plis sur les 10\,794 dossiers d'entraînement (\texttt{soumission/preuves/fraud\_metrics.json}) :
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l X r r r@{}}
+\toprule
+\textbf{Candidat} & \textbf{Hyperparamètres principaux} & \textbf{AP Train (CV)} & \textbf{AP Val (CV)} & \textbf{Écart-type Val} \\
+\midrule
+\texttt{baseline} (11 var.) & Paramètres par défaut \texttt{scikit-learn} & 0,2550 & 0,1007 & $\pm 0{,}0076$ \\
+\textbf{\texttt{context\_shallow} (19 var.)} & \textbf{\texttt{max\_depth=2, min\_leaf=35, lr=0.05, n=140}} & \textbf{0,1846} & \textbf{0,1346} & \textbf{$\pm 0{,}0125$} \\
+\texttt{context\_regularized} (19 var.) & \texttt{max\_depth=3, min\_leaf=35, lr=0.05, n=180, sub=0.8} & 0,2699 & 0,1348 & $\pm 0{,}0128$ \\
+\texttt{context\_interactions} (19 var.) & \texttt{max\_depth=4, min\_leaf=50, lr=0.04, n=180, sub=0.8} & 0,3055 & \textbf{0,1355} & $\pm 0{,}0135$ \\
+\bottomrule
+\end{tabularx}
+\caption{Résultats de validation croisée (3 plis) sur le jeu d'entraînement (\texttt{fraud\_oracle.csv}).}
+\label{tab:fraud_cv}
+\end{table}
+
+Selon la règle d'une erreur-type ($\text{AP}_{\min} = 0{,}1355 - 0{,}0135/\sqrt{3} = 0{,}1277$), le modèle le plus simple et le moins sujet au surapprentissage, \textbf{\texttt{context\_shallow}}, est sélectionné (écart train/val réduit à $+0{,}050$ contre $+0{,}170$ pour \texttt{context\_interactions}).
+
+\subsection{Performance sur le Jeu de Test Indépendant (2\,313 dossiers)}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\textbf{Métrique (Jeu de Test, $N = 2\,313$, taux positif $= 5{,}97\,\%$)} & \textbf{Modèle Initial (\texttt{baseline})} & \textbf{Modèle Retenu (\texttt{context\_shallow})} & \textbf{Évolution} \\
+\midrule
+Seuil sélectionné sur validation (max F1) & $0{,}0759$ & $0{,}0783$ & $+0{,}0024$ \\
+\textbf{Précision (Precision)} & $9{,}55\,\%$ & \textbf{$10{,}86\,\%$} & $+1{,}31$ pt \\
+\textbf{Rappel (Recall / Sensibilité)} & \textbf{$60{,}14\,\%$} & $55{,}07\,\%$ & $-5{,}07$ pt \\
+\textbf{Score F1} & $0{,}1648$ & \textbf{$0{,}1814$} & $+0{,}0165$ \\
+\textbf{Précision Moyenne (Average Precision / PR-AUC)} & $0{,}1118$ & \textbf{$0{,}1385$} & $+23{,}9\,\%$ \\
+\textbf{ROC-AUC} & $0{,}6884$ & \textbf{$0{,}7036$} & $+0{,}0152$ \\
+\bottomrule
+\end{tabular}
+\caption{Performances comparées sur le jeu de test indépendant (\texttt{soumission/preuves/fraud\_metrics.json}).}
+\label{tab:fraud_test}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\textbf{Matrice de Confusion (\texttt{context\_shallow})} & \textbf{Prédit Non-Fraude ($< 0{,}0783$)} & \textbf{Prédit Fraude ($\ge 0{,}0783$)} & \textbf{Total Réel} \\
+\midrule
+\textbf{Réel Non-Fraude (0)} & $\text{VN} = \mathbf{1\,551}$ & $\text{FP} = \mathbf{624}$ & $2\,175$ \\
+\textbf{Réel Fraude (1)} & $\text{FN} = \mathbf{62}$ & $\text{VP} = \mathbf{76}$ & $138$ \\
+\midrule
+\textbf{Total Prédit} & $1\,613$ & $700$ & $\mathbf{2\,313}$ \\
+\bottomrule
+\end{tabular}
+\caption{Matrice de confusion du modèle \texttt{context\_shallow} sur le jeu de test (162 fausses alertes de moins que la baseline qui en produisait 786).}
+\label{tab:confusion_matrix}
+\end{table}
+
+% ====================================================================
+% 11. DECISION ACCURACY AND HUMAN-REVIEW RATE
+% ====================================================================
+\section{Exactitude des Décisions et Taux de Revue Humaine (Decision Accuracy \& Human-Review Rate)}
+
+Le tableau \ref{tab:decision_accuracy} synthétise les métriques de décision et de routage mesurées sur les différents bancs d'essai :
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l r r r r r@{}}
+\toprule
+\textbf{Mode d'Exécution} & \textbf{Exactitude Décision} & \textbf{Taux de Revue Humaine Totale} & \textbf{Précision Route \texttt{automatic}} & \textbf{Précision Route \texttt{human\_review}} & \textbf{Précision Route \texttt{fraud\_review}} \\
+\midrule
+\textbf{Local sans LLM (4 cas imposés)} & \textbf{4/4 (100\,\%)} & \textbf{2/4 (50\,\%)} \textit{(1 ord. + 1 fraude)} & 2/2 (100\,\%) & 1/1 (100\,\%) & 1/1 (100\,\%) \\
+\textbf{Local étendu (6 cas valides + variantes)} & \textbf{8/8 (100\,\%)} & \textbf{5/8 (62,5\,\%)} \textit{(3 ord. + 2 fraude)} & 3/3 (100\,\%) & 3/3 (100\,\%) & 2/2 (100\,\%) \\
+\textbf{Docker avec LLM (1\textsuperscript{er} passage)} & \textbf{3/4 (75\,\%)} & \textbf{3/4 (75\,\%)} \textit{(2 ord. + 1 fraude)} & 1/1 (100\,\%) & 1/2 (50\,\%) & 1/1 (100\,\%) \\
+\textbf{Docker avec LLM (avec relance cas 4)} & \textbf{4/4 (100\,\%)} & \textbf{2/4 (50\,\%)} \textit{(1 ord. + 1 fraude)} & 2/2 (100\,\%) & 1/1 (100\,\%) & 1/1 (100\,\%) \\
+\bottomrule
+\end{tabularx}
+\caption{Exactitude des décisions, précision par route et taux de revue humaine.}
+\label{tab:decision_accuracy}
+\end{table}
+
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Sécurité du routage :} Sur les 4 cas officiels, le taux de revue humaine attendu et obtenu en mode nominal est de \textbf{50\,\%} (2 dossiers automatiques : \texttt{001} accepté et \texttt{004} refusé ; 2 dossiers en revue : \texttt{002} en \texttt{human\_review} et \texttt{003} en \texttt{fraud\_review}).
+  \item \textbf{Comportement de repli (\textit{Fail-safe}) :} Lorsque le modèle de langage de l'arbitre est indisponible (cas \texttt{004} au 1\textsuperscript{er} passage Docker), le taux de revue monte à \textbf{75\,\% (3/4)} : aucune décision automatique erronée n'est prise, la précision de la route \texttt{automatic} reste à \textbf{100\,\%}.
+  \item \textbf{Portail Web :} Dans la version livrée du portail Web interactif, \textbf{100\,\% des dépôts clients} entrent dans la file de revue manuelle du gestionnaire en attendant le branchement direct du dépôt sur l'orchestrateur.
+\end{itemize}
+
+% ====================================================================
+% 12. PROCESSING TIME, ESTIMATED COST, AND SYSTEM LIMITATIONS
+% ====================================================================
+\section{Temps de Traitement, Coût Estimé et Limites du Système}
+
+\subsection{Temps de Traitement (Latence par Composant et Bout-en-Bout)}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l r r r X@{}}
+\toprule
+\textbf{Périmètre mesuré} & \textbf{Moyenne} & \textbf{Médiane / Détail} & \textbf{p95 / Max} & \textbf{Conditions de mesure} \\
+\midrule
+\textbf{Workflow global — Mode Local (sans LLM)} & \textbf{15,25 ms} & 15,0 ms (\texttt{11–20 ms}) & \textbf{20,0 ms} & 4 cas imposés en mémoire (hors navigateur/démarrage). \\
+\textbf{Workflow global — Docker avec LLM Groq} & \textbf{2,616 s} & \texttt{1,22 s – 3,95 s} & \textbf{3,952 s} & 1\textsuperscript{er} passage Docker (4 cas). Relance cas 4 : $2{,}479\,\text{s}$. \\
+\textbf{Form Agent (extraction formulaire seul)} & \textbf{0,195 ms} & \texttt{0,101 – 0,323 ms} & \textbf{0,323 ms} & Mesuré sur le dossier démo et les 4 cas synthétiques. \\
+\textbf{Rastérisation SVG isolée (\texttt{spawn} worker)} & \textbf{1,104 s} (Linux) & 59–75 ms Cairo pur & \textbf{3,391 s} (Win) & 1,06–1,18\,s sous Linux ; 2,57–3,39\,s sous Docker Windows (coût \texttt{spawn}). \\
+\textbf{Inférence Vision CPU V6 (YOLO11s seul)} & \textbf{148,7 ms} & — & \textbf{161,2 ms} & Échantillon de 30 images sur CPU (RSS mémoire $\approx 851\,\text{MiB}$). \\
+\textbf{Classification sémantique Gemini (live)} & \textbf{22,8 s} & \texttt{15,58 – 30,05 s} API & \textbf{31,095 s} & Smoke test réel sur 3 SVG (\texttt{gemini-3.5-flash}, sans retry). \\
+\textbf{Document Agent — Gemini seul (15 docs)} & \textbf{9,18 s} & 9,82 s (sur 14 rép.) & \textbf{30,57 s} & Campagne live Task 11.5 (\texttt{gemini-3.5-flash}, timeout 30\,s). \\
+\bottomrule
+\end{tabularx}
+\caption{Synthèse des temps de traitement mesurés à travers le système.}
+\label{tab:latency}
+\end{table}
+
+\subsection{Coût Estimé (Estimated Cost)}
+
+\begin{itemize}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Mode Local / Déterministe et Inférence Vision CPU :} \textbf{0,00\,\$ par dossier} (aucun appel API externe ; exécution locale CPU).
+  \item \textbf{Extraction Documentaire (Gemini 3.5 Flash) :} Sur la base tarifaire Standard du 11/12/2026 ($1{,}50\,\$$ / $10^6$ tokens entrants et $9{,}00\,\$$ / $10^6$ tokens sortants incluant les tokens de réflexion \textit{thinking}) :
+  \begin{itemize}[leftmargin=14pt, itemsep=1pt]
+    \item \textit{Stratégie Gemini seul (14 réponses structurées) :} $14\,631$ tokens entrants, $2\,976$ tokens sortants et $14\,902$ tokens \textit{thinking}, soit un coût total estimé de \textbf{$0{,}18285\,\$$} ($\approx \mathbf{0{,}0131\,\$}$ par document).
+    \item \textit{Stratégie Hybride (4 acceptations locales + 11 replis) :} $12\,714$ tokens entrants, $2\,061$ tokens sortants et $10\,148$ tokens \textit{thinking}, soit \textbf{$0{,}12895\,\$$} au total ($\approx \mathbf{0{,}0086\,\$}$ par document, soit \textbf{$-29{,}48\,\%$ de coût}).
+  \end{itemize}
+  \item \textbf{Workflow avec LLM Groq (\texttt{openai/gpt-oss-20b}) :} Comme indiqué explicitement dans \texttt{EVALUATION-FINALE.md}, les rapports de validation Docker ne conservent ni le décompte de tokens facturés par Groq ni la facture fournisseur (coût exact non archivé, dépendant du tarif par million de tokens entrants/sortants du fournisseur, hors hébergement et électricité).
+\end{itemize}
+
+\subsection{Limites du Système (System Limitations)}
+
+L'analyse critique du prototype met en évidence les limites suivantes, documentées sans compromis :
+\begin{enumerate}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Découplage entre le dépôt Portail et l'API d'analyse automatique :} Le portail Web stocke les déclarations dans SQLite pour revue manuelle par un agent, tandis que l'orchestrateur complet est exposé sur \texttt{POST /api/v1/claims/analyze}. L'appel automatique de l'orchestrateur lors du clic sur « Déposer le dossier » reste à raccorder.
+  \item \textbf{Pont d'extraction synthétique dans le banc d'évaluation global :} Le script \texttt{evaluate\_workflow.py} utilise un adaptateur (\texttt{bridge}) qui injecte les observations visuelles de référence pour les fichiers SVG officiels, car ces illustrations vectorielles ne sont pas de vraies photographies de véhicules accidentés.
+  \item \textbf{Limites du modèle Vision V6 :} Le modèle YOLO11s détecte des classes de dommages (\texttt{dent}, \texttt{paint\_scratch}, etc.) mais \textbf{ne détermine pas le côté du véhicule} (\texttt{left}, \texttt{right}, \texttt{front}, \texttt{rear}) ni l'authenticité d'une photo. De plus, les poids \texttt{best.pt} ne sont pas versionnés dans Git pour des raisons de taille et de licence (Ultralytics AGPL-3.0).
+  \item \textbf{Absence d'OCR local et d'isolation CPU sur \texttt{pypdf} :} En mode strictement déterministe (sans Gemini), les PDF scannés et les images de factures donnent lieu à une abstention faute d'OCR local. En outre, l'analyse \texttt{pypdf} est bornée en taille et en nombre de pages (20 pages), mais ne s'exécute pas dans un processus séparé comme CairoSVG.
+  \item \textbf{Non-intégration en ligne du modèle de Boosting et taux de fausses alertes :} Le \texttt{GradientBoostingClassifier} entraîné sur \texttt{fraud\_oracle.csv} repose sur 19 variables tabulaires (historique de police, catégorie véhicule, etc.) absentes du schéma JSON minimal des dossiers entrants. Sa précision de 10,86\,\% (624 faux positifs sur 2\,313 cas) en fait un outil de pré-tri expérimental et non un décideur autonome.
+  \item \textbf{Taille de l'échantillon d'évaluation :} Les 4 cas officiels du jury ayant également servi au développement des règles, ils valident la conformité fonctionnelle mais ne constituent pas une mesure statistique de généralisation en production.
+\end{enumerate}
+
+% ====================================================================
+% 13. CHALLENGES ENCOUNTERED AND POSSIBLE FUTURE IMPROVEMENTS
+% ====================================================================
+\section{Défis Rencontrés et Améliorations Futures (Challenges \& Future Work)}
+
+\subsection{Défis Techniques Rencontrés et Solutions Apportées}
+
+\begin{enumerate}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Dépassements de délai lors de la rastérisation SVG sous Docker Windows :} Le rendu pur d'un fichier SVG via CairoSVG ne prend que 59 à 75\,ms, mais la création d'un processus isolé Python (\texttt{multiprocessing} avec contexte \texttt{spawn}), l'import des bibliothèques et la communication IPC ajoutent $1{,}73$ à $2{,}53\,\text{s}$ (total observé de $2{,}57$ à $3{,}39\,\text{s}$ par fichier sous Windows, contre $1{,}10\,\text{s}$ sous Linux). Le délai initial de 5\,s expirait par intermittence lors de la suite de tests complète ; il a été relevé à 10\,s par défaut (borné à 30\,s) avec nettoyage garanti des processus enfants.
+  \item \textbf{Incompatibilité des schémas JSON Pydantic avec l'API Google Gemini :} Pydantic génère par défaut le mot-clé \texttt{additionalProperties: false} dans les schémas JSON, ce que l'API Gemini rejette. Nous avons développé un nettoyeur récursif de schéma dans \texttt{GeminiClient} pour l'appel API, tout en conservant la validation stricte (\texttt{extra="forbid"}) du modèle Pydantic à la réception de la réponse.
+  \item \textbf{Gestion des hallucinations, de l'indisponibilité et des quotas LLM :} Les tests en conditions réelles ont révélé des dépassements de quota (\texttt{eval-ambiguous-04} sur Gemini), des latences dépassant légèrement le timeout nominal de 30\,s ($30{,}046\,\text{s}$), et des indisponibilités réseau sur Groq (1 échec sur 4 pour l'arbitre, 2 sur 4 pour le rédacteur au premier passage Docker). Ces défis ont été résolus par la mise en place de la porte de qualité hybride, de la double tentative avec validation stricte des citations, du repli automatique en \texttt{human\_review} et de la génération de courriers de secours déterministes.
+  \item \textbf{Cohérence des annotations d'évaluation documentaire :} La détection d'une contradiction entre l'assertion de \texttt{amount\_semantics="unspecified"} et le marquage d'ambiguïté sur 5 documents du corpus v1 a nécessité un audit méthodologique complet (Task 11.5 / 11.6) et la séparation stricte entre l'abstention sûre (laisser un champ ambigu à \texttt{null}) et la détection explicite d'ambiguïté.
+\end{enumerate}
+
+\subsection{Pistes d'Améliorations Futures}
+
+\begin{enumerate}[leftmargin=18pt, itemsep=2pt]
+  \item \textbf{Intégration directe Portail $\leftrightarrow$ Orchestrateur Multi-Agents :} Connecter la route de dépôt du portail Next.js/SQLite à \texttt{analyze\_claim()} afin de pré-remplir la fiche du gestionnaire avec l'\texttt{EvidenceStore}, le score de fraude, les boîtes englobantes YOLO11s et le brouillon de lettre.
+  \item \textbf{Classification de la zone du véhicule et OCR local :} Compléter le modèle YOLO11s par un classifieur d'angle de vue / pièce de carrosserie (avant, arrière, latéral gauche/droit) entraîné sur des photographies réelles (CarDD / VehiDE) et intégrer un moteur OCR local léger (ex. RapidOCR / Tesseract) en amont du Document Agent pour traiter les PDF scannés hors ligne.
+  \item \textbf{Fusion multimodale pour le modèle de fraude :} Enrichir le schéma de déclaration avec les attributs de police et d'historique afin de combiner les probabilités calibrées du \texttt{GradientBoostingClassifier} avec les signaux de contradiction documentaire et visuelle, tout en optimisant le seuil de décision selon une matrice de coût métier (coût d'une revue gestionnaire vs montant moyen d'une fraude évitée).
+  \item \textbf{Pool de workers pré-initialisés et télémétrie des coûts Cloud :} Remplacer l'instanciation \texttt{spawn} unitaire du rastériseur SVG par un pool de processus pré-chauffés (réduisant la latence de $\sim 3\,\text{s}$ à $<100\,\text{ms}$) et instrumenter les clients Groq et Gemini pour enregistrer systématiquement les tokens consommés et le coût financier par dossier dans la réponse de l'API.
+\end{enumerate}
+
+\end{document}

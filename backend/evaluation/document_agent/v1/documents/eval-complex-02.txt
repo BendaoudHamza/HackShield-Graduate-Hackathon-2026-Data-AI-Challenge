@@ -1,0 +1,7 @@
+Numéro de devis: DEV-207
+Date du devis: 25 novembre 2026
+Fournisseur: Garage Atlas
+Véhicule: AX-17
+Opération: Remplacement porte - 1 100,00 EUR
+Opération: Peinture - 300,00 EUR
+Total TTC: 1 680,00 EUR

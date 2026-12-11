@@ -1,0 +1,3 @@
+Invoice number: AMB-602
+Invoice date: 03/04/2026
+Grand Total: 980 EUR

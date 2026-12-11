@@ -1,0 +1,5 @@
+Invoice No: INV-208
+Issued on: October 26, 2026
+Supplier: North Repairs
+Total amount: EUR 2,040.00
+Amount already paid: EUR 500.00

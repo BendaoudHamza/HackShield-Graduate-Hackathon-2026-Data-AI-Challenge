@@ -1,0 +1,9 @@
+Invoice number: INV-2026-204
+Invoice date: 24/10/2026
+Labor: Panel repair 450 EUR
+Parts: Paint 175 EUR
+Subtotal: 625 EUR
+Tax amount: 125 EUR
+Grand Total: 750 EUR
+Deposit: 100 EUR
+Balance due: 650 EUR

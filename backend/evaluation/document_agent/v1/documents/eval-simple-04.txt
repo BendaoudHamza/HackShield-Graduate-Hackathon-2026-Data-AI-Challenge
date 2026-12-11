@@ -1,0 +1,4 @@
+Estimate number: EST-EN-104
+Invoice date: October 18, 2026
+Operation: Door panel labor
+Total including tax: GBP 1,240.75

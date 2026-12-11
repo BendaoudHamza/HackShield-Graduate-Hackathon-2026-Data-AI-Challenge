@@ -1,0 +1,11 @@
+﻿{
+    "task":  "11.5",
+    "recorded_at":  "2026-12-11T16:44:38.7208234Z",
+    "change_after_live_generation":  "Offline replay guard only: request-cap enforcement now applies only when live_mode is true. Previously the zero live-request cap incorrectly prevented offline hybrid replay.",
+    "frozen_evaluator_sha256":  "f63bfcbd0d61a57961e345c6ab1c18bcbdc0616579ca08ea9292bb3894645e55",
+    "current_evaluator_sha256":  "8a614ede2d864c30bade678281931cf5906edcf1243bdb709ee8eef53076b892",
+    "unchanged":  "Extraction code, Gemini prompt, response schema, quality gate, dataset, annotations, input selection, model, and scoring methodology.",
+    "live_generation_requests_after_change":  0,
+    "live_hybrid_status":  "Not run because Gemini-only received quota_exhausted.",
+    "validation":  "The 15-case hybrid offline replay completed; full backend suite rerun after this fix."
+}

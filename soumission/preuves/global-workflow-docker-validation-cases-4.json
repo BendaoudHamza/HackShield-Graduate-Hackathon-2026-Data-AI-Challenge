@@ -1,0 +1,158 @@
+{
+  "tested_at_utc": "2026-12-11T21:24:59.852998+00:00",
+  "scope": "Real ingestion, test-only bridge from prepared attachments to evidence, actual member 2 routes.",
+  "infrastructure": {
+    "backend": {
+      "service": "backend",
+      "status": "healthy",
+      "version": "0.1.0"
+    },
+    "backend_to_vision": {
+      "service": "backend",
+      "dependency": "vision-service",
+      "status": "healthy",
+      "vision_service": {
+        "available": true,
+        "service": "vision-service",
+        "status": "healthy",
+        "model_loaded": false,
+        "model_available": false,
+        "version": "0.1.0"
+      }
+    },
+    "vision": {
+      "service": "vision-service",
+      "status": "healthy",
+      "model_loaded": false,
+      "model_available": false,
+      "version": "0.1.0"
+    },
+    "frontend": "ok"
+  },
+  "results": {
+    "docker": [
+      {
+        "case": "CLM-SYN-004",
+        "perturbation": null,
+        "elapsed_seconds": 2.479,
+        "checks": {
+          "ingestion": true,
+          "attachment_errors": true,
+          "contract": true,
+          "fraud_risk": true,
+          "audit": true,
+          "decision": true,
+          "route": true,
+          "amount": true,
+          "required_citations": true,
+          "valid_citations": true,
+          "draft_letter": true
+        },
+        "ingestion": {
+          "status": "success",
+          "attachments": [
+            {
+              "reference": "../sample-claim/repair-estimate.txt",
+              "format": "txt"
+            }
+          ],
+          "errors": []
+        },
+        "evidence": {
+          "claim_id": "CLM-SYN-004",
+          "domain": "auto",
+          "evidences": [
+            {
+              "evidence_id": "ev-form-declared-incident",
+              "source_type": "form",
+              "claim": "Engine failure without a collision.",
+              "source_ref": "claims.json#/incident",
+              "confidence": 1,
+              "attributes": {
+                "policy_id": "POL-SYN-AUTO-004",
+                "incident_date": "2026-11-28",
+                "incident_description": "Engine failure without a collision.",
+                "estimated_amount_eur": 3100.0,
+                "incident_type": "mechanical_failure",
+                "collision_reported": false
+              }
+            },
+            {
+              "evidence_id": "ev-pdf-estimate",
+              "source_type": "pdf",
+              "source_ref": "../sample-claim/repair-estimate.txt",
+              "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+              "confidence": 1,
+              "attributes": {
+                "amount_eur": 1850,
+                "estimate_date": "2026-11-18"
+              }
+            }
+          ]
+        },
+        "contract": {
+          "claim_id": "CLM-SYN-004",
+          "coverage_decision": "not_covered",
+          "reason": "mechanical_failure_excluded",
+          "explanation": "La panne mécanique sans collision déclarée est exclue de la couverture collision_damage conformément à la clause C‑02. En conséquence, aucune indemnisation n’est due pour cet incident.",
+          "explanation_source": "groq",
+          "policy_id": "POL-SYN-AUTO-004",
+          "eligible_amount_eur": null,
+          "citations": [
+            {
+              "clause_id": "C-02",
+              "source_ref": "auto-policy-synthetic.md#C-02",
+              "quote": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+              "evidence_ids": [
+                "ev-form-declared-incident"
+              ]
+            }
+          ]
+        },
+        "fraud": {
+          "claim_id": "CLM-SYN-004",
+          "score": 0.0,
+          "risk_level": "low",
+          "signals": [],
+          "unavailable_checks": [],
+          "review_threshold": 0.7,
+          "method": "prototype_rules"
+        },
+        "audit": {
+          "claim_id": "CLM-SYN-004",
+          "consistency": {
+            "status": "consistent",
+            "issues": []
+          },
+          "issue_details": [],
+          "requires_review": false,
+          "llm_status": "skipped"
+        },
+        "decision": {
+          "claim_id": "CLM-SYN-004",
+          "decision": "not_covered",
+          "route": "automatic",
+          "fraud_score": 0.0,
+          "fraud_signals": [],
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-declared-incident",
+            "C-02"
+          ],
+          "confidence": 1.0,
+          "needs_human_review": false,
+          "explanation": "La clause d’exclusion s’applique à la panne mécanique sans collision déclarée.",
+          "llm_status": "accepted"
+        },
+        "letter": {
+          "claim_id": "CLM-SYN-004",
+          "subject": "Proposition de décision sur la couverture de votre sinistre",
+          "body": "Madame, Monsieur,\n\nDossier : CLM-SYN-004\n\nNous vous remercions de votre déclaration de sinistre.\n\nLa proposition établie est une absence de prise en charge. La garantie collision exclut la panne mécanique sans collision assurée. Référence contractuelle : C-02.\n\nNous vous remercions de l’attention portée à notre dossier.\n\nVeuillez agréer, Madame, Monsieur, l’expression de nos salutations distinguées.",
+          "letter_type": "decline_proposal",
+          "status": "draft",
+          "llm_status": "generated"
+        }
+      }
+    ]
+  }
+}

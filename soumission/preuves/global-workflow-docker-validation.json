@@ -1,0 +1,650 @@
+{
+  "tested_at_utc": "2026-12-11T21:24:15.907316+00:00",
+  "scope": "Real ingestion, test-only bridge from prepared attachments to evidence, actual member 2 routes.",
+  "infrastructure": {
+    "backend": {
+      "service": "backend",
+      "status": "healthy",
+      "version": "0.1.0"
+    },
+    "backend_to_vision": {
+      "service": "backend",
+      "dependency": "vision-service",
+      "status": "healthy",
+      "vision_service": {
+        "available": true,
+        "service": "vision-service",
+        "status": "healthy",
+        "model_loaded": false,
+        "model_available": false,
+        "version": "0.1.0"
+      }
+    },
+    "vision": {
+      "service": "vision-service",
+      "status": "healthy",
+      "model_loaded": false,
+      "model_available": false,
+      "version": "0.1.0"
+    },
+    "frontend": "ok"
+  },
+  "results": {
+    "docker": [
+      {
+        "case": "CLM-SYN-001",
+        "perturbation": null,
+        "elapsed_seconds": 3.952,
+        "checks": {
+          "ingestion": true,
+          "attachment_errors": true,
+          "contract": true,
+          "fraud_risk": true,
+          "audit": true,
+          "decision": true,
+          "route": true,
+          "amount": true,
+          "required_citations": true,
+          "valid_citations": true,
+          "draft_letter": true
+        },
+        "ingestion": {
+          "status": "success",
+          "attachments": [
+            {
+              "reference": "../sample-claim/damage-left-side.svg",
+              "format": "svg"
+            },
+            {
+              "reference": "../sample-claim/repair-estimate.txt",
+              "format": "txt"
+            }
+          ],
+          "errors": []
+        },
+        "evidence": {
+          "claim_id": "CLM-SYN-001",
+          "domain": "auto",
+          "evidences": [
+            {
+              "evidence_id": "ev-form-declared-incident",
+              "source_type": "form",
+              "claim": "Lateral impact while parking.",
+              "source_ref": "claims.json#/incident",
+              "confidence": 1,
+              "attributes": {
+                "policy_id": "POL-SYN-AUTO-001",
+                "incident_date": "2026-11-17",
+                "incident_description": "Lateral impact while parking.",
+                "estimated_amount_eur": 1850.0,
+                "incident_type": "collision",
+                "damage_side": "lateral"
+              }
+            },
+            {
+              "evidence_id": "ev-image-left-side-damage",
+              "source_type": "image",
+              "source_ref": "damage-left-side.svg#left-door",
+              "claim": "L'image synthetique montre un dommage lateral sur la portiere avant gauche.",
+              "confidence": 0.9,
+              "attributes": {
+                "zone": "portiere avant gauche",
+                "severity": "moderate",
+                "damage_side": "left"
+              }
+            },
+            {
+              "evidence_id": "ev-pdf-estimate",
+              "source_type": "pdf",
+              "source_ref": "../sample-claim/repair-estimate.txt",
+              "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+              "confidence": 1,
+              "attributes": {
+                "amount_eur": 1850,
+                "estimate_date": "2026-11-18"
+              }
+            }
+          ]
+        },
+        "contract": {
+          "claim_id": "CLM-SYN-001",
+          "coverage_decision": "covered",
+          "reason": "collision_covered",
+          "explanation": "Collision couverte. Montant du devis de 1850.00 EUR moins la franchise de 300.00 EUR, avec un minimum de zéro.",
+          "explanation_source": "groq",
+          "policy_id": "POL-SYN-AUTO-001",
+          "eligible_amount_eur": "1550",
+          "citations": [
+            {
+              "clause_id": "C-01",
+              "source_ref": "auto-policy-synthetic.md#C-01",
+              "quote": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-image-left-side-damage"
+              ]
+            },
+            {
+              "clause_id": "C-05",
+              "source_ref": "auto-policy-synthetic.md#C-05",
+              "quote": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ]
+            }
+          ]
+        },
+        "fraud": {
+          "claim_id": "CLM-SYN-001",
+          "score": 0.0,
+          "risk_level": "low",
+          "signals": [],
+          "unavailable_checks": [],
+          "review_threshold": 0.7,
+          "method": "prototype_rules"
+        },
+        "audit": {
+          "claim_id": "CLM-SYN-001",
+          "consistency": {
+            "status": "consistent",
+            "issues": []
+          },
+          "issue_details": [],
+          "requires_review": false,
+          "llm_status": "applied"
+        },
+        "decision": {
+          "claim_id": "CLM-SYN-001",
+          "decision": "covered",
+          "route": "automatic",
+          "fraud_score": 0.0,
+          "fraud_signals": [],
+          "eligible_amount_eur": "1550",
+          "citations": [
+            "ev-form-declared-incident",
+            "ev-image-left-side-damage",
+            "ev-pdf-estimate",
+            "C-01",
+            "C-05"
+          ],
+          "confidence": 0.9,
+          "needs_human_review": false,
+          "explanation": "Les preuves montrent un impact latéral déclaré dans le formulaire et confirmé par l’image de la porte avant gauche. Le devis de réparation, établi après la déclaration, indique un montant total de 1850 EUR, ce qui dépasse le franchise prévue. Conformément à la clause C‑01, le dommage est couvert car il intervient entre les dates d’effet du contrat et le fait correspond à l’incident déclaré. Selon la clause C‑05, le montant éligible est réduit du montant de la franchise. En appliquant cette règle, la proposition d’indemnisation s’élève à 1550 EUR. Aucun signe de fraude n’a été identifié, et la charge est entièrement conforme aux conditions contractuelles.",
+          "llm_status": "accepted"
+        },
+        "letter": {
+          "claim_id": "CLM-SYN-001",
+          "subject": "Proposition de prise en charge de votre sinistre",
+          "body": "Madame, Monsieur,\n\nDossier : CLM-SYN-001\n\nNous accusons réception de votre déclaration de sinistre.\n\nVotre sinistre est considéré comme couvert dans la proposition établie pour votre dossier. Le montant éligible proposé est de 1 550,00 €. Références contractuelles : C-01, C-05.\n\nNous vous remercions de votre confiance.\n\nVeuillez agréer, Madame, Monsieur, l’expression de nos salutations distinguées.",
+          "letter_type": "coverage_proposal",
+          "status": "draft",
+          "llm_status": "generated"
+        }
+      },
+      {
+        "case": "CLM-SYN-002",
+        "perturbation": null,
+        "elapsed_seconds": 2.403,
+        "checks": {
+          "ingestion": true,
+          "attachment_errors": true,
+          "contract": true,
+          "fraud_risk": true,
+          "audit": true,
+          "decision": true,
+          "route": true,
+          "amount": true,
+          "required_citations": true,
+          "valid_citations": true,
+          "draft_letter": true
+        },
+        "ingestion": {
+          "status": "success",
+          "attachments": [
+            {
+              "reference": "../sample-claim/damage-front-bumper.svg",
+              "format": "svg"
+            }
+          ],
+          "errors": []
+        },
+        "evidence": {
+          "claim_id": "CLM-SYN-002",
+          "domain": "auto",
+          "evidences": [
+            {
+              "evidence_id": "ev-form-declared-incident",
+              "source_type": "form",
+              "claim": "Front impact at low speed.",
+              "source_ref": "claims.json#/incident",
+              "confidence": 1,
+              "attributes": {
+                "policy_id": "POL-SYN-AUTO-002",
+                "incident_date": "2026-11-20",
+                "incident_description": "Front impact at low speed.",
+                "estimated_amount_eur": 4200.0,
+                "incident_type": "collision"
+              }
+            },
+            {
+              "evidence_id": "ev-image-front-bumper-clear",
+              "source_type": "image",
+              "source_ref": "damage-front-bumper.svg#front-bumper",
+              "claim": "La vue avant ne montre pas de dommage notable sur le pare-chocs.",
+              "confidence": 0.86,
+              "attributes": {
+                "zone": "pare-chocs avant",
+                "severity": "none",
+                "damage_side": "front"
+              }
+            }
+          ]
+        },
+        "contract": {
+          "claim_id": "CLM-SYN-002",
+          "coverage_decision": "undetermined",
+          "reason": "insufficient_evidence",
+          "explanation": "La décision d’indemnisation reste indéterminée faute de preuve suffisante, notamment l’absence d’un devis unique vérifiable. Un examen humain est requis pour établir la validité des éléments fournis.",
+          "explanation_source": "groq",
+          "policy_id": "POL-SYN-AUTO-002",
+          "eligible_amount_eur": null,
+          "citations": [
+            {
+              "clause_id": "C-03",
+              "source_ref": "auto-policy-synthetic.md#C-03",
+              "quote": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+              "evidence_ids": [
+                "ev-form-declared-incident"
+              ]
+            }
+          ]
+        },
+        "fraud": {
+          "claim_id": "CLM-SYN-002",
+          "score": null,
+          "risk_level": "unknown",
+          "signals": [],
+          "unavailable_checks": [
+            "estimate_chronology",
+            "estimate_amount_comparison"
+          ],
+          "review_threshold": 0.7,
+          "method": "prototype_rules"
+        },
+        "audit": {
+          "claim_id": "CLM-SYN-002",
+          "consistency": {
+            "status": "ambiguous",
+            "issues": [
+              "Le montant du devis manque ou ne peut pas être établi à partir d’un justificatif unique.",
+              "Certaines comparaisons de fraude ne sont pas évaluables avec les preuves disponibles."
+            ]
+          },
+          "issue_details": [
+            {
+              "code": "estimate_amount_unverified",
+              "severity": "ambiguity",
+              "description": "Le montant du devis manque ou ne peut pas être établi à partir d’un justificatif unique.",
+              "evidence_ids": [],
+              "evidence_quotes": {},
+              "source": "rule"
+            },
+            {
+              "code": "fraud_checks_unavailable",
+              "severity": "ambiguity",
+              "description": "Certaines comparaisons de fraude ne sont pas évaluables avec les preuves disponibles.",
+              "evidence_ids": [],
+              "evidence_quotes": {},
+              "source": "rule"
+            }
+          ],
+          "requires_review": true,
+          "llm_status": "skipped"
+        },
+        "decision": {
+          "claim_id": "CLM-SYN-002",
+          "decision": "undetermined",
+          "route": "human_review",
+          "fraud_score": null,
+          "fraud_signals": [],
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-declared-incident",
+            "C-03"
+          ],
+          "confidence": 0.0,
+          "needs_human_review": true,
+          "explanation": "Les preuves disponibles indiquent un impact avant à faible vitesse, mais le devis de réparation manque ou est incomplet. La clause C‑03 exige une description et des preuves raisonnables; l’absence d’un devis complet rend l’évaluation impossible. Par conséquent, une décision automatique ne peut être rendue. Un examen humain est requis pour vérifier la validité des éléments et déterminer la couverture.",
+          "llm_status": "accepted"
+        },
+        "letter": {
+          "claim_id": "CLM-SYN-002",
+          "subject": "Votre dossier est en cours d’examen",
+          "body": "Madame, Monsieur,\n\nDossier : CLM-SYN-002\n\nJe vous adresse cette déclaration afin d’informer de l’incident survenu.\n\nVotre dossier doit faire l’objet d’un examen complémentaire par un gestionnaire. La prise en charge reste à déterminer.\n\nJe vous remercie pour votre attention.\n\nVeuillez agréer, Madame, Monsieur, l’expression de nos salutations distinguées.",
+          "letter_type": "review_notice",
+          "status": "draft",
+          "llm_status": "generated"
+        }
+      },
+      {
+        "case": "CLM-SYN-003",
+        "perturbation": null,
+        "elapsed_seconds": 2.894,
+        "checks": {
+          "ingestion": true,
+          "attachment_errors": true,
+          "contract": true,
+          "fraud_risk": true,
+          "audit": true,
+          "decision": true,
+          "route": true,
+          "amount": true,
+          "required_citations": true,
+          "valid_citations": true,
+          "draft_letter": true
+        },
+        "ingestion": {
+          "status": "success",
+          "attachments": [
+            {
+              "reference": "../sample-claim/damage-left-side.svg",
+              "format": "svg"
+            },
+            {
+              "reference": "../sample-claim/repair-estimate.txt",
+              "format": "txt"
+            }
+          ],
+          "errors": []
+        },
+        "evidence": {
+          "claim_id": "CLM-SYN-003",
+          "domain": "auto",
+          "evidences": [
+            {
+              "evidence_id": "ev-form-declared-incident",
+              "source_type": "form",
+              "claim": "Major damage reported after an alleged overnight incident.",
+              "source_ref": "claims.json#/incident",
+              "confidence": 1,
+              "attributes": {
+                "policy_id": "POL-SYN-AUTO-003",
+                "incident_date": "2026-11-25",
+                "incident_description": "Major damage reported after an alleged overnight incident.",
+                "estimated_amount_eur": 9800.0,
+                "incident_type": "collision"
+              }
+            },
+            {
+              "evidence_id": "ev-image-left-side-damage",
+              "source_type": "image",
+              "source_ref": "damage-left-side.svg#left-door",
+              "claim": "L'image synthetique montre un dommage lateral sur la portiere avant gauche.",
+              "confidence": 0.9,
+              "attributes": {
+                "zone": "portiere avant gauche",
+                "severity": "moderate",
+                "damage_side": "left"
+              }
+            },
+            {
+              "evidence_id": "ev-pdf-estimate",
+              "source_type": "pdf",
+              "source_ref": "../sample-claim/repair-estimate.txt",
+              "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+              "confidence": 1,
+              "attributes": {
+                "amount_eur": 1850,
+                "estimate_date": "2026-11-18"
+              }
+            }
+          ]
+        },
+        "contract": {
+          "claim_id": "CLM-SYN-003",
+          "coverage_decision": "undetermined",
+          "reason": "estimate_precedes_incident",
+          "explanation": "Le devis de réparation daté du 18 novembre 2026 précède l’incident déclaré le 25 novembre 2026 ; selon la clause C‑01, la couverture n’est applicable que lorsque l’incident se produit entre les dates d’effet de la police, ce qui est indéterminé ici. Par conséquent, la couverture reste indéterminée en raison de l’estimation antérieure à l’incident, conformément à la clause C‑04.",
+          "explanation_source": "groq",
+          "policy_id": "POL-SYN-AUTO-003",
+          "eligible_amount_eur": null,
+          "citations": [
+            {
+              "clause_id": "C-01",
+              "source_ref": "auto-policy-synthetic.md#C-01",
+              "quote": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+              "evidence_ids": [
+                "ev-form-declared-incident"
+              ]
+            },
+            {
+              "clause_id": "C-04",
+              "source_ref": "auto-policy-synthetic.md#C-04",
+              "quote": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ]
+            }
+          ]
+        },
+        "fraud": {
+          "claim_id": "CLM-SYN-003",
+          "score": 0.8,
+          "risk_level": "high",
+          "signals": [
+            {
+              "code": "estimate_precedes_incident",
+              "explanation": "Le devis précède de 7 jour(s) le sinistre déclaré.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ],
+              "source": "rule"
+            },
+            {
+              "code": "material_amount_gap",
+              "explanation": "Le montant déclaré et celui du devis diffèrent de 7950.00 EUR.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ],
+              "source": "rule"
+            }
+          ],
+          "unavailable_checks": [],
+          "review_threshold": 0.7,
+          "method": "prototype_rules"
+        },
+        "audit": {
+          "claim_id": "CLM-SYN-003",
+          "consistency": {
+            "status": "inconsistent",
+            "issues": [
+              "Le devis précède de 7 jour(s) le sinistre déclaré.",
+              "Le montant déclaré et celui du devis diffèrent de 7950.00 EUR."
+            ]
+          },
+          "issue_details": [
+            {
+              "code": "estimate_precedes_incident",
+              "severity": "contradiction",
+              "description": "Le devis précède de 7 jour(s) le sinistre déclaré.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ],
+              "evidence_quotes": {},
+              "source": "fraud_agent"
+            },
+            {
+              "code": "material_amount_gap",
+              "severity": "contradiction",
+              "description": "Le montant déclaré et celui du devis diffèrent de 7950.00 EUR.",
+              "evidence_ids": [
+                "ev-form-declared-incident",
+                "ev-pdf-estimate"
+              ],
+              "evidence_quotes": {},
+              "source": "fraud_agent"
+            }
+          ],
+          "requires_review": true,
+          "llm_status": "applied"
+        },
+        "decision": {
+          "claim_id": "CLM-SYN-003",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "fraud_score": 0.8,
+          "fraud_signals": [
+            "Le devis précède de 7 jour(s) le sinistre déclaré.",
+            "Le montant déclaré et celui du devis diffèrent de 7950.00 EUR."
+          ],
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-declared-incident",
+            "ev-pdf-estimate",
+            "C-01",
+            "C-04"
+          ],
+          "confidence": 0.0,
+          "needs_human_review": true,
+          "explanation": "Les signaux d’anomalies identifiés (devis préalablement daté et différence de montant) exigent une analyse approfondie conformément aux clauses C-04. Il n’est pas possible de conclure à la couverture sans examiner ces contradictions, d’où la décision indéterminée et la route de revue de fraude.",
+          "llm_status": "accepted"
+        },
+        "letter": {
+          "claim_id": "CLM-SYN-003",
+          "subject": "Votre dossier est en cours d’examen",
+          "body": "Madame, Monsieur,\n\nDossier : CLM-SYN-003\n\nNous vous écrivons au sujet de votre déclaration de sinistre automobile.\n\nVotre dossier doit faire l’objet d’un examen complémentaire par un gestionnaire. La prise en charge reste à déterminer.\n\nNous vous remercions de votre attention.\n\nVeuillez agréer, Madame, Monsieur, l’expression de nos salutations distinguées.",
+          "letter_type": "review_notice",
+          "status": "draft",
+          "llm_status": "unavailable"
+        }
+      },
+      {
+        "case": "CLM-SYN-004",
+        "perturbation": null,
+        "elapsed_seconds": 1.216,
+        "checks": {
+          "ingestion": true,
+          "attachment_errors": true,
+          "contract": true,
+          "fraud_risk": true,
+          "audit": true,
+          "decision": false,
+          "route": false,
+          "amount": true,
+          "required_citations": true,
+          "valid_citations": true,
+          "draft_letter": false
+        },
+        "ingestion": {
+          "status": "success",
+          "attachments": [
+            {
+              "reference": "../sample-claim/repair-estimate.txt",
+              "format": "txt"
+            }
+          ],
+          "errors": []
+        },
+        "evidence": {
+          "claim_id": "CLM-SYN-004",
+          "domain": "auto",
+          "evidences": [
+            {
+              "evidence_id": "ev-form-declared-incident",
+              "source_type": "form",
+              "claim": "Engine failure without a collision.",
+              "source_ref": "claims.json#/incident",
+              "confidence": 1,
+              "attributes": {
+                "policy_id": "POL-SYN-AUTO-004",
+                "incident_date": "2026-11-28",
+                "incident_description": "Engine failure without a collision.",
+                "estimated_amount_eur": 3100.0,
+                "incident_type": "mechanical_failure",
+                "collision_reported": false
+              }
+            },
+            {
+              "evidence_id": "ev-pdf-estimate",
+              "source_type": "pdf",
+              "source_ref": "../sample-claim/repair-estimate.txt",
+              "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+              "confidence": 1,
+              "attributes": {
+                "amount_eur": 1850,
+                "estimate_date": "2026-11-18"
+              }
+            }
+          ]
+        },
+        "contract": {
+          "claim_id": "CLM-SYN-004",
+          "coverage_decision": "not_covered",
+          "reason": "mechanical_failure_excluded",
+          "explanation": "La panne mécanique sans collision déclarée est exclue.",
+          "explanation_source": "local",
+          "policy_id": "POL-SYN-AUTO-004",
+          "eligible_amount_eur": null,
+          "citations": [
+            {
+              "clause_id": "C-02",
+              "source_ref": "auto-policy-synthetic.md#C-02",
+              "quote": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+              "evidence_ids": [
+                "ev-form-declared-incident"
+              ]
+            }
+          ]
+        },
+        "fraud": {
+          "claim_id": "CLM-SYN-004",
+          "score": 0.0,
+          "risk_level": "low",
+          "signals": [],
+          "unavailable_checks": [],
+          "review_threshold": 0.7,
+          "method": "prototype_rules"
+        },
+        "audit": {
+          "claim_id": "CLM-SYN-004",
+          "consistency": {
+            "status": "consistent",
+            "issues": []
+          },
+          "issue_details": [],
+          "requires_review": false,
+          "llm_status": "skipped"
+        },
+        "decision": {
+          "claim_id": "CLM-SYN-004",
+          "decision": "undetermined",
+          "route": "human_review",
+          "fraud_score": 0.0,
+          "fraud_signals": [],
+          "eligible_amount_eur": null,
+          "citations": [
+            "ev-form-declared-incident",
+            "C-02"
+          ],
+          "confidence": 0.0,
+          "needs_human_review": true,
+          "explanation": "La proposition du modèle de langage n’a pas pu être validée. Une revue humaine est nécessaire.",
+          "llm_status": "unavailable"
+        },
+        "letter": {
+          "claim_id": "CLM-SYN-004",
+          "subject": "Votre dossier est en cours d’examen",
+          "body": "Madame, Monsieur,\n\nDossier : CLM-SYN-004\n\nNous vous écrivons au sujet de votre déclaration de sinistre automobile.\n\nVotre dossier doit faire l’objet d’un examen complémentaire par un gestionnaire. La prise en charge reste à déterminer.\n\nNous vous remercions de votre attention.\n\nVeuillez agréer, Madame, Monsieur, l’expression de nos salutations distinguées.",
+          "letter_type": "review_notice",
+          "status": "draft",
+          "llm_status": "unavailable"
+        }
+      }
+    ]
+  }
+}

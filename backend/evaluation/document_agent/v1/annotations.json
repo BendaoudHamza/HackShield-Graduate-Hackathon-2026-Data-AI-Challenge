@@ -1,0 +1,542 @@
+{
+  "dataset_version": "document-eval-v1",
+  "annotations": [
+    {
+      "document_id": "eval-simple-01",
+      "expected_fields": {
+        "document_reference": "DEV-FR-101",
+        "document_date": "2026-11-18",
+        "total_amount": 1850,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [
+        "\u00c9valuation carrosserie"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-simple-02",
+      "expected_fields": {
+        "document_reference": "INV-EN-102",
+        "document_date": "2026-11-18",
+        "total_amount": 2750,
+        "currency": "USD",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [
+        "Front bumper replacement"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-simple-03",
+      "expected_fields": {
+        "document_reference": "DEV-FR-103",
+        "document_date": "2026-10-20",
+        "total_amount": 3125.5,
+        "currency": "CHF",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [
+        "Peinture aile arri\u00e8re"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-simple-04",
+      "expected_fields": {
+        "document_reference": "EST-EN-104",
+        "document_date": "2026-10-18",
+        "total_amount": 1240.75,
+        "currency": "GBP",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [
+        "Door panel labor"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-simple-05",
+      "expected_fields": {
+        "document_reference": "FAC-FR-105",
+        "document_date": "2026-10-21",
+        "total_amount": 4890,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [
+        "Remplacement phare"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-simple-06",
+      "expected_fields": {
+        "document_reference": "INV-EN-106",
+        "document_date": "2026-10-22",
+        "total_amount": 768.35,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [
+        "Mirror and trim"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-complex-01",
+      "expected_fields": {
+        "document_reference": "INV-2026-204",
+        "document_date": "2026-10-24",
+        "total_amount": 750,
+        "currency": "EUR"
+      },
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "expected_operations": [
+        "Panel repair 450 EUR",
+        "Paint 175 EUR"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-complex-02",
+      "expected_fields": {
+        "document_reference": "DEV-207",
+        "document_date": "2026-11-25",
+        "total_amount": 1680,
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "supplier": "Garage Atlas",
+        "vehicle_information": "AX-17"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [
+        "Remplacement porte - 1 100,00 EUR",
+        "Peinture - 300,00 EUR"
+      ],
+      "expected_missing_fields": [],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-complex-03",
+      "expected_fields": {
+        "document_reference": "INV-208",
+        "document_date": "2026-10-26",
+        "total_amount": 2040,
+        "currency": "EUR",
+        "supplier": "North Repairs"
+      },
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-complex-04",
+      "expected_fields": {
+        "document_reference": "EST-209",
+        "document_date": "2026-10-28",
+        "total_amount": 1080,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-digital-pdf-01",
+      "expected_fields": {
+        "document_reference": "PDF-301",
+        "document_date": "2026-10-29",
+        "total_amount": 1350,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-digital-pdf-02",
+      "expected_fields": {
+        "document_reference": "PDF-302",
+        "document_date": "2026-10-30",
+        "total_amount": 2450,
+        "currency": "USD",
+        "supplier": "Atlas Parts"
+      },
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-digital-pdf-03",
+      "expected_fields": {
+        "document_reference": "PDF-303",
+        "document_date": "2026-10-31",
+        "total_amount": 2400,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-digital-pdf-04",
+      "expected_fields": {
+        "document_reference": "PDF-304",
+        "document_date": "2026-11-01",
+        "total_amount": 3250,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-digital-pdf-05",
+      "expected_fields": {
+        "document_reference": "PDF-305",
+        "document_date": "2026-11-02",
+        "total_amount": 980.4,
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "vehicle_information": "VC-05",
+        "supplier": "Atelier Cinq"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [],
+      "expected_status": "success"
+    },
+    {
+      "document_id": "eval-digital-pdf-06",
+      "expected_fields": {
+        "document_reference": "PDF-306",
+        "document_date": "2026-11-03",
+        "total_amount": 900,
+        "currency": "EUR"
+      },
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "expected_operations": [
+        "300 EUR",
+        "600 EUR"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-scanned-pdf-01",
+      "expected_fields": {
+        "document_reference": "SCAN-401",
+        "document_date": "2026-11-04",
+        "total_amount": 1175,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-scanned-pdf-02",
+      "expected_fields": {
+        "document_reference": "SCAN-402",
+        "document_date": "2026-11-05",
+        "total_amount": 840.5,
+        "currency": "GBP"
+      },
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-scanned-pdf-03",
+      "expected_fields": {
+        "document_reference": "SCAN-403",
+        "document_date": "2026-11-06",
+        "total_amount": 2200,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-image-01",
+      "expected_fields": {
+        "document_reference": "IMG-501",
+        "document_date": "2026-11-07",
+        "total_amount": 1425,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-image-02",
+      "expected_fields": {
+        "document_reference": "IMG-502",
+        "document_date": "2026-11-08",
+        "total_amount": 975,
+        "currency": "USD"
+      },
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-image-03",
+      "expected_fields": {
+        "document_reference": "IMG-503",
+        "document_date": "2026-11-09",
+        "total_amount": 2050,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-image-04",
+      "expected_fields": {
+        "document_reference": "IMG-504",
+        "document_date": "2026-11-10",
+        "total_amount": 1335.2,
+        "currency": "EUR"
+      },
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-ambiguous-01",
+      "expected_fields": {
+        "document_reference": "AMB-601",
+        "document_date": "2026-11-11",
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [
+        "total_amount"
+      ],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-ambiguous-02",
+      "expected_fields": {
+        "document_reference": "AMB-602",
+        "total_amount": 980,
+        "currency": "EUR"
+      },
+      "expected_ambiguities": [
+        "document_date",
+        "amount_semantics"
+      ],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-ambiguous-03",
+      "expected_fields": {
+        "document_reference": "AMB-603",
+        "document_date": "2026-11-12",
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [
+        "total_amount"
+      ],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-ambiguous-04",
+      "expected_fields": {
+        "document_reference": "AMB-604",
+        "document_date": "2026-11-13",
+        "total_amount": 1250,
+        "amount_semantics": "including_tax"
+      },
+      "expected_ambiguities": [
+        "currency"
+      ],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "partial"
+    },
+    {
+      "document_id": "eval-invalid-empty-pdf",
+      "expected_fields": {},
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics",
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "failed"
+    },
+    {
+      "document_id": "eval-invalid-corrupt-pdf",
+      "expected_fields": {},
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics",
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "failed"
+    },
+    {
+      "document_id": "eval-unrelated-text",
+      "expected_fields": {},
+      "expected_ambiguities": [],
+      "expected_operations": [],
+      "expected_missing_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics",
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_status": "failed"
+    }
+  ]
+}

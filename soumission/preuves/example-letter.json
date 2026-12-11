@@ -1,0 +1,8 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "subject": "Proposition de prise en charge de votre sinistre",
+  "body": "Madame, Monsieur,\n\nDossier : CLM-SYN-001\n\nNous vous écrivons au sujet de votre déclaration de sinistre automobile.\n\nVotre sinistre est considéré comme couvert dans la proposition établie pour votre dossier. Le montant éligible proposé est de 1 550,00 €. Références contractuelles : C-01, C-05.\n\nNous vous remercions de votre attention.\n\nVeuillez agréer, Madame, Monsieur, l’expression de nos salutations distinguées.",
+  "letter_type": "coverage_proposal",
+  "status": "draft",
+  "llm_status": "disabled"
+}

@@ -1,0 +1,215 @@
+{
+  "dataset_version": "document-eval-v1",
+  "documents": [
+    {
+      "document_id": "eval-simple-01",
+      "split": "development",
+      "category": "repair_estimate",
+      "format": "txt",
+      "path": "documents/eval-simple-01.txt"
+    },
+    {
+      "document_id": "eval-simple-02",
+      "split": "development",
+      "category": "invoice",
+      "format": "txt",
+      "path": "documents/eval-simple-02.txt"
+    },
+    {
+      "document_id": "eval-simple-03",
+      "split": "development",
+      "category": "repair_estimate",
+      "format": "txt",
+      "path": "documents/eval-simple-03.txt"
+    },
+    {
+      "document_id": "eval-simple-04",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "txt",
+      "path": "documents/eval-simple-04.txt"
+    },
+    {
+      "document_id": "eval-simple-05",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "path": "documents/eval-simple-05.txt"
+    },
+    {
+      "document_id": "eval-simple-06",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "path": "documents/eval-simple-06.txt"
+    },
+    {
+      "document_id": "eval-complex-01",
+      "split": "development",
+      "category": "invoice",
+      "format": "txt",
+      "path": "documents/eval-complex-01.txt"
+    },
+    {
+      "document_id": "eval-complex-02",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "txt",
+      "path": "documents/eval-complex-02.txt"
+    },
+    {
+      "document_id": "eval-complex-03",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "path": "documents/eval-complex-03.txt"
+    },
+    {
+      "document_id": "eval-complex-04",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "txt",
+      "path": "documents/eval-complex-04.txt"
+    },
+    {
+      "document_id": "eval-digital-pdf-01",
+      "split": "development",
+      "category": "repair_estimate",
+      "format": "pdf",
+      "path": "documents/eval-digital-pdf-01.pdf"
+    },
+    {
+      "document_id": "eval-digital-pdf-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "pdf",
+      "path": "documents/eval-digital-pdf-02.pdf"
+    },
+    {
+      "document_id": "eval-digital-pdf-03",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "pdf",
+      "path": "documents/eval-digital-pdf-03.pdf"
+    },
+    {
+      "document_id": "eval-digital-pdf-04",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "pdf",
+      "path": "documents/eval-digital-pdf-04.pdf"
+    },
+    {
+      "document_id": "eval-digital-pdf-05",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "pdf",
+      "path": "documents/eval-digital-pdf-05.pdf"
+    },
+    {
+      "document_id": "eval-digital-pdf-06",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "pdf",
+      "path": "documents/eval-digital-pdf-06.pdf"
+    },
+    {
+      "document_id": "eval-scanned-pdf-01",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "scanned_pdf",
+      "path": "documents/eval-scanned-pdf-01.pdf"
+    },
+    {
+      "document_id": "eval-scanned-pdf-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "scanned_pdf",
+      "path": "documents/eval-scanned-pdf-02.pdf"
+    },
+    {
+      "document_id": "eval-scanned-pdf-03",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "scanned_pdf",
+      "path": "documents/eval-scanned-pdf-03.pdf"
+    },
+    {
+      "document_id": "eval-image-01",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "png",
+      "path": "documents/eval-image-01.png"
+    },
+    {
+      "document_id": "eval-image-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "png",
+      "path": "documents/eval-image-02.png"
+    },
+    {
+      "document_id": "eval-image-03",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "png",
+      "path": "documents/eval-image-03.png"
+    },
+    {
+      "document_id": "eval-image-04",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "png",
+      "path": "documents/eval-image-04.png"
+    },
+    {
+      "document_id": "eval-ambiguous-01",
+      "split": "development",
+      "category": "repair_estimate",
+      "format": "txt",
+      "path": "documents/eval-ambiguous-01.txt"
+    },
+    {
+      "document_id": "eval-ambiguous-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "path": "documents/eval-ambiguous-02.txt"
+    },
+    {
+      "document_id": "eval-ambiguous-03",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "txt",
+      "path": "documents/eval-ambiguous-03.txt"
+    },
+    {
+      "document_id": "eval-ambiguous-04",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "path": "documents/eval-ambiguous-04.txt"
+    },
+    {
+      "document_id": "eval-invalid-empty-pdf",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "empty_pdf",
+      "path": "documents/eval-invalid-empty-pdf.pdf"
+    },
+    {
+      "document_id": "eval-invalid-corrupt-pdf",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "corrupt_pdf",
+      "path": "documents/eval-invalid-corrupt-pdf.pdf"
+    },
+    {
+      "document_id": "eval-unrelated-text",
+      "split": "heldout",
+      "category": "other",
+      "format": "txt",
+      "path": "documents/eval-unrelated-text.txt"
+    }
+  ]
+}

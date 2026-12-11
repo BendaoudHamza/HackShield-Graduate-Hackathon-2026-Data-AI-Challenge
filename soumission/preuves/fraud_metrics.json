@@ -1,0 +1,115 @@
+{
+  "dataset": "fraud_oracle.csv",
+  "model": "GradientBoostingClassifier",
+  "selected_candidate": "context_shallow",
+  "best_cv_candidate": "context_interactions",
+  "selection_minimum_cv_average_precision": 0.12772584251239702,
+  "features": [
+    "Month",
+    "DayOfWeek",
+    "MonthClaimed",
+    "DayOfWeekClaimed",
+    "VehicleCategory",
+    "PastNumberOfClaims",
+    "Days_Policy_Accident",
+    "Days_Policy_Claim",
+    "PoliceReportFiled",
+    "WitnessPresent",
+    "BasePolicy",
+    "PolicyType",
+    "AccidentArea",
+    "AgeOfVehicle",
+    "VehiclePrice",
+    "Deductible",
+    "DriverRating",
+    "WeekOfMonth",
+    "WeekOfMonthClaimed"
+  ],
+  "rows": {
+    "train": 10794,
+    "validation": 2313,
+    "test": 2313
+  },
+  "test_positive_rate": 0.05966277561608301,
+  "cross_validation": [
+    {
+      "name": "baseline",
+      "parameters": {},
+      "cv_train_average_precision": 0.255029673706877,
+      "cv_validation_average_precision": 0.10068019170296193,
+      "cv_validation_average_precision_std": 0.007556670241913804
+    },
+    {
+      "name": "context_shallow",
+      "parameters": {
+        "max_depth": 2,
+        "min_samples_leaf": 35,
+        "learning_rate": 0.05,
+        "n_estimators": 140
+      },
+      "cv_train_average_precision": 0.18464307306687466,
+      "cv_validation_average_precision": 0.13464781355563393,
+      "cv_validation_average_precision_std": 0.01253599265796861
+    },
+    {
+      "name": "context_regularized",
+      "parameters": {
+        "max_depth": 3,
+        "min_samples_leaf": 35,
+        "learning_rate": 0.05,
+        "n_estimators": 180,
+        "subsample": 0.8
+      },
+      "cv_train_average_precision": 0.2699411167808455,
+      "cv_validation_average_precision": 0.13476703776396806,
+      "cv_validation_average_precision_std": 0.01284426496198293
+    },
+    {
+      "name": "context_interactions",
+      "parameters": {
+        "max_depth": 4,
+        "min_samples_leaf": 50,
+        "learning_rate": 0.04,
+        "n_estimators": 180,
+        "subsample": 0.8
+      },
+      "cv_train_average_precision": 0.30552423560318104,
+      "cv_validation_average_precision": 0.13549193935185827,
+      "cv_validation_average_precision_std": 0.01345127430244696
+    }
+  ],
+  "baseline_on_same_split": {
+    "threshold_selected_on_validation": 0.07587710851884659,
+    "test_precision": 0.09551208285385501,
+    "test_recall": 0.6014492753623188,
+    "test_f1": 0.16484607745779542,
+    "test_average_precision": 0.11183443889856473,
+    "test_roc_auc": 0.6883508245877061,
+    "test_confusion_matrix": [
+      [
+        1389,
+        786
+      ],
+      [
+        55,
+        83
+      ]
+    ]
+  },
+  "threshold_selected_on_validation": 0.07829549976467035,
+  "test_precision": 0.10857142857142857,
+  "test_recall": 0.5507246376811594,
+  "test_f1": 0.18138424821002386,
+  "test_average_precision": 0.13852411343948234,
+  "test_roc_auc": 0.7035865400633017,
+  "test_confusion_matrix": [
+    [
+      1551,
+      624
+    ],
+    [
+      62,
+      76
+    ]
+  ]
+}

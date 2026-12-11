@@ -1,5 +1,7 @@
 # Checklist de rendu
 
+Le [dossier de soumission VeriClaim](soumission/README.md) réunit le prototype, les captures, les preuves d’exécution, l’autoévaluation et le déroulé de la soutenance.
+
 ## A remettre
 
 - [ ] depot lisible avec instructions d'installation ;

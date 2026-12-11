@@ -1,0 +1,19 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0,
+  "fraud_signals": [],
+  "eligible_amount_eur": "1550",
+  "citations": [
+    "ev-form-declared-incident",
+    "ev-image-left-side-damage",
+    "ev-pdf-estimate",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "explanation": "La collision relève de la garantie. Le montant éligible proposé est de 1550.00 EUR.",
+  "llm_status": "disabled"
+}

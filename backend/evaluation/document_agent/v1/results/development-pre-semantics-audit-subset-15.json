@@ -1,0 +1,1511 @@
+{
+  "dataset_version": "document-eval-v1",
+  "strategy": "deterministic",
+  "evaluation_mode": "offline",
+  "split": "heldout",
+  "model": null,
+  "run_timestamp_utc": "2026-12-11T15:24:33.177802+00:00",
+  "document_count": 15,
+  "true_positive_fields": 51,
+  "false_positive_fields": 0,
+  "false_negative_fields": 25,
+  "evaluated_expected_fields": 76,
+  "extracted_field_count": 51,
+  "field_precision": 1.0,
+  "field_recall": 0.6710526315789473,
+  "field_f1": 0.8031496062992126,
+  "unsupported_field_rate": 0.0,
+  "operation_true_positives": 6,
+  "operation_false_positives": 0,
+  "operation_false_negatives": 0,
+  "operation_precision": 1.0,
+  "operation_recall": 1.0,
+  "operation_f1": 1.0,
+  "critical_field_accuracy": {
+    "total_amount": {
+      "correct": 10,
+      "evaluated": 15,
+      "accuracy": 0.6666666666666666
+    },
+    "currency": {
+      "correct": 10,
+      "evaluated": 15,
+      "accuracy": 0.6666666666666666
+    },
+    "document_date": {
+      "correct": 10,
+      "evaluated": 15,
+      "accuracy": 0.6666666666666666
+    },
+    "document_reference": {
+      "correct": 10,
+      "evaluated": 15,
+      "accuracy": 0.6666666666666666
+    }
+  },
+  "unambiguous_total_accuracy": {
+    "correct": 9,
+    "evaluated": 14,
+    "accuracy": 0.6428571428571429
+  },
+  "safe_abstentions": 29,
+  "expected_ambiguous_or_missing_fields": 33,
+  "safe_abstention_rate": 0.8787878787878788,
+  "exact_field_documents": 10,
+  "status_matches": 10,
+  "ambiguity_matches": 15,
+  "coverage_status_counts": {
+    "success": 4,
+    "partial": 6,
+    "failed": 5
+  },
+  "latency_ms": {
+    "mean": 30.92673333333333,
+    "median": 25.153,
+    "p95": 79.566,
+    "max": 79.566
+  },
+  "live_requests": 0,
+  "provider_attempts": 0,
+  "stopped_early_on_provider_error": false,
+  "replayed_responses": 0,
+  "eligible_documents": 15,
+  "avoided_live_requests": 15,
+  "provider_usage_available": false,
+  "documents": [
+    {
+      "document_id": "eval-simple-04",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "txt",
+      "expected_fields": {
+        "document_reference": "EST-EN-104",
+        "document_date": "2026-10-18",
+        "total_amount": 1240.75,
+        "currency": "GBP",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "EST-EN-104",
+        "document_date": "2026-10-18",
+        "total_amount": "1240.75",
+        "currency": "GBP",
+        "amount_semantics": "including_tax",
+        "operations": [
+          {
+            "description": "Door panel labor",
+            "source_excerpt": "Operation: Door panel labor"
+          }
+        ],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Estimate number: EST-EN-104"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: October 18, 2026"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total including tax: GBP 1,240.75"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Total including tax: GBP 1,240.75"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total including tax: GBP 1,240.75"
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [
+        "Door panel labor"
+      ],
+      "extracted_operations": [
+        "Door panel labor"
+      ],
+      "operation_matches": [
+        "Door panel labor"
+      ],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "success",
+      "actual_status": "success",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 19.423,
+      "stage_latencies_ms": {
+        "preparation": 17.247,
+        "text_extraction": 0.013,
+        "deterministic_extraction": 1.023,
+        "quality_gate": 0.129,
+        "evidence_construction": 0.697,
+        "total": 19.423
+      },
+      "provider_usage": null,
+      "missing_fields": [],
+      "errors": []
+    },
+    {
+      "document_id": "eval-simple-05",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "expected_fields": {
+        "document_reference": "FAC-FR-105",
+        "document_date": "2026-10-21",
+        "total_amount": 4890,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "FAC-FR-105",
+        "document_date": "2026-10-21",
+        "total_amount": "4890",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "operations": [
+          {
+            "description": "Remplacement phare",
+            "source_excerpt": "Op\u00e9ration: Remplacement phare"
+          }
+        ],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "R\u00e9f\u00e9rence: FAC-FR-105"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Date du devis: 21/10/2026"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Montant total TTC: 4 890 EUR"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Montant total TTC: 4 890 EUR"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Montant total TTC: 4 890 EUR"
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [
+        "Remplacement phare"
+      ],
+      "extracted_operations": [
+        "Remplacement phare"
+      ],
+      "operation_matches": [
+        "Remplacement phare"
+      ],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "success",
+      "actual_status": "success",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 21.172,
+      "stage_latencies_ms": {
+        "preparation": 20.089,
+        "text_extraction": 0.011,
+        "deterministic_extraction": 0.525,
+        "quality_gate": 0.126,
+        "evidence_construction": 0.294,
+        "total": 21.172
+      },
+      "provider_usage": null,
+      "missing_fields": [],
+      "errors": []
+    },
+    {
+      "document_id": "eval-complex-02",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "txt",
+      "expected_fields": {
+        "document_reference": "DEV-207",
+        "document_date": "2026-11-25",
+        "total_amount": 1680,
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "supplier": "Garage Atlas",
+        "vehicle_information": "AX-17"
+      },
+      "extracted_fields": {
+        "document_reference": "DEV-207",
+        "document_date": "2026-11-25",
+        "total_amount": "1680.00",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "supplier": "Garage Atlas",
+        "vehicle_information": "AX-17",
+        "operations": [
+          {
+            "description": "Remplacement porte - 1 100,00 EUR",
+            "amount": "1100.00",
+            "currency": "EUR",
+            "source_excerpt": "Op\u00e9ration: Remplacement porte - 1 100,00 EUR"
+          },
+          {
+            "description": "Peinture - 300,00 EUR",
+            "amount": "300.00",
+            "currency": "EUR",
+            "source_excerpt": "Op\u00e9ration: Peinture - 300,00 EUR"
+          }
+        ],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Num\u00e9ro de devis: DEV-207"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Date du devis: 25 novembre 2026"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total TTC: 1 680,00 EUR"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Total TTC: 1 680,00 EUR"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total TTC: 1 680,00 EUR"
+          },
+          {
+            "field": "supplier",
+            "excerpt": "Fournisseur: Garage Atlas"
+          },
+          {
+            "field": "vehicle_information",
+            "excerpt": "V\u00e9hicule: AX-17"
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [
+        "Remplacement porte - 1 100,00 EUR",
+        "Peinture - 300,00 EUR"
+      ],
+      "extracted_operations": [
+        "Remplacement porte - 1 100,00 EUR",
+        "Peinture - 300,00 EUR"
+      ],
+      "operation_matches": [
+        "Peinture - 300,00 EUR",
+        "Remplacement porte - 1 100,00 EUR"
+      ],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "safe_abstentions": [],
+      "expected_missing_fields": [],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "success",
+      "actual_status": "success",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 16.53,
+      "stage_latencies_ms": {
+        "preparation": 15.658,
+        "text_extraction": 0.012,
+        "deterministic_extraction": 0.401,
+        "quality_gate": 0.148,
+        "evidence_construction": 0.205,
+        "total": 16.53
+      },
+      "provider_usage": null,
+      "missing_fields": [],
+      "errors": []
+    },
+    {
+      "document_id": "eval-complex-03",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "expected_fields": {
+        "document_reference": "INV-208",
+        "document_date": "2026-10-26",
+        "total_amount": 2040,
+        "currency": "EUR",
+        "amount_semantics": "unspecified",
+        "supplier": "North Repairs"
+      },
+      "extracted_fields": {
+        "document_reference": "INV-208",
+        "document_date": "2026-10-26",
+        "total_amount": "2040.00",
+        "currency": "EUR",
+        "amount_semantics": "unspecified",
+        "supplier": "North Repairs",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice No: INV-208"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Issued on: October 26, 2026"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total amount: EUR 2,040.00"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Total amount: EUR 2,040.00"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total amount: EUR 2,040.00"
+          },
+          {
+            "field": "supplier",
+            "excerpt": "Supplier: North Repairs"
+          }
+        ],
+        "ambiguities": [
+          "amount_semantics"
+        ]
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "safe_abstentions": [
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "actual_ambiguities": [
+        "amount_semantics"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 27.309,
+      "stage_latencies_ms": {
+        "preparation": 26.666,
+        "text_extraction": 0.012,
+        "deterministic_extraction": 0.28,
+        "quality_gate": 0.002,
+        "evidence_construction": 0.225,
+        "total": 27.309
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "amount_semantics"
+      ],
+      "errors": []
+    },
+    {
+      "document_id": "eval-digital-pdf-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "pdf",
+      "expected_fields": {
+        "document_reference": "PDF-302",
+        "document_date": "2026-10-30",
+        "total_amount": 2450,
+        "currency": "USD",
+        "amount_semantics": "unspecified",
+        "supplier": "Atlas Parts"
+      },
+      "extracted_fields": {
+        "document_reference": "PDF-302",
+        "document_date": "2026-10-30",
+        "total_amount": "2450.00",
+        "currency": "USD",
+        "amount_semantics": "unspecified",
+        "supplier": "Atlas Parts",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice number: PDF-302",
+            "page": 1
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: 30/10/2026",
+            "page": 4
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Grand Total: USD 2,450.00",
+            "page": 5
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Grand Total: USD 2,450.00",
+            "page": 5
+          },
+          {
+            "field": "currency",
+            "excerpt": "Grand Total: USD 2,450.00",
+            "page": 5
+          },
+          {
+            "field": "supplier",
+            "excerpt": "Supplier: Atlas Parts",
+            "page": 2
+          }
+        ],
+        "ambiguities": [
+          "amount_semantics"
+        ]
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "safe_abstentions": [
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "actual_ambiguities": [
+        "amount_semantics"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 66.948,
+      "stage_latencies_ms": {
+        "preparation": 60.035,
+        "text_extraction": 6.383,
+        "deterministic_extraction": 0.27,
+        "quality_gate": 0.002,
+        "evidence_construction": 0.134,
+        "total": 66.948
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "amount_semantics"
+      ],
+      "errors": [
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 3 contains too little extractable text to establish completeness."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-digital-pdf-04",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "pdf",
+      "expected_fields": {
+        "document_reference": "PDF-304",
+        "document_date": "2026-11-01",
+        "total_amount": 3250,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "PDF-304",
+        "document_date": "2026-11-01",
+        "total_amount": "3250.00",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice number: PDF-304",
+            "page": 1
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: November 1, 2026",
+            "page": 1
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Total including tax: EUR 3,250.00",
+            "page": 1
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Total including tax: EUR 3,250.00",
+            "page": 1
+          },
+          {
+            "field": "currency",
+            "excerpt": "Total including tax: EUR 3,250.00",
+            "page": 1
+          }
+        ],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "success",
+      "actual_status": "success",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 25.153,
+      "stage_latencies_ms": {
+        "preparation": 22.82,
+        "text_extraction": 1.49,
+        "deterministic_extraction": 0.382,
+        "quality_gate": 0.13,
+        "evidence_construction": 0.198,
+        "total": 25.153
+      },
+      "provider_usage": null,
+      "missing_fields": [],
+      "errors": []
+    },
+    {
+      "document_id": "eval-digital-pdf-06",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "pdf",
+      "expected_fields": {
+        "document_reference": "PDF-306",
+        "document_date": "2026-11-03",
+        "total_amount": 900,
+        "currency": "EUR",
+        "amount_semantics": "unspecified"
+      },
+      "extracted_fields": {
+        "document_reference": "PDF-306",
+        "document_date": "2026-11-03",
+        "total_amount": "900",
+        "currency": "EUR",
+        "amount_semantics": "unspecified",
+        "operations": [
+          {
+            "description": "300 EUR",
+            "amount": "300",
+            "currency": "EUR",
+            "source_excerpt": "Labor: 300 EUR",
+            "page": 3
+          },
+          {
+            "description": "600 EUR",
+            "amount": "600",
+            "currency": "EUR",
+            "source_excerpt": "Parts: 600 EUR",
+            "page": 4
+          }
+        ],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice No: PDF-306",
+            "page": 1
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: 2026-11-03",
+            "page": 2
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Grand Total: 900 EUR",
+            "page": 5
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Grand Total: 900 EUR",
+            "page": 5
+          },
+          {
+            "field": "currency",
+            "excerpt": "Grand Total: 900 EUR",
+            "page": 5
+          }
+        ],
+        "ambiguities": [
+          "amount_semantics"
+        ]
+      },
+      "expected_operations": [
+        "300 EUR",
+        "600 EUR"
+      ],
+      "extracted_operations": [
+        "300 EUR",
+        "600 EUR"
+      ],
+      "operation_matches": [
+        "300 EUR",
+        "600 EUR"
+      ],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "amount_semantics"
+      ],
+      "actual_ambiguities": [
+        "amount_semantics"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 30.385,
+      "stage_latencies_ms": {
+        "preparation": 24.053,
+        "text_extraction": 4.62,
+        "deterministic_extraction": 0.471,
+        "quality_gate": 0.002,
+        "evidence_construction": 1.08,
+        "total": 30.385
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "amount_semantics"
+      ],
+      "errors": [
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 1 contains too little extractable text to establish completeness."
+        },
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 3 contains too little extractable text to establish completeness."
+        },
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 4 contains too little extractable text to establish completeness."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-scanned-pdf-01",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "scanned_pdf",
+      "expected_fields": {
+        "document_reference": "SCAN-401",
+        "document_date": "2026-11-04",
+        "total_amount": 1175,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "operations": [],
+        "field_sources": [],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": false,
+        "document_date": false,
+        "total_amount": false,
+        "currency": false,
+        "amount_semantics": false,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics"
+      ],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "failed",
+      "status_match": false,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 28.563,
+      "stage_latencies_ms": {
+        "preparation": 26.168,
+        "text_extraction": 2.186,
+        "deterministic_extraction": 0.004,
+        "quality_gate": 0.003,
+        "evidence_construction": 0.038,
+        "total": 28.563
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics"
+      ],
+      "errors": [
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 1 contains too little extractable text to establish completeness."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-scanned-pdf-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "scanned_pdf",
+      "expected_fields": {
+        "document_reference": "SCAN-402",
+        "document_date": "2026-11-05",
+        "total_amount": 840.5,
+        "currency": "GBP",
+        "amount_semantics": "unspecified"
+      },
+      "extracted_fields": {
+        "operations": [],
+        "field_sources": [],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": false,
+        "document_date": false,
+        "total_amount": false,
+        "currency": false,
+        "amount_semantics": false,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics"
+      ],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "failed",
+      "status_match": false,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 30.241,
+      "stage_latencies_ms": {
+        "preparation": 28.249,
+        "text_extraction": 1.812,
+        "deterministic_extraction": 0.004,
+        "quality_gate": 0.001,
+        "evidence_construction": 0.037,
+        "total": 30.241
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics"
+      ],
+      "errors": [
+        {
+          "stage": "text_extraction",
+          "code": "pdf_text_incomplete",
+          "message": "PDF page 1 contains too little extractable text to establish completeness."
+        }
+      ]
+    },
+    {
+      "document_id": "eval-image-01",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "png",
+      "expected_fields": {
+        "document_reference": "IMG-501",
+        "document_date": "2026-11-07",
+        "total_amount": 1425,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "operations": [],
+        "field_sources": [],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": false,
+        "document_date": false,
+        "total_amount": false,
+        "currency": false,
+        "amount_semantics": false,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics"
+      ],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "failed",
+      "status_match": false,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 79.566,
+      "stage_latencies_ms": {
+        "preparation": 79.404,
+        "text_extraction": 0.01,
+        "deterministic_extraction": 0.007,
+        "quality_gate": 0.001,
+        "evidence_construction": 0.033,
+        "total": 79.566
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics"
+      ],
+      "errors": []
+    },
+    {
+      "document_id": "eval-image-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "png",
+      "expected_fields": {
+        "document_reference": "IMG-502",
+        "document_date": "2026-11-08",
+        "total_amount": 975,
+        "currency": "USD",
+        "amount_semantics": "unspecified"
+      },
+      "extracted_fields": {
+        "operations": [],
+        "field_sources": [],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": false,
+        "document_date": false,
+        "total_amount": false,
+        "currency": false,
+        "amount_semantics": false,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics"
+      ],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "failed",
+      "status_match": false,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 28.559,
+      "stage_latencies_ms": {
+        "preparation": 28.367,
+        "text_extraction": 0.023,
+        "deterministic_extraction": 0.008,
+        "quality_gate": 0.002,
+        "evidence_construction": 0.039,
+        "total": 28.559
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics"
+      ],
+      "errors": []
+    },
+    {
+      "document_id": "eval-image-03",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "png",
+      "expected_fields": {
+        "document_reference": "IMG-503",
+        "document_date": "2026-11-09",
+        "total_amount": 2050,
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "operations": [],
+        "field_sources": [],
+        "ambiguities": []
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": false,
+        "document_date": false,
+        "total_amount": false,
+        "currency": false,
+        "amount_semantics": false,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics"
+      ],
+      "safe_abstentions": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [],
+      "actual_ambiguities": [],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "failed",
+      "status_match": false,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 25.068,
+      "stage_latencies_ms": {
+        "preparation": 24.887,
+        "text_extraction": 0.01,
+        "deterministic_extraction": 0.007,
+        "quality_gate": 0.002,
+        "evidence_construction": 0.042,
+        "total": 25.068
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "document_reference",
+        "document_date",
+        "total_amount",
+        "currency",
+        "amount_semantics"
+      ],
+      "errors": []
+    },
+    {
+      "document_id": "eval-ambiguous-02",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "expected_fields": {
+        "document_reference": "AMB-602",
+        "total_amount": 980,
+        "currency": "EUR",
+        "amount_semantics": "unspecified"
+      },
+      "extracted_fields": {
+        "document_reference": "AMB-602",
+        "total_amount": "980",
+        "currency": "EUR",
+        "amount_semantics": "unspecified",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice number: AMB-602"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Grand Total: 980 EUR"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Grand Total: 980 EUR"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Grand Total: 980 EUR"
+          }
+        ],
+        "ambiguities": [
+          "amount_semantics",
+          "document_date"
+        ]
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "safe_abstentions": [
+        "document_date",
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "amount_semantics",
+        "document_date"
+      ],
+      "actual_ambiguities": [
+        "amount_semantics",
+        "document_date"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 20.306,
+      "stage_latencies_ms": {
+        "preparation": 19.724,
+        "text_extraction": 0.014,
+        "deterministic_extraction": 0.312,
+        "quality_gate": 0.002,
+        "evidence_construction": 0.138,
+        "total": 20.306
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "document_date",
+        "amount_semantics"
+      ],
+      "errors": []
+    },
+    {
+      "document_id": "eval-ambiguous-03",
+      "split": "heldout",
+      "category": "repair_estimate",
+      "format": "txt",
+      "expected_fields": {
+        "document_reference": "AMB-603",
+        "document_date": "2026-11-12",
+        "currency": "EUR",
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "AMB-603",
+        "document_date": "2026-11-12",
+        "currency": "EUR",
+        "amount_semantics": "including_tax",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Estimate number: AMB-603"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Estimate date: November 12, 2026"
+          },
+          {
+            "field": "currency",
+            "excerpt": "Grand Total TTC: 1,850 EUR"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Grand Total TTC: 1,850 EUR"
+          }
+        ],
+        "ambiguities": [
+          "total_amount"
+        ]
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "safe_abstentions": [
+        "supplier",
+        "total_amount",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "total_amount"
+      ],
+      "actual_ambiguities": [
+        "total_amount"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 23.809,
+      "stage_latencies_ms": {
+        "preparation": 20.52,
+        "text_extraction": 0.017,
+        "deterministic_extraction": 0.499,
+        "quality_gate": 0.003,
+        "evidence_construction": 2.621,
+        "total": 23.809
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "total_amount"
+      ],
+      "errors": []
+    },
+    {
+      "document_id": "eval-ambiguous-04",
+      "split": "heldout",
+      "category": "invoice",
+      "format": "txt",
+      "expected_fields": {
+        "document_reference": "AMB-604",
+        "document_date": "2026-11-13",
+        "total_amount": 1250,
+        "amount_semantics": "including_tax"
+      },
+      "extracted_fields": {
+        "document_reference": "AMB-604",
+        "document_date": "2026-11-13",
+        "total_amount": "1250",
+        "amount_semantics": "including_tax",
+        "operations": [],
+        "field_sources": [
+          {
+            "field": "document_reference",
+            "excerpt": "Invoice number: AMB-604"
+          },
+          {
+            "field": "document_date",
+            "excerpt": "Invoice date: 13/11/2026"
+          },
+          {
+            "field": "total_amount",
+            "excerpt": "Montant total TTC: 1 250"
+          },
+          {
+            "field": "amount_semantics",
+            "excerpt": "Montant total TTC: 1 250"
+          }
+        ],
+        "ambiguities": [
+          "currency"
+        ]
+      },
+      "expected_operations": [],
+      "extracted_operations": [],
+      "operation_matches": [],
+      "unsupported_operations": [],
+      "missing_operations": [],
+      "operations_match": true,
+      "field_checks": {
+        "document_reference": true,
+        "document_date": true,
+        "total_amount": true,
+        "currency": true,
+        "amount_semantics": true,
+        "supplier": true,
+        "vehicle_information": true
+      },
+      "false_positive_fields": [],
+      "false_negative_fields": [],
+      "safe_abstentions": [
+        "currency",
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_missing_fields": [
+        "supplier",
+        "vehicle_information"
+      ],
+      "expected_ambiguities": [
+        "currency"
+      ],
+      "actual_ambiguities": [
+        "currency"
+      ],
+      "ambiguities_match": true,
+      "expected_status": "partial",
+      "actual_status": "partial",
+      "status_match": true,
+      "method": "deterministic",
+      "model": null,
+      "latency_ms": 20.869,
+      "stage_latencies_ms": {
+        "preparation": 20.272,
+        "text_extraction": 0.015,
+        "deterministic_extraction": 0.276,
+        "quality_gate": 0.002,
+        "evidence_construction": 0.143,
+        "total": 20.869
+      },
+      "provider_usage": null,
+      "missing_fields": [
+        "currency"
+      ],
+      "errors": []
+    }
+  ]
+}
