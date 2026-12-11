@@ -187,7 +187,8 @@ export const getClaim = (id: string) => call<Claim>(`/admin/claims/${encodeURICo
 export const getEvidences = (id: string) =>
   call<{ claim_id: string; evidences: Evidence[]; runs: AgentRun[] }>(`/claims/${encodeURIComponent(id)}/evidences`);
 export const getDocuments = (id: string) => call<DocumentRead[]>(`/claims/${encodeURIComponent(id)}/documents`);
-export const rerunAgent = (id: string, agent: "image" | "document") =>
+export type RerunAgent = "image" | "document" | "side";
+export const rerunAgent = (id: string, agent: RerunAgent) =>
   call<{ status: string }>(`/admin/claims/${encodeURIComponent(id)}/rerun?agent=${agent}`, post());
 export const listPolicies = () => call<Policy[]>("/admin/policies");
 export const addPolicy = (policy: NewPolicy) => call<Policy>("/admin/policies", post(policy));

@@ -8,11 +8,12 @@ arbiter sends the claim to a person.
 
 from __future__ import annotations
 
+import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
-from functools import lru_cache
-from typing import Literal
+from functools import lru_cache, partial
+from typing import Literal, TypeVar
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -28,13 +29,16 @@ from vericlaim.arbiter import decide
 from vericlaim.citations import checked
 from vericlaim.config import Settings, get_settings
 from vericlaim.consistency import audit_consistency
-from vericlaim.db import ClaimRow, ClauseRow, DecisionRow, PolicyRow, new_session
+from vericlaim.db import AgentRunRow, ClaimRow, ClauseRow, DecisionRow, PolicyRow, new_session
 from vericlaim.evidence import Evidence
 from vericlaim.evidence_store import load_evidences, save_agent_result
 from vericlaim.fraud import assess_fraud
 from vericlaim.models import DecisionRecord, EvidenceStore
 
 one_run_at_a_time = threading.Lock()  # the models are shared: pipelines and re-runs wait for each other
+log = logging.getLogger(__name__)
+DECISION_STEP = "decision"  # the agent name of a failed decision in agent_runs
+T = TypeVar("T")
 
 
 @dataclass
@@ -126,6 +130,27 @@ def guarded(session: Session, claim_id: str, agent: str, source: Literal["form",
         save_agent_result(session, claim_id, agent, [failed], [reason], model=None)
 
 
+def safely(session: Session, claim_id: str, step: Callable[[], T]) -> T | None:
+    """Run one claim's step in a background run or a loop over claims. The agents already turn their own failures
+    into records (guarded); this catches the rest (the decision, the database). The error is logged and stored as a
+    failed "decision" run, so the Operations page shows why the claim has no new decision, and the next claim still
+    runs. Returns None when the step failed.
+    """
+    try:
+        return step()
+    except Exception as exc:  # noqa: BLE001 - one claim never stops a background run or the other claims
+        reason = f"{type(exc).__name__}: {exc}"
+        log.exception("claim %s: no decision (%s)", claim_id, reason)
+        try:
+            session.rollback()
+            session.add(AgentRunRow(claim_id=claim_id, agent=DECISION_STEP, status="error", model=None,
+                                    evidence_count=0, errors=[reason]))
+            session.commit()
+        except Exception:  # noqa: BLE001 - the database itself may be what failed
+            log.exception("claim %s: the failure could not be stored either", claim_id)
+        return None
+
+
 def run_claim(session: Session, claim_id: str, models: Models, settings: Settings) -> DecisionRecord:
     """Every step for one stored claim. The agents run only when step 1 passed: an invalid claim goes straight to
     rule 1.
@@ -158,4 +183,4 @@ def run_after_submit(claim_id: str) -> None:
     with one_run_at_a_time, new_session() as session:
         models = default_models(settings, images=settings.analyse_on_submit,
                                 read_documents=settings.extract_on_submit)
-        run_claim(session, claim_id, models, settings)
+        safely(session, claim_id, partial(run_claim, session, claim_id, models, settings))

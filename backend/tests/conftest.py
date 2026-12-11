@@ -277,3 +277,18 @@ def fake_models(**changes):
     from vericlaim.orchestrator import Models
 
     return Models(**({"detector": FakeDetector(), "locator": FakeLocator(), "documents": EstimateModel()} | changes))
+
+
+@pytest.fixture()
+def fakes(monkeypatch):
+    """Every pipeline built from the settings gets fake models: a dent on every photo, the sample estimate. The 4
+    dataset claims then get their expected decisions.
+    """
+    import vericlaim.admin_api as admin_api
+    from vericlaim import orchestrator
+
+    models = fake_models(detector=FakeDetector([box("dent", 0.9)]), locator=FakeLocator(),
+                         documents=EstimateModel())
+    monkeypatch.setattr(orchestrator, "default_models", lambda *args, **kwargs: models)
+    monkeypatch.setattr(admin_api, "default_models", lambda *args, **kwargs: models)
+    return models

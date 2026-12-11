@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Notice } from "@/portal/ui";
 
 import {
-  fileUrl, getClaim, getDocuments, getEvidences, rerunAgent, type AgentRun, type Claim, type DocumentRead, type Evidence,
+  fileUrl, getClaim, getDocuments, getEvidences, rerunAgent, type AgentRun, type RerunAgent, type Claim, type DocumentRead, type Evidence,
 } from "./api";
 import { PhotoEvidence } from "./photo-evidence";
 import { useRole } from "./role";
@@ -210,7 +210,7 @@ export function ClaimPage() {
   const claimId = decodeURIComponent(id);
   const role = useRole();
   const { data, error, loading, reload } = useLoad(`claim:${claimId}`, () => loadClaim(claimId));
-  const [running, setRunning] = useState<{ agent: "image" | "document"; runsBefore: number } | null>(null);
+  const [running, setRunning] = useState<{ agent: RerunAgent; runsBefore: number } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   // While an agent runs in the background, look every 2 seconds for its new run, then show the new results.
@@ -232,7 +232,7 @@ export function ClaimPage() {
   const images = claim.files.filter((f) => f.stored && (f.detected_type === "photo" || f.detected_type === "svg"));
   const status = STATUS[claim.status] ?? { label: claim.status, tone: "slate" as const };
 
-  function rerun(agent: "image" | "document") {
+  function rerun(agent: RerunAgent) {
     setActionError(null);
     rerunAgent(claimId, agent)
       .then(() => setRunning({ agent, runsBefore: runs.length }))
@@ -253,13 +253,16 @@ export function ClaimPage() {
             <button type="button" className={buttonClass} disabled={!!running} onClick={() => rerun("document")}>
               {running?.agent === "document" && <Spinner />} Re-run document agent
             </button>
+            <button type="button" className={buttonClass} disabled={!!running} onClick={() => rerun("side")}>
+              {running?.agent === "side" && <Spinner />} Re-read the damaged side
+            </button>
           </>
         )}
       />
       {running && (
         <div className="mb-5">
           <Notice tone="info">
-            The {running.agent} agent is running in the background{running.agent === "document" ? " (about a minute per document on this Mac)" : ""}.
+            The {running.agent === "side" ? "side reader" : `${running.agent} agent`} is running in the background{running.agent === "document" ? " (about a minute per document on this Mac)" : ""}.
             This page updates when it has finished.
           </Notice>
         </div>

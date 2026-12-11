@@ -104,7 +104,9 @@ under which general conditions.
 For one claim: step 1 records (already written when the claim is saved) → if step 1 passed: image agent, then
 document agent → fraud + consistency → arbiter → citation check → store the decision. One run at a time (the models
 are shared). An agent that raises writes `ev-<source>-agent-failed` (`error_state: extraction_failed`) and the
-pipeline goes on; rule 4 sends the claim to a person.
+pipeline goes on; rule 4 sends the claim to a person. A claim that fails outside its agents (the decision step, the
+database) in a background run or a loop over claims is logged and stored as a failed `decision` run in `agent_runs`
+(shown on the Operations page), and the next claim still runs; the `run` and `decide` commands then exit with 1.
 
 ## Decisions (gaps in the plan, filled here)
 

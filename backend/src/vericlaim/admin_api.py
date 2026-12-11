@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from datetime import date, datetime
+from functools import partial
 from pathlib import PurePosixPath
 from typing import Annotated, Any, Literal
 
@@ -23,6 +24,7 @@ from sqlalchemy.orm import Session
 
 import vericlaim.documents as documents
 from vericlaim.agents.image_agent import AgentConfig
+from vericlaim.agents.side_reader import SIDE_AGENT, OllamaSideModel, run_side_reader
 from vericlaim.analyse import IMAGE_AGENT, run_image_agent
 from vericlaim.clauses import store_contract, version_with_bytes
 from vericlaim.config import get_settings
@@ -48,6 +50,7 @@ from vericlaim.orchestrator import (
     latest_decision,
     one_run_at_a_time,
     run_claim,
+    safely,
 )
 from vericlaim.store import load_dataset
 
@@ -55,7 +58,7 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 Guarantee = Literal["collision_damage", "theft", "glass", "third_party_liability"]
 # always listed on the operations page, even before their first run
-AGENTS = ("form_agent", "image_agent", "document_agent")
+AGENTS = ("form_agent", "image_agent", "document_agent", "side_reader")
 
 
 def require_admin(x_vericlaim_role: Annotated[str | None, Header()] = None) -> None:
@@ -379,8 +382,9 @@ async def upload_contract(file: Annotated[UploadFile, File()], session: SessionD
 
 
 def rerun_and_decide(claim_id: str, agent: str) -> None:
-    """Run one agent on one claim again (the document agent reads the documents again, even known ones), then decide
-    the claim again from its new records. "decision" only decides again.
+    """Run one agent on one claim again (the document agent reads the documents again, even known ones; the side
+    reader reads the description again), then decide the claim again from its new records. "decision" only decides
+    again.
     """
     settings = get_settings()
     with one_run_at_a_time, new_session() as session:
@@ -394,11 +398,14 @@ def rerun_and_decide(claim_id: str, agent: str) -> None:
             client = documents.OllamaClient(settings)
             guarded(session, claim_id, documents.DOCUMENT_AGENT, "pdf",
                     lambda: documents.extract_claim(session, claim_id, client, settings, force=True))
-        decide_claim(session, claim_id)
+        elif agent == "side" and settings.side_model:
+            reader = OllamaSideModel(settings)
+            guarded(session, claim_id, SIDE_AGENT, "form", lambda: run_side_reader(session, claim_id, reader))
+        safely(session, claim_id, partial(decide_claim, session, claim_id))
 
 
 @router.post("/claims/{claim_id}/rerun", status_code=202, dependencies=AdminOnly)
-def rerun_agent(claim_id: str, agent: Literal["image", "document", "decision"], session: SessionDep,
+def rerun_agent(claim_id: str, agent: Literal["image", "document", "side", "decision"], session: SessionDep,
                 background: BackgroundTasks) -> dict[str, str]:
     """Start one agent on one claim, then the decision. The answer comes at once; the run and the new decision then
     appear on the claim page.
@@ -440,14 +447,15 @@ def operations(session: SessionDep) -> Operations:
 
 def run_agents_on_every_claim() -> None:
     """After a reset: every step on every claim, oldest first, as `python -m vericlaim run` does. A missing model only
-    gives error records, and those claims go to a person.
+    gives error records, and those claims go to a person; a claim that fails in another way is logged and the next
+    one still runs.
     """
     settings = get_settings()
     with one_run_at_a_time, new_session() as session:
         models = default_models(settings)
         claim_ids = list(session.scalars(select(ClaimRow.claim_id).order_by(ClaimRow.created_at, ClaimRow.claim_id)))
         for claim_id in claim_ids:
-            run_claim(session, claim_id, models, settings)
+            safely(session, claim_id, partial(run_claim, session, claim_id, models, settings))
         models.documents.unload()
 
 
