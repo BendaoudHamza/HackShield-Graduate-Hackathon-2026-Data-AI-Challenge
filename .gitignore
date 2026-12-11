@@ -13,3 +13,7 @@ HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
 # uv environment
 .venv/
+
+# Local ML model weights and caches (never commit)
+models/
+*.pt

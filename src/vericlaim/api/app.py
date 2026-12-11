@@ -33,6 +33,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
+from vericlaim.agents.image_analysis import (
+    ImageAnalysisAgent,
+    build_default_multimodal_image_agent,
+)
+from vericlaim.agents.pdf_analysis import (
+    PDFAnalysisAgent,
+    build_default_multimodal_pdf_agent,
+)
 from vericlaim.analysis.llm import LLMBackend, LLMProviderError
 from vericlaim.analysis.validator import AgentOutputValidationError
 from vericlaim.api.models import (
@@ -58,6 +66,7 @@ from vericlaim.api.store import (
 )
 from vericlaim.ingestion import load_sample_claim, load_synthetic_claims
 from vericlaim.orchestration import (
+    AgentOrchestrator,
     ClaimsPipeline,
     LLMRuntimeConfig,
     ShadowEvidenceAgentConfig,
@@ -148,6 +157,8 @@ def _build_pipeline_for_options(
     policy_service: PolicyService,
     env_path: Path,
     llm_backend_factory: Callable[[LLMRuntimeConfig], LLMBackend | None] | None,
+    image_agent: ImageAnalysisAgent,
+    pdf_agent: PDFAnalysisAgent,
 ) -> tuple[ClaimsPipeline, str | None]:
     """Construct ClaimsPipeline with server-side LLM config (never falling back silently)."""
     shadow_cfg = ShadowEvidenceAgentConfig(
@@ -155,11 +166,16 @@ def _build_pipeline_for_options(
         max_tool_rounds=options.max_tool_rounds,
     )
     if options.llm_mode == "deterministic":
+        orchestrator = AgentOrchestrator(
+            image_agent=image_agent,
+            pdf_agent=pdf_agent,
+            llm_config=LLMRuntimeConfig.deterministic(),
+        )
         return (
             ClaimsPipeline(
                 policy_service=policy_service,
+                orchestrator=orchestrator,
                 early_exit_mode=options.early_exit_mode,
-                llm_config=LLMRuntimeConfig.deterministic(),
                 shadow_evidence_agent_config=shadow_cfg,
             ),
             None,
@@ -174,17 +190,27 @@ def _build_pipeline_for_options(
                 "invalid_input",
                 "Live LLM backend factory returned None; no silent deterministic fallback permitted.",
             )
+        orchestrator = AgentOrchestrator(
+            image_agent=image_agent,
+            pdf_agent=pdf_agent,
+            llm_backend=injected,
+        )
         pipeline = ClaimsPipeline(
             policy_service=policy_service,
+            orchestrator=orchestrator,
             early_exit_mode=options.early_exit_mode,
-            llm_backend=injected,
             shadow_evidence_agent_config=shadow_cfg,
         )
     else:
+        orchestrator = AgentOrchestrator(
+            image_agent=image_agent,
+            pdf_agent=pdf_agent,
+            llm_config=live_cfg,
+        )
         pipeline = ClaimsPipeline(
             policy_service=policy_service,
+            orchestrator=orchestrator,
             early_exit_mode=options.early_exit_mode,
-            llm_config=live_cfg,
             shadow_evidence_agent_config=shadow_cfg,
         )
     return pipeline, live_cfg.model
@@ -331,6 +357,8 @@ def create_app(
     sample_claim_path: Path = _DEFAULT_SAMPLE_CLAIM_PATH,
     data_root: Path = _DEFAULT_DATA_ROOT,
     llm_backend_factory: Callable[[LLMRuntimeConfig], LLMBackend | None] | None = None,
+    image_agent: ImageAnalysisAgent | None = None,
+    pdf_agent: PDFAnalysisAgent | None = None,
 ) -> FastAPI:
     """Create a configured VeriClaim FastAPI application."""
     if max_upload_bytes < 1:
@@ -343,6 +371,8 @@ def create_app(
         policies_path=policies_path,
         contract_path=contract_path,
     )
+    resolved_image_agent = image_agent or build_default_multimodal_image_agent()
+    resolved_pdf_agent = pdf_agent or build_default_multimodal_pdf_agent()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -595,6 +625,8 @@ def create_app(
             policy_service=resolved_policy_service,
             env_path=resolved_env_path,
             llm_backend_factory=llm_backend_factory,
+            image_agent=resolved_image_agent,
+            pdf_agent=resolved_pdf_agent,
         )
 
         run_id = store.allocate_run_id()
@@ -691,6 +723,8 @@ def create_app(
             policy_service=resolved_policy_service,
             env_path=resolved_env_path,
             llm_backend_factory=llm_backend_factory,
+            image_agent=resolved_image_agent,
+            pdf_agent=resolved_pdf_agent,
         )
 
         run_id = store.allocate_run_id()

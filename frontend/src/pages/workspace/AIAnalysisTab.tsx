@@ -141,6 +141,11 @@ export function AIAnalysisTab() {
             </h2>
           </div>
 
+          <p className="rounded border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 text-[11px] text-[#475569]">
+            Model detections are unverified candidates, not confirmed physical damage. Detection
+            scores are uncalibrated model outputs, not calibrated probabilities of correctness.
+          </p>
+
           {result.image_outputs.length === 0 ? (
             <p className="text-xs text-[#64748B]">
               No image analysis outputs recorded for this run.
@@ -198,9 +203,9 @@ export function AIAnalysisTab() {
                       <dd className="font-mono-code">{img.severity}</dd>
                     </div>
                     <div>
-                      <dt className="text-[#64748B]">Confidence</dt>
+                      <dt className="text-[#64748B]">Model score (uncalibrated)</dt>
                       <dd className="vc-tabular font-mono-code">
-                        {Math.round(img.confidence * 100)}%
+                        {img.confidence.toFixed(2)}
                       </dd>
                     </div>
                   </dl>
@@ -268,16 +273,25 @@ export function AIAnalysisTab() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#64748B]">
-                    <span>Scanned: {pdf.is_scanned ? "Yes" : "No"}</span>
-                    <span>OCR applied: {pdf.ocr_applied ? "Yes" : "No (not applied)"}</span>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono-code text-[11px] text-[#64748B]">
+                    <span>is_scanned={String(pdf.is_scanned)}</span>
+                    <span>ocr_applied={String(pdf.ocr_applied)}</span>
                     <span className="vc-tabular">
-                      Confidence: {Math.round(pdf.confidence * 100)}%
+                      confidence={pdf.confidence.toFixed(2)}
                     </span>
-                    <span className="font-mono-code">
-                      Parser: {pdf.parser_name} v{pdf.parser_version}
+                    <span>
+                      parser={pdf.parser_name} v{pdf.parser_version}
                     </span>
                   </div>
+
+                  {pdf.status === "scanned_ocr_required" && !pdf.ocr_applied ? (
+                    <div className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-amber-900">
+                      <span className="font-mono-code font-semibold">scanned_ocr_required</span> (
+                      <code className="font-mono-code">is_scanned=true</code>,{" "}
+                      <code className="font-mono-code">ocr_applied=false</code>): OCR is not
+                      active; scanned PDF content was not extracted.
+                    </div>
+                  ) : null}
 
                   {pdf.extracted_fields.length > 0 ? (
                     <div className="overflow-x-auto rounded border border-[#E2E8F0] bg-white">

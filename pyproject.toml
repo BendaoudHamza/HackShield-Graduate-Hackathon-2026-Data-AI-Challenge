@@ -5,9 +5,17 @@ description = "AI-powered automobile insurance claims analysis prototype"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.167.0",
+    "pillow>=13.0.0",
     "pydantic>=2.12,<3",
+    "pypdf>=7.3.1",
     "python-multipart>=0.0.34",
     "uvicorn>=0.56.0",
+]
+
+[project.optional-dependencies]
+vision = [
+    "huggingface-hub>=2.7.0",
+    "ultralytics>=8.4.234",
 ]
 
 [dependency-groups]

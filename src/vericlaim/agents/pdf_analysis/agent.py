@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from vericlaim.agents.pdf_analysis.document_backend import DeterministicDocumentBackend
 from vericlaim.agents.pdf_analysis.interfaces import OCRBackend, PDFAnalysisBackend
 from vericlaim.agents.pdf_analysis.models import PDFAnalysisConfig
+from vericlaim.agents.pdf_analysis.pypdf_backend import PyPDFDocumentBackend
 from vericlaim.schemas.multimodal_contracts import PDFAnalysisOutput
 
 
@@ -18,7 +18,7 @@ class PDFAnalysisAgent:
         config: PDFAnalysisConfig | None = None,
     ) -> None:
         self._config = config or PDFAnalysisConfig()
-        self._backend: PDFAnalysisBackend = backend or DeterministicDocumentBackend(self._config)
+        self._backend: PDFAnalysisBackend = backend or PyPDFDocumentBackend(self._config)
         self._ocr_backend = ocr_backend
 
     def analyze(
