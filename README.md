@@ -23,17 +23,20 @@ arbitre aveugle prouve par un test, portail de revue, tableau de bord d'evaluati
 |---|---|
 | 4 cas de l'organisateur | 4/4 conformes |
 | **Jeu de test cache** (12 dossiers, etiquettes figees avant execution) | **11/12** conformes, **0 paiement automatique a tort** |
+| **Jeu tenu a l'ecart** (35 dossiers generes, graine 2026, `evaluation/heldout.py`) | 35/35 apres fusion des regles (27/35 au premier passage), 0 paiement automatique a tort |
 | Perturbations (11 types appliques aux 4 cas) | 39/39 comportements attendus |
 | Decisions sans citation valide | 0 % |
 | Arbitre defaillant simule (citation inventee) | 4/4 rejetees puis regenerees |
 | `data/sample-claim` de l'organisateur | 6/7 faits conformes a `expected-evidence-store.json` |
 | Vision YOLOv8n-seg (split test VehiDE, 1 162 images) | mAP50 boites 0.44, masques 0.41 |
 | Modele de fraude (fraud_oracle, test separe de 3 084 dossiers) | gradient boosting ROC-AUC 0.82, PR-AUC 0.23 (hasard 0.06) |
-| Latence / cout | quelques ms par dossier une fois les modeles charges (CPU), 0 EUR |
+| Latence / cout | moyenne 120 ms, p95 187 ms par dossier (CPU, recherche dense incluse), 0 EUR |
 
 Detail : [results/metrics.json](results/metrics.json), [results/holdout_report.json](results/holdout_report.json),
 [results/fraud/metrics.json](results/fraud/metrics.json), [results/decisions.json](results/decisions.json),
-[results/example-decision.json](results/example-decision.json), [results/letters/](results/letters/).
+[results/example-decision.json](results/example-decision.json), [results/letters/](results/letters/),
+[results/heldout/report.md](results/heldout/report.md). Rapport complet : [report/rapport-vericlaim.pdf](report/rapport-vericlaim.pdf)
+(regenere par `python report/make_report.py`).
 
 ## Installation (Windows, Git Bash ; identique sous Linux/macOS)
 
@@ -139,6 +142,16 @@ pas un signal de fraude. Un score n'est jamais presente comme une preuve.
   contrat et figees avant la premiere execution (empreinte SHA-256 dans son README). Ecart rapporte
   tel quel : HLD-012 part en revue humaine au lieu d'un paiement automatique (police de moins de
   180 jours jugee « ambigue ») - erreur prudente, jamais l'inverse.
+- **Jeu tenu a l'ecart (35 dossiers)** : `python -m evaluation.heldout` genere 35 dossiers nouveaux
+  (graine 2026) en 7 familles tirees des clauses (couvert normal, piece manquante, contradictions
+  multiples ou uniques, exclusion panne, hors periode, image incoherente). Premier passage : 27/35 ;
+  les ecarts venaient de regles deja ecrites sur une autre branche et pas encore fusionnees. Apres
+  fusion : 35/35, 0 plantage, 0 paiement automatique a tort, taux de revue humaine 51,4 % pour 51,4 %
+  attendus ([results/heldout/report.md](results/heldout/report.md)). Ce 35/35 n'est donc pas un
+  premier passage a l'aveugle.
+- **Faux positifs et faux negatifs** : faux positif prudent HLD-012 (couvert, mais police recente :
+  revue humaine) ; le modele de fraude laisse passer 108 fraudes sur 185 (faux negatifs) et envoie 310
+  dossiers honnetes en revue (faux positifs) : il priorise la revue, il ne refuse jamais.
 - **Robustesse** : 11 perturbations appliquees aux 4 cas (`evaluation/perturbations.py`) : piece
   supprimee, fichier illisible, format non supporte, hors periode, devis anterieur, montant gonfle,
   injection de texte, champ manquant, photo floue, JPEG tronque, detecteur indisponible. Pannes
@@ -192,5 +205,6 @@ Les datasets externes sont telecharges localement (`data/vehide/`, `data/raw/`) 
 
 ## Equipe
 
-- Vision et images (VehiDE, YOLOv8n-seg, agent images) - membre A.
-- Fraude tabulaire et coeur de decision - membre B.
+- Ayach - vision et images (VehiDE, YOLOv8n-seg, agent images), orchestration, arbitre, portail.
+- Fatima Zahrae Ahannuk - modele de fraude tabulaire (notebook, `results/fraud/`) et jeu tenu a
+  l'ecart de 35 dossiers (`evaluation/heldout.py`, `results/heldout/`).

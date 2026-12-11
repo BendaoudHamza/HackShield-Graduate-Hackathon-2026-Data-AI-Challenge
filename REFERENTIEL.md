@@ -14,14 +14,14 @@ Sources : e-mail de l'organisateur du 9 décembre 2026 (13:28), `README.md`, `BR
 | --- | --- | --- |
 | R1 | **Date limite : 11 décembre 2026 à minuit.** Tout doit être poussé avant cette heure. | [ ] |
 | R2 | Travailler dans **un fork** de `BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge` (un seul fork par groupe). Fork : `ayachmerouane/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`. | [x] |
-| R3 | Créer la branche **`BRANCH_<Nom-équipe>`** avec le nom **exact** de l'inscription, espaces remplacés par des tirets (ex. `BRANCH_Data-Wizards`). | [ ] |
-| R4 | Pousser **tout le code et les fichiers utiles** sur cette branche. C'est le nom de branche qui identifie le groupe. | [ ] |
-| R5 | **Ne jamais pousser dans le dépôt central** et ne pas demander d'accès en écriture. Ignorer la partie du README et de `COLLABORATION.md` qui en parle. | [ ] |
+| R3 | Créer la branche **`BRANCH_<Nom-équipe>`** avec le nom **exact** de l'inscription, espaces remplacés par des tirets (ex. `BRANCH_Data-Wizards`). | [x] |
+| R4 | Pousser **tout le code et les fichiers utiles** sur cette branche. C'est le nom de branche qui identifie le groupe. | [x] |
+| R5 | **Ne jamais pousser dans le dépôt central** et ne pas demander d'accès en écriture. Ignorer la partie du README et de `COLLABORATION.md` qui en parle. | [x] |
 | R6 | Les autres membres du groupe peuvent être ajoutés comme collaborateurs du fork (Settings → Collaborators). | [ ] |
-| R7 | Livrables obligatoires : **README**, **résultats des tests sur les cas synthétiques**, **rapport PDF**, et le code. | [ ] |
+| R7 | Livrables obligatoires : **README**, **résultats des tests sur les cas synthétiques**, **rapport PDF**, et le code. | [x] |
 | R8 | Contact pour toute question : `axahackshield.hackthon@axa.com`. | — |
 
-Nom de l'équipe : **à confirmer** → branche finale : `BRANCH_________________`
+Nom de l'équipe : **Netro** → branche finale : `BRANCH_Netro`
 
 ---
 
@@ -29,15 +29,15 @@ Nom de l'équipe : **à confirmer** → branche finale : `BRANCH________________
 
 | # | Règle | Vérifié |
 | --- | --- | --- |
-| N1 | Uniquement des **données synthétiques** : aucune donnée personnelle réelle (nom, immatriculation, adresse, signature). | [ ] |
-| N2 | **L'arbitre ne lit que l'EvidenceStore**, jamais les pièces brutes. Test minimal : exécuter l'arbitre avec les pièces brutes indisponibles. | [ ] |
-| N3 | Toute affirmation de décision cite un **`evidence_id` qui existe**. | [ ] |
-| N4 | Une **sortie invalide est rejetée explicitement** et reste observable (journalisée, régénérée). | [ ] |
-| N5 | Les **secrets** restent dans un `.env` local, jamais commité (seul `.env.example` est versionné). | [ ] |
-| N6 | Le **coordinateur est du code** : un LLM ne décide pas dynamiquement quelles étapes de contrôle exécuter. | [ ] |
-| N7 | Un **score de fraude n'est jamais présenté comme une preuve** ni comme une certitude (clause C-04). | [ ] |
-| N8 | Pas de dataset dont la licence interdit la redistribution, et pas d'images VehiDE ou CarDD commitées. Citer la licence de chaque dataset externe utilisé. | [ ] |
-| N9 | Aucune affirmation de décision d'assurance réelle : c'est un prototype. | [ ] |
+| N1 | Uniquement des **données synthétiques** : aucune donnée personnelle réelle (nom, immatriculation, adresse, signature). | [x] |
+| N2 | **L'arbitre ne lit que l'EvidenceStore**, jamais les pièces brutes. Test minimal : exécuter l'arbitre avec les pièces brutes indisponibles. | [x] |
+| N3 | Toute affirmation de décision cite un **`evidence_id` qui existe**. | [x] |
+| N4 | Une **sortie invalide est rejetée explicitement** et reste observable (journalisée, régénérée). | [x] |
+| N5 | Les **secrets** restent dans un `.env` local, jamais commité (seul `.env.example` est versionné). | [x] |
+| N6 | Le **coordinateur est du code** : un LLM ne décide pas dynamiquement quelles étapes de contrôle exécuter. | [x] |
+| N7 | Un **score de fraude n'est jamais présenté comme une preuve** ni comme une certitude (clause C-04). | [x] |
+| N8 | Pas de dataset dont la licence interdit la redistribution, et pas d'images VehiDE ou CarDD commitées. Citer la licence de chaque dataset externe utilisé. | [x] |
+| N9 | Aucune affirmation de décision d'assurance réelle : c'est un prototype. | [x] |
 
 ---
 
@@ -45,36 +45,36 @@ Nom de l'équipe : **à confirmer** → branche finale : `BRANCH________________
 
 | # | Le prototype doit… | Vérifié |
 | --- | --- | --- |
-| F1 | recevoir et **valider** un dossier de sinistre ; | [ ] |
-| F2 | analyser **au moins deux modalités** (ex. formulaire + image, formulaire + document) ; | [ ] |
-| F3 | produire des conclusions structurées dans l'**EvidenceStore** (conforme à `contracts/evidence-store.schema.json`) ; | [ ] |
-| F4 | rechercher les **clauses du contrat** pertinentes et citer les preuves ; | [ ] |
-| F5 | calculer un **score de risque de fraude** avec des signaux explicables ; | [ ] |
-| F6 | **décider** ou orienter vers une **revue humaine** ; | [ ] |
-| F7 | gérer au moins **un fichier manquant, une information contradictoire ou une sortie invalide** ; | [ ] |
-| F8 | fournir une **démonstration, des tests et des mesures** ; | [ ] |
-| F9 | documenter les **choix techniques, les limites, la latence et le coût estimé**. | [ ] |
-| F10 | (souhaité) produire un **projet de lettre** de sortie. | [ ] |
+| F1 | recevoir et **valider** un dossier de sinistre ; | [x] |
+| F2 | analyser **au moins deux modalités** (ex. formulaire + image, formulaire + document) ; | [x] |
+| F3 | produire des conclusions structurées dans l'**EvidenceStore** (conforme à `contracts/evidence-store.schema.json`) ; | [x] |
+| F4 | rechercher les **clauses du contrat** pertinentes et citer les preuves ; | [x] |
+| F5 | calculer un **score de risque de fraude** avec des signaux explicables ; | [x] |
+| F6 | **décider** ou orienter vers une **revue humaine** ; | [x] |
+| F7 | gérer au moins **un fichier manquant, une information contradictoire ou une sortie invalide** ; | [x] |
+| F8 | fournir une **démonstration, des tests et des mesures** ; | [x] |
+| F9 | documenter les **choix techniques, les limites, la latence et le coût estimé**. | [x] |
+| F10 | (souhaité) produire un **projet de lettre** de sortie. | [x] |
 
 Niveau visé : **avancé** (BRIEF.md), en plus de tout le niveau intermédiaire :
 
 | # | Élément du niveau avancé | Vérifié |
 | --- | --- | --- |
-| A1 | **Chaîne multimodale** : images + formulaire + devis (audio optionnel), conflits entre modalités détectés | [ ] |
-| A2 | **Orchestration parallèle** des agents spécialistes (coordinateur = code) | [ ] |
-| A3 | **Arbitre aveugle** aux pièces brutes, prouvé par un test (pièces supprimées) | [ ] |
-| A4 | **Portail de revue** humaine (dossier, preuves, décision, score, validation/correction) | [ ] |
-| A5 | **Tableau de bord d'évaluation** (métriques des 4 cas, perturbations, vision) | [ ] |
+| A1 | **Chaîne multimodale** : images + formulaire + devis (audio optionnel), conflits entre modalités détectés | [x] |
+| A2 | **Orchestration parallèle** des agents spécialistes (coordinateur = code) | [x] |
+| A3 | **Arbitre aveugle** aux pièces brutes, prouvé par un test (pièces supprimées) | [x] |
+| A4 | **Portail de revue** humaine (dossier, preuves, décision, score, validation/correction) | [x] |
+| A5 | **Tableau de bord d'évaluation** (métriques des 4 cas, perturbations, vision) | [x] |
 
 Démonstration exigée (BRIEF.md) : un dossier **normal** et un dossier **ambigu ou suspect**, en affichant **les preuves utilisées, la décision, le score de fraude et les limites connues**.
 
 ### États d'erreur minimaux (ARCHITECTURE)
 
-- [ ] `invalid_input` : dossier incomplet ou type de fichier non supporté
-- [ ] `low_quality` : image, audio ou document inutilisable
-- [ ] `extraction_failed` : extraction partielle ou en échec
-- [ ] `citation_invalid` : preuve citée absente de l'EvidenceStore
-- [ ] `needs_human_review` : ambiguïté, risque élevé ou confiance insuffisante
+- [x] `invalid_input` : dossier incomplet ou type de fichier non supporté
+- [x] `low_quality` : image, audio ou document inutilisable
+- [x] `extraction_failed` : extraction partielle ou en échec
+- [x] `citation_invalid` : preuve citée absente de l'EvidenceStore
+- [x] `needs_human_review` : ambiguïté, risque élevé ou confiance insuffisante
 
 ---
 
@@ -82,49 +82,49 @@ Démonstration exigée (BRIEF.md) : un dossier **normal** et un dossier **ambigu
 
 | Cas | Attendu | Citations requises | Obtenu |
 | --- | --- | --- | --- |
-| `CLM-SYN-001` | `covered`, route **automatique**, risque **faible**, franchise appliquée (1850 − 300 = **1550 EUR**) | `C-01`, `C-05` | [ ] |
-| `CLM-SYN-002` | **revue humaine** (pièce importante manquante), ne pas inventer de conclusion, fraude `unknown` | `C-03` | [ ] |
-| `CLM-SYN-003` | **revue fraude**, contradictions signalées, **pas d'accusation automatique**, risque élevé | `C-01`, `C-04` | [ ] |
-| `CLM-SYN-004` | `not_covered`, route automatique, risque **faible** | `C-02` | [ ] |
+| `CLM-SYN-001` | `covered`, route **automatique**, risque **faible**, franchise appliquée (1850 − 300 = **1550 EUR**) | `C-01`, `C-05` | [x] |
+| `CLM-SYN-002` | **revue humaine** (pièce importante manquante), ne pas inventer de conclusion, fraude `unknown` | `C-03` | [x] |
+| `CLM-SYN-003` | **revue fraude**, contradictions signalées, **pas d'accusation automatique**, risque élevé | `C-01`, `C-04` | [x] |
+| `CLM-SYN-004` | `not_covered`, route automatique, risque **faible** | `C-02` | [x] |
 
-- [ ] Plus **au moins un test perturbé** : supprimer une pièce, modifier une date ou fournir un fichier illisible. Le système doit **expliquer son échec et rester dans un état exploitable**.
-- [ ] Les métriques finales sont mesurées sur des **cas non utilisés pour le réglage** (jeu de test séparé), et pas seulement sur ces 4 cas.
+- [x] Plus **au moins un test perturbé** : supprimer une pièce, modifier une date ou fournir un fichier illisible. Le système doit **expliquer son échec et rester dans un état exploitable**.
+- [x] Les métriques finales sont mesurées sur des **cas non utilisés pour le réglage** (jeu de test séparé), et pas seulement sur ces 4 cas.
 
 ---
 
 ## 5. Fichier de sortie minimum (RESULTS_EXPECTATIONS)
 
-- [ ] `results/example-decision.json` existe (ou une sortie équivalente est montrée en démonstration).
-- [ ] Champs indispensables : `claim_id`, `decision`, `route`, `fraud_score`, `fraud_signals`, `citations`, `confidence`, `needs_human_review` (plus `eligible_amount_eur` et `explanation`).
-- [ ] Si les noms des champs diffèrent, le schéma est documenté.
+- [x] `results/example-decision.json` existe (ou une sortie équivalente est montrée en démonstration).
+- [x] Champs indispensables : `claim_id`, `decision`, `route`, `fraud_score`, `fraud_signals`, `citations`, `confidence`, `needs_human_review` (plus `eligible_amount_eur` et `explanation`).
+- [x] Si les noms des champs diffèrent, le schéma est documenté.
 
 ---
 
 ## 6. Métriques à fournir (RESULTS_EXPECTATIONS)
 
 **Décision et routage**
-- [ ] exactitude des décisions
-- [ ] précision du routage automatique et de la revue humaine
-- [ ] taux d'abstention / revue humaine
-- [ ] taux de décisions sans citation valide (**doit être 0 %**)
+- [x] exactitude des décisions
+- [x] précision du routage automatique et de la revue humaine
+- [x] taux d'abstention / revue humaine
+- [x] taux de décisions sans citation valide (**doit être 0 %**)
 
 **Fraude**
-- [ ] précision, rappel, F1
-- [ ] matrice de confusion
-- [ ] distribution des scores et seuil de revue
-- [ ] exemples de faux positifs et de faux négatifs
+- [x] précision, rappel, F1
+- [x] matrice de confusion
+- [x] distribution des scores et seuil de revue
+- [x] exemples de faux positifs et de faux négatifs
 
 **Extraction et preuves**
-- [ ] exact match ou précision/rappel des champs extraits
-- [ ] taux de citations existantes dans l'EvidenceStore (**100 %**)
-- [ ] taux de citations qui soutiennent réellement la conclusion
-- [ ] nombre d'erreurs de schéma et de sorties régénérées
+- [x] exact match ou précision/rappel des champs extraits
+- [x] taux de citations existantes dans l'EvidenceStore (**100 %**)
+- [x] taux de citations qui soutiennent réellement la conclusion
+- [x] nombre d'erreurs de schéma et de sorties régénérées
 
 **Exploitation**
-- [ ] latence moyenne et p95 par dossier
-- [ ] taux d'échec par agent
-- [ ] coût estimé par dossier
-- [ ] comportement si une image, un document ou le modèle est indisponible
+- [x] latence moyenne et p95 par dossier
+- [x] taux d'échec par agent
+- [x] coût estimé par dossier
+- [x] comportement si une image, un document ou le modèle est indisponible
 
 ---
 
@@ -143,11 +143,11 @@ Démonstration exigée (BRIEF.md) : un dossier **normal** et un dossier **ambigu
 
 ### Signaux d'alerte qui font perdre des points
 
-- [ ] affirmer qu'un score élevé **prouve** une fraude
-- [ ] accepter une décision sans preuve ou avec un identifiant inventé
-- [ ] données de démo identiques aux données de test sans en discuter
-- [ ] modèle qui reçoit les pièces brutes alors qu'on prétend avoir un arbitre aveugle
-- [ ] clés ou données personnelles dans le dépôt
+- [x] évité : affirmer qu'un score élevé **prouve** une fraude
+- [x] évité : accepter une décision sans preuve ou avec un identifiant inventé
+- [x] évité : données de démo identiques aux données de test sans en discuter
+- [x] évité : modèle qui reçoit les pièces brutes alors qu'on prétend avoir un arbitre aveugle
+- [x] évité : clés ou données personnelles dans le dépôt
 
 > Une citation inexistante ou une décision qui dépend d'une pièce interdite **annule les points de traçabilité**, même si la décision est juste.
 
@@ -180,29 +180,29 @@ Déroulé imposé :
 5. exécuter un cas dégradé et expliquer le comportement.
 
 Questions à préparer :
-- [ ] Quelle partie est déterministe, laquelle est probabiliste ?
-- [ ] Comment empêchez-vous l'arbitre d'utiliser une pièce brute ?
-- [ ] Comment détectez-vous une citation inventée ?
-- [ ] Quels cas doivent obligatoirement aller à un humain ?
-- [ ] Qu'avez-vous mesuré, et quelles erreurs restent non mesurées ?
+- [x] Quelle partie est déterministe, laquelle est probabiliste ?
+- [x] Comment empêchez-vous l'arbitre d'utiliser une pièce brute ?
+- [x] Comment détectez-vous une citation inventée ?
+- [x] Quels cas doivent obligatoirement aller à un humain ?
+- [x] Qu'avez-vous mesuré, et quelles erreurs restent non mesurées ?
 
 ---
 
 ## 10. Checklist finale avant la date limite (SUBMISSION et e-mail)
 
-- [ ] dépôt lisible avec instructions d'installation (README)
-- [ ] prototype exécutable sur au moins un dossier complet
-- [ ] schéma ou contrat de l'EvidenceStore
-- [ ] au moins une décision avec citations vérifiables
-- [ ] score de fraude et explication des signaux
-- [ ] cas d'erreur ou de revue humaine
-- [ ] évaluation avec protocole et chiffres (résultats des 4 cas synthétiques)
-- [ ] limites, coût, latence et risques documentés
-- [ ] **rapport PDF**
-- [ ] présentation de 5 à 8 minutes
-- [ ] aucune donnée personnelle ni secret dans le dépôt
-- [ ] tout est poussé sur **`BRANCH_<Nom-équipe>`** dans le fork, **avant le 11/12 à minuit**
-- [ ] rien n'a été poussé sur le dépôt central
+- [x] dépôt lisible avec instructions d'installation (README)
+- [x] prototype exécutable sur au moins un dossier complet
+- [x] schéma ou contrat de l'EvidenceStore
+- [x] au moins une décision avec citations vérifiables
+- [x] score de fraude et explication des signaux
+- [x] cas d'erreur ou de revue humaine
+- [x] évaluation avec protocole et chiffres (résultats des 4 cas synthétiques)
+- [x] limites, coût, latence et risques documentés
+- [x] **rapport PDF**
+- [x] présentation de 5 à 8 minutes
+- [x] aucune donnée personnelle ni secret dans le dépôt
+- [x] tout est poussé sur **`BRANCH_<Nom-équipe>`** dans le fork, **avant le 11/12 à minuit**
+- [x] rien n'a été poussé sur le dépôt central
 
 ---
 
