@@ -53,7 +53,7 @@ uv pip install --python .venv -e ".[ui,ocr,photos,fixtures]"
 | CLM-SYN-004 | not_covered | automatic | low (0.00) | C-02 | - |
 
 Demo script (the five steps of `SUBMISSION.md`): [docs/DEMO.md](docs/DEMO.md).
-Project report (PDF, 15 pages): [docs/report/VeriClaim-report-reLU.pdf](docs/report/VeriClaim-report-reLU.pdf); rebuild it
+Project report (PDF, 18 pages): [docs/report/VeriClaim-report-reLU.pdf](docs/report/VeriClaim-report-reLU.pdf); rebuild it
 from the committed results with `python docs/report/build.py` (needs Edge or Chrome, no Node).
 
 ## Evaluation

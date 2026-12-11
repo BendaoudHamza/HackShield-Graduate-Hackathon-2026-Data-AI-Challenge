@@ -85,6 +85,9 @@ pre { font-family: "IBM Plex Mono", monospace; font-size: 7.9pt; line-height: 1.
 .map td:nth-child(2) { white-space: nowrap; }
 .map { font-size: 8.4pt; }
 .map td { padding: 1.8pt 5pt; }
+table.team { width: auto; font-size: 9pt; margin: 0 0 8pt; }
+table.team td, table.team th { padding: 2pt 14pt 2pt 0; }
+table.team td[rowspan] { vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -94,8 +97,12 @@ pre { font-family: "IBM Plex Mono", monospace; font-size: 7.9pt; line-height: 1.
   <img class="logo" src="../../assets/vericlaim-logo.svg" alt="VeriClaim">
   <h1>VeriClaim: explainable triage of auto-insurance claims</h1>
   <div class="sub">Project report, AXA HackShield Graduate Hackathon 2026 (E2, Data &amp; AI challenge)</div>
+  <table class="team">
+    <tr><th>Team (as registered)</th><th>Member</th><th>Email</th></tr>
+    <tr><td rowspan="2"><strong>reLU</strong></td><td>Abdelaadim Bougurine</td><td>abdelaadim.bougurine@gmail.com</td></tr>
+    <tr><td>Mohamed Bouayoune</td><td>bouayounemoha1@gmail.com</td></tr>
+  </table>
   <table class="meta">
-    <tr><td>Team</td><td>reLU</td></tr>
     <tr><td>Repository</td><td>branch <code>BRANCH_reLU</code>; rules and weights frozen at tag <code>rules-freeze</code> = commit <code>2bbe6c2</code> (10 Dec 2026, 15:17 UTC+1)</td></tr>
     <tr><td>Evaluated code</td><td>hidden v1 run at <code>2bbe6c2</code>; all committed result files rerun at <code>d443e05</code> (no decision or route changed)</td></tr>
     <tr><td>Data</td><td>synthetic claims only (kit + generated splits); VehiDE images for the damage detector (non-commercial research and education use only)</td></tr>
@@ -123,22 +130,30 @@ pre { font-family: "IBM Plex Mono", monospace; font-size: 7.9pt; line-height: 1.
   real claims. Only the hidden split (new scenario variants, generated after the freeze, evaluated once) measures
   generalisation. A high fraud score is a reason to review a file, <strong>never proof of fraud</strong>.</p></div>
 
-  <table class="map" style="margin-top:14pt">
-    <tr><th>Submission item (<span class="fr">SUBMISSION.md, « A remettre »</span>)</th><th>Section</th></tr>
-    <tr><td>Readable repository with install instructions; no personal data or secret</td><td>10</td></tr>
-    <tr><td>Prototype that runs on at least one complete claim file</td><td>2, 5</td></tr>
-    <tr><td>EvidenceStore schema or contract</td><td>3</td></tr>
-    <tr><td>At least one decision with verifiable citations</td><td>5</td></tr>
-    <tr><td>Fraud score and explanation of the signals</td><td>6</td></tr>
-    <tr><td>Error and human-review cases</td><td>7</td></tr>
-    <tr><td>Evaluation with protocol and figures</td><td>8</td></tr>
-    <tr><td>Limits, cost, latency and risks</td><td>9</td></tr>
-    <tr><td>5 to 8 minute presentation; defence questions</td><td>10, appendix</td></tr>
+  <div class="two" style="margin-top:12pt">
+  <table class="map">
+    <tr><th>Report item (organisers' instructions)</th><th>Section</th></tr>
+    <tr><td>Team name, members and emails</td><td>page 1</td></tr>
+    <tr><td>Project description</td><td>1</td></tr>
+    <tr><td>Architecture and workflow; EvidenceStore contract</td><td>2, 3</td></tr>
+    <tr><td>Datasets and their sources; models, algorithms and technologies</td><td>11 (also 4)</td></tr>
+    <tr><td>Modifications made to the starter project</td><td>11</td></tr>
+    <tr><td>Test cases and experimental protocol</td><td>7, 8</td></tr>
   </table>
+  <table class="map">
+    <tr><th>Report item (organisers' instructions)</th><th>Section</th></tr>
+    <tr><td>Results and evaluation metrics; decision accuracy and human-review rate</td><td>8</td></tr>
+    <tr><td>Examples of correct predictions, errors and false positives</td><td>5, 12</td></tr>
+    <tr><td>Fraud-detection performance</td><td>6</td></tr>
+    <tr><td>Processing time, estimated cost and limitations</td><td>9</td></tr>
+    <tr><td>Challenges encountered and future improvements</td><td>12</td></tr>
+    <tr><td>Install and run; test results for the supplied synthetic cases</td><td>10, 5</td></tr>
+  </table>
+  </div>
 </div>
 
 <!-- ======================================================================= 1 -->
-<section class="pb">
+<section>
 <h2><span class="num">1</span>Problem and scope</h2>
 <p>The project sheet describes a claims handler who must cross-check photos, documents and forms against the contract,
 spot inconsistencies and possible fraud, and justify the outcome. The kit asks for a prototype that does this with
@@ -692,10 +707,75 @@ pip install uv &amp;&amp; uv venv --python 3.12 .venv &amp;&amp; uv pip install 
   <tr><td>Demo script, five steps of SUBMISSION.md</td><td><code>docs/DEMO.md</code> (about 4 minutes of the 5 to 8 minute presentation)</td></tr>
   <tr><td>This report, rebuilt from committed results</td><td><code>python docs/report/build.py</code></td></tr>
 </table>
-<p><strong>No secrets, no personal data.</strong> No API key is needed (only <code>.env.example</code> is tracked). All
+<p><strong>No secrets, no personal data in the data.</strong> No API key is needed (only <code>.env.example</code> is tracked). The only
+personal details are the team members' names and emails on the cover, as the organisers ask. All
 claims, people and policies are synthetic (the insurer in the project sheet is fictional). No dataset image is in Git;
 hidden and docpert case files are regenerated from their seeds. Rules, weights and detector thresholds are frozen at
 <code>rules-freeze</code> (<code>2bbe6c2</code>); every later change is logged as v2 (D-26, PROTOCOL section 7).</p>
+</section>
+
+<!-- ======================================================================= 11 -->
+<section>
+<h2><span class="num">11</span>Datasets, technologies and changes to the starter project</h2>
+<h3>Datasets and sources</h3>
+<table>
+  <tr><th style="width:22%">Dataset</th><th style="width:30%">Source</th><th>Used for</th><th style="width:22%">Licence, notes</th></tr>
+  <tr><td>Kit synthetic dataset</td><td>starter repository (<code>data/synthetic-dataset/</code>, <code>data/sample-claim/</code>, <code>contracts/</code>)</td><td>the 4 kit cases (public4), clauses C&#8209;01 to C&#8209;05, demo base case</td><td>synthetic, unchanged</td></tr>
+  <tr><td>Generated splits dev, hidden, docpert</td><td>our generator <code>eval/generator/</code> and <code>eval/doc_perturbations.py</code>, seeds 20261201, 20261210, 20261211</td><td>tuning (dev only), generalisation (hidden), document robustness (docpert)</td><td>synthetic; hidden and docpert case files regenerated from their seeds</td></tr>
+  <tr><td>Document fixtures</td><td><code>data/fixtures/</code>, built from the kit quote by <code>build_fixtures.py</code></td><td>text PDF, 200 and 45 DPI scans, truncated PDF, injection test</td><td>synthetic</td></tr>
+  <tr><td>VehiDE</td><td>kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection</td><td>fine-tuning and testing the damage detector (section 4)</td><td>non-commercial research and education only; no image committed</td></tr>
+</table>
+<h3>Models, algorithms and technologies</h3>
+<table>
+  <tr><th style="width:28%">Part</th><th>Technology</th></tr>
+  <tr><td>Core</td><td>Python 3.12; Pydantic v2 models; JSON Schema contract (<code>contracts/evidence-store.schema.json</code>)</td></tr>
+  <tr><td>Documents</td><td>pypdf (text layer); RapidOCR on ONNX Runtime, pages rendered with pypdfium2 (scans)</td></tr>
+  <tr><td>Images</td><td>YOLO26s (Ultralytics) fine-tuned on VehiDE; zero-shot baseline YOLO-World v2 small; EXIF (Pillow); perceptual hash (imagehash)</td></tr>
+  <tr><td>Clauses, fraud, decision</td><td>BM25 clause retrieval (rank-bm25); noisy-OR of hand-weighted signals; deterministic rules R0 to R6; citation validator L1 to L3</td></tr>
+  <tr><td>Interfaces</td><td>CLI; FastAPI with Docker; Streamlit review UI; a Next.js web app (<code>web/</code>) that submits a claim to the API and shows each step</td></tr>
+  <tr><td>Quality</td><td>pytest (185 tests), ruff. No LLM: <code>litellm</code> is an optional dependency that no stage calls</td></tr>
+</table>
+<h3>Modifications made to the starter project</h3>
+<p>Compared with the starter repository (commit <code>0209b9e</code>), four kit files were modified: <code>README.md</code>
+(our install, run and evaluation sections; the original README is kept below them), <code>DATASETS.md</code> and
+<code>data/vehide/README.md</code> (the VehiDE image licence), and <code>.gitignore</code>. The kit's briefs, contracts,
+synthetic dataset and sample claim are unchanged, so the kit cases are evaluated on the organisers' own inputs. Everything
+else was added: the <code>vericlaim/</code> package, the evaluation harness, generator and labels (<code>eval/</code>),
+<code>tests/</code>, the review UI (<code>ui/</code>), the web app (<code>web/</code>), committed outputs
+(<code>results/</code>), the detector weights and model card (<code>models/</code>), Docker files, and the documentation in
+<code>docs/</code> (plan, 26 logged decisions, demo script, this report, slides). Kit inconsistencies are handled by
+adapters, not by editing kit files (section 1).</p>
+</section>
+
+<!-- ======================================================================= 12 -->
+<section>
+<h2><span class="num">12</span>Examples, challenges and future improvements</h2>
+<h3>Correct predictions, errors and false positives</h3>
+<table>
+  <tr><th style="width:17%">Type</th><th style="width:19%">Case</th><th>What happened</th><th style="width:8%">Section</th></tr>
+  <tr><td>Correct</td><td>CLM-SYN-001</td><td>covered / automatic, eligible 1,550 EUR = 1,850 − 300, cites C-01 and C-05</td><td>5</td></tr>
+  <tr><td>Correct</td><td>CLM-SYN-003</td><td>undetermined / fraud_review, score 0.87 from three named signals, cites C-04</td><td>5</td></tr>
+  <tr><td>Correct</td><td>SCN-LOWDPI</td><td>amount unreadable at 45 DPI: human review, no automatic payout</td><td>7</td></tr>
+  <tr><td>Error, extraction</td><td>DOC-015</td><td>OCR read 2,120 EUR for 2,130 EUR; reached a person only because the date also failed</td><td>8</td></tr>
+  <tr><td>Error, labels</td><td>hidden, labels v1</td><td>8 labels required C-01 where the policy points to C-04 (95%); reported next to labels v2 (100%)</td><td>8</td></tr>
+  <tr><td>Error, explanations</td><td>citation audit</td><td>12 of 43 statements only partly supported by their citations</td><td>8</td></tr>
+  <tr><td>False positives</td><td>every split</td><td>none in routing (hidden: 32 true positives, 0 false positives)</td><td>6</td></tr>
+  <tr><td>Would-be false positives</td><td>8 <code>amount_gap_1_6x</code></td><td>score 0.32 to 0.42; a 0.30 threshold would send them to fraud review (precision 80%)</td><td>6</td></tr>
+  <tr><td>False positive, ablation</td><td>CLM-SYN-004</td><td>gate off and fraud first: an excluded claim goes to fraud review (precision 50%)</td><td>8</td></tr>
+</table>
+<h3>Challenges encountered</h3>
+<ul>
+  <li><strong>Kit inconsistencies</strong> (two claim layouts, two label vocabularies, a <code>.txt</code> declared as PDF, shared files): normalised by adapters, each choice logged (D-01 to D-26).</li>
+  <li><strong>No real photos in the cases:</strong> the kit's images are SVG drawings, so the detector was trained and tested on VehiDE separately and kept off in the evaluation runs.</li>
+  <li><strong>No labelled fraud history:</strong> weights are hand-set, frozen before the hidden split and checked by a sensitivity sweep instead of being learned.</li>
+  <li><strong>Measuring honestly:</strong> labels written from the policy, hidden split generated after the freeze and run once; the one label error found is reported as v1 next to v2.</li>
+  <li><strong>OCR on poor scans:</strong> 1/6 amounts read at 45 DPI, and OCR confidence stays high (0.79) on a scan that loses the amount.</li>
+</ul>
+<h3>Future improvements</h3>
+<p>In order of value: evaluate on real, anonymised claims labelled by claims handlers; cross-check OCR amounts and route on
+disagreement; cite the missing evidence in the 4 partly-supported patterns and add a second reviewer; calibrate the fraud
+weights on labelled history; add unrelated-document and raster-photo scenarios to the generator; part segmentation for
+damage zones; an optional LLM for wording only, re-validated, with its cost tracked per claim (section 9).</p>
 </section>
 
 <!-- ======================================================================= APPENDIX -->
