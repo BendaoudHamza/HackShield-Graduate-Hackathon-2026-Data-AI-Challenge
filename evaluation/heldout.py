@@ -11,7 +11,11 @@ Lancer depuis la racine du projet :
     python -m evaluation.heldout              (recherche contrat complete)
     python -m evaluation.heldout --no-dense   (BM25 seul, hors ligne)
 
-Ecrit dans results/heldout/ : cases.json (dossiers + attendus), report.json, report.md.
+Ecrit dans results/heldout/ (graine 2026) ou results/heldout/seed-<graine>/ : cases.json, report.json, report.md.
+
+Historique : la premiere execution (graine 2026, avant correction des regles C-04) est conservee dans
+results/heldout/premiere-execution/ : 27/35. Apres correction, le meme jeu donne 35/35 mais n'est plus
+independant ; la mesure independante apres correction se fait avec une autre graine (--seed 2027).
 """
 from __future__ import annotations
 
@@ -246,14 +250,16 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Jeu de test tenu a l'ecart (dossiers generes, graine fixe)")
     ap.add_argument("--no-dense", action="store_true", help="recherche contrat en BM25 seul")
     ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--out", help="dossier de sortie (par defaut results/heldout, ou results/heldout/seed-<graine>)")
     args = ap.parse_args(argv)
+    out_dir = Path(args.out) if args.out else (OUT_DIR if args.seed == SEED else OUT_DIR / f"seed-{args.seed}")
 
     valid_clauses = contract_clause_ids()
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="vericlaim-heldout-") as tmp:
         work = Path(tmp)
         claims, policies, labels = generate(work, args.seed)
-        (OUT_DIR / "cases.json").write_text(json.dumps(
+        (out_dir / "cases.json").write_text(json.dumps(
             {"seed": args.seed, "claims": claims, "policies": policies, "expected": labels},
             indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -309,7 +315,7 @@ def main(argv: list[str] | None = None) -> int:
         fam[f] = {"regle": FAMILIES[f]["regle"], "n": len(fr), "conformes": sum(r["pass"] for r in fr),
                   "ecarts": sorted({k for r in fr for k, v in r.get("checks", {}).items() if not v}
                                    | ({"plantage"} if any(r["crash"] for r in fr) else set()))}
-    (OUT_DIR / "report.json").write_text(json.dumps({"resume": summary, "familles": fam, "dossiers": rows},
+    (out_dir / "report.json").write_text(json.dumps({"resume": summary, "familles": fam, "dossiers": rows},
                                                     indent=2, ensure_ascii=False), encoding="utf-8")
 
     # --- rapport lisible ---------------------------------------------------------------------
@@ -317,7 +323,8 @@ def main(argv: list[str] | None = None) -> int:
         return "-" if v[0] is None else f"{pct(v[0])} ({v[1]} dossiers)"
 
     md = [f"# Jeu de test tenu a l'ecart - {n} dossiers generes (graine {args.seed})", "",
-          "Dossiers nouveaux, attendus fixes a partir des clauses du contrat, lances une seule fois.", "",
+          "Dossiers nouveaux, attendus fixes a partir des clauses du contrat. Une mesure n'est independante que si les regles "
+          "n'ont pas ete modifiees apres avoir vu ses resultats.", "",
           "| Mesure | Valeur |", "|---|---|",
           f"| Dossiers conformes sur tous les controles | {summary['dossiers_conformes']} / {n} |",
           f"| Plantages | {summary['plantages']} |",
@@ -348,7 +355,7 @@ def main(argv: list[str] | None = None) -> int:
             md.append(f"- **{r['claim_id']}** ({r['family']}) : ecart sur {', '.join(failed)} ; "
                       f"obtenu {r['got']['decision']} / {r['got']['route']} / {r['got']['fraud_risk']} "
                       f"(score {(r['got']['fraud_score'] or 0):.2f}) ; clauses {[c for c in (r['got']['citations'] or []) if c.startswith('C-')]}")
-    (OUT_DIR / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (out_dir / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
     # --- console -----------------------------------------------------------------------------
     print(f"{'dossier':<12} {'famille':<28} {'decision':<13} {'route':<13} {'fraude':<14} resultat")
@@ -362,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
               f"{str(g['fraud_risk']) + ' (' + format(g['fraud_score'] or 0, '.2f') + ')':<14} {res}")
     print(f"\n{summary['dossiers_conformes']}/{n} dossiers conformes ; plantages : {summary['plantages']} ; "
           f"paiements automatiques a tort : {summary['paiements_automatiques_a_tort']}")
-    print(f"Rapport : {OUT_DIR / 'report.md'}")
+    print(f"Rapport : {out_dir / 'report.md'}")
     return 0
 
 
