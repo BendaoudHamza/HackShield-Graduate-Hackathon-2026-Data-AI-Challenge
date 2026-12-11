@@ -31,3 +31,13 @@ models/
 
 # Files uploaded through the customer portal (also stored in Postgres)
 data/uploads/
+
+# Working notes and AI assistant context or memory files stay local
+PROGRESS.md
+MEMORY.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+.claude/
+.cursor/
+.agents-local/
