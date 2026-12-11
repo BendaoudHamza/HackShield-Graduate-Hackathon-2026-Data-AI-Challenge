@@ -27,7 +27,7 @@ export function PageHeader({
       intro={intro}
       metrics={metrics}
       aside={aside}
-      actions={actions ? <div className="rounded-full border border-white/15 bg-night/50 px-4 py-2 text-ink backdrop-blur">{actions}</div> : undefined}
+      actions={actions ? <div className="rounded-full border border-white/15 bg-panel/90 px-4 py-2 text-ink backdrop-blur">{actions}</div> : undefined}
     />
   );
 }

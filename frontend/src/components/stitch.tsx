@@ -149,7 +149,7 @@ export function Pills<T extends string>({
             onClick={() => onChange(o.id)}
             className={clsx(
               "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[0.82rem] font-medium transition-colors duration-150",
-              on ? "border-evidence bg-evidence text-[#04121a] shadow-[0_0_18px_-4px_rgb(34_211_238/70%)]" : "border-line-strong/70 bg-paper text-ink-soft hover:border-evidence/50 hover:text-ink",
+              on ? "border-evidence bg-evidence text-night shadow-[0_0_18px_-4px_rgb(34_211_238/70%)]" : "border-line-strong/70 bg-paper text-ink-soft hover:border-evidence/50 hover:text-ink",
             )}
           >
             {o.label}

@@ -437,3 +437,19 @@ test.describe("graphe des preuves, lisibilité", () => {
     expect(await panel.locator(".react-flow__node").count()).toBeGreaterThan(hidden);
   });
 });
+
+test.describe("thème", () => {
+  test("bascule sombre / clair, mémorisée après rechargement, sans débordement", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await mockApi(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Passer en mode clair" }).first().click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expectNoHorizontalScroll(page);
+    await page.getByRole("button", { name: "Passer en mode sombre" }).first().click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
+    expect(errors).toEqual([]);
+  });
+});

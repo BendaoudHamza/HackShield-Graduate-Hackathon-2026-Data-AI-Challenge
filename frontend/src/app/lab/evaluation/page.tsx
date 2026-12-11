@@ -185,10 +185,10 @@ function DecisionSplit() {
   const claims = useQuery({ queryKey: ["claims"], queryFn: api.listClaims, retry: false });
   const list = claims.data ?? [];
   const parts: [string, number, string][] = [
-    ["Traités automatiquement", list.filter((c) => c.state === "completed").length, "#34d399"],
-    ["Revue humaine", list.filter((c) => c.state === "needs_human_review").length, "#f6b26b"],
-    ["Revue fraude", list.filter((c) => c.state === "fraud_review").length, "#ff6b78"],
-    ["En cours ou en échec", list.filter((c) => !["completed", "needs_human_review", "fraud_review"].includes(c.state)).length, "#2d3a6e"],
+    ["Traités automatiquement", list.filter((c) => c.state === "completed").length, "var(--color-covered)"],
+    ["Revue humaine", list.filter((c) => c.state === "needs_human_review").length, "var(--color-alert)"],
+    ["Revue fraude", list.filter((c) => c.state === "fraud_review").length, "var(--color-excluded)"],
+    ["En cours ou en échec", list.filter((c) => !["completed", "needs_human_review", "fraud_review"].includes(c.state)).length, "var(--color-line-strong)"],
   ];
   const total = parts.reduce((n, [, v]) => n + v, 0);
   let acc = 0;
@@ -202,7 +202,7 @@ function DecisionSplit() {
       {total > 0 && (
         <div className="flex flex-col items-center gap-4">
           <svg viewBox="0 0 140 140" className="size-40" role="img" aria-label={parts.map(([l, v]) => `${l} : ${v}`).join(", ")}>
-            <circle cx="70" cy="70" r={R} fill="none" stroke="#1d2852" strokeWidth="16" />
+            <circle cx="70" cy="70" r={R} fill="none" stroke="var(--color-line)" strokeWidth="16" />
             {parts.map(([label, v, color]) => {
               if (!v) return null;
               const len = (v / total) * C;
@@ -213,8 +213,8 @@ function DecisionSplit() {
               acc += len;
               return el;
             })}
-            <text x="70" y="68" textAnchor="middle" className="fill-[#e8ecf8] font-bold" fontSize="26">{total}</text>
-            <text x="70" y="86" textAnchor="middle" className="fill-[#8b95ba]" fontSize="10">dossiers</text>
+            <text x="70" y="68" textAnchor="middle" className="fill-ink font-bold" fontSize="26">{total}</text>
+            <text x="70" y="86" textAnchor="middle" className="fill-ink-faint" fontSize="10">dossiers</text>
           </svg>
           <ul className="w-full space-y-1.5 text-sm">
             {parts.map(([label, v, color]) => (

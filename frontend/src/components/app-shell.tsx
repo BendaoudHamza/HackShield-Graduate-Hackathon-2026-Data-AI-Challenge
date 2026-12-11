@@ -8,6 +8,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Status } from "@/components/status";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { api, multimodal } from "@/lib/api/client";
 
 type CountKey = "claims" | "reviews";
@@ -156,7 +157,7 @@ function Brand() {
         <span className="absolute right-0 top-0 size-2.5 bg-axa-red" />
       </span>
       <span className="min-w-0">
-        <span className="block font-[family-name:var(--font-display)] text-[1.05rem] font-semibold leading-tight text-white">VeriClaim AI</span>
+        <span className="block font-[family-name:var(--font-display)] text-[1.05rem] font-semibold leading-tight text-ink">VeriClaim AI</span>
         <span className="block font-mono text-[0.66rem] uppercase tracking-[0.12em] text-evidence">DeepVision</span>
       </span>
     </Link>
@@ -185,9 +186,10 @@ function TopBar() {
         <span aria-hidden className="size-2 rounded-full bg-evidence" />
         Centre de contrôle · sinistres auto
       </span>
-      <span className="inline-flex items-center rounded-full border border-[#a78bfa]/30 bg-[#6d28d9]/25 px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-[#ddd6fe]">
+      <span className="chip-demo inline-flex items-center rounded-full px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.1em]">
         Données synthétiques de démonstration
       </span>
+      <ThemeToggle className="ml-auto" />
     </div>
   );
 }
@@ -199,7 +201,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-backdrop min-h-screen lg:grid lg:grid-cols-[16.5rem_1fr]">
-      <aside className="relative hidden flex-col border-r border-line bg-[linear-gradient(180deg,rgb(0_0_143/35%),var(--color-night)_45%)] px-3 pb-5 pt-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="sidebar-surface relative hidden flex-col border-r border-line px-3 pb-5 pt-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-axa" />
         <span aria-hidden className="absolute right-0 top-0 h-[3px] w-16 bg-axa-red" />
         <Brand />
@@ -215,6 +217,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="sticky top-0 z-20 flex items-center justify-between border-b border-line-strong/60 bg-night/90 px-3 py-2.5 backdrop-blur lg:hidden">
         <Brand />
+        <ThemeToggle className="ml-auto mr-2" />
         <button
           onClick={() => setOpen((o) => !o)}
           className="grid size-10 place-items-center rounded-lg border border-line-strong text-axa hover:bg-paper"

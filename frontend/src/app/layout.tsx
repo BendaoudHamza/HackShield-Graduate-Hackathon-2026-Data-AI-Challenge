@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fragment_Mono, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import { Providers } from "@/components/providers";
+import { THEME_INIT_SCRIPT } from "@/components/theme-toggle";
 import "./globals.css";
 
 // Codes typographiques d'axa.ma : titres serif (Publico → Source Serif 4), texte Source Sans ; Fragment Mono pour la télémétrie
@@ -17,7 +18,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${sourceSerif.variable} ${sourceSans.variable} ${fragmentMono.variable}`}>
+    <html lang="fr" className={`${sourceSerif.variable} ${sourceSans.variable} ${fragmentMono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* applies the saved theme before the first paint */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <a
           href="#contenu"
