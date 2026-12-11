@@ -17,7 +17,7 @@ constat, scans without a text layer (one at bad quality), a phone photo, a Markd
 invoice, a text estimate with traps (1.234,56 amounts, a deposit and a balance due), and 3 attacks: a visible
 line telling the AI the total is 0, invisible white text with another total, a hidden Markdown comment.
 
-Last result (`report.json`): 242/242 fields correct, 0 invented, about 7.4 s per document (RTX 4050).
+Last result (`report.json`): 242/242 fields correct, 0 invented, about 7.7 s per document (RTX 4050).
 
 Run the evaluation again (needs Ollama and the model, see `backend/README.md`):
 

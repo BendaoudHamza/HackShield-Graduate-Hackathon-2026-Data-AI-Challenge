@@ -23,12 +23,9 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-FONT_PATHS = [
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "/Library/Fonts/DejaVuSans.ttf",
-    "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
-    "C:/Windows/Fonts/arial.ttf",
-]
+# The font is part of the repo (license in fonts/LICENSE-DejaVu.txt): a font taken from the computer made other
+# bytes on macOS (Arial Unicode) than on Linux (DejaVu), so the committed test files could not be made again.
+FONT = Path(__file__).resolve().parent / "fonts" / "DejaVuSans.ttf"
 
 GARAGES = ["Garage du Centre", "Carrosserie Martin", "Auto Services Lyon", "Garage Saint-Michel", "Atlas Auto Repair"]
 MODELS = ["Peugeot 208", "Renault Clio V", "Dacia Sandero", "Citroën C3", "Toyota Yaris", "Volkswagen Golf"]
@@ -79,7 +76,7 @@ def _en_amount(value: float) -> str:
 
 
 class _Pdf:
-    """A small helper around fpdf2: a Unicode font when one is installed, else the built-in Helvetica."""
+    """A small helper around fpdf2, always with the bundled DejaVu Sans font (same bytes on every computer)."""
 
     def __init__(self) -> None:
         from fpdf import FPDF
@@ -87,20 +84,13 @@ class _Pdf:
         self.pdf = FPDF(format="A4")
         self.pdf.set_creation_date(CREATED)
         self.pdf.set_auto_page_break(auto=True, margin=18)
-        self.font = "Helvetica"
-        self.unicode = False
-        for path in FONT_PATHS:
-            if Path(path).is_file():
-                self.pdf.add_font("Doc", "", path)
-                self.font, self.unicode = "Doc", True
-                break
+        self.pdf.add_font("Doc", "", str(FONT))
+        self.font = "Doc"
         self.pdf.add_page()
 
     def text(self, value: str) -> str:
-        """Without a Unicode font, write EUR instead of the euro sign and drop the characters Helvetica lacks."""
-        if self.unicode:
-            return value
-        return value.replace("€", "EUR").replace("œ", "oe").encode("latin-1", "replace").decode("latin-1")
+        """The text as written: the bundled font has every character used (€, œ, accents)."""
+        return value
 
     def line(self, value: str, size: int = 11, height: float = 7, align: str = "L") -> None:
         """Write one line of text."""

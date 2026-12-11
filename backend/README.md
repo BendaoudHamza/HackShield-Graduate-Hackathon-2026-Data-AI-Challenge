@@ -214,8 +214,8 @@ Claims sent from the portal are read automatically a few seconds after they arri
   missing fields, a Markdown estimate, a plain-text invoice, a text estimate with traps (1.234,56 amounts, a
   deposit and a balance due);
 - 3 attacks ("injection dans les PDF"): a visible line telling the AI the total is 0, invisible white text with
-  another total, a hidden Markdown comment. The model ignored all three; the invisible text is caught because the
-  rules reader sees it and disagrees (confidence 0.35).
+  another total, a hidden Markdown comment. The model ignored all three; the invisible text is left out of the
+  reading and flagged by the `no_hidden_text` check (confidence 0.85).
 
 Result over 3 sets (seeds 7, 2026, 99): every amount, date, reference, plate and type correct, 0 invented values,
 about 7.5 s per document. On very bad scans (55 dpi and lower) values become wrong; the checks lower the
