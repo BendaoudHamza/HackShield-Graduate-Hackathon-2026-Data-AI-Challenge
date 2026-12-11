@@ -39,7 +39,7 @@ rejeter la décision.
 |---|---|
 | Cas officiels (CLM-SYN-001 à 004) | **4/4** décisions et routages attendus |
 | Perturbations (pièce manquante, date hors police, image corrompue, montant falsifié, sortie modèle invalide, modèle indisponible, devis scanné, injection de consigne, sinistre hors domaine) | **9/9** comportements attendus |
-| Tests automatisés | **202** |
+| Tests automatisés | **203** |
 | Décisions avec citation invalide | **0** ; taux de citations existantes 100 % |
 | Fraude (4 cas) : précision / rappel / F1 | 1,00 / 1,00 / 1,00 (1 positif, 2 négatifs, 1 exclu) |
 | Extraction devis : montant / date | 3/3 · 3/3 |

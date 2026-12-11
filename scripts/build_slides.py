@@ -59,7 +59,7 @@ SLIDES: list[tuple[str, list[str]]] = [
     (
         "Measured results",
         [
-            "Official cases 4/4 · held-out benchmark 40/40 · perturbations 9/9 · 202 tests",
+            "Official cases 4/4 · held-out benchmark 40/40 · perturbations 9/9 · 203 tests",
             "0 decisions with invalid citations · 0 unsafe automatic payments",
             "189+ automated tests (contract, agents, fraud, arbiter, eval)",
             "Fraud P/R/F1 1.00 on the small pack; latency ~5 ms/claim offline",

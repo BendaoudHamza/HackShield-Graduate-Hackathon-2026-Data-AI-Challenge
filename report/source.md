@@ -71,7 +71,7 @@ No personal or customer data is used anywhere in the project.
 ## 4. Models, algorithms and technologies
 
 - Python 3.12, Pydantic v2 for all contracts, FastAPI for the HTTP surface, Streamlit
-  for the review portal, pytest for the test suite (202 tests).
+  for the review portal, pytest for the test suite (203 tests).
 - **Document extraction**: label-driven parser (accent- and case-insensitive) for French
   and English number formats and ISO/day-first dates; PDF text layers via pypdf.
 - **Image assessment**: vector drawings are parsed geometrically — alert-coloured

@@ -260,7 +260,7 @@ src/vericlaim/api.py       FastAPI surface
 src/vericlaim/review.py    reviewer queue and local review log
 demo/app.py                Streamlit review portal
 docs/                      demo script, vision analysis and jury answers
-tests/                     automated tests (202)
+tests/                     automated tests (203)
 results/                   committed decisions and generated metrics
 report/                    PDF report and its Markdown source
 data/                      synthetic claim pack and dataset instructions
