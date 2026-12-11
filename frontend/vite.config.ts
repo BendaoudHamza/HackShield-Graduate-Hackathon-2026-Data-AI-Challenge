@@ -7,11 +7,16 @@ import { isPrivilegedSupabaseKey } from './src/lib/supabase-key'
 import { devOcr } from './dev-ocr'
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const env = loadEnv(mode, process.cwd(), ['VITE_', 'VERICLAIM_DEV_PORT'])
+  const port = Number(env.VERICLAIM_DEV_PORT?.trim() || 5173)
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('VERICLAIM_DEV_PORT must be a valid local port number.')
+  }
   if ([env.VITE_SUPABASE_PUBLISHABLE_KEY, env.VITE_SUPABASE_ANON_KEY].some((key) => key && isPrivilegedSupabaseKey(key))) {
     throw new Error('Supabase settings must use a publishable or anonymous key. Remove the privileged key from the frontend environment.')
   }
   return {
+    server: { port, strictPort: true, open: '/' },
     plugins: [
       react(),
       tailwindcss(),
