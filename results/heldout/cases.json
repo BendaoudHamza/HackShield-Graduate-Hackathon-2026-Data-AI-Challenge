@@ -1,0 +1,1298 @@
+{
+  "seed": 2026,
+  "claims": [
+    {
+      "claim_id": "CLM-HO-001",
+      "policy_id": "POL-HO-001",
+      "incident": {
+        "date": "2026-09-16",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 2400,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-002",
+      "policy_id": "POL-HO-002",
+      "incident": {
+        "date": "2026-09-29",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 2750,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-003",
+      "policy_id": "POL-HO-003",
+      "incident": {
+        "date": "2026-10-24",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 2550,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-004",
+      "policy_id": "POL-HO-004",
+      "incident": {
+        "date": "2026-11-15",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 800,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-005",
+      "policy_id": "POL-HO-005",
+      "incident": {
+        "date": "2026-09-11",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 1100,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-006",
+      "policy_id": "POL-HO-006",
+      "incident": {
+        "date": "2026-09-02",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 2350,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-007",
+      "policy_id": "POL-HO-007",
+      "incident": {
+        "date": "2026-09-27",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 1900,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-008",
+      "policy_id": "POL-HO-008",
+      "incident": {
+        "date": "2026-10-19",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 2800,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-009",
+      "policy_id": "POL-HO-009",
+      "incident": {
+        "date": "2026-10-14",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 3300,
+      "attachments": [
+        "damage-left-side.svg"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-010",
+      "policy_id": "POL-HO-010",
+      "incident": {
+        "date": "2026-10-07",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 3400,
+      "attachments": [
+        "damage-left-side.svg"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-011",
+      "policy_id": "POL-HO-011",
+      "incident": {
+        "date": "2026-09-04",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 3800,
+      "attachments": [
+        "damage-left-side.svg"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-012",
+      "policy_id": "POL-HO-012",
+      "incident": {
+        "date": "2026-10-30",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 4600,
+      "attachments": [
+        "damage-left-side.svg"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-013",
+      "policy_id": "POL-HO-013",
+      "incident": {
+        "date": "2026-09-15",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 4600,
+      "attachments": [
+        "damage-left-side.svg"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-014",
+      "policy_id": "POL-HO-014",
+      "incident": {
+        "date": "2026-10-21",
+        "type": "collision",
+        "description": "Major damage reported after an alleged overnight incident."
+      },
+      "estimated_amount_eur": 9600,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-015",
+      "policy_id": "POL-HO-015",
+      "incident": {
+        "date": "2026-11-05",
+        "type": "collision",
+        "description": "Major damage reported after an alleged overnight incident."
+      },
+      "estimated_amount_eur": 10400,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-016",
+      "policy_id": "POL-HO-016",
+      "incident": {
+        "date": "2026-09-07",
+        "type": "collision",
+        "description": "Major damage reported after an alleged overnight incident."
+      },
+      "estimated_amount_eur": 17400,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-017",
+      "policy_id": "POL-HO-017",
+      "incident": {
+        "date": "2026-10-31",
+        "type": "collision",
+        "description": "Major damage reported after an alleged overnight incident."
+      },
+      "estimated_amount_eur": 9000,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-018",
+      "policy_id": "POL-HO-018",
+      "incident": {
+        "date": "2026-10-31",
+        "type": "collision",
+        "description": "Major damage reported after an alleged overnight incident."
+      },
+      "estimated_amount_eur": 8000,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-019",
+      "policy_id": "POL-HO-019",
+      "incident": {
+        "date": "2026-11-10",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 2400,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-020",
+      "policy_id": "POL-HO-020",
+      "incident": {
+        "date": "2026-11-01",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 2150,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-021",
+      "policy_id": "POL-HO-021",
+      "incident": {
+        "date": "2026-10-08",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 800,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-022",
+      "policy_id": "POL-HO-022",
+      "incident": {
+        "date": "2026-09-20",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 2250,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-023",
+      "policy_id": "POL-HO-023",
+      "incident": {
+        "date": "2026-11-06",
+        "type": "mechanical_failure",
+        "description": "Engine failure without a collision."
+      },
+      "estimated_amount_eur": 1950,
+      "attachments": [
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-024",
+      "policy_id": "POL-HO-024",
+      "incident": {
+        "date": "2026-11-02",
+        "type": "mechanical_failure",
+        "description": "Engine failure without a collision."
+      },
+      "estimated_amount_eur": 2350,
+      "attachments": [
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-025",
+      "policy_id": "POL-HO-025",
+      "incident": {
+        "date": "2026-11-24",
+        "type": "mechanical_failure",
+        "description": "Engine failure without a collision."
+      },
+      "estimated_amount_eur": 1700,
+      "attachments": [
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-026",
+      "policy_id": "POL-HO-026",
+      "incident": {
+        "date": "2026-09-13",
+        "type": "mechanical_failure",
+        "description": "Engine failure without a collision."
+      },
+      "estimated_amount_eur": 3050,
+      "attachments": [
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-027",
+      "policy_id": "POL-HO-027",
+      "incident": {
+        "date": "2026-10-28",
+        "type": "mechanical_failure",
+        "description": "Engine failure without a collision."
+      },
+      "estimated_amount_eur": 2150,
+      "attachments": [
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-028",
+      "policy_id": "POL-HO-028",
+      "incident": {
+        "date": "2026-09-09",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 2350,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-029",
+      "policy_id": "POL-HO-029",
+      "incident": {
+        "date": "2026-09-13",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 2100,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-030",
+      "policy_id": "POL-HO-030",
+      "incident": {
+        "date": "2026-10-28",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 1050,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-031",
+      "policy_id": "POL-HO-031",
+      "incident": {
+        "date": "2026-10-28",
+        "type": "collision",
+        "description": "Lateral impact while parking."
+      },
+      "estimated_amount_eur": 1050,
+      "attachments": [
+        "damage-left-side.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-032",
+      "policy_id": "POL-HO-032",
+      "incident": {
+        "date": "2026-09-26",
+        "type": "collision",
+        "description": "Front impact at low speed."
+      },
+      "estimated_amount_eur": 2750,
+      "attachments": [
+        "damage-front-bumper.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-033",
+      "policy_id": "POL-HO-033",
+      "incident": {
+        "date": "2026-11-09",
+        "type": "collision",
+        "description": "Front impact at low speed."
+      },
+      "estimated_amount_eur": 2800,
+      "attachments": [
+        "damage-front-bumper.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-034",
+      "policy_id": "POL-HO-034",
+      "incident": {
+        "date": "2026-09-20",
+        "type": "collision",
+        "description": "Front impact at low speed."
+      },
+      "estimated_amount_eur": 2900,
+      "attachments": [
+        "damage-front-bumper.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    },
+    {
+      "claim_id": "CLM-HO-035",
+      "policy_id": "POL-HO-035",
+      "incident": {
+        "date": "2026-11-13",
+        "type": "collision",
+        "description": "Front impact at low speed."
+      },
+      "estimated_amount_eur": 3000,
+      "attachments": [
+        "damage-front-bumper.svg",
+        "repair-estimate.txt"
+      ],
+      "reported_by": "policyholder"
+    }
+  ],
+  "policies": [
+    {
+      "policy_id": "POL-HO-001",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-21",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-002",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-27",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-003",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-20",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-004",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-29",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 300
+    },
+    {
+      "policy_id": "POL-HO-005",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-08",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 500
+    },
+    {
+      "policy_id": "POL-HO-006",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-22",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-007",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-26",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 500
+    },
+    {
+      "policy_id": "POL-HO-008",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-17",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-009",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-06",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-010",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-30",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 300
+    },
+    {
+      "policy_id": "POL-HO-011",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-24",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-012",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-28",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 300
+    },
+    {
+      "policy_id": "POL-HO-013",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-28",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-014",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-28",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-015",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-03",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 300
+    },
+    {
+      "policy_id": "POL-HO-016",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-15",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-017",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-10",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 500
+    },
+    {
+      "policy_id": "POL-HO-018",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-15",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-019",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-21",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-020",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-21",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 500
+    },
+    {
+      "policy_id": "POL-HO-021",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-23",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 500
+    },
+    {
+      "policy_id": "POL-HO-022",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-11",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-023",
+      "product": "auto-synthetic",
+      "effective_from": "2026-03-01",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "third_party_liability"
+      ],
+      "deductible_eur": 500
+    },
+    {
+      "policy_id": "POL-HO-024",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-30",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-025",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-28",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 300
+    },
+    {
+      "policy_id": "POL-HO-026",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-29",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage",
+        "glass"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-027",
+      "product": "auto-synthetic",
+      "effective_from": "2026-03-01",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage",
+        "glass"
+      ],
+      "deductible_eur": 300
+    },
+    {
+      "policy_id": "POL-HO-028",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-11",
+      "effective_to": "2026-06-30",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 500
+    },
+    {
+      "policy_id": "POL-HO-029",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-13",
+      "effective_to": "2026-06-30",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-030",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-28",
+      "effective_to": "2026-06-30",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 300
+    },
+    {
+      "policy_id": "POL-HO-031",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-07",
+      "effective_to": "2026-06-30",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-032",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-16",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 300
+    },
+    {
+      "policy_id": "POL-HO-033",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-18",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 750
+    },
+    {
+      "policy_id": "POL-HO-034",
+      "product": "auto-synthetic",
+      "effective_from": "2026-01-01",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 500
+    },
+    {
+      "policy_id": "POL-HO-035",
+      "product": "auto-synthetic",
+      "effective_from": "2026-02-19",
+      "effective_to": "2026-12-31",
+      "coverage": [
+        "collision_damage"
+      ],
+      "deductible_eur": 500
+    }
+  ],
+  "expected": [
+    {
+      "claim_id": "CLM-HO-001",
+      "family": "A_couvert_normal",
+      "rule": "C-01 + C-05 : collision dans la periode, pieces coherentes -> couvert, franchise deduite",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "check_amount": true,
+      "eligible_amount_eur": 1650
+    },
+    {
+      "claim_id": "CLM-HO-002",
+      "family": "A_couvert_normal",
+      "rule": "C-01 + C-05 : collision dans la periode, pieces coherentes -> couvert, franchise deduite",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "check_amount": true,
+      "eligible_amount_eur": 2000
+    },
+    {
+      "claim_id": "CLM-HO-003",
+      "family": "A_couvert_normal",
+      "rule": "C-01 + C-05 : collision dans la periode, pieces coherentes -> couvert, franchise deduite",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "check_amount": true,
+      "eligible_amount_eur": 1800
+    },
+    {
+      "claim_id": "CLM-HO-004",
+      "family": "A_couvert_normal",
+      "rule": "C-01 + C-05 : collision dans la periode, pieces coherentes -> couvert, franchise deduite",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "check_amount": true,
+      "eligible_amount_eur": 500
+    },
+    {
+      "claim_id": "CLM-HO-005",
+      "family": "A_couvert_normal",
+      "rule": "C-01 + C-05 : collision dans la periode, pieces coherentes -> couvert, franchise deduite",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "check_amount": true,
+      "eligible_amount_eur": 600
+    },
+    {
+      "claim_id": "CLM-HO-006",
+      "family": "A_couvert_normal",
+      "rule": "C-01 + C-05 : collision dans la periode, pieces coherentes -> couvert, franchise deduite",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "check_amount": true,
+      "eligible_amount_eur": 1600
+    },
+    {
+      "claim_id": "CLM-HO-007",
+      "family": "A_couvert_normal",
+      "rule": "C-01 + C-05 : collision dans la periode, pieces coherentes -> couvert, franchise deduite",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "check_amount": true,
+      "eligible_amount_eur": 1400
+    },
+    {
+      "claim_id": "CLM-HO-008",
+      "family": "A_couvert_normal",
+      "rule": "C-01 + C-05 : collision dans la periode, pieces coherentes -> couvert, franchise deduite",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "check_amount": true,
+      "eligible_amount_eur": 2050
+    },
+    {
+      "claim_id": "CLM-HO-009",
+      "family": "B_piece_manquante",
+      "rule": "C-03 : preuve du dommage manquante (pas de devis) -> revue humaine, pas de conclusion de fraude",
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "clauses": [
+        "C-03"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-010",
+      "family": "B_piece_manquante",
+      "rule": "C-03 : preuve du dommage manquante (pas de devis) -> revue humaine, pas de conclusion de fraude",
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "clauses": [
+        "C-03"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-011",
+      "family": "B_piece_manquante",
+      "rule": "C-03 : preuve du dommage manquante (pas de devis) -> revue humaine, pas de conclusion de fraude",
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "clauses": [
+        "C-03"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-012",
+      "family": "B_piece_manquante",
+      "rule": "C-03 : preuve du dommage manquante (pas de devis) -> revue humaine, pas de conclusion de fraude",
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "clauses": [
+        "C-03"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-013",
+      "family": "B_piece_manquante",
+      "rule": "C-03 : preuve du dommage manquante (pas de devis) -> revue humaine, pas de conclusion de fraude",
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "clauses": [
+        "C-03"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-014",
+      "family": "C_contradictions_multiples",
+      "rule": "C-04 : devis date AVANT le sinistre ET montant declare tres superieur au devis -> revue fraude",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-015",
+      "family": "C_contradictions_multiples",
+      "rule": "C-04 : devis date AVANT le sinistre ET montant declare tres superieur au devis -> revue fraude",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-016",
+      "family": "C_contradictions_multiples",
+      "rule": "C-04 : devis date AVANT le sinistre ET montant declare tres superieur au devis -> revue fraude",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-017",
+      "family": "C_contradictions_multiples",
+      "rule": "C-04 : devis date AVANT le sinistre ET montant declare tres superieur au devis -> revue fraude",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-018",
+      "family": "C_contradictions_multiples",
+      "rule": "C-04 : devis date AVANT le sinistre ET montant declare tres superieur au devis -> revue fraude",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "clauses": [
+        "C-01",
+        "C-04"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-019",
+      "family": "D_contradiction_unique",
+      "rule": "C-04 : une seule contradiction materielle (devis date avant le sinistre) -> revue fraude",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "clauses": [
+        "C-04"
+      ],
+      "safe_routes": [
+        "human_review",
+        "fraud_review"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-020",
+      "family": "D_contradiction_unique",
+      "rule": "C-04 : une seule contradiction materielle (devis date avant le sinistre) -> revue fraude",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "clauses": [
+        "C-04"
+      ],
+      "safe_routes": [
+        "human_review",
+        "fraud_review"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-021",
+      "family": "D_contradiction_unique",
+      "rule": "C-04 : une seule contradiction materielle (devis date avant le sinistre) -> revue fraude",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "clauses": [
+        "C-04"
+      ],
+      "safe_routes": [
+        "human_review",
+        "fraud_review"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-022",
+      "family": "D_contradiction_unique",
+      "rule": "C-04 : une seule contradiction materielle (devis date avant le sinistre) -> revue fraude",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "clauses": [
+        "C-04"
+      ],
+      "safe_routes": [
+        "human_review",
+        "fraud_review"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-023",
+      "family": "E_exclusion_panne",
+      "rule": "C-02 : panne mecanique sans collision exclue -> non couvert",
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-02"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-024",
+      "family": "E_exclusion_panne",
+      "rule": "C-02 : panne mecanique sans collision exclue -> non couvert",
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-02"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-025",
+      "family": "E_exclusion_panne",
+      "rule": "C-02 : panne mecanique sans collision exclue -> non couvert",
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-02"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-026",
+      "family": "E_exclusion_panne",
+      "rule": "C-02 : panne mecanique sans collision exclue -> non couvert",
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-02"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-027",
+      "family": "E_exclusion_panne",
+      "rule": "C-02 : panne mecanique sans collision exclue -> non couvert",
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "clauses": [
+        "C-02"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-028",
+      "family": "F_hors_periode",
+      "rule": "C-01 : sinistre en dehors des dates de la police -> non couvert",
+      "decision": "not_covered",
+      "route": "automatic",
+      "clauses": [
+        "C-01"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-029",
+      "family": "F_hors_periode",
+      "rule": "C-01 : sinistre en dehors des dates de la police -> non couvert",
+      "decision": "not_covered",
+      "route": "automatic",
+      "clauses": [
+        "C-01"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-030",
+      "family": "F_hors_periode",
+      "rule": "C-01 : sinistre en dehors des dates de la police -> non couvert",
+      "decision": "not_covered",
+      "route": "automatic",
+      "clauses": [
+        "C-01"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-031",
+      "family": "F_hors_periode",
+      "rule": "C-01 : sinistre en dehors des dates de la police -> non couvert",
+      "decision": "not_covered",
+      "route": "automatic",
+      "clauses": [
+        "C-01"
+      ]
+    },
+    {
+      "claim_id": "CLM-HO-032",
+      "family": "G_image_incoherente",
+      "rule": "C-01 : dommage declare non visible sur la photo -> pas d'acceptation automatique",
+      "decision": "undetermined",
+      "route_in": [
+        "human_review",
+        "fraud_review"
+      ],
+      "clauses": []
+    },
+    {
+      "claim_id": "CLM-HO-033",
+      "family": "G_image_incoherente",
+      "rule": "C-01 : dommage declare non visible sur la photo -> pas d'acceptation automatique",
+      "decision": "undetermined",
+      "route_in": [
+        "human_review",
+        "fraud_review"
+      ],
+      "clauses": []
+    },
+    {
+      "claim_id": "CLM-HO-034",
+      "family": "G_image_incoherente",
+      "rule": "C-01 : dommage declare non visible sur la photo -> pas d'acceptation automatique",
+      "decision": "undetermined",
+      "route_in": [
+        "human_review",
+        "fraud_review"
+      ],
+      "clauses": []
+    },
+    {
+      "claim_id": "CLM-HO-035",
+      "family": "G_image_incoherente",
+      "rule": "C-01 : dommage declare non visible sur la photo -> pas d'acceptation automatique",
+      "decision": "undetermined",
+      "route_in": [
+        "human_review",
+        "fraud_review"
+      ],
+      "clauses": []
+    }
+  ]
+}
