@@ -734,5 +734,47 @@
       "C-01",
       "C-04"
     ]
+  },
+  {
+    "claim_id": "CLM-MOCK-H079",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1949.33
+  },
+  {
+    "claim_id": "CLM-MOCK-H080",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1183.35
+  },
+  {
+    "claim_id": "CLM-MOCK-H081",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-MOCK-H082",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
   }
 ]

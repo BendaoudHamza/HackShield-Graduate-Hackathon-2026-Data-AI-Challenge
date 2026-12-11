@@ -21,13 +21,14 @@ from conftest import REPO, FakeDetector, FakeLocator, needs_postgres
 from vericlaim import documents, mock_data
 from vericlaim.__main__ import differences
 from vericlaim.config import get_settings
+from vericlaim.consistency import sides
 from vericlaim.db import ClaimRow, new_session
 from vericlaim.orchestrator import Models, run_claim
 from vericlaim.store import load_dataset
 
 MOCK = REPO / "data" / "mock-dataset"
 SETS = ("dev", "holdout")
-GROUPS = {"perturbation", "edge", "document", "injection", "photo", "contradiction"}
+GROUPS = {"perturbation", "edge", "document", "injection", "photo", "contradiction", "wording"}
 DECISION_CODE = {"arbiter", "fraud", "consistency", "citations", "orchestrator"}
 
 # Scenarios that fail on purpose, and why. The test fails if one more fails, and also if one of these starts to
@@ -118,6 +119,16 @@ def test_every_claim_loads_and_only_the_rule_1_cases_are_invalid(client, set_nam
     assert invalid == {claim_id for claim_id, n in rule.items() if n == 1}
 
 
+class TruthSides:
+    """Stands in for the side reader: the planted side for a story told in other words, the regex for the others."""
+
+    name = "truth-sides"
+
+    def read(self, text):
+        planted = {said: zone for zone, told in mock_data.OTHER_WORDS.items() for said in told}
+        return sides(planted.get(text, text))
+
+
 class TruthModel:
     """Stands in for NuExtract3: answers the true fields of the document being read (set by `knowing_the_file`)."""
 
@@ -170,7 +181,7 @@ def test_the_dev_set_with_stand_in_models(client, monkeypatch):
     failures: dict[str, list[str]] = {}
     with new_session() as session:
         ids = [row.claim_id for row in load_dataset(session, settings, MOCK / "dev")]
-        models = Models(FakeDetector(), FakeLocator(), reader)
+        models = Models(FakeDetector(), FakeLocator(), reader, sides=TruthSides())
         for claim_id in ids:
             if info[claim_id]["group"] == "photo":
                 continue  # the real photos need the real damage model (python -m vericlaim eval)

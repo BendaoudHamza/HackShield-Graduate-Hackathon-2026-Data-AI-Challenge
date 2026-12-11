@@ -921,5 +921,55 @@
     "suspicious": true,
     "expected_rule": 5,
     "needs": []
+  },
+  {
+    "claim_id": "CLM-MOCK-D079",
+    "group": "wording",
+    "scenario": "side told in other words, sources agree",
+    "start_from": null,
+    "change": "the story gives the rear left without naming it; the drawing and the estimate say rear left",
+    "planted_signals": [],
+    "suspicious": false,
+    "expected_rule": 7,
+    "needs": []
+  },
+  {
+    "claim_id": "CLM-MOCK-D080",
+    "group": "wording",
+    "scenario": "side told in other words, sources agree",
+    "start_from": null,
+    "change": "the story gives the rear left without naming it; the drawing and the estimate say rear left",
+    "planted_signals": [],
+    "suspicious": false,
+    "expected_rule": 7,
+    "needs": []
+  },
+  {
+    "claim_id": "CLM-MOCK-D081",
+    "group": "wording",
+    "scenario": "side told in other words, the estimate repairs the other side",
+    "start_from": null,
+    "change": "the story gives the rear left without naming it; the drawing and the estimate say front right",
+    "planted_signals": [
+      "damage_story_mismatch",
+      "damage_zone_mismatch"
+    ],
+    "suspicious": true,
+    "expected_rule": 5,
+    "needs": []
+  },
+  {
+    "claim_id": "CLM-MOCK-D082",
+    "group": "wording",
+    "scenario": "side told in other words, the estimate repairs the other side",
+    "start_from": null,
+    "change": "the story gives the rear left without naming it; the drawing and the estimate say front right",
+    "planted_signals": [
+      "damage_story_mismatch",
+      "damage_zone_mismatch"
+    ],
+    "suspicious": true,
+    "expected_rule": 5,
+    "needs": []
   }
 ]

@@ -1239,5 +1239,69 @@
       "files/CLM-MOCK-H078/constat.pdf"
     ],
     "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-MOCK-H079",
+    "policy_id": "POL-MOCK-H079",
+    "incident": {
+      "date": "2026-09-30",
+      "type": "collision",
+      "description": "A car hit me from behind at a red light; the damage is on the driver's side.",
+      "location": "Nantes"
+    },
+    "estimated_amount_eur": 2249.33,
+    "attachments": [
+      "files/CLM-MOCK-H079/damage_closeup.svg",
+      "files/CLM-MOCK-H079/repair_estimate.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-MOCK-H080",
+    "policy_id": "POL-MOCK-H080",
+    "incident": {
+      "date": "2026-10-06",
+      "type": "collision",
+      "description": "On m'a percuté par derrière au feu rouge, côté conducteur.",
+      "location": "Villeurbanne"
+    },
+    "estimated_amount_eur": 1333.35,
+    "attachments": [
+      "files/CLM-MOCK-H080/damage_closeup.svg",
+      "files/CLM-MOCK-H080/repair_estimate.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-MOCK-H081",
+    "policy_id": "POL-MOCK-H081",
+    "incident": {
+      "date": "2026-08-20",
+      "type": "collision",
+      "description": "A car hit me from behind at a red light; the damage is on the driver's side.",
+      "location": "Villeurbanne"
+    },
+    "estimated_amount_eur": 3225.96,
+    "attachments": [
+      "files/CLM-MOCK-H081/damage_closeup.svg",
+      "files/CLM-MOCK-H081/repair_estimate.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-MOCK-H082",
+    "policy_id": "POL-MOCK-H082",
+    "incident": {
+      "date": "2026-08-05",
+      "type": "collision",
+      "description": "On m'a percuté par derrière au feu rouge, côté conducteur.",
+      "location": "Toulouse"
+    },
+    "estimated_amount_eur": 4391.78,
+    "attachments": [
+      "files/CLM-MOCK-H082/damage_closeup.svg",
+      "files/CLM-MOCK-H082/repair_estimate.pdf"
+    ],
+    "reported_by": "policyholder"
   }
 ]

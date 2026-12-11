@@ -916,5 +916,53 @@
       "glass"
     ],
     "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-MOCK-H079",
+    "product": "auto-mock",
+    "effective_from": "2026-01-07",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 300
+  },
+  {
+    "policy_id": "POL-MOCK-H080",
+    "product": "auto-mock",
+    "effective_from": "2026-03-14",
+    "effective_to": "2027-02-28",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 150
+  },
+  {
+    "policy_id": "POL-MOCK-H081",
+    "product": "auto-mock",
+    "effective_from": "2026-01-02",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
+  },
+  {
+    "policy_id": "POL-MOCK-H082",
+    "product": "auto-mock",
+    "effective_from": "2026-05-01",
+    "effective_to": "2027-04-30",
+    "coverage": [
+      "collision_damage",
+      "theft",
+      "glass"
+    ],
+    "deductible_eur": 500
   }
 ]

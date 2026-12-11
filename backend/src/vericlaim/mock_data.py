@@ -51,6 +51,14 @@ STORIES = {
     "arrière gauche": "A car reversed into mine at a junction; the rear left door and bumper are damaged.",
     "latéral gauche": "Side impact in a narrow street; the left front door and mirror are damaged.",
 }
+# The same zone told without the words front, rear, left, right (avant, arrière, gauche, droite): (English, French).
+# The car drives on the right, so the driver's side is the left.
+OTHER_WORDS = {
+    "arrière gauche": ("A car hit me from behind at a red light; the damage is on the driver's side.",
+                       "On m'a percuté par derrière au feu rouge, côté conducteur."),
+    "avant droit": ("I went into the car ahead at a roundabout; the damage is on the passenger side.",
+                    "J'ai embouti la voiture de devant au rond-point, côté passager."),
+}
 # The claim's zones as an English invoice names them, with the parts it repairs.
 INVOICE_ZONES = {
     "avant gauche": ("front left", ["Front bumper", "Left headlight", "Left front wing"]),
@@ -614,6 +622,30 @@ def _city_gap(c: Case):
     c.location = "Lyon"
     c.files.append(Constat(c.incident, "Rue Nationale, Lille", c.plate))
     c.planted = ["location_mismatch"]
+    c.fraud_review()
+
+
+# The damaged side told in other words ("from behind", "côté conducteur"): the regex finds no side in them, the side
+# reader does (agents/side_reader.py). Rep 0 is in English, rep 1 in French.
+
+@scenario("side told in other words, sources agree", "wording")
+def _other_words_agree(c: Case):
+    c.change = "the story gives the rear left without naming it; the drawing and the estimate say rear left"
+    c.zone = "arrière gauche"
+    c.description = OTHER_WORDS[c.zone][c.rep]
+    c.files[0] = Drawing(c.zone)
+    c.estimate.zone = c.zone
+    c.covered()
+
+
+@scenario("side told in other words, the estimate repairs the other side", "wording")
+def _other_words_differ(c: Case):
+    c.change = "the story gives the rear left without naming it; the drawing and the estimate say front right"
+    c.zone = "avant droit"
+    c.description = OTHER_WORDS["arrière gauche"][c.rep]
+    c.files[0] = Drawing(c.zone)
+    c.estimate.zone = c.zone
+    c.planted = ["damage_story_mismatch", "damage_zone_mismatch"]
     c.fraud_review()
 
 
