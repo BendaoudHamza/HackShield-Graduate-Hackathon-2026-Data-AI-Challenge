@@ -122,17 +122,52 @@ to its deterministic fallback. With a key (`LLM_API_KEY`, `LLM_MODEL`, optional
 `LLM_BASE_URL`), the arbiter produces the narrative and is validated exactly like the
 fallback.
 
-### Using OpenCode Zen / Go
+### Choosing a language-model provider
 
-OpenCode's gateway is OpenAI-compatible but requires a stable session header
-(`x-opencode-session`) in addition to the bearer token. The client adds it
-automatically for `opencode.ai/zen` base URLs. In `.env`:
+The arbiter narrative is written by a provider only when one is configured; decisions,
+routes and scores stay deterministic either way. Any OpenAI-compatible endpoint works.
+Copy the template and fill one block:
 
 ```bash
-LLM_API_KEY=<your OpenCode key>
-LLM_MODEL=<model id from the gateway>
-LLM_BASE_URL=https://opencode.ai/zen/go/v1
-LLM_SESSION_ID=          # optional; a random stable id is generated when empty
+cp .env.example .env
+```
+
+| Provider | `LLM_PROVIDER` | Example `LLM_MODEL` | Notes |
+|---|---|---|---|
+| OpenAI | `openai` | `gpt-4o-mini` | key from platform.openai.com |
+| Google Gemini | `gemini` | `gemini-2.5-flash` | Google AI Studio key; OpenAI-compatible endpoint |
+| OpenCode Zen / Go | `opencode` | model id from the gateway | session header handled automatically |
+| OpenRouter | `openrouter` | `openai/gpt-4o-mini` | one key for many vendors |
+| Groq | `groq` | `llama-3.3-70b-versatile` | fast hosted inference |
+| Mistral | `mistral` | `mistral-small-latest` | EU-hosted option |
+
+Model identifiers evolve; the examples show the shape, pick one available in your
+account. Example blocks:
+
+```bash
+# OpenAI
+LLM_PROVIDER=openai
+LLM_API_KEY=sk-...
+LLM_MODEL=gpt-4o-mini
+
+# Google Gemini
+LLM_PROVIDER=gemini
+LLM_API_KEY=...
+LLM_MODEL=gemini-2.5-flash
+
+# OpenCode Zen / Go
+LLM_PROVIDER=opencode
+LLM_API_KEY=...
+LLM_MODEL=...
+```
+
+Custom gateways (for example Azure-style endpoints that authenticate through an
+`api-key` header) keep `LLM_PROVIDER` empty and set the endpoint explicitly:
+
+```bash
+LLM_BASE_URL=https://your-resource.example/v1
+LLM_EXTRA_HEADERS={"api-key":"..."}
+LLM_QUERY=api-version=2024-02-01
 ```
 
 Probe the provider without exposing the key:
@@ -140,6 +175,9 @@ Probe the provider without exposing the key:
 ```bash
 python scripts/check_llm.py
 ```
+
+Never commit `.env`; it is gitignored. Without it the pipeline still runs end to end on
+the deterministic fallback.
 
 ## Evaluation protocol
 
