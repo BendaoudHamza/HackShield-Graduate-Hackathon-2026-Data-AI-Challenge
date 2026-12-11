@@ -1,12 +1,12 @@
 # VeriClaim
 
 VeriClaim is a prototype that triages automobile insurance claims. It receives a claim
-folder, validates it, extracts structured evidence from the claim form, the damage images
-and the repair estimate, retrieves the applicable policy clauses, computes an explainable
-fraud-risk score and produces a decision: covered, not covered, or routed to a human
-reviewer. Every statement in a decision cites an evidence identifier that exists in the
-claim's evidence store; a citation that cannot be verified invalidates the decision and
-the decision is regenerated.
+folder, validates it, extracts structured evidence from the claim form, the damage images,
+the repair estimate and an optional voice statement, retrieves the applicable policy
+clauses, computes an explainable fraud-risk score and produces a decision: covered, not
+covered, or routed to a human reviewer. Every statement in a decision cites an evidence
+identifier that exists in the claim's evidence store; a citation that cannot be verified
+invalidates the decision and the decision is regenerated.
 
 Built for the HackShield Graduate Hackathon 2026 — Data & AI (AXA GBS Morocco). All
 shipped data is synthetic.
@@ -54,7 +54,7 @@ Charts: `results/figures/fraud_scores.png`, `results/figures/route_confusion.png
 ## Architecture
 
 ```
- claim folder (form + images + documents)
+ claim folder (form + images + documents + voice)
         │
         ▼
   validation ──── typed issues (invalid_input · low_quality · extraction_failed)
@@ -62,11 +62,11 @@ Charts: `results/figures/fraud_scores.png`, `results/figures/route_confusion.png
         ▼
   orchestrator (pure code: stages · retries · error states)
         │
-        ├──────────────┬────────────────────┐
-        ▼              ▼                    ▼
-   form agent     document agent       image agent
-        │              │                    │
-        └──────────────┴─────────┬──────────┘
+        ├──────────────┬────────────────────┬──────────────┐
+        ▼              ▼                    ▼              ▼
+   form agent     document agent       image agent    audio agent
+        │              │                    │              │
+        └──────────────┴─────────┬──────────┴──────────────┘
                                  ▼
                           evidence store
                                  │
@@ -105,16 +105,20 @@ Requires Python 3.11+.
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
-# optional: scanned estimates (OCR) and real-photo weights
-pip install -e ".[ocr]"
+# optional: scans, photos, audio
+pip install -e ".[ocr,audio]"
 python scripts/download_vision_model.py
 ```
 
-Process the bundled demonstration claim:
+Process the bundled demonstration claim, including the synthetic voice statement:
 
 ```bash
 vericlaim run data/sample-claim --out results/example-decision.json
+vericlaim run data/sample-voice-claim --out /tmp/voice-decision.json
 ```
+
+The voice sample is generated with `python scripts/generate_voice_sample.py` (gTTS,
+synthetic French statement) and transcribed locally with Whisper `base`.
 
 Run the evaluation suites (synthetic cases + nine perturbations) and regenerate metrics:
 
@@ -242,16 +246,16 @@ The 7-minute demo and the five defense answers are in `docs/demo-script.md`.
 ```
 src/vericlaim/contracts    typed models (claim, evidence store, decision)
 src/vericlaim/ingest       folder loading, policy book, validation
-src/vericlaim/agents       form, document and image specialists + consistency audit
+src/vericlaim/agents       form, document, image and audio specialists + audit
 src/vericlaim/reasoning    clause registry, BM25 retrieval, dense rerank, citations
 src/vericlaim/fraud        weighted signals and aggregation bands
 src/vericlaim/decision     arbiter, rules, router, letter drafting
-src/vericlaim/evaluation   harness, metrics, VehiDE adapter, report writer
+src/vericlaim/evaluation   harness, metrics, VehiDE adapter, benchmark, report writer
 src/vericlaim/api.py       FastAPI surface
 src/vericlaim/review.py    reviewer queue and local review log
 demo/app.py                Streamlit review portal
-docs/                      demo script and jury answers
-tests/                     automated tests (189)
+docs/                      demo script, vision analysis and jury answers
+tests/                     automated tests (202)
 results/                   committed decisions and generated metrics
 report/                    PDF report and its Markdown source
 data/                      synthetic claim pack and dataset instructions
@@ -275,9 +279,10 @@ are fictional. Third-party licenses (VehiDE, model weights, software) are listed
 ## Limitations
 
 - Scanned estimate images are read with the optional `[ocr]` extra (RapidOCR on CPU);
-  multi-page PDFs without a text layer are still reported as `extraction_failed`.
-- Audio statements are outside the prototype's scope; an audio attachment is reported as
-  an unsupported type.
+  multi-page PDFs without a text layer are rendered with pypdfium2 and OCR-processed.
+- Audio statements are supported with the optional `[audio]` extra (faster-whisper,
+  French, CPU). The shipped voice sample is synthetic TTS, not a real recording; ASR
+  errors are surfaced as low-confidence evidence.
 - The fraud score is a review prior, not a proof of fraud. It ranks cases for human
   attention and is never presented as a certain conclusion.
 - The reference pack is small: fraud precision and recall are measured on four cases and

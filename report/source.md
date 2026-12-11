@@ -71,7 +71,7 @@ No personal or customer data is used anywhere in the project.
 ## 4. Models, algorithms and technologies
 
 - Python 3.12, Pydantic v2 for all contracts, FastAPI for the HTTP surface, Streamlit
-  for the review portal, pytest for the test suite (158 tests).
+  for the review portal, pytest for the test suite (202 tests).
 - **Document extraction**: label-driven parser (accent- and case-insensitive) for French
   and English number formats and ISO/day-first dates; PDF text layers via pypdf.
 - **Image assessment**: vector drawings are parsed geometrically — alert-coloured
@@ -82,6 +82,9 @@ No personal or customer data is used anywhere in the project.
   on 2,500 VehiDE images (20 epochs, imgsz 320, CPU): mAP50 0.314, mAP50-95 0.183, image
   detection 237/400 (59.3 %). A public two-class Apache-2.0 model detects damage in
   387/400 (96.8 %) and is kept as the recall default.
+- **Audio statements**: Whisper `base` (faster-whisper, CPU) transcribes a French voice
+  statement; dates, amounts and damage zones are extracted and cross-checked against the
+  form. The demo voice is synthetic TTS; no real recording is used.
 - **Contract reasoning**: clause registry parsed from Markdown; BM25 retrieval with a
   small multilingual sentence-transformer reranker when the optional extra is installed.
 - **Fraud**: transparent weighted-signal aggregation (amount mismatch 0.35, severity vs
@@ -135,15 +138,18 @@ Synthetic pack (from `results/METRICS.md`):
 - Fraud at the 0.60 review threshold: TP=1, FP=0, TN=2, FN=0, one case excluded
   (insufficient data); precision = recall = F1 = 1.00 on this small pack.
 - Extraction accuracy: estimate amount 3/3, estimate date 3/3.
-- Latency: mean 4.37 ms, p95 9.95 ms per claim (offline, no provider call).
+- Latency: mean 5.58 ms, p95 10.66 ms per claim (offline, no provider call).
 - VehiDE photo results: our own 7-class detector (YOLO11n, 2,500 training images,
   20 epochs, CPU) reaches **mAP50 0.314 / mAP50-95 0.183** and detects damage in
   **237/400 validation images (59.3 %)**; the public two-class Apache-2.0 model detects
   **387/400 (96.8 %)** on the same split but distinguishes only dents and scratches.
 - Held-out benchmark: 40 generated claims (8 scenarios × 5), decision accuracy 1.00,
   route accuracy 1.00, 0 unsafe automatic payments, 0 invalid citations.
+- Audio: the synthetic French voice statement is transcribed correctly (base Whisper) and
+  the extracted facts (date, amount, zone) match the form; the audio claim is covered with
+  eligible amount 1550 EUR.
 
-All six perturbations met their expectations.
+All nine perturbations met their expectations (including the scanned estimate, prompt injection and out-of-domain claim).
 
 ## 8. Examples of correct predictions, errors and false positives
 
@@ -184,14 +190,15 @@ review recall are both 1.00. Every decision carried zero invalid citations.
 
 ## 11. Processing time, estimated cost and limitations
 
-- Latency: mean 4.37 ms, p95 9.95 ms per claim offline (image work on vector drawings;
+- Latency: mean 5.58 ms, p95 10.66 ms per claim offline (image work on vector drawings;
   real-photo detection is bounded by a 20 s timeout and cached by content hash).
 - Cost: 0 EUR offline. With a provider, cost is computed from prompt/completion tokens
   and the provider price; the LLM path is optional and validated identically to the
   fallback.
-- Limitations: no OCR for fully scanned multi-page PDFs beyond rendered pages; audio out
-  of scope; fraud metrics measured on a tiny pack; our own photo detector has modest
-  recall (59.3 %) and no zone localisation; the API is local-only.
+- Limitations: no OCR for fully scanned multi-page PDFs beyond rendered pages; audio is
+  French-only and its demo is synthetic TTS (no real recordings); fraud metrics measured
+  on a tiny pack; our own photo detector has modest recall (59.3 %) and no zone
+  localisation; the API is local-only.
 
 ## 12. Challenges encountered and future improvements
 
@@ -203,10 +210,10 @@ authority and using the model only for validated narrative); reconciling reused 
 documents whose dates and amounts legitimately contradict later cases (solved by
 coverage-first routing).
 
-Future improvements: OCR for every scanned page, audio statements, a calibrated fraud
-model trained on a public tabular dataset, a stronger detector trained on more images,
-epochs and classes with part segmentation for zone localisation, a reviewer workflow
-with feedback capture, and an authenticated upload API.
+Future improvements: OCR for every scanned page, real recorded audio statements with
+speaker checks, a calibrated fraud model trained on a public tabular dataset, a stronger
+detector trained on more images, epochs and classes with part segmentation for zone
+localisation, a reviewer workflow with feedback capture, and an authenticated upload API.
 
 ## 13. Demonstration
 

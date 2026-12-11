@@ -20,6 +20,8 @@ VehiDE images and annotations stay under `data/vehide/`, which is gitignored.
 | Public vehicle damage model v2 | Hugging Face `scythe410/vehicle-damage-detection-yolo` | Apache-2.0 | Optional two-class photo path; downloaded by `scripts/download_vision_model.py`, never committed |
 | YOLO-World (`yolov8s-worldv2`) | Ultralytics assets | Zero-shot fallback | Optional photo path when no fine-tuned weights are configured |
 | Multilingual MiniLM reranker | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Apache-2.0 | Optional dense clause reranking |
+| Whisper (via faster-whisper) | OpenAI model weights (MIT), faster-whisper (MIT), PyAV (BSD) | MIT / BSD | Local transcription of optional voice statements |
+| gTTS | gTTS package | MIT | Development only: generates the synthetic French voice fixture |
 
 ## Software
 

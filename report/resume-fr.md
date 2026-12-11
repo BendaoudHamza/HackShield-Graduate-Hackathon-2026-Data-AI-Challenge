@@ -19,7 +19,8 @@ rejeter la décision.
 1. **Validation** du dossier (erreurs typées : entrée invalide, qualité insuffisante,
    extraction échouée).
 2. **Agents spécialistes** exécutés en parallèle : formulaire, devis (texte, PDF,
-   **scan OCR**), images (dessins vectoriels et photos).
+   **scan OCR**), images (dessins vectoriels et photos), **déclaration audio**
+   (transcription Whisper locale).
 3. **EvidenceStore** typé : chaque fait porte une confiance et sa source.
 4. **Audit de cohérence** : dates, montants, zones, pièces obligatoires.
 5. **RAG contractuel** : recherche BM25 des clauses, réordonnancement dense optionnel.
@@ -37,12 +38,12 @@ rejeter la décision.
 | Mesure | Résultat |
 |---|---|
 | Cas officiels (CLM-SYN-001 à 004) | **4/4** décisions et routages attendus |
-| Perturbations (pièce manquante, date hors police, image corrompue, montant falsifié, sortie modèle invalide, modèle indisponible, devis scanné) | **7/7** comportements attendus |
-| Tests automatisés | **184** |
+| Perturbations (pièce manquante, date hors police, image corrompue, montant falsifié, sortie modèle invalide, modèle indisponible, devis scanné, injection de consigne, sinistre hors domaine) | **9/9** comportements attendus |
+| Tests automatisés | **202** |
 | Décisions avec citation invalide | **0** ; taux de citations existantes 100 % |
 | Fraude (4 cas) : précision / rappel / F1 | 1,00 / 1,00 / 1,00 (1 positif, 2 négatifs, 1 exclu) |
 | Extraction devis : montant / date | 3/3 · 3/3 |
-| Latence moyenne / p95 | 4,37 ms / 9,95 ms (hors ligne) |
+| Latence moyenne / p95 | 5,58 ms / 10,66 ms (hors ligne) |
 | Coût par dossier | 0 EUR sans fournisseur |
 | Photos réelles (VehiDE, 400 images de validation) | **modèle entraîné par l'équipe** (7 classes) : mAP50 0,314 · 237/400 (59,3 %) ; modèle public 2 classes : 387/400 (96,8 %) ; 0/30 en zero-shot |
 
@@ -55,6 +56,7 @@ rejeter la décision.
   le contrat.
 - **LLM optionnel** : OpenAI, Gemini, OpenCode, OpenRouter, Groq ou Mistral ; sans clé,
   le mode déterministe fonctionne à l'identique.
+- **Audio optionnel** (faster-whisper base, CPU) pour les déclarations vocales.
 - **OCR optionnel** (RapidOCR, CPU) pour les devis scannés et les PDF rendus page à page ;
   **détecteur de dommages entraîné par l'équipe** (YOLO11n 7 classes, VehiDE, CPU) et
   modèle public 2 classes en alternative, poids non versionnés.
@@ -63,7 +65,8 @@ rejeter la décision.
 
 - Pas d'OCR multipage pour les PDF entièrement scannés (les images scannées sont
   prises en charge).
-- Déclarations audio hors périmètre.
+- Audio : français uniquement, démonstration sur une voix de synthèse (TTS), pas de
+  véritable enregistrement client.
 - Le score de fraude est un indice de revue, jamais une preuve.
 - Le modèle public distingue deux classes (bosses, rayures) ; notre modèle 7 classes a un
   rappel modeste (59,3 %) et aucun des deux ne localise les zones du véhicule.
