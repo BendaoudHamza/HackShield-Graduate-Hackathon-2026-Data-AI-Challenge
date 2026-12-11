@@ -1,0 +1,84 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_score": 0.6439,
+  "fraud_status": "assessable",
+  "fraud_signals": [
+    {
+      "signal_id": "amount_mismatch",
+      "weight": 0.35,
+      "strength": 0.8112,
+      "evidence_ids": [
+        "ev-form-estimated-amount",
+        "ev-pdf-estimate-amount"
+      ],
+      "explanation": "Le montant declare (9800 EUR) differe du devis (1850 EUR) de 81%."
+    },
+    {
+      "signal_id": "severity_amount_mismatch",
+      "weight": 0.2,
+      "strength": 0.8,
+      "evidence_ids": [
+        "ev-form-incident-description",
+        "ev-pdf-estimate-amount"
+      ],
+      "explanation": "La gravite declaree (major) ne correspond pas a l'ordre de grandeur du devis (moderate)."
+    },
+    {
+      "signal_id": "unverified_circumstances",
+      "weight": 0.15,
+      "strength": 1.0,
+      "evidence_ids": [
+        "ev-form-incident-description"
+      ],
+      "explanation": "Circonstances peu verifiables mentionnees: alleged, overnight."
+    },
+    {
+      "signal_id": "backdating",
+      "weight": 0.2,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Le sinistre n'est pas proche de la date d'effet de la police."
+    },
+    {
+      "signal_id": "report_delay",
+      "weight": 0.1,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Date de declaration absente: non evaluable."
+    },
+    {
+      "signal_id": "zone_mismatch",
+      "weight": 0.2,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Les zones declarees correspondent aux zones detectees."
+    }
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-date",
+    "C-04",
+    "C-01"
+  ],
+  "confidence": 0.65,
+  "needs_human_review": true,
+  "explanation": "Le dossier du 2026-11-25 presente des contradictions materielles ou un risque eleve; une revue fraude est requise et aucune conclusion de fraude n'est tiree automatiquement.",
+  "decision_basis": "deterministic_fallback",
+  "policy_id": "POL-SYN-AUTO-003",
+  "letter": "Projet de lettre - a valider par un gestionnaire\n\nDossier: CLM-SYN-003\nDecision: undetermined\nVotre dossier fait l'objet d'un controle approfondi en raison d'informations contradictoires ou d'indices necessitant une verification. Cette etape ne constitue pas une accusation de fraude.\n\nLes clauses et les preuves citees figurent dans la decision jointe.",
+  "timings_ms": {
+    "load": 0.12,
+    "agents": 6.87,
+    "audit": 0.32,
+    "fraud": 0.44,
+    "arbiter": 0.3,
+    "decision": 0.07,
+    "total": 8.14
+  },
+  "token_usage": {
+    "prompt": 0,
+    "completion": 0
+  }
+}

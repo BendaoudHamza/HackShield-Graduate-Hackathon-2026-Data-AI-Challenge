@@ -1,0 +1,32 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "decision": "not_covered",
+  "route": "automatic",
+  "fraud_score": 0.05,
+  "fraud_status": "not_applicable",
+  "fraud_signals": [],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-type",
+    "C-02"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "explanation": "Le sinistre du 2026-11-28 est de type mechanical_failure, qui n'entre pas dans les garanties du contrat.",
+  "decision_basis": "deterministic_fallback",
+  "policy_id": "POL-SYN-AUTO-004",
+  "letter": "Projet de lettre - a valider par un gestionnaire\n\nDossier: CLM-SYN-004\nDecision: not_covered\nVotre dossier n'entre pas dans le perimetre de garantie du contrat (C-02). Aucune indemnisation n'est prevue a ce stade.\n\nLes clauses et les preuves citees figurent dans la decision jointe.",
+  "timings_ms": {
+    "load": 0.0,
+    "agents": 0.5,
+    "audit": 0.06,
+    "fraud": 0.22,
+    "arbiter": 0.2,
+    "decision": 0.04,
+    "total": 1.03
+  },
+  "token_usage": {
+    "prompt": 0,
+    "completion": 0
+  }
+}
