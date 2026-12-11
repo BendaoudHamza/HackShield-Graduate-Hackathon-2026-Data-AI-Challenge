@@ -1,0 +1,249 @@
+{
+  "metadata": {
+    "generated_at": "2026-12-11T11:57:57.230468+00:00",
+    "git_commit": "18dfe27c7105d8d2491ca54fbae4d9be40465a45",
+    "git_dirty": true,
+    "python_version": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "offline": true,
+    "label_provenance": "Synthetic regression labels authored alongside the rule set; not a held-out sample."
+  },
+  "official_regression": {
+    "n_cases": 4,
+    "accuracy": 1.0,
+    "all_passed": true,
+    "cases": [
+      {
+        "claim_id": "CLM-SYN-001",
+        "expected_coverage_decision": "covered",
+        "expected_route": "automatic",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "actual_decision": "covered",
+        "actual_route": "automatic",
+        "fraud_score": 0.05,
+        "eligible_amount_eur": 1550.0,
+        "cited_evidence_ids": [
+          "ev-form-claim-declaration",
+          "ev-img-01-damage-left-side",
+          "ev-pdf-estimate-amount",
+          "ev-policy-pol-syn-auto-001",
+          "ev-contract-c01",
+          "ev-contract-c05"
+        ],
+        "cited_clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "citation_valid": true,
+        "counterfactual": null,
+        "passed": true
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "expected_coverage_decision": "undetermined",
+        "expected_route": "human_review",
+        "required_citations": [
+          "C-03"
+        ],
+        "actual_decision": "human_review",
+        "actual_route": "human_review",
+        "fraud_score": 0.1,
+        "eligible_amount_eur": null,
+        "cited_evidence_ids": [
+          "ev-form-claim-declaration",
+          "ev-img-01-damage-front-bumper",
+          "ev-policy-pol-syn-auto-002",
+          "ev-contract-c03"
+        ],
+        "cited_clauses": [
+          "C-03"
+        ],
+        "citation_valid": true,
+        "counterfactual": "Could qualify for covered once missing repair_estimate is provided (C-03).",
+        "passed": true
+      },
+      {
+        "claim_id": "CLM-SYN-003",
+        "expected_coverage_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "actual_decision": "fraud_review",
+        "actual_route": "fraud_review",
+        "fraud_score": 0.82,
+        "eligible_amount_eur": null,
+        "cited_evidence_ids": [
+          "ev-form-claim-declaration",
+          "ev-img-01-damage-left-side",
+          "ev-pdf-estimate-amount",
+          "ev-policy-pol-syn-auto-003",
+          "ev-contract-c01",
+          "ev-contract-c04"
+        ],
+        "cited_clauses": [
+          "C-01",
+          "C-04"
+        ],
+        "citation_valid": true,
+        "counterfactual": "Could exit fraud_review if discrepancy is resolved: Amount contradiction: declared 9800 EUR vs estimate 1850 EUR (C-04).",
+        "passed": true
+      },
+      {
+        "claim_id": "CLM-SYN-004",
+        "expected_coverage_decision": "not_covered",
+        "expected_route": "automatic",
+        "required_citations": [
+          "C-02"
+        ],
+        "actual_decision": "not_covered",
+        "actual_route": "automatic",
+        "fraud_score": 0.05,
+        "eligible_amount_eur": null,
+        "cited_evidence_ids": [
+          "ev-form-claim-declaration",
+          "ev-policy-pol-syn-auto-004",
+          "ev-contract-c02"
+        ],
+        "cited_clauses": [
+          "C-02"
+        ],
+        "citation_valid": true,
+        "counterfactual": "Blocked permanently by policy exclusion C-02: mechanical failure is not covered under collision coverage.",
+        "passed": true
+      }
+    ]
+  },
+  "synthetic_benchmark": {
+    "is_synthetic": true,
+    "n_cases": 38,
+    "accuracy": 1.0,
+    "automatic_routing_precision": 1.0,
+    "human_review_rate": 0.7632,
+    "false_auto_payout_rate": 0.0,
+    "uncited_decision_rate": 0.0,
+    "citation_validity_rate": 1.0,
+    "failures": []
+  },
+  "fraud_metrics": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "confusion_matrix": {
+      "tp": 14,
+      "fp": 0,
+      "tn": 24,
+      "fn": 0
+    },
+    "threshold": 0.6,
+    "score_distribution": {
+      "min": 0.0,
+      "median": 0.1,
+      "mean": 0.2234,
+      "max": 1.0,
+      "below_0_30": 23,
+      "between_0_30_and_0_60": 13,
+      "at_or_above_0_60": 2
+    },
+    "fp_examples": [],
+    "fn_examples": []
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "accuracy": 0.9211,
+      "automation_rate": 0.2632,
+      "false_payout_rate": 0.0303,
+      "fraud_f1": 0.8966,
+      "expected_asymmetric_cost": 38.0
+    },
+    {
+      "threshold": 0.4,
+      "accuracy": 0.8158,
+      "automation_rate": 0.4211,
+      "false_payout_rate": 0.1818,
+      "fraud_f1": 0.7273,
+      "expected_asymmetric_cost": 86.0
+    },
+    {
+      "threshold": 0.5,
+      "accuracy": 0.6842,
+      "automation_rate": 0.5526,
+      "false_payout_rate": 0.3333,
+      "fraud_f1": 0.3529,
+      "expected_asymmetric_cost": 131.0
+    },
+    {
+      "threshold": 0.6,
+      "accuracy": 0.6579,
+      "automation_rate": 0.5789,
+      "false_payout_rate": 0.3636,
+      "fraud_f1": 0.25,
+      "expected_asymmetric_cost": 140.0
+    },
+    {
+      "threshold": 0.7,
+      "accuracy": 0.6579,
+      "automation_rate": 0.5789,
+      "false_payout_rate": 0.3636,
+      "fraud_f1": 0.25,
+      "expected_asymmetric_cost": 140.0
+    },
+    {
+      "threshold": 0.8,
+      "accuracy": 0.6579,
+      "automation_rate": 0.5789,
+      "false_payout_rate": 0.3636,
+      "fraud_f1": 0.25,
+      "expected_asymmetric_cost": 140.0
+    }
+  ],
+  "operations": {
+    "avg_latency_ms": 14.81,
+    "median_latency_ms": 10.89,
+    "p95_latency_ms": 32.73,
+    "max_latency_ms": 185.14,
+    "per_agent_failure_rate": {
+      "form": 0.0263,
+      "image": 0.1,
+      "document": 0.0,
+      "policy": 0.0,
+      "contract_rag": 0.0,
+      "blind_arbiter": 0.0
+    },
+    "estimated_api_cost_usd": 0.0,
+    "offline_mode_verified": true
+  },
+  "vision_metrics": {
+    "model": "yolov8n",
+    "dataset": "VehiDE (Apache 2.0)",
+    "imgsz": 640,
+    "mAP50": 0.4222,
+    "mAP50_95": 0.2592,
+    "precision": 0.5228,
+    "recall": 0.423,
+    "per_class_ap50": {
+      "be_den": 0.463,
+      "mat_bo_phan": 0.6008,
+      "mop_lom": 0.215,
+      "rach": 0.245,
+      "thung": 0.4131,
+      "tray_son": 0.2564,
+      "vo_kinh": 0.7622
+    },
+    "classes": [
+      "be_den",
+      "mat_bo_phan",
+      "mop_lom",
+      "rach",
+      "thung",
+      "tray_son",
+      "vo_kinh"
+    ],
+    "source_path": "models/vehide_metrics.json"
+  }
+}

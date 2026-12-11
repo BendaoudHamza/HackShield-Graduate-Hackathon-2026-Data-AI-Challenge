@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriClaim | Gestion des dossiers de sinistre</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2300008F'/%3E%3Cpath d='M6 22L22 6l4 4L10 26z' fill='%23FF1721'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-left">
+      <div class="brand">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true">
+            <rect width="32" height="32" rx="5" fill="#00008F" />
+            <path d="M7 23L21 9l4 4-14 14z" fill="#FF1721" />
+          </svg>
+        </span>
+        <span class="brand-name">VeriClaim</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navigation principale">
+        <button type="button" class="nav-tab active" data-view="queue">
+          Dossiers <span id="nav-queue-count" class="nav-count tabular">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="metrics">Évaluation</button>
+      </nav>
+    </div>
+
+    <div class="masthead-right">
+      <button type="button" id="btn-open-demo" class="btn btn-secondary btn-sm">Démo</button>
+      <button type="button" id="btn-new-claim" class="btn btn-primary btn-sm">+ Nouveau dossier</button>
+    </div>
+  </header>
+
+  <!-- Tiroir Mode démo -->
+  <aside id="demo-drawer" class="demo-drawer" aria-label="Mode démo" hidden>
+    <div class="drawer-head">
+      <h2>Mode démo</h2>
+      <button type="button" id="btn-close-demo" class="icon-btn" aria-label="Fermer le mode démo">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="drawer-note">Raccourcis de démonstration et choix du moteur.</p>
+
+    <section class="drawer-section">
+      <h3>Données d'exemple</h3>
+      <button type="button" id="btn-seed-top" class="btn btn-secondary">Charger les dossiers d'exemple</button>
+    </section>
+
+    <section class="drawer-section">
+      <h3>Préremplir un dossier</h3>
+      <div class="preset-list">
+        <button type="button" class="preset-row" data-preset="valid_collision">
+          <span>Collision valide</span><span class="preset-hint">Couvert</span>
+        </button>
+        <button type="button" class="preset-row" data-preset="inflated_fraud">
+          <span>Fraude gonflée</span><span class="preset-hint">Montant incohérent</span>
+        </button>
+        <button type="button" class="preset-row" data-preset="mechanical_excluded">
+          <span>Panne exclue</span><span class="preset-hint">Exclusion C-02</span>
+        </button>
+        <button type="button" class="preset-row" data-preset="duplicate_image">
+          <span>Image dupliquée</span><span class="preset-hint">Doublon</span>
+        </button>
+      </div>
+      <h3 class="drawer-sub">Cas limites</h3>
+      <div class="preset-list">
+        <button type="button" class="preset-row" data-edge="invalid_input">
+          <span>Saisie invalide</span><span class="preset-hint">Description vidée</span>
+        </button>
+        <button type="button" class="preset-row" data-edge="low_quality">
+          <span>Photo illisible</span><span class="preset-hint">Contrôle qualité</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="drawer-section">
+      <h3>Mode d'exécution</h3>
+      <div class="mode-switch" role="group" aria-label="Mode d'exécution">
+        <button type="button" id="mode-btn-offline" class="mode-opt active" data-mode="offline">Hors ligne</button>
+        <button type="button" id="mode-btn-live" class="mode-opt" data-mode="live">LLM en direct</button>
+      </div>
+      <p class="drawer-note" id="demo-mode-note">Hors ligne : règles déterministes locales, aucune donnée envoyée à un service externe.</p>
+    </section>
+  </aside>
+  <div id="demo-scrim" class="scrim" hidden></div>
+
+  <main class="workspace">
+    <!-- Écran Dossiers : liste + détail -->
+    <section id="view-queue" class="view-panel queue-shell">
+      <aside class="queue-sidebar">
+        <div class="sidebar-head">
+          <div class="sidebar-head-row">
+            <h2 class="sidebar-title">Dossiers</h2>
+            <button type="button" class="icon-btn history-toggle" aria-expanded="true" aria-label="Masquer la liste des dossiers" title="Masquer la liste">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="search-field">
+            <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5" />
+              <path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <input
+              type="search"
+              id="queue-search"
+              class="search-input"
+              placeholder="Rechercher dossier ou police…"
+              aria-label="Rechercher un dossier ou une police"
+            />
+          </div>
+
+          <div class="filter-seg" id="queue-filters" role="group" aria-label="Filtrer les dossiers">
+            <button type="button" class="filter-seg-btn active" data-filter="all">Tous <span class="seg-count tabular" data-count-for="all">0</span></button>
+            <button type="button" class="filter-seg-btn" data-filter="pending">À traiter <span class="seg-count tabular" data-count-for="pending">0</span></button>
+            <button type="button" class="filter-seg-btn" data-filter="fraud_review">Fraude <span class="seg-count tabular" data-count-for="fraud_review">0</span></button>
+            <button type="button" class="filter-seg-btn" data-filter="covered">Couverts <span class="seg-count tabular" data-count-for="covered">0</span></button>
+            <button type="button" class="filter-seg-btn" data-filter="not_covered">Non couverts <span class="seg-count tabular" data-count-for="not_covered">0</span></button>
+          </div>
+        </div>
+
+        <div id="claim-list" class="ledger-list" role="listbox" aria-label="Liste des dossiers">
+          <div class="skeleton-list" aria-hidden="true">
+            <div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div>
+          </div>
+          <span class="visually-hidden" role="status">Chargement des dossiers…</span>
+        </div>
+      </aside>
+
+      <div id="claim-detail" class="dossier-scroll">
+        <div class="empty-state">
+          <h2>Aucun dossier sélectionné</h2>
+          <p>Sélectionnez un dossier dans la liste, créez un nouveau dossier ou chargez les exemples de démo.</p>
+          <button type="button" id="btn-open-demo-empty" class="btn btn-secondary">Ouvrir le mode démo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Écran Nouveau dossier (action déclenchée depuis le CTA + Nouveau dossier) -->
+    <section id="view-submit" class="view-panel page-scroll" hidden>
+      <div class="page-sheet narrow-sheet">
+        <div class="page-header wizard-header">
+          <div>
+            <button type="button" id="btn-back-queue" class="btn btn-secondary btn-sm back-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>Retour aux dossiers</button>
+            <h1 class="page-title">Nouveau dossier</h1>
+            <p class="page-sub">Référence <span id="gen-claim-id" class="mono claim-gen">-</span></p>
+          </div>
+          <ol class="steps-indicator" aria-label="Étapes de la déclaration">
+            <li class="step-dot active" data-step-dot="1"><span class="step-num">1</span> Sinistre</li>
+            <li class="step-dot" data-step-dot="2"><span class="step-num">2</span> Pièces</li>
+            <li class="step-dot" data-step-dot="3"><span class="step-num">3</span> Envoi</li>
+          </ol>
+        </div>
+
+        <form id="submit-claim-form" novalidate>
+          <input type="hidden" id="f-claim-id" value="" />
+          <!-- Étape 1 : Sinistre -->
+          <div class="wizard-step" data-step-panel="1">
+            <p class="step-intro">Le type de dommage et la zone sont détectés automatiquement à partir du récit, des photos et du devis.</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="f-policy-id">Numéro de police</label>
+                <input id="f-policy-id" class="input" required placeholder="Ex. : POL-SYN-AUTO-001" autocomplete="off" />
+                <p class="field-hint" id="f-policy-hint">Police du contrat d'assurance automobile.</p>
+              </div>
+              <div class="field">
+                <label for="f-date">Date de l'incident</label>
+                <input id="f-date" type="date" class="input tabular" required />
+                <p class="field-hint" id="f-date-hint">Ne peut pas être dans le futur.</p>
+              </div>
+              <div class="field">
+                <label for="f-amount">Montant estimé (€)</label>
+                <div class="amount-wrap">
+                  <input id="f-amount" type="number" min="0" step="0.01" class="input tabular amount-input" required placeholder="Ex. : 1850" />
+                  <span class="amount-suffix" aria-hidden="true">€</span>
+                </div>
+                <p class="field-hint" id="f-amount-hint">Supérieur ou égal à 0.</p>
+              </div>
+              <div class="field full">
+                <label for="f-desc">Description de l'incident</label>
+                <textarea id="f-desc" rows="4" class="textarea" maxlength="600" required placeholder="Décrivez les circonstances : quand, où, quelle partie du véhicule a été touchée…"></textarea>
+                <div class="desc-footer">
+                  <span class="field-hint" id="f-desc-hint">600 caractères maximum.</span>
+                  <span id="desc-counter" class="desc-counter tabular">0 / 600</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="wizard-nav">
+              <span></span>
+              <button type="button" class="btn btn-primary" id="btn-step1-next">Continuer : pièces</button>
+            </div>
+          </div>
+
+          <!-- Étape 2 : Pièces -->
+          <div class="wizard-step" data-step-panel="2" hidden>
+            <p class="step-intro">Ajoutez les photos du dommage et le devis de réparation. Qualité, zones et montants sont extraits automatiquement.</p>
+            <div class="upload-block">
+              <span class="upload-label" id="label-images">Photos du dommage</span>
+              <div id="drop-images" class="dropzone" tabindex="0" role="button" aria-labelledby="label-images">
+                <span class="dropzone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M4 17l4.5-4 3 2.5L16 11l4 4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="dropzone-title">Déposez les photos ici ou cliquez pour parcourir</span>
+                <span class="dropzone-hint">JPG, PNG, WEBP, TIFF, SVG (25 Mo maximum par fichier).</span>
+                <input id="input-images" type="file" accept=".jpg,.jpeg,.png,.svg,.webp,.bmp,.tif,.tiff" multiple hidden />
+              </div>
+              <div id="chips-images" class="file-chip-list"></div>
+            </div>
+
+            <div class="upload-block">
+              <span class="upload-label" id="label-docs">Devis ou facture de réparation</span>
+              <div id="drop-docs" class="dropzone" tabindex="0" role="button" aria-labelledby="label-docs">
+                <span class="dropzone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6V3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v4h4M9 12h6M9 15.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </span>
+                <span class="dropzone-title">Déposez le devis ici ou cliquez pour parcourir</span>
+                <span class="dropzone-hint">PDF ou TXT (25 Mo maximum par fichier).</span>
+                <input id="input-docs" type="file" accept=".txt,.pdf" multiple hidden />
+              </div>
+              <div id="chips-docs" class="file-chip-list"></div>
+            </div>
+
+            <div id="step2-missing-warn" class="step-warn" role="status" hidden>Sans photo ni devis, le dossier sera automatiquement orienté en revue humaine (clause C-03).</div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-secondary" id="btn-step2-back">Retour</button>
+              <button type="button" class="btn btn-primary" id="btn-step2-next">Continuer : vérification</button>
+            </div>
+          </div>
+
+          <!-- Étape 3 : Vérification et envoi -->
+          <div class="wizard-step" data-step-panel="3" hidden>
+            <div id="step3-recap"></div>
+            <div id="analysis-progress" class="analysis-progress" role="status" aria-live="polite" hidden>
+              <p class="analysis-title"><span class="btn-spinner" style="border-color:rgba(0,0,143,0.25);border-top-color:var(--accent);vertical-align:middle;margin-right:8px" aria-hidden="true"></span>Analyse du dossier en cours par les agents VeriClaim…</p>
+            </div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-secondary" id="btn-step3-back">Retour</button>
+              <button type="button" class="btn btn-primary btn-lg-step" id="btn-run-pipeline">Lancer l'analyse</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Écran Évaluation -->
+    <section id="view-metrics" class="view-panel page-scroll" hidden>
+      <div class="page-sheet">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Évaluation</h1>
+            <p class="page-sub" id="metrics-scope-tag">Chargement du rapport…</p>
+          </div>
+          <button type="button" id="btn-retry-metrics" class="btn btn-secondary" hidden>Réessayer</button>
+        </div>
+        <div id="metrics-stale-banner" class="stale-banner" role="status" hidden></div>
+
+        <h2 class="section-title">Indicateurs clés</h2>
+        <div id="metrics-kpis" class="kpi-ribbon">
+          <div class="skeleton-list" aria-hidden="true"><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+          <span class="visually-hidden" role="status">Chargement des indicateurs…</span>
+        </div>
+
+        <div class="analytics-grid">
+          <section class="analytics-cell">
+            <div class="cell-head">
+              <h2 class="section-title">Automatisation et erreur selon le seuil de risque</h2>
+            </div>
+            <p class="cell-note">Seuil sur le score seul (sans gardes de cohérence) : plus de dossiers sont traités automatiquement, mais le risque de paiement erroné augmente.</p>
+            <div id="chart-sweep" class="chart-host"></div>
+          </section>
+
+          <section class="analytics-cell">
+            <div class="cell-head">
+              <h2 class="section-title">Matrice de confusion (détection de fraude)</h2>
+              <span id="fraud-threshold-badge" class="cell-meta"></span>
+            </div>
+            <div id="card-confusion"></div>
+          </section>
+
+          <section class="analytics-cell">
+            <div class="cell-head">
+              <h2 class="section-title">Vision : précision moyenne par classe (AP@0,5)</h2>
+              <span id="vision-summary-badge" class="cell-meta"></span>
+            </div>
+            <div id="chart-vision" class="chart-host"></div>
+          </section>
+
+          <section class="analytics-cell" id="section-ablations" hidden>
+            <div class="cell-head">
+              <h2 class="section-title">Ablations</h2>
+            </div>
+            <div id="card-ablations"></div>
+          </section>
+        </div>
+
+        <footer id="metrics-context-banner" class="scope-footnote"></footer>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="demo-status">Mode hors ligne</span>
+    <span>VeriClaim ne prouve pas l'authenticité des documents.</span>
+  </footer>
+
+  <!-- Modale de confirmation d'une décision du gestionnaire -->
+  <div id="review-modal" class="modal-scrim" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+      <h2 id="review-modal-title">Confirmer votre décision</h2>
+      <p id="review-modal-body"></p>
+      <div class="field">
+        <label for="review-modal-notes" id="review-modal-notes-label">Motif de votre décision</label>
+        <textarea id="review-modal-notes" class="textarea" rows="3" placeholder="Précisez le motif : il sera inscrit au journal d'audit."></textarea>
+        <p class="field-hint" id="review-modal-hint"></p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="review-modal-cancel">Annuler</button>
+        <button type="button" class="btn btn-primary" id="review-modal-confirm">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

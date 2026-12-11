@@ -1,0 +1,16 @@
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+python-multipart==0.0.34
+pydantic==2.14.4
+jsonschema==4.26.0
+httpx==0.29.0
+onnxruntime==1.32.0
+numpy==2.5.5
+rank-bm25==0.2.2
+pymupdf==2.2
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+python-dotenv==1.2.4
+pytest==9.2.0
+pytest-asyncio==1.5.0
+# paddleocr  # Optional: scanned PDF/image OCR (requires PADDLEOCR_MODELS_DIR)

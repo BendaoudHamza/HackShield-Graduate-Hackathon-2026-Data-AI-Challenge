@@ -1,0 +1,70 @@
+{
+  "base_url": "http://127.0.0.1:11434",
+  "think": false,
+  "claims_tested": [
+    "CLM-SYN-001",
+    "CLM-SYN-003"
+  ],
+  "warmup_runs": 1,
+  "timed_runs_per_claim": 2,
+  "models": {
+    "qwen3.5:2b": {
+      "model": "qwen3.5:2b",
+      "status": "ok",
+      "think": false,
+      "avg_latency_ms": 14222.93,
+      "min_latency_ms": 13020.22,
+      "max_latency_ms": 15700.94,
+      "letter_source": "ollama_llm:qwen3.5:2b",
+      "citation_valid": true,
+      "sample_letter": "Dear Claimant,\n\nYour collision claim (CLM-SYN-001) is covered with a fraud score of 0.05 and consistent evidence across six items. After deducting the 300 EUR policy deductible, your eligible payout is 1,550.00 EUR.\n\nPlease find attached the repair estimate for zone 'aile avant gauche et portiere avant gauche' dated November 18, 2026. We look forward to processing this claim shortly.\n\nSincerely,\nClaims Department",
+      "per_claim": {
+        "CLM-SYN-001": {
+          "decision": "covered",
+          "letter_source": "ollama_llm:qwen3.5:2b",
+          "citation_valid": true,
+          "avg_latency_ms": 13090.35,
+          "min_latency_ms": 13020.22,
+          "max_latency_ms": 13160.49
+        },
+        "CLM-SYN-003": {
+          "decision": "fraud_review",
+          "letter_source": "ollama_llm:qwen3.5:2b",
+          "citation_valid": true,
+          "avg_latency_ms": 15355.52,
+          "min_latency_ms": 15010.1,
+          "max_latency_ms": 15700.94
+        }
+      }
+    },
+    "qwen3.5:4b": {
+      "model": "qwen3.5:4b",
+      "status": "ok",
+      "think": false,
+      "avg_latency_ms": 20530.82,
+      "min_latency_ms": 15473.63,
+      "max_latency_ms": 26167.0,
+      "letter_source": "ollama_llm:qwen3.5:4b",
+      "citation_valid": true,
+      "sample_letter": "Your claim CLM-SYN-001 for a collision on 2026-11-17 is covered under policy POL-SYN-AUTO-001. Consistent evidence confirms the lateral impact damage and repair estimate of 1850 EUR. After applying your 300 EUR deductible, you are eligible for a payout of 1550.00 EUR.",
+      "per_claim": {
+        "CLM-SYN-001": {
+          "decision": "covered",
+          "letter_source": "ollama_llm:qwen3.5:4b",
+          "citation_valid": true,
+          "avg_latency_ms": 15543.55,
+          "min_latency_ms": 15473.63,
+          "max_latency_ms": 15613.46
+        },
+        "CLM-SYN-003": {
+          "decision": "fraud_review",
+          "letter_source": "ollama_llm:qwen3.5:4b",
+          "citation_valid": true,
+          "avg_latency_ms": 25518.1,
+          "min_latency_ms": 24869.19,
+          "max_latency_ms": 26167.0
+        }
+      }
+    }
+  }
+}
