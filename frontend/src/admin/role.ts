@@ -38,7 +38,7 @@ export const ROLES: Record<Role, {
       { text: "Read every claim and its evidence" },
       { text: "Confirm or override a decision, with a reason" },
       { text: "Download a claim file (not built yet)", status: "soon" },
-      { text: "Sign settlement letters (not built yet)", status: "soon" },
+      { text: "Read and sign the letters to customers" },
     ],
     limits: ["Cannot change policies or the general conditions"],
     queue: "human_review",
@@ -71,7 +71,6 @@ export const ROLES: Record<Role, {
     summary: "Sets up policies and contracts, and keeps the system running.",
     can: [
       { text: "Add a policy, upload a contract version" },
-      { text: "Confirm or override a decision, with a reason" },
       { text: "Have a claim read again" },
       { text: "Export the logs (not built yet)", status: "soon" },
       { text: "Reset the demo data" },

@@ -86,6 +86,7 @@ class ClaimRow(Base):
     reported_by: Mapped[str | None] = mapped_column(Text)
     contact_email: Mapped[str | None] = mapped_column(Text)  # where the confirmation and the letter are sent
     contact_phone: Mapped[str | None] = mapped_column(Text)
+    locale: Mapped[str | None] = mapped_column(Text)  # en | fr: the language of the portal, for the emails
     assigned_to: Mapped[str | None] = mapped_column(Text)  # the staff username who has the claim (worklist.py)
     # result of step 1
     status: Mapped[str] = mapped_column(Text, nullable=False)  # received | human_review
@@ -327,6 +328,32 @@ class EmailRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class LetterRow(Base):
+    """Table `letters`: the letter that tells the customer a decision (letter.py). A draft until it is signed; a
+    signed letter is never changed (a correction is a new letter). `email_id` is its email in the outbox.
+    """
+    __tablename__ = "letters"
+
+    letter_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(Text, ForeignKey("claims.claim_id", ondelete="CASCADE"), nullable=False,
+                                          index=True)
+    decision_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("decisions.decision_id", ondelete="CASCADE"),
+                                             nullable=False)
+    review_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("reviews.review_id", ondelete="CASCADE"))
+    outcome: Mapped[str] = mapped_column(Text, nullable=False)  # covered | not_covered
+    amount_eur: Mapped[float | None] = mapped_column(Float)
+    locale: Mapped[str] = mapped_column(Text, nullable=False)
+    subject: Mapped[str] = mapped_column(Text, nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    citations: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)  # the records it is built on
+    contract_version: Mapped[int | None] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(Text, nullable=False)  # draft | sent
+    signed_by: Mapped[str | None] = mapped_column(Text)  # the claims handler; null when sent by the system
+    signed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    email_id: Mapped[int | None] = mapped_column(BigInteger)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class ClaimDeletionRow(Base):
     """Table `claim_deletions`: one row per claim the Admin deleted. The claim, its files and its history are gone,
     so this is the only trace: who, when, why, and a few facts to recognise the claim. No foreign key: the claim
@@ -356,6 +383,7 @@ ADDED_COLUMNS = (
     ("claims", "contact_email", "text"),
     ("claims", "contact_phone", "text"),
     ("claims", "assigned_to", "text"),
+    ("claims", "locale", "text"),
 )
 
 

@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     smtp_password: str | None = None
     mail_from: str = "VeriClaim <no-reply@vericlaim.local>"
     portal_url: str = "http://localhost:3000"
+    # the letter to the customer (letter.py): who signs it, and where a customer who disagrees turns
+    insurer_name: str = "VeriClaim Insurance (demo)"
+    complaints_contact: str = "complaints@vericlaim.local"
+    mediator: str = "La Médiation de l'Assurance, TSA 50110, 75441 Paris Cedex 09, www.mediation-assurance.org"
     max_file_bytes: int = 25 * 1024 * 1024
     check_photo_content: bool = True  # look for a car, damage, a plate in each photo (photo_content.py)
 

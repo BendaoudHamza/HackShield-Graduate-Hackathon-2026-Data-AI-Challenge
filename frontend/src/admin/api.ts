@@ -330,6 +330,31 @@ export const getHistory = (id: string) => call<HistoryEvent[]>(`/admin/claims/${
  */
 export const reviewDecision = (id: string, review: ReviewIn) =>
   call<Review>(`/admin/claims/${encodeURIComponent(id)}/reviews`, post(review));
+/** A letter to the customer: a draft a claims handler reads and signs, or the letter as it was sent. */
+export interface Letter {
+  letter_id: number;
+  decision_id: number;
+  review_id: number | null;
+  outcome: "covered" | "not_covered";
+  amount_eur: number | null;
+  locale: string;
+  subject: string;
+  body: string;
+  citations: string[];
+  contract_version: number | null;
+  status: "draft" | "signed";
+  signed_by: string | null; // null on a signed letter: sent by the system (an automatic acceptance)
+  signed_at: string | null;
+  to_address: string | null; // null: the customer gave no email address
+  email_sent: boolean | null; // false: in the outbox (no mail server set up)
+  current: boolean; // it tells the claim's latest outcome
+  created_at: string;
+}
+/** The claim's letters, newest first. A settled claim without one gets its draft (nothing is sent by reading). */
+export const getLetters = (id: string) => call<Letter[]>(`/admin/claims/${encodeURIComponent(id)}/letters`);
+/** Sign a draft (claims handler): it is sent to the customer and shown on 'Track my claim'. */
+export const signLetter = (id: string, letterId: number) =>
+  call<Letter>(`/admin/claims/${encodeURIComponent(id)}/letters/${letterId}/sign`, post());
 export const listPolicies = () => call<Policy[]>("/admin/policies");
 export const addPolicy = (policy: NewPolicy) => call<Policy>("/admin/policies", post(policy));
 export const listContracts = () => call<ContractVersion[]>("/admin/contracts");

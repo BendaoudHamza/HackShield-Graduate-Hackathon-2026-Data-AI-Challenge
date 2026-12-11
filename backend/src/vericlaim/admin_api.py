@@ -25,6 +25,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import vericlaim.documents as documents
+import vericlaim.letter as letter
 from vericlaim.agents.audio_agent import AUDIO_AGENT, run_audio_agent
 from vericlaim.agents.image_agent import AgentConfig
 from vericlaim.agents.side_reader import SIDE_AGENT, OllamaSideModel, run_side_reader
@@ -44,6 +45,7 @@ from vericlaim.db import (
     DocumentExtractionRow,
     EmailRow,
     EvidenceRow,
+    LetterRow,
     PolicyRow,
     ReviewRow,
     get_session,
@@ -51,6 +53,7 @@ from vericlaim.db import (
     new_session,
 )
 from vericlaim.models import DecisionRecord, EvidenceStore
+from vericlaim.notify import deliver
 from vericlaim.orchestrator import (
     decide_claim,
     default_models,
@@ -584,7 +587,78 @@ def review_decision(claim_id: str, review: ReviewIn, session: SessionDep,
     row = latest_decision(session, claim_id)
     if row is None:
         raise HTTPException(status_code=409, detail="the claim has no decision yet")
-    return review_out(add_review(session, row, staff.role, staff.name, review))
+    added = add_review(session, row, staff.role, staff.name, review)
+    if letter.after_review(session, added) is not None:  # the letter for the handler's decision, as a draft
+        session.commit()
+    return review_out(added)
+
+
+class LetterOut(BaseModel):
+    """A letter to the customer (letter.py): a draft a claims handler reads and signs, or the letter as sent."""
+
+    letter_id: int
+    decision_id: int
+    review_id: int | None
+    outcome: str
+    amount_eur: float | None
+    locale: str
+    subject: str
+    body: str
+    citations: list[str]  # the records and clauses it is built on
+    contract_version: int | None
+    status: str  # draft | signed
+    signed_by: str | None  # null on a signed letter: sent by the system (an automatic acceptance)
+    signed_at: datetime | None
+    to_address: str | None  # where it was emailed; null when the customer gave no address
+    email_sent: bool | None  # null: not emailed; false: in the outbox (no mail server set up)
+    current: bool  # it tells the claim's latest outcome (only a current draft can be signed)
+    created_at: datetime
+
+
+def _letter_out(session: Session, row: LetterRow) -> LetterOut:
+    email = session.get(EmailRow, row.email_id) if row.email_id else None
+    return LetterOut(letter_id=row.letter_id, decision_id=row.decision_id, review_id=row.review_id, outcome=row.outcome,
+                     amount_eur=row.amount_eur, locale=row.locale, subject=row.subject, body=row.body,
+                     citations=list(row.citations), contract_version=row.contract_version, status=row.status,
+                     signed_by=row.signed_by, signed_at=row.signed_at,
+                     to_address=email.to_address if email else None, email_sent=email.sent if email else None,
+                     current=letter.is_current(session, row), created_at=row.created_at)
+
+
+@router.get("/claims/{claim_id}/letters", response_model=list[LetterOut])
+def claim_letters(claim_id: str, session: SessionDep) -> list[LetterOut]:
+    """The claim's letters to the customer, newest first. A decision settled before letters existed gets its draft
+    here; nothing is ever sent by reading.
+    """
+    _claim_or_404(session, claim_id)
+    letter.ensure_draft(session, claim_id)
+    session.commit()
+    rows = session.scalars(select(LetterRow).where(LetterRow.claim_id == claim_id).order_by(LetterRow.letter_id.desc()))
+    return [_letter_out(session, r) for r in rows]
+
+
+@router.post("/claims/{claim_id}/letters/{letter_id}/sign", response_model=LetterOut)
+def sign_letter(claim_id: str, letter_id: int, session: SessionDep, background: BackgroundTasks,
+                staff: Annotated[Staff, Depends(require_role("claims_handler"))]) -> LetterOut:
+    """A claims handler signs the draft with their name: it is sent to the customer (through the outbox) and shown
+    on 'Track my claim'. A signed letter is never changed.
+    """
+    _claim_or_404(session, claim_id)
+    row = session.get(LetterRow, letter_id)
+    if row is None or row.claim_id != claim_id:
+        raise HTTPException(status_code=404, detail="letter not found")
+    if row.status != "draft":
+        raise HTTPException(status_code=409, detail="this letter is already signed")
+    if not letter.is_current(session, row):
+        raise HTTPException(status_code=409, detail="the claim was decided or reviewed again since: read the new "
+                                                    "letter first")
+    email_id = letter.sign(session, row, staff.name)
+    log_event(session, claim_id, "letter_signed", staff, letter_id=row.letter_id, outcome=row.outcome,
+              what="Letter signed and sent" if email_id else "Letter signed (no email address)")
+    session.commit()
+    if email_id is not None:
+        background.add_task(deliver, email_id)  # after the answer, so a slow mail server never delays it
+    return _letter_out(session, row)
 
 
 MIN_REASON = 10  # characters: "ok" is not a reason

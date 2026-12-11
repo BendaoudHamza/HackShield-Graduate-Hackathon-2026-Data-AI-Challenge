@@ -1,4 +1,5 @@
-"""Emails to the customer, in their language: for now, the confirmation sent when a claim arrives.
+"""Emails to the customer, in their language: the confirmation sent when a claim arrives, and the letter that tells
+the decision (letter.py).
 
 Every email is written to the `email_outbox` table first. When VERICLAIM_SMTP_HOST is set it is then sent through
 that server (STARTTLS, with VERICLAIM_SMTP_USER / VERICLAIM_SMTP_PASSWORD when given) and marked sent; without a
@@ -53,14 +54,19 @@ def track_link(claim_id: str, settings: Settings | None = None) -> str:
     return f"{settings.portal_url.rstrip('/')}/track?ref={quote(claim_id)}"
 
 
-def queue_confirmation(session: Session, claim_id: str, to: str, locale: str = "en") -> int:
-    """Write the confirmation email of a new claim to the outbox (the caller commits). Returns its id."""
-    text = CONFIRMATION.get(locale, CONFIRMATION["en"])
-    row = EmailRow(claim_id=claim_id, to_address=to, subject=text["subject"].format(ref=claim_id),
-                   body=text["body"].format(ref=claim_id, link=track_link(claim_id)))
+def queue_email(session: Session, claim_id: str, to: str, subject: str, body: str) -> int:
+    """Write one email to the outbox (the caller commits, then calls deliver). Returns its id."""
+    row = EmailRow(claim_id=claim_id, to_address=to, subject=subject, body=body)
     session.add(row)
     session.flush()
     return row.email_id
+
+
+def queue_confirmation(session: Session, claim_id: str, to: str, locale: str = "en") -> int:
+    """Write the confirmation email of a new claim to the outbox (the caller commits). Returns its id."""
+    text = CONFIRMATION.get(locale, CONFIRMATION["en"])
+    return queue_email(session, claim_id, to, text["subject"].format(ref=claim_id),
+                       text["body"].format(ref=claim_id, link=track_link(claim_id)))
 
 
 def deliver(email_id: int, settings: Settings | None = None) -> bool:

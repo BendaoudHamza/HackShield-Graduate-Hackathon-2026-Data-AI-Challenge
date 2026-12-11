@@ -189,7 +189,10 @@ export function ReviewPanel({ claimId, decision, allowed, role, onSaved }: {
 
           <label className="block">
             <span className="text-[14px] font-semibold text-ink">Reason <span aria-hidden className="text-danger">*</span></span>
-            <span className="mt-0.5 block text-[13.5px] text-ink-3">Saved in the claim&apos;s history with your name. Say what you checked.</span>
+            <span className="mt-0.5 block text-[13.5px] text-ink-3">
+              Saved in the claim&apos;s history with your name. Say what you checked.
+              {role === "claims_handler" && " When you override, the customer's letter quotes this reason: write it for them."}
+            </span>
             <textarea id="review-reason" value={reason} rows={3} required aria-required="true"
                       aria-invalid={tried && reasonError ? true : undefined} aria-describedby={tried && reasonError ? "review-reason-error" : undefined}
                       onChange={(e) => change(() => setReason(e.target.value))}

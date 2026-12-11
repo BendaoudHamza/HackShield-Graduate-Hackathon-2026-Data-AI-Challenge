@@ -13,6 +13,7 @@ import { DecisionPanel, type Allowance } from "./decision-panel";
 import { DeleteClaim } from "./delete-claim";
 import { FactRadar } from "./fact-radar";
 import { HistoryList, ReviewPanel } from "./review-panel";
+import { LetterCard } from "./letter-card";
 import { StageCard } from "./stage-card";
 import { PhotoEvidence } from "./photo-evidence";
 import { useRole, useSession } from "./role";
@@ -379,6 +380,10 @@ export function ClaimPage() {
           {decision && (
             <ReviewPanel claimId={claim.claim_id} decision={decision} role={role} onSaved={() => reload()}
                          allowed={decision.record.eligible_amount_eur ?? allowance.amount} />
+          )}
+          {decision && (
+            <LetterCard claimId={claim.claim_id} role={role} onSigned={() => reload()}
+                        version={`${decision.decision_id}:${decision.reviews.length}`} />
           )}
           <div className="grid gap-6 xl:grid-cols-2">
             <StageCard key={`${stage.stage}${stage.expert}`} claimId={claim.claim_id} stage={stage} role={role} onSaved={() => reload()} />

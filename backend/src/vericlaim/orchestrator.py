@@ -20,6 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import vericlaim.documents as documents
+import vericlaim.letter as letter
 import vericlaim.policy_rag as policy_rag
 import vericlaim.tracing as tracing
 from vericlaim.agents.audio_agent import AUDIO_AGENT, QwenTranscriber, Transcriber, run_audio_agent, voice_path
@@ -38,6 +39,7 @@ from vericlaim.evidence import Evidence
 from vericlaim.evidence_store import load_agent_result, load_evidences, save_agent_result
 from vericlaim.fraud import assess_fraud
 from vericlaim.models import DecisionRecord, EvidenceStore
+from vericlaim.notify import deliver
 
 one_run_at_a_time = threading.Lock()  # the models are shared: pipelines and re-runs wait for each other
 log = logging.getLogger(__name__)
@@ -128,11 +130,16 @@ def decide_claim(session: Session, claim_id: str, search: policy_rag.Search | No
         store = build_store(session, claim_id)
         version, clause_ids = contract_clauses(session, claim)
         record = checked(decide(store, clause_ids, version), store, clause_ids)
-        session.add(DecisionRow(claim_id=claim_id, decision=record.decision, route=record.route,
-                                fraud_risk=record.fraud_risk, rule=record.rule, record=record.model_dump(mode="json"),
-                                store=store.model_dump(mode="json")))
+        row = DecisionRow(claim_id=claim_id, decision=record.decision, route=record.route,
+                          fraud_risk=record.fraud_risk, rule=record.rule, record=record.model_dump(mode="json"),
+                          store=store.model_dump(mode="json"))
+        session.add(row)
+        session.flush()
+        email_id = letter.after_decision(session, row)  # an automatic acceptance is sent; a refusal is drafted
         session.commit()
         trace.finish(lambda: decision_trace(store, record, version))
+    if email_id is not None:
+        deliver(email_id)
     return record
 
 

@@ -38,6 +38,7 @@ from vericlaim.documents import warm_up_in_background
 from vericlaim.evidence import Evidence
 from vericlaim.evidence_store import load_evidences, load_runs
 from vericlaim.intake import COVERAGE_FOR_TYPE, FileCheck, IncidentType, check_file, validate_claim
+from vericlaim.letter import latest_signed
 from vericlaim.notify import deliver, queue_confirmation
 from vericlaim.orchestrator import run_after_submit
 from vericlaim.stages import Stage, customer_stage
@@ -279,7 +280,8 @@ async def send_claim(
                             settings.effective_today())
     row = save_claim(session, claim_id, raw, result, files)
     row.contact_email, row.contact_phone = email, phone
-    email_id = queue_confirmation(session, claim_id, email, "fr" if locale == "fr" else "en")
+    row.locale = "fr" if locale == "fr" else "en"  # the language of the confirmation and of the letter
+    email_id = queue_confirmation(session, claim_id, email, row.locale)
     session.commit()
     background.add_task(deliver, email_id)  # the confirmation email, after the answer is sent
     if settings.extract_on_submit or settings.analyse_on_submit or settings.transcribe_voice:
@@ -302,6 +304,14 @@ class TrackFile(BaseModel):
     note: str | None
 
 
+class TrackLetter(BaseModel):
+    """The last letter sent to the customer about the claim, as signed."""
+
+    subject: str
+    body: str
+    signed_at: datetime
+
+
 class TrackOut(BaseModel):
     """What the customer sees of their claim: where it is, its files, and what is missing. Never the fraud score."""
 
@@ -315,6 +325,7 @@ class TrackOut(BaseModel):
     amount_eur: float | None  # what will be paid, once decided and covered
     files: list[TrackFile]
     missing_documents: list[str]
+    letter: TrackLetter | None = None  # the decision letter, once signed
 
 
 def _own_claim(session: Session, reference: str, email: str) -> ClaimRow:
@@ -338,7 +349,9 @@ def _track_out(session: Session, row: ClaimRow) -> TrackOut:
         files=[TrackFile(slot=next((s for s in UPLOAD_SLOTS if PurePosixPath(p).stem == s), None),
                          name=PurePosixPath(p).name, readable=files[p].quality == "ok", note=files[p].quality_note)
                for p in row.attachments if p in files],
-        missing_documents=list(row.missing_documents))
+        missing_documents=list(row.missing_documents),
+        letter=TrackLetter(subject=sent.subject, body=sent.body, signed_at=sent.signed_at)
+        if (sent := latest_signed(session, row.claim_id)) else None)
 
 
 @app.post("/claims/track", response_model=TrackOut)
@@ -366,10 +379,12 @@ async def replace_claim_file(
     old = [p for p in row.attachments if PurePosixPath(p).stem == slot]
     save_claim_file(session, path, check, content)
     row.attachments = [p for p in row.attachments if p not in old] + [path]
-    if slot == "repair_estimate" and "repair_estimate" in row.missing_documents:
-        row.missing_documents = [m for m in row.missing_documents if m != "repair_estimate"]
-    if slot in ("damage_closeup", "whole_car") and "damage_photo" in row.missing_documents:
-        row.missing_documents = [m for m in row.missing_documents if m != "damage_photo"]
+    # The added file counts as the missing document only when it is usable, as step 1 counts them (intake.py).
+    found = {"repair_estimate": check.doc_kind == "estimate",
+             "damage_photo": check.detected_type in ("photo", "svg") and check.doc_kind is None
+             and slot in ("damage_closeup", "whole_car")}
+    if check.quality == "ok":
+        row.missing_documents = [m for m in row.missing_documents if not found.get(m)]
     session.add(ClaimEventRow(claim_id=row.claim_id, kind="file_replaced" if old else "file_added", actor="customer",
                               detail={"slot": slot, "path": path, "replaced": old}))
     session.commit()
