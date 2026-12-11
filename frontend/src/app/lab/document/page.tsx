@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { AgentErrors, AgentMetrics } from "@/components/agent-meta";
+import { Meter } from "@/components/stitch";
 import { FileDrop } from "@/components/file-drop";
 import { ApiNotice, Empty, EvidenceChip, KeyValue, Loading, PageHeader, Panel, Tone, pct } from "@/components/ui";
 import { multimodal } from "@/lib/api/client";
@@ -61,8 +62,19 @@ export default function DocumentLabPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Laboratoire documentaire · RapidOCR"
         title="Analyse documentaire"
         intro="Déposez un devis, une facture ou une déclaration. Le routeur choisit le moteur d'après le contenu réel du fichier, et chaque champ extrait indique d'où il vient."
+        metrics={
+          caps.data
+            ? [
+                { label: "Lecture directe", value: <span className="text-[1rem]">TXT, PDF</span> },
+                { label: "OCR local", value: <span className="text-[1rem]">{caps.data.rapidocr ? "RapidOCR" : "absent"}</span>, hint: "aucun envoi externe" },
+                { label: "Confiance OCR", value: doc?.ocr_mean_confidence != null ? pct(doc.ocr_mean_confidence) : "—", hint: doc ? routeLabel(doc.engine) : "en attente d'un document" },
+                { label: "Champs extraits", value: data ? evidences.length : "—" },
+              ]
+            : undefined
+        }
       />
       {caps.isError && <div className="mb-6"><ApiNotice error={caps.error} what="l'analyse multimodale" /></div>}
       {caps.data && (
@@ -73,8 +85,8 @@ export default function DocumentLabPage() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-6 lg:col-span-5">
           <FileDrop
             accept=".pdf,.txt,.png,.jpg,.jpeg,.webp,application/pdf,text/plain,image/*"
             hint="PDF, TXT ou image de document. 20 Mo maximum."
@@ -85,7 +97,13 @@ export default function DocumentLabPage() {
               run.mutate(f);
             }}
           />
-          {run.isPending && <Loading label={`Lecture de ${file?.name}`} />}
+          {run.isPending && (
+            <div className="relative overflow-hidden rounded-[18px] border border-axa/30 bg-axa-deep px-5 py-10 text-center text-white">
+              <span aria-hidden className="scan-line pointer-events-none absolute inset-x-0 h-0.5 bg-[linear-gradient(90deg,transparent,#00b4d8,transparent)]" />
+              <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-white/70">lecture du document</p>
+              <div className="mt-3 flex justify-center"><Loading label={`Lecture de ${file?.name}`} /></div>
+            </div>
+          )}
           {run.isError && <ApiNotice error={run.error} what="l'analyse de ce document" />}
           {doc && (
             <Panel title="Routage" aside={doc.file}>
@@ -105,15 +123,17 @@ export default function DocumentLabPage() {
             </Panel>
           )}
           {doc?.text && (
-            <Panel title="Texte lu dans le document">
-              <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-md bg-paper p-3 font-mono text-xs leading-relaxed text-ink-soft">
-                {doc.text}
-              </pre>
-            </Panel>
+            <section aria-label="Texte lu dans le document" className="reveal overflow-hidden rounded-[18px] border border-axa/30 bg-axa-deep shadow-[0_22px_48px_-26px_rgb(0_0_143/55%)]">
+              <h2 className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-white/75">
+                <span>Texte lu dans le document</span>
+                <span className="truncate normal-case tracking-normal text-white/60">{doc.file}</span>
+              </h2>
+              <pre className="max-h-96 overflow-auto whitespace-pre-wrap p-4 font-mono text-xs leading-relaxed text-white/85">{doc.text}</pre>
+            </section>
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6 lg:col-span-7">
           {!data && !run.isPending && <Empty title="Aucun document analysé">Les champs extraits apparaîtront ici.</Empty>}
           {injection && (
             <div className="flex gap-3 rounded-md border border-excluded/30 bg-excluded-tint px-4 py-3 text-sm" role="alert">
@@ -127,6 +147,20 @@ export default function DocumentLabPage() {
           {data && (
             <>
               <Panel title="Champs extraits" aside={`${evidences.length} preuve${evidences.length > 1 ? "s" : ""}`}>
+                {evidences.length > 0 && (
+                  <ul className="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {evidences.slice(0, 4).map((e, i) => (
+                      <li key={e.evidence_id} className="row-in rounded-[12px] border border-line bg-paper/60 px-3 py-2.5" style={{ animationDelay: `${i * 60}ms` }}>
+                        <p className="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-ink-faint">{FIELD_LABEL[e.evidence_id.replace(/-\d+$/, "")] ?? e.evidence_id}</p>
+                        <p className="mt-1 line-clamp-2 text-sm font-medium text-axa">{e.claim}</p>
+                        <p className="mt-1 flex items-center gap-2 text-xs text-ink-faint">
+                          <Meter value={e.confidence} tone={e.confidence >= 0.9 ? "covered" : e.confidence >= 0.7 ? "alert" : "excluded"} label={`confiance ${pct(e.confidence)}`} />
+                          {pct(e.confidence)}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {evidences.length ? (
                   <table className="w-full text-sm">
                     <caption className="sr-only">Champs extraits et leur provenance</caption>

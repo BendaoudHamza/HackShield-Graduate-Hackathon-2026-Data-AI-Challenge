@@ -1,17 +1,34 @@
 import clsx from "clsx";
 import { AlertTriangle, CloudOff, Construction, Loader2, SearchX, ShieldAlert } from "lucide-react";
 import Link from "next/link";
+import { Hero } from "@/components/stitch";
 import { ApiError, type ClaimState } from "@/lib/api/client";
 
-export function PageHeader({ title, intro, actions }: { title: string; intro?: string; actions?: React.ReactNode }) {
+/** Page banner of the Stitch prototype: navy gradient hero. Actions sit on a white strip so links keep their colours. */
+export function PageHeader({
+  title,
+  intro,
+  actions,
+  eyebrow = "VeriClaim AI · DeepVision",
+  metrics,
+  aside,
+}: {
+  title: string;
+  intro?: string;
+  actions?: React.ReactNode;
+  eyebrow?: string;
+  metrics?: { label: string; value: React.ReactNode; hint?: React.ReactNode }[];
+  aside?: React.ReactNode;
+}) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
-      <div className="max-w-2xl">
-        <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-ink">{title}</h1>
-        {intro && <p className="mt-2 text-ink-soft">{intro}</p>}
-      </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
-    </header>
+    <Hero
+      eyebrow={eyebrow}
+      title={title}
+      intro={intro}
+      metrics={metrics}
+      aside={aside}
+      actions={actions ? <div className="rounded-full border border-white/15 bg-panel/90 px-4 py-2 text-ink backdrop-blur">{actions}</div> : undefined}
+    />
   );
 }
 
@@ -27,10 +44,10 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={clsx("rounded-[var(--radius-panel)] border border-line bg-panel", className)}>
+    <section className={clsx("glass rounded-[16px]", className)}>
       {title && (
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-          <h2 className="text-[0.95rem] font-semibold text-ink">{title}</h2>
+          <h2 className="text-[1rem] font-semibold text-axa">{title}</h2>
           {aside && <div className="text-sm text-ink-faint">{aside}</div>}
         </div>
       )}
@@ -48,8 +65,8 @@ export function Button({
     <button
       {...props}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "border border-axa-sky bg-axa text-white hover:bg-axa-sky",
+        "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+        variant === "primary" && "border border-axa-sky bg-[linear-gradient(135deg,#00008f,#3d5afe)] text-white shadow-[0_8px_24px_-12px_rgb(61_90_254/80%)] hover:brightness-110",
         variant === "secondary" && "border border-line-strong bg-panel text-ink hover:bg-paper",
         variant === "danger" && "bg-excluded text-white hover:opacity-90",
         className,

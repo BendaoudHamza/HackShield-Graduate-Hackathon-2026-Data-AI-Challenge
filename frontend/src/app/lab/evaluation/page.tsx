@@ -2,6 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
+import { PieChart } from "lucide-react";
+import { Card } from "@/components/stitch";
 import { ApiNotice, KeyValue, Loading, PageHeader, Panel, Tone, ms } from "@/components/ui";
 import { api, measurements, type OcrBenchmark, type VehideSummary } from "@/lib/api/client";
 
@@ -68,7 +70,7 @@ function Limits({ items }: { items: string[] }) {
 function OcrTable({ ocr }: { ocr: Partial<Record<"tuning" | "heldout", OcrBenchmark>> }) {
   const rows = (["tuning", "heldout"] as const).filter((k) => ocr[k]);
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[40rem] text-sm">
         <caption className="sr-only">Benchmark OCR par corpus</caption>
         <thead>
@@ -178,6 +180,56 @@ function VehidePanel({ v }: { v: VehideSummary }) {
   );
 }
 
+/** Outcome of every claim stored in the database (real states, no history invented). */
+function DecisionSplit() {
+  const claims = useQuery({ queryKey: ["claims"], queryFn: api.listClaims, retry: false });
+  const list = claims.data ?? [];
+  const parts: [string, number, string][] = [
+    ["Traités automatiquement", list.filter((c) => c.state === "completed").length, "var(--color-covered)"],
+    ["Revue humaine", list.filter((c) => c.state === "needs_human_review").length, "var(--color-alert)"],
+    ["Revue fraude", list.filter((c) => c.state === "fraud_review").length, "var(--color-excluded)"],
+    ["En cours ou en échec", list.filter((c) => !["completed", "needs_human_review", "fraud_review"].includes(c.state)).length, "var(--color-line-strong)"],
+  ];
+  const total = parts.reduce((n, [, v]) => n + v, 0);
+  let acc = 0;
+  const R = 52;
+  const C = 2 * Math.PI * R;
+  return (
+    <Card className="lg:col-span-4" title="Répartition des dossiers" icon={PieChart} aside={claims.data ? `${total} dossiers` : undefined}>
+      {claims.isPending && <Loading />}
+      {claims.isError && <ApiNotice error={claims.error} what="la répartition des dossiers" />}
+      {claims.data && total === 0 && <p className="text-sm text-ink-soft">Aucun dossier enregistré.</p>}
+      {total > 0 && (
+        <div className="flex flex-col items-center gap-4">
+          <svg viewBox="0 0 140 140" className="size-40" role="img" aria-label={parts.map(([l, v]) => `${l} : ${v}`).join(", ")}>
+            <circle cx="70" cy="70" r={R} fill="none" stroke="var(--color-line)" strokeWidth="16" />
+            {parts.map(([label, v, color]) => {
+              if (!v) return null;
+              const len = (v / total) * C;
+              const el = (
+                <circle key={label} cx="70" cy="70" r={R} fill="none" stroke={color} strokeWidth="16"
+                  strokeDasharray={`${Math.max(0, len - 2)} ${C}`} strokeDashoffset={-acc} transform="rotate(-90 70 70)" />
+              );
+              acc += len;
+              return el;
+            })}
+            <text x="70" y="68" textAnchor="middle" className="fill-ink font-bold" fontSize="26">{total}</text>
+            <text x="70" y="86" textAnchor="middle" className="fill-ink-faint" fontSize="10">dossiers</text>
+          </svg>
+          <ul className="w-full space-y-1.5 text-sm">
+            {parts.map(([label, v, color]) => (
+              <li key={label} className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 text-ink-soft"><span className="size-2.5 rounded-sm" style={{ background: color }} />{label}</span>
+                <span className="font-mono tabular-nums text-ink">{v}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export default function EvaluationLabPage() {
   const core = useQuery({ queryKey: ["evaluation"], queryFn: api.evaluation, retry: false });
   const mm = useQuery({ queryKey: ["mm-measures"], queryFn: measurements, retry: false });
@@ -188,16 +240,28 @@ export default function EvaluationLabPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Évaluation et analytics · mesures exécutées"
         title="Laboratoire d'évaluation"
         intro="Toutes les mesures réellement exécutées, avec leur protocole et leurs limites. Rien n'est recalculé ni estimé dans cette page : chaque chiffre vient d'un fichier de résultats ou de l'API."
+        metrics={
+          e
+            ? [
+                { label: "Décisions exactes", value: pct(e.decision_accuracy), hint: `${e.sample_size} dossiers officiels` },
+                { label: "Routages exacts", value: pct(e.routing_accuracy) },
+                { label: "Citations valides", value: pct(e.citation_validity_rate) },
+                { label: "Latence moyenne", value: ms(e.latency_mean_ms), hint: "graphe complet" },
+              ]
+            : undefined
+        }
       />
       <div className="space-y-6">
-        <Panel title="Décision et routage" aside={e ? `${e.sample_size} dossiers` : undefined}>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <Panel className="min-w-0 lg:col-span-8" title="Décision et routage" aside={e ? `${e.sample_size} dossiers` : undefined}>
           {core.isPending && <Loading />}
           {core.isError && <ApiNotice error={core.error} what="l'évaluation des décisions" />}
           {e && (
             <>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 <Metric label="Décisions exactes" value={pct(e.decision_accuracy)} tone="covered" />
                 <Metric label="Routages exacts" value={pct(e.routing_accuracy)} tone="covered" />
                 <Metric label="Citations valides" value={pct(e.citation_validity_rate)} tone="covered" />
@@ -217,6 +281,8 @@ export default function EvaluationLabPage() {
             </>
           )}
         </Panel>
+        <DecisionSplit />
+        </div>
 
         <Panel title="Lecture des devis (OCR)">
           {mm.isPending && <Loading />}
@@ -311,7 +377,7 @@ export default function EvaluationLabPage() {
               "Fausses alertes de la vision sur des véhicules intacts, et gravité des dommages.",
               "Déclaration vocale : l'agent audio transcrit et cite les faits énoncés, mais sa précision n'est pas mesurée (un seul enregistrement synthétique de test).",
               "Coût en dollars : il n'est affiché que si des prix sont configurés.",
-              "Performance de bout en bout avec les agents multimodaux branchés dans le pipeline de décision : en cours d'intégration.",
+              "Performance de bout en bout sur de vraies déclarations : seuls les 4 dossiers synthétiques officiels sont mesurés, avec les agents multimodaux branchés dans le pipeline.",
             ]}
           />
         </Panel>

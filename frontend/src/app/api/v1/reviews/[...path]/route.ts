@@ -57,9 +57,32 @@ export async function GET(_request: Request, { params }: Ctx) {
   return forward("GET", path);
 }
 
+/**
+ * CSRF guard. This proxy adds the review token itself, so a page of another
+ * site must not be able to make the reviewer's browser post here: a cross-site
+ * <form> or "simple" fetch can send text/plain without any CORS preflight.
+ * We require a JSON body (forces a preflight cross-origin) and, when the
+ * browser tells us, a same-origin request.
+ */
+function crossSite(request: Request): boolean {
+  const site = request.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin" && site !== "none") return true;
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== request.headers.get("host");
+  } catch {
+    return true;
+  }
+}
+
 export async function POST(request: Request, { params }: Ctx) {
   const { path } = await params;
   if (!allowed("POST", path)) return json(404, { detail: "Not Found" });
+  if (crossSite(request)) return json(403, { detail: "Requête d'un autre site refusée." });
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
+    return json(415, { detail: "Le corps doit être envoyé en application/json." });
+  }
   let payload: Record<string, unknown>;
   try {
     const parsed: unknown = await request.json();

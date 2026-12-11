@@ -182,9 +182,15 @@ export function buildEvidenceGraph(input: {
     }
   }
 
+  // The API returns the relations of every run of the claim: a reprocessed claim
+  // repeats the same link under a new relation_id. Show each link once.
+  const seenRelations = new Set<string>();
   for (const r of input.relations ?? []) {
     const from = resolve(r.source_id);
     const to = resolve(r.target_id);
+    const key = `${from}|${r.relation_type}|${to}`;
+    if (seenRelations.has(key)) continue;
+    seenRelations.add(key);
     addEdge({
       id: `relation:${r.relation_id}`,
       source: from,

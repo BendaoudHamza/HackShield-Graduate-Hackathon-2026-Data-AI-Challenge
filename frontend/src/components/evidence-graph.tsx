@@ -57,7 +57,7 @@ function EvidenceNode({ data, selected }: NodeProps<FlowNode>) {
     <div
       style={{ width: NODE_WIDTH }}
       className={clsx(
-        "rounded-[var(--radius-panel)] border px-3 py-2 text-left shadow-[0_6px_20px_rgb(0_0_0/35%)] transition-opacity",
+        "rounded-[var(--radius-panel)] border px-3 py-2 text-left shadow-[0_6px_18px_-8px_rgb(0_0_143/25%)] transition-opacity",
         TONE_CLASS[n.tone],
         n.kind === "missing" && "border-dashed",
         selected && "ring-2 ring-evidence",
@@ -73,6 +73,10 @@ function EvidenceNode({ data, selected }: NodeProps<FlowNode>) {
         {n.confidence != null && n.kind !== "decision" ? ` · ${pct(n.confidence)}` : ""}
       </p>
       {n.id !== DECISION_NODE_ID && <Handle type="source" position={Position.Right} className="!size-2 !border-0 !bg-ink-faint" />}
+      {/* second, invisible input on the right: a link between two nodes of the same column
+          (a "contradicts" between a form fact and an estimate fact) arcs through the gap on the
+          right instead of leaving the frame on the left across the boxes */}
+      <Handle type="target" id="in-right" position={Position.Right} className="!size-2 !border-0 !opacity-0" />
     </div>
   );
 }
@@ -125,13 +129,16 @@ export default function EvidenceGraphView({ graph }: { graph: EvidenceGraph }) {
     selected: n.id === selected,
     ariaLabel: `${n.title}, ${n.subtitle}`,
   }))];
+  const columnOf = new Map(graph.nodes.map((n) => [n.id, n.column]));
   const edges: Edge[] = graph.edges.map((e) => {
     const color = edgeColor(e);
+    const sameColumn = columnOf.get(e.source) === columnOf.get(e.target);
     const active = !linked || (linked.has(e.source) && linked.has(e.target) && (e.source === selected || e.target === selected));
     return {
       id: e.id,
       source: e.source,
       target: e.target,
+      targetHandle: sameColumn ? "in-right" : undefined,
       label: active && linked ? e.label : undefined,
       animated: e.kind === "cite" && active,
       style: {
