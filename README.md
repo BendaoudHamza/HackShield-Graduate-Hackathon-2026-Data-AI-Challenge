@@ -113,6 +113,9 @@ vericlaim demo
 The HTTP API exposes `POST /claims` with `{"path": "<claim folder>"}` and
 `GET /claims/{run_id}` for stored decisions.
 
+The full PDF report is committed at `report/vericlaim-report.pdf`; rebuild it with
+`python scripts/build_report.py` after editing `report/source.md`.
+
 Without a language-model key the pipeline stays fully functional: the arbiter switches
 to its deterministic fallback. With a key (`LLM_API_KEY`, `LLM_MODEL`, optional
 `LLM_BASE_URL`), the arbiter produces the narrative and is validated exactly like the
