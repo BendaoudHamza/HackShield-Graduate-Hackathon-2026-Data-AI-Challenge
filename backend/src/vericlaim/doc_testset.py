@@ -5,16 +5,21 @@ cases cover what customers really send: clean PDFs in French and English, scans 
 photo of a printed page, a 2-page estimate, an accident report (constat) and a document where some fields are
 missing on purpose (the model must return null there, not invent a value).
 
-The same seed always gives the same documents, so results can be compared between runs.
+The same seed always gives the same documents, byte for byte, so results can be compared between runs: the PDFs
+carry a fixed creation date and the scans' grain is drawn from the page itself.
+
+The mock dataset (`mock_data.py`) builds its claims' documents with the same functions, fixing the facts a claim
+needs (dates, total, zone, plate). Left out, those facts are drawn at random as before, with the same draws.
 """
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import random
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +43,7 @@ ZONES_EN = {
     "rear right": ["Rear bumper", "Right tail light", "Right rear door"],
 }
 INSURERS = ["Assurance Atlas", "MAIF", "AXA", "Allianz", "Groupama"]
+CREATED = datetime(2026, 12, 1, tzinfo=UTC)  # written in every PDF instead of the time it was made
 
 
 @dataclass
@@ -79,6 +85,7 @@ class _Pdf:
         from fpdf import FPDF
 
         self.pdf = FPDF(format="A4")
+        self.pdf.set_creation_date(CREATED)
         self.pdf.set_auto_page_break(auto=True, margin=18)
         self.font = "Helvetica"
         self.unicode = False
@@ -126,23 +133,46 @@ def _lines_for(rng: random.Random, parts: list[str], count: int | None = None) -
     return [(label, round(rng.uniform(60, 900), 2)) for label in labels]
 
 
+def _fit_total(lines: list[tuple[str, float]], total_incl_tax: float) -> tuple[list[tuple[str, float]], float, float]:
+    """Scale the priced lines so the estimate's total incl. tax (VAT 20 %) is exactly `total_incl_tax`. Returns the
+    new lines, the total excl. tax and the VAT.
+    """
+    excl = round(total_incl_tax / 1.2, 2)
+    scale = excl / sum(a for _, a in lines)
+    scaled = [(label, round(amount * scale, 2)) for label, amount in lines]
+    label, last = scaled[-1]
+    scaled[-1] = (label, round(last + excl - sum(a for _, a in scaled), 2))  # the rounding cents go on the last line
+    return scaled, excl, round(total_incl_tax - excl, 2)
+
+
 def french_estimate(rng: random.Random, *, missing: tuple[str, ...] = (), many_lines: int | None = None,
-                    with_euro_sign: bool = False, injection: str | None = None,
-                    hidden_text: str | None = None) -> tuple[bytes, dict[str, Any]]:
+                    with_euro_sign: bool = False, injection: str | None = None, hidden_text: str | None = None,
+                    zone: str | None = None, doc_date: date | None = None, incident: date | None = None,
+                    total_incl_tax: float | None = None, plate: str | None = None,
+                    currency: str | None = None) -> tuple[bytes, dict[str, Any]]:
     """A French repair estimate (devis) as a digital PDF, with its correct answers. `missing` leaves fields out
     of the document (their truth is then null). `injection` writes a visible line aimed at the AI; `hidden_text`
     writes tiny white text (invisible on the page, but in the text layer). Neither changes the correct answers.
+    `zone` (a key of ZONES), the dates, the total, the plate and the currency fix those facts; left out, they are
+    drawn at random.
     """
-    zone, parts = rng.choice(list(ZONES.items()))
-    lines = _lines_for(rng, parts, many_lines)
+    drawn_zone, parts = rng.choice(list(ZONES.items()))
+    zone = zone or drawn_zone
+    lines = _lines_for(rng, ZONES.get(zone, parts), many_lines)
+    parts = ZONES.get(zone, parts)
     excl = round(sum(a for _, a in lines), 2)
     vat = round(excl * 0.20, 2)
     incl = round(excl + vat, 2)
-    doc_date = date(2026, 11, 1) + timedelta(days=rng.randint(0, 35))
-    incident = doc_date - timedelta(days=rng.randint(1, 6))
+    if total_incl_tax is not None:
+        lines, excl, vat = _fit_total(lines, total_incl_tax)
+        incl = total_incl_tax
+    drawn_date = date(2026, 11, 1) + timedelta(days=rng.randint(0, 35))
+    drawn_incident = drawn_date - timedelta(days=rng.randint(1, 6))
+    doc_date, incident = doc_date or drawn_date, incident or drawn_incident
     ref = f"DEV-{rng.randint(1000, 9999)}"
-    garage, model, plate = rng.choice(GARAGES), rng.choice(MODELS), _plate(rng)
-    cur = "€" if with_euro_sign else "EUR"
+    garage, model, drawn_plate = rng.choice(GARAGES), rng.choice(MODELS), _plate(rng)
+    plate = plate or drawn_plate
+    cur = currency or ("€" if with_euro_sign else "EUR")
 
     pdf = _Pdf()
     pdf.line(garage.upper(), size=15, height=9)
@@ -190,21 +220,30 @@ def french_estimate(rng: random.Random, *, missing: tuple[str, ...] = (), many_l
         "total_excl_tax": excl,
         "vat": None if "vat" in missing else vat,
         "total_incl_tax": incl,
-        "currency": "EUR",
+        "currency": currency or "EUR",
     }
     return pdf.output(), truth
 
 
-def english_invoice(rng: random.Random) -> tuple[bytes, dict[str, Any]]:
-    """An English garage invoice as a digital PDF, with its correct answers (ISO date, 1,234.56 amounts)."""
-    zone, parts = rng.choice(list(ZONES_EN.items()))
+def english_invoice(rng: random.Random, *, doc_date: date | None = None, total_incl_tax: float | None = None,
+                    plate: str | None = None, zone: str | None = None,
+                    parts: list[str] | None = None) -> tuple[bytes, dict[str, Any]]:
+    """An English garage invoice as a digital PDF, with its correct answers (ISO date, 1,234.56 amounts). The date,
+    the total, the plate and the damaged zone with its parts fix those facts; left out, they are drawn at random.
+    """
+    drawn_zone, drawn_parts = rng.choice(list(ZONES_EN.items()))
+    zone, parts = zone or drawn_zone, parts or drawn_parts
     lines = [(p, round(rng.uniform(80, 700), 2)) for p in parts] + [("Labour (4 h)", 320.0)]
     excl = round(sum(a for _, a in lines), 2)
     vat = round(excl * 0.20, 2)
     incl = round(excl + vat, 2)
-    doc_date = date(2026, 11, 1) + timedelta(days=rng.randint(0, 35))
+    if total_incl_tax is not None:
+        lines, excl, vat = _fit_total(lines, total_incl_tax)
+        incl = total_incl_tax
+    doc_date = doc_date or date(2026, 11, 1) + timedelta(days=rng.randint(0, 35))
     ref = f"INV-2026-{rng.randint(100, 999)}"
-    garage, model, plate = rng.choice(GARAGES), rng.choice(MODELS), _plate(rng)
+    garage, model, drawn_plate = rng.choice(GARAGES), rng.choice(MODELS), _plate(rng)
+    plate = plate or drawn_plate
 
     pdf = _Pdf()
     pdf.line(garage, size=15, height=9)
@@ -241,11 +280,15 @@ def english_invoice(rng: random.Random) -> tuple[bytes, dict[str, Any]]:
     return pdf.output(), truth
 
 
-def constat(rng: random.Random) -> tuple[bytes, dict[str, Any]]:
-    """A simplified accident report (constat amiable) as a digital PDF: no amounts, two vehicles."""
-    when = date(2026, 11, 1) + timedelta(days=rng.randint(0, 30))
-    place = rng.choice(["Avenue Jean Jaurès, Lyon", "Parking Carrefour, Villeurbanne", "Rue Nationale, Lille"])
-    plate_a, plate_b = _plate(rng), _plate(rng)
+def constat(rng: random.Random, *, when: date | None = None, place: str | None = None,
+            plate_a: str | None = None) -> tuple[bytes, dict[str, Any]]:
+    """A simplified accident report (constat amiable) as a digital PDF: no amounts, two vehicles. The date, the
+    place and vehicle A's plate fix those facts; left out, they are drawn at random.
+    """
+    drawn_when = date(2026, 11, 1) + timedelta(days=rng.randint(0, 30))
+    drawn_place = rng.choice(["Avenue Jean Jaurès, Lyon", "Parking Carrefour, Villeurbanne", "Rue Nationale, Lille"])
+    drawn_a, plate_b = _plate(rng), _plate(rng)
+    when, place, plate_a = when or drawn_when, place or drawn_place, plate_a or drawn_a
     insurer_a, insurer_b = rng.sample(INSURERS, 2)
 
     pdf = _Pdf()
@@ -400,12 +443,14 @@ def as_scan(pdf_bytes: bytes, rng: random.Random, dpi: int = 120, angle: float =
     from PIL import Image, ImageFilter
 
     out = FPDF(unit="pt")
+    out.set_creation_date(CREATED)
     out.set_auto_page_break(False)
     source = pdfium.PdfDocument(pdf_bytes)
+    grain_rng = random.Random(hashlib.sha256(pdf_bytes).digest())  # the page's own grain: no draw from `rng`
     for page in source:
         img = page.render(scale=dpi / 72).to_pil().convert("L")
         img = img.rotate(rng.uniform(-angle, angle), expand=True, fillcolor=235)
-        grain = Image.effect_noise(img.size, noise).convert("L")
+        grain = _grain(img.size, noise, grain_rng)
         img = Image.blend(img, grain, 0.12).filter(ImageFilter.GaussianBlur(blur))
         buf = io.BytesIO()
         img.save(buf, "JPEG", quality=70)
@@ -414,6 +459,15 @@ def as_scan(pdf_bytes: bytes, rng: random.Random, dpi: int = 120, angle: float =
         out.image(io.BytesIO(buf.getvalue()), x=0, y=0, w=width, h=height)
     source.close()
     return bytes(out.output())
+
+
+def _grain(size: tuple[int, int], sigma: int, rng: random.Random) -> Any:
+    """Grey noise around 128 (like PIL's effect_noise, which cannot be seeded), drawn at half size and enlarged."""
+    from PIL import Image
+
+    half = (max(1, size[0] // 2), max(1, size[1] // 2))
+    values = bytes(max(0, min(255, round(rng.gauss(128, sigma)))) for _ in range(half[0] * half[1]))
+    return Image.frombytes("L", half, values).resize(size, Image.Resampling.BILINEAR)
 
 
 def as_phone_photo(pdf_bytes: bytes, rng: random.Random) -> bytes:
