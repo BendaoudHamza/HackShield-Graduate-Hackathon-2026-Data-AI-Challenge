@@ -1,0 +1,72 @@
+{
+  "claim_id": "DEV-046",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-intake-error",
+      "source_type": "form",
+      "source_ref": "claims.json",
+      "claim": "The claim form is invalid: missing required field 'incident'.",
+      "confidence": 1.0,
+      "attributes": {
+        "error": "missing required field 'incident'"
+      },
+      "produced_by": "intake",
+      "method": "rule"
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": [],
+    "risk_level": "unknown",
+    "assessable": false,
+    "signal_details": [],
+    "thresholds": {
+      "medium": 0.25,
+      "high": 0.5
+    }
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": [],
+    "issue_details": []
+  },
+  "stage_results": [
+    {
+      "stage": "intake",
+      "status": "failed",
+      "error_state": "invalid_input",
+      "message": "missing required field 'incident'",
+      "attachment_id": null,
+      "duration_ms": 0.0,
+      "retries": 0
+    },
+    {
+      "stage": "fraud_aggregator",
+      "status": "ok",
+      "error_state": null,
+      "message": "score 0.00 (unknown), 0 signal(s)",
+      "attachment_id": null,
+      "duration_ms": 0.0,
+      "retries": 0
+    },
+    {
+      "stage": "arbiter",
+      "status": "ok",
+      "error_state": null,
+      "message": "undetermined/human_review",
+      "attachment_id": null,
+      "duration_ms": 0.03,
+      "retries": 0
+    },
+    {
+      "stage": "citation_validator",
+      "status": "ok",
+      "error_state": null,
+      "message": "valid (9 checks)",
+      "attachment_id": null,
+      "duration_ms": 0.02,
+      "retries": 0
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "claim_id": "SCN-CORRUPT-PNG",
+  "decision": "undetermined",
+  "route": "human_review",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-attachments",
+    "ev-image-damage-left-side",
+    "ev-quote-document",
+    "ev-contract-c-03",
+    "C-03"
+  ],
+  "confidence": 0.842,
+  "needs_human_review": true,
+  "explanation": "Evidence is insufficient to decide (a photo showing the declared damage missing). The file is sent to a claims handler; no fraud conclusion is drawn from missing evidence.",
+  "explanation_fr": "Les pieces sont insuffisantes pour decider. Le dossier est transmis a un gestionnaire ; l'absence de pieces ne constitue pas un indice de fraude.",
+  "reasons": [
+    {
+      "rule_id": "R4_missing_evidence",
+      "statement": "Missing: a photo showing the declared damage. Missing evidence requires human review and is not, by itself, a fraud indicator.",
+      "evidence_ids": [
+        "ev-form-attachments",
+        "ev-image-damage-left-side",
+        "ev-quote-document"
+      ],
+      "clause_ids": [
+        "C-03"
+      ]
+    }
+  ],
+  "error_states": [
+    "low_quality",
+    "needs_human_review"
+  ],
+  "status_messages": [
+    "image_agent: damage-left-side.png: image unreadable"
+  ],
+  "pipeline_version": "0.1.0",
+  "run_id": null
+}

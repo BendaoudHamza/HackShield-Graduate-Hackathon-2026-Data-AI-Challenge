@@ -1,0 +1,638 @@
+{
+  "n_cases": 4,
+  "answered": 4,
+  "decision_accuracy": 1.0,
+  "route_accuracy": 1.0,
+  "routing": {
+    "matrix": {
+      "automatic": {
+        "automatic": 2,
+        "human_review": 0,
+        "fraud_review": 0
+      },
+      "human_review": {
+        "automatic": 0,
+        "human_review": 1,
+        "fraud_review": 0
+      },
+      "fraud_review": {
+        "automatic": 0,
+        "human_review": 0,
+        "fraud_review": 1
+      }
+    },
+    "per_route": {
+      "automatic": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 2
+      },
+      "human_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 1
+      },
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 1
+      }
+    }
+  },
+  "human_review_rate": 0.5,
+  "ambiguous_routed_to_review": 1.0,
+  "citation_validity_rate": 1.0,
+  "required_citation_recall": 1.0,
+  "eligible_amount_accuracy": null,
+  "error_state_recall": null,
+  "fraud": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "tn": 3,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "threshold_curve": [
+      {
+        "threshold": 0.1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.2,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.3,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.4,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.6,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.7,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.8,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      {
+        "threshold": 0.9,
+        "precision": null,
+        "recall": 0.0
+      }
+    ],
+    "score_histogram": {
+      "fraud": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "not_fraud": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "latency_ms": {
+    "mean": 3.23,
+    "p95": 6.1
+  },
+  "stages": {
+    "arbiter": {
+      "runs": 4,
+      "mean_ms": 0.12,
+      "p95_ms": 0.16,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "citation_validator": {
+      "runs": 4,
+      "mean_ms": 0.122,
+      "p95_ms": 0.22,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "consistency_auditor": {
+      "runs": 4,
+      "mean_ms": 0.1,
+      "p95_ms": 0.12,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "contract_reasoner": {
+      "runs": 4,
+      "mean_ms": 0.645,
+      "p95_ms": 0.97,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "document_agent": {
+      "runs": 3,
+      "mean_ms": 0.837,
+      "p95_ms": 1.67,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "form_agent": {
+      "runs": 4,
+      "mean_ms": 0.535,
+      "p95_ms": 1.43,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "fraud_aggregator": {
+      "runs": 4,
+      "mean_ms": 0.068,
+      "p95_ms": 0.1,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "image_agent": {
+      "runs": 3,
+      "mean_ms": 0.803,
+      "p95_ms": 1.07,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "intake": {
+      "runs": 4,
+      "mean_ms": 0.0,
+      "p95_ms": 0.0,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    }
+  },
+  "cost_eur_total": 0.0,
+  "cost_eur_per_claim": 0.0,
+  "by_scenario": {
+    "-": {
+      "n": 4,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0
+    }
+  },
+  "by_perturbation": {
+    "-": {
+      "n": 4,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0
+    }
+  },
+  "false_positives": [],
+  "false_negatives": [],
+  "wrong_decisions": [],
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "scenario": null,
+      "perturbation": null,
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": 1550.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 6.1,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 1.43,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.88,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "repair-estimate.txt: repair_quote read via text_parse",
+          "attachment_id": "att-2",
+          "duration_ms": 1.67,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.97,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.07,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.16,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.22,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "scenario": null,
+      "perturbation": null,
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 2.09,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "1 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.25,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-front-bumper.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.46,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.55,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "ambiguous, 2 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.08,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (unknown), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (25 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "scenario": null,
+      "perturbation": null,
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "predicted_route": "fraud_review",
+      "fraud_score": 0.872,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": true,
+      "total_ms": 2.77,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.16,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 1.07,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "repair-estimate.txt: repair_quote read via text_parse",
+          "attachment_id": "att-2",
+          "duration_ms": 0.45,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.53,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "inconsistent, 3 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.12,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.87 (high), 3 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/fraud_review",
+          "attachment_id": null,
+          "duration_ms": 0.13,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (64 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "scenario": null,
+      "perturbation": null,
+      "expected_decision": "not_covered",
+      "predicted_decision": "not_covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-02"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1.98,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "1 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.3,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "repair-estimate.txt: repair_quote read via text_parse",
+          "attachment_id": "att-1",
+          "duration_ms": 0.39,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.53,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "ambiguous, 3 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "not_covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (45 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.08,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    }
+  ],
+  "labels_file": "data/synthetic-dataset/expected-results.json",
+  "split_folder": "data/synthetic-dataset"
+}

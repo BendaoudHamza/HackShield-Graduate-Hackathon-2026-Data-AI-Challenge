@@ -1,0 +1,22 @@
+# Per-class confidence thresholds for the VehiDE damage detector (models/vehide_yolo26s.pt).
+#
+# HAND-SET PRIORS, NOT TUNED VALUES. Frozen at the rules-freeze tag; any change after it needs a DECISIONS.md entry.
+# Never tune them on eval/vision/results/test_* (the held-out test set).
+#
+# Why these values: in the internal-val confusion matrix (eval/vision/results/train/confusion_matrix_normalized.png),
+# scratch takes about 55% of background false positives (dent 18%, tear 13%). The classes most often fired on
+# background get higher thresholds; classes with distinct shapes keep the Ultralytics default of 0.25.
+version: 1
+weights: vehide_yolo26s.pt
+imgsz: 640  # the training image size
+thresholds:
+  broken lamp: 0.25
+  missing part: 0.25
+  dent: 0.40
+  tear: 0.50
+  puncture: 0.25
+  scratch: 0.50
+  broken glass: 0.25
+# A photo whose kept detections are all in these classes is weak evidence: it shows damage, but it does not count as
+# the photo modality of the two-modality rule for an automatic decision (D-14).
+weak_classes: [scratch]

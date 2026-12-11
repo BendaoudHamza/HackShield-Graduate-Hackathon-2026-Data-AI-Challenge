@@ -1,0 +1,2865 @@
+{
+  "n_cases": 24,
+  "answered": 24,
+  "decision_accuracy": 1.0,
+  "route_accuracy": 1.0,
+  "routing": {
+    "matrix": {
+      "automatic": {
+        "automatic": 12,
+        "human_review": 0,
+        "fraud_review": 0
+      },
+      "human_review": {
+        "automatic": 0,
+        "human_review": 12,
+        "fraud_review": 0
+      },
+      "fraud_review": {
+        "automatic": 0,
+        "human_review": 0,
+        "fraud_review": 0
+      }
+    },
+    "per_route": {
+      "automatic": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 12
+      },
+      "human_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 12
+      },
+      "fraud_review": {
+        "precision": null,
+        "recall": null,
+        "support": 0
+      }
+    }
+  },
+  "human_review_rate": 0.5,
+  "ambiguous_routed_to_review": 1.0,
+  "citation_validity_rate": 1.0,
+  "required_citation_recall": 1.0,
+  "eligible_amount_accuracy": 1.0,
+  "error_state_recall": 1.0,
+  "fraud": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 24,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "threshold_curve": [
+      {
+        "threshold": 0.1,
+        "precision": null,
+        "recall": null
+      },
+      {
+        "threshold": 0.2,
+        "precision": null,
+        "recall": null
+      },
+      {
+        "threshold": 0.3,
+        "precision": null,
+        "recall": null
+      },
+      {
+        "threshold": 0.4,
+        "precision": null,
+        "recall": null
+      },
+      {
+        "threshold": 0.5,
+        "precision": null,
+        "recall": null
+      },
+      {
+        "threshold": 0.6,
+        "precision": null,
+        "recall": null
+      },
+      {
+        "threshold": 0.7,
+        "precision": null,
+        "recall": null
+      },
+      {
+        "threshold": 0.8,
+        "precision": null,
+        "recall": null
+      },
+      {
+        "threshold": 0.9,
+        "precision": null,
+        "recall": null
+      }
+    ],
+    "score_histogram": {
+      "fraud": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "not_fraud": [
+        24,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "latency_ms": {
+    "mean": 703.75,
+    "p95": 1694.47
+  },
+  "stages": {
+    "arbiter": {
+      "runs": 24,
+      "mean_ms": 0.121,
+      "p95_ms": 0.17,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "citation_validator": {
+      "runs": 24,
+      "mean_ms": 0.12,
+      "p95_ms": 0.17,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "consistency_auditor": {
+      "runs": 24,
+      "mean_ms": 0.092,
+      "p95_ms": 0.12,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "contract_reasoner": {
+      "runs": 24,
+      "mean_ms": 0.747,
+      "p95_ms": 1.02,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "document_agent": {
+      "runs": 24,
+      "mean_ms": 701.015,
+      "p95_ms": 1691.61,
+      "failure_rate": 0.25,
+      "degraded_rate": 0.25
+    },
+    "form_agent": {
+      "runs": 24,
+      "mean_ms": 0.272,
+      "p95_ms": 0.37,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "fraud_aggregator": {
+      "runs": 24,
+      "mean_ms": 0.048,
+      "p95_ms": 0.06,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "image_agent": {
+      "runs": 24,
+      "mean_ms": 0.938,
+      "p95_ms": 1.23,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    },
+    "intake": {
+      "runs": 24,
+      "mean_ms": 0.0,
+      "p95_ms": 0.0,
+      "failure_rate": 0.0,
+      "degraded_rate": 0.0
+    }
+  },
+  "cost_eur_total": 0.0,
+  "cost_eur_per_claim": 0.0,
+  "by_scenario": {
+    "covered_collision": {
+      "n": 24,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0
+    }
+  },
+  "by_perturbation": {
+    "pdf_text": {
+      "n": 6,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0
+    },
+    "scan_200dpi": {
+      "n": 6,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0
+    },
+    "scan_45dpi": {
+      "n": 6,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0
+    },
+    "truncated_pdf": {
+      "n": 6,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0
+    }
+  },
+  "false_positives": [],
+  "false_negatives": [],
+  "wrong_decisions": [],
+  "cases": [
+    {
+      "claim_id": "DOC-001",
+      "scenario": "covered_collision",
+      "perturbation": "pdf_text",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 630.0,
+      "eligible_predicted": 630.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 7.19,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 1.41,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.98,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote.pdf: repair_quote read via pdf_text",
+          "attachment_id": "att-2",
+          "duration_ms": 2.75,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.86,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.14,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.21,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-002",
+      "scenario": "covered_collision",
+      "perturbation": "pdf_text",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 2150.0,
+      "eligible_predicted": 2150.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 4.04,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.19,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.78,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote.pdf: repair_quote read via pdf_text",
+          "attachment_id": "att-2",
+          "duration_ms": 2.05,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.58,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.08,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.13,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.11,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-003",
+      "scenario": "covered_collision",
+      "perturbation": "pdf_text",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 3380.0,
+      "eligible_predicted": 3380.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 4.21,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.18,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.75,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote.pdf: repair_quote read via pdf_text",
+          "attachment_id": "att-2",
+          "duration_ms": 2.38,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.59,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.08,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.12,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.11,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-004",
+      "scenario": "covered_collision",
+      "perturbation": "pdf_text",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 1150.0,
+      "eligible_predicted": 1150.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 3.95,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.18,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.71,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote.pdf: repair_quote read via pdf_text",
+          "attachment_id": "att-2",
+          "duration_ms": 1.65,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.55,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.07,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.04,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.12,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.11,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-005",
+      "scenario": "covered_collision",
+      "perturbation": "pdf_text",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 2020.0,
+      "eligible_predicted": 2020.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 3.67,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.18,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.71,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote.pdf: repair_quote read via pdf_text",
+          "attachment_id": "att-2",
+          "duration_ms": 1.96,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.52,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.07,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.04,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.12,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-006",
+      "scenario": "covered_collision",
+      "perturbation": "pdf_text",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 2120.0,
+      "eligible_predicted": 2120.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 3.74,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.17,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.58,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote.pdf: repair_quote read via pdf_text",
+          "attachment_id": "att-2",
+          "duration_ms": 1.62,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.52,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.07,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.04,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.12,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-007",
+      "scenario": "covered_collision",
+      "perturbation": "scan_200dpi",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 230.0,
+      "eligible_predicted": 230.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 2458.69,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.18,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.74,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote-scan.pdf: repair_quote read via ocr",
+          "attachment_id": "att-2",
+          "duration_ms": 2455.87,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 1.02,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.12,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.06,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.17,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.16,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-008",
+      "scenario": "covered_collision",
+      "perturbation": "scan_200dpi",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 1910.0,
+      "eligible_predicted": 1910.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1175.41,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.26,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.98,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote-scan.pdf: repair_quote read via ocr",
+          "attachment_id": "att-2",
+          "duration_ms": 1172.65,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.83,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.14,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.15,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-009",
+      "scenario": "covered_collision",
+      "perturbation": "scan_200dpi",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 1630.0,
+      "eligible_predicted": 1630.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1694.47,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.37,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 1.38,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote-scan.pdf: repair_quote read via ocr",
+          "attachment_id": "att-2",
+          "duration_ms": 1691.61,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.83,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.14,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.13,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-010",
+      "scenario": "covered_collision",
+      "perturbation": "scan_200dpi",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 570.0,
+      "eligible_predicted": 570.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1194.0,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.22,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 1.07,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote-scan.pdf: repair_quote read via ocr",
+          "attachment_id": "att-2",
+          "duration_ms": 1191.21,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.86,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.06,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.14,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.15,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-011",
+      "scenario": "covered_collision",
+      "perturbation": "scan_200dpi",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 670.0,
+      "eligible_predicted": 670.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1232.03,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.22,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 1.2,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote-scan.pdf: repair_quote read via ocr",
+          "attachment_id": "att-2",
+          "duration_ms": 1228.95,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.92,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.11,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.06,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.16,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.15,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-012",
+      "scenario": "covered_collision",
+      "perturbation": "scan_200dpi",
+      "expected_decision": "covered",
+      "predicted_decision": "covered",
+      "expected_route": "automatic",
+      "predicted_route": "automatic",
+      "fraud_score": 0.0,
+      "eligible_expected": 2530.0,
+      "eligible_predicted": 2530.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [],
+      "needs_review": false,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1178.4,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.26,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 1.16,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "quote-scan.pdf: repair_quote read via ocr",
+          "attachment_id": "att-2",
+          "duration_ms": 1174.67,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.93,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.26,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.07,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "covered/automatic",
+          "attachment_id": null,
+          "duration_ms": 0.19,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (56 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.17,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-013",
+      "scenario": "covered_collision",
+      "perturbation": "scan_45dpi",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [
+        "extraction_failed",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1617.79,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.3,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 1.23,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "degraded",
+          "error_state": "extraction_failed",
+          "message": "quote-scan.pdf: fields not found: amount, date, zone",
+          "attachment_id": "att-2",
+          "duration_ms": 1614.5,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 1.06,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.12,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.06,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.14,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (28 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.15,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-014",
+      "scenario": "covered_collision",
+      "perturbation": "scan_45dpi",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [
+        "extraction_failed",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1625.57,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.32,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.98,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "degraded",
+          "error_state": "extraction_failed",
+          "message": "quote-scan.pdf: fields not found: zone",
+          "attachment_id": "att-2",
+          "duration_ms": 1622.77,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.86,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (20 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.08,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-015",
+      "scenario": "covered_collision",
+      "perturbation": "scan_45dpi",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [
+        "extraction_failed",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1185.76,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.21,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 1.02,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "degraded",
+          "error_state": "extraction_failed",
+          "message": "quote-scan.pdf: fields not found: date, zone",
+          "attachment_id": "att-2",
+          "duration_ms": 1183.07,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.82,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (20 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-016",
+      "scenario": "covered_collision",
+      "perturbation": "scan_45dpi",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [
+        "extraction_failed",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1113.56,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.21,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.96,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "degraded",
+          "error_state": "extraction_failed",
+          "message": "quote-scan.pdf: fields not found: amount, date, zone",
+          "attachment_id": "att-2",
+          "duration_ms": 1111.17,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.77,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.04,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (28 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.11,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-017",
+      "scenario": "covered_collision",
+      "perturbation": "scan_45dpi",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [
+        "extraction_failed",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1272.73,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.22,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.94,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "degraded",
+          "error_state": "extraction_failed",
+          "message": "quote-scan.pdf: fields not found: amount, date, zone",
+          "attachment_id": "att-2",
+          "duration_ms": 1269.86,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 1.01,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.13,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (28 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.13,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-018",
+      "scenario": "covered_collision",
+      "perturbation": "scan_45dpi",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [],
+      "predicted_errors": [
+        "extraction_failed",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 1097.8,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.22,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 1.07,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "degraded",
+          "error_state": "extraction_failed",
+          "message": "quote-scan.pdf: fields not found: amount, zone",
+          "attachment_id": "att-2",
+          "duration_ms": 1095.3,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.9,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "consistent, 0 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (low), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (28 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.11,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-019",
+      "scenario": "covered_collision",
+      "perturbation": "truncated_pdf",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [
+        "low_quality"
+      ],
+      "predicted_errors": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 2.8,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.22,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.9,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "failed",
+          "error_state": "low_quality",
+          "message": "quote.pdf: document unreadable",
+          "attachment_id": "att-2",
+          "duration_ms": 0.06,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.59,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "ambiguous, 2 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.07,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (unknown), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.04,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (28 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-020",
+      "scenario": "covered_collision",
+      "perturbation": "truncated_pdf",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [
+        "low_quality"
+      ],
+      "predicted_errors": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 2.88,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.21,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 1.05,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "failed",
+          "error_state": "low_quality",
+          "message": "quote.pdf: document unreadable",
+          "attachment_id": "att-2",
+          "duration_ms": 0.06,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.59,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "ambiguous, 2 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.06,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (unknown), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.04,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (28 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-021",
+      "scenario": "covered_collision",
+      "perturbation": "truncated_pdf",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [
+        "low_quality"
+      ],
+      "predicted_errors": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 2.55,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.2,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.77,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "failed",
+          "error_state": "low_quality",
+          "message": "quote.pdf: document unreadable",
+          "attachment_id": "att-2",
+          "duration_ms": 0.04,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.58,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "ambiguous, 2 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.06,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (unknown), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.04,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (28 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-022",
+      "scenario": "covered_collision",
+      "perturbation": "truncated_pdf",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [
+        "low_quality"
+      ],
+      "predicted_errors": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 2.68,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.2,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.92,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "failed",
+          "error_state": "low_quality",
+          "message": "quote.pdf: document unreadable",
+          "attachment_id": "att-2",
+          "duration_ms": 0.05,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.57,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "ambiguous, 2 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.06,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (unknown), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.04,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (28 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-023",
+      "scenario": "covered_collision",
+      "perturbation": "truncated_pdf",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [
+        "low_quality"
+      ],
+      "predicted_errors": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 2.39,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.2,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.7,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "failed",
+          "error_state": "low_quality",
+          "message": "quote.pdf: document unreadable",
+          "attachment_id": "att-2",
+          "duration_ms": 0.04,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.58,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "ambiguous, 2 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.07,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (unknown), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.03,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (28 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.09,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    },
+    {
+      "claim_id": "DOC-024",
+      "scenario": "covered_collision",
+      "perturbation": "truncated_pdf",
+      "expected_decision": "undetermined",
+      "predicted_decision": "undetermined",
+      "expected_route": "human_review",
+      "predicted_route": "human_review",
+      "fraud_score": 0.0,
+      "eligible_expected": null,
+      "eligible_predicted": null,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations_ok": true,
+      "expected_errors": [
+        "low_quality"
+      ],
+      "predicted_errors": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "citation_valid": true,
+      "is_fraud": false,
+      "total_ms": 3.79,
+      "cost_eur": 0.0,
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "ok",
+          "error_state": null,
+          "message": "2 attachment(s) from synthetic_v1",
+          "attachment_id": null,
+          "duration_ms": 0.0,
+          "retries": 0
+        },
+        {
+          "stage": "form_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "form and policy read",
+          "attachment_id": null,
+          "duration_ms": 0.2,
+          "retries": 0
+        },
+        {
+          "stage": "image_agent",
+          "status": "ok",
+          "error_state": null,
+          "message": "damage-left-side.svg: SVG annotation read (not computer vision)",
+          "attachment_id": "att-1",
+          "duration_ms": 0.93,
+          "retries": 0
+        },
+        {
+          "stage": "document_agent",
+          "status": "failed",
+          "error_state": "low_quality",
+          "message": "quote.pdf: document unreadable",
+          "attachment_id": "att-2",
+          "duration_ms": 0.08,
+          "retries": 0
+        },
+        {
+          "stage": "contract_reasoner",
+          "status": "ok",
+          "error_state": null,
+          "message": "retrieved C-01, C-02, C-03, C-04, C-05 for 5 needs",
+          "attachment_id": null,
+          "duration_ms": 0.58,
+          "retries": 0
+        },
+        {
+          "stage": "consistency_auditor",
+          "status": "ok",
+          "error_state": null,
+          "message": "ambiguous, 2 issue(s)",
+          "attachment_id": null,
+          "duration_ms": 0.06,
+          "retries": 0
+        },
+        {
+          "stage": "fraud_aggregator",
+          "status": "ok",
+          "error_state": null,
+          "message": "score 0.00 (unknown), 0 signal(s)",
+          "attachment_id": null,
+          "duration_ms": 0.03,
+          "retries": 0
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "error_state": null,
+          "message": "undetermined/human_review",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        },
+        {
+          "stage": "citation_validator",
+          "status": "ok",
+          "error_state": null,
+          "message": "valid (28 checks)",
+          "attachment_id": null,
+          "duration_ms": 0.1,
+          "retries": 0
+        }
+      ],
+      "answered": true
+    }
+  ],
+  "labels_file": "eval/splits/docpert/labels.json",
+  "split_folder": "eval/splits/docpert"
+}

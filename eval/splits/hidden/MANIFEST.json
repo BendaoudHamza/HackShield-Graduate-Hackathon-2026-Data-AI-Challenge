@@ -1,0 +1,28 @@
+{
+  "seed": 20261210,
+  "generator_version": "hidden-1",
+  "created_at": "2026-12-10T15:30:47+00:00",
+  "n_cases": 184,
+  "scenarios": {
+    "covered_collision": 12,
+    "covered_below_deductible": 12,
+    "mechanical_failure": 12,
+    "outside_period_before_start": 12,
+    "outside_period_after_end": 12,
+    "date_contradicted": 12,
+    "predates_inflated": 12,
+    "no_damage_no_quote": 12,
+    "no_attachments": 12,
+    "delete_quote": 6,
+    "corrupted_photo": 6,
+    "unsupported_file": 6,
+    "malformed_entry": 6,
+    "unknown_policy": 6,
+    "prompt_injection": 6,
+    "amount_gap": 8,
+    "collision_pol004": 8,
+    "quote_before_incident": 8,
+    "form_date_after_end": 8,
+    "photo_missing": 8
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "claim_id": "DEV-013",
+  "decision": "not_covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-policy-period",
+    "ev-contract-c-01",
+    "ev-policy-coverage",
+    "C-01"
+  ],
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "explanation": "Claim not covered: incident date 2026-03-24 is outside the policy period 2026-06-01..2026-12-31. Clause C-01 applies.",
+  "explanation_fr": "Sinistre non couvert : incident date 2026-03-24 is outside the policy period 2026-06-01..2026-12-31. La clause C-01 s'applique.",
+  "reasons": [
+    {
+      "rule_id": "R1_outside_period",
+      "statement": "Not covered: incident date 2026-03-24 is outside the policy period 2026-06-01..2026-12-31 (clause C-01).",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-contract-c-01"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "rule_id": "R1_policy",
+      "statement": "Policy coverage on file: collision_damage.",
+      "evidence_ids": [
+        "ev-policy-coverage"
+      ],
+      "clause_ids": []
+    }
+  ],
+  "error_states": [],
+  "status_messages": [],
+  "pipeline_version": "0.1.0",
+  "run_id": null
+}

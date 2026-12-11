@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.egg-info
+web
+data/vehide
+data/raw
+uploads
+runs
+node_modules

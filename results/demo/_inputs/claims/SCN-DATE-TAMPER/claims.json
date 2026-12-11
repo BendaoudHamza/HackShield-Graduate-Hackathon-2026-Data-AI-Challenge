@@ -1,0 +1,17 @@
+[
+  {
+    "claim_id": "SCN-DATE-TAMPER",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2025-11-17",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "../../../../../data/sample-claim/damage-left-side.svg",
+      "../../../../../data/sample-claim/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

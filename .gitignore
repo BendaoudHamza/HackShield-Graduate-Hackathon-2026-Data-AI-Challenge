@@ -6,8 +6,44 @@ __pycache__/
 .next/
 node_modules/
 data/raw/
+uploads/
 *.log
 participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# Python / tooling
+.venv/
+*.egg-info/
+.ruff_cache/
+build/
+dist/
+
+# Datasets and model artefacts (never commit images; the only weights allowed are models/vehide_yolo26s.pt, D-23)
+data/vehide/*
+!data/vehide/README.md
+runs/
+*.pt
+!models/vehide_yolo26s.pt
+*.onnx
+
+# Hidden split (PROTOCOL section 6): labels and manifest are committed; case files and per-case outputs are not
+eval/splits/hidden/*
+!eval/splits/hidden/labels.json
+!eval/splits/hidden/MANIFEST.json
+!eval/splits/hidden/labels_v2.json
+results/eval/hidden/*
+!results/eval/hidden/metrics.json
+!results/eval/hidden/per_case.csv
+!results/eval/hidden/run.json
+!results/eval/hidden/field_extraction.json
+!results/eval/hidden/metrics_labels_v2.json
+# Document-perturbation split (eval/doc_perturbations.py): scans are regenerated, only labels, manifest and metrics kept
+eval/splits/docpert/*
+!eval/splits/docpert/labels.json
+!eval/splits/docpert/MANIFEST.json
+results/eval/docpert/*
+!results/eval/docpert/metrics.json
+!results/eval/docpert/per_case.csv
+!results/eval/docpert/run.json
+!results/eval/docpert/field_extraction.json

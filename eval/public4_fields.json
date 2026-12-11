@@ -1,0 +1,18 @@
+[
+  {
+    "claim_id": "CLM-SYN-001",
+    "expected_fields": {"incident_date": "2026-11-17", "quote_amount_eur": 1850.0, "quote_date": "2026-11-18"}
+  },
+  {
+    "claim_id": "CLM-SYN-002",
+    "expected_fields": {"incident_date": "2026-11-20"}
+  },
+  {
+    "claim_id": "CLM-SYN-003",
+    "expected_fields": {"incident_date": "2026-11-25", "quote_amount_eur": 1850.0, "quote_date": "2026-11-18"}
+  },
+  {
+    "claim_id": "CLM-SYN-004",
+    "expected_fields": {"incident_date": "2026-11-28", "quote_amount_eur": 1850.0, "quote_date": "2026-11-18"}
+  }
+]

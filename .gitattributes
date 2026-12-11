@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.pt binary
+# Evaluation attachments are stored byte for byte (corrupted-image cases depend on exact bytes)
+eval/splits/**/files/** binary

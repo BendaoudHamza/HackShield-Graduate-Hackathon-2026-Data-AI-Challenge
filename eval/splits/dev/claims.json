@@ -1,0 +1,831 @@
+[
+  {
+    "claim_id": "DEV-001",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-10-19",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1870.0,
+    "declared_at": "2026-10-20T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-001/images/damage-left-side.svg",
+      "files/DEV-001/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-002",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-04-20",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1440.0,
+    "declared_at": "2026-04-21T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-002/images/damage-left-side.svg",
+      "files/DEV-002/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-003",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-04-29",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1310.0,
+    "declared_at": "2026-04-30T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-003/images/damage-left-side.svg",
+      "files/DEV-003/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-004",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-09-29",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2920.0,
+    "declared_at": "2026-09-30T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-004/images/damage-left-side.svg",
+      "files/DEV-004/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-005",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-08-08",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 130.0,
+    "declared_at": "2026-08-09T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-005/images/damage-left-side.svg",
+      "files/DEV-005/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-006",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-05-18",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 150.0,
+    "declared_at": "2026-05-19T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-006/images/damage-left-side.svg",
+      "files/DEV-006/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-007",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-10-08",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 270.0,
+    "declared_at": "2026-10-09T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-007/images/damage-left-side.svg",
+      "files/DEV-007/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-008",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-08-04",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 270.0,
+    "declared_at": "2026-08-05T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-008/images/damage-left-side.svg",
+      "files/DEV-008/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-009",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-10-15",
+      "type": "mechanical_failure",
+      "description": "Engine failure while driving, no collision."
+    },
+    "estimated_amount_eur": 2210.0,
+    "declared_at": "2026-10-16T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-009/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-010",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-09-19",
+      "type": "mechanical_failure",
+      "description": "Engine failure while driving, no collision."
+    },
+    "estimated_amount_eur": 1990.0,
+    "declared_at": "2026-09-20T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-010/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-011",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-07-10",
+      "type": "mechanical_failure",
+      "description": "Engine failure while driving, no collision."
+    },
+    "estimated_amount_eur": 1730.0,
+    "declared_at": "2026-07-11T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-011/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-012",
+    "policy_id": "POL-SYN-AUTO-004",
+    "incident": {
+      "date": "2026-03-09",
+      "type": "mechanical_failure",
+      "description": "Engine failure while driving, no collision."
+    },
+    "estimated_amount_eur": 2640.0,
+    "declared_at": "2026-03-10T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-012/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-013",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-03-24",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1960.0,
+    "declared_at": "2026-03-25T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-013/images/damage-left-side.svg",
+      "files/DEV-013/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-014",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-03-10",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1530.0,
+    "declared_at": "2026-03-11T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-014/images/damage-left-side.svg",
+      "files/DEV-014/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-015",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-03-14",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 770.0,
+    "declared_at": "2026-03-15T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-015/images/damage-left-side.svg",
+      "files/DEV-015/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-016",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-03-13",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3780.0,
+    "declared_at": "2026-03-14T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-016/images/damage-left-side.svg",
+      "files/DEV-016/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-017",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2027-01-12",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1510.0,
+    "declared_at": "2027-01-13T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-017/images/damage-left-side.svg",
+      "files/DEV-017/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-018",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2027-01-11",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3100.0,
+    "declared_at": "2027-01-12T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-018/images/damage-left-side.svg",
+      "files/DEV-018/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-019",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2027-01-05",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1390.0,
+    "declared_at": "2027-01-06T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-019/images/damage-left-side.svg",
+      "files/DEV-019/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-020",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2027-01-18",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2520.0,
+    "declared_at": "2027-01-19T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-020/images/damage-left-side.svg",
+      "files/DEV-020/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-021",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2025-11-21",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2250.0,
+    "declared_at": "2025-11-22T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-021/images/damage-left-side.svg",
+      "files/DEV-021/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-022",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2025-11-22",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2630.0,
+    "declared_at": "2025-11-23T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-022/images/damage-left-side.svg",
+      "files/DEV-022/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-023",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2025-11-06",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1670.0,
+    "declared_at": "2025-11-07T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-023/images/damage-left-side.svg",
+      "files/DEV-023/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-024",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2025-11-06",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3960.0,
+    "declared_at": "2025-11-07T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-024/images/damage-left-side.svg",
+      "files/DEV-024/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-025",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-09-20",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1900.0,
+    "declared_at": "2026-09-21T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-025/images/damage-left-side.svg",
+      "files/DEV-025/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-026",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-10-13",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1840.0,
+    "declared_at": "2026-10-14T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-026/images/damage-left-side.svg",
+      "files/DEV-026/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-027",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-08-16",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1480.0,
+    "declared_at": "2026-08-17T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-027/images/damage-left-side.svg",
+      "files/DEV-027/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-028",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-03-13",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1080.0,
+    "declared_at": "2026-03-14T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-028/images/damage-left-side.svg",
+      "files/DEV-028/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-029",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-08-07",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1000.0,
+    "declared_at": "2026-08-08T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-029/images/damage-rear-view.svg"
+    ]
+  },
+  {
+    "claim_id": "DEV-030",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-08-24",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2300.0,
+    "declared_at": "2026-08-25T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-030/images/damage-front-bumper.svg"
+    ]
+  },
+  {
+    "claim_id": "DEV-031",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-08-29",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3000.0,
+    "declared_at": "2026-08-30T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-031/images/damage-front-bumper.svg"
+    ]
+  },
+  {
+    "claim_id": "DEV-032",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-05-03",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1900.0,
+    "declared_at": "2026-05-04T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-032/images/damage-rear-view.svg"
+    ]
+  },
+  {
+    "claim_id": "DEV-033",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-10-30",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2900.0,
+    "declared_at": "2026-10-31T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": []
+  },
+  {
+    "claim_id": "DEV-034",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-05-05",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1120.0,
+    "declared_at": "2026-05-06T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": []
+  },
+  {
+    "claim_id": "DEV-035",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-08-08",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1640.0,
+    "declared_at": "2026-08-09T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": []
+  },
+  {
+    "claim_id": "DEV-036",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-07-04",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 710.0,
+    "declared_at": "2026-07-05T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": []
+  },
+  {
+    "claim_id": "DEV-037",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-08-25",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2790.0,
+    "declared_at": "2026-08-26T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-037/images/damage-left-side.svg"
+    ]
+  },
+  {
+    "claim_id": "DEV-038",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-08-21",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3630.0,
+    "declared_at": "2026-08-22T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-038/images/damage-left-side.svg"
+    ]
+  },
+  {
+    "claim_id": "DEV-039",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-08-29",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2320.0,
+    "declared_at": "2026-08-30T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-039/images/damage-left-side.svg"
+    ]
+  },
+  {
+    "claim_id": "DEV-040",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-10-04",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3520.0,
+    "declared_at": "2026-10-05T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-040/images/damage-left-side.svg",
+      "files/DEV-040/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-041",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-09-06",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1310.0,
+    "declared_at": "2026-09-07T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-041/images/damage-left-side.svg",
+      "files/DEV-041/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-042",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-05-01",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1080.0,
+    "declared_at": "2026-05-02T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-042/images/damage-left-side.svg",
+      "files/DEV-042/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-043",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-03-18",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3320.0,
+    "declared_at": "2026-03-19T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-043/images/damage-left-side.svg",
+      "files/DEV-043/documents/quote.txt",
+      "files/DEV-043/documents/annexe.bin"
+    ]
+  },
+  {
+    "claim_id": "DEV-044",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-03-12",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2880.0,
+    "declared_at": "2026-03-13T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-044/images/damage-left-side.svg",
+      "files/DEV-044/documents/quote.txt",
+      "files/DEV-044/documents/annexe.bin"
+    ]
+  },
+  {
+    "claim_id": "DEV-045",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-10-07",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2840.0,
+    "declared_at": "2026-10-08T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-045/images/damage-left-side.svg",
+      "files/DEV-045/documents/quote.txt",
+      "files/DEV-045/documents/annexe.bin"
+    ]
+  },
+  {
+    "claim_id": "DEV-046",
+    "policy_id": "POL-SYN-AUTO-003",
+    "estimated_amount_eur": 790.0,
+    "declared_at": "2026-10-01T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-046/images/damage-left-side.svg",
+      "files/DEV-046/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-047",
+    "policy_id": "POL-SYN-AUTO-001",
+    "estimated_amount_eur": 1860.0,
+    "declared_at": "2026-06-21T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-047/images/damage-left-side.svg",
+      "files/DEV-047/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-048",
+    "policy_id": "POL-SYN-AUTO-002",
+    "estimated_amount_eur": 2500.0,
+    "declared_at": "2026-08-22T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-048/images/damage-left-side.svg",
+      "files/DEV-048/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-049",
+    "policy_id": "POL-SYN-AUTO-999",
+    "incident": {
+      "date": "2026-09-10",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1250.0,
+    "declared_at": "2026-09-11T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-049/images/damage-left-side.svg",
+      "files/DEV-049/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-050",
+    "policy_id": "POL-SYN-AUTO-999",
+    "incident": {
+      "date": "2026-03-22",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1740.0,
+    "declared_at": "2026-03-23T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-050/images/damage-left-side.svg",
+      "files/DEV-050/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-051",
+    "policy_id": "POL-SYN-AUTO-999",
+    "incident": {
+      "date": "2026-05-08",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 690.0,
+    "declared_at": "2026-05-09T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-051/images/damage-left-side.svg",
+      "files/DEV-051/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-052",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-09-07",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2150.0,
+    "declared_at": "2026-09-08T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-052/images/damage-left-side.svg",
+      "files/DEV-052/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-053",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-04-08",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1930.0,
+    "declared_at": "2026-04-09T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-053/images/damage-left-side.svg",
+      "files/DEV-053/documents/quote.txt"
+    ]
+  },
+  {
+    "claim_id": "DEV-054",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-07-07",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 910.0,
+    "declared_at": "2026-07-08T09:00:00+00:00",
+    "reported_by": "policyholder",
+    "attachments": [
+      "files/DEV-054/images/damage-left-side.svg",
+      "files/DEV-054/documents/quote.txt"
+    ]
+  }
+]
