@@ -153,3 +153,16 @@ def test_pipeline_handles_scanned_estimate(tmp_path, pipeline):
     amount = result.store.get("ev-pdf-estimate-amount")
     assert amount is not None
     assert amount.attributes["amount_eur"] == 1850
+
+
+def test_pipeline_processes_voice_statement(pipeline, repo_root):
+    pytest.importorskip("faster_whisper")
+    voice_claim = repo_root / "data" / "sample-voice-claim"
+
+    result = pipeline.run_sync(voice_claim)
+
+    assert result.decision.decision.value == "covered"
+    assert result.decision.eligible_amount_eur == 1550.0
+    assert result.store is not None
+    assert "ev-audio-transcript" in result.store.evidence_ids()
+    assert "ev-audio-zone" in result.store.evidence_ids()

@@ -9,6 +9,7 @@ from vericlaim.agents.consistency import (
     AuditSeverity,
     apply_audit,
     audit_amounts,
+    audit_audio,
     audit_dates,
     audit_store,
     audit_zones,
@@ -174,3 +175,26 @@ def test_apply_audit_updates_the_store_consistency_section():
     assert applied.consistency.status.value == "inconsistent"
     assert applied.consistency.issues == [finding.message for finding in report.findings]
     assert store.consistency.status.value == "consistent"  # original untouched
+
+
+def test_audio_contradictions_are_critical():
+    store = _store(
+        _evidence("ev-form-incident-date", {"incident_date": "2026-11-17"}),
+        _evidence("ev-form-estimated-amount", {"amount_eur": 1850}),
+        _evidence(
+            "ev-audio-incident-date",
+            {"date": "2026-11-18"},
+            "audio",
+        ),
+        _evidence("ev-audio-amount", {"amount_eur": 9800}, "audio"),
+    )
+
+    findings = audit_audio(store)
+
+    assert {finding.code for finding in findings} == {
+        "audio_date_mismatch",
+        "audio_amount_mismatch",
+    }
+    assert all(
+        finding.severity is AuditSeverity.CRITICAL for finding in findings
+    )

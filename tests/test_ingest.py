@@ -85,9 +85,9 @@ def test_missing_declared_attachments_are_reported(tmp_path, sample_claim_dir):
 
 def test_unsupported_attachment_is_reported(tmp_path, sample_claim_dir):
     payload = json.loads((sample_claim_dir / "claim.json").read_text(encoding="utf-8"))
-    payload["attachments"] = [{"type": "audio", "path": "statement.mp3"}]
+    payload["attachments"] = [{"type": "sensor", "path": "reading.bin"}]
     (tmp_path / "claim.json").write_text(json.dumps(payload), encoding="utf-8")
-    (tmp_path / "statement.mp3").write_bytes(b"ID3placeholder")
+    (tmp_path / "reading.bin").write_bytes(b"binary")
 
     folder = load_claim_folder(tmp_path)
     issues = validate_folder(folder)
