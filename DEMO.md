@@ -1,6 +1,6 @@
 # Conducteur de démonstration — VeriClaim (7 minutes)
 
-Texte à dire à l'oral devant le jury, écran par écran, avec le minutage et les gestes. Le texte prononcé est entre guillemets. Vise un débit calme d'environ 130 mots par minute, pauses comprises.
+Démonstration **en direct dans l'interface Streamlit**, avec `demo.html` comme plan B. Texte à dire à l'oral devant le jury, étape par étape, avec le minutage et les gestes. Le texte prononcé est entre guillemets. Vise un débit calme d'environ 130 mots par minute, pauses comprises.
 
 **Notation des pauses**
 
@@ -12,7 +12,7 @@ Texte à dire à l'oral devant le jury, écran par écran, avec le minutage et l
 
 ## Avant d'entrer en salle (hors chrono)
 
-1. Régénérer les mesures, puis la démonstration, dans cet ordre : l'écran Évaluation lit les fichiers de `results/`.
+1. Régénérer les mesures, puis la page de secours, dans cet ordre : l'écran Évaluation de `demo.html` lit les fichiers de `results/`.
 
    ```bash
    python -m tools.evaluate_claims
@@ -26,18 +26,27 @@ Texte à dire à l'oral devant le jury, écran par écran, avec le minutage et l
    python -m tools.demo --output demo-results
    ```
 
-2. Ouvrir `demo-results/demo.html` dans le navigateur, en plein écran, sur l'écran **Accueil**. Zoom à 125 % pour que le fond de salle lise les chiffres. Les flèches du clavier changent d'écran.
-3. Garder un second onglet ouvert sur le dossier `demo-results/` : c'est le plan B si la page ne s'affiche pas.
-4. Chronomètre visible, posé à côté du clavier.
+2. Lancer l'interface, puis ouvrir http://localhost:8501 en plein écran, zoom à 125 %.
+
+   ```bash
+   streamlit run streamlit_app.py
+   ```
+
+3. **Chauffer l'interface** : en mode **Dossier officiel**, afficher une fois 001, 002, 003 et 004. Les analyses officielles sont mises en cache ; en direct, chaque dossier s'affiche alors sans attente. Revenir sur 003.
+4. Préparer l'explorateur de fichiers sur deux pièces, prêtes à glisser dans la zone de dépôt :
+   - `fichiers-de-test/devis-scanne.pdf` (devis scanné synthétique, il passe par l'OCR) ;
+   - `data/raw/demo-photos/portiere-enfoncee.jpg` (vraie photo VehiDE, plaque et incrustations floutées, **non versionnée**). Si elle manque sur la machine, prendre `fichiers-de-test/photo-voiture.jpg` : même résultat, 1 550 €.
+5. Second onglet : `demo-results/demo.html`, ouvert sur l'écran **Évaluation**. C'est la page des chiffres, et le plan B complet.
+6. Chronomètre visible, posé à côté du clavier.
 
 **Valeurs à dire, tirées des données et des mesures du dépôt**
 
 | Sujet | Ce qu'on annonce |
 | --- | --- |
-| CLM-SYN-001 | Collision couverte, traitement automatique. Devis de 1 850 €, franchise de 300 €, montant éligible de 1 550 €. Clauses C-01 et C-05. Risque faible. |
+| Nouveau dossier (en direct) | Devis scanné `devis-scanne.pdf` et vraie photo de portière enfoncée. Collision couverte, traitement automatique. Devis de 1 850 €, franchise de 300 €, montant éligible de 1 550 €. Clauses C-01 et C-05. Risque faible. |
 | CLM-SYN-002 | Revue humaine. Pas de devis, et un choc avant déclaré alors que la vue du pare-chocs avant n'indique aucun dommage notable. Clauses C-03 et C-01. |
 | CLM-SYN-003 | Montant déclaré de 9 800 € contre un devis de 1 850 €. Devis daté du 18 novembre, sinistre déclaré le 25 novembre. Score de fraude de 0,9, revue fraude. Clauses C-01 et C-04. |
-| Tests | 55 tests automatiques, dont 12 sur l'interface ; 4 cas officiels sur 4, 9 perturbations sur 9. |
+| Tests | 56 tests automatiques, dont 13 sur l'interface ; 4 cas officiels sur 4, 9 perturbations sur 9. |
 | Fraude | 240 dossiers de test générés : précision 0,70, rappel 0,68 au seuil 0,5 ; 14 % des dossiers honnêtes envoyés en revue. |
 | VehiDE | 40 photos, 117 annotations, 149 prédictions. 1 correspondance à IoU 0,30, zéro à IoU 0,50. |
 
@@ -45,115 +54,89 @@ Si `python -m tools.fraud_benchmark` affiche d'autres chiffres, dire ceux de l'�
 
 ---
 
-## 0:00 – 0:40 · Écran 1 : Accueil (40 s)
+## 0:00 – 0:40 · Accueil (40 s)
 
-*Se placer face au jury, pas face à l'écran. Écran Accueil affiché.*
+*Se placer face au jury, pas face à l'écran. Interface ouverte sur **Nouveau dossier**, formulaire vide.*
 
 > « Bonjour. / Un gestionnaire de sinistres auto croise des photos, une déclaration, un devis et un contrat. / C'est long, et chaque conclusion doit pouvoir être vérifiée. //
 >
 > VeriClaim transforme un dossier de sinistre en dossier de décision. / Chaque pièce devient une preuve numérotée, dans un registre de preuves. / Un arbitre décide à partir de ce registre seulement, sans jamais voir les pièces brutes. / Et chaque décision cite ses preuves et ses clauses de contrat. //
 >
-> Je vais vous montrer trois choses : / la lecture d'un devis scanné, / un dossier normal, / et un dossier suspect. »
-
-*Montrer de la main les deux dossiers de l'écran Accueil, puis cliquer sur « Suivant ».*
+> Tout tourne en local : / aucune pièce ne quitte la machine. / Je vais traiter un dossier devant vous. »
 
 ---
 
-## 0:40 – 1:30 · Écran 2 : Scan OCR (50 s)
+## 0:40 – 2:10 · Nouveau dossier en direct (90 s)
 
-*Écran Scan OCR. Pointer d'abord le document scanné, puis le texte reconnu.*
+*Montrer le formulaire : collision du 17/11/2026, 1 850 € déclarés, police POL-SYN-AUTO-001.*
 
-> « Premier cas : / le devis arrive sous forme de PDF scanné. / C'est une image, il n'y a aucun texte à copier. //
+> « Un assuré déclare une collision le dix-sept novembre, / mille huit cent cinquante euros. / Il envoie deux pièces : / un devis scanné, / et une vraie photo de sa portière. »
+
+*Glisser `devis-scanne.pdf` et `portiere-enfoncee.jpg` dans la zone de dépôt, puis cliquer sur **Analyser le dossier**. Faire défiler jusqu'à « Nouveau dossier · résultat de ton analyse ».*
+
+> « Le devis est une image : / il n'y a aucun texte à copier. / L'O-C-R le lit en local, avec Tesseract. / Le montant et la date doivent avoir chacun une valeur unique, / sinon le dossier part chez un humain. //
 >
-> Ce scan est une variante du dossier 001. / Il a été ajouté pour la démonstration : / il ne fait pas partie des quatre cas officiels. //
->
-> L'O-C-R tourne en local, avec Tesseract. / Aucune pièce ne quitte la machine. / »
+> La décision : / collision couverte, / traitement automatique. / Mille huit cent cinquante euros de devis, / moins trois cents euros de franchise : / mille cinq cent cinquante euros pris en charge. »
 
-*Pointer, dans le texte reconnu, le montant puis la date.*
+*Pointer le bloc « Pourquoi cette décision », puis les badges C-01 et C-05.*
 
-> « Le système retrouve le montant total, / mille huit cent cinquante euros, / et la date du dix-huit novembre deux mille vingt-six. //
->
-> Le montant et la date doivent avoir chacun une valeur unique. / Sinon, le dossier part chez un humain au lieu d'être décidé. »
+> « Chaque raison cite ses preuves, / et les clauses C-01 pour la garantie, C-05 pour la franchise. / Avant d'afficher la décision, le code vérifie que chaque identifiant cité existe dans le registre. / Une citation inventée fait rejeter la décision. »
 
-*Cliquer sur « Suivant ».*
+*Ouvrir l'onglet **Images**. Laisser la photo à l'écran deux secondes.*
+
+> « La photo est analysée, / et nous sommes honnêtes sur ce qu'on en tire : / elle est jugée exploitable, / mais la zone du dommage reste indéterminée. / Notre détecteur n'est pas assez fiable pour décider, / j'y reviens dans le bilan. »
 
 ---
 
-## 1:30 – 2:45 · Écran 3 : Arbitrage du dossier 001 (75 s)
+## 2:10 – 3:30 · Dossier suspect : officiel 003 (80 s)
 
-*Écran Arbitrage 001. Pointer d'abord les identifiants de preuve en bas de l'écran.*
-
-> « Dossier 001, / la variante scannée du premier dossier officiel. / Une collision le dix-sept novembre, / avec une photo et un devis. //
->
-> Voici le registre de preuves. / Chaque ligne a un identifiant : / la déclaration, / le devis, / les termes de la police, / l'image, / et chaque clause du contrat. //
->
-> Pour l'image, nous sommes prudents. / C'est une illustration synthétique, / et nous ne lisons que ses annotations. / Ici, elles confirment la zone du devis : / la portière avant gauche. »
-
-*Pointer la décision, puis les citations.*
-
-> « La décision : / collision couverte, / traitement automatique. //
->
-> Le devis est de mille huit cent cinquante euros. / La franchise de la police est de trois cents euros. / Le montant éligible est donc de mille cinq cent cinquante euros. //
->
-> L'arbitre cite la clause C-01 pour la garantie collision, / et la clause C-05 pour la franchise. / Avant d'afficher la décision, le code vérifie que chaque identifiant cité existe vraiment dans le registre. / Une citation inventée fait rejeter la décision. //
->
-> Risque de fraude : / faible. »
-
-*Cliquer sur « Suivant ».*
-
----
-
-## 2:45 – 4:05 · Écran 4 : Fraude, dossier 003 (80 s)
-
-*Écran Fraude 003. Marquer un temps avant de parler.*
+*Cliquer sur **Dossier officiel**, choisir **CLM-SYN-003**. Marquer un temps avant de parler : le bandeau prune s'affiche.*
 
 > « Dossier 003. / Il est officiel, nous ne l'avons pas modifié. //
 >
-> Il contient la même photo et le même devis que le 001. / La date de sinistre, la police et le montant déclaré changent. »
-
-*Pointer les deux signaux, l'un après l'autre.*
-
-> « Premier signal : / le client déclare neuf mille huit cents euros, / alors que le devis dit mille huit cent cinquante. //
+> Premier signal : / le client déclare neuf mille huit cents euros, / alors que le devis dit mille huit cent cinquante. //
 >
 > Deuxième signal : / le devis est daté du dix-huit novembre, / mais le sinistre est déclaré le vingt-cinq. / Le devis existe donc avant l'accident. //
 >
 > Score de fraude : / zéro virgule neuf. »
 
-*Pointer la route « revue fraude » et les citations.*
+*Pointer le bandeau « Revue fraude », puis la phrase sous les raisons.*
 
-> « Le système ne refuse pas le dossier, / et il ne l'accepte pas non plus. / Il l'envoie en revue fraude, / en citant C-01 et C-04. //
+> « Le système ne refuse pas le dossier, / et il ne l'accepte pas non plus. / Il l'envoie en revue fraude, / en citant C-04. //
 >
-> La clause C-04 dit précisément qu'un signal de fraude n'est pas, à lui seul, une preuve de fraude. / Un score élevé n'accuse personne. / Il dit seulement : / un humain doit regarder ce dossier. //
->
-> Le score additionne quatre règles lisibles. / Chacune donne une phrase et les preuves qui la justifient. »
+> La clause C-04 dit qu'un signal de fraude n'est pas, à lui seul, une preuve. / Un score élevé n'accuse personne. / Il dit seulement : / un humain doit regarder ce dossier. »
 
-*Cliquer sur « Suivant ».*
+*Ouvrir l'onglet **Fraude 2/4**.*
+
+> « Le score additionne quatre règles lisibles. / Deux se déclenchent ici, / chacune avec sa phrase et ses preuves. »
 
 ---
 
-## 4:05 – 4:50 · Écran 5 : Courriers (45 s)
+## 3:30 – 4:15 · Dossier incomplet : officiel 002 (45 s)
 
-*Ouvrir le projet 001. Pointer la référence, le montant et le statut de projet.*
+*Choisir **CLM-SYN-002**, puis ouvrir l'onglet **Images**.*
 
-> « Nous produisons aussi un projet de courrier, / depuis la décision et ses preuves. / Pour le dossier 001, / il reprend le devis, la franchise / et les mille cinq cent cinquante euros pris en charge. / Un gestionnaire le valide avant envoi. »
-
-*Replier le courrier 001, ouvrir le courrier 003 et laisser cinq secondes de lecture.*
-
-> « Pour le dossier 003, / le courrier annonce des vérifications complémentaires, / sans jamais parler de fraude. / Un test le vérifie. »
-
-*Cliquer sur « Suivant ».*
+> « Dossier 002 : / pas de devis, / et un choc avant déclaré, / alors que la vue du pare-chocs avant n'indique aucun dommage notable. //
+>
+> Le système ne tranche pas. / Il passe la main à un gestionnaire, / avec les deux motifs et les clauses C-03 et C-01. »
 
 ---
 
-## 4:50 – 6:30 · Écran 6 : Évaluation (100 s)
+## 4:15 – 4:50 · Courrier (35 s)
 
-*Écran Évaluation. Pointer d'abord les quatre cas officiels.*
+*Revenir sur **CLM-SYN-003**, ouvrir l'onglet **Lettre**. Laisser cinq secondes de lecture.*
+
+> « Nous produisons aussi un projet de courrier, / depuis la décision et ses preuves. / Pour le dossier 003, / il annonce des vérifications complémentaires, / sans jamais parler de fraude. / Un test le vérifie. / Un gestionnaire valide le courrier avant envoi. »
+
+---
+
+## 4:50 – 6:30 · Évaluation (100 s)
+
+*Passer sur l'onglet `demo.html`, écran **Évaluation**. Pointer d'abord les quatre cas officiels.*
 
 > « Le bilan. / Sur les quatre cas officiels, / le dossier normal est accepté, / le dossier incomplet part en revue humaine, / le dossier suspect part en revue fraude, / et la panne mécanique est refusée avec la clause C-02. //
 >
-> Le dossier incomplet est aussi recoupé avec son image : / le client déclare un choc avant, / mais la vue du pare-chocs avant n'indique aucun dommage. / Le gestionnaire reçoit les deux motifs. //
->
-> Cinquante-cinq tests automatiques passent, / et neuf dossiers volontairement abîmés / donnent le comportement attendu. »
+> Cinquante-six tests automatiques passent, / dont treize qui pilotent l'interface elle-même, / et neuf dossiers volontairement abîmés / donnent le comportement attendu. »
 
 *Pointer la ligne Fraude.*
 
@@ -165,7 +148,7 @@ Si `python -m tools.fraud_benchmark` affiche d'autres chiffres, dire ceux de l'�
 
 > « Nous avons entraîné un petit détecteur de dommages sur des photos réelles du jeu VehiDE. / Nous l'avons testé sur quarante photos, / qui contiennent cent dix-sept dommages annotés. //
 >
-> Le détecteur a proposé cent quarante-neuf zones. / Une seule correspond à un vrai dommage. / Ce détecteur n'est pas utilisable aujourd'hui, / et il ne participe à aucune décision. »
+> Le détecteur a proposé cent quarante-neuf zones. / Une seule correspond à un vrai dommage. / C'est pour ça que la photo de tout à l'heure reste en zone indéterminée : / ce détecteur ne participe à aucune décision. »
 
 ---
 
@@ -187,18 +170,21 @@ Si `python -m tools.fraud_benchmark` affiche d'autres chiffres, dire ceux de l'�
 
 | Repère | Si tu es en retard | Si tu es en avance |
 | --- | --- | --- |
-| 1:30, entrée dans Arbitrage 001 | Sauter la phrase sur les annotations de l'image | Laisser le jury lire le registre, deux secondes de plus |
-| 2:45, entrée dans Fraude 003 | Sauter « Le score additionne quatre règles lisibles » | Rien à ajouter, garder les pauses |
-| 4:05, entrée dans Courriers | Montrer seulement le courrier 003 | Lire la phrase d'ouverture du courrier 003 |
-| 4:50, entrée dans Évaluation | Sauter le passage sur les cinquante-cinq tests | Pointer un `evidence_id` cité et son texte |
+| 0:40, nouveau dossier | Glisser les deux pièces pendant la phrase d'introduction | Ouvrir l'onglet Preuves et pointer la page OCR du devis |
+| 2:10, dossier 003 | Sauter l'onglet Fraude 2/4 | Pointer les deux preuves citées sous chaque raison |
+| 3:30, dossier 002 | Sauter ce dossier : le dire en une phrase pendant le bilan | Montrer l'onglet Preuves du 002 |
+| 4:15, courrier | Sauter le courrier | Lire la phrase d'ouverture du courrier |
+| 4:50, évaluation | Sauter le passage sur les cinquante-six tests | Rien à ajouter, garder les pauses |
 | 6:30, conclusion | Garder uniquement la première et la dernière phrase | Rien à ajouter |
 
 **Ne jamais couper** : le passage VehiDE avec ses chiffres, la phrase « un score élevé n'accuse personne », et « ces dossiers sont construits par nous ».
 
 ## Plan B
 
-- **`demo.html` ne s'ouvre pas** : passer sur l'onglet `demo-results/` et montrer `scan.json`, `fraude.json` et les deux lettres. Le texte ne change pas : on lit la décision, les citations et le score dans le JSON.
-- **L'O-C-R échoue en direct** : dire « l'O-C-R a besoin des données de langue Tesseract en local ; le résultat de la répétition est dans demo-results », puis passer directement à l'écran 3. On gagne 30 secondes, à garder pour l'évaluation.
+- **L'interface ne démarre pas ou se fige** : passer sur `demo-results/demo.html` et dérouler ses écrans dans le même ordre (Scan OCR, Arbitrage 001, Fraude 003, Courriers, Évaluation). Le texte reste le même, sauf la photo réelle : dire « le dossier de l'interface ajoute une vraie photo, montrée dans le rapport, section 2 ».
+- **L'OCR échoue en direct** : retirer `devis-scanne.pdf`, déposer `fichiers-de-test/devis-ok.txt` à la place et relancer l'analyse. Dire « l'O-C-R a besoin des données de langue Tesseract en local ; le résultat de la répétition est dans demo-results ». Même décision, 1 550 €.
+- **L'analyse est lente** : pendant l'attente, dire la phrase sur le registre de preuves. Les dossiers officiels, eux, sont déjà en cache.
+- **`demo.html` ne s'ouvre pas** : dire les chiffres du tableau « Valeurs à dire » ci-dessus, et montrer `results/` dans l'explorateur.
 
 ## Réponses courtes si le jury demande
 
