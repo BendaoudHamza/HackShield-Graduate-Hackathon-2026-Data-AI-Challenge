@@ -78,9 +78,10 @@ No personal or customer data is used anywhere in the project.
   translucent overlays are detected, their zones inferred from body-relative position and
   their severity graded from the damaged-area ratio (bands 1/4/12 %). Printed labels are
   reconciled with geometry; contradictions lower confidence and are surfaced. Real
-  photographs optionally use a fine-tuned two-class damage model (Apache-2.0, downloaded
-  locally) that detected damage in 30/30 sample images; the default zero-shot detector
-  detected none and remains only as a fallback.
+  photographs use an optional fine-tuned detector. **We trained our own 7-class YOLO11n**
+  on 2,500 VehiDE images (20 epochs, imgsz 320, CPU): mAP50 0.314, mAP50-95 0.183, image
+  detection 237/400 (59.3 %). A public two-class Apache-2.0 model detects damage in
+  387/400 (96.8 %) and is kept as the recall default.
 - **Contract reasoning**: clause registry parsed from Markdown; BM25 retrieval with a
   small multilingual sentence-transformer reranker when the optional extra is installed.
 - **Fraud**: transparent weighted-signal aggregation (amount mismatch 0.35, severity vs
@@ -135,9 +136,10 @@ Synthetic pack (from `results/METRICS.md`):
   (insufficient data); precision = recall = F1 = 1.00 on this small pack.
 - Extraction accuracy: estimate amount 3/3, estimate date 3/3.
 - Latency: mean 4.37 ms, p95 9.95 ms per claim (offline, no provider call).
-- VehiDE photo baseline (30 annotated validation images): detection rate 1.00 (30/30)
-  with the fine-tuned two-class Apache-2.0 model; 0.00 with the zero-shot fallback. The
-  model does not localise zones and covers only dents and scratches.
+- VehiDE photo results: our own 7-class detector (YOLO11n, 2,500 training images,
+  20 epochs, CPU) reaches **mAP50 0.314 / mAP50-95 0.183** and detects damage in
+  **237/400 validation images (59.3 %)**; the public two-class Apache-2.0 model detects
+  **387/400 (96.8 %)** on the same split but distinguishes only dents and scratches.
 - Held-out benchmark: 40 generated claims (8 scenarios × 5), decision accuracy 1.00,
   route accuracy 1.00, 0 unsafe automatic payments, 0 invalid citations.
 
@@ -158,10 +160,10 @@ All six perturbations met their expectations.
   conservative: a false positive would send a legitimate claim to review, which the
   protocol treats as a routing cost, not an accusation. The small pack cannot estimate a
   false-positive rate with statistical meaning; this is stated as a limitation.
-- **Measured real-photo behaviour**: on the 30-image VehiDE validation sample the
-  fine-tuned two-class model detected damage in every image, but it recognises only
-  dents and scratches and provides no zone, so real photos cannot catch wrong-side
-  contradictions.
+- **Measured real-photo behaviour**: our 7-class detector reaches mAP50 0.314 and detects
+  damage in 59.3 % of validation images; the public two-class model reaches 96.8 %
+  image-level detection but only recognises dents and scratches. Neither localises
+  zones, so real photos cannot catch wrong-side contradictions.
   The zero-shot fallback detected nothing, which is why fine-tuned weights are the
   recommended photo path; a multi-class detector with part localisation is the next step.
 
@@ -187,9 +189,9 @@ review recall are both 1.00. Every decision carried zero invalid citations.
 - Cost: 0 EUR offline. With a provider, cost is computed from prompt/completion tokens
   and the provider price; the LLM path is optional and validated identically to the
   fallback.
-- Limitations: no OCR for scanned PDFs; audio out of scope; fraud metrics measured on a
-  tiny pack; the real-photo model covers two damage classes and does not localise zones;
-  the API is local-only (no authentication or upload handling).
+- Limitations: no OCR for fully scanned multi-page PDFs beyond rendered pages; audio out
+  of scope; fraud metrics measured on a tiny pack; our own photo detector has modest
+  recall (59.3 %) and no zone localisation; the API is local-only.
 
 ## 12. Challenges encountered and future improvements
 
@@ -201,10 +203,10 @@ authority and using the model only for validated narrative); reconciling reused 
 documents whose dates and amounts legitimately contradict later cases (solved by
 coverage-first routing).
 
-Future improvements: OCR for scanned documents, audio statements, a calibrated fraud
-model trained on a public tabular dataset, a multi-class damage detector fine-tuned on
-all seven VehiDE damage classes with part segmentation for zone localisation, a reviewer
-workflow with feedback capture, and an authenticated upload API.
+Future improvements: OCR for every scanned page, audio statements, a calibrated fraud
+model trained on a public tabular dataset, a stronger detector trained on more images,
+epochs and classes with part segmentation for zone localisation, a reviewer workflow
+with feedback capture, and an authenticated upload API.
 
 ## 13. Demonstration
 

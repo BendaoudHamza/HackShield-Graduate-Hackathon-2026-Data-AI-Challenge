@@ -44,7 +44,7 @@ rejeter la décision.
 | Extraction devis : montant / date | 3/3 · 3/3 |
 | Latence moyenne / p95 | 4,37 ms / 9,95 ms (hors ligne) |
 | Coût par dossier | 0 EUR sans fournisseur |
-| Photos réelles (VehiDE, 30 images de validation) | **30/30** dommages détectés avec le modèle affiné Apache-2.0 (2 classes) ; 0/30 en zero-shot |
+| Photos réelles (VehiDE, 400 images de validation) | **modèle entraîné par l'équipe** (7 classes) : mAP50 0,314 · 237/400 (59,3 %) ; modèle public 2 classes : 387/400 (96,8 %) ; 0/30 en zero-shot |
 
 ## Choix techniques
 
@@ -55,8 +55,9 @@ rejeter la décision.
   le contrat.
 - **LLM optionnel** : OpenAI, Gemini, OpenCode, OpenRouter, Groq ou Mistral ; sans clé,
   le mode déterministe fonctionne à l'identique.
-- **OCR optionnel** (RapidOCR, CPU) pour les devis scannés ; **détecteur de dommages
-  affiné** optionnel pour les photos réelles, poids non versionnés.
+- **OCR optionnel** (RapidOCR, CPU) pour les devis scannés et les PDF rendus page à page ;
+  **détecteur de dommages entraîné par l'équipe** (YOLO11n 7 classes, VehiDE, CPU) et
+  modèle public 2 classes en alternative, poids non versionnés.
 
 ## Limites
 
@@ -64,7 +65,8 @@ rejeter la décision.
   prises en charge).
 - Déclarations audio hors périmètre.
 - Le score de fraude est un indice de revue, jamais une preuve.
-- Le modèle photo distingue deux classes (bosses, rayures) et ne localise pas les zones.
+- Le modèle public distingue deux classes (bosses, rayures) ; notre modèle 7 classes a un
+  rappel modeste (59,3 %) et aucun des deux ne localise les zones du véhicule.
 - Jeu de référence restreint : les métriques de fraude démontrent le mécanisme, pas une
   généralisation statistique.
 - API locale uniquement (pas d'authentification ni de téléversement).

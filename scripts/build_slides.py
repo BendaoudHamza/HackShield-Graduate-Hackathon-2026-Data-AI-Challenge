@@ -70,8 +70,8 @@ SLIDES: list[tuple[str, list[str]]] = [
         "Vision and documents",
         [
             "SVG drawings: colour-band overlay detection, zone, severity, labels",
-            "Real photos: own 7-class detector fine-tuned on VehiDE (CPU)",
-            "Public two-class model as alternative; zero-shot as last resort",
+            "Real photos: own 7-class detector trained on VehiDE (mAP50 0.31)",
+            "Public two-class model reaches 96.8% image-level detection",
             "Documents: text/PDF parser, RapidOCR for scans, pypdfium2 for PDFs",
             "OCR numeric repair: “185o” → “1850”, compact labels for lost spaces",
         ],

@@ -16,7 +16,8 @@ VehiDE images and annotations stay under `data/vehide/`, which is gitignored.
 
 | Asset | Source | License | Use |
 |---|---|---|---|
-| Vehicle damage detector v2 | Hugging Face `scythe410/vehicle-damage-detection-yolo` | Apache-2.0 | Optional fine-tuned photo path; downloaded by `scripts/download_vision_model.py`, never committed |
+| Our damage detector | Trained by the team on VehiDE (YOLO11n, 2,500 images, 20 epochs, CPU) | Weights trained by the team; dataset Apache-2.0 | Optional 7-class photo path; weights not committed |
+| Public vehicle damage model v2 | Hugging Face `scythe410/vehicle-damage-detection-yolo` | Apache-2.0 | Optional two-class photo path; downloaded by `scripts/download_vision_model.py`, never committed |
 | YOLO-World (`yolov8s-worldv2`) | Ultralytics assets | Zero-shot fallback | Optional photo path when no fine-tuned weights are configured |
 | Multilingual MiniLM reranker | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Apache-2.0 | Optional dense clause reranking |
 
