@@ -64,6 +64,7 @@ def build_html():
     claims = load("results/claims-evaluation.json")
     bench = load("results/fraud-benchmark.json")
     vehide = load("results/vehide-validation.json")
+    yolo = load("results/vehide-yolo-validation.json")
     scan = load("demo-results/scan.json")
     fraud_demo = load("demo-results/fraude.json")
     test = bench["test"]
@@ -152,7 +153,7 @@ sans être refusé.</p>
 {table(["Jeu de données", "Source", "Usage"], [
     ["Pack synthétique officiel (4 dossiers, polices, contrat, résultats attendus)", "Dépôt du hackathon, <code>data/synthetic-dataset</code>", "Tests de bout en bout et démonstration"],
     ["Dossier de démonstration (devis, 3 illustrations SVG)", "Dépôt du hackathon, <code>data/sample-claim</code>", "Pièces jointes des dossiers"],
-    ["VehiDE (photos de dommages annotées)", "Dataset public recommandé, licence Apache 2.0 ; voir <code>data/vehide/README.md</code>", f"Entraînement ({vehide['training_images']} photos), calibration ({vehide['calibration_images']}) et validation ({vehide['validation_images']}) du détecteur de dommages"],
+    ["VehiDE (photos de dommages annotées)", "Dataset public recommandé, licence Apache 2.0 ; voir <code>data/vehide/README.md</code>", f"Entraînement ({vehide['training_images']} photos), calibration ({vehide['calibration_images']}) et validation ({vehide['validation_images']}) du détecteur classique ; {yolo['training_images']} autres photos d'entraînement et {yolo['tuning_images']} de réglage pour le détecteur YOLOv8n, testé sur les mêmes {yolo['validation_images']} photos"],
     ["Banc de fraude généré", "Généré par <code>tools/fraud_benchmark.py</code>, graines fixes", f"{bench['tuning']['size']} dossiers de réglage + {test['size']} dossiers de test"],
 ])}
 <p>Aucune donnée personnelle réelle n'est utilisée. Les photos VehiDE restent en local et ne sont pas publiées.</p>
@@ -163,6 +164,9 @@ sans être refusé.</p>
 <li><b>OCR :</b> Tesseract via PyMuPDF, en local, français et anglais, 250 dpi.</li>
 <li><b>Détecteur de dommages :</b> fenêtres glissantes, 62 descripteurs (couleur, histogrammes HSV, gradients Sobel, orientations, texture, contraste),
 régression logistique L2 équilibrée, minage de négatifs difficiles, seuil choisi par F1 sur un jeu tenu à part, NMS.</li>
+<li><b>Détecteur de dommages préentraîné :</b> YOLOv8n (ultralytics, PyTorch, licence AGPL-3.0) préentraîné sur COCO, affiné en une classe « dommage »
+pendant {yolo['epochs']} époques ({fr(yolo['training_hours'], 1)} h sur processeur, images de {yolo['image_size']} px), seuil de confiance 0,25 fixé avant le test.
+Il tourne dans un environnement séparé (<code>tools/train_vehide_yolo.py</code>) et n'est pas encore branché sur la chaîne de décision.</li>
 <li><b>Fraude :</b> moteur de règles pondérées et explicables (section 7).</li>
 <li><b>Décision :</b> moteur de règles déterministe, validation automatique des citations.</li>
 <li><b>Interface de test :</b> application Streamlit (<code>streamlit run streamlit_app.py</code>) pour analyser un dossier officiel ou un nouveau dossier saisi avec ses pièces.</li>
@@ -222,10 +226,20 @@ alertes ; ce choix a été fait après avoir vu les deux résultats, et les deux
 {table(["Score", "Dossiers honnêtes", "Fraudes"], distribution_rows)}
 
 <h3>7.3 Détecteur de dommages VehiDE</h3>
-<p>Sur {vehide['validation_images']} photos : {vehide['predicted_boxes']} régions proposées pour {vehide['annotated_boxes']} dommages annotés ;
-{vehide['IoU_0.3']['matched']} correspondance à IoU 0,30 (précision {fr(vehide['IoU_0.3']['precision'], 3)}, rappel {fr(vehide['IoU_0.3']['recall'], 3)})
-et {vehide['IoU_0.5']['matched']} à IoU 0,50. <b>Ce détecteur n'est pas utilisable</b> : il ne participe à aucune décision et ses propositions
-demandent une vérification visuelle.</p>
+<p>Les deux détecteurs sont mesurés sur les mêmes {vehide['validation_images']} photos tenues à part ({vehide['annotated_boxes']} dommages annotés),
+avec le même appariement un à un des rectangles.</p>
+{table(["Détecteur", "Régions proposées", "Correctes à IoU 0,30", "Précision / rappel à 0,30", "Correctes à IoU 0,50", "Précision / rappel à 0,50"], [
+    [f"Classique ({vehide['training_images']} photos)", str(vehide['predicted_boxes']), str(vehide['IoU_0.3']['matched']),
+     f"{fr(vehide['IoU_0.3']['precision'], 3)} / {fr(vehide['IoU_0.3']['recall'], 3)}", str(vehide['IoU_0.5']['matched']),
+     f"{fr(vehide['IoU_0.5']['precision'], 3)} / {fr(vehide['IoU_0.5']['recall'], 3)}"],
+    [f"YOLOv8n affiné ({yolo['training_images']} photos)", str(yolo['predicted_boxes']), str(yolo['IoU_0.3']['matched']),
+     f"{fr(yolo['IoU_0.3']['precision'], 3)} / {fr(yolo['IoU_0.3']['recall'], 3)}", str(yolo['IoU_0.5']['matched']),
+     f"{fr(yolo['IoU_0.5']['precision'], 3)} / {fr(yolo['IoU_0.5']['recall'], 3)}"],
+])}
+<p>Le détecteur classique confond reflets, ombres et joints de carrosserie avec des dommages : il n'est pas utilisable.
+Le YOLOv8n affiné change d'échelle : environ {pct(yolo['IoU_0.5']['precision'])} de ses régions recouvrent un vrai dommage à IoU 0,50,
+mais il n'en retrouve que {pct(yolo['IoU_0.5']['recall'])}. Il manque donc encore la plupart des dommages, et 40 photos restent un petit test.
+<b>Il ne participe à aucune décision</b> : ses rectangles sont des propositions à vérifier par un gestionnaire.</p>
 
 <h2>8. Exemples de bonnes et de mauvaises prédictions</h2>
 <h3>Bonnes prédictions</h3>
@@ -241,7 +255,8 @@ montant éligible de {scan['decision']['eligible_amount_eur']} € après franch
 <ul>{examples(point['false_positive_examples'])}</ul>
 <p>Faux négatifs, des fraudes non détectées :</p>
 <ul>{examples(point['false_negative_examples'])}</ul>
-<p>Le détecteur VehiDE se trompe presque toujours : sur 149 régions proposées, une seule recouvre un vrai dommage.</p>
+<p>Détecteurs VehiDE : le classique se trompe presque toujours (1 région correcte sur {vehide['predicted_boxes']}) ;
+le YOLOv8n affiné propose peu de régions, souvent justes ({yolo['IoU_0.5']['matched']} sur {yolo['predicted_boxes']} à IoU 0,50), mais rate la plupart des dommages ({yolo['IoU_0.5']['matched']} trouvés sur {yolo['annotated_boxes']}).</p>
 
 <h2>9. Taux de recours à une vérification humaine</h2>
 {table(["Ensemble", "Dossiers confiés à un humain (revue humaine ou fraude)"], [
@@ -263,7 +278,7 @@ montant éligible de {scan['decision']['eligible_amount_eur']} € après franch
 <h2>11. Limites, difficultés et améliorations possibles</h2>
 <h3>Limites</h3>
 <ul>
-<li>Vision sur photos réelles inutilisable : le détecteur classique sans réseau profond ne localise pas les dommages.</li>
+<li>Vision sur photos réelles encore partielle : le YOLOv8n affiné trouve environ un dommage sur quatre ; il n'est pas branché sur la décision, et l'interface donne encore une zone « indéterminée » pour une vraie photo.</li>
 <li>Score de fraude fondé sur 4 règles ; un faux devis cohérent avec la déclaration reste invisible, et l'historique des sinistres n'est pas consulté.</li>
 <li>Banc de fraude synthétique : ses scénarios et leurs proportions sont nos choix ; il mesure le comportement des règles, pas une performance réelle.</li>
 <li>Clauses choisies par des règles, pas par une recherche sémantique ; suffisant pour 5 clauses, pas pour un vrai contrat.</li>
@@ -278,7 +293,7 @@ montant éligible de {scan['decision']['eligible_amount_eur']} € après franch
 </ul>
 <h3>Améliorations possibles</h3>
 <ul>
-<li>Détecteur préentraîné (type YOLO) affiné sur VehiDE, mesuré avec le même protocole avant toute utilisation.</li>
+<li>Affiner YOLO plus longtemps, sur carte graphique et sur les 11 600 photos d'entraînement de VehiDE, puis le brancher sur la cohérence des images une fois son rappel mesuré suffisant.</li>
 <li>Recherche sémantique de clauses (RAG) avec citations validées.</li>
 <li>Historique des sinistres et règles de fraude supplémentaires, mesurées sur des données réelles anonymisées.</li>
 <li>File de revue partagée pour les gestionnaires, API FastAPI et rédaction assistée des courriers.</li>

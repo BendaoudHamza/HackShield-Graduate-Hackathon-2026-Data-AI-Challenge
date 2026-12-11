@@ -44,6 +44,16 @@ python -m vericlaim.damage data/raw/vehide-subset/train.json vericlaim/vehide-mo
 python -m tools.evaluate_vehide data/raw/vehide-subset/val.json vericlaim/vehide-model.json
 ```
 
+Le détecteur YOLOv8n affiné demande PyTorch et ultralytics, dans un environnement
+séparé (ils ne sont pas nécessaires à VeriClaim). Les 40 photos de test sont
+exclues de l'entraînement ; le résultat est dans `results/vehide-yolo-validation.json`.
+
+```bash
+python tools/train_vehide_yolo.py prepare vehide.zip data/raw/vehide-subset/val.json data/raw/vehide-yolo
+python tools/train_vehide_yolo.py train data/raw/vehide-yolo --hours 1.7
+python tools/train_vehide_yolo.py evaluate data/raw/vehide-subset/val.json runs/detect/train/weights/best.pt
+```
+
 ### Interface de test
 
 ```bash

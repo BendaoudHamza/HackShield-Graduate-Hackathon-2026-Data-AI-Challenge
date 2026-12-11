@@ -48,7 +48,7 @@ Démonstration **en direct dans l'interface Streamlit**, avec `demo.html` comme 
 | CLM-SYN-003 | Montant déclaré de 9 800 € contre un devis de 1 850 €. Devis daté du 18 novembre, sinistre déclaré le 25 novembre. Score de fraude de 0,9, revue fraude. Clauses C-01 et C-04. |
 | Tests | 56 tests automatiques, dont 13 sur l'interface ; 4 cas officiels sur 4, 9 perturbations sur 9. |
 | Fraude | 240 dossiers de test générés : précision 0,70, rappel 0,68 au seuil 0,5 ; 14 % des dossiers honnêtes envoyés en revue. |
-| VehiDE | 40 photos, 117 annotations, 149 prédictions. 1 correspondance à IoU 0,30, zéro à IoU 0,50. |
+| VehiDE | 40 photos tenues à part, 117 dommages annotés. Détecteur classique : 149 zones, 1 juste. YOLOv8n affiné : 47 zones, 31 justes à IoU 0,50 (66 % de précision), 31 dommages trouvés sur 117 (26 %). |
 
 Si `python -m tools.fraud_benchmark` affiche d'autres chiffres, dire ceux de l'écran.
 
@@ -146,9 +146,13 @@ Si `python -m tools.fraud_benchmark` affiche d'autres chiffres, dire ceux de l'�
 
 *Pointer le bloc VehiDE. Ralentir.*
 
-> « Nous avons entraîné un petit détecteur de dommages sur des photos réelles du jeu VehiDE. / Nous l'avons testé sur quarante photos, / qui contiennent cent dix-sept dommages annotés. //
+> « Pour les photos réelles, / nous avons mesuré deux détecteurs de dommages sur quarante photos du jeu VehiDE, / tenues à part de l'entraînement, / avec cent dix-sept dommages annotés. //
 >
-> Le détecteur a proposé cent quarante-neuf zones. / Une seule correspond à un vrai dommage. / C'est pour ça que la photo de tout à l'heure reste en zone indéterminée : / ce détecteur ne participe à aucune décision. »
+> Le premier, un détecteur classique, / a proposé cent quarante-neuf zones. / Une seule était juste. //
+>
+> Alors nous avons affiné un modèle préentraîné, YOLO, / sur mille deux cents photos, / en moins de deux heures, sur un simple processeur. / Deux zones proposées sur trois sont justes. / Mais il ne trouve qu'un dommage sur quatre. //
+>
+> C'est un vrai progrès, / mais pas assez pour décider. / C'est pour ça que la photo de tout à l'heure reste en zone indéterminée : / le détecteur ne participe à aucune décision. »
 
 ---
 
@@ -158,7 +162,7 @@ Si `python -m tools.fraud_benchmark` affiche d'autres chiffres, dire ceux de l'�
 
 > « Pour conclure. / VeriClaim décide seulement quand les preuves le permettent, / il cite chaque preuve, / et il passe la main à un humain dès qu'il y a un doute ou un risque. //
 >
-> La prochaine étape est un détecteur préentraîné à affiner, / mesuré sur VehiDE avec le même protocole, / avant de lui confier la moindre décision. //
+> La prochaine étape : / entraîner ce détecteur plus longtemps, sur toutes les photos VehiDE et sur carte graphique, / et ne le brancher sur la décision que quand il trouvera la plupart des dommages. //
 >
 > Merci. / Nous répondons à vos questions. »
 
@@ -192,5 +196,6 @@ Si `python -m tools.fraud_benchmark` affiche d'autres chiffres, dire ceux de l'�
 - **Comment l'arbitre est-il aveugle ?** Il reçoit uniquement le registre de preuves, jamais les fichiers. Toutes ses citations doivent exister dans ce registre.
 - **Pourquoi un seuil de fraude à 0,5 ?** Le réglage par F1 choisissait 0,3 : 83 % des fraudes repérées, mais un assuré honnête sur quatre envoyé en revue fraude. À 0,5, c'est un sur sept. Pour une accusation, même provisoire, nous préférons la précision.
 - **Une image contradictoire augmente-t-elle le score de fraude ?** Non. Une contradiction d'image ou une photo inexploitable mène à une revue humaine, jamais à une revue fraude.
-- **Pourquoi présenter un détecteur qui ne marche pas ?** Parce que nous l'avons mesuré et que nous ne l'utilisons pas. Annoncer ce chiffre vaut mieux que de cacher la modalité.
+- **Pourquoi le détecteur ne décide-t-il pas ?** Le YOLOv8n affiné a 66 % de précision mais 26 % de rappel sur 40 photos : il rate trois dommages sur quatre. Le seuil de confiance (0,25, la valeur par défaut) a été fixé avant le test.
+- **Pourquoi garder le détecteur classique dans le rapport ?** C'est notre point de départ mesuré : il montre le gain réel du modèle préentraîné, avec le même protocole.
 - **Les données de démonstration et de test sont-elles les mêmes ?** Les quatre cas officiels servent aux deux. Le PDF scanné est une variante ajoutée. Les règles de fraude sont mesurées sur 240 dossiers générés, séparés des 120 qui ont servi à choisir le seuil. VehiDE est évalué sur 40 photos tenues à part de l'entraînement.

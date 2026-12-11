@@ -17,7 +17,8 @@ Ce document répond à la ligne « limites, coût, latence et risques » de [SUB
 | Revue fraude : vrais positifs / faux positifs / faux négatifs | 3 / 0 / 0 (sur les 13 cas) |
 | Latence, devis texte | 0,8 ms en moyenne, 1,3 ms au p95 (20 exécutions) |
 | Latence, devis scanné avec OCR | environ 120 ms pour un dossier |
-| Détecteur VehiDE, 40 photos tenues à part | 149 régions proposées pour 117 annotations ; 1 correspondance à IoU 0,30, 0 à IoU 0,50 |
+| Détecteur VehiDE classique, 40 photos tenues à part | 149 régions proposées pour 117 annotations ; 1 correspondance à IoU 0,30, 0 à IoU 0,50 |
+| Détecteur YOLOv8n affiné, mêmes 40 photos | 47 régions proposées ; 33 correctes à IoU 0,30, 31 à IoU 0,50 (précision 0,66, rappel 0,27) |
 
 Les latences dépendent de la machine. Relancer `python -m tools.evaluate_claims` avant la soutenance pour avoir les chiffres du jour.
 
@@ -88,7 +89,7 @@ Le banc reste synthétique : ses scénarios et leurs proportions ont été chois
 
 ## Limites connues
 
-- **Vision sur photos réelles** : le détecteur de dommages n'est pas utilisable (voir les chiffres VehiDE). Il ne participe à aucune décision ; ses rectangles ne sont que des propositions à vérifier.
+- **Vision sur photos réelles** : le détecteur classique n'est pas utilisable. Le YOLOv8n affiné (`tools/train_vehide_yolo.py`, environnement PyTorch séparé) est juste deux fois sur trois mais ne trouve qu'un dommage sur quatre. Aucun des deux ne participe à une décision ; leurs rectangles ne sont que des propositions à vérifier.
 - **Cohérence des images** (`vericlaim/image_consistency.py`) : la zone de l'illustration SVG est comparée à celle de la déclaration et du devis. Une contradiction, ou une photo requise inexploitable, envoie le dossier en revue humaine, jamais en revue fraude, et ne modifie pas le score. Une vraie photo ne fournit que sa qualité ; sa zone et son dommage restent « indéterminés ».
 - **Vocabulaire des zones** : des mots-clés français et anglais (avant, arrière, gauche, droite, portière, aile, pare-chocs…). Une description plus libre donne une zone « indéterminée », et donc aucune contradiction.
 - **Jeu d'évaluation** : les 4 cas officiels servent à la fois à la démonstration et au test. Les 8 perturbations ajoutent de la variété, mais elles restent proches du dossier 001.

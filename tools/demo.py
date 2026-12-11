@@ -98,12 +98,13 @@ def build(out):
         return " ".join("<code>" + escape(c) + "</code>" for c in decision["citations"])
     signals = "".join("<li>" + escape(s) + "</li>" for s in fd["fraud_signals"])
     metrics = json.loads((ROOT / "results/vehide-validation.json").read_text())
+    yolo = json.loads((ROOT / "results/vehide-yolo-validation.json").read_text(encoding="utf-8"))
     slides = [
         ("VeriClaim", "Du devis à la décision", "<p>Deux dossiers automobiles synthétiques. Suivez une preuve depuis la pièce reçue jusqu’au montant accordé ou au motif de revue.</p><p><b>001</b> · Collision couverte avec devis scanné<br><b>003</b> · Déclaration et devis contradictoires</p>"),
         ("01 / Pièce reçue", "Lire un devis scanné", f'<img src="{uri}" alt="Devis synthétique, daté du 18 novembre 2026, montant de 1 850 EUR"><p>PDF sans couche texte · OCR page {doc["ocr_pages"][0]} · Date extraite {doc["estimate_date"]} · Total {doc["amount_eur"]:,} €</p>'.replace("1,850", "1 850")),
         ("02 / Arbitrage", "Une collision couverte", f'<div class="big">{sd["eligible_amount_eur"]:,} €</div><p>Devis de 1 850 € moins la franchise de 300 €. C-01 couvre la collision. C-05 applique la franchise.</p><p>Risque {sd["fraud_score"]:.2f} / 1 · Décision automatique</p>{citations(sd)}'.replace("1,550","1 550")),
         ("03 / Contradictions", "Pourquoi le dossier 003 part en revue", f'<p><b>Déclaration</b> · 25 novembre · 9 800 €<br><b>Devis</b> · 18 novembre · 1 850 €</p><ul>{signals}</ul><p>Score de risque {fd["fraud_score"]:.2f} / 1 · Couverture indéterminée · Revue spécialisée</p>{citations(fd)}'),
-        ("04 / Évaluation", "Ce que montrent les tests", f'<p><b>{metrics["official_claims_correct"]}/4</b> décisions conformes sur les cas publics. Deux dossiers transmis à un gestionnaire.</p><p><b>40 photos VehiDE</b> · 149 régions proposées pour 117 annotations. Une correspondance à IoU 0,30 et aucune à 0,50.</p><p>Le détecteur reste expérimental. Ses propositions demandent une vérification visuelle.</p>'),
+        ("04 / Évaluation", "Ce que montrent les tests", f'<p><b>{metrics["official_claims_correct"]}/4</b> décisions conformes sur les cas publics. Deux dossiers transmis à un gestionnaire.</p><p><b>40 photos VehiDE tenues à part</b> · 117 dommages annotés. Détecteur classique : 1 région juste sur 149. YOLOv8n affiné : {yolo["IoU_0.5"]["matched"]} justes sur {yolo["predicted_boxes"]} à IoU 0,50, soit {yolo["IoU_0.5"]["matched"]} dommages trouvés sur 117.</p><p>Le détecteur reste expérimental et ne décide de rien. Ses propositions demandent une vérification visuelle.</p>'),
     ]
     slides.insert(4, ("04 / Courriers", "Deux projets à valider",
         '<p>Rédaction depuis la décision et ses preuves. Validation par un gestionnaire avant envoi.</p>'
