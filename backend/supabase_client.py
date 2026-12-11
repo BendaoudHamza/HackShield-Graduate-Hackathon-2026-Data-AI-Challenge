@@ -6,6 +6,8 @@ from base64 import urlsafe_b64decode
 from http.client import HTTPException
 from ipaddress import ip_address
 import json
+import os
+from pathlib import Path
 import re
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -245,12 +247,52 @@ class SupabaseWorker(_ProjectClient):
     def _bearer(self) -> str | None:
         return self._api_key if self._legacy else None
 
-    def publish_evidence(self, run: dict) -> None:
-        result = self._json(
-            "/rest/v1/rpc/publish_evidence_run", "save the evidence run",
-            limit=_TOKEN_LIMIT,
-            body=json.dumps({"p_claim_id": run["claim_uuid"], "p_run": run}, allow_nan=False).encode("utf-8"),
+    @classmethod
+    def from_environment(cls) -> SupabaseWorker:
+        from dotenv import dotenv_values
+
+        root = Path(__file__).resolve().parents[1]
+        options = dotenv_values(root / ".env", interpolate=False)
+        frontend = dotenv_values(root / "frontend/.env.local", interpolate=False)
+        url = (os.environ.get("SUPABASE_URL") or options.get("SUPABASE_URL")
+               or os.environ.get("VITE_SUPABASE_URL") or frontend.get("VITE_SUPABASE_URL"))
+        key = (os.environ.get("SUPABASE_SECRET_KEY") or options.get("SUPABASE_SECRET_KEY")
+               or os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or options.get("SUPABASE_SERVICE_ROLE_KEY"))
+        if not url or not key:
+            raise SupabaseError("Set SUPABASE_URL and the server-only SUPABASE_SECRET_KEY in the repository root .env.")
+        return cls(url, key)
+
+    def _rpc(self, operation: str, name: str, parameters: dict) -> Any:
+        return self._json(
+            "/rest/v1/rpc/" + name, operation, limit=_TOKEN_LIMIT,
+            body=json.dumps(parameters, allow_nan=False).encode("utf-8"),
         )
+
+    def take_evidence_job(self, claim_id: str | None = None) -> dict | None:
+        result = self._rpc("take a queued extraction", "take_evidence_job", {"p_claim_id": claim_id})
+        if not isinstance(result, list) or len(result) > 1 or (result and not isinstance(result[0], dict)):
+            raise SupabaseError("Supabase returned an invalid job lease.")
+        return result[0] if result else None
+
+    def complete_evidence_job(self, lease_token: str, run: dict) -> dict:
+        result = self._rpc("complete the evidence job", "complete_evidence_job",
+                           {"p_claim_id": run["claim_uuid"], "p_lease_token": lease_token, "p_run": run})
+        stored = self._read_back_evidence(result, run)
+        jobs = self.select("evidence_jobs", "status,run_id,document_routes", claim_id=f"eq.{run['claim_uuid']}")
+        if jobs != [{"status": "completed", "run_id": run["run_id"], "document_routes": run["document_routes"]}]:
+            raise SupabaseError("The completed job and its document routes could not be verified.")
+        return stored | {"document_routes": jobs[0]["document_routes"]}
+
+    def fail_evidence_job(self, claim_id: str, lease_token: str) -> None:
+        self._rpc("release the failed extraction lease", "fail_evidence_job",
+                  {"p_claim_id": claim_id, "p_lease_token": lease_token})
+
+    def publish_evidence(self, run: dict) -> dict:
+        result = self._rpc("save the evidence run", "publish_evidence_run",
+                           {"p_claim_id": run["claim_uuid"], "p_run": run})
+        return self._read_back_evidence(result, run)
+
+    def _read_back_evidence(self, result: Any, run: dict) -> dict:
         if result != run["run_id"]:
             raise SupabaseError("Supabase did not confirm the submitted evidence run.")
         run_rows = self.select("investigation_runs", "run_id,claim_id,issues", run_id=f"eq.{run['run_id']}")
@@ -263,3 +305,5 @@ class SupabaseWorker(_ProjectClient):
             records.get(item["evidence_id"]) != item for item in run["evidence"]
         ):
             raise SupabaseError("The stored observations do not match the validated evidence run.")
+        return run | {"evidence": [records[item["evidence_id"]] for item in run["evidence"]],
+                      "issues": run_rows[0]["issues"]}

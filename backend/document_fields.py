@@ -19,6 +19,9 @@ ESTIMATE = (
 )
 ACCIDENT = (
     ("reported_accident_date", r"(?:date\s+(?:de\s+l['’]accident|du\s+sinistre|du\s+constat)|accident date)"),
+    # The Latin recognizer can render accented characters as Ø or omit them.
+    ("reported_claim_amount", r"(?:montant\s+(?:d[eø]clar[ex]|estime|du\s+sinistre)|estimation\s+des\s+dommages|declared amount|estimated amount)"),
+    ("reported_policy_id", r"(?:(?:nume?ro|n[°o])\s*(?:de\s+)?(?:police|contrat)|(?:police|contrat)(?:\s+d['’]assurance)?|policy(?: number| id)?)"),
     ("reported_accident_time", r"(?:heure(?:\s+de\s+l['’]accident)?|accident time)"),
     ("reported_accident_location", r"(?:lieu(?:\s+(?:de\s+l['’]accident|du\s+sinistre))?|accident location)"),
     ("reported_circumstances", r"(?:circonstances|description(?:\s+de\s+l['’]accident)?|observations|circumstances)"),
@@ -91,13 +94,15 @@ def extract_document_fields(category: str, lines: list[SourceLine]) -> tuple[lis
                 continue
             if field in DATE_FIELDS:
                 value = _date(value)
-            elif field == "document_policy_deductible":
+            elif field in {"document_policy_deductible", "reported_claim_amount"}:
                 amounts = MONEY.findall(value)
                 value = {"amount": parse_amount(amounts[0]), "currency": currency_from_text(value)} if len(amounts) == 1 else None
             if value is None:
                 issues.append(f"{field}_unreadable")
             else:
                 fields.append(Field(field, value, line))
+                if isinstance(value, dict) and value.get("currency") is None:
+                    issues.append(f"{field}_currency_unknown")
             break
     if category == "repair_estimate":
         value, source, issue = estimate_total(lines)
@@ -105,6 +110,8 @@ def extract_document_fields(category: str, lines: list[SourceLine]) -> tuple[lis
             issues.append(issue)
         if value is not None and source is not None:
             fields.insert(0, Field("repair_estimate_total", value, source))
+            if value["currency"] is None:
+                issues.append("repair_estimate_currency_unknown")
     if not fields and not issues:
         issues.append("document_fields_unavailable")
     return fields, list(dict.fromkeys(issues))
@@ -121,6 +128,8 @@ def extract_structured_fields(category: str, document: dict) -> list[Field]:
             "reported_accident_location": ("incident", "location"),
             "reported_circumstances": ("incident", "description"),
             "reported_accident_time": ("incident", "time"),
+            "reported_claim_amount": ("estimated_amount_eur",),
+            "reported_policy_id": ("policy_id",),
         },
         "policy_document": {
             "document_policy_id": ("policy_id",), "document_policy_start": ("effective_from",),
@@ -134,15 +143,21 @@ def extract_structured_fields(category: str, document: dict) -> list[Field]:
         value: Any = document
         for step in path:
             value = value.get(step) if isinstance(value, dict) else None
+        if value is None and category == "accident_declaration":
+            fallback = {"reported_claim_amount": ("incident", "estimated_amount_eur"),
+                        "reported_policy_id": ("policy", "policy_id")}.get(field)
+            if fallback and isinstance(document.get(fallback[0]), dict):
+                path, value = fallback, document[fallback[0]].get(fallback[1])
         if value is None or value == "":
             continue
         if field in DATE_FIELDS:
             value = _date(value) if isinstance(value, str) else None
         if field == "document_policy_deductible":
             value = {"amount": value, "currency": "EUR"} if type(value) in (int, float) and value >= 0 else None
-        elif field == "repair_estimate_total":
+        elif field in {"repair_estimate_total", "reported_claim_amount"}:
             amount = value.get("amount") if isinstance(value, dict) else value
-            currency = value.get("currency") if isinstance(value, dict) else document.get("currency")
+            currency = (value.get("currency") if isinstance(value, dict)
+                        else "EUR" if path[-1].endswith("_eur") else document.get("currency"))
             value = (
                 {"amount": amount, "currency": currency.upper() if isinstance(currency, str)
                  and re.fullmatch(r"[A-Za-z]{3}", currency) else None}

@@ -32,6 +32,25 @@ const reportSchema = z.object({
 })
 
 export type EvidenceRun = z.infer<typeof reportSchema>
+const routeSchema = z.object({
+  attachment_id: z.uuid(), business_category: z.string(),
+  mime_type: z.string(), readers: z.array(z.string()), status: z.string(),
+  sha256_verified: z.boolean().optional(),
+})
+const jobSchema = z.object({
+  status: z.enum(['queued', 'processing', 'completed', 'failed']),
+  run_id: z.uuid(), last_error: z.string().nullable(),
+  document_routes: z.array(routeSchema),
+})
+export type EvidenceJob = z.infer<typeof jobSchema>
+
+export async function loadEvidenceJob(claim: Claim): Promise<EvidenceJob | null> {
+  if (!supabase || claim.status !== 'submitted') return null
+  const { data, error } = await supabase.from('evidence_jobs')
+    .select('status,run_id,last_error,document_routes').eq('claim_id', claim.id).maybeSingle()
+  if (error) throw new Error('Document extraction status is unavailable.')
+  return data ? jobSchema.parse(data) : null
+}
 
 function parseReport(input: unknown, claim: Claim): EvidenceRun {
   const report = reportSchema.parse(input)
@@ -63,14 +82,16 @@ function parseReport(input: unknown, claim: Claim): EvidenceRun {
 
 const localKey = (claimId: string) => 'vericlaim.evidence.' + claimId
 
-export async function loadEvidenceRun(claim: Claim): Promise<EvidenceRun | null> {
+export async function loadEvidenceRun(claim: Claim, runId?: string): Promise<EvidenceRun | null> {
   if (store.isDemo) {
     const stored = localStorage.getItem(localKey(claim.id))
     return stored ? parseReport(JSON.parse(stored), claim) : null
   }
   if (!supabase) return null
-  const { data, error } = await supabase.from('investigation_runs')
+  let query = supabase.from('investigation_runs')
     .select('run_id,issues,evidence(*),evidence_links(*)').eq('claim_id', claim.id)
+  if (runId) query = query.eq('run_id', runId)
+  const { data, error } = await query
     .order('created_at', { ascending: false }).order('run_id', { ascending: false }).limit(1).maybeSingle()
   if (error) throw new Error('Evidence runs are unavailable.')
   return data ? parseReport({ ...data, schema_version: '1.0', claim_uuid: claim.id, claim_id: claim.claimId }, claim) : null
@@ -103,4 +124,30 @@ export function evidenceLocation(location: Record<string, z.infer<ReturnType<typ
       ? 'Image region (x, y, width, height) ' + location.bbox.map((value) => Math.round(Number(value) * 100) + '%').join(', ')
       : '',
   ].filter(Boolean).join(' · ')
+}
+
+export function evidenceJson(report: EvidenceRun, claim: Claim) {
+  const sources = { claim: 'form', document: 'pdf', image: 'image', contract: 'contract', audio: 'audio', check: 'form' }
+  const directMethods = new Set(['parsed_claim', 'parsed_document_json', 'direct_pdf_text', 'direct_text',
+    'catalog_lookup', 'catalog_contract_text'])
+  return {
+    claim_id: report.claim_id, domain: 'auto',
+    evidences: report.evidence.map((record) => {
+      const direct = directMethods.has(record.method)
+      const confidenceBasis = record.confidence != null ? 'model' : direct ? 'direct_source' : 'unavailable'
+      const { evidence_id, source_type, source_ref, summary, confidence, ...provenance } = record
+      return {
+        evidence_id, source_type: sources[source_type], source_ref, claim: summary,
+        confidence: confidence ?? (direct ? 1 : 0),
+        attributes: {
+          ...provenance, source_type, confidence_available: confidenceBasis !== 'unavailable',
+          confidence_basis: confidenceBasis,
+          business_category: claim.attachments.find((file) => file.id === record.attachment_id)?.category ?? null,
+          supporting_ids: report.evidence_links.filter((link) => link.finding_evidence_id === evidence_id)
+            .map((link) => link.supporting_evidence_id),
+        },
+      }
+    }),
+    fraud: { status: 'pending' }, consistency: { status: 'pending' },
+  }
 }

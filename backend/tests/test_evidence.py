@@ -53,12 +53,14 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(run["evidence_links"], [])
         self.assertTrue(all(item["kind"] == "observation" for item in run["evidence"]))
         exported = official_evidence_store(run)
-        self.assertFalse(exported["consistency"]["assessed"])
-        self.assertFalse(exported["fraud"]["assessed"])
+        self.assertEqual(exported["consistency"], {"status": "pending"})
+        self.assertEqual(exported["fraud"], {"status": "pending"})
 
     def test_report_and_uploaded_policy_are_distinct_and_car_photo_is_not_read(self):
         report = self.attachment("cbf55f94-9240-4720-84fa-d1055166f037", "accident_declaration",
-                                 "constat.txt", "text/plain", b"Date de l'accident : 17/11/2026\nLieu : Parking A")
+                                 "constat.txt", "text/plain",
+                                 "Date de l'accident : 17/11/2026\nLieu : Parking A\n"
+                                 "Montant déclaré : 1 850,00 EUR\nNuméro de police : POL-1".encode())
         policy = self.attachment("8f09e7d1-7a66-4193-9ea4-1f80146525db", "policy_document",
                                  "police.json", "application/json",
                                  b'{"policy_id":"POL-document","effective_from":"2026-01-02","coverage":["collision_damage"]}')
@@ -67,6 +69,9 @@ class EvidenceTest(unittest.TestCase):
         observations = {item["field"]: item for item in run["evidence"]}
         self.assertEqual(observations["reported_accident_date"]["value"], "2026-11-17")
         self.assertEqual(observations["reported_accident_location"]["location"], {"line": 2})
+        self.assertEqual(observations["reported_claim_amount"]["value"], {"amount": 1850, "currency": "EUR"})
+        self.assertEqual(observations["reported_policy_id"]["value"], "POL-1")
+        self.assertEqual(run["document_routes"][-1]["status"], "vision_pending")
         self.assertEqual(observations["document_policy_id"]["value"], "POL-document")
         self.assertEqual(observations["policy_id"]["value"], "POL-1")
         self.assertNotIn(car.metadata["attachment_id"], {item["attachment_id"] for item in run["evidence"]})

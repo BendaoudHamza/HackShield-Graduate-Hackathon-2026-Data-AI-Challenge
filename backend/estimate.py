@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import unicodedata
+from contextlib import closing
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from importlib.metadata import version
@@ -138,9 +139,11 @@ class WindowsReader:
         return lines
 
 
-def read_document_lines(attachment: EvidenceFile, get_ocr) -> list[SourceLine]:
+def read_document_lines(attachment: EvidenceFile, get_ocr, *, readers: set[str] | None = None) -> list[SourceLine]:
+    readers = readers if readers is not None else set()
     mime_type = attachment.metadata["mime_type"]
     if mime_type == "text/plain":
+        readers.add("direct_text")
         return [
             SourceLine(text, {"line": index}, "direct_text")
             for index, text in enumerate(attachment.data.decode("utf-8-sig").splitlines(), start=1)
@@ -148,32 +151,42 @@ def read_document_lines(attachment: EvidenceFile, get_ocr) -> list[SourceLine]:
         ]
     if mime_type == "application/pdf":
         from pypdf import PdfReader
+        from pypdf.errors import PyPdfError
 
-        pdf = PdfReader(BytesIO(attachment.data))
-        if pdf.is_encrypted or len(pdf.pages) > MAX_PDF_PAGES:
-            raise ValueError("The estimate PDF is encrypted or exceeds the page limit.")
+        try:
+            pdf = PdfReader(BytesIO(attachment.data))
+            if pdf.is_encrypted or len(pdf.pages) > MAX_PDF_PAGES:
+                raise ValueError("The PDF is encrypted or exceeds the page limit.")
+            page_text = [(page.extract_text() or "").splitlines() for page in pdf.pages]
+        except PyPdfError as exc:
+            raise ValueError("The PDF text layer could not be read.") from exc
         lines = []
-        for index, page in enumerate(pdf.pages, start=1):
-            extracted = (page.extract_text() or "").splitlines()
-            if any(text.strip() for text in extracted):
+        for index, extracted in enumerate(page_text, start=1):
+            readable = " ".join(extracted)
+            if len(re.findall(r"[^\W_]", readable)) >= 8 and "\ufffd" not in readable:
+                readers.add("direct_pdf_text")
                 lines.extend(
                     SourceLine(text, {"page": index, "line": number}, "direct_pdf_text")
                     for number, text in enumerate(extracted, start=1)
                     if text.strip()
                 )
             else:
+                readers.add("ocr")
                 import pypdfium2 as pdfium
 
-                with pdfium.PdfDocument(attachment.data) as document:
-                    with document[index - 1] as rendered_page:
+                try:
+                    with closing(pdfium.PdfDocument(attachment.data)) as document, closing(document[index - 1]) as rendered_page:
                         width, height = rendered_page.get_size()
                         if width <= 0 or height <= 0:
                             raise ValueError("The scanned page has invalid dimensions.")
                         scale = min(2.5, (MAX_IMAGE_PIXELS / (2 * width * height)) ** 0.5)
-                        with rendered_page.render(scale=scale) as bitmap:
+                        with closing(rendered_page.render(scale=scale)) as bitmap:
                             lines.extend(get_ocr().lines(bitmap.to_pil(), page=index))
+                except pdfium.PdfiumError as exc:
+                    raise ValueError("The scanned PDF page could not be rendered.") from exc
         return lines
     if mime_type in {"image/png", "image/jpeg", "image/webp"}:
+        readers.add("ocr")
         from PIL import Image
 
         with Image.open(BytesIO(attachment.data)) as image:
