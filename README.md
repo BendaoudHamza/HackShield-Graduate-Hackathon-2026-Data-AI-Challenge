@@ -2,6 +2,22 @@
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
 
+## En bref — équipe OUTMAN OUSSAMA
+
+| | |
+| --- | --- |
+| **Ce que fait VeriClaim** | Chaque pièce du dossier (déclaration, devis texte ou scanné, photos, contrat) devient une preuve numérotée. Un arbitre décide à partir de ce registre seul, cite ses preuves et ses clauses, et confie le dossier à un humain dès qu'il y a un doute ou un risque de fraude. |
+| **Cas officiels** | 4 / 4 décisions conformes ; 9 / 9 dossiers perturbés ; 100 % des citations vérifiées dans le registre |
+| **Tests** | 56 tests automatiques, dont 13 qui pilotent l'interface Streamlit |
+| **Fraude** | 4 règles explicables ; sur 240 dossiers générés : précision 0,70, rappel 0,68 ; un score élevé mène à une revue, jamais à un refus |
+| **Photos réelles (VehiDE)** | Sur 40 photos tenues à part : détecteur classique 0 zone juste ; YOLOv8n affiné 31 justes sur 47 (précision 0,66, rappel 0,27). Il ne décide de rien |
+| **Exécution** | 100 % local, aucun appel externe, environ 1 ms par dossier sans OCR |
+| **Limites** | Détaillées et chiffrées dans [`LIMITES.md`](LIMITES.md) et le rapport |
+
+- Rapport PDF : [`rapport/Rapport_VeriClaim_BRANCH_OUTMAN_OUSSAMA.pdf`](rapport/Rapport_VeriClaim_BRANCH_OUTMAN_OUSSAMA.pdf)
+- Interface : `streamlit run streamlit_app.py`, puis http://localhost:8501
+- Démonstration autonome : `python -m tools.demo --output demo-results`, puis ouvrir `demo-results/demo.html`
+
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
 
 ## Prototype local
