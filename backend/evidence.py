@@ -2,6 +2,8 @@
 
 import json
 import re
+from collections import OrderedDict
+from copy import deepcopy
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -9,12 +11,20 @@ from uuid import uuid4
 
 from jsonschema import Draft202012Validator
 
-from .claim_reader import ClaimCase
-from .document_fields import DOCUMENT_CATEGORIES, extract_document_fields, extract_structured_fields
-from .estimate import PaddleReader, WindowsReader, read_document_lines
+from .claim_reader import ClaimCase, EvidenceFile
+from .document_fields import DOCUMENT_CATEGORIES, Field, extract_document_fields, extract_structured_fields
+from .estimate import PDF_SCAN_SCALE, PaddleReader, SourceLine, WindowsReader, read_document_lines
 
 CONTRACT = Path(__file__).resolve().parents[1] / "contracts" / "evidence-store.schema.json"
 ID_PATTERN = re.compile(r"ev-[a-z0-9-]+")
+OCR_CACHE_SIZE = 16
+ACCIDENT_REQUIRED_FIELDS = {"reported_accident_date", "reported_circumstances", "reported_claim_amount"}
+FAST_SCAN_FIELDS = {
+    "accident_declaration": ACCIDENT_REQUIRED_FIELDS | {"reported_policy_id"},
+    "repair_estimate": {"repair_estimate_total", "repair_estimate_reference", "repair_estimate_date", "repair_item"},
+}
+FAST_SCAN_SCALE = 1.5
+_ocr_lines: OrderedDict[tuple[str, str, str, str], tuple[list[SourceLine], frozenset[str]]] = OrderedDict()
 
 
 def new_run(manifest: dict) -> dict:
@@ -111,8 +121,38 @@ def _policy_observations(run: dict, case: ClaimCase) -> None:
 
 
 @lru_cache(maxsize=2)
-def _recognizer(engine: str) -> PaddleReader | WindowsReader:
+def get_ocr_reader(engine: str) -> PaddleReader | WindowsReader:
     return WindowsReader() if engine == "windows" else PaddleReader()
+
+
+def _extract_line_fields(item: EvidenceFile, engine: str, readers: set[str]) -> tuple[list[Field], list[str]]:
+    mime_type, category = item.metadata["mime_type"], item.metadata["category"]
+    digest = item.metadata.get("sha256")
+    key = (digest, mime_type, engine, category) if item.sha256_verified and digest else None
+    if key is not None and key in _ocr_lines:
+        lines, used_readers = _ocr_lines[key]
+        _ocr_lines.move_to_end(key)
+        readers.update(used_readers)
+        return extract_document_fields(category, lines)
+
+    def get_ocr():
+        return get_ocr_reader(engine)
+
+    target = FAST_SCAN_FIELDS.get(category) if mime_type == "application/pdf" and engine == "paddle" else None
+    lines = read_document_lines(item, get_ocr, readers=readers, scan_scale=FAST_SCAN_SCALE if target else PDF_SCAN_SCALE)
+    fields, issues = extract_document_fields(category, lines)
+    if target and "ocr" in readers and (
+        issues or not target.issubset(field.name for field in fields)
+        or any(field.source.confidence is not None and field.source.confidence < 0.85 for field in fields)
+    ):
+        readers.clear()
+        lines = read_document_lines(item, get_ocr, readers=readers)
+        fields, issues = extract_document_fields(category, lines)
+    if key is not None and "ocr" in readers and 0 < len(lines) <= 2000:
+        _ocr_lines[key] = (lines, frozenset(readers))
+        if len(_ocr_lines) > OCR_CACHE_SIZE:
+            _ocr_lines.popitem(last=False)
+    return fields, issues
 
 
 def _statement(field: str, value) -> str:
@@ -131,9 +171,6 @@ def extract_case_evidence(case: ClaimCase, *, ocr_engine: str = "paddle") -> dic
     run["issues"].extend(case.retrieval_issues)
     _claim_observations(run, case.manifest)
     _policy_observations(run, case)
-
-    def get_ocr():
-        return _recognizer(ocr_engine)
 
     documents = {item.metadata["attachment_id"]: item for item in case.attachments
                  if item.metadata["category"] in DOCUMENT_CATEGORIES}
@@ -175,11 +212,9 @@ def extract_case_evidence(case: ClaimCase, *, ocr_engine: str = "paddle") -> dic
                 if category == "repair_estimate" and not any(field.name == "repair_estimate_total" for field in fields):
                     issues.append("repair_estimate_total_unreadable")
             else:
-                lines = read_document_lines(item, get_ocr, readers=readers)
-                fields, issues = extract_document_fields(category, lines)
+                fields, issues = _extract_line_fields(item, ocr_engine, readers)
             if category == "accident_declaration":
-                expected = {"reported_accident_date", "reported_circumstances", "reported_claim_amount"}
-                missing_fields = expected - {field.name for field in fields}
+                missing_fields = ACCIDENT_REQUIRED_FIELDS - {field.name for field in fields}
                 issues.extend(field + "_unavailable" for field in sorted(missing_fields))
             if ocr_engine == "windows" and any(field.source.method == "windows_ocr" for field in fields):
                 issues.append("ocr_confidence_unavailable")
@@ -191,7 +226,7 @@ def extract_case_evidence(case: ClaimCase, *, ocr_engine: str = "paddle") -> dic
                 observation(
                     run, evidence_id=f"ev-{field.name.replace('_', '-')}-{attachment_id.lower()}-{index}",
                     field=field.name, value=field.value, source_type=source_type, source_ref=filename,
-                    attachment_id=attachment_id, location=source.location, method=source.method,
+                    attachment_id=attachment_id, location=deepcopy(source.location), method=source.method,
                     original_text=source.text or None, confidence=source.confidence,
                     model_version=source.model_version, summary=_statement(field.name, field.value),
                 )

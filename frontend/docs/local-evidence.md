@@ -4,23 +4,25 @@
 
 Apply the evidence migrations to the same project used by the frontend. An existing VeriClaim project with the intake schema and the sample catalog starts at migration `202612110002_vericlaim_evidence.sql`, then runs `202612110003_vericlaim_publish_evidence.sql` and `202612110004_vericlaim_evidence_jobs.sql`. The SQL Editor opens one query at a time. If you use the Supabase CLI, apply migrations from the linked checkout and check the recorded migration history first.
 
-In the ignored repository-root `.env`, set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for the worker. The frontend uses the project URL and publishable key from `frontend/.env.local`. Use an investigator test account to sign in to the UI.
+Copy `frontend/.env.example` to `frontend/.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Use the same project and an investigator account to see the evidence that belongs to that account. Those settings are enough to reopen saved evidence, including cases already processed by a worker on another machine.
 
-From the repository root, use Python 3.12 and run the first commands in one PowerShell window. PaddleOCR downloads the pretrained models on first use.
+To process new claims from this checkout, set `SUPABASE_URL` and the server-only `SUPABASE_SECRET_KEY` in the ignored repository-root `.env`. Set up Python 3.12 once from the repository root. PaddleOCR downloads its pretrained models the first time it reads a document.
 
 ```powershell
-python -m pip install -r backend/requirements.txt -r backend/requirements-ocr.txt
-python -m backend.generate_ocr_demo
-python -m backend.evidence_worker
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt -r backend/requirements-ocr.txt
+.\.venv\Scripts\python.exe -m backend.generate_ocr_demo
 ```
 
-Open a second PowerShell window at the repository root.
+On macOS and Linux, use `python3.12 -m venv .venv` and run `.venv/bin/python`. After setup, use one terminal.
 
 ```powershell
 cd frontend
 npm.cmd ci
 npm.cmd run dev
 ```
+
+In live mode, Vite starts the Python worker and prints its status in the same terminal. Stop Vite with Ctrl+C. The worker finishes its current claim and stops accepting new jobs. If the worker is already running for the project somewhere else, developers can start only the UI by setting `VERICLAIM_SKIP_OCR=1`. Set `VERICLAIM_OCR_PYTHON` if your Python environment is outside the repository.
 
 Open the URL printed by Vite. Sign in, choose **New claim**, enter the synthetic incident date `2026-11-17`, name a collision and add the claimed amount of `1850`. Look up `POL-SYN-AUTO-001`. In **Supporting evidence**, choose your generated files from `data/raw/ocr-smoke`, set each category, and click **Upload files**. Once both show **Stored**, continue and click **Submit claim**. The UUID is at the end of the claim URL. Reopen the claim and look under **Evidence explorer** for **Evidence saved**, **EvidenceStore JSON**, and **Document readers**.
 
@@ -39,7 +41,7 @@ To process only a known synthetic claim, use its URL UUID with the one-shot comm
 python -m backend.evidence_worker --once --claim-id <claim-uuid>
 ```
 
-For an automated run, stop the background worker, set `VERICLAIM_TEST_EMAIL` and `VERICLAIM_TEST_PASSWORD` in the test shell for a dedicated investigator account and run `npx.cmd playwright test --config playwright.supabase.config.ts` from `frontend`. The test starts the app, submits four synthetic claims through the UI, runs the worker once for each UUID, reopens the claims and writes sanitized readback artifacts into the test output directory. It also retries each claim and checks the evidence IDs. `VERICLAIM_TEST_PYTHON` can point to the OCR environment's Python executable.
+For an automated run, stop any existing worker for the test project, set `VERICLAIM_TEST_EMAIL` and `VERICLAIM_TEST_PASSWORD` in the test shell for a dedicated investigator account and run `npx.cmd playwright test --config playwright.supabase.config.ts` from `frontend`. The test starts the app with the automatic worker disabled, submits four synthetic claims through the UI, runs the worker once for each UUID, reopens the claims and writes sanitized readback artifacts into the test output directory. It also retries each claim and checks the evidence IDs. `VERICLAIM_TEST_PYTHON` can point to the OCR environment's Python executable.
 
 ## Submit to EvidenceStore
 

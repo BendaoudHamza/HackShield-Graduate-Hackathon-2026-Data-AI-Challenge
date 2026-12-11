@@ -186,9 +186,14 @@ export function ClaimDetails() {
           const report = await loadEvidenceRun(claim)
           if (active) setEvidenceRun(report)
         }
+        if (!active) return
+        setEvidenceError('')
         if (job?.status === 'queued' || job?.status === 'processing') timer = window.setTimeout(() => void refresh(), 2000)
       } catch {
-        if (active) setEvidenceError('Evidence reports are temporarily unavailable.')
+        if (active) {
+          setEvidenceError('Could not refresh the evidence. Retrying…')
+          timer = window.setTimeout(() => void refresh(), 4000)
+        }
       }
     }
     void refresh()
@@ -202,6 +207,7 @@ export function ClaimDetails() {
   const currentFile = claim.attachments.find((file) => file.id === fileId) ?? claim.attachments[0]
   const result = investigation?.result ?? undefined
   const report = evidenceRun?.claim_uuid === claim.id ? evidenceRun : null
+  const extractionInProgress = evidenceJob?.status === 'queued' || evidenceJob?.status === 'processing'
   const supported = report ? report.evidence.map((item) => ({
     evidence_id: item.evidence_id, claim: item.summary, source_type: item.source_type,
     source_ref: item.source_ref, attachment_id: item.attachment_id ?? undefined,
@@ -320,7 +326,12 @@ export function ClaimDetails() {
           </div>
           {evidenceError && <p role="alert" className="notice warning">{evidenceError}</p>}
           {evidenceJob && <p className="subtle" role="status">
-            {evidenceJob.status === 'completed' ? 'Evidence saved' : 'Document extraction ' + evidenceJob.status}
+            {{
+              queued: 'Waiting for the OCR worker. Extracted fields will appear here.',
+              processing: 'Reading your documents. Extracted fields will appear here when they are saved.',
+              completed: 'Evidence saved',
+              failed: 'Document extraction failed.',
+            }[evidenceJob.status]}
             {evidenceJob.last_error && ' · ' + evidenceJob.last_error}
           </p>}
           {supported.length ? <>
@@ -352,7 +363,7 @@ export function ClaimDetails() {
                 ))}
               </span></DataRow> : null}
             </dl>}
-          </> : <p className="subtle">No evidence extracted yet.</p>}
+          </> : !extractionInProgress && <p className="subtle">No evidence extracted yet.</p>}
           {report && <details className="result-section">
             <summary>EvidenceStore JSON</summary>
             <pre aria-label="EvidenceStore JSON">{JSON.stringify(evidenceJson(report, claim), null, 2)}</pre>

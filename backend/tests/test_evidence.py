@@ -1,5 +1,6 @@
 """Exercise extraction-only records, parsing provenance, and citation validation."""
 
+import hashlib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -11,6 +12,35 @@ from backend.estimate import SourceLine, _join_paddle_fragments
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_pdf_retries_at_full_resolution_then_reuses_verified_text_by_checksum(self):
+        payload = b"synthetic scan"
+        first = self.attachment("cf4dc329-22c2-40bb-b16f-d4a8e17a59df", "accident_declaration",
+                                "first.pdf", "application/pdf", payload)
+        second = self.attachment("cbf55f94-9240-4720-84fa-d1055166f037", "accident_declaration",
+                                 "second.pdf", "application/pdf", payload)
+        for file in (first, second):
+            file.metadata["sha256"] = hashlib.sha256(payload).hexdigest()
+        scales = []
+
+        def read(file, get_ocr, *, readers, scan_scale=2.5):
+            scales.append(scan_scale)
+            readers.add("ocr")
+            text = ["Date du sinistre : 17/11/2026", "Montant déclaré : 1850 EUR", "Police : POL-1"]
+            if scan_scale == 2.5:
+                text.append("Description : Collision avec un poteau.")
+            return [SourceLine(line, {"page": 1, "ocr_line": index}, "paddleocr", confidence=0.95)
+                    for index, line in enumerate(text, 1)]
+
+        with patch("backend.evidence.read_document_lines", side_effect=read):
+            runs = [extract_case_evidence(self.case(estimate=False, extra=(file,))) for file in (first, second)]
+        self.assertEqual(scales, [1.5, 2.5])
+        for run, file in zip(runs, (first, second), strict=True):
+            item = next(entry for entry in run["evidence"] if entry["field"] == "reported_circumstances")
+            self.assertEqual(item["value"], "Collision avec un poteau.")
+            self.assertEqual(item["attachment_id"], file.metadata["attachment_id"])
+            self.assertEqual(item["source_ref"], file.metadata["filename"])
+            self.assertEqual(run["document_routes"][0]["readers"], ["paddleocr"])
+
     def test_declaration_description_under_heading_stops_before_the_amount(self):
         lines = [
             SourceLine(text, {"page": 1, "line": index}, "direct_pdf_text")

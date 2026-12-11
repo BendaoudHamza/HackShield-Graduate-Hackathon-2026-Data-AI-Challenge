@@ -1,13 +1,17 @@
 """Process the document-extraction jobs created by the Supabase Submit transaction."""
 
 import argparse
+import os
+import signal
 import sys
-import time
+from importlib.util import find_spec
+from threading import Event, Thread
 from uuid import UUID
 
 from .claim_reader import ClaimError, read_supabase
 from .document_fields import DOCUMENT_CATEGORIES
-from .evidence import extract_case_evidence, official_evidence_store
+from .estimate import paddle_models_cached
+from .evidence import extract_case_evidence, get_ocr_reader, official_evidence_store
 from .supabase_client import SupabaseError, SupabaseWorker
 
 
@@ -42,6 +46,7 @@ def main() -> int:
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--claim-id", help="Optional internal UUID for one queued claim")
     parser.add_argument("--ocr-engine", choices=("paddle", "windows"), default="paddle")
+    parser.add_argument("--stop-on-stdin-close", action="store_true", help="Stop when the development server exits")
     args = parser.parse_args()
     if args.claim_id and not args.once:
         parser.error("--claim-id requires --once")
@@ -50,8 +55,38 @@ def main() -> int:
     except (SupabaseError, ImportError) as error:
         print(f"Evidence worker could not start: {error}", file=sys.stderr)
         return 1
+    if args.stop_on_stdin_close and args.ocr_engine == "paddle" and (
+        find_spec("paddle") is None or find_spec("paddleocr") is None
+    ):
+        print("Install the Python dependencies in backend/requirements.txt and backend/requirements-ocr.txt.",
+              file=sys.stderr)
+        return 1
+
+    stop = Event()
+    if args.stop_on_stdin_close:
+        def wait_for_parent() -> None:
+            try:
+                while os.read(sys.stdin.fileno(), 1):
+                    pass
+            except OSError:
+                pass
+            finally:
+                stop.set()
+
+        Thread(target=wait_for_parent, daemon=True).start()
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            signal.signal(signum, lambda *_: stop.set())
+
     try:
-        while True:
+        if not args.once:
+            if args.ocr_engine == "paddle" and paddle_models_cached():
+                print("[OCR] Loading cached PaddleOCR models.", flush=True)
+                try:
+                    get_ocr_reader("paddle")
+                except (ImportError, OSError, RuntimeError, ValueError) as error:
+                    print(f"[OCR] Could not warm up PaddleOCR ({type(error).__name__}).", file=sys.stderr)
+            print("[OCR] Worker started. Waiting for submitted claims.", flush=True)
+        while not stop.is_set():
             try:
                 run = process_next(worker, claim_id=args.claim_id, ocr_engine=args.ocr_engine)
                 if run:
@@ -69,7 +104,8 @@ def main() -> int:
             if args.once:
                 return 0
             if run is None:
-                time.sleep(2)
+                stop.wait(2)
+        return 0
     except KeyboardInterrupt:
         return 0
 
