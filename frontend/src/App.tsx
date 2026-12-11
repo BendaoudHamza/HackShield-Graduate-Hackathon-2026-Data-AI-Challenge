@@ -98,7 +98,7 @@ function Shell({ session }: { session: Session | null }) {
     {mobileOpen && <button aria-label="Close navigation" className="sidebar-overlay" onClick={() => setMobileOpen(false)} />}
     <aside className="sidebar" aria-label="Workspace navigation">
       <div className="sidebar-top"><Brand /><button type="button" title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="icon-button desktop-sidebar-toggle" onClick={() => { localStorage.setItem('vericlaim.nav.collapsed', String(!collapsed)); setCollapsed(!collapsed) }}><PanelLeftClose size={17} /></button><button type="button" title="Close navigation" aria-label="Close navigation" className="icon-button mobile-sidebar-toggle" onClick={() => setMobileOpen(false)}><X size={20} /></button></div>
-      <div className="team-block"><span className="team-mark">A</span><span className="collapsed-text"><strong>TeamACE</strong><small>HackShield workspace</small></span></div>
+      <div className="team-block"><span className="team-mark">N</span><span className="collapsed-text"><strong>NOVA</strong><small>HackShield workspace</small></span></div>
       <nav className="navigation" aria-label="Main navigation">
         <p className="nav-caption collapsed-text">Workspace</p>
         {navigation.map(({ label, to, icon: Icon }, index) => <NavLink key={to} end={to === '/claims'} to={to} title={label} onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}${index === 4 ? ' section-start' : ''}`}><Icon size={18} strokeWidth={1.8} /><span className="collapsed-text">{label}</span></NavLink>)}
