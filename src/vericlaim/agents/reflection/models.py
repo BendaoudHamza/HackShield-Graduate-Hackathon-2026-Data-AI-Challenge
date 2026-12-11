@@ -3,10 +3,19 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 from vericlaim.schemas.agent_contracts import (
+    CorrectionOperation,
+    CorrectionTargetType,
+    CorrectionValue,
+    EditableFieldName,
+    FindingEditableField,
+    ReflectionCorrection,
     ReflectionCritique,
     ReflectionDecision,
+    ReflectionFinding,
     ReflectionInput,
+    ReflectionIssueCategory,
     ReflectionOutput,
+    RelevanceEditableField,
 )
 
 
@@ -20,10 +29,18 @@ class ReflectionConfig(BaseModel):
 
 
 __all__ = [
+    "CorrectionOperation",
+    "CorrectionTargetType",
+    "CorrectionValue",
+    "EditableFieldName",
+    "FindingEditableField",
     "ReflectionConfig",
+    "ReflectionCorrection",
     "ReflectionCritique",
     "ReflectionDecision",
+    "ReflectionFinding",
     "ReflectionInput",
+    "ReflectionIssueCategory",
     "ReflectionOutput",
+    "RelevanceEditableField",
 ]
-

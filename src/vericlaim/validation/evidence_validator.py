@@ -12,6 +12,10 @@ from vericlaim.schemas.agent_contracts import (
 )
 from vericlaim.schemas.analysis import AgentExecutionMetrics, ConsistencyAnalysisResult
 from vericlaim.schemas.evidence import ConsistencyReport, EvidenceStore, FraudAssessment
+from vericlaim.validation.structural_checks import (
+    validate_clean_candidate_structure,
+    verify_correction_bijection,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -26,13 +30,15 @@ class EvidenceValidator:
         store: EvidenceStore,
         tool_calls_used: list[str] | None = None,
     ) -> ConsistencyAnalysisResult:
-        """Valide un GeneratorOutput via les règles déterministes existantes."""
+        """Valide un GeneratorOutput via les contrôles structurels et les règles déterministes."""
         if output.claim_id != store.claim_id:
             raise AgentOutputValidationError(
                 "invalid_input",
                 f"Incohérence claim_id : generator={output.claim_id} vs store={store.claim_id}.",
                 source_ref=store.claim_id,
             )
+        validate_clean_candidate_structure(output, store)
+
         payload = json.dumps(
             {
                 "incident_category": output.incident_category,
@@ -46,6 +52,7 @@ class EvidenceValidator:
             payload,
             store=store,
             tool_calls_used=list(tool_calls_used or []),
+            require_minimum_coverage=True,
         )
 
     def validate_reflection_output(
@@ -53,8 +60,9 @@ class EvidenceValidator:
         output: ReflectionOutput,
         *,
         store: EvidenceStore,
+        original_generator_output: GeneratorOutput | None = None,
     ) -> None:
-        """Vérifie qu'aucune critique n'invente un evidence_id et valide toute correction."""
+        """Vérifie citations, identité du dossier, sortie corrigée et bijection des corrections."""
         if output.claim_id != store.claim_id:
             raise AgentOutputValidationError(
                 "invalid_input",
@@ -75,8 +83,39 @@ class EvidenceValidator:
                         f"Identifiant de preuve inexistant dans ReflectionCritique : {eid}",
                         source_ref=store.claim_id,
                     )
+        for corr in output.corrections:
+            if corr.target_type == "relevance_assessment" and corr.target_key not in valid_ids:
+                logger.warning(
+                    "[citation_invalid] target_key inexistant dans ReflectionCorrection (%s) : %s",
+                    store.claim_id,
+                    corr.target_key,
+                )
+                raise AgentOutputValidationError(
+                    "citation_invalid",
+                    f"target_key inexistant dans ReflectionCorrection : {corr.target_key}",
+                    source_ref=store.claim_id,
+                )
+            for eid in corr.supporting_evidence_ids:
+                if eid not in valid_ids:
+                    logger.warning(
+                        "[citation_invalid] Identifiant inexistant dans ReflectionCorrection (%s) : %s",
+                        store.claim_id,
+                        eid,
+                    )
+                    raise AgentOutputValidationError(
+                        "citation_invalid",
+                        f"Identifiant de preuve inexistant dans ReflectionCorrection : {eid}",
+                        source_ref=store.claim_id,
+                    )
+
         if output.corrected_output is not None:
             self.validate_generator_output(output.corrected_output, store=store)
+            if original_generator_output is not None:
+                verify_correction_bijection(
+                    original=original_generator_output,
+                    reflection=output,
+                    store=store,
+                )
 
     def build_final_result(
         self,
@@ -87,15 +126,41 @@ class EvidenceValidator:
         total_metrics: AgentExecutionMetrics,
     ) -> FinalAnalysisResult:
         """Assemble et valide déterministement le FinalAnalysisResult."""
+        claim_ids = {
+            context.claim_id,
+            context.claim.claim_id,
+            context.evidence_store.claim_id,
+            generator_output.claim_id,
+            reflection_output.claim_id,
+        }
+        if len(claim_ids) != 1:
+            raise AgentOutputValidationError(
+                "invalid_input",
+                f"Incohérence de claim_id dans build_final_result : "
+                f"context={context.claim_id}, claim={context.claim.claim_id}, "
+                f"store={context.evidence_store.claim_id}, generator={generator_output.claim_id}, "
+                f"reflection={reflection_output.claim_id}.",
+                source_ref=context.claim_id,
+            )
+
         store_copy = context.evidence_store.model_copy(deep=True)
-        self.validate_reflection_output(reflection_output, store=store_copy)
+        self.validate_reflection_output(
+            reflection_output,
+            store=store_copy,
+            original_generator_output=generator_output,
+        )
 
         if reflection_output.decision == "rejected":
+            reason = reflection_output.rejection_reason or reflection_output.justification
             logger.warning(
                 "Revue humaine requise suite au rejet par ReflectionAgent (%s) : %s",
                 context.claim_id,
-                reflection_output.justification,
+                reason,
             )
+            combined_issues = list(store_copy.consistency.issues)
+            if reason not in combined_issues:
+                combined_issues.append(reason)
+
             fallback_store = EvidenceStore(
                 claim_id=store_copy.claim_id,
                 domain=store_copy.domain,
@@ -103,7 +168,7 @@ class EvidenceValidator:
                 fraud=FraudAssessment(score=0.0, signals=[]),
                 consistency=ConsistencyReport(
                     status="ambiguous",
-                    issues=[reflection_output.justification],
+                    issues=combined_issues,
                 ),
             )
             fallback_analysis = ConsistencyAnalysisResult(
@@ -128,7 +193,7 @@ class EvidenceValidator:
                 reflection_decision="rejected",
                 requires_human_review=True,
                 validation_passed=False,
-                validation_errors=[reflection_output.justification],
+                validation_errors=[reason],
                 total_metrics=total_metrics,
             )
 
@@ -143,15 +208,17 @@ class EvidenceValidator:
             tool_calls_used=context.tool_calls_used,
         ).model_copy(update={"metrics": total_metrics})
 
+        requires_human_review = reflection_output.requires_human_review or (
+            validated.evidence_store.consistency.status == "ambiguous"
+        )
         return FinalAnalysisResult(
             claim_id=context.claim_id,
             analysis=validated,
             generator_output=generator_output,
             reflection_output=reflection_output,
             reflection_decision=reflection_output.decision,
-            requires_human_review=reflection_output.requires_human_review,
+            requires_human_review=requires_human_review,
             validation_passed=True,
             validation_errors=[],
             total_metrics=total_metrics,
         )
-

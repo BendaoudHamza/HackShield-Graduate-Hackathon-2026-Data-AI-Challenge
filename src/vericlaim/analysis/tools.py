@@ -27,6 +27,20 @@ class AgentToolError(IngestionError):
     """Erreur levée lors d'un appel d'outil non autorisé ou invalide."""
 
 
+def _find_all_evidences(
+    store: EvidenceStore,
+    *,
+    source_type: str,
+    attr_key: str,
+) -> list[Evidence]:
+    """Retourne toutes les preuves correspondant exactement au source_type et à l'attribut."""
+    return [
+        ev
+        for ev in store.evidences
+        if ev.source_type == source_type and attr_key in ev.attributes
+    ]
+
+
 def _find_evidence(
     store: EvidenceStore,
     *,
@@ -34,15 +48,18 @@ def _find_evidence(
     source_type: str,
     attr_key: str,
 ) -> Evidence | None:
+    """Sélectionne une preuve validée par type et attribut (sans first-match silencieux multi-candidats)."""
     if evidence_id is not None:
         for ev in store.evidences:
-            if ev.evidence_id == evidence_id:
+            if (
+                ev.evidence_id == evidence_id
+                and ev.source_type == source_type
+                and attr_key in ev.attributes
+            ):
                 return ev
         return None
-    for ev in store.evidences:
-        if ev.source_type == source_type and attr_key in ev.attributes:
-            return ev
-    return None
+    matches = _find_all_evidences(store, source_type=source_type, attr_key=attr_key)
+    return matches[0] if len(matches) == 1 else None
 
 
 def _normalize_tool_args(arguments: dict[str, Any] | None) -> dict[str, Any]:
@@ -371,60 +388,175 @@ class EvidenceToolRegistry:
         incident_evidence_id: str | None = None,
         document_evidence_id: str | None = None,
     ) -> dict[str, Any]:
-        inc_ev = _find_evidence(
-            self._store,
-            evidence_id=incident_evidence_id,
-            source_type="form",
-            attr_key="incident_date",
-        )
-        doc_ev = _find_evidence(
-            self._store,
-            evidence_id=document_evidence_id,
-            source_type="pdf",
-            attr_key="estimate_date",
-        )
-        inc_raw = incident_date or (
-            str(inc_ev.attributes["incident_date"])
-            if inc_ev and "incident_date" in inc_ev.attributes
-            else self._claim.incident.incident_date.isoformat()
-        )
-        doc_raw = document_date or (
-            str(doc_ev.attributes["estimate_date"])
-            if doc_ev and "estimate_date" in doc_ev.attributes
-            else None
-        )
-        used_ids = [ev.evidence_id for ev in (inc_ev, doc_ev) if ev is not None]
+        # Résolution stricte côté déclaration (jamais d'ID attribué à une surcharge scalaire)
+        if incident_date is not None and str(incident_date).strip():
+            inc_candidates: list[tuple[str, Evidence | None]] = [(str(incident_date).strip(), None)]
+        elif incident_evidence_id is not None:
+            inc_ev = _find_evidence(
+                self._store,
+                evidence_id=incident_evidence_id,
+                source_type="form",
+                attr_key="incident_date",
+            )
+            if inc_ev is None:
+                return {
+                    "status": "unavailable",
+                    "incident_date": None,
+                    "document_date": document_date,
+                    "evidence_ids": [],
+                    "source_refs": {},
+                    "reason": (
+                        f"Preuve incident_evidence_id invalide ou incompatible "
+                        f"(attendu form:incident_date) : {incident_evidence_id}"
+                    ),
+                }
+            inc_candidates = [(str(inc_ev.attributes["incident_date"]), inc_ev)]
+        else:
+            form_evs = _find_all_evidences(
+                self._store, source_type="form", attr_key="incident_date"
+            )
+            if form_evs:
+                inc_candidates = [(str(ev.attributes["incident_date"]), ev) for ev in form_evs]
+            else:
+                inc_candidates = [(self._claim.incident.incident_date.isoformat(), None)]
 
-        if not inc_raw or not doc_raw:
+        # Résolution stricte côté document
+        if document_date is not None and str(document_date).strip():
+            doc_candidates: list[tuple[str, Evidence | None]] = [(str(document_date).strip(), None)]
+        elif document_evidence_id is not None:
+            doc_ev = _find_evidence(
+                self._store,
+                evidence_id=document_evidence_id,
+                source_type="pdf",
+                attr_key="estimate_date",
+            )
+            if doc_ev is None:
+                return {
+                    "status": "unavailable",
+                    "incident_date": inc_candidates[0][0] if inc_candidates else None,
+                    "document_date": None,
+                    "evidence_ids": [],
+                    "source_refs": {},
+                    "reason": (
+                        f"Preuve document_evidence_id invalide ou incompatible "
+                        f"(attendu pdf:estimate_date) : {document_evidence_id}"
+                    ),
+                }
+            doc_candidates = [(str(doc_ev.attributes["estimate_date"]), doc_ev)]
+        else:
+            pdf_evs = _find_all_evidences(
+                self._store, source_type="pdf", attr_key="estimate_date"
+            )
+            doc_candidates = [(str(ev.attributes["estimate_date"]), ev) for ev in pdf_evs]
+
+        if not inc_candidates or not doc_candidates:
             return {
                 "status": "unavailable",
-                "incident_date": inc_raw,
-                "document_date": doc_raw,
-                "evidence_ids": used_ids,
+                "incident_date": inc_candidates[0][0] if inc_candidates else None,
+                "document_date": None,
+                "evidence_ids": [ev.evidence_id for _, ev in inc_candidates if ev is not None],
+                "source_refs": {
+                    ev.evidence_id: ev.source_ref for _, ev in inc_candidates if ev is not None
+                },
                 "reason": "Date manquante pour la comparaison temporelle.",
             }
-        try:
-            inc_d = date.fromisoformat(inc_raw)
-            doc_d = date.fromisoformat(doc_raw)
-        except ValueError as exc:
+
+        # Parsing individuel pour qu'une date PDF invalide n'empêche pas d'évaluer un autre candidat valide
+        valid_inc: list[tuple[date, Evidence | None]] = []
+        invalid_reasons: list[str] = []
+        for raw, ev in inc_candidates:
+            try:
+                valid_inc.append((date.fromisoformat(raw), ev))
+            except ValueError as exc:
+                invalid_reasons.append(f"{ev.evidence_id if ev else 'incident_date'}: {exc}")
+
+        valid_doc: list[tuple[date, Evidence | None]] = []
+        for raw, ev in doc_candidates:
+            try:
+                valid_doc.append((date.fromisoformat(raw), ev))
+            except ValueError as exc:
+                invalid_reasons.append(f"{ev.evidence_id if ev else 'document_date'}: {exc}")
+
+        if not valid_inc or not valid_doc:
             return {
                 "status": "unavailable",
-                "incident_date": inc_raw,
-                "document_date": doc_raw,
-                "evidence_ids": used_ids,
-                "reason": f"Format de date invalide : {exc}",
+                "incident_date": inc_candidates[0][0],
+                "document_date": doc_candidates[0][0],
+                "evidence_ids": [],
+                "source_refs": {},
+                "reason": f"Format de date invalide : {'; '.join(invalid_reasons)}",
             }
 
-        delta_days = (doc_d - inc_d).days
-        predates = doc_d < inc_d
-        return {
-            "status": "inconsistent" if predates else "consistent",
-            "incident_date": inc_d.isoformat(),
-            "document_date": doc_d.isoformat(),
-            "delta_days": delta_days,
-            "document_predates_incident": predates,
-            "evidence_ids": used_ids,
-        }
+        pair_results: list[dict[str, Any]] = []
+        for inc_d, inc_ev in valid_inc:
+            for doc_d, doc_ev in valid_doc:
+                delta_days = (doc_d - inc_d).days
+                predates = doc_d < inc_d
+                pair_ids = [ev.evidence_id for ev in (inc_ev, doc_ev) if ev is not None]
+                pair_refs = {
+                    ev.evidence_id: ev.source_ref for ev in (inc_ev, doc_ev) if ev is not None
+                }
+                pair_results.append(
+                    {
+                        "status": "inconsistent" if predates else "consistent",
+                        "incident_date": inc_d.isoformat(),
+                        "document_date": doc_d.isoformat(),
+                        "delta_days": delta_days,
+                        "document_predates_incident": predates,
+                        "evidence_ids": pair_ids,
+                        "source_refs": pair_refs,
+                    }
+                )
+
+        if len(pair_results) == 1:
+            single = dict(pair_results[0])
+            if invalid_reasons:
+                single["invalid_date_candidates"] = invalid_reasons
+            return single
+
+        inconsistent_pairs = [p for p in pair_results if p["status"] == "inconsistent"]
+        if len(inconsistent_pairs) == 1:
+            chosen = inconsistent_pairs[0]
+            result: dict[str, Any] = {
+                **chosen,
+                "ambiguous_candidates": True,
+                "candidate_pairs": pair_results,
+            }
+        elif len(inconsistent_pairs) > 1:
+            result = {
+                "status": "inconsistent",
+                "incident_date": inconsistent_pairs[0]["incident_date"],
+                "document_date": inconsistent_pairs[0]["document_date"],
+                "delta_days": inconsistent_pairs[0]["delta_days"],
+                "document_predates_incident": True,
+                "evidence_ids": [],
+                "source_refs": {
+                    eid: ref
+                    for p in pair_results
+                    for eid, ref in p["source_refs"].items()
+                },
+                "ambiguous_candidates": True,
+                "candidate_pairs": pair_results,
+            }
+        else:
+            result = {
+                "status": "consistent",
+                "incident_date": pair_results[0]["incident_date"],
+                "document_date": pair_results[0]["document_date"],
+                "delta_days": pair_results[0]["delta_days"],
+                "document_predates_incident": False,
+                "evidence_ids": [],
+                "source_refs": {
+                    eid: ref
+                    for p in pair_results
+                    for eid, ref in p["source_refs"].items()
+                },
+                "ambiguous_candidates": True,
+                "candidate_pairs": pair_results,
+            }
+        if invalid_reasons:
+            result["invalid_date_candidates"] = invalid_reasons
+        return result
 
     def compare_amounts(
         self,
@@ -433,63 +565,174 @@ class EvidenceToolRegistry:
         declared_evidence_id: str | None = None,
         estimate_evidence_id: str | None = None,
     ) -> dict[str, Any]:
-        decl_ev = _find_evidence(
-            self._store,
-            evidence_id=declared_evidence_id,
-            source_type="form",
-            attr_key="declared_amount_eur",
-        )
-        est_ev = _find_evidence(
-            self._store,
-            evidence_id=estimate_evidence_id,
-            source_type="pdf",
-            attr_key="amount_eur",
-        )
-        declared = (
-            float(declared_amount_eur)
-            if declared_amount_eur is not None
-            else (
-                float(decl_ev.attributes["declared_amount_eur"])
-                if decl_ev and "declared_amount_eur" in decl_ev.attributes
-                else self._claim.declared_amount_eur
+        # Résolution stricte côté déclaration (jamais d'ID attribué à une surcharge scalaire)
+        if declared_amount_eur is not None:
+            decl_candidates: list[tuple[Any, Evidence | None]] = [(declared_amount_eur, None)]
+        elif declared_evidence_id is not None:
+            decl_ev = _find_evidence(
+                self._store,
+                evidence_id=declared_evidence_id,
+                source_type="form",
+                attr_key="declared_amount_eur",
             )
-        )
-        estimate = (
-            float(estimate_amount_eur)
-            if estimate_amount_eur is not None
-            else (
-                float(est_ev.attributes["amount_eur"])
-                if est_ev and "amount_eur" in est_ev.attributes
-                else None
+            if decl_ev is None:
+                return {
+                    "status": "unavailable",
+                    "declared_amount_eur": None,
+                    "estimate_amount_eur": estimate_amount_eur,
+                    "evidence_ids": [],
+                    "source_refs": {},
+                    "reason": (
+                        f"Preuve declared_evidence_id invalide ou incompatible "
+                        f"(attendu form:declared_amount_eur) : {declared_evidence_id}"
+                    ),
+                }
+            decl_candidates = [(decl_ev.attributes["declared_amount_eur"], decl_ev)]
+        else:
+            form_evs = _find_all_evidences(
+                self._store, source_type="form", attr_key="declared_amount_eur"
             )
-        )
-        used_ids = [ev.evidence_id for ev in (decl_ev, est_ev) if ev is not None]
+            if form_evs:
+                decl_candidates = [(ev.attributes["declared_amount_eur"], ev) for ev in form_evs]
+            else:
+                decl_candidates = [(self._claim.declared_amount_eur, None)]
 
-        if estimate is None or not math.isfinite(declared) or not math.isfinite(estimate) or estimate <= 0:
+        # Résolution stricte côté devis
+        if estimate_amount_eur is not None:
+            est_candidates: list[tuple[Any, Evidence | None]] = [(estimate_amount_eur, None)]
+        elif estimate_evidence_id is not None:
+            est_ev = _find_evidence(
+                self._store,
+                evidence_id=estimate_evidence_id,
+                source_type="pdf",
+                attr_key="amount_eur",
+            )
+            if est_ev is None:
+                return {
+                    "status": "unavailable",
+                    "declared_amount_eur": decl_candidates[0][0] if decl_candidates else None,
+                    "estimate_amount_eur": None,
+                    "evidence_ids": [],
+                    "source_refs": {},
+                    "reason": (
+                        f"Preuve estimate_evidence_id invalide ou incompatible "
+                        f"(attendu pdf:amount_eur) : {estimate_evidence_id}"
+                    ),
+                }
+            est_candidates = [(est_ev.attributes["amount_eur"], est_ev)]
+        else:
+            pdf_evs = _find_all_evidences(
+                self._store, source_type="pdf", attr_key="amount_eur"
+            )
+            est_candidates = [(ev.attributes["amount_eur"], ev) for ev in pdf_evs]
+
+        if not decl_candidates or not est_candidates:
             return {
                 "status": "unavailable",
-                "declared_amount_eur": declared,
-                "estimate_amount_eur": estimate,
-                "evidence_ids": used_ids,
+                "declared_amount_eur": decl_candidates[0][0] if decl_candidates else None,
+                "estimate_amount_eur": None,
+                "evidence_ids": [ev.evidence_id for _, ev in decl_candidates if ev is not None],
+                "source_refs": {
+                    ev.evidence_id: ev.source_ref for _, ev in decl_candidates if ev is not None
+                },
                 "reason": "Montant absent ou invalide pour la comparaison.",
             }
 
-        abs_diff = abs(declared - estimate)
-        rel_diff = abs_diff / estimate
-        if rel_diff >= AMOUNT_INCONSISTENT_RELATIVE_DIFF:
-            status = "inconsistent"
-        elif rel_diff >= AMOUNT_AMBIGUOUS_RELATIVE_DIFF:
-            status = "ambiguous"
-        else:
-            status = "consistent"
+        pair_results: list[dict[str, Any]] = []
+        for raw_decl, decl_ev in decl_candidates:
+            try:
+                declared = float(raw_decl)
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(declared):
+                continue
+            for raw_est, est_ev in est_candidates:
+                try:
+                    estimate = float(raw_est)
+                except (TypeError, ValueError):
+                    continue
+                if not math.isfinite(estimate) or estimate <= 0:
+                    continue
+                abs_diff = abs(declared - estimate)
+                rel_diff = abs_diff / estimate
+                if rel_diff >= AMOUNT_INCONSISTENT_RELATIVE_DIFF:
+                    status = "inconsistent"
+                elif rel_diff >= AMOUNT_AMBIGUOUS_RELATIVE_DIFF:
+                    status = "ambiguous"
+                else:
+                    status = "consistent"
+                pair_ids = [ev.evidence_id for ev in (decl_ev, est_ev) if ev is not None]
+                pair_refs = {
+                    ev.evidence_id: ev.source_ref for ev in (decl_ev, est_ev) if ev is not None
+                }
+                pair_results.append(
+                    {
+                        "status": status,
+                        "declared_amount_eur": declared,
+                        "estimate_amount_eur": estimate,
+                        "absolute_diff_eur": round(abs_diff, 2),
+                        "relative_diff": round(rel_diff, 4),
+                        "evidence_ids": pair_ids,
+                        "source_refs": pair_refs,
+                    }
+                )
 
+        if not pair_results:
+            return {
+                "status": "unavailable",
+                "declared_amount_eur": decl_candidates[0][0],
+                "estimate_amount_eur": est_candidates[0][0],
+                "evidence_ids": [],
+                "source_refs": {},
+                "reason": "Montant absent ou invalide pour la comparaison.",
+            }
+
+        if len(pair_results) == 1:
+            return dict(pair_results[0])
+
+        inconsistent_pairs = [p for p in pair_results if p["status"] == "inconsistent"]
+        ambiguous_pairs = [p for p in pair_results if p["status"] == "ambiguous"]
+        all_refs = {eid: ref for p in pair_results for eid, ref in p["source_refs"].items()}
+        if len(inconsistent_pairs) == 1:
+            return {
+                **inconsistent_pairs[0],
+                "ambiguous_candidates": True,
+                "candidate_pairs": pair_results,
+            }
+        if len(inconsistent_pairs) > 1:
+            return {
+                "status": "inconsistent",
+                "declared_amount_eur": inconsistent_pairs[0]["declared_amount_eur"],
+                "estimate_amount_eur": inconsistent_pairs[0]["estimate_amount_eur"],
+                "absolute_diff_eur": inconsistent_pairs[0]["absolute_diff_eur"],
+                "relative_diff": inconsistent_pairs[0]["relative_diff"],
+                "evidence_ids": [],
+                "source_refs": all_refs,
+                "ambiguous_candidates": True,
+                "candidate_pairs": pair_results,
+            }
+        if ambiguous_pairs:
+            return {
+                "status": "ambiguous",
+                "declared_amount_eur": ambiguous_pairs[0]["declared_amount_eur"],
+                "estimate_amount_eur": ambiguous_pairs[0]["estimate_amount_eur"],
+                "absolute_diff_eur": ambiguous_pairs[0]["absolute_diff_eur"],
+                "relative_diff": ambiguous_pairs[0]["relative_diff"],
+                "evidence_ids": [],
+                "source_refs": all_refs,
+                "ambiguous_candidates": True,
+                "candidate_pairs": pair_results,
+            }
         return {
-            "status": status,
-            "declared_amount_eur": declared,
-            "estimate_amount_eur": estimate,
-            "absolute_diff_eur": round(abs_diff, 2),
-            "relative_diff": round(rel_diff, 4),
-            "evidence_ids": used_ids,
+            "status": "consistent",
+            "declared_amount_eur": pair_results[0]["declared_amount_eur"],
+            "estimate_amount_eur": pair_results[0]["estimate_amount_eur"],
+            "absolute_diff_eur": pair_results[0]["absolute_diff_eur"],
+            "relative_diff": pair_results[0]["relative_diff"],
+            "evidence_ids": [],
+            "source_refs": all_refs,
+            "ambiguous_candidates": True,
+            "candidate_pairs": pair_results,
         }
 
     def compare_damage_locations(
@@ -497,59 +740,265 @@ class EvidenceToolRegistry:
         declared_text: str | None = None,
         documented_zone: str | None = None,
         visual_zones: list[str] | None = None,
+        description_evidence_id: str | None = None,
+        document_evidence_id: str | None = None,
     ) -> dict[str, Any]:
-        desc_ev = _find_evidence(
-            self._store, evidence_id=None, source_type="form", attr_key="description"
-        )
-        est_ev = _find_evidence(
-            self._store, evidence_id=None, source_type="pdf", attr_key="damaged_zone"
-        )
-        decl_raw = declared_text or (
-            str(desc_ev.attributes["description"])
-            if desc_ev and "description" in desc_ev.attributes
-            else self._claim.incident.description
-        )
-        doc_raw = documented_zone or (
-            str(est_ev.attributes["damaged_zone"])
-            if est_ev and "damaged_zone" in est_ev.attributes
-            else None
-        )
+        # Résolution stricte côté déclaration (sans first-match silencieux)
+        if declared_text:
+            desc_candidates: list[tuple[str, Evidence | None]] = [(declared_text, None)]
+        elif description_evidence_id is not None:
+            desc_ev = _find_evidence(
+                self._store,
+                evidence_id=description_evidence_id,
+                source_type="form",
+                attr_key="description",
+            )
+            if desc_ev is None:
+                return {
+                    "status": "unavailable",
+                    "declared_zones": [],
+                    "documented_zones": [],
+                    "visual_zones": [],
+                    "description_vs_document_conflict": False,
+                    "visual_conflicts": False,
+                    "description_vs_document_evidence_ids": [],
+                    "visual_conflict_evidence_ids": [],
+                    "source_refs": {},
+                    "reason": (
+                        f"Preuve description_evidence_id invalide ou incompatible "
+                        f"(attendu form:description) : {description_evidence_id}"
+                    ),
+                }
+            desc_candidates = [(str(desc_ev.attributes["description"]), desc_ev)]
+        else:
+            form_evs = _find_all_evidences(
+                self._store, source_type="form", attr_key="description"
+            )
+            if form_evs:
+                desc_candidates = [(str(ev.attributes["description"]), ev) for ev in form_evs]
+            else:
+                desc_candidates = [(self._claim.incident.description, None)]
+
+        # Résolution stricte côté devis / document
+        if documented_zone:
+            doc_candidates: list[tuple[str, Evidence | None]] = [(documented_zone, None)]
+        elif document_evidence_id is not None:
+            est_ev = _find_evidence(
+                self._store,
+                evidence_id=document_evidence_id,
+                source_type="pdf",
+                attr_key="damaged_zone",
+            )
+            if est_ev is None:
+                return {
+                    "status": "unavailable",
+                    "declared_zones": sorted(
+                        {z for raw, _ in desc_candidates for z in extract_spatial_zones(raw)}
+                    ),
+                    "documented_zones": [],
+                    "visual_zones": [],
+                    "description_vs_document_conflict": False,
+                    "visual_conflicts": False,
+                    "description_vs_document_evidence_ids": [],
+                    "visual_conflict_evidence_ids": [],
+                    "source_refs": {},
+                    "reason": (
+                        f"Preuve document_evidence_id invalide ou incompatible "
+                        f"(attendu pdf:damaged_zone) : {document_evidence_id}"
+                    ),
+                }
+            doc_candidates = [(str(est_ev.attributes["damaged_zone"]), est_ev)]
+        else:
+            pdf_evs = _find_all_evidences(
+                self._store, source_type="pdf", attr_key="damaged_zone"
+            )
+            doc_candidates = [(str(ev.attributes["damaged_zone"]), ev) for ev in pdf_evs]
+
+        # Résolution côté images
+        used_vis_pairs: list[tuple[Evidence | None, set[str]]] = []
+        unextractable_vis_ids: list[str] = []
         if visual_zones is None:
-            visual_zones = [
-                str(ev.attributes.get("zone", ""))
+            raw_vis_evs = [
+                ev
                 for ev in self._store.evidences
                 if ev.source_type == "image" and ev.attributes.get("damage_detected") is True
             ]
+            for ev in raw_vis_evs:
+                zone_str = str(ev.attributes.get("zone", ""))
+                parsed_z = extract_spatial_zones(zone_str) if zone_str.strip() else set()
+                if parsed_z:
+                    used_vis_pairs.append((ev, parsed_z))
+                else:
+                    unextractable_vis_ids.append(ev.evidence_id)
+        else:
+            for z in visual_zones:
+                if isinstance(z, str) and z.strip():
+                    parsed_z = extract_spatial_zones(z)
+                    if parsed_z:
+                        used_vis_pairs.append((None, parsed_z))
 
-        decl_zones = extract_spatial_zones(decl_raw)
-        doc_zones = extract_spatial_zones(doc_raw) if doc_raw else set()
-        vis_sets = [extract_spatial_zones(z) for z in visual_zones if z.strip()]
+        vis_sets = [z for _, z in used_vis_pairs]
+        used_vis_evs = [ev for ev, _ in used_vis_pairs if ev is not None]
 
-        doc_conflict = bool(doc_raw and zones_conflict(decl_zones, doc_zones))
-        vis_decl_conflict = bool(vis_sets and decl_zones and all(zones_conflict(decl_zones, vz) for vz in vis_sets))
-        vis_doc_conflict = bool(vis_sets and doc_zones and all(zones_conflict(doc_zones, vz) for vz in vis_sets))
+        # 1. Comparaisons déclaration vs document(s) sur toutes les paires candidates
+        doc_pair_results: list[dict[str, Any]] = []
+        for raw_desc, desc_ev in desc_candidates:
+            dz = extract_spatial_zones(raw_desc)
+            for raw_doc, doc_ev in doc_candidates:
+                pz = extract_spatial_zones(raw_doc)
+                pair_ids = (
+                    [desc_ev.evidence_id, doc_ev.evidence_id]
+                    if (desc_ev is not None and doc_ev is not None)
+                    else []
+                )
+                pair_refs = {
+                    ev.evidence_id: ev.source_ref
+                    for ev in (desc_ev, doc_ev)
+                    if ev is not None
+                }
+                if dz and pz and zones_conflict(dz, pz):
+                    p_status = "inconsistent"
+                elif not dz or not pz:
+                    p_status = "ambiguous"
+                else:
+                    p_status = "consistent"
+                doc_pair_results.append(
+                    {
+                        "status": p_status,
+                        "declared_zones": sorted(dz),
+                        "documented_zones": sorted(pz),
+                        "evidence_ids": pair_ids,
+                        "source_refs": pair_refs,
+                    }
+                )
+
+        doc_conflict_pairs = [p for p in doc_pair_results if p["status"] == "inconsistent"]
+        doc_ambiguous_pairs = [p for p in doc_pair_results if p["status"] == "ambiguous"]
+        doc_conflict = len(doc_conflict_pairs) > 0
+
+        if len(doc_pair_results) == 1:
+            doc_cmp_ids = list(doc_pair_results[0]["evidence_ids"])
+        elif len(doc_conflict_pairs) == 1:
+            doc_cmp_ids = list(doc_conflict_pairs[0]["evidence_ids"])
+        else:
+            doc_cmp_ids = []
+
+        # 2. Comparaisons visuelles (déclaration/devis vs images endommagées)
+        vis_conflict_pairs: list[dict[str, Any]] = []
+        vis_ambiguous = bool(unextractable_vis_ids)
+        vis_decl_conflict_any = False
+        vis_doc_conflict_any = False
+
+        if vis_sets:
+            for raw_desc, desc_ev in desc_candidates:
+                dz = extract_spatial_zones(raw_desc)
+                if not dz:
+                    vis_ambiguous = True
+                    continue
+                if all(zones_conflict(dz, vz) for vz in vis_sets):
+                    vis_decl_conflict_any = True
+                    if desc_ev is not None and used_vis_evs:
+                        ids = [desc_ev.evidence_id, *(ev.evidence_id for ev in used_vis_evs)]
+                        refs = {
+                            desc_ev.evidence_id: desc_ev.source_ref,
+                            **{ev.evidence_id: ev.source_ref for ev in used_vis_evs},
+                        }
+                        vis_conflict_pairs.append(
+                            {"status": "inconsistent", "evidence_ids": ids, "source_refs": refs}
+                        )
+            for raw_doc, doc_ev in doc_candidates:
+                pz = extract_spatial_zones(raw_doc)
+                if not pz:
+                    vis_ambiguous = True
+                    continue
+                if all(zones_conflict(pz, vz) for vz in vis_sets):
+                    vis_doc_conflict_any = True
+                    if doc_ev is not None and used_vis_evs:
+                        ids = [doc_ev.evidence_id, *(ev.evidence_id for ev in used_vis_evs)]
+                        refs = {
+                            doc_ev.evidence_id: doc_ev.source_ref,
+                            **{ev.evidence_id: ev.source_ref for ev in used_vis_evs},
+                        }
+                        vis_conflict_pairs.append(
+                            {"status": "inconsistent", "evidence_ids": ids, "source_refs": refs}
+                        )
+
+        visual_conflicts = vis_decl_conflict_any or vis_doc_conflict_any
+        single_ref_mode = len(desc_candidates) <= 1 and len(doc_candidates) <= 1
+        if visual_conflicts and used_vis_evs:
+            if single_ref_mode:
+                vis_ref_ids: list[str] = []
+                if vis_decl_conflict_any and desc_candidates and desc_candidates[0][1] is not None:
+                    vis_ref_ids.append(desc_candidates[0][1].evidence_id)
+                if vis_doc_conflict_any and doc_candidates and doc_candidates[0][1] is not None:
+                    vis_ref_ids.append(doc_candidates[0][1].evidence_id)
+                vis_conflict_ids = (
+                    [*vis_ref_ids, *(ev.evidence_id for ev in used_vis_evs)] if vis_ref_ids else []
+                )
+            elif len(vis_conflict_pairs) == 1:
+                vis_conflict_ids = list(vis_conflict_pairs[0]["evidence_ids"])
+            else:
+                vis_conflict_ids = []
+        else:
+            vis_conflict_ids = []
+
+        has_confirmed_spatial_match = any(
+            p["status"] == "consistent" for p in doc_pair_results
+        ) or (
+            bool(vis_sets)
+            and (
+                any(
+                    extract_spatial_zones(raw_desc)
+                    and not all(zones_conflict(extract_spatial_zones(raw_desc), vz) for vz in vis_sets)
+                    for raw_desc, _ in desc_candidates
+                )
+                or any(
+                    extract_spatial_zones(raw_doc)
+                    and not all(zones_conflict(extract_spatial_zones(raw_doc), vz) for vz in vis_sets)
+                    for raw_doc, _ in doc_candidates
+                )
+            )
+        )
 
         inconclusive_visual_ids = [
             ev.evidence_id
             for ev in self._store.evidences
             if ev.source_type == "image" and ev.attributes.get("damage_detected") is False
         ]
-        if doc_conflict or vis_decl_conflict or vis_doc_conflict:
+        if doc_conflict or visual_conflicts:
             status = "inconsistent"
-        elif not doc_raw and not vis_sets:
-            status = "ambiguous" if inconclusive_visual_ids else "unavailable"
+        elif not doc_candidates and not vis_sets:
+            status = "ambiguous" if (inconclusive_visual_ids or unextractable_vis_ids) else "unavailable"
+        elif (doc_ambiguous_pairs or vis_ambiguous) and not has_confirmed_spatial_match:
+            status = "ambiguous"
         else:
             status = "consistent"
 
+        all_decl_zones = sorted({z for raw, _ in desc_candidates for z in extract_spatial_zones(raw)})
+        all_doc_zones = sorted({z for raw, _ in doc_candidates for z in extract_spatial_zones(raw)})
+        all_source_refs: dict[str, str] = {}
+        for _, ev in (*desc_candidates, *doc_candidates):
+            if ev is not None:
+                all_source_refs[ev.evidence_id] = ev.source_ref
+        for ev in used_vis_evs:
+            all_source_refs[ev.evidence_id] = ev.source_ref
+
         result_dict: dict[str, Any] = {
-            "declared_zones": sorted(decl_zones),
-            "documented_zones": sorted(doc_zones),
+            "declared_zones": all_decl_zones,
+            "documented_zones": all_doc_zones,
             "visual_zones": [sorted(vz) for vz in vis_sets],
             "description_vs_document_conflict": doc_conflict,
-            "visual_conflicts": vis_decl_conflict or vis_doc_conflict,
+            "visual_conflicts": visual_conflicts,
+            "description_vs_document_evidence_ids": doc_cmp_ids,
+            "visual_conflict_evidence_ids": vis_conflict_ids,
+            "source_refs": all_source_refs,
             "status": status,
         }
-        if not doc_raw and not vis_sets and inconclusive_visual_ids:
+        if len(doc_pair_results) > 1 or len(desc_candidates) > 1 or len(doc_candidates) > 1:
+            result_dict["ambiguous_candidates"] = True
+            result_dict["description_vs_document_candidate_pairs"] = doc_pair_results
+            result_dict["visual_conflict_candidate_pairs"] = vis_conflict_pairs
+        if not doc_candidates and not vis_sets and inconclusive_visual_ids:
             result_dict["inconclusive_visual_images"] = inconclusive_visual_ids
             result_dict["note"] = (
                 "Image(s) sans dommage visible détecté : élément insuffisant pour conclure "

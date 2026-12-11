@@ -1,18 +1,35 @@
 from vericlaim.agents.reflection.agent import ReflectionAgent
 from vericlaim.agents.reflection.models import (
+    CorrectionOperation,
+    CorrectionTargetType,
+    CorrectionValue,
+    EditableFieldName,
+    FindingEditableField,
     ReflectionConfig,
+    ReflectionCorrection,
     ReflectionCritique,
     ReflectionDecision,
+    ReflectionFinding,
     ReflectionInput,
+    ReflectionIssueCategory,
     ReflectionOutput,
+    RelevanceEditableField,
 )
 
 __all__ = [
+    "CorrectionOperation",
+    "CorrectionTargetType",
+    "CorrectionValue",
+    "EditableFieldName",
+    "FindingEditableField",
     "ReflectionAgent",
     "ReflectionConfig",
+    "ReflectionCorrection",
     "ReflectionCritique",
     "ReflectionDecision",
+    "ReflectionFinding",
     "ReflectionInput",
+    "ReflectionIssueCategory",
     "ReflectionOutput",
+    "RelevanceEditableField",
 ]
-

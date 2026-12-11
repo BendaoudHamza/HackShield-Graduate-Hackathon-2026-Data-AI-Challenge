@@ -264,11 +264,39 @@ def test_validator_catches_invalid_output_even_if_reflection_approves():
         "corrected_output": None,
         "requires_human_review": False,
     }
-    orch = AgentOrchestrator(
+    # 1. Avec le vrai ReflectionAgent hybride, la pré-validation court-circuite avant tout appel LLM
+    orch_hybrid = AgentOrchestrator(
         generator=GeneratorAgent(backend=ScriptedLLM(invented_gen)),
         reflection=ReflectionAgent(backend=ScriptedLLM(lax_reflection)),
     )
+    rejected_res = orch_hybrid.run(claim, store)
+    assert rejected_res.reflection_decision == "rejected"
+    assert rejected_res.requires_human_review is True
+    assert rejected_res.validation_passed is False
+    assert rejected_res.reflection_output.rejection_reason is not None
+    assert rejected_res.reflection_output.metrics is not None
+    assert rejected_res.reflection_output.metrics.llm_calls == 0
+
+    # 2. Défense en profondeur : même si un composant de réflexion défectueux retournait "approved",
+    # EvidenceValidator rejette toujours la citation inventée avec error_code="citation_invalid".
+    class LaxReflectionStub:
+        def run(self, reflection_input: ReflectionInput) -> ReflectionOutput:
+            return ReflectionOutput(
+                claim_id=reflection_input.context.claim_id,
+                decision="approved",
+                justification="Approuvé par erreur.",
+                critiques=[],
+                corrections=[],
+                corrected_output=None,
+                rejection_reason=None,
+                requires_human_review=False,
+            )
+
+    orch_stub = AgentOrchestrator(
+        generator=GeneratorAgent(backend=ScriptedLLM(invented_gen)),
+        reflection=LaxReflectionStub(),  # type: ignore[arg-type]
+    )
     with pytest.raises(AgentOutputValidationError) as exc:
-        orch.run(claim, store)
+        orch_stub.run(claim, store)
     assert exc.value.error_code == "citation_invalid"
 
