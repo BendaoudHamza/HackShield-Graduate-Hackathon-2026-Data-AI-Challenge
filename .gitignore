@@ -29,3 +29,6 @@ results/reviews.jsonl
 results/uploads/
 # Modele de fraude regenerable (notebooks/01_fraud_eda_model.ipynb)
 models/fraud_hgb.joblib
+
+# Versions HTML intermediaires du rapport et de la presentation (les PDF sont commites)
+report/*.html

@@ -10,7 +10,7 @@
 - [x] cas d'erreur ou de revue humaine ; -> CLM-SYN-002, CLM-SYN-003, 39 perturbations (`evaluation/perturbations.py`)
 - [x] evaluation avec protocole et chiffres ; -> `README.md` (Evaluation), `results/metrics.json`, `results/holdout_report.json`, `results/heldout/`, portail `/dashboard`
 - [x] limites, cout, latence et risques ; -> `README.md` (Limites connues), portail `/dashboard` (sections 4 et 6)
-- [ ] presentation de 5 a 8 minutes ; -> `report/presentation.pdf` (en cours)
+- [x] presentation de 5 a 8 minutes ; -> `report/presentation.pdf` (11 diapositives, regeneree par `python report/make_slides.py`) ; rapport : `report/rapport-vericlaim.pdf`
 - [x] aucune donnee personnelle ni secret dans le depot. -> verifie le 11/12 (aucune cle, aucun jeton, datasets externes exclus par `.gitignore`)
 
 ## Format de demonstration

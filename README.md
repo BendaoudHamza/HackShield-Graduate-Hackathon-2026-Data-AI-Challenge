@@ -52,7 +52,8 @@ Detail : [results/metrics.json](results/metrics.json), [results/holdout_report.j
 [results/fraud/metrics.json](results/fraud/metrics.json), [results/decisions.json](results/decisions.json),
 [results/example-decision.json](results/example-decision.json), [results/letters/](results/letters/),
 [results/heldout/report.md](results/heldout/report.md). Rapport complet : [report/rapport-vericlaim.pdf](report/rapport-vericlaim.pdf)
-(regenere par `python report/make_report.py`).
+(regenere par `python report/make_report.py`) ; presentation : [report/presentation.pdf](report/presentation.pdf)
+(`python report/make_slides.py`).
 
 ## Installation (Windows, Git Bash ; identique sous Linux/macOS)
 
