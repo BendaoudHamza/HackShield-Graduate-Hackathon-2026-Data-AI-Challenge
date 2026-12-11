@@ -14,6 +14,7 @@
 - [x] **Page de revue et tableau de bord (optionnel)** - `ui/streamlit_app.py`, `requirements-ui.txt` ; test `tests/test_ui_smoke.py`.
 - [ ] **Présentation** - prévue lors de la soutenance.
 - [x] **Aucune donnée personnelle ni secret** - données synthétiques uniquement (`data/`, `evaluation/`) ; `.env.example` ne contient aucune clé ; `.env` n'est pas versionné.
+- [x] **Page de revue et tableau de bord (optionnel)** - `ui/streamlit_app.py`, `requirements-ui.txt` ; test `tests/test_ui_smoke.py` ; version déployée : [Ouvrir l'application](https://hackshield-graduate-hackathon-2026-data-ai-challenge-4cjy6qfay.streamlit.app/)
 
 ## 2. Reproduire la démonstration
 

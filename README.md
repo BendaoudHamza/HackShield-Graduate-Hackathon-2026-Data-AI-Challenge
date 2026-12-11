@@ -4,6 +4,8 @@ VeriClaim reçoit un dossier de sinistre automobile (formulaire, devis de répar
 
 C'est un prototype de hackathon. Toutes les données sont synthétiques. Il ne prend aucune décision d'assurance réelle, et **un score de fraude est un indice pour un relecteur humain, jamais une preuve**.
 
+**Démo en ligne :** [Ouvrir l'application](https://hackshield-graduate-hackathon-2026-data-ai-challenge-4cjy6qfay.streamlit.app/)
+
 ## Problème traité
 
 Traiter un sinistre demande de croiser des photos, des formulaires, des documents et le contrat, puis de repérer les manques et les contradictions. VeriClaim accélère ce travail sans perdre la possibilité de vérifier chaque conclusion :
