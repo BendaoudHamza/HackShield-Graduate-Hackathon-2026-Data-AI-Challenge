@@ -1,0 +1,17 @@
+[
+  {
+    "claim_id": "CLM-TST-0072",
+    "policy_id": "POL-TST-0072",
+    "incident": {
+      "date": "2027-02-12",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 1776,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-TST-0072.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

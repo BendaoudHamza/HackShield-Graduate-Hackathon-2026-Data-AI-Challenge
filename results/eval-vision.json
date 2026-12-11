@@ -1,0 +1,233 @@
+{
+  "protocol": "train on TRAIN-json minus dev; best epoch and score threshold chosen on dev; official VAL json used once as held-out test",
+  "model": "torchvision fasterrcnn_resnet50_fpn_v2 (COCO-pretrained)",
+  "label_key": "class",
+  "classes": [
+    "tray_son",
+    "mop_lom",
+    "rach",
+    "mat_bo_phan",
+    "be_den",
+    "thung",
+    "vo_kinh"
+  ],
+  "ignored_labels": [],
+  "images": {
+    "train": 10459,
+    "dev": 1162,
+    "test": 2324
+  },
+  "hyperparameters": {
+    "epochs": 12,
+    "bs": 4,
+    "lr": 0.005,
+    "weight_decay": 0.0001,
+    "min_size": 640,
+    "max_size": 1066,
+    "color_jitter": 0.0,
+    "seed": 42,
+    "dev_frac": 0.1,
+    "limit": 0
+  },
+  "epochs_trained": 12,
+  "best_dev_map50": 0.444,
+  "score_threshold_chosen_on_dev": 0.65,
+  "test": {
+    "box_map50": 0.4388,
+    "ap50_per_class": {
+      "tray_son": 0.27,
+      "mop_lom": 0.2184,
+      "rach": 0.2658,
+      "mat_bo_phan": 0.6235,
+      "be_den": 0.4725,
+      "thung": 0.4578,
+      "vo_kinh": 0.7634
+    },
+    "box_at_threshold": {
+      "precision": 0.4306,
+      "recall": 0.3837,
+      "f1": 0.4058,
+      "tp": 2315,
+      "fp": 3061,
+      "fn": 3719
+    },
+    "image_level_at_threshold": {
+      "precision": 1.0,
+      "recall": 0.9269,
+      "f1": 0.962,
+      "tp": 2154,
+      "fp": 0,
+      "fn": 170,
+      "tn": 0,
+      "positives": 2324,
+      "negatives": 0,
+      "note": "no negative images in this split: precision is trivially 1.0, read recall"
+    },
+    "baseline_always_predict_damage": {
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "dev_threshold_table": [
+    {
+      "threshold": 0.1,
+      "precision": 0.1124,
+      "recall": 0.6488,
+      "f1": 0.1917,
+      "tp": 1899,
+      "fp": 14990,
+      "fn": 1028
+    },
+    {
+      "threshold": 0.15,
+      "precision": 0.1439,
+      "recall": 0.6112,
+      "f1": 0.233,
+      "tp": 1789,
+      "fp": 10639,
+      "fn": 1138
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.1726,
+      "recall": 0.5805,
+      "f1": 0.266,
+      "tp": 1699,
+      "fp": 8147,
+      "fn": 1228
+    },
+    {
+      "threshold": 0.25,
+      "precision": 0.1985,
+      "recall": 0.5507,
+      "f1": 0.2918,
+      "tp": 1612,
+      "fp": 6510,
+      "fn": 1315
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.2243,
+      "recall": 0.5272,
+      "f1": 0.3147,
+      "tp": 1543,
+      "fp": 5337,
+      "fn": 1384
+    },
+    {
+      "threshold": 0.35,
+      "precision": 0.2531,
+      "recall": 0.5094,
+      "f1": 0.3382,
+      "tp": 1491,
+      "fp": 4400,
+      "fn": 1436
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.2817,
+      "recall": 0.494,
+      "f1": 0.3588,
+      "tp": 1446,
+      "fp": 3687,
+      "fn": 1481
+    },
+    {
+      "threshold": 0.45,
+      "precision": 0.3065,
+      "recall": 0.4691,
+      "f1": 0.3708,
+      "tp": 1373,
+      "fp": 3106,
+      "fn": 1554
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.3364,
+      "recall": 0.4551,
+      "f1": 0.3869,
+      "tp": 1332,
+      "fp": 2627,
+      "fn": 1595
+    },
+    {
+      "threshold": 0.55,
+      "precision": 0.3737,
+      "recall": 0.4394,
+      "f1": 0.4039,
+      "tp": 1286,
+      "fp": 2155,
+      "fn": 1641
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.4034,
+      "recall": 0.4175,
+      "f1": 0.4103,
+      "tp": 1222,
+      "fp": 1807,
+      "fn": 1705
+    },
+    {
+      "threshold": 0.65,
+      "precision": 0.4384,
+      "recall": 0.396,
+      "f1": 0.4161,
+      "tp": 1159,
+      "fp": 1485,
+      "fn": 1768
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.4721,
+      "recall": 0.37,
+      "f1": 0.4149,
+      "tp": 1083,
+      "fp": 1211,
+      "fn": 1844
+    },
+    {
+      "threshold": 0.75,
+      "precision": 0.5086,
+      "recall": 0.3423,
+      "f1": 0.4092,
+      "tp": 1002,
+      "fp": 968,
+      "fn": 1925
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.5504,
+      "recall": 0.3133,
+      "f1": 0.3993,
+      "tp": 917,
+      "fp": 749,
+      "fn": 2010
+    },
+    {
+      "threshold": 0.85,
+      "precision": 0.6066,
+      "recall": 0.2781,
+      "f1": 0.3814,
+      "tp": 814,
+      "fp": 528,
+      "fn": 2113
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.6918,
+      "recall": 0.2316,
+      "f1": 0.3471,
+      "tp": 678,
+      "fp": 302,
+      "fn": 2249
+    }
+  ],
+  "limits": [
+    "single public dataset",
+    "boxes only (no masks, no part names, no severity, no cost)",
+    "cannot say WHICH vehicle part is damaged",
+    "no check for a photo reused across claims",
+    "dev-chosen epoch and threshold, but test images come from the same dataset distribution"
+  ]
+}

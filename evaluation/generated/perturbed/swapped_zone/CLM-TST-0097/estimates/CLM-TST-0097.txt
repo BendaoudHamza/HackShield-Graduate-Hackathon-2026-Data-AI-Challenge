@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-097
+Vehicule: modele fictif VC-01
+Zone: aile arriere droite et portiere arriere droite
+Montant total TTC: 1320 EUR
+Date du devis: 2026-08-05

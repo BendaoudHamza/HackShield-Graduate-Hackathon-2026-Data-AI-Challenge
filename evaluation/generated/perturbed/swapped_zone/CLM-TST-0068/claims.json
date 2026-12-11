@@ -1,0 +1,17 @@
+[
+  {
+    "claim_id": "CLM-TST-0068",
+    "policy_id": "POL-TST-0068",
+    "incident": {
+      "date": "2026-08-14",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 8580,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-TST-0068.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

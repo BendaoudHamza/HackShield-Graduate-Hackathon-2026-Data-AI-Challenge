@@ -1,0 +1,3 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-023
+Vehicule: modele fictif VC-01

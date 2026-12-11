@@ -1,0 +1,2791 @@
+{
+  "split": "test",
+  "seed": 20260302,
+  "n_claims": 100,
+  "scenario_counts": {
+    "clean_covered": 25,
+    "contradictory": 20,
+    "excluded_mechanical": 12,
+    "hard_negative": 20,
+    "missing_evidence": 13,
+    "single_contradiction": 10
+  },
+  "dataset": "evaluation/generated/test",
+  "arbiter": "rules (no LLM, no network)",
+  "pipeline_crashes": [],
+  "limits": [
+    "The data is synthetic and was written by us: small and circular (the same authors wrote the generator and the rules).",
+    "The fraud signal weights and thresholds are set by hand, not learned. A score is a hint for a human, never a verdict.",
+    "The 'contradictory' (high) and 'single_contradiction' (medium) labels depend on those weights; the threshold choice is tuned on dev only.",
+    "No real photos, real customers or real fraud prevalence were measured; the vision detector has its own evaluation (S4c).",
+    "Latency is measured on one machine with no network; cost is 0 for the rules-only arbiter and unknown for the LLM arbiter."
+  ],
+  "decisions": {
+    "n": 100,
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "joint_accuracy": 1.0,
+    "per_route": {
+      "automatic": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 57,
+        "predicted": 57
+      },
+      "human_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 23,
+        "predicted": 23
+      },
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20,
+        "predicted": 20
+      }
+    },
+    "per_decision": {
+      "covered": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 45,
+        "predicted": 45
+      },
+      "not_covered": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 12,
+        "predicted": 12
+      },
+      "undetermined": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 43,
+        "predicted": 43
+      }
+    },
+    "route_confusion": {
+      "labels": [
+        "automatic",
+        "human_review",
+        "fraud_review"
+      ],
+      "rows": "expected",
+      "columns": "predicted",
+      "matrix": [
+        [
+          57,
+          0,
+          0
+        ],
+        [
+          0,
+          23,
+          0
+        ],
+        [
+          0,
+          0,
+          20
+        ]
+      ]
+    },
+    "decision_confusion": {
+      "labels": [
+        "covered",
+        "not_covered",
+        "undetermined"
+      ],
+      "rows": "expected",
+      "columns": "predicted",
+      "matrix": [
+        [
+          45,
+          0,
+          0
+        ],
+        [
+          0,
+          12,
+          0
+        ],
+        [
+          0,
+          0,
+          43
+        ]
+      ]
+    },
+    "human_review_rate": 0.43,
+    "expected_human_review_rate": 0.43,
+    "by_scenario": {
+      "clean_covered": {
+        "n": 25,
+        "decision_accuracy": 1.0,
+        "routing_accuracy": 1.0
+      },
+      "contradictory": {
+        "n": 20,
+        "decision_accuracy": 1.0,
+        "routing_accuracy": 1.0
+      },
+      "excluded_mechanical": {
+        "n": 12,
+        "decision_accuracy": 1.0,
+        "routing_accuracy": 1.0
+      },
+      "hard_negative": {
+        "n": 20,
+        "decision_accuracy": 1.0,
+        "routing_accuracy": 1.0
+      },
+      "missing_evidence": {
+        "n": 13,
+        "decision_accuracy": 1.0,
+        "routing_accuracy": 1.0
+      },
+      "single_contradiction": {
+        "n": 10,
+        "decision_accuracy": 1.0,
+        "routing_accuracy": 1.0
+      }
+    }
+  },
+  "citations": {
+    "citation_valid_rate": 1.0,
+    "gate_100_percent": true,
+    "required_citation_recall": 1.0,
+    "fallback_rate": 0.0,
+    "rejected_by_validator_rate": 0.0,
+    "invalid_examples": []
+  },
+  "fraud": {
+    "positive_class": "fraud review expected (contradictory scenario)",
+    "operational_rule": "predicted positive when risk level is 'high' (score >= 0.6, evidence sufficient)",
+    "thresholds": {
+      "medium": 0.3,
+      "high": 0.6
+    },
+    "operational": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion_matrix": {
+        "tp": 20,
+        "fp": 0,
+        "fn": 0,
+        "tn": 80
+      }
+    },
+    "risk_accuracy": 1.0,
+    "risk_confusion": {
+      "labels": [
+        "low",
+        "medium",
+        "high",
+        "unknown"
+      ],
+      "rows": "expected",
+      "columns": "predicted",
+      "matrix": [
+        [
+          57,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          20,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          13
+        ]
+      ]
+    },
+    "threshold_sweep": [
+      {
+        "threshold": 0.05,
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 80,
+          "fn": 0,
+          "tn": 0
+        }
+      },
+      {
+        "threshold": 0.1,
+        "precision": 0.5128,
+        "recall": 1.0,
+        "f1": 0.6779,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 19,
+          "fn": 0,
+          "tn": 61
+        }
+      },
+      {
+        "threshold": 0.15,
+        "precision": 0.5882,
+        "recall": 1.0,
+        "f1": 0.7407,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 14,
+          "fn": 0,
+          "tn": 66
+        }
+      },
+      {
+        "threshold": 0.2,
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 10,
+          "fn": 0,
+          "tn": 70
+        }
+      },
+      {
+        "threshold": 0.25,
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 10,
+          "fn": 0,
+          "tn": 70
+        }
+      },
+      {
+        "threshold": 0.3,
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 10,
+          "fn": 0,
+          "tn": 70
+        }
+      },
+      {
+        "threshold": 0.35,
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 10,
+          "fn": 0,
+          "tn": 70
+        }
+      },
+      {
+        "threshold": 0.4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.45,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.55,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.65,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": {
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.7,
+        "precision": 1.0,
+        "recall": 0.35,
+        "f1": 0.5185,
+        "confusion_matrix": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 13,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.75,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.8,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.85,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.9,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "tn": 80
+        }
+      },
+      {
+        "threshold": 0.95,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "confusion_matrix": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "tn": 80
+        }
+      }
+    ],
+    "threshold_selected_on_this_split": {
+      "threshold": 0.6,
+      "f1": 1.0,
+      "reason": "max F1 on the dev split"
+    },
+    "false_positive_examples": [],
+    "false_negative_examples": [],
+    "score_histogram": {
+      "bin_edges": [
+        0.0,
+        0.05,
+        0.1,
+        0.15,
+        0.2,
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95,
+        1.0
+      ],
+      "counts": {
+        "fraud_review_expected": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          13,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "other": [
+          0,
+          61,
+          5,
+          4,
+          0,
+          0,
+          0,
+          10,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "at_dev_threshold": {
+      "threshold": 0.6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion_matrix": {
+        "tp": 20,
+        "fp": 0,
+        "fn": 0,
+        "tn": 80
+      }
+    },
+    "dev_threshold_source": "chosen on the dev split"
+  },
+  "extraction": {
+    "incident_date": {
+      "exact_match_rate": 1.0,
+      "n_evaluated": 100,
+      "n_exact": 100
+    },
+    "declared_amount": {
+      "exact_match_rate": 1.0,
+      "n_evaluated": 100,
+      "n_exact": 100
+    },
+    "estimate_amount": {
+      "exact_match_rate": 1.0,
+      "n_evaluated": 87,
+      "n_exact": 87
+    },
+    "estimate_date": {
+      "exact_match_rate": 1.0,
+      "n_evaluated": 87,
+      "n_exact": 87
+    },
+    "phantom_estimate_extractions": 0,
+    "mismatch_examples": []
+  },
+  "latency": {
+    "unit": "milliseconds",
+    "p95_method": "nearest rank",
+    "note": "form/policy/document/image run in parallel threads: their durations overlap inside 'specialists'",
+    "steps": {
+      "load": {
+        "n": 100,
+        "mean_ms": 15.456,
+        "p95_ms": 3.142,
+        "max_ms": 1366.168
+      },
+      "intake": {
+        "n": 100,
+        "mean_ms": 0.595,
+        "p95_ms": 1.014,
+        "max_ms": 2.067
+      },
+      "form": {
+        "n": 100,
+        "mean_ms": 0.269,
+        "p95_ms": 0.431,
+        "max_ms": 0.823
+      },
+      "policy": {
+        "n": 100,
+        "mean_ms": 0.221,
+        "p95_ms": 0.33,
+        "max_ms": 0.455
+      },
+      "document": {
+        "n": 100,
+        "mean_ms": 1.491,
+        "p95_ms": 2.421,
+        "max_ms": 3.385
+      },
+      "image": {
+        "n": 100,
+        "mean_ms": 2.022,
+        "p95_ms": 3.61,
+        "max_ms": 7.36
+      },
+      "specialists": {
+        "n": 100,
+        "mean_ms": 4.302,
+        "p95_ms": 6.181,
+        "max_ms": 9.524
+      },
+      "consistency": {
+        "n": 100,
+        "mean_ms": 0.242,
+        "p95_ms": 0.393,
+        "max_ms": 0.454
+      },
+      "contract_load": {
+        "n": 100,
+        "mean_ms": 0.501,
+        "p95_ms": 0.677,
+        "max_ms": 0.742
+      },
+      "contract": {
+        "n": 100,
+        "mean_ms": 0.996,
+        "p95_ms": 1.525,
+        "max_ms": 2.288
+      },
+      "fraud": {
+        "n": 100,
+        "mean_ms": 0.183,
+        "p95_ms": 0.315,
+        "max_ms": 0.534
+      },
+      "arbiter": {
+        "n": 100,
+        "mean_ms": 0.152,
+        "p95_ms": 0.246,
+        "max_ms": 0.43
+      },
+      "validator": {
+        "n": 100,
+        "mean_ms": 0.053,
+        "p95_ms": 0.087,
+        "max_ms": 0.262
+      },
+      "letter": {
+        "n": 100,
+        "mean_ms": 0.041,
+        "p95_ms": 0.07,
+        "max_ms": 0.096
+      },
+      "total": {
+        "n": 100,
+        "mean_ms": 7.302,
+        "p95_ms": 10.107,
+        "max_ms": 14.125
+      }
+    }
+  },
+  "agent_failures": {
+    "definition": "share of runs in which the stage recorded at least one explicit error state",
+    "per_stage": {
+      "arbiter": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      },
+      "consistency": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      },
+      "contract": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      },
+      "contract_load": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      },
+      "document": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      },
+      "form": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      },
+      "fraud": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      },
+      "image": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      },
+      "intake": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      },
+      "policy": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      },
+      "validator": {
+        "runs_with_error": 0,
+        "failure_rate": 0.0
+      }
+    },
+    "any_error_rate": 0.0,
+    "error_states": {},
+    "arbiter_sources": {
+      "rules": 100
+    }
+  },
+  "error_attribution": {
+    "n_wrong": 0,
+    "heuristic": "intake > extraction > retrieval > fraud > arbiter (first stage whose output disagrees with the label)",
+    "by_stage": {
+      "intake": 0,
+      "extraction": 0,
+      "retrieval": 0,
+      "fraud": 0,
+      "arbiter": 0
+    },
+    "examples": []
+  },
+  "cost": {
+    "estimated_cost_per_claim_usd": 0.0,
+    "basis": "rules-only arbiter: no model call, no token cost",
+    "arbiter_sources": {
+      "rules": 100
+    }
+  },
+  "per_claim": [
+    {
+      "claim_id": "CLM-TST-0001",
+      "scenario": "contradictory",
+      "variant": "date_amount_no_damage_visible",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6588,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0002",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity_night",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.7399,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0003",
+      "scenario": "hard_negative",
+      "variant": "small_under_declaration",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1130.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0004",
+      "scenario": "missing_evidence",
+      "variant": "front_photo_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.1925,
+      "fraud_signals": [
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0005",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 2500.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0006",
+      "scenario": "missing_evidence",
+      "variant": "no_attachment",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0007",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 2160.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0008",
+      "scenario": "single_contradiction",
+      "variant": "estimate_date_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "fraud_score": 0.3825,
+      "fraud_signals": [
+        "estimate_before_incident"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0009",
+      "scenario": "excluded_mechanical",
+      "variant": "coherent",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0010",
+      "scenario": "single_contradiction",
+      "variant": "amount_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "fraud_score": 0.3825,
+      "fraud_signals": [
+        "amount_mismatch"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0011",
+      "scenario": "excluded_mechanical",
+      "variant": "declared_differs_from_estimate",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch"
+      ],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0012",
+      "scenario": "excluded_mechanical",
+      "variant": "declared_differs_from_estimate",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch"
+      ],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0013",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 2350.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0014",
+      "scenario": "excluded_mechanical",
+      "variant": "coherent",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0015",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1850.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0016",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 490.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0017",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1290.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0018",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 370.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0019",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6789,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0020",
+      "scenario": "single_contradiction",
+      "variant": "estimate_date_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "fraud_score": 0.3825,
+      "fraud_signals": [
+        "estimate_before_incident"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0021",
+      "scenario": "single_contradiction",
+      "variant": "estimate_date_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "fraud_score": 0.3825,
+      "fraud_signals": [
+        "estimate_before_incident"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0022",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1600.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0023",
+      "scenario": "hard_negative",
+      "variant": "small_over_declaration",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1140.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0024",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 10.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0025",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6789,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0026",
+      "scenario": "excluded_mechanical",
+      "variant": "declared_differs_from_estimate",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [
+        "estimate_before_incident"
+      ],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0027",
+      "scenario": "missing_evidence",
+      "variant": "front_photo_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.1925,
+      "fraud_signals": [
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0028",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity_night",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.7399,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0029",
+      "scenario": "excluded_mechanical",
+      "variant": "declared_differs_from_estimate",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [
+        "estimate_before_incident"
+      ],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0030",
+      "scenario": "single_contradiction",
+      "variant": "amount_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "fraud_score": 0.3825,
+      "fraud_signals": [
+        "amount_mismatch"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0031",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1860.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0032",
+      "scenario": "single_contradiction",
+      "variant": "estimate_date_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "fraud_score": 0.3825,
+      "fraud_signals": [
+        "estimate_before_incident"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0033",
+      "scenario": "hard_negative",
+      "variant": "estimate_same_day",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1750.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0034",
+      "scenario": "hard_negative",
+      "variant": "small_under_declaration",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1240.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0035",
+      "scenario": "hard_negative",
+      "variant": "night_with_witness",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1220.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0036",
+      "scenario": "missing_evidence",
+      "variant": "no_attachment",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0037",
+      "scenario": "contradictory",
+      "variant": "date_amount_no_damage_visible",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6588,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0038",
+      "scenario": "excluded_mechanical",
+      "variant": "declared_differs_from_estimate",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "high_amount"
+      ],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0039",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6789,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0040",
+      "scenario": "missing_evidence",
+      "variant": "damage_photo_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0041",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity_night",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6749,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0042",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity_night",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.7399,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0043",
+      "scenario": "excluded_mechanical",
+      "variant": "coherent",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0044",
+      "scenario": "hard_negative",
+      "variant": "negated_severity",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 330.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0045",
+      "scenario": "missing_evidence",
+      "variant": "damage_photo_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0046",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 150.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0047",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity_night",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.7399,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0048",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity_night",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.7399,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0049",
+      "scenario": "hard_negative",
+      "variant": "small_over_declaration",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 110.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0050",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity_night",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.7399,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0051",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 680.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0052",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6789,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0053",
+      "scenario": "hard_negative",
+      "variant": "estimate_same_day",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1640.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0054",
+      "scenario": "contradictory",
+      "variant": "date_amount_no_damage_visible",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6588,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0055",
+      "scenario": "contradictory",
+      "variant": "date_amount_no_damage_visible",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6588,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0056",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 470.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0057",
+      "scenario": "hard_negative",
+      "variant": "night_with_witness",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 2180.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0058",
+      "scenario": "hard_negative",
+      "variant": "high_amount_matches_estimate",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.145,
+      "fraud_signals": [
+        "high_amount"
+      ],
+      "eligible_amount_eur": 5430.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0059",
+      "scenario": "missing_evidence",
+      "variant": "front_photo_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.1925,
+      "fraud_signals": [
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0060",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 60.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0061",
+      "scenario": "contradictory",
+      "variant": "date_amount_no_damage_visible",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6588,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0062",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1630.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0063",
+      "scenario": "excluded_mechanical",
+      "variant": "coherent",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0064",
+      "scenario": "hard_negative",
+      "variant": "small_over_declaration",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1400.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0065",
+      "scenario": "missing_evidence",
+      "variant": "no_attachment",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0066",
+      "scenario": "single_contradiction",
+      "variant": "estimate_date_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "fraud_score": 0.3825,
+      "fraud_signals": [
+        "estimate_before_incident"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0067",
+      "scenario": "hard_negative",
+      "variant": "high_amount_matches_estimate",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.145,
+      "fraud_signals": [
+        "high_amount"
+      ],
+      "eligible_amount_eur": 6140.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0068",
+      "scenario": "hard_negative",
+      "variant": "high_amount_matches_estimate",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.145,
+      "fraud_signals": [
+        "high_amount"
+      ],
+      "eligible_amount_eur": 7830.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0069",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 790.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0070",
+      "scenario": "contradictory",
+      "variant": "date_amount_no_damage_visible",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6588,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0071",
+      "scenario": "contradictory",
+      "variant": "date_amount_no_damage_visible",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6588,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0072",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1700.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0073",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1510.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0074",
+      "scenario": "missing_evidence",
+      "variant": "damage_photo_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0075",
+      "scenario": "hard_negative",
+      "variant": "small_under_declaration",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 580.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0076",
+      "scenario": "missing_evidence",
+      "variant": "front_photo_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.1925,
+      "fraud_signals": [
+        "damage_not_visible"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0077",
+      "scenario": "excluded_mechanical",
+      "variant": "declared_differs_from_estimate",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch"
+      ],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0078",
+      "scenario": "hard_negative",
+      "variant": "small_under_declaration",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0079",
+      "scenario": "excluded_mechanical",
+      "variant": "coherent",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0080",
+      "scenario": "hard_negative",
+      "variant": "negated_severity",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1790.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0081",
+      "scenario": "single_contradiction",
+      "variant": "amount_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "fraud_score": 0.3825,
+      "fraud_signals": [
+        "amount_mismatch"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0082",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1390.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0083",
+      "scenario": "hard_negative",
+      "variant": "small_under_declaration",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1440.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0084",
+      "scenario": "single_contradiction",
+      "variant": "amount_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "fraud_score": 0.3825,
+      "fraud_signals": [
+        "amount_mismatch"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0085",
+      "scenario": "missing_evidence",
+      "variant": "damage_photo_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0086",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1220.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0087",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 500.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0088",
+      "scenario": "missing_evidence",
+      "variant": "damage_photo_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0089",
+      "scenario": "hard_negative",
+      "variant": "high_amount_matches_estimate",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.145,
+      "fraud_signals": [
+        "high_amount"
+      ],
+      "eligible_amount_eur": 6300.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0090",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1060.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0091",
+      "scenario": "hard_negative",
+      "variant": "high_amount_matches_estimate",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.145,
+      "fraud_signals": [
+        "high_amount"
+      ],
+      "eligible_amount_eur": 6190.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0092",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 950.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0093",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity_night",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.7399,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0094",
+      "scenario": "contradictory",
+      "variant": "date_amount_severity",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "fraud_score": 0.6789,
+      "fraud_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0095",
+      "scenario": "excluded_mechanical",
+      "variant": "coherent",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 0.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0096",
+      "scenario": "single_contradiction",
+      "variant": "amount_only",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "medium"
+      },
+      "fraud_score": 0.3825,
+      "fraud_signals": [
+        "amount_mismatch"
+      ],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0097",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1020.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0098",
+      "scenario": "missing_evidence",
+      "variant": "no_attachment",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "got": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0099",
+      "scenario": "clean_covered",
+      "variant": "coherent",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 990.0,
+      "citations_valid": true
+    },
+    {
+      "claim_id": "CLM-TST-0100",
+      "scenario": "hard_negative",
+      "variant": "small_under_declaration",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "got": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 2420.0,
+      "citations_valid": true
+    }
+  ]
+}

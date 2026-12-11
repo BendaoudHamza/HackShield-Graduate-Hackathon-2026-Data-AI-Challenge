@@ -1,0 +1,17 @@
+[
+  {
+    "claim_id": "CLM-TST-0058",
+    "policy_id": "POL-TST-0058",
+    "incident": {
+      "date": "2027-01-27",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 5580,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-TST-0058.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

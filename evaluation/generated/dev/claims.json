@@ -1,0 +1,1465 @@
+[
+  {
+    "claim_id": "CLM-DEV-0001",
+    "policy_id": "POL-DEV-0001",
+    "incident": {
+      "date": "2026-10-31",
+      "type": "collision",
+      "description": "overnight incident, witness gave a statement"
+    },
+    "estimated_amount_eur": 890,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0001.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0002",
+    "policy_id": "POL-DEV-0002",
+    "incident": {
+      "date": "2026-10-21",
+      "type": "collision",
+      "description": "Another vehicle scraped the left side during a manoeuvre."
+    },
+    "estimated_amount_eur": 970,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0002.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0003",
+    "policy_id": "POL-DEV-0003",
+    "incident": {
+      "date": "2026-09-01",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 1473,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0003.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0004",
+    "policy_id": "POL-DEV-0004",
+    "incident": {
+      "date": "2026-09-11",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 1881,
+    "attachments": [
+      "assets/damage-front-bumper.svg",
+      "estimates/CLM-DEV-0004.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0005",
+    "policy_id": "POL-DEV-0005",
+    "incident": {
+      "date": "2026-10-03",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 4290,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0006",
+    "policy_id": "POL-DEV-0006",
+    "incident": {
+      "date": "2026-10-28",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 1870,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0006.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0007",
+    "policy_id": "POL-DEV-0007",
+    "incident": {
+      "date": "2026-11-14",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 1330,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0007.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0008",
+    "policy_id": "POL-DEV-0008",
+    "incident": {
+      "date": "2026-11-05",
+      "type": "mechanical_failure",
+      "description": "Engine failure without a collision."
+    },
+    "estimated_amount_eur": 4630,
+    "attachments": [
+      "estimates/CLM-DEV-0008.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0009",
+    "policy_id": "POL-DEV-0009",
+    "incident": {
+      "date": "2026-11-19",
+      "type": "collision",
+      "description": "Major damage to the left door after a collision."
+    },
+    "estimated_amount_eur": 2033,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0009.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0010",
+    "policy_id": "POL-DEV-0010",
+    "incident": {
+      "date": "2026-08-25",
+      "type": "mechanical_failure",
+      "description": "Panne moteur sur la route."
+    },
+    "estimated_amount_eur": 4520,
+    "attachments": [
+      "estimates/CLM-DEV-0010.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0011",
+    "policy_id": "POL-DEV-0011",
+    "incident": {
+      "date": "2026-10-31",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 1655,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0011.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0012",
+    "policy_id": "POL-DEV-0012",
+    "incident": {
+      "date": "2026-07-25",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1890,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0012.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0013",
+    "policy_id": "POL-DEV-0013",
+    "incident": {
+      "date": "2026-08-22",
+      "type": "collision",
+      "description": "Pas de dommage majeur, simple rayure."
+    },
+    "estimated_amount_eur": 990,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0013.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0014",
+    "policy_id": "POL-DEV-0014",
+    "incident": {
+      "date": "2026-09-23",
+      "type": "collision",
+      "description": "Dommages majeurs sur la portiere."
+    },
+    "estimated_amount_eur": 2167,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0014.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0015",
+    "policy_id": "POL-DEV-0015",
+    "incident": {
+      "date": "2026-09-21",
+      "type": "collision",
+      "description": "Major damage to the left door after a collision."
+    },
+    "estimated_amount_eur": 1737,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0015.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0016",
+    "policy_id": "POL-DEV-0016",
+    "incident": {
+      "date": "2026-07-28",
+      "type": "collision",
+      "description": "Major damage to the left door after a collision."
+    },
+    "estimated_amount_eur": 1806,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0016.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0017",
+    "policy_id": "POL-DEV-0017",
+    "incident": {
+      "date": "2026-08-19",
+      "type": "collision",
+      "description": "major damage, alleged overnight incident"
+    },
+    "estimated_amount_eur": 6000,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0017.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0018",
+    "policy_id": "POL-DEV-0018",
+    "incident": {
+      "date": "2026-08-20",
+      "type": "mechanical_failure",
+      "description": "Gearbox stopped working during a trip, no impact."
+    },
+    "estimated_amount_eur": 2200,
+    "attachments": [
+      "estimates/CLM-DEV-0018.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0019",
+    "policy_id": "POL-DEV-0019",
+    "incident": {
+      "date": "2026-07-09",
+      "type": "collision",
+      "description": "Dommages majeurs sur la portiere."
+    },
+    "estimated_amount_eur": 2042,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0019.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0020",
+    "policy_id": "POL-DEV-0020",
+    "incident": {
+      "date": "2026-09-14",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1431,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0020.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0021",
+    "policy_id": "POL-DEV-0021",
+    "incident": {
+      "date": "2026-10-19",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 4880,
+    "attachments": [
+      "assets/damage-front-bumper.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0022",
+    "policy_id": "POL-DEV-0022",
+    "incident": {
+      "date": "2026-10-01",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 2870,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0022.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0023",
+    "policy_id": "POL-DEV-0023",
+    "incident": {
+      "date": "2026-09-16",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 970,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0023.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0024",
+    "policy_id": "POL-DEV-0024",
+    "incident": {
+      "date": "2026-07-18",
+      "type": "collision",
+      "description": "Another vehicle scraped the left side during a manoeuvre."
+    },
+    "estimated_amount_eur": 4020,
+    "attachments": [
+      "assets/damage-front-bumper.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0025",
+    "policy_id": "POL-DEV-0025",
+    "incident": {
+      "date": "2026-11-20",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1848,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0025.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0026",
+    "policy_id": "POL-DEV-0026",
+    "incident": {
+      "date": "2026-09-29",
+      "type": "mechanical_failure",
+      "description": "Gearbox stopped working during a trip, no impact."
+    },
+    "estimated_amount_eur": 3880,
+    "attachments": [
+      "estimates/CLM-DEV-0026.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0027",
+    "policy_id": "POL-DEV-0027",
+    "incident": {
+      "date": "2026-08-12",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 2959,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0027.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0028",
+    "policy_id": "POL-DEV-0028",
+    "incident": {
+      "date": "2026-07-05",
+      "type": "collision",
+      "description": "Another vehicle scraped the left side during a manoeuvre."
+    },
+    "estimated_amount_eur": 1420,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0028.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0029",
+    "policy_id": "POL-DEV-0029",
+    "incident": {
+      "date": "2026-08-31",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 8990,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0029.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0030",
+    "policy_id": "POL-DEV-0030",
+    "incident": {
+      "date": "2026-07-05",
+      "type": "collision",
+      "description": "Major damage reported after an alleged overnight incident."
+    },
+    "estimated_amount_eur": 7110,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0030.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0031",
+    "policy_id": "POL-DEV-0031",
+    "incident": {
+      "date": "2026-08-15",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 1840,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0031.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0032",
+    "policy_id": "POL-DEV-0032",
+    "incident": {
+      "date": "2026-10-23",
+      "type": "collision",
+      "description": "Dommages majeurs sur la portiere."
+    },
+    "estimated_amount_eur": 1940,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0032.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0033",
+    "policy_id": "POL-DEV-0033",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Major damage to the left door after a collision."
+    },
+    "estimated_amount_eur": 2567,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0033.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0034",
+    "policy_id": "POL-DEV-0034",
+    "incident": {
+      "date": "2026-09-03",
+      "type": "collision",
+      "description": "Dommages majeurs constates apres un choc survenu pendant la nuit, sans temoin."
+    },
+    "estimated_amount_eur": 8480,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0034.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0035",
+    "policy_id": "POL-DEV-0035",
+    "incident": {
+      "date": "2026-09-24",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 1720,
+    "attachments": [
+      "assets/damage-front-bumper.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0036",
+    "policy_id": "POL-DEV-0036",
+    "incident": {
+      "date": "2026-08-13",
+      "type": "collision",
+      "description": "Dommages majeurs sur la portiere."
+    },
+    "estimated_amount_eur": 3000,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0036.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0037",
+    "policy_id": "POL-DEV-0037",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 3000,
+    "attachments": [
+      "assets/damage-front-bumper.svg",
+      "estimates/CLM-DEV-0037.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0038",
+    "policy_id": "POL-DEV-0038",
+    "incident": {
+      "date": "2026-11-09",
+      "type": "collision",
+      "description": "Another vehicle scraped the left side during a manoeuvre."
+    },
+    "estimated_amount_eur": 1286,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0038.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0039",
+    "policy_id": "POL-DEV-0039",
+    "incident": {
+      "date": "2026-10-06",
+      "type": "mechanical_failure",
+      "description": "Panne moteur sur la route."
+    },
+    "estimated_amount_eur": 4110,
+    "attachments": [
+      "estimates/CLM-DEV-0039.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0040",
+    "policy_id": "POL-DEV-0040",
+    "incident": {
+      "date": "2026-10-17",
+      "type": "collision",
+      "description": "no major damage, a scratch"
+    },
+    "estimated_amount_eur": 2540,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0040.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0041",
+    "policy_id": "POL-DEV-0041",
+    "incident": {
+      "date": "2026-09-09",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 666,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0041.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0042",
+    "policy_id": "POL-DEV-0042",
+    "incident": {
+      "date": "2026-09-20",
+      "type": "collision",
+      "description": "Another vehicle scraped the left side during a manoeuvre."
+    },
+    "estimated_amount_eur": 2129,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0042.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0043",
+    "policy_id": "POL-DEV-0043",
+    "incident": {
+      "date": "2026-10-08",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 1460,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0043.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0044",
+    "policy_id": "POL-DEV-0044",
+    "incident": {
+      "date": "2026-09-08",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 1469,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0044.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0045",
+    "policy_id": "POL-DEV-0045",
+    "incident": {
+      "date": "2026-07-08",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 2439,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0045.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0046",
+    "policy_id": "POL-DEV-0046",
+    "incident": {
+      "date": "2026-08-17",
+      "type": "collision",
+      "description": "Pas de dommage majeur, simple rayure."
+    },
+    "estimated_amount_eur": 2680,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0046.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0047",
+    "policy_id": "POL-DEV-0047",
+    "incident": {
+      "date": "2026-12-13",
+      "type": "mechanical_failure",
+      "description": "Engine failure without a collision."
+    },
+    "estimated_amount_eur": 3860,
+    "attachments": [
+      "estimates/CLM-DEV-0047.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0048",
+    "policy_id": "POL-DEV-0048",
+    "incident": {
+      "date": "2026-11-11",
+      "type": "mechanical_failure",
+      "description": "Gearbox stopped working during a trip, no impact."
+    },
+    "estimated_amount_eur": 5410,
+    "attachments": [
+      "estimates/CLM-DEV-0048.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0049",
+    "policy_id": "POL-DEV-0049",
+    "incident": {
+      "date": "2026-08-08",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 1830,
+    "attachments": [
+      "assets/damage-front-bumper.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0050",
+    "policy_id": "POL-DEV-0050",
+    "incident": {
+      "date": "2026-07-08",
+      "type": "collision",
+      "description": "Dommages majeurs sur la portiere."
+    },
+    "estimated_amount_eur": 1847,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0050.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0051",
+    "policy_id": "POL-DEV-0051",
+    "incident": {
+      "date": "2026-10-07",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 1150,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0052",
+    "policy_id": "POL-DEV-0052",
+    "incident": {
+      "date": "2026-09-12",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 1270,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0052.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0053",
+    "policy_id": "POL-DEV-0053",
+    "incident": {
+      "date": "2026-12-07",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 2106,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0053.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0054",
+    "policy_id": "POL-DEV-0054",
+    "incident": {
+      "date": "2026-10-05",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1066,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0054.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0055",
+    "policy_id": "POL-DEV-0055",
+    "incident": {
+      "date": "2026-09-08",
+      "type": "collision",
+      "description": "Major damage reported after an alleged overnight incident."
+    },
+    "estimated_amount_eur": 7100,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0055.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0056",
+    "policy_id": "POL-DEV-0056",
+    "incident": {
+      "date": "2026-07-13",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 3138,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0056.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0057",
+    "policy_id": "POL-DEV-0057",
+    "incident": {
+      "date": "2026-09-16",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 8250,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0057.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0058",
+    "policy_id": "POL-DEV-0058",
+    "incident": {
+      "date": "2026-07-29",
+      "type": "collision",
+      "description": "Another vehicle scraped the left side during a manoeuvre."
+    },
+    "estimated_amount_eur": 2020,
+    "attachments": [
+      "assets/damage-front-bumper.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0059",
+    "policy_id": "POL-DEV-0059",
+    "incident": {
+      "date": "2026-11-02",
+      "type": "mechanical_failure",
+      "description": "Engine failure without a collision."
+    },
+    "estimated_amount_eur": 3460,
+    "attachments": [
+      "estimates/CLM-DEV-0059.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0060",
+    "policy_id": "POL-DEV-0060",
+    "incident": {
+      "date": "2026-08-07",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 1813,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0060.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0061",
+    "policy_id": "POL-DEV-0061",
+    "incident": {
+      "date": "2026-10-16",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 2296,
+    "attachments": [
+      "assets/damage-front-bumper.svg",
+      "estimates/CLM-DEV-0061.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0062",
+    "policy_id": "POL-DEV-0062",
+    "incident": {
+      "date": "2026-10-12",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 2090,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0063",
+    "policy_id": "POL-DEV-0063",
+    "incident": {
+      "date": "2026-12-15",
+      "type": "collision",
+      "description": "major damage, alleged overnight incident"
+    },
+    "estimated_amount_eur": 6910,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0063.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0064",
+    "policy_id": "POL-DEV-0064",
+    "incident": {
+      "date": "2026-09-03",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 1300,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0064.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0065",
+    "policy_id": "POL-DEV-0065",
+    "incident": {
+      "date": "2026-09-17",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2000,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0065.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0066",
+    "policy_id": "POL-DEV-0066",
+    "incident": {
+      "date": "2026-10-21",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 2160,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0066.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0067",
+    "policy_id": "POL-DEV-0067",
+    "incident": {
+      "date": "2026-08-24",
+      "type": "collision",
+      "description": "No major damage, only a scuffed door."
+    },
+    "estimated_amount_eur": 720,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0067.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0068",
+    "policy_id": "POL-DEV-0068",
+    "incident": {
+      "date": "2026-09-08",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 6420,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0068.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0069",
+    "policy_id": "POL-DEV-0069",
+    "incident": {
+      "date": "2026-10-06",
+      "type": "mechanical_failure",
+      "description": "Panne moteur sur la route."
+    },
+    "estimated_amount_eur": 4290,
+    "attachments": [
+      "estimates/CLM-DEV-0069.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0070",
+    "policy_id": "POL-DEV-0070",
+    "incident": {
+      "date": "2026-10-27",
+      "type": "collision",
+      "description": "overnight incident, witness gave a statement"
+    },
+    "estimated_amount_eur": 2140,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0070.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0071",
+    "policy_id": "POL-DEV-0071",
+    "incident": {
+      "date": "2026-09-07",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 1460,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0071.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0072",
+    "policy_id": "POL-DEV-0072",
+    "incident": {
+      "date": "2026-11-20",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 2900,
+    "attachments": [
+      "assets/damage-front-bumper.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0073",
+    "policy_id": "POL-DEV-0073",
+    "incident": {
+      "date": "2026-07-15",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 1980,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0074",
+    "policy_id": "POL-DEV-0074",
+    "incident": {
+      "date": "2026-07-23",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1110,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0074.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0075",
+    "policy_id": "POL-DEV-0075",
+    "incident": {
+      "date": "2026-09-01",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1680,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0075.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0076",
+    "policy_id": "POL-DEV-0076",
+    "incident": {
+      "date": "2026-11-03",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 1690,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0076.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0077",
+    "policy_id": "POL-DEV-0077",
+    "incident": {
+      "date": "2026-12-15",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 1004,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0077.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0078",
+    "policy_id": "POL-DEV-0078",
+    "incident": {
+      "date": "2026-08-17",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 3090,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0078.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0079",
+    "policy_id": "POL-DEV-0079",
+    "incident": {
+      "date": "2026-12-04",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 2850,
+    "attachments": [
+      "assets/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0080",
+    "policy_id": "POL-DEV-0080",
+    "incident": {
+      "date": "2026-07-28",
+      "type": "mechanical_failure",
+      "description": "Panne moteur sur la route."
+    },
+    "estimated_amount_eur": 5100,
+    "attachments": [
+      "estimates/CLM-DEV-0080.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0081",
+    "policy_id": "POL-DEV-0081",
+    "incident": {
+      "date": "2026-11-09",
+      "type": "collision",
+      "description": "Major damage reported after an alleged overnight incident."
+    },
+    "estimated_amount_eur": 8630,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0081.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0082",
+    "policy_id": "POL-DEV-0082",
+    "incident": {
+      "date": "2026-08-18",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0082.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0083",
+    "policy_id": "POL-DEV-0083",
+    "incident": {
+      "date": "2026-10-21",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 650,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0083.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0084",
+    "policy_id": "POL-DEV-0084",
+    "incident": {
+      "date": "2026-09-26",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 2910,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0084.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0085",
+    "policy_id": "POL-DEV-0085",
+    "incident": {
+      "date": "2026-07-09",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 1968,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0085.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0086",
+    "policy_id": "POL-DEV-0086",
+    "incident": {
+      "date": "2026-08-23",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 2190,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0086.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0087",
+    "policy_id": "POL-DEV-0087",
+    "incident": {
+      "date": "2026-07-26",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 2100,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0088",
+    "policy_id": "POL-DEV-0088",
+    "incident": {
+      "date": "2026-09-22",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2700,
+    "attachments": [],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0089",
+    "policy_id": "POL-DEV-0089",
+    "incident": {
+      "date": "2026-12-13",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 750,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0089.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0090",
+    "policy_id": "POL-DEV-0090",
+    "incident": {
+      "date": "2026-08-19",
+      "type": "collision",
+      "description": "Major damage to the left door after a collision."
+    },
+    "estimated_amount_eur": 2242,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0090.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0091",
+    "policy_id": "POL-DEV-0091",
+    "incident": {
+      "date": "2026-11-28",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 897,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0091.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0092",
+    "policy_id": "POL-DEV-0092",
+    "incident": {
+      "date": "2026-11-09",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 2699,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0092.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0093",
+    "policy_id": "POL-DEV-0093",
+    "incident": {
+      "date": "2026-07-02",
+      "type": "mechanical_failure",
+      "description": "Engine failure without a collision."
+    },
+    "estimated_amount_eur": 1670,
+    "attachments": [
+      "estimates/CLM-DEV-0093.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0094",
+    "policy_id": "POL-DEV-0094",
+    "incident": {
+      "date": "2026-10-13",
+      "type": "collision",
+      "description": "Choc lateral lors d'un stationnement."
+    },
+    "estimated_amount_eur": 1966,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0094.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0095",
+    "policy_id": "POL-DEV-0095",
+    "incident": {
+      "date": "2026-08-09",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2700,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0095.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0096",
+    "policy_id": "POL-DEV-0096",
+    "incident": {
+      "date": "2026-07-26",
+      "type": "mechanical_failure",
+      "description": "Panne moteur sur la route."
+    },
+    "estimated_amount_eur": 5150,
+    "attachments": [
+      "estimates/CLM-DEV-0096.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0097",
+    "policy_id": "POL-DEV-0097",
+    "incident": {
+      "date": "2026-12-09",
+      "type": "collision",
+      "description": "Low-speed collision in a car park, left side."
+    },
+    "estimated_amount_eur": 1890,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0097.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0098",
+    "policy_id": "POL-DEV-0098",
+    "incident": {
+      "date": "2026-10-28",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 3000,
+    "attachments": [
+      "assets/damage-front-bumper.svg",
+      "estimates/CLM-DEV-0098.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0099",
+    "policy_id": "POL-DEV-0099",
+    "incident": {
+      "date": "2026-08-06",
+      "type": "collision",
+      "description": "Another vehicle scraped the left side during a manoeuvre."
+    },
+    "estimated_amount_eur": 2600,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0099.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-DEV-0100",
+    "policy_id": "POL-DEV-0100",
+    "incident": {
+      "date": "2026-07-05",
+      "type": "collision",
+      "description": "Minor collision at a junction, left door damaged."
+    },
+    "estimated_amount_eur": 670,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-DEV-0100.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

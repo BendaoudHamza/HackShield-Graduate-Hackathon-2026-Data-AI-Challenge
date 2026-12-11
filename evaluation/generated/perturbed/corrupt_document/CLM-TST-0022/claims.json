@@ -1,0 +1,17 @@
+[
+  {
+    "claim_id": "CLM-TST-0022",
+    "policy_id": "POL-TST-0022",
+    "incident": {
+      "date": "2026-10-09",
+      "type": "collision",
+      "description": "Another vehicle scraped the left side during a manoeuvre."
+    },
+    "estimated_amount_eur": 2100,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-TST-0022.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

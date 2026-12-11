@@ -1,0 +1,17 @@
+[
+  {
+    "claim_id": "CLM-TST-0007",
+    "policy_id": "POL-TST-0007",
+    "incident": {
+      "date": "2026-08-24",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 2910,
+    "attachments": [
+      "assets/damage-left-side.svg",
+      "estimates/CLM-TST-0007.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

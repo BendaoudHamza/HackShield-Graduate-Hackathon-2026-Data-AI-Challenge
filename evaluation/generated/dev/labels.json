@@ -1,0 +1,2503 @@
+[
+  {
+    "claim_id": "CLM-DEV-0001",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "night_with_witness",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 590.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-31",
+      "declared_amount_eur": 890,
+      "estimate_amount_eur": 890,
+      "estimate_date": "2026-11-05",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0002",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "small_over_declaration",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 570.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-21",
+      "declared_amount_eur": 970,
+      "estimate_amount_eur": 870,
+      "estimate_date": "2026-10-23",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0003",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1130.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-01",
+      "declared_amount_eur": 1473,
+      "estimate_amount_eur": 1430,
+      "estimate_date": "2026-09-02",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0004",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_no_damage_visible",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-09-11",
+      "declared_amount_eur": 1881,
+      "estimate_amount_eur": 1080,
+      "estimate_date": "2026-08-31",
+      "deductible_eur": 750,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0005",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "no_attachment",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-10-03",
+      "declared_amount_eur": 4290,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0006",
+    "split": "dev",
+    "scenario": "single_contradiction",
+    "variant": "amount_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-10-28",
+      "declared_amount_eur": 1870,
+      "estimate_amount_eur": 1020,
+      "estimate_date": "2026-11-01",
+      "deductible_eur": 300,
+      "planted_signals": [
+        "amount_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0007",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "estimate_same_day",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 580.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-11-14",
+      "declared_amount_eur": 1330,
+      "estimate_amount_eur": 1330,
+      "estimate_date": "2026-11-14",
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0008",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "coherent",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-11-05",
+      "declared_amount_eur": 4630,
+      "estimate_amount_eur": 4630,
+      "estimate_date": "2026-11-11",
+      "deductible_eur": 0,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0009",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-11-19",
+      "declared_amount_eur": 2033,
+      "estimate_amount_eur": 940,
+      "estimate_date": "2026-11-07",
+      "deductible_eur": 750,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0010",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "coherent",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-25",
+      "declared_amount_eur": 4520,
+      "estimate_amount_eur": 4520,
+      "estimate_date": "2026-08-29",
+      "deductible_eur": 0,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0011",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "small_over_declaration",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1200.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-31",
+      "declared_amount_eur": 1655,
+      "estimate_amount_eur": 1500,
+      "estimate_date": "2026-11-03",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0012",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1590.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-07-25",
+      "declared_amount_eur": 1890,
+      "estimate_amount_eur": 1890,
+      "estimate_date": "2026-07-30",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0013",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "negated_severity",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 690.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-22",
+      "declared_amount_eur": 990,
+      "estimate_amount_eur": 990,
+      "estimate_date": "2026-08-28",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0014",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-09-23",
+      "declared_amount_eur": 2167,
+      "estimate_amount_eur": 1270,
+      "estimate_date": "2026-09-16",
+      "deductible_eur": 300,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0015",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-09-21",
+      "declared_amount_eur": 1737,
+      "estimate_amount_eur": 1020,
+      "estimate_date": "2026-09-13",
+      "deductible_eur": 300,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0016",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-07-28",
+      "declared_amount_eur": 1806,
+      "estimate_amount_eur": 1010,
+      "estimate_date": "2026-07-12",
+      "deductible_eur": 300,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0017",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity_night",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-08-19",
+      "declared_amount_eur": 6000,
+      "estimate_amount_eur": 2230,
+      "estimate_date": "2026-08-16",
+      "deductible_eur": 500,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0018",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "coherent",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-20",
+      "declared_amount_eur": 2200,
+      "estimate_amount_eur": 2200,
+      "estimate_date": "2026-08-26",
+      "deductible_eur": 0,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0019",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-07-09",
+      "declared_amount_eur": 2042,
+      "estimate_amount_eur": 920,
+      "estimate_date": "2026-06-19",
+      "deductible_eur": 500,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0020",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "small_over_declaration",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 600.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-14",
+      "declared_amount_eur": 1431,
+      "estimate_amount_eur": 1350,
+      "estimate_date": "2026-09-20",
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0021",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "front_photo_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-10-19",
+      "declared_amount_eur": 4880,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0022",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2690.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-01",
+      "declared_amount_eur": 2870,
+      "estimate_amount_eur": 2990,
+      "estimate_date": "2026-10-05",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0023",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 470.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-16",
+      "declared_amount_eur": 970,
+      "estimate_amount_eur": 970,
+      "estimate_date": "2026-09-18",
+      "deductible_eur": 500,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0024",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "front_photo_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-07-18",
+      "declared_amount_eur": 4020,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0025",
+    "split": "dev",
+    "scenario": "single_contradiction",
+    "variant": "amount_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-11-20",
+      "declared_amount_eur": 1848,
+      "estimate_amount_eur": 1110,
+      "estimate_date": "2026-11-21",
+      "deductible_eur": 750,
+      "planted_signals": [
+        "amount_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0026",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "declared_differs_from_estimate",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-29",
+      "declared_amount_eur": 3880,
+      "estimate_amount_eur": 2100,
+      "estimate_date": "2026-09-21",
+      "deductible_eur": 0,
+      "planted_signals": [
+        "amount_mismatch",
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0027",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2590.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-12",
+      "declared_amount_eur": 2959,
+      "estimate_amount_eur": 2740,
+      "estimate_date": "2026-08-18",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0028",
+    "split": "dev",
+    "scenario": "single_contradiction",
+    "variant": "estimate_date_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-07-05",
+      "declared_amount_eur": 1420,
+      "estimate_amount_eur": 1420,
+      "estimate_date": "2026-06-23",
+      "deductible_eur": 750,
+      "planted_signals": [
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0029",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "high_amount_matches_estimate",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 8240.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-31",
+      "declared_amount_eur": 8990,
+      "estimate_amount_eur": 8990,
+      "estimate_date": "2026-09-01",
+      "deductible_eur": 750,
+      "planted_signals": [
+        "high_amount"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0030",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity_night",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-07-05",
+      "declared_amount_eur": 7110,
+      "estimate_amount_eur": 1430,
+      "estimate_date": "2026-06-20",
+      "deductible_eur": 300,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0031",
+    "split": "dev",
+    "scenario": "single_contradiction",
+    "variant": "amount_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-08-15",
+      "declared_amount_eur": 1840,
+      "estimate_amount_eur": 1040,
+      "estimate_date": "2026-08-17",
+      "deductible_eur": 500,
+      "planted_signals": [
+        "amount_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0032",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-10-23",
+      "declared_amount_eur": 1940,
+      "estimate_amount_eur": 900,
+      "estimate_date": "2026-10-04",
+      "deductible_eur": 500,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0033",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-11-17",
+      "declared_amount_eur": 2567,
+      "estimate_amount_eur": 1400,
+      "estimate_date": "2026-11-01",
+      "deductible_eur": 500,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0034",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity_night",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-09-03",
+      "declared_amount_eur": 8480,
+      "estimate_amount_eur": 1760,
+      "estimate_date": "2026-08-18",
+      "deductible_eur": 500,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0035",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "front_photo_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-09-24",
+      "declared_amount_eur": 1720,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0036",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-08-13",
+      "declared_amount_eur": 3000,
+      "estimate_amount_eur": 1410,
+      "estimate_date": "2026-07-31",
+      "deductible_eur": 500,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0037",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_no_damage_visible",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-11-17",
+      "declared_amount_eur": 3000,
+      "estimate_amount_eur": 1520,
+      "estimate_date": "2026-11-12",
+      "deductible_eur": 150,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0038",
+    "split": "dev",
+    "scenario": "single_contradiction",
+    "variant": "amount_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-11-09",
+      "declared_amount_eur": 1286,
+      "estimate_amount_eur": 770,
+      "estimate_date": "2026-11-10",
+      "deductible_eur": 750,
+      "planted_signals": [
+        "amount_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0039",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "declared_differs_from_estimate",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-06",
+      "declared_amount_eur": 4110,
+      "estimate_amount_eur": 3070,
+      "estimate_date": "2026-10-04",
+      "deductible_eur": 0,
+      "planted_signals": [
+        "amount_mismatch",
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0040",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "negated_severity",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1790.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-17",
+      "declared_amount_eur": 2540,
+      "estimate_amount_eur": 2540,
+      "estimate_date": "2026-10-18",
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0041",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "small_under_declaration",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 410.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-09",
+      "declared_amount_eur": 666,
+      "estimate_amount_eur": 710,
+      "estimate_date": "2026-09-13",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0042",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "small_over_declaration",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1500.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-20",
+      "declared_amount_eur": 2129,
+      "estimate_amount_eur": 2000,
+      "estimate_date": "2026-09-22",
+      "deductible_eur": 500,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0043",
+    "split": "dev",
+    "scenario": "single_contradiction",
+    "variant": "estimate_date_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-10-08",
+      "declared_amount_eur": 1460,
+      "estimate_amount_eur": 1460,
+      "estimate_date": "2026-09-17",
+      "deductible_eur": 750,
+      "planted_signals": [
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0044",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 610.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-08",
+      "declared_amount_eur": 1469,
+      "estimate_amount_eur": 1360,
+      "estimate_date": "2026-09-11",
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0045",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "small_under_declaration",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2060.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-07-08",
+      "declared_amount_eur": 2439,
+      "estimate_amount_eur": 2560,
+      "estimate_date": "2026-07-09",
+      "deductible_eur": 500,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0046",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "negated_severity",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2380.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-17",
+      "declared_amount_eur": 2680,
+      "estimate_amount_eur": 2680,
+      "estimate_date": "2026-08-21",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0047",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "coherent",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-12-13",
+      "declared_amount_eur": 3860,
+      "estimate_amount_eur": 3860,
+      "estimate_date": "2026-12-14",
+      "deductible_eur": 0,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0048",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "declared_differs_from_estimate",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-11-11",
+      "declared_amount_eur": 5410,
+      "estimate_amount_eur": 3850,
+      "estimate_date": "2026-11-03",
+      "deductible_eur": 0,
+      "planted_signals": [
+        "amount_mismatch",
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0049",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "front_photo_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-08-08",
+      "declared_amount_eur": 1830,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0050",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-07-08",
+      "declared_amount_eur": 1847,
+      "estimate_amount_eur": 1020,
+      "estimate_date": "2026-06-27",
+      "deductible_eur": 150,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0051",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "no_attachment",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-10-07",
+      "declared_amount_eur": 1150,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 500,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0052",
+    "split": "dev",
+    "scenario": "single_contradiction",
+    "variant": "estimate_date_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-09-12",
+      "declared_amount_eur": 1270,
+      "estimate_amount_eur": 1270,
+      "estimate_date": "2026-08-26",
+      "deductible_eur": 150,
+      "planted_signals": [
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0053",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1200.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-12-07",
+      "declared_amount_eur": 2106,
+      "estimate_amount_eur": 1950,
+      "estimate_date": "2026-12-08",
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0054",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 960.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-05",
+      "declared_amount_eur": 1066,
+      "estimate_amount_eur": 1110,
+      "estimate_date": "2026-10-07",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0055",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity_night",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-09-08",
+      "declared_amount_eur": 7100,
+      "estimate_amount_eur": 1420,
+      "estimate_date": "2026-08-25",
+      "deductible_eur": 150,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0056",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "small_over_declaration",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2660.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-07-13",
+      "declared_amount_eur": 3138,
+      "estimate_amount_eur": 2810,
+      "estimate_date": "2026-07-17",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0057",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "high_amount_matches_estimate",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 8100.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-16",
+      "declared_amount_eur": 8250,
+      "estimate_amount_eur": 8250,
+      "estimate_date": "2026-09-17",
+      "deductible_eur": 150,
+      "planted_signals": [
+        "high_amount"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0058",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "front_photo_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-07-29",
+      "declared_amount_eur": 2020,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0059",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "coherent",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-11-02",
+      "declared_amount_eur": 3460,
+      "estimate_amount_eur": 3460,
+      "estimate_date": "2026-11-05",
+      "deductible_eur": 0,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0060",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1610.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-07",
+      "declared_amount_eur": 1813,
+      "estimate_amount_eur": 1760,
+      "estimate_date": "2026-08-09",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0061",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_no_damage_visible",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-10-16",
+      "declared_amount_eur": 2296,
+      "estimate_amount_eur": 1210,
+      "estimate_date": "2026-09-30",
+      "deductible_eur": 300,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0062",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "no_attachment",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-10-12",
+      "declared_amount_eur": 2090,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0063",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity_night",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-12-15",
+      "declared_amount_eur": 6910,
+      "estimate_amount_eur": 1940,
+      "estimate_date": "2026-12-07",
+      "deductible_eur": 150,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0064",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "estimate_same_day",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1150.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-03",
+      "declared_amount_eur": 1300,
+      "estimate_amount_eur": 1300,
+      "estimate_date": "2026-09-03",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0065",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1850.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-17",
+      "declared_amount_eur": 2000,
+      "estimate_amount_eur": 2000,
+      "estimate_date": "2026-09-18",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0066",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2100.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-21",
+      "declared_amount_eur": 2160,
+      "estimate_amount_eur": 2250,
+      "estimate_date": "2026-10-27",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0067",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "negated_severity",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 420.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-24",
+      "declared_amount_eur": 720,
+      "estimate_amount_eur": 720,
+      "estimate_date": "2026-08-27",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0068",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "high_amount_matches_estimate",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 5920.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-08",
+      "declared_amount_eur": 6420,
+      "estimate_amount_eur": 6420,
+      "estimate_date": "2026-09-11",
+      "deductible_eur": 500,
+      "planted_signals": [
+        "high_amount"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0069",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "coherent",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-06",
+      "declared_amount_eur": 4290,
+      "estimate_amount_eur": 4290,
+      "estimate_date": "2026-10-08",
+      "deductible_eur": 0,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0070",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "night_with_witness",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1640.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-27",
+      "declared_amount_eur": 2140,
+      "estimate_amount_eur": 2140,
+      "estimate_date": "2026-10-30",
+      "deductible_eur": 500,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0071",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1160.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-07",
+      "declared_amount_eur": 1460,
+      "estimate_amount_eur": 1460,
+      "estimate_date": "2026-09-12",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0072",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "front_photo_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-11-20",
+      "declared_amount_eur": 2900,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0073",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "no_attachment",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-07-15",
+      "declared_amount_eur": 1980,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0074",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 810.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-07-23",
+      "declared_amount_eur": 1110,
+      "estimate_amount_eur": 1110,
+      "estimate_date": "2026-07-26",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0075",
+    "split": "dev",
+    "scenario": "single_contradiction",
+    "variant": "estimate_date_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-09-01",
+      "declared_amount_eur": 1680,
+      "estimate_amount_eur": 1680,
+      "estimate_date": "2026-08-12",
+      "deductible_eur": 300,
+      "planted_signals": [
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0076",
+    "split": "dev",
+    "scenario": "single_contradiction",
+    "variant": "estimate_date_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-11-03",
+      "declared_amount_eur": 1690,
+      "estimate_amount_eur": 1690,
+      "estimate_date": "2026-10-31",
+      "deductible_eur": 150,
+      "planted_signals": [
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0077",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 780.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-12-15",
+      "declared_amount_eur": 1004,
+      "estimate_amount_eur": 930,
+      "estimate_date": "2026-12-19",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0078",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2850.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-17",
+      "declared_amount_eur": 3090,
+      "estimate_amount_eur": 3000,
+      "estimate_date": "2026-08-21",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0079",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "damage_photo_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-12-04",
+      "declared_amount_eur": 2850,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0080",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "declared_differs_from_estimate",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-07-28",
+      "declared_amount_eur": 5100,
+      "estimate_amount_eur": 3970,
+      "estimate_date": "2026-07-18",
+      "deductible_eur": 0,
+      "planted_signals": [
+        "amount_mismatch",
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0081",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity_night",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-11-09",
+      "declared_amount_eur": 8630,
+      "estimate_amount_eur": 1490,
+      "estimate_date": "2026-10-24",
+      "deductible_eur": 750,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch",
+        "overnight_unwitnessed",
+        "high_amount"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0082",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1550.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-18",
+      "declared_amount_eur": 1850,
+      "estimate_amount_eur": 1850,
+      "estimate_date": "2026-08-21",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0083",
+    "split": "dev",
+    "scenario": "single_contradiction",
+    "variant": "estimate_date_only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-10-21",
+      "declared_amount_eur": 650,
+      "estimate_amount_eur": 650,
+      "estimate_date": "2026-09-30",
+      "deductible_eur": 500,
+      "planted_signals": [
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0084",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2410.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-09-26",
+      "declared_amount_eur": 2910,
+      "estimate_amount_eur": 2910,
+      "estimate_date": "2026-09-27",
+      "deductible_eur": 500,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0085",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1750.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-07-09",
+      "declared_amount_eur": 1968,
+      "estimate_amount_eur": 2050,
+      "estimate_date": "2026-07-11",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0086",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1890.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-23",
+      "declared_amount_eur": 2190,
+      "estimate_amount_eur": 2190,
+      "estimate_date": "2026-08-26",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0087",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "no_attachment",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-07-26",
+      "declared_amount_eur": 2100,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0088",
+    "split": "dev",
+    "scenario": "missing_evidence",
+    "variant": "no_attachment",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-03"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-09-22",
+      "declared_amount_eur": 2700,
+      "estimate_amount_eur": null,
+      "estimate_date": null,
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0089",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 450.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-12-13",
+      "declared_amount_eur": 750,
+      "estimate_amount_eur": 750,
+      "estimate_date": "2026-12-15",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0090",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_severity",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-08-19",
+      "declared_amount_eur": 2242,
+      "estimate_amount_eur": 1250,
+      "estimate_date": "2026-08-01",
+      "deductible_eur": 750,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0091",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "small_under_declaration",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 230.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-11-28",
+      "declared_amount_eur": 897,
+      "estimate_amount_eur": 980,
+      "estimate_date": "2026-12-04",
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0092",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2470.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-11-09",
+      "declared_amount_eur": 2699,
+      "estimate_amount_eur": 2620,
+      "estimate_date": "2026-11-14",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0093",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "declared_differs_from_estimate",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-07-02",
+      "declared_amount_eur": 1670,
+      "estimate_amount_eur": 1000,
+      "estimate_date": "2026-06-22",
+      "deductible_eur": 0,
+      "planted_signals": [
+        "amount_mismatch",
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0094",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1670.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-10-13",
+      "declared_amount_eur": 1966,
+      "estimate_amount_eur": 1820,
+      "estimate_date": "2026-10-16",
+      "deductible_eur": 150,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0095",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2200.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-09",
+      "declared_amount_eur": 2700,
+      "estimate_amount_eur": 2700,
+      "estimate_date": "2026-08-13",
+      "deductible_eur": 500,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0096",
+    "split": "dev",
+    "scenario": "excluded_mechanical",
+    "variant": "declared_differs_from_estimate",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-02"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-07-26",
+      "declared_amount_eur": 5150,
+      "estimate_amount_eur": 4510,
+      "estimate_date": "2026-07-22",
+      "deductible_eur": 0,
+      "planted_signals": [
+        "amount_mismatch",
+        "estimate_before_incident"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0097",
+    "split": "dev",
+    "scenario": "hard_negative",
+    "variant": "small_under_declaration",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1540.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-12-09",
+      "declared_amount_eur": 1890,
+      "estimate_amount_eur": 2040,
+      "estimate_date": "2026-12-11",
+      "deductible_eur": 500,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0098",
+    "split": "dev",
+    "scenario": "contradictory",
+    "variant": "date_amount_no_damage_visible",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "fraud_review_expected": true,
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "eligible_amount_eur": null,
+    "needs_human_review": true,
+    "truth": {
+      "incident_date": "2026-10-28",
+      "declared_amount_eur": 3000,
+      "estimate_amount_eur": 1570,
+      "estimate_date": "2026-10-14",
+      "deductible_eur": 750,
+      "planted_signals": [
+        "estimate_before_incident",
+        "amount_mismatch",
+        "damage_not_visible"
+      ]
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0099",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2300.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-08-06",
+      "declared_amount_eur": 2600,
+      "estimate_amount_eur": 2600,
+      "estimate_date": "2026-08-10",
+      "deductible_eur": 300,
+      "planted_signals": []
+    }
+  },
+  {
+    "claim_id": "CLM-DEV-0100",
+    "split": "dev",
+    "scenario": "clean_covered",
+    "variant": "coherent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_review_expected": false,
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 0.0,
+    "needs_human_review": false,
+    "truth": {
+      "incident_date": "2026-07-05",
+      "declared_amount_eur": 670,
+      "estimate_amount_eur": 620,
+      "estimate_date": "2026-07-09",
+      "deductible_eur": 750,
+      "planted_signals": []
+    }
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "policy_id": "POL-TST-0007",
+    "product": "auto-synthetic",
+    "effective_from": "2026-03-23",
+    "effective_to": "2026-12-31",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 750
+  }
+]

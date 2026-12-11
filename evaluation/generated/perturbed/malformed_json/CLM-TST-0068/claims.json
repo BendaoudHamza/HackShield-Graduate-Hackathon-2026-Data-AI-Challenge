@@ -1,0 +1,8 @@
+[
+  {
+    "claim_id": "CLM-TST-0068",
+    "policy_id": "POL-TST-0068",
+    "incident": {
+      "date": "2026-08-14",
+      "type": "collision",
+      "description": "Minor c
