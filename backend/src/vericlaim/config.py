@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -45,6 +46,23 @@ class Settings(BaseSettings):
     extract_on_submit: bool = True  # read the documents of a claim right after it is sent from the portal
     analyse_on_submit: bool = True  # also run the image agent then; the decision follows when either one ran
     warm_up_model: bool = True  # load the model when the API starts, so the first customer does not wait
+
+    # Policy RAG (spec 005): the condition check of the clauses found, by a local LLM served by Ollama. Off by
+    # default: on a 6 GB card it has to swap with NuExtract3, and its answer can only send a claim to a person.
+    check_conditions: bool = False
+    llm_model: str = "qwen3.5:4b"
+    llm_context: int = 8192
+    llm_timeout_s: float = 120
+    # Which readers search the clauses; empty: what policy_rag.yaml says (`retrieval`, `rerank`).
+    rag_retrieval: Literal["keywords", "hybrid"] | None = None
+    rag_rerank: bool | None = None
+    rerank_device: str = "auto"  # auto: the graphics card when there is one
+
+    # Langfuse traces (spec 005 T022, extra `tracing`): off unless the two keys and the host are all set, so no claim
+    # leaves the machine by default. One trace per claim (its id is made from the claim id).
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: str | None = None
+    langfuse_host: str | None = None
 
     @property
     def dataset_dir(self) -> Path:

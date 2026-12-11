@@ -241,6 +241,59 @@ To use another computer's Ollama instead of downloading the model, set
 `VERICLAIM_OLLAMA_URL=http://<its-ip>:11434`; that computer must start Ollama with `OLLAMA_HOST=0.0.0.0`
 (only on a trusted network: anyone on it can then use the model).
 
+## Policy search: the clauses behind each decision (spec 005)
+
+Before the arbiter decides, `policy_rag.py` asks up to five questions about the claim, written by code from its
+checked records (never from the customer's text): the policy dates, cover or exclusion, the evidence required, the
+contradictions, and the payable amount. Only the questions that can matter are asked, in the order of the routing
+table. Each question searches the clauses of the policy's contract version by keywords; each clause found becomes a
+record `ev-contract-<question>-<clause>` (for example `ev-contract-dates-c-01`, `source_ref`
+`auto-policy-synthetic.md#C-01`), and a question with no clause above the threshold writes `ev-contract-<question>-none`.
+
+The decision cites these records next to the clause ids. A claim that would be paid goes to a person (rule 6) when
+the search found no clause for it. Settings are in `src/vericlaim/policy_rag.yaml` (threshold 0.50, templates, the
+words of each guarantee). It needs no model and runs in a few milliseconds.
+
+Optional condition check: a local LLM reads each clause found and says whether it applies to the claim. It can only
+send a claim to a person, never pay one. It is off by default, because on a 6 GB card it has to swap with NuExtract3:
+
+```bash
+ollama pull qwen3.5:4b                   # about 3.3 GB, once
+VERICLAIM_CHECK_CONDITIONS=true uv run uvicorn vericlaim.api:app --port 8000
+```
+
+`VERICLAIM_LLM_MODEL` changes the model (any Ollama model that answers JSON). It adds about 10 s per claim on an
+RTX 4050. Results and limits are in `specs/005-policy-rag/verify.md`.
+
+Optional search models (retrieval v2), off by default: on the synthetic contract the keywords already find every
+right clause, and these add none. They are for a long contract, or one in another language than the questions:
+
+```bash
+ollama pull bge-m3                       # dense search, about 1.2 GB
+uv sync --extra rerank                   # transformers, for the reranker (bge-reranker-v2-m3, about 2.3 GB,
+                                         # downloaded from Hugging Face on first use)
+VERICLAIM_RAG_RETRIEVAL=hybrid VERICLAIM_RAG_RERANK=true uv run uvicorn vericlaim.api:app --port 8000
+```
+
+A clause is found when one reader reaches its own threshold (`policy_rag.yaml`; the reranker's 0.35 was calibrated
+on the dev set only). A reader that fails is left out and named in the run; the keywords still search every clause.
+The reranker uses the graphics card when it has 1.6 GB free, else the processor (about 0.5 s per question, and about
+4.5 GB of memory). On a 6 GB card and 15 GB of memory, next to NuExtract3, it ran out of memory and the kernel
+stopped Ollama: switch it on there only when the document model is not running (verify.md).
+
+```bash
+# the readers' scores and recall on the stored dev claims (after `vericlaim eval data/mock-dataset/dev`)
+VERICLAIM_DATABASE_URL=postgresql+psycopg://vericlaim:vericlaim@localhost:5432/vericlaim_eval \
+    uv run python -m vericlaim.rag_eval ../data/mock-dataset/dev --scores
+# recall@3 on a long real contract kept on this computer (see specs/005-policy-rag/long-contract-queries.yaml)
+uv run python -m vericlaim.long_contract ../data/raw/long-contract/axa-mon-auto-cg.pdf \
+    ../specs/005-policy-rag/long-contract-queries.yaml
+```
+
+Langfuse traces (one per claim: each question, the clauses found with every reader's score, the condition answers):
+`uv sync --extra tracing`, then set `VERICLAIM_LANGFUSE_PUBLIC_KEY`, `VERICLAIM_LANGFUSE_SECRET_KEY` and
+`VERICLAIM_LANGFUSE_HOST`. With any of the three missing nothing is sent.
+
 ## API (used by the customer portal)
 
 | Method | Path | What it does |
@@ -296,6 +349,12 @@ src/vericlaim/
   api.py        FastAPI app
   admin_api.py  the /admin routes of the insurer workspace (role header, reads, actions)
   clauses.py    the general conditions: split a Markdown contract into clauses, store each version
+  policy_rag.py the policy search: questions, keyword search over the clauses, ev-contract-* records,
+                the optional condition check (policy_rag.yaml holds its settings)
+  rag_readers.py   the optional search models: bge-m3 dense search (Ollama), bge-reranker-v2-m3, RRF
+  rag_eval.py      the search readers' scores and recall on the stored dev claims (never holdout)
+  long_contract.py recall@3 of each reader on a long real contract kept on this computer
+  tracing.py       Langfuse traces of the policy search, off until keys and host are set
   evidence.py        the Evidence record (contract) and evidence_id()
   evidence_store.py  what the step 2 agents read from and write to Postgres
   analyse.py         the vericlaim-analyse command

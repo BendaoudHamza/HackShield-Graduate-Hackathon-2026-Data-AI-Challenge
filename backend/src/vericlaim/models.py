@@ -61,3 +61,58 @@ class DecisionRecord(BaseModel):
     review_threshold: float = REVIEW_THRESHOLD
     rule: int = Field(ge=1, le=7)  # the line of the routing table that decided
     contract_version: int | None = None
+
+
+# --------------------------------------------------------------------------- policy RAG (spec 005)
+
+Aspect = Literal["dates", "cover_exclusion", "evidence", "contradictions", "amount"]
+
+
+class Clause(BaseModel):
+    """One clause of the general conditions, with what its text says it is about. `guarantees` are the guarantees it
+    names (none: a general clause); `excludes` the incident types an exclusion clause names besides its guarantee.
+    """
+
+    clause_id: str
+    title: str
+    text: str
+    kind: Literal["coverage", "exclusion", "general"]
+    guarantees: tuple[str, ...] = ()
+    excludes: tuple[str, ...] = ()
+
+
+class PolicyQuery(BaseModel):
+    """One question about the claim, written by code from verified records (`filled_from`), never from free text."""
+
+    aspect: Aspect
+    text: str
+    filled_from: list[str]
+    semantic: str = ""  # the same question without the claim's numbers and dates: what the neural readers read
+
+
+Reader = Literal["keywords", "dense", "rerank"]
+
+
+class ClauseHit(BaseModel):
+    """A clause found for one question. `reader` is the reader that found it (`rerank` first, then `keywords`, then
+    `dense`), or `rule` for an exclusion always kept; `score` is that reader's score. `scores` holds every reader's
+    score, `found_by` every reader whose threshold the clause reached.
+    """
+
+    clause_id: str
+    aspect: Aspect
+    score: float = Field(ge=0, le=1)
+    rank: int = Field(ge=1)
+    reader: Literal["keywords", "dense", "rerank", "rule"]
+    in_policy: bool  # the clause is general, or its guarantee is one the policy bought
+    scores: dict[Reader, float] = Field(default_factory=dict)
+    found_by: list[Reader] = Field(default_factory=list)
+
+
+class ConditionCheck(BaseModel):
+    """One condition of a clause, answered from the claim's records. A missing fact is `unknown`, never `false`."""
+
+    clause_id: str
+    condition: str
+    value: Literal["true", "false", "unknown"]
+    evidence_ids: list[str] = Field(default_factory=list)

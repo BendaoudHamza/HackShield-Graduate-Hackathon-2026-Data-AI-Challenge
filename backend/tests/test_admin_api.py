@@ -159,8 +159,8 @@ def test_admin_reruns_the_image_agent_on_one_claim(loaded, monkeypatch):
     answer = loaded.post("/admin/claims/CLM-SYN-001/rerun", params={"agent": "image"}, headers=ADMIN)
     assert answer.status_code == 202
     runs = query("select agent, status, seconds from agent_runs "
-                 "where claim_id = 'CLM-SYN-001' and agent <> 'form_agent'")
-    assert [(r[0], r[1]) for r in runs] == [("image_agent", "ok")]
+                 "where claim_id = 'CLM-SYN-001' and agent not in ('form_agent', 'policy_rag')")
+    assert [(r[0], r[1]) for r in runs] == [("image_agent", "ok")]  # the decision's clause search is logged apart
     assert runs[0][2] is not None
     row = next(r for r in loaded.get("/admin/claims").json() if r["claim_id"] == "CLM-SYN-001")
     assert row["evidence_count"] > 0 and row["last_runs"]["image_agent"]["status"] == "ok"

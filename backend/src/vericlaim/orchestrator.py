@@ -2,8 +2,8 @@
 stored files to the decision. A failing agent never stops it: its failure becomes an error record, and rule 4 of the
 arbiter sends the claim to a person.
 
-    saved claim (form agent) -> image agent -> document agent -> fraud + consistency -> arbiter -> citation check
-                                (only when step 1 passed)                                          -> table decisions
+    saved claim (form agent) -> image agent -> document agent -> fraud + consistency -> policy RAG -> arbiter
+                                (only when step 1 passed)                                -> citation check -> decisions
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import vericlaim.documents as documents
+import vericlaim.policy_rag as policy_rag
 from vericlaim.agents.detector import DamageDetector, YoloDamageDetector
 from vericlaim.agents.image_agent import AgentConfig
 from vericlaim.agents.panels import PanelLocator, YoloPanelLocator
@@ -42,6 +43,7 @@ class Models:
     detector: DamageDetector | None = None
     locator: PanelLocator | None = None
     documents: documents.ModelClient | None = None
+    search: policy_rag.Search | None = None  # the policy search's models (spec 005); none: what the settings say
 
 
 @lru_cache
@@ -54,7 +56,8 @@ def image_models() -> tuple[YoloDamageDetector, YoloPanelLocator]:
 def default_models(settings: Settings, images: bool = True, read_documents: bool = True) -> Models:
     """The real models: YOLO damage + parts models, NuExtract3 through Ollama."""
     detector, locator = image_models() if images else (None, None)
-    return Models(detector, locator, documents.OllamaClient(settings) if read_documents else None)
+    return Models(detector, locator, documents.OllamaClient(settings) if read_documents else None,
+                  policy_rag.configured_search(settings))
 
 
 # --------------------------------------------------------------------------- the decision
@@ -76,11 +79,15 @@ def contract_clauses(session: Session, claim: ClaimRow) -> tuple[int | None, set
     return version, set(session.scalars(select(ClauseRow.clause_id).where(ClauseRow.version == version)))
 
 
-def decide_claim(session: Session, claim_id: str) -> DecisionRecord:
-    """Decide one claim from its stored records, check the citations, and store the decision with its store."""
+def decide_claim(session: Session, claim_id: str, search: policy_rag.Search | None = None) -> DecisionRecord:
+    """Search the clauses the claim needs (policy RAG), decide it from its stored records, check the citations, and
+    store the decision with its store. Without `search`, the search the settings ask for (keywords by default).
+    """
     claim = session.get(ClaimRow, claim_id)
     if claim is None:
         raise KeyError(claim_id)
+    policy_rag.run_policy_rag(session, claim_id, build_store(session, claim_id),
+                              search or policy_rag.configured_search(get_settings()))
     store = build_store(session, claim_id)
     version, clause_ids = contract_clauses(session, claim)
     record = checked(decide(store, clause_ids, version), store, clause_ids)
@@ -131,7 +138,7 @@ def run_claim(session: Session, claim_id: str, models: Models, settings: Setting
             client = models.documents
             guarded(session, claim_id, documents.DOCUMENT_AGENT, "pdf",
                     lambda: documents.extract_claim(session, claim_id, client, settings))
-    return decide_claim(session, claim_id)
+    return decide_claim(session, claim_id, models.search)
 
 
 def run_after_submit(claim_id: str) -> None:
