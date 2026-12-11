@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { ArrowRight, CheckCircle2, CloudOff, Coins, FileStack, RadioTower, ScanText, ShieldAlert, Timer, UserRoundCheck, XCircle } from "lucide-react";
 import Link from "next/link";
-import { CarScan } from "@/components/car-scan";
+import { ScannerPhoto } from "@/components/car-scan";
 import { EvidenceChain, type ChainNode, type NodeState } from "@/components/evidence-chain";
 import { KpiTile } from "@/components/kpi-tile";
 import { Status, StatusRow, type StatusVariant } from "@/components/status";
@@ -178,11 +178,10 @@ export default function DashboardPage() {
         aside={
           <div className="relative overflow-hidden rounded-[16px] border border-white/15 bg-axa-deep/60 p-4">
             <p className="flex items-center justify-between font-mono text-[0.62rem] uppercase tracking-[0.14em] text-white/70">
-              <span>Scanner véhicule · vue latérale</span>
-              <span className="flex items-center gap-1.5"><span className="size-1.5 animate-pulse rounded-full bg-cyan-neon" />analyse</span>
+              <span>Capteur optique · vue 3/4</span>
+              <span className="flex items-center gap-1.5"><span className="size-1.5 animate-pulse rounded-full bg-cyan-neon" />2 zones analysées</span>
             </p>
-            <CarScan className="relative mt-2 w-full" />
-            <span aria-hidden className="scan-line pointer-events-none absolute inset-x-0 h-px bg-[linear-gradient(90deg,transparent,#00b4d8,transparent)]" />
+            <ScannerPhoto className="relative mt-2 w-full" />
           </div>
         }
       />

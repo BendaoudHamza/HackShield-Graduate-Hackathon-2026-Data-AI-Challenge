@@ -163,3 +163,52 @@ export function CarScan({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * Photographic variant of the scanner (hero of the dashboard), after the user's reference:
+ * an optical-sensor frame, a sweeping scan line and two detection frames on the front
+ * left wing and door. Illustrative only: no score is shown, the frames are not a result.
+ * Photo: Hyundai Motor Group, Pexels (free licence), cropped to 16:9.
+ */
+export function ScannerPhoto({ className }: { className?: string }) {
+  const zones = [
+    { label: "aile av. g.", left: "7%", top: "25%", width: "12%", height: "22%", delay: "0s", below: false },
+    { label: "portière av. g.", left: "20%", top: "30%", width: "13%", height: "24%", delay: ".6s", below: true },
+  ];
+  return (
+    <figure className={className}>
+      <div className="relative overflow-hidden rounded-[12px] border border-cyan-neon/35 shadow-[0_0_30px_-10px_rgb(34_211_238/60%)]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/scanner-car.jpg"
+          alt="Berline sombre photographiée en studio, analysée par le capteur optique : deux zones encadrées sur l'aile et la portière avant gauche."
+          width={1200}
+          height={675}
+          className="block h-auto w-full"
+        />
+        {/* cool tint and vignette so the photo sits in the navy scanner */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgb(0_0_40/55%))] mix-blend-multiply" />
+        <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(34_211_238/10%),transparent_40%,rgb(0_0_143/18%))]" />
+        {/* sensor corners */}
+        {["left-2 top-2 border-l-2 border-t-2", "right-2 top-2 border-r-2 border-t-2", "bottom-2 left-2 border-b-2 border-l-2", "bottom-2 right-2 border-b-2 border-r-2"].map((c) => (
+          <span key={c} aria-hidden className={`pointer-events-none absolute size-4 border-cyan-neon/80 ${c}`} />
+        ))}
+        {/* detection frames */}
+        {zones.map((z) => (
+          <span
+            key={z.label}
+            aria-hidden
+            className="damage-box pointer-events-none absolute rounded-[4px] border border-[#f6b26b] bg-[#f6b26b]/10"
+            style={{ left: z.left, top: z.top, width: z.width, height: z.height, animationDelay: z.delay }}
+          >
+            <span className={`absolute ${z.below ? "-bottom-5" : "-top-5"} left-0 whitespace-nowrap rounded-[3px] bg-[#07090f]/85 px-1.5 py-0.5 font-mono text-[0.56rem] uppercase tracking-[0.08em] text-[#f6b26b]`}>
+              {z.label}
+            </span>
+          </span>
+        ))}
+        <span aria-hidden className="scan-line pointer-events-none absolute inset-x-0 h-0.5 bg-[linear-gradient(90deg,transparent,#22d3ee,transparent)] shadow-[0_0_12px_#22d3ee]" />
+      </div>
+      <figcaption className="mt-1.5 text-right font-mono text-[0.55rem] text-white/45">photo : Hyundai Motor Group · Pexels</figcaption>
+    </figure>
+  );
+}
