@@ -11,6 +11,13 @@ invalidates the decision and the decision is regenerated.
 Built for the HackShield Graduate Hackathon 2026 — Data & AI (AXA GBS Morocco). All
 shipped data is synthetic.
 
+## Team
+
+| Member | Email |
+|---|---|
+| ayoub bounader | bne.ayoub@gmail.com |
+| ahmed bounadar | ahmed.bounadar@centrale-casablanca.ma |
+
 ## Results on the shipped evaluation pack
 
 The four reference cases match their expected outcomes; all nine perturbations behave

@@ -1,6 +1,7 @@
 # Checklist de rendu — VeriClaim (équipe **singularity**)
 
 Branche : `BRANCH_singularity` · Dépôt : `bneayoub/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`
+Équipe : ayoub bounader (bne.ayoub@gmail.com) · ahmed bounadar (ahmed.bounadar@centrale-casablanca.ma)
 Toutes les données du projet sont synthétiques.
 
 ## A remettre

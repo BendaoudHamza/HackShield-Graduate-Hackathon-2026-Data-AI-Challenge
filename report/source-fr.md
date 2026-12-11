@@ -853,6 +853,11 @@ exécuter un cas dégradé. Le portail rend la même chaîne visible sans termin
   qu'ils ne prouvent pas.</p>
 </div>
 
+<div class="callout gray">
+  <b>Contact.</b> ayoub bounader &middot; bne.ayoub@gmail.com &middot; ahmed bounadar &middot;
+  ahmed.bounadar@centrale-casablanca.ma
+</div>
+
 <div class="footer">
   <span><b>VeriClaim</b> &middot; Équipe singularity &middot; HackShield Graduate Hackathon 2026</span>
   <span>Données synthétiques &middot; prototype de recherche</span>

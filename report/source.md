@@ -868,6 +868,11 @@ degraded case. The portal makes the same chain visible without a terminal.</p>
 
 
 
+<div class="callout gray">
+  <b>Contact.</b> ayoub bounader &middot; bne.ayoub@gmail.com &middot; ahmed bounadar &middot;
+  ahmed.bounadar@centrale-casablanca.ma
+</div>
+
 <div class="footer">
   <span><b>VeriClaim</b> &middot; Team singularity &middot; HackShield Graduate Hackathon 2026</span>
   <span>Synthetic data &middot; research prototype</span>
