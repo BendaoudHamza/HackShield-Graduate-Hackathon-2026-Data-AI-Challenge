@@ -128,6 +128,38 @@ async def _analyze(state: ClaimGraphState) -> dict:
         for assertion in decision.assertions
         if assertion.evidence_ids and assertion.clause_ids
     ]
+    evidence_by_id = {
+        evidence.evidence_id: evidence for evidence in store.evidences
+    }
+    if "material_amount_mismatch" in decision.fraud_signals:
+        declared = evidence_by_id.get("ev-form-declared-amount")
+        documented = evidence_by_id.get("ev-pdf-estimate-amount")
+        if declared is not None and documented is not None:
+            declared_amount = float(declared.attributes["amount_eur"])
+            documented_amount = float(documented.attributes["amount_eur"])
+            difference = abs(declared_amount - documented_amount)
+            ratio = difference / documented_amount if documented_amount > 0 else 1.0
+            relations.append(
+                EvidenceRelation(
+                    relation_id=(
+                        f"rel-{re.sub(r'[^a-z0-9]+', '-', state['claim']['claim_id'].lower()).strip('-')}-"
+                        "declared-documented-amount"
+                    ),
+                    source_id=declared.evidence_id,
+                    target_id=documented.evidence_id,
+                    relation_type="contradicts",
+                    explanation=(
+                        "Le montant déclaré contredit matériellement le montant "
+                        "documenté dans le devis."
+                    ),
+                    attributes={
+                        "declared_amount_eur": declared_amount,
+                        "documented_amount_eur": documented_amount,
+                        "absolute_difference_eur": difference,
+                        "relative_difference": ratio,
+                    },
+                )
+            )
     return {
         "evidence_store": store,
         "decision": decision,

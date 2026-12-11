@@ -1215,6 +1215,107 @@
           }
         }
       }
+    },
+    "/api/v1/multimodal/capabilities": {
+      "get": {
+        "tags": [
+          "multimodal"
+        ],
+        "summary": "Capabilities",
+        "operationId": "capabilities_api_v1_multimodal_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capabilities"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/multimodal/analyze/{agent_name}": {
+      "post": {
+        "tags": [
+          "multimodal"
+        ],
+        "summary": "Analyze",
+        "operationId": "analyze_api_v1_multimodal_analyze__agent_name__post",
+        "parameters": [
+          {
+            "name": "agent_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "vision",
+                "document",
+                "audio"
+              ],
+              "type": "string",
+              "title": "Agent Name"
+            }
+          },
+          {
+            "name": "x-filename",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "X-Filename"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/multimodal/measurements": {
+      "get": {
+        "tags": [
+          "multimodal"
+        ],
+        "summary": "Measurements",
+        "description": "Expose results already measured by `python -m backend.multimodal.pipeline`.\n\nNothing is computed or invented here: files absent -> empty list.",
+        "operationId": "measurements_api_v1_multimodal_measurements_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Measurements"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1503,6 +1604,45 @@
         ],
         "title": "AllowedAttachment"
       },
+      "AnalyzeResponse": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/AgentResult"
+          },
+          "artifacts": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Artifacts"
+          },
+          "preview_png_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Png Base64"
+          },
+          "detected_kind": {
+            "type": "string",
+            "title": "Detected Kind"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result",
+          "artifacts",
+          "detected_kind",
+          "filename"
+        ],
+        "title": "AnalyzeResponse"
+      },
       "AttachmentResponse": {
         "properties": {
           "attachment_id": {
@@ -1546,6 +1686,147 @@
           "sha256"
         ],
         "title": "AttachmentResponse"
+      },
+      "Capabilities": {
+        "properties": {
+          "openai_vision": {
+            "type": "boolean",
+            "title": "Openai Vision"
+          },
+          "openai_document": {
+            "type": "boolean",
+            "title": "Openai Document"
+          },
+          "vision_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vision Model"
+          },
+          "document_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Model"
+          },
+          "vlm_votes": {
+            "type": "integer",
+            "title": "Vlm Votes"
+          },
+          "rapidocr": {
+            "type": "boolean",
+            "title": "Rapidocr"
+          },
+          "openai_audio": {
+            "type": "boolean",
+            "title": "Openai Audio",
+            "default": false
+          },
+          "audio_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Model"
+          },
+          "max_upload_bytes": {
+            "type": "integer",
+            "title": "Max Upload Bytes"
+          },
+          "accepted": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Accepted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "openai_vision",
+          "openai_document",
+          "vision_model",
+          "document_model",
+          "vlm_votes",
+          "rapidocr",
+          "max_upload_bytes",
+          "accepted"
+        ],
+        "title": "Capabilities"
+      },
+      "CaseMeasure": {
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "title": "Claim Id"
+          },
+          "run": {
+            "type": "string",
+            "enum": [
+              "deterministic",
+              "openai"
+            ],
+            "title": "Run"
+          },
+          "evidence_count": {
+            "type": "integer",
+            "title": "Evidence Count"
+          },
+          "agents": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Agents"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "llm_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm Model"
+          },
+          "measured_at": {
+            "type": "string",
+            "title": "Measured At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim_id",
+          "run",
+          "evidence_count",
+          "agents",
+          "latency_ms",
+          "llm_model",
+          "measured_at"
+        ],
+        "title": "CaseMeasure"
       },
       "ClaimAcceptedResponse": {
         "properties": {
@@ -2475,6 +2756,69 @@
         ],
         "title": "LetterDraft"
       },
+      "Measurements": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseMeasure"
+            },
+            "type": "array",
+            "title": "Cases"
+          },
+          "vlm_stability": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vlm Stability"
+          },
+          "ocr_benchmark": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Ocr Benchmark",
+            "default": {}
+          },
+          "vision_findings": {
+            "items": {
+              "$ref": "#/components/schemas/VisionFinding"
+            },
+            "type": "array",
+            "title": "Vision Findings",
+            "default": []
+          },
+          "vehide": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehide"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "cases",
+          "vlm_stability"
+        ],
+        "title": "Measurements"
+      },
       "PipelineErrorCode": {
         "type": "string",
         "enum": [
@@ -2692,6 +3036,65 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VisionFinding": {
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "title": "Claim Id"
+          },
+          "image": {
+            "type": "string",
+            "title": "Image"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "zone_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone Raw"
+          },
+          "vote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim_id",
+          "image",
+          "method",
+          "zone_raw",
+          "vote",
+          "confidence"
+        ],
+        "title": "VisionFinding"
       }
     }
   }

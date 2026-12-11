@@ -33,13 +33,58 @@ class DeterministicBlindArbiter:
             decision, route = Decision.UNDETERMINED, DecisionRoute.HUMAN_REVIEW
 
         eligible: float | None = None
+        estimate_evidence_id: str | None = None
         if decision is Decision.COVERED:
-            estimate = next((Decimal(str(item.attributes["amount_eur"])) for item in store.evidences if item.evidence_id == "ev-pdf-estimate-amount" and "amount_eur" in item.attributes), None)
+            estimate_evidence = next(
+                (
+                    item
+                    for item in store.evidences
+                    if item.source_type is SourceType.PDF
+                    and item.attributes.get("document_type") == "repair_estimate"
+                    and "amount_eur" in item.attributes
+                ),
+                None,
+            )
+            estimate = (
+                Decimal(str(estimate_evidence.attributes["amount_eur"]))
+                if estimate_evidence is not None
+                else None
+            )
+            estimate_evidence_id = (
+                estimate_evidence.evidence_id if estimate_evidence is not None else None
+            )
             deductible = Decimal(str(clauses["C-05"].attributes.get("deductible_eur", 0)))
             eligible = float(max(Decimal("0"), estimate - deductible)) if estimate is not None else None
 
         evidence_ids = [item.evidence_id for item in store.evidences if item.source_type is not SourceType.CONTRACT][:2]
         clause_ids = list(clauses)
+        assertions = [
+            DecisionAssertion(
+                assertion_id="assert-coverage-route",
+                text="Conclusion de couverture et de routage.",
+                evidence_ids=evidence_ids,
+                clause_ids=[item for item in clause_ids if item != "C-05"],
+            )
+        ]
+        if eligible is not None and estimate_evidence_id is not None and "C-05" in clauses:
+            assertions.append(
+                DecisionAssertion(
+                    assertion_id="assert-indemnity-amount",
+                    text=(
+                        "Le montant indemnisable correspond au montant documenté "
+                        "du devis diminué de la franchise contractuelle."
+                    ),
+                    evidence_ids=[estimate_evidence_id],
+                    clause_ids=["C-05"],
+                )
+            )
+        citations = list(
+            dict.fromkeys(
+                citation
+                for assertion in assertions
+                for citation in [*assertion.evidence_ids, *assertion.clause_ids]
+            )
+        )
         return DecisionResult(
             claim_id=store.claim_id,
             decision=decision,
@@ -47,11 +92,11 @@ class DeterministicBlindArbiter:
             fraud_score=None if "C-03" in clauses else store.fraud.score,
             fraud_signals=store.fraud.signals,
             eligible_amount_eur=eligible,
-            citations=[*evidence_ids, *clause_ids],
+            citations=citations,
             confidence=0.95 if route is DecisionRoute.AUTOMATIC else 0.75,
             needs_human_review=route is not DecisionRoute.AUTOMATIC,
             explanation="Décision déterministe fondée uniquement sur les preuves validées et les clauses contractuelles citées.",
-            assertions=[DecisionAssertion(assertion_id="assert-coverage-route", text="Conclusion de couverture et de routage.", evidence_ids=evidence_ids, clause_ids=clause_ids)],
+            assertions=assertions,
         )
 
 
