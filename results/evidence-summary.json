@@ -1,0 +1,40 @@
+{
+  "CLM-DEMO-001": {
+    "folder": "data/sample-claim",
+    "total": 16,
+    "sources": {
+      "contract": 2,
+      "form": 6,
+      "image": 3,
+      "pdf": 5
+    },
+    "timings_ms": {
+      "load": 0.66,
+      "agents": 4.65,
+      "audit": 2.2,
+      "fraud": 0.45,
+      "arbiter": 0.22,
+      "decision": 0.07,
+      "total": 8.27
+    }
+  },
+  "CLM-DEMO-VOICE-001": {
+    "folder": "data/sample-voice-claim",
+    "total": 16,
+    "sources": {
+      "audio": 4,
+      "contract": 2,
+      "form": 5,
+      "pdf": 5
+    },
+    "timings_ms": {
+      "load": 0.31,
+      "agents": 1917.61,
+      "audit": 0.07,
+      "fraud": 0.38,
+      "arbiter": 0.24,
+      "decision": 0.08,
+      "total": 1918.71
+    }
+  }
+}

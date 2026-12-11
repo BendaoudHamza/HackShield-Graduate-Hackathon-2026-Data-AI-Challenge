@@ -1,0 +1,29 @@
+{
+  "suite": "vehide_fine_tuned_validation",
+  "dataset": "VehiDE (Apache 2.0, hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection)",
+  "subset": {
+    "images": 30,
+    "selection": "first 30 images of the annotated validation split (held out from our tuning)",
+    "label": "all annotated as containing damage regions"
+  },
+  "model": {
+    "name": "scythe410/vehicle-damage-detection-yolo (v2)",
+    "task": "instance segmentation",
+    "classes": ["dents", "scratches"],
+    "license": "Apache-2.0",
+    "runtime": "ultralytics YOLO, CPU, imgsz 640, confidence 0.25"
+  },
+  "images": 30,
+  "damaged_found": 30,
+  "clean_flagged": 0,
+  "detection_rate": 1.0,
+  "false_positive_rate": 0.0,
+  "skipped_reason": null,
+  "notes": [
+    "VehiDE annotations contain no clean class; the false-positive rate is not measurable on this dataset.",
+    "The model distinguishes two damage classes (dents, scratches) and does not localize vehicle zones.",
+    "The zero-shot YOLO-World baseline detected no damage on the training sample; the fine-tuned model replaces it when IMAGE_MODEL_PATH is set.",
+    "The validation split is not used for tuning in this project; the model was trained externally on a different car-damage dataset."
+  ],
+  "command": "IMAGE_MODEL_PATH=models/vehide_damage_v2.pt python scripts/run_vehide_eval.py --limit 30 --split val"
+}

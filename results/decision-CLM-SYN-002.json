@@ -1,0 +1,75 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "decision": "undetermined",
+  "route": "human_review",
+  "fraud_score": 0.05,
+  "fraud_status": "insufficient_data",
+  "fraud_signals": [
+    {
+      "signal_id": "amount_mismatch",
+      "weight": 0.35,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Montants absents: ecart non evaluable."
+    },
+    {
+      "signal_id": "severity_amount_mismatch",
+      "weight": 0.2,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Description ou montant absents: coherence non evaluable."
+    },
+    {
+      "signal_id": "unverified_circumstances",
+      "weight": 0.15,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Aucune circonstance difficile a verifier n'est mentionnee."
+    },
+    {
+      "signal_id": "backdating",
+      "weight": 0.2,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Le sinistre n'est pas proche de la date d'effet de la police."
+    },
+    {
+      "signal_id": "report_delay",
+      "weight": 0.1,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Date de declaration absente: non evaluable."
+    },
+    {
+      "signal_id": "zone_mismatch",
+      "weight": 0.2,
+      "strength": 0.0,
+      "evidence_ids": [],
+      "explanation": "Aucune zone detectee sur les photos: comparaison impossible."
+    }
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-date",
+    "C-03"
+  ],
+  "confidence": 0.7,
+  "needs_human_review": true,
+  "explanation": "Le dossier du 2026-11-20 ne contient pas de devis de reparation; une piece essentielle manque et le dossier doit etre examine par un gestionnaire.",
+  "decision_basis": "deterministic_fallback",
+  "policy_id": "POL-SYN-AUTO-002",
+  "letter": "Projet de lettre - a valider par un gestionnaire\n\nDossier: CLM-SYN-002\nDecision: undetermined\nVotre dossier est en cours d'examen par un gestionnaire. Des elements complementaires peuvent vous etre demandes avant toute decision.\n\nLes clauses et les preuves citees figurent dans la decision jointe.",
+  "timings_ms": {
+    "load": 0.1,
+    "agents": 0.67,
+    "audit": 0.06,
+    "fraud": 0.18,
+    "arbiter": 0.16,
+    "decision": 0.05,
+    "total": 1.23
+  },
+  "token_usage": {
+    "prompt": 0,
+    "completion": 0
+  }
+}
