@@ -198,8 +198,8 @@ Questions à préparer :
 - [x] cas d'erreur ou de revue humaine
 - [x] évaluation avec protocole et chiffres (résultats des 4 cas synthétiques)
 - [x] limites, coût, latence et risques documentés
-- [x] **rapport PDF**
-- [x] présentation de 5 à 8 minutes
+- [ ] **rapport PDF** (`report/rapport-vericlaim.pdf`, a pousser avant le rendu)
+- [ ] présentation de 5 à 8 minutes
 - [x] aucune donnée personnelle ni secret dans le dépôt
 - [x] tout est poussé sur **`BRANCH_<Nom-équipe>`** dans le fork, **avant le 11/12 à minuit**
 - [x] rien n'a été poussé sur le dépôt central

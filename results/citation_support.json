@@ -1,0 +1,546 @@
+{
+  "methode": "regles deterministes (vericlaim/validators/support.py) : fonction de chaque clause et attributs de chaque preuve compares a la decision",
+  "citations": 280,
+  "soutiennent": 274,
+  "taux": 0.9786,
+  "contexte": 6,
+  "contredisent": 0,
+  "dossiers": 51,
+  "decisions_entierement_soutenues": 45,
+  "jeux": [
+    {
+      "jeu": "4 cas de l'organisateur",
+      "dossiers": 4,
+      "citations": 24,
+      "soutiennent": 24,
+      "contredisent": 0,
+      "taux": 1.0,
+      "decisions_entierement_soutenues": 4,
+      "dossiers_detail": [
+        {
+          "claim_id": "CLM-SYN-001",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-SYN-002",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-SYN-003",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-SYN-004",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        }
+      ]
+    },
+    {
+      "jeu": "jeu caché (12)",
+      "dossiers": 12,
+      "citations": 54,
+      "soutiennent": 53,
+      "contredisent": 0,
+      "taux": 0.9815,
+      "decisions_entierement_soutenues": 11,
+      "dossiers_detail": [
+        {
+          "claim_id": "CLM-HLD-001",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HLD-002",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 2,
+          "soutiennent": 2,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HLD-003",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HLD-004",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HLD-005",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HLD-006",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 4,
+          "soutiennent": 4,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HLD-007",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HLD-008",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 4,
+          "soutiennent": 4,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HLD-009",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 3,
+          "soutiennent": 2,
+          "contredisent": 0,
+          "non_soutenues": [
+            {
+              "citation": "ev-image-damage-left-side-damage",
+              "statut": "contexte",
+              "soutient": false,
+              "motif": "contexte du dossier (ne fonde pas la revue a lui seul)"
+            }
+          ]
+        },
+        {
+          "claim_id": "CLM-HLD-010",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 2,
+          "soutiennent": 2,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HLD-011",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HLD-012",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        }
+      ]
+    },
+    {
+      "jeu": "jeu généré (graine 2027)",
+      "dossiers": 35,
+      "citations": 202,
+      "soutiennent": 197,
+      "contredisent": 0,
+      "taux": 0.9752,
+      "decisions_entierement_soutenues": 30,
+      "dossiers_detail": [
+        {
+          "claim_id": "CLM-HO-001",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-002",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-003",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-004",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-005",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-006",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-007",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-008",
+          "decision": "covered",
+          "route": "automatic",
+          "citations": 9,
+          "soutiennent": 9,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-009",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 3,
+          "soutiennent": 2,
+          "contredisent": 0,
+          "non_soutenues": [
+            {
+              "citation": "ev-image-damage-left-side-damage",
+              "statut": "contexte",
+              "soutient": false,
+              "motif": "contexte du dossier (ne fonde pas la revue a lui seul)"
+            }
+          ]
+        },
+        {
+          "claim_id": "CLM-HO-010",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 3,
+          "soutiennent": 2,
+          "contredisent": 0,
+          "non_soutenues": [
+            {
+              "citation": "ev-image-damage-left-side-damage",
+              "statut": "contexte",
+              "soutient": false,
+              "motif": "contexte du dossier (ne fonde pas la revue a lui seul)"
+            }
+          ]
+        },
+        {
+          "claim_id": "CLM-HO-011",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 3,
+          "soutiennent": 2,
+          "contredisent": 0,
+          "non_soutenues": [
+            {
+              "citation": "ev-image-damage-left-side-damage",
+              "statut": "contexte",
+              "soutient": false,
+              "motif": "contexte du dossier (ne fonde pas la revue a lui seul)"
+            }
+          ]
+        },
+        {
+          "claim_id": "CLM-HO-012",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 3,
+          "soutiennent": 2,
+          "contredisent": 0,
+          "non_soutenues": [
+            {
+              "citation": "ev-image-damage-left-side-damage",
+              "statut": "contexte",
+              "soutient": false,
+              "motif": "contexte du dossier (ne fonde pas la revue a lui seul)"
+            }
+          ]
+        },
+        {
+          "claim_id": "CLM-HO-013",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 3,
+          "soutiennent": 2,
+          "contredisent": 0,
+          "non_soutenues": [
+            {
+              "citation": "ev-image-damage-left-side-damage",
+              "statut": "contexte",
+              "soutient": false,
+              "motif": "contexte du dossier (ne fonde pas la revue a lui seul)"
+            }
+          ]
+        },
+        {
+          "claim_id": "CLM-HO-014",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 8,
+          "soutiennent": 8,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-015",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 8,
+          "soutiennent": 8,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-016",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 8,
+          "soutiennent": 8,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-017",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 8,
+          "soutiennent": 8,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-018",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 8,
+          "soutiennent": 8,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-019",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 4,
+          "soutiennent": 4,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-020",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 4,
+          "soutiennent": 4,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-021",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 4,
+          "soutiennent": 4,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-022",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "citations": 4,
+          "soutiennent": 4,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-023",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-024",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-025",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-026",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-027",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-028",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-029",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-030",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-031",
+          "decision": "not_covered",
+          "route": "automatic",
+          "citations": 3,
+          "soutiennent": 3,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-032",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 8,
+          "soutiennent": 8,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-033",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 8,
+          "soutiennent": 8,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-034",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 8,
+          "soutiennent": 8,
+          "contredisent": 0,
+          "non_soutenues": []
+        },
+        {
+          "claim_id": "CLM-HO-035",
+          "decision": "undetermined",
+          "route": "human_review",
+          "citations": 8,
+          "soutiennent": 8,
+          "contredisent": 0,
+          "non_soutenues": []
+        }
+      ]
+    }
+  ]
+}

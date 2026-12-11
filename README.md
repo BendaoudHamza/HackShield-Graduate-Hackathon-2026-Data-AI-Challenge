@@ -26,6 +26,7 @@ arbitre aveugle prouve par un test, portail de revue, tableau de bord d'evaluati
 | **Jeu tenu a l'ecart** (35 dossiers generes, graine 2026, `evaluation/heldout.py`) | 27/35 au premier passage ; apres fusion des regles, **35/35 sur une nouvelle graine (2027) lancee une seule fois**, 0 paiement automatique a tort |
 | Perturbations (11 types appliques aux 4 cas) | 39/39 comportements attendus |
 | Decisions sans citation valide | 0 % |
+| Citations qui **soutiennent** la conclusion (verification par regles, 51 dossiers) | 274/280 (97,9 %), 6 citations de contexte, **0 contraire** |
 | Arbitre defaillant simule (citation inventee) | 4/4 rejetees puis regenerees |
 | `data/sample-claim` de l'organisateur | 6/7 faits conformes a `expected-evidence-store.json` |
 | Vision YOLOv8n-seg (split test VehiDE, 1 162 images) | mAP50 boites 0.44, masques 0.41 |
@@ -56,14 +57,22 @@ la recherche passe automatiquement en BM25 seul (`--no-dense`).
 ## Lancer
 
 ```bash
-python -m pytest -q                  # 66 tests : 4 cas, perturbations, arbitre aveugle, citations, portail, YOLO
+python -m pytest -q                  # 78 tests : 4 cas, perturbations, arbitre aveugle, citations, portail, YOLO
 python -m vericlaim                  # 4 dossiers de l'organisateur -> results/
 python -m evaluation.run_sample      # data/sample-claim (format de demonstration) -> results/sample-claim-result.json
 python -m evaluation.run_holdout     # jeu de test cache -> results/holdout_report.json
 python -m evaluation.eval_vision     # agent images sur le split test VehiDE (necessite le dataset)
+python -m evaluation.citation_support  # les citations soutiennent-elles la decision ? -> results/citation_support.json
 python -m evaluation.metrics         # toutes les metriques -> results/metrics.json
-python -m vericlaim.portal           # http://127.0.0.1:8000 (revue) et /dashboard (evaluation)
+python -m vericlaim.portal           # http://127.0.0.1:8000
 ```
+
+Portail (barre laterale a gauche) : file de revue ; page de chaque dossier dans l'ordre du deroule de
+`SUBMISSION.md` (dossier entrant, sorties des agents, EvidenceStore, decision + citations verifiees +
+score de fraude, **cas degrade en un clic** : piece supprimee, date modifiee, fichier illisible) ;
+`/tester` pour deposer une vraie photo de dommage (gardee en local dans `results/uploads/`, exclu de
+Git) ; `/dashboard` dans l'ordre de `RESULTS_EXPECTATIONS.md` ; `/jury` (lancement, modeles, code a
+examiner, questions de soutenance).
 
 Demo avec une vraie photo : `python -m evaluation.demo_photo chemin/vers/photo.jpg`
 (la photo n'est jamais copiee dans le depot). Analyser une photo seule :
@@ -162,7 +171,12 @@ pas un signal de fraude. Un score n'est jamais presente comme une preuve.
   injection de texte, champ manquant, photo floue, JPEG tronque, detecteur indisponible. Pannes
   comptees par etape.
 - **Citations** : existence de chaque citation, clauses attendues citees, arbitre volontairement
-  defaillant pour mesurer le rejet et la regeneration.
+  defaillant pour mesurer le rejet et la regeneration. En plus, `vericlaim/validators/support.py`
+  verifie par regles que chaque citation **soutient** la decision (fonction de la clause, attributs de
+  la preuve : un dossier couvert ne peut pas s'appuyer sur une photo sans dommage) : 274/280 sur les
+  51 dossiers des trois jeux, 0 citation contraire, 6 de contexte (la photo d'un dossier dont le devis
+  manque) ([results/citation_support.json](results/citation_support.json)). Ces regles sont ecrites par
+  l'equipe : elles reperent une citation contraire ou hors sujet, pas une nuance.
 - **Fraude** : `fraud_oracle.csv` (15 419 dossiers, 6 % de fraudes), decoupage stratifie 60/20/20
   (graine 42), seuil choisi sur la validation, test utilise une seule fois ; 3 modeles compares
   (reference naive, regression logistique, gradient boosting). Gradient boosting : ROC-AUC 0.82,

@@ -25,5 +25,7 @@ data/vehide_yolo/
 
 # Journal des revues humaines (contient des noms de gestionnaires)
 results/reviews.jsonl
-# Modele de fraude regenerable (python -m evaluation.train_fraud)
+# Photos deposees dans le portail (/tester) : restent sur la machine locale
+results/uploads/
+# Modele de fraude regenerable (notebooks/01_fraud_eda_model.ipynb)
 models/fraud_hgb.joblib
