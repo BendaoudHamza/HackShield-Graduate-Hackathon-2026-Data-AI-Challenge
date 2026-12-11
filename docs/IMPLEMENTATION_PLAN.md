@@ -56,7 +56,7 @@ Five layers, as in the official brief and `ARCHITECTURE.md`. The orchestrator is
                                v
   [5] OUTPUT
        results/<claim_id>.json (DecisionRecord)
-       letter draft (Jinja2, cited facts only, always marked DRAFT)
+       letter (plain template, cited facts only; DRAFT until a claims handler signs it, except an automatic acceptance)
        review portal queue for human_review / fraud_review
        Langfuse trace for every step
 ```
@@ -75,7 +75,7 @@ Five layers, as in the official brief and `ARCHITECTURE.md`. The orchestrator is
 | Scoring | consistency auditor | rule comparisons (zone, dates, amounts) | LLM listing contradictions with ids | local LLM through LiteLLM |
 | Decision | blind arbiter | routing table | same table; LLM writes the explanation only | local LLM through LiteLLM |
 | Decision | citation validator | id lookup + quote check | same | none |
-| Output | letter | Jinja2 template | same | none |
+| Output | letter | plain template (like the confirmation email) | same | none |
 
 ### Notes on the two chosen models
 
@@ -295,7 +295,7 @@ src/vericlaim/
   consistency.py     # consistent / ambiguous / inconsistent + issues
   arbiter.py         # EvidenceStore only -> DecisionRecord (routing table)
   citations.py       # validator: ids exist, quotes match
-  letter.py          # Jinja2 template, draft only
+  letter.py          # plain template, from the cited records; drafts wait for a claims handler
 tests/
   test_four_cases.py
   test_perturbations.py

@@ -10,7 +10,7 @@
 - [x] T008 Write test_four_cases.py and test_arbiter_blind.py on Postgres with fakes; make them pass (AC1, AC4)
 - [x] T009 __main__.py: run and decide; test the command (AC2)
 - [x] T010 API: run_after_submit, re-run then decide, reset, GET /admin/claims/{id}/decision, decision in rows (AC7, AC9)
-- [ ] T011 Front end: decision card, decision column, queues, fraud analyst home (AC10)
+- [x] T011 Front end: decision card, decision column, queues, fraud analyst home (AC10) (sbourziq1337: decision and review panels, stage card, queues by route, role chooser; e196669)
 - [ ] T012 Full suite, ruff, eslint, build
 - [x] T013 End to end with the real models on a fresh database: the four cases and a portal claim (AC11)
 - [ ] T014 README, results/example-decision.json (done), verify.md

@@ -395,6 +395,8 @@ read; every action needs `admin` (403 otherwise).
 | POST | `/admin/claims/{id}/rerun?agent=image\|document\|audio\|side\|decision` | admin | runs the agent again in the background (202), then decides the claim again; `decision` only decides again |
 | GET | `/admin/claims/{id}/decision` | any | the latest decision, the EvidenceStore it read, how many times the claim was decided, who has to act next (`waiting_for`) and its reviews (404 before the first decision) |
 | POST | `/admin/claims/{id}/reviews` | claims handler, fraud analyst | JSON `decision_id` (of the decision read), `action`, `reason`, and with `override` the new `decision` and, if covered, `eligible_amount_eur`. Signed with `X-VeriClaim-Reviewer` (the person's name). `confirm` and `override` are the claims handler's, `clear_suspicion` and `confirm_suspicion` the fraud analyst's (403 otherwise); 409 when it is not that person's turn, the decision is settled, or the claim was decided again since; 422 when an override pays more than the claimed amount |
+| GET | `/admin/claims/{id}/letters` | any | the claim's letters to the customer, newest first: outcome, amount, language, subject, body, the records and clauses it rests on, `draft` or `signed`, who signed it (null: sent by the system), the email's address and whether it left, and whether it still matches the latest decision (`current`). Writes the draft a settled decision is missing |
+| POST | `/admin/claims/{id}/letters/{letter_id}/sign` | claims handler | signs the draft with the handler's name and sends it (the email goes out in the background). 404 for an unknown letter or one of an older decision, 409 if it is already signed or the claim was decided or reviewed again since |
 | GET | `/admin/policies` | any | every policy, its contract version and number of claims |
 | POST | `/admin/policies` | admin | adds a policy (409 if the id exists, 422 for an unknown guarantee or version) |
 | GET | `/admin/contracts` | any | the versions of the general conditions |
@@ -450,6 +452,7 @@ src/vericlaim/
   citations.py  the citation validator: every cited record and clause must exist
   orchestrator.py  the fixed steps for one claim; a failing agent becomes an error record
   reviews.py    who settles a decision the arbiter only proposed, and in which order
+  letter.py     the decision letter to the customer: written from the decision's records, sent at once for an automatic acceptance, signed by a claims handler otherwise
   __main__.py   python -m vericlaim run | decide | mock | eval
   mock_data.py  the mock dataset (spec 004), generated with fixed seeds
   evaluate.py   runs one set of the mock dataset and scores it (spec 004)
