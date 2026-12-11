@@ -56,7 +56,9 @@ End to end through the portal, with real car photos and real-format documents: t
 claims (covered, two fraud patterns, missing estimate, excluded type, before the policy, hidden text, visible
 injection, phone-photo estimate, scanned estimate, missing estimate with review signals, small photo), each with
 its people's reviews played through the API. Every check passes (one case's test data was fixed and the claim sent
-again), and every step shows in the claim's trace.
+again), and every step shows in the claim's trace. Run again on 11 Dec at night with the letters, and a photo sent
+later to a claim that had none: 292 of 292 checks pass. `backend/scripts/demo.py rehearse` plays the demo of
+`DEMO.md` the same way and checks every value it quotes.
 
 The holdout set is run once, for the numbers we report: not yet.
 
@@ -91,7 +93,7 @@ The holdout set is run once, for the numbers we report: not yet.
 2. Run the holdout set once.
 3. Spec 003 leftovers: verify.md; ruff is not clean yet (`intake.py`, `api.py`, `load_data.py`).
 4. Explanations written by an LLM from the cited records.
-5. Demo script, slides, `SUBMISSION.md`.
+5. Slides and `SUBMISSION.md`; rehearse `DEMO.md` (the demo script).
 
 ## Run it
 
