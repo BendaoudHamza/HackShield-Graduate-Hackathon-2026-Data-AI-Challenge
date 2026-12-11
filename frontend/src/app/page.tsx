@@ -161,10 +161,10 @@ export default function DashboardPage() {
         intro="Photos, devis et déclaration sont analysés, chaque constat est cité, et la décision ne s'appuie que sur ces preuves."
         actions={
           <>
-            <Link href="/claims/new" className="lift inline-flex items-center gap-2 rounded-[10px] bg-white px-5 py-2.5 text-sm font-semibold text-axa hover:bg-white/90">
+            <Link href="/claims/new" className="lift inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#00008f] shadow-[0_8px_24px_-10px_rgb(34_211_238/60%)] hover:bg-white/90">
               Déclarer un sinistre <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <Link href="/lab/vision" className="inline-flex items-center gap-2 rounded-[10px] border border-white/35 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10">
+            <Link href="/lab/vision" className="inline-flex items-center gap-2 rounded-full border border-white/35 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10">
               Tester l&apos;analyse visuelle
             </Link>
           </>

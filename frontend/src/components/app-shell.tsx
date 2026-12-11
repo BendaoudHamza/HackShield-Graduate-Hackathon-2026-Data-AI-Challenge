@@ -100,7 +100,7 @@ function NavLinks({ pathname, counts, onNavigate }: { pathname: string; counts: 
                     className={clsx(
                       "group relative flex items-center gap-3 rounded-[10px] border px-2.5 py-2 text-[0.84rem] font-medium transition-colors duration-150",
                       active
-                        ? "border-evidence/30 bg-axa-mist/70 text-axa"
+                        ? "border-evidence/35 bg-evidence-tint text-ink shadow-[0_0_20px_-8px_rgb(34_211_238/60%)]"
                         : "border-transparent text-ink-soft hover:bg-paper hover:text-axa",
                     )}
                   >
@@ -108,7 +108,7 @@ function NavLinks({ pathname, counts, onNavigate }: { pathname: string; counts: 
                       aria-hidden
                       className={clsx(
                         "absolute inset-y-1.5 left-0 w-[3px] rounded-full",
-                        active ? "bg-axa-red" : "bg-transparent",
+                        active ? "bg-evidence shadow-[0_0_10px_rgb(34_211_238/80%)]" : "bg-transparent",
                       )}
                     />
                     <span
@@ -116,8 +116,8 @@ function NavLinks({ pathname, counts, onNavigate }: { pathname: string; counts: 
                       className={clsx(
                         "grid size-7 shrink-0 place-items-center rounded-md border transition-colors",
                         active
-                          ? "border-axa/15 bg-panel text-axa"
-                          : "border-line bg-panel text-ink-faint group-hover:text-axa",
+                          ? "border-evidence/40 bg-night text-evidence"
+                          : "border-line bg-paper text-ink-faint group-hover:text-ink",
                       )}
                     >
                       <Icon className="size-[15px]" />
@@ -150,13 +150,13 @@ function Brand() {
     <Link href="/" className="flex items-center gap-3 rounded-lg px-2 py-1">
       <span
         aria-hidden
-        className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-[8px] bg-axa shadow-sm"
+        className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-evidence/30 bg-axa shadow-[0_0_20px_-6px_rgb(34_211_238/70%)]"
       >
         <ScanEye className="size-[18px] text-white" />
         <span className="absolute right-0 top-0 size-2.5 bg-axa-red" />
       </span>
       <span className="min-w-0">
-        <span className="block font-[family-name:var(--font-display)] text-[1rem] font-bold leading-tight tracking-tight text-axa">VeriClaim AI</span>
+        <span className="block font-[family-name:var(--font-display)] text-[1.05rem] font-semibold leading-tight text-white">VeriClaim AI</span>
         <span className="block font-mono text-[0.66rem] uppercase tracking-[0.12em] text-evidence">DeepVision</span>
       </span>
     </Link>
@@ -185,7 +185,7 @@ function TopBar() {
         <span aria-hidden className="size-2 rounded-full bg-evidence" />
         Centre de contrôle · sinistres auto
       </span>
-      <span className="inline-flex items-center rounded-full bg-axa-mist px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-axa-deep">
+      <span className="inline-flex items-center rounded-full border border-[#a78bfa]/30 bg-[#6d28d9]/25 px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-[#ddd6fe]">
         Données synthétiques de démonstration
       </span>
     </div>
@@ -199,7 +199,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-backdrop min-h-screen lg:grid lg:grid-cols-[16.5rem_1fr]">
-      <aside className="relative hidden flex-col border-r border-line-strong/60 bg-panel px-3 pb-5 pt-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="relative hidden flex-col border-r border-line bg-[linear-gradient(180deg,rgb(0_0_143/35%),var(--color-night)_45%)] px-3 pb-5 pt-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-axa" />
         <span aria-hidden className="absolute right-0 top-0 h-[3px] w-16 bg-axa-red" />
         <Brand />
@@ -213,7 +213,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-line-strong/60 bg-panel/95 px-3 py-2.5 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-line-strong/60 bg-night/90 px-3 py-2.5 backdrop-blur lg:hidden">
         <Brand />
         <button
           onClick={() => setOpen((o) => !o)}
@@ -226,7 +226,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </button>
       </div>
       {open && (
-        <div id="menu-mobile" className="space-y-4 border-b border-line-strong/60 bg-panel px-3 pb-5 pt-3 lg:hidden">
+        <div id="menu-mobile" className="space-y-4 border-b border-line bg-night px-3 pb-5 pt-3 lg:hidden">
           <NavLinks pathname={pathname} counts={d.counts} onNavigate={() => setOpen(false)} />
           <SystemStatus d={d} />
         </div>

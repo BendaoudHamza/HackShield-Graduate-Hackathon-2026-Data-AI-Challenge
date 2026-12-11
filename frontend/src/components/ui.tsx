@@ -27,7 +27,7 @@ export function PageHeader({
       intro={intro}
       metrics={metrics}
       aside={aside}
-      actions={actions ? <div className="rounded-[12px] bg-white px-3 py-2 text-ink shadow-sm">{actions}</div> : undefined}
+      actions={actions ? <div className="rounded-full border border-white/15 bg-night/50 px-4 py-2 text-ink backdrop-blur">{actions}</div> : undefined}
     />
   );
 }
@@ -65,8 +65,8 @@ export function Button({
     <button
       {...props}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "border border-axa-sky bg-axa text-white hover:bg-axa-sky",
+        "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+        variant === "primary" && "border border-axa-sky bg-[linear-gradient(135deg,#00008f,#3d5afe)] text-white shadow-[0_8px_24px_-12px_rgb(61_90_254/80%)] hover:brightness-110",
         variant === "secondary" && "border border-line-strong bg-panel text-ink hover:bg-paper",
         variant === "danger" && "bg-excluded text-white hover:opacity-90",
         className,

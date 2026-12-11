@@ -37,7 +37,7 @@ export function Hero({
             {eyebrow}
           </p>
           {live && <div className="mt-3">{live}</div>}
-          <h1 className="mt-3 text-[1.9rem] font-bold leading-[1.12] tracking-[-0.02em] text-white sm:text-[2.25rem]">{title}</h1>
+          <h1 className="mt-3 text-[2rem] font-semibold leading-[1.1] tracking-[-0.015em] text-white sm:text-[2.5rem]">{title}</h1>
           {intro && <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-white/80">{intro}</p>}
           {actions && <div className="mt-5 flex flex-wrap gap-3">{actions}</div>}
           {metrics && metrics.length > 0 && (
@@ -111,7 +111,7 @@ export function Card({
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
           <h2 className="flex items-center gap-2.5 text-[1rem] font-semibold text-axa">
             {Icon && (
-              <span aria-hidden className="grid size-7 place-items-center rounded-[8px] bg-axa-mist text-axa">
+              <span aria-hidden className="grid size-7 place-items-center rounded-full border border-evidence/25 bg-evidence-tint text-evidence">
                 <Icon className="size-[15px]" />
               </span>
             )}
@@ -148,13 +148,13 @@ export function Pills<T extends string>({
             aria-pressed={on}
             onClick={() => onChange(o.id)}
             className={clsx(
-              "inline-flex items-center gap-1.5 rounded-[8px] border px-3 py-1.5 text-[0.8rem] font-medium transition-colors duration-150",
-              on ? "border-axa bg-axa text-white shadow-sm" : "border-line-strong/70 bg-panel text-ink-soft hover:border-axa/40 hover:text-axa",
+              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[0.82rem] font-medium transition-colors duration-150",
+              on ? "border-evidence bg-evidence text-[#04121a] shadow-[0_0_18px_-4px_rgb(34_211_238/70%)]" : "border-line-strong/70 bg-paper text-ink-soft hover:border-evidence/50 hover:text-ink",
             )}
           >
             {o.label}
             {o.count !== undefined && (
-              <span className={clsx("rounded-full px-1.5 font-mono text-[0.66rem] tabular-nums", on ? "bg-white/20" : "bg-paper")}>{o.count}</span>
+              <span className={clsx("rounded-full px-1.5 font-mono text-[0.66rem] tabular-nums", on ? "bg-black/15" : "bg-panel")}>{o.count}</span>
             )}
           </button>
         );

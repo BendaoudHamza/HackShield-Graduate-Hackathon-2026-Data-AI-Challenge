@@ -35,7 +35,7 @@ export default function ClaimsPage() {
         title="Tous les dossiers"
         intro="Chaque dossier enregistré dans la base, avec son état réel : traité automatiquement, en revue humaine ou en revue fraude."
         actions={
-          <Link href="/claims/new" className="lift inline-flex items-center gap-2 rounded-[10px] bg-white px-5 py-2.5 text-sm font-semibold text-axa hover:bg-white/90">
+          <Link href="/claims/new" className="lift inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#00008f] shadow-[0_8px_24px_-10px_rgb(34_211_238/60%)] hover:bg-white/90">
             <FilePlus2 className="size-4" aria-hidden /> Déclarer un sinistre
           </Link>
         }

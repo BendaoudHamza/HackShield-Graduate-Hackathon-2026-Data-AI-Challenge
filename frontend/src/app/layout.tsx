@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Commissioner, Fragment_Mono, Mona_Sans } from "next/font/google";
+import { Fragment_Mono, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-// Typographie du prototype Stitch : Mona Sans (titres), Commissioner (texte), Fragment Mono (références, montants, scores)
-const mona = Mona_Sans({ variable: "--font-mona", subsets: ["latin"], weight: ["600", "700"] });
-const commissioner = Commissioner({ variable: "--font-commissioner", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+// Codes typographiques d'axa.ma : titres serif (Publico → Source Serif 4), texte Source Sans ; Fragment Mono pour la télémétrie
+const sourceSerif = Source_Serif_4({ variable: "--font-source-serif", subsets: ["latin"], weight: ["400", "600", "700"] });
+const sourceSans = Source_Sans_3({ variable: "--font-source-sans", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const fragmentMono = Fragment_Mono({ variable: "--font-fragment-mono", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${mona.variable} ${commissioner.variable} ${fragmentMono.variable}`}>
+    <html lang="fr" className={`${sourceSerif.variable} ${sourceSans.variable} ${fragmentMono.variable}`}>
       <body>
         <a
           href="#contenu"
