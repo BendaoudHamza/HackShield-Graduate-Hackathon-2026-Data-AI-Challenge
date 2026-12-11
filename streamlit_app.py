@@ -277,7 +277,42 @@ def show_side(result: dict) -> None:
     )
 
 
-def show_result(result: dict) -> None:
+RASTER_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def show_thumbnails(observations: list[dict], image_files: dict) -> None:
+    """Show the analysed pictures that the pipeline could decode.
+
+    Only raster photos and the repository's own SVG illustrations are passed in
+    image_files: an uploaded SVG is never rendered, whatever its status.
+    """
+    shown = [(o, image_files.get(Path(o["source_ref"] or "").name)) for o in observations
+             if o["quality"] in ("ok", "low_quality")]
+    shown = [(o, data) for o, data in shown if data is not None]
+    if not shown:
+        return
+    st.markdown("**Pièces analysées**")
+    with st.container(horizontal=True):
+        for observation, data in shown:
+            name = Path(observation["source_ref"]).name
+            kind = IMAGE_KINDS.get(observation["kind"], observation["kind"]).lower()
+            quality = QUALITY.get(observation["quality"], observation["quality"]).lower()
+            st.image(data, caption=f"{name} · {kind} · {quality}", width=260,
+                     alt=f"{name}, {kind} jugée {quality}")
+
+
+def official_images(result: dict) -> dict:
+    """Pictures of an official claim: the repository's own sample files."""
+    files = {}
+    for fact in result["evidence_store"]["evidences"]:
+        if fact["source_type"] == "image":
+            path = (DATASET / fact["source_ref"]).resolve()
+            if path.is_file() and path.is_relative_to(ROOT / "data"):
+                files[path.name] = path.read_text(encoding="utf-8") if path.suffix == ".svg" else path.read_bytes()
+    return files
+
+
+def show_result(result: dict, image_files: dict | None = None) -> None:
     decision = result["decision"]
     store = result["evidence_store"]
     facts = {fact["evidence_id"]: fact for fact in store["evidences"]}
@@ -404,6 +439,7 @@ def show_result(result: dict) -> None:
                 hide_index=True,
                 alt="Observations sur chaque image : nature, qualité, zone et dommage lus",
             )
+            show_thumbnails(images["observations"], image_files or {})
     with letter_tab:
         try:
             st.code(clean(draft_letter(result)), language=None, wrap_lines=True)
@@ -451,6 +487,11 @@ if mode == "Nouveau dossier":
         with st.spinner("Analyse en cours…"):
             st.session_state.custom_result = analyse_custom(form, uploads or [], samples)
         names = [upload.name for upload in uploads or []] + list(samples)
+        # Raster uploads can be shown; uploaded SVGs never are. Sample SVGs come from the repository.
+        st.session_state.custom_images = {
+            Path(upload.name).name: upload.getvalue()
+            for upload in uploads or [] if Path(upload.name).suffix.lower() in RASTER_SUFFIXES
+        } | {sample: (SAMPLES / sample).read_text(encoding="utf-8") for sample in samples if sample.endswith(".svg")}
         st.session_state.custom_inputs = (
             f"Pièces analysées : {', '.join(names) if names else 'aucune'} · "
             f"sinistre du {incident_date.strftime('%d/%m/%Y')} · {INCIDENT_TYPES[incident_type].lower()} · "
@@ -464,7 +505,7 @@ if mode == "Nouveau dossier":
             icon=":material/fact_check:",
         )
         st.caption("Si tu changes une pièce ou un champ, clique à nouveau sur « Analyser le dossier ».")
-        show_result(st.session_state.custom_result)
+        show_result(st.session_state.custom_result, st.session_state.get("custom_images", {}))
     else:
         st.info("Remplis le formulaire puis clique sur « Analyser le dossier ».")
 else:
@@ -472,4 +513,4 @@ else:
     official = analyse_official(claim_id)
     st.subheader(f"Dossier officiel {claim_id}", anchor=False)
     st.caption(case_summary(official))
-    show_result(official)
+    show_result(official, official_images(official))

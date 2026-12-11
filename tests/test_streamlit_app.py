@@ -51,6 +51,8 @@ class OfficialClaimsInterfaceTests(unittest.TestCase):
                 self.assertEqual(len(at.json), 1)
                 self.assertIn("Pourquoi cette décision", texts(at))
                 self.assertEqual(len(at.get("download_button")), 1, "the JSON download must be offered")
+                expected_pictures = 0 if claim == "CLM-SYN-004" else 1
+                self.assertEqual(len(at.get("image")), expected_pictures, "the claim's illustration is shown")
 
     def test_mode_title_and_french_formatting(self):
         at = AppTest.from_file(APP, default_timeout=60).run()
@@ -141,6 +143,13 @@ class NewClaimInterfaceTests(unittest.TestCase):
                 self.assertEqual(metrics(at)["Route"], "Revue humaine")
                 self.assertIn(f"Redemander la photo {name}", texts(at))
                 self.assertNotIn("../uploads/", texts(at))
+
+    def test_analysed_pictures_are_shown_but_never_uploaded_svg(self):
+        at = self.analyse(samples=["repair-estimate.txt"], uploads=[("voiture.png", png("#777777"))])
+        self.assertEqual(len(at.get("image")), 1, "the uploaded photo is shown in the Images tab")
+        svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><text>DONNEE SYNTHETIQUE</text></svg>'
+        at = self.analyse(samples=["repair-estimate.txt"], uploads=[("piece.svg", svg)])
+        self.assertEqual(len(at.get("image")), 0, "an uploaded SVG is never rendered")
 
     def test_dangerous_svg_is_refused(self):
         evil = b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><text>DONNEE SYNTHETIQUE</text></svg>'
