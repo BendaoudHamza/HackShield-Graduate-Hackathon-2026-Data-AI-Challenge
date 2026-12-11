@@ -60,10 +60,11 @@ a provider the deterministic fallback runs the full chain.
 - **VehiDE** (Kaggle, Apache 2.0) is the recommended vehicle-damage dataset. It was
   downloaded locally (11,621 annotated training images, 2,324 validation images; all
   annotated images contain damage regions, so the dataset has no clean class). The
-  images are never committed. A 30-image sample was assessed with the optional
-  fine-tuned two-class damage model (Apache-2.0): the measured detection rate is
-  **1.00 (30/30)**; the zero-shot fallback detected 0/30 on the same sample. Both
-  numbers are recorded in `results/vehide-evaluation.json`.
+  images are never committed. A 30-image **validation** sample (held out from our
+  tuning) was assessed with the optional fine-tuned two-class damage model (Apache-2.0):
+  the measured detection rate is **1.00 (30/30)**; the zero-shot fallback detected 0/30
+  on the training sample. Both numbers are recorded in
+  `results/vehide-evaluation.json`.
 
 No personal or customer data is used anywhere in the project.
 
@@ -134,9 +135,9 @@ Synthetic pack (from `results/METRICS.md`):
   (insufficient data); precision = recall = F1 = 1.00 on this small pack.
 - Extraction accuracy: estimate amount 3/3, estimate date 3/3.
 - Latency: mean 4.37 ms, p95 9.95 ms per claim (offline, no provider call).
-- VehiDE photo baseline (30 annotated damage images): detection rate 1.00 (30/30) with
-  the fine-tuned two-class Apache-2.0 model; 0.00 with the zero-shot fallback. The model
-  does not localise zones and covers only dents and scratches.
+- VehiDE photo baseline (30 annotated validation images): detection rate 1.00 (30/30)
+  with the fine-tuned two-class Apache-2.0 model; 0.00 with the zero-shot fallback. The
+  model does not localise zones and covers only dents and scratches.
 
 All six perturbations met their expectations.
 
@@ -155,9 +156,10 @@ All six perturbations met their expectations.
   conservative: a false positive would send a legitimate claim to review, which the
   protocol treats as a routing cost, not an accusation. The small pack cannot estimate a
   false-positive rate with statistical meaning; this is stated as a limitation.
-- **Measured real-photo behaviour**: on the 30-image VehiDE sample the fine-tuned
-  two-class model detected damage in every image, but it recognises only dents and
-  scratches and provides no zone, so real photos cannot catch wrong-side contradictions.
+- **Measured real-photo behaviour**: on the 30-image VehiDE validation sample the
+  fine-tuned two-class model detected damage in every image, but it recognises only
+  dents and scratches and provides no zone, so real photos cannot catch wrong-side
+  contradictions.
   The zero-shot fallback detected nothing, which is why fine-tuned weights are the
   recommended photo path; a multi-class detector with part localisation is the next step.
 

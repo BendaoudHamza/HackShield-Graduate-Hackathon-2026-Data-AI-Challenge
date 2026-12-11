@@ -65,10 +65,17 @@ def find_dataset(root: Path) -> Path | None:
     return None
 
 
-def _damage_index(dataset: Path) -> tuple[dict[str, bool], list[str]]:
+def _damage_index(
+    dataset: Path,
+    annotation_name: str | None = None,
+) -> tuple[dict[str, bool], list[str]]:
+    if annotation_name and (dataset / annotation_name).is_file():
+        annotation_paths = [dataset / annotation_name]
+    else:
+        annotation_paths = sorted(dataset.glob("*annos*.json"))
     index: dict[str, bool] = {}
     names: list[str] = []
-    for annotation_path in sorted(dataset.glob("*annos*.json")):
+    for annotation_path in annotation_paths:
         payload = json.loads(annotation_path.read_text(encoding="utf-8"))
         names.append(annotation_path.name)
         if not isinstance(payload, dict):
@@ -81,24 +88,36 @@ def _damage_index(dataset: Path) -> tuple[dict[str, bool], list[str]]:
     return index, names
 
 
-def _image_paths(dataset: Path) -> list[Path]:
-    """Every image under ``image/``, tolerating the dataset's nested layout."""
+def _image_paths(base_dir: Path) -> list[Path]:
+    """Every image under ``base_dir``, tolerating the dataset's nested layout."""
     return sorted(
         path
-        for path in (dataset / "image").rglob("*")
+        for path in base_dir.rglob("*")
         if path.is_file() and path.suffix.lower() in _IMAGE_SUFFIXES
     )
 
 
-def load_subset(root: Path, limit_per_class: int = 30) -> VehideSubset:
-    """Load a balanced subset of damaged and clean images."""
+def load_subset(
+    root: Path,
+    limit_per_class: int = 30,
+    split: str = "train",
+) -> VehideSubset:
+    """Load a balanced subset of damaged and clean images for one split."""
     dataset = find_dataset(root)
     if dataset is None:
         raise FileNotFoundError(f"VehiDE images not found under {root}")
-    index, annotation_files = _damage_index(dataset)
+    if split == "val":
+        base_dir = dataset / "validation"
+        annotation_name = "0Val_via_annos.json"
+    else:
+        base_dir = dataset / "image"
+        annotation_name = "0Train_via_annos.json"
+    if not base_dir.is_dir():
+        raise FileNotFoundError(f"VehiDE {split} images not found under {dataset}")
+    index, annotation_files = _damage_index(dataset, annotation_name)
     damaged: list[VehideImage] = []
     clean: list[VehideImage] = []
-    for image_path in _image_paths(dataset):
+    for image_path in _image_paths(base_dir):
         entry = VehideImage(
             path=image_path,
             damaged=index.get(image_path.name, False),
@@ -121,10 +140,11 @@ def evaluate(
     root: Path,
     settings: Settings,
     limit_per_class: int = 30,
+    split: str = "train",
 ) -> VehideEvaluation:
     """Run the photo assessor over a subset and report detection metrics."""
     try:
-        subset = load_subset(root, limit_per_class)
+        subset = load_subset(root, limit_per_class, split=split)
     except FileNotFoundError as exc:
         return VehideEvaluation(skipped_reason=str(exc))
 
