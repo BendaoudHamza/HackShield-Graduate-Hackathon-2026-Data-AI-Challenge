@@ -168,12 +168,14 @@ export function CarScan({ className }: { className?: string }) {
  * Photographic variant of the scanner (hero of the dashboard), after the user's reference:
  * an optical-sensor frame, a sweeping scan line and two detection frames on the front
  * left wing and door. Illustrative only: no score is shown, the frames are not a result.
- * Photo: Hyundai Motor Group, Pexels (free licence), cropped to 16:9.
+ * Photo: Hyundai Motor Group, Pexels (free licence), cropped to 16:9; the dent and the
+ * scratches are painted on it for the demo (illustration of a claim, not a real vehicle).
  */
 export function ScannerPhoto({ className }: { className?: string }) {
+  // frames placed on the damage painted on the photo (dent on the wing, scratches on the door)
   const zones = [
-    { label: "aile av. g.", left: "7%", top: "25%", width: "12%", height: "22%", delay: "0s", below: false },
-    { label: "portière av. g.", left: "20%", top: "30%", width: "13%", height: "24%", delay: ".6s", below: true },
+    { label: "enfoncement · aile av. g.", left: "10.5%", top: "29.5%", width: "8.5%", height: "10.5%", delay: "0s", below: false },
+    { label: "rayures · portière av. g.", left: "20.8%", top: "37%", width: "13%", height: "11.5%", delay: ".6s", below: true },
   ];
   return (
     <figure className={className}>
@@ -181,7 +183,7 @@ export function ScannerPhoto({ className }: { className?: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/scanner-car.jpg"
-          alt="Berline sombre photographiée en studio, analysée par le capteur optique : deux zones encadrées sur l'aile et la portière avant gauche."
+          alt="Berline sombre en studio, accidentée : enfoncement sur l'aile avant gauche et rayures sur la portière avant gauche, encadrés par le capteur optique."
           width={1200}
           height={675}
           className="block h-auto w-full"

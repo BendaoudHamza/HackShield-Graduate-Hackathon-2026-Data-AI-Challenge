@@ -179,7 +179,7 @@ export default function DashboardPage() {
           <div className="relative overflow-hidden rounded-[16px] border border-white/15 bg-axa-deep/60 p-4">
             <p className="flex items-center justify-between font-mono text-[0.62rem] uppercase tracking-[0.14em] text-white/70">
               <span>Capteur optique · vue 3/4</span>
-              <span className="flex items-center gap-1.5"><span className="size-1.5 animate-pulse rounded-full bg-cyan-neon" />2 zones analysées</span>
+              <span className="flex items-center gap-1.5"><span className="size-1.5 animate-pulse rounded-full bg-[#f6b26b]" />2 dommages encadrés</span>
             </p>
             <ScannerPhoto className="relative mt-2 w-full" />
           </div>
