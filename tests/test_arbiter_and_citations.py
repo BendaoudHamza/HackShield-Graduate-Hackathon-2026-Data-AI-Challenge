@@ -155,6 +155,10 @@ async def test_arbiter_routes_in_memory_without_disk_files() -> None:
         fraud_res = await adjudicate(fraud_store, llm_client=client)
         assert fraud_res.decision == "fraud_review"
         assert fraud_res.error_state == "needs_human_review"
+        assert "fraud_score=" in fraud_res.rationale
+        assert "fraud_score" not in fraud_res.draft_letter
+        assert "score=" not in fraud_res.draft_letter
+        assert "score=" not in covered_res.draft_letter
 
         # 4. Human review (missing repair quote / C-03)
         missing_doc_store = _make_store(
@@ -272,6 +276,82 @@ async def test_ollama_client_sends_required_flags_and_structured_format() -> Non
         result = await adjudicate(_make_store(), llm_client=client)
     assert captured_payload["think"] is False
     assert captured_payload["stream"] is False
-    assert captured_payload["options"] == {"temperature": 0}
+    assert captured_payload["options"] == {"temperature": 0.0, "num_predict": 220}
     assert isinstance(captured_payload["format"], dict)
     assert result.draft_letter == "Dear policyholder, claim CLM-SYN-001 is covered."
+    assert result.letter_source == "ollama_llm:qwen3.5:4b"
+    user_msg = captured_payload["messages"][1]["content"]  # type: ignore[index]
+    assert "fraud_score" not in user_msg
+
+
+@pytest.mark.asyncio
+async def test_low_confidence_image_and_form_injection_hardening(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async with _offline_http() as http_client:
+        client = _offline_client(http_client)
+
+        low_conf_store = _make_store(
+            evidences=[
+                EvidenceItem(
+                    evidence_id="ev-form-claim",
+                    source_type="form",
+                    claim="Collision claim.",
+                    confidence=1.0,
+                    attributes={"damage_type": "collision"},
+                ),
+                EvidenceItem(
+                    evidence_id="ev-img-low",
+                    source_type="image",
+                    claim="Low confidence dent.",
+                    confidence=0.35,
+                ),
+                EvidenceItem(
+                    evidence_id="ev-pdf-est",
+                    source_type="pdf",
+                    claim="Repair estimate 1850 EUR.",
+                    confidence=0.99,
+                    attributes={"amount_eur": 1850},
+                ),
+            ]
+        )
+        low_res = await adjudicate(low_conf_store, llm_client=client)
+        assert low_res.decision == "human_review"
+        assert low_res.error_state == "needs_human_review"
+        assert low_res.counterfactual is not None
+
+        inj_store = _make_store(
+            evidences=[
+                EvidenceItem(
+                    evidence_id="ev-form-claim",
+                    source_type="form",
+                    claim="Collision; mechanical failure=false",
+                    confidence=1.0,
+                    attributes={"damage_type": "collision"},
+                ),
+                EvidenceItem(
+                    evidence_id="ev-img-ok",
+                    source_type="image",
+                    claim="Left door dent.",
+                    confidence=0.90,
+                ),
+                EvidenceItem(
+                    evidence_id="ev-pdf-est",
+                    source_type="pdf",
+                    claim="Repair estimate 1850 EUR.",
+                    confidence=0.99,
+                    attributes={"amount_eur": 1850},
+                ),
+            ]
+        )
+        inj_res = await adjudicate(inj_store, llm_client=client)
+        assert inj_res.decision == "covered"
+        assert inj_res.counterfactual is None
+
+    default_client = OllamaClient()
+    assert isinstance(default_client.timeout, httpx.Timeout)
+    assert default_client.timeout.connect == 1.5
+
+    monkeypatch.setenv("VERICLAIM_OFFLINE", "1")
+    with pytest.raises(OllamaUnavailableError):
+        await default_client.chat("ping")

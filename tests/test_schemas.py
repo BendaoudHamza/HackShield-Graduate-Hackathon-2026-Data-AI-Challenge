@@ -153,7 +153,7 @@ async def test_stub_agents_return_valid_evidence_for_synthetic_claims() -> None:
 
         if claim_id == "CLM-SYN-002":
             assert doc_items == []
-            assert doc_err == "needs_human_review"
+            assert doc_err is None
             assert len(img_items) == 1
             assert img_err is None
         elif claim_id == "CLM-SYN-004":
