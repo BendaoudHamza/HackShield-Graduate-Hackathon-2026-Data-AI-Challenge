@@ -53,6 +53,7 @@ from backend.services.persistence import PersistenceService
 from backend.services.claim_processing import ClaimProcessingService
 from backend.persistence.repositories import OptimisticLockError
 from backend.security.uploads import UploadValidationError, validate_and_store_upload
+from backend.multimodal.router import router as multimodal_router
 
 
 def _service(request: Request) -> PersistenceService:
@@ -428,6 +429,7 @@ def create_app(settings: MongoSettings | None = None, upload_root: FilePath | No
         allow_headers=["Content-Type", "x-filename", "x-review-token", "x-reviewer-id"],
     )
     application.include_router(router)
+    application.include_router(multimodal_router)
     return application
 
 

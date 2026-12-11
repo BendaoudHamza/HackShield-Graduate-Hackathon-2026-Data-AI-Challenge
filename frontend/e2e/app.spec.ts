@@ -293,7 +293,7 @@ test.describe("signaux de risque", () => {
 });
 
 test.describe("décision détaillée", () => {
-  test("dossier couvert (CLM-SYN-001) : montant, citations vérifiées, clauses et devis non cité", async ({ page }) => {
+  test("dossier couvert (CLM-SYN-001) : montant, citations vérifiées, clauses et devis cité", async ({ page }) => {
     const errors = trackPageErrors(page);
     await mockApi(page);
     await page.goto("/claims/CLM-SYN-001");
@@ -304,8 +304,9 @@ test.describe("décision détaillée", () => {
     const amount = page.locator("section").filter({ has: page.getByRole("heading", { name: "Calcul du montant" }) });
     await expect(amount).toContainText(/Montant éligible \(décision\)\s*1\s550,00\s€/);
     await expect(amount).toContainText(/Écart devis − éligible\s*300,00\s€/);
-    await expect(amount).toContainText("ne cite pas ev-pdf-estimate-amount");
-    await expect(page.getByText("4/4 vérifiées")).toBeVisible();
+    await expect(amount).not.toContainText("ne cite pas ev-pdf-estimate-amount");
+    await expect(page.getByText("ev-pdf-estimate-amount", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("5/5 vérifiées")).toBeVisible();
     await expect(page.getByText("C-05 · Franchise")).toBeVisible();
     await expectNoHorizontalScroll(page);
     expect(errors).toEqual([]);
@@ -316,7 +317,7 @@ test.describe("décision détaillée", () => {
     decision.citations = [...decision.citations, "ev-invented-999"];
     await mockApi(page, "online", { "/claims/CLM-SYN-001/decision": decision });
     await page.goto("/claims/CLM-SYN-001/decision");
-    await expect(page.getByText("4/5 vérifiées")).toBeVisible();
+    await expect(page.getByText("5/6 vérifiées")).toBeVisible();
     await expect(page.getByText("Absente de l'EvidenceStore et des clauses du dossier.")).toBeVisible();
   });
 });

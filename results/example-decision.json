@@ -9,6 +9,7 @@
     "ev-form-incident-date",
     "ev-form-incident-type",
     "C-01",
+    "ev-pdf-estimate-amount",
     "C-05"
   ],
   "confidence": 0.95,
@@ -23,7 +24,16 @@
         "ev-form-incident-type"
       ],
       "clause_ids": [
-        "C-01",
+        "C-01"
+      ]
+    },
+    {
+      "assertion_id": "assert-indemnity-amount",
+      "text": "Le montant indemnisable correspond au montant documenté du devis diminué de la franchise contractuelle.",
+      "evidence_ids": [
+        "ev-pdf-estimate-amount"
+      ],
+      "clause_ids": [
         "C-05"
       ]
     }

@@ -19,6 +19,9 @@ from backend.persistence.repositories import OptimisticLockError
 from backend.services.persistence import PersistenceService
 
 
+SPECIALIST_AGENTS = {"audio", "document", "form", "vision"}
+
+
 @pytest_asyncio.fixture
 async def mongo():
     name = f"deepvision_test_{uuid.uuid4().hex}"
@@ -122,19 +125,32 @@ def test_fastapi_processes_claim_through_langgraph_and_firewall() -> None:
         assert processed.json()["state"] == "completed"
         assert client.get("/api/v1/claims/CLM-PIPELINE-001/evidence").status_code == 200
         events = client.get("/api/v1/claims/CLM-PIPELINE-001/events").json()
-        assert {item["agent_name"] for item in events} >= {"coordinator", "form", "document", "vision"}
-        for agent_name in ("form", "document", "vision"):
+        assert {item["agent_name"] for item in events} >= {"coordinator", *SPECIALIST_AGENTS}
+        for agent_name in SPECIALIST_AGENTS:
             types = {item["event_type"] for item in events if item["agent_name"] == agent_name}
             assert {"pending", "started"} <= types
             assert types & {"completed", "failed", "skipped"}
         results = client.get("/api/v1/claims/CLM-PIPELINE-001/results").json()
-        assert {item["agent_name"] for item in results} == {"form", "document", "vision"}
-        assert len(client.get("/api/v1/claims/CLM-PIPELINE-001/relations").json()) == 1
+        results_by_agent = {item["agent_name"]: item for item in results}
+        assert set(results_by_agent) == SPECIALIST_AGENTS
+        assert results_by_agent["audio"]["status"] == "skipped"
+        assert results_by_agent["audio"]["evidences"] == []
+        audio_events = {item["event_type"] for item in events if item["agent_name"] == "audio"}
+        assert audio_events == {"pending", "started", "skipped"}
+        relations = client.get("/api/v1/claims/CLM-PIPELINE-001/relations").json()
+        assert len(relations) == 2
+        amount_support = next(
+            item
+            for item in relations
+            if item["source_id"] == "ev-pdf-estimate-amount"
+        )
+        assert amount_support["target_id"] == "C-05"
+        assert amount_support["relation_type"] == "supports"
         assert client.get("/api/v1/claims/CLM-PIPELINE-001/letter").status_code == 200
         assert len(client.get("/api/v1/claims/CLM-PIPELINE-001/clauses").json()) == 2
         history = client.get("/api/v1/claims/CLM-PIPELINE-001/history").json()
         assert len(history) >= len(events)
-        assert {item["agent_name"] for item in history} >= {"coordinator", "form", "document", "vision"}
+        assert {item["agent_name"] for item in history} >= {"coordinator", *SPECIALIST_AGENTS}
         decision = client.get("/api/v1/claims/CLM-PIPELINE-001/decision")
         assert decision.status_code == 200
         assert decision.json()["decision"] == "covered"
@@ -249,11 +265,125 @@ def test_real_uploaded_image_and_estimate_drive_evidence_and_decision(tmp_path, 
         assert {"C-01", "C-05"} <= set(decision["citations"])
         assert client.get("/api/v1/claims/CLM-E2E-001/letter").status_code == 200
         assert len(client.get("/api/v1/claims/CLM-E2E-001/history").json()) >= 2
-        assert {item["agent_name"] for item in client.get("/api/v1/claims/CLM-E2E-001/results").json()} == {"form", "document", "vision"}
+        results = client.get("/api/v1/claims/CLM-E2E-001/results").json()
+        results_by_agent = {item["agent_name"]: item for item in results}
+        assert set(results_by_agent) == SPECIALIST_AGENTS
+        assert results_by_agent["audio"]["status"] == "skipped"
+        assert results_by_agent["audio"]["evidences"] == []
 
     async def cleanup() -> None:
         manager = MongoDatabase(settings)
         await manager.connect()
         await manager.client.drop_database(name)
         await manager.close()
+    asyncio.run(cleanup())
+
+
+def test_audio_upload_runs_through_graph_and_persists_with_simulated_transcription(
+    tmp_path, monkeypatch
+) -> None:
+    """Paid transcription is simulated; the complete persistence path is real."""
+
+    from backend.multimodal.audio import agent as audio_agent
+    from backend.multimodal.audio.transcribe import Segment, Transcript
+
+    calls = 0
+
+    def simulated_transcribe(path, filename, usage):
+        nonlocal calls
+        calls += 1
+        usage.llm_calls += 1
+        usage.model = "simulated-transcription-provider"
+        text = (
+            "L'accident a eu lieu le 17 novembre 2026. "
+            "Le garage estime les réparations à 1850 euros."
+        )
+        return Transcript(
+            text=text,
+            model="simulated-transcription-provider",
+            language_code="fr",
+            duration_s=21.59,
+            segments=[
+                Segment(7.0, 12.4, "L'accident a eu lieu le 17 novembre 2026.", -0.2),
+                Segment(17.0, 21.0, "Le garage estime les réparations à 1850 euros.", -0.2),
+            ],
+            timestamps=True,
+        )
+
+    monkeypatch.setattr(audio_agent, "transcribe", simulated_transcribe)
+    monkeypatch.setenv("DEEPVISION_AI_ENABLED", "false")
+    name = f"deepvision_audio_e2e_test_{uuid.uuid4().hex}"
+    settings = MongoSettings(
+        MONGODB_URI="mongodb://localhost:27017",
+        MONGODB_DB=name,
+        server_selection_timeout_ms=3000,
+    )
+    wav = (
+        Path(__file__).resolve().parents[1]
+        / "multimodal"
+        / "fixtures"
+        / "declaration-vocale-synthetique.wav"
+    ).read_bytes()
+    form_data = {
+        "policy_id": "POL-SYN-AUTO-001",
+        "incident": {
+            "date": "2026-11-17",
+            "type": "collision",
+            "description": "Déclaration vocale.",
+        },
+        "estimated_amount_eur": 1850,
+        "attachments": [],
+        "reported_by": "policyholder",
+    }
+
+    with TestClient(create_app(settings, upload_root=tmp_path / "uploads")) as client:
+        assert client.post(
+            "/api/v1/claims",
+            json={"claim_id": "CLM-AUDIO-E2E", "domain": "auto", "form_data": form_data},
+        ).status_code == 202
+        upload = client.post(
+            "/api/v1/claims/CLM-AUDIO-E2E/attachments",
+            content=wav,
+            headers={
+                "x-filename": "declaration-vocale-synthetique.wav",
+                "content-type": "application/octet-stream",
+            },
+        )
+        assert upload.status_code == 201
+        assert upload.json()["media_type"] == "audio"
+        assert client.post("/api/v1/claims/CLM-AUDIO-E2E/process").status_code == 202
+
+        results = client.get("/api/v1/claims/CLM-AUDIO-E2E/results").json()
+        audio = next(item for item in results if item["agent_name"] == "audio")
+        assert audio["status"] == "success"
+        audio_evidence_ids = {item["evidence_id"] for item in audio["evidences"]}
+        assert {
+            "ev-audio-declaration-vocale-synthetique-transcript",
+            "ev-audio-declaration-vocale-synthetique-incident-date",
+            "ev-audio-declaration-vocale-synthetique-amount",
+        } <= audio_evidence_ids
+
+        store = client.get("/api/v1/claims/CLM-AUDIO-E2E/evidence").json()
+        assert audio_evidence_ids <= {
+            item["evidence_id"] for item in store["evidences"]
+        }
+        events = client.get("/api/v1/claims/CLM-AUDIO-E2E/events").json()
+        audio_events = [item for item in events if item["agent_name"] == "audio"]
+        assert {item["event_type"] for item in audio_events} == {
+            "pending",
+            "started",
+            "completed",
+        }
+        completed = next(
+            item for item in audio_events if item["event_type"] == "completed"
+        )
+        assert set(completed["evidence_ids"]) == audio_evidence_ids
+        assert calls == 1
+
+    async def cleanup() -> None:
+        manager = MongoDatabase(settings)
+        await manager.connect()
+        await manager.client.drop_database(name)
+        await manager.close()
+
     asyncio.run(cleanup())

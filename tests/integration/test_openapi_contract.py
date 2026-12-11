@@ -10,6 +10,17 @@ client = TestClient(app)
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
+def _registered_paths(routes) -> list[str]:
+    paths: list[str] = []
+    for route in routes:
+        included = getattr(route, "original_router", None)
+        if included is not None:
+            paths.extend(_registered_paths(included.routes))
+        elif path := getattr(route, "path", None):
+            paths.append(path)
+    return paths
+
+
 def test_health_endpoint_is_operational() -> None:
     response = client.get("/api/v1/health")
 
@@ -46,9 +57,19 @@ def test_openapi_contains_frontend_integration_paths() -> None:
         "/api/v1/evaluation/metrics",
         "/api/v1/reviews/pending",
         "/api/v1/reviews/history",
+        "/api/v1/multimodal/capabilities",
+        "/api/v1/multimodal/analyze/{agent_name}",
+        "/api/v1/multimodal/measurements",
     }
 
     assert expected_paths <= set(paths)
+    route_paths = _registered_paths(app.routes)
+    for path in {
+        "/api/v1/multimodal/capabilities",
+        "/api/v1/multimodal/analyze/{agent_name}",
+        "/api/v1/multimodal/measurements",
+    }:
+        assert route_paths.count(path) == 1
 
 
 def test_evaluation_endpoint_reports_measured_official_cases() -> None:

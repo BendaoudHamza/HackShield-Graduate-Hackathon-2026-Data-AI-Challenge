@@ -14,7 +14,7 @@ from backend.evidence.models import (
     PipelineErrorCode,
 )
 from backend.letter import build_letter
-from backend.multimodal.agents import DocumentAgent, FormAgent, VisionAgent
+from backend.multimodal.agents import AudioAgent, DocumentAgent, FormAgent, VisionAgent
 from backend.orchestration.graph import execute_claim_graph
 from backend.providers.openai import OpenAIProvider, OpenAISettings
 from backend.services.attachments import (
@@ -76,6 +76,7 @@ class ClaimProcessingService:
                     FormAgent(form_ref_base="claims.json", form_source_id="claims"),
                     DocumentAgent(),
                     VisionAgent(),
+                    AudioAgent(),
                 ]
             else:
                 agent_input = await build_persisted_agent_input(
@@ -95,6 +96,7 @@ class ClaimProcessingService:
                     FormAgent(form_ref_base="form_data", form_source_id=f"form-{claim_id}"),
                     DocumentAgent(),
                     VisionAgent(),
+                    AudioAgent(),
                 ]
 
             for agent in agents:
