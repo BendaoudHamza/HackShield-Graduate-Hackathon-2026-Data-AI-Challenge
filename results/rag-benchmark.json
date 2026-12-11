@@ -1,0 +1,185 @@
+{
+  "contract_path": "data/synthetic-dataset/contracts/auto-policy-synthetic.md",
+  "n_queries": 12,
+  "languages": [
+    "en",
+    "fr"
+  ],
+  "retrievers": {
+    "lexical_bm25": {
+      "status": "ok",
+      "n_queries": 12,
+      "recall_at_1": 0.6667,
+      "recall_at_2": 0.75,
+      "recall_at_3": 0.9167,
+      "mrr": 0.7847,
+      "avg_latency_ms": 2.329,
+      "per_query": [
+        {
+          "query_id": "RAG-01",
+          "lang": "en",
+          "expected": "C-01",
+          "top3": [
+            "C-01",
+            "C-02",
+            "C-05"
+          ],
+          "hit_at_1": true,
+          "latency_ms": 4.09
+        },
+        {
+          "query_id": "RAG-02",
+          "lang": "fr",
+          "expected": "C-01",
+          "top3": [
+            "C-02",
+            "C-01",
+            "C-03"
+          ],
+          "hit_at_1": false,
+          "latency_ms": 2.717
+        },
+        {
+          "query_id": "RAG-03",
+          "lang": "en",
+          "expected": "C-02",
+          "top3": [
+            "C-02",
+            "C-01",
+            "C-05"
+          ],
+          "hit_at_1": true,
+          "latency_ms": 2.399
+        },
+        {
+          "query_id": "RAG-04",
+          "lang": "fr",
+          "expected": "C-02",
+          "top3": [
+            "C-02",
+            "C-01",
+            "C-03"
+          ],
+          "hit_at_1": true,
+          "latency_ms": 1.76
+        },
+        {
+          "query_id": "RAG-05",
+          "lang": "en",
+          "expected": "C-03",
+          "top3": [
+            "C-03",
+            "C-04",
+            "C-05"
+          ],
+          "hit_at_1": true,
+          "latency_ms": 2.367
+        },
+        {
+          "query_id": "RAG-06",
+          "lang": "fr",
+          "expected": "C-03",
+          "top3": [
+            "C-01",
+            "C-02",
+            "C-03"
+          ],
+          "hit_at_1": false,
+          "latency_ms": 2.66
+        },
+        {
+          "query_id": "RAG-07",
+          "lang": "en",
+          "expected": "C-04",
+          "top3": [
+            "C-04",
+            "C-03",
+            "C-05"
+          ],
+          "hit_at_1": true,
+          "latency_ms": 1.589
+        },
+        {
+          "query_id": "RAG-08",
+          "lang": "fr",
+          "expected": "C-04",
+          "top3": [
+            "C-04",
+            "C-03",
+            "C-01"
+          ],
+          "hit_at_1": true,
+          "latency_ms": 1.471
+        },
+        {
+          "query_id": "RAG-09",
+          "lang": "en",
+          "expected": "C-05",
+          "top3": [
+            "C-05",
+            "C-02",
+            "C-01"
+          ],
+          "hit_at_1": true,
+          "latency_ms": 1.974
+        },
+        {
+          "query_id": "RAG-10",
+          "lang": "fr",
+          "expected": "C-05",
+          "top3": [
+            "C-05",
+            "C-01",
+            "C-02"
+          ],
+          "hit_at_1": true,
+          "latency_ms": 3.014
+        },
+        {
+          "query_id": "RAG-11",
+          "lang": "en",
+          "expected": "C-02",
+          "top3": [
+            "C-05",
+            "C-01",
+            "C-02"
+          ],
+          "hit_at_1": false,
+          "latency_ms": 1.944
+        },
+        {
+          "query_id": "RAG-12",
+          "lang": "fr",
+          "expected": "C-04",
+          "top3": [
+            "C-01",
+            "C-02",
+            "C-03"
+          ],
+          "hit_at_1": false,
+          "latency_ms": 1.964
+        }
+      ]
+    },
+    "embeddinggemma-2:270m": {
+      "status": "ok",
+      "n_queries": 12,
+      "recall_at_1": 1.0,
+      "recall_at_2": 1.0,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "avg_latency_ms": 2185.085,
+      "model": "embeddinggemma-2:270m"
+    },
+    "nomic-embed-text:latest": {
+      "status": "ok",
+      "n_queries": 12,
+      "recall_at_1": 0.75,
+      "recall_at_2": 0.9167,
+      "recall_at_3": 0.9167,
+      "mrr": 0.8542,
+      "avg_latency_ms": 1388.675,
+      "model": "nomic-embed-text:latest"
+    }
+  }
+}

@@ -13,11 +13,12 @@
     "ev-contract-c01",
     "ev-contract-c05"
   ],
-  "confidence": 0.9255,
+  "confidence": 0.9238,
   "needs_human_review": false,
   "explanation": "Claim covered with consistent evidence across 6 evidence item(s) and low fraud risk (score=0.05). Eligible payout after deductible: 1550.00 EUR.",
-  "draft_letter": "Subject: Claim CLM-SYN-001 - Status Update\n\nYour auto claim has been approved under your collision coverage.\nSummary: Claim covered with consistent evidence across 6 evidence item(s) and low fraud risk (score=0.05). Eligible payout after deductible: 1550.00 EUR.\nReferenced evidence: ev-form-claim-declaration, ev-img-01-damage-left-side, ev-pdf-estimate-amount, ev-policy-pol-syn-auto-001, ev-contract-c01, ev-contract-c05.",
+  "counterfactual": null,
+  "draft_letter": "Subject: Claim CLM-SYN-001 - Status Update\n\nYour auto claim has been approved under your collision coverage.\nSummary: Claim covered with consistent evidence across 6 evidence item(s). Eligible payout after deductible: 1550.00 EUR.\nReferenced evidence: ev-form-claim-declaration, ev-img-01-damage-left-side, ev-pdf-estimate-amount, ev-policy-pol-syn-auto-001, ev-contract-c01, ev-contract-c05.",
   "letter_source": "template_fallback",
   "error_state": null,
-  "latency_ms": 31475.61
+  "latency_ms": 41.56
 }
