@@ -355,3 +355,77 @@ async def test_low_confidence_image_and_form_injection_hardening(
     monkeypatch.setenv("VERICLAIM_OFFLINE", "1")
     with pytest.raises(OllamaUnavailableError):
         await default_client.chat("ping")
+
+
+@pytest.mark.asyncio
+async def test_ollama_customer_letter_strips_leaked_fraud_score() -> None:
+    def _leaking_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "message": {
+                    "role": "assistant",
+                    "content": json.dumps(
+                        {
+                            "draft_letter": (
+                                "Dear Claimant,\n\n"
+                                "Claim CLM-SYN-001 is covered with a fraud score of 0.05 "
+                                "(score=0.05) under ev-image-left-side-damage."
+                            )
+                        }
+                    ),
+                }
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(_leaking_handler)) as http_client:
+        client = OllamaClient(
+            base_url="http://localhost:11434",
+            model="qwen3.5:2b",
+            client=http_client,
+        )
+        result = await adjudicate(_make_store(), llm_client=client)
+
+    assert result.letter_source == "template_fallback"
+    assert "CLM-SYN-001" in result.draft_letter
+    assert "ev-image-left-side-damage" in result.draft_letter
+    assert "fraud score" not in result.draft_letter.lower()
+    assert "score=" not in result.draft_letter.lower()
+    assert "0.05" not in result.draft_letter
+
+
+@pytest.mark.asyncio
+async def test_fraud_review_letter_skips_llm_and_hides_internal_signals() -> None:
+    calls = 0
+
+    def _unexpected_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(500)
+
+    fraud_store = _make_store(
+        claim_id="CLM-SYN-003",
+        fraud_score=0.82,
+        fraud_signals=["Repair estimate date precedes declared incident date."],
+        consistency_status="inconsistent",
+        consistency_issues=["Declared 9800 EUR conflicts with 1850 EUR quote."],
+    )
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(_unexpected_handler)
+    ) as http_client:
+        client = OllamaClient(
+            base_url="http://localhost:11434",
+            model="qwen3.5:2b",
+            client=http_client,
+        )
+        result = await adjudicate(fraud_store, llm_client=client)
+
+    assert calls == 0
+    assert result.decision == "fraud_review"
+    assert result.letter_source == "template_fallback"
+    lowered = result.draft_letter.lower()
+    assert "fraud" not in lowered
+    assert "inconsisten" not in lowered
+    assert "consistency=" not in lowered
+    assert "0.82" not in result.draft_letter
+    assert "ev-image-left-side-damage" in result.draft_letter

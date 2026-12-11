@@ -20,5 +20,5 @@
   "draft_letter": "Subject: Claim CLM-SYN-001 - Status Update\n\nYour auto claim has been approved under your collision coverage.\nSummary: Claim covered with consistent evidence across 6 evidence item(s). Eligible payout after deductible: 1550.00 EUR.\nReferenced evidence: ev-form-claim-declaration, ev-img-01-damage-left-side, ev-pdf-estimate-amount, ev-policy-pol-syn-auto-001, ev-contract-c01, ev-contract-c05.",
   "letter_source": "template_fallback",
   "error_state": null,
-  "latency_ms": 41.56
+  "latency_ms": 35.0
 }

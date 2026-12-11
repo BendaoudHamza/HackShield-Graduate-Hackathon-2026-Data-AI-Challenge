@@ -126,7 +126,7 @@ Evaluated with `think=false`, `temperature=0.0`, `num_predict=220`, `OLLAMA_NUM_
 
 ## 7. Automated Test Suite & Commands
 
-- **Test Suite:** `.venv\Scripts\python.exe -m pytest -q` $\to$ **`101 passed`** covering schemas & JSON Schema Draft 2020-12 contract validation, Blind Arbiter AST isolation & citation gate, image agent SVG/blur/ONNX inference, multilingual FR/EN/AR document extraction & PyMuPDF fallback, end-to-end 4 official claims & perturbations, eval runner contract, upload hardening, SQLite persistence & cross-claim `dhash`, FastAPI endpoints, static UI assets, centralized config, and per-request offline toggle.
+- **Test Suite:** `.venv\Scripts\python.exe -m pytest -q` $\to$ **`103 passed`** covering schemas & JSON Schema Draft 2020-12 contract validation, Blind Arbiter AST isolation & citation gate, image agent SVG/blur/ONNX inference, multilingual FR/EN/AR document extraction & PyMuPDF fallback, end-to-end 4 official claims & perturbations, eval runner contract, upload hardening, SQLite persistence & cross-claim `dhash`, FastAPI endpoints, static UI assets, centralized config, and per-request offline toggle.
 
 ```powershell
 # Launch UI + API (auto-seeds SQLite queue in offline mode on first boot)

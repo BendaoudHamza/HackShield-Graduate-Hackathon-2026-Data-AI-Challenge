@@ -365,7 +365,7 @@ function renderClaimList() {
             <span class="status-label status-${esc(decKey)}"><span class="status-dot" aria-hidden="true"></span>${esc(DECISION_LABELS[decKey] || decKey)}</span>
           </div>
           <div class="ledger-mid">
-            <span>${esc(typeLabel || (c.policy_id ? `Police ${c.policy_id}` : "Dossier"))}</span>
+            <span>${esc(c.policy_id ? `Police ${c.policy_id}` : typeLabel || "Dossier")}</span>
             <span class="risk-chip"><span class="risk-dot ${riskDotClass(c.fraud_score)}" aria-hidden="true"></span>Risque ${esc(level)}</span>
           </div>
           <div class="ledger-sub">
@@ -1808,7 +1808,7 @@ function renderMetrics(data, source) {
 
   const cm = fraud.confusion_matrix || {};
   const seuil = document.getElementById("fraud-threshold-badge");
-  if (seuil) seuil.textContent = `Seuil ${Number(fraud.threshold ?? 0.6).toFixed(2).replace(".", ",")}`;
+  if (seuil) seuil.textContent = `Pipeline complet · Seuil ${Number(fraud.threshold ?? 0.6).toFixed(2).replace(".", ",")}`;
   const byDec = queue.by_decision || {};
   const byRev = queue.by_review_status || {};
   const queueLine = [

@@ -49,10 +49,16 @@ _TEMPLATE_OPENINGS: dict[DecisionType, str] = {
         "can be issued."
     ),
     "fraud_review": (
-        "Your auto claim has been routed for specialist verification due to "
-        "inconsistencies identified in the file."
+        "Your auto claim requires additional verification and supporting "
+        "documentation before a final decision can be issued."
     ),
 }
+
+_LETTER_LEAK_RE = re.compile(
+    r"(?:\bscore\s*=|\b(?:fraud\w*|fraude\w*|suspicio\w*|suspect\w*|"
+    r"(?:fraud|risk)[\s_]+(?:score|index|indicator)|indice\s+de\s+risque)\b)",
+    re.IGNORECASE,
+)
 
 _ROUTE_BY_DECISION: dict[DecisionType, RouteType] = {
     "covered": "automatic",
@@ -528,13 +534,14 @@ def _render_template_letter(
     rationale: str,
 ) -> str:
     citations_str = ", ".join(cited_ids) if cited_ids else "none"
-    customer_summary = _sanitize_customer_rationale(rationale)
-    return (
-        f"Subject: Claim {claim_id} - Status Update\n\n"
-        f"{_TEMPLATE_OPENINGS[decision]}\n"
-        f"Summary: {customer_summary}\n"
-        f"Referenced evidence: {citations_str}."
-    )
+    lines = [
+        f"Subject: Claim {claim_id} - Status Update\n",
+        _TEMPLATE_OPENINGS[decision],
+    ]
+    if decision != "fraud_review":
+        lines.append(f"Summary: {_sanitize_customer_rationale(rationale)}")
+    lines.append(f"Referenced evidence: {citations_str}.")
+    return "\n".join(lines)
 
 
 async def _draft_customer_letter(
@@ -546,7 +553,7 @@ async def _draft_customer_letter(
     *,
     offline: bool = False,
 ) -> tuple[str, LetterSource]:
-    if offline or is_offline_mode():
+    if offline or is_offline_mode() or decision == "fraud_review":
         return (
             _render_template_letter(store.claim_id, decision, cited_ids, rationale),
             "template_fallback",
@@ -563,9 +570,8 @@ async def _draft_customer_letter(
             "claim_id": store.claim_id,
             "decision": decision,
             "cited_evidence_ids": cited_ids,
-            "rationale": _sanitize_customer_rationale(rationale),
+            "summary": _sanitize_customer_rationale(rationale),
             "cited_facts": cited_facts,
-            "consistency_status": store.consistency.status,
         },
         ensure_ascii=False,
     )
@@ -576,7 +582,13 @@ async def _draft_customer_letter(
             format_schema=_DraftLetterPayload.model_json_schema(),
         )
         payload = _DraftLetterPayload.model_validate(parsed)
-        return payload.draft_letter, f"ollama_llm:{client.model}"
+        draft = payload.draft_letter.strip()
+        if not draft or _LETTER_LEAK_RE.search(draft):
+            return (
+                _render_template_letter(store.claim_id, decision, cited_ids, rationale),
+                "template_fallback",
+            )
+        return draft, f"ollama_llm:{client.model}"
     except (OllamaUnavailableError, ValidationError):
         return (
             _render_template_letter(store.claim_id, decision, cited_ids, rationale),
