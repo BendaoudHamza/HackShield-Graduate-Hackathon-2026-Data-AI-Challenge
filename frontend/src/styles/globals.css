@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html,
+  body {
+    font-family: var(--vc-font-sans);
+    background-color: var(--vc-canvas);
+    color: var(--vc-text);
+  }
+
+  code,
+  pre,
+  .font-mono-code {
+    font-family: var(--vc-font-mono);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--vc-blue);
+    outline-offset: 2px;
+  }
+}
+
+.vc-surface {
+  background-color: var(--vc-surface);
+  border: 1px solid var(--vc-border);
+  border-radius: 0.5rem;
+}
+
+.vc-tabular {
+  font-variant-numeric: tabular-nums;
+}

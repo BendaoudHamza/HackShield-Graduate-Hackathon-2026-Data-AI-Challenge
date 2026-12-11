@@ -1,0 +1,15 @@
+:root {
+  --vc-canvas: #f8fafc;
+  --vc-surface: #ffffff;
+  --vc-surface-muted: #f1f5f9;
+  --vc-border: #e2e8f0;
+  --vc-border-strong: #cbd5e1;
+  --vc-navy: #0f2942;
+  --vc-navy-hover: #163a5c;
+  --vc-blue: #1d4ed8;
+  --vc-blue-soft: #eff6ff;
+  --vc-text: #0f172a;
+  --vc-text-secondary: #64748b;
+  --vc-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --vc-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
