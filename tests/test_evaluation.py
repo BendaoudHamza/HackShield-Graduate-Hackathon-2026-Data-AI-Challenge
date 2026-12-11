@@ -131,6 +131,8 @@ def test_perturbations_pass(pipeline, sample_claim_dir, synthetic_dir, tmp_path)
         "malformed_model_output",
         "model_unavailable",
         "scanned_estimate",
+        "prompt_injection",
+        "out_of_domain_claim",
     ]
     assert all(result.passed for result in results), [
         (result.name, result.decision.decision.value, result.decision.route.value)
