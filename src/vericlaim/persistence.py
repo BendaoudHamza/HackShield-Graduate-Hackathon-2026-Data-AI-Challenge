@@ -74,6 +74,13 @@ class RunStore:
         row = self._connection.execute("SELECT COUNT(*) FROM runs").fetchone()
         return int(row[0]) if row else 0
 
+    def get(self, run_id: str) -> dict | None:
+        """Stored decision payload for ``run_id``, or ``None`` when unknown."""
+        row = self._connection.execute(
+            "SELECT payload FROM runs WHERE run_id = ?", (run_id,)
+        ).fetchone()
+        return json.loads(row[0]) if row else None
+
     def close(self) -> None:
         self._connection.close()
 

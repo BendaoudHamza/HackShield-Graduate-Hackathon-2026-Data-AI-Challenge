@@ -61,6 +61,16 @@ def _eval(args: argparse.Namespace) -> int:
     )
 
 
+def _serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from vericlaim.api import create_app
+
+    pipeline = _build_pipeline(Path(args.data_dir))
+    uvicorn.run(create_app(pipeline), host=args.host, port=args.port)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="vericlaim",
@@ -79,6 +89,12 @@ def build_parser() -> argparse.ArgumentParser:
     eval_parser.add_argument("--results", default="results")
     eval_parser.add_argument("--data-dir", default=str(DEFAULT_DATA_DIR))
     eval_parser.set_defaults(handler=_eval)
+
+    serve_parser = subparsers.add_parser("serve", help="run the HTTP API")
+    serve_parser.add_argument("--host", default="127.0.0.1")
+    serve_parser.add_argument("--port", type=int, default=8000)
+    serve_parser.add_argument("--data-dir", default=str(DEFAULT_DATA_DIR))
+    serve_parser.set_defaults(handler=_serve)
 
     return parser
 
