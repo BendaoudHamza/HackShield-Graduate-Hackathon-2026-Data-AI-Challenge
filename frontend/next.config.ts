@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // keep the dev badge away from the sidebar footer (AXA credit)
   devIndicators: { position: "bottom-right" },
+  // dev server only: also serve dev resources (chunks, HMR) to http://127.0.0.1:3001,
+  // not just localhost; no effect on `next build` / `next start`
+  allowedDevOrigins: ["127.0.0.1"],
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

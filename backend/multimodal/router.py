@@ -78,7 +78,7 @@ def capabilities() -> Capabilities:
         vlm_votes=int(getenv("MM_VLM_VOTES", "3")),
         rapidocr=rapidocr_available(),
         openai_audio=audio_configured(),
-        audio_model=getenv("OPENAI_MODEL_AUDIO") or None if audio_configured() else None,
+        audio_model=llm.audio_model() if audio_configured() else None,
         max_upload_bytes=MAX_FILE_BYTES,
         accepted={k: sorted(v) for k, v in ALLOWED.items()},
     )

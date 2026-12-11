@@ -1,6 +1,6 @@
 """Timestamped transcription of a voice declaration (OpenAI audio API).
 
-The model comes from OPENAI_MODEL_AUDIO only (never hard-coded). Segment
+The model comes from OPENAI_MODEL_AUDIO (alias: OPENAI_TRANSCRIPTION_MODEL, see llm.audio_model), never hard-coded. Segment
 timestamps are requested first (`verbose_json`); a model that refuses this
 format is called again in plain `json`, and the transcript is then marked as
 having no timestamps. Nothing else is inferred from the voice: no emotion,
@@ -82,9 +82,9 @@ def _language(raw: object) -> str | None:
 
 
 def transcribe(path: Path, filename: str, usage: Usage) -> Transcript:
-    model = getenv("OPENAI_MODEL_AUDIO")
+    model = llm.audio_model()
     if not audio_configured() or not model:
-        raise LLMUnavailable("Transcription non configurée ou IA désactivée (OPENAI_MODEL_AUDIO).")
+        raise LLMUnavailable("Transcription non configurée ou IA désactivée (OPENAI_MODEL_AUDIO ou OPENAI_TRANSCRIPTION_MODEL).")
     try:
         from openai import APIConnectionError, APITimeoutError, BadRequestError, OpenAI, RateLimitError
     except ImportError as exc:  # pragma: no cover

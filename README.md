@@ -104,18 +104,26 @@ Le routage, les budgets et les limites sont documentés dans [docs/OPENAI_INTEGR
 
 Le flux est orchestré par LangGraph : analyse, RAG contractuel, fraude, cohérence, Blind Arbiter, validation du schéma AXA, Citation Firewall et persistance MongoDB. Dossiers, uploads sécurisés, traitement, statut, EvidenceStore, événements, résultats, relations, fraude, clauses, décision, lettre, revue humaine, historique, artefacts et métriques sont opérationnels. Aucune route publiée ne reste volontairement en HTTP 501.
 
-Les agents Formulaire, Document et Vision sont intégrés au graphe. Les pièces uploadées sont résolues depuis leurs métadonnées MongoDB avec contrôle du dossier, du chemin, de la taille et du SHA-256 avant analyse. Audio reste prévu mais non disponible.
+Les agents Formulaire, Document, Vision et Audio sont intégrés au graphe. L'agent Audio reste inactif tant qu'OpenAI n'est pas configuré (`DEEPVISION_AI_ENABLED`, `OPENAI_API_KEY`, `OPENAI_MODEL_AUDIO`) : il est alors marqué indisponible, sans effet sur la décision. Les pièces uploadées sont résolues depuis leurs métadonnées MongoDB avec contrôle du dossier, du chemin, de la taille et du SHA-256 avant analyse.
 
-Lancement du frontend :
+Lancement complet (API + interface, revue humaine active) :
+
+La revue humaine exige le même secret `REVIEW_API_TOKEN` dans l'API et dans le serveur Next.js. L'API le lit **uniquement** dans les variables d'environnement du processus (pas dans `.env`). Le bloc ci-dessous génère un secret en mémoire, lance les deux serveurs qui en héritent, puis l'efface de la session. Ne jamais afficher, journaliser ni commiter ce secret.
 
 ```powershell
-cd frontend
-npm ci
-$env:VERICLAIM_API_URL="http://127.0.0.1:8000"
-npm run dev
+docker compose up -d mongodb
+cd frontend; npm ci; cd ..
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$env:REVIEW_API_TOKEN = [Convert]::ToBase64String($bytes)
+$env:REVIEWER_ID = "reviewer-demo"
+$env:VERICLAIM_API_URL = "http://127.0.0.1:8000"
+Start-Process -FilePath ".\.venv\Scripts\python.exe" -ArgumentList "-m","uvicorn","backend.api.main:app","--host","127.0.0.1","--port","8000"
+Start-Process -FilePath "npm.cmd" -ArgumentList "run","dev","--","--port","3001","--hostname","127.0.0.1" -WorkingDirectory ".\frontend"
+Remove-Item Env:REVIEW_API_TOKEN
 ```
 
-Le dashboard est disponible sur `http://localhost:3000`. Les polices utilisent des fallbacks système et ne nécessitent aucun accès à Google Fonts.
+L'interface est disponible sur `http://127.0.0.1:3001` (revue humaine : `/review`). Respecter ce port : par sécurité (protection contre le DNS rebinding), le proxy de revue n'accepte par défaut que les hôtes `127.0.0.1:3001` et `localhost:3001`. Pour un autre port, définir aussi `REVIEW_ALLOWED_HOSTS` (liste `hôte:port` séparée par des virgules) avant le lancement de Next.js ; sinon les routes de revue répondent 403. `--hostname 127.0.0.1` évite d'exposer le serveur de développement au réseau local. Sans `REVIEW_API_TOKEN`, l'interface fonctionne mais la page de revue indique que le jeton n'est pas configuré et désactive les actions. Les polices utilisent des fallbacks système et ne nécessitent aucun accès à Google Fonts.
 
 ## Licence des donnees
 

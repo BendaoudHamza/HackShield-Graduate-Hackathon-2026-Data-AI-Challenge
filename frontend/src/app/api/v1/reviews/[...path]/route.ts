@@ -23,6 +23,45 @@ function allowed(method: "GET" | "POST", path: string[]): boolean {
   return path.length === 2 && CLAIM_ID.test(path[0]) && (path[1] === "decision" || path[1] === "request-documents");
 }
 
+/**
+ * This proxy holds the review token, so it must only serve the interface itself.
+ * - Host allow-list: a page on another domain resolving to 127.0.0.1 (DNS
+ *   rebinding) cannot read the queue or act through the proxy.
+ * - POST must be JSON and same-origin: a cross-site "simple" request (text/plain
+ *   or form, sent without CORS preflight) cannot submit a review (CSRF).
+ * Requests without Origin / Sec-Fetch-Site (server-side tools, curl) are allowed:
+ * browsers always send them on cross-origin POSTs.
+ */
+const ALLOWED_HOSTS = new Set(
+  (process.env.REVIEW_ALLOWED_HOSTS ?? "127.0.0.1:3001,localhost:3001")
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean),
+);
+
+function rejectForeign(request: Request, method: "GET" | "POST"): Response | null {
+  const host = (request.headers.get("host") ?? "").toLowerCase();
+  if (!ALLOWED_HOSTS.has(host)) return json(403, { detail: "Hôte non autorisé pour le proxy de revue." });
+  if (method === "POST") {
+    if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
+      return json(415, { detail: "Le corps de la requête doit être au format application/json." });
+    }
+    const site = request.headers.get("sec-fetch-site");
+    if (site && site !== "same-origin") return json(403, { detail: "Requête intersite refusée." });
+    const origin = request.headers.get("origin");
+    if (origin) {
+      let originHost = "";
+      try {
+        originHost = new URL(origin).host.toLowerCase();
+      } catch {
+        // malformed Origin: refused below
+      }
+      if (originHost !== host) return json(403, { detail: "Origine non autorisée." });
+    }
+  }
+  return null;
+}
+
 async function forward(method: "GET" | "POST", path: string[], body?: string): Promise<Response> {
   const token = process.env.REVIEW_API_TOKEN;
   if (!token) {
@@ -51,15 +90,19 @@ async function forward(method: "GET" | "POST", path: string[], body?: string): P
   });
 }
 
-export async function GET(_request: Request, { params }: Ctx) {
+export async function GET(request: Request, { params }: Ctx) {
   const { path } = await params;
   if (!allowed("GET", path)) return json(404, { detail: "Not Found" });
+  const refused = rejectForeign(request, "GET");
+  if (refused) return refused;
   return forward("GET", path);
 }
 
 export async function POST(request: Request, { params }: Ctx) {
   const { path } = await params;
   if (!allowed("POST", path)) return json(404, { detail: "Not Found" });
+  const refused = rejectForeign(request, "POST");
+  if (refused) return refused;
   let payload: Record<string, unknown>;
   try {
     const parsed: unknown = await request.json();

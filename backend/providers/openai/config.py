@@ -5,7 +5,7 @@ cannot reveal it. Application code must never log ``model_dump()`` for this
 settings object.
 """
 
-from pydantic import Field, HttpUrl, SecretStr, field_validator
+from pydantic import AliasChoices, Field, HttpUrl, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,7 +28,9 @@ class OpenAISettings(BaseSettings):
     model_vision: str = Field(default="gpt-6.1-terra", validation_alias="OPENAI_MODEL_VISION")
     model_complex: str = Field(default="gpt-6.2-astra", validation_alias="OPENAI_MODEL_COMPLEX")
     embedding_model: str = Field(default="text-embedding-3-small", validation_alias="OPENAI_EMBEDDING_MODEL")
-    transcription_model: str = Field(default="gpt-transcribe", validation_alias="OPENAI_TRANSCRIPTION_MODEL")
+    # OPENAI_MODEL_AUDIO is the canonical name (shared with the multimodal audio agent);
+    # OPENAI_TRANSCRIPTION_MODEL stays accepted for backward compatibility.
+    transcription_model: str = Field(default="gpt-transcribe", validation_alias=AliasChoices("OPENAI_MODEL_AUDIO", "OPENAI_TRANSCRIPTION_MODEL"))
     diarization_model: str = Field(default="gpt-4o-transcribe-diarize", validation_alias="OPENAI_DIARIZATION_MODEL")
     moderation_model: str = Field(default="omni-moderation-latest", validation_alias="OPENAI_MODERATION_MODEL")
     timeout_seconds: float = Field(default=30.0, gt=0, le=120, validation_alias="OPENAI_TIMEOUT_SECONDS")

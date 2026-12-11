@@ -20,6 +20,23 @@ py -3.12 -m venv .venv
 
 OpenAI est optionnel. Pour l'activer, copier les variables de `backend/multimodal/.env.example` dans un fichier `.env` à la racine (ce fichier est ignoré par Git), puis renseigner la clé et les identifiants de modèles.
 
+### Activer l'OCR local (RapidOCR) sans casser OpenCV
+
+`rapidocr-onnxruntime` 1.4 déclare une dépendance à `opencv-python`, alors que le projet utilise `opencv-python-headless`. Les deux paquets fournissent le même module `cv2` : les installer ensemble casse la vision et la rasterisation SVG. Il faut donc installer RapidOCR **sans ses dépendances**, puis ses dépendances utiles une à une :
+
+```powershell
+.venv\Scripts\python -m pip install --no-deps "rapidocr-onnxruntime>=1.4,<2"
+.venv\Scripts\python -m pip install "onnxruntime>=1.7.0" "pyclipper>=1.2.0" "Shapely>=1.7.1,!=2.0.4" PyYAML six tqdm
+```
+
+`pip check` signale ensuite `rapidocr-onnxruntime requires opencv-python` : c'est attendu, `cv2` est fourni par `opencv-python-headless`.
+
+Validation faite le 11/12/2026 dans un environnement jetable, copie exacte de `.venv` (numpy 2.5.5, opencv-python-headless 5.0.0.93 inchangés) : suite complète à 183 tests réussis, 0 ignoré (le test OCR s'exécute). Un PDF scanné du devis donne montant, date, référence et zones (confiance 0,98, 6,3 s au premier appel). Limite : les espaces des textes libres peuvent disparaître (`modelefictifVC-01`).
+
+Précautions :
+- Le moteur est chargé au premier appel : installer RapidOCR dans le `.venv` d'un serveur **déjà lancé** active l'OCR à chaud, sans redémarrage. À faire en dehors d'une démonstration.
+- L'agent document ne lit que les PDF et le texte. Une image seule (PNG, JPEG) déposée dans le lab document aboutit à `skipped`, avec ou sans OCR : convertir le scan en PDF.
+
 ## Exécution
 
 ```powershell
@@ -158,7 +175,7 @@ Résultats complets, image par image : `results/multimodal/vehide_eval_test.json
 
 Le module est `backend/multimodal/audio/`. L'agent `AudioAgent` implémente `SpecialistAgent`, et sa page de démonstration est `/lab/audio`.
 
-- **Transcription** : OpenAI, avec le modèle indiqué dans `OPENAI_MODEL_AUDIO` (`whisper-1` fournit des **segments horodatés**). Si un modèle ne les fournit pas, l'agent produit une transcription simple et l'indique. Sans configuration, il s'abstient (`provider_unavailable`). Un cache par contenu (`.cache/multimodal-audio/`) rend les exécutions reproductibles et gratuites.
+- **Transcription** : OpenAI, avec le modèle indiqué dans `OPENAI_MODEL_AUDIO` (alias rétrocompatible : `OPENAI_TRANSCRIPTION_MODEL` ; si les deux sont définis, `OPENAI_MODEL_AUDIO` l'emporte) (`whisper-1` fournit des **segments horodatés**). Si un modèle ne les fournit pas, l'agent produit une transcription simple et l'indique. Sans configuration, il s'abstient (`provider_unavailable`). Un cache par contenu (`.cache/multimodal-audio/`) rend les exécutions reproductibles et gratuites.
 - **Preuves produites** :
   - `ev-audio-<clé>-transcript` : le texte, la langue, une confiance technique et le début et la fin, avec un locator `t=<début>,<fin>` en secondes ;
   - `ev-audio-<clé>-incident-date` et `ev-audio-<clé>-amount` : seulement si la date ou le montant sont **dits explicitement**. Ils sont cités au segment exact, par exemple `declaration.wav#t=7.00,12.40`. Si plusieurs valeurs différentes sont énoncées, l'agent n'en retient aucune (`needs_human_review`).
