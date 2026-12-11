@@ -338,6 +338,7 @@ tableau de bord d'évaluation et guide du jury.</p></div></div>
 <li><b>Règle prudente</b> : une police de moins de 180 jours bloque l'automatisation (écart CLM-HLD-012).</li>
 <li><b>Poids de fraude fixés à la main</b> ; le modèle appris confirme deux signaux mais n'est pas branché. Il utilise l'âge : variable sensible à retirer ou auditer avant tout usage réel.</li>
 <li><b>Vérification des citations par règles</b> écrites par l'équipe : elle repère une citation contraire ou hors sujet, pas une nuance.</li>
+<li><b>Contrat de 5 clauses</b> : la recherche de clauses (BM25 + dense) est peu mise à l'épreuve ; elle vise un contrat réel de plusieurs dizaines de pages.</li>
 <li><b>Vision</b> : images du kit lues par leur structure ; sur photo réelle, rappel faible sur rayures et bosses, pas de localisation de la pièce du véhicule. Une image ne suffit jamais à refuser.</li>
 <li><b>Non mesuré</b> : audio, équité par sous-population, dérive dans le temps, devis manuscrits.</li></ul>
 <p><b>Suite</b> : jeu étiqueté par des gestionnaires, apprentissage des poids sur données réelles, détecteur de pièces du véhicule, audit d'équité, OCR des devis scannés.</p>

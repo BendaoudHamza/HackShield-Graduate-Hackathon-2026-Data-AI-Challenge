@@ -132,6 +132,7 @@ def build() -> str:
 <div class="cards c2"><div><ul style="font-size:19px">
 <li><b>Peu de données étiquetées</b> (4 + 12 + 35) : chiffres indicatifs.</li>
 <li><b>Poids de fraude fixés à la main</b> ; le modèle appris utilise l'âge, variable sensible à auditer.</li>
+<li><b>Contrat de 5 clauses</b> : RAG peu mis à l'épreuve ici.</li>
 <li><b>Vision</b> : rappel faible sur rayures et bosses ; pas de localisation de la pièce du véhicule.</li>
 <li><b>Non mesuré</b> : vrais dossiers, devis manuscrits, équité par sous-population, dérive.</li></ul></div>
 <div><div class="card g" style="margin-bottom:16px"><h3>Suite</h3><p>200 dossiers étiquetés par des gestionnaires · poids appris sur données réelles · détecteur de pièces du véhicule · audit d'équité · OCR des devis scannés.</p></div>

@@ -250,6 +250,8 @@ pas un signal de fraude. Un score n'est jamais presente comme une preuve.
   requise pour un paiement automatique : le systeme reste prudent, au prix d'un taux de revue eleve. Les JPEG tronques sont rejetes (`low_quality`).
 - Recherche contrat : sur ce petit contrat, vol et bris de glace remontent C-01 ; l'arbitre verifie
   donc toujours la garantie dans la police.
+- Contrat synthetique de 5 clauses seulement : la recherche de clauses (BM25 + dense) y est peu mise a
+  l'epreuve ; elle est concue pour un contrat reel de plusieurs dizaines de pages.
 - Extraction du devis par expressions regulieres : un devis a la mise en page inhabituelle donne
   `extraction_failed` et part en revue humaine.
 - `data/sample-claim` ne fournit pas les dates de la police : la periode n'est pas verifiable, le dossier

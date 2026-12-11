@@ -198,6 +198,11 @@ def page(title: str, body: str, active: str = "") -> HTMLResponse:
 <style>{CSS}</style></head><body>{_sidebar(active)}<main>{body}</main></body></html>""")
 
 
+def fr(x: float, d: int = 2) -> str:
+    """Nombre au format francais (virgule decimale)."""
+    return f"{x:.{d}f}".replace(".", ",")
+
+
 def badge_route(route: str) -> str:
     label, cls, icon = ROUTE_LABEL.get(route, (route, "warning", "?"))
     return f'<span class="badge {cls}"><i>{icon}</i>{label}</span>'
@@ -206,7 +211,7 @@ def badge_route(route: str) -> str:
 def badge_risk(risk: str, score: float) -> str:
     cls = {"low": "good", "medium": "warning", "high": "serious", "unknown": "warning"}.get(risk, "warning")
     icon = {"low": "✓", "medium": "!", "high": "⚑", "unknown": "?"}.get(risk, "?")
-    return f'<span class="badge {cls}"><i>{icon}</i>{RISK_LABEL.get(risk, risk)} ({score:.2f})</span>'
+    return f'<span class="badge {cls}"><i>{icon}</i>{RISK_LABEL.get(risk, risk)} ({fr(score)})</span>'
 
 
 def badge_status(status: str) -> str:
@@ -232,7 +237,7 @@ def queue():
         rows.append(f"<tr><td><a href='/claims/{e(d.claim_id)}'><b>{e(d.claim_id)}</b></a><div class='sub'>{e(what)}</div></td>"
                     f"<td>{DECISION_LABEL[d.decision]}</td><td>{badge_route(d.route)}</td>"
                     f"<td>{badge_risk(d.fraud_risk, d.fraud_score)}</td><td class='num'>{amount}</td>"
-                    f"<td class='num'>{d.confidence:.2f}</td><td>{status}</td></tr>")
+                    f"<td class='num'>{fr(d.confidence)}</td><td>{status}</td></tr>")
     n_review = sum(s["result"].decision.needs_human_review for s in STATE.values())
     n_auto = len(STATE) - n_review
     body = f"""<h1>File de revue</h1>
@@ -278,7 +283,7 @@ def _piece_html(claim_id: str, i: int, ref: str, base_dir: Path) -> str:
 
 def _ev_lines(evs) -> str:
     return "".join(f"<div class='ev'><a href='#{e(x.evidence_id)}'><code>{e(x.evidence_id)}</code></a> "
-                   f"<span class='sub'>({x.confidence:.2f})</span><br>{e(x.claim)}</div>" for x in evs) \
+                   f"<span class='sub'>({fr(x.confidence)})</span><br>{e(x.claim)}</div>" for x in evs) \
         or "<p class='sub'>aucune preuve produite</p>"
 
 
@@ -338,7 +343,7 @@ def claim_page(claim_id: str):
     contract_evs = [x for x in evs if x.evidence_id.startswith("ev-contract")]
     policy_evs = [x for x in evs if x.source_type == "contract" and not x.evidence_id.startswith("ev-contract")]
     clauses = "".join(f"<div class='ev'><a href='#{e(x.evidence_id)}'><code>{e(x.attributes.get('clause_id', ''))}</code></a> "
-                      f"{e(x.attributes.get('title', ''))} <span class='sub'>score {x.attributes.get('retrieval_score', 0):.2f}</span></div>"
+                      f"{e(x.attributes.get('title', ''))} <span class='sub'>score {fr(x.attributes.get('retrieval_score', 0))}</span></div>"
                       for x in contract_evs)
     issues = "".join(f"<li>{e(x)}</li>" for x in r.store.consistency.issues) or "<li class='sub'>aucune incohérence</li>"
     agents = f"""<div class="three">
@@ -354,7 +359,7 @@ def claim_page(claim_id: str):
     ev_rows = "".join(
         f"<tr class='{'cited' if x.evidence_id in cited else ''}' id='{e(x.evidence_id)}'>"
         f"<td><code>{e(x.evidence_id)}</code></td><td>{e(SOURCE_LABEL.get(x.source_type, x.source_type))}</td><td>{e(x.claim)}</td>"
-        f"<td class='num'>{x.confidence:.2f}</td><td><code>{e(json.dumps(x.attributes, ensure_ascii=False))[:220]}</code></td></tr>"
+        f"<td class='num'>{fr(x.confidence)}</td><td><code>{e(json.dumps(x.attributes, ensure_ascii=False))[:220]}</code></td></tr>"
         for x in evs)
 
     # 4. Decision, citations, fraude
@@ -374,16 +379,16 @@ def claim_page(claim_id: str):
                          f"<td>{cite_text(c)}</td><td><span class='badge {cls}'><i>{icon}</i>{lab}</span>"
                          f"<div class='sub'>{e(sp.get('motif', ''))}</div></td></tr>")
     sig_rows = "".join(
-        f"<tr><td><code>{e(f.code)}</code><div class='sub'>{e(f.message)}</div></td><td class='num'>{f.fraud_weight:.2f}</td>"
-        f"<td class='num'>{f.confidence:.2f}</td><td class='num'>{f.fraud_weight * f.confidence:.2f}</td>"
+        f"<tr><td><code>{e(f.code)}</code><div class='sub'>{e(f.message)}</div></td><td class='num'>{fr(f.fraud_weight)}</td>"
+        f"<td class='num'>{fr(f.confidence)}</td><td class='num'>{fr(f.fraud_weight * f.confidence)}</td>"
         f"<td>{' '.join(f'<a href=#{e(i)}><code>{e(i)}</code></a>' for i in f.evidence_ids)}</td></tr>"
         for f in findings if f.fraud_weight > 0)
     sig_html = (f"<table><tr><th>Signal</th><th style='text-align:right'>Poids</th><th style='text-align:right'>Confiance</th>"
                 f"<th style='text-align:right'>Contribution</th><th>Preuves</th></tr>{sig_rows}</table>"
                 if sig_rows else "<p class='sub'>Aucun signal de fraude.</p>")
     pos = min(max(d.fraud_score, 0), 1) * 100
-    meter = (f"<div class='meter'><div class='th' style='left:{FRAUD_REVIEW_THRESHOLD * 100:.0f}%'><span>seuil {FRAUD_REVIEW_THRESHOLD:.1f}</span></div>"
-             f"<div class='mk' style='left:calc({pos:.1f}% - 2px)' title='score {d.fraud_score:.2f}'></div></div>")
+    meter = (f"<div class='meter'><div class='th' style='left:{FRAUD_REVIEW_THRESHOLD * 100:.0f}%'><span>seuil {fr(FRAUD_REVIEW_THRESHOLD, 1)}</span></div>"
+             f"<div class='mk' style='left:calc({pos:.1f}% - 2px)' title='score {fr(d.fraud_score)}'></div></div>")
     journal = "".join(f"<li>essai {e(str(j.get('attempt')))} : {e(j.get('status', ''))} "
                       f"{e(', '.join(map(str, j.get('rejected') or j.get('citations') or [])))}</li>"
                       for j in r.citation_journal if j.get("status") != "valid")
@@ -400,7 +405,7 @@ def claim_page(claim_id: str):
     # 6. Revue humaine
     history = "".join(f"<li>{e(h['at'])} - <b>{e(h['reviewer'])}</b> : {e(h['action'])} - {e(h['comment'])}</li>"
                       for h in _reviews(claim_id)) or "<li class='sub'>aucune action humaine</li>"
-    steps = "".join(f"<tr><td>{e(st.name)}</td><td>{badge_status(st.status)}</td><td class='num'>{st.latency_ms:.1f}</td>"
+    steps = "".join(f"<tr><td>{e(st.name)}</td><td>{badge_status(st.status)}</td><td class='num'>{fr(st.latency_ms, 1)}</td>"
                     f"<td>{e('; '.join(map(str, st.issues)))[:300]}</td></tr>" for st in r.steps)
     nav = "".join(f"<a href='#{a}'>{t}</a>" for a, t in [
         ("s1", "1. Dossier entrant"), ("s2", "2. Agents spécialistes"), ("s3", "3. EvidenceStore"),
@@ -417,7 +422,7 @@ def claim_page(claim_id: str):
 <div class="tile"><div class="l">Décision proposée</div><div class="v">{DECISION_LABEL[d.decision]}</div></div>
 <div class="tile"><div class="l">Risque de fraude</div><div style="margin-top:8px">{badge_risk(d.fraud_risk, d.fraud_score)}</div></div>
 <div class="tile"><div class="l">Montant éligible</div><div class="v">{amount}</div></div>
-<div class="tile"><div class="l">Confiance</div><div class="v">{d.confidence:.2f}</div></div>
+<div class="tile"><div class="l">Confiance</div><div class="v">{fr(d.confidence)}</div></div>
 <div class="tile"><div class="l">États signalés</div><div style="margin-top:8px;font-size:13px">{e(errors)}</div>
 <div class="n">réception : {e(r.intake_status)} · {r.total_latency_ms:.0f} ms</div></div></div>
 <nav class="toc">{nav}</nav>
@@ -442,7 +447,7 @@ de dommage, utiliser <a href="/tester">Tester un dossier</a> : elle passe par le
 <div class="card"><b>Vérification des citations</b><table><tr><th>Citation</th><th>Existe</th><th>Texte de la preuve</th><th>Soutient la décision ?</th></tr>
 {''.join(cite_rows)}</table>
 {f"<p class='sub'>Citations rejetées puis régénérées :</p><ul>{journal}</ul>" if journal else "<p class='sub'>Aucune citation rejetée : la décision est passée au premier essai du validateur.</p>"}</div>
-<div class="card"><b>Score de fraude : {d.fraud_score:.2f}</b> <span class="sub">score = 1 − ∏(1 − poids × confiance) ; revue fraude au-dessus de {FRAUD_REVIEW_THRESHOLD:.1f}</span>
+<div class="card"><b>Score de fraude : {fr(d.fraud_score)}</b> <span class="sub">score = 1 − ∏(1 − poids × confiance) ; revue fraude à partir de {fr(FRAUD_REVIEW_THRESHOLD, 1)}</span>
 {meter}{sig_html}<p class="sub">Un signal n'est pas une preuve de fraude (clause C-04) : il sert seulement à envoyer le dossier vers un humain.</p></div>
 
 {step_h('5', 's5', 'Exécuter un cas dégradé', "Une seule modification à la fois, sur une copie du dossier : le système doit expliquer son échec et rester dans un état exploitable.")}
@@ -786,10 +791,10 @@ def score_strip(points: list[tuple[str, float, str, str]], threshold: float) -> 
             cx = lw + w * min(max(sc, 0), 1)
             cy = y + 11 + ((j % 5) - 2) * 4
             out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4.5" fill="{col.get(got, "var(--axis)")}" '
-                       f'stroke="var(--surface)" stroke-width="1"><title>{e(cid)} : score {sc:.2f}, obtenu {e(got)}</title></circle>')
+                       f'stroke="var(--surface)" stroke-width="1"><title>{e(cid)} : score {fr(sc)}, obtenu {e(got)}</title></circle>')
     x = lw + w * threshold
     out.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="0" y2="{h - 16}" stroke="var(--critical)" stroke-dasharray="4 3" stroke-width="1.5"/>'
-               f'<text x="{x + 4:.1f}" y="{h - 18}">seuil {threshold:.1f}</text>')
+               f'<text x="{x + 4:.1f}" y="{h - 18}">seuil {fr(threshold, 1)}</text>')
     for t in (0, 0.25, 0.5, 0.75, 1):
         out.append(f'<text x="{lw + w * t:.1f}" y="{h - 2}" text-anchor="middle">{_num(t)}</text>')
     out.append("</svg>")
@@ -951,7 +956,8 @@ def dashboard():
                     f"est honnête ; les contrôles de cohérence restent appliqués à tous les dossiers.</td></tr>")
     rules_html = (f"<div class='card'><b>Score à règles (celui qui route les dossiers)</b>"
                   f"<p class='sub'>Positif = revue fraude attendue. {len(strict)} dossiers : 4 cas, jeu caché et jeu généré "
-                  f"(graine {ri['seed'] if ri else '-'}).</p>"
+                  f"(graine {ri['seed'] if ri else '-'}). CLM-HLD-011 est exclu du calcul : pour ce dossier, revue humaine "
+                  f"et revue fraude sont toutes deux acceptées, il n'est donc ni positif ni négatif (il figure sur le graphique).</p>"
                   f"<div class='kpis small'>{_tile('Précision', _num(q['precision']))}{_tile('Rappel', _num(q['rappel']))}"
                   f"{_tile('F1', _num(q['f1']))}{_tile('VP · FP · FN · VN', counts)}</div>"
                   f"<b>Distribution des scores et seuil de revue</b>{score_strip(pts, fr['seuil_revue'])}"
@@ -1128,6 +1134,7 @@ pour régler le système (jeu caché, jeu généré), en plus des 4 cas de l'org
 <li>Poids des signaux de fraude fixés à la main ; le modèle appris confirme deux signaux mais n'est pas branché sur la décision.</li>
 <li>La vérification « la citation soutient la conclusion » est faite par des règles écrites par l'équipe : elle repère une citation contraire ou hors sujet, pas une nuance ; elle ne remplace pas une relecture humaine.</li>
 <li>Images du kit = dessins vectoriels, lus par leur structure. Sur vraie photo, le détecteur trouve mal les petites rayures et bosses et ne localise pas la pièce du véhicule.</li>
+<li>Le contrat synthétique ne compte que 5 clauses : la recherche de clauses (BM25 + dense) est peu mise à l'épreuve ici. Elle est conçue pour un contrat réel de plusieurs dizaines de pages, et l'arbitre vérifie toujours la garantie dans la police.</li>
 <li>Pas de modalité audio ; équité non mesurée.</li></ul></div>"""
     return page("Tableau de bord", body, "dashboard")
 
