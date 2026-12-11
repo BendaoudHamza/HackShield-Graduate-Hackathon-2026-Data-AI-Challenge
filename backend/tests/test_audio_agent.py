@@ -289,6 +289,16 @@ def test_the_statement_facts_become_one_record_each():
     assert records["ev-audio-injuries"].claim == "Nobody was hurt, says the voice statement."
 
 
+def test_a_date_without_a_year_is_read_as_the_model_writes_it():
+    """NuExtract3 answers '--11-10' when the year is not said (seen on the French voice test case V2)."""
+    from vericlaim.agents.statement_reader import statement_records
+
+    text = "Bonjour. Le 10 novembre, sur le boulevard périphérique, une voiture m'a doublé de trop près."
+    records = {e.evidence_id: e for e in statement_records("v.wav", text, {"incident_date": "--11-10"}, "m")}
+    date = records["ev-audio-incident-date"].attributes
+    assert (date["month_day"], date["incident_date"]) == ("11-10", None)
+
+
 def test_a_fact_the_statement_does_not_say_is_dropped():
     """No day or month spoken: no date (the model would have computed it); an invented plate or place: none."""
     from vericlaim.agents.statement_reader import statement_records

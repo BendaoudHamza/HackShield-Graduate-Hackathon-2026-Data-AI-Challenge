@@ -83,7 +83,8 @@ class OllamaStatementReader:
 
 _MONTHS = ("janv", "fevr", "mars", "avril", "mai", "juin", "juil", "aout", "sept", "oct", "nov", "dec", "jan", "feb",
            "march", "april", "may", "june", "july", "aug", "september", "october", "november", "december")
-_DATE = re.compile(r"(\d{4}|X{4})-(\d{2})-(\d{2})")
+# 2026-11-10, XXXX-11-10, or --11-10: the ISO form NuExtract3 gives when no year is said
+_DATE = re.compile(r"(\d{4}|X{4}|-)-(\d{2})-(\d{2})")
 _KIND_WORDS = {"collision": "a collision", "theft": "a theft", "glass": "broken glass",
              "mechanical_failure": "a breakdown"}
 
@@ -118,7 +119,8 @@ def statement_records(path: str, text: str, answer: dict[str, Any], model: str) 
     date = _DATE.search(str(answer.get("incident_date") or ""))
     spoken = re.search(r"\d", folded) or any(m in folded for m in _MONTHS)
     if date and spoken:
-        year = date[1] if date[1] in folded else None  # a year nobody said is the model's guess (seen: 2010)
+        # A year nobody said is the model's guess (seen: 2010)
+        year = date[1] if date[1].isdigit() and date[1] in folded else None
         month_day = f"{date[2]}-{date[3]}"
         shown = f"{year}-{month_day}" if year else f"{date[3]}/{date[2]} (no year said)"
         records.append(_record("incident-date", path, f"In the voice statement the accident happened on {shown}.",
