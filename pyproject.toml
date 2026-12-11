@@ -21,6 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 vision = ["ultralytics>=8.3"]
+ocr = ["rapidocr-onnxruntime>=1.4"]
 dense = ["sentence-transformers>=3.0"]
 demo = ["streamlit>=1.36"]
 dev = ["pytest>=8.0", "jsonschema>=4.22", "markdown>=3.6"]

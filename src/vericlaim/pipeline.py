@@ -15,7 +15,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from vericlaim.agents.consistency import AuditReport, apply_audit, audit_store
-from vericlaim.agents.documents import process_estimate
+from vericlaim.agents.documents import process_estimate, process_scanned_estimate
 from vericlaim.agents.form_agent import process_form
 from vericlaim.agents.image_agent_photo import process_photo
 from vericlaim.agents.image_agent_svg import process_vector_image
@@ -55,6 +55,24 @@ class PipelineResult(BaseModel):
     notes: list[str] = Field(default_factory=list)
     timings_ms: dict[str, float] = Field(default_factory=dict)
     run_id: str | None = None
+
+
+def _process_raster_image(
+    attachment,
+    taken: set[str],
+    timeout_s: float,
+    model_path: str | None,
+):
+    """Try a scanned estimate first; fall back to damage-photo assessment."""
+    scan = process_scanned_estimate(attachment, taken)
+    if scan.evidence or scan.issues:
+        return scan
+    return process_photo(
+        attachment,
+        taken,
+        timeout_s=timeout_s,
+        model_path=model_path,
+    )
 
 
 class Pipeline:
@@ -111,11 +129,11 @@ class Pipeline:
                 else:
                     tasks.append(
                         asyncio.to_thread(
-                            process_photo,
+                            _process_raster_image,
                             attachment,
                             taken,
-                            timeout_s=self.settings.image_detect_timeout_s,
-                            model_path=self.settings.image_model_path or None,
+                            self.settings.image_detect_timeout_s,
+                            self.settings.image_model_path or None,
                         )
                     )
             elif attachment.kind in (AttachmentKind.DOCUMENT, AttachmentKind.PDF):

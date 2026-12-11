@@ -100,6 +100,12 @@ def zones_in_text(text: str) -> set[str]:
         if pattern.search(folded):
             found.add(zone)
             folded = pattern.sub(" ", folded)
+    compact = folded.replace(" ", "")
+    for phrase, zone in _ZONE_PHRASES:
+        if zone in found:
+            continue
+        if phrase.replace(" ", "") in compact:
+            found.add(zone)
     return found
 
 

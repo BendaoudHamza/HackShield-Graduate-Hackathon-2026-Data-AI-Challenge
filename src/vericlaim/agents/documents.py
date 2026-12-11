@@ -25,6 +25,8 @@ from vericlaim.agents.common import (
     json_number,
     unique_evidence_id,
 )
+from vericlaim.agents.ocr import extract_text as ocr_extract_text
+from vericlaim.agents.ocr import looks_like_estimate
 from vericlaim.contracts.claim import Attachment, AttachmentKind
 from vericlaim.contracts.evidence import Evidence, SourceType
 from vericlaim.contracts.errors import ErrorState, ValidationIssue
@@ -51,6 +53,9 @@ _LABELS = sorted(
     key=lambda item: len(item[0]),
     reverse=True,
 )
+
+# OCR strips inter-word spaces; compact labels keep those lines parseable.
+_COMPACT_LABELS = [(label.replace(" ", ""), field) for label, field in _LABELS]
 
 _CONF_TEXT = 0.95
 _CONF_TYPED = 0.92
@@ -92,6 +97,22 @@ def match_label(normalized_line: str) -> tuple[str, str] | None:
         if not normalized_line.startswith(label):
             continue
         remainder = normalized_line[len(label):]
+        if remainder and (remainder[0].isalnum() or remainder[0] == "_"):
+            continue
+        remainder = remainder.strip()
+        if remainder.startswith((":", "=", "-")):
+            remainder = remainder[1:].strip()
+        if remainder:
+            return field, remainder
+    return None
+
+
+def match_compact_label(compact_line: str) -> tuple[str, str] | None:
+    """Label matching without inter-word spaces, for OCR output."""
+    for label, field in _COMPACT_LABELS:
+        if not compact_line.startswith(label):
+            continue
+        remainder = compact_line[len(label):]
         if remainder and (remainder[0].isalnum() or remainder[0] == "_"):
             continue
         remainder = remainder.strip()
@@ -158,6 +179,8 @@ def parse_estimate_text(text: str) -> EstimateFields:
         if not normalized:
             continue
         matched = match_label(normalized)
+        if matched is None:
+            matched = match_compact_label(normalized.replace(" ", ""))
         if matched is None:
             continue
         field, value = matched
@@ -380,4 +403,44 @@ def process_estimate(attachment: Attachment, taken: set[str]) -> DocumentResult:
         evidence=evidence,
         notes=notes,
         issues=issues,
+    )
+
+
+def process_scanned_estimate(
+    attachment: Attachment,
+    taken: set[str],
+) -> DocumentResult:
+    """OCR a scanned estimate image and parse its fields.
+
+    An image that does not look like a document returns an empty result without
+    issues, so the caller can fall back to damage-photo assessment. A document-like
+    scan with unusable text or no extractable field yields an ``extraction_failed``
+    issue and routes the claim to review.
+    """
+    reference = attachment.relative_path
+    text, notes = ocr_extract_text(attachment.path)
+    if not text or not looks_like_estimate(text):
+        return DocumentResult(attachment=reference, notes=notes)
+
+    fields = parse_estimate_text(text)
+    if fields.is_empty:
+        return DocumentResult(
+            attachment=reference,
+            fields=fields,
+            notes=notes,
+            issues=[
+                _issue(
+                    ErrorState.EXTRACTION_FAILED,
+                    "estimate_fields_missing",
+                    f"{reference}: scanned estimate produced no extractable field",
+                    reference,
+                )
+            ],
+        )
+    evidence = estimate_evidence(fields, reference, taken)
+    return DocumentResult(
+        attachment=reference,
+        fields=fields,
+        evidence=evidence,
+        notes=notes,
     )
