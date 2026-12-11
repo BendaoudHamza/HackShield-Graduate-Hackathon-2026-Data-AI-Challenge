@@ -1,3 +1,33 @@
+# VeriClaim - Team DAIA (HackShield Graduate Hackathon 2026, Data & AI Challenge)
+
+**Equipe : Team DAIA** - SADIQ Salma, HAJBAOUI Bilal. Branche de livraison : `BRANCH_Team-DAIA`.
+
+VeriClaim traite un dossier de sinistre automobile de bout en bout : validation, extraction de preuves (formulaire, devis, photo), audit des contradictions, score de fraude explicable, recherche des clauses du contrat, **arbitre aveugle** (il ne lit que l'EvidenceStore), validation des citations, puis decision *couvert*, *non couvert* ou *revue humaine*, avec projet de lettre. Le coeur est deterministe, sans LLM.
+
+| Pour | Voir |
+|---|---|
+| Installer et lancer (CLI, interface web, evaluation) | [README_DAIA.md](README_DAIA.md) |
+| Rapport technique (FR) | [report/DAIA_Report_FR.pdf](report/DAIA_Report_FR.pdf) |
+| Technical report (EN) | [report/DAIA_Report_EN.pdf](report/DAIA_Report_EN.pdf) |
+| Etat du projet, decisions, limites | [STATUS.md](STATUS.md) |
+| Resultats et courbes | [results/eval/](results/eval/) |
+
+Demarrage rapide (Python 3.10+) :
+
+```bash
+python -m venv .venv && source .venv/bin/activate     # Windows : .venv\Scripts\activate
+pip install -r requirements.txt torch torchvision fastapi "uvicorn[standard]" python-multipart
+python -m pytest -q                                   # tests
+PYTHONPATH=src python -m vericlaim.cli                # les 4 cas officiels -> results/
+python api/server.py                                  # interface web : http://127.0.0.1:8000
+```
+
+Resultats principaux (details, protocole et limites dans le rapport) : les 4 cas officiels sont conformes ; sur les 85 dossiers du jeu de test, decision et routage corrects dans 100 % des cas apres la v2 (88,2 % a la premiere execution, v1 ; le jeu de test a ete execute deux fois, voir le rapport) ; 100 % de citations valides ; sur 120 dossiers construits avec de vraies photos VehiDE, 82,5 % de decision et routage corrects et 0 decision automatique fausse. Precision de la vision : 67,8 % de gravite exacte, avec routage vers l'humain sous un seuil de confiance. Les photos VehiDE ne sont pas versionnees (licence Apache-2.0, voir `data/vehide/README.md`).
+
+---
+
+*Le reste de ce fichier est le kit de depart des organisateurs, conserve tel quel.*
+
 # VeriClaim Hackathon
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
