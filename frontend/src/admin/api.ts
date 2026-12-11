@@ -52,6 +52,36 @@ export interface ClaimRow {
   last_runs: Record<string, LastRun>;
   decision: DecisionSummary | null;
   attention: Flag[];
+  assigned: Assignee | null;
+  tags: Tag[];
+  alerts: Alert[];
+  created_at: string;
+}
+
+/** A tag of the claims list (worklist.py), with the rule that set it. */
+export interface Tag {
+  key: "new" | "large_loss" | "total_loss" | "other_driver" | "missing_docs";
+  label: string;
+  why: string;
+}
+/** A task that waits on a claim, with how long ("Waiting for the claims handler — 3 days"). */
+export interface Alert {
+  kind: "decision" | "document" | "photo";
+  text: string;
+  days: number;
+}
+/** Who has a claim. */
+export interface Assignee {
+  username: string;
+  name: string;
+  role: "claims_handler" | "fraud_analyst" | string;
+}
+/** An email sent (or queued) to the customer. */
+export interface Message {
+  to_address: string;
+  subject: string;
+  body: string;
+  sent: boolean;
   created_at: string;
 }
 
@@ -103,6 +133,10 @@ export interface Claim {
   attention: Flag[];
   contact_email: string | null;
   contact_phone: string | null;
+  assigned: Assignee | null;
+  tags: Tag[];
+  alerts: Alert[];
+  vehicle_model: string | null; // read from a document, not from the policy
   created_at: string;
 }
 
@@ -284,6 +318,11 @@ export const getStage = (id: string) => call<CustomerStage>(`/admin/claims/${enc
 /** Move the claim on the customer's timeline (claims handler or admin). */
 export const setStage = (id: string, body: { stage: SetStage; expert: string | null }) =>
   call<CustomerStage>(`/admin/claims/${encodeURIComponent(id)}/stage`, post(body));
+export const listStaff = () => call<Assignee[]>("/admin/staff");
+/** Give the claim to someone (null: nobody). A handler or analyst takes it or lets go; the admin assigns anyone. */
+export const assignClaim = (id: string, username: string | null) =>
+  call<Assignee | null>(`/admin/claims/${encodeURIComponent(id)}/assign`, post({ username }));
+export const getMessages = (id: string) => call<Message[]>(`/admin/claims/${encodeURIComponent(id)}/messages`);
 export const getHistory = (id: string) => call<HistoryEvent[]>(`/admin/claims/${encodeURIComponent(id)}/history`);
 /**
  * Act on the latest decision, with a reason: the claims handler confirms or overrides it, the fraud analyst clears

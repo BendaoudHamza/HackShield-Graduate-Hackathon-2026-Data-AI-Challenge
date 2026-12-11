@@ -14,6 +14,7 @@ const KIND_LABEL: Record<string, string> = {
   suspicion_cleared: "Cleared the suspicion",
   suspicion_confirmed: "Confirmed the suspicion",
   stage_changed: "Moved the customer's timeline",
+  assigned: "Changed who has the claim",
   file_added: "Sent a missing file",
   file_replaced: "Sent a new file",
   download: "Downloaded",

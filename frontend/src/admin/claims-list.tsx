@@ -7,20 +7,27 @@ import { useState } from "react";
 import { Notice } from "@/portal/ui";
 
 import { listClaims, type ClaimRow } from "./api";
-import { ROLES, useRole, type Queue } from "./role";
+import { useSession, type Queue } from "./role";
 import {
   Badge, DECISION_LABEL, Flags, INCIDENT_LABEL, LoadState, PageTitle, ROUTE,
   buttonClass, day, moment, money, queueOf, useLoad,
 } from "./ui";
+import { Alerts, defaultView, inView, Tags, VIEWS, type View } from "./worklist";
 
-/** The queues of the list: every claim, then the route of the latest decision. */
+/** The filters inside a queue: every claim, then the route of the latest decision. */
 const FILTERS: { value: Queue; label: string }[] = [
-  { value: "", label: "All" },
+  { value: "", label: "Any decision" },
   { value: "human_review", label: "Needs a handler" },
   { value: "fraud_review", label: "Fraud check" },
   { value: "automatic", label: "Settled automatically" },
   { value: "undecided", label: "Not decided" },
 ];
+
+const EMPTY_VIEW: Record<View, string> = {
+  mine: "No claim is assigned to you. Take one from the team queue with “Assign to me”.",
+  team: "Nothing is waiting for your role right now.",
+  all: "No claim yet. Claims sent from the customer portal appear here.",
+};
 
 const EMPTY: Record<Queue, string> = {
   "": "No claim yet. Claims sent from the customer portal appear here.",
@@ -53,31 +60,37 @@ function Decision({ claim }: { claim: ClaimRow }) {
 }
 
 /**
- * Every claim, newest first, with its latest decision, its step 1 result and what the agents did. Each role starts
- * on its queue: a claims handler on the claims sent to a person, a fraud analyst on the claims flagged for fraud.
+ * The claims of one queue (My queue, Team queue, All claims: chosen in the sidebar), newest first, with their tags,
+ * who has them, and the tasks that wait on them. A filter narrows the queue to a decision route.
  */
 export function ClaimsList() {
-  const role = useRole();
+  const session = useSession();
+  const staff = session.status === "signed_in" ? session.staff : null;
   const router = useRouter();
-  const [queue, setQueue] = useState<Queue>(role ? ROLES[role].queue : "");
+  const params = useSearchParams();
+  const view = (params.get("view") as View | null) ?? (staff ? defaultView(staff.role) : "all");
+  const [queue, setQueue] = useState<Queue>("");
   const { data: all, error, loading, reload } = useLoad("claims", () => listClaims());
   // Back from deleting a claim: say it is gone.
-  const deleted = useSearchParams().get("deleted");
-  const count = (value: Queue) => (all ?? []).filter((c) => value === "" || queueOf(c) === value).length;
-  const data = all?.filter((c) => queue === "" || queueOf(c) === queue);
-  const subtitle = role === "claims_handler" ? "Start with the claims the system sent to a person."
-    : role === "fraud_analyst" ? "Start with the claims flagged for possible fraud." : "Every claim, newest first.";
+  const deleted = params.get("deleted");
+  const inQueue = (all ?? []).filter((c) => !staff || inView(c, view, staff));
+  const count = (value: Queue) => inQueue.filter((c) => value === "" || queueOf(c) === value).length;
+  const data = all ? inQueue.filter((c) => queue === "" || queueOf(c) === queue) : undefined;
+  const title = VIEWS.find((v) => v.value === view)?.label ?? "Claims";
+  const subtitle = view === "mine" ? "The claims assigned to you."
+    : view === "team" ? (staff?.role === "admin" ? "Every claim waiting for a person." : "The claims waiting for your role. Take one to make it yours.")
+    : "Every claim, newest first.";
 
   return (
     <div className="mx-auto max-w-[1280px]">
       <PageTitle
-        title="Claims"
+        title={title}
         sub={subtitle}
         actions={<button type="button" className={buttonClass} onClick={reload}>Refresh</button>}
       />
       {deleted && <div role="status" className="mb-4"><Notice tone="ok">Claim {deleted} was deleted. The record is on the Operations page.</Notice></div>}
 
-      <div role="group" aria-label="Filter by queue" className="mb-4 inline-flex flex-wrap gap-1 rounded-[var(--radius-field)] border border-line-2 bg-surface p-1">
+      <div role="group" aria-label="Filter by decision" className="mb-4 inline-flex flex-wrap gap-1 rounded-[var(--radius-field)] border border-line-2 bg-surface p-1">
         {FILTERS.map((f) => {
           const active = queue === f.value;
           return (
@@ -102,18 +115,19 @@ export function ClaimsList() {
 
       {loading || error ? <LoadState error={error} /> : data && data.length === 0 ? (
         <div className="rounded-[var(--radius-card)] border border-dashed border-line-2 bg-surface px-6 py-12 text-center text-ink-3">
-          {EMPTY[queue]}
+          {queue === "" ? EMPTY_VIEW[view] : EMPTY[queue]}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
-          <table className="w-full min-w-[820px] text-left text-[15px]">
+        <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
+          <table className="w-full min-w-[980px] text-left text-[15px]">
             <thead className="whitespace-nowrap border-b border-line bg-paper-2/50 text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">
               <tr>
                 <th className="px-4 py-3">Claim</th>
                 <th className="px-4 py-3">Incident</th>
                 <th className="px-4 py-3 text-right">Amount</th>
                 <th className="px-4 py-3">Decision</th>
-                <th className="px-4 py-3">To look at</th>
+                <th className="px-4 py-3">Assigned to</th>
+                <th className="px-4 py-3">Tasks</th>
                 <th className="px-4 py-3">Received</th>
               </tr>
             </thead>
@@ -130,6 +144,7 @@ export function ClaimsList() {
                       {c.claim_id}
                     </Link>
                     <div className="text-[13px] text-ink-3">{c.policy_id ?? "no policy"}</div>
+                    <div className="mt-1.5"><Tags tags={c.tags} /></div>
                   </td>
                   <td className="px-4 py-3">
                     <div>{(c.incident_type && INCIDENT_LABEL[c.incident_type]) ?? c.incident_type ?? "—"}</div>
@@ -137,7 +152,12 @@ export function ClaimsList() {
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{money(c.estimated_amount_eur) ?? "—"}</td>
                   <td className="px-4 py-3"><Decision claim={c} /></td>
-                  <td className="px-4 py-3"><Flags flags={c.attention} compact /></td>
+                  <td className="whitespace-nowrap px-4 py-3 text-[14px]">{c.assigned ? c.assigned.name : <span className="text-ink-3">Nobody</span>}</td>
+                  <td className="space-y-1.5 px-4 py-3">
+                    <Alerts alerts={c.alerts} compact />
+                    {/* The arrival flags say the same as the tasks: shown only when nothing waits. */}
+                    {c.alerts.length === 0 && <Flags flags={c.attention} compact />}
+                  </td>
                   <td className="whitespace-nowrap px-4 py-3 text-[14px] text-ink-2">{moment(c.created_at)}</td>
                 </tr>
               ))}

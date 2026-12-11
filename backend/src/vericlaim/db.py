@@ -86,6 +86,7 @@ class ClaimRow(Base):
     reported_by: Mapped[str | None] = mapped_column(Text)
     contact_email: Mapped[str | None] = mapped_column(Text)  # where the confirmation and the letter are sent
     contact_phone: Mapped[str | None] = mapped_column(Text)
+    assigned_to: Mapped[str | None] = mapped_column(Text)  # the staff username who has the claim (worklist.py)
     # result of step 1
     status: Mapped[str] = mapped_column(Text, nullable=False)  # received | human_review
     error_state: Mapped[str | None] = mapped_column(Text)  # invalid_input | null
@@ -354,6 +355,7 @@ ADDED_COLUMNS = (
     ("policies", "vehicle_plate", "text"),
     ("claims", "contact_email", "text"),
     ("claims", "contact_phone", "text"),
+    ("claims", "assigned_to", "text"),
 )
 
 

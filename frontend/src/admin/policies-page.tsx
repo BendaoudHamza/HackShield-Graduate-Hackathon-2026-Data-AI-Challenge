@@ -40,7 +40,7 @@ export function PoliciesPage() {
         </div>
       )}
       {policies.loading || policies.error ? <LoadState error={policies.error} /> : (
-        <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
+        <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
           <table className="w-full min-w-[860px] text-left text-[15px]">
             <thead className="border-b border-line bg-paper-2/50 text-[13px] font-semibold tracking-wide text-ink-3">
               <tr>

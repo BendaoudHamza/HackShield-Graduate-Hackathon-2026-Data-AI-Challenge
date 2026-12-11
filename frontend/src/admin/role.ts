@@ -55,7 +55,7 @@ export const ROLES: Record<Role, {
     can: [
       { text: "Read every claim and its evidence" },
       { text: "Download a claim file (not built yet)", status: "soon" },
-      { text: "Clear or confirm a suspicion (not built yet)", status: "soon" },
+      { text: "Clear or confirm a suspicion, with a reason" },
     ],
     limits: ["Cannot approve a payment", "Cannot change policies or the general conditions"],
     queue: "fraud_review",

@@ -9,6 +9,7 @@ import { Wordmark } from "@/portal/ui";
 
 import { ROLES, signOut, useSession } from "./role";
 import { SignIn } from "./role-picker";
+import { QueueLinks } from "./worklist";
 
 /**
  * The frame of every workspace page: the header (with who is signed in), and the menu of their role on the left.
@@ -56,7 +57,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {role && !onPicker && (
-          <nav aria-label="Workspace" className="flex gap-1 overflow-x-auto px-5 pb-2 md:hidden">
+          <nav aria-label="Workspace" className="relative flex gap-1 overflow-x-auto px-5 pb-2 md:hidden">
             {ROLES[role].menu.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
@@ -67,6 +68,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
+        )}
+        {staff && !onPicker && pathname.startsWith("/admin/claims") && (
+          <nav aria-label="Queues" className="relative overflow-x-auto px-5 pb-2 md:hidden"><QueueLinks staff={staff} compact /></nav>
         )}
       </header>
 
@@ -88,6 +92,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                         {active && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-brand" />}
                         {item.label}
                       </Link>
+                      {item.href === "/admin/claims" && staff && <QueueLinks staff={staff} />}
                     </li>
                   );
                 })}

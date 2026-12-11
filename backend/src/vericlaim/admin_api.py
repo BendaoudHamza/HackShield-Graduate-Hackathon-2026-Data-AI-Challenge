@@ -60,10 +60,29 @@ from vericlaim.orchestrator import (
     run_claim,
     safely,
 )
-from vericlaim.reviews import Reviewer, ReviewIn, ReviewOut, add_review, review_out, reviews_of, waiting_for
+from vericlaim.reviews import (
+    SETTLING_ACTIONS,
+    Reviewer,
+    ReviewIn,
+    ReviewOut,
+    add_review,
+    review_out,
+    reviews_of,
+    waiting_for,
+)
 from vericlaim.stages import STAGE_CHANGED, SetStage, Stage, customer_stage
 from vericlaim.store import load_dataset
 from vericlaim.triage import DocumentFacts, FileFacts, Flag, group_of, slot_of, triage
+from vericlaim.worklist import (
+    Alert,
+    Assignee,
+    Tag,
+    alerts_of,
+    assignee,
+    other_driver_claims,
+    staff_names,
+    tags_of,
+)
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
@@ -129,6 +148,9 @@ class AdminClaimRow(BaseModel):
     last_runs: dict[str, LastRun]  # agent -> its last run
     decision: DecisionSummary | None = None
     attention: list[Flag] = []  # what a person should look at (triage.py); empty for a clean claim
+    assigned: Assignee | None = None  # who has the claim (worklist.py)
+    tags: list[Tag] = []
+    alerts: list[Alert] = []  # the tasks that wait on it, with how long
     created_at: datetime
 
 
@@ -181,6 +203,10 @@ class AdminClaim(BaseModel):
     attention: list[Flag] = []
     contact_email: str | None = None
     contact_phone: str | None = None
+    assigned: Assignee | None = None
+    tags: list[Tag] = []
+    alerts: list[Alert] = []
+    vehicle_model: str | None = None  # read from a document (the repair estimate), not from the policy
     created_at: datetime
 
 
@@ -310,22 +336,46 @@ def list_claims(session: SessionDep, status: str | None = None) -> list[AdminCla
     reviews: dict[int, list[ReviewRow]] = {}
     for review in session.scalars(select(ReviewRow).order_by(ReviewRow.review_id)):
         reviews.setdefault(review.decision_id, []).append(review)
-    decided = {}
+    decided: dict[str, DecisionSummary] = {}
+    settled: set[str] = set()
     for claim_id, d in latest.items():
         done = reviews.get(d.decision_id, [])
         decided[claim_id] = DecisionSummary(decision=d.decision, route=d.route, fraud_risk=d.fraud_risk, rule=d.rule,
                                             decided_at=d.decided_at,
                                             waiting_for=waiting_for(d.route, [r.action for r in done]),
                                             review=review_out(done[-1]) if done else None)
+        if any(r.action in SETTLING_ACTIONS for r in done):
+            settled.add(claim_id)
+    work = _worklist(session, claims, decided, settled)
     return [
         AdminClaimRow(claim_id=c.claim_id, policy_id=c.policy_id, incident_date=c.incident_date,
                       incident_type=c.incident_type, estimated_amount_eur=c.estimated_amount_eur, status=c.status,
                       error_state=c.error_state, missing_documents=list(c.missing_documents),
                       file_count=len(c.attachments), evidence_count=counts.get(c.claim_id, 0),
                       last_runs=last.get(c.claim_id, {}), decision=decided.get(c.claim_id),
-                      attention=attention[c.claim_id], created_at=c.created_at)
+                      attention=attention[c.claim_id], created_at=c.created_at, **work[c.claim_id])
         for c in claims
     ]
+
+
+def _worklist(session: Session, claims: list[ClaimRow], decided: dict[str, DecisionSummary],
+              settled: set[str]) -> dict[str, dict[str, Any]]:
+    """The assignee, tags and alerts of each claim (worklist.py), with the files and staff loaded once."""
+    staff = staff_names(session)
+    paths = [p for c in claims for p in c.attachments]
+    files = {f.path: f for f in session.scalars(select(AttachmentFileRow).where(AttachmentFileRow.path.in_(paths)))}
+    others = other_driver_claims(session, claims)
+    out = {}
+    for c in claims:
+        d = decided.get(c.claim_id)
+        reviewed = d is not None and d.review is not None
+        out[c.claim_id] = {
+            "assigned": assignee(staff, c.assigned_to),
+            "tags": tags_of(c, reviewed, c.claim_id in others),
+            "alerts": alerts_of(c, files, d.waiting_for if d else None, d.decided_at if d else None,
+                                c.claim_id in settled),
+        }
+    return out
 
 
 def _policy_out(row: PolicyRow, claim_count: int = 0) -> AdminPolicy:
@@ -348,6 +398,18 @@ def get_claim(claim_id: str, session: SessionDep) -> AdminClaim:
              if p in stored else AdminFile(path=p, stored=False, slot=slot_of(p), group=group_of(p, None))
              for p in c.attachments]
     policy = session.get(PolicyRow, c.policy_id) if c.policy_id else None
+    row = latest_decision(session, c.claim_id)
+    summary, settled = {}, set()
+    if row is not None:
+        done = reviews_of(session, row.decision_id)
+        summary[c.claim_id] = DecisionSummary(decision=row.decision, route=row.route, fraud_risk=row.fraud_risk,
+                                              rule=row.rule, decided_at=row.decided_at,
+                                              waiting_for=waiting_for(row.route, [r.action for r in done]),
+                                              review=review_out(done[-1]) if done else None)
+        if any(r.action in SETTLING_ACTIONS for r in done):
+            settled.add(c.claim_id)
+    vehicle = session.scalars(select(DocumentExtractionRow.vehicle_make_model).where(
+        DocumentExtractionRow.claim_id == c.claim_id, DocumentExtractionRow.vehicle_make_model.is_not(None))).first()
     return AdminClaim(claim_id=c.claim_id, policy_id=c.policy_id, incident_date=c.incident_date,
                       incident_type=c.incident_type, incident_location=c.incident_location,
                       description=c.incident_description, estimated_amount_eur=c.estimated_amount_eur,
@@ -355,7 +417,8 @@ def get_claim(claim_id: str, session: SessionDep) -> AdminClaim:
                       validation_errors=c.validation_errors, missing_documents=list(c.missing_documents),
                       files=files, policy=_policy_out(policy) if policy else None,
                       attention=_attention(session, [c], _last_runs(session, [c.claim_id]))[c.claim_id],
-                      contact_email=c.contact_email, contact_phone=c.contact_phone, created_at=c.created_at)
+                      contact_email=c.contact_email, contact_phone=c.contact_phone, created_at=c.created_at,
+                      vehicle_model=vehicle, **_worklist(session, [c], summary, settled)[c.claim_id])
 
 
 @router.get("/claims/{claim_id}/files")
@@ -549,6 +612,62 @@ def claim_history(claim_id: str, session: SessionDep) -> list[EventOut]:
     """
     _claim_or_404(session, claim_id)
     return _history(session, claim_id)
+
+
+class AssignIn(BaseModel):
+    """Who takes the claim: a username, or null to leave it unassigned."""
+
+    username: str | None = None
+
+
+@router.get("/staff", response_model=list[Assignee])
+def list_staff(session: SessionDep) -> list[Assignee]:
+    """The people a claim can be assigned to: claims handlers and fraud analysts (the admin does not review)."""
+    return [Assignee(username=u.username, name=u.display_name, role=u.role)
+            for u in staff_names(session).values() if u.role in ("claims_handler", "fraud_analyst")]
+
+
+@router.post("/claims/{claim_id}/assign", response_model=Assignee | None)
+def assign_claim(claim_id: str, body: AssignIn, session: SessionDep,
+                 staff: Annotated[Staff, Depends(current_staff)]) -> Assignee | None:
+    """Give the claim to someone. A handler or an analyst takes a claim, or lets go of their own; the admin gives any
+    claim to any handler or analyst. Kept in the claim's history.
+    """
+    claim = _claim_or_404(session, claim_id)
+    people = staff_names(session)
+    target = body.username
+    if target is not None and (target not in people or people[target].role not in ("claims_handler", "fraud_analyst")):
+        raise HTTPException(status_code=422, detail="a claim is assigned to a claims handler or a fraud analyst")
+    if staff.role != "admin":
+        mine = target == staff.username or (target is None and claim.assigned_to == staff.username)
+        if not mine:
+            raise HTTPException(status_code=403, detail="you can take a claim or let go of your own; the admin "
+                                                        "assigns claims to others")
+    claim.assigned_to = target
+    who = assignee(people, target)
+    log_event(session, claim_id, "assigned", staff, assigned_to=target,
+              what=f"Assigned to {who.name}" if who else "Unassigned")
+    session.commit()
+    return who
+
+
+class MessageOut(BaseModel):
+    """An email sent (or queued) to the customer about this claim."""
+
+    to_address: str
+    subject: str
+    body: str
+    sent: bool
+    created_at: datetime
+
+
+@router.get("/claims/{claim_id}/messages", response_model=list[MessageOut])
+def claim_messages(claim_id: str, session: SessionDep) -> list[MessageOut]:
+    """The emails to the customer about this claim, newest first."""
+    _claim_or_404(session, claim_id)
+    rows = session.scalars(select(EmailRow).where(EmailRow.claim_id == claim_id).order_by(EmailRow.email_id.desc()))
+    return [MessageOut(to_address=r.to_address, subject=r.subject, body=r.body, sent=r.sent, created_at=r.created_at)
+            for r in rows]
 
 
 class StageOut(BaseModel):

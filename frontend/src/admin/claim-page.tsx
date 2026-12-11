@@ -14,7 +14,8 @@ import { DeleteClaim } from "./delete-claim";
 import { HistoryList, ReviewPanel } from "./review-panel";
 import { StageCard } from "./stage-card";
 import { PhotoEvidence } from "./photo-evidence";
-import { useRole } from "./role";
+import { useRole, useSession } from "./role";
+import { MessagesTab, PaymentsTab, SummaryCard, TabList, TabPanel, type TabKey } from "./claim-tabs";
 import {
   AGENT_LABEL, Badge, Card, DOCUMENT_LABEL, Fact, Flags, GUARANTEE_LABEL, INCIDENT_LABEL, LoadState, PageTitle,
   STATUS, Spinner, buttonClass, day, fileName, moment, money, period, size, useLoad,
@@ -197,7 +198,7 @@ function EvidenceTable({ evidences }: { evidences: Evidence[] }) {
   return (
     <Card title={`Every fact found (${evidences.length})`} sub="The decision reads these facts and nothing else. For audit.">
       {evidences.length === 0 ? <p className="text-[15px] text-ink-3">No fact yet.</p> : (
-        <div className="-mx-5 overflow-x-auto">
+        <div className="relative -mx-5 overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-[14px]">
             <thead className="text-[12px] font-semibold tracking-wide text-ink-3">
               <tr><th className="px-5 py-2">Fact</th><th className="px-3 py-2">Source</th><th className="px-5 py-2 text-right">Sure</th></tr>
@@ -232,6 +233,9 @@ export function ClaimPage() {
   const { data, error, loading, reload } = useLoad(`claim:${claimId}`, () => loadClaim(claimId));
   const [running, setRunning] = useState<{ agent: RerunAgent; runsBefore: number } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabKey>("summary");
+  const session = useSession();
+  const staff = session.status === "signed_in" ? session.staff : null;
 
   // While an agent runs in the background, look every 2 seconds for its new run, then show the new results.
   useEffect(() => {
@@ -290,17 +294,32 @@ export function ClaimPage() {
         </div>
       )}
       {actionError && <div className="mb-5"><Notice tone="error">{actionError}</Notice></div>}
-      <div className="mb-6 space-y-4">
-        <DecisionPanel decision={decision} clauses={clauses} allowance={allowance} />
-        {decision && (
-          <ReviewPanel claimId={claim.claim_id} decision={decision} role={role} onSaved={() => reload()}
-                       allowed={decision.record.eligible_amount_eur ?? allowance.amount} />
-        )}
+      <div className="mb-6">
+        <SummaryCard claim={claim} staff={staff} onSaved={() => reload()}
+                     onReviewPhotos={() => { setTab("files"); setTimeout(() => document.getElementById("tab-files")?.focus(), 0); }} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0 space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <TabList tab={tab} onTab={setTab} counts={{ files: claim.files.length, history: history.length }} />
+
+        <TabPanel tab="summary" current={tab}>
+          <DecisionPanel decision={decision} clauses={clauses} allowance={allowance} />
+          {decision && (
+            <ReviewPanel claimId={claim.claim_id} decision={decision} role={role} onSaved={() => reload()}
+                         allowed={decision.record.eligible_amount_eur ?? allowance.amount} />
+          )}
+          <div className="grid gap-6 xl:grid-cols-2">
+            <StageCard key={`${stage.stage}${stage.expert}`} claimId={claim.claim_id} stage={stage} role={role} onSaved={() => reload()} />
+            <StepOneCard claim={claim} />
+          </div>
           <Declared claim={claim} />
+        </TabPanel>
+
+        <TabPanel tab="policy" current={tab}>
+          <PolicyCard claim={claim} />
+        </TabPanel>
+
+        <TabPanel tab="files" current={tab}>
           <Card title="Photos" sub="The damage found on each photo, with every part each one touches">
             {images.length === 0 ? <p className="text-[15px] text-ink-3">No photo or drawing.</p> : (
               <div className="space-y-8">
@@ -323,22 +342,28 @@ export function ClaimPage() {
               </div>
             )}
           </Card>
+          <FilesCard claim={claim} />
           <details className="group">
             <summary className="flex cursor-pointer select-none items-center gap-2 rounded-[var(--radius-field)] px-1 py-2 text-[15px] font-semibold text-ink-2 hover:text-ink">
               <span aria-hidden className="transition group-open:rotate-90">›</span> For audit: every fact found ({evidences.length})
             </summary>
             <div className="mt-3"><EvidenceTable evidences={evidences} /></div>
           </details>
-        </div>
-        <div className="space-y-6">
-          <StageCard key={`${stage.stage}${stage.expert}`} claimId={claim.claim_id} stage={stage} role={role} onSaved={() => reload()} />
-          <StepOneCard claim={claim} />
+        </TabPanel>
+
+        <TabPanel tab="messages" current={tab}>
+          <MessagesTab claimId={claim.claim_id} />
+        </TabPanel>
+
+        <TabPanel tab="payments" current={tab}>
+          <PaymentsTab decision={decision} allowance={allowance} />
+        </TabPanel>
+
+        <TabPanel tab="history" current={tab}>
           <Card title="History" sub="What people did on this claim"><HistoryList history={history} /></Card>
-          <PolicyCard claim={claim} />
-          <FilesCard claim={claim} />
           <RunsCard runs={runs} />
           {role === "admin" && <DeleteClaim claimId={claim.claim_id} />}
-        </div>
+        </TabPanel>
       </div>
     </div>
   );
