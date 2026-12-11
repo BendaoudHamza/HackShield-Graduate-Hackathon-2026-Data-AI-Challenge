@@ -41,21 +41,6 @@ class AnalysisJob:
     payload: str | Path
 
 
-# TODO: SPAWM THE TWO SPECIFIC MOALITIES MODELS EACH ONE INVISTIGATE ITS TARGET
-# - COMBINE THEIR EVIDENCES INTO THE ENGINE DECISION,
-# - IF SOMETHING IS BLUR OR UNCLEAR: THE ENGINE DECIDE TO RUN SECOND PASS ON THE SPECIFIC TARGET
-# - AFTER THE ENGINE IS SURE ITS CONSTRUCT THE EXPECTED FORMATE RESPONSE.
-# NOTE: ANOTHER DESIGN IS TO RUN VISUAL ANALYIS AND THEN FEED IT TO THE TEXT CLAIM ANALYIS
-#   OR THE REVERSE BUT THAT MAY RESULT IN A BAD OR BIAS RESPONSES SINCE FEEDING AN CLAIM
-#   TO THE MODEL MAKE IT HARD FOR HIM TO GO AGAINST IT.
-# TODO: ADD LOCAL PROVIDER FALLBACK LATER
-# TODO:Minimum Error States
-# invalid_input: incomplete folder or type of file not supported ;
-# low_quality: image, audio or unusable document ;
-# extraction_failed: partial or check extraction ;
-# citation_invalid: missing evidence absent from the EvidenceStore ;
-# needs_human_review: ambiguity, risk rise or insufficient confidence.
-
 # TODO:
 # ERRORS:
 # invalid_input: incomplete folder or type of file not supported ;
@@ -551,7 +536,3 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-
-# add judger which judge the evidence-store
-# add rag for policies against 'auto-poicy-synthetic file
-# later accumulate the results to write them at once since claims > 1 

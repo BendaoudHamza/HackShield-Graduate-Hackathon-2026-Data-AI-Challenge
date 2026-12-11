@@ -7,7 +7,7 @@ from typing import Protocol
 from pydantic import ValidationError
 
 from src.indexing import PolicyIndex, RetrievedPolicy, load_policy_index
-from src.llm.text_provider import TextAnalyzer
+from src.llm.text_provider import OpenRouterTextAnalyzer
 from src.prompts import get_aggregator_sys_prompt
 from src.schemas import (
     AggregatorAssessment,
@@ -31,7 +31,15 @@ def parse_aggregator_response(response: str) -> AggregatorAssessment:
     try:
         payload = json.loads(response)
     except json.JSONDecodeError as error:
-        raise ValueError("Aggregator response must be valid JSON.") from error
+        # Accept a JSON object wrapped in a Markdown fence or short prose.
+        try:
+            start = response.index("{")
+            end = response.rindex("}") + 1
+            payload = json.loads(response[start:end])
+        except (ValueError, json.JSONDecodeError) as fallback_error:
+            raise ValueError(
+                "Aggregator response must contain a valid JSON object."
+            ) from fallback_error
 
     if not isinstance(payload, dict):
         raise ValueError("Aggregator response must be a JSON object.")
@@ -62,7 +70,7 @@ class EvidenceAggregator:
     ) -> None:
         self.claim = claim
         self.evidences = evidences or []
-        self.text_analyzer = text_analyzer or TextAnalyzer(
+        self.text_analyzer = text_analyzer or OpenRouterTextAnalyzer(
             sys_prompt=get_aggregator_sys_prompt()
         )
         self.policy_index = policy_index or load_policy_index()

@@ -6,7 +6,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from src.indexing import PolicyIndex, load_policy_index
-from src.llm.text_provider import TextAnalyzer
+from src.llm.text_provider import OpenRouterTextAnalyzer, TextAnalyzer
 from src.prompts import get_judger_sys_prompt
 from src.schemas import ClaimDecision, EvidenceStore
 
@@ -21,7 +21,7 @@ class ClaimJudger:
         text_analyzer: TextAnalyzer | None = None,
         policy_index: PolicyIndex | None = None,
     ) -> None:
-        self.text_analyzer = text_analyzer or TextAnalyzer(
+        self.text_analyzer = text_analyzer or OpenRouterTextAnalyzer(
             sys_prompt=get_judger_sys_prompt()
         )
         self.policy_index = policy_index or load_policy_index()

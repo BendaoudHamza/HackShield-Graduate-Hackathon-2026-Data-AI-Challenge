@@ -1,4 +1,4 @@
-"""Text-modality analysis using LiteLLM and Groq."""
+"""Text-modality analysis using LiteLLM with Groq or OpenRouter."""
 
 import os
 
@@ -10,6 +10,7 @@ from src.schemas import EvidenceCandidate, SourceType
 
 DEFAULT_MODEL = "groq/openai/gpt-oss-20b"
 ALLOWED_MODELS = ("groq/openai/gpt-oss-20b",)
+DEFAULT_OPENROUTER_MODEL = "openrouter/openai/gpt-oss-20b"
 
 
 class TextAnalyzer:
@@ -70,3 +71,32 @@ class TextAnalyzer:
             ],
         )
         return response_text(response)
+
+
+class OpenRouterTextAnalyzer(TextAnalyzer):
+    """Text analyzer routed through OpenRouter instead of Groq."""
+
+    def __init__(
+        self,
+        model: str | None = None,
+        sys_prompt: str | None = None,
+        api_key: str | None = None,
+    ) -> None:
+        self.model = (
+            model
+            or os.getenv("OPENROUTER_MODEL")
+            or DEFAULT_OPENROUTER_MODEL
+        )
+        if not self.model.startswith("openrouter/"):
+            self.model = f"openrouter/{self.model}"
+
+        self.api_key = (
+            os.getenv("OPENROUTER_API_KEY") if api_key is None else api_key
+        )
+        if not self.api_key:
+            raise ValueError(
+                "OpenRouter API key is required; set OPENROUTER_API_KEY or "
+                "pass api_key."
+            )
+
+        self.sys_prompt = sys_prompt or get_text_modality_sys_prompt()

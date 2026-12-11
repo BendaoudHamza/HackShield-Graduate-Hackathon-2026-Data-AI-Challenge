@@ -15,16 +15,18 @@ final judger works from a validated EvidenceStore plus retrieved contract
 clauses. It does not receive the original attachments. Fraud scores are risk
 estimates, not proof of fraud.
 
-The prototype currently uses two hosted providers through LiteLLM:
+The prototype currently uses three hosted providers through LiteLLM:
 
 | Task | Provider and configured model | Output |
 | --- | --- | --- |
-| Text extraction, fraud/consistency aggregation, final adjudication | Groq, `groq/openai/gpt-oss-20b` | Evidence candidate, risk assessment, or claim decision, depending on the prompt |
+| Policy, form, and text-attachment extraction | Groq, `groq/openai/gpt-oss-20b` | Evidence candidate |
+| Fraud/consistency aggregation and final adjudication | OpenRouter, `openrouter/openai/gpt-oss-20b` by default | Risk assessment and claim decision |
 | Image analysis | Gemini, `gemini/gemini-3.5-flash-lite` by default | Visual evidence candidates |
 
-The same text model is reused with separate system prompts for extraction,
-aggregation, and adjudication. The image model receives image attachments
-only. LiteLLM provides a common completion interface for both providers.
+Groq handles parallel source-extraction jobs. OpenRouter handles downstream
+aggregation and adjudication with separate system prompts. Gemini handles
+image attachments. LiteLLM provides a common completion interface across all
+three providers.
 
 ## 2. Installation and configuration
 
@@ -32,7 +34,8 @@ only. LiteLLM provides a common completion interface for both providers.
 
 - Python 3.13 or newer
 - `uv`
-- A Groq API key for text extraction, aggregation, and adjudication
+- A Groq API key for text extraction
+- An OpenRouter API key for aggregation and adjudication
 - A Gemini API key for image analysis
 
 ### Setup
@@ -48,12 +51,15 @@ settings. Never commit the file or its keys.
 
 ```dotenv
 GROQ_API_KEY=your_groq_key
+OPENROUTER_API_KEY=your_openrouter_key
 GEMINI_API_KEY=your_gemini_key
 TEXT_MODEL=groq/openai/gpt-oss-20b
+OPENROUTER_MODEL=openrouter/openai/gpt-oss-20b
 IMAGE_MODEL=gemini/gemini-3.5-flash-lite
 ```
 
-The image analyzer falls back to its configured default and warns if
+`OPENROUTER_MODEL` is optional; the default uses OpenAI's `gpt-oss-20b` through
+OpenRouter. The image analyzer falls back to its configured default and warns if
 `IMAGE_MODEL` contains an unsupported value. Shell-exported environment
 variables take precedence over values loaded from `.env`, so update an exported
 `IMAGE_MODEL` as well if it points to a retired or unsupported model.
@@ -200,13 +206,14 @@ decision, and a degraded case.
 ## 6. Current limitations
 
 - **Provider rate limits.** Several LLM calls are required per claim. Groq
-  handles policy/form/document extraction, fraud and consistency aggregation,
-  and final adjudication; Gemini handles image analysis. Text jobs can run up
-  to four at once, followed by aggregation and adjudication. This can exceed
-  provider request or token limits, especially on the synthetic dataset's
-  multi-claim run. The fixed three-second inter-claim pause is only a basic
-  throttle; there is no provider-aware queue, retry with exponential backoff,
-  `Retry-After` handling, or token-budget scheduling.
+  handles policy/form/document extraction, OpenRouter handles aggregation
+  and adjudication, and Gemini handles image analysis. Text extraction can
+  run up to four Groq calls at once, followed by one OpenRouter call for
+  aggregation and one for adjudication. This can exceed provider request or
+  token limits, especially on multi-claim runs. The fixed three-second
+  inter-claim pause is only a basic throttle; there is no provider-aware queue,
+  retry with exponential backoff, `Retry-After` handling, or token-budget
+  scheduling.
 - **Text extraction scope.** The prototype reads supported text-like files as
   UTF-8. It does not include a PDF parser, OCR, or audio transcription. A real
   binary PDF therefore needs a text-extraction stage before it can be
@@ -237,7 +244,8 @@ decision, and a degraded case.
 
 ## 7. Improvements with more time and resources
 
-1. Add a provider-aware request queue with bounded concurrency,retry handling,  caching, and separate limits per provider/model.
+1. Add provider-aware queues with bounded concurrency, retries, backoff,
+   caching, and separate limits per provider/model.
 2. Evaluate a second provider or local model for fallback so a single quota
    limit does not stop the full workflow; track cost and latency per stage.
 3. Add a real PDF/OCR pipeline and audio transcription, with confidence and
