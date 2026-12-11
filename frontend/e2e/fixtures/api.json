@@ -682,6 +682,7 @@
      "ev-form-incident-date",
      "ev-form-declared-amount",
      "C-01",
+     "ev-pdf-estimate-amount",
      "C-05"
     ],
     "confidence": 0.95,
@@ -696,7 +697,16 @@
        "ev-form-declared-amount"
       ],
       "clause_ids": [
-       "C-01",
+       "C-01"
+      ]
+     },
+     {
+      "assertion_id": "assert-indemnity-amount",
+      "text": "The eligible amount is the documented repair estimate minus the contractual deductible.",
+      "evidence_ids": [
+       "ev-pdf-estimate-amount"
+      ],
+      "clause_ids": [
        "C-05"
       ]
      }
@@ -744,6 +754,7 @@
      "ev-form-incident-date",
      "ev-form-declared-amount",
      "C-01",
+     "ev-pdf-estimate-amount",
      "C-05"
     ],
     "status": "draft"
@@ -838,6 +849,15 @@
        "confidence": 1.0,
        "explanation": "Coverage and routing conclusion.",
        "attributes": {}
+      },
+      {
+       "relation_id": "rel-clm-syn-001-indemnity-amount",
+       "source_id": "ev-pdf-estimate-amount",
+       "target_id": "C-05",
+       "relation_type": "supports",
+       "confidence": 1.0,
+       "explanation": "The eligible amount is the documented repair estimate minus the contractual deductible.",
+       "attributes": {}
       }
      ],
      "errors": [],
@@ -859,6 +879,15 @@
      "relation_type": "supports",
      "confidence": 1.0,
      "explanation": "Coverage and routing conclusion.",
+     "attributes": {}
+    },
+    {
+     "relation_id": "rel-clm-syn-001-indemnity-amount-42701184fde64a51990a19abdf618396",
+     "source_id": "ev-pdf-estimate-amount",
+     "target_id": "C-05",
+     "relation_type": "supports",
+     "confidence": 1.0,
+     "explanation": "The eligible amount is the documented repair estimate minus the contractual deductible.",
      "attributes": {}
     }
    ],
@@ -1067,6 +1096,20 @@
        "confidence": 1.0,
        "explanation": "Coverage and routing conclusion.",
        "attributes": {}
+      },
+      {
+       "relation_id": "rel-clm-syn-003-declared-documented-amount",
+       "source_id": "ev-form-declared-amount",
+       "target_id": "ev-pdf-estimate-amount",
+       "relation_type": "contradicts",
+       "confidence": 1.0,
+       "explanation": "The declared amount materially contradicts the documented repair estimate.",
+       "attributes": {
+        "declared_amount_eur": 9800.0,
+        "documented_amount_eur": 1850.0,
+        "absolute_difference_eur": 7950.0,
+        "relative_difference": 4.297297297297297
+       }
       }
      ],
      "errors": [],
@@ -1089,6 +1132,20 @@
      "confidence": 1.0,
      "explanation": "Coverage and routing conclusion.",
      "attributes": {}
+    },
+    {
+     "relation_id": "rel-clm-syn-003-declared-documented-amount-7d560f07a22442ee924d221eef662ff9",
+     "source_id": "ev-form-declared-amount",
+     "target_id": "ev-pdf-estimate-amount",
+     "relation_type": "contradicts",
+     "confidence": 1.0,
+     "explanation": "The declared amount materially contradicts the documented repair estimate.",
+     "attributes": {
+      "declared_amount_eur": 9800.0,
+      "documented_amount_eur": 1850.0,
+      "absolute_difference_eur": 7950.0,
+      "relative_difference": 4.297297297297297
+     }
     }
    ],
    "fraud-signals": [],

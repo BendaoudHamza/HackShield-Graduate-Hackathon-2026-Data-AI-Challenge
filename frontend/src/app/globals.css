@@ -29,9 +29,10 @@
   --color-cyan-neon: #22d3ee;
   --color-night: #070b1e;
 
-  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-source-serif), Georgia, serif;
-  --font-mono: var(--font-fragment-mono), ui-monospace, monospace;
+  /* system fonts only: the build never downloads a font (offline-safe, as on integration) */
+  --font-sans: "Segoe UI", Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-display: Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
 
   --radius-chip: 999px;
   --radius-panel: 16px;

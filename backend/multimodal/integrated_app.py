@@ -1,8 +1,8 @@
-"""Local integration entry point: the core VeriClaim API plus the multimodal routes.
+"""Backward-compatible entry point for the integrated VeriClaim API.
 
-The core application is built by ``backend.api.main.create_app`` exactly as the
-core team ships it; this module only adds the additive ``/api/v1/multimodal``
-router. It changes no core route and no core module.
+``backend.api.main.create_app`` now owns both the core and multimodal routers.
+Keeping this module avoids breaking existing launch commands without registering
+the multimodal routes a second time.
 
     .venv\\Scripts\\python -m uvicorn backend.multimodal.integrated_app:app --port 8000
 
@@ -13,7 +13,5 @@ Requires the core dependencies (pyproject.toml) and a reachable MongoDB
 from __future__ import annotations
 
 from backend.api.main import create_app
-from backend.multimodal.router import router as multimodal_router
 
 app = create_app()
-app.include_router(multimodal_router)

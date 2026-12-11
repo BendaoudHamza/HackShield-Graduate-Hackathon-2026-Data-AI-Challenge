@@ -10,8 +10,8 @@
 from __future__ import annotations
 
 from backend.multimodal.common.env import getenv
+import asyncio
 import base64
-import time
 from typing import Any, TypeVar
 
 from pydantic import BaseModel
@@ -56,7 +56,11 @@ def _price(model_env_prefix: str) -> tuple[float, float] | None:
 
 
 def llm_configured(role: str = "VISION") -> bool:
-    return bool(getenv("OPENAI_API_KEY")) and bool(getenv(f"OPENAI_MODEL_{role}"))
+    enabled = str(getenv("DEEPVISION_AI_ENABLED", "false")).lower() in {"1", "true", "yes", "on"}
+    model_var = {"VISION": "OPENAI_MODEL_VISION", "DOCUMENT": "OPENAI_MODEL_FAST"}.get(
+        role, f"OPENAI_MODEL_{role}"
+    )
+    return enabled and bool(getenv("OPENAI_API_KEY")) and bool(getenv(model_var))
 
 
 def image_part(png_bytes: bytes, detail: str = "high") -> dict[str, Any]:
@@ -75,57 +79,46 @@ def structured_call(
     max_retries: int | None = None,
 ) -> T:
     """Call the Responses API and parse into `schema`. Raises LLMUnavailable."""
-    model = getenv(f"OPENAI_MODEL_{role}")
-    if not getenv("OPENAI_API_KEY") or not model:
-        raise LLMUnavailable(f"OpenAI non configure (OPENAI_API_KEY / OPENAI_MODEL_{role}).")
+    if not llm_configured(role):
+        raise LLMUnavailable(f"OpenAI non configuré ou mode IA désactivé pour le rôle {role}.")
     try:
-        from openai import APIConnectionError, APITimeoutError, OpenAI, RateLimitError
+        from openai import APITimeoutError
+        from backend.providers.openai import OpenAIProvider, OpenAISettings, OpenAITask
     except ImportError as exc:  # pragma: no cover
-        raise LLMUnavailable("SDK openai non installe.") from exc
+        raise LLMUnavailable("SDK OpenAI non installé.") from exc
 
-    timeout_s = timeout_s or float(getenv("MM_LLM_TIMEOUT_S", "45"))
-    max_retries = max_retries if max_retries is not None else int(getenv("MM_LLM_MAX_RETRIES", "2"))
-    client = OpenAI(api_key=getenv("OPENAI_API_KEY"), timeout=timeout_s, max_retries=0)
-    usage.model = model
-    usage.engines_tried.append(f"openai:{role.lower()}")
-
-    last_exc: Exception | None = None
-    for attempt in range(max_retries + 1):
-        if attempt:
-            usage.retries += 1
-            time.sleep(min(2 ** attempt, 8))
-        try:
-            usage.llm_calls += 1
-            response = client.responses.parse(
-                model=model,
-                instructions=instructions + "\n\n" + UNTRUSTED_NOTICE,
-                input=[{"role": "user", "content": content}],
-                text_format=schema,
-                store=False,
-            )
-            u = getattr(response, "usage", None)
-            if u is not None:
-                usage.prompt_tokens += int(getattr(u, "input_tokens", 0) or 0)
-                usage.completion_tokens += int(getattr(u, "output_tokens", 0) or 0)
-            price = _price(role)
-            if price is None:
-                usage.cost_usd = None
-            elif usage.cost_usd is not None:
-                usage.cost_usd = round(
-                    (usage.prompt_tokens * price[0] + usage.completion_tokens * price[1]) / 1_000_000, 6
-                )
-            parsed = response.output_parsed
-            if parsed is None:
-                raise LLMUnavailable("Sortie structuree vide ou refusee par le modele.")
-            return parsed
-        except (RateLimitError, APITimeoutError, APIConnectionError) as exc:
-            last_exc = exc
-            continue
-        except LLMUnavailable:
-            raise
-        except Exception as exc:  # auth errors, bad model id, validation errors
-            raise LLMUnavailable(f"Echec appel OpenAI: {type(exc).__name__}") from exc
-    code = "timeout" if isinstance(last_exc, APITimeoutError) else "provider_unavailable"
-    raise LLMUnavailable(
-        f"OpenAI indisponible apres {max_retries + 1} tentatives: {type(last_exc).__name__}", retryable=True, code=code
+    task = OpenAITask.VISION_ANALYSIS if role == "VISION" else OpenAITask.STRUCTURED_EXTRACTION
+    settings = OpenAISettings()
+    settings = settings.model_copy(
+        update={
+            "timeout_seconds": timeout_s or float(getenv("MM_LLM_TIMEOUT_S", "30")),
+            "max_retries": max_retries if max_retries is not None else int(getenv("MM_LLM_MAX_RETRIES", "2")),
+        }
     )
+    provider = OpenAIProvider(settings)
+    usage.llm_calls += 1
+    usage.engines_tried.append(f"openai-provider:{role.lower()}")
+    try:
+        result = asyncio.run(
+            provider.parse_structured_content(
+                task=task,
+                response_model=schema,
+                instructions=instructions + "\n\n" + UNTRUSTED_NOTICE,
+                content=content,
+            )
+        )
+        usage.model = result.model
+        usage.prompt_tokens += result.input_tokens
+        usage.completion_tokens += result.output_tokens
+        if usage.cost_usd is not None:
+            usage.cost_usd += float(result.estimated_cost_usd)
+        return result.value  # type: ignore[return-value]
+    except Exception as exc:
+        code = "timeout" if isinstance(exc, APITimeoutError) else "provider_unavailable"
+        raise LLMUnavailable(
+            f"OpenAI indisponible pour le rôle {role}: {type(exc).__name__}",
+            retryable=True,
+            code=code,
+        ) from exc
+    finally:
+        asyncio.run(provider.close())

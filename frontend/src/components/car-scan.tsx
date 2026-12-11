@@ -156,7 +156,7 @@ export function CarScan({ className }: { className?: string }) {
         <path d="M288 102 L372 46" stroke={CYAN} strokeWidth="1" strokeDasharray="3 3" />
         <rect x="366" y="22" width="142" height="30" rx="15" fill="#00005b" stroke={CYAN} strokeOpacity=".7" />
         <circle cx="382" cy="37" r="4" fill={CYAN} />
-        <text x="393" y="41" fontSize="12" fontFamily="var(--font-fragment-mono), monospace" fill={CYAN}>
+        <text x="393" y="41" fontSize="12" fontFamily="Cascadia Mono, Consolas, monospace" fill={CYAN}>
           preuve citée
         </text>
       </g>

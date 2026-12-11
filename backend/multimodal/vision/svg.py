@@ -33,6 +33,7 @@ class SanitizeReport:
     removed_elements: dict[str, int] = field(default_factory=dict)
     removed_attributes: int = 0
     removed_text_chars: int = 0
+    security_violations: int = 0
 
     def bump(self, name: str) -> None:
         self.removed_elements[name] = self.removed_elements.get(name, 0) + 1
@@ -62,13 +63,16 @@ def sanitize_svg(svg_text: str, strip_text: bool = True) -> tuple[str, SanitizeR
             if name in remove:
                 if name in TEXTUAL:
                     report.removed_text_chars += len("".join(child.itertext()))
+                else:
+                    report.security_violations += 1
                 report.bump(name)
                 parent.remove(child)
                 continue
             if name == "image":
                 href = child.get(f"{{{XLINK_NS}}}href") or child.get("href") or ""
-                if not href.startswith("data:image/"):
+                if not href.lower().startswith(("data:image/png", "data:image/jpeg", "data:image/webp")):
                     report.bump("image(external)")
+                    report.security_violations += 1
                     parent.remove(child)
                     continue
             walk(child)
@@ -80,9 +84,11 @@ def sanitize_svg(svg_text: str, strip_text: bool = True) -> tuple[str, SanitizeR
             if local.startswith("on") or (local == "href" and not value.startswith(("#", "data:image/"))):
                 del el.attrib[attr]
                 report.removed_attributes += 1
+                report.security_violations += 1
             elif "url(" in value and "url(#" not in value.replace(" ", ""):
                 del el.attrib[attr]
                 report.removed_attributes += 1
+                report.security_violations += 1
             elif strip_text and local in {"aria-labelledby", "aria-label", "aria-describedby"}:
                 del el.attrib[attr]
                 report.removed_attributes += 1

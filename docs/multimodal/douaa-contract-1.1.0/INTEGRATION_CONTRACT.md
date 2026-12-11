@@ -1,7 +1,7 @@
 # Contrat d’intégration DeepVision
 
-**Version :** 1.1.0  
-**Statut :** stable pour l’intégration initiale  
+**Version :** 1.1.0
+**Statut :** stable pour l’intégration initiale
 **Périmètre :** backend Douaa, agents multimodaux et frontend Ibtissam
 
 ## 1. Principes non négociables
@@ -244,4 +244,3 @@ Routes additives : `GET /claims`, `GET /claims/{claim_id}`, `GET /attachments/al
 Uploads acceptés : JPEG/PNG 10 MiB, PDF/TXT 15 MiB, WAV/MP3/M4A 24 MiB. Le backend vérifie taille réelle, extension, type MIME et signature magique, calcule SHA-256, remplace le nom côté stockage, résout le chemin dans une racine dédiée et interdit archives, exécutables, SVG actifs et traversées de chemin. Le contenu n’est jamais interprété comme instruction système.
 
 Erreurs HTTP : `400` requête malformée, `404` dossier absent, `409` conflit ou doublon, `413` taille dépassée, `415` type interdit, `422` schéma invalide, `429` limite atteinte, `500` erreur interne tracée, `503` fournisseur indisponible. Aucun message ne révèle chemin local, secret ou contenu sensible.
-

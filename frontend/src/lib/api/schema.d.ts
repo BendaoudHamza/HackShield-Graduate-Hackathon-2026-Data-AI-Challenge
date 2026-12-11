@@ -416,6 +416,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/multimodal/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Capabilities */
+        get: operations["capabilities_api_v1_multimodal_capabilities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/multimodal/analyze/{agent_name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Analyze */
+        post: operations["analyze_api_v1_multimodal_analyze__agent_name__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/multimodal/measurements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Measurements
+         * @description Expose results already measured by `python -m backend.multimodal.pipeline`.
+         *
+         *     Nothing is computed or invented here: files absent -> empty list.
+         */
+        get: operations["measurements_api_v1_multimodal_measurements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -516,6 +572,20 @@ export interface components {
             /** Max Size Bytes */
             max_size_bytes: number;
         };
+        /** AnalyzeResponse */
+        AnalyzeResponse: {
+            result: components["schemas"]["AgentResult"];
+            /** Artifacts */
+            artifacts: {
+                [key: string]: unknown;
+            };
+            /** Preview Png Base64 */
+            preview_png_base64?: string | null;
+            /** Detected Kind */
+            detected_kind: string;
+            /** Filename */
+            filename: string;
+        };
         /** AttachmentResponse */
         AttachmentResponse: {
             /** Attachment Id */
@@ -532,6 +602,56 @@ export interface components {
             size_bytes: number;
             /** Sha256 */
             sha256: string;
+        };
+        /** Capabilities */
+        Capabilities: {
+            /** Openai Vision */
+            openai_vision: boolean;
+            /** Openai Document */
+            openai_document: boolean;
+            /** Vision Model */
+            vision_model: string | null;
+            /** Document Model */
+            document_model: string | null;
+            /** Vlm Votes */
+            vlm_votes: number;
+            /** Rapidocr */
+            rapidocr: boolean;
+            /**
+             * Openai Audio
+             * @default false
+             */
+            openai_audio: boolean;
+            /** Audio Model */
+            audio_model?: string | null;
+            /** Max Upload Bytes */
+            max_upload_bytes: number;
+            /** Accepted */
+            accepted: {
+                [key: string]: string[];
+            };
+        };
+        /** CaseMeasure */
+        CaseMeasure: {
+            /** Claim Id */
+            claim_id: string;
+            /**
+             * Run
+             * @enum {string}
+             */
+            run: "deterministic" | "openai";
+            /** Evidence Count */
+            evidence_count: number;
+            /** Agents */
+            agents: {
+                [key: string]: string;
+            };
+            /** Latency Ms */
+            latency_ms: number;
+            /** Llm Model */
+            llm_model: string | null;
+            /** Measured At */
+            measured_at: string;
         };
         /** ClaimAcceptedResponse */
         ClaimAcceptedResponse: {
@@ -870,6 +990,35 @@ export interface components {
              */
             status: "draft";
         };
+        /** Measurements */
+        Measurements: {
+            /** Source */
+            source: string;
+            /** Cases */
+            cases: components["schemas"]["CaseMeasure"][];
+            /** Vlm Stability */
+            vlm_stability: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Ocr Benchmark
+             * @default {}
+             */
+            ocr_benchmark: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /**
+             * Vision Findings
+             * @default []
+             */
+            vision_findings: components["schemas"]["VisionFinding"][];
+            /** Vehide */
+            vehide?: {
+                [key: string]: unknown;
+            } | null;
+        };
         /**
          * PipelineErrorCode
          * @enum {string}
@@ -947,6 +1096,21 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VisionFinding */
+        VisionFinding: {
+            /** Claim Id */
+            claim_id: string;
+            /** Image */
+            image: string;
+            /** Method */
+            method: string | null;
+            /** Zone Raw */
+            zone_raw: string | null;
+            /** Vote */
+            vote: string | null;
+            /** Confidence */
+            confidence: number;
         };
     };
     responses: never;
@@ -1709,6 +1873,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    capabilities_api_v1_multimodal_capabilities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Capabilities"];
+                };
+            };
+        };
+    };
+    analyze_api_v1_multimodal_analyze__agent_name__post: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-filename": string;
+            };
+            path: {
+                agent_name: "vision" | "document" | "audio";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyzeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    measurements_api_v1_multimodal_measurements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Measurements"];
                 };
             };
         };
