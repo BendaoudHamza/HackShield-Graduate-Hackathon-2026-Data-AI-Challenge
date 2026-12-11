@@ -1,112 +1,108 @@
 # VeriClaim — Evaluation Report
 
-- **Team**: CORLEONE DUO (Yassir Bahraoui & Salim)
-- **Branch**: `feature/core-decision-yassir`
+- **Team**: CORLEONE DUO (Yassir Bahraoui `<yassir.bahraoui.87@edu.uiz.ac.ma>` & Laghrib Salim `<sa.laghrib@edu.umi.ac.ma>`)
+- **Official Submission Branch**: `BRANCH_CORLEONE-DUO` (development branch: `feature/core-decision-yassir`)
 - **Pipeline Mode Measured**: `ClaimsPipeline(early_exit_mode="shadow")` (deterministic offline S0–S6 full execution)
 - **Date**: 2026-12-11
+- **Companion Artifacts**:
+  - Machine-readable evaluation bundle: [`results/evaluation-metrics.json`](./evaluation-metrics.json)
+  - Detailed model, PDF/OCR & operational evaluation: [`results/model-evaluation.md`](./model-evaluation.md)
+  - Reproducible evaluation tool: [`scripts/evaluation/run_evaluation.py`](../scripts/evaluation/run_evaluation.py)
 
-> **Evaluation Honesty Policy**: Every number below comes from direct execution of the VeriClaim codebase on this workstation. Metrics that require an independent labeled dataset (such as real-world fraud precision/recall/F1 or YOLO mAP on VeriClaim claims) are explicitly marked **Not evaluated** rather than estimated or inferred from the 4-case synthetic pack.
+> **Evaluation Honesty Policy**: Every number below comes from direct local execution of the VeriClaim codebase on this workstation via `scripts/evaluation/run_evaluation.py`. Metrics requiring an independent labeled dataset (real-world fraud precision/recall/F1, YOLO object-detection mAP/precision/recall on labeled vehicle damage photos, real-world scanned OCR CER/WER, and live LLM cost per claim) are explicitly marked **Not evaluated**.
 
 ---
 
 ## 1. Official Four-Case Synthetic Pack (`data/synthetic-dataset/`)
 
-Each case was executed via `ClaimsPipeline(early_exit_mode="shadow").run_from_synthetic_claim(...)`. Raw JSON outputs are stored in:
+Each official claim was discovered programmatically from `data/synthetic-dataset/claims.json` and executed `10` repeated times (`40` runs total) via `ClaimsPipeline(early_exit_mode="shadow").run_from_synthetic_claim(...)`. Raw JSON outputs are stored in:
 
-- `results/example-decision.json` (`CLM-SYN-001` evaluator-compatible decision summary)
-- `results/claims/CLM-SYN-001.json`
-- `results/claims/CLM-SYN-002.json`
-- `results/claims/CLM-SYN-003.json`
-- `results/claims/CLM-SYN-004.json`
+- [`results/example-decision.json`](./example-decision.json) (`CLM-SYN-001` evaluator-compatible decision summary)
+  - **Schema mapping note (`RESULTS_EXPECTATIONS.md`)**: The evaluator-compatible example intentionally **does not contain a top-level `confidence` field** (it exposes deterministic `coverage_determinacy="determinate"` and `coherence_passed=true` instead of fabricating an uncalibrated scalar probability), and **`fraud_score` is `null` in deterministic mode** (`fraud_risk="low"`, `fraud_signals=[]`).
+- [`results/claims/CLM-SYN-001.json`](./claims/CLM-SYN-001.json)
+- [`results/claims/CLM-SYN-002.json`](./claims/CLM-SYN-002.json)
+- [`results/claims/CLM-SYN-003.json`](./claims/CLM-SYN-003.json)
+- [`results/claims/CLM-SYN-004.json`](./claims/CLM-SYN-004.json)
 
-### Actual Outcomes vs. Organizer Expectations (`expected-results.json`)
+### Separate Dimension Agreement vs. Organizer Expectations (`expected-results.json`)
 
-| Claim ID | Actual Coverage (Expected) | Actual Fraud Risk (Expected) | Actual Route (Expected) | Eligible / Deductible | Actual Clauses (Expected) | Fraud Signals | Latency (ms) | Match |
-|---|---|---|---|---|---|---|---:|---|
-| `CLM-SYN-001` | `covered` (`covered`) | `low` (`low`) | `automatic` (`automatic`) | `1550.00 EUR` / `300.00 EUR` | `C-01`, `C-05` (`C-01`, `C-05`) | None (`0`) | `26.05` | **Full match** |
-| `CLM-SYN-002` | `undetermined` (`undetermined`) | `unknown` (`unknown`) | `human_review` (`human_review`) | `null` / `null` | `C-03`, `C-01` (`C-03`) | None (`0`) | `11.16` | **Full match** |
-| `CLM-SYN-003` | `undetermined` (`undetermined`) | `high` (`high`) | `fraud_review` (`fraud_review`) | `null` / `null` | `C-01`, `C-04` (`C-01`, `C-04`) | `l2-c04-date-contradiction`, `l2-c04-amount-contradiction` | `16.63` | **Full match** |
-| `CLM-SYN-004` | `undetermined` (`not_covered`) | `low` (`low`) | `human_review` (`automatic`) | `null` / `null` | `[]` (`C-02`) | None (`0`) | `9.84` | **Contractual discrepancy (documented below)** |
+| Dimension | Agreement | Notes |
+|---|---|---|
+| Coverage decision | `3 / 4` (`75.0%`) | `CLM-SYN-001`, `002`, `003` match; `CLM-SYN-004` contractual mismatch documented in Section 2 |
+| Fraud risk band | `4 / 4` (`100.0%`) | `low`, `unknown`, `high`, `low` all match organizer expectations |
+| Final routing | `3 / 4` (`75.0%`) | `CLM-SYN-001`, `002`, `003` match; `CLM-SYN-004` routes to `human_review` instead of `automatic` |
+| Required clauses present | `3 / 4` (`75.0%`) | `CLM-SYN-001` (`C-01, C-05`), `CLM-SYN-002` (`C-03` + extra `C-01`), `CLM-SYN-003` (`C-01, C-04`); `CLM-SYN-004` (`[]` vs. `C-02`) |
+| Exact clause set match | `2 / 4` (`50.0%`) | Differs on `CLM-SYN-002` (adds valid triggered `C-01`) and `CLM-SYN-004` (contractual mismatch) |
 
-### Evidence IDs & Integrity Audit (4/4 Cases)
+### Per-Claim Actual Outcomes & Repeated Latency (`N=10` deterministic runs per claim)
 
-| Claim ID | Evidence IDs Cited in `final_decision` | Invalid Evidence Citations | Invalid Clause Citations | `validation_passed` | `reflection_decision` | `coherence_passed` |
-|---|---|---:|---:|---|---|---|
-| `CLM-SYN-001` | 9 IDs (`ev-form-incident-date`, `ev-policy-coverage`, `ev-form-incident-description`, `ev-pdf-estimate-reference`, `ev-pdf-estimate-zone`, `ev-pdf-estimate-amount`, `ev-image-damage-left-side`, `ev-pdf-estimate-date`, `ev-form-declared-amount`) | `0` | `0` | `true` | `approved` | `true` |
-| `CLM-SYN-002` | 4 IDs (`ev-form-incident-date`, `ev-policy-coverage`, `ev-form-incident-description`, `ev-image-damage-front-bumper`) | `0` | `0` | `true` | `approved` | `true` |
-| `CLM-SYN-003` | 9 IDs (same 9 form/policy/pdf/image IDs as `CLM-SYN-001`) | `0` | `0` | `true` | `approved` | `true` |
-| `CLM-SYN-004` | 3 IDs (`ev-form-incident-date`, `ev-policy-coverage`, `ev-form-incident-description`) | `0` | `0` | `true` | `approved` | `true` |
+| Claim ID | Actual Coverage (Expected) | Actual Fraud Risk (Expected) | Actual Route (Expected) | Eligible / Deductible | Actual Clauses (Expected) | Fraud Signals | Mean / Median Latency (ms, `N=10`) |
+|---|---|---|---|---|---|---|---|
+| `CLM-SYN-001` | `covered` (`covered`) | `low` (`low`) | `automatic` (`automatic`) | `1550.00 EUR` / `300.00 EUR` | `C-01`, `C-05` (`C-01`, `C-05`) | None (`0`) | `26.280` / `25.613` |
+| `CLM-SYN-002` | `undetermined` (`undetermined`) | `unknown` (`unknown`) | `human_review` (`human_review`) | `null` / `null` | `C-03`, `C-01` (`C-03`) | None (`0`) | `22.680` / `21.370` |
+| `CLM-SYN-003` | `undetermined` (`undetermined`) | `high` (`high`) | `fraud_review` (`fraud_review`) | `null` / `null` | `C-01`, `C-04` (`C-01`, `C-04`) | `l2-c04-date-contradiction`, `l2-c04-amount-contradiction` (`2`) | `24.817` / `24.253` |
+| `CLM-SYN-004` | `undetermined` (`not_covered`) | `low` (`low`) | `human_review` (`automatic`) | `null` / `null` | `[]` (`C-02`) | None (`0`) | `18.727` / `18.643` |
+
+### Evidence & Clause Citation Integrity Audit (Exact Numerators & Denominators)
+
+| Claim ID | Valid / Total Evidence Citations | Invalid Evidence Citations | Valid / Total Clause Citations | Invalid Clause Citations | `validation_passed` | `coherence_passed` (Checks) | `not_applicable` Evidences Isolated |
+|---|---:|---:|---:|---:|---|---|---|
+| `CLM-SYN-001` | `9 / 9` | `0 / 9` | `2 / 2` | `0 / 2` | `true` (`0` failures) | `true` (`6 / 6`) | `0` `not_applicable` (`pass`) |
+| `CLM-SYN-002` | `4 / 4` | `0 / 4` | `2 / 2` | `0 / 2` | `true` (`0` failures) | `true` (`6 / 6`) | `0` `not_applicable` (`pass`) |
+| `CLM-SYN-003` | `9 / 9` | `0 / 9` | `2 / 2` | `0 / 2` | `true` (`0` failures) | `true` (`6 / 6`) | `0` `not_applicable` (`pass`) |
+| `CLM-SYN-004` | `3 / 3` | `0 / 3` | `0 / 0` | `0 / 0` | `true` (`0` failures) | `true` (`6 / 6`) | `4 / 4` isolated (`0` contradictions / `0` fraud signals) |
+| **Totals** | **`25 / 25` (`100.0%`)** | **`0 / 25` (`0.0%`)** | **`6 / 6` (`100.0%`)** | **`0 / 6` (`0.0%`)** | **`4 / 4` (`0` failures)** | **`4 / 4` (`24 / 24` checks, `0` failures)** | **`4 / 4` claims passed** |
 
 ---
 
-## 2. Explicit Discrepancy Analysis — `CLM-SYN-004` Contract Mismatch
+## 2. Explicit Discrepancy Analysis — `CLM-SYN-004` Contract Mismatch & `CLM-SYN-002` Clause Set
 
-### Observed Discrepancy
+### `CLM-SYN-004` Contractual Scope Mismatch
 - **Organizer expectation (`expected-results.json`)**: `coverage_decision="not_covered"`, `route="automatic"`, `fraud_risk="low"`, `required_citations=["C-02"]`.
 - **Actual VeriClaim output**: `coverage_decision="undetermined"`, `route="human_review"`, `fraud_risk="low"`, `all_clause_ids=[]`.
+- **Root Cause in Organizer Fixtures**:
+  1. In `data/synthetic-dataset/policies.json`, `POL-SYN-AUTO-004` declares **only** `coverage: ["third_party_liability"]` (not `collision_damage`).
+  2. In `data/synthetic-dataset/contracts/auto-policy-synthetic.md`, **Clause C-02** is explicitly scoped to `collision_damage`: *"Mechanical failure without an insured collision is excluded from `collision_damage` coverage."*
+  3. No contractual wording exists in `auto-policy-synthetic.md` for `third_party_liability`.
+  4. VeriClaim's Kleene three-valued `CoverageEngine` refuses to fabricate an undocumented `third_party_liability` rule or stretch `C-02` beyond its stated scope, recording `reason_codes=["coverage_undetermined", "c02_scope_limited_to_collision_damage", "unsupported_declared_coverage_rule", "collision_damage_not_declared"]` and routing to `human_review`.
+  5. **Irrelevant-evidence (`not_applicable`) isolation verified**: The 4 bodywork repair-estimate evidences (`ev-pdf-estimate-amount`, `ev-pdf-estimate-date`, `ev-pdf-estimate-reference`, `ev-pdf-estimate-zone`) are classified `not_applicable` for `mechanical_failure`, producing `0` contradiction findings and `fraud_risk="low"`.
 
-### Root Cause in the Organizer-Provided Contract & Policy Schedule
-1. In `data/synthetic-dataset/policies.json`, policy `POL-SYN-AUTO-004` declares **only** `coverage: ["third_party_liability"]` (it does **not** declare `collision_damage`).
-2. In `data/synthetic-dataset/contracts/auto-policy-synthetic.md`, **Clause C-02** reads verbatim:
-   > *"Mechanical failure without an insured collision is excluded from `collision_damage` coverage."*
-3. `auto-policy-synthetic.md` contains **no contractual clause** defining `third_party_liability` coverage or exclusions.
-4. Under VeriClaim's Kleene three-valued policy-grounded `CoverageEngine`, the engine refuses to stretch Clause C-02 outside its stated `collision_damage` scope or fabricate an undocumented `third_party_liability` rule. It therefore records:
-   - `reason_codes`: `["coverage_undetermined", "c02_scope_limited_to_collision_damage", "unsupported_declared_coverage_rule", "collision_damage_not_declared"]`
-   - `coverage_decision="undetermined"` and `final_route="human_review"`.
-5. **Fraud dimension matches (`fraud_risk="low"`)**: The unrelated bodywork estimate (`repair-estimate.txt`) attached to `CLM-SYN-004` is classified `relevance_status="not_applicable"` for a declared `mechanical_failure` (see `docs/decisions/001-dataset-anomalies-and-schema-normalization.md`), so it does not raise false contradiction signals.
-
-We intentionally preserved the organizer fixtures unchanged and did not hardcode `CLM-SYN-004` to force a `4/4` match at the expense of contractual soundness.
-
-### Minor Observation on `CLM-SYN-002` Citations
-- `expected-results.json` requires `["C-03"]`; VeriClaim cites `["C-03", "C-01"]` because `C-01` is the triggered collision coverage part whose consistency predicate remained `UNKNOWN` under `C-03` evidence insufficiency. All cited clauses exist verbatim in `auto-policy-synthetic.md`.
+### `CLM-SYN-002` Clause-Reference Difference (Separate from Outcome Match)
+- Outcome matches on all three dimensions (`undetermined` / `unknown` / `human_review`).
+- `expected-results.json` lists `required_citations=["C-03"]`; VeriClaim cites `["C-03", "C-01"]` because `C-01` is the triggered collision coverage part whose consistency predicate remained `UNKNOWN` under `C-03` evidence insufficiency. Both clauses exist verbatim in `auto-policy-synthetic.md`.
 
 ---
 
-## 3. Degraded & Perturbation Cases (Deterministic Pipeline)
+## 3. Degraded & False-Positive Perturbation Suite (Controlled Synthetic)
 
-Executed against `ClaimsPipeline` with `POL-SYN-AUTO-001` (`collision_damage` active):
+Executed via `scripts/evaluation/pipeline_eval.py` against `POL-SYN-AUTO-001` (`collision_damage` active):
 
-| Perturbation Case | Specialist Output Status | Reflection Decision | Coverage | Fraud Risk | Fraud Signals | Final Route |
-|---|---|---|---|---|---:|---|
-| Corrupt PDF (`NOT_A_VALID_PDF`) | `pdf_status="failed"` | `approved` | `undetermined` | `unknown` | `0` | `human_review` |
-| Scanned PDF without OCR | `pdf_status="scanned_ocr_required"` (`ocr_applied=false`) | `approved` | `undetermined` | `unknown` | `0` | `human_review` |
-| Missing all attachments | No PDF/image evidences | `approved` | `undetermined` | `unknown` | `0` | `human_review` |
-| High-confidence raster false positive (`0.94` `shattered_glass`, `zone non identifiee`, `severity="unknown"`) | `image_status="analyzed"` | `corrected` | `undetermined` | `unknown` | `0` | `human_review` |
+| Perturbation Scenario | Specialist Status | Reflection Decision | Coverage | Fraud Risk | Fraud Signals | Final Route | Latency (ms) |
+|---|---|---|---|---|---:|---|---:|
+| Corrupt PDF (`NOT_A_VALID_PDF_PAYLOAD_0000`) | `pdf_status="failed"` | `approved` | `undetermined` | `unknown` | `0` | `human_review` | `9.265` |
+| Scanned image-only PDF without OCR | `pdf_status="scanned_ocr_required"` (`is_scanned=true`, `ocr_applied=false`) | `approved` | `undetermined` | `unknown` | `0` | `human_review` | `86.167` |
+| Missing all attachments | `no_attachments` | `approved` | `undetermined` | `unknown` | `0` | `human_review` | `5.313` |
+| High-confidence raster false positive (`0.94` `shattered_glass`, `zone non identifiee`, `severity="unknown"`) | `image_status="analyzed"` | `corrected` | `undetermined` | `unknown` | `0` | `human_review` | `21.916` |
 
-All four degraded/adversarial perturbations safely abstained (`undetermined` -> `human_review`) with **0** false fraud accusations and **0** unsupported automatic decisions.
-
----
-
-## 4. Multimodal Local Execution Measurements
-
-### A. Pretrained Vision Model (`shanexf/car-damage-yolo11m-ft`, `damage_best.pt`, `cpu`, `conf=0.25`)
-Executed locally on two openly licensed Wikimedia Commons photographs stored outside Git:
-- **Cold model load (`cpu`, `torch==2.15.0+cpu`)**: `4169.13 ms` (loaded once and reused across images).
-- **Damaged car** (`File:Front bumper broken.jpg`, CC BY-SA 3.0, `2121 × 1188`): `4454.28 ms` (cold warmup) -> 7 candidate boxes (`flat_tire` 0.9602, `scratch` 0.8871, `flat_tire` 0.8679, `scratch` 0.4363, `dent` 0.4149, `shattered_glass` 0.2970, `shattered_glass` 0.2739). Informal review noted likely wheel `flat_tire` false positives alongside real damage.
-- **Clean car** (`File:2009 Renault Clio Storia front.JPG`, Public Domain, `2276 × 1640`): `286.28 ms` (warm) -> **2 false-positive candidate boxes** (`shattered_glass` 0.9354 on sky/tree windshield reflections; `scratch` 0.5641 on hood leaf reflections).
-- **Safety confirmation**: Because detections preserve `vehicle_zone="zone non identifiee"` and `severity="unknown"`, `ReflectionAgent` flags visual-zone uncertainty and `DecisionRouter` routes to `human_review` with 0 fraud signals.
-
-### B. Digital PDF (`pypdf`) & Local OCR (`tesseract v5.4.0.20240606` + Poppler `26.09.0`, `eng+fra`)
-- **Native digital PDF**: Parsed page-by-page via `pypdf` without invoking OCR (`ocr_calls_made=0`, `is_scanned=false`, `ocr_applied=false`).
-- **Bilingual EN/FR image-only scanned PDF** (`0` native characters): Extracted via local Tesseract + `pdftoppm` (`is_scanned=true`, `ocr_applied=true`, `status="ocr_extracted"`, 6/6 fields extracted, page references preserved).
-- **Real OCR failure** (invalid language code): Returned `status="scanned_ocr_required"`, `is_scanned=true`, `ocr_applied=false` with explicit error.
+All `4 / 4` degraded/adversarial perturbations safely abstained (`undetermined` -> `human_review`) with `0` false fraud signals and `4 / 4` `coherence_passed=true`.
 
 ---
 
-## 5. Metrics Summary (`RESULTS_EXPECTATIONS.md` Protocol)
+## 4. Multimodal & Operational Evaluation Summary
 
-| Metric | Measured Value | Scope / Notes |
+Full methodology, tier separation, per-document tables, and hardware details are documented in [`results/model-evaluation.md`](./model-evaluation.md) and [`results/evaluation-metrics.json`](./evaluation-metrics.json).
+
+| Metric | Measured Value | Evaluation Tier / Notes |
 |---|---|---|
-| Official 4-case exact match vs. `expected-results.json` | `3 / 4` (`75%`) full match; `4 / 4` (`100%`) fraud-risk match | Sole discrepancy is `CLM-SYN-004` contractual mismatch (Section 2) |
-| Invalid evidence citation rate | `0%` (`0 / 25` cited evidence references across 4 cases) | Enforced by `EvidenceValidator` + `DecisionRouter` |
-| Invalid contract clause citation rate | `0%` (`0 / 6` cited clauses across 4 cases) | Validated against `PolicyPackage.clauses` |
-| Ambiguous / degraded cases routed to human review | `100%` (`5 / 5`: `CLM-SYN-002` + 4 perturbations) | Zero false fraud accusations |
-| Deterministic pipeline latency (4 synthetic cases) | Mean `15.92 ms`, Min `9.84 ms`, Max `26.05 ms` | Offline deterministic mode (CPU) |
-| Warm YOLO11m raster inference latency (`cpu`) | `286.28 ms` (after `4169.13 ms` one-time load) | Single image (`2276 × 1640`, resized to `imgsz=640`) |
-| Automated offline backend test suite | `494 passed, 6 skipped, 0 failed` | `uv run pytest -q` |
-| Live local OCR smoke test | `1 passed, 0 failed` (`2.81s`) | `VERICLAIM_RUN_LOCAL_OCR_SMOKE=1` |
-| Live local vision smoke test | `1 passed, 0 failed` (`9.42s`) | `VERICLAIM_RUN_LOCAL_VISION_SMOKE=1` |
-| Fraud Precision / Recall / F1 / Confusion Matrix | **Not evaluated** | Requires an independent labeled fraud benchmark beyond the 4 synthetic cases |
-| Vision mAP / Precision / Recall on VeriClaim photos | **Not evaluated** | Requires an independent labeled automotive-damage evaluation set |
-| OCR Character / Word Error Rate (CER / WER) | **Not evaluated** | Requires a labeled corpus of real/synthetic scanned repair estimates |
-| Live LLM cost per claim & p95 latency at scale | **Not evaluated** | Prior milestone smoke artifacts (`results/milestone-2.*.json`) cover 4 synthetic cases only |
+| Official 4-case agreement (`coverage` / `fraud` / `route`) | `3/4` (`75%`) / `4/4` (`100%`) / `3/4` (`75%`) | Controlled synthetic scenario pack (`CLM-SYN-004` mismatch documented) |
+| Valid evidence citation rate | `25 / 25` (`100.0%`; `0 / 25` invalid) | Enforced by `EvidenceValidator` + `DecisionRouter` |
+| Valid contract clause citation rate | `6 / 6` (`100.0%`; `0 / 6` invalid) | Validated against `PolicyPackage.clauses` |
+| Validation & coherence failure counts | `0 / 4` validation; `0 / 4` coherence (`24 / 24` checks) | Full 4-case audit |
+| Deterministic pipeline latency (`N=40`, `4×10` runs) | Mean `23.126 ms`, Median `23.805 ms`, Min `17.691 ms`, Max `31.445 ms` | Offline CPU; RSS `+2.05 MB`, `tracemalloc` peak `840.97 KB` |
+| Digital PDF / `.txt` field exact match (`pypdf==7.3.1`) | `19 / 19` (`100.0%`); `5 / 5` negative error cases; mean `1.410 ms` (`N=20`) | Controlled synthetic digital corpus (`vehicle_registration` N/A by design) |
+| Controlled synthetic scanned OCR (`tesseract 5.4`, `eng+fra`) | CER `0.0` (`0/604`), WER `0.0` (`0/82`), fields `18 / 18` (`100.0%`), `3 / 3` failure cases, mean `974.025 ms` (`N=12`) | **Controlled clean 200-DPI renders only** — NOT real-world noisy scan accuracy |
+| Local YOLO11m smoke & latency (`cpu`, `conf=0.25`) | Cold load `261.501 ms` (`+101.47 MB` RSS); first call `3574.177 ms`; warm mean `356.956 ms` (`N=10`, median `323.458 ms`) | Smoke observation (`7` boxes on damaged car; `2` reflection FPs on clean car); `2/3` error checks passed (post-import `pi_heif` edge case documented) |
+| Vision Precision / Recall / F1 / mAP@0.50 / mAP@0.50:0.95 | **Not evaluated** | No independent ground-truth bbox annotations locally (`data/vehide/` not downloaded) |
+| Fraud Precision / Recall / F1 / Confusion Matrix | **Not evaluated** | 4 synthetic scenario cases are not a statistical fraud benchmark |
+| Real-world scanned repair-estimate OCR CER / WER | **Not evaluated** | Requires an independent corpus of real scanned garage documents |
+| External LLM cost per claim & scale p95 latency | **Not evaluated** | No external paid LLM calls executed in offline evaluation |

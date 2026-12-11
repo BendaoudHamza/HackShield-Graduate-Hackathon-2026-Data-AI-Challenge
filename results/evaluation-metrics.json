@@ -1,0 +1,1700 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-11T23:31:53.993166+00:00",
+  "methodology_notes": {
+    "external_llm_calls": "None (deterministic local offline execution only).",
+    "external_llm_cost": {
+      "status": "not_evaluated",
+      "reason": "No paid external LLM calls were executed during this evaluation; live cost per claim depends on provider pricing and token volume."
+    },
+    "thresholds_modified": false,
+    "organizer_files_modified": false
+  },
+  "dataset_inventory": [
+    {
+      "dataset_name": "data/synthetic-dataset/ (Organizer 4-Case Synthetic Pack)",
+      "samples": 4,
+      "annotation_availability": "Scenario-level development expectations (expected-results.json)",
+      "annotation_format": "JSON (coverage_decision, route, fraud_risk, required_citations)",
+      "classes_covered": [
+        "covered/low/automatic",
+        "undetermined/unknown/human_review",
+        "undetermined/high/fraud_review",
+        "not_covered/low/automatic (contract mismatch documented)"
+      ],
+      "suitable_for_quantitative_evaluation": "Partial — suitable for deterministic agreement and citation integrity checks only; NOT suitable for statistical fraud P/R/F1 or threshold tuning."
+    },
+    {
+      "dataset_name": "data/sample-claim/ (Organizer Minimal Demo Pack)",
+      "samples": 5,
+      "annotation_availability": "Illustrative expected-evidence-store.json + known text fields",
+      "annotation_format": "JSON + 3 synthetic SVG diagrams + 1 plain-text repair estimate (.txt)",
+      "classes_covered": [
+        "collision damage SVG fixtures",
+        "repair_estimate text fields"
+      ],
+      "suitable_for_quantitative_evaluation": "No — minimal deterministic demonstration and regression fixture only."
+    },
+    {
+      "dataset_name": "data/vehide/ (VehiDE Kaggle Dataset)",
+      "samples": 0,
+      "annotation_availability": "0 JSON annotation files locally (README.md only; dataset not downloaded)",
+      "annotation_format": "VIA polygon/region JSON (when downloaded externally)",
+      "classes_covered": [],
+      "suitable_for_quantitative_evaluation": "Unavailable locally — 0 images and 0 annotations present."
+    },
+    {
+      "dataset_name": "Controlled Synthetic Digital PDF & Scanned OCR Corpus (generated in-memory/temp)",
+      "samples": 16,
+      "annotation_availability": "Exact known ground-truth reference strings and expected structured fields (4 positive digital + 5 negative digital + 4 positive scanned OCR + 3 negative OCR)",
+      "annotation_format": "Programmatic reference strings + expected field dicts",
+      "classes_covered": [
+        "repair_estimate (FR, EN, bilingual, multi-page, pipe table, partial/missing fields)",
+        "error cases (corrupt, empty, 0-page, encrypted, unsupported, OCR disabled/failed)"
+      ],
+      "suitable_for_quantitative_evaluation": "Controlled synthetic evaluation only (exact CER/WER & field match on clean renders); NOT representative of noisy/skewed/handwritten real-world scans."
+    }
+  ],
+  "synthetic_claims_pipeline": {
+    "evaluation_type": "controlled_synthetic_scenario_pack",
+    "dataset": "data/synthetic-dataset/ (4 official organizer synthetic claims)",
+    "pipeline_mode": "deterministic_offline_shadow_early_exit",
+    "repeats_per_claim": 10,
+    "claims_evaluated": 4,
+    "agreement_summary": {
+      "coverage_decision": {
+        "matches": 3,
+        "total": 4,
+        "rate": 0.75
+      },
+      "fraud_risk_band": {
+        "matches": 4,
+        "total": 4,
+        "rate": 1.0
+      },
+      "final_route": {
+        "matches": 3,
+        "total": 4,
+        "rate": 0.75
+      },
+      "required_clauses_present": {
+        "matches": 3,
+        "total": 4,
+        "rate": 0.75
+      },
+      "exact_clause_set_match": {
+        "matches": 2,
+        "total": 4,
+        "rate": 0.5
+      },
+      "overall_outcome_match": {
+        "matches": 3,
+        "total": 4,
+        "rate": 0.75
+      }
+    },
+    "citation_integrity_totals": {
+      "evidence_citations_total": 25,
+      "evidence_citations_valid": 25,
+      "evidence_citations_invalid": 0,
+      "valid_evidence_citation_rate": 1.0,
+      "clause_citations_total": 6,
+      "clause_citations_valid": 6,
+      "clause_citations_invalid": 0,
+      "valid_clause_citation_rate": 1.0,
+      "validation_failures": 0,
+      "validation_evaluated": 4,
+      "coherence_failures": 0,
+      "coherence_evaluated": 4,
+      "not_applicable_isolation_passed": 4,
+      "not_applicable_isolation_total": 4
+    },
+    "operational_performance": {
+      "all_runs_latency_ms": {
+        "sample_count": 40,
+        "mean_ms": 23.126,
+        "median_ms": 23.805,
+        "min_ms": 17.691,
+        "max_ms": 31.445,
+        "stdev_ms": 3.495,
+        "p95_ms": 28.17,
+        "p95_note": "Empirical 95th percentile over 40 runs."
+      },
+      "rss_before_mb": 53.33,
+      "rss_after_mb": 55.38,
+      "rss_delta_mb": 2.05,
+      "python_tracemalloc_peak_kb": 840.97
+    },
+    "per_claim": [
+      {
+        "claim_id": "CLM-SYN-001",
+        "policy_id": "POL-SYN-AUTO-001",
+        "actual": {
+          "coverage_decision": "covered",
+          "coverage_determinacy": "determinate",
+          "fraud_risk": "low",
+          "final_route": "automatic",
+          "eligible_amount_eur": 1550.0,
+          "deductible_eur": 300.0,
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-policy-coverage",
+            "ev-form-incident-description",
+            "ev-pdf-estimate-reference",
+            "ev-pdf-estimate-zone",
+            "ev-pdf-estimate-amount",
+            "ev-image-damage-left-side",
+            "ev-pdf-estimate-date",
+            "ev-form-declared-amount"
+          ],
+          "clause_ids": [
+            "C-01",
+            "C-05"
+          ],
+          "fraud_signals": [],
+          "reason_codes": [
+            "automatic_processing_eligible",
+            "collision_damage_covered",
+            "deductible_applied"
+          ],
+          "reflection_decision": "approved"
+        },
+        "expected": {
+          "coverage_decision": "covered",
+          "fraud_risk": "low",
+          "route": "automatic",
+          "required_citations": [
+            "C-01",
+            "C-05"
+          ]
+        },
+        "comparison": {
+          "coverage_match": true,
+          "fraud_risk_match": true,
+          "route_match": true,
+          "required_clauses_present": true,
+          "exact_clauses_match": true,
+          "missing_required_clauses": [],
+          "extra_clauses": [],
+          "overall_outcome_match": true
+        },
+        "citation_integrity": {
+          "claim_id": "CLM-SYN-001",
+          "evidence_store_size": 9,
+          "policy_clauses_available": [
+            "C-01",
+            "C-02",
+            "C-03",
+            "C-04",
+            "C-05"
+          ],
+          "evidence_citations_total": 9,
+          "evidence_citations_valid": 9,
+          "evidence_citations_invalid": 0,
+          "invalid_evidence_ids": [],
+          "clause_citations_total": 2,
+          "clause_citations_valid": 2,
+          "clause_citations_invalid": 0,
+          "invalid_clause_ids": [],
+          "validation_passed": true,
+          "validation_failure_count": 0,
+          "coherence_passed": true,
+          "coherence_failure_count": 0,
+          "coherence_checks_total": 6,
+          "coherence_checks_failed": 0,
+          "not_applicable_evidence_ids": [],
+          "not_applicable_in_contradictions": [],
+          "not_applicable_in_fraud_signals": [],
+          "not_applicable_isolation_passed": true
+        },
+        "latency_ms": {
+          "sample_count": 10,
+          "mean_ms": 26.28,
+          "median_ms": 25.613,
+          "min_ms": 23.626,
+          "max_ms": 31.445,
+          "stdev_ms": 2.426,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=10 is below 20; p95 would not be statistically meaningful."
+        }
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "policy_id": "POL-SYN-AUTO-002",
+        "actual": {
+          "coverage_decision": "undetermined",
+          "coverage_determinacy": "indeterminate",
+          "fraud_risk": "unknown",
+          "final_route": "human_review",
+          "eligible_amount_eur": null,
+          "deductible_eur": null,
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-policy-coverage",
+            "ev-form-incident-description",
+            "ev-image-damage-front-bumper"
+          ],
+          "clause_ids": [
+            "C-03",
+            "C-01"
+          ],
+          "fraud_signals": [],
+          "reason_codes": [
+            "coverage_undetermined",
+            "fraud_risk_unknown",
+            "evidence_requirement_present",
+            "unsupported_declared_coverage_rule"
+          ],
+          "reflection_decision": "approved"
+        },
+        "expected": {
+          "coverage_decision": "undetermined",
+          "fraud_risk": "unknown",
+          "route": "human_review",
+          "required_citations": [
+            "C-03"
+          ]
+        },
+        "comparison": {
+          "coverage_match": true,
+          "fraud_risk_match": true,
+          "route_match": true,
+          "required_clauses_present": true,
+          "exact_clauses_match": false,
+          "missing_required_clauses": [],
+          "extra_clauses": [
+            "C-01"
+          ],
+          "overall_outcome_match": true
+        },
+        "citation_integrity": {
+          "claim_id": "CLM-SYN-002",
+          "evidence_store_size": 5,
+          "policy_clauses_available": [
+            "C-01",
+            "C-02",
+            "C-03",
+            "C-04",
+            "C-05"
+          ],
+          "evidence_citations_total": 4,
+          "evidence_citations_valid": 4,
+          "evidence_citations_invalid": 0,
+          "invalid_evidence_ids": [],
+          "clause_citations_total": 2,
+          "clause_citations_valid": 2,
+          "clause_citations_invalid": 0,
+          "invalid_clause_ids": [],
+          "validation_passed": true,
+          "validation_failure_count": 0,
+          "coherence_passed": true,
+          "coherence_failure_count": 0,
+          "coherence_checks_total": 6,
+          "coherence_checks_failed": 0,
+          "not_applicable_evidence_ids": [],
+          "not_applicable_in_contradictions": [],
+          "not_applicable_in_fraud_signals": [],
+          "not_applicable_isolation_passed": true
+        },
+        "latency_ms": {
+          "sample_count": 10,
+          "mean_ms": 22.68,
+          "median_ms": 21.37,
+          "min_ms": 20.331,
+          "max_ms": 29.45,
+          "stdev_ms": 2.983,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=10 is below 20; p95 would not be statistically meaningful."
+        }
+      },
+      {
+        "claim_id": "CLM-SYN-003",
+        "policy_id": "POL-SYN-AUTO-003",
+        "actual": {
+          "coverage_decision": "undetermined",
+          "coverage_determinacy": "indeterminate",
+          "fraud_risk": "high",
+          "final_route": "fraud_review",
+          "eligible_amount_eur": null,
+          "deductible_eur": null,
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-policy-coverage",
+            "ev-form-incident-description",
+            "ev-pdf-estimate-reference",
+            "ev-pdf-estimate-zone",
+            "ev-pdf-estimate-amount",
+            "ev-image-damage-left-side",
+            "ev-pdf-estimate-date",
+            "ev-form-declared-amount"
+          ],
+          "clause_ids": [
+            "C-01",
+            "C-04"
+          ],
+          "fraud_signals": [
+            "Material temporal contradiction between declared incident date and relevant document date (Clause C-04 indicator; not proof of fraud). Detail: Contradiction temporelle : le devis (2026-11-18) est antérieur à la date de sinistre déclarée (2026-11-25).",
+            "Material discrepancy between declared claim amount and relevant repair estimate amount (Clause C-04 indicator; not proof of fraud). Detail: Écart majeur de montant : 9800 EUR déclarés contre 1850 EUR sur le devis (écart de 430 %)."
+          ],
+          "reason_codes": [
+            "verified_high_fraud_risk",
+            "material_contradiction_prevents_c01_consistency"
+          ],
+          "reflection_decision": "approved"
+        },
+        "expected": {
+          "coverage_decision": "undetermined",
+          "fraud_risk": "high",
+          "route": "fraud_review",
+          "required_citations": [
+            "C-01",
+            "C-04"
+          ]
+        },
+        "comparison": {
+          "coverage_match": true,
+          "fraud_risk_match": true,
+          "route_match": true,
+          "required_clauses_present": true,
+          "exact_clauses_match": true,
+          "missing_required_clauses": [],
+          "extra_clauses": [],
+          "overall_outcome_match": true
+        },
+        "citation_integrity": {
+          "claim_id": "CLM-SYN-003",
+          "evidence_store_size": 9,
+          "policy_clauses_available": [
+            "C-01",
+            "C-02",
+            "C-03",
+            "C-04",
+            "C-05"
+          ],
+          "evidence_citations_total": 9,
+          "evidence_citations_valid": 9,
+          "evidence_citations_invalid": 0,
+          "invalid_evidence_ids": [],
+          "clause_citations_total": 2,
+          "clause_citations_valid": 2,
+          "clause_citations_invalid": 0,
+          "invalid_clause_ids": [],
+          "validation_passed": true,
+          "validation_failure_count": 0,
+          "coherence_passed": true,
+          "coherence_failure_count": 0,
+          "coherence_checks_total": 6,
+          "coherence_checks_failed": 0,
+          "not_applicable_evidence_ids": [],
+          "not_applicable_in_contradictions": [],
+          "not_applicable_in_fraud_signals": [],
+          "not_applicable_isolation_passed": true
+        },
+        "latency_ms": {
+          "sample_count": 10,
+          "mean_ms": 24.817,
+          "median_ms": 24.253,
+          "min_ms": 23.757,
+          "max_ms": 27.721,
+          "stdev_ms": 1.34,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=10 is below 20; p95 would not be statistically meaningful."
+        }
+      },
+      {
+        "claim_id": "CLM-SYN-004",
+        "policy_id": "POL-SYN-AUTO-004",
+        "actual": {
+          "coverage_decision": "undetermined",
+          "coverage_determinacy": "indeterminate",
+          "fraud_risk": "low",
+          "final_route": "human_review",
+          "eligible_amount_eur": null,
+          "deductible_eur": null,
+          "evidence_ids": [
+            "ev-form-incident-date",
+            "ev-policy-coverage",
+            "ev-form-incident-description"
+          ],
+          "clause_ids": [],
+          "fraud_signals": [],
+          "reason_codes": [
+            "coverage_undetermined",
+            "c02_scope_limited_to_collision_damage",
+            "unsupported_declared_coverage_rule",
+            "collision_damage_not_declared"
+          ],
+          "reflection_decision": "approved"
+        },
+        "expected": {
+          "coverage_decision": "not_covered",
+          "fraud_risk": "low",
+          "route": "automatic",
+          "required_citations": [
+            "C-02"
+          ]
+        },
+        "comparison": {
+          "coverage_match": false,
+          "fraud_risk_match": true,
+          "route_match": false,
+          "required_clauses_present": false,
+          "exact_clauses_match": false,
+          "missing_required_clauses": [
+            "C-02"
+          ],
+          "extra_clauses": [],
+          "overall_outcome_match": false
+        },
+        "citation_integrity": {
+          "claim_id": "CLM-SYN-004",
+          "evidence_store_size": 8,
+          "policy_clauses_available": [
+            "C-01",
+            "C-02",
+            "C-03",
+            "C-04",
+            "C-05"
+          ],
+          "evidence_citations_total": 3,
+          "evidence_citations_valid": 3,
+          "evidence_citations_invalid": 0,
+          "invalid_evidence_ids": [],
+          "clause_citations_total": 0,
+          "clause_citations_valid": 0,
+          "clause_citations_invalid": 0,
+          "invalid_clause_ids": [],
+          "validation_passed": true,
+          "validation_failure_count": 0,
+          "coherence_passed": true,
+          "coherence_failure_count": 0,
+          "coherence_checks_total": 6,
+          "coherence_checks_failed": 0,
+          "not_applicable_evidence_ids": [
+            "ev-pdf-estimate-amount",
+            "ev-pdf-estimate-date",
+            "ev-pdf-estimate-reference",
+            "ev-pdf-estimate-zone"
+          ],
+          "not_applicable_in_contradictions": [],
+          "not_applicable_in_fraud_signals": [],
+          "not_applicable_isolation_passed": true
+        },
+        "latency_ms": {
+          "sample_count": 10,
+          "mean_ms": 18.727,
+          "median_ms": 18.643,
+          "min_ms": 17.691,
+          "max_ms": 19.717,
+          "stdev_ms": 0.625,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=10 is below 20; p95 would not be statistically meaningful."
+        }
+      }
+    ],
+    "degraded_perturbations": [
+      {
+        "scenario": "corrupt_pdf",
+        "claim_id": "CLM-PERTURB-CORRUPT-PDF",
+        "specialist_status": "failed",
+        "reflection_decision": "approved",
+        "coverage_decision": "undetermined",
+        "fraud_risk": "unknown",
+        "fraud_signals_count": 0,
+        "final_route": "human_review",
+        "coherence_passed": true,
+        "latency_ms": 5.769,
+        "safe_human_review": true
+      },
+      {
+        "scenario": "scanned_pdf_without_ocr",
+        "claim_id": "CLM-PERTURB-SCANNED-NO-OCR",
+        "specialist_status": "scanned_ocr_required",
+        "is_scanned": true,
+        "ocr_applied": false,
+        "reflection_decision": "approved",
+        "coverage_decision": "undetermined",
+        "fraud_risk": "unknown",
+        "fraud_signals_count": 0,
+        "final_route": "human_review",
+        "coherence_passed": true,
+        "latency_ms": 62.987,
+        "safe_human_review": true
+      },
+      {
+        "scenario": "missing_all_attachments",
+        "claim_id": "CLM-PERTURB-NO-ATTACHMENTS",
+        "specialist_status": "no_attachments",
+        "reflection_decision": "approved",
+        "coverage_decision": "undetermined",
+        "fraud_risk": "unknown",
+        "fraud_signals_count": 0,
+        "final_route": "human_review",
+        "coherence_passed": true,
+        "latency_ms": 3.578,
+        "safe_human_review": true
+      },
+      {
+        "scenario": "high_confidence_raster_false_positive",
+        "claim_id": "CLM-PERTURB-FALSE-POSITIVE-IMG",
+        "specialist_status": "analyzed",
+        "reflection_decision": "corrected",
+        "coverage_decision": "undetermined",
+        "fraud_risk": "unknown",
+        "fraud_signals_count": 0,
+        "final_route": "human_review",
+        "coherence_passed": true,
+        "latency_ms": 9.152,
+        "safe_human_review": true
+      }
+    ],
+    "statistical_fraud_benchmark": {
+      "status": "not_evaluated",
+      "reason": "Only 4 scenario-based development claims exist in data/synthetic-dataset/; precision, recall, F1, and confusion matrix require an independent labeled fraud dataset."
+    }
+  },
+  "digital_pdf_extraction": {
+    "evaluation_type": "controlled_synthetic_digital_extraction",
+    "engine": "pypdf (plus UTF-8 .txt for organizer sample fixture)",
+    "repeats_per_document": 5,
+    "positive_documents_evaluated": 4,
+    "negative_documents_evaluated": 5,
+    "aggregate_field_extraction": {
+      "matched": 19,
+      "total": 19,
+      "exact_match_rate": 1.0,
+      "per_field": {
+        "reference": {
+          "matched": 4,
+          "total": 4,
+          "exact_match_rate": 1.0
+        },
+        "vehicle_model": {
+          "matched": 3,
+          "total": 3,
+          "exact_match_rate": 1.0
+        },
+        "damaged_zone": {
+          "matched": 4,
+          "total": 4,
+          "exact_match_rate": 1.0
+        },
+        "amount_eur": {
+          "matched": 3,
+          "total": 3,
+          "exact_match_rate": 1.0
+        },
+        "estimate_date": {
+          "matched": 3,
+          "total": 3,
+          "exact_match_rate": 1.0
+        },
+        "policy_id": {
+          "matched": 2,
+          "total": 2,
+          "exact_match_rate": 1.0
+        }
+      },
+      "vehicle_registration": {
+        "status": "not_applicable",
+        "reason": "PyPDFDocumentBackend intentionally does not extract vehicle_registration to comply with synthetic dataset privacy rules."
+      }
+    },
+    "document_type_accuracy": {
+      "matched": 4,
+      "total": 4
+    },
+    "page_reference_accuracy": {
+      "matched": 4,
+      "total": 4
+    },
+    "missing_field_detection_accuracy": {
+      "matched": 4,
+      "total": 4
+    },
+    "table_extraction_cases_passed": {
+      "matched": 4,
+      "total": 4
+    },
+    "error_handling_accuracy": {
+      "handled_honestly": 5,
+      "total": 5
+    },
+    "extraction_failures": 0,
+    "all_runs_latency_ms": {
+      "sample_count": 20,
+      "mean_ms": 1.41,
+      "median_ms": 1.276,
+      "min_ms": 0.372,
+      "max_ms": 3.16,
+      "stdev_ms": 0.762,
+      "p95_ms": 2.706,
+      "p95_note": "Empirical 95th percentile over 20 runs."
+    },
+    "positive_cases": [
+      {
+        "case_id": "organizer_sample_txt",
+        "filename": "repair-estimate.txt",
+        "status": "extracted",
+        "status_ok": true,
+        "is_scanned": false,
+        "ocr_applied": false,
+        "document_type": "repair_estimate",
+        "document_type_ok": true,
+        "fields_matched": 5,
+        "fields_total": 5,
+        "field_checks": {
+          "reference": {
+            "expected": "DEV-001",
+            "actual": "DEV-001",
+            "exact_match": true
+          },
+          "vehicle_model": {
+            "expected": "modele fictif VC-01",
+            "actual": "modele fictif VC-01",
+            "exact_match": true
+          },
+          "damaged_zone": {
+            "expected": "aile avant gauche et portiere avant gauche",
+            "actual": "aile avant gauche et portiere avant gauche",
+            "exact_match": true
+          },
+          "amount_eur": {
+            "expected": 1850.0,
+            "actual": 1850.0,
+            "exact_match": true
+          },
+          "estimate_date": {
+            "expected": "2026-11-18",
+            "actual": "2026-11-18",
+            "exact_match": true
+          }
+        },
+        "expected_missing_fields": [],
+        "actual_missing_fields": [],
+        "missing_fields_ok": true,
+        "page_references": [
+          "repair-estimate.txt#page=1"
+        ],
+        "page_references_ok": true,
+        "tables_extracted": 0,
+        "tables_ok": true,
+        "errors": [],
+        "warnings": [],
+        "parser_name": "vericlaim-pypdf-document-parser",
+        "parser_version": "1.0.0/pypdf-7.3.1",
+        "latency_ms": {
+          "sample_count": 5,
+          "mean_ms": 0.518,
+          "median_ms": 0.399,
+          "min_ms": 0.372,
+          "max_ms": 0.943,
+          "stdev_ms": 0.241,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=5 is below 20; p95 would not be statistically meaningful."
+        }
+      },
+      {
+        "case_id": "digital_single_page_fr",
+        "filename": "digital_single_page_fr.pdf",
+        "status": "extracted",
+        "status_ok": true,
+        "is_scanned": false,
+        "ocr_applied": false,
+        "document_type": "repair_estimate",
+        "document_type_ok": true,
+        "fields_matched": 6,
+        "fields_total": 6,
+        "field_checks": {
+          "reference": {
+            "expected": "DEV-DIG-2026-01",
+            "actual": "DEV-DIG-2026-01",
+            "exact_match": true
+          },
+          "vehicle_model": {
+            "expected": "Renault Clio V",
+            "actual": "Renault Clio V",
+            "exact_match": true
+          },
+          "damaged_zone": {
+            "expected": "portiere avant gauche",
+            "actual": "portiere avant gauche",
+            "exact_match": true
+          },
+          "amount_eur": {
+            "expected": 1850.5,
+            "actual": 1850.5,
+            "exact_match": true
+          },
+          "estimate_date": {
+            "expected": "2026-11-18",
+            "actual": "2026-11-18",
+            "exact_match": true
+          },
+          "policy_id": {
+            "expected": "POL-SYN-AUTO-001",
+            "actual": "POL-SYN-AUTO-001",
+            "exact_match": true
+          }
+        },
+        "expected_missing_fields": [],
+        "actual_missing_fields": [],
+        "missing_fields_ok": true,
+        "page_references": [
+          "digital_single_page_fr.pdf#page=1"
+        ],
+        "page_references_ok": true,
+        "tables_extracted": 0,
+        "tables_ok": true,
+        "errors": [],
+        "warnings": [],
+        "parser_name": "vericlaim-pypdf-document-parser",
+        "parser_version": "1.0.0/pypdf-7.3.1",
+        "latency_ms": {
+          "sample_count": 5,
+          "mean_ms": 1.619,
+          "median_ms": 1.318,
+          "min_ms": 1.272,
+          "max_ms": 2.706,
+          "stdev_ms": 0.616,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=5 is below 20; p95 would not be statistically meaningful."
+        }
+      },
+      {
+        "case_id": "digital_multipage_bilingual_table",
+        "filename": "digital_multipage_bilingual_table.pdf",
+        "status": "extracted",
+        "status_ok": true,
+        "is_scanned": false,
+        "ocr_applied": false,
+        "document_type": "repair_estimate",
+        "document_type_ok": true,
+        "fields_matched": 6,
+        "fields_total": 6,
+        "field_checks": {
+          "reference": {
+            "expected": "DEV-DIG-MP-02",
+            "actual": "DEV-DIG-MP-02",
+            "exact_match": true
+          },
+          "vehicle_model": {
+            "expected": "Peugeot 208",
+            "actual": "Peugeot 208",
+            "exact_match": true
+          },
+          "damaged_zone": {
+            "expected": "pare-chocs avant",
+            "actual": "pare-chocs avant",
+            "exact_match": true
+          },
+          "amount_eur": {
+            "expected": 1400.0,
+            "actual": 1400.0,
+            "exact_match": true
+          },
+          "estimate_date": {
+            "expected": "2026-11-22",
+            "actual": "2026-11-22",
+            "exact_match": true
+          },
+          "policy_id": {
+            "expected": "POL-SYN-AUTO-002",
+            "actual": "POL-SYN-AUTO-002",
+            "exact_match": true
+          }
+        },
+        "expected_missing_fields": [],
+        "actual_missing_fields": [],
+        "missing_fields_ok": true,
+        "page_references": [
+          "digital_multipage_bilingual_table.pdf#page=1",
+          "digital_multipage_bilingual_table.pdf#page=2"
+        ],
+        "page_references_ok": true,
+        "tables_extracted": 1,
+        "tables_ok": true,
+        "errors": [],
+        "warnings": [],
+        "parser_name": "vericlaim-pypdf-document-parser",
+        "parser_version": "1.0.0/pypdf-7.3.1",
+        "latency_ms": {
+          "sample_count": 5,
+          "mean_ms": 2.117,
+          "median_ms": 1.85,
+          "min_ms": 1.794,
+          "max_ms": 3.16,
+          "stdev_ms": 0.587,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=5 is below 20; p95 would not be statistically meaningful."
+        }
+      },
+      {
+        "case_id": "digital_partial_missing_fields",
+        "filename": "digital_partial_missing_fields.pdf",
+        "status": "partial",
+        "status_ok": true,
+        "is_scanned": false,
+        "ocr_applied": false,
+        "document_type": "repair_estimate",
+        "document_type_ok": true,
+        "fields_matched": 2,
+        "fields_total": 2,
+        "field_checks": {
+          "reference": {
+            "expected": "DEV-PART-03",
+            "actual": "DEV-PART-03",
+            "exact_match": true
+          },
+          "damaged_zone": {
+            "expected": "aile arriere droite",
+            "actual": "aile arriere droite",
+            "exact_match": true
+          }
+        },
+        "expected_missing_fields": [
+          "amount_eur",
+          "estimate_date"
+        ],
+        "actual_missing_fields": [
+          "amount_eur",
+          "estimate_date"
+        ],
+        "missing_fields_ok": true,
+        "page_references": [
+          "digital_partial_missing_fields.pdf#page=1"
+        ],
+        "page_references_ok": true,
+        "tables_extracted": 0,
+        "tables_ok": true,
+        "errors": [],
+        "warnings": [
+          "Champs manquants ou non valides : amount_eur, estimate_date."
+        ],
+        "parser_name": "vericlaim-pypdf-document-parser",
+        "parser_version": "1.0.0/pypdf-7.3.1",
+        "latency_ms": {
+          "sample_count": 5,
+          "mean_ms": 1.384,
+          "median_ms": 1.142,
+          "min_ms": 1.073,
+          "max_ms": 2.357,
+          "stdev_ms": 0.547,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=5 is below 20; p95 would not be statistically meaningful."
+        }
+      }
+    ],
+    "negative_cases": [
+      {
+        "case_id": "corrupt_pdf",
+        "filename": "corrupt.pdf",
+        "expected_status": "failed",
+        "actual_status": "failed",
+        "handled_honestly": true,
+        "errors": [
+          "PDF invalide : en-tête %PDF- absent."
+        ],
+        "latency_ms": 1.321
+      },
+      {
+        "case_id": "empty_pdf_bytes",
+        "filename": "empty.pdf",
+        "expected_status": "empty",
+        "actual_status": "empty",
+        "handled_honestly": true,
+        "errors": [
+          "Document vide."
+        ],
+        "latency_ms": 0.392
+      },
+      {
+        "case_id": "encrypted_pdf",
+        "filename": "encrypted.pdf",
+        "expected_status": "failed",
+        "actual_status": "failed",
+        "handled_honestly": true,
+        "errors": [
+          "PDF chiffré ou protégé par mot de passe : extraction impossible sans déchiffrement."
+        ],
+        "latency_ms": 12.31
+      },
+      {
+        "case_id": "unsupported_docx",
+        "filename": "notes.docx",
+        "expected_status": "unsupported",
+        "actual_status": "unsupported",
+        "handled_honestly": true,
+        "errors": [
+          "Unsupported document extension: .docx"
+        ],
+        "latency_ms": 0.339
+      },
+      {
+        "case_id": "zero_page_pdf",
+        "filename": "zero_pages.pdf",
+        "expected_status": "empty",
+        "actual_status": "empty",
+        "handled_honestly": true,
+        "errors": [
+          "Le document PDF ne contient aucune page."
+        ],
+        "latency_ms": 1.458
+      }
+    ]
+  },
+  "scanned_pdf_ocr": {
+    "evaluation_type": "controlled_synthetic_ocr",
+    "scope_warning": "Measured on clean synthetic Pillow-rendered image-only PDFs (200 DPI, sans-serif font) with known exact reference transcriptions. This is a controlled synthetic benchmark, NOT a real-world noisy/skewed/handwritten repair-estimate OCR accuracy benchmark.",
+    "ocr_available": true,
+    "ocr_engine": "tesseract-cli-ocr",
+    "ocr_version": "tesseract v5.4.0.20240606",
+    "ocr_language": "eng+fra",
+    "installed_languages": [
+      "eng",
+      "fra",
+      "osd"
+    ],
+    "repeats_per_document": 3,
+    "positive_documents_evaluated": 4,
+    "negative_documents_evaluated": 3,
+    "corpus_transcription_metrics": {
+      "cer": 0.0,
+      "cer_edit_distance": 0,
+      "cer_reference_chars": 604,
+      "wer": 0.0,
+      "wer_edit_distance": 0,
+      "wer_reference_words": 82,
+      "whitespace_normalized": true
+    },
+    "aggregate_field_extraction": {
+      "matched": 18,
+      "total": 18,
+      "exact_match_rate": 1.0,
+      "per_field": {
+        "reference": {
+          "matched": 4,
+          "total": 4,
+          "exact_match_rate": 1.0
+        },
+        "vehicle_model": {
+          "matched": 3,
+          "total": 3,
+          "exact_match_rate": 1.0
+        },
+        "damaged_zone": {
+          "matched": 4,
+          "total": 4,
+          "exact_match_rate": 1.0
+        },
+        "amount_eur": {
+          "matched": 3,
+          "total": 3,
+          "exact_match_rate": 1.0
+        },
+        "estimate_date": {
+          "matched": 3,
+          "total": 3,
+          "exact_match_rate": 1.0
+        },
+        "policy_id": {
+          "matched": 1,
+          "total": 1,
+          "exact_match_rate": 1.0
+        }
+      }
+    },
+    "document_type_accuracy": {
+      "matched": 4,
+      "total": 4
+    },
+    "page_reference_accuracy": {
+      "matched": 4,
+      "total": 4
+    },
+    "missing_field_detection_accuracy": {
+      "matched": 4,
+      "total": 4
+    },
+    "error_handling_accuracy": {
+      "handled_honestly": 3,
+      "total": 3
+    },
+    "ocr_failures_on_valid_docs": 0,
+    "all_runs_latency_ms": {
+      "sample_count": 12,
+      "mean_ms": 974.025,
+      "median_ms": 868.158,
+      "min_ms": 646.569,
+      "max_ms": 1492.269,
+      "stdev_ms": 308.379,
+      "p95_ms": null,
+      "p95_note": "Not reported: sample_count=12 is below 20; p95 would not be statistically meaningful."
+    },
+    "positive_cases": [
+      {
+        "case_id": "scanned_bilingual_single_page",
+        "filename": "scanned_bilingual_single_page.pdf",
+        "status": "ocr_extracted",
+        "status_ok": true,
+        "is_scanned": true,
+        "ocr_applied": true,
+        "document_type": "repair_estimate",
+        "document_type_ok": true,
+        "fields_matched": 5,
+        "fields_total": 5,
+        "field_checks": {
+          "reference": {
+            "expected": "DEV-OCR-EVAL-01",
+            "actual": "DEV-OCR-EVAL-01",
+            "exact_match": true
+          },
+          "vehicle_model": {
+            "expected": "Peugeot 208",
+            "actual": "Peugeot 208",
+            "exact_match": true
+          },
+          "damaged_zone": {
+            "expected": "portiere avant gauche",
+            "actual": "portiere avant gauche",
+            "exact_match": true
+          },
+          "amount_eur": {
+            "expected": 1850.0,
+            "actual": 1850.0,
+            "exact_match": true
+          },
+          "estimate_date": {
+            "expected": "2026-11-18",
+            "actual": "2026-11-18",
+            "exact_match": true
+          }
+        },
+        "expected_missing_fields": [],
+        "actual_missing_fields": [],
+        "missing_fields_ok": true,
+        "page_references": [
+          "scanned_bilingual_single_page.pdf#page=1"
+        ],
+        "page_references_ok": true,
+        "tables_extracted": 0,
+        "tables_ok": true,
+        "errors": [],
+        "warnings": [],
+        "parser_name": "vericlaim-pypdf-document-parser+tesseract-cli-ocr",
+        "parser_version": "tesseract v5.4.0.20240606",
+        "latency_ms": {
+          "sample_count": 3,
+          "mean_ms": 856.756,
+          "median_ms": 876.885,
+          "min_ms": 790.993,
+          "max_ms": 902.39,
+          "stdev_ms": 58.363,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=3 is below 20; p95 would not be statistically meaningful."
+        },
+        "native_pypdf_chars": 0,
+        "ocr_reported_confidence": 0.75,
+        "transcription_cer": {
+          "edit_distance": 0,
+          "reference_length": 172,
+          "hypothesis_length": 172,
+          "cer": 0.0,
+          "whitespace_normalized": true
+        },
+        "transcription_wer": {
+          "edit_distance": 0,
+          "reference_length": 25,
+          "hypothesis_length": 25,
+          "wer": 0.0
+        }
+      },
+      {
+        "case_id": "scanned_french_multipage",
+        "filename": "scanned_french_multipage.pdf",
+        "status": "ocr_extracted",
+        "status_ok": true,
+        "is_scanned": true,
+        "ocr_applied": true,
+        "document_type": "repair_estimate",
+        "document_type_ok": true,
+        "fields_matched": 6,
+        "fields_total": 6,
+        "field_checks": {
+          "reference": {
+            "expected": "DEV-OCR-FR-02",
+            "actual": "DEV-OCR-FR-02",
+            "exact_match": true
+          },
+          "vehicle_model": {
+            "expected": "Renault Clio V",
+            "actual": "Renault Clio V",
+            "exact_match": true
+          },
+          "policy_id": {
+            "expected": "POL-SYN-AUTO-001",
+            "actual": "POL-SYN-AUTO-001",
+            "exact_match": true
+          },
+          "damaged_zone": {
+            "expected": "aile avant gauche",
+            "actual": "aile avant gauche",
+            "exact_match": true
+          },
+          "amount_eur": {
+            "expected": 2150.0,
+            "actual": 2150.0,
+            "exact_match": true
+          },
+          "estimate_date": {
+            "expected": "2026-11-19",
+            "actual": "2026-11-19",
+            "exact_match": true
+          }
+        },
+        "expected_missing_fields": [],
+        "actual_missing_fields": [],
+        "missing_fields_ok": true,
+        "page_references": [
+          "scanned_french_multipage.pdf#page=1",
+          "scanned_french_multipage.pdf#page=2"
+        ],
+        "page_references_ok": true,
+        "tables_extracted": 0,
+        "tables_ok": true,
+        "errors": [],
+        "warnings": [],
+        "parser_name": "vericlaim-pypdf-document-parser+tesseract-cli-ocr",
+        "parser_version": "tesseract v5.4.0.20240606",
+        "latency_ms": {
+          "sample_count": 3,
+          "mean_ms": 1451.565,
+          "median_ms": 1491.09,
+          "min_ms": 1371.336,
+          "max_ms": 1492.269,
+          "stdev_ms": 69.483,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=3 is below 20; p95 would not be statistically meaningful."
+        },
+        "native_pypdf_chars": 0,
+        "ocr_reported_confidence": 0.75,
+        "transcription_cer": {
+          "edit_distance": 0,
+          "reference_length": 203,
+          "hypothesis_length": 203,
+          "cer": 0.0,
+          "whitespace_normalized": true
+        },
+        "transcription_wer": {
+          "edit_distance": 0,
+          "reference_length": 28,
+          "hypothesis_length": 28,
+          "wer": 0.0
+        }
+      },
+      {
+        "case_id": "scanned_english_decimal_amount",
+        "filename": "scanned_english_decimal_amount.pdf",
+        "status": "ocr_extracted",
+        "status_ok": true,
+        "is_scanned": true,
+        "ocr_applied": true,
+        "document_type": "repair_estimate",
+        "document_type_ok": true,
+        "fields_matched": 5,
+        "fields_total": 5,
+        "field_checks": {
+          "reference": {
+            "expected": "DEV-OCR-EN-03",
+            "actual": "DEV-OCR-EN-03",
+            "exact_match": true
+          },
+          "vehicle_model": {
+            "expected": "Citroen C3",
+            "actual": "Citroen C3",
+            "exact_match": true
+          },
+          "damaged_zone": {
+            "expected": "front bumper",
+            "actual": "front bumper",
+            "exact_match": true
+          },
+          "amount_eur": {
+            "expected": 2450.75,
+            "actual": 2450.75,
+            "exact_match": true
+          },
+          "estimate_date": {
+            "expected": "2026-11-21",
+            "actual": "2026-11-21",
+            "exact_match": true
+          }
+        },
+        "expected_missing_fields": [],
+        "actual_missing_fields": [],
+        "missing_fields_ok": true,
+        "page_references": [
+          "scanned_english_decimal_amount.pdf#page=1"
+        ],
+        "page_references_ok": true,
+        "tables_extracted": 0,
+        "tables_ok": true,
+        "errors": [],
+        "warnings": [],
+        "parser_name": "vericlaim-pypdf-document-parser+tesseract-cli-ocr",
+        "parser_version": "tesseract v5.4.0.20240606",
+        "latency_ms": {
+          "sample_count": 3,
+          "mean_ms": 891.371,
+          "median_ms": 859.431,
+          "min_ms": 753.689,
+          "max_ms": 1060.995,
+          "stdev_ms": 156.123,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=3 is below 20; p95 would not be statistically meaningful."
+        },
+        "native_pypdf_chars": 0,
+        "ocr_reported_confidence": 0.75,
+        "transcription_cer": {
+          "edit_distance": 0,
+          "reference_length": 148,
+          "hypothesis_length": 148,
+          "cer": 0.0,
+          "whitespace_normalized": true
+        },
+        "transcription_wer": {
+          "edit_distance": 0,
+          "reference_length": 20,
+          "hypothesis_length": 20,
+          "wer": 0.0
+        }
+      },
+      {
+        "case_id": "scanned_partial_missing_fields",
+        "filename": "scanned_partial_missing_fields.pdf",
+        "status": "partial",
+        "status_ok": true,
+        "is_scanned": true,
+        "ocr_applied": true,
+        "document_type": "repair_estimate",
+        "document_type_ok": true,
+        "fields_matched": 2,
+        "fields_total": 2,
+        "field_checks": {
+          "reference": {
+            "expected": "DEV-OCR-PART-04",
+            "actual": "DEV-OCR-PART-04",
+            "exact_match": true
+          },
+          "damaged_zone": {
+            "expected": "pare-chocs arriere",
+            "actual": "pare-chocs arriere",
+            "exact_match": true
+          }
+        },
+        "expected_missing_fields": [
+          "amount_eur",
+          "estimate_date"
+        ],
+        "actual_missing_fields": [
+          "amount_eur",
+          "estimate_date"
+        ],
+        "missing_fields_ok": true,
+        "page_references": [
+          "scanned_partial_missing_fields.pdf#page=1"
+        ],
+        "page_references_ok": true,
+        "tables_extracted": 0,
+        "tables_ok": true,
+        "errors": [],
+        "warnings": [
+          "Champs manquants ou non valides : amount_eur, estimate_date."
+        ],
+        "parser_name": "vericlaim-pypdf-document-parser+tesseract-cli-ocr",
+        "parser_version": "tesseract v5.4.0.20240606",
+        "latency_ms": {
+          "sample_count": 3,
+          "mean_ms": 696.406,
+          "median_ms": 717.516,
+          "min_ms": 646.569,
+          "max_ms": 725.131,
+          "stdev_ms": 43.327,
+          "p95_ms": null,
+          "p95_note": "Not reported: sample_count=3 is below 20; p95 would not be statistically meaningful."
+        },
+        "native_pypdf_chars": 0,
+        "ocr_reported_confidence": 0.75,
+        "transcription_cer": {
+          "edit_distance": 0,
+          "reference_length": 81,
+          "hypothesis_length": 81,
+          "cer": 0.0,
+          "whitespace_normalized": true
+        },
+        "transcription_wer": {
+          "edit_distance": 0,
+          "reference_length": 9,
+          "hypothesis_length": 9,
+          "wer": 0.0
+        }
+      }
+    ],
+    "negative_cases": [
+      {
+        "case_id": "scanned_without_ocr_backend",
+        "expected_status": "scanned_ocr_required",
+        "actual_status": "scanned_ocr_required",
+        "is_scanned": true,
+        "ocr_applied": false,
+        "handled_honestly": true,
+        "latency_ms": 1.771
+      },
+      {
+        "case_id": "scanned_ocr_runtime_failure",
+        "expected_status": "scanned_ocr_required",
+        "actual_status": "scanned_ocr_required",
+        "is_scanned": true,
+        "ocr_applied": false,
+        "errors": [
+          "Échec OCR (tesseract-cli-ocr) : tesseract failed on page 1: Error opening data file C:\\Program Files\\Tesseract-OCR/tessdata/nonexistent_lang_xyz.traineddata\nPlease make sure the TESSDATA_PREFIX environment variable is set to your \"tessdata\" directory.\nFailed loading language 'nonexistent_lang_xyz'\nTesseract couldn't load any languages!\nCould not initialize tesseract."
+        ],
+        "handled_honestly": true,
+        "latency_ms": 443.668
+      },
+      {
+        "case_id": "corrupt_pdf_with_ocr_enabled",
+        "expected_status": "failed",
+        "actual_status": "failed",
+        "ocr_applied": false,
+        "errors": [
+          "PDF invalide : en-tête %PDF- absent."
+        ],
+        "handled_honestly": true,
+        "latency_ms": 1.932
+      }
+    ],
+    "real_world_ocr_benchmark": {
+      "status": "not_evaluated",
+      "reason": "No independent corpus of real-world scanned insurance repair estimates with ground-truth transcriptions exists in this repository."
+    }
+  },
+  "vision_model": {
+    "model_repo_id": "shanexf/car-damage-yolo11m-ft",
+    "model_revision": "0f389e0277d4c92bdeb97f69f6c5a17a76325a02",
+    "weight_filename": "damage_best.pt",
+    "target_classes": [
+      "dent",
+      "scratch",
+      "crack",
+      "shattered_glass",
+      "broken_lamp",
+      "flat_tire"
+    ],
+    "hardware_runtime": {
+      "platform": "Windows-11-10.0.26300-SP0",
+      "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+      "python_version": "3.14.2",
+      "torch_version": "2.15.0+cpu",
+      "cuda_available": false,
+      "cuda_device_name": null,
+      "ultralytics_version": "8.4.234",
+      "resolved_inference_device": "cpu"
+    },
+    "ground_truth_inventory": {
+      "vehide_directory": "data\\vehide",
+      "vehide_annotation_files_found": 0,
+      "vehide_raster_images_found": 0,
+      "ground_truth_available": false
+    },
+    "quantitative_ground_truth_evaluation": {
+      "status": "not_evaluated",
+      "reason": "Not evaluated — no independent ground-truth bounding-box annotations exist locally (data/vehide/ contains only README.md; 0 images and 0 annotation JSON files).",
+      "metrics": {
+        "precision": "Not evaluated — no independent ground-truth annotations",
+        "recall": "Not evaluated — no independent ground-truth annotations",
+        "f1_score": "Not evaluated — no independent ground-truth annotations",
+        "mAP_50": "Not evaluated — no independent ground-truth annotations",
+        "mAP_50_95": "Not evaluated — no independent ground-truth annotations",
+        "per_class_precision_recall": "Not evaluated — no independent ground-truth annotations",
+        "confusion_matrix": "Not evaluated — no independent ground-truth annotations"
+      }
+    },
+    "local_smoke_benchmark": {
+      "evaluation_type": "local_smoke_and_latency_observation",
+      "weights_present": true,
+      "weights_path": "models\\car-damage-yolo11m-ft\\damage_best.pt",
+      "weights_size_bytes": 40502252,
+      "confidence_threshold": 0.25,
+      "imgsz": 640,
+      "executed": true,
+      "cold_model_load_ms": 261.501,
+      "rss_before_load_mb": 246.04,
+      "rss_after_load_mb": 347.51,
+      "rss_load_delta_mb": 101.47,
+      "images": [
+        {
+          "label": "damaged_front_bumper",
+          "filename": "damaged_front_bumper.jpg",
+          "expected_kind": "damaged_vehicle",
+          "source_license": "Wikimedia Commons File:Front bumper broken.jpg (Kulmalukko, CC BY-SA 3.0)",
+          "status": "analyzed",
+          "detected_damage": true,
+          "top_damage_type": "flat_tire, scratch, dent, shattered_glass",
+          "vehicle_zone": "zone non identifiee",
+          "severity": "unknown",
+          "top_confidence_uncalibrated": 0.9602,
+          "detection_count": 7,
+          "detections": [
+            {
+              "label": "flat_tire",
+              "confidence": 0.9602,
+              "bbox_xyxy_px": [
+                719.26,
+                721.88,
+                1009.11,
+                1041.83
+              ]
+            },
+            {
+              "label": "scratch",
+              "confidence": 0.8871,
+              "bbox_xyxy_px": [
+                1454.11,
+                528.2,
+                1731.76,
+                696.78
+              ]
+            },
+            {
+              "label": "flat_tire",
+              "confidence": 0.8679,
+              "bbox_xyxy_px": [
+                1683.74,
+                579.51,
+                1870.06,
+                834.76
+              ]
+            },
+            {
+              "label": "scratch",
+              "confidence": 0.4363,
+              "bbox_xyxy_px": [
+                907.92,
+                570.35,
+                1054.14,
+                701.49
+              ]
+            },
+            {
+              "label": "dent",
+              "confidence": 0.4149,
+              "bbox_xyxy_px": [
+                474.3,
+                820.75,
+                619.79,
+                966.05
+              ]
+            },
+            {
+              "label": "shattered_glass",
+              "confidence": 0.297,
+              "bbox_xyxy_px": [
+                1095.19,
+                292.58,
+                1396.73,
+                532.89
+              ]
+            },
+            {
+              "label": "shattered_glass",
+              "confidence": 0.2739,
+              "bbox_xyxy_px": [
+                650.16,
+                326.96,
+                1132.15,
+                527.01
+              ]
+            }
+          ],
+          "first_call_latency_ms": 3574.177,
+          "warm_latency_ms": {
+            "sample_count": 5,
+            "mean_ms": 249.946,
+            "median_ms": 242.952,
+            "min_ms": 219.029,
+            "max_ms": 283.97,
+            "stdev_ms": 29.455,
+            "p95_ms": null,
+            "p95_note": "Not reported: sample_count=5 is below 20; p95 would not be statistically meaningful."
+          },
+          "warnings": [],
+          "is_clean_image_false_positive": false
+        },
+        {
+          "label": "clean_renault_clio",
+          "filename": "clean_renault_clio.jpg",
+          "expected_kind": "clean_vehicle",
+          "source_license": "Wikimedia Commons File:2009 Renault Clio Storia front.JPG (Corvettec6r, Public Domain)",
+          "status": "analyzed",
+          "detected_damage": true,
+          "top_damage_type": "shattered_glass, scratch",
+          "vehicle_zone": "zone non identifiee",
+          "severity": "unknown",
+          "top_confidence_uncalibrated": 0.9354,
+          "detection_count": 2,
+          "detections": [
+            {
+              "label": "shattered_glass",
+              "confidence": 0.9354,
+              "bbox_xyxy_px": [
+                621.28,
+                172.87,
+                1614.34,
+                535.94
+              ]
+            },
+            {
+              "label": "scratch",
+              "confidence": 0.5641,
+              "bbox_xyxy_px": [
+                1176.17,
+                518.08,
+                2024.42,
+                877.83
+              ]
+            }
+          ],
+          "first_call_latency_ms": 322.636,
+          "warm_latency_ms": {
+            "sample_count": 5,
+            "mean_ms": 463.966,
+            "median_ms": 443.621,
+            "min_ms": 362.945,
+            "max_ms": 613.641,
+            "stdev_ms": 91.596,
+            "p95_ms": null,
+            "p95_note": "Not reported: sample_count=5 is below 20; p95 would not be statistically meaningful."
+          },
+          "warnings": [],
+          "is_clean_image_false_positive": true
+        }
+      ],
+      "all_warm_inference_latency_ms": {
+        "sample_count": 10,
+        "mean_ms": 356.956,
+        "median_ms": 323.458,
+        "min_ms": 219.029,
+        "max_ms": 613.641,
+        "stdev_ms": 129.761,
+        "p95_ms": null,
+        "p95_note": "Not reported: sample_count=10 is below 20; p95 would not be statistically meaningful."
+      },
+      "inference_device": "cpu",
+      "rss_after_inference_mb": 654.73
+    },
+    "error_handling_checks": {
+      "handled_honestly": 2,
+      "total": 3,
+      "cases": [
+        {
+          "case_id": "missing_model_weights",
+          "expected_status": "failed",
+          "actual_status": "failed",
+          "handled_honestly": true,
+          "error_message": "Poids du modèle introuvables : nonexistent_weights.pt (configurer VERICLAIM_DAMAGE_MODEL_PATH ou model_path)."
+        },
+        {
+          "case_id": "corrupt_jpeg_image_post_ultralytics_import",
+          "expected_status": "failed",
+          "actual_status": "unhandled_exception:ModuleNotFoundError",
+          "handled_honestly": false,
+          "error_message": "No module named 'pi_heif'",
+          "note": "Genuine runtime edge case: once ultralytics is imported in-process, ultralytics.utils.patches.image_open monkey-patches PIL.Image.open and raises ModuleNotFoundError('pi_heif') instead of PIL.UnidentifiedImageError on corrupt JPEGs."
+        },
+        {
+          "case_id": "unsupported_bmp_image",
+          "expected_status": "unsupported",
+          "actual_status": "unsupported",
+          "handled_honestly": true,
+          "error_message": "Unsupported image extension: .bmp"
+        }
+      ]
+    },
+    "svg_fixture_regression": {
+      "evaluation_type": "controlled_synthetic_svg_fixtures",
+      "backend": "vericlaim-svg-fixture-analyzer",
+      "repeats_per_fixture": 10,
+      "fixtures_evaluated": 3,
+      "all_runs_latency_ms": {
+        "sample_count": 30,
+        "mean_ms": 0.904,
+        "median_ms": 0.66,
+        "min_ms": 0.487,
+        "max_ms": 7.181,
+        "stdev_ms": 1.201,
+        "p95_ms": 1.354,
+        "p95_note": "Empirical 95th percentile over 30 runs."
+      },
+      "fixtures": [
+        {
+          "filename": "damage-front-bumper.svg",
+          "status": "no_damage_detected",
+          "detected_damage": false,
+          "damage_type": null,
+          "vehicle_zone": "pare-chocs avant",
+          "severity": "none",
+          "confidence": 0.88,
+          "latency_ms": {
+            "sample_count": 10,
+            "mean_ms": 0.816,
+            "median_ms": 0.755,
+            "min_ms": 0.608,
+            "max_ms": 1.354,
+            "stdev_ms": 0.224,
+            "p95_ms": null,
+            "p95_note": "Not reported: sample_count=10 is below 20; p95 would not be statistically meaningful."
+          }
+        },
+        {
+          "filename": "damage-left-side.svg",
+          "status": "analyzed",
+          "detected_damage": true,
+          "damage_type": "bodywork_damage",
+          "vehicle_zone": "portiere avant gauche",
+          "severity": "moderate",
+          "confidence": 0.9,
+          "latency_ms": {
+            "sample_count": 10,
+            "mean_ms": 0.704,
+            "median_ms": 0.683,
+            "min_ms": 0.555,
+            "max_ms": 0.898,
+            "stdev_ms": 0.134,
+            "p95_ms": null,
+            "p95_note": "Not reported: sample_count=10 is below 20; p95 would not be statistically meaningful."
+          }
+        },
+        {
+          "filename": "damage-rear-view.svg",
+          "status": "no_damage_detected",
+          "detected_damage": false,
+          "damage_type": null,
+          "vehicle_zone": "carrosserie arriere",
+          "severity": "none",
+          "confidence": 0.88,
+          "latency_ms": {
+            "sample_count": 10,
+            "mean_ms": 1.194,
+            "median_ms": 0.509,
+            "min_ms": 0.487,
+            "max_ms": 7.181,
+            "stdev_ms": 2.105,
+            "p95_ms": null,
+            "p95_note": "Not reported: sample_count=10 is below 20; p95 would not be statistically meaningful."
+          }
+        }
+      ]
+    }
+  }
+}
