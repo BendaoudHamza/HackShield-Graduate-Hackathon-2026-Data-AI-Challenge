@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     document_context: int = 16384  # tokens; one page image is about 1,200 tokens at 110 dpi
     document_keep_alive: str = "5m"  # how long Ollama keeps the model in the graphics card after a call
     extract_on_submit: bool = True  # read the documents of a claim right after it is sent from the portal
+    analyse_on_submit: bool = True  # also run the image agent then; the decision follows when either one ran
     warm_up_model: bool = True  # load the model when the API starts, so the first customer does not wait
 
     @property

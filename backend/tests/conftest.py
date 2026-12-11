@@ -13,11 +13,14 @@ os.environ.setdefault("VERICLAIM_DATABASE_URL",
 os.environ["VERICLAIM_TODAY"] = "2026-12-10"
 os.environ.setdefault("VERICLAIM_WARM_UP_MODEL", "false")
 os.environ.setdefault("VERICLAIM_EXTRACT_ON_SUBMIT", "false")
+os.environ.setdefault("VERICLAIM_ANALYSE_ON_SUBMIT", "false")
 
 from vericlaim.intake import Policy  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DATASET = REPO / "data" / "synthetic-dataset"
+# expected-results.json, by claim id: the decision each of the 4 synthetic claims must get
+EXPECTED = {e["claim_id"]: e for e in json.loads((DATASET / "expected-results.json").read_text())}
 TODAY = date(2026, 12, 10)
 
 
@@ -189,3 +192,88 @@ def query(sql: str):
 
     with get_engine().connect() as conn:
         return conn.execute(text(sql)).all()
+
+
+# --------------------------------------------------------------------------- EvidenceStore records (decision tests)
+
+
+def ev(evidence_id: str, source_type: str = "form", confidence: float = 1.0, **attributes):
+    """One evidence record, as an agent would write it."""
+    from vericlaim.evidence import Evidence
+
+    return Evidence(evidence_id=evidence_id, source_type=source_type, confidence=confidence,
+                    claim=f"Fact {evidence_id}.", attributes=attributes)
+
+
+def claim_records(incident="2026-11-17", kind="collision", claimed=1850.0, start="2026-01-01", end="2026-12-31",
+                  coverage=("collision_damage", "theft", "glass"), deductible=300.0, estimate=1850.0,
+                  estimate_date="2026-11-18", currency="EUR", damage=0.9):
+    """The records of a CLM-SYN-001-like claim: form, policy, one damage image, one repair estimate. Pass None to
+    leave out the estimate (estimate=None) or the damage image (damage=None).
+    """
+    records = [
+        ev("ev-form-incident-date", date=incident), ev("ev-form-incident-type", type=kind, reader="field"),
+        ev("ev-form-claimed-amount", amount_eur=claimed),
+        ev("ev-policy-found", "contract", policy_id="POL-T"),
+        ev("ev-policy-dates", "contract", **{"from": start, "to": end}),
+        ev("ev-policy-coverage", "contract", coverage=list(coverage)),
+        ev("ev-policy-deductible", "contract", amount_eur=deductible),
+    ]
+    if damage is not None:
+        records.append(ev("ev-image-damage-closeup-dent-1", "image", damage, level="damage", zone="left door"))
+    if estimate is not None:
+        common = {"document_type": "repair_estimate", "reader": "fake", "checks_failed": []}
+        records += [
+            ev("ev-pdf-estimate-amount", "pdf", 0.95, amount_incl_tax=estimate, amount_excl_tax=None, currency=currency,
+               amount_eur=estimate if currency == "EUR" else None, **common),
+            ev("ev-pdf-estimate-date", "pdf", 0.95, date=estimate_date, **common),
+        ]
+    return records
+
+
+def store_of(records, claim_id: str = "CLM-T"):
+    """The EvidenceStore of these records, with the fraud and consistency results computed from them."""
+    from vericlaim.consistency import audit_consistency
+    from vericlaim.fraud import assess_fraud
+    from vericlaim.models import EvidenceStore
+
+    return EvidenceStore(claim_id=claim_id, evidences=records, fraud=assess_fraud(records),
+                         consistency=audit_consistency(records))
+
+
+CLAUSES = frozenset({"C-01", "C-02", "C-03", "C-04", "C-05"})
+
+
+# The sample repair estimate (data/sample-claim/repair-estimate.txt) as NuExtract3 reads it.
+ESTIMATE_ANSWER = {
+    "document_type": "repair_estimate", "document_date": "2026-11-18", "incident_date": None, "reference": "DEV-001",
+    "issuer": None, "location": None, "vehicle": {"make_model": "modele fictif VC-01", "plate": None},
+    "third_party": {"plate": None, "insurer": None}, "damage_zone": "aile avant gauche et portiere avant gauche",
+    "damaged_parts": ["aile avant gauche", "portiere avant gauche"], "line_items": [], "total_excl_tax": None,
+    "vat": None, "total_incl_tax": 1850, "currency": "EUR",
+}
+
+
+class EstimateModel:
+    """Stands in for NuExtract3 in the pipeline tests: every document is the sample estimate (or the call raises)."""
+
+    model = "fake-estimate-model"
+
+    def __init__(self, answer=None, error: Exception | None = None):
+        self.answer = answer or ESTIMATE_ANSWER
+        self.error = error
+
+    def extract(self, text, images):
+        if self.error:
+            raise self.error
+        return dict(self.answer)
+
+    def unload(self) -> None:
+        pass
+
+
+def fake_models(**changes):
+    """The pipeline's models, all fake: no YOLO weights, no Ollama."""
+    from vericlaim.orchestrator import Models
+
+    return Models(**({"detector": FakeDetector(), "locator": FakeLocator(), "documents": EstimateModel()} | changes))

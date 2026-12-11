@@ -725,15 +725,6 @@ def extract_claim(session: Session, claim_id: str, client: ModelClient, settings
     return results
 
 
-def extract_claim_in_background(claim_id: str) -> None:
-    """Used by the API after a claim is sent: read its documents with a new database session."""
-    from vericlaim.db import new_session
-
-    settings = get_settings()
-    with new_session() as session:
-        extract_claim(session, claim_id, OllamaClient(settings), settings)
-
-
 def warm_up_in_background(settings: Settings) -> None:
     """Load the model in a background thread when the API starts. A failure only means the first document is
     slower, so it is ignored.

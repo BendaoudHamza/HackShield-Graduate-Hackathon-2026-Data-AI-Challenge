@@ -21,10 +21,11 @@ from vericlaim.admin_api import router as admin_router
 from vericlaim.clauses import load_default_contract
 from vericlaim.config import get_settings
 from vericlaim.db import AttachmentFileRow, ClaimRow, DocumentExtractionRow, get_session, init_db, new_session
-from vericlaim.documents import extract_claim_in_background, warm_up_in_background
+from vericlaim.documents import warm_up_in_background
 from vericlaim.evidence import Evidence
 from vericlaim.evidence_store import load_evidences, load_runs
 from vericlaim.intake import COVERAGE_FOR_TYPE, FileCheck, IncidentType, check_file, validate_claim
+from vericlaim.orchestrator import run_after_submit
 from vericlaim.store import load_policies, save_claim, seed_policies
 
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -183,7 +184,8 @@ async def send_claim(
 ) -> ClaimOut:
     """Used by the 'Send my claim' button: save the files in data/uploads/<claim_id>/, run step 1 on the claim,
     store it in Postgres, and return the result. A claim with errors is stored too, for a person to review.
-    After the answer is sent, its documents are read by the document model (see GET /claims/{id}/documents).
+    After the answer is sent, the image agent and the document model read its files and the claim is decided
+    (see GET /claims/{id}/documents and GET /admin/claims/{id}/decision).
     """
     settings = get_settings()
     # Each file is saved under its slot name, so the path says what it is (damage_closeup.jpg ...).
@@ -225,8 +227,8 @@ async def send_claim(
     result = validate_claim(raw, load_policies(session), {p: f[0] for p, f in files.items()},
                             settings.effective_today())
     row = save_claim(session, claim_id, raw, result, files)
-    if settings.extract_on_submit:
-        background.add_task(extract_claim_in_background, claim_id)  # runs after the answer is sent
+    if settings.extract_on_submit or settings.analyse_on_submit:
+        background.add_task(run_after_submit, claim_id)  # agents, then the decision, after the answer is sent
     return _claim_out(session, row)
 
 

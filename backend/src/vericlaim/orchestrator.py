@@ -1,0 +1,147 @@
+"""The coordinator (ARCHITECTURE.md: "le coordinateur est du code"): a fixed list of steps for one claim, from the
+stored files to the decision. A failing agent never stops it: its failure becomes an error record, and rule 4 of the
+arbiter sends the claim to a person.
+
+    saved claim (form agent) -> image agent -> document agent -> fraud + consistency -> arbiter -> citation check
+                                (only when step 1 passed)                                          -> table decisions
+"""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass
+from functools import lru_cache
+from typing import Literal
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+import vericlaim.documents as documents
+from vericlaim.agents.detector import DamageDetector, YoloDamageDetector
+from vericlaim.agents.image_agent import AgentConfig
+from vericlaim.agents.panels import PanelLocator, YoloPanelLocator
+from vericlaim.analyse import IMAGE_AGENT, run_image_agent
+from vericlaim.arbiter import decide
+from vericlaim.citations import checked
+from vericlaim.config import Settings, get_settings
+from vericlaim.consistency import audit_consistency
+from vericlaim.db import ClaimRow, ClauseRow, DecisionRow, PolicyRow, new_session
+from vericlaim.evidence import Evidence
+from vericlaim.evidence_store import load_evidences, save_agent_result
+from vericlaim.fraud import assess_fraud
+from vericlaim.models import DecisionRecord, EvidenceStore
+
+one_run_at_a_time = threading.Lock()  # the models are shared: pipelines and re-runs wait for each other
+
+
+@dataclass
+class Models:
+    """The models the agents use. A missing one means its agent is not run."""
+
+    detector: DamageDetector | None = None
+    locator: PanelLocator | None = None
+    documents: documents.ModelClient | None = None
+
+
+@lru_cache
+def image_models() -> tuple[YoloDamageDetector, YoloPanelLocator]:
+    """The damage and parts models, created once and kept loaded between claims."""
+    settings = get_settings()
+    return YoloDamageDetector(settings.damage_model_path), YoloPanelLocator(settings.panel_model_path)
+
+
+def default_models(settings: Settings, images: bool = True, read_documents: bool = True) -> Models:
+    """The real models: YOLO damage + parts models, NuExtract3 through Ollama."""
+    detector, locator = image_models() if images else (None, None)
+    return Models(detector, locator, documents.OllamaClient(settings) if read_documents else None)
+
+
+# --------------------------------------------------------------------------- the decision
+
+
+def build_store(session: Session, claim_id: str) -> EvidenceStore:
+    """The claim's EvidenceStore: every record the agents wrote, and what the fraud and consistency rules find."""
+    evidences = load_evidences(session, claim_id)
+    return EvidenceStore(claim_id=claim_id, evidences=evidences, fraud=assess_fraud(evidences),
+                         consistency=audit_consistency(evidences))
+
+
+def contract_clauses(session: Session, claim: ClaimRow) -> tuple[int | None, set[str]]:
+    """The general conditions version of the claim's policy (the latest one when there is no policy) and its
+    clause ids.
+    """
+    policy = session.get(PolicyRow, claim.policy_id) if claim.policy_id else None
+    version = policy.contract_version if policy else session.scalar(select(func.max(ClauseRow.version)))
+    return version, set(session.scalars(select(ClauseRow.clause_id).where(ClauseRow.version == version)))
+
+
+def decide_claim(session: Session, claim_id: str) -> DecisionRecord:
+    """Decide one claim from its stored records, check the citations, and store the decision with its store."""
+    claim = session.get(ClaimRow, claim_id)
+    if claim is None:
+        raise KeyError(claim_id)
+    store = build_store(session, claim_id)
+    version, clause_ids = contract_clauses(session, claim)
+    record = checked(decide(store, clause_ids, version), store, clause_ids)
+    session.add(DecisionRow(claim_id=claim_id, decision=record.decision, route=record.route,
+                            fraud_risk=record.fraud_risk, rule=record.rule, record=record.model_dump(mode="json"),
+                            store=store.model_dump(mode="json")))
+    session.commit()
+    return record
+
+
+def latest_decision(session: Session, claim_id: str) -> DecisionRow | None:
+    return session.scalar(select(DecisionRow).where(DecisionRow.claim_id == claim_id)
+                          .order_by(DecisionRow.decision_id.desc()).limit(1))
+
+
+# --------------------------------------------------------------------------- the steps
+
+
+def guarded(session: Session, claim_id: str, agent: str, source: Literal["image", "pdf"],
+            step: Callable[[], object]) -> None:
+    """Run one agent. If it raises, its records become one error record (extraction_failed) and the run is logged as
+    an error, so the next steps go on and the arbiter sends the claim to a person.
+    """
+    try:
+        step()
+    except Exception as exc:  # noqa: BLE001 - a failing agent never stops the pipeline (plan, data flow rule 5)
+        session.rollback()
+        reason = f"{type(exc).__name__}: {exc}"
+        failed = Evidence(evidence_id=f"ev-{source}-agent-failed", source_type=source, confidence=0.0,
+                          claim=f"The {agent.replace('_', ' ')} stopped with an error: {reason}",
+                          attributes={"error_state": "extraction_failed", "error": reason})
+        save_agent_result(session, claim_id, agent, [failed], [reason], model=None)
+
+
+def run_claim(session: Session, claim_id: str, models: Models, settings: Settings) -> DecisionRecord:
+    """Every step for one stored claim. The agents run only when step 1 passed: an invalid claim goes straight to
+    rule 1.
+    """
+    claim = session.get(ClaimRow, claim_id)
+    if claim is None:
+        raise KeyError(claim_id)
+    if claim.status == "received":
+        if models.detector is not None:
+            detector, locator = models.detector, models.locator
+            guarded(session, claim_id, IMAGE_AGENT, "image", lambda: run_image_agent(
+                session, session.get(ClaimRow, claim_id), detector, AgentConfig.from_settings(settings), locator))
+        if models.documents is not None:
+            client = models.documents
+            guarded(session, claim_id, documents.DOCUMENT_AGENT, "pdf",
+                    lambda: documents.extract_claim(session, claim_id, client, settings))
+    return decide_claim(session, claim_id)
+
+
+def run_after_submit(claim_id: str) -> None:
+    """After a claim is sent from the portal: the agents that are switched on (VERICLAIM_ANALYSE_ON_SUBMIT for the
+    images, VERICLAIM_EXTRACT_ON_SUBMIT for the documents), then the decision.
+    """
+    settings = get_settings()
+    if not (settings.analyse_on_submit or settings.extract_on_submit):
+        return
+    with one_run_at_a_time, new_session() as session:
+        models = default_models(settings, images=settings.analyse_on_submit,
+                                read_documents=settings.extract_on_submit)
+        run_claim(session, claim_id, models, settings)

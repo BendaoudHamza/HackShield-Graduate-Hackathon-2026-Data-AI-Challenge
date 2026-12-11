@@ -1,0 +1,73 @@
+"""The fraud signals and the consistency audit, on hand-built records (plan section 5, spec 003)."""
+
+from __future__ import annotations
+
+from conftest import claim_records, ev
+from vericlaim.consistency import audit_consistency
+from vericlaim.fraud import assess_fraud, fraud_label
+
+
+def names(fraud) -> list[str]:
+    return [s.split(" ", 1)[0] for s in fraud.signals]
+
+
+def test_a_clean_claim_has_no_signal():
+    fraud = assess_fraud(claim_records())
+    assert (fraud.score, fraud.signals, fraud.not_checked) == (0.0, [], ["damage_story_mismatch"])
+
+
+def test_three_contradictions_give_0_88_and_cite_their_records():
+    """CLM-SYN-003: estimate dated before the incident, 9,800 claimed for a 1,850 estimate, files of an earlier
+    claim.
+    """
+    records = claim_records(incident="2026-11-25", claimed=9800) + [
+        ev("ev-form-attachment-2-reused", other_claim_id="CLM-SYN-001", other_claim_ids=["CLM-SYN-001"])]
+    fraud = assess_fraud(records)
+    assert names(fraud) == ["estimate_before_incident", "amount_far_above_estimate", "attachment_reused"]
+    assert fraud.score == 0.88 and fraud_label(fraud.score) == "high"
+    assert set(fraud.evidence_ids) == {"ev-pdf-estimate-date", "ev-form-incident-date", "ev-form-claimed-amount",
+                                       "ev-pdf-estimate-amount", "ev-form-attachment-2-reused"}
+    assert fraud.signals[1].startswith("amount_far_above_estimate (0.5): the claimed amount 9,800.00 EUR is 5.3 times")
+    assert fraud.signals[2].endswith("already sent with claim CLM-SYN-001 (ev-form-attachment-2-reused)")
+
+
+def test_exactly_twice_the_estimate_does_not_fire_and_a_recent_policy_does():
+    fraud = assess_fraud(claim_records(claimed=3700, start="2026-11-01"))
+    assert names(fraud) == ["policy_started_recently"]
+    assert (fraud.score, fraud_label(fraud.score)) == (0.2, "low")
+
+
+def test_missing_or_poor_evidence_is_never_a_signal():
+    """Clause C-03: no estimate, no image, a low-quality photo: nothing fires."""
+    records = claim_records(estimate=None, damage=None) + [
+        ev("ev-missing-estimate", document="repair_estimate", low_quality_files=["a.jpg"]),
+        ev("ev-form-attachment-1", quality="low", note="The photo is too dark.")]
+    assert assess_fraud(records).signals == []
+
+
+def test_a_similar_photo_is_not_counted_as_reused():
+    records = claim_records() + [ev("ev-image-closeup-similar", "image", 0.8, level="similar", other_claim_id="CLM-A")]
+    assert assess_fraud(records).signals == []
+
+
+def test_labels():
+    assert [fraud_label(s) for s in (0.0, 0.29, 0.3, 0.49, 0.5, 0.88)] == ["low", "low", "medium", "medium", "high",
+                                                                          "high"]
+
+
+def test_a_document_that_gives_another_accident_date_is_inconsistent():
+    records = claim_records(incident="2026-11-24") + [
+        ev("ev-pdf-estimate-incident-date", "pdf", 0.95, incident_date="2026-11-17", document_type="repair_estimate")]
+    consistency = audit_consistency(records)
+    assert consistency.status == "inconsistent"
+    assert consistency.issues == ["incident_date_mismatch: the repair_estimate gives 2026-11-17 as the date of the "
+                                  "accident, the customer declared 2026-11-24 (ev-pdf-estimate-incident-date, "
+                                  "ev-form-incident-date)"]
+
+
+def test_two_documents_naming_different_plates_are_inconsistent_and_the_same_plate_is_not():
+    same = [ev("ev-pdf-estimate-vehicle", "pdf", plate="AB-123-CD"),
+            ev("ev-pdf-invoice-vehicle", "pdf", plate="ab123cd")]
+    assert audit_consistency(claim_records() + same).status == "consistent"
+    other = [same[0], ev("ev-pdf-invoice-vehicle", "pdf", plate="ZZ-999-ZZ")]
+    assert audit_consistency(claim_records() + other).issues[0].startswith("vehicle_plate_mismatch")

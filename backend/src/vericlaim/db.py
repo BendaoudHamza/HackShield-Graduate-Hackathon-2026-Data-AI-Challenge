@@ -12,6 +12,7 @@ evidences          the facts found by the step 2 agents (contracts/evidence-stor
 agent_runs         one row each time an agent runs on a claim: ok or error, which model, how many records
 contract_versions  each version of the general conditions (the contract), loaded from Markdown
 clauses            the clauses of each version, one row per clause (C-01...), quoted word for word
+decisions          each decision of the arbiter, with the EvidenceStore it read (a claim decided again gets a new row)
 """
 
 from __future__ import annotations
@@ -129,6 +130,25 @@ class AgentRunRow(Base):
     errors: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
     seconds: Mapped[float | None] = mapped_column(Float)  # how long the run took
     ran_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DecisionRow(Base):
+    """Table `decisions`: one row each time the arbiter decides a claim; the latest row counts. `record` is the
+    DecisionRecord and `store` the EvidenceStore it was made from, so a decision can be checked against exactly what
+    the arbiter saw.
+    """
+    __tablename__ = "decisions"
+
+    decision_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(Text, ForeignKey("claims.claim_id", ondelete="CASCADE"), nullable=False,
+                                          index=True)
+    decision: Mapped[str] = mapped_column(Text, nullable=False)  # covered | not_covered | undetermined
+    route: Mapped[str] = mapped_column(Text, nullable=False)  # automatic | human_review | fraud_review
+    fraud_risk: Mapped[str] = mapped_column(Text, nullable=False)
+    rule: Mapped[int] = mapped_column(Integer, nullable=False)  # the line of the routing table that decided
+    record: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    store: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class ContractVersionRow(Base):

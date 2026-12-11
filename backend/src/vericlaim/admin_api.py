@@ -11,10 +11,8 @@ as the command-line tools, in the background, one run at a time.
 from __future__ import annotations
 
 import re
-import threading
 from collections import Counter
 from datetime import date, datetime
-from functools import lru_cache
 from pathlib import PurePosixPath
 from typing import Annotated, Any, Literal
 
@@ -23,10 +21,9 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from vericlaim.agents.detector import YoloDamageDetector
+import vericlaim.documents as documents
 from vericlaim.agents.image_agent import AgentConfig
-from vericlaim.agents.panels import YoloPanelLocator
-from vericlaim.analyse import run_image_agent
+from vericlaim.analyse import IMAGE_AGENT, run_image_agent
 from vericlaim.clauses import store_contract, version_with_bytes
 from vericlaim.config import get_settings
 from vericlaim.db import (
@@ -35,14 +32,23 @@ from vericlaim.db import (
     ClaimRow,
     ClauseRow,
     ContractVersionRow,
+    DecisionRow,
     EvidenceRow,
     PolicyRow,
     get_session,
     init_db,
     new_session,
 )
-from vericlaim.documents import OllamaClient, extract_claim
-from vericlaim.evidence_store import claims_to_analyse
+from vericlaim.models import DecisionRecord, EvidenceStore
+from vericlaim.orchestrator import (
+    decide_claim,
+    default_models,
+    guarded,
+    image_models,
+    latest_decision,
+    one_run_at_a_time,
+    run_claim,
+)
 from vericlaim.store import load_dataset
 
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -73,6 +79,25 @@ class LastRun(BaseModel):
     ran_at: datetime
 
 
+class DecisionSummary(BaseModel):
+    """The latest decision of a claim, for the claims list."""
+
+    decision: str
+    route: str
+    fraud_risk: str
+    rule: int
+    decided_at: datetime
+
+
+class DecisionOut(BaseModel):
+    """The latest decision of a claim and the EvidenceStore the arbiter read to make it."""
+
+    record: DecisionRecord
+    store: EvidenceStore
+    decided_at: datetime
+    times_decided: int
+
+
 class AdminClaimRow(BaseModel):
     """One line of the claims list."""
 
@@ -87,6 +112,7 @@ class AdminClaimRow(BaseModel):
     file_count: int
     evidence_count: int
     last_runs: dict[str, LastRun]  # agent -> its last run
+    decision: DecisionSummary | None = None
     created_at: datetime
 
 
@@ -208,7 +234,9 @@ def _claim_or_404(session: Session, claim_id: str) -> ClaimRow:
 
 @router.get("/claims", response_model=list[AdminClaimRow])
 def list_claims(session: SessionDep, status: str | None = None) -> list[AdminClaimRow]:
-    """Every claim, newest first, with its step 1 result, its number of records and the last run of each agent."""
+    """Every claim, newest first, with its step 1 result, its number of records, the last run of each agent and its
+    latest decision.
+    """
     stmt = select(ClaimRow).order_by(ClaimRow.created_at.desc(), ClaimRow.claim_id.desc())
     if status:
         stmt = stmt.where(ClaimRow.status == status)
@@ -218,12 +246,15 @@ def list_claims(session: SessionDep, status: str | None = None) -> list[AdminCla
     for run in session.scalars(select(AgentRunRow).order_by(AgentRunRow.run_id)):
         last.setdefault(run.claim_id, {})[run.agent] = LastRun(status=run.status, evidence_count=run.evidence_count,
                                                                ran_at=run.ran_at)
+    decided = {d.claim_id: DecisionSummary(decision=d.decision, route=d.route, fraud_risk=d.fraud_risk, rule=d.rule,
+                                           decided_at=d.decided_at)
+               for d in session.scalars(select(DecisionRow).order_by(DecisionRow.decision_id))}
     return [
         AdminClaimRow(claim_id=c.claim_id, policy_id=c.policy_id, incident_date=c.incident_date,
                       incident_type=c.incident_type, estimated_amount_eur=c.estimated_amount_eur, status=c.status,
                       error_state=c.error_state, missing_documents=list(c.missing_documents),
                       file_count=len(c.attachments), evidence_count=counts.get(c.claim_id, 0),
-                      last_runs=last.get(c.claim_id, {}), created_at=c.created_at)
+                      last_runs=last.get(c.claim_id, {}), decision=decided.get(c.claim_id), created_at=c.created_at)
         for c in claims
     ]
 
@@ -347,39 +378,46 @@ async def upload_contract(file: Annotated[UploadFile, File()], session: SessionD
 # --------------------------------------------------------------------------- agents
 
 
-_one_run_at_a_time = threading.Lock()  # the models are shared: runs started from the workspace wait for each other
-
-
-@lru_cache
-def image_models() -> tuple[YoloDamageDetector, YoloPanelLocator]:
-    """The damage and parts models, created once and kept loaded between runs."""
+def rerun_and_decide(claim_id: str, agent: str) -> None:
+    """Run one agent on one claim again (the document agent reads the documents again, even known ones), then decide
+    the claim again from its new records. "decision" only decides again.
+    """
     settings = get_settings()
-    return YoloDamageDetector(settings.damage_model_path), YoloPanelLocator(settings.panel_model_path)
-
-
-def rerun_image_agent(claim_id: str) -> None:
-    """Run the image agent on one claim, as `vericlaim-analyse --claim` does."""
-    with _one_run_at_a_time, new_session() as session:
-        claim = session.get(ClaimRow, claim_id)
-        if claim is not None:
+    with one_run_at_a_time, new_session() as session:
+        if session.get(ClaimRow, claim_id) is None:
+            return
+        if agent == "image":
             detector, locator = image_models()
-            run_image_agent(session, claim, detector, AgentConfig.from_settings(get_settings()), locator)
-
-
-def rerun_document_agent(claim_id: str) -> None:
-    """Read the documents of one claim again, as `vericlaim-extract --claim --force` does."""
-    settings = get_settings()
-    with _one_run_at_a_time, new_session() as session:
-        extract_claim(session, claim_id, OllamaClient(settings), settings, force=True)
+            guarded(session, claim_id, IMAGE_AGENT, "image", lambda: run_image_agent(
+                session, session.get(ClaimRow, claim_id), detector, AgentConfig.from_settings(settings), locator))
+        elif agent == "document":
+            client = documents.OllamaClient(settings)
+            guarded(session, claim_id, documents.DOCUMENT_AGENT, "pdf",
+                    lambda: documents.extract_claim(session, claim_id, client, settings, force=True))
+        decide_claim(session, claim_id)
 
 
 @router.post("/claims/{claim_id}/rerun", status_code=202, dependencies=AdminOnly)
-def rerun_agent(claim_id: str, agent: Literal["image", "document"], session: SessionDep,
+def rerun_agent(claim_id: str, agent: Literal["image", "document", "decision"], session: SessionDep,
                 background: BackgroundTasks) -> dict[str, str]:
-    """Start one agent on one claim. The answer comes at once; the run then appears in the claim's agent runs."""
+    """Start one agent on one claim, then the decision. The answer comes at once; the run and the new decision then
+    appear on the claim page.
+    """
     _claim_or_404(session, claim_id)
-    background.add_task(rerun_image_agent if agent == "image" else rerun_document_agent, claim_id)
+    background.add_task(rerun_and_decide, claim_id, agent)
     return {"claim_id": claim_id, "agent": agent, "status": "started"}
+
+
+@router.get("/claims/{claim_id}/decision", response_model=DecisionOut)
+def get_decision(claim_id: str, session: SessionDep) -> DecisionOut:
+    """The latest decision of the claim, the EvidenceStore it was made from, and how many times it was decided."""
+    _claim_or_404(session, claim_id)
+    row = latest_decision(session, claim_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="no decision yet")
+    count = session.scalar(select(func.count()).where(DecisionRow.claim_id == claim_id)) or 0
+    return DecisionOut(record=DecisionRecord.model_validate(row.record), store=EvidenceStore.model_validate(row.store),
+                       decided_at=row.decided_at, times_decided=count)
 
 
 @router.get("/operations", response_model=Operations)
@@ -401,19 +439,16 @@ def operations(session: SessionDep) -> Operations:
 
 
 def run_agents_on_every_claim() -> None:
-    """After a reset: the image agent on every claim that passed step 1, then the documents of every claim, as
-    `vericlaim-analyse` and `vericlaim-extract` do. A missing model only gives error runs.
+    """After a reset: every step on every claim, oldest first, as `python -m vericlaim run` does. A missing model only
+    gives error records, and those claims go to a person.
     """
     settings = get_settings()
-    with _one_run_at_a_time, new_session() as session:
-        detector, locator = image_models()
-        config = AgentConfig.from_settings(settings)
-        for claim in claims_to_analyse(session):
-            run_image_agent(session, claim, detector, config, locator)
-        client = OllamaClient(settings)
-        for claim_id in list(session.scalars(select(ClaimRow.claim_id).order_by(ClaimRow.claim_id))):
-            extract_claim(session, claim_id, client, settings)
-        client.unload()
+    with one_run_at_a_time, new_session() as session:
+        models = default_models(settings)
+        claim_ids = list(session.scalars(select(ClaimRow.claim_id).order_by(ClaimRow.created_at, ClaimRow.claim_id)))
+        for claim_id in claim_ids:
+            run_claim(session, claim_id, models, settings)
+        models.documents.unload()
 
 
 @router.post("/reset-demo", status_code=202, dependencies=AdminOnly)
@@ -422,13 +457,13 @@ def reset_demo(background: BackgroundTasks) -> dict[str, Any]:
     the agents on them in the background. Claims sent from the portal are deleted too (their files stay on disk).
     Refused with 409 while an agent is running, so no run writes into tables that are being dropped.
     """
-    if not _one_run_at_a_time.acquire(timeout=5):
+    if not one_run_at_a_time.acquire(timeout=5):
         raise HTTPException(status_code=409, detail="an agent is still running: try again when it has finished")
     try:
         init_db(reset=True)
         with new_session() as session:
             rows = load_dataset(session, get_settings())
     finally:
-        _one_run_at_a_time.release()
+        one_run_at_a_time.release()
     background.add_task(run_agents_on_every_claim)
     return {"claims": [r.claim_id for r in rows], "agents": "started"}

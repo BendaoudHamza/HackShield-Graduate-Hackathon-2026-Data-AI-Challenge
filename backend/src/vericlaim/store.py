@@ -138,14 +138,15 @@ def run_form_agent(session: Session, claim: ClaimRow) -> AgentRunRow:
                              model=None, seconds=round(time.perf_counter() - start, 3))
 
 
-def load_dataset(session: Session, settings: Settings) -> list[ClaimRow]:
-    """Load the synthetic dataset into Postgres: policies.json and the contract first, then each claim of
-    claims.json with its files, after running step 1 on it. Paths like '../sample-claim/x.svg' are stored as
-    'data/sample-claim/x.svg'. Safe to run again.
+def load_dataset(session: Session, settings: Settings, dataset: Path | None = None) -> list[ClaimRow]:
+    """Load a dataset folder into Postgres (the synthetic dataset unless `dataset` is given): policies.json and the
+    contract first, then each claim of claims.json with its files, after running step 1 on it. Paths like
+    '../sample-claim/x.svg' are stored as 'data/sample-claim/x.svg'. Safe to run again.
     """
-    dataset = settings.dataset_dir
+    dataset = dataset or settings.dataset_dir
     seed_policies(session, dataset / "policies.json")
-    load_default_contract(session, settings.contract_path)
+    contract = dataset / "contracts" / settings.contract_path.name
+    load_default_contract(session, contract if contract.exists() else settings.contract_path)
     policies = load_policies(session)
     data_root = (settings.repo_root / "data").resolve()
     rows = []
