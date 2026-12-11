@@ -101,8 +101,19 @@ export default function VisionLabPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Laboratoire Vision IA · analyse des dommages"
         title="Analyse visuelle des dommages"
         intro="Déposez une photo ou une illustration du véhicule. L'agent contrôle la qualité, localise les dommages et produit des preuves citables. Le texte contenu dans un SVG est retiré avant l'analyse."
+        metrics={
+          caps.data
+            ? [
+                { label: "Localisation", value: <span className="text-[1rem]">OpenCV</span>, hint: "masque mesuré" },
+                { label: "Modèle", value: <span className="text-[1rem]">{caps.data.vision_model ?? "désactivé"}</span>, hint: "nomme la pièce" },
+                { label: "Votes", value: caps.data.openai_vision ? caps.data.vlm_votes : "—", hint: "côté retenu si unanimes" },
+                { label: "Résultat", value: data ? evidences.length : "—", hint: data ? "preuves produites" : "en attente d'une image" },
+              ]
+            : undefined
+        }
       />
 
       {caps.isError && <div className="mb-6"><ApiNotice error={caps.error} what="l'analyse multimodale" /></div>}
@@ -113,8 +124,8 @@ export default function VisionLabPage() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-6 lg:col-span-7">
           <FileDrop
             accept=".svg,.png,.jpg,.jpeg,.webp,image/*"
             hint="SVG, PNG, JPEG ou WebP. 20 Mo maximum."
@@ -125,10 +136,20 @@ export default function VisionLabPage() {
               run.mutate(f);
             }}
           />
-          {run.isPending && <Loading label={`Analyse de ${file?.name}`} />}
+          {run.isPending && (
+            <div className="relative overflow-hidden rounded-[18px] border border-axa/30 bg-axa-deep px-5 py-10 text-center text-white">
+              <span aria-hidden className="scan-line pointer-events-none absolute inset-x-0 h-0.5 bg-[linear-gradient(90deg,transparent,#00b4d8,transparent)]" />
+              <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-white/70">capteur optique · analyse en cours</p>
+              <div className="mt-3 flex justify-center text-white"><Loading label={`Analyse de ${file?.name}`} /></div>
+            </div>
+          )}
           {run.isError && <ApiNotice error={run.error} what="l'analyse de cette image" />}
           {data && (
-            <figure className="overflow-hidden rounded-[var(--radius-panel)] border border-line bg-panel">
+            <figure className="reveal overflow-hidden rounded-[18px] border border-axa/30 bg-axa-deep shadow-[0_22px_48px_-26px_rgb(0_0_143/55%)]">
+              <p className="flex items-center justify-between px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-white/70">
+                <span>Capteur optique · {data.detected_kind}</span>
+                <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-cyan-neon" />analysé</span>
+              </p>
               {data.preview_png_base64 ? (
                 <div className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -142,7 +163,7 @@ export default function VisionLabPage() {
               ) : (
                 <p className="p-5 text-sm text-ink-faint">Aperçu indisponible pour ce fichier.</p>
               )}
-              <figcaption className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-4 py-2.5 text-xs text-ink-soft">
+              <figcaption className="flex flex-wrap gap-x-5 gap-y-1 border-t border-white/10 bg-panel px-4 py-2.5 text-xs text-ink-soft">
                 <span>{data.filename}</span>
                 <span className="flex items-center gap-1.5">
                   <span className="inline-block size-2.5 border-2 border-alert" aria-hidden /> zone de dommage
@@ -156,7 +177,7 @@ export default function VisionLabPage() {
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6 lg:col-span-5">
           {!data && !run.isPending && (
             <Empty title="Aucune image analysée">Les constats et leurs preuves apparaîtront ici.</Empty>
           )}

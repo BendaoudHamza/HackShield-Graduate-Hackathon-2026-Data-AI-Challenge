@@ -2,10 +2,11 @@
 
 import { useQueries, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ShieldAlert } from "lucide-react";
+import { ListOrdered, PieChart, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { Card, Pills } from "@/components/stitch";
 import { ApiNotice, Empty, EvidenceChip, Loading, PageHeader, Panel, StateBadge, Tone } from "@/components/ui";
 import { api, type FraudAssessmentResponse } from "@/lib/api/client";
 import { SIGNAL_LABEL } from "@/lib/evidence-graph";
@@ -100,9 +101,12 @@ function Detail({ a }: { a: FraudAssessmentResponse }) {
   );
 }
 
+type RiskFilter = "all" | "high" | "medium" | "low" | "unrated";
+
 function RiskRoom() {
   const router = useRouter();
   const params = useSearchParams();
+  const [filter, setFilter] = useState<RiskFilter>("all");
   const claims = useQuery({ queryKey: ["claims"], queryFn: api.listClaims, refetchInterval: 15_000 });
   const followed = useMemo(
     () => [...(claims.data ?? [])].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, FOLLOWED),
@@ -128,69 +132,23 @@ function RiskRoom() {
   const selectedId = params.get("claim") ?? rows.find((r) => r.q.data)?.claim.claim_id ?? null;
   const selected = rows.find((r) => r.claim.claim_id === selectedId);
 
+  const unrated = rows.length - ready.filter((a) => ["high", "medium", "low"].includes(a.risk_level)).length;
+  const levelOf = (r: (typeof rows)[number]): RiskFilter =>
+    r.q.data && ["high", "medium", "low"].includes(r.q.data.risk_level) ? (r.q.data.risk_level as RiskFilter) : "unrated";
+  const shown = rows.filter((r) => filter === "all" || levelOf(r) === filter);
+  const total = Math.max(1, rows.length);
+  const split: [string, number, string][] = [
+    ["élevé", counts.high ?? 0, "bg-excluded"],
+    ["moyen", counts.medium ?? 0, "bg-alert"],
+    ["faible", counts.low ?? 0, "bg-covered"],
+    ["non évaluable", unrated, "bg-line-strong"],
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-3" aria-label="Répartition par niveau de risque">
-        {(["high", "medium", "low"] as const).map((lvl) => (
-          <div key={lvl} className="glass min-w-[9rem] flex-1 rounded-[16px] px-4 py-3">
-            <p className="text-[0.8rem] text-ink-faint">Risque {risk(lvl).label}</p>
-            <p className={clsx("text-2xl font-semibold tabular-nums", TONE_TEXT[risk(lvl).tone])}>{counts[lvl] ?? 0}</p>
-          </div>
-        ))}
-        <div className="glass min-w-[9rem] flex-1 rounded-[16px] px-4 py-3">
-          <p className="text-[0.8rem] text-ink-faint">Non évaluable</p>
-          <p className="text-2xl font-semibold tabular-nums text-ink-soft">
-            {rows.length - ready.filter((a) => ["high", "medium", "low"].includes(a.risk_level)).length}
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <Panel title="Dossiers par indicateur de risque" aside={`${rows.length} dossiers`}>
-          <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[22rem] text-sm">
-              <caption className="sr-only">Indicateur de risque par dossier</caption>
-              <thead>
-                <tr className="border-b border-line text-left text-ink-faint">
-                  <th className="pb-2 font-normal">Dossier</th>
-                  <th className="pb-2 font-normal">Indicateur</th>
-                  <th className="pb-2 font-normal">Signaux</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(({ claim, q }) => (
-                  <tr
-                    key={claim.claim_id}
-                    className={clsx("border-b border-line last:border-0", claim.claim_id === selectedId && "bg-evidence-tint")}
-                  >
-                    <td className="py-2.5 pr-3">
-                      <button
-                        type="button"
-                        className="font-mono text-ink hover:text-evidence"
-                        aria-current={claim.claim_id === selectedId}
-                        onClick={() => router.replace(`/fraud?claim=${encodeURIComponent(claim.claim_id)}`, { scroll: false })}
-                      >
-                        {claim.claim_id}
-                      </button>
-                      <span className="mt-1 block">
-                        <StateBadge state={claim.state} />
-                      </span>
-                    </td>
-                    <td className="py-2.5 pr-3">
-                      {q.isPending && <span className="text-xs text-ink-faint">…</span>}
-                      {q.isError && <span className="text-xs text-ink-faint">non évalué</span>}
-                      {q.data && q.data.score == null && <span className="text-xs text-ink-faint">non évaluable</span>}
-                      {q.data && q.data.score != null && <ScoreBar score={q.data.score} level={q.data.risk_level} />}
-                    </td>
-                    <td className="py-2.5 tabular-nums text-ink-soft">{q.data ? q.data.signals?.length ?? 0 : "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
-
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <Panel
+          className="min-w-0 lg:col-span-7"
           title={selected ? `Signaux de ${selected.claim.claim_id}` : "Signaux"}
           aside={
             selected ? (
@@ -210,7 +168,85 @@ function RiskRoom() {
           {selected?.q.isError && <ApiNotice error={selected.q.error} what="l'évaluation du risque de ce dossier" />}
           {selected?.q.data && <Detail a={selected.q.data} />}
         </Panel>
+
+        <Card className="lg:col-span-5" title="Répartition des indicateurs" icon={PieChart} aside={`${rows.length} dossiers suivis`}>
+          <div className="grid grid-cols-2 gap-2" aria-label="Répartition par niveau de risque">
+            {(["high", "medium", "low"] as const).map((lvl) => (
+              <div key={lvl} className="rounded-[12px] border border-line bg-paper/60 px-3 py-2.5">
+                <p className="text-[0.8rem] text-ink-faint">Risque {risk(lvl).label}</p>
+                <p className={clsx("font-[family-name:var(--font-display)] text-2xl font-bold tabular-nums", TONE_TEXT[risk(lvl).tone])}>{counts[lvl] ?? 0}</p>
+              </div>
+            ))}
+            <div className="rounded-[12px] border border-line bg-paper/60 px-3 py-2.5">
+              <p className="text-[0.8rem] text-ink-faint">Non évaluable</p>
+              <p className="font-[family-name:var(--font-display)] text-2xl font-bold tabular-nums text-ink-soft">{unrated}</p>
+            </div>
+          </div>
+          <div aria-hidden className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-line">
+            {split.map(([label, n, cls]) => n > 0 && <span key={label} className={clsx("grow-x h-full", cls)} style={{ width: `${(n / total) * 100}%` }} />)}
+          </div>
+          <p className="mt-2 text-xs text-ink-faint">Un indicateur oriente la revue ; il ne constitue jamais une preuve de fraude.</p>
+        </Card>
       </div>
+
+      <Card title="Dossiers par indicateur de risque" icon={ListOrdered} aside={`${shown.length} sur ${rows.length}`} bodyClassName="p-0">
+        <div className="border-b border-line px-5 py-3">
+          <Pills
+            label="Filtrer par niveau de risque"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { id: "all", label: "Tous", count: rows.length },
+              { id: "high", label: "Élevé", count: counts.high ?? 0 },
+              { id: "medium", label: "Moyen", count: counts.medium ?? 0 },
+              { id: "low", label: "Faible", count: counts.low ?? 0 },
+              { id: "unrated", label: "Non évaluable", count: unrated },
+            ]}
+          />
+        </div>
+        <div className="relative overflow-x-auto">
+          <table className="w-full min-w-[22rem] text-sm">
+            <caption className="sr-only">Indicateur de risque par dossier</caption>
+            <thead>
+              <tr className="border-b border-line text-left font-mono text-[0.66rem] uppercase tracking-[0.1em] text-ink-faint">
+                <th className="px-5 py-2.5 font-normal">Dossier</th>
+                <th className="px-5 py-2.5 font-normal">Indicateur</th>
+                <th className="px-5 py-2.5 font-normal">Signaux</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map(({ claim, q }, i) => (
+                <tr
+                  key={claim.claim_id}
+                  className={clsx("row-in border-b border-line last:border-0", claim.claim_id === selectedId ? "bg-evidence-tint" : "hover:bg-paper/70")}
+                  style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}
+                >
+                  <td className="px-5 py-2.5">
+                    <button
+                      type="button"
+                      className="font-mono font-medium text-axa hover:text-evidence"
+                      aria-current={claim.claim_id === selectedId}
+                      onClick={() => router.replace(`/fraud?claim=${encodeURIComponent(claim.claim_id)}`, { scroll: false })}
+                    >
+                      {claim.claim_id}
+                    </button>
+                    <span className="mt-1 block">
+                      <StateBadge state={claim.state} />
+                    </span>
+                  </td>
+                  <td className="px-5 py-2.5">
+                    {q.isPending && <span className="text-xs text-ink-faint">…</span>}
+                    {q.isError && <span className="text-xs text-ink-faint">non évalué</span>}
+                    {q.data && q.data.score == null && <span className="text-xs text-ink-faint">non évaluable</span>}
+                    {q.data && q.data.score != null && <ScoreBar score={q.data.score} level={q.data.risk_level} />}
+                  </td>
+                  <td className="px-5 py-2.5 tabular-nums text-ink-soft">{q.data ? q.data.signals?.length ?? 0 : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
     </div>
   );
 }
@@ -219,6 +255,7 @@ export default function FraudPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Centre de détection · signaux expliqués"
         title="Signaux de risque"
         intro="Indicateurs calculés à partir des preuves des dossiers, pour orienter la revue humaine. Un indicateur élevé n'est jamais une fraude établie : il demande seulement qu'un gestionnaire regarde le dossier."
       />

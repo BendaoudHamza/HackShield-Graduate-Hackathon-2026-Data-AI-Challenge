@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { Ban } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AgentErrors, AgentMetrics } from "@/components/agent-meta";
+import { Pills } from "@/components/stitch";
 import { FileDrop } from "@/components/file-drop";
 import { ApiNotice, Empty, EvidenceChip, Loading, PageHeader, Panel, Tone, pct } from "@/components/ui";
 import { multimodal } from "@/lib/api/client";
@@ -34,6 +35,7 @@ export default function AudioLabPage() {
   const [file, setFile] = useState<File | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const player = useRef<HTMLAudioElement>(null);
+  const [rate, setRate] = useState<"1" | "1.25" | "1.5">("1");
   const run = useMutation({ mutationFn: (f: File) => multimodal.analyze("audio", f) });
   const data = run.data;
   const art = (data?.artifacts.audio as AudioArtifact[] | undefined)?.[0];
@@ -54,8 +56,19 @@ export default function AudioLabPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Laboratoire audio · transcription horodatée"
         title="Analyse vocale"
         intro="Déposez une déclaration vocale. L'agent la transcrit avec des horodatages et ne retient que les faits énoncés explicitement, chacun cité à l'instant où il est dit."
+        metrics={
+          caps.data
+            ? [
+                { label: "Modèle", value: <span className="text-[1rem]">{caps.data.openai_audio ? caps.data.audio_model : "non configuré"}</span> },
+                { label: "Durée", value: art?.duration_s != null ? clock(art.duration_s) : "—" },
+                { label: "Segments", value: art?.segments?.length ?? "—", hint: "horodatés" },
+                { label: "Faits cités", value: data ? facts.length : "—", hint: "date, montant…" },
+              ]
+            : undefined
+        }
       />
       <div className="mb-6 flex items-start gap-3 rounded-md border border-line-strong bg-panel px-4 py-3 text-sm text-ink-soft" role="note">
         <Ban className="mt-0.5 size-4 shrink-0 text-alert" aria-hidden />
@@ -73,8 +86,8 @@ export default function AudioLabPage() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-6 lg:col-span-7">
           <FileDrop
             accept=".wav,.mp3,.m4a,audio/*"
             hint="WAV, MP3 ou M4A. 20 Mo maximum. Utilisez uniquement des enregistrements fictifs."
@@ -92,6 +105,43 @@ export default function AudioLabPage() {
           {url && (
             <Panel title="Enregistrement" aside={file?.name}>
               <audio ref={player} src={url} controls className="w-full" aria-label={`Lecture de ${file?.name}`} />
+              {art?.segments && art.segments.length > 0 && art.duration_s ? (
+                <div className="mt-4" aria-label="Frise des segments : cliquez pour écouter" role="group">
+                  <div className="flex h-10 items-end gap-[3px] rounded-[10px] bg-axa-deep px-2 py-1.5">
+                    {art.segments.map((sg, i) => {
+                      const isCited = cited.some(([a, b]) => Math.abs(a - sg.start_s) < 0.01 && Math.abs(b - sg.end_s) < 0.01);
+                      const w = Math.max(2, ((sg.end_s - sg.start_s) / art.duration_s!) * 100);
+                      return (
+                        <button
+                          key={`${sg.start_s}-bar`}
+                          type="button"
+                          tabIndex={-1}
+                          aria-hidden
+                          onClick={() => seek(sg.start_s)}
+                          title={`${clock(sg.start_s)} : ${sg.text}`}
+                          className={clsx("grow-x h-full rounded-[4px] transition-opacity hover:opacity-80", isCited ? "bg-cyan-neon" : "bg-white/30")}
+                          style={{ width: `${w}%`, animationDelay: `${i * 50}ms` }}
+                        />
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 flex items-center gap-3 text-[0.7rem] text-ink-faint">
+                    <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-cyan-neon" />segment cité</span>
+                    <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-axa/30" />segment transcrit</span>
+                  </p>
+                </div>
+              ) : null}
+              <div className="mt-3">
+                <Pills
+                  label="Vitesse de lecture"
+                  value={rate}
+                  onChange={(v) => {
+                    setRate(v);
+                    if (player.current) player.current.playbackRate = Number(v);
+                  }}
+                  options={[{ id: "1", label: "1,0×" }, { id: "1.25", label: "1,25×" }, { id: "1.5", label: "1,5×" }]}
+                />
+              </div>
               {art?.duration_s != null && (
                 <p className="mt-2 text-xs text-ink-faint">
                   Durée {clock(art.duration_s)} · langue {art.language_code ?? "non détectée"}
@@ -134,7 +184,7 @@ export default function AudioLabPage() {
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6 lg:col-span-5">
           {!data && !run.isPending && <Empty title="Aucun enregistrement analysé">Les faits énoncés et leurs horodatages apparaîtront ici.</Empty>}
           {data && (
             <>
