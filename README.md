@@ -4,6 +4,44 @@ VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le sy
 
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
 
+## MAKERS_TEAM: run our prototype
+
+Everything runs on one machine: Postgres in Docker, the models through Ollama and Hugging Face, no paid API.
+
+```bash
+make            # installs what is missing, loads the sample data, starts the API and the portal
+make test       # the backend and frontend tests (no model needed)
+make help       # every command: setup, reset, stop, clean...
+```
+
+| Where | What |
+|---|---|
+| http://localhost:3000 | Customer portal: declare a claim (English or French, photos, documents, voice), then follow it on "Track my claim" |
+| http://localhost:3000/admin | Insurer workspace: claims handler, fraud analyst, admin |
+| http://localhost:8000/docs | The API |
+
+- The kit's four cases: `cd backend && uv run python -m vericlaim run` writes `results/<claim_id>.json` and checks each
+  one against `data/synthetic-dataset/expected-results.json` (4 of 4 as expected).
+- The live demo, step by step: [DEMO.md](DEMO.md). Claims to test by hand, with voice statements:
+  [data/manual-tests/voice-letter/README.md](data/manual-tests/voice-letter/README.md).
+- How it works: [backend/README.md](backend/README.md), [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) and
+  the specs in [specs/](specs/).
+
+Measured on the 82 claims of our dev set (`data/mock-dataset/dev`, labelled by hand from the plan) with the real
+models, in [results/eval-dev.json](results/eval-dev.json):
+
+| Measure | Value |
+|---|---|
+| Correct decision, route, fraud risk, clauses and amount | 81 / 82 |
+| Wrong automatic payments | 0 (automatic route precision 1.0) |
+| Fraud flags: precision / recall | 1.0 / 1.0 |
+| Cited ids that exist in the EvidenceStore | 100 % |
+| Claims sent to a person | 49 % |
+| Time per claim, mean / p95, every model local | 17 s / 36 s |
+
+The labels are synthetic: these numbers show that the contract is applied consistently and resists bad files and
+injections, not how much real fraud is caught.
+
 ## Demarrage rapide
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
