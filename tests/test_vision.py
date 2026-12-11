@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("PIL")
 try:
-    import sklearn  # noqa: F401  (training only; inference tests below do not need it)
+    from sklearn.metrics import f1_score  # noqa: F401  (training only; some PCs block sklearn's compiled DLLs)
     HAVE_SKLEARN = True
 except Exception:  # missing, or blocked by an OS application-control policy
     HAVE_SKLEARN = False

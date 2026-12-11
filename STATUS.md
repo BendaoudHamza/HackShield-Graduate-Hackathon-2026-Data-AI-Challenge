@@ -14,6 +14,7 @@
 - [IA] Évaluation vehide (120 dossiers) : décision+routage 74,2 % (baseline) -> 80,8 % (gelé) -> 84,2 % (fine-tuné, seuil 0,45, 8 décisions auto fausses). Seuil de confiance photo 0,65 : 78,3 %, 0 décision auto fausse, revue humaine 80,8 %, fraude F1 0,879. v2 au même seuil 0,65 : 82,5 %, 0 décision auto fausse, revue humaine 80,8 %, fraude F1 0,896 (0 décision auto fausse aussi à 0,75 : 80,0 % ; 0,85 : 75,8 % ; 0,95 : 67,5 %).
 - [IA] Interface web séparée : API FastAPI (api/server.py) + frontend HTML/CSS/JS (web/), logo AXA, carte qui se retourne sur l'analyse. Lancement : `python api/server.py`.
 - [IA] pytest 49 verts (pytest < 9). official 4/4, dev 51 : 100 %, test 85 : 100 %.
+- [IA] Rapport PDF FR et EN finalisé (vision VehiDE, erreurs par étape, v1 contre v2, transparence sur le test relancé).
 
 ## En cours
 - [Data] Rapport PDF et README.
