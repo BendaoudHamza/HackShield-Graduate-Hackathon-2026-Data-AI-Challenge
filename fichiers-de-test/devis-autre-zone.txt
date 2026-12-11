@@ -1,0 +1,7 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-TEST-05
+Garage: Atelier fictif VeriClaim
+Vehicule: modele fictif VC-01
+Zone: pare-chocs arriere et hayon
+Montant total TTC: 1850 EUR
+Date du devis: 18/11/2026

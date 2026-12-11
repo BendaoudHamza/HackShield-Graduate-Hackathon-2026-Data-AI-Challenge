@@ -1,0 +1,27 @@
+{
+  "dataset": "VehiDE",
+  "model": "YOLOv8n préentraîné (COCO), affiné en une seule classe « dommage »",
+  "library": "ultralytics 8.4.234, PyTorch 2.15.0 CPU",
+  "training_images": 1200,
+  "tuning_images": 100,
+  "image_size": 512,
+  "epochs": 32,
+  "training_hours": 1.7,
+  "device": "CPU, 8 cœurs, sans carte graphique",
+  "test_set": "les 40 mêmes photos que results/vehide-validation.json, exclues de l'entraînement et du réglage",
+  "validation_images": 40,
+  "annotated_boxes": 117,
+  "predicted_boxes": 47,
+  "IoU_0.3": {
+    "matched": 33,
+    "precision": 0.7021,
+    "recall": 0.2821
+  },
+  "IoU_0.5": {
+    "matched": 31,
+    "precision": 0.6596,
+    "recall": 0.265
+  },
+  "seconds": 6.147,
+  "confidence_threshold": 0.25
+}

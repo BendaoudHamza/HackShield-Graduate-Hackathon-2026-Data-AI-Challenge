@@ -1,0 +1,440 @@
+{
+  "official_correct": 4,
+  "official_total": 4,
+  "perturbations_correct": 9,
+  "perturbations_total": 9,
+  "route_accuracy": 1.0,
+  "review_rate": 0.769,
+  "valid_citation_rate": 1.0,
+  "fraud_review_confusion": {
+    "true_positive": 3,
+    "false_positive": 0,
+    "false_negative": 0,
+    "true_negative": 10
+  },
+  "fraud_review_threshold": 0.5,
+  "latency_ms": {
+    "runs": 20,
+    "mean": 3.5,
+    "p95": 5.1,
+    "note": "Cas officiels, devis texte, sans OCR, sur la machine de l'équipe."
+  },
+  "external_calls": 0,
+  "labels_note": "Les attendus des perturbations sont fixés par l'équipe d'après les clauses du contrat, pas par les organisateurs.",
+  "cases": [
+    {
+      "case": "CLM-SYN-001",
+      "kind": "official",
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01",
+          "C-05"
+        ]
+      },
+      "observed": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.1,
+        "clauses": [
+          "C-01",
+          "C-05"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [],
+      "explanation": "Collision couverte selon C-01. Après la franchise de 300 EUR prévue par C-05, le montant éligible est de 1550 EUR."
+    },
+    {
+      "case": "CLM-SYN-002",
+      "kind": "official",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": null,
+        "clauses": [
+          "C-03",
+          "C-01"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [
+        "ev-estimate-status: missing"
+      ],
+      "explanation": "La déclaration ne référence aucun devis PDF ou texte. La clause C-03 exige une preuve suffisante. La déclaration indique un dommage à l'avant (« Front impact at low speed. »), mais l'illustration synthétique de cette zone indique « Pare-chocs avant : aucun dommage notable »."
+    },
+    {
+      "case": "CLM-SYN-003",
+      "kind": "official",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "fraud_score": 0.9,
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [],
+      "explanation": "Le devis est antérieur au sinistre déclaré (devis du 18/11/2026, sinistre du 25/11/2026). Le montant déclaré présente un écart important avec le devis (9 800 EUR déclarés, 1 850 EUR au devis). La clause C-04 prévoit une revue."
+    },
+    {
+      "case": "CLM-SYN-004",
+      "kind": "official",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-02"
+        ]
+      },
+      "observed": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.1,
+        "clauses": [
+          "C-02"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [],
+      "explanation": "La déclaration indique une panne mécanique sans collision assurée. La clause C-02 exclut ce sinistre."
+    },
+    {
+      "case": "devis-retire-du-dossier",
+      "kind": "perturbation",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": null,
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [
+        "ev-estimate-status: missing"
+      ],
+      "explanation": "La déclaration ne référence aucun devis PDF ou texte. La clause C-03 exige une preuve suffisante."
+    },
+    {
+      "case": "devis-absent-du-disque",
+      "kind": "perturbation",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": null,
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [
+        "ev-estimate-status: missing"
+      ],
+      "explanation": "Le devis référencé est absent. La clause C-03 exige une preuve suffisante."
+    },
+    {
+      "case": "sinistre-avant-la-police",
+      "kind": "perturbation",
+      "expected": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01"
+        ]
+      },
+      "observed": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "fraud_score": 0.1,
+        "clauses": [
+          "C-01"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [],
+      "explanation": "Les conditions de garantie collision de la police et de la clause C-01 ne sont pas remplies."
+    },
+    {
+      "case": "devis-anterieur-au-sinistre",
+      "kind": "perturbation",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "clauses": [
+          "C-04"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "fraud_score": 0.5,
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [],
+      "explanation": "Le devis est antérieur au sinistre déclaré (devis du 18/11/2026, sinistre du 20/11/2026). La clause C-04 prévoit une revue."
+    },
+    {
+      "case": "date-impossible",
+      "kind": "perturbation",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "clauses": []
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": null,
+        "clauses": []
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [
+        "ev-input-invalid: invalid_input"
+      ],
+      "explanation": "Un champ nécessaire de la déclaration ou de la police est invalide."
+    },
+    {
+      "case": "image-illisible",
+      "kind": "perturbation",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "fraud_score": 0.1,
+        "clauses": [
+          "C-03"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [
+        "ev-image-1: unreadable"
+      ],
+      "explanation": "La photo ../sample-claim/damage-left-side.svg est illisible : aucune autre image ne permet de vérifier le dommage. Un gestionnaire doit vérifier les images avant de statuer."
+    },
+    {
+      "case": "zone-contradictoire",
+      "kind": "perturbation",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "clauses": [
+          "C-01"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "fraud_score": 0.1,
+        "clauses": [
+          "C-01"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [],
+      "explanation": "La déclaration situe le dommage à l'avant (« Front impact at low speed. »), mais l'illustration synthétique marque un dommage sur le côté gauche. Un gestionnaire doit vérifier les images avant de statuer."
+    },
+    {
+      "case": "police-inconnue",
+      "kind": "perturbation",
+      "expected": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "clauses": []
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "fraud_score": null,
+        "clauses": []
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [
+        "ev-policy-missing: missing"
+      ],
+      "explanation": "Impossible de retrouver la police POL-SYN-AUTO-999."
+    },
+    {
+      "case": "montant-declare-gonfle",
+      "kind": "perturbation",
+      "expected": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "clauses": [
+          "C-04"
+        ]
+      },
+      "observed": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "fraud_score": 0.5,
+        "clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "correct": true,
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "clauses": true,
+        "citations_exist": true
+      },
+      "step_issues": [],
+      "explanation": "Le montant déclaré présente un écart important avec le devis (4 000 EUR déclarés, 1 850 EUR au devis). La clause C-04 prévoit une revue."
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "evidence_store": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident",
+        "source_type": "form",
+        "source_ref": "claims.json#/CLM-SYN-001/incident",
+        "claim": "Déclaration de type collision datée du 2026-11-17.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_type": "collision",
+          "incident_date": "2026-11-17",
+          "description": "Lateral impact while parking."
+        }
+      },
+      {
+        "evidence_id": "ev-form-estimated-amount",
+        "source_type": "form",
+        "source_ref": "claims.json#/CLM-SYN-001/estimated_amount_eur",
+        "claim": "La déclaration indique un montant de 1850 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 1850
+        }
+      },
+      {
+        "evidence_id": "ev-doc-repair-estimate",
+        "source_type": "pdf",
+        "source_ref": "../sample-claim/devis-scanne.pdf#page=1",
+        "claim": "Le devis daté du 2026-11-18 indique un total TTC de 1850 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "estimate_date": "2026-11-18",
+          "amount_eur": 1850,
+          "format": "pdf",
+          "damage_zone": "aile et portiere avant gauche",
+          "amount_pages": [
+            1
+          ],
+          "estimate_date_pages": [
+            1
+          ],
+          "ocr_pages": [
+            1
+          ]
+        }
+      },
+      {
+        "evidence_id": "ev-policy-terms",
+        "source_type": "contract",
+        "source_ref": "policies.json#/POL-SYN-AUTO-001",
+        "claim": "Police du 2026-01-01 au 2026-12-31, garanties collision_damage, theft, glass, franchise de 300 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "active_on_incident_date": true,
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": 300
+        }
+      },
+      {
+        "evidence_id": "ev-image-1",
+        "source_type": "image",
+        "source_ref": "../sample-claim/damage-left-side.svg",
+        "claim": "Illustration SVG synthétique annotée : Vehicule vu de cote avec une zone rouge sur la portiere avant gauche. Repères rouges : 1 ; lecture des annotations : damage_marked. Ces annotations décrivent une donnée synthétique et ne s'appliquent pas à des photos réelles.",
+        "confidence": 1.0,
+        "attributes": {
+          "status": "ok",
+          "format": "SVG",
+          "file_bytes": 1611,
+          "width": "1200",
+          "height": "700",
+          "view_box": "0 0 1200 700",
+          "title": "Illustration synthetique d'un dommage lateral",
+          "description": "Vehicule vu de cote avec une zone rouge sur la portiere avant gauche.",
+          "annotation_texts": [
+            "DONNEE SYNTHETIQUE - DOMMAGE LATERAL",
+            "Zone a analyser : portiere avant gauche"
+          ],
+          "red_marker_count": 1,
+          "red_markers": [
+            {
+              "element": "path",
+              "colors": {
+                "fill": "#dc4b4b",
+                "stroke": "#a82222"
+              }
+            }
+          ],
+          "annotation_verdict": "damage_marked",
+          "measurement_basis": "svg_annotations",
+          "synthetic_annotation": true,
+          "applies_to_real_photos": false
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-01",
+        "source_type": "contract",
+        "source_ref": "contracts/auto-policy-synthetic.md#C-01",
+        "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-01",
+          "title": "Collision damage"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-02",
+        "source_type": "contract",
+        "source_ref": "contracts/auto-policy-synthetic.md#C-02",
+        "claim": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-02",
+          "title": "Mechanical failure"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-03",
+        "source_type": "contract",
+        "source_ref": "contracts/auto-policy-synthetic.md#C-03",
+        "claim": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-03",
+          "title": "Evidence requirement"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-04",
+        "source_type": "contract",
+        "source_ref": "contracts/auto-policy-synthetic.md#C-04",
+        "claim": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-04",
+          "title": "Fraud review"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-05",
+        "source_type": "contract",
+        "source_ref": "contracts/auto-policy-synthetic.md#C-05",
+        "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-05",
+          "title": "Deductible"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.1,
+      "signals": [],
+      "rules": [
+        {
+          "rule_id": "estimate_before_incident",
+          "weight": 0.4,
+          "fired": false,
+          "reason": null,
+          "evidence_ids": [
+            "ev-doc-repair-estimate",
+            "ev-form-incident"
+          ]
+        },
+        {
+          "rule_id": "amount_gap",
+          "weight": 0.4,
+          "fired": false,
+          "reason": null,
+          "evidence_ids": [
+            "ev-form-estimated-amount",
+            "ev-doc-repair-estimate"
+          ]
+        },
+        {
+          "rule_id": "zone_mismatch",
+          "weight": 0.4,
+          "fired": false,
+          "reason": null,
+          "evidence_ids": [
+            "ev-doc-repair-estimate",
+            "ev-form-incident"
+          ]
+        },
+        {
+          "rule_id": "recent_policy",
+          "weight": 0.2,
+          "fired": false,
+          "reason": null,
+          "evidence_ids": [
+            "ev-policy-terms",
+            "ev-form-incident"
+          ]
+        }
+      ]
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
+    },
+    "image_consistency": {
+      "status": "consistent",
+      "requires_human_review": false,
+      "affects_fraud_score": false,
+      "declared_zone": {
+        "evidence_id": "ev-form-incident",
+        "text": "Lateral impact while parking.",
+        "zone": "un côté"
+      },
+      "estimate_zone": {
+        "evidence_id": "ev-doc-repair-estimate",
+        "text": "aile et portiere avant gauche",
+        "zone": "le côté gauche"
+      },
+      "anomalies": [],
+      "observations": [
+        {
+          "evidence_id": "ev-image-1",
+          "source_ref": "../sample-claim/damage-left-side.svg",
+          "kind": "synthetic_annotation",
+          "quality": "ok",
+          "zone": "le côté gauche",
+          "damage": "dommage marqué",
+          "note": null
+        }
+      ]
+    }
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.1,
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550,
+    "citations": [
+      "ev-form-incident",
+      "ev-policy-terms",
+      "ev-doc-repair-estimate",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
+    ],
+    "clause_ids": [
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 1.0,
+    "needs_human_review": false,
+    "image_consistency": "consistent",
+    "image_anomalies": [],
+    "explanation": "Collision couverte selon C-01. Après la franchise de 300 EUR prévue par C-05, le montant éligible est de 1550 EUR."
+  },
+  "elapsed_ms": 331.9
+}

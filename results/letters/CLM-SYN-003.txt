@@ -1,0 +1,23 @@
+PROJET DE LETTRE — à valider par un gestionnaire avant envoi
+
+Référence du dossier : CLM-SYN-003
+Date : [date d'envoi]
+
+Madame, Monsieur,
+
+Votre déclaration a bien été enregistrée. Avant de pouvoir statuer, nous devons procéder à des vérifications complémentaires sur la cohérence entre la déclaration et les pièces transmises.
+
+Un gestionnaire examinera personnellement votre dossier et pourra vous contacter pour obtenir des précisions. Aucune décision n'a été prise à ce stade.
+
+Nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.
+
+Le service sinistres
+
+---
+Annexe interne (à retirer avant envoi) — preuves citées par la décision :
+Décision : undetermined · Route : fraud_review · Risque : high
+- ev-form-incident : Déclaration de type collision datée du 2026-11-25.
+- ev-form-estimated-amount : La déclaration indique un montant de 9800 EUR.
+- ev-doc-repair-estimate : Le devis daté du 2026-11-18 indique un total TTC de 1850 EUR.
+- ev-contract-c-01 : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.
+- ev-contract-c-04 : Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.
