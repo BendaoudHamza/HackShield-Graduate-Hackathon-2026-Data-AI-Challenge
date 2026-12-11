@@ -1,5 +1,7 @@
 # VeriClaim | CTRLC_CTRLV
 
+**[Consulter le rapport technique public (PDF, 7 pages)](reports/VeriClaim-CTRLC_CTRLV.pdf)**
+
 VeriClaim instruit un sinistre automobile à partir d'une déclaration, d'un devis et d'une police synthétique. Le résultat comprend la décision, le montant éligible, les preuves citées, les signaux de risque et un projet de lettre. Le mode local permet de reproduire la démonstration sans clé API.
 
 ## Installation depuis le fork
