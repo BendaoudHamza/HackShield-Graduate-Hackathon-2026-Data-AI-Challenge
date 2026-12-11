@@ -23,9 +23,13 @@ def process_next(worker: SupabaseWorker, *, claim_id: str | None = None,
     claim_uuid, token = job["claim_id"], job["lease_token"]
     try:
         case = read_supabase(
-            worker, claim_uuid, attachment_categories=DOCUMENT_CATEGORIES, allow_partial=True,
+            worker, claim_uuid, attachment_categories=DOCUMENT_CATEGORIES | {"vehicle_photo"}, allow_partial=True,
         )
         run = extract_case_evidence(case, ocr_engine=ocr_engine)
+        from .vision_integration import analyze_vehicle_photos
+
+        analyze_vehicle_photos(run, case)
+
         run["run_id"] = job["run_id"]
         official_evidence_store(run)
         try:

@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { loadEnv } from 'vite'
 import { isPrivilegedSupabaseKey } from './src/lib/supabase-key'
 import { devOcr } from './dev-ocr'
+import { localInvestigation } from './dev-local-investigation'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ['VITE_', 'VERICLAIM_DEV_PORT'])
@@ -19,6 +20,7 @@ export default defineConfig(({ mode }) => {
     server: { port, strictPort: true, open: '/' },
     plugins: [
       react(),
+      localInvestigation(mode),
       tailwindcss(),
       devOcr(mode, env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || env.VITE_SUPABASE_ANON_KEY),
     ],

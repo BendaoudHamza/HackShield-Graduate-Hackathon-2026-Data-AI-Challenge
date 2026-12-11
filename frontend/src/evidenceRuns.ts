@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { investigationSchema } from './investigations'
 import { store, supabase } from './store'
 import type { Claim } from './domain'
 
@@ -22,6 +23,9 @@ const linkSchema = z.object({
   supporting_evidence_id: z.string(),
 })
 const reportSchema = z.object({
+  investigation: investigationSchema.optional(),
+  fraud: z.json().optional(),
+  consistency: z.json().optional(),
   schema_version: z.literal('1.0'),
   run_id: z.uuid(),
   claim_uuid: z.uuid(),
@@ -157,6 +161,7 @@ export function evidenceJson(report: EvidenceRun, claim: Claim) {
         },
       }
     }),
-    fraud: { status: 'pending' }, consistency: { status: 'pending' },
+    fraud: report.fraud ?? { status: 'pending' },
+    consistency: report.consistency ?? { status: 'pending' },
   }
 }

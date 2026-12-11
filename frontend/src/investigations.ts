@@ -31,7 +31,7 @@ const resultSchema = z.object({
   report_text: z.string().optional(), decision_letter: z.string().optional(), recommended_actions: z.array(z.string()).optional(),
 })
 
-const investigationSchema = z.object({
+export const investigationSchema = z.object({
   claim_id: z.string(), status: z.enum(['queued', 'processing', 'completed', 'failed', 'requires_review']),
   steps: z.array(stepSchema), result: resultSchema.nullable(), updated_at: z.string(),
 })
@@ -87,11 +87,35 @@ export function fixtureInvestigation(claim: Claim): Investigation | null {
   return { claim_id: claim.id, status: 'completed', steps: [], result, updated_at: claim.updatedAt, fixture: true }
 }
 
+async function localInvestigation(claim: Claim): Promise<Investigation | null> {
+  if (claim.fixture) return fixtureInvestigation(claim)
+
+  try {
+    const { loadEvidenceRun } = await import('./evidenceRuns')
+    const report = await loadEvidenceRun(claim)
+    const investigation = report?.investigation
+
+    if (investigation?.claim_id === claim.id) {
+      return investigation
+    }
+  } catch (error) {
+    console.warn('Invalid local investigation report', claim.id, error)
+  }
+
+  return null
+}
+
 export async function listInvestigations(claims: Claim[]): Promise<Record<string, Investigation>> {
-  if (!supabase) return Object.fromEntries(claims.flatMap((claim) => {
-    const investigation = fixtureInvestigation(claim)
-    return investigation ? [[claim.id, investigation]] : []
-  }))
+  if (!supabase) {
+    const outcomes: Record<string, Investigation> = {}
+
+    await Promise.all(claims.map(async (claim) => {
+      const investigation = await localInvestigation(claim)
+      if (investigation) outcomes[claim.id] = investigation
+    }))
+
+    return outcomes
+  }
   if (claims.length === 0) return {}
   const { data, error } = await supabase.from('investigations').select('*')
   if (error) throw new Error(error.message)
@@ -99,7 +123,7 @@ export async function listInvestigations(claims: Claim[]): Promise<Record<string
 }
 
 export async function getInvestigation(claim: Claim): Promise<Investigation | null> {
-  if (!supabase) return fixtureInvestigation(claim)
+  if (!supabase) return localInvestigation(claim)
   const { data, error } = await supabase.from('investigations').select('*').eq('claim_id', claim.id).maybeSingle()
   if (error) throw new Error(error.message)
   return data ? investigationSchema.parse(data) : null

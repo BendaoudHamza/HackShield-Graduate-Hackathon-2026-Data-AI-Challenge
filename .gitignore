@@ -22,3 +22,12 @@ data/vehide/image/
 data/vehide/*.zip
 .env
 .venv/
+
+.env.local
+.DS_Store
+outputs/authenticity/
+outputs/car1_test/
+outputs/integration/
+outputs/test_images/
+outputs/nova-full-test.zip
+outputs/evaluation/

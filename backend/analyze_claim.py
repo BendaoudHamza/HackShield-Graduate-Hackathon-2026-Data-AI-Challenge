@@ -87,7 +87,11 @@ def main() -> int:
     parser.add_argument("--data-dir", type=Path, default=Path("data/raw/vericlaim"))
     parser.add_argument("--ocr-engine", choices=("paddle", "windows"), default="paddle")
     parser.add_argument("--damage-json", type=Path, help="Normalized detections for a locally archived case")
+    parser.add_argument("--vision", action="store_true")
     args = parser.parse_args()
+
+    if args.vision and (args.damage_json or args.publish_run):
+        parser.error("Incompatible vision options")
     if (args.supabase_claim_id or args.publish_run) and args.damage_json:
         parser.error("--damage-json requires a local case")
     try:
@@ -118,6 +122,10 @@ def main() -> int:
             if not isinstance(detections, list):
                 raise ValueError("Vehicle detections must be a JSON array.")
             add_damage_observations(run, case, detections)
+        if args.vision:
+            from .vision_integration import analyze_vehicle_photos
+            analyze_vehicle_photos(run, case)
+
         report = _save_run(runs, run, official_evidence_store(run))
         print(json.dumps({
             "claim_id": run["claim_id"], "claim_uuid": run["claim_uuid"],

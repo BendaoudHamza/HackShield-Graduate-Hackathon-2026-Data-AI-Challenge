@@ -27,7 +27,7 @@ function download(blob: Blob, filename: string) {
 
 function basename(value: string) { return value.replace(/[^a-zA-Z0-9_.-]/g, '_') }
 
-async function downloadBundle(claim: Claim, policy: Policy, contract: PolicyContract | null) {
+async function buildBundle(claim: Claim, policy: Policy, contract: PolicyContract | null) {
   const payload = buildClaimPackage(claim, policy, contract?.metadata)
   const entries: Record<string, Uint8Array> = {}
   let contractEntry = payload.policy_contract
@@ -47,7 +47,12 @@ async function downloadBundle(claim: Claim, policy: Policy, contract: PolicyCont
   }
   entries['claim.json'] = strToU8(JSON.stringify({ ...payload, policy_contract: contractEntry, attachments }, null, 2))
   const bytes = await new Promise<Uint8Array>((resolve, reject) => zip(entries, { level: 0 }, (error, zipped) => error ? reject(error) : resolve(zipped)))
-  download(new Blob([new Uint8Array(bytes)], { type: 'application/zip' }), `${basename(claim.claimId)}.zip`)
+  return new Blob([new Uint8Array(bytes)], { type: 'application/zip' })
+}
+
+async function downloadBundle(claim: Claim, policy: Policy, contract: PolicyContract | null) {
+  download(await buildBundle(claim, policy, contract), `${basename(claim.claimId)}.zip`)
+
 }
 
 function Progress({ claim, investigation }: { claim: Claim; investigation: Investigation | null }) {
@@ -108,6 +113,46 @@ function Findings({ result, fixture, claim, onCite }: { result: InvestigationRes
   </section>
 }
 
+const localRuns = new Map<string, Promise<EvidenceRun>>()
+
+function analyzeLocally(claim: Claim): Promise<EvidenceRun> {
+  const existing = localRuns.get(claim.id)
+  if (existing) return existing
+
+  const pending = (async () => {
+    const policy = await store.getPolicy(claim.policyId)
+    if (!policy) throw new Error('Policy unavailable')
+
+    const contract = await store.getPolicyContract(policy.contractRef)
+    const bundle = await buildBundle(claim, policy, contract)
+
+    const response = await fetch('/api/local-investigation', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/zip',
+        'X-VeriClaim-Local': '1',
+      },
+      body: bundle,
+    })
+
+    if (!response.ok) {
+      throw new Error(await response.text())
+    }
+
+    const report = new window.File(
+      [await response.blob()],
+      'run.json',
+      { type: 'application/json' },
+    )
+
+    return openLocalEvidenceRun(report, claim)
+  })()
+
+  localRuns.set(claim.id, pending)
+  void pending.finally(() => localRuns.delete(claim.id)).catch(() => {})
+  return pending
+}
+
 export function ClaimDetails() {
   const { id = '' } = useParams()
   const [claim, setClaim] = useState<Claim | null>(null)
@@ -126,6 +171,7 @@ export function ClaimDetails() {
   const [evidenceRun, setEvidenceRun] = useState<EvidenceRun | null>(null)
   const [evidenceJob, setEvidenceJob] = useState<EvidenceJob | null>(null)
   const [evidenceError, setEvidenceError] = useState('')
+  const [localAnalyzing, setLocalAnalyzing] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [actionMessage, setActionMessage] = useState('')
   const [actionError, setActionError] = useState('')
@@ -156,9 +202,28 @@ export function ClaimDetails() {
         if (active) setContract(selectedContract)
       }).catch(() => { if (active) setPolicyError('Some policy or catalog contract details are unavailable.') })
         .finally(() => { if (active) setPolicyLoading(false) })
-      if (store.isDemo) void loadEvidenceRun(record).then((run) => {
-        if (active) setEvidenceRun(run)
-      }).catch(() => { if (active) setEvidenceError('Evidence reports are temporarily unavailable.') })
+      if (store.isDemo) void loadEvidenceRun(record).then(async (run) => {
+        if (!active) return
+        if (run) {
+          setEvidenceRun(run)
+          if (
+            run.investigation?.result &&
+            (run.fraud as { score_type?: string } | undefined)?.score_type === 'nova-risk-v2'
+          ) return
+        }
+        if (record.status !== 'submitted' || record.fixture) return
+
+        setLocalAnalyzing(true)
+
+        try {
+          const result = await analyzeLocally(record)
+          if (active) setEvidenceRun(result)
+        } finally {
+          if (active) setLocalAnalyzing(false)
+        }
+      }).catch((error: unknown) => {
+        if (active) setEvidenceError(error instanceof Error ? error.message : 'Local analysis failed.')
+      })
       void getInvestigation(record).then((result) => {
         if (active) setInvestigation(result)
       }).catch(() => { if (active) setAuxError('Investigation details are temporarily unavailable.') })
@@ -205,8 +270,8 @@ export function ClaimDetails() {
 
   const activeClaim = claim
   const currentFile = claim.attachments.find((file) => file.id === fileId) ?? claim.attachments[0]
-  const result = investigation?.result ?? undefined
   const report = evidenceRun?.claim_uuid === claim.id ? evidenceRun : null
+  const result = report?.investigation?.result ?? investigation?.result ?? undefined
   const extractionInProgress = evidenceJob?.status === 'queued' || evidenceJob?.status === 'processing'
   const supported = report ? report.evidence.map((item) => ({
     evidence_id: item.evidence_id, claim: item.summary, source_type: item.source_type,
@@ -295,7 +360,7 @@ export function ClaimDetails() {
     <div className="page-heading detail-heading"><div><div className="heading-with-badge"><h1>{claim.claimId}</h1><Badge tone={claim.status === 'submitted' ? 'blue' : 'neutral'}>{titleCase(claim.status)}</Badge>{claim.fixture && <Badge>Sample claim</Badge>}</div><p>{titleCase(claim.incidentType)} · {shortDate(claim.incidentDate)} · {claim.policyId || 'Policy pending'}</p></div><div className="actions">{claim.status === 'draft' ? <Button asChild><Link to={`/claims/${claim.id}/edit`}>Resume draft</Link></Button> : <><Button variant="secondary" onClick={exportJson} disabled={policyLoading}><Download size={16} />Export JSON</Button><Button onClick={() => void exportBundle()} disabled={policyLoading || exporting}><Paperclip size={16} />{exporting ? 'Preparing ZIP…' : 'Download claim package'}</Button></>}</div></div>
     {policyError && <div className="notice warning" role="alert">{policyError}</div>}{auxError && <div className="notice warning" role="alert">{auxError}</div>}{actionError && <div className="notice error" role="alert">{actionError}</div>}{actionMessage && <div className="notice" role="status">{actionMessage}</div>}
     <nav className="page-tabs" aria-label="Claim workspace"><button type="button" aria-pressed={tab === 'files'} onClick={() => setTab('files')}><FileText size={16} />Workspace</button><button type="button" aria-pressed={tab === 'progress'} onClick={() => setTab('progress')}><Clock3 size={16} />Progress</button><button type="button" aria-pressed={tab === 'developer'} onClick={() => setTab('developer')}><CodeXml size={16} />Developer view</button></nav>
-    {tab === 'progress' && <Progress claim={claim} investigation={investigation} />}
+    {tab === 'progress' && <Progress claim={claim} investigation={report?.investigation ?? investigation} />}
     {tab === 'developer' && <section className="card panel developer-panel"><div className="panel-header"><div><MiniHeading>Claim package JSON</MiniHeading><p className="subtle">Storage references, file formats, validation warnings, and missing evidence.</p></div><div className="actions"><Button variant="secondary" disabled={policyLoading || Boolean(packageError)} onClick={() => void copyJson()}><Clipboard size={15} />Copy JSON</Button><Button disabled={policyLoading || Boolean(packageError)} onClick={exportJson}><Download size={16} />Download JSON</Button></div></div>{policyLoading ? <p className="subtle" role="status">Loading policy catalog…</p> : packageError ? <p className="notice warning" role="alert">{packageError}</p> : <pre aria-label="Generated claim JSON">{generatedJson}</pre>}{claim.originalPayload != null && <details className="result-section"><summary>Original imported JSON</summary><pre aria-label="Original imported JSON">{JSON.stringify(claim.originalPayload, null, 2)}</pre></details>}</section>}
     {tab === 'files' && <div className="investigation-grid">
       <div className="investigation-left">
@@ -324,6 +389,7 @@ export function ClaimDetails() {
               }} />
             </label>}
           </div>
+          {localAnalyzing && <p role="status" className="notice">AI investigation running: OCR and vehicle analysis...</p>}
           {evidenceError && <p role="alert" className="notice warning">{evidenceError}</p>}
           {evidenceJob && <p className="subtle" role="status">
             {{
