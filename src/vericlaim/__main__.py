@@ -71,6 +71,15 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _demo(args: argparse.Namespace) -> int:
+    import subprocess
+    import sys
+
+    return subprocess.call(
+        [sys.executable, "-m", "streamlit", "run", "demo/app.py"]
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="vericlaim",
@@ -95,6 +104,9 @@ def build_parser() -> argparse.ArgumentParser:
     serve_parser.add_argument("--port", type=int, default=8000)
     serve_parser.add_argument("--data-dir", default=str(DEFAULT_DATA_DIR))
     serve_parser.set_defaults(handler=_serve)
+
+    demo_parser = subparsers.add_parser("demo", help="run the review portal")
+    demo_parser.set_defaults(handler=_demo)
 
     return parser
 

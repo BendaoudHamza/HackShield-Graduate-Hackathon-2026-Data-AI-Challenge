@@ -1,0 +1,131 @@
+"""Streamlit review portal for local demonstrations.
+
+Run with ``streamlit run demo/app.py``. Streamlit is an optional dependency; this
+module imports it lazily so the rest of the package works without the ``[demo]`` extra.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from vericlaim.config import load_settings
+from vericlaim.evaluation.harness import load_synthetic_cases
+from vericlaim.ingest.policy import PolicyBook
+from vericlaim.pipeline import Pipeline
+from vericlaim.reasoning.clauses import load_clause_registry
+
+DATA_DIR = Path("data/synthetic-dataset")
+SAMPLE_CLAIM = Path("data/sample-claim")
+
+
+def build_pipeline() -> Pipeline:
+    registry = load_clause_registry(
+        DATA_DIR / "contracts" / "auto-policy-synthetic.md"
+    )
+    book = PolicyBook.from_json(DATA_DIR / "policies.json")
+    return Pipeline(registry, book, load_settings())
+
+
+def main() -> None:
+    import streamlit as st
+
+    st.set_page_config(page_title="VeriClaim", layout="wide")
+    st.title("VeriClaim - revue de sinistre automobile")
+    st.caption(
+        "Toutes les donnees sont synthetiques. Le score de fraude est un indice "
+        "de revue, jamais une preuve."
+    )
+
+    selection = st.radio(
+        "Dossier a analyser",
+        [
+            "Demonstration (CLM-DEMO-001)",
+            "CLM-SYN-001",
+            "CLM-SYN-002",
+            "CLM-SYN-003",
+            "CLM-SYN-004",
+        ],
+        horizontal=True,
+    )
+
+    if not st.button("Analyser le dossier", type="primary"):
+        st.info("Choisissez un dossier puis lancez l'analyse.")
+        return
+
+    pipeline = build_pipeline()
+    if selection.startswith("Demonstration"):
+        result = pipeline.run_sync(SAMPLE_CLAIM)
+    else:
+        claim_id = selection
+        folder = next(
+            case
+            for case in load_synthetic_cases(DATA_DIR)
+            if case.form.claim_id == claim_id
+        )
+        result = pipeline.run_sync(folder)
+
+    decision = result.decision
+    st.subheader(
+        f"Decision : {decision.decision.value} - routage : {decision.route.value}"
+    )
+    col_a, col_b, col_c = st.columns(3)
+    col_a.metric(
+        "Score de fraude",
+        f"{decision.fraud_score:.2f}",
+        decision.fraud_status,
+    )
+    col_b.metric(
+        "Montant eligible",
+        f"{(decision.eligible_amount_eur or 0.0):.2f} EUR",
+    )
+    col_c.metric("Confiance", f"{decision.confidence:.2f}")
+
+    st.write(decision.explanation)
+    st.caption(
+        "Citations : " + ", ".join(decision.citations)
+    )
+
+    evidence_tab, fraud_tab, consistency_tab, letter_tab = st.tabs(
+        ["Preuves", "Fraude", "Coherence", "Lettre"]
+    )
+    with evidence_tab:
+        if result.store is not None:
+            st.dataframe(
+                [
+                    {
+                        "identifiant": entry.evidence_id,
+                        "source": entry.source_type.value,
+                        "confiance": entry.confidence,
+                        "conclusion": entry.claim,
+                    }
+                    for entry in result.store.evidences
+                ],
+                use_container_width=True,
+            )
+    with fraud_tab:
+        st.dataframe(
+            [
+                {
+                    "signal": signal.signal_id,
+                    "poids": signal.weight,
+                    "force": signal.strength,
+                    "explication": signal.explanation,
+                }
+                for signal in decision.fraud_signals
+            ],
+            use_container_width=True,
+        )
+    with consistency_tab:
+        if result.audit is not None:
+            for issue in result.audit.issue_strings():
+                st.warning(issue)
+            if not result.audit.issue_strings():
+                st.success("Aucune incoherence detectee.")
+        if result.store is not None:
+            st.caption(f"Statut de coherence : {result.store.consistency.status.value}")
+    with letter_tab:
+        st.text(decision.letter or "")
+
+
+if __name__ == "__main__":
+    main()
