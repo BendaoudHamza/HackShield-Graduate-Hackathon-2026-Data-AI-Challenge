@@ -20,7 +20,7 @@ import pymupdf
 ROOT = Path(__file__).resolve().parents[1]
 TEAM = "OUTMAN OUSSAMA"
 BRANCH = "BRANCH_OUTMAN_OUSSAMA"
-MEMBERS = [("Outman", "o.skikin@upm.ac.ma"), ("Oussama", "o.zouini@upm.ac.ma")]
+MEMBERS = [("Outman Skikin", "o.skikin@upm.ac.ma"), ("Oussama Zouini", "o.zouini@upm.ac.ma")]
 FORK = "https://github.com/outmansk/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge"
 UPSTREAM = "https://github.com/BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge"
 
