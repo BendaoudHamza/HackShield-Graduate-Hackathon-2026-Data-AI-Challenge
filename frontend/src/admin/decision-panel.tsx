@@ -161,7 +161,18 @@ export function DecisionPanel({ decision, clauses: clauseTexts = [], allowance }
               </dd>
             )}
           </div>
-          <ScoreBar score={r.fraud_score} threshold={r.review_threshold} />
+          {/* "unknown": the arbiter did not weigh fraud (rules 1 and 4), so a 0.00 score would read as "low". */}
+          {r.fraud_risk === "unknown" ? (
+            <div className="text-[13px] text-ink-3">
+              <div className="flex items-baseline justify-between">
+                <span>Fraud risk</span>
+                <span className="text-[15px] font-semibold text-ink">Unknown</span>
+              </div>
+              <p className="mt-1 text-[12.5px] leading-snug">Not weighed: the evidence is incomplete, and missing evidence is not a sign of fraud.</p>
+            </div>
+          ) : (
+            <ScoreBar score={r.fraud_score} threshold={r.review_threshold} />
+          )}
           <div className="border-t border-line pt-3 text-[12.5px] leading-snug text-ink-3">
             <span className="block text-ink-2">{RULE_TEXT[r.rule] ?? `Routing rule ${r.rule}.`}</span>
             Decided {moment(decision.decided_at)}{decision.times_decided > 1 ? ` · decided ${decision.times_decided} times` : ""}
