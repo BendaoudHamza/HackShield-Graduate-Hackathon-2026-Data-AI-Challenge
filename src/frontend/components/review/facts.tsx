@@ -109,3 +109,59 @@ export function FraudMeter({ review: { result, fraud_threshold: threshold } }: {
     </Panel>
   );
 }
+
+export function Sources({ review: { claim, evidences, findings, parts } }: { review: Review }) {
+  const has = (...codes: string[]) => findings.some((f) => codes.includes(f.code));
+  const date = text(find(evidences, "ev-pdf-estimate-date").date);
+  const amount = number(find(evidences, "ev-pdf-estimate-amount").amount_eur);
+  // A caption exists only on drawings: on a real photo a red area is paint or a lamp, not damage.
+  const drawn = evidences.some((e) => e.attributes?.damage_detected === true && "caption" in e.attributes);
+  const rows = [
+    {
+      what: "Date",
+      cells: [claim ? `Incident ${formatDay(claim.incident_date)}` : undefined, date ? `Written ${formatDay(date)}` : undefined, undefined],
+      conflict: has("DATE_ORDER", "OUT_OF_POLICY_DATES"),
+    },
+    {
+      what: "Amount",
+      cells: [claim ? formatEuros(claim.declared_amount_eur) : undefined, amount === undefined ? undefined : formatEuros(amount), undefined],
+      conflict: has("AMOUNT_MISMATCH"),
+    },
+  ];
+  // Records saved before this table have no parts: leave the row out rather than show false blanks.
+  if (parts) {
+    rows.push({
+      what: "Part of the car",
+      cells: [parts.form, parts.estimate, parts.picture || (drawn ? "Damage marked, part not named" : undefined)],
+      conflict: has("ZONE_MISMATCH"),
+    });
+  }
+  return (
+    <Panel title="What each source says" note="A blank means the source does not say">
+      <div className="-m-5 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-line text-left text-soft">
+              {["", "Claim form", "Repair estimate", "Picture"].map((head) => (
+                <th key={head} scope="col" className="px-4 py-2 font-medium">{head}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {rows.map((row) => (
+              <tr key={row.what} className={row.conflict ? "bg-flag/5" : undefined}>
+                <th scope="row" className="px-4 py-2.5 text-left font-medium">
+                  {row.what}
+                  {row.conflict && <span className="block text-xs font-semibold text-flag">Conflict</span>}
+                </th>
+                {row.cells.map((cell, index) => (
+                  <td key={index} className="px-4 py-2.5 tabular-nums first-letter:uppercase">{cell || ""}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
+}
