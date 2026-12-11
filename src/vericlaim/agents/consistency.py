@@ -292,12 +292,89 @@ def audit_required_evidence(store: EvidenceStore) -> list[AuditFinding]:
     return findings
 
 
+def audit_audio(store: EvidenceStore) -> list[AuditFinding]:
+    """Declared audio statement vs the form and the damage photos."""
+    findings: list[AuditFinding] = []
+
+    audio_date = _as_date(_attribute(store, "ev-audio-incident-date", "date"))
+    incident = _as_date(
+        _attribute(store, "ev-form-incident-date", "incident_date")
+    )
+    if audio_date and incident and audio_date != incident:
+        findings.append(
+            AuditFinding(
+                code="audio_date_mismatch",
+                severity=AuditSeverity.CRITICAL,
+                message=(
+                    f"La declaration audio mentionne le {audio_date.isoformat()} "
+                    f"alors que le formulaire indique le {incident.isoformat()}."
+                ),
+                evidence_ids=[
+                    "ev-audio-incident-date",
+                    "ev-form-incident-date",
+                ],
+            )
+        )
+
+    audio_amount = _attribute(store, "ev-audio-amount", "amount_eur")
+    form_amount = _attribute(
+        store, "ev-form-estimated-amount", "amount_eur"
+    )
+    if isinstance(audio_amount, (int, float)) and isinstance(
+        form_amount, (int, float)
+    ):
+        largest = max(audio_amount, form_amount)
+        if largest > 0:
+            ratio = abs(audio_amount - form_amount) / largest
+            if ratio > 0.30:
+                findings.append(
+                    AuditFinding(
+                        code="audio_amount_mismatch",
+                        severity=AuditSeverity.CRITICAL,
+                        message=(
+                            f"Le montant audio ({audio_amount:.0f} EUR) differe "
+                            f"du montant declare ({form_amount:.0f} EUR) de "
+                            f"{ratio:.0%}."
+                        ),
+                        evidence_ids=[
+                            "ev-audio-amount",
+                            "ev-form-estimated-amount",
+                        ],
+                    )
+                )
+
+    audio_zones_raw = _attribute(store, "ev-audio-zone", "zones")
+    audio_zones = (
+        {str(zone) for zone in audio_zones_raw}
+        if isinstance(audio_zones_raw, list)
+        else set()
+    )
+    image_zones, image_ids = _image_zones(store)
+    if audio_zones and image_zones and not (audio_zones & image_zones):
+        findings.append(
+            AuditFinding(
+                code="audio_zone_mismatch",
+                severity=AuditSeverity.WARNING,
+                message=(
+                    "La zone mentionnee dans la declaration audio ("
+                    + ", ".join(sorted(audio_zones))
+                    + ") ne correspond pas aux zones detectees ("
+                    + ", ".join(sorted(image_zones))
+                    + ")."
+                ),
+                evidence_ids=["ev-audio-zone", *image_ids],
+            )
+        )
+    return findings
+
+
 def audit_store(store: EvidenceStore) -> AuditReport:
     """Run every consistency check against an evidence store."""
     findings: list[AuditFinding] = []
     findings.extend(audit_dates(store))
     findings.extend(audit_amounts(store))
     findings.extend(audit_zones(store))
+    findings.extend(audit_audio(store))
     findings.extend(audit_required_evidence(store))
     return AuditReport(findings=findings)
 

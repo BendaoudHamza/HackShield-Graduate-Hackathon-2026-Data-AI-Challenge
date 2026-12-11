@@ -15,6 +15,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from vericlaim.agents.consistency import AuditReport, apply_audit, audit_store
+from vericlaim.agents.audio_agent import process_audio
 from vericlaim.agents.documents import process_estimate, process_scanned_estimate
 from vericlaim.agents.form_agent import process_form
 from vericlaim.agents.image_agent_photo import process_photo
@@ -139,6 +140,16 @@ class Pipeline:
             elif attachment.kind in (AttachmentKind.DOCUMENT, AttachmentKind.PDF):
                 tasks.append(
                     asyncio.to_thread(process_estimate, attachment, taken)
+                )
+            elif attachment.kind is AttachmentKind.AUDIO:
+                tasks.append(
+                    asyncio.to_thread(
+                        process_audio,
+                        attachment,
+                        taken,
+                        model_name=self.settings.audio_model,
+                        timeout_s=self.settings.audio_timeout_s,
+                    )
                 )
         for result in await asyncio.gather(*tasks):
             evidences.extend(result.evidence)

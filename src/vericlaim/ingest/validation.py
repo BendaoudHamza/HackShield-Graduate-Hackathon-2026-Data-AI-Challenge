@@ -98,18 +98,6 @@ def validate_folder(folder: ClaimFolder) -> list[ValidationIssue]:
                     attachment=attachment.relative_path,
                 )
             )
-        elif attachment.kind is AttachmentKind.AUDIO:
-            issues.append(
-                ValidationIssue(
-                    state=ErrorState.INVALID_INPUT,
-                    code="attachment_type_unsupported",
-                    message=(
-                        f"{attachment.relative_path}: audio attachments are not "
-                        "supported by this prototype"
-                    ),
-                    attachment=attachment.relative_path,
-                )
-            )
         elif attachment.kind is AttachmentKind.IMAGE:
             issues.extend(_check_image(attachment))
 

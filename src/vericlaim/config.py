@@ -32,6 +32,8 @@ class Settings(BaseSettings):
 
     image_detect_timeout_s: float = 20.0
     image_model_path: str = ""
+    audio_model: str = "base"
+    audio_timeout_s: float = 180.0
 
     var_dir: Path = Path("var")
 
