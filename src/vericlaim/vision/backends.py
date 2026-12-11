@@ -58,4 +58,14 @@ class OracleVision:
 
 
 def load_default_vision() -> ModelVision | None:
-    return ModelVision(DEFAULT_MODEL) if DEFAULT_MODEL.exists() else None
+    """The trained model, or None when it cannot run (file missing, torch/torchvision not installed).
+    With None, raster photos are judged unusable and the claim goes to human review: the app still works."""
+    if not DEFAULT_MODEL.exists():
+        return None
+    try:
+        return ModelVision(DEFAULT_MODEL)
+    except Exception as e:  # ImportError for torch, or a blocked DLL on locked-down PCs
+        import sys
+        print(f"[vericlaim] vision model unavailable ({type(e).__name__}: {e}). Install torch and torchvision to enable it; "
+              "photos will go to human review meanwhile.", file=sys.stderr)
+        return None

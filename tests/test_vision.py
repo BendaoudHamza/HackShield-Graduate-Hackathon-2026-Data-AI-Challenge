@@ -165,3 +165,12 @@ def test_portable_model_needs_numpy_only(tmp_path):
     m.save(tmp_path / "m.json")
     out = VisionModel.load(tmp_path / "m.json").predict_features(np.array([[0.0, 0.0, 9.0, 0.0, 0.0]]))
     assert out["severity"] == ["severe"] and 0.34 < out["confidence"][0] <= 1 and out["type_proba"].shape == (1, 2)
+
+
+def test_missing_torch_degrades_to_human_review(monkeypatch):
+    """Without torch the app must still start: the default vision is None and photos go to human review."""
+    import sys
+    from vericlaim.vision import backends
+    monkeypatch.setitem(sys.modules, "torch", None)
+    monkeypatch.setattr(backends, "DEFAULT_MODEL", backends.ROOT / "models" / "vision.json")
+    assert backends.load_default_vision() is None
