@@ -1,0 +1,82 @@
+# VeriClaim — Résumé exécutif
+
+**Équipe : singularity**
+
+| Membre | Email |
+|---|---|
+| ayoub bounader | bne.ayoub@gmail.com |
+| ahmed bounadar | ahmedbounader.3@gmail.com |
+
+## Objectif
+
+Transformer un dossier de sinistre automobile en une décision **traçable et
+explicable** : couvert, non couvert, ou revue humaine. Chaque conclusion cite un
+identifiant de preuve existant et une clause du contrat ; une citation invalide fait
+rejeter la décision.
+
+## Fonctionnement
+
+1. **Validation** du dossier (erreurs typées : entrée invalide, qualité insuffisante,
+   extraction échouée).
+2. **Agents spécialistes** exécutés en parallèle : formulaire, devis (texte, PDF,
+   **scan OCR**), images (dessins vectoriels et photos).
+3. **EvidenceStore** typé : chaque fait porte une confiance et sa source.
+4. **Audit de cohérence** : dates, montants, zones, pièces obligatoires.
+5. **RAG contractuel** : recherche BM25 des clauses, réordonnancement dense optionnel.
+6. **Score de fraude** : six signaux pondérés et explicables (écart de montant,
+   gravité incohérente, circonstances invérifiables, antériorité, retard de
+   déclaration, zones contradictoires).
+7. **Arbitre aveugle** : il ne voit que les preuves structurées ; le modèle de langage
+   est optionnel et ne produit que la rédaction, contrôlée par le validateur de
+   citations. Les règles déterministes décident la couverture et le routage.
+8. **Sortie** : décision, routage, montant éligible, score et signaux de fraude,
+   citations, confiance, projet de lettre, temps par étape.
+
+## Résultats mesurés
+
+| Mesure | Résultat |
+|---|---|
+| Cas officiels (CLM-SYN-001 à 004) | **4/4** décisions et routages attendus |
+| Perturbations (pièce manquante, date hors police, image corrompue, montant falsifié, sortie modèle invalide, modèle indisponible, devis scanné) | **7/7** comportements attendus |
+| Tests automatisés | **184** |
+| Décisions avec citation invalide | **0** ; taux de citations existantes 100 % |
+| Fraude (4 cas) : précision / rappel / F1 | 1,00 / 1,00 / 1,00 (1 positif, 2 négatifs, 1 exclu) |
+| Extraction devis : montant / date | 3/3 · 3/3 |
+| Latence moyenne / p95 | 4,37 ms / 9,95 ms (hors ligne) |
+| Coût par dossier | 0 EUR sans fournisseur |
+| Photos réelles (VehiDE, 30 images de validation) | **30/30** dommages détectés avec le modèle affiné Apache-2.0 (2 classes) ; 0/30 en zero-shot |
+
+## Choix techniques
+
+- **Le coordinateur est du code** : étapes, reprises et états d'erreur sont explicites.
+- **Arbitre aveugle** : les pièces brutes ne sont jamais transmises à la décision ;
+  un test supprime tous les fichiers et vérifie que la décision reste identique.
+- **Validation des citations à trois niveaux** : existence, appui textuel, ancrage dans
+  le contrat.
+- **LLM optionnel** : OpenAI, Gemini, OpenCode, OpenRouter, Groq ou Mistral ; sans clé,
+  le mode déterministe fonctionne à l'identique.
+- **OCR optionnel** (RapidOCR, CPU) pour les devis scannés ; **détecteur de dommages
+  affiné** optionnel pour les photos réelles, poids non versionnés.
+
+## Limites
+
+- Pas d'OCR multipage pour les PDF entièrement scannés (les images scannées sont
+  prises en charge).
+- Déclarations audio hors périmètre.
+- Le score de fraude est un indice de revue, jamais une preuve.
+- Le modèle photo distingue deux classes (bosses, rayures) et ne localise pas les zones.
+- Jeu de référence restreint : les métriques de fraude démontrent le mécanisme, pas une
+  généralisation statistique.
+- API locale uniquement (pas d'authentification ni de téléversement).
+
+## Reproduire
+
+```bash
+pip install -e ".[dev,ocr]"
+vericlaim eval
+vericlaim run data/sample-claim --out results/example-decision.json
+vericlaim demo
+```
+
+Rapport complet : `report/vericlaim-report.pdf`. Code et tests : dépôt `singularity`,
+branche `BRANCH_singularity`.
