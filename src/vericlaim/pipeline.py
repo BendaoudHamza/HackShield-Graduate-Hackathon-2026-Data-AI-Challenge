@@ -64,11 +64,12 @@ class Pipeline:
         registry: ClauseRegistry,
         policy_book: PolicyBook | None = None,
         settings: Settings | None = None,
+        llm: LLMClient | None = None,
     ) -> None:
         self.registry = registry
         self.policy_book = policy_book
         self.settings = settings or load_settings()
-        self.llm = LLMClient(self.settings)
+        self.llm = llm or LLMClient(self.settings)
 
     def run_sync(self, source: Path | ClaimFolder) -> PipelineResult:
         """Synchronous entry point for scripts and tests."""
