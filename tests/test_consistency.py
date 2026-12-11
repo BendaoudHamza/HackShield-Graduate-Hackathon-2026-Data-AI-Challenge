@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from support import build_store, synthetic_folder, synthetic_store
 
 from vericlaim.agents.consistency import (
     AuditSeverity,
@@ -12,44 +13,9 @@ from vericlaim.agents.consistency import (
     audit_store,
     audit_zones,
 )
-from vericlaim.agents.documents import process_estimate
-from vericlaim.agents.form_agent import process_form
-from vericlaim.agents.image_agent_svg import process_vector_image
 from vericlaim.agents.zones import zones_in_text
-from vericlaim.contracts.claim import AttachmentKind, ClaimFolder
 from vericlaim.contracts.evidence import Evidence, EvidenceStore
-from vericlaim.ingest.loader import load_claim_folder, parse_claim_form, resolve_attachment
-from vericlaim.ingest.policy import PolicyBook
-
-
-def _build_store(folder: ClaimFolder) -> EvidenceStore:
-    taken: set[str] = set()
-    evidences = list(process_form(folder, taken).evidence)
-    for attachment in folder.attachments:
-        if attachment.kind is AttachmentKind.IMAGE:
-            evidences.extend(process_vector_image(attachment, taken).evidence)
-        elif attachment.kind in (AttachmentKind.DOCUMENT, AttachmentKind.PDF):
-            evidences.extend(process_estimate(attachment, taken).evidence)
-    return EvidenceStore(claim_id=folder.form.claim_id, evidences=evidences)
-
-
-def _synthetic_folder(synthetic_dir, claim_id: str) -> ClaimFolder:
-    payload = json.loads(
-        (synthetic_dir / "claims.json").read_text(encoding="utf-8")
-    )
-    claim = next(item for item in payload if item["claim_id"] == claim_id)
-    form = parse_claim_form(claim)
-    book = PolicyBook.from_json(synthetic_dir / "policies.json")
-    attachments = [
-        resolve_attachment(synthetic_dir, ref.path, ref.type)
-        for ref in form.attachments
-    ]
-    return ClaimFolder(
-        root=synthetic_dir,
-        form=form,
-        attachments=attachments,
-        policy=book.get(form.effective_policy_id),
-    )
+from vericlaim.ingest.loader import load_claim_folder
 
 
 def _evidence(
@@ -71,7 +37,7 @@ def _store(*entries: Evidence) -> EvidenceStore:
 
 
 def test_sample_claim_is_consistent(sample_claim_dir):
-    store = _build_store(load_claim_folder(sample_claim_dir))
+    store = build_store(load_claim_folder(sample_claim_dir))
 
     report = audit_store(store)
 
@@ -80,20 +46,20 @@ def test_sample_claim_is_consistent(sample_claim_dir):
 
 
 def test_synthetic_001_is_consistent(synthetic_dir):
-    report = audit_store(_build_store(_synthetic_folder(synthetic_dir, "CLM-SYN-001")))
+    report = audit_store(synthetic_store(synthetic_dir, "CLM-SYN-001"))
 
     assert report.findings == []
 
 
 def test_synthetic_002_missing_estimate_is_ambiguous(synthetic_dir):
-    report = audit_store(_build_store(_synthetic_folder(synthetic_dir, "CLM-SYN-002")))
+    report = audit_store(synthetic_store(synthetic_dir, "CLM-SYN-002"))
 
     assert report.codes == {"missing_repair_estimate"}
     assert report.status.value == "ambiguous"
 
 
 def test_synthetic_003_flags_amount_and_timing_contradictions(synthetic_dir):
-    report = audit_store(_build_store(_synthetic_folder(synthetic_dir, "CLM-SYN-003")))
+    report = audit_store(synthetic_store(synthetic_dir, "CLM-SYN-003"))
 
     assert "amount_mismatch" in report.codes
     assert "estimate_before_incident" in report.codes
@@ -103,7 +69,7 @@ def test_synthetic_003_flags_amount_and_timing_contradictions(synthetic_dir):
 def test_synthetic_004_contradictions_are_reported_but_route_is_coverage_first(
     synthetic_dir,
 ):
-    report = audit_store(_build_store(_synthetic_folder(synthetic_dir, "CLM-SYN-004")))
+    report = audit_store(synthetic_store(synthetic_dir, "CLM-SYN-004"))
 
     # The estimate shipped with the dataset is reused and again predates the
     # declared incident; the audit reports it factually. Routing for an excluded
