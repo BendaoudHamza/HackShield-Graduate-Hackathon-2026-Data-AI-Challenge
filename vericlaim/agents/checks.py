@@ -224,12 +224,17 @@ def run_checks(evidences: list[Evidence]) -> list[Finding]:
             out.append(Finding("severity_mismatch",
                                f"gravite declaree '{f.declared_severity}' mais l'image montre un dommage '{seen}'",
                                [desc_ev.evidence_id, worst.evidence_id], "material", 0.20, _conf(desc_ev, worst)))
-    if f.declared_zones and f.images and not f.damage_images:
-        concerned = [e for e in f.images if _zone_matches(e.attributes.get("zone", ""), f.declared_zones)]
-        if concerned:
+    if f.images and not f.damage_images:
+        concerned = ([e for e in f.images if _zone_matches(e.attributes.get("zone", ""), f.declared_zones)]
+                     if f.declared_zones else [])
+        if not concerned and f.potentially_covered:
+            # Vraie photo : le detecteur ne localise pas la piece du vehicule (pas d'attribut "zone").
+            # Si aucune photo ne montre de dommage, on ne peut pas confirmer le sinistre declare.
+            concerned = [e for e in f.images if not e.attributes.get("zone")]
+        if concerned and desc_ev is not None:
             out.append(Finding("declared_damage_not_visible",
-                               f"dommage declare ({', '.join(f.declared_zones)}) mais l'image de la zone "
-                               "ne montre pas de dommage notable",
+                               f"dommage declare ({', '.join(f.declared_zones) or f.incident_type}) mais "
+                               "aucune image ne montre de dommage notable",
                                [desc_ev.evidence_id] + [e.evidence_id for e in concerned], "ambiguity", 0.15,
                                _conf(desc_ev, *concerned)))
 

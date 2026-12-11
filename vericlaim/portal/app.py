@@ -360,6 +360,21 @@ def dashboard():
                f"{(vc.get('taux_rejet_qualite') or 0):.0%}, JPEG tronques {vc['jpeg_tronques']}, rappel « au moins un dommage » "
                f"{vc.get('rappel_au_moins_un_dommage')}, micro precision {vc['micro']['precision']} / rappel {vc['micro']['rappel']}, "
                f"latence CPU {vc['latence_cpu_ms']['moyenne']} ms (p95 {vc['latence_cpu_ms']['p95']} ms).</p>")
+    ab = None
+    ab_path = RESULTS_DIR / "vision" / "ablation.json"
+    if ab_path.exists():
+        try:
+            ab = json.loads(ab_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            ab = None
+    if ab:
+        conf = ab.get("A_confiance_moyenne_detection", {})
+        vc_html += (f"<p><b>Ablation</b> ({ab['photos']} vraies photos, dossier CLM-SYN-001) : la vision change la route "
+                    f"dans {ab['dossiers_dont_la_route_change_A_vs_B']} dossiers sur {ab['photos']} ; "
+                    f"{ab['A_acceptations_automatiques']} acceptations automatiques avec la vision, 0 sans (detecteur "
+                    f"aveugle ou sans photo : revue humaine) ; paiements automatiques sans dommage detecte : "
+                    f"{ab['A_paiements_automatiques_sans_dommage_detecte']}. Confiance moyenne de detection : "
+                    f"{conf.get('routes_automatiques')} (automatique) contre {conf.get('revues')} (revue).</p>")
     if fm and isinstance(fm.get("test"), list):
         retenu = fm.get("modele_retenu")
         rows = "".join(

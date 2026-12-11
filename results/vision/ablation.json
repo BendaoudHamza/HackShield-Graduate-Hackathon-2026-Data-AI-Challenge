@@ -1,0 +1,1077 @@
+{
+  "protocole": "dossier CLM-SYN-001 + 1 vraie photo VehiDE (split test), 3 conditions ; meme devis, meme police",
+  "photos": 30,
+  "graine": 42,
+  "distribution": {
+    "A_vision_reelle": {
+      "undetermined / human_review": 26,
+      "covered / automatic": 4
+    },
+    "B_vision_aveugle": {
+      "undetermined / human_review": 30
+    },
+    "C_sans_photo": "undetermined / human_review"
+  },
+  "dossiers_dont_la_decision_change_A_vs_B": 4,
+  "dossiers_dont_la_route_change_A_vs_B": 4,
+  "taux_route_change": 0.133,
+  "A_acceptations_automatiques": 4,
+  "A_confiance_moyenne_detection": {
+    "routes_automatiques": 0.809,
+    "revues": 0.458
+  },
+  "A_photos_avec_dommage_reel_et_detecte": 21,
+  "A_photos_avec_dommage_reel": 30,
+  "A_paiements_automatiques_sans_dommage_detecte": 0,
+  "condition_C_sans_photo": {
+    "decision": "undetermined",
+    "route": "human_review",
+    "confidence": 0.5,
+    "fraud_risk": "unknown",
+    "erreurs": [
+      "needs_human_review"
+    ],
+    "dommages_detectes": [],
+    "confiance_max_detection": null,
+    "photo_exploitable": null
+  },
+  "dossiers": [
+    {
+      "photo": "06012020_113147image328028.jpg",
+      "classes_reelles": [
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.5,
+        "fraud_risk": "unknown",
+        "erreurs": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": false
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.5,
+        "fraud_risk": "unknown",
+        "erreurs": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": false
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "02012020_135519image932094.jpg",
+      "classes_reelles": [
+        "bosse",
+        "vitre_brisee"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.319,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "bosse"
+        ],
+        "confiance_max_detection": 0.319,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "13102020_100541image629306.jpg",
+      "classes_reelles": [
+        "dechirure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.669,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "rayure",
+          "dechirure",
+          "dechirure"
+        ],
+        "confiance_max_detection": 0.669,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "13012020_080241image763831.jpg",
+      "classes_reelles": [
+        "dechirure",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.511,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "dechirure",
+          "dechirure",
+          "dechirure"
+        ],
+        "confiance_max_detection": 0.511,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "10012020_112251image795200.jpg",
+      "classes_reelles": [
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.378,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "rayure"
+        ],
+        "confiance_max_detection": 0.378,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "07012020_104844image731246.jpg",
+      "classes_reelles": [
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.45,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "rayure"
+        ],
+        "confiance_max_detection": 0.45,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "06012020_103142image118875.jpg",
+      "classes_reelles": [
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "ThumbnailH_(9).jpg",
+      "classes_reelles": [
+        "bosse",
+        "piece_manquante",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.5,
+        "fraud_risk": "unknown",
+        "erreurs": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": false
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.5,
+        "fraud_risk": "unknown",
+        "erreurs": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": false
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "05102020_142501image267306.jpg",
+      "classes_reelles": [
+        "phare_casse",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.538,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "phare_casse"
+        ],
+        "confiance_max_detection": 0.538,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "22102020_083752image830831.jpg",
+      "classes_reelles": [
+        "vitre_brisee"
+      ],
+      "A_vision_reelle": {
+        "decision": "covered",
+        "route": "automatic",
+        "confidence": 0.851,
+        "fraud_risk": "low",
+        "erreurs": [],
+        "dommages_detectes": [
+          "vitre_brisee"
+        ],
+        "confiance_max_detection": 0.851,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": true,
+      "change_route": true
+    },
+    {
+      "photo": "02012020_152327image371170.jpg",
+      "classes_reelles": [
+        "bosse",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.321,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "rayure"
+        ],
+        "confiance_max_detection": 0.321,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "02012020_144947image861181.jpg",
+      "classes_reelles": [
+        "bosse",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.515,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "bosse",
+          "bosse"
+        ],
+        "confiance_max_detection": 0.515,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "06012020_091506image702060.jpg",
+      "classes_reelles": [
+        "piece_manquante"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "10012020_104459image302842.jpg",
+      "classes_reelles": [
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.252,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "rayure"
+        ],
+        "confiance_max_detection": 0.252,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "11012020_095454image971798.jpg",
+      "classes_reelles": [
+        "phare_casse"
+      ],
+      "A_vision_reelle": {
+        "decision": "covered",
+        "route": "automatic",
+        "confidence": 0.781,
+        "fraud_risk": "low",
+        "erreurs": [],
+        "dommages_detectes": [
+          "phare_casse"
+        ],
+        "confiance_max_detection": 0.781,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": true,
+      "change_route": true
+    },
+    {
+      "photo": "31012020_102652image356117.jpg",
+      "classes_reelles": [
+        "bosse",
+        "dechirure",
+        "phare_casse",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.403,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "dechirure",
+          "dechirure"
+        ],
+        "confiance_max_detection": 0.403,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "02012020_135953image851128.jpg",
+      "classes_reelles": [
+        "bosse"
+      ],
+      "A_vision_reelle": {
+        "decision": "covered",
+        "route": "automatic",
+        "confidence": 0.878,
+        "fraud_risk": "low",
+        "erreurs": [],
+        "dommages_detectes": [
+          "dechirure",
+          "bosse"
+        ],
+        "confiance_max_detection": 0.878,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": true,
+      "change_route": true
+    },
+    {
+      "photo": "z2114957270247_c21ca7ff5a5b74e17152411c92493377.jpg",
+      "classes_reelles": [
+        "piece_manquante",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "09012020_135214image737390.jpg",
+      "classes_reelles": [
+        "bosse",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.351,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "bosse",
+          "rayure"
+        ],
+        "confiance_max_detection": 0.351,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "22062020_091913image548012.jpg",
+      "classes_reelles": [
+        "perforation",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "10012020_110207image633715.jpg",
+      "classes_reelles": [
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.5,
+        "fraud_risk": "unknown",
+        "erreurs": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": false
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.5,
+        "fraud_risk": "unknown",
+        "erreurs": [
+          "needs_human_review",
+          "low_quality"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": false
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "27022020_121259image880413.jpg",
+      "classes_reelles": [
+        "vitre_brisee"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.36,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "vitre_brisee"
+        ],
+        "confiance_max_detection": 0.36,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "13112020_115826image809696.jpg",
+      "classes_reelles": [
+        "bosse",
+        "dechirure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.449,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "piece_manquante",
+          "dechirure",
+          "dechirure"
+        ],
+        "confiance_max_detection": 0.449,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "02012020_085420image661423.jpg",
+      "classes_reelles": [
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.523,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "rayure",
+          "rayure"
+        ],
+        "confiance_max_detection": 0.523,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "08012020_092331image267412.jpg",
+      "classes_reelles": [
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.577,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "rayure",
+          "rayure",
+          "rayure"
+        ],
+        "confiance_max_detection": 0.577,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "22102020_091702image31596.jpg",
+      "classes_reelles": [
+        "dechirure",
+        "phare_casse"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "16102020_143330image715267.jpg",
+      "classes_reelles": [
+        "bosse",
+        "phare_casse",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.595,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "bosse",
+          "rayure",
+          "phare_casse",
+          "rayure"
+        ],
+        "confiance_max_detection": 0.595,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "07122020_085019image622214.jpg",
+      "classes_reelles": [
+        "perforation",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "10012020_093954image965835.jpg",
+      "classes_reelles": [
+        "dechirure",
+        "phare_casse"
+      ],
+      "A_vision_reelle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.568,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [
+          "phare_casse"
+        ],
+        "confiance_max_detection": 0.568,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": false,
+      "change_route": false
+    },
+    {
+      "photo": "16072020_094523image621.jpg",
+      "classes_reelles": [
+        "perforation",
+        "rayure"
+      ],
+      "A_vision_reelle": {
+        "decision": "covered",
+        "route": "automatic",
+        "confidence": 0.725,
+        "fraud_risk": "low",
+        "erreurs": [],
+        "dommages_detectes": [
+          "perforation",
+          "rayure"
+        ],
+        "confiance_max_detection": 0.725,
+        "photo_exploitable": true
+      },
+      "B_vision_aveugle": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "confidence": 0.99,
+        "fraud_risk": "low",
+        "erreurs": [
+          "needs_human_review"
+        ],
+        "dommages_detectes": [],
+        "confiance_max_detection": null,
+        "photo_exploitable": true
+      },
+      "change_decision": true,
+      "change_route": true
+    }
+  ]
+}

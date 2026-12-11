@@ -180,3 +180,44 @@ def test_real_photo_through_chain_with_yolo(data, tmp_path):
     assert image_steps and image_steps[0].status == "ok"
     assert any(e.evidence_id.startswith("ev-image-photo-") for e in r.store.evidences)
     assert validate_citations(r.decision, r.store, clause_ids()) == []
+
+
+# --- Vision dans la decision : une vraie photo sans dommage visible -----------------------
+class _FixedDetector:
+    def __init__(self, detections):
+        self.detections, self.conf = detections, 0.25
+
+    def detect(self, path):
+        return self.detections
+
+
+def _photo_claim(data, tmp_path):
+    import numpy as np
+    from PIL import Image
+    claims, policies, _ = data
+    rng = np.random.default_rng(0)
+    photo = tmp_path / "photo.jpg"
+    Image.fromarray((rng.random((480, 640, 3)) * 255).astype("uint8")).save(photo, quality=90)
+    claim = json.loads(json.dumps(claims[0]))
+    claim["attachments"] = [str(photo)] + [a for a in claim["attachments"] if not a.endswith(".svg")]
+    return claim, policies
+
+
+def test_real_photo_without_visible_damage_is_never_paid_automatically(data, tmp_path):
+    """Si le detecteur ne voit aucun dommage sur la photo, le sinistre n'est pas confirme : revue."""
+    from evaluation.perturbations import NoDamageDetector
+    claim, policies = _photo_claim(data, tmp_path)
+    r = process_claim(claim, policies, SYNTHETIC_DIR, use_dense=False, image_detector=NoDamageDetector())
+    assert r.decision.route != "automatic"
+    assert r.decision.needs_human_review
+    assert any("declared_damage_not_visible" in s for s in r.store.consistency.issues)
+
+
+def test_real_photo_with_confident_damage_can_be_automatic(data, tmp_path):
+    """Avec un dommage detecte de facon sure, la photo confirme le sinistre : paiement automatique."""
+    from vericlaim.agents.image_agent import Detection
+    claim, policies = _photo_claim(data, tmp_path)
+    det = _FixedDetector([Detection(label="bosse", confidence=0.9, rel_area=0.05, center=(0.3, 0.5))])
+    r = process_claim(claim, policies, SYNTHETIC_DIR, use_dense=False, image_detector=det)
+    assert (r.decision.decision, r.decision.route) == ("covered", "automatic")
+    assert r.decision.eligible_amount_eur == 1550

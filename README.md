@@ -29,6 +29,8 @@ arbitre aveugle prouve par un test, portail de revue, tableau de bord d'evaluati
 | Arbitre defaillant simule (citation inventee) | 4/4 rejetees puis regenerees |
 | `data/sample-claim` de l'organisateur | 6/7 faits conformes a `expected-evidence-store.json` |
 | Vision YOLOv8n-seg (split test VehiDE, 1 162 images) | mAP50 boites 0.44, masques 0.41 |
+| Agent images dans la chaine (1 162 photos test) | dommage detecte sur 84 % des photos endommagees, precision 0.84 / rappel 0.58, 6 % rejetees (floues, tronquees), 158 ms par photo |
+| **La vision change-t-elle la decision ?** (ablation, 30 vraies photos) | oui : 4/30 acceptations automatiques avec la vision, 0/30 en vision aveugle ou sans photo ; 0 paiement sans dommage detecte |
 | Modele de fraude (fraud_oracle, test separe de 3 084 dossiers) | gradient boosting ROC-AUC 0.82, PR-AUC 0.23 (hasard 0.06) |
 | Latence / cout | moyenne 120 ms, p95 187 ms par dossier (CPU, recherche dense incluse), 0 EUR |
 
@@ -54,7 +56,7 @@ la recherche passe automatiquement en BM25 seul (`--no-dense`).
 ## Lancer
 
 ```bash
-python -m pytest -q                  # 64 tests : 4 cas, perturbations, arbitre aveugle, citations, portail, YOLO
+python -m pytest -q                  # 66 tests : 4 cas, perturbations, arbitre aveugle, citations, portail, YOLO
 python -m vericlaim                  # 4 dossiers de l'organisateur -> results/
 python -m evaluation.run_sample      # data/sample-claim (format de demonstration) -> results/sample-claim-result.json
 python -m evaluation.run_holdout     # jeu de test cache -> results/holdout_report.json
@@ -168,6 +170,20 @@ pas un signal de fraude. Un score n'est jamais presente comme une preuve.
 - **Vision** : validation officielle VehiDE coupee 50/50 (seed 42) en val (early stopping) et test.
   `eval_vision.py` mesure en plus l'agent complet au niveau image (rejets qualite, JPEG tronques,
   precision/rappel par classe, latence CPU).
+  Resultat sur les 1 162 photos test : 6 % rejetees et expliquees (floues, trop petites, 29 JPEG
+  tronques dans le dataset), au moins un dommage detecte sur 84,1 % des photos endommagees,
+  precision 0.84 et rappel 0.58 au niveau image (meilleure classe : vitre brisee, F1 0.89 ; plus
+  faible : bosse, rappel 0.40), 158 ms par photo en moyenne (p95 247 ms) sur CPU
+  ([results/vision/eval_pipeline.json](results/vision/eval_pipeline.json)).
+- **Ablation vision** (`python -m evaluation.ablation_vision --limit 30`) : le dossier CLM-SYN-001 est
+  rejoue avec 30 vraies photos du test VehiDE, avec la vraie vision (A), un detecteur aveugle (B) et
+  sans photo (C), toutes les autres pieces identiques. Avec la vision, 4 dossiers sont acceptes
+  automatiquement (1 550 EUR) : ceux ou le dommage est detecte avec une confiance >= 0.7 (moyenne
+  0.81). Les 26 autres partent en revue humaine (detection absente ou incertaine, confiance moyenne
+  0.46). En B et en C, 30/30 en revue humaine. La vision change donc la route dans 4 dossiers sur 30,
+  et aucun paiement automatique n'a lieu sans dommage detecte
+  ([results/vision/ablation.json](results/vision/ablation.json)). Ce test a revele un defaut, corrige
+  et couvert par un test : une vraie photo sans aucun dommage detecte etait acceptee automatiquement.
 - **Exploitation** : latence moyenne et p95 par dossier et par etape, taux d'echec par agent.
 
 ## Limites connues
@@ -178,8 +194,9 @@ pas un signal de fraude. Un score n'est jamais presente comme une preuve.
   0.20) n'est pas branche sur la decision : ses variables (garantie, responsabilite, tranches
   d'anciennete) n'existent pas dans les dossiers synthetiques. Il sert a mesurer et a verifier le sens
   des regles : 2 signaux confirmes, l'historique de sinistres ecarte car contredit par les donnees.
-- Vision : rappel faible sur les petites rayures et bosses (0.27 et 0.23) ; le detecteur ne localise
-  pas la piece du vehicule. Les JPEG tronques sont rejetes (`low_quality`).
+- Vision : rappel faible sur les petites rayures et bosses (0.27 et 0.23 au niveau objet) ; le detecteur
+  ne localise pas la piece du vehicule. Sur vraies photos, seules 4 sur 30 atteignent la confiance
+  requise pour un paiement automatique : le systeme reste prudent, au prix d'un taux de revue eleve. Les JPEG tronques sont rejetes (`low_quality`).
 - Recherche contrat : sur ce petit contrat, vol et bris de glace remontent C-01 ; l'arbitre verifie
   donc toujours la garantie dans la police.
 - Extraction du devis par expressions regulieres : un devis a la mise en page inhabituelle donne

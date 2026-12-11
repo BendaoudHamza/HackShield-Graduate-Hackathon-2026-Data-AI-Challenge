@@ -1,0 +1,134 @@
+{
+  "split": "test (moitie de la validation officielle VehiDE, seed 42)",
+  "images_evaluees": 1162,
+  "images_introuvables": 0,
+  "jpeg_tronques": 29,
+  "statuts_agent": {
+    "ok": 1092,
+    "low_quality": 70
+  },
+  "taux_rejet_qualite": 0.06,
+  "raisons_rejet": {
+    "image trop floue": 69,
+    "fichier JPEG tronque ou corrompu": 28,
+    "image trop petite": 28,
+    "image illisible": 1
+  },
+  "rappel_au_moins_un_dommage": 0.841,
+  "micro": {
+    "precision": 0.838,
+    "rappel": 0.582
+  },
+  "par_classe_niveau_image": {
+    "rayure": {
+      "precision": 0.857,
+      "rappel": 0.61,
+      "f1": 0.713,
+      "support": 521
+    },
+    "bosse": {
+      "precision": 0.886,
+      "rappel": 0.404,
+      "f1": 0.555,
+      "support": 366
+    },
+    "dechirure": {
+      "precision": 0.78,
+      "rappel": 0.532,
+      "f1": 0.633,
+      "support": 314
+    },
+    "piece_manquante": {
+      "precision": 0.794,
+      "rappel": 0.716,
+      "f1": 0.753,
+      "support": 183
+    },
+    "phare_casse": {
+      "precision": 0.902,
+      "rappel": 0.595,
+      "f1": 0.717,
+      "support": 200
+    },
+    "perforation": {
+      "precision": 0.693,
+      "rappel": 0.524,
+      "f1": 0.597,
+      "support": 168
+    },
+    "vitre_brisee": {
+      "precision": 0.927,
+      "rappel": 0.855,
+      "f1": 0.89,
+      "support": 179
+    }
+  },
+  "latence_cpu_ms": {
+    "moyenne": 158.3,
+    "p95": 247.2
+  },
+  "exemples_dommages_manques": [
+    {
+      "image": "01102020_094657image929398.jpg",
+      "classes_reelles": [
+        "phare_casse"
+      ]
+    },
+    {
+      "image": "02012020_083643image180641.jpg",
+      "classes_reelles": [
+        "bosse"
+      ]
+    },
+    {
+      "image": "02012020_084053image872857.jpg",
+      "classes_reelles": [
+        "rayure"
+      ]
+    },
+    {
+      "image": "02012020_090842image200092.jpg",
+      "classes_reelles": [
+        "rayure"
+      ]
+    },
+    {
+      "image": "02012020_091414image618425.jpg",
+      "classes_reelles": [
+        "rayure"
+      ]
+    },
+    {
+      "image": "02012020_094627image794559.jpg",
+      "classes_reelles": [
+        "bosse"
+      ]
+    },
+    {
+      "image": "02012020_095617image948063.jpg",
+      "classes_reelles": [
+        "bosse",
+        "rayure"
+      ]
+    },
+    {
+      "image": "02012020_103741image730348.jpg",
+      "classes_reelles": [
+        "rayure"
+      ]
+    },
+    {
+      "image": "02012020_103816image424848.jpg",
+      "classes_reelles": [
+        "bosse"
+      ]
+    },
+    {
+      "image": "02012020_114018image179239.jpg",
+      "classes_reelles": [
+        "rayure"
+      ]
+    }
+  ],
+  "seuil_confiance": 0.25
+}
