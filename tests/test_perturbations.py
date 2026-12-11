@@ -88,6 +88,41 @@ def test_model_failure_defers_and_returns_a_checklist(case, monkeypatch, failure
     assert EvidenceStore.model_validate_json(store.model_dump_json()) == store
 
 
+@pytest.mark.parametrize("invent_citation", [False, True])
+def test_gemini_citation_schema_and_independent_validation(case, monkeypatch, invent_citation):
+    from types import SimpleNamespace
+    from google import genai
+
+    for var in ("VERICLAIM_NLI_MODEL", "VERICLAIM_DENSE_MODEL", "VERICLAIM_RERANK_MODEL"):
+        monkeypatch.setenv(var, "")
+
+    def generate_content(*, model, contents, config):
+        store = EvidenceStore.model_validate_json(contents)
+        schema = config.response_json_schema
+        allowed_ids = schema["properties"]["citations"]["items"]["enum"]
+        assert set(allowed_ids) == {ev.evidence_id for ev in store.evidences}
+        assert "citations" in schema["required"]
+        assert "C-03" not in allowed_ids and "ev-contract-c-03" not in allowed_ids
+        proposal = decide_serialized(contents)
+        aliases = {e.attributes.get("clause_id"): e.evidence_id for e in store.evidences}
+        proposal.citations = [aliases.get(ref, ref) for ref in proposal.citations]
+        if invent_citation:
+            proposal.citations.append("ev-contract-c-03")
+        return SimpleNamespace(text=proposal.model_dump_json())
+
+    monkeypatch.setattr(genai, "Client", lambda **kwargs: SimpleNamespace(
+        models=SimpleNamespace(generate_content=generate_content)))
+    settings = replace(OFFLINE, offline=False, gemini_api_key="mock")
+    decision, _ = orchestrator.process_claim(*case, SYN, CONTRACT, settings)
+    assert decision.mode == "gemini"
+    if invent_citation:
+        assert decision.error_state == "citation_invalid"
+        assert decision.eligible_amount_eur is None
+    else:
+        assert decision.eligible_amount_eur == 1550
+        assert {"C-01", "C-05", "ev-contract-c-01", "ev-contract-c-05"} <= set(decision.citations)
+
+
 def test_duplicate_estimates_keep_each_fact(case):
     case[0]["attachments"].append(case[0]["attachments"][-1])
     decision, store = orchestrator.process_claim(*case, SYN, CONTRACT, OFFLINE)
