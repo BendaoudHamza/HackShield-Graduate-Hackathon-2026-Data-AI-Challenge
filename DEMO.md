@@ -35,7 +35,7 @@ Démonstration **en direct dans l'interface Streamlit**, avec `demo.html` comme 
 3. **Chauffer l'interface** : en mode **Dossier officiel**, afficher une fois 001, 002, 003 et 004. Les analyses officielles sont mises en cache ; en direct, chaque dossier s'affiche alors sans attente. Revenir sur 003.
 4. Préparer l'explorateur de fichiers sur deux pièces, prêtes à glisser dans la zone de dépôt :
    - `fichiers-de-test/devis-scanne.pdf` (devis scanné synthétique, il passe par l'OCR) ;
-   - `data/raw/demo-photos/portiere-enfoncee.jpg` (vraie photo VehiDE, plaque et incrustations floutées, **non versionnée**). Si elle manque sur la machine, prendre `fichiers-de-test/photo-voiture.jpg` : même résultat, 1 550 €.
+   - `data/raw/demo-photos/portiere-enfoncee.jpg` (vraie photo VehiDE, plaque et incrustations floutées, **non versionnée**). Elle n'est pas sur GitHub : si la soutenance se fait sur une autre machine, la copier avant avec une clé USB. Si elle manque quand même, faire la démo avec le devis seul (même résultat, 1 550 €) et sauter l'onglet Images. Ne jamais montrer `photo-voiture.jpg`, un dessin fait pour les tests.
 5. Second onglet : `demo-results/demo.html`, ouvert sur l'écran **Évaluation**. C'est la page des chiffres, et le plan B complet.
 6. Chronomètre visible, posé à côté du clavier.
 
