@@ -11,6 +11,10 @@ html {
   print-color-adjust: exact;
 }
 
+html[lang="fr"] body { font-size: 8.75pt; line-height: 1.44; }
+html[lang="fr"] table { font-size: 7.9pt; }
+html[lang="fr"] .lead { font-size: 10.7pt; }
+
 body {
   margin: 0;
   font-family: "Noto Sans", "DejaVu Sans", sans-serif;
@@ -541,7 +545,7 @@ figcaption b { color: #0b1f33; }
 .toc.three div { font-size: 7.6pt; padding: 1.2mm 0; }
 .steps.five { grid-template-columns: repeat(5, 1fr); }
 
-/* ---------- French executive summary ---------- */
+/* ---------- Full French report ---------- */
 .cover-lite {
   background: #0b1f33;
   color: #ffffff;

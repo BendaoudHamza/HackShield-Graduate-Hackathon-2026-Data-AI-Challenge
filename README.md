@@ -160,8 +160,8 @@ Every decision exposes download buttons for the decision JSON, the letter, the e
 CSV and a complete audit bundle; a batch adds a results CSV and a ZIP of all dossiers.
 
 The full PDF report is committed at `report/vericlaim-report.pdf` (20 pages, eight
-charts), the French executive summary at `report/vericlaim-resume-fr.pdf` and the 12-slide
-defense deck at `report/vericlaim-slides.pdf`. Rebuild the report and summary with
+charts), the full French version at `report/vericlaim-report-fr.pdf` (20 pages, same charts and
+sections) and the 12-slide defense deck at `report/vericlaim-slides.pdf`. Rebuild both reports with
 `python scripts/build_report.py`; rebuild the deck with `python scripts/build_slides.py`.
 The builders generate the charts from committed `results/` JSON and print the PDFs with
 headless Chrome (install Chrome/Chromium; no LaTeX or LibreOffice required).

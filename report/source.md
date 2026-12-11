@@ -115,11 +115,11 @@ implementation and to the evidence a reviewer can inspect.</p>
     <tr><td><b>Analyse at least two modalities</b></td><td>Four: form, documents (text/PDF/scanned OCR), images (SVG geometry + photo detector), audio (Whisper <code>base</code>)</td><td>Demo and voice dossiers; <code>results/evidence-summary.json</code></td></tr>
     <tr><td><b>Write an EvidenceStore</b></td><td>Typed evidence IDs, source, confidence, conclusion; duplicate IDs rejected; JSON contract</td><td><code>contracts/evidence-store.schema.json</code>, <code>src/vericlaim/contracts/evidence.py</code></td></tr>
     <tr><td><b>Retrieve clauses and cite evidence</b></td><td>BM25 clause retrieval, optional dense rerank, three-level citation validator with reject/regenerate</td><td>0 invalid citations; <code>results/example-decision.json</code>; <code>tests/test_evidence.py</code></td></tr>
-    <tr><td><b>Explainable fraud risk</b></td><td>Six weighted signals, per-signal strength and evidence IDs, thresholds 0.30/0.60, never an accusation</td><td><code>results/METRICS.md</code>; <code>src/vericlaim/fraud/</code>; chart on page 7</td></tr>
+    <tr><td><b>Explainable fraud risk</b></td><td>Six weighted signals, per-signal strength and evidence IDs, thresholds 0.30/0.60, never an accusation</td><td><code>results/METRICS.md</code>; <code>src/vericlaim/fraud/</code>; Figure 3</td></tr>
     <tr><td><b>Decide or route to a human</b></td><td>Deterministic rule table, coverage-first precedence, automatic / human review / fraud review</td><td>4/4 official routes; <code>tests/test_pipeline.py</code></td></tr>
     <tr><td><b>Handle a missing, contradictory or invalid case</b></td><td>Missing estimate, out-of-window date, corrupt image, tampered amount, invalid model output, model unavailable, scanned estimate, prompt injection, out-of-domain</td><td><code>python scripts/run_e2e_checks.py</code>: 8/8 checks; 9/9 perturbations</td></tr>
     <tr><td><b>Demonstrate, test and measure</b></td><td>CLI, FastAPI, Streamlit portal, 229 tests, 40-claim benchmark, 400-image VehiDE evaluation</td><td><code>results/</code>, <code>report/</code>, <code>pytest -q</code></td></tr>
-    <tr><td><b>Document choices, limits, latency, cost</b></td><td>This report; README; FR summary; demo script; licences</td><td><code>report/</code>, <code>docs/</code>, <code>THIRD_PARTY_LICENSES.md</code></td></tr>
+    <tr><td><b>Document choices, limits, latency, cost</b></td><td>This report; README; full French version; demo script; licences</td><td><code>report/</code>, <code>docs/</code>, <code>THIRD_PARTY_LICENSES.md</code></td></tr>
   </tbody>
 </table>
 
@@ -171,7 +171,7 @@ implementation and to the evidence a reviewer can inspect.</p>
     <tr><td>Fraud score and signals</td><td><code>results/METRICS.md</code>, portal Fraude tab</td><td class="ok">done</td></tr>
     <tr><td>Error and human-review case</td><td>CLM-SYN-002/003, nine perturbations</td><td class="ok">done</td></tr>
     <tr><td>Evaluation protocol and numbers</td><td>This report, <code>results/</code></td><td class="ok">done</td></tr>
-    <tr><td>Limits, cost, latency, risks</td><td>Section 10; report &sect;9</td><td class="ok">done</td></tr>
+    <tr><td>Limits, cost, latency, risks</td><td>Section 10</td><td class="ok">done</td></tr>
     <tr><td>5&ndash;8 minute presentation</td><td><code>report/vericlaim-slides.pdf</code>, <code>docs/demo-script.md</code></td><td class="ok">done</td></tr>
     <tr><td>No personal data or secrets</td><td>Synthetic pack; <code>.env</code> ignored; compliance scan</td><td class="ok">done</td></tr>
   </tbody>

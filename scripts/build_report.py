@@ -26,25 +26,25 @@ DOCUMENTS = (
         "source.md",
         "vericlaim-report",
         "VeriClaim — from claim file to a defensible decision",
-        2,
+        "en",
     ),
     (
-        "resume-fr.md",
-        "vericlaim-resume-fr",
-        "VeriClaim — résumé exécutif",
-        1,
+        "source-fr.md",
+        "vericlaim-report-fr",
+        "VeriClaim — du dossier de sinistre à une décision défendable",
+        "fr",
     ),
 )
 
 
-def build_html(source: Path, html: Path, css: str) -> None:
+def build_html(source: Path, html: Path, css: str, lang: str) -> None:
     text = source.read_text(encoding="utf-8")
     body = markdown.markdown(
         text,
         extensions=["tables", "sane_lists", "fenced_code", "md_in_html"],
     )
     html.write_text(
-        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        f"<!doctype html><html lang='{lang}'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         f"<style>{css}</style></head><body>{body}</body></html>",
         encoding="utf-8",
@@ -58,7 +58,7 @@ def main() -> int:
     css = STYLE.read_text(encoding="utf-8")
     built = build_charts()
     print(f"charts: {len(built)} files")
-    for source_name, stem, title, start_page in DOCUMENTS:
+    for source_name, stem, title, lang in DOCUMENTS:
         source = REPORT_DIR / source_name
         if not source.is_file():
             print(f"skip missing {source}")
@@ -66,11 +66,11 @@ def main() -> int:
         html = REPORT_DIR / f"{stem}.html"
         pdf = REPORT_DIR / f"{stem}.pdf"
         try:
-            build_html(source, html, css)
+            build_html(source, html, css, lang)
             html_to_pdf(html, pdf)
             stamp_page_numbers(
                 pdf,
-                start_page=start_page,
+                start_page=2,
                 title=title,
                 subject="VeriClaim — HackShield Graduate Hackathon 2026",
             )
