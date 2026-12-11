@@ -5,11 +5,76 @@ from pathlib import Path
 from unittest.mock import patch
 
 from backend.claim_reader import ClaimCase, EvidenceFile
+from backend.document_fields import extract_document_fields
 from backend.evidence import extract_case_evidence, official_evidence_store
 from backend.estimate import SourceLine, _join_paddle_fragments
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_declaration_description_under_heading_stops_before_the_amount(self):
+        lines = [
+            SourceLine(text, {"page": 1, "line": index}, "direct_pdf_text")
+            for index, text in enumerate([
+                "Circonstances déclarées",
+                "En quittant ma place, j’ai heurté un poteau.",
+                "La porte est enfoncée.",
+                "Montant déclaré : 1 850,00 EUR",
+            ], start=1)
+        ]
+        fields, issues = extract_document_fields("accident_declaration", lines)
+        self.assertEqual(issues, [])
+        parsed = {field.name: field for field in fields}
+        description = parsed["reported_circumstances"]
+        self.assertEqual(description.value, "En quittant ma place, j’ai heurté un poteau. La porte est enfoncée.")
+        self.assertEqual(description.source.location, {"page": 1, "line": 2, "line_end": 3})
+        self.assertEqual(parsed["reported_claim_amount"].value, {"amount": 1850, "currency": "EUR"})
+
+    def test_repair_prices_align_with_rows_even_when_ocr_reads_columns_separately(self):
+        def line(text, index, left, top):
+            return SourceLine(text, {"page": 1, "ocr_line": index, "bbox": [left, top, 0.2, 0.02]},
+                              "paddleocr", confidence=0.91)
+
+        lines = [
+            line("Atelier | Devis n° DEV-2026-017", 1, 0.08, 0.1),
+            line("Travaux prévus", 2, 0.08, 0.2),
+            line("Montant HT", 3, 0.7, 0.2),
+            line("Remplacement panneau 2", 4, 0.08, 0.3),
+            line("Peinture", 5, 0.08, 0.4),
+            line("850,00 EUR", 6, 0.7, 0.3),
+            line("540,00 EUR", 7, 0.7, 0.4),
+            line("Total HT : 1 390,00 EUR", 8, 0.08, 0.5),
+            line("TVA : 278,00 EUR", 9, 0.08, 0.55),
+            line("Total TTC : 1 668,00 EUR", 10, 0.08, 0.6),
+        ]
+        fields, issues = extract_document_fields("repair_estimate", lines)
+        self.assertEqual(issues, [])
+        items = [field for field in fields if field.name == "repair_item"]
+        self.assertEqual([item.value for item in items], [
+            {"description": "Remplacement panneau 2", "amount": 850, "currency": "EUR", "price_basis": "before_tax"},
+            {"description": "Peinture", "amount": 540, "currency": "EUR", "price_basis": "before_tax"},
+        ])
+        self.assertEqual([item.source.location["ocr_lines"] for item in items], [[4, 6], [5, 7]])
+        self.assertEqual(next(field.value for field in fields if field.name == "repair_estimate_reference"),
+                         "DEV-2026-017")
+        self.assertEqual(next(field.value for field in fields if field.name == "repair_estimate_total"),
+                         {"amount": 1668, "currency": "EUR"})
+
+    def test_repair_table_accepts_inline_text_rows(self):
+        lines = [
+            SourceLine(text, {"line": index}, "direct_text")
+            for index, text in enumerate([
+                "Travaux prévus | Montant TTC",
+                "Peinture 401,67 EUR",
+                "Total TTC : 401,67 EUR",
+            ], start=1)
+        ]
+        fields, issues = extract_document_fields("repair_estimate", lines)
+        self.assertEqual(issues, [])
+        [item] = [field for field in fields if field.name == "repair_item"]
+        self.assertEqual(item.value, {"description": "Peinture", "amount": 401.67,
+                                      "currency": "EUR", "price_basis": "including_tax"})
+        self.assertEqual(item.source.location, {"line": 2})
+
     def case(self, amount=1850, *, estimate=True, extra=()):
         manifest = {
             "claim_id": "CLM-EVIDENCE-TEST",

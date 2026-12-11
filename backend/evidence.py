@@ -118,6 +118,8 @@ def _recognizer(engine: str) -> PaddleReader | WindowsReader:
 def _statement(field: str, value) -> str:
     label = field.replace("_", " ").capitalize()
     if isinstance(value, dict) and "amount" in value:
+        if field == "repair_item":
+            label = value["description"]
         return f"{label}: {value['amount']:g} {value.get('currency') or '(currency unknown)'}"
     if isinstance(value, (str, int, float)):
         return f"{label}: {value}"

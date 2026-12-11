@@ -20,3 +20,5 @@ coverage/
 *.tsbuildinfo
 data/vehide/image/
 data/vehide/*.zip
+.env
+.venv/

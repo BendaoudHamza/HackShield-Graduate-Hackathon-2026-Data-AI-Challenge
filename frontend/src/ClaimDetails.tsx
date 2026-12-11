@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { AlertCircle, ArrowLeft, Check, ChevronRight, CircleHelp, Clipboard, Clock3, CodeXml, Download, File, FileText, Image, Paperclip, ShieldCheck } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { strToU8, zip } from 'fflate'
-import { buildClaimPackage, downloadClaimJSON, type Attachment, type Claim, type Policy } from './domain'
+import { attachmentCategories, buildClaimPackage, downloadClaimJSON, type Attachment, type Claim, type Policy } from './domain'
 import { AttachmentPreview } from './Preview'
 import { store, type PolicyContract } from './store'
 import { evidenceJson, evidenceLocation, evidenceValue, loadEvidenceJob, loadEvidenceRun, openLocalEvidenceRun, type EvidenceJob, type EvidenceRun } from './evidenceRuns'
@@ -183,7 +183,7 @@ export function ClaimDetails() {
         if (!active) return
         setEvidenceJob(job)
         if (!job || job.status === 'completed') {
-          const report = await loadEvidenceRun(claim, job?.run_id)
+          const report = await loadEvidenceRun(claim)
           if (active) setEvidenceRun(report)
         }
         if (job?.status === 'queued' || job?.status === 'processing') timer = window.setTimeout(() => void refresh(), 2000)
@@ -210,6 +210,28 @@ export function ClaimDetails() {
     related_ids: report.evidence_links.filter((link) => link.finding_evidence_id === item.evidence_id)
       .map((link) => link.supporting_evidence_id),
   })) : result?.evidence_store?.evidences ?? []
+  const groups = new Map<string, { heading: string; filename: string; items: typeof supported }>([
+    ['claim', { heading: 'Web form', filename: '', items: [] }],
+  ])
+  for (const file of claim.attachments) {
+    groups.set(file.id, { heading: attachmentCategories[file.category], filename: file.filename, items: [] })
+  }
+  groups.set('catalog', { heading: 'Policy catalog', filename: '', items: [] })
+  groups.set('other', { heading: 'Other sources', filename: '', items: [] })
+  for (const item of supported) {
+    const group = (item.attachment_id && groups.get(item.attachment_id)) ||
+      groups.get(item.source_type === 'contract' || item.method === 'catalog_lookup' ? 'catalog'
+        : ['claim', 'form'].includes(item.source_type) ? 'claim' : 'other')
+    group?.items.push(item)
+  }
+  const documentRoutes = report && report.run_id !== evidenceJob?.run_id
+    ? claim.attachments.flatMap((file) => {
+      const readers = [...new Set(report.evidence.filter((item) => item.attachment_id === file.id).map((item) => item.method))]
+      const hasIssue = report.issues.some((issue) => issue.attachment_id === file.id)
+      if (!readers.length && !hasIssue) return []
+      return [{ attachment_id: file.id, readers, status: readers.length ? hasIssue ? 'partial' : 'extracted' : 'needs_review' }]
+    })
+    : evidenceJob?.document_routes ?? []
   const reportRecord = report?.evidence.find((item) => item.evidence_id === evidenceId)
   const selectedEvidence = supported.find((item) => item.evidence_id === evidenceId)
   const document = result?.documents?.find((item) => item.attachment_id === currentFile?.id)
@@ -302,13 +324,19 @@ export function ClaimDetails() {
             {evidenceJob.last_error && ' · ' + evidenceJob.last_error}
           </p>}
           {supported.length ? <>
-            <div className="citations">{supported.map((item) => (
-              <button key={item.evidence_id} type="button" aria-pressed={evidenceId === item.evidence_id} className="citation" onClick={() => cite(item.evidence_id)}>
-                {report ? item.claim : item.evidence_id}
-              </button>
-            ))}</div>
+            {[...groups].filter(([, group]) => group.items.length).map(([key, group]) => (
+              <section key={key} className="result-section" aria-label={group.heading}>
+                <h3>{group.heading}</h3>
+                {group.filename && <p className="subtle">{group.filename}</p>}
+                <div className="citations">{group.items.map((item) => (
+                  <button key={item.evidence_id} type="button" aria-pressed={evidenceId === item.evidence_id} className="citation" onClick={() => cite(item.evidence_id)}>
+                    {report ? item.claim : item.evidence_id}
+                  </button>
+                ))}</div>
+              </section>
+            ))}
             {selectedEvidence && <dl className="details-list">
-              <DataRow label="Finding">{selectedEvidence.claim}</DataRow>
+              <DataRow label={reportRecord?.kind === 'observation' ? 'Observation' : 'Finding'}>{selectedEvidence.claim}</DataRow>
               {reportRecord && <><DataRow label="Field">{titleCase(reportRecord.field)}</DataRow><DataRow label="Value">{evidenceValue(reportRecord.value)}</DataRow></>}
               <DataRow label="Source">{selectedEvidence.source_ref || titleCase(selectedEvidence.source_type)}</DataRow>
               <DataRow label="Location">{selectedEvidence.location || '—'}</DataRow>
@@ -329,9 +357,9 @@ export function ClaimDetails() {
             <summary>EvidenceStore JSON</summary>
             <pre aria-label="EvidenceStore JSON">{JSON.stringify(evidenceJson(report, claim), null, 2)}</pre>
           </details>}
-          {!!evidenceJob?.document_routes.length && <details className="result-section">
+          {documentRoutes.length > 0 && <details className="result-section">
             <summary>Document readers</summary>
-            <ul>{evidenceJob.document_routes.map((route) => (
+            <ul>{documentRoutes.map((route) => (
               <li key={route.attachment_id}>
                 {claim.attachments.find((file) => file.id === route.attachment_id)?.filename ?? route.attachment_id}
                 {' · '}{titleCase(route.status)}
