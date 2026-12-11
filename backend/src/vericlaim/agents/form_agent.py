@@ -1,6 +1,7 @@
 """Step 1's facts as evidence records, so the arbiter can cite them without reading the claims table:
 
-    ev-form-*      what the customer declared, and each file received (ev-form-attachment-<n>)
+    ev-form-*      what the customer declared, each file received (ev-form-attachment-<n>), and a file that has the
+                   same bytes as a file of a claim stored earlier (ev-form-attachment-<n>-reused)
     ev-missing-*   a required document that is missing or not usable
     ev-policy-*    the customer's policy: found or not, dates, guarantees, deductible, general conditions version
 
@@ -36,11 +37,14 @@ _INSTRUCTION_LIKE = re.compile(
 )
 
 
-def form_records(claim: ClaimRow, policy: PolicyRow | None, files: dict[str, AttachmentFileRow]) -> list[Evidence]:
-    """The records of one stored claim. `policy` is the claim's policy (None if it does not exist) and `files` maps
-    each attachment path to its stored file (a listed path that is not in `files` was not received).
+def form_records(claim: ClaimRow, policy: PolicyRow | None, files: dict[str, AttachmentFileRow],
+                 earlier: dict[str, list[str]] | None = None) -> list[Evidence]:
+    """The records of one stored claim. `policy` is the claim's policy (None if it does not exist), `files` maps
+    each attachment path to its stored file (a listed path that is not in `files` was not received), and `earlier`
+    maps a file's SHA-256 to the claims stored before this one that sent the same bytes.
     """
-    return [*_declared(claim), *_attachments(claim, files), *_missing(claim, files), *_policy(claim, policy)]
+    return [*_declared(claim), *_attachments(claim, files, earlier or {}), *_missing(claim, files),
+            *_policy(claim, policy)]
 
 
 def _form(what: str, ref: str, claim: str, **attributes: object) -> Evidence:
@@ -78,8 +82,10 @@ def _declared(claim: ClaimRow) -> list[Evidence]:
     return records
 
 
-def _attachments(claim: ClaimRow, files: dict[str, AttachmentFileRow]) -> list[Evidence]:
-    """One record per listed file, in the order of the claim: received or not, its real type, its quality."""
+def _attachments(claim: ClaimRow, files: dict[str, AttachmentFileRow], earlier: dict[str, list[str]]) -> list[Evidence]:
+    """One record per listed file, in the order of the claim: received or not, its real type, its quality; and one
+    more when an earlier claim sent the same bytes (an input of the fraud signal attachment_reused).
+    """
     records = []
     for n, path in enumerate(claim.attachments, start=1):
         name = PurePosixPath(path).name
@@ -95,6 +101,11 @@ def _attachments(claim: ClaimRow, files: dict[str, AttachmentFileRow]) -> list[E
         records.append(_form(f"attachment-{n}", "attachments", sentence, path=path, exists=True,
                              detected_type=file.detected_type, quality=file.quality, note=file.quality_note,
                              route_to=_ROUTE[file.detected_type], sha256=file.sha256, size_bytes=file.size_bytes))
+        if others := earlier.get(file.sha256):
+            records.append(_form(f"attachment-{n}-reused", "attachments",
+                                 f"File {name} has the same content as a file of claim {', '.join(others)}, "
+                                 "stored earlier.",
+                                 path=path, sha256=file.sha256, other_claim_id=others[0], other_claim_ids=others))
     return records
 
 

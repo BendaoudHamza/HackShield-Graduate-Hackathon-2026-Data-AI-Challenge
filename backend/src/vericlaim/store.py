@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import any_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, defer
 
@@ -119,12 +119,22 @@ def save_claim(
 
 def run_form_agent(session: Session, claim: ClaimRow) -> AgentRunRow:
     """Write the claim's ev-form-*, ev-missing-* and ev-policy-* records from what is stored, replacing the old ones.
+    A file with the same bytes as a file of a claim stored earlier is named with that claim.
     """
     start = time.perf_counter()
     policy = session.get(PolicyRow, claim.policy_id) if claim.policy_id else None
     files = {f.path: f for f in session.scalars(select(AttachmentFileRow).options(defer(AttachmentFileRow.content))
                                                 .where(AttachmentFileRow.path.in_(claim.attachments)))}
-    return save_agent_result(session, claim.claim_id, FORM_AGENT, form_records(claim, policy, files), [],
+    earlier: dict[str, list[str]] = {}
+    sent_before = (select(AttachmentFileRow.sha256, ClaimRow.claim_id)
+                   .join(ClaimRow, AttachmentFileRow.path == any_(ClaimRow.attachments))
+                   .where(AttachmentFileRow.sha256.in_([f.sha256 for f in files.values()]),
+                          ClaimRow.claim_id != claim.claim_id, ClaimRow.created_at < claim.created_at)
+                   .order_by(ClaimRow.created_at, ClaimRow.claim_id))
+    for sha256, other in session.execute(sent_before):
+        if other not in earlier.setdefault(sha256, []):
+            earlier[sha256].append(other)
+    return save_agent_result(session, claim.claim_id, FORM_AGENT, form_records(claim, policy, files, earlier), [],
                              model=None, seconds=round(time.perf_counter() - start, 3))
 
 

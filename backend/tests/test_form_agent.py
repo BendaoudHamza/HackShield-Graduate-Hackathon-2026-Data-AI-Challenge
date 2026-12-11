@@ -143,3 +143,21 @@ def test_a_portal_claim_has_its_records_in_the_answer_and_loading_again_does_not
     with new_session() as session:
         run_form_agent(session, session.get(ClaimRow, claim_id))
     assert records_of(client, claim_id).keys() == records.keys()
+
+
+def test_a_file_sent_with_an_earlier_claim_is_named_with_that_claim():
+    records = by_id(form_records(claim(), POLICY, FILES, earlier={"ab" * 32: ["CLM-A", "CLM-B"]}))
+    reused = records["ev-form-attachment-1-reused"]
+    assert reused.claim == "File photo.jpg has the same content as a file of claim CLM-A, CLM-B, stored earlier."
+    assert reused.attributes["other_claim_id"] == "CLM-A"
+    assert "ev-form-attachment-2-reused" in records  # same test hash for both files
+
+
+@needs_postgres
+def test_only_the_later_claim_with_copied_files_is_flagged(loaded):
+    """CLM-SYN-003 sends CLM-SYN-001's two files; CLM-SYN-004 its estimate. CLM-SYN-001 came first (spec 003, D4)."""
+    three, four, one = (records_of(loaded, c) for c in ("CLM-SYN-003", "CLM-SYN-004", "CLM-SYN-001"))
+    assert {i: three[i]["attributes"]["other_claim_ids"] for i in three if i.endswith("-reused")} == {
+        "ev-form-attachment-1-reused": ["CLM-SYN-001"], "ev-form-attachment-2-reused": ["CLM-SYN-001"]}
+    assert four["ev-form-attachment-1-reused"]["attributes"]["other_claim_ids"] == ["CLM-SYN-001", "CLM-SYN-003"]
+    assert not [i for i in one if i.endswith("-reused")]
