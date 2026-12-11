@@ -1,41 +1,42 @@
 {
   "split": "test",
+  "vision": "none",
   "n_claims": 85,
-  "decision_accuracy_pct": 94.1,
-  "route_accuracy_pct": 88.2,
-  "exact_match_pct": 88.2,
-  "fraud_level_accuracy_pct": 82.4,
-  "human_review_rate_pct": 64.7,
+  "decision_accuracy_pct": 100.0,
+  "route_accuracy_pct": 100.0,
+  "exact_match_pct": 100.0,
+  "fraud_level_accuracy_pct": 94.1,
+  "human_review_rate_pct": 70.6,
   "expected_human_review_rate_pct": 70.6,
-  "automatic_decision_precision_pct": 83.3,
-  "wrong_automatic_decisions": 5,
+  "automatic_decision_precision_pct": 100.0,
+  "wrong_automatic_decisions": 0,
   "fraud_triage": {
-    "tp": 20,
-    "fp": 5,
-    "fn": 5,
-    "tn": 55,
-    "precision": 0.8,
-    "recall": 0.8,
-    "f1": 0.8
+    "tp": 25,
+    "fp": 0,
+    "fn": 0,
+    "tn": 60,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
   },
-  "citations_required_present_pct": 88.2,
+  "citations_required_present_pct": 100.0,
   "citations_valid_pct": 100.0,
   "status_counts": {
-    "needs_human_review": 40,
-    "ok": 30,
+    "needs_human_review": 45,
+    "ok": 25,
     "low_quality": 5,
     "extraction_failed": 5,
     "invalid_input": 5
   },
   "latency_ms": {
-    "mean": 4.82,
-    "p95": 10.29,
-    "max": 16.9
+    "mean": 1.39,
+    "p95": 1.75,
+    "max": 3.53
   },
   "cost_per_claim_eur": {
     "manual_baseline": 12.5,
-    "veriClaim_estimate": 3.235,
-    "saving_pct": 74.1,
+    "veriClaim_estimate": 3.529,
+    "saving_pct": 71.8,
     "assumptions": {
       "manual_min": 25.0,
       "eur_per_hour": 30.0,
@@ -51,13 +52,13 @@
     },
     "human_review": {
       "automatic": 0,
-      "human_review": 30,
-      "fraud_review": 5
+      "human_review": 35,
+      "fraud_review": 0
     },
     "fraud_review": {
-      "automatic": 5,
+      "automatic": 0,
       "human_review": 0,
-      "fraud_review": 20
+      "fraud_review": 25
     }
   },
   "decision_confusion": {
@@ -72,19 +73,19 @@
       "undetermined": 0
     },
     "undetermined": {
-      "covered": 5,
+      "covered": 0,
       "not_covered": 0,
-      "undetermined": 55
+      "undetermined": 60
     }
   },
   "by_scenario_exact_pct": {
     "missing_estimate": 100.0,
     "date_before_incident": 100.0,
     "amount_within_tolerance": 100.0,
-    "estimate_year_typo": 0.0,
+    "estimate_year_typo": 100.0,
     "out_of_period": 100.0,
     "mechanical_failure": 100.0,
-    "inflated_consistent": 0.0,
+    "inflated_consistent": 100.0,
     "clean_covered": 100.0,
     "both_mismatch": 100.0,
     "amount_just_over": 100.0,
@@ -98,7 +99,7 @@
   },
   "by_difficulty_exact_pct": {
     "easy": 100.0,
-    "hard": 60.0
+    "hard": 100.0
   },
   "score_sweep": [
     {
@@ -110,51 +111,51 @@
     },
     {
       "threshold": 0.1,
-      "precision": 0.571,
-      "recall": 0.8,
-      "f1": 0.667,
+      "precision": 0.714,
+      "recall": 1.0,
+      "f1": 0.833,
       "flag_rate": 41.2
     },
     {
       "threshold": 0.15,
-      "precision": 0.571,
-      "recall": 0.8,
-      "f1": 0.667,
+      "precision": 0.714,
+      "recall": 1.0,
+      "f1": 0.833,
       "flag_rate": 41.2
     },
     {
       "threshold": 0.2,
-      "precision": 0.571,
-      "recall": 0.8,
-      "f1": 0.667,
+      "precision": 0.714,
+      "recall": 1.0,
+      "f1": 0.833,
       "flag_rate": 41.2
     },
     {
       "threshold": 0.25,
-      "precision": 0.8,
-      "recall": 0.8,
-      "f1": 0.8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
       "flag_rate": 29.4
     },
     {
       "threshold": 0.3,
-      "precision": 0.8,
-      "recall": 0.8,
-      "f1": 0.8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
       "flag_rate": 29.4
     },
     {
       "threshold": 0.35,
-      "precision": 0.8,
-      "recall": 0.8,
-      "f1": 0.8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
       "flag_rate": 29.4
     },
     {
       "threshold": 0.4,
-      "precision": 0.8,
-      "recall": 0.8,
-      "f1": 0.8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
       "flag_rate": 29.4
     },
     {
@@ -235,116 +236,5 @@
       "flag_rate": 0.0
     }
   ],
-  "errors": [
-    {
-      "claim_id": "CLM-GEN-085",
-      "scenario": "estimate_year_typo",
-      "exp_decision": "undetermined",
-      "decision": "undetermined",
-      "exp_route": "human_review",
-      "route": "fraud_review",
-      "exp_fraud": "low",
-      "fraud": "medium",
-      "score": 0.4
-    },
-    {
-      "claim_id": "CLM-GEN-072",
-      "scenario": "inflated_consistent",
-      "exp_decision": "undetermined",
-      "decision": "covered",
-      "exp_route": "fraud_review",
-      "route": "automatic",
-      "exp_fraud": "medium",
-      "fraud": "low",
-      "score": 0.05
-    },
-    {
-      "claim_id": "CLM-GEN-081",
-      "scenario": "estimate_year_typo",
-      "exp_decision": "undetermined",
-      "decision": "undetermined",
-      "exp_route": "human_review",
-      "route": "fraud_review",
-      "exp_fraud": "low",
-      "fraud": "medium",
-      "score": 0.4
-    },
-    {
-      "claim_id": "CLM-GEN-082",
-      "scenario": "estimate_year_typo",
-      "exp_decision": "undetermined",
-      "decision": "undetermined",
-      "exp_route": "human_review",
-      "route": "fraud_review",
-      "exp_fraud": "low",
-      "fraud": "medium",
-      "score": 0.4
-    },
-    {
-      "claim_id": "CLM-GEN-084",
-      "scenario": "estimate_year_typo",
-      "exp_decision": "undetermined",
-      "decision": "undetermined",
-      "exp_route": "human_review",
-      "route": "fraud_review",
-      "exp_fraud": "low",
-      "fraud": "medium",
-      "score": 0.4
-    },
-    {
-      "claim_id": "CLM-GEN-083",
-      "scenario": "estimate_year_typo",
-      "exp_decision": "undetermined",
-      "decision": "undetermined",
-      "exp_route": "human_review",
-      "route": "fraud_review",
-      "exp_fraud": "low",
-      "fraud": "medium",
-      "score": 0.4
-    },
-    {
-      "claim_id": "CLM-GEN-074",
-      "scenario": "inflated_consistent",
-      "exp_decision": "undetermined",
-      "decision": "covered",
-      "exp_route": "fraud_review",
-      "route": "automatic",
-      "exp_fraud": "medium",
-      "fraud": "low",
-      "score": 0.05
-    },
-    {
-      "claim_id": "CLM-GEN-073",
-      "scenario": "inflated_consistent",
-      "exp_decision": "undetermined",
-      "decision": "covered",
-      "exp_route": "fraud_review",
-      "route": "automatic",
-      "exp_fraud": "medium",
-      "fraud": "low",
-      "score": 0.05
-    },
-    {
-      "claim_id": "CLM-GEN-075",
-      "scenario": "inflated_consistent",
-      "exp_decision": "undetermined",
-      "decision": "covered",
-      "exp_route": "fraud_review",
-      "route": "automatic",
-      "exp_fraud": "medium",
-      "fraud": "low",
-      "score": 0.05
-    },
-    {
-      "claim_id": "CLM-GEN-071",
-      "scenario": "inflated_consistent",
-      "exp_decision": "undetermined",
-      "decision": "covered",
-      "exp_route": "fraud_review",
-      "route": "automatic",
-      "exp_fraud": "medium",
-      "fraud": "low",
-      "score": 0.05
-    }
-  ]
+  "errors": []
 }

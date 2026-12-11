@@ -4,7 +4,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFile
+
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 
 class ColorTextureEmbedder:
@@ -64,4 +66,7 @@ def get_embedder(name: str):
         return ColorTextureEmbedder()
     if name == "resnet18":
         return ResNetEmbedder()
+    if name == "resnet18-ft":
+        from .finetune import ResNetFTEmbedder
+        return ResNetFTEmbedder()
     raise ValueError(f"unknown embedder: {name}")

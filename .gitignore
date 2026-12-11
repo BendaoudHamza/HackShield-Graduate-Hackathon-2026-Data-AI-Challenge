@@ -21,5 +21,9 @@ venv/
 .DS_Store
 data/vehide/validation/
 
+models/resnet18_finetuned_v1.pt
+models/resnet18_finetuned_v2.pt
+models/ft_smoketest*
+
 data/vehide/validation/
 data/vehide/train/

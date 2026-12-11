@@ -75,7 +75,7 @@ def main() -> int:
     ap.add_argument("--image-dir", default=None, help="default: <vehide>/image")
     ap.add_argument("--n-train", type=int, default=3000)
     ap.add_argument("--n-val", type=int, default=1000)
-    ap.add_argument("--embedder", default="color-texture-v1", choices=["color-texture-v1", "resnet18"])
+    ap.add_argument("--embedder", default="color-texture-v1", choices=["color-texture-v1", "resnet18", "resnet18-ft"])
     ap.add_argument("--out", default=str(ROOT / "models" / "vision.json"))
     ap.add_argument("--metrics-out", default=str(ROOT / "results" / "vision" / "vehide_metrics.json"))
     ap.add_argument("--seed", type=int, default=0)
