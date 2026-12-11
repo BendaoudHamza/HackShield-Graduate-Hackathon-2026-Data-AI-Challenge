@@ -1,75 +1,135 @@
-# VeriClaim Hackathon
+# VeriClaim
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+VeriClaim transforme un dossier de sinistre automobile en décision traçable : EvidenceStore validé, clauses citées, score de fraude explicable, routage automatique ou revue humaine, et projet de lettre.
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+Ce dépôt contient le prototype complet, les données synthétiques du projet et le kit de départ du hackathon. Aucune donnée client réelle, aucun secret et aucun jeu de données sous licence ne sont inclus.
 
-## Demarrage rapide
+## Démarrage rapide (reproductible)
 
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
+Prérequis : Python **3.12** et Git. Le modèle ONNX (`models/vehide_yolov8n.onnx`) est déjà dans le dépôt.
 
-## Travail demande aux equipes
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py --offline
+```
 
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
+Sous Linux/macOS :
 
-Le prototype doit au minimum :
+```bash
+python3.12 -m venv .venv
+. .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+python run.py --offline
+```
 
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
+`run.py --offline` lance l'API et l'interface sur `http://127.0.0.1:8000`, initialise SQLite et précharge les quatre dossiers synthétiques. Le mode offline est déterministe : il n'appelle ni Ollama ni aucun service externe.
 
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
+### CLI
 
-## Dataset principal recommande
+```powershell
+.\.venv\Scripts\python.exe -m backend.cli --offline data/sample-claim/claim.json
+.\.venv\Scripts\python.exe -m backend.cli --offline --synthetic CLM-SYN-001 --output results/example-decision.json
+```
 
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
+### Tests et évaluation
 
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m backend.eval_runner --offline --output results/eval-report.json
+.\.venv\Scripts\python.exe -m backend.rag_benchmark --output results/rag-benchmark.json
+```
 
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
+Les tests se lancent depuis n'importe quel répertoire. Le rapport d'évaluation inclut un bloc `metadata` (horodatage UTC, commit Git, état du worktree, version Python, plateforme, mode offline, provenance des labels).
 
+`rag_benchmark` couvre toujours le lexical BM25 ; les colonnes denses nécessitent Ollama local. `llm_benchmark` nécessite aussi Ollama et n'est donc pas reproductible hors ligne.
 
+Pour le lint (optionnel) :
 
-## Principes non negociables
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m ruff check backend tests run.py
+```
 
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
+### Mode live avec Ollama (optionnel)
+
+```powershell
+ollama pull qwen3.5:2b
+ollama pull embeddinggemma-2:270m
+.\.venv\Scripts\python.exe run.py --pull
+```
+
+Copier `.env.example` vers `.env` pour changer les modèles, l'URL Ollama ou les limites d'upload. Sans Ollama joignable, le système reste en mode offline (BM25 + lettre template).
+
+### OCR scanné (optionnel)
+
+`paddleocr` n'est pas installé par défaut. Pour les PDF/images scannés :
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install paddleocr
+$env:PADDLEOCR_MODELS_DIR="chemin/vers/modeles"
+```
+
+Les `.txt` et PDF à texte natif fonctionnent sans OCR.
+
+## Ce qui est mesuré
+
+| Périmètre | Résultat reproductible |
+|---|---|
+| Régression officielle (4 dossiers imposés) | `4/4`, `all_passed=true` |
+| Suite synthétique de perturbations | `38/38` décisions, `0%` de paiement automatique erroné, `100%` de citations valides |
+| Fraude | précision `1.0`, rappel `1.0`, F1 `1.0` (`TP=14, FP=0, TN=24, FN=0`) |
+| Latence offline | médiane `≈10–20 ms`, p95 `≈30–55 ms`, max `≈0.2–0.35 s` (démarrage ONNX à froid inclus) |
+| YOLOv8n VehiDE | mAP@0.5 `0.4222`, mAP@0.5:0.95 `0.2592`, rappel `0.4230` |
+
+Les labels de la suite synthétique ont été écrits avec les règles : `100%` est un signal de non-régression, pas une preuve de généralisation hors distribution. Les quatre cas officiels restent le test imposé du projet. Les résultats détaillés et leurs limites sont dans [docs/VERICLAIM_IMPLEMENTATION_AND_RESULTS.md](docs/VERICLAIM_IMPLEMENTATION_AND_RESULTS.md) et [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Garanties de conception
+
+- L'arbitre ne lit que l'EvidenceStore validé, jamais les pièces brutes (vérifié par test AST).
+- Toute citation doit pointer vers un `evidence_id` existant ; sinon la sortie est rejetée.
+- Une exclusion ne produit pas de refus automatique sans clause citée.
+- Une incohérence, une pièce manquante ou un doute route vers la revue humaine.
+- Le texte du dossier est traité comme une donnée non fiable : une injection de prompt force au minimum la revue humaine sans changer le type de dommage ni le montant.
+- Les uploads sont limités en nombre, taille et extensions ; les noms sont nettoyés et confinés.
+- Les chemins d'attachement sont confinés aux répertoires de données autorisés.
 
 ## Structure
 
 ```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+backend/                 API, orchestration, agents, raisonnement, stockage, CLIs
+frontend/                Interface de revue et tableau de bord
+data/sample-claim/       Dossier de démonstration synthétique
+data/synthetic-dataset/  4 dossiers, polices, clauses et résultats attendus
+contracts/               Contrat JSON de l'EvidenceStore
+tests/                   Tests unitaires, intégration, API et non-régression
+models/                  Détecteur YOLOv8n ONNX et métriques
+results/                 Rapport d'évaluation, example-decision, benchmark RAG/LLM
+docs/                    Implémentation, décisions, spécifications
 ```
 
-## Services optionnels
+## Kit de départ et documents du projet
 
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
+- [BRIEF.md](BRIEF.md) — sujet et objectifs
+- [ARCHITECTURE.md](ARCHITECTURE.md) — flux cible
+- [EVALUATION.md](EVALUATION.md) — grille de notation
+- [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md) — métriques attendues
+- [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md) — protocole de notation
+- [SUBMISSION.md](SUBMISSION.md) — checklist de rendu
+- [DATASETS.md](DATASETS.md) — données autorisées et confidentialité
+- [docs/VERICLAIM_IMPLEMENTATION_AND_RESULTS.md](docs/VERICLAIM_IMPLEMENTATION_AND_RESULTS.md) — implémentation et résultats
+- [docs/DECISIONS.md](docs/DECISIONS.md) — écarts assumés par rapport à la spécification
 
-## Licence des donnees
+## Limites connues
 
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+- La détection YOLOv8n est entraînée sur VehiDE ; sa précision reste limitée (mAP@0.5 `0.4222`) et les photos réelles peuvent nécessiter une revue.
+- Le score de fraude est un index heuristique explicable, pas une probabilité calibrée ni une preuve de fraude.
+- L'OCR arabe/scanné dépend de PaddleOCR et de modèles locaux.
+- La suite synthétique ne remplace pas un jeu de validation externe.
+- Aucune authenticité de document n'est prouvée : le système détecte des incohérences et des traces de manipulation.
+
+## Licence des données
+
+Chaque équipe doit vérifier la licence des jeux externes utilisés. `data/sample-claim` et `data/synthetic-dataset` sont synthétiques et fournis pour la démonstration.
