@@ -1,0 +1,8 @@
+ultralytics==8.4.233
+transformers==4.57.6
+huggingface-hub==0.36.2
+safetensors
+torch
+torchvision
+numpy
+Pillow

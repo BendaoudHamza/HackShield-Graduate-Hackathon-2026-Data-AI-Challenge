@@ -108,7 +108,15 @@ def main() -> int:
     parser.add_argument("--data-dir", type=Path, default=Path("data/raw/vericlaim"))
     parser.add_argument("--ocr-engine", choices=("paddle", "windows"), default="paddle")
     parser.add_argument("--damage-json", type=Path, help="Normalized detections for a locally archived case")
+    parser.add_argument(
+        "--vision",
+        action="store_true",
+        help="Enable vehicle damage and authenticity analysis"
+    )
     args = parser.parse_args()
+
+    if args.vision and (args.damage_json or args.publish_run):
+        parser.error("--vision cannot be combined with these options")
     if (args.supabase_claim_id or args.publish_run) and args.damage_json:
         parser.error("--damage-json requires a local case")
     try:
@@ -121,7 +129,10 @@ def main() -> int:
         worker = _supabase_worker() if args.supabase_claim_id else None
         if worker:
             case = read_supabase(
-                worker, args.supabase_claim_id, attachment_categories=DOCUMENT_CATEGORIES, allow_partial=True,
+                worker, args.supabase_claim_id, attachment_categories=(
+                    DOCUMENT_CATEGORIES | {"vehicle_photo"}
+                    if args.vision else DOCUMENT_CATEGORIES
+                ), allow_partial=True,
             )
             runs = args.data_dir / str(UUID(case.manifest["claim_uuid"])) / "runs"
         else:
@@ -134,6 +145,16 @@ def main() -> int:
             if not isinstance(detections, list):
                 raise ValueError("Vehicle detections must be a JSON array.")
             add_damage_observations(run, case, detections)
+        if args.vision:
+            from .vehicle_analyzer import add_vehicle_evidence
+            from .image_authenticity import add_authenticity_evidence
+
+            print("Running vehicle damage analysis...", file=sys.stderr)
+            add_vehicle_evidence(run, case)
+
+            print("Running image authenticity analysis...", file=sys.stderr)
+            add_authenticity_evidence(run, case)
+
         report = _save_run(runs, run, official_evidence_store(run))
         if worker:
             try:
