@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import type { ClaimOut, TrackOut } from "./api";
 import { useI18n } from "./i18n";
-import { FilesToFix, filesOf, Timeline, type TrackFile } from "./later-files";
+import { FilesToFix, filesOf, ReceivedFiles, Timeline, type TrackFile } from "./later-files";
 
 /** The reference, large, with a copy button. */
 export function Reference({ id }: { id: string }) {
@@ -58,6 +58,12 @@ export function SentStep({ claim, email }: { claim: ClaimOut; email: string }) {
         </div>
       )}
       <FilesToFix reference={claim.claim_id} email={email} files={files} missing={missing} onUpdate={setLater} />
+      {files.length > 0 && (
+        <section aria-labelledby="sent-files" className="space-y-3">
+          <h2 id="sent-files" className="text-[18px] font-semibold">{t.trackFiles}</h2>
+          <ReceivedFiles files={files} />
+        </section>
+      )}
       <p className="text-[15px] text-ink-2">
         {t.emailNote}{" "}
         <Link href={trackHref} className="font-semibold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">{t.trackLink}</Link>

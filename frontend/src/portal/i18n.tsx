@@ -316,6 +316,23 @@ const en = {
   fileReadable: "readable",
   fileUnreadable: "could not be read well",
 
+  // Upload progress (one bar per file, and one for the claim when it is sent)
+  upSending: "Uploading…",
+  upChecking: "Uploaded. Checking it…",
+  upDone: "Uploaded and checked",
+  upFix: "Uploaded, but it needs fixing",
+  upFailed: (why: string) => `Not checked (${why}). It is kept and will be sent with your claim.`,
+  upDocFailed: (name: string, why: string) => `${name} was not uploaded (${why}). Add it again.`,
+  checkAgain: "Check again",
+  dismiss: "Dismiss",
+  sendProgress: (sent: string, total: string) => `Sending your claim: ${sent} of ${total}`,
+  sendChecking: "Sent. We are checking your files…",
+  received: "Received and readable",
+  receivedFix: "Received, but it could not be read well",
+  size: (mb: number) => `${mb.toFixed(1)} MB`,
+  letterTitle: "Our letter",
+  letterSent: (when: string) => `Sent on ${when}, also by email.`,
+
   notes: {
     looks_good: "Looks good",
     car_found: "Looks good: we can see the car.",
@@ -652,6 +669,22 @@ const fr: Dict = {
   trackNewClaim: "Déclarer un nouveau sinistre",
   fileReadable: "lisible",
   fileUnreadable: "difficile à lire",
+
+  upSending: "Envoi…",
+  upChecking: "Envoyé. Vérification…",
+  upDone: "Envoyé et vérifié",
+  upFix: "Envoyé, mais à corriger",
+  upFailed: (why) => `Non vérifié (${why}). Il est conservé et sera envoyé avec votre déclaration.`,
+  upDocFailed: (name, why) => `${name} n'a pas été envoyé (${why}). Ajoutez-le à nouveau.`,
+  checkAgain: "Vérifier à nouveau",
+  dismiss: "Fermer",
+  sendProgress: (sent, total) => `Envoi de votre déclaration : ${sent} sur ${total}`,
+  sendChecking: "Envoyé. Nous vérifions vos fichiers…",
+  received: "Reçu et lisible",
+  receivedFix: "Reçu, mais difficile à lire",
+  size: (mb) => `${mb.toFixed(1).replace(".", ",")} Mo`,
+  letterTitle: "Notre courrier",
+  letterSent: (when) => `Envoyé le ${when}, aussi par e-mail.`,
 
   notes: {
     looks_good: "Photo nette",

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
-import type { CheckedFile } from "./files";
+import { uploadState, type CheckedFile } from "./files";
 import { useI18n } from "./i18n";
-import { CheckIcon, Notice, Spinner } from "./ui";
+import { CheckIcon, Notice, Spinner, UploadBar } from "./ui";
 
 export type PhotoSlot = "damage_closeup" | "whole_car" | "number_plate";
 
@@ -192,12 +192,13 @@ function PhotoChecklist({ files, index, onIndex }: {
  * the framing. On a phone the camera opens with the outline over the picture; on a computer the photo is uploaded
  * (or dropped on the example). The instant check's warning shows right under the photo, with 'Take it again'.
  */
-export function PhotosStep({ files, index, onIndex, onAdd, onRemove }: {
+export function PhotosStep({ files, index, onIndex, onAdd, onRemove, onRetry }: {
   files: Partial<Record<PhotoSlot, CheckedFile>>;
   index: number;
   onIndex: (n: number) => void;
   onAdd: (slot: PhotoSlot, file: File) => void;
   onRemove: (slot: PhotoSlot) => void;
+  onRetry: (slot: PhotoSlot) => void;
 }) {
   const { t, note } = useI18n();
   const slot = PHOTO_SLOTS[index];
@@ -220,8 +221,10 @@ export function PhotosStep({ files, index, onIndex, onAdd, onRemove }: {
   }, [index]);
 
   const bad = photoRejected(item);
-  const checking = !!item && !item.check && !item.error && !item.quality;
   const issue = item?.quality ? t.notes[item.quality] : item?.check?.quality === "low" ? note(item.check) : null;
+  const upload = item ? uploadState(item, !!issue) : null;
+  const uploadLabel = !upload ? "" : upload.phase === "sending" ? t.upSending : upload.phase === "checking" ? t.upChecking
+    : upload.phase === "done" ? t.upDone : upload.phase === "fix" ? t.upFix : t.upFailed(item?.error ?? "");
 
   /** Take the photo: the live camera on a phone, else the phone's own camera screen (or the file picker). */
   const shoot = () => (live ? setCamera(true) : cameraInput.current?.click());
@@ -259,8 +262,15 @@ export function PhotosStep({ files, index, onIndex, onAdd, onRemove }: {
           )}
         </div>
 
-        {item && (
-          <div aria-live="polite" className="mt-3">
+        {item && upload && (
+          <div aria-live="polite" className="mt-3 space-y-3">
+            <UploadBar state={upload} label={uploadLabel} />
+            {upload.phase === "failed" && (
+              <button type="button" onClick={() => onRetry(slot)}
+                      className="h-10 rounded-[var(--radius-field)] border border-brand px-4 text-[15px] font-semibold text-brand transition hover:bg-brand-soft">
+                {t.checkAgain}
+              </button>
+            )}
             {issue ? (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[var(--radius-field)] border border-attention/40 bg-warn-soft px-4 py-3">
                 <p className="flex min-w-0 flex-1 basis-60 items-start gap-2 text-[15px] font-medium text-warn">
@@ -273,11 +283,11 @@ export function PhotosStep({ files, index, onIndex, onAdd, onRemove }: {
                 </button>
               </div>
             ) : (
-              <p className={`flex items-start gap-2 text-[15px] font-medium ${item.check ? "text-ok" : "text-ink-3"}`}>
-                {checking && <><Spinner className="mt-1 h-3.5 w-3.5" /> {t.checking}</>}
-                {item.check && <><CheckIcon className="mt-1 h-3.5 w-3.5 shrink-0" /> {note(item.check)}</>}
-                {!item.check && item.error && t.photoAdded}
-              </p>
+              item.check && (
+                <p className="flex items-start gap-2 text-[15px] font-medium text-ok">
+                  <CheckIcon className="mt-1 h-3.5 w-3.5 shrink-0" /> {note(item.check)}
+                </p>
+              )
             )}
           </div>
         )}

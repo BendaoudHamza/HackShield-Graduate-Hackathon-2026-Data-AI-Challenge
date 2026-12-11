@@ -69,6 +69,32 @@ export interface TrackOut {
   amount_eur: number | null;
   files: { slot: string | null; name: string; readable: boolean; note: string | null }[];
   missing_documents: string[];
+  letter?: { subject: string; body: string; signed_at: string } | null; // the decision letter, once signed
+}
+
+/** How far an upload is: the share of the bytes sent, from 0 to 1. */
+export type OnProgress = (fraction: number) => void;
+
+/**
+ * POST a form and read the JSON answer, telling `onProgress` how much of it is sent (fetch cannot report an
+ * upload's progress). Throws the backend's message, like asJson.
+ */
+function postForm<T>(url: string, body: FormData, onProgress?: OnProgress): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable && e.total > 0) onProgress?.(e.loaded / e.total); };
+    xhr.upload.onload = () => onProgress?.(1);
+    xhr.onload = () => {
+      let answer: unknown = null;
+      try { answer = JSON.parse(xhr.responseText); } catch { /* not JSON: the status says what happened */ }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(answer as T);
+      const detail = (answer as { detail?: unknown } | null)?.detail;
+      reject(new Error(typeof detail === "string" ? detail : `Server error (${xhr.status})`));
+    };
+    xhr.onerror = () => reject(new TypeError("Failed to fetch"));
+    xhr.send(body);
+  });
 }
 
 /**
@@ -94,16 +120,16 @@ export async function checkPolicy(policyId: string, date: string): Promise<Polic
 }
 
 /** Send one file to the backend to be checked right away (POST /files/check). Nothing is saved. */
-export async function checkFile(file: File, slot?: string): Promise<FileCheck> {
+export async function checkFile(file: File, slot?: string, onProgress?: OnProgress): Promise<FileCheck> {
   const body = new FormData();
   body.append("file", file, file.name);
   if (slot) body.append("slot", slot);
-  return asJson(await fetch(`${API_URL}/files/check`, { method: "POST", body }));
+  return postForm(`${API_URL}/files/check`, body, onProgress);
 }
 
 /** Send the whole claim with its files (POST /claims). The backend runs step 1 and stores it in Postgres. */
-export async function sendClaim(body: FormData): Promise<ClaimOut> {
-  return asJson(await fetch(`${API_URL}/claims`, { method: "POST", body }));
+export async function sendClaim(body: FormData, onProgress?: OnProgress): Promise<ClaimOut> {
+  return postForm(`${API_URL}/claims`, body, onProgress);
 }
 
 /** The claim for this reference and email (POST /claims/track). The same error for a wrong reference or email. */
@@ -116,13 +142,14 @@ export async function trackClaim(reference: string, email: string): Promise<Trac
 }
 
 /** Send a new file for a claim already sent: a better photo, or a missing document (POST /claims/track/files). */
-export async function sendLaterFile(reference: string, email: string, slot: string, file: File): Promise<TrackOut> {
+export async function sendLaterFile(reference: string, email: string, slot: string, file: File,
+                                    onProgress?: OnProgress): Promise<TrackOut> {
   const body = new FormData();
   body.append("reference", reference.trim());
   body.append("email", email.trim());
   body.append("slot", slot);
   body.append("file", file, file.name);
-  return asJson(await fetch(`${API_URL}/claims/track/files`, { method: "POST", body }));
+  return postForm(`${API_URL}/claims/track/files`, body, onProgress);
 }
 
 /** The same rules as the backend (api.py EMAIL and PHONE), so the portal and the server agree. */

@@ -3,9 +3,17 @@
 import { useRef, useState } from "react";
 
 import { checkFile, type FileCheck } from "./api";
-import type { CheckedFile } from "./files";
+import { uploadState, type CheckedFile } from "./files";
 import { useI18n } from "./i18n";
-import { CheckIcon, Field, inputClass, inputTone, Notice, Spinner } from "./ui";
+import { CheckIcon, Field, inputClass, inputTone, Notice, Spinner, UploadBar } from "./ui";
+
+/** A document on its way: sent to the server's check, before it goes into its row. */
+interface Pending {
+  id: number;
+  name: string;
+  fraction: number; // the share sent
+  error: string | null; // the upload failed
+}
 
 export type DocSlot = "repair_estimate" | "constat" | "garage_invoice";
 
@@ -55,33 +63,36 @@ export function DocumentsStep({
   const rowInput = useRef<HTMLInputElement>(null);
   const [rowSlot, setRowSlot] = useState<DocSlot>("repair_estimate");
   const [dragging, setDragging] = useState(false);
-  const [busy, setBusy] = useState(0);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [pending, setPending] = useState<Pending[]>([]);
+  const nextId = useRef(0);
+  const busy = pending.some((p) => !p.error);
+  const change = (id: number, values: Partial<Pending>) =>
+    setPending((list) => list.map((p) => (p.id === id ? { ...p, ...values } : p)));
 
   /** Check one file (with its row when known), put it in its row, and fill the amount from the estimate. */
   async function takeOne(file: File, taken: Set<DocSlot>, slot?: DocSlot) {
-    setBusy((n) => n + 1);
+    const id = nextId.current++;
+    setPending((list) => [...list, { id, name: file.name, fraction: 0, error: null }]);
     try {
       // A photo cannot be read before sending: check it as a document for the row it will go to.
       const firstFree = ROWS.find((r) => !taken.has(r)) ?? "repair_estimate";
       const sent = slot ?? (file.type.startsWith("image/") ? firstFree : undefined);
-      const check = await checkFile(file, sent);
+      const check = await checkFile(file, sent, (fraction) => change(id, { fraction }));
       const row = slot ?? slotFor(check, taken);
       taken.add(row);
       onAdd(row, file, check);
+      setPending((list) => list.filter((p) => p.id !== id));
       // The amount field is in euros: only a total in euros fills it in.
       const euros = !check.currency || check.currency === "EUR";
       if (row === "repair_estimate" && check.amount_eur && euros) onAmount(String(check.amount_eur), true);
     } catch (e) {
-      setUploadError(e instanceof Error ? e.message : t.uploadFailed);
-    } finally {
-      setBusy((n) => n - 1);
+      change(id, { error: e instanceof Error ? e.message : t.uploadFailed });
     }
   }
 
   async function take(list: FileList | null, slot?: DocSlot) {
     if (!list?.length) return;
-    setUploadError(null);
+    setPending((all) => all.filter((p) => !p.error));
     const taken = new Set(Object.keys(files) as DocSlot[]);
     if (slot) taken.delete(slot);
     for (const file of Array.from(list)) await takeOne(file, taken, slot);
@@ -116,7 +127,23 @@ export function DocumentsStep({
         </div>
         <div className="mt-2 text-[13px] text-ink-3">{t.dropTypes}</div>
       </div>
-      {uploadError && <p role="alert" className="text-[14px] text-danger">{uploadError}</p>}
+      {pending.length > 0 && (
+        <ul className="space-y-3">
+          {pending.map((p) => (
+            <li key={p.id} className="flex items-end gap-3 rounded-[var(--radius-field)] border border-line bg-surface px-4 py-3">
+              <UploadBar className="min-w-0 flex-1"
+                         state={p.error ? { phase: "failed" } : p.fraction < 1 ? { phase: "sending", fraction: p.fraction } : { phase: "checking" }}
+                         label={p.error ? t.upDocFailed(p.name, p.error) : `${p.name} · ${p.fraction < 1 ? t.upSending : t.upChecking}`} />
+              {p.error && (
+                <button type="button" onClick={() => setPending((list) => list.filter((x) => x.id !== p.id))}
+                        className="h-8 shrink-0 rounded-[var(--radius-field)] px-3 text-[14px] font-semibold text-ink-2 hover:bg-paper-2">
+                  {t.dismiss}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
         {ROWS.map((slot) => {
@@ -142,6 +169,11 @@ export function DocumentsStep({
                 <div className={`text-[14px] leading-snug ${low ? "font-medium text-warn" : "text-ink-3"}`}>
                   {item ? <><span className="break-all text-ink-2">{item.file.name}</span> · {item.error ? t.couldNotCheck(item.error) : item.check ? note(item.check) : t.reading}</> : hint}
                 </div>
+                {item && (() => {
+                  const state = uploadState(item);
+                  const label = { sending: t.upSending, checking: t.upChecking, done: t.upDone, fix: t.upFix, failed: t.couldNotCheck(item.error ?? "") }[state.phase];
+                  return <UploadBar className="mt-2 max-w-sm" state={state} label={label} />;
+                })()}
               </div>
               <button type="button" onClick={() => { setRowSlot(slot); rowInput.current?.click(); }}
                       aria-label={`${item ? t.replacePhoto : t.addFile}: ${title}`}

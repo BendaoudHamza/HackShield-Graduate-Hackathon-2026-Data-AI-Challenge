@@ -5,9 +5,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { EMAIL_RE, trackClaim, type TrackOut } from "./api";
 import { LocaleProvider, useI18n } from "./i18n";
-import { FilesToFix, Timeline, useSlotName } from "./later-files";
+import { FilesToFix, ReceivedFiles, Timeline } from "./later-files";
 import { Reference } from "./step-sent";
-import { Button, CheckIcon, Field, inputClass, inputTone, LanguageSwitch, Notice, Wordmark } from "./ui";
+import { Button, Field, inputClass, inputTone, LanguageSwitch, Notice, Wordmark } from "./ui";
 
 /** The 'Track my claim' page, in the customer's language. */
 export default function TrackPage() {
@@ -24,7 +24,6 @@ export default function TrackPage() {
  */
 function Track() {
   const { t, dateTime } = useI18n();
-  const slotName = useSlotName();
   const [reference, setReference] = useState(() =>
     typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("ref") ?? "");
   const [email, setEmail] = useState("");
@@ -94,24 +93,17 @@ function Track() {
             <Reference id={claim.claim_id} />
             <h2 className="pt-2 text-[18px] font-semibold">{t.trackStatus}</h2>
             <Timeline track={claim} files={claim.files} />
+            {claim.letter && (
+              <section aria-labelledby="letter-title" className="rounded-[var(--radius-card)] border border-line bg-surface px-5 py-5 sm:px-6">
+                <h2 id="letter-title" className="text-[18px] font-semibold">{t.letterTitle}</h2>
+                <p className="mt-0.5 text-[14px] text-ink-3">{t.letterSent(dateTime(claim.letter.signed_at))}</p>
+                <p className="mt-3 text-[15px] font-semibold text-ink">{claim.letter.subject}</p>
+                <div className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink-2">{claim.letter.body}</div>
+              </section>
+            )}
             <FilesToFix reference={claim.claim_id} email={email} files={claim.files} missing={claim.missing_documents} onUpdate={setClaim} />
             <h2 className="pt-2 text-[18px] font-semibold">{t.trackFiles}</h2>
-            {claim.files.length === 0 ? <p className="text-ink-2">{t.filesNone}</p> : (
-              <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
-                {claim.files.map((f) => (
-                  <li key={f.name} className="flex items-center gap-3 px-5 py-3.5">
-                    <span aria-hidden className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${f.readable ? "bg-ok-soft text-ok" : "bg-attention text-white"}`}>
-                      {f.readable ? <CheckIcon className="h-3.5 w-3.5" /> : <span className="text-[12px] font-bold">!</span>}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[15.5px] font-semibold">{slotName(f.slot, f.name)}</span>
-                      <span className="block break-all text-[13.5px] text-ink-3">{f.name}</span>
-                    </span>
-                    <span className={`text-[14px] font-medium ${f.readable ? "text-ok" : "text-warn"}`}>{f.readable ? t.fileReadable : t.fileUnreadable}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {claim.files.length === 0 ? <p className="text-ink-2">{t.filesNone}</p> : <ReceivedFiles files={claim.files} />}
             <Link href="/claim" className="inline-block pt-2 text-[15px] font-semibold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">
               {t.trackNewClaim}
             </Link>

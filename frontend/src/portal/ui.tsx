@@ -162,6 +162,40 @@ export function Notice({ tone, children, live }: { tone: keyof typeof TONE; chil
   );
 }
 
+/** Where one upload stands: its bytes being sent (with the share sent), being checked, checked, to fix, or failed. */
+export type UploadState =
+  | { phase: "sending"; fraction: number }
+  | { phase: "checking" }
+  | { phase: "done" }
+  | { phase: "fix" }
+  | { phase: "failed" };
+
+const UPLOAD_BAR = { sending: "bg-brand", checking: "bg-brand/60", done: "bg-ok", fix: "bg-attention", failed: "bg-danger" };
+const UPLOAD_TEXT = { sending: "text-ink-2", checking: "text-ink-3", done: "text-ok", fix: "text-warn", failed: "text-danger" };
+
+/**
+ * One upload's progress bar, with what it means in words (the colour is never the only sign): it fills with the
+ * share of the file sent, pulses while the server checks it, then shows the result in full.
+ */
+export function UploadBar({ state, label, className = "" }: { state: UploadState; label: string; className?: string }) {
+  const percent = state.phase === "sending" ? Math.round(state.fraction * 100) : 100;
+  return (
+    <div className={className}>
+      <div className="flex items-baseline justify-between gap-3 text-[13.5px] font-medium">
+        <span className={UPLOAD_TEXT[state.phase]}>{label}</span>
+        {state.phase === "sending" && <span aria-hidden className="tabular shrink-0 text-ink-3">{percent}%</span>}
+      </div>
+      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100}
+           aria-valuenow={state.phase === "checking" ? undefined : percent}
+           className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-paper-2">
+        <div className={`h-full rounded-full transition-[width] duration-200 ${UPLOAD_BAR[state.phase]} ${
+               state.phase === "checking" ? "motion-safe:animate-pulse" : ""}`}
+             style={{ width: `${state.phase === "sending" ? Math.max(percent, 3) : 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
 /** A thin spinner for 'checking' and 'reading' states. */
 export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
   return (

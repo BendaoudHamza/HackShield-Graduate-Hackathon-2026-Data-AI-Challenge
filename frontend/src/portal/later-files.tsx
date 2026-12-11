@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 import { sendLaterFile, type ClaimOut, type TrackOut } from "./api";
 import { useI18n } from "./i18n";
-import { CheckIcon, Notice, Spinner } from "./ui";
+import { CheckIcon, Notice, Spinner, UploadBar } from "./ui";
 
 export type TrackFile = TrackOut["files"][number];
 
@@ -99,6 +99,29 @@ export function Timeline({ track, files }: {
   );
 }
 
+/** The files the claim holds, each with a full bar: received and readable, or received but to replace. */
+export function ReceivedFiles({ files }: { files: TrackFile[] }) {
+  const { t } = useI18n();
+  const slotName = useSlotName();
+  return (
+    <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
+      {files.map((f) => (
+        <li key={f.name} className="flex items-center gap-3 px-5 py-3.5">
+          <span aria-hidden className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${f.readable ? "bg-ok-soft text-ok" : "bg-attention text-white"}`}>
+            {f.readable ? <CheckIcon className="h-3.5 w-3.5" /> : <span className="text-[12px] font-bold">!</span>}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15.5px] font-semibold">{slotName(f.slot, f.name)}</span>
+            <span className="block break-all text-[13.5px] text-ink-3">{f.name}</span>
+            <UploadBar className="mt-1.5 max-w-sm" state={{ phase: f.readable ? "done" : "fix" }}
+                       label={f.readable ? t.received : t.receivedFix} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * The files that could not be read well and the documents still missing, each with a button to send a new
  * one. The claim is updated on the server, and `onUpdate` gets its new state.
@@ -115,6 +138,7 @@ export function FilesToFix({ reference, email, files, missing, onUpdate }: {
   const input = useRef<HTMLInputElement>(null);
   const [target, setTarget] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [fraction, setFraction] = useState(0); // the share of the file sent
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -127,9 +151,10 @@ export function FilesToFix({ reference, email, files, missing, onUpdate }: {
   async function send(file: File) {
     if (!target) return;
     setBusy(target);
+    setFraction(0);
     setError(null);
     try {
-      onUpdate(await sendLaterFile(reference, email, target, file));
+      onUpdate(await sendLaterFile(reference, email, target, file, setFraction));
       setDone(target);
     } catch (e) {
       setError(e instanceof Error ? e.message : t.uploadFailed);
@@ -189,6 +214,10 @@ export function FilesToFix({ reference, email, files, missing, onUpdate }: {
             ))}
           </div>
         </div>
+      )}
+      {busy && (
+        <UploadBar state={fraction < 1 ? { phase: "sending", fraction } : { phase: "checking" }}
+                   label={`${slotName(busy, busy)} · ${fraction < 1 ? t.upSending : t.upChecking}`} />
       )}
       {done && <Notice tone="ok" live>{t.replaced}</Notice>}
       {error && <p role="alert" className="text-[14px] text-danger">{error}</p>}

@@ -14,7 +14,7 @@ import { EMPTY_POLICY, fieldId, POLICY_FIELDS, policyErrors, PolicyStep, toDayTe
 import { ReviewStep } from "./step-review";
 import { SentStep } from "./step-sent";
 import { MIN_STORY, StoryStep, type VoiceNote } from "./step-story";
-import { Button, CheckIcon, LanguageSwitch, Wordmark } from "./ui";
+import { Button, CheckIcon, LanguageSwitch, UploadBar, Wordmark } from "./ui";
 
 const DRAFT_KEY = "vericlaim.claim-draft.v1";
 const SENT_KEY = "vericlaim.sent-claim.v1";
@@ -86,6 +86,7 @@ function Wizard() {
   const [voice, setVoice] = useState<VoiceNote | null>(null);
   const [sent, setSent] = useState(readSent);
   const [sending, setSending] = useState(false);
+  const [sendBytes, setSendBytes] = useState<{ fraction: number; total: number } | null>(null); // the send's progress
   const [problem, setProblem] = useState<string | null>(null);
   const [retake, setRetake] = useState<PhotoSlot[] | null>(null); // rejected photos, asking 'continue anyway?'
   const photos = useCheckedFiles<PhotoSlot>({ saveAs: "photo", quickCheck: quickPhotoCheck });
@@ -230,9 +231,11 @@ function Wizard() {
       if (item) form.set(slot, item.file, item.file.name);
     }
     if (voice) form.set("voice_statement", voice.blob, `voice-statement.${voice.extension}`);
+    const total = [...form.values()].reduce((n, v) => n + (v instanceof Blob ? v.size : 0), 0);
+    setSendBytes({ fraction: 0, total });
 
     try {
-      const claim = await sendClaim(form);
+      const claim = await sendClaim(form, (fraction) => setSendBytes({ fraction, total }));
       const done = { claim, email: p.email.trim() };
       localStorage.setItem(SENT_KEY, JSON.stringify(done));
       localStorage.removeItem(DRAFT_KEY);
@@ -244,6 +247,7 @@ function Wizard() {
       setProblem(t.sendFailed(e instanceof Error ? e.message : t.networkError));
     } finally {
       setSending(false);
+      setSendBytes(null);
     }
   }
 
@@ -398,7 +402,8 @@ function Wizard() {
                 {step === PHOTOS && (
                   <PhotosStep files={photos.files} index={draft.photo} onIndex={showPhoto}
                               onAdd={(slot, file) => { setRetake(null); void photos.add(slot, file); }}
-                              onRemove={(slot) => { setRetake(null); photos.remove(slot); }} />
+                              onRemove={(slot) => { setRetake(null); photos.remove(slot); }}
+                              onRetry={photos.retry} />
                 )}
                 {step === 3 && (
                   <DocumentsStep
@@ -436,6 +441,13 @@ function Wizard() {
                     <Button kind="quiet" className="h-10 px-4 text-[15px]" onClick={nextPhoto}>{t.continueAnyway}</Button>
                   </div>
                 </div>
+              )}
+              {sendBytes && (
+                <UploadBar className="mb-3"
+                           state={sendBytes.fraction < 1 ? { phase: "sending", fraction: sendBytes.fraction } : { phase: "checking" }}
+                           label={sendBytes.fraction < 1
+                             ? t.sendProgress(t.size(sendBytes.fraction * sendBytes.total / 1e6), t.size(sendBytes.total / 1e6))
+                             : t.sendChecking} />
               )}
               {message && (
                 <p role="alert" className="mb-3 flex items-start gap-2 text-[15px] font-medium text-danger">
