@@ -4,6 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useI18n } from "./i18n";
 import { Field, inputTone } from "./ui";
+import { toWav } from "./wav";
+
+/** The longest statement: the recording stops by itself here (the server transcribes up to 3 minutes). */
+export const MAX_RECORD_SECONDS = 180;
 
 export interface VoiceNote {
   blob: Blob;
@@ -71,19 +75,23 @@ function VoiceRecorder({ voice, onChange }: { voice: VoiceNote | null; onChange:
       for (const v of buffer) peak = Math.max(peak, Math.abs(v - 128) / 128);
       levels.push(peak);
       setLiveLevels(levels.slice(-32));
-      setElapsed((Date.now() - began) / 1000);
+      const seconds = (Date.now() - began) / 1000;
+      setElapsed(seconds);
+      if (seconds >= MAX_RECORD_SECONDS && recorder.state !== "inactive") recorder.stop();
     }, 150);
 
     recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-    recorder.onstop = () => {
+    recorder.onstop = async () => {
       clearInterval(tick);
       stream.getTracks().forEach((track) => track.stop());
       void audio.close();
+      const seconds = Math.min(MAX_RECORD_SECONDS, (Date.now() - began) / 1000);
       const type = recorder.mimeType || "audio/webm";
-      onChange({
-        blob: new Blob(chunks, { type }),
-        seconds: (Date.now() - began) / 1000,
-        levels,
+      const recorded = new Blob(chunks, { type });
+      // Sent as 16 kHz WAV, the format the speech model reads; as recorded if this browser cannot convert it.
+      const wav = await toWav(recorded);
+      onChange(wav ? { blob: wav, seconds, levels, extension: "wav" } : {
+        blob: recorded, seconds, levels,
         extension: type.includes("ogg") ? "ogg" : type.includes("mp4") ? "m4a" : "webm",
       });
       setRecording(false);

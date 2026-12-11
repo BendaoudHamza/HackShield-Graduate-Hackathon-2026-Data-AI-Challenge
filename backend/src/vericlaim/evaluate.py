@@ -313,7 +313,7 @@ def main(folder: Path, without: str | None = None) -> int:
     with orchestrator.one_run_at_a_time:
         results, document_scores = run_set(folder, models, settings)
     if models.documents is not None:
-        models.documents.unload()
+        models.unload()
     measured = measures(results, document_scores)
     set_name = folder.name + (f"-without-{without}" if without else "")
     header = {"set": set_name, "run_at": datetime.now(UTC).isoformat(timespec="seconds"),

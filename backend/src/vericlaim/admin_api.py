@@ -25,6 +25,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import vericlaim.documents as documents
+from vericlaim.agents.audio_agent import AUDIO_AGENT, run_audio_agent
 from vericlaim.agents.image_agent import AgentConfig
 from vericlaim.agents.side_reader import SIDE_AGENT, OllamaSideModel, run_side_reader
 from vericlaim.analyse import IMAGE_AGENT, run_image_agent
@@ -59,6 +60,8 @@ from vericlaim.orchestrator import (
     one_run_at_a_time,
     run_claim,
     safely,
+    speech_model,
+    statement_reader,
 )
 from vericlaim.reviews import (
     SETTLING_ACTIONS,
@@ -88,7 +91,7 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 Guarantee = Literal["collision_damage", "theft", "glass", "third_party_liability"]
 # always listed on the operations page, even before their first run
-AGENTS = ("form_agent", "image_agent", "document_agent", "side_reader")
+AGENTS = ("form_agent", "image_agent", "document_agent", "audio_agent", "side_reader")
 
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(current_staff)])
@@ -531,6 +534,13 @@ def rerun_and_decide(claim_id: str, agent: str) -> None:
             client = documents.OllamaClient(settings)
             guarded(session, claim_id, documents.DOCUMENT_AGENT, "pdf",
                     lambda: documents.extract_claim(session, claim_id, client, settings, force=True))
+        elif agent == "audio":
+            transcriber, reader = speech_model(), statement_reader(settings)
+            try:
+                guarded(session, claim_id, AUDIO_AGENT, "audio",
+                        lambda: run_audio_agent(session, claim_id, transcriber, settings, reader))
+            finally:
+                transcriber.unload()
         elif agent == "side" and settings.side_model:
             reader = OllamaSideModel(settings)
             guarded(session, claim_id, SIDE_AGENT, "form", lambda: run_side_reader(session, claim_id, reader))
@@ -538,7 +548,7 @@ def rerun_and_decide(claim_id: str, agent: str) -> None:
 
 
 @router.post("/claims/{claim_id}/rerun", status_code=202, dependencies=AdminOnly)
-def rerun_agent(claim_id: str, agent: Literal["image", "document", "side", "decision"], session: SessionDep,
+def rerun_agent(claim_id: str, agent: Literal["image", "document", "audio", "side", "decision"], session: SessionDep,
                 background: BackgroundTasks) -> dict[str, str]:
     """Start one agent on one claim, then the decision. The answer comes at once; the run and the new decision then
     appear on the claim page.
@@ -745,7 +755,7 @@ def run_agents_on_every_claim() -> None:
         claim_ids = list(session.scalars(select(ClaimRow.claim_id).order_by(ClaimRow.created_at, ClaimRow.claim_id)))
         for claim_id in claim_ids:
             safely(session, claim_id, partial(run_claim, session, claim_id, models, settings))
-        models.documents.unload()
+        models.unload()
 
 
 # --------------------------------------------------------------------------- deleting a claim

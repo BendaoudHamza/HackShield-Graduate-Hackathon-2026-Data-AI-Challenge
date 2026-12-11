@@ -143,6 +143,8 @@ export const AGENT_LABEL: Record<string, string> = {
   form_agent: "Form and policy",
   image_agent: "Photo reading",
   document_agent: "Document reading",
+  audio_agent: "Voice statement (speech to text)",
+  side_reader: "Damaged side",
   policy_rag: "Contract search",
   arbiter: "Decision",
 };

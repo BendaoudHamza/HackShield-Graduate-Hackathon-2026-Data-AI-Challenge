@@ -288,7 +288,7 @@ export async function getDecision(id: string): Promise<DecisionOut | null> {
   }
 }
 export const getDocuments = (id: string) => call<DocumentRead[]>(`/claims/${encodeURIComponent(id)}/documents`);
-export type RerunAgent = "image" | "document" | "side";
+export type RerunAgent = "image" | "document" | "audio" | "side";
 export const rerunAgent = (id: string, agent: RerunAgent) =>
   call<{ status: string }>(`/admin/claims/${encodeURIComponent(id)}/rerun?agent=${agent}`, post());
 /** One line of a claim's history: a review with its reason, a file the customer sent later, a download. */

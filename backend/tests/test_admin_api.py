@@ -169,7 +169,7 @@ def test_admin_reruns_the_image_agent_on_one_claim(loaded, monkeypatch):
 
 def test_rerun_is_refused_for_an_unknown_agent_a_claim_or_a_role(loaded):
     """Unknown agent: 422. Unknown claim: 404. Not admin: 403."""
-    assert loaded.post("/admin/claims/CLM-SYN-001/rerun", params={"agent": "audio"},
+    assert loaded.post("/admin/claims/CLM-SYN-001/rerun", params={"agent": "video"},
                        headers=ADMIN).status_code == 422
     assert loaded.post("/admin/claims/CLM-NOPE/rerun", params={"agent": "image"}, headers=ADMIN).status_code == 404
     assert loaded.post("/admin/claims/CLM-SYN-001/rerun", params={"agent": "image"},

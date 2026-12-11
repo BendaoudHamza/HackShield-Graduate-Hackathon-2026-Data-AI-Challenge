@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { Notice } from "@/portal/ui";
 
@@ -11,6 +11,7 @@ import {
 } from "./api";
 import { DecisionPanel, type Allowance } from "./decision-panel";
 import { DeleteClaim } from "./delete-claim";
+import { FactRadar } from "./fact-radar";
 import { HistoryList, ReviewPanel } from "./review-panel";
 import { StageCard } from "./stage-card";
 import { PhotoEvidence } from "./photo-evidence";
@@ -43,8 +44,101 @@ function allowanceOf(claim: Claim, documents: DocumentRead[]): Allowance {
   return { amount: base == null ? null : Math.max(0, Math.round((base - (deductible ?? 0)) * 100) / 100), claimed, estimate, deductible };
 }
 
-/** What the customer declared in the form. */
-function Declared({ claim }: { claim: Claim }) {
+const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+
+/**
+ * The facts the document model read in the transcript, one row each, in a fixed order. The date and the kind of
+ * incident say when they differ from the form (the consistency rules then send the claim to a fraud analyst).
+ */
+function VoiceFacts({ claim, facts }: { claim: Claim; facts: Evidence[] }) {
+  const get = (slug: string) => facts.find((e) => e.evidence_id === `ev-audio-${slug}`)?.attributes;
+  const rows: [string, ReactNode][] = [];
+  const date = get("incident-date");
+  if (date) {
+    const [month, dayOfMonth] = String(date.month_day).split("-");
+    const shown = str(date.incident_date) ? day(String(date.incident_date))
+      : new Date(2000, Number(month) - 1, Number(dayOfMonth)).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    const differs = claim.incident_date != null && claim.incident_date.slice(5) !== date.month_day;
+    rows.push(["Date", <>{shown}{differs && <> <Badge tone="red">Not the date in the form</Badge></>}</>]);
+  }
+  if (get("incident-time")) rows.push(["Time", str(get("incident-time")?.time)]);
+  if (get("location")) rows.push(["Place", str(get("location")?.location)]);
+  const kind = str(get("incident-type")?.incident_type);
+  if (kind) {
+    const differs = claim.incident_type != null && claim.incident_type !== kind;
+    rows.push(["Incident", <>{INCIDENT_LABEL[kind] ?? kind}{differs && <> <Badge tone="red">Not the type in the form</Badge></>}</>]);
+  }
+  const damage = get("damage");
+  if (damage) {
+    const parts = Array.isArray(damage.parts) ? (damage.parts as string[]) : [];
+    rows.push(["Damage", [str(damage.zone), parts.join(", ")].filter(Boolean).join(" · ")]);
+  }
+  const other = get("other-vehicle");
+  if (other) rows.push(["Other vehicle", [str(other.make_model), str(other.plate), str(other.insurer)].filter(Boolean).join(" · ")]);
+  if (get("injuries")) rows.push(["Injuries", get("injuries")?.said === "yes" ? "Someone was hurt" : "Nobody was hurt"]);
+  if (get("police")) rows.push(["Police", get("police")?.said === "yes" ? "Called" : "Not called"]);
+  return (
+    <>
+      <p className="mt-4 text-[13px] font-semibold uppercase tracking-wide text-ink-2">Facts read from the voice</p>
+      {rows.length ? (
+        <dl className="mt-1">{rows.map(([label, value]) => <Fact key={label} label={label}>{value}</Fact>)}</dl>
+      ) : <p className="mt-1 text-[15px] text-ink-2">The statement gives no date, place or damage.</p>}
+    </>
+  );
+}
+
+/**
+ * The voice statement: the recording to listen to, and what the speech model (Qwen3-ASR) heard. A statement in a
+ * language the portal does not expect, or one the model could not read, says that a person should listen to it.
+ */
+function VoiceStatement({ claim, evidences, runs }: { claim: Claim; evidences: Evidence[]; runs: AgentRun[] }) {
+  const file = claim.files.find((f) => f.group === "voice" && f.stored);
+  if (!file) return null;
+  const transcript = evidences.find((e) => e.evidence_id === "ev-audio-transcript");
+  const latest = runs.filter((r) => r.agent === "audio_agent").at(-1);
+  const failed = latest?.status === "error" ? latest : undefined;
+  const facts = evidences.filter((e) => e.source_type === "audio" && e.evidence_id !== "ev-audio-transcript");
+  // A run that kept the transcript but could not read its facts (the document model was down).
+  const statementFailed = transcript && failed ? failed.errors[0] ?? null : null;
+  // The run's model is "speech model + document model" when the facts were read.
+  const factsRead = !!latest?.model?.includes(" + ");
+  const a = transcript?.attributes ?? {};
+  const seconds = typeof a.seconds === "number" ? Math.round(a.seconds) : null;
+  const language = typeof a.language === "string" ? a.language : null;
+  const text = typeof a.text === "string" ? a.text : "";
+  return (
+    <section aria-labelledby="voice-title" className="mb-4 rounded-[12px] border border-line p-4">
+      <h3 id="voice-title" className="text-[15px] font-semibold text-ink">
+        Voice statement{seconds != null && ` · ${seconds} s`}{language && ` · ${language}`}
+      </h3>
+      <audio controls preload="none" src={fileUrl(claim.claim_id, file.path)} className="mt-3 h-9 w-full max-w-md" />
+      {transcript ? (
+        <>
+          <p className="mt-3 text-[13px] font-semibold uppercase tracking-wide text-ink-2">What the speech model heard</p>
+          {text ? (
+            <blockquote className="mt-1 whitespace-pre-line border-l-4 border-line pl-4 text-[15px] leading-relaxed text-ink">
+              {text}
+            </blockquote>
+          ) : <p className="mt-1 text-[15px] text-ink-2">No speech in the recording.</p>}
+          {a.expected_language === false && text && (
+            <p className="mt-2 text-[14px] text-warn">Not French, English or Arabic: listen to the recording to check it.</p>
+          )}
+          {statementFailed ? (
+            <p className="mt-3 text-[14px] text-ink-2">{statementFailed}. Read the transcript.</p>
+          ) : factsRead && <VoiceFacts claim={claim} facts={facts} />}
+        </>
+      ) : (
+        <p className="mt-3 text-[14px] text-ink-2">
+          {failed ? `Not transcribed: ${failed.errors[0] ?? "the speech model stopped with an error"}. Listen to the recording.`
+            : "Not transcribed yet."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** What the customer declared in the form, and the voice statement with its transcript. */
+function Declared({ claim, evidences, runs }: { claim: Claim; evidences: Evidence[]; runs: AgentRun[] }) {
   return (
     <Card title="What the customer declared">
       {claim.description ? (
@@ -52,6 +146,7 @@ function Declared({ claim }: { claim: Claim }) {
           {claim.description}
         </blockquote>
       ) : <p className="mb-4 text-[15px] text-ink-3">No description.</p>}
+      <VoiceStatement claim={claim} evidences={evidences} runs={runs} />
       <dl>
         <Fact label="Incident">{(claim.incident_type && INCIDENT_LABEL[claim.incident_type]) ?? claim.incident_type}</Fact>
         <Fact label="Date">{day(claim.incident_date)}</Fact>
@@ -193,35 +288,6 @@ function RunsCard({ runs }: { runs: AgentRun[] }) {
   );
 }
 
-/** Every evidence record of the claim: the facts the arbiter will read, and nothing else. */
-function EvidenceTable({ evidences }: { evidences: Evidence[] }) {
-  return (
-    <Card title={`Every fact found (${evidences.length})`} sub="The decision reads these facts and nothing else. For audit.">
-      {evidences.length === 0 ? <p className="text-[15px] text-ink-3">No fact yet.</p> : (
-        <div className="relative -mx-5 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-[14px]">
-            <thead className="text-[12px] font-semibold tracking-wide text-ink-3">
-              <tr><th className="px-5 py-2">Fact</th><th className="px-3 py-2">Source</th><th className="px-5 py-2 text-right">Sure</th></tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {evidences.map((e) => (
-                <tr key={e.evidence_id} className="align-top">
-                  <td className="px-5 py-2.5">
-                    <div className="text-ink">{e.claim}</div>
-                    <div className="mt-0.5 font-mono text-[12px] text-ink-3">{e.evidence_id}</div>
-                  </td>
-                  <td className="px-3 py-2.5"><Badge>{e.source_type}</Badge></td>
-                  <td className="px-5 py-2.5 text-right tabular-nums">{e.confidence.toFixed(2)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </Card>
-  );
-}
-
 /**
  * One claim: what was declared, the step 1 check, the policy, the photos with their damage boxes, what was
  * read in the documents, every evidence record and every agent run. The Admin can run an agent again.
@@ -279,6 +345,11 @@ export function ClaimPage() {
             <button type="button" className={buttonClass} disabled={!!running} onClick={() => rerun("document")}>
               {running?.agent === "document" && <Spinner />} Read the documents again
             </button>
+            {claim.files.some((f) => f.group === "voice") && (
+              <button type="button" className={buttonClass} disabled={!!running} onClick={() => rerun("audio")}>
+                {running?.agent === "audio" && <Spinner />} Transcribe the voice again
+              </button>
+            )}
             <button type="button" className={buttonClass} disabled={!!running} onClick={() => rerun("side")}>
               {running?.agent === "side" && <Spinner />} Re-read the damaged side
             </button>
@@ -288,7 +359,8 @@ export function ClaimPage() {
       {running && (
         <div className="mb-5">
           <Notice tone="info">
-            The {running.agent === "image" ? "photos are" : running.agent === "side" ? "damaged side is" : "documents are"} being read again{running.agent === "document" ? " (about a minute per document)" : ""}.
+            The {running.agent === "image" ? "photos are" : running.agent === "side" ? "damaged side is"
+              : running.agent === "audio" ? "voice statement is" : "documents are"} being {running.agent === "audio" ? "transcribed" : "read"} again{running.agent === "document" ? " (about a minute per document)" : ""}.
             This page updates by itself when it is done, with a new decision.
           </Notice>
         </div>
@@ -312,7 +384,7 @@ export function ClaimPage() {
             <StageCard key={`${stage.stage}${stage.expert}`} claimId={claim.claim_id} stage={stage} role={role} onSaved={() => reload()} />
             <StepOneCard claim={claim} />
           </div>
-          <Declared claim={claim} />
+          <Declared claim={claim} evidences={evidences} runs={runs} />
         </TabPanel>
 
         <TabPanel tab="policy" current={tab}>
@@ -343,12 +415,7 @@ export function ClaimPage() {
             )}
           </Card>
           <FilesCard claim={claim} />
-          <details className="group">
-            <summary className="flex cursor-pointer select-none items-center gap-2 rounded-[var(--radius-field)] px-1 py-2 text-[15px] font-semibold text-ink-2 hover:text-ink">
-              <span aria-hidden className="transition group-open:rotate-90">›</span> For audit: every fact found ({evidences.length})
-            </summary>
-            <div className="mt-3"><EvidenceTable evidences={evidences} /></div>
-          </details>
+          <FactRadar evidences={evidences} />
         </TabPanel>
 
         <TabPanel tab="messages" current={tab}>

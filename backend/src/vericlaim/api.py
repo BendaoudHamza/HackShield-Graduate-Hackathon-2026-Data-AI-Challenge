@@ -282,7 +282,7 @@ async def send_claim(
     email_id = queue_confirmation(session, claim_id, email, "fr" if locale == "fr" else "en")
     session.commit()
     background.add_task(deliver, email_id)  # the confirmation email, after the answer is sent
-    if settings.extract_on_submit or settings.analyse_on_submit:
+    if settings.extract_on_submit or settings.analyse_on_submit or settings.transcribe_voice:
         background.add_task(run_after_submit, claim_id)  # agents, then the decision, after the answer is sent
     return _claim_out(session, row)
 

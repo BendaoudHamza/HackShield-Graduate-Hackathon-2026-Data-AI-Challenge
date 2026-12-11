@@ -24,9 +24,10 @@ Five layers, as in the official brief and `ARCHITECTURE.md`. The orchestrator is
         +---------------+-------------+--------------+---------------+
         v               v             v              v               v
    FORM AGENT      DOC AGENT     IMAGE AGENT    AUDIO AGENT     POLICY AGENT
-   claim.json      txt / pdf /   svg->png, jpg  wav / mp3       policies.json
-   -> ev-form-*    scan          quality gate   Whisper         + clauses C-xx
-                   NuExtract3    YOLO11m        -> ev-audio-*   -> ev-policy-*
+   claim.json      txt / pdf /   svg->png, jpg  wav (16 kHz)    policies.json
+   -> ev-form-*    scan          quality gate   Qwen3-ASR       + clauses C-xx
+                   NuExtract3    YOLO11m        + NuExtract3    -> ev-policy-*
+                                                -> ev-audio-*
                    (template     car-damage                     -> ev-contract-*
                    = Pydantic)   + vision LLM
                    -> ev-pdf-*   -> ev-image-*
@@ -68,7 +69,7 @@ Five layers, as in the official brief and `ARCHITECTURE.md`. The orchestrator is
 | Agents | form agent | JSON parsing | none needed | none |
 | Agents | document agent | regex on `.txt` ("Montant total TTC", "Date du devis", "Zone") | **NuExtract3** (main): reads text or page images and fills a JSON template built from our Pydantic model (`amount_eur: number`, `date: date-time`, `zone: verbatim-string`). PaddleOCR-VL as a second reader for voting | https://huggingface.co/numind/NuExtract3, https://huggingface.co/PaddlePaddle/PaddleOCR-VL |
 | Agents | image agent | the SVG `<title>`/`<desc>` text (e.g. "zone rouge sur la portiere avant gauche"). This is a v1 shortcut only: in v2 the vision LLM reads the rendered PNG, and the `<desc>` text becomes its ground truth for measuring accuracy | **car-damage-yolo11m-ft** (main detector on real photos: dent, scratch, crack, shattered_glass, broken_lamp, flat_tire) + a parts model for the location (left door, bumper) + vision LLM for the description and for SVG drawings | https://huggingface.co/shanexf/car-damage-yolo11m-ft, https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct |
-| Agents | audio agent | not in v1 | speech to text with timestamps | https://huggingface.co/openai/whisper-large-v3-turbo |
+| Agents | audio agent | not in v1 | **Qwen3-ASR-0.6B** speech to text (built), then NuExtract3 reads the facts of the transcript (date, place, damage, other vehicle) | https://huggingface.co/Qwen/Qwen3-ASR-0.6B |
 | Agents | policy agent | lookup by policy id + clause ids | BM25 + dense retrieval + reranker | https://huggingface.co/BAAI/bge-m3, https://huggingface.co/BAAI/bge-reranker-v2-m3 |
 | Scoring | fraud aggregator | 5 weighted rules (section 5) | gradient boosting + SHAP | https://lightgbm.readthedocs.io |
 | Scoring | consistency auditor | rule comparisons (zone, dates, amounts) | LLM listing contradictions with ids | local LLM through LiteLLM |
@@ -287,7 +288,8 @@ src/vericlaim/
     form_agent.py    # claim.json -> ev-form-*
     doc_agent.py     # txt/pdf/scan -> ev-pdf-* (rules first, OCR later)
     image_agent.py   # svg/png/jpg -> ev-image-* (YOLO11m car-damage + parts + vision LLM)
-    audio_agent.py   # wav/mp3 -> ev-audio-* (Whisper, level 3)
+    audio_agent.py   # wav -> ev-audio-transcript (Qwen3-ASR-0.6B)
+    statement_reader.py  # transcript -> ev-audio-* facts (NuExtract3)
   policy_rag.py      # clause retrieval, one clause per chunk, ids C-xx
   fraud.py           # signals + score + label
   consistency.py     # consistent / ambiguous / inconsistent + issues
@@ -317,7 +319,7 @@ results/
 | 4 | image agent (SVG → PNG → vision LLM; car-damage-yolo11m-ft on real photos) | `ev-image-*` facts match `expected-evidence-store.json` |
 | 5 | document agent with NuExtract3 (text, PDF pages rendered to PNG) | field exact-match on generated scans |
 | 6 | policy RAG + LLM explanation | every explanation sentence carries a valid citation |
-| 7 | audio agent (Whisper) | `ev-audio-*` facts on a recorded synthetic statement |
+| 7 | audio agent (Qwen3-ASR + NuExtract3 on the transcript) | `ev-audio-*` facts on a recorded synthetic statement |
 | 8 | LLM judge panel, threshold calibrated on `dev/` | risk–coverage curve on `holdout/` |
 | 9 | FastAPI + review portal, Langfuse traces | demo script from SUBMISSION.md runs end to end |
 

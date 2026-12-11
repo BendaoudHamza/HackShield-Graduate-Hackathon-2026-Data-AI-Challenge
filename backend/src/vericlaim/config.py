@@ -50,6 +50,14 @@ class Settings(BaseSettings):
     phash_reused_max: int = 5  # pHash distance (bits out of 64) up to which a photo counts as reused
     phash_similar_max: int = 10  # up to this distance it is only "similar" (a note for the reviewer)
 
+    # Voice statement (audio agent): Qwen3-ASR through transformers (agents/audio_agent.py).
+    transcribe_voice: bool = True  # transcribe the voice statement in the pipeline
+    audio_model: str = "Qwen/Qwen3-ASR-0.6B-hf"
+    audio_device: str | None = None  # "cuda" or "cpu"; by default the graphics card when there is one
+    audio_max_seconds: float = 180  # longer statements are refused (the portal stops recording at 3 minutes)
+    audio_max_new_tokens: int = 512  # about 3 minutes of speech
+    read_statement: bool = True  # read the facts of the transcript with the document model (statement_reader.py)
+
     # Document reading (step 2) with NuExtract3, served by Ollama.
     ollama_url: str = "http://localhost:11434"
     document_model: str = "numind/nuextract3:q4_k_m"

@@ -76,7 +76,7 @@ def run(dataset: Path, results: Path) -> int:
             for problem in problems:
                 print(f"    ! {problem}")
         if models.documents is not None:
-            models.documents.unload()
+            models.unload()
     print(f"{len(rows)} decision(s) written to {results}" + (f"; {len(expected) - failed}/{len(expected)} as expected"
                                                             if expected else ""))
     return 1 if failed else 0

@@ -95,10 +95,10 @@ def test_a_story_that_talks_to_the_system_is_kept_and_flagged():
     assert normal.attributes["instruction_like_text"] is False
 
 
-def test_an_audio_file_says_nobody_reads_it_yet():
+def test_an_audio_file_goes_to_the_audio_agent():
     records = by_id(form_records(claim(attachments=["a/voice.m4a"]), POLICY,
                                  {"a/voice.m4a": file("a/voice.m4a", "audio")}))
-    assert records["ev-form-attachment-1"].claim.endswith("No agent reads audio yet.")
+    assert records["ev-form-attachment-1"].claim.endswith("The audio agent turns it into text.")
     assert records["ev-form-attachment-1"].attributes["route_to"] == "audio"
 
 

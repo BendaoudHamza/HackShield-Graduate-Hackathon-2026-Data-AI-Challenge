@@ -15,6 +15,8 @@ os.environ["VERICLAIM_TODAY"] = "2026-12-10"
 os.environ.setdefault("VERICLAIM_WARM_UP_MODEL", "false")
 os.environ.setdefault("VERICLAIM_EXTRACT_ON_SUBMIT", "false")
 os.environ.setdefault("VERICLAIM_ANALYSE_ON_SUBMIT", "false")
+os.environ.setdefault("VERICLAIM_TRANSCRIBE_VOICE", "false")  # no speech model in tests; test_audio_agent.py fakes it
+os.environ.setdefault("VERICLAIM_READ_STATEMENT", "false")  # nor Ollama for the statement's facts
 os.environ.setdefault("VERICLAIM_CHECK_PHOTO_CONTENT", "false")  # test photos are noise; see test_photo_content.py
 os.environ.setdefault("VERICLAIM_REQUIRE_LOGIN", "true")  # the login tests; test_no_login.py turns it off
 os.environ.setdefault("VERICLAIM_CHECK_CONDITIONS", "false")

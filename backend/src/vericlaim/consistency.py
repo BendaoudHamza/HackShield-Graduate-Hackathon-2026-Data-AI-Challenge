@@ -83,7 +83,7 @@ def zone_sources(evidences: list[Evidence]) -> list[tuple[Evidence, str, dict[st
             said = e.attributes.get("text")
         elif e.source_type == "image" and e.attributes.get("zone"):
             said = e.attributes["zone"]
-        elif e.source_type == "pdf" and (e.attributes.get("zone") or e.attributes.get("parts")):
+        elif e.source_type in ("pdf", "audio") and (e.attributes.get("zone") or e.attributes.get("parts")):
             said = e.attributes.get("zone") or ", ".join(e.attributes.get("parts") or [])
         else:
             continue
@@ -101,9 +101,29 @@ def _place_words(value: str) -> set[str]:
     return {w for w in re.findall(r"[a-z]+", _fold(value)) if len(w) >= 3 and w not in _STREET_WORDS}
 
 
+def voice_issues(by_id: dict[str, Evidence]) -> list[tuple[str, list[str]]]:
+    """What the voice statement says against the form: the date of the accident (only the day and the month:
+    people seldom say the year) and the kind of incident. The damaged side is compared in zone_sources.
+    """
+    issues = []
+    declared, spoken = by_id.get("ev-form-incident-date"), by_id.get("ev-audio-incident-date")
+    said = spoken.attributes.get("month_day") if spoken else None
+    if declared and said and said != declared.attributes["date"][5:]:
+        issues.append((f"incident_date_mismatch: the voice statement gives {said} (month-day) as the date of the "
+                       f"accident, the customer declared {declared.attributes['date']}",
+                       [spoken.evidence_id, declared.evidence_id]))
+    declared, spoken = by_id.get("ev-form-incident-type"), by_id.get("ev-audio-incident-type")
+    if declared and spoken and spoken.attributes["incident_type"] != declared.attributes["type"]:
+        issues.append((f"incident_type_mismatch: the voice statement describes {spoken.attributes['incident_type']}, "
+                       f"the customer declared {declared.attributes['type']}",
+                       [spoken.evidence_id, declared.evidence_id]))
+    return issues
+
+
 def audit_consistency(evidences: list[Evidence]) -> Consistency:
-    """Compare the declared incident date with the dates the documents give, the insured vehicle's plates, the side
-    of the car each source puts the damage on, and the declared place with the accident report's.
+    """Compare the declared incident date with the dates the documents and the voice statement give, the declared
+    incident type with the one the voice describes, the insured vehicle's plates, the side of the car each source
+    (description, drawing, document, voice) puts the damage on, and the declared place with the accident report's.
     """
     by_id = {e.evidence_id: e for e in evidences}
     issues: list[tuple[str, list[str]]] = []
@@ -116,6 +136,7 @@ def audit_consistency(evidences: list[Evidence]) -> Consistency:
                 issues.append((f"incident_date_mismatch: the {e.attributes.get('document_type', 'document')} gives "
                                f"{stated} as the date of the accident, the customer declared "
                                f"{declared.attributes['date']}", [e.evidence_id, declared.evidence_id]))
+    issues += voice_issues(by_id)
 
     plates = {e.evidence_id: _plate(e.attributes["plate"]) for e in evidences
               if e.source_type == "pdf" and e.evidence_id.endswith("-vehicle") and e.attributes.get("plate")}

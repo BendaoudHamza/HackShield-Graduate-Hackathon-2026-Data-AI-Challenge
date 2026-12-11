@@ -95,9 +95,14 @@ def side_record(text: str, side: dict[str, str], reader: str, confidence: float)
 
 
 def run_side_reader(session: Session, claim_id: str, model: SideModel) -> None:
-    """Read the side from the claim's description and store the record. A claim without a description gets none."""
+    """Read the side from the claim's description (and the voice statement's transcript) and store the record. A
+    claim with neither gets none.
+    """
+    from vericlaim.agents.audio_agent import transcript_of  # here: the audio agent imports nothing of this module
+
     claim = session.get(ClaimRow, claim_id)
-    text = claim.incident_description if claim else None
+    # The written description and, when the customer spoke it, the transcript of the voice statement.
+    text = " ".join(t for t in (claim.incident_description if claim else None, transcript_of(session, claim_id)) if t)
     if not text:
         return
     started = time.time()

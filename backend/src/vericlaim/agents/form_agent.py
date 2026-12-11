@@ -105,7 +105,7 @@ def _attachments(claim: ClaimRow, files: dict[str, AttachmentFileRow], earlier: 
         quality = "quality ok" if file.quality == "ok" else f"low quality ({file.quality_note.rstrip('.')})"
         sentence = f"File {name} was received: {_KIND[file.detected_type]}, {quality}."
         if file.detected_type == "audio":
-            sentence += " No agent reads audio yet."
+            sentence += " The audio agent turns it into text."
         records.append(_form(f"attachment-{n}", "attachments", sentence, path=path, exists=True,
                              detected_type=file.detected_type, quality=file.quality, note=file.quality_note,
                              route_to=_route(name, file.detected_type), sha256=file.sha256, size_bytes=file.size_bytes))

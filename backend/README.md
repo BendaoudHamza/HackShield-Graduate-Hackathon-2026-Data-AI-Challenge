@@ -242,6 +242,43 @@ To use another computer's Ollama instead of downloading the model, set
 `VERICLAIM_OLLAMA_URL=http://<its-ip>:11434`; that computer must start Ollama with `OLLAMA_HOST=0.0.0.0`
 (only on a trusted network: anyone on it can then use the model).
 
+## Step 2: the voice statement (audio agent)
+
+The customer can record what happened on the portal's second screen (3 minutes at most). The browser turns the
+recording into a 16 kHz mono WAV file before sending it, so the backend needs no audio decoder.
+
+1. **Speech to text**: Qwen3-ASR-0.6B (`Qwen/Qwen3-ASR-0.6B-hf`, Apache-2.0, through `transformers`; downloaded
+   from Hugging Face on first use, 1.5 GB). It finds the language by itself and is given a list of car-claim
+   words to listen for. One record, `ev-audio-transcript`: the text, the language and the length. A statement
+   that is not French, English or Arabic, or has no speech, is marked for a person to listen to. Moroccan
+   Arabic (Darija) is not among the model's languages.
+2. **The facts of the statement**: NuExtract3 (the document model, through Ollama) fills a template from the
+   transcript: date, time, place, kind of incident, damage (side and parts), other vehicle, injuries, police.
+   One `ev-audio-*` record per fact said (`ev-audio-incident-date`, `ev-audio-damage`...). A fact is kept only
+   when the statement says it: copied parts and plates must be in the transcript, a date needs a spoken day or
+   month, and a year nobody said is dropped. If Ollama is down the transcript is kept and the run says why.
+3. **Checks** (consistency.py): the spoken day and month against the declared date, the kind of incident
+   against the form, and the damaged side against the description, drawings and documents. A disagreement makes
+   the claim inconsistent, so it goes to a fraud analyst. The side reader reads the transcript with the
+   written description. The spoken place is shown but not compared (spoken places rarely match the form's).
+
+The speech model uses about 1.7 GB of graphics memory, about 1 s for 16 s of speech once loaded. It is loaded
+for each run and freed after it. On a 6 GB card Ollama may hold most of it: its models are then unloaded first
+(they reload in a few seconds), and with still no room the speech model runs on the processor.
+
+The voice is transcribed after every submit, even when the photo and document reading are off (then without a
+decision). The admin can run it again: "Transcribe the voice again" on the claim page.
+
+| Setting | Default | |
+|---|---|---|
+| `VERICLAIM_TRANSCRIBE_VOICE` | `true` | transcribe the voice statement |
+| `VERICLAIM_READ_STATEMENT` | `true` | read the facts of the transcript with NuExtract3 |
+| `VERICLAIM_AUDIO_MODEL` | `Qwen/Qwen3-ASR-0.6B-hf` | the speech model |
+| `VERICLAIM_AUDIO_DEVICE` | (auto) | `cuda` or `cpu`; by default the graphics card when there is room |
+| `VERICLAIM_AUDIO_MAX_SECONDS` | `180` | longer statements are refused |
+
+The tests use fake models; `uv run pytest -m model tests/test_audio_agent.py` runs the real speech model.
+
 ## Policy search: the clauses behind each decision (spec 005)
 
 Before the arbiter decides, `policy_rag.py` asks up to five questions about the claim, written by code from its
@@ -355,7 +392,7 @@ read; every action needs `admin` (403 otherwise).
 | GET | `/admin/claims?status=` | any | every claim, newest first: step 1 result, number of records, last run of each agent, latest decision with `waiting_for` (`claims_handler`, `fraud_analyst` or null) and its last review: the queues |
 | GET | `/admin/claims/{id}` | any | the form, the step 1 result, the files and the policy (with its contract version) |
 | GET | `/admin/claims/{id}/files?path=` | any | the bytes of a file the claim lists, sandboxed (`Content-Security-Policy: sandbox`, `nosniff`) |
-| POST | `/admin/claims/{id}/rerun?agent=image\|document\|side\|decision` | admin | runs the agent again in the background (202), then decides the claim again; `decision` only decides again |
+| POST | `/admin/claims/{id}/rerun?agent=image\|document\|audio\|side\|decision` | admin | runs the agent again in the background (202), then decides the claim again; `decision` only decides again |
 | GET | `/admin/claims/{id}/decision` | any | the latest decision, the EvidenceStore it read, how many times the claim was decided, who has to act next (`waiting_for`) and its reviews (404 before the first decision) |
 | POST | `/admin/claims/{id}/reviews` | claims handler, fraud analyst | JSON `decision_id` (of the decision read), `action`, `reason`, and with `override` the new `decision` and, if covered, `eligible_amount_eur`. Signed with `X-VeriClaim-Reviewer` (the person's name). `confirm` and `override` are the claims handler's, `clear_suspicion` and `confirm_suspicion` the fraud analyst's (403 otherwise); 409 when it is not that person's turn, the decision is settled, or the claim was decided again since; 422 when an override pays more than the claimed amount |
 | GET | `/admin/policies` | any | every policy, its contract version and number of claims |
