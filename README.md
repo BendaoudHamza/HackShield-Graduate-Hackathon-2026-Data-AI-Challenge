@@ -106,6 +106,7 @@ vericlaim eval
 Serve the HTTP API and open the review portal:
 
 ```bash
+pip install -e ".[demo]"
 vericlaim serve --port 8000
 vericlaim demo
 ```
