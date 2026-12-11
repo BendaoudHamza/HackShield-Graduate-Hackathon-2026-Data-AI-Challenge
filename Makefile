@@ -10,9 +10,11 @@ run:
 	  --claim-id "$(CLAIM_ID)"
 
 demo:
-	uv run uvicorn api.main:app --reload
+	uv run python -m api.launch
 
-.PHONY: api run test
+api: demo
+
+.PHONY: api demo run test
 
 test:
 	uv run python -m unittest discover -s tests -v

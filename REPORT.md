@@ -1,285 +1,219 @@
-# VeriClaim — Prototype Report
+# VeriClaim — Project Report
 
-## 1. Overview
+## Screenshots
 
-VeriClaim is a prototype for producing traceable triage and coverage decisions
-for synthetic automobile claims. It turns a claim record, policy record, and
-available attachments into structured evidence, assesses fraud risk and
-consistency, retrieves relevant policy clauses, and writes a separate final
-decision. Ambiguous or higher-risk cases can be routed for human review.
+![Dashboard home](assets/home.png)
 
-The design follows the project [brief](BRIEF.md) and
-[architecture](ARCHITECTURE.md): deterministic Python code controls the
-stages, specialist models extract evidence for their own modalities, and the
-final judger works from a validated EvidenceStore plus retrieved contract
-clauses. It does not receive the original attachments. Fraud scores are risk
-estimates, not proof of fraud.
+![Demo claim](assets/demo-claim.png)
 
-The prototype currently uses three hosted providers through LiteLLM:
+![Second demo claim](assets/demo-claim2.png)
 
-| Task | Provider and configured model | Output |
-| --- | --- | --- |
-| Policy, form, and text-attachment extraction | Groq, `groq/openai/gpt-oss-20b` | Evidence candidate |
-| Fraud/consistency aggregation and final adjudication | OpenRouter, `openrouter/openai/gpt-oss-20b` by default | Risk assessment and claim decision |
-| Image analysis | Gemini, `gemini/gemini-3.5-flash-lite` by default | Visual evidence candidates |
+![Fourth demo claim](assets/demo-claim4.png)
 
-Groq handles parallel source-extraction jobs. OpenRouter handles downstream
-aggregation and adjudication with separate system prompts. Gemini handles
-image attachments. LiteLLM provides a common completion interface across all
-three providers.
+![Claim with a processing error](assets/expected-error-claim.png)
 
-## 2. Installation and configuration
+![Submitted user claim](assets/custom-user-claim.png)
 
-### Requirements
+## 1. What VeriClaim does
+
+VeriClaim is a local demo that reviews synthetic car insurance claims. It reads
+the claim, its policy, and supported attachments. It then gathers evidence,
+checks for possible conflicts, finds useful policy clauses, and prepares a
+coverage decision. A claim that is unclear or has a high risk can be sent for
+human review.
+
+The dashboard lets a user choose a demo claim or submit a new one. It shows the
+claim, the evidence, the decision, and any processing error. Users can also
+open the saved decision and evidence JSON files. The screen has English and
+French labels and a dark mode. Text written by the AI remains in English.
+
+This is a prototype for synthetic data. A fraud score is a warning signal. It
+does not prove that someone committed fraud.
+
+## 2. Install and start the demo
+
+### What you need
 
 - Python 3.13 or newer
-- `uv`
-- A Groq API key for text extraction
-- An OpenRouter API key for aggregation and adjudication
-- A Gemini API key for image analysis
+- [`uv`](https://docs.astral.sh/uv/)
+- API keys for Groq and OpenRouter
+- A Gemini API key to analyze image attachments
 
-### Setup
+### Install the project
 
-From the repository root:
+If `uv` is not installed, follow its [installation guide](https://docs.astral.sh/uv/getting-started/installation/).
+Then open a terminal in the project folder and install the packages:
 
 ```bash
 uv sync
 ```
 
-Create a local `.env` file and add the provider keys and optional model
-settings. Never commit the file or its keys.
+Create a `.env` file in the project folder. Add your own API keys using these
+names:
 
 ```dotenv
 GROQ_API_KEY=your_groq_key
 OPENROUTER_API_KEY=your_openrouter_key
 GEMINI_API_KEY=your_gemini_key
-TEXT_MODEL=groq/openai/gpt-oss-20b
-OPENROUTER_MODEL=openrouter/openai/gpt-oss-20b
-IMAGE_MODEL=gemini/gemini-3.5-flash-lite
 ```
 
-`OPENROUTER_MODEL` is optional; the default uses OpenAI's `gpt-oss-20b` through
-OpenRouter. The image analyzer falls back to its configured default and warns if
-`IMAGE_MODEL` contains an unsupported value. Shell-exported environment
-variables take precedence over values loaded from `.env`, so update an exported
-`IMAGE_MODEL` as well if it points to a retired or unsupported model.
+Keep your real keys private. Do not add them to Git or share them in screenshots.
+The image analyzer uses Gemini model `gemini/gemini-3.5-flash-lite` by default.
 
-Run the claim pipeline with:
+### Start the dashboard
+
+Run:
 
 ```bash
-uv run python -m src.orchestrator --claim-id CLM-SYN-001
+make demo
 ```
 
-The equivalent Make target is:
+This starts the local server and opens the dashboard in your browser. If the
+browser does not open, go to <http://127.0.0.1:8000/>. Press `Ctrl+C` in the
+terminal to stop the demo. The API help page is at
+<http://127.0.0.1:8000/docs>.
+
+The dashboard shows prepared demo claims. Select a claim and choose **Process
+claim**. Each run processes one claim. You can also create a claim with a
+policy, incident details, amount, and supported attachments. Its ID and
+submission date are created for you.
+
+Uploads may be TXT, MD, CSV, PNG, JPG, WEBP, or SVG files. Up to five files are
+allowed, with a 10 MB limit per file and 20 MB total. PDF extraction is not
+supported yet. The claim and its uploaded files are kept locally, then sent to
+the selected AI services when processing starts.
+
+### Run one claim from the terminal
+
+The pipeline can also run without the dashboard:
 
 ```bash
 make run CLAIM_ID=CLM-SYN-001
 ```
 
-By default, the orchestrator reads `data/synthetic-dataset/claims.json`,
-`policies.json`, and the attachments referenced by each synthetic claim. Use
-`--dataset-path PATH` to select another compatible synthetic dataset
-directory. The orchestrator processes one claim per run; `--claim-id` selects
-it. Use `--output-dir PATH` to write the EvidenceStore, decision, and error
-files somewhere else; the default is `data/output/`.
-
-Run the automated unit tests with:
+The default dataset is `data/synthetic-dataset`. To choose another compatible
+dataset or output folder, use:
 
 ```bash
-uv run python -m unittest discover -s tests -v
+uv run python -m src.orchestrator \
+  --dataset-path data/synthetic-dataset \
+  --output-dir data/output \
+  --claim-id CLM-SYN-001
 ```
 
-The repository contains tests for prompt construction, analyzer
-configuration, evidence parsing and validation, policy indexing, schemas,
-input loading, and orchestration helpers. Run the four expected claims one at a
-time and record live provider results separately from unit-test results.
+The output folder contains `evidence-store.json`, `decision.json`, and, when a
+claim has a problem, `errors.json`. The dashboard keeps each dataset's outputs
+in its own folder under `data/output/`.
 
-For an interactive local demo, start the API with `make api` and open
-`http://127.0.0.1:8000/`. The dashboard lists prepared datasets and claim IDs,
-processes one selected claim per request, and displays its outputs. Interactive
-API docs are available at `http://127.0.0.1:8000/docs`. The endpoint set is documented in
-[`api/README.md`](api/README.md).
+## 3. How a claim is processed
 
-## 3. End-to-end pipeline
+1. **Load the claim.** Python checks the claim and policy data and finds the
+   policy named by the claim.
+2. **Read the sources.** The text analyzer checks the claim form, policy, and
+   supported text attachments. The image analyzer checks image attachments.
+   These source jobs can run at the same time.
+3. **Build evidence.** Each analyzer returns structured evidence with a source
+   type, source reference, claim, confidence, and attributes. The program checks
+   the result before accepting it.
+4. **Check risk and consistency.** The aggregator reviews the claim and
+   collected evidence. It returns a fraud score, signals, and a consistency
+   status. These are saved in the EvidenceStore.
+5. **Find policy clauses.** The judger uses contract evidence from the
+   EvidenceStore to search the local policy index. The search uses BM25, a
+   simple word-matching method.
+6. **Make the decision.** The judger receives the EvidenceStore and matching
+   policy clauses. It does not receive the original attachment files. It
+   returns a coverage decision, route, fraud-risk label, citations, confidence,
+   and explanation.
+7. **Check and save.** Python checks the decision fields and confirms that each
+   cited policy clause was found. The EvidenceStore and decision are saved as
+   JSON. A failed claim is recorded in `errors.json` so it can be shown to the
+   user.
 
-For each synthetic claim, the orchestrator performs these steps:
+## 4. Models and checks
 
-1. **Load and match inputs.** It validates the claims and policies files as
-   JSON arrays, finds the policy whose `policy_id` matches the current claim,
-   resolves the claim's attachment paths, and builds a validated `Claim`
-   object. Attachment paths are constrained to remain inside the project.
-2. **Prepare text jobs.** The matching policy record is sent as contract
-   evidence. UTF-8 text-like attachments (`.txt`, `.json`, `.md`, and `.csv`)
-   and the synthetic claim record are sent to the text analyzer with their
-   source types and references.
-3. **Analyze images.** Image attachments are sent to the Gemini image
-   analyzer. SVG inputs are rasterized to PNG before encoding. Unsupported
-   image formats and provider failures are reported per source.
-4. **Run specialist jobs concurrently.** Text jobs and image jobs each use a
-   bounded thread pool. One selected claim is processed per run. If a source
-   extraction fails, the claim is recorded as failed and the remaining stages
-   for that claim are skipped.
-5. **Validate and collect evidence.** The orchestrator checks candidate
-   fields, source type, evidence ID prefix, source reference, confidence, and
-   duplicate IDs within each source response. Valid candidates become
-   `Evidence` records.
-6. **Assess fraud and consistency.** The text aggregator receives the
-   validated claim, collected evidence, and locally retrieved policy
-   candidates. It returns a fraud score/signals and a consistency status/issues
-   object. The output is parsed and validated before use.
-7. **Write the EvidenceStore.** The aggregator creates an `EvidenceStore`
-   using Pydantic and upserts it into `data/output/evidence-store.json`. The
-   writer stores a JSON array of one store per claim; a legacy single-object
-   file is accepted and converted on the next write. An existing record with
-   the same `claim_id` is replaced on rerun rather than duplicated.
-8. **Retrieve clauses and adjudicate.** The judger reads the EvidenceStore
-   file, validates its entries, selects the store matching the current
-   `claim_id`, and extracts its `contract` evidence as BM25 queries. It
-   searches the local policy index for contract clauses, then receives the
-   selected EvidenceStore and retrieved clause chunks—not the raw claim files.
-9. **Validate and write the decision.** The response is parsed into a
-   `ClaimDecision`. The judger checks that the response's claim ID matches the
-   store and that every cited clause ID was retrieved. It upserts the decision
-   into `data/output/decision.json`, also a JSON array keyed by `claim_id`.
-10. **Record claim errors.** A failed claim is written to
-    `data/output/errors.json` with its claim ID, input index, error code, source
-    reference when available, and message. Reprocessing a claim updates or
-    clears that claim's prior error record.
+The project uses three AI services through LiteLLM:
 
-## 4. Models and validation
+| Work | Service | What it returns |
+| --- | --- | --- |
+| Claim, policy, and text-file reading | Groq | Evidence from text |
+| Risk and consistency check | OpenRouter | Fraud and consistency assessment |
+| Final decision | OpenRouter | Coverage and routing decision |
+| Image reading | Gemini | Visual evidence |
 
-Pydantic models define the data exchanged between stages:
+Text source jobs run at the same time as other text jobs. Image source jobs
+also run at the same time as other image jobs. The text jobs finish before the
+image jobs start; the aggregator and judger run after all evidence is ready.
+LiteLLM gives the project one common way to call these services.
 
-- `Claim`, `Incident`, `Policy`, and `ClaimAttachment` validate the input claim
-  structure. The synthetic dataset omits some manifest fields, so
-  `declared_at` and incident `location` may be `null`; policy coverage accepts
-  a string or a list.
-- `EvidenceCandidate` validates analyzer output and forbids undeclared fields.
-  Text analysis returns one candidate or JSON `null`; image analysis returns a
-  JSON array of candidates.
-- `Evidence` validates evidence IDs, source types, confidence values, and
-  structured attributes before collection.
-- `AggregatorAssessment` validates the fraud and consistency result. The
-  score must be between zero and one, and consistency status must be
-  `consistent`, `ambiguous`, or `inconsistent`.
-- `EvidenceStore` validates a claim's evidence and assessments before it is
-  serialized.
-- `ClaimDecision` restricts coverage, route, and fraud-risk values and
-  requires citations, a 0–1 decision confidence, a human-review flag, and a
-  concise explanation. The model-generated confidence is not calibrated.
+Pydantic models check that inputs and AI responses have the expected fields.
+They check evidence IDs, source types, confidence values, risk scores, decision
+labels, and the human-review flag. Invalid responses are rejected instead of
+being saved as valid results. A decision is also rejected if it cites a policy
+clause that was not retrieved.
 
-The contract index in `src/indexing.py` uses BM25 lexical retrieval. It indexes
-the individual policy records from `policies.json` and the numbered clauses
-from the synthetic policy Markdown file, retaining each result's source path
-and ID. The judger filters results to contract clauses and refuses citations
-that are not among the retrieved clause IDs. This protects against invented
-clause references; it does not ensure that the model included every relevant
-citation.
+The Python code controls the order of work and the error handling. AI models
+read text and images and suggest evidence, risk, and a decision. Fraud scores
+and model confidence have not been measured as calibrated probabilities.
 
-## 5. Expected demonstration and evaluation
+## 5. Expected results and demo checks
 
-The [evaluator guide](EVALUATOR_GUIDE.md) asks teams to run all four synthetic
-cases and one perturbed case, such as a missing attachment, changed date, or
-unreadable file. Expected outcomes from
-`data/synthetic-dataset/expected-results.json` and
-[`RESULTS_EXPECTATIONS.md`](RESULTS_EXPECTATIONS.md) are:
+The included guide expects these results for the four synthetic claims:
 
-| Claim | Expected coverage result | Expected route | Fraud risk | Policy citations |
-| --- | --- | --- | --- | --- |
-| `CLM-SYN-001` | `covered` | `automatic` | `low` | `C-01`, `C-05` |
-| `CLM-SYN-002` | `undetermined` | `human_review` | `unknown` | `C-03` |
-| `CLM-SYN-003` | `undetermined` | `fraud_review` | `high` | `C-01`, `C-04` |
-| `CLM-SYN-004` | `not_covered` | `automatic` | `low` | `C-02` |
+| Claim | Expected result |
+| --- | --- |
+| `CLM-SYN-001` | Covered, automatic route, low fraud risk |
+| `CLM-SYN-002` | Undetermined and sent for human review |
+| `CLM-SYN-003` | Contradictions flagged and sent for fraud review |
+| `CLM-SYN-004` | Not covered, with the exclusion clause cited |
 
-The four cases is went good by running seperately each one at time,
-one limitation is that running them at loop cause in 'rate-limit' error
-by the models, so that can be an future improvement to provide more providers
-or a better AI-Plan that can have high rate limit,
-Error:
+The project has unit tests for input loading, schemas, evidence validation,
+analyzer setup, policy search, prompts, and orchestration helpers. They can be
+run with:
+
 ```bash
-RateLimitError: GroqException - Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m9dejc0ceck8825hv0pyng11` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7273, Requested 1144. Please try again in 3.1275s.
+make test
 ```
 
-#### costs and latency
-On general its produce a good result with a free-quota llm which have no llm
-cost regarding the limits explained above,
-the latency is low and acceptable,
+The expected-results guide also asks for a changed or missing input as a
+degraded case. The `custom-test` dashboard dataset demonstrates a missing
+attachment. AI results can vary between runs, so the table describes the
+expected behavior rather than a guarantee from every model response.
 
-For the rubric in [EVALUATION.md](EVALUATION.md), the prototype has an
-executable multimodal path, structured evidence, fraud/consistency assessment,
-contract retrieval, a separate decision, and an observable citation check. The
-main remaining evaluation work is to record the four expected cases and a
-perturbation; calculate decision and routing accuracy; check citation validity
-and support; and report per-stage latency, failures, and estimated cost. The
-submission checklist in [SUBMISSION.md](SUBMISSION.md) also expects a short
-5–8 minute demonstration showing the input, specialist evidence, EvidenceStore,
-decision, and a degraded case.
+The decision schema uses the field names `coverage_decision`, `fraud_risk`,
+and `required_citations`. At present, citations list retrieved policy clause
+IDs. They do not list EvidenceStore evidence IDs. This difference should be
+kept in mind when checking the example against the expected-output format.
 
-## 6. Current limitations
+## 6. Limits and next steps
 
-- **Provider rate limits.** Several LLM calls are required per claim. Groq
-  handles policy/form/document extraction, OpenRouter handles aggregation
-  and adjudication, and Gemini handles image analysis. Text extraction can
-  run up to four Groq calls at once, followed by one OpenRouter call for
-  aggregation and one for adjudication. This can exceed provider request or
-  token limits, especially on multi-claim runs. The fixed three-second
-  inter-claim pause is only a basic throttle; there is no provider-aware queue,
-  retry with exponential backoff, `Retry-After` handling, or token-budget
-  scheduling.
-- **Text extraction scope.** The prototype reads supported text-like files as
-  UTF-8. It does not include a PDF parser, OCR, or audio transcription. A real
-  binary PDF therefore needs a text-extraction stage before it can be
-  analyzed.
-- **Retrieval scope.** BM25 is keyword based, not embedding-based semantic
-  search. Its small synthetic contract makes it suitable for a first demo,
-  but paraphrases and broader policy wording may reduce recall.
-- **Decision traceability.** The final decision cites clause IDs. The current
-  decision schema does not include EvidenceStore `evidence_id` citations, so
-  the evaluator's full traceability check from decision claims back to
-  individual evidence IDs still needs a stronger output contract and
-  validator. The current citation guard verifies that clause IDs were
-  retrieved; it does not prove each clause logically supports the decision.
-  The EvidenceStore retains the numeric fraud score, while the decision uses a
-  categorical risk label. The decision now includes model-generated confidence
-  and explanation, but still needs EvidenceStore evidence citations to satisfy
-  full evidence traceability. `RESULTS_EXPECTATIONS.md` allows documented
-  schema differences but requires confidence and traceable evidence citations.
-- **Fraud calibration.** The fraud score is generated by an LLM and has not
-  been calibrated against a labeled test set. It must be treated as a
-  qualitative risk estimate, not as a probability or proof.
-- **Validation coverage.** Pydantic validates individual EvidenceStore
-  records. The output file is an array, while the checked-in JSON Schema
-  currently describes a single EvidenceStore object. Collection-level JSON
-  Schema validation should be aligned before relying on external validators.
-- **Operational completeness.** There is no retry/recovery workflow, review
-  UI, letter generation, or production persistence. The current prototype
-  writes local JSON files and is intended for synthetic data and demonstration.
+- **Provider limits:** A claim needs several AI calls. Splitting work between
+  Groq, OpenRouter, and Gemini helps, but each service can still limit requests
+  or tokens. A long run or many parallel text jobs may fail or need to be tried
+  again. The dashboard processes one selected claim at a time.
+- **Supported files:** Text extraction supports TXT, JSON, MD, and CSV. Image
+  analysis supports common image files and SVG. PDF parsing, OCR for scanned
+  files, and audio transcription are not included.
+- **Policy search:** BM25 finds clauses by matching words. It may miss a useful
+  clause when the claim uses very different wording.
+- **Citations:** The code checks that cited clause IDs were retrieved. It does
+  not prove that a clause fully supports the model's explanation. Evidence IDs
+  are not yet included in the final decision citations.
+- **Risk and confidence:** The models produce these values, but the project has
+  not measured them against a large labeled dataset. Treat them as guidance
+  for review, not certainty.
+- **Local demo:** Results are stored as local JSON files. The project does not
+  include production storage, provider-aware retry queues, or a complete
+  reviewer workflow.
 
-## 7. Improvements with more time and resources
+With more time and resources, the next steps are to add safer retries and
+provider limits, improve search, support PDF and scanned documents, measure
+quality on more claims, and add evidence-ID citations to the decision. A
+reviewer screen could then help a person check uncertain cases.
 
-1. Add provider-aware queues with bounded concurrency, retries, backoff,
-   caching, and separate limits per provider/model.
-2. Evaluate a second provider or local model for fallback so a single quota
-   limit does not stop the full workflow; track cost and latency per stage.
-3. Add a real PDF/OCR pipeline and audio transcription, with confidence and
-   extraction-quality states.
-4. Improve retrieval with hybrid BM25 plus embeddings and tests for citation
-   recall. Keep clause IDs and source references as mandatory citations.
-5. Extend the decision contract to cite both evidence IDs and clause IDs, and
-   validate every cited ID against the EvidenceStore or retrieved clauses.
-6. Add deterministic routing rules for high fraud risk, missing evidence, and
-   ambiguous coverage, while keeping the model responsible for evidence-based
-   explanations rather than control flow.
-8. Add a human-review interface and draft-letter stage after the decision,
-   with explicit approval before any real-world claim action.
+## 7. Data and privacy
 
-## 8. Data and safety
-
-The included sample and synthetic dataset are intended for demonstration.
-Real claimant records, API keys, and other secrets must not be committed.
-External datasets such as VehiDE require their license and attribution to be
-checked before use. A high fraud score is not an accusation; ambiguous,
-insufficient, or high-risk claims should remain eligible for human review.
-
-
-## Showcase
+The included claims and policies are synthetic. Do not use this prototype to
+make real insurance decisions. Keep API keys out of the repository. User
+submissions are stored in local folders that are ignored by Git, but their
+contents are sent to the configured AI services when the user starts processing.

@@ -1,13 +1,15 @@
 # Local demo API
 
-Start the API from the repository root:
+Start the dashboard from the repository root:
 
 ```bash
-make api
+make demo
 ```
 
-Open `http://127.0.0.1:8000/` for the claim dashboard or
-`http://127.0.0.1:8000/docs` for the interactive API reference.
+The command opens the claim dashboard in your browser after the local server
+is ready. If your environment has no desktop browser, open
+`http://127.0.0.1:8000/` manually. Use `make api` as an alias if preferred.
+The interactive API reference is at `http://127.0.0.1:8000/docs`.
 
 ## Operations
 
