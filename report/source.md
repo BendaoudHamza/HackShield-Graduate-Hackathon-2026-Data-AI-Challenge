@@ -26,7 +26,9 @@ The pipeline separates reading from deciding:
 
 1. **Ingestion and validation** — the claim folder is parsed (`claim.json` plus
    attachments), attachments are classified, and structural problems become typed issues
-   (`invalid_input`, `low_quality`, `extraction_failed`).
+   (`invalid_input`, `low_quality`, `extraction_failed`). Uploaded dossiers pass through
+   `intake.py` first: filename and size limits, ZIP-slip and symlink checks, and a check
+   that every declared attachment resolves inside the upload root.
 2. **Specialist agents** — a form agent, a document agent, an image agent and an audio
    agent run concurrently; each writes typed evidence entries with confidence values
    into the evidence store.
@@ -63,7 +65,9 @@ a provider the deterministic fallback runs the full chain.
   images are never committed. A 30-image **validation** sample (held out from our
   tuning) was assessed with the optional fine-tuned two-class damage model (Apache-2.0):
   the measured detection rate is **1.00 (30/30)**; the zero-shot fallback detected 0/30
-  on the training sample. Both numbers are recorded in
+  on the training sample. On the full 400-image validation split, our 7-class detector
+  detects **304/400 (76.0 %)** at confidence 0.15 and the public two-class model
+  **387/400 (96.8 %)**; both are recorded in `results/vehide-own-model.json` and
   `results/vehide-evaluation.json`.
 
 No personal or customer data is used anywhere in the project.
@@ -71,7 +75,7 @@ No personal or customer data is used anywhere in the project.
 ## 4. Models, algorithms and technologies
 
 - Python 3.12, Pydantic v2 for all contracts, FastAPI for the HTTP surface, Streamlit
-  for the review portal, pytest for the test suite (203 tests).
+  for the review portal, pytest for the test suite (229 tests).
 - **Document extraction**: label-driven parser (accent- and case-insensitive) for French
   and English number formats and ISO/day-first dates; PDF text layers via pypdf.
 - **Image assessment**: vector drawings are parsed geometrically — alert-coloured
@@ -80,7 +84,8 @@ No personal or customer data is used anywhere in the project.
   reconciled with geometry; contradictions lower confidence and are surfaced. Real
   photographs use an optional fine-tuned detector. **We trained our own 7-class YOLO11n**
   on 2,500 VehiDE images (20 epochs, imgsz 320, CPU): mAP50 0.314, mAP50-95 0.183, image
-  detection 237/400 (59.3 %). A public two-class Apache-2.0 model detects damage in
+  detection 237/400 (59.3 %) at confidence 0.25 and 304/400 (76.0 %) at the tuned 0.15.
+  A public two-class Apache-2.0 model detects damage in
   387/400 (96.8 %) and is kept as the recall default.
 - **Audio statements**: Whisper `base` (faster-whisper, CPU) transcribes a French voice
   statement; dates, amounts and damage zones are extracted and cross-checked against the
@@ -203,8 +208,9 @@ review recall are both 1.00. Every decision carried zero invalid citations.
   fallback.
 - Limitations: no OCR for fully scanned multi-page PDFs beyond rendered pages; audio is
   French-only and its demo is synthetic TTS (no real recordings); fraud metrics measured
-  on a tiny pack; our own photo detector has modest recall (59.3 %) and no zone
-  localisation; the API is local-only.
+  on a tiny pack; our own photo detector has modest recall (76 % at the tuned threshold)
+  and no zone localisation; the API and portal accept uploads but remain local, with no
+  authentication or retention policy.
 
 ## 12. Challenges encountered and future improvements
 
@@ -219,11 +225,12 @@ coverage-first routing).
 Future improvements: OCR for every scanned page, real recorded audio statements with
 speaker checks, a calibrated fraud model trained on a public tabular dataset, a stronger
 detector trained on more images, epochs and classes with part segmentation for zone
-localisation, a reviewer workflow with feedback capture, and an authenticated upload API.
+localisation, and an authenticated multi-tenant intake with retention controls.
 
 ## 13. Demonstration
 
-`vericlaim demo` opens the review portal: select a dossier, optionally apply a
-perturbation (missing estimate, tampered amount, date outside the policy window) and
-inspect the evidence table, the fraud signals, the consistency audit and the letter draft.
+`vericlaim demo` opens a four-mode portal: **Démonstration** (select a dossier, apply a
+perturbation), **Déposer un dossier** (upload one claim or a ZIP batch, inspect the result,
+download the decision, letter, evidence CSV and audit bundle), **Évaluation** (committed
+metrics and the 40-claim benchmark) and **File de revue** (record a reviewer decision).
 `vericlaim eval` reproduces the results above in one command.

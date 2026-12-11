@@ -59,11 +59,11 @@ SLIDES: list[tuple[str, list[str]]] = [
     (
         "Measured results",
         [
-            "Official cases 4/4 · held-out benchmark 40/40 · perturbations 9/9 · 203 tests",
+            "Official cases 4/4 · held-out benchmark 40/40 · perturbations 9/9 · 229 tests",
             "0 decisions with invalid citations · 0 unsafe automatic payments",
-            "189+ automated tests (contract, agents, fraud, arbiter, eval)",
+            "229 automated tests: contracts, agents, fraud, arbiter, upload, eval",
             "Fraud P/R/F1 1.00 on the small pack; latency ~5 ms/claim offline",
-            "VehiDE validation: 30/30 photos with damage (fine-tuned model)",
+            "VehiDE 400 validation: own 304/400 @0.15; public two-class 387/400",
         ],
     ),
     (
@@ -88,10 +88,10 @@ SLIDES: list[tuple[str, list[str]]] = [
     (
         "Limits and next steps",
         [
-            "No audio statements; no multi-page scanned PDF OCR yet",
+            "Audio: French-only, demoed on synthetic TTS; no speaker verification",
             "Photo model gives two/seven damage classes but no zone localisation",
             "Fraud metrics on a tiny self-labelled pack: mechanism, not proof",
-            "Next: parts segmentation, audio, authenticated upload, hosted demo",
+            "Next: parts segmentation, real audio, authenticated intake, hosted demo",
         ],
     ),
     (
@@ -100,7 +100,7 @@ SLIDES: list[tuple[str, list[str]]] = [
             "vericlaim run data/sample-claim --out results/example-decision.json",
             "vericlaim run data/sample-voice-claim   # audio modality",
             "vericlaim eval        # cases + perturbations + metrics",
-            "vericlaim demo        # review portal, perturbations, review queue",
+            "vericlaim demo        # demo · uploader · évaluation · file de revue",
             "python scripts/run_benchmark.py   # 40-claim held-out benchmark",
             "Report: report/vericlaim-report.pdf · Résumé FR: vericlaim-resume-fr.pdf",
         ],

@@ -17,7 +17,8 @@ rejeter la décision.
 ## Fonctionnement
 
 1. **Validation** du dossier (erreurs typées : entrée invalide, qualité insuffisante,
-   extraction échouée).
+   extraction échouée). Le portail accepte un dossier déposé fichier par fichier ou un
+   ZIP de dossiers ; les tailles, noms et chemins sont contrôlés avant lecture.
 2. **Agents spécialistes** exécutés en parallèle : formulaire, devis (texte, PDF,
    **scan OCR**), images (dessins vectoriels et photos), **déclaration audio**
    (transcription Whisper locale).
@@ -31,7 +32,8 @@ rejeter la décision.
    est optionnel et ne produit que la rédaction, contrôlée par le validateur de
    citations. Les règles déterministes décident la couverture et le routage.
 8. **Sortie** : décision, routage, montant éligible, score et signaux de fraude,
-   citations, confiance, projet de lettre, temps par étape.
+   citations, confiance, projet de lettre, temps par étape. Le portail permet de
+   télécharger la décision JSON, la lettre, les preuves CSV et un dossier d'audit ZIP.
 
 ## Résultats mesurés
 
@@ -39,7 +41,7 @@ rejeter la décision.
 |---|---|
 | Cas officiels (CLM-SYN-001 à 004) | **4/4** décisions et routages attendus |
 | Perturbations (pièce manquante, date hors police, image corrompue, montant falsifié, sortie modèle invalide, modèle indisponible, devis scanné, injection de consigne, sinistre hors domaine) | **9/9** comportements attendus |
-| Tests automatisés | **203** |
+| Tests automatisés | **229** |
 | Décisions avec citation invalide | **0** ; taux de citations existantes 100 % |
 | Fraude (4 cas) : précision / rappel / F1 | 1,00 / 1,00 / 1,00 (1 positif, 2 négatifs, 1 exclu) |
 | Extraction devis : montant / date | 3/3 · 3/3 |
@@ -69,10 +71,11 @@ rejeter la décision.
   véritable enregistrement client.
 - Le score de fraude est un indice de revue, jamais une preuve.
 - Le modèle public distingue deux classes (bosses, rayures) ; notre modèle 7 classes a un
-  rappel modeste (59,3 %) et aucun des deux ne localise les zones du véhicule.
+  rappel modeste (76 % au seuil retenu) et aucun des deux ne localise les zones du véhicule.
 - Jeu de référence restreint : les métriques de fraude démontrent le mécanisme, pas une
   généralisation statistique.
-- API locale uniquement (pas d'authentification ni de téléversement).
+- API et portail locaux : téléversement accepté avec limites de taille et de chemins,
+  mais pas d'authentification ni de politique de rétention.
 
 ## Reproduire
 
