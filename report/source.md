@@ -1,0 +1,198 @@
+# VeriClaim — HackShield Graduate Hackathon 2026 (Data & AI)
+
+**Team:** singularity
+
+| Member | Email |
+|---|---|
+| ayoub bounader | bne.ayoub@gmail.com |
+| ahmed bounadar | ahmedbounader.3@gmail.com |
+
+## 1. Project description
+
+VeriClaim turns an automobile insurance claim folder into an explainable, traceable
+decision. The prototype validates an incoming dossier, extracts structured evidence from
+the claim form, the repair estimate and the damage images, retrieves the applicable
+policy clauses, computes an explainable fraud-risk score and routes the claim to an
+automatic decision or to human review. Every decision cites evidence identifiers that
+exist in the claim's evidence store; a citation that cannot be verified invalidates the
+decision.
+
+All data in this work is synthetic. The system is a research prototype: the insurer
+"VeriClaim Mutual" is fictional and no personal data is used.
+
+## 2. Implemented architecture and workflow
+
+The pipeline separates reading from deciding:
+
+1. **Ingestion and validation** — the claim folder is parsed (`claim.json` plus
+   attachments), attachments are classified, and structural problems become typed issues
+   (`invalid_input`, `low_quality`, `extraction_failed`).
+2. **Specialist agents** — a form agent, a document agent and an image agent run
+   concurrently; each writes typed evidence entries with confidence values into the
+   evidence store.
+3. **Consistency audit** — chronology, amounts, declared versus detected zones and
+   required evidence are checked. Contradictions are critical (claim inconsistent);
+   missing evidence is a warning and routes to human review, never to a fraud conclusion.
+4. **Contract reasoning** — clauses are parsed from the policy contract; lexical (BM25)
+   retrieval with optional dense reranking selects the applicable clauses.
+5. **Fraud scoring** — six weighted signals produce a review score between 0 and 1;
+   each signal carries its weight, strength and the evidence identifiers it uses.
+6. **Blind arbiter** — the decision layer receives only the serialized evidence store,
+   the clauses and the computed summaries. A language model may write the narrative; its
+   citations are validated (existence, textual support, clause anchoring) and invalid
+   proposals are rejected and regenerated. The deterministic rule table is the final
+   authority on coverage, routing and eligibility; the arbiter narrative is used only
+   when it agrees.
+7. **Output** — a decision (covered / not covered / undetermined), a route (automatic /
+   human review / fraud review), eligible amount, citations, confidence, a French letter
+   draft and per-stage timings. Every outcome is serializable, including unreadable
+   folders.
+
+The coordinator is pure Python. The language model never chooses control steps; without
+a provider the deterministic fallback runs the full chain.
+
+## 3. Datasets used and sources
+
+- **Synthetic claim pack** shipped with the starter repository
+  (`data/sample-claim`, `data/synthetic-dataset`): one demonstration dossier, four
+  complete synthetic cases, fictional policies and a synthetic policy contract with five
+  clauses. No licence restrictions; all names and events are fictional.
+- **VehiDE** (Kaggle, Apache 2.0) is the recommended vehicle-damage dataset. Download
+  instructions are documented in `data/vehide/README.md`; the images are never committed.
+  Real-photo evaluation requires the optional vision backend; in its absence the adapter
+  reports a skip reason instead of failing. The committed metrics are the offline
+  synthetic results.
+
+No personal or customer data is used anywhere in the project.
+
+## 4. Models, algorithms and technologies
+
+- Python 3.12, Pydantic v2 for all contracts, FastAPI for the HTTP surface, Streamlit
+  for the review portal, pytest for the test suite (158 tests).
+- **Document extraction**: label-driven parser (accent- and case-insensitive) for French
+  and English number formats and ISO/day-first dates; PDF text layers via pypdf.
+- **Image assessment**: vector drawings are parsed geometrically — alert-coloured
+  translucent overlays are detected, their zones inferred from body-relative position and
+  their severity graded from the damaged-area ratio (bands 1/4/12 %). Printed labels are
+  reconciled with geometry; contradictions lower confidence and are surfaced. Real
+  photographs use an optional zero-shot detector (YOLO-World) with a CPU timeout and a
+  content-hash cache.
+- **Contract reasoning**: clause registry parsed from Markdown; BM25 retrieval with a
+  small multilingual sentence-transformer reranker when the optional extra is installed.
+- **Fraud**: transparent weighted-signal aggregation (amount mismatch 0.35, severity vs
+  magnitude 0.20, circumstances 0.15, backdating 0.20, reporting delay 0.10, zone
+  mismatch 0.20) with base score 0.05 and thresholds 0.30/0.60.
+- **Decision**: deterministic rule table with insurance-order precedence (coverage,
+  policy window, required evidence, contradictions, fraud band) plus a blind arbiter for
+  narrative and citations.
+
+## 5. Modifications made to the starter project
+
+- Added the complete `src/vericlaim/` package (contracts, ingestion, agents, reasoning,
+  fraud, decision, evaluation, persistence, API), the `demo/` portal, the test suite and
+  the report.
+- Extended `.gitignore` for local runtime state, virtual environments and dataset
+  downloads; replaced `.env.example` with the variables the prototype reads.
+- Rewrote `README.md` to describe the solution, its commands, the evaluation protocol and
+  its limitations.
+- Added committed results (`results/`) and the evaluation harness that regenerates them.
+- Kept the starter documentation (`BRIEF.md`, `ARCHITECTURE.md`, `EVALUATION.md`, ...)
+  unchanged; the synthetic data pack is untouched.
+
+## 6. Test cases and experimental protocol
+
+- **Development set**: the four labelled synthetic cases, run end-to-end.
+- **Perturbation suite (unseen split for reported numbers)**: missing repair estimate,
+  incident outside the policy window, corrupt image, tampered declared amount, malformed
+  model output, unavailable model provider. Each perturbation states its expected
+  behaviour and the harness records whether it was met.
+- Thresholds and weights are fixed in code before the run; the score bands and the
+  citation rules are documented in the source.
+- Automated tests cover contracts, parsing, image geometry, consistency, retrieval,
+  citation validation, fraud, routing, blindness (decision unchanged with raw files
+  deleted), the pipeline and the metrics.
+
+## 7. Results and evaluation of metrics
+
+Synthetic pack (from `results/METRICS.md`):
+
+| Case | Decision | Route | Fraud score | Citations valid | Expected match |
+|---|---|---|---|---|---|
+| CLM-SYN-001 | covered | automatic | 0.0500 | yes | yes |
+| CLM-SYN-002 | undetermined | human_review | 0.0500 | yes | yes |
+| CLM-SYN-003 | undetermined | fraud_review | 0.6439 | yes | yes |
+| CLM-SYN-004 | not_covered | automatic | 0.0500 | yes | yes |
+
+- Decision accuracy: 1.00 (4/4).
+- Automatic precision: 1.00; review recall: 1.00.
+- Abstention (human or fraud review) rate: 0.50.
+- Decisions with an invalid citation: 0; citation existence rate: 1.00.
+- Fraud at the 0.60 review threshold: TP=1, FP=0, TN=2, FN=0, one case excluded
+  (insufficient data); precision = recall = F1 = 1.00 on this small pack.
+- Extraction accuracy: estimate amount 3/3, estimate date 3/3.
+- Latency: mean 4.37 ms, p95 9.95 ms per claim (offline, no provider call).
+
+All six perturbations met their expectations.
+
+## 8. Examples of correct predictions, errors and false positives
+
+- **Correct**: CLM-SYN-001 → covered, eligible 1550 EUR (estimate 1850 minus franchise
+  300), citing C-01 and C-05 and the estimate evidence.
+- **Correct review routing**: CLM-SYN-002 → human review, citing C-03; missing evidence is
+  reported as a warning and never converted into a fraud signal.
+- **Correct fraud routing**: CLM-SYN-003 → fraud review with score 0.6439 (amount mismatch
+  0.284, severity contradiction 0.160, unverifiable circumstances 0.150, base 0.050),
+  citing C-04. The explanation states explicitly that no fraud conclusion is drawn.
+- **Correct exclusion**: CLM-SYN-004 → not covered, citing C-02; the coverage rule takes
+  precedence over late-estimate contradictions present in the reused estimate file.
+- **Errors and false positives**: none on this pack. The estimator is intentionally
+  conservative: a false positive would send a legitimate claim to review, which the
+  protocol treats as a routing cost, not an accusation. The small pack cannot estimate a
+  false-positive rate with statistical meaning; this is stated as a limitation.
+
+## 9. Fraud-detection performance
+
+Measured on four cases: precision 1.00, recall 1.00, F1 1.00 at the 0.60 threshold
+(one positive, two negatives, one excluded). The score distribution is
+`[0.05, 0.05, 0.6439, 0.05]`. These numbers demonstrate that the mechanism discriminates
+the labelled positive; they do not establish generalisation. The design explicitly never
+presents a score as proof of fraud, and the fallback thresholds and weights are documented
+in the code.
+
+## 10. Decision accuracy and human-review rate
+
+Decision accuracy 1.00 on the four reference cases; 50 % of cases were abstained to human
+or fraud review (the two cases where the dataset expects review). Automatic precision and
+review recall are both 1.00. Every decision carried zero invalid citations.
+
+## 11. Processing time, estimated cost and limitations
+
+- Latency: mean 4.37 ms, p95 9.95 ms per claim offline (image work on vector drawings;
+  real-photo detection is bounded by a 20 s timeout and cached by content hash).
+- Cost: 0 EUR offline. With a provider, cost is computed from prompt/completion tokens
+  and the provider price; the LLM path is optional and validated identically to the
+  fallback.
+- Limitations: no OCR for scanned PDFs; audio out of scope; fraud metrics measured on a
+  tiny pack; real-photo evaluation requires the optional detector and downloaded VehiDE
+  images; the API is local-only (no authentication or upload handling).
+
+## 12. Challenges encountered and future improvements
+
+Challenges: keeping the arbiter genuinely blind while still producing useful narratives;
+making the demonstration images analyzable without heavy vision infrastructure (solved by
+geometric parsing plus optional zero-shot detection); guaranteeing expected outcomes
+without overfitting prompt behaviour (solved by making the deterministic rule table the
+authority and using the model only for validated narrative); reconciling reused synthetic
+documents whose dates and amounts legitimately contradict later cases (solved by
+coverage-first routing).
+
+Future improvements: OCR for scanned documents, audio statements, a calibrated fraud
+model trained on a public tabular dataset, VehiDE evaluation with a fine-tuned detector,
+a reviewer workflow with feedback capture, and an authenticated upload API.
+
+## 13. Demonstration
+
+`vericlaim demo` opens the review portal: select a dossier, optionally apply a
+perturbation (missing estimate, tampered amount, date outside the policy window) and
+inspect the evidence table, the fraud signals, the consistency audit and the letter draft.
+`vericlaim eval` reproduces the results above in one command.
