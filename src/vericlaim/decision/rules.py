@@ -95,6 +95,7 @@ def evaluate_rules(brief: ArbiterBrief) -> RuleOutcome:
 
     if (
         "missing_repair_estimate" in brief.audit_codes
+        or "missing_damage_photo" in brief.audit_codes
         or brief.fraud_status == "insufficient_data"
     ):
         return RuleOutcome(
