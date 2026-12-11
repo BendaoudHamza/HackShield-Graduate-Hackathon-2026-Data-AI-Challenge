@@ -1,12 +1,13 @@
 .env
 .env.*
-!.env.example
+.env.example
 __pycache__/
 .pytest_cache/
 .next/
 node_modules/
 data/raw/
 data/validation_logs/
+data/classification_logs/
 *.log
 participants-github.csv
 invite-results-*.csv
