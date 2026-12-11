@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   ChevronLeft,
   ChevronRight,
   FileSpreadsheet,
@@ -93,7 +94,12 @@ export function ClaimsPage() {
       header: "Claim ID",
       render: (run) => (
         <div>
-          <p className="font-mono-code font-medium text-[#0F2942]">{run.claim_id}</p>
+          <Link
+            to={`/claims/${encodeURIComponent(run.run_id)}/details`}
+            className="font-mono-code font-medium text-[#0F2942] hover:text-[#1D4ED8] hover:underline"
+          >
+            {run.claim_id}
+          </Link>
           <p className="font-mono-code text-xs text-[#64748B]">{run.claim_summary.policy_id}</p>
         </div>
       ),
@@ -185,6 +191,20 @@ export function ClaimsPage() {
           mode={run.execution_metadata.early_exit_mode}
           used={run.result?.early_exit_used}
         />
+      ),
+    },
+    {
+      id: "workspace",
+      header: "Workspace",
+      align: "right",
+      render: (run) => (
+        <Link
+          to={`/claims/${encodeURIComponent(run.run_id)}/details`}
+          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#1D4ED8] transition-colors hover:border-[#1D4ED8]/40 hover:bg-blue-50"
+        >
+          Open workspace
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
       ),
     },
   ];

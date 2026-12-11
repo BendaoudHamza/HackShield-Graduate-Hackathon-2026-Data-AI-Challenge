@@ -1,6 +1,7 @@
 import {
   Activity,
   AlertCircle,
+  ArrowRight,
   CheckCircle2,
   FileText,
   Loader2,
@@ -96,7 +97,12 @@ export function OverviewPage() {
       header: "Claim",
       render: (run) => (
         <div>
-          <p className="font-mono-code font-medium text-[#0F2942]">{run.claim_id}</p>
+          <Link
+            to={`/claims/${encodeURIComponent(run.run_id)}/details`}
+            className="font-mono-code font-medium text-[#0F2942] hover:text-[#1D4ED8] hover:underline"
+          >
+            {run.claim_id}
+          </Link>
           <p className="font-mono-code text-xs text-[#64748B]">{run.claim_summary.policy_id}</p>
         </div>
       ),
@@ -149,15 +155,16 @@ export function OverviewPage() {
     },
     {
       id: "action",
-      header: "Detail",
+      header: "Workspace",
       align: "right",
-      render: () => (
-        <span
-          className="inline-flex cursor-not-allowed items-center rounded border border-[#E2E8F0] bg-slate-50 px-2 py-1 text-xs font-medium text-[#64748B]"
-          title="Detailed Claim Workspace is scheduled for Phase 3."
+      render: (run) => (
+        <Link
+          to={`/claims/${encodeURIComponent(run.run_id)}/details`}
+          className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#1D4ED8] transition-colors hover:border-[#1D4ED8]/40 hover:bg-blue-50"
         >
-          Workspace (Phase 3)
-        </span>
+          Open workspace
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
       ),
     },
   ];
@@ -364,12 +371,21 @@ export function OverviewPage() {
               </p>
             )}
           </div>
-          <Link
-            to="/claims"
-            className="inline-flex shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#1D4ED8] hover:bg-slate-50"
-          >
-            View in Claims table
-          </Link>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Link
+              to={`/claims/${encodeURIComponent(trackedRunQuery.data.run_id)}/details`}
+              className="inline-flex items-center justify-center gap-1 rounded-md bg-[#0F2942] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#163A5C]"
+            >
+              Open workspace
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/claims"
+              className="inline-flex items-center justify-center rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#1D4ED8] hover:bg-slate-50"
+            >
+              View in Claims table
+            </Link>
+          </div>
         </div>
       ) : null}
 
