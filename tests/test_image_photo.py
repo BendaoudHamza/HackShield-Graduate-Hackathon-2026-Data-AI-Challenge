@@ -182,3 +182,16 @@ def test_evidence_ids_stay_unique_across_calls(tmp_path):
 
     assert first.evidence[0].evidence_id == "ev-image-photo-unknown"
     assert second.evidence[0].evidence_id == "ev-image-photo-unknown-2"
+
+
+def test_trained_model_class_labels_are_damage():
+    detections = [
+        _detection("broken_lamp", x=0, y=0),
+        _detection("missing_part", x=120, y=0),
+        _detection("broken_glass", x=240, y=0),
+    ]
+
+    findings = findings_from_detections(detections, image_area=480000.0)
+
+    assert len(findings) == 3
+    assert findings[0].severity is Severity.MODERATE
