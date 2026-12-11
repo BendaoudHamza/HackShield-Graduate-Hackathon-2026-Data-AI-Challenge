@@ -63,13 +63,13 @@
   "policy_id": "POL-SYN-AUTO-001",
   "letter": "Projet de lettre - a valider par un gestionnaire\n\nDossier: CLM-SYN-001\nDecision: covered\nVotre dossier est couvert par le contrat. Le montant eligible s'eleve a 1550.00 EUR, apres application de la franchise prevue au contrat.\n\nLes clauses et les preuves citees figurent dans la decision jointe.",
   "timings_ms": {
-    "load": 0.15,
-    "agents": 6.95,
-    "audit": 2.77,
-    "fraud": 0.44,
-    "arbiter": 0.24,
-    "decision": 0.09,
-    "total": 10.66
+    "load": 0.14,
+    "agents": 2.26,
+    "audit": 2.14,
+    "fraud": 0.34,
+    "arbiter": 0.79,
+    "decision": 0.08,
+    "total": 5.76
   },
   "token_usage": {
     "prompt": 0,

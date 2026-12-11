@@ -17,13 +17,13 @@
   "policy_id": "POL-SYN-AUTO-004",
   "letter": "Projet de lettre - a valider par un gestionnaire\n\nDossier: CLM-SYN-004\nDecision: not_covered\nVotre dossier n'entre pas dans le perimetre de garantie du contrat (C-02). Aucune indemnisation n'est prevue a ce stade.\n\nLes clauses et les preuves citees figurent dans la decision jointe.",
   "timings_ms": {
-    "load": 0.01,
-    "agents": 1.35,
-    "audit": 0.07,
-    "fraud": 0.19,
-    "arbiter": 0.29,
-    "decision": 0.04,
-    "total": 1.97
+    "load": 0.0,
+    "agents": 0.4,
+    "audit": 0.05,
+    "fraud": 0.14,
+    "arbiter": 0.2,
+    "decision": 0.03,
+    "total": 0.84
   },
   "token_usage": {
     "prompt": 0,

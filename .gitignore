@@ -35,3 +35,6 @@ weights/
 
 # generated slide source
 report/*.pptx
+
+# ultralytics training outputs
+runs/
