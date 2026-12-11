@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VeriClaim · Check a car insurance claim</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --panel: #ffffff; --sunken: #fafaf9; --hover: #f1f1ee; --sel: #ebeef3;
+    --ink: #18181b; --ink-2: #3f3f46; --muted: #71717a; --faint: #a1a1aa;
+    --line: #e4e4e0; --line-2: #efefec;
+    --accent: #1d4ed8; --accent-soft: #eef2fb;
+    --good: #15803d; --good-soft: #ecf6ef; --warn: #a16207; --warn-soft: #fbf5e6; --bad: #b91c1c; --bad-soft: #fbeeee;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --r: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111112; --panel: #18181a; --sunken: #141415; --hover: #1f1f22; --sel: #23262d;
+      --ink: #f4f4f5; --ink-2: #d4d4d8; --muted: #a1a1aa; --faint: #71717a;
+      --line: #2a2a2e; --line-2: #222225;
+      --accent: #7aa2ff; --accent-soft: #1b2236;
+      --good: #4ade80; --good-soft: #14251a; --warn: #fbbf24; --warn-soft: #2a2213; --bad: #f87171; --bad-soft: #2c1616;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .hidden { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ---------- Shell ---------- */
+  .app { display: grid; grid-template-columns: 216px 1fr; height: 100vh; }
+  .side { border-right: 1px solid var(--line); background: var(--sunken); display: flex; flex-direction: column; padding: 14px 10px; gap: 2px; }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 4px 8px 16px; font-weight: 650; font-size: 15px; letter-spacing: -.01em; }
+  .mark { width: 22px; height: 22px; border-radius: 5px; background: var(--ink); color: var(--panel); display: grid; place-items: center; }
+  .mark svg { width: 14px; height: 14px; }
+  .nav { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: var(--r); color: var(--ink-2); cursor: pointer; border: 0; background: none; width: 100%; text-align: left; }
+  .nav:hover { background: var(--hover); text-decoration: none; }
+  .nav.on { background: var(--sel); color: var(--ink); font-weight: 560; }
+  .nav svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.7; flex: none; opacity: .8; }
+  .nav .count { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .nav .count.hot { color: var(--ink); font-weight: 600; }
+  .side .group { font-size: 11.5px; color: var(--faint); padding: 16px 8px 4px; }
+  .side .foot { margin-top: auto; padding: 10px 8px 2px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: grid; gap: 3px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--faint); }
+  .dot.ok { background: var(--good); } .dot.off { background: var(--warn); }
+
+  .view { overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .split { display: grid; grid-template-columns: 340px 1fr; height: 100%; min-height: 0; }
+  .list { border-right: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  .list-head { padding: 14px 14px 10px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+  .list-head .row1 { display: flex; align-items: center; justify-content: space-between; }
+  .list-head h1 { font-size: 15px; margin: 0; font-weight: 620; }
+  .list-body { overflow-y: auto; flex: 1; }
+  .sect { font-size: 11.5px; color: var(--muted); padding: 12px 14px 4px; font-weight: 560; }
+  .item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 14px; border-left: 2px solid transparent; cursor: pointer; }
+  .item:hover { background: var(--hover); }
+  .item.on { background: var(--sel); border-left-color: var(--ink); }
+  .item .l1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .item .id { font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+  .item .l2 { color: var(--ink-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 1px 0; }
+  .item .l3 { color: var(--muted); font-size: 12px; }
+
+  .pane { overflow-y: auto; min-width: 0; }
+  .pane-in { max-width: 980px; padding: 22px 28px 60px; }
+  .page { overflow-y: auto; height: 100%; }
+  .page-in { max-width: 1080px; padding: 22px 28px 60px; }
+  .page-in > h1, .pane-in > h1 { font-size: 20px; margin: 0 0 2px; font-weight: 640; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+
+  /* ---------- Controls ---------- */
+  .btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 520; white-space: nowrap; }
+  .btn:hover { background: var(--hover); }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+  .btn.primary:hover { opacity: .88; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.good { color: var(--good); } .btn.bad { color: var(--bad); } .btn.warn { color: var(--warn); }
+  .kbd { font-family: var(--mono); font-size: 11px; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; opacity: .6; }
+  .input { height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); width: 100%; }
+  textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
+  select.input { padding-right: 6px; }
+  .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  label.f { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; font-weight: 520; }
+  .spin { width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: sp .7s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  /* ---------- Status ---------- */
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 560; padding: 1px 8px; border-radius: 4px; background: var(--line-2); color: var(--ink-2); white-space: nowrap; }
+  .pill.good { background: var(--good-soft); color: var(--good); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  .pill.plain { background: none; padding: 0; color: var(--muted); font-weight: 500; }
+
+  /* ---------- Claim detail ---------- */
+  .dhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+  .dhead h1 { font-family: var(--mono); font-size: 18px; margin: 0; letter-spacing: -.01em; }
+  .dhead .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+  .facts > div { padding: 10px 14px; border-left: 1px solid var(--line); min-width: 0; }
+  .facts > div:first-child { border-left: 0; }
+  .facts .k { font-size: 12px; color: var(--muted); }
+  .facts .v { font-weight: 560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .desc { margin: 12px 0 0; color: var(--ink-2); }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+  .empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+  .empty b { display: block; color: var(--ink); margin-bottom: 4px; font-weight: 600; }
+
+  .result { margin-top: 22px; }
+  .verdict { padding: 18px 20px; display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; border-left: 3px solid var(--faint); }
+  .verdict.good { border-left-color: var(--good); } .verdict.warn { border-left-color: var(--warn); } .verdict.bad { border-left-color: var(--bad); }
+  .verdict .status { font-size: 13px; font-weight: 600; }
+  .verdict.good .status { color: var(--good); } .verdict.warn .status { color: var(--warn); } .verdict.bad .status { color: var(--bad); }
+  .verdict .headline { font-size: 22px; font-weight: 640; letter-spacing: -.015em; margin: 2px 0 0; }
+  .verdict .next { color: var(--ink-2); margin: 4px 0 0; }
+  .verdict .right { text-align: right; align-self: start; }
+  .verdict .right .amt { font-size: 22px; font-weight: 640; }
+  .verdict .right .of { color: var(--muted); font-size: 12.5px; }
+  .verdict .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--muted); font-size: 12.5px; padding-top: 10px; margin-top: 6px; border-top: 1px solid var(--line-2); }
+  .verdict .meta select { height: 26px; font-size: 12.5px; padding: 0 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+  .kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .kv > div { padding: 12px 20px; border-left: 1px solid var(--line); }
+  .kv > div:first-child { border-left: 0; }
+  .kv .k { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .kv .v { font-size: 16px; font-weight: 600; margin-top: 1px; }
+  .kv .s { font-size: 12px; color: var(--muted); }
+  .bar { height: 4px; background: var(--line-2); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--ink-2); }
+  .help { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--faint); color: var(--faint); font-size: 9.5px; cursor: help; font-weight: 600; }
+
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 22px 0 16px; }
+  .tabs { overflow-x: auto; }
+  .tab { white-space: nowrap; border: 0; background: none; padding: 8px 12px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 520; }
+  .tab:hover { color: var(--ink); }
+  .tab.on { color: var(--ink); border-bottom-color: var(--ink); }
+  .tab .c { font-size: 12px; color: var(--faint); margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+  h2 { font-size: 13.5px; font-weight: 620; margin: 0 0 8px; }
+  .block { margin-bottom: 22px; }
+  .explain { font-size: 15px; line-height: 1.65; margin: 0; color: var(--ink); }
+  .ref { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); background: var(--sunken); color: var(--accent); border-radius: 4px; padding: 0 5px; cursor: pointer; line-height: 1.5; }
+  .ref:hover { border-color: var(--accent); }
+  .rows { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+  .rows > .r { padding: 10px 14px; border-top: 1px solid var(--line-2); display: flex; gap: 10px; align-items: flex-start; }
+  .rows > .r:first-child { border-top: 0; }
+  .rows .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+  .rows .ic.good { color: var(--good); } .rows .ic.warn { color: var(--warn); } .rows .ic.bad { color: var(--bad); }
+  .rows .t { font-weight: 560; }
+  .rows .d { color: var(--ink-2); margin-top: 1px; }
+  .flash { animation: fl 1.6s ease; }
+  @keyframes fl { 0%, 40% { background: var(--accent-soft); } 100% { background: transparent; } }
+
+  table { width: 100%; border-collapse: collapse; }
+  .tbl { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); overflow-x: auto; }
+  th { text-align: left; font-size: 12px; font-weight: 560; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--sunken); white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
+  td.nowrap, th.nowrap { white-space: nowrap; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--panel); }
+  .seg button { border: 0; background: none; padding: 4px 10px; cursor: pointer; font-size: 13px; color: var(--muted); border-left: 1px solid var(--line); }
+  .seg button:first-child { border-left: 0; }
+  .seg button.on { background: var(--sel); color: var(--ink); font-weight: 560; }
+  pre.code { font-family: var(--mono); font-size: 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; overflow: auto; max-height: 420px; margin: 0; line-height: 1.5; }
+  details.attrs summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  details.attrs pre { margin-top: 6px; }
+  details.raw { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); margin-bottom: 8px; }
+  details.raw summary { padding: 9px 14px; cursor: pointer; font-weight: 520; }
+  details.raw pre { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 var(--r) var(--r); }
+
+  .formgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .formgrid .full { grid-column: 1 / -1; }
+  .dl { display: grid; grid-template-columns: 140px 1fr; gap: 6px 16px; margin: 0; }
+  .dl dt { color: var(--muted); } .dl dd { margin: 0; }
+  .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .file { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); overflow: hidden; }
+  .file img { display: block; width: 100%; height: 150px; object-fit: contain; background: var(--sunken); border-bottom: 1px solid var(--line); }
+  .file .cap { padding: 8px 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .file .cap span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file pre { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; max-height: 160px; font-size: 11.5px; }
+  .drop { border: 1px dashed var(--faint); border-radius: var(--r); padding: 18px; text-align: center; color: var(--muted); cursor: pointer; background: var(--sunken); }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .flist { list-style: none; padding: 0; margin: 8px 0 0; }
+  .flist li { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border: 1px solid var(--line); border-top: 0; font-size: 13px; background: var(--panel); }
+  .flist li:first-child { border-top: 1px solid var(--line); border-radius: var(--r) var(--r) 0 0; }
+  .flist li:last-child { border-radius: 0 0 var(--r) var(--r); }
+  .flist button { border: 0; background: none; cursor: pointer; color: var(--muted); }
+
+  .timebar { display: flex; height: 10px; border-radius: 3px; overflow: hidden; background: var(--line-2); }
+  .timebar > div { height: 100%; border-right: 1px solid var(--panel); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+  .legend b { color: var(--ink); font-weight: 560; margin-left: 3px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); margin-bottom: 18px; }
+  .stats > div { padding: 14px 16px; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+  .stats > div:nth-child(4n+1) { border-left: 0; }
+  .stats > div:nth-child(-n+4) { border-top: 0; }
+  .stats .k { font-size: 12px; color: var(--muted); }
+  .stats .v { font-size: 20px; font-weight: 640; letter-spacing: -.01em; }
+  .stats .s { font-size: 12px; color: var(--muted); }
+
+  .running { display: flex; align-items: center; gap: 10px; padding: 16px 20px; color: var(--ink-2); }
+  .alert { padding: 10px 14px; border-radius: var(--r); background: var(--bad-soft); color: var(--bad); margin-top: 14px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translate(-50%, 20px); background: var(--ink); color: var(--panel); padding: 8px 14px; border-radius: var(--r); font-size: 13px; opacity: 0; transition: .18s; pointer-events: none; z-index: 50; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+
+  @media (max-width: 1000px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 100vh; }
+    .side { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .side .group, .side .foot, .side .ext { display: none; }
+    .brand { padding: 4px 10px 4px 4px; }
+    .nav { width: auto; }
+    .split { grid-template-columns: 1fr; height: auto; }
+    .list { border-right: 0; border-bottom: 1px solid var(--line); max-height: 300px; }
+    .view, .pane, .page { overflow: visible; }
+    .facts, .kv, .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts > div:nth-child(3), .kv > div:nth-child(3) { border-left: 0; }
+    .facts > div:nth-child(n+3), .kv > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .stats > div { border-left: 1px solid var(--line) !important; border-top: 1px solid var(--line) !important; }
+    .stats > div:nth-child(2n+1) { border-left: 0 !important; }
+    .stats > div:nth-child(-n+2) { border-top: 0 !important; }
+    .pane-in, .page-in { padding: 18px 16px 48px; }
+    .dhead { flex-direction: column; }
+    .formgrid { grid-template-columns: 1fr; }
+    .verdict { grid-template-columns: 1fr; }
+    .verdict .right { text-align: left; }
+    .verdict > div { min-width: 0; }
+    .verdict .meta > span { max-width: 100%; margin-left: 0 !important; }
+    .verdict .meta select { width: 100%; max-width: 100%; }
+  }
+  .offline { background: var(--bad-soft); color: var(--bad); padding: 8px 16px; font-size: 13px; border-bottom: 1px solid var(--line); }
+  .list-tools { display: flex; gap: 8px; }
+  .list-tools select { flex: 1; min-width: 0; }
+  .item .l3 .fr { float: right; }
+  .breakdown { display: grid; grid-template-columns: auto auto; gap: 1px 14px; font-size: 12.5px; color: var(--muted); justify-content: end; }
+  .breakdown span:nth-child(even) { text-align: right; }
+  .breakdown .tot { color: var(--ink); font-weight: 600; border-top: 1px solid var(--line); padding-top: 2px; }
+  .linkbtn { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
+  .linkbtn:hover { color: var(--ink); }
+  .check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+  @media print {
+    body { background: #fff; color: #000; }
+    .app { display: block; height: auto; }
+    .side, .list, .dhead .actions, .tabs, .no-print, .toast, .offline { display: none !important; }
+    .view, .pane, .split { display: block; overflow: visible; height: auto; }
+    .pane-in { max-width: none; padding: 0; }
+    .panel, .tbl, .rows { break-inside: avoid; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>VeriClaim</div>
+    <button class="nav" data-view="claims"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Claims</button>
+    <button class="nav" data-view="review"><svg viewBox="0 0 24 24"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M4 13l2.5-8h11L20 13v6H4z"/></svg>Review queue<span class="count" id="queue-count"></span></button>
+    <button class="nav" data-view="benchmark"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Benchmark</button>
+    <button class="nav" data-view="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 .3c0 1.6-2.5 1.9-2.5 3.7M12 17v.01"/></svg>Help</button>
+    <div class="group ext">Documentation</div>
+    <a class="nav ext" href="/guide" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2zM4 19V5"/></svg>Team guide</a>
+    <a class="nav ext" href="/learn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg>How it works</a>
+    <a class="nav ext" href="/docs" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>API reference</a>
+    <div class="foot"><div id="health"><span class="dot"></span>Connecting…</div><div id="version"></div></div>
+  </aside>
+
+  <main class="view">
+    <div class="offline hidden" id="offline">Can’t reach the VeriClaim server. Check that it’s running, then <a href="" onclick="location.reload();return false">reload</a>.</div>
+    <!-- ================= CLAIMS ================= -->
+    <section id="v-claims" class="split">
+      <div class="list">
+        <div class="list-head">
+          <div class="row1"><h1>Claims</h1><button class="btn sm" onclick="go('#/claims/new')">+ New claim</button></div>
+          <input class="input" id="search" type="search" placeholder="Search by ID or description" oninput="renderClaimList()" />
+          <div class="list-tools">
+            <select class="input" id="status-filter" onchange="renderClaimList()" aria-label="Filter by status">
+              <option value="all">All claims</option><option value="undetermined">Needs a decision</option><option value="covered">Covered</option>
+              <option value="not_covered">Not covered</option><option value="unchecked">Not checked</option></select>
+            <button class="btn" id="run-all" onclick="runAll()" title="Check every sample claim as submitted">Check all</button>
+          </div>
+        </div>
+        <div class="list-body" id="claim-list"><div class="empty">Loading…</div></div>
+      </div>
+      <div class="pane"><div class="pane-in" id="detail"></div></div>
+    </section>
+
+    <!-- ================= REVIEW ================= -->
+    <section id="v-review" class="split hidden">
+      <div class="list">
+        <div class="list-head">
+          <div class="row1"><h1>Review queue</h1><span class="seg" id="rq-filter">
+            <button data-f="open" class="on">Open</button><button data-f="done">Done</button><button data-f="all">All</button></span></div>
+          <div><label class="f" for="reviewer">Reviewing as</label><input class="input" id="reviewer" placeholder="Your name" /></div>
+        </div>
+        <div class="list-body" id="review-list"></div>
+      </div>
+      <div class="pane"><div class="pane-in" id="review-detail"></div></div>
+    </section>
+
+    <!-- ================= BENCHMARK ================= -->
+    <section id="v-benchmark" class="page hidden"><div class="page-in" id="benchmark"></div></section>
+
+    <!-- ================= HELP ================= -->
+    <section id="v-help" class="page hidden"><div class="page-in">
+      <h1>Help</h1>
+      <p class="sub">How to use VeriClaim and what the terms mean.</p>
+      <div class="block"><h2>Checking a claim</h2>
+        <div class="rows">
+          <div class="r"><b class="num">1</b><div><div class="t">Pick a claim</div><div class="d">Choose a sample claim from the list, or press <b>New claim</b> to upload your own photos, repair estimate and voice notes.</div></div></div>
+          <div class="r"><b class="num">2</b><div><div class="t">Run the check</div><div class="d">Press <b>Run check</b> (or <span class="kbd">R</span>). To see how the system handles bad input, pick a test scenario first.</div></div></div>
+          <div class="r"><b class="num">3</b><div><div class="t">Read the outcome</div><div class="d">The top box says whether the claim is covered, the amount payable and what happens next. <b>Overview</b> explains why; the other tabs hold the evidence, files, customer letter and technical details.</div></div></div>
+          <div class="r"><b class="num">4</b><div><div class="t">Handle reviews</div><div class="d">Claims the system can’t settle on its own land in the <b>Review queue</b>, where a person approves, declines or asks for more documents.</div></div></div>
+        </div></div>
+      <div class="block"><h2>Keyboard</h2>
+        <div class="rows">
+          <div class="r"><span class="kbd">R</span><div>Run the check for the selected claim</div></div>
+          <div class="r"><span class="kbd">J</span> <span class="kbd">K</span><div>Next / previous claim in the list</div></div>
+          <div class="r"><span class="kbd">/</span><div>Search claims</div></div>
+        </div></div>
+      <div class="block"><h2>Glossary</h2><div class="tbl"><table><tbody id="glossary"></tbody></table></div></div>
+    </div></section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+    // ---------- Vocabulary ----------
+    const DECISION = {
+      covered:      { title: 'Covered', cls: 'good' },
+      not_covered:  { title: 'Not covered', cls: 'bad' },
+      undetermined: { title: 'Needs a decision', cls: 'warn' },
+    };
+    const ROUTE = {
+      automatic:    { label: 'Automatic', next: 'Decided automatically. No one needs to step in.' },
+      human_review: { label: 'Claims adjuster', next: 'Waiting for a claims adjuster in the review queue before anything is paid.' },
+      fraud_review: { label: 'Fraud review', next: 'Contradictions found. Waiting for a fraud specialist in the review queue.' },
+    };
+    const ERRORS = {
+      invalid_input: 'A required file or field is missing or unreadable.',
+      low_quality: 'A photo or file is too damaged or low quality to read reliably.',
+      extraction_failed: 'Information could not be extracted from one of the files.',
+      citation_invalid: 'The decision cited evidence that does not exist, so it was blocked.',
+      needs_human_review: 'A person must review this claim before it is settled.',
+    };
+    const SOURCE = {
+      form: 'Claim form',
+      image: 'Photo',
+      pdf: 'Document',
+      audio: 'Voice note',
+      contract: 'Policy clause',
+    };
+    const SCENARIOS = [
+      ['none', 'As submitted'],
+      ['missing_estimate', 'Test: repair estimate missing'],
+      ['predated_estimate', 'Test: estimate dated before accident'],
+      ['corrupt_image', 'Test: corrupted photo'],
+      ['prompt_injection', 'Test: document tries to trick the AI'],
+    ];
+    const STAGES = {
+      intake: ['Intake', '#94a3b8'], specialists: ['Reading files', '#60a5fa'], fraud: ['Fraud checks', '#f59e0b'],
+      rag: ['Policy lookup', '#34d399'], schema_gate: ['Validation', '#a78bfa'], arbiter: ['Decision', '#1e3a8a'],
+      guards_and_letter: ['Safety rules & letter', '#f472b6'],
+    };
+    const VEHIDE = { tray_son: 'scratch', mop_lom: 'dent', rach: 'tear', mat_bo_phan: 'missing part', be_den: 'broken light', thung: 'puncture', vo_kinh: 'broken glass' };
+    const realPhoto = k => 'Real photo · ' + (VEHIDE[k] || pretty(k));
+    const SUITE = { demo: 'Demo', synthetic_mandatory: 'Standard test cases', vehide_multimodal_heldout: 'Real photos', vehide_sample: 'Real photos' };
+    const GLOSSARY = [
+      ['Covered / Not covered', 'Whether the policy pays for this damage.'],
+      ['Needs a decision', 'Information is missing or contradictory, so a person decides.'],
+      ['Payable', 'Repair estimate minus the deductible (the part the customer always pays). Only paid when the claim is covered and automatic.'],
+      ['Confidence', 'How sure the system is. Below 70% the claim goes to a person.'],
+      ['Fraud risk', 'A 0–1 score from contradictions between the files. 0.50 or more sends the claim to fraud review. It is never proof of fraud.'],
+      ['Evidence', 'One fact taken from the form, a photo, a document, a voice note or the policy, with an ID such as ev-pdf-estimate-amount.'],
+      ['Policy clause (C-01…)', 'A numbered clause of the insurance contract used to justify the decision.'],
+      ['Blind arbiter', 'The AI that makes the decision. It only sees the checked evidence list, never the raw files.'],
+      ['Citation check', 'Every ID the decision refers to is verified to exist. Invented references are rejected.'],
+    ];
+
+    // ---------- Helpers ----------
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const eur = n => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
+    const pct = n => `${Math.round(Number(n || 0) * 100)}%`;
+    const ms = n => { n = Number(n || 0); return n >= 1000 ? `${(n / 1000).toFixed(1)} s` : n < 10 ? `${n.toFixed(1)} ms` : `${Math.round(n)} ms`; };
+    const pretty = s => String(s || '').replace(/_/g, ' ');
+    const cap = s => { s = pretty(s); return s.charAt(0).toUpperCase() + s.slice(1); };
+    const when = ts => {
+      const d = new Date(ts), s = (Date.now() - d.getTime()) / 1000;
+      if (s < 60) return 'just now';
+      if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+      if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+      return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    };
+    const fraud = s => { s = Number(s || 0); return s >= 0.5 ? ['High', 'bad'] : s >= 0.25 ? ['Medium', 'warn'] : ['Low', 'good']; };
+    const ICON = {
+      ok: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+      warn: '<svg class="i" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/></svg>',
+      x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    };
+    function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
+    async function api(url, opts) {
+      let r;
+      try { r = await fetch(url, opts); } catch (e) { $('offline').classList.remove('hidden'); throw new Error('The server is not reachable'); }
+      $('offline').classList.add('hidden');
+      let data = null;
+      try { data = await r.json(); } catch (_) {}
+      if (!r.ok) throw new Error((data && data.detail ? (typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail)) : r.statusText) + ` (HTTP ${r.status})`);
+      return data;
+    }
+    const decPill = (d, extra = '') => { const x = DECISION[d] || { title: cap(d), cls: '' }; return `<span class="pill ${x.cls}" ${extra}>${x.title}</span>`; };
+    const linkify = text => esc(text).replace(/\b(ev-[a-z0-9-]+|C-\d{2})\b/g, id => `<button class="ref" onclick="jumpTo('${id}')">${id}</button>`);
+
+    // ---------- State ----------
+    let catalog = [], clauses = {}, runs = [];
+    let current = null;          // selected claim id, or 'new'
+    let record = null;           // full run record shown
+    let tab = 'overview', evFilter = 'all';
+    let running = false, uploadFiles = [], pendingRun = null, usedOnly = false, runningAll = false;
+    let rqFilter = 'open', rqItems = [], rqSel = null;
+
+    // ---------- Routing ----------
+    function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+    window.addEventListener('hashchange', route);
+    function route() {
+      const [, view = 'claims', arg] = (location.hash || '#/claims').split('/');
+      ['claims', 'review', 'benchmark', 'help'].forEach(v => $(`v-${v}`).classList.toggle('hidden', v !== view));
+      document.querySelectorAll('.nav[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+      const runArg = (location.hash || '').split('/')[3];
+      if (view === 'claims') { if (runArg) pendingRun = decodeURIComponent(runArg); selectClaim(arg ? decodeURIComponent(arg) : (current || defaultClaim())); }
+      if (view === 'review') loadReview(arg ? decodeURIComponent(arg) : null);
+      if (view === 'benchmark') loadBenchmark();
+    }
+    document.querySelectorAll('.nav[data-view]').forEach(b => b.addEventListener('click', () => go(`#/${b.dataset.view}`)));
+    const defaultClaim = () => (catalog.find(c => c.claim_id === 'CLM-SYN-001') || catalog[0] || {}).claim_id;
+
+    // ---------- Init ----------
+    async function init() {
+      $('glossary').innerHTML = GLOSSARY.map(([k, v]) => `<tr><td class="nowrap" style="width:200px"><b>${k}</b></td><td>${v}</td></tr>`).join('');
+      $('reviewer').value = localStorage.getItem('vc-reviewer') || '';
+      $('reviewer').addEventListener('change', e => localStorage.setItem('vc-reviewer', e.target.value.trim()));
+      document.querySelectorAll('#rq-filter button').forEach(b => b.addEventListener('click', () => {
+        rqFilter = b.dataset.f; document.querySelectorAll('#rq-filter button').forEach(x => x.classList.toggle('on', x === b)); renderReviewList();
+      }));
+      loadHealth();
+      try {
+        const data = await api('/api/catalog');
+        catalog = data.claims || []; clauses = data.contract_clauses || {};
+      } catch (e) { $('claim-list').innerHTML = `<div class="empty"><b>Couldn’t load claims</b>${esc(e.message)}</div>`; }
+      await loadRuns();
+      route();
+    }
+    async function loadHealth() {
+      try {
+        const h = await api('/api/health');
+        $('health').innerHTML = h.groq_configured ? '<span class="dot ok"></span>AI models connected' : '<span class="dot off"></span>Rule-based mode';
+        $('health').title = h.groq_configured ? `Decision: ${h.models.blind_arbiter} · Vision: ${h.models.cloud_vision}` : 'No GROQ_API_KEY set. Every step uses its deterministic fallback.';
+        $('version').textContent = `Version ${h.version}`;
+      } catch (_) { $('health').innerHTML = '<span class="dot"></span>Server offline'; }
+    }
+    async function loadRuns() {
+      try { runs = (await api('/api/runs?limit=200')).items || []; } catch (_) { runs = []; }
+      const open = runs.filter(r => r.needs_human_review && !r.reviewed).length;
+      $('queue-count').textContent = open || '';
+      $('queue-count').classList.toggle('hot', open > 0);
+      renderClaimList();
+    }
+    const runsFor = id => runs.filter(r => (r.source_claim_id || r.claim_id) === id);
+    const mainRun = id => { const rs = runsFor(id); return rs.find(r => r.perturbation === 'none' || r.perturbation === 'custom_upload') || rs[0]; };
+
+    // ---------- Claim list ----------
+    function renderClaimList() {
+      const q = ($('search').value || '').toLowerCase();
+      const sf = $('status-filter').value;
+      const statusOf = id => { const r = runsFor(id).find(x => x.perturbation === 'none'); return r ? r.decision : 'unchecked'; };
+      const match = c => (!q || c.claim_id.toLowerCase().includes(q) || (c.description || '').toLowerCase().includes(q)) && (sf === 'all' || statusOf(c.claim_id) === sf);
+      const groups = {};
+      catalog.filter(match).forEach(c => { const g = SUITE[c.category] || cap(c.category); (groups[g] = groups[g] || []).push(c); });
+      const uploads = [];
+      const seen = new Set(catalog.map(c => c.claim_id));
+      runs.filter(r => r.perturbation === 'custom_upload' && !seen.has(r.source_claim_id || r.claim_id) && (sf === 'all' || r.decision === sf)).forEach(r => {
+        const id = r.source_claim_id || r.claim_id; if (!seen.has(id)) { seen.add(id); if (!q || id.toLowerCase().includes(q)) uploads.push(r); }
+      });
+      let html = '';
+      if (current === 'new') html += `<button class="item on"><div class="l1"><span class="id">New claim</span></div><div class="l3">Draft</div></button>`;
+      if (uploads.length && (sf === 'all' || uploads.some(r => r.decision === sf))) html += `<div class="sect">Your uploads</div>` + uploads.map(r => {
+        const id = r.source_claim_id || r.claim_id;
+        return `<button class="item ${current === id ? 'on' : ''}" data-id="${esc(id)}" onclick="go('#/claims/${encodeURIComponent(id)}')">
+          <div class="l1"><span class="id">${esc(id)}</span>${decPill(r.decision)}</div>
+          <div class="l3">${eur(r.eligible_amount_eur)} payable · ${when(r.timestamp)}</div></button>`;
+      }).join('');
+      for (const [g, list] of Object.entries(groups)) {
+        html += `<div class="sect">${esc(g)}</div>` + list.map(c => {
+          const last = runsFor(c.claim_id).find(r => r.perturbation === 'none');
+          const status = last ? decPill(last.decision, `title="Last checked ${when(last.timestamp)}"`) : '<span class="pill plain">Not checked</span>';
+          return `<button class="item ${current === c.claim_id ? 'on' : ''}" data-id="${esc(c.claim_id)}" onclick="go('#/claims/${encodeURIComponent(c.claim_id)}')">
+            <div class="l1"><span class="id">${esc(c.claim_id)}</span>${status}</div>
+            <div class="l2">${esc(c.description || 'No description')}</div>
+            <div class="l3 num">${eur(c.estimated_amount_eur)} · ${esc(pretty(c.incident_type))}${c.incident_date ? ' · ' + esc(c.incident_date) : ''}${last ? `<span class="fr" style="color:var(--${fraud(last.fraud_score)[1]})" title="Fraud risk">${Number(last.fraud_score || 0).toFixed(2)}</span>` : ''}</div></button>`;
+        }).join('');
+      }
+      $('claim-list').innerHTML = html || '<div class="empty">No claims match these filters.</div>';
+    }
+
+    // ---------- Claim detail ----------
+    async function selectClaim(id) {
+      if (!id) return;
+      current = id; record = null; tab = 'overview';
+      renderClaimList();
+      if (id === 'new') { renderNewClaim(); return; }
+      renderDetail();
+      const target = pendingRun || (mainRun(id) || {}).run_id;
+      pendingRun = null;
+      if (target) await openRun(target, false);
+    }
+    async function openRun(runId, scroll = true) {
+      try { record = await api(`/api/runs/${encodeURIComponent(runId)}`); }
+      catch (e) { toast(`Couldn’t open that result: ${e.message}`); return; }
+      renderDetail();
+      if (scroll) $('result') && $('result').scrollIntoView({ block: 'start' });
+    }
+
+    function claimHeader(c) {
+      const exp = !c.expected_decision ? '—' : c.expected_decision === 'undetermined' ? `${(ROUTE[c.expected_route] || {}).label || cap(c.expected_route)}` : `${(DECISION[c.expected_decision] || {}).title || cap(c.expected_decision)}`;
+      return `
+        <div class="dhead">
+          <div><h1>${esc(c.claim_id)}</h1><div class="muted">${esc(c.vehide_gt_class ? realPhoto(c.vehide_gt_class) : SUITE[c.category] || cap(c.category))}</div></div>
+          <div class="actions">
+            <select class="input" id="scenario" style="width:auto" title="Run the claim as submitted, or break it on purpose to test how the system reacts">
+              ${SCENARIOS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+            <button class="btn primary" id="run-btn" onclick="runSample()">${running ? '<span class="spin"></span>Checking…' : 'Run check <span class="kbd">R</span>'}</button>
+          </div>
+        </div>
+        <div class="facts">
+          <div><div class="k">Incident date</div><div class="v num">${esc(c.incident_date || '—')}</div></div>
+          <div><div class="k">Type</div><div class="v">${esc(cap(c.incident_type))}</div></div>
+          <div><div class="k">Amount claimed</div><div class="v num">${eur(c.estimated_amount_eur)}</div></div>
+          <div><div class="k">Expected outcome</div><div class="v" title="The known correct answer for this test claim">${esc(exp)}</div></div>
+        </div>
+        <p class="desc">${esc(c.description || '')}</p>`;
+    }
+
+    function renderDetail() {
+      const c = catalog.find(x => x.claim_id === current);
+      let head;
+      if (c) head = claimHeader(c);
+      else {
+        const raw = (record && record.raw_claim) || {}, inc = raw.incident || {};
+        head = `<div class="dhead"><div><h1>${esc(current)}</h1><div class="muted">Uploaded claim</div></div>
+          <div class="actions"><button class="btn" onclick="go('#/claims/new')">+ New claim</button></div></div>
+          <div class="facts">
+            <div><div class="k">Incident date</div><div class="v num">${esc(inc.date || '—')}</div></div>
+            <div><div class="k">Type</div><div class="v">${esc(cap(inc.type || ''))}</div></div>
+            <div><div class="k">Amount claimed</div><div class="v num">${eur(raw.estimated_amount_eur)}</div></div>
+            <div><div class="k">Policy</div><div class="v mono">${esc(raw.policy_id || '—')}</div></div>
+          </div><p class="desc">${esc(inc.description || '')}</p>`;
+      }
+      let body;
+      if (running) body = `<div class="panel result running" id="result"><span class="spin"></span><span>Checking the claim: reading files, comparing facts, finding policy clauses… <span class="muted num" id="elapsed">0.0 s</span></span></div>`;
+      else if (record) body = renderResult(record);
+      else body = `<div class="panel result empty" id="result"><b>Not checked yet</b>Press <b>Run check</b> to process this claim.</div>`;
+      $('detail').innerHTML = head + body + '<div id="err"></div>';
+      if (c) { const sel = $('scenario'); if (sel && record && record.perturbation && SCENARIOS.some(s => s[0] === record.perturbation)) sel.value = record.perturbation; }
+      if ($('run-btn')) $('run-btn').disabled = running;
+    }
+
+    let timer = null;
+    async function runSample() {
+      if (running || !current || current === 'new') return;
+      const perturbation = $('scenario').value;
+      running = true; renderDetail();
+      const t0 = performance.now();
+      timer = setInterval(() => { const e = $('elapsed'); if (e) e.textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s`; }, 100);
+      try {
+        const rec = await api(`/api/run/${encodeURIComponent(current)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ perturbation }) });
+        record = rec; tab = 'overview';
+      } catch (e) { running = false; clearInterval(timer); renderDetail(); $('err').innerHTML = `<div class="alert">The check failed: ${esc(e.message)}</div>`; return; }
+      running = false; clearInterval(timer);
+      await loadRuns(); renderDetail();
+    }
+
+    async function runAll() {
+      if (runningAll || running) return;
+      runningAll = true;
+      const btn = $('run-all'); btn.disabled = true;
+      let done = 0, failed = 0;
+      for (const c of catalog) {
+        btn.innerHTML = `<span class="spin"></span>${done + 1}/${catalog.length}`;
+        try { await api(`/api/run/${encodeURIComponent(c.claim_id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ perturbation: 'none' }) }); }
+        catch (_) { failed++; }
+        done++;
+      }
+      runningAll = false; btn.disabled = false; btn.textContent = 'Check all';
+      await loadRuns();
+      if (current && current !== 'new') { const m = mainRun(current); if (m) await openRun(m.run_id, false); }
+      toast(failed ? `${done - failed} of ${done} claims checked, ${failed} failed` : `All ${done} claims checked`);
+    }
+
+    function copyRunLink() {
+      const url = `${location.origin}${location.pathname}#/claims/${encodeURIComponent(current)}/${encodeURIComponent(record.run_id)}`;
+      navigator.clipboard.writeText(url).then(() => toast('Link copied'), () => toast(url));
+    }
+
+    // ---------- Result ----------
+    function renderResult(rec) {
+      const d = rec.decision, store = rec.evidence_store || {}, tel = d.telemetry || {};
+      const dec = DECISION[d.decision] || { title: cap(d.decision), cls: 'warn' };
+      const rt = ROUTE[d.route] || { label: cap(d.route), next: '' };
+      const evs = store.evidences || [], cons = store.consistency || { status: 'consistent', issues: [] };
+      const [fl, fcls] = fraud(d.fraud_score);
+      const claimed = rec.raw_claim && (rec.raw_claim.estimated_amount_eur ?? (rec.raw_claim.incident || {}).estimated_amount_eur);
+      const signals = [...(d.fraud_signals || [])]; (cons.issues || []).forEach(i => { if (!signals.includes(i)) signals.push(i); });
+      const errs = d.error_states || [];
+      const atts = rec.attachments || [];
+      const deductible = ((evs.find(e => e.evidence_id === 'ev-form-policy-coverage') || {}).attributes || {}).deductible_eur;
+      const estimate = ((evs.find(e => e.source_type === 'pdf' && e.attributes && e.attributes.amount_eur != null) || {}).attributes || {}).amount_eur;
+      const scen = SCENARIOS.find(s => s[0] === rec.perturbation);
+      const hist = runsFor(current);
+      const exp = rec.expected;
+      const match = exp ? exp.decision === d.decision && exp.route === d.route : null;
+      const disp = d.human_review_disposition;
+      const ACT = { approve: 'Approved', decline: 'Declined', request_info: 'More documents requested' };
+      const consTxt = { consistent: ['Yes', 'Everything lines up'], ambiguous: ['Unclear', 'Information is missing'], inconsistent: ['No', 'Files contradict each other'] }[cons.status] || [cap(cons.status), ''];
+
+      const headline = d.decision === 'covered' ? `${eur(d.eligible_amount_eur)} payable`
+        : d.decision === 'not_covered' ? 'Not covered by this policy'
+        : d.route === 'fraud_review' ? 'Held for fraud review' : 'Held for an adjuster';
+
+      return `<div class="result" id="result">
+        <div class="panel">
+          <div class="verdict ${dec.cls}">
+            <div>
+              <div class="status">${dec.title} · ${rt.label}</div>
+              <div class="headline num">${headline}</div>
+              <p class="next">${disp ? `<b>${esc(ACT[disp.action] || cap(disp.action))}</b> by ${esc(disp.reviewer)}${disp.notes ? ` — “${esc(disp.notes)}”` : ''}` : esc(rt.next)}</p>
+            </div>
+            <div class="right">${d.decision === 'covered' && d.route === 'automatic'
+              ? `<div class="breakdown num">${estimate != null ? `<span>Repair estimate</span><span>${eur(estimate)}</span>` : `<span>Claimed</span><span>${eur(claimed)}</span>`}<span>Deductible</span><span>−${eur(deductible || 0)}</span><span class="tot">Payable</span><span class="tot">${eur(d.eligible_amount_eur)}</span>${estimate != null && claimed != null && Number(claimed) !== Number(estimate) ? `<span>Claimed</span><span>${eur(claimed)}</span>` : ''}</div>`
+              : `<div class="breakdown num">${claimed != null ? `<span>Claimed</span><span>${eur(claimed)}</span>` : ''}${estimate != null ? `<span>Repair estimate</span><span>${eur(estimate)}</span>` : ''}</div>`}</div>
+            <div class="meta">
+              ${match === null ? '' : match ? `<span style="color:var(--good)">${ICON.ok} Matches the expected outcome</span>` : `<span style="color:var(--warn)">${ICON.warn} Differs from the expected outcome (${esc(pretty(exp.decision))} · ${esc(pretty(exp.route))})</span>`}
+              ${rec.perturbation && rec.perturbation !== 'none' && rec.perturbation !== 'custom_upload' ? `<span class="pill warn">${esc(scen ? scen[1] : rec.perturbation)}</span>` : ''}
+              <span class="num">Checked ${when(rec.timestamp)} in ${ms(tel.total_latency_ms)}</span>
+              <span class="no-print" style="display:inline-flex;gap:12px"><button class="linkbtn" onclick="copyRunLink()">Copy link</button><button class="linkbtn" onclick="window.print()">Print / PDF</button></span>
+              ${hist.length > 1 ? `<span class="no-print" style="margin-left:auto">History <select onchange="openRun(this.value, false)">${hist.map(h => `<option value="${esc(h.run_id)}" ${h.run_id === rec.run_id ? 'selected' : ''}>${esc(new Date(h.timestamp).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} · ${esc((SCENARIOS.find(s => s[0] === h.perturbation) || [, 'Upload'])[1])} · ${esc((DECISION[h.decision] || {}).title || h.decision)}</option>`).join('')}</select></span>` : ''}
+            </div>
+          </div>
+          <div class="kv">
+            <div><div class="k">Confidence <span class="help" title="How sure the system is. Below 70% the claim goes to a person.">?</span></div><div class="v num">${pct(d.confidence)}</div><div class="bar"><i style="width:${pct(d.confidence)}"></i></div></div>
+            <div><div class="k">Fraud risk <span class="help" title="0–1 score from contradictions between the files. 0.50 or more means fraud review.">?</span></div><div class="v num" style="color:var(--${fcls})">${fl} <span class="muted" style="font-size:13px;font-weight:500">${Number(d.fraud_score || 0).toFixed(2)}</span></div><div class="bar"><i style="width:${pct(d.fraud_score)};background:var(--${fcls})"></i></div></div>
+            <div><div class="k">Files agree</div><div class="v">${consTxt[0]}</div><div class="s">${consTxt[1]}</div></div>
+            <div><div class="k">Evidence</div><div class="v num">${evs.length} facts</div><div class="s">${signals.length + errs.length ? `${signals.length + errs.length} warning${signals.length + errs.length > 1 ? 's' : ''}` : 'No warnings'}</div></div>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist">
+          ${[['overview', 'Overview', signals.length + errs.length || ''], ['evidence', 'Evidence', evs.length], ['files', 'Claim & files', atts.length || ''], ['letter', 'Letter', ''], ['technical', 'Technical', '']]
+            .map(([k, l, c]) => `<button class="tab ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" onclick="setTab('${k}')">${l}${c !== '' ? `<span class="c">${c}</span>` : ''}</button>`).join('')}
+        </div>
+        <div id="tabbody" role="tabpanel">${renderTab(rec, { signals, errs, evs, atts, store, tel, d })}</div>
+      </div>`;
+    }
+    function setTab(k) { tab = k; renderDetail(); }
+
+    function renderTab(rec, x) {
+      const d = x.d;
+      if (tab === 'overview') {
+        const clauseIds = d.clause_citations && d.clause_citations.length ? d.clause_citations : (d.citations || []).filter(c => /^C-\d+/.test(c));
+        const warnings = [
+          ...x.signals.map(s => `<div class="r"><span class="ic warn">${ICON.warn}</span><div class="d">${linkify(s)}</div></div>`),
+          ...x.errs.map(e => `<div class="r"><span class="ic ${e === 'needs_human_review' ? 'warn' : 'bad'}">${ICON.warn}</span><div><div class="t">${esc(ERRORS[e] || cap(e))}</div><div class="muted mono">${esc(e)}</div></div></div>`),
+        ];
+        return `
+          <div class="block"><h2>Why this decision</h2><p class="explain">${linkify(d.explanation || '')}</p></div>
+          <div class="block"><h2>Checks</h2><div class="rows">${warnings.join('') || `<div class="r"><span class="ic good">${ICON.ok}</span><div class="d">No fraud warnings, no contradictions between the files, no unreadable files.</div></div>`}</div></div>
+          <div class="block"><h2>Policy clauses applied</h2><div class="rows">${clauseIds.map(id => {
+            const cl = clauses[id] || {}; return `<div class="r" id="row-${esc(id)}"><span class="mono" style="font-weight:600;flex:none;width:44px">${esc(id)}</span><div><div class="t">${esc(cl.title || '')}</div><div class="d">${esc(cl.body || '')}</div></div></div>`;
+          }).join('') || '<div class="r"><div class="d muted">No policy clauses were cited.</div></div>'}</div></div>`;
+      }
+      if (tab === 'evidence') {
+        const cited = new Set(d.citations || []);
+        const by = {}; x.evs.forEach(e => { by[e.source_type] = (by[e.source_type] || 0) + 1; });
+        const list = x.evs.filter(e => (evFilter === 'all' || e.source_type === evFilter) && (!usedOnly || cited.has(e.evidence_id)));
+        return `<div class="toolbar"><span class="seg">${[['all', `All ${x.evs.length}`], ...Object.entries(by).map(([k, v]) => [k, `${SOURCE[k] || cap(k)} ${v}`])]
+            .map(([k, l]) => `<button class="${evFilter === k ? 'on' : ''}" onclick="evFilter='${esc(k)}';renderDetail()">${esc(l)}</button>`).join('')}</span>
+            <label class="check"><input type="checkbox" ${usedOnly ? 'checked' : ''} onchange="usedOnly=this.checked;renderDetail()" /> Only facts used in the decision (${cited.size})</label></div>
+          <div class="tbl"><table><thead><tr><th>Source</th><th>Fact</th><th class="nowrap">Confidence</th><th></th></tr></thead><tbody>
+          ${list.map(e => `<tr id="row-${esc(e.evidence_id)}">
+            <td class="nowrap">${esc(SOURCE[e.source_type] || cap(e.source_type))}</td>
+            <td>${esc(e.claim)}<div class="mono muted" style="font-size:11.5px;margin-top:2px">${esc(e.evidence_id)}${e.source_ref ? ' · ' + esc(e.source_ref) : ''}</div>
+              ${e.attributes && Object.keys(e.attributes).length ? `<details class="attrs"><summary>Extracted data</summary><pre class="code">${esc(JSON.stringify(e.attributes, null, 2))}</pre></details>` : ''}</td>
+            <td class="num">${pct(e.confidence)}</td>
+            <td class="nowrap">${cited.has(e.evidence_id) ? '<span class="pill">Used</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No evidence of this type.</td></tr>'}
+          </tbody></table></div>`;
+      }
+      if (tab === 'files') {
+        const raw = rec.raw_claim || {}, inc = raw.incident || {}, pol = raw.policy || {};
+        const rows = [['Claim ID', raw.claim_id], ['Policy', raw.policy_id || pol.policy_id], ['Coverage', pol.coverage], ['Deductible', pol.deductible_eur != null ? eur(pol.deductible_eur) : null],
+          ['Incident date', inc.date], ['Type', inc.type && cap(inc.type)], ['Location', inc.location], ['Description', inc.description]].filter(([, v]) => v);
+        const files = x.atts.map(a => a.type === 'image'
+          ? `<div class="file"><a href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.url)}" alt="${esc(a.name)}" loading="lazy" /></a><div class="cap"><span>${esc(a.name)}</span><span class="muted">Photo</span></div></div>`
+          : `<div class="file"><div class="cap"><span>${esc(a.name)}</span><a href="${esc(a.url)}" target="_blank" rel="noopener">Open</a></div>${a.text_preview ? `<pre class="code">${esc(a.text_preview)}</pre>` : ''}</div>`).join('');
+        return `<div class="block"><h2>Claim form</h2><div class="panel" style="padding:14px 16px"><dl class="dl">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>
+          <div class="block"><h2>Attachments</h2>${files ? `<div class="files">${files}</div>` : `<p class="muted">${rec.perturbation === 'custom_upload' ? 'Uploaded files are processed in a temporary folder and deleted afterwards, so there are no previews.' : 'No files attached.'}</p>`}</div>`;
+      }
+      if (tab === 'letter') {
+        return `<div class="toolbar"><span class="muted">Draft for a person to review before sending.</span>
+          <span style="display:flex;gap:6px"><button class="btn sm" onclick="copyLetter()">Copy</button><button class="btn sm" onclick="downloadLetter()">Download .txt</button></span></div>
+          <pre class="code" id="letter" style="max-height:none;font-size:13px;white-space:pre-wrap">${esc(d.draft_letter || 'No letter was generated.')}</pre>`;
+      }
+      // technical
+      const tm = x.tel.stage_timings_ms || {}, tot = Object.values(tm).reduce((a, b) => a + b, 0);
+      const tokens = (x.tel.total_prompt_tokens || 0) + (x.tel.total_completion_tokens || 0);
+      return `
+        <div class="stats">
+          <div><div class="k">Total time</div><div class="v num">${ms(x.tel.total_latency_ms)}</div><div class="s">start to finish</div></div>
+          <div><div class="k">AI time (uncached)</div><div class="v num">${ms(x.tel.uncached_api_latency_ms)}</div><div class="s">waiting on model APIs</div></div>
+          <div><div class="k">Tokens</div><div class="v num">${tokens.toLocaleString()}</div><div class="s num">${(x.tel.total_prompt_tokens || 0).toLocaleString()} in · ${(x.tel.total_completion_tokens || 0).toLocaleString()} out</div></div>
+          <div><div class="k">Estimated cost</div><div class="v num">$${Number(x.tel.total_estimated_cost_usd || 0).toFixed(5)}</div><div class="s">per this claim</div></div>
+        </div>
+        <div class="block"><h2>Where the time went</h2>${tot > 0 ? `<div class="timebar">${Object.entries(tm).map(([k, v]) => `<div style="width:${(v / tot * 100).toFixed(2)}%;background:${(STAGES[k] || [k, '#a1a1aa'])[1]}" title="${esc((STAGES[k] || [k])[0])}: ${ms(v)}"></div>`).join('')}</div>
+          <div class="legend">${Object.entries(tm).map(([k, v]) => `<span><i style="background:${(STAGES[k] || [k, '#a1a1aa'])[1]}"></i>${esc((STAGES[k] || [cap(k)])[0])}<b class="num">${ms(v)}</b></span>`).join('')}</div>` : '<p class="muted">No stage timings for this run.</p>'}</div>
+        <div class="block"><h2>Safety checks</h2><div class="rows">
+          <div class="r"><span class="ic ${d.blind_arbiter_verified !== false ? 'good' : 'bad'}">${d.blind_arbiter_verified !== false ? ICON.ok : ICON.x}</span><div class="d">The decision was made from the evidence list only, without the raw files.</div></div>
+          <div class="r"><span class="ic ${x.errs.includes('citation_invalid') ? 'bad' : 'good'}">${x.errs.includes('citation_invalid') ? ICON.x : ICON.ok}</span><div class="d">${x.errs.includes('citation_invalid') ? 'An invented citation was blocked and the claim was sent to a person.' : 'Every cited evidence ID and clause exists.'} ${(d.citations || []).map(c => `<button class="ref" onclick="jumpTo('${esc(c)}')">${esc(c)}</button>`).join(' ')}</div></div>
+        </div></div>
+        <div class="block"><h2>AI calls</h2><div class="tbl"><table><thead><tr><th>Stage</th><th>Model</th><th>Time</th><th>Tokens in / out</th><th>Cost</th><th></th></tr></thead><tbody>
+          ${(x.tel.calls || []).map(c => `<tr><td>${esc(cap(c.stage))}</td><td class="mono">${esc(c.model)}</td><td class="num">${ms(c.latency_ms)}</td><td class="num">${c.prompt_tokens} / ${c.completion_tokens}</td><td class="num">$${Number(c.estimated_cost_usd || 0).toFixed(5)}</td><td class="nowrap">${c.cached ? '<span class="pill">cached</span> ' : ''}${c.fallback_used ? '<span class="pill">rule-based</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No AI calls were made.</td></tr>'}
+        </tbody></table></div></div>
+        <div class="block"><h2>Raw data</h2>
+          <details class="raw"><summary>Claim input</summary><pre class="code">${esc(JSON.stringify(rec.raw_claim, null, 2))}</pre></details>
+          <details class="raw"><summary>EvidenceStore</summary><pre class="code">${esc(JSON.stringify(x.store, null, 2))}</pre></details>
+          <details class="raw"><summary>Decision</summary><pre class="code">${esc(JSON.stringify(d, null, 2))}</pre></details>
+          <p class="muted" style="font-size:12.5px">Run ID <span class="mono">${esc(rec.run_id)}</span> · <a href="/api/runs/${encodeURIComponent(rec.run_id)}" target="_blank" rel="noopener">Open as JSON</a></p>
+        </div>`;
+    }
+
+    function jumpTo(id) {
+      const isClause = /^C-\d+/.test(id);
+      tab = isClause ? 'overview' : 'evidence';
+      if (!isClause) { evFilter = 'all'; usedOnly = false; }
+      renderDetail();
+      let el = $(`row-${id}`) || (isClause ? null : null);
+      if (!el && isClause) { tab = 'evidence'; renderDetail(); el = $(`row-ev-contract-${id.toLowerCase()}`); }
+      if (!el) { toast(`${id} isn’t in this result`); return; }
+      el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
+    }
+    function copyLetter() { navigator.clipboard.writeText($('letter').textContent).then(() => toast('Letter copied'), () => toast('Couldn’t copy. Select the text instead.')); }
+    function downloadLetter() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([$('letter').textContent], { type: 'text/plain' }));
+      a.download = `${record.decision.claim_id}-letter.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    // ---------- New claim (upload) ----------
+    function renderNewClaim() {
+      uploadFiles = [];
+      $('detail').innerHTML = `
+        <div class="dhead"><div><h1 style="font-family:inherit">New claim</h1><div class="muted">Fill in the form and attach the evidence. Files are deleted after the check.</div></div></div>
+        <form id="up-form" class="panel" style="padding:18px" onsubmit="runUpload(event)">
+          <div class="formgrid">
+            <div><label class="f" for="u-date">Incident date</label><input class="input" id="u-date" type="date" name="incident_date" value="2026-11-21" required /></div>
+            <div><label class="f" for="u-type">What happened</label><select class="input" id="u-type" name="incident_type">
+              <option value="collision">Collision</option><option value="mechanical_failure">Mechanical failure (breakdown)</option></select></div>
+            <div><label class="f" for="u-policy">Policy</label><select class="input" id="u-policy" name="policy_id">
+              <option value="POL-SYN-AUTO-001">POL-SYN-AUTO-001 · €300 deductible</option>
+              <option value="POL-SYN-AUTO-002">POL-SYN-AUTO-002 · €500 deductible</option>
+              <option value="POL-SYN-AUTO-003">POL-SYN-AUTO-003 · €750 deductible</option>
+              <option value="POL-SYN-AUTO-004">POL-SYN-AUTO-004 · third-party only</option></select></div>
+            <div><label class="f" for="u-amt">Amount claimed (€)</label><input class="input num" id="u-amt" type="number" step="0.01" min="0" name="estimated_amount_eur" value="1850" required /></div>
+            <div class="full"><label class="f" for="u-desc">Description</label><textarea class="input" id="u-desc" name="description" rows="2" required>Lateral impact on left door while parking.</textarea></div>
+            <div class="full"><label class="f">Evidence files</label>
+              <div class="drop" id="drop" tabindex="0" role="button">Drop photos, repair estimates or voice notes here, or <a href="#" onclick="return false">browse</a><div style="font-size:12px;margin-top:2px">JPG, PNG, SVG, PDF, TXT, WAV, MP3 · up to 12 files, 15 MB each</div></div>
+              <input type="file" id="file-input" multiple class="hidden" accept=".jpg,.jpeg,.png,.svg,.webp,.pdf,.txt,.wav,.mp3,.m4a,.ogg" />
+              <ul class="flist" id="file-list"></ul></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;align-items:center">
+            <span class="muted num" id="up-status"></span>
+            <button class="btn" type="button" onclick="history.back()">Cancel</button>
+            <button class="btn primary" id="up-btn" type="submit">Run check</button></div>
+        </form><div id="err"></div>`;
+      const drop = $('drop'), input = $('file-input');
+      drop.addEventListener('click', () => input.click());
+      drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+      input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+      ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+      ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+      drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+    }
+    function addFiles(list) {
+      for (const f of list) {
+        if (f.size > 15 * 1024 * 1024) { toast(`${f.name} is larger than 15 MB`); continue; }
+        if (uploadFiles.length >= 12) { toast('Up to 12 files per claim'); break; }
+        uploadFiles.push(f);
+      }
+      renderFiles();
+    }
+    function removeFile(i) { uploadFiles.splice(i, 1); renderFiles(); }
+    function renderFiles() {
+      $('file-list').innerHTML = uploadFiles.map((f, i) => `<li><span>${esc(f.name)} <span class="muted num">· ${f.size < 1024 ? f.size + ' B' : Math.round(f.size / 1024) + ' KB'}</span></span><button type="button" onclick="removeFile(${i})" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join('');
+    }
+    async function runUpload(ev) {
+      ev.preventDefault();
+      const fd = new FormData(ev.target); fd.delete('files');
+      uploadFiles.forEach(f => fd.append('files', f, f.name));
+      const btn = $('up-btn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Checking…';
+      const t0 = performance.now(); const tick = setInterval(() => { $('up-status').textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s`; }, 100);
+      try {
+        const rec = await api('/api/upload', { method: 'POST', body: fd });
+        clearInterval(tick); await loadRuns();
+        current = rec.source_claim_id || rec.decision.claim_id; record = rec; tab = 'overview';
+        history.replaceState(null, '', `#/claims/${encodeURIComponent(current)}`);
+        renderClaimList(); renderDetail();
+      } catch (e) {
+        clearInterval(tick); btn.disabled = false; btn.textContent = 'Run check'; $('up-status').textContent = '';
+        $('err').innerHTML = `<div class="alert">The check failed: ${esc(e.message)}</div>`;
+      }
+    }
+
+    // ---------- Review queue ----------
+    async function loadReview(sel) {
+      try { rqItems = (await api('/api/review-queue')).items || []; }
+      catch (e) { $('review-list').innerHTML = `<div class="empty"><b>Couldn’t load the queue</b>${esc(e.message)}</div>`; return; }
+      if (sel) { rqSel = sel; const it = rqItems.find(i => i.run_id === sel); if (it && it.decision.human_review_disposition && rqFilter === 'open') setRqFilter('all'); }
+      renderReviewList();
+    }
+    function setRqFilter(f) { rqFilter = f; document.querySelectorAll('#rq-filter button').forEach(x => x.classList.toggle('on', x.dataset.f === f)); }
+    function renderReviewList() {
+      const list = rqItems.filter(i => rqFilter === 'all' || (rqFilter === 'open') === !i.decision.human_review_disposition);
+      if (!list.find(i => i.run_id === rqSel)) rqSel = list[0] && list[0].run_id;
+      $('review-list').innerHTML = list.map(i => {
+        const d = i.decision, [fl, fc] = fraud(d.fraud_score), disp = d.human_review_disposition;
+        return `<button class="item ${i.run_id === rqSel ? 'on' : ''}" onclick="rqSel='${esc(i.run_id)}';renderReviewList()">
+          <div class="l1"><span class="id">${esc(d.claim_id)}</span>${disp ? `<span class="pill">${esc({ approve: 'Approved', decline: 'Declined', request_info: 'Docs requested' }[disp.action] || cap(disp.action))}</span>` : `<span class="pill ${d.route === 'fraud_review' ? 'bad' : 'warn'}">${(ROUTE[d.route] || {}).label || cap(d.route)}</span>`}</div>
+          <div class="l3 num">Fraud risk <span style="color:var(--${fc})">${fl} ${Number(d.fraud_score || 0).toFixed(2)}</span> · ${when(i.timestamp)}</div></button>`;
+      }).join('') || `<div class="empty"><b>${rqFilter === 'open' ? 'Nothing waiting' : 'Nothing here'}</b>${rqFilter === 'open' ? 'Claims that need a person appear here. Try CLM-SYN-002 or CLM-SYN-003.' : ''}</div>`;
+      renderReviewDetail();
+    }
+    function renderReviewDetail() {
+      const it = rqItems.find(i => i.run_id === rqSel);
+      if (!it) { $('review-detail').innerHTML = '<div class="empty" style="margin-top:40px">Select a claim to review.</div>'; return; }
+      const d = it.decision, disp = d.human_review_disposition, [fl, fc] = fraud(d.fraud_score);
+      const signals = d.fraud_signals || [], errs = (d.error_states || []).filter(e => e !== 'needs_human_review');
+      const ACT = { approve: 'Approved', decline: 'Declined', request_info: 'More documents requested' };
+      const src = it.source_claim_id || d.claim_id;
+      $('review-detail').innerHTML = `
+        <div class="dhead"><div><h1>${esc(d.claim_id)}</h1><div class="muted">Sent to ${esc(((ROUTE[d.route] || {}).label || cap(d.route)).toLowerCase())} · ${esc(new Date(it.timestamp).toLocaleString())}</div></div>
+          <div class="actions"><button class="btn sm" onclick="pendingRun='${esc(it.run_id)}';go('#/claims/${encodeURIComponent(src)}')">Open full result</button></div></div>
+        <div class="facts">
+          <div><div class="k">System decision</div><div class="v">${(DECISION[d.decision] || {}).title || cap(d.decision)}</div></div>
+          <div><div class="k">Fraud risk</div><div class="v num" style="color:var(--${fc})">${fl} ${Number(d.fraud_score || 0).toFixed(2)}</div></div>
+          <div><div class="k">Confidence</div><div class="v num">${pct(d.confidence)}</div></div>
+          <div><div class="k">Payable if approved</div><div class="v num">${eur(d.eligible_amount_eur)}</div></div>
+        </div>
+        <div class="block" style="margin-top:18px"><h2>Why it needs a person</h2><p class="explain">${esc(d.explanation)}</p></div>
+        <div class="block"><h2>Things to look at</h2><div class="rows">${[...signals.map(s => `<div class="r"><span class="ic warn">${ICON.warn}</span><div class="d">${esc(s)}</div></div>`), ...errs.map(e => `<div class="r"><span class="ic bad">${ICON.warn}</span><div class="d">${esc(ERRORS[e] || cap(e))}</div></div>`)].join('') || '<div class="r"><div class="d muted">No specific warnings. Confidence was too low for an automatic decision.</div></div>'}</div></div>
+        <div class="block"><h2>Your decision</h2>${disp
+          ? `<div class="panel" style="padding:14px 16px"><b>${esc(ACT[disp.action] || cap(disp.action))}</b> by ${esc(disp.reviewer)} · <span class="muted">${esc(new Date(disp.decided_at).toLocaleString())}</span>${disp.notes ? `<p style="margin:6px 0 0">“${esc(disp.notes)}”</p>` : ''}</div>`
+          : `<div class="panel" style="padding:16px"><label class="f" for="rv-note">Note for the file (optional)</label>
+             <textarea class="input" id="rv-note" rows="3" placeholder="Reason for your decision"></textarea>
+             <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+               <button class="btn good" onclick="decide('approve')">Approve</button>
+               <button class="btn warn" onclick="decide('request_info')">Request documents</button>
+               <button class="btn bad" onclick="decide('decline')">Decline</button></div></div>`}</div>`;
+    }
+    async function decide(action) {
+      const reviewer = $('reviewer').value.trim();
+      if (!reviewer) { toast('Enter your name under “Reviewing as” first'); $('reviewer').focus(); return; }
+      localStorage.setItem('vc-reviewer', reviewer);
+      try {
+        await api(`/api/review-queue/${encodeURIComponent(rqSel)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, reviewer, notes: ($('rv-note') || {}).value || '' }) });
+        toast('Decision saved');
+      } catch (e) { toast(`Couldn’t save: ${e.message}`); return; }
+      const done = rqSel; await loadRuns(); await loadReview();
+      if (rqFilter === 'open') { rqSel = (rqItems.find(i => !i.decision.human_review_disposition && i.run_id !== done) || {}).run_id; renderReviewList(); }
+    }
+
+    // ---------- Benchmark ----------
+    async function loadBenchmark() {
+      const box = $('benchmark');
+      let data;
+      try { data = await api('/api/evaluation'); } catch (e) { box.innerHTML = `<div class="alert">Couldn’t load results: ${esc(e.message)}</div>`; return; }
+      if (!data.available) { box.innerHTML = `<h1>Benchmark</h1><div class="panel empty"><b>No results yet</b>Run <code>python -m vericlaim.cli evaluate</code> to create them.</div>`; return; }
+      const s = data.summary, m = s.combined_metrics, f = m.fraud_metrics || {};
+      const cases = [...(s.official_cases || []), ...(s.vehide_heldout_cases || [])], pert = s.perturbation_tests || [];
+      const stat = (k, v, sub) => `<div><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${sub}</div></div>`;
+      box.innerHTML = `<h1>Benchmark</h1><p class="sub">Results of <code>python -m vericlaim.cli evaluate</code> on ${m.total_claims} test claims with known correct answers.</p>
+        <div class="stats">
+          ${stat('Correct decisions', pct(m.decision_accuracy), 'covered / not covered / needs a decision')}
+          ${stat('Correct routing', pct(m.route_accuracy), 'automatic, adjuster or fraud review')}
+          ${stat('Fraud detection F1', Number(f.f1 || 0).toFixed(2), `${f.tp} caught · ${f.fn} missed · ${f.fp} false alarms`)}
+          ${stat('Valid citations', pct(m.valid_citation_rate), `${pct(m.invalid_citation_rate)} invented`)}
+          ${stat('Required clauses cited', pct(m.required_clause_recall), 'clauses that had to be used')}
+          ${stat('Sent to a person', pct(m.human_review_rate), 'of test claims')}
+          ${stat('Time per claim', ms(m.latency_ms.wall_mean_ms), `p95 ${ms(m.latency_ms.wall_p95_ms)}`)}
+          ${stat('Cost per claim', '$' + Number(m.cost_usd.mean_estimated_cost_per_claim_usd).toFixed(4), `total $${Number(m.cost_usd.total_estimated_cost_usd).toFixed(4)}`)}
+        </div>
+        <div class="block"><h2>Test claims</h2><div class="tbl"><table><thead><tr><th>Claim</th><th>Set</th><th>Decision</th><th>Route</th><th>Fraud risk</th><th>Payable</th><th>Correct</th><th>Clauses</th></tr></thead><tbody>
+          ${cases.map(r => { const e = r.expected || {}, ok = e.decision ? e.decision === r.decision && e.route === r.route : null, [fl, fc] = fraud(r.fraud_score);
+            return `<tr class="click" onclick="go('#/claims/${encodeURIComponent(r.claim_id)}')"><td class="mono nowrap"><b>${esc(r.claim_id)}</b></td>
+              <td class="muted">${r.vehide_gt_class ? esc(realPhoto(r.vehide_gt_class)) : esc(SUITE[r.category] || cap(r.category))}</td>
+              <td>${decPill(r.decision)}</td><td class="nowrap">${(ROUTE[r.route] || {}).label || cap(r.route)}</td>
+              <td class="num nowrap" style="color:var(--${fc})">${fl} ${Number(r.fraud_score || 0).toFixed(2)}</td><td class="num">${eur(r.eligible_amount_eur)}</td>
+              <td>${ok === null ? '<span class="muted">—</span>' : ok ? `<span style="color:var(--good)">${ICON.ok}</span>` : `<span style="color:var(--bad)">${ICON.x}</span>`}</td>
+              <td class="mono nowrap muted">${esc((r.clause_citations || (r.citations || []).filter(c => /^C-/.test(c))).join(', '))}</td></tr>`; }).join('')}
+        </tbody></table></div></div>
+        ${pert.length ? `<div class="block"><h2>Stress tests</h2><div class="tbl"><table><thead><tr><th>Test</th><th>What was broken</th><th>Outcome</th><th>Result</th></tr></thead><tbody>
+          ${pert.map(p => `<tr><td class="mono nowrap">${esc(p.test_id)}</td><td>${esc(p.perturbation)}</td>
+            <td class="muted">${[p.decision && pretty(p.decision), p.route && pretty(p.route), p.fraud_score != null && 'fraud ' + p.fraud_score, (p.error_states || []).length && p.error_states.join(', '), p.hallucinated_citation_rejected && 'invented citation rejected', p.blind_arbiter_decision_without_raw_files && 'decided without raw files'].filter(Boolean).map(esc).join(' · ')}</td>
+            <td>${p.passed ? '<span class="pill good">Passed</span>' : '<span class="pill bad">Failed</span>'}</td></tr>`).join('')}
+        </tbody></table></div></div>` : ''}`;
+    }
+
+    // ---------- Keyboard ----------
+    document.addEventListener('keydown', e => {
+      if (e.target.closest('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+      const onClaims = !$('v-claims').classList.contains('hidden');
+      if (e.key === '/' && onClaims) { e.preventDefault(); $('search').focus(); }
+      if ((e.key === 'r' || e.key === 'R') && onClaims && current && current !== 'new') runSample();
+      if ((e.key === 'j' || e.key === 'k') && onClaims) {
+        const ids = [...document.querySelectorAll('#claim-list .item[data-id]')].map(b => b.dataset.id);
+        const i = ids.indexOf(current), n = ids[Math.max(0, Math.min(ids.length - 1, i + (e.key === 'j' ? 1 : -1)))];
+        if (n && n !== current) go(`#/claims/${encodeURIComponent(n)}`);
+      }
+    });
+
+    init();
+</script>
+</body>
+</html>

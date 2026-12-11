@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vericlaim"
+version = "0.2.0"
+description = "VeriClaim: Multimodal Auto Insurance Claim Processing, Fraud Scoring & Blind Arbitration (Squad leekan)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.166.0",
+    "uvicorn>=0.56.0",
+    "pydantic>=2.14.0",
+    "jsonschema>=4.26.0",
+    "httpx>=0.29.0",
+    "python-dotenv>=1.2.0",
+    "pypdf>=7.3.0",
+    "pillow>=13.0.0",
+    "rank-bm25>=0.2.2",
+    "python-multipart>=0.0.34",
+]
+
+[project.optional-dependencies]
+# PDF report / flow-guide generators in scripts/
+reports = ["reportlab>=5.1.0"]
+# Test suite (httpx2 is what Starlette's TestClient now expects)
+dev = ["pytest>=9.2.0", "httpx2>=2.18.0", "reportlab>=5.1.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

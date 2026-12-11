@@ -1,0 +1,23 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.08,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-form-incident-details",
+    "ev-form-policy-coverage",
+    "ev-form-attachments-inventory",
+    "ev-image-damage-left-side",
+    "ev-pdf-estimate-amount",
+    "ev-contract-c-01",
+    "ev-contract-c-05",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.96,
+  "needs_human_review": false,
+  "explanation": "The incident (collision on 2026-11-17) occurs within the policy period (C-01) and the policy includes collision_damage coverage (ev-form-policy-coverage). Damage is documented by image and repair estimate for the left side (ev-image-damage-left-side, ev-pdf-estimate-amount) and all required attachments are present (ev-form-attachments-inventory). Therefore the claim is covered; the payable amount is the estimated 1850 EUR minus the 300 EUR deductible per C-05."
+}
