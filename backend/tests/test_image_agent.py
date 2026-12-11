@@ -64,6 +64,25 @@ def test_a_panel_under_less_than_half_the_box_is_not_trusted():
     assert record.claim == "The whole-car photo shows a dent."
 
 
+def test_every_part_a_box_touches_is_kept_and_named():
+    """A box on a crushed corner: the bumper is its panel, and it also touches the fender and the headlight."""
+    hit = PanelHit(panel="front-bumper", side=None, share=0.6, score=0.9,
+                   parts=("front-bumper", "left_fender", "left_headlight"))
+    report = analyse_images([jpeg("damage_closeup")], FakeDetector([box("dent", 0.8)]), [], CONFIG, FakeLocator(hit))
+    (record,) = report.evidences
+    assert record.attributes["parts"] == ["front-bumper", "left_fender", "left_headlight"]
+    assert record.claim == ("The damage close-up shows a dent on the front bumper, also touching the left fender, "
+                            "left headlight.")
+
+
+def test_a_box_with_no_main_panel_still_names_the_parts_it_touches():
+    hit = PanelHit(panel="hood", side=None, share=0.35, score=0.9, parts=("hood", "windshield"))
+    report = analyse_images([jpeg("whole_car")], FakeDetector([box("dent", 0.8)]), [], CONFIG, FakeLocator(hit))
+    (record,) = report.evidences
+    assert record.attributes["panel"] is None and record.attributes["parts"] == ["hood", "windshield"]
+    assert record.claim == "The whole-car photo shows a dent touching the hood, windshield."
+
+
 def test_a_failing_panel_model_keeps_the_damage_records():
     """The damage records stay, without a panel, and the error is reported (the run status becomes 'error')."""
     report = analyse_images([jpeg("whole_car")], FakeDetector([box("dent", 0.9)]), [], CONFIG,

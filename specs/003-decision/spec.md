@@ -1,8 +1,9 @@
 # 003: Decision (fraud signals, consistency, arbiter, pipeline)
 
 Phase: specify (see `skills/vericlaim-specify/SKILL.md`). Status: agreed on 11 Dec 2026 ("ok go"). The backend is
-built and was run end to end with the real models the same day (T013); the tests of the command and of the API
-(T009, T010), the workspace view (T011) and the docs (T014) are still to do. Five gaps in the plan are filled in "Decisions" below; none changes a contract value.
+built and was run end to end with the real models the same day (T013), with the tests of the command and of the API
+(T009, T010), the README and the example decision (T014) and the review actions (T015). The workspace view (T011,
+the team mate's UI work) and verify.md are still to do. Five gaps in the plan are filled in "Decisions" below; none changes a contract value.
 
 ## Goal
 
@@ -37,11 +38,11 @@ rejected, the arbiter runs with `data/` hidden". It earns the jury's "prototype 
 
 ## Out of scope
 
-- `damage_story_mismatch` (needs a shared damage vocabulary: "right fender", "aile avant gauche", "the front bumper").
-  It is listed in the fraud output as not checked. Next feature.
-- Zone comparison in the consistency audit (same reason), so `ambiguous` is not produced yet.
+- `ambiguous` in the consistency audit is not produced yet. (`damage_story_mismatch` and the zone comparison were
+  first out of scope; they were built on 11 Dec by comparing sides of the car, front or rear and left or right,
+  instead of a shared damage vocabulary. The description's side is read by the side reader, Qwen3-VL 8B.)
 - The policy RAG, the LLM explanation and its one regeneration (plan step 6). Explanations are templates here.
-- Review actions, letters, perturbations, `run_eval.py`.
+- Letters. (Review actions were added as T015; the perturbations and the evaluation are spec 004.)
 
 ## Inputs
 
@@ -64,7 +65,7 @@ the records behind each signal and issue. Each signal and issue is one sentence 
 | `amount_far_above_estimate` | 0.5 | claimed amount > 2 × the highest estimate amount in EUR | `ev-form-claimed-amount`, `ev-pdf-estimate-amount` |
 | `attachment_reused` | 0.4 | a file or photo was already sent with an earlier claim | `ev-form-attachment-<n>-reused`, `ev-image-*-reused` |
 | `policy_started_recently` | 0.2 | the incident is less than 30 days after the policy start | `ev-policy-dates`, `ev-form-incident-date` |
-| `damage_story_mismatch` | 0.3 | not checked yet | — |
+| `damage_story_mismatch` | 0.3 | the description puts the damage on the opposite side of the car from a drawing, a document or a photo | `ev-form-description-side` (or `ev-form-description`), the record it contradicts |
 
 Score = 1 − ∏(1 − wᵢ), rounded to 2 decimals. Label: < 0.3 low, < 0.5 medium, else high. Review threshold 0.5.
 
@@ -85,9 +86,9 @@ No issue → `consistent`.
 | 2 | incident date outside `ev-policy-dates` | not_covered | automatic | C-01 |
 | 3 | mechanical failure (excluded) | not_covered | automatic | C-02 |
 | 3 | the guarantee for the incident type is not in the policy | not_covered | automatic | C-01 for collision |
-| 4 | `ev-missing-*`, a collision with no image record showing damage, no estimate amount read, or a document or image that could not be read | undetermined | human_review (`low_quality` / `extraction_failed` when that is the reason) | C-03 |
+| 4 | `ev-missing-*`, a collision with no image record showing damage, no estimate amount read, or a document or image that could not be read (a photo step 1 found too small no longer counts as missing when the image agent found damage on it) | undetermined | human_review (`low_quality` / `extraction_failed` when that is the reason); fraud_review when rule 5's condition holds too (D6) | C-03 (+ C-04) |
 | 5 | fraud score ≥ 0.5 or consistency inconsistent | undetermined | fraud_review | C-01, C-04 |
-| 6 | theft or glass (no clause), estimate not in EUR or estimates disagree, claimed amount > 10,000 EUR, consistency ambiguous, confidence < 0.5 | undetermined | human_review, `needs_human_review` | the clauses involved |
+| 6 | theft or glass (no clause), estimate not in EUR, without a total with tax, or estimates disagree, claimed amount or an estimate > 10,000 EUR, consistency ambiguous, confidence < 0.5 | undetermined | human_review, `needs_human_review` | the clauses involved |
 | 7 | otherwise | covered | automatic | C-01, C-05 |
 
 Eligible amount (rule 7) = max(0, min(claimed, estimate) − deductible). Every other decision: `null`.
@@ -104,12 +105,14 @@ under which general conditions.
 For one claim: step 1 records (already written when the claim is saved) → if step 1 passed: image agent, then
 document agent → fraud + consistency → arbiter → citation check → store the decision. One run at a time (the models
 are shared). An agent that raises writes `ev-<source>-agent-failed` (`error_state: extraction_failed`) and the
-pipeline goes on; rule 4 sends the claim to a person.
+pipeline goes on; rule 4 sends the claim to a person. A claim that fails outside its agents (the decision step, the
+database) in a background run or a loop over claims is logged and stored as a failed `decision` run in `agent_runs`
+(shown on the Operations page), and the next claim still runs; the `run` and `decide` commands then exit with 1.
 
 ## Decisions (gaps in the plan, filled here)
 
 - **D1. Fraud is weighed only for a claim the contract could pay.** Rules 1–4 settle a claim before rule 5, so
-  their records carry `fraud_score = 0`, no signals, and `fraud_risk = unknown` (rules 1, 4: nothing to assess) or
+  their records (rule 4: unless D6 applies) carry `fraud_score = 0`, no signals, and `fraud_risk = unknown` (rules 1, 4: nothing to assess) or
   `low` (rules 2, 3: nothing is paid). The signals stay in the EvidenceStore for an analyst. Without this,
   CLM-SYN-004 (same estimate as CLM-SYN-001, dated before its incident) scores 0.76 and fails its expected `low`.
 - **D2. Confidence = the lowest confidence among the cited evidence records.** Rule 6 fires below 0.5, the bar the
@@ -122,6 +125,16 @@ pipeline goes on; rule 4 sends the claim to a person.
   before CLM-SYN-003 and only CLM-SYN-003 is flagged.
 - **D5. No regeneration yet.** The arbiter is rules, so asking it again gives the same answer. An unknown citation
   goes straight to `citation_invalid` and a person. The one regeneration arrives with the LLM explanation.
+- **D6. Missing evidence does not hide review signals (11 Dec).** When rule 4 fires and rule 5's condition holds too
+  (score ≥ 0.5 or a contradiction), the route is `fraud_review`: the record carries the score and the signals, cites
+  C-03 and C-04, and its explanation names both the missing piece and the signals. The fraud analyst reviews first,
+  then a claims handler decides. Without it, the handler could pay a claim whose files came from another claim
+  without the analyst ever seeing it.
+- **D7. A person decides on an estimate without tax, or above 10,000 EUR (11 Dec).** An estimate that gives only
+  its total excluding tax would pay about 20% less, and whether the customer gets the VAT back is a person's call.
+  The 10,000 EUR bar applies to the claimed amount and to each estimate: a very large estimate can mean a total loss.
+- **D8. An override pays at most the claimed amount (11 Dec).** A claims handler's override to `covered` above the
+  claimed amount is refused (422); from 0 up to it is the handler's call, with the reason recorded.
 
 ## Contract checks
 

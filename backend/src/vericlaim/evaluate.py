@@ -308,7 +308,8 @@ def main(folder: Path, without: str | None = None) -> int:
         return 2
     settings.today = TODAY
     init_db(reset=True)
-    models = orchestrator.default_models(settings, images=without != "images", read_documents=without != "documents")
+    models = orchestrator.default_models(settings, images=without != "images", read_documents=without != "documents",
+                                         read_sides=without != "sides")
     with orchestrator.one_run_at_a_time:
         results, document_scores = run_set(folder, models, settings)
     if models.documents is not None:

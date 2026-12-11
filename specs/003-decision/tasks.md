@@ -8,9 +8,10 @@
 - [x] T006 Write failing tests test_citations.py; implement citations.py
 - [x] T007 DecisionRow in db.py; orchestrator.py (build_store, decide_claim, run_claim, agent failures)
 - [x] T008 Write test_four_cases.py and test_arbiter_blind.py on Postgres with fakes; make them pass (AC1, AC4)
-- [ ] T009 __main__.py: run and decide; test the command (AC2)
-- [ ] T010 API: run_after_submit, re-run then decide, reset, GET /admin/claims/{id}/decision, decision in rows (AC7, AC9)
+- [x] T009 __main__.py: run and decide; test the command (AC2)
+- [x] T010 API: run_after_submit, re-run then decide, reset, GET /admin/claims/{id}/decision, decision in rows (AC7, AC9)
 - [ ] T011 Front end: decision card, decision column, queues, fraud analyst home (AC10)
 - [ ] T012 Full suite, ruff, eslint, build
 - [x] T013 End to end with the real models on a fresh database: the four cases and a portal claim (AC11)
-- [ ] T014 README, results/example-decision.json, verify.md
+- [ ] T014 README, results/example-decision.json (done), verify.md
+- [x] T015 Review actions: `reviews` table, `POST /admin/claims/{id}/reviews`, `waiting_for` for the queues (reviews.py, tests/test_reviews.py)

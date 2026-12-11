@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { sendClaim, type ClaimOut, type FileCheck } from "./api";
+import { checkPolicy, LIMITS, sendClaim, type ClaimOut, type FileCheck } from "./api";
 import { forget, keep, recall } from "./device-store";
 import { useCheckedFiles } from "./files";
 import { LocaleProvider, useI18n } from "./i18n";
@@ -133,19 +133,34 @@ function Wizard() {
 
   /** What is wrong on screen `n`, field by field (empty: nothing). */
   function errorsOf(n: number): Record<string, string> {
-    if (n === 0) return policyErrors(draft.policy, t);
-    if (n === 1 && !voice && draft.description.trim().length < MIN_STORY) return { description: t.needStory };
+    if (n === 0) {
+      const errors = policyErrors(draft.policy, t);
+      // Only a policy we know can be claimed on.
+      if (!errors.policyId && policyCheck.lookup?.result?.found === false) errors.policyId = t.policyNotFound;
+      return errors;
+    }
+    if (n === 1) {
+      const story = draft.description.trim().length;
+      if (!voice && story < MIN_STORY) return { description: t.needStory };
+      if (story > LIMITS.description) return { description: t.tooLong(LIMITS.description) };
+    }
     if (n === 3) {
       const amount = parseAmount(draft.amount);
       if (!draft.amount.trim()) return { amount: t.needAmount };
       if (!(amount > 0)) return { amount: t.badAmount };
+      if (amount > LIMITS.amountEur) return { amount: t.amountTooHigh(LIMITS.amountEur) };
     }
     return {};
   }
   /** Why screen `n` cannot be left yet, for a reason that is not one field (a check still running). */
   function waiting(n: number): string | null {
     if (n === 0 && policyCheck.checking) return t.policyStillChecking;
-    if (n === 3 && Object.values(docs.files).some((f) => f && !f.check && !f.error)) return t.waitDocs;
+    if (n === PHOTOS || n === 3) {
+      const files = Object.values(n === PHOTOS ? photos.files : docs.files);
+      if (files.some((f) => f && !f.check && !f.error)) return n === PHOTOS ? t.waitPhotos : t.waitDocs;
+      const refused = files.find((f) => f?.check?.detected_type === "unsupported");
+      if (refused) return t.removeUnsupported(refused.file.name);
+    }
     return null;
   }
   const shown = (n: number) => (draft.tried.includes(n) ? errorsOf(n) : {});
@@ -185,6 +200,22 @@ function Wizard() {
   /** Send every answer and file to the backend, then show the last screen. The confirmation is kept on the device. */
   async function send() {
     const p = draft.policy;
+    setSending(true);
+    // The policy is checked again just before sending (the screen 1 check may be from another draft): a claim
+    // whose policy the backend does not know is not sent.
+    try {
+      const policy = await checkPolicy(p.policyId.trim(), p.date);
+      if (!policy.found) {
+        setSending(false);
+        goTo(0);
+        setTimeout(() => setProblem(t.policyUnknown(policy.policy_id)), 0);
+        return;
+      }
+    } catch (e) {
+      setSending(false);
+      setProblem(t.sendFailed(e instanceof Error ? e.message : t.networkError));
+      return;
+    }
     const form = new FormData();
     form.set("policy_id", p.policyId.trim());
     form.set("incident_date", p.date);
@@ -200,7 +231,6 @@ function Wizard() {
     }
     if (voice) form.set("voice_statement", voice.blob, `voice-statement.${voice.extension}`);
 
-    setSending(true);
     try {
       const claim = await sendClaim(form);
       const done = { claim, email: p.email.trim() };

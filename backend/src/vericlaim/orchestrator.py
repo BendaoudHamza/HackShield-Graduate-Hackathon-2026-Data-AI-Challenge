@@ -2,38 +2,46 @@
 stored files to the decision. A failing agent never stops it: its failure becomes an error record, and rule 4 of the
 arbiter sends the claim to a person.
 
-    saved claim (form agent) -> image agent -> document agent -> fraud + consistency -> policy RAG -> arbiter
-                                (only when step 1 passed)                                -> citation check -> decisions
+    saved claim (form agent) -> image agent -> document agent -> side reader -> fraud + consistency -> policy RAG
+                                (only when step 1 passed)                    -> arbiter -> citation check -> decisions
 """
 
 from __future__ import annotations
 
+import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
-from functools import lru_cache
-from typing import Literal
+from functools import lru_cache, partial
+from typing import Any, Literal, TypeVar
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import vericlaim.documents as documents
 import vericlaim.policy_rag as policy_rag
+import vericlaim.tracing as tracing
 from vericlaim.agents.detector import DamageDetector, YoloDamageDetector
 from vericlaim.agents.image_agent import AgentConfig
 from vericlaim.agents.panels import PanelLocator, YoloPanelLocator
+from vericlaim.agents.side_reader import SIDE_AGENT, OllamaSideModel, SideModel, run_side_reader
 from vericlaim.analyse import IMAGE_AGENT, run_image_agent
 from vericlaim.arbiter import decide
 from vericlaim.citations import checked
 from vericlaim.config import Settings, get_settings
 from vericlaim.consistency import audit_consistency
-from vericlaim.db import ClaimRow, ClauseRow, DecisionRow, PolicyRow, new_session
+from vericlaim.db import AgentRunRow, ClaimRow, ClauseRow, DecisionRow, PolicyRow, new_session
 from vericlaim.evidence import Evidence
-from vericlaim.evidence_store import load_evidences, save_agent_result
+from vericlaim.evidence_store import load_agent_result, load_evidences, save_agent_result
 from vericlaim.fraud import assess_fraud
 from vericlaim.models import DecisionRecord, EvidenceStore
 
 one_run_at_a_time = threading.Lock()  # the models are shared: pipelines and re-runs wait for each other
+log = logging.getLogger(__name__)
+DECISION_STEP = "decision"  # the agent name of a failed decision in agent_runs
+# The Langfuse type of each agent's step: the two that ask a language model are generations; the others are agents.
+TRACE_TYPES = {documents.DOCUMENT_AGENT: "generation", SIDE_AGENT: "generation"}
+T = TypeVar("T")
 
 
 @dataclass
@@ -44,6 +52,7 @@ class Models:
     locator: PanelLocator | None = None
     documents: documents.ModelClient | None = None
     search: policy_rag.Search | None = None  # the policy search's models (spec 005); none: what the settings say
+    sides: SideModel | None = None
 
 
 @lru_cache
@@ -53,11 +62,13 @@ def image_models() -> tuple[YoloDamageDetector, YoloPanelLocator]:
     return YoloDamageDetector(settings.damage_model_path), YoloPanelLocator(settings.panel_model_path)
 
 
-def default_models(settings: Settings, images: bool = True, read_documents: bool = True) -> Models:
-    """The real models: YOLO damage + parts models, NuExtract3 through Ollama."""
+def default_models(settings: Settings, images: bool = True, read_documents: bool = True,
+                   read_sides: bool = True) -> Models:
+    """The real models: YOLO damage + parts models, NuExtract3 and the side reader through Ollama."""
     detector, locator = image_models() if images else (None, None)
     return Models(detector, locator, documents.OllamaClient(settings) if read_documents else None,
-                  policy_rag.configured_search(settings))
+                  search=policy_rag.configured_search(settings),
+                  sides=OllamaSideModel(settings) if read_sides and settings.side_model else None)
 
 
 # --------------------------------------------------------------------------- the decision
@@ -86,16 +97,27 @@ def decide_claim(session: Session, claim_id: str, search: policy_rag.Search | No
     claim = session.get(ClaimRow, claim_id)
     if claim is None:
         raise KeyError(claim_id)
-    policy_rag.run_policy_rag(session, claim_id, build_store(session, claim_id),
-                              search or policy_rag.configured_search(get_settings()))
-    store = build_store(session, claim_id)
-    version, clause_ids = contract_clauses(session, claim)
-    record = checked(decide(store, clause_ids, version), store, clause_ids)
-    session.add(DecisionRow(claim_id=claim_id, decision=record.decision, route=record.route,
-                            fraud_risk=record.fraud_risk, rule=record.rule, record=record.model_dump(mode="json"),
-                            store=store.model_dump(mode="json")))
-    session.commit()
+    with tracing.step(claim_id, DECISION_STEP, "chain", flush=True) as trace:
+        policy_rag.run_policy_rag(session, claim_id, build_store(session, claim_id),
+                                  search or policy_rag.configured_search(get_settings()))
+        store = build_store(session, claim_id)
+        version, clause_ids = contract_clauses(session, claim)
+        record = checked(decide(store, clause_ids, version), store, clause_ids)
+        session.add(DecisionRow(claim_id=claim_id, decision=record.decision, route=record.route,
+                                fraud_risk=record.fraud_risk, rule=record.rule, record=record.model_dump(mode="json"),
+                                store=store.model_dump(mode="json")))
+        session.commit()
+        trace.finish(lambda: decision_trace(store, record, version))
     return record
+
+
+def decision_trace(store: EvidenceStore, record: DecisionRecord, version: int | None) -> dict[str, Any]:
+    """The decision step in Langfuse: what the arbiter read (record ids, fraud, consistency) and what it decided."""
+    return {"input": {"records": [e.evidence_id for e in store.evidences],
+                      "fraud": store.fraud.model_dump(mode="json"),
+                      "consistency": store.consistency.model_dump(mode="json")},
+            "output": record.model_dump(mode="json"),
+            "metadata": {"rule": record.rule, "contract_version": version}}
 
 
 def latest_decision(session: Session, claim_id: str) -> DecisionRow | None:
@@ -106,20 +128,57 @@ def latest_decision(session: Session, claim_id: str) -> DecisionRow | None:
 # --------------------------------------------------------------------------- the steps
 
 
-def guarded(session: Session, claim_id: str, agent: str, source: Literal["image", "pdf"],
+def guarded(session: Session, claim_id: str, agent: str, source: Literal["form", "image", "pdf"],
             step: Callable[[], object]) -> None:
     """Run one agent. If it raises, its records become one error record (extraction_failed) and the run is logged as
-    an error, so the next steps go on and the arbiter sends the claim to a person.
+    an error, so the next steps go on and the arbiter sends the claim to a person. The run is one step of the claim's
+    Langfuse trace when tracing is on.
+    """
+    with tracing.step(claim_id, agent, TRACE_TYPES.get(agent, "agent")) as trace:
+        try:
+            step()
+        except Exception as exc:  # noqa: BLE001 - a failing agent never stops the pipeline (plan, data flow rule 5)
+            session.rollback()
+            reason = f"{type(exc).__name__}: {exc}"
+            failed = Evidence(evidence_id=f"ev-{source}-agent-failed", source_type=source, confidence=0.0,
+                              claim=f"The {agent.replace('_', ' ')} stopped with an error: {reason}",
+                              attributes={"error_state": "extraction_failed", "error": reason})
+            save_agent_result(session, claim_id, agent, [failed], [reason], model=None)
+        trace.finish(lambda: agent_trace(session, claim_id, agent, source))
+
+
+def agent_trace(session: Session, claim_id: str, agent: str, source: Literal["form", "image", "pdf"]) -> dict[str, Any]:
+    """An agent's step in Langfuse: what it read (the description, or the claim's files) and its latest run with the
+    records it wrote.
+    """
+    claim = session.get(ClaimRow, claim_id)
+    run, records = load_agent_result(session, claim_id, agent)
+    read = claim.incident_description if source == "form" else claim.attachments
+    return {"input": read, "output": [e.model_dump(mode="json") for e in records],
+            "model": run.model if run else None, "errors": run.errors if run else [],
+            "metadata": {"model": run.model, "status": run.status, "seconds": run.seconds,  # model: also for non-LLMs
+                         "records": len(records)} if run else None}
+
+
+def safely(session: Session, claim_id: str, step: Callable[[], T]) -> T | None:
+    """Run one claim's step in a background run or a loop over claims. The agents already turn their own failures
+    into records (guarded); this catches the rest (the decision, the database). The error is logged and stored as a
+    failed "decision" run, so the Operations page shows why the claim has no new decision, and the next claim still
+    runs. Returns None when the step failed.
     """
     try:
-        step()
-    except Exception as exc:  # noqa: BLE001 - a failing agent never stops the pipeline (plan, data flow rule 5)
-        session.rollback()
+        return step()
+    except Exception as exc:  # noqa: BLE001 - one claim never stops a background run or the other claims
         reason = f"{type(exc).__name__}: {exc}"
-        failed = Evidence(evidence_id=f"ev-{source}-agent-failed", source_type=source, confidence=0.0,
-                          claim=f"The {agent.replace('_', ' ')} stopped with an error: {reason}",
-                          attributes={"error_state": "extraction_failed", "error": reason})
-        save_agent_result(session, claim_id, agent, [failed], [reason], model=None)
+        log.exception("claim %s: no decision (%s)", claim_id, reason)
+        try:
+            session.rollback()
+            session.add(AgentRunRow(claim_id=claim_id, agent=DECISION_STEP, status="error", model=None,
+                                    evidence_count=0, errors=[reason]))
+            session.commit()
+        except Exception:  # noqa: BLE001 - the database itself may be what failed
+            log.exception("claim %s: the failure could not be stored either", claim_id)
+        return None
 
 
 def run_claim(session: Session, claim_id: str, models: Models, settings: Settings) -> DecisionRecord:
@@ -138,6 +197,9 @@ def run_claim(session: Session, claim_id: str, models: Models, settings: Setting
             client = models.documents
             guarded(session, claim_id, documents.DOCUMENT_AGENT, "pdf",
                     lambda: documents.extract_claim(session, claim_id, client, settings))
+        if models.sides is not None:
+            reader = models.sides
+            guarded(session, claim_id, SIDE_AGENT, "form", lambda: run_side_reader(session, claim_id, reader))
     return decide_claim(session, claim_id, models.search)
 
 
@@ -151,4 +213,4 @@ def run_after_submit(claim_id: str) -> None:
     with one_run_at_a_time, new_session() as session:
         models = default_models(settings, images=settings.analyse_on_submit,
                                 read_documents=settings.extract_on_submit)
-        run_claim(session, claim_id, models, settings)
+        safely(session, claim_id, partial(run_claim, session, claim_id, models, settings))

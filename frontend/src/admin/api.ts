@@ -17,6 +17,25 @@ export interface DecisionSummary {
   fraud_risk: "low" | "medium" | "high" | "unknown" | string;
   rule: number;
   decided_at: string;
+  waiting_for: Reviewer | null; // who has to act next; null when nobody has to
+  review: Review | null; // the last review of this decision
+}
+
+/** The two roles that act on a decision: the fraud analyst first on a suspicion, then the claims handler. */
+export type Reviewer = "claims_handler" | "fraud_analyst";
+export type ReviewAction = "confirm" | "override" | "clear_suspicion" | "confirm_suspicion";
+
+/** What a person did with a decision (the reviews table). */
+export interface Review {
+  review_id: number;
+  decision_id: number;
+  role: Reviewer;
+  reviewer: string;
+  action: ReviewAction;
+  decision: "covered" | "not_covered" | null;
+  eligible_amount_eur: number | null;
+  reason: string;
+  reviewed_at: string;
 }
 
 export interface ClaimRow {
@@ -150,9 +169,12 @@ export interface DecisionRecord {
 }
 
 export interface DecisionOut {
+  decision_id: number;
   record: DecisionRecord;
   decided_at: string;
   times_decided: number;
+  waiting_for: Reviewer | null;
+  reviews: Review[]; // oldest first
 }
 
 export interface ContractVersion {
@@ -232,7 +254,8 @@ export async function getDecision(id: string): Promise<DecisionOut | null> {
   }
 }
 export const getDocuments = (id: string) => call<DocumentRead[]>(`/claims/${encodeURIComponent(id)}/documents`);
-export const rerunAgent = (id: string, agent: "image" | "document") =>
+export type RerunAgent = "image" | "document" | "side";
+export const rerunAgent = (id: string, agent: RerunAgent) =>
   call<{ status: string }>(`/admin/claims/${encodeURIComponent(id)}/rerun?agent=${agent}`, post());
 /** One line of a claim's history: a review with its reason, a file the customer sent later, a download. */
 export interface HistoryEvent {
@@ -243,15 +266,19 @@ export interface HistoryEvent {
   at: string;
 }
 export interface ReviewIn {
-  action: "confirm" | "override";
+  decision_id: number; // the decision read: a claim decided again since is refused
+  action: ReviewAction;
   decision?: "covered" | "not_covered";
-  amount_eur?: number | null;
+  eligible_amount_eur?: number;
   reason: string;
 }
 export const getHistory = (id: string) => call<HistoryEvent[]>(`/admin/claims/${encodeURIComponent(id)}/history`);
-/** Confirm or override the system's decision, with a reason (claims handler or admin). Returns the new history. */
+/**
+ * Act on the latest decision, with a reason: the claims handler confirms or overrides it, the fraud analyst clears
+ * or confirms a suspicion. The role and the name come from the session.
+ */
 export const reviewDecision = (id: string, review: ReviewIn) =>
-  call<HistoryEvent[]>(`/admin/claims/${encodeURIComponent(id)}/review`, { ...post(review) });
+  call<Review>(`/admin/claims/${encodeURIComponent(id)}/reviews`, post(review));
 export const listPolicies = () => call<Policy[]>("/admin/policies");
 export const addPolicy = (policy: NewPolicy) => call<Policy>("/admin/policies", post(policy));
 export const listContracts = () => call<ContractVersion[]>("/admin/contracts");

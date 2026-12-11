@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-import { checkPolicy, COVERAGE_FOR_TYPE, EMAIL_RE, EVENT_ORDER, validPhone, type IncidentType, type PolicyCheck } from "./api";
+import { checkPolicy, COVERAGE_FOR_TYPE, EMAIL_RE, EVENT_ORDER, LIMITS, validPhone, type IncidentType, type PolicyCheck } from "./api";
 import { useI18n } from "./i18n";
 import { EventIcon, Field, FieldError, inputClass, inputTone, Notice, Spinner, type FieldInput } from "./ui";
 
@@ -54,10 +54,12 @@ type Dict = ReturnType<typeof useI18n>["t"];
 export function policyErrors(v: PolicyFields, t: Dict): Partial<Record<PolicyField, string>> {
   const errors: Partial<Record<PolicyField, string>> = {};
   if (!v.policyId.trim()) errors.policyId = t.needPolicy;
+  else if (v.policyId.trim().length > LIMITS.policyId) errors.policyId = t.tooLong(LIMITS.policyId);
   if (!v.dateText.trim()) errors.date = t.needDate;
   else if (!v.date) errors.date = t.badDate;
   else if (v.date > todayIso()) errors.date = t.futureDate;
   if (!v.place.trim()) errors.place = t.needPlace;
+  else if (v.place.trim().length > LIMITS.place) errors.place = t.tooLong(LIMITS.place);
   if (!v.type) errors.type = t.needType;
   if (!v.email.trim()) errors.email = t.needEmail;
   else if (!EMAIL_RE.test(v.email.trim())) errors.email = t.badEmail;
@@ -171,7 +173,7 @@ function EventChoice({ value, onChange, policy, error }: {
   );
 }
 
-/** What the policy check says, under the policy number. Not found is a warning, not an error: it can be a typo. */
+/** What the policy check says, under the policy number. Not found stops the claim: only a known policy is claimed on. */
 function PolicyStatus({ value, lookup, checking }: { value: PolicyFields; lookup: Lookup | null; checking: boolean }) {
   const { t, day, money } = useI18n();
   if (checking) {
@@ -181,7 +183,7 @@ function PolicyStatus({ value, lookup, checking }: { value: PolicyFields; lookup
   if (lookup.error) return <Notice tone="info" live>{t.policyCheckFailed(lookup.error)}</Notice>;
   const p = lookup.result!;
   if (!p.found) {
-    return <Notice tone="warn" live><strong>{t.policyNotFound}</strong> {t.policyNotFoundText}</Notice>;
+    return <Notice tone="error" live><strong>{t.policyNotFound}</strong> {t.policyNotFoundText}</Notice>;
   }
   if (value.date && p.active_on_incident_date === false) {
     return (

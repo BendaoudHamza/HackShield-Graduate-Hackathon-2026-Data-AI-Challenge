@@ -6,6 +6,7 @@
     uv run python -m vericlaim decide --claim CLM-SYN-003
     uv run python -m vericlaim mock                        # writes data/mock-dataset/dev and holdout (spec 004)
     uv run python -m vericlaim eval data/mock-dataset/dev  # measure a set (on a vericlaim_eval* database)
+    uv run python -m vericlaim eval-photos                 # damaged parts found on the pinned real photos
 
 `run` writes one DecisionRecord per claim in results/<claim_id>.json and, when the folder has an
 expected-results.json, compares each decision with it and exits with 1 if one differs.
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from functools import partial
 from pathlib import Path
 
 from sqlalchemy import select
@@ -61,7 +63,12 @@ def run(dataset: Path, results: Path) -> int:
         models = orchestrator.default_models(settings)
         print(HEADER)
         for row in rows:
-            record = orchestrator.run_claim(session, row.claim_id, models, settings)
+            record = orchestrator.safely(session, row.claim_id,
+                                         partial(orchestrator.run_claim, session, row.claim_id, models, settings))
+            if record is None:
+                failed += 1
+                print(f"{row.claim_id}  ERROR: no decision (the error is above, and in agent_runs)")
+                continue
             (results / f"{record.claim_id}.json").write_text(record.model_dump_json(indent=2) + "\n")
             problems = differences(record, expected[record.claim_id]) if record.claim_id in expected else []
             failed += bool(problems)
@@ -84,9 +91,12 @@ def decide(claim_id: str | None) -> int:
             print(f"claim not found: {claim_id}")
             return 1
         print(HEADER)
+        failed = 0
         for one in ids:
-            print(_line(orchestrator.decide_claim(session, one)))
-    return 0
+            record = orchestrator.safely(session, one, partial(orchestrator.decide_claim, session, one))
+            failed += record is None
+            print(_line(record) if record else f"{one}  ERROR: no decision (the error is above, and in agent_runs)")
+    return 1 if failed else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -104,7 +114,9 @@ def main(argv: list[str] | None = None) -> int:
     eval_parser = commands.add_parser("eval", help="run one set of the mock dataset with the real models and measure "
                                                    "it (empties a vericlaim_eval* database first)")
     eval_parser.add_argument("dataset", type=Path, help="e.g. data/mock-dataset/dev")
-    eval_parser.add_argument("--without", choices=["documents", "images"], help="run with that model switched off")
+    eval_parser.add_argument("--without", choices=["documents", "images", "sides"],
+                             help="run with that model switched off")
+    commands.add_parser("eval-photos", help="count the damaged parts the image agent finds on data/car-damage-photos")
     args = parser.parse_args(argv)
     if args.command == "run":
         return run(args.dataset.resolve(), args.results.resolve())
@@ -112,6 +124,10 @@ def main(argv: list[str] | None = None) -> int:
         from vericlaim import mock_data
 
         return mock_data.main(args.out.resolve())
+    if args.command == "eval-photos":
+        from vericlaim import photo_eval
+
+        return photo_eval.main()
     if args.command == "eval":
         from vericlaim import evaluate
 

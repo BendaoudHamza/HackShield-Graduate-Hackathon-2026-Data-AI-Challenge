@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from datetime import date, datetime
+from functools import partial
 from pathlib import PurePosixPath
 from typing import Annotated, Any, Literal
 
@@ -25,8 +26,9 @@ from sqlalchemy.orm import Session
 
 import vericlaim.documents as documents
 from vericlaim.agents.image_agent import AgentConfig
+from vericlaim.agents.side_reader import SIDE_AGENT, OllamaSideModel, run_side_reader
 from vericlaim.analyse import IMAGE_AGENT, run_image_agent
-from vericlaim.auth import HandlerDep, Staff, current_staff, log_event, require_role
+from vericlaim.auth import Staff, current_staff, require_role
 from vericlaim.clauses import store_contract, version_with_bytes
 from vericlaim.config import get_settings
 from vericlaim.db import (
@@ -42,6 +44,7 @@ from vericlaim.db import (
     EmailRow,
     EvidenceRow,
     PolicyRow,
+    ReviewRow,
     get_session,
     init_db,
     new_session,
@@ -55,7 +58,9 @@ from vericlaim.orchestrator import (
     latest_decision,
     one_run_at_a_time,
     run_claim,
+    safely,
 )
+from vericlaim.reviews import Reviewer, ReviewIn, ReviewOut, add_review, review_out, reviews_of, waiting_for
 from vericlaim.store import load_dataset
 from vericlaim.triage import DocumentFacts, FileFacts, Flag, group_of, slot_of, triage
 
@@ -63,7 +68,7 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 Guarantee = Literal["collision_damage", "theft", "glass", "third_party_liability"]
 # always listed on the operations page, even before their first run
-AGENTS = ("form_agent", "image_agent", "document_agent")
+AGENTS = ("form_agent", "image_agent", "document_agent", "side_reader")
 
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(current_staff)])
@@ -82,22 +87,29 @@ class LastRun(BaseModel):
 
 
 class DecisionSummary(BaseModel):
-    """The latest decision of a claim, for the claims list."""
+    """The latest decision of a claim, for the claims list (and its queues): who has to act on it next, and the
+    last review it got.
+    """
 
     decision: str
     route: str
     fraud_risk: str
     rule: int
     decided_at: datetime
+    waiting_for: Reviewer | None = None
+    review: ReviewOut | None = None
 
 
 class DecisionOut(BaseModel):
-    """The latest decision of a claim and the EvidenceStore the arbiter read to make it."""
+    """The latest decision of a claim, the EvidenceStore the arbiter read to make it, and what people did with it."""
 
+    decision_id: int  # sent back with a review
     record: DecisionRecord
     store: EvidenceStore
     decided_at: datetime
     times_decided: int
+    waiting_for: Reviewer | None
+    reviews: list[ReviewOut]  # oldest first
 
 
 class AdminClaimRow(BaseModel):
@@ -293,9 +305,17 @@ def list_claims(session: SessionDep, status: str | None = None) -> list[AdminCla
     counts = dict(session.execute(select(EvidenceRow.claim_id, func.count()).group_by(EvidenceRow.claim_id)).all())
     last = _last_runs(session)
     attention = _attention(session, claims, last)
-    decided = {d.claim_id: DecisionSummary(decision=d.decision, route=d.route, fraud_risk=d.fraud_risk, rule=d.rule,
-                                           decided_at=d.decided_at)
-               for d in session.scalars(select(DecisionRow).order_by(DecisionRow.decision_id))}
+    latest = {d.claim_id: d for d in session.scalars(select(DecisionRow).order_by(DecisionRow.decision_id))}
+    reviews: dict[int, list[ReviewRow]] = {}
+    for review in session.scalars(select(ReviewRow).order_by(ReviewRow.review_id)):
+        reviews.setdefault(review.decision_id, []).append(review)
+    decided = {}
+    for claim_id, d in latest.items():
+        done = reviews.get(d.decision_id, [])
+        decided[claim_id] = DecisionSummary(decision=d.decision, route=d.route, fraud_risk=d.fraud_risk, rule=d.rule,
+                                            decided_at=d.decided_at,
+                                            waiting_for=waiting_for(d.route, [r.action for r in done]),
+                                            review=review_out(done[-1]) if done else None)
     return [
         AdminClaimRow(claim_id=c.claim_id, policy_id=c.policy_id, incident_date=c.incident_date,
                       incident_type=c.incident_type, estimated_amount_eur=c.estimated_amount_eur, status=c.status,
@@ -431,8 +451,9 @@ async def upload_contract(file: Annotated[UploadFile, File()], session: SessionD
 
 
 def rerun_and_decide(claim_id: str, agent: str) -> None:
-    """Run one agent on one claim again (the document agent reads the documents again, even known ones), then decide
-    the claim again from its new records. "decision" only decides again.
+    """Run one agent on one claim again (the document agent reads the documents again, even known ones; the side
+    reader reads the description again), then decide the claim again from its new records. "decision" only decides
+    again.
     """
     settings = get_settings()
     with one_run_at_a_time, new_session() as session:
@@ -446,11 +467,14 @@ def rerun_and_decide(claim_id: str, agent: str) -> None:
             client = documents.OllamaClient(settings)
             guarded(session, claim_id, documents.DOCUMENT_AGENT, "pdf",
                     lambda: documents.extract_claim(session, claim_id, client, settings, force=True))
-        decide_claim(session, claim_id)
+        elif agent == "side" and settings.side_model:
+            reader = OllamaSideModel(settings)
+            guarded(session, claim_id, SIDE_AGENT, "form", lambda: run_side_reader(session, claim_id, reader))
+        safely(session, claim_id, partial(decide_claim, session, claim_id))
 
 
 @router.post("/claims/{claim_id}/rerun", status_code=202, dependencies=AdminOnly)
-def rerun_agent(claim_id: str, agent: Literal["image", "document", "decision"], session: SessionDep,
+def rerun_agent(claim_id: str, agent: Literal["image", "document", "side", "decision"], session: SessionDep,
                 background: BackgroundTasks) -> dict[str, str]:
     """Start one agent on one claim, then the decision. The answer comes at once; the run and the new decision then
     appear on the claim page.
@@ -468,28 +492,28 @@ def get_decision(claim_id: str, session: SessionDep) -> DecisionOut:
     if row is None:
         raise HTTPException(status_code=404, detail="no decision yet")
     count = session.scalar(select(func.count()).where(DecisionRow.claim_id == claim_id)) or 0
-    return DecisionOut(record=DecisionRecord.model_validate(row.record), store=EvidenceStore.model_validate(row.store),
-                       decided_at=row.decided_at, times_decided=count)
+    done = reviews_of(session, row.decision_id)
+    return DecisionOut(decision_id=row.decision_id, record=DecisionRecord.model_validate(row.record),
+                       store=EvidenceStore.model_validate(row.store), decided_at=row.decided_at, times_decided=count,
+                       waiting_for=waiting_for(row.route, [r.action for r in done]),
+                       reviews=[review_out(r) for r in done])
+
+
+@router.post("/claims/{claim_id}/reviews", response_model=ReviewOut, status_code=201)
+def review_decision(claim_id: str, review: ReviewIn, session: SessionDep,
+                    staff: Annotated[Staff, Depends(current_staff)]) -> ReviewOut:
+    """A person acts on the latest decision: a claims handler confirms or overrides it, a fraud analyst clears or
+    confirms a suspicion (the rules are in reviews.py). The role and the signature (the person's name) come from
+    the signed-in session, never from a header the browser chose.
+    """
+    _claim_or_404(session, claim_id)
+    row = latest_decision(session, claim_id)
+    if row is None:
+        raise HTTPException(status_code=409, detail="the claim has no decision yet")
+    return review_out(add_review(session, row, staff.role, staff.name, review))
 
 
 MIN_REASON = 10  # characters: "ok" is not a reason
-
-
-class ReviewIn(BaseModel):
-    """A handler's review of the system's decision: confirm it, or override it with their own. Always with a reason."""
-
-    action: Literal["confirm", "override"]
-    decision: Literal["covered", "not_covered"] | None = None  # required to override
-    amount_eur: float | None = Field(default=None, ge=0)  # what will be paid, when covered
-    reason: str
-
-    @model_validator(mode="after")
-    def _complete(self) -> ReviewIn:
-        if len(self.reason.strip()) < MIN_REASON:
-            raise ValueError(f"give a reason of at least {MIN_REASON} characters")
-        if self.action == "override" and self.decision is None:
-            raise ValueError("an override needs the decision you make: covered or not_covered")
-        return self
 
 
 class EventOut(BaseModel):
@@ -502,10 +526,19 @@ class EventOut(BaseModel):
     at: datetime
 
 
+REVIEW_KIND = {"confirm": "decision_confirmed", "override": "decision_overridden",
+               "clear_suspicion": "suspicion_cleared", "confirm_suspicion": "suspicion_confirmed"}
+
+
 def _history(session: Session, claim_id: str) -> list[EventOut]:
-    rows = session.scalars(select(ClaimEventRow).where(ClaimEventRow.claim_id == claim_id)
-                           .order_by(ClaimEventRow.event_id.desc()))
-    return [EventOut(kind=r.kind, actor=r.actor, role=r.role, detail=r.detail or {}, at=r.at) for r in rows]
+    """The claim's events and its reviews (every decision it had), newest first."""
+    events = [EventOut(kind=r.kind, actor=r.actor, role=r.role, detail=r.detail or {}, at=r.at)
+              for r in session.scalars(select(ClaimEventRow).where(ClaimEventRow.claim_id == claim_id))]
+    reviews = [EventOut(kind=REVIEW_KIND.get(r.action, r.action), actor=r.reviewer, role=r.role, at=r.reviewed_at,
+                        detail={"decision": r.decision, "amount_eur": r.eligible_amount_eur, "reason": r.reason,
+                                "decision_id": r.decision_id})
+               for r in session.scalars(select(ReviewRow).where(ReviewRow.claim_id == claim_id))]
+    return sorted(events + reviews, key=lambda e: e.at, reverse=True)
 
 
 @router.get("/claims/{claim_id}/history", response_model=list[EventOut])
@@ -514,29 +547,6 @@ def claim_history(claim_id: str, session: SessionDep) -> list[EventOut]:
     downloads.
     """
     _claim_or_404(session, claim_id)
-    return _history(session, claim_id)
-
-
-@router.post("/claims/{claim_id}/review", response_model=list[EventOut], status_code=201)
-def review_decision(claim_id: str, body: ReviewIn, staff: HandlerDep, session: SessionDep) -> list[EventOut]:
-    """Confirm or override the system's latest decision, with a reason (claims handler or admin). Nothing the system
-    stored is changed: the review is added to the history, and the customer's tracking page shows it.
-    """
-    _claim_or_404(session, claim_id)
-    row = latest_decision(session, claim_id)
-    if row is None:
-        raise HTTPException(status_code=409, detail="the system has not decided this claim yet")
-    if body.action == "confirm" and row.decision == "undetermined":
-        raise HTTPException(status_code=422,
-                            detail="an undetermined decision cannot be confirmed: override it with yours")
-    decision = row.decision if body.action == "confirm" else body.decision
-    amount = None
-    if decision == "covered":
-        amount = body.amount_eur if body.amount_eur is not None else row.record.get("eligible_amount_eur")
-    log_event(session, claim_id, "decision_confirmed" if body.action == "confirm" else "decision_overridden", staff,
-              decision=decision, amount_eur=amount, reason=body.reason.strip(), system_decision=row.decision,
-              system_route=row.route, decision_id=row.decision_id)
-    session.commit()
     return _history(session, claim_id)
 
 
@@ -560,14 +570,15 @@ def operations(session: SessionDep) -> Operations:
 
 def run_agents_on_every_claim() -> None:
     """After a reset: every step on every claim, oldest first, as `python -m vericlaim run` does. A missing model only
-    gives error records, and those claims go to a person.
+    gives error records, and those claims go to a person; a claim that fails in another way is logged and the next
+    one still runs.
     """
     settings = get_settings()
     with one_run_at_a_time, new_session() as session:
         models = default_models(settings)
         claim_ids = list(session.scalars(select(ClaimRow.claim_id).order_by(ClaimRow.created_at, ClaimRow.claim_id)))
         for claim_id in claim_ids:
-            run_claim(session, claim_id, models, settings)
+            safely(session, claim_id, partial(run_claim, session, claim_id, models, settings))
         models.documents.unload()
 
 

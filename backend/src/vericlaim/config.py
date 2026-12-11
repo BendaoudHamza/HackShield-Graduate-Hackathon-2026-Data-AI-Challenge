@@ -61,6 +61,11 @@ class Settings(BaseSettings):
     extract_on_submit: bool = True  # read the documents of a claim right after it is sent from the portal
     analyse_on_submit: bool = True  # also run the image agent then; the decision follows when either one ran
     warm_up_model: bool = True  # load the model when the API starts, so the first customer does not wait
+    # The damaged side in the customer's description, read by a small language model in Ollama (agents/side_reader).
+    # "" switches it off: the regex reads it. On a laptop with little memory, qwen3.5:4b (4 GB) is the next best.
+    side_model: str = "qwen3-vl:8b-instruct"
+    side_timeout_s: float = 120
+    side_keep_alive: str = "5m"
 
     # Policy RAG (spec 005): the condition check of the clauses found, by a local LLM served by Ollama. Off by
     # default: on a 6 GB card it has to swap with NuExtract3, and its answer can only send a claim to a person.
@@ -73,7 +78,7 @@ class Settings(BaseSettings):
     rag_rerank: bool | None = None
     rerank_device: str = "auto"  # auto: the graphics card when there is one
 
-    # Langfuse traces (spec 005 T022, extra `tracing`): off unless the two keys and the host are all set, so no claim
+    # Langfuse traces of every step (extra `tracing`): off unless the two keys and the host are all set, so no claim
     # leaves the machine by default. One trace per claim (its id is made from the claim id).
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None

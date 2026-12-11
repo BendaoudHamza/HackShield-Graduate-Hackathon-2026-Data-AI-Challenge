@@ -5,13 +5,18 @@ the clause ids of the policy's general conditions. It never receives a file, a p
     2 incident outside the policy dates         -> not_covered, automatic (C-01)
     3 excluded type or guarantee not bought     -> not_covered, automatic (C-02 for mechanical failure)
     4 required evidence missing or unreadable   -> undetermined, human_review (C-03)
+      and rule 5 applies too                    -> undetermined, fraud_review (C-03, C-04)
     5 fraud score >= 0.5 or inconsistent        -> undetermined, fraud_review (C-01, C-04)
-    6 no clause, unclear amount, > 10,000 EUR,
-      ambiguous, low confidence, hidden text,
-      or a clause not found or not met (RAG)    -> undetermined, human_review
+    6 no clause, unclear amount, an estimate
+      without tax, a claim or an estimate
+      > 10,000 EUR, ambiguous, low confidence,
+      hidden text, or a clause not found or not
+      met (RAG)                                 -> undetermined, human_review
     7 otherwise                                 -> covered, automatic (C-01, C-05)
 
-Fraud is weighed from rule 5 on (spec 003, D1). A decision's confidence is that of its weakest cited record (D2).
+Fraud is weighed from rule 5 on (spec 003, D1), and on rule 4 when rule 5 applies too: a missing document must not
+let a claim with review signals reach a claims handler before the fraud analyst. A decision's confidence is that of
+its weakest cited record (D2).
 When the policy RAG ran (spec 005), a decision also cites the ev-contract-* records of its clauses, and a claim that
 would be paid goes to a person when the search found no clause for it or found one of its conditions not met. Those
 records can only make a route stricter: rules 1 to 5 do not read them.
@@ -114,7 +119,7 @@ def decide(store: EvidenceStore, clause_ids: Collection[str],  # noqa: C901 - th
 
     def record(rule: int, decision: str, route: str, cited: list[Evidence], clauses: list[str], explanation: str,
                eligible: float | None = None, error_state: ErrorState | None = None) -> DecisionRecord:
-        weighed = rule >= 5
+        weighed = rule >= 5 or route == "fraud_review"
         score = store.fraud.score if weighed else 0.0
         if not weighed and store.fraud.signals and rule in (2, 3):
             explanation += (f" Nothing is paid, so the {len(store.fraud.signals)} review signal(s) found in the "
@@ -162,29 +167,39 @@ def decide(store: EvidenceStore, clause_ids: Collection[str],  # noqa: C901 - th
                       f"{GUARANTEE[c.type]} (it covers {', '.join(guarantees)}).")
 
     # 4. Required evidence missing or unreadable (C-03: missing evidence requires human review, it proves nothing).
-    reasons = [e.claim for e in c.missing + c.unreadable]
-    cited = c.missing + c.unreadable
+    # Step 1 only flags a photo it finds too small; the image agent still reads it and decides (spec 001, decision
+    # 3). A damage it finds there is the evidence C-03 asks for, so the photo no longer counts as missing.
+    missing = [e for e in c.missing if not (e.evidence_id == "ev-missing-damage-image" and c.damage_images)]
+    reasons = [e.claim for e in missing + c.unreadable]
+    cited = missing + c.unreadable
     if c.type == "collision" and not c.damage_images and "ev-missing-damage-image" not in c.by_id:
-        reasons.append("No image shows damage.")
+        possible = [e for e in c.other_images if e.attributes.get("level") == "possible"]
+        reasons.append(f"No image clearly shows damage: the damage on {len(possible)} photo(s) is only possible "
+                       f"(below {MIN_CONFIDENCE})." if possible else "No image shows damage.")
         cited += c.other_images
     if c.type == "collision" and not c.estimate_amounts and "ev-missing-estimate" not in c.by_id:
         reasons.append("No amount could be read from a repair estimate.")
+    fraud, consistency = store.fraud, store.consistency
+    flagged = fraud.score >= REVIEW_THRESHOLD or consistency.status == "inconsistent"  # rule 5
+    signals = c.get(*fraud.evidence_ids, *consistency.evidence_ids)
+    review = (f"review score {fraud.score} (threshold {REVIEW_THRESHOLD}): "
+              + "; ".join(line.rsplit(" (", 1)[0] for line in fraud.signals + consistency.issues)  # without the ids
+              + ". A signal is not proof: nobody is accused, and a person decides.")
     if reasons:
-        low = any(e.attributes.get("low_quality_files") for e in c.missing)
-        return record(4, "undetermined", "human_review", cited, ["C-03"],
-                      "A person must review this claim (C-03): " + " ".join(reasons)
-                      + " Missing evidence is not a sign of anything; it only means the claim cannot be settled yet.",
-                      error_state="extraction_failed" if c.unreadable else "low_quality" if low else None)
+        low = any(e.attributes.get("low_quality_files") for e in missing)
+        text = ("A person must review this claim (C-03): " + " ".join(reasons)
+                + " Missing evidence is not a sign of anything; it only means the claim cannot be settled yet.")
+        error_state = "extraction_failed" if c.unreadable else "low_quality" if low else None
+        if flagged:  # the signals are reviewed first, before a claims handler decides (C-04)
+            return record(4, "undetermined", "fraud_review", cited + signals, ["C-03", "C-04"],
+                          f"{text} The evidence also requires a review before any payment (C-04), {review}",
+                          error_state=error_state)
+        return record(4, "undetermined", "human_review", cited, ["C-03"], text, error_state=error_state)
 
     # 5. Contradictions or review signals (C-04: a signal is not proof).
-    fraud, consistency = store.fraud, store.consistency
-    if fraud.score >= REVIEW_THRESHOLD or consistency.status == "inconsistent":
-        found = [line.rsplit(" (", 1)[0] for line in fraud.signals + consistency.issues]  # without the ids
-        return record(5, "undetermined", "fraud_review", c.get(*fraud.evidence_ids, *consistency.evidence_ids),
-                      ["C-01", "C-04"],
-                      f"Requires a review before any payment (C-04), review score {fraud.score} (threshold "
-                      f"{REVIEW_THRESHOLD}): " + "; ".join(found) + ". A signal is not proof: nobody is accused, and "
-                      "a person decides.")
+    if flagged:
+        return record(5, "undetermined", "fraud_review", signals, ["C-01", "C-04"],
+                      f"Requires a review before any payment (C-04), {review}")
 
     # What a covered decision would rest on (rules 6 and 7).
     claimed, deductible = c.get("ev-form-claimed-amount"), c.get("ev-policy-deductible")
@@ -200,13 +215,22 @@ def decide(store: EvidenceStore, clause_ids: Collection[str],  # noqa: C901 - th
     elif not eur or len(eur) < len(c.estimate_amounts):
         currency = next((e.attributes.get("currency") for e in c.estimate_amounts), None)
         reasons.append(f"the repair estimate is not in EUR ({currency or 'no currency'})")
+    elif pretax := [e for e in eur if e.attributes.get("amount_incl_tax") is None]:
+        reasons.append("the repair estimate gives no total with tax, only "
+                       + ", ".join(f"{_eur(e.attributes['amount_eur'])} excl. tax" for e in pretax)
+                       + "; whether the customer gets the VAT back is for a person to say")
     elif len({e.attributes["amount_eur"] for e in eur}) > 1:
         reasons.append("the repair estimates give different totals: "
                        + ", ".join(_eur(e.attributes["amount_eur"]) for e in eur))
     if claimed and claimed[0].attributes["amount_eur"] > MAX_AUTOMATIC_EUR:
         reasons.append(f"the claimed amount is above {_eur(MAX_AUTOMATIC_EUR)}")
+    if eur and (largest := max(e.attributes["amount_eur"] for e in eur)) > MAX_AUTOMATIC_EUR:
+        reasons.append(f"the repair estimate ({_eur(largest)}) is above {_eur(MAX_AUTOMATIC_EUR)}")
+    unclear = []
     if consistency.status == "ambiguous":
-        reasons.append("the sources do not clearly agree: " + "; ".join(consistency.issues))
+        reasons.append("the sources do not clearly agree: "
+                       + "; ".join(line.rsplit(" (", 1)[0] for line in consistency.issues))
+        unclear = c.get(*consistency.evidence_ids)
     if weakest.confidence < MIN_CONFIDENCE:
         reasons.append(f"the weakest fact ({weakest.evidence_id}) has confidence {weakest.confidence}, below "
                        f"{MIN_CONFIDENCE}")
@@ -218,7 +242,8 @@ def decide(store: EvidenceStore, clause_ids: Collection[str],  # noqa: C901 - th
     searched, contract_cited = _contract_reasons(c, clauses)
     reasons += searched
     if reasons:
-        return record(6, "undetermined", "human_review", basis + c.estimate_amounts + hidden + contract_cited, clauses,
+        return record(6, "undetermined", "human_review",
+                      basis + c.estimate_amounts + hidden + unclear + contract_cited, clauses,
                       "A person must decide this claim: " + "; ".join(reasons) + ".", error_state="needs_human_review")
 
     # 7. Covered (C-01), minus the deductible (C-05).
@@ -229,5 +254,6 @@ def decide(store: EvidenceStore, clause_ids: Collection[str],  # noqa: C901 - th
                   f"Covered (C-01): a collision on {c.day}, within the policy dates ({start} to {end}), with "
                   f"collision_damage in the policy and damage shown on {len(c.damage_images)} image(s). Eligible "
                   f"amount (C-05): the lower of the claimed amount ({_eur(claimed_eur)}) and the repair estimate "
-                  f"({_eur(estimate_eur)}), minus the deductible of {_eur(deductible_eur)}: {_eur(eligible)}.",
+                  f"({_eur(estimate_eur)}), minus the deductible of {_eur(deductible_eur)}: {_eur(eligible)}."
+                  + (" The repair costs no more than the deductible, so nothing is paid." if eligible == 0 else ""),
                   eligible=eligible)

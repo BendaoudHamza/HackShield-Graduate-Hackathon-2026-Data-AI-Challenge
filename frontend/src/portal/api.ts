@@ -13,6 +13,12 @@ export const COVERAGE_FOR_TYPE: Record<IncidentType, string | null> = {
   collision: "collision_damage", theft: "theft", glass: "glass", mechanical_failure: null,
 };
 
+/**
+ * What step 1 of the backend refuses (intake.py: ClaimIn and Incident). The portal checks them before sending,
+ * so a claim the backend would refuse is never sent. Keep them equal to intake.py.
+ */
+export const LIMITS = { policyId: 64, place: 300, description: 5000, amountEur: 10_000_000 };
+
 export interface PolicyCheck {
   found: boolean;
   policy_id: string;

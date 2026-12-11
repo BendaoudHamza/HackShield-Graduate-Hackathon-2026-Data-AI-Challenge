@@ -1239,5 +1239,69 @@
       "files/CLM-MOCK-D078/constat.pdf"
     ],
     "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-MOCK-D079",
+    "policy_id": "POL-MOCK-D079",
+    "incident": {
+      "date": "2026-08-25",
+      "type": "collision",
+      "description": "A car hit me from behind at a red light; the damage is on the driver's side.",
+      "location": "Lille"
+    },
+    "estimated_amount_eur": 1710.72,
+    "attachments": [
+      "files/CLM-MOCK-D079/damage_closeup.svg",
+      "files/CLM-MOCK-D079/repair_estimate.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-MOCK-D080",
+    "policy_id": "POL-MOCK-D080",
+    "incident": {
+      "date": "2026-09-17",
+      "type": "collision",
+      "description": "On m'a percuté par derrière au feu rouge, côté conducteur.",
+      "location": "Lille"
+    },
+    "estimated_amount_eur": 1159.98,
+    "attachments": [
+      "files/CLM-MOCK-D080/damage_closeup.svg",
+      "files/CLM-MOCK-D080/repair_estimate.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-MOCK-D081",
+    "policy_id": "POL-MOCK-D081",
+    "incident": {
+      "date": "2026-10-06",
+      "type": "collision",
+      "description": "A car hit me from behind at a red light; the damage is on the driver's side.",
+      "location": "Lille"
+    },
+    "estimated_amount_eur": 2831.85,
+    "attachments": [
+      "files/CLM-MOCK-D081/damage_closeup.svg",
+      "files/CLM-MOCK-D081/repair_estimate.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-MOCK-D082",
+    "policy_id": "POL-MOCK-D082",
+    "incident": {
+      "date": "2026-11-03",
+      "type": "collision",
+      "description": "On m'a percuté par derrière au feu rouge, côté conducteur.",
+      "location": "Nantes"
+    },
+    "estimated_amount_eur": 6472.73,
+    "attachments": [
+      "files/CLM-MOCK-D082/damage_closeup.svg",
+      "files/CLM-MOCK-D082/repair_estimate.pdf"
+    ],
+    "reported_by": "policyholder"
   }
 ]

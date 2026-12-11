@@ -41,6 +41,7 @@ from vericlaim.evidence_store import load_evidences, load_runs
 from vericlaim.intake import COVERAGE_FOR_TYPE, FileCheck, IncidentType, check_file, validate_claim
 from vericlaim.notify import deliver, queue_confirmation
 from vericlaim.orchestrator import run_after_submit
+from vericlaim.reviews import reviews_of
 from vericlaim.store import load_policies, save_claim, save_claim_file, seed_policies
 
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -326,16 +327,17 @@ def _own_claim(session: Session, reference: str, email: str) -> ClaimRow:
 
 
 def _stage(session: Session, row: ClaimRow) -> tuple[str, str | None, float | None]:
-    """Where the claim is, for the customer: the handler's own decision wins over the system's."""
-    final = session.scalars(select(ClaimEventRow).where(
-        ClaimEventRow.claim_id == row.claim_id, ClaimEventRow.kind.in_(("decision_confirmed", "decision_overridden")))
-        .order_by(ClaimEventRow.event_id.desc())).first()
-    if final is not None:
-        return "decided", final.detail.get("decision"), final.detail.get("amount_eur")
+    """Where the claim is, for the customer. On the latest decision, a claims handler's confirm or override settles
+    it; an automatic decision is settled at once; anything else is with an advisor. A suspicion (cleared or
+    confirmed) is never shown to the customer.
+    """
     decision = session.scalars(select(DecisionRow).where(DecisionRow.claim_id == row.claim_id)
                                .order_by(DecisionRow.decision_id.desc())).first()
     if decision is None:
         return ("advisor" if row.status == "human_review" else "checking"), None, None
+    settled = [r for r in reviews_of(session, decision.decision_id) if r.action in ("confirm", "override")]
+    if settled:
+        return "decided", settled[-1].decision, settled[-1].eligible_amount_eur
     if decision.route != "automatic":
         return "advisor", None, None
     return "decided", decision.decision, decision.record.get("eligible_amount_eur")

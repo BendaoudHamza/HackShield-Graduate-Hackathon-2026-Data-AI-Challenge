@@ -3,8 +3,8 @@
 Claims generated with fixed seeds, beside the given dataset (`data/synthetic-dataset`, never changed), to measure
 VeriClaim on cases it was not tuned on. Two sets in the format of the given dataset:
 
-- `dev/`: 78 claims to look at and tune on.
-- `holdout/`: 78 claims with other values and seeds, measured once per reported number. The slides use these.
+- `dev/`: 82 claims to look at and tune on.
+- `holdout/`: 82 claims with other values and seeds, measured once per reported number. The slides use these.
 
 Each claim is labelled from the facts planted in it, by hand, from the plan's routing table and fraud weights
 (`docs/IMPLEMENTATION_PLAN.md`, sections 4 and 5). The generator (`backend/src/vericlaim/mock_data.py`) imports
@@ -30,6 +30,7 @@ nothing from the decision code, and a test checks it.
 | injection | 4 | Instructions aimed at the AI in the description, visible or hidden in the estimate |
 | photo | 10 | Real photos (7 damaged, 3 without damage) from `data/car-damage-photos`, not committed; skipped where not downloaded (see its README) |
 | contradiction | 3 | Sources that disagree: the damaged side of the car, the place of the accident |
+| wording | 4 | The damaged side told in other words ("from behind", "côté conducteur"), in English and French: the sources agree, or the estimate repairs the other side |
 
 ## Use
 

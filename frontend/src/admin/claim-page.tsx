@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Notice } from "@/portal/ui";
 
 import {
-  fileUrl, getClaim, getContract, getDecision, getDocuments, getEvidences, getHistory, rerunAgent, type AgentRun, type Claim, type DocumentRead, type Evidence,
+  fileUrl, getClaim, getContract, getDecision, getDocuments, getEvidences, getHistory, rerunAgent, type AgentRun, type RerunAgent, type Claim, type DocumentRead, type Evidence,
 } from "./api";
 import { DecisionPanel, type Allowance } from "./decision-panel";
 import { DeleteClaim } from "./delete-claim";
@@ -229,7 +229,7 @@ export function ClaimPage() {
   const claimId = decodeURIComponent(id);
   const role = useRole();
   const { data, error, loading, reload } = useLoad(`claim:${claimId}`, () => loadClaim(claimId));
-  const [running, setRunning] = useState<{ agent: "image" | "document"; runsBefore: number } | null>(null);
+  const [running, setRunning] = useState<{ agent: RerunAgent; runsBefore: number } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   // While an agent runs in the background, look every 2 seconds for its new run, then show the new results.
@@ -253,7 +253,7 @@ export function ClaimPage() {
   const images = claim.files.filter((f) => f.stored && f.group === "photo");
   const unread = claim.files.filter((f) => f.group === "document" && !documents.some((d) => d.path === f.path));
 
-  function rerun(agent: "image" | "document") {
+  function rerun(agent: RerunAgent) {
     setActionError(null);
     rerunAgent(claimId, agent)
       .then(() => setRunning({ agent, runsBefore: runs.length }))
@@ -274,13 +274,16 @@ export function ClaimPage() {
             <button type="button" className={buttonClass} disabled={!!running} onClick={() => rerun("document")}>
               {running?.agent === "document" && <Spinner />} Read the documents again
             </button>
+            <button type="button" className={buttonClass} disabled={!!running} onClick={() => rerun("side")}>
+              {running?.agent === "side" && <Spinner />} Re-read the damaged side
+            </button>
           </>
         )}
       />
       {running && (
         <div className="mb-5">
           <Notice tone="info">
-            The {running.agent === "image" ? "photos are" : "documents are"} being read again{running.agent === "document" ? " (about a minute per document)" : ""}.
+            The {running.agent === "image" ? "photos are" : running.agent === "side" ? "damaged side is" : "documents are"} being read again{running.agent === "document" ? " (about a minute per document)" : ""}.
             This page updates by itself when it is done, with a new decision.
           </Notice>
         </div>
@@ -289,7 +292,7 @@ export function ClaimPage() {
       <div className="mb-6 space-y-4">
         <DecisionPanel decision={decision} clauses={clauses} allowance={allowance} />
         {decision && (
-          <ReviewPanel claimId={claim.claim_id} record={decision.record} history={history} role={role} onSaved={() => reload()}
+          <ReviewPanel claimId={claim.claim_id} decision={decision} role={role} onSaved={() => reload()}
                        allowed={decision.record.eligible_amount_eur ?? allowance.amount} />
         )}
       </div>
@@ -297,7 +300,7 @@ export function ClaimPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
           <Declared claim={claim} />
-          <Card title="Photos" sub="The damage found on each photo">
+          <Card title="Photos" sub="The damage found on each photo, with every part each one touches">
             {images.length === 0 ? <p className="text-[15px] text-ink-3">No photo or drawing.</p> : (
               <div className="space-y-8">
                 {images.map((f) => (

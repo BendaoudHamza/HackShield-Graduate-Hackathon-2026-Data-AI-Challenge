@@ -1325,5 +1325,85 @@
     ],
     "total_incl_tax": null,
     "vehicle_plate": "RM-112-LY"
+  },
+  "data/mock-dataset/dev/files/CLM-MOCK-D079/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-08-30",
+    "incident_date": "2026-08-25",
+    "reference": "DEV-2030",
+    "issuer": "Carrosserie Martin",
+    "vehicle_make_model": "Peugeot 208",
+    "vehicle_plate": "FA-244-LF",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 1425.6,
+    "vat": 285.12,
+    "total_incl_tax": 1710.72,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/dev/files/CLM-MOCK-D080/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-09-18",
+    "incident_date": "2026-09-17",
+    "reference": "DEV-5567",
+    "issuer": "Auto Services Lyon",
+    "vehicle_make_model": "Dacia Sandero",
+    "vehicle_plate": "HM-346-LL",
+    "damage_zone": "arrière gauche",
+    "damaged_parts": [
+      "Pare-chocs arrière",
+      "Feu arrière gauche",
+      "Porte arrière gauche"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 966.65,
+    "vat": 193.33,
+    "total_incl_tax": 1159.98,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/dev/files/CLM-MOCK-D081/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-10-11",
+    "incident_date": "2026-10-06",
+    "reference": "DEV-5003",
+    "issuer": "Auto Services Lyon",
+    "vehicle_make_model": "Peugeot 208",
+    "vehicle_plate": "PK-480-NV",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 2359.88,
+    "vat": 471.97,
+    "total_incl_tax": 2831.85,
+    "currency": "EUR"
+  },
+  "data/mock-dataset/dev/files/CLM-MOCK-D082/repair_estimate.pdf": {
+    "document_type": "repair_estimate",
+    "document_date": "2026-11-05",
+    "incident_date": "2026-11-03",
+    "reference": "DEV-5398",
+    "issuer": "Garage Saint-Michel",
+    "vehicle_make_model": "Citroën C3",
+    "vehicle_plate": "SP-558-SZ",
+    "damage_zone": "avant droit",
+    "damaged_parts": [
+      "Pare-chocs avant",
+      "Optique avant droite",
+      "Aile avant droite"
+    ],
+    "line_items_count": 5,
+    "total_excl_tax": 5393.94,
+    "vat": 1078.79,
+    "total_incl_tax": 6472.73,
+    "currency": "EUR"
   }
 }

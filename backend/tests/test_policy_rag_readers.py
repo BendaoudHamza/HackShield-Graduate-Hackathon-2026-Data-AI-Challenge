@@ -7,7 +7,6 @@ from __future__ import annotations
 import dataclasses
 import json
 import re
-import uuid
 
 import httpx
 import pytest
@@ -280,18 +279,6 @@ def test_no_trace_without_keys_and_host():
     assert tracing.client(Settings()) is None
     assert tracing.client(Settings(langfuse_public_key="pk", langfuse_secret_key="sk")) is None  # no host
     assert tracing.trace_policy_search("CLM-SYN-001", [], [], "keywords", 0.1, settings=Settings()) is False
-
-
-@pytest.fixture
-def langfuse_memory():
-    langfuse = pytest.importorskip("langfuse")
-    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
-
-    exporter = InMemorySpanExporter()  # Langfuse keeps one client per public key: a new key per test
-    client = langfuse.Langfuse(public_key=f"pk-lf-test-{uuid.uuid4().hex}", secret_key="sk-lf-test",
-                               base_url="http://127.0.0.1:9", span_exporter=exporter)
-    yield client, exporter
-    client.shutdown()
 
 
 def test_every_question_hit_score_and_condition_reaches_langfuse_under_the_claim(langfuse_memory):

@@ -88,3 +88,16 @@ def test_the_eval_refuses_a_database_it_must_not_empty(monkeypatch, name, capsys
     monkeypatch.setattr(get_settings(), "database_url", f"postgresql+psycopg://u:p@localhost:5432/{name}")
     assert main(Path("data/mock-dataset/dev")) == 2
     assert "refused" in capsys.readouterr().out
+
+
+def test_damaged_parts_are_scored_against_the_list():
+    """A part on the list is found or missed; a part found that the list neither calls damaged nor unsure is
+    wrong; an unsure part found counts for nothing.
+    """
+    from vericlaim.photo_eval import score_parts
+
+    labels = {"a.jpg": {"damaged": ["hood", "front-bumper"], "unsure": ["grille"]},
+              "b.jpg": {"damaged": [], "unsure": []}}
+    result = score_parts({"a.jpg": {"hood", "grille", "left_mirror"}, "b.jpg": {"trunk"}}, labels)
+    assert (result["found"], result["damaged_parts"], result["recall"], result["wrong"]) == (1, 2, 0.5, 2)
+    assert result["photos"]["a.jpg"] == {"correct": ["hood"], "wrong": ["left_mirror"], "missed": ["front-bumper"]}

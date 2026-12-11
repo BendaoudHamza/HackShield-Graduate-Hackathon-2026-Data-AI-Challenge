@@ -229,6 +229,17 @@ def test_scores_are_shares_between_0_and_1():
 # --------------------------------------------------------------------------- T011 / T013 records
 
 
+def test_a_small_photo_showing_damage_asks_for_the_amount_not_the_evidence():
+    """Step 1 flagged the only photo as too small, but the image agent found damage on it: as in rule 4, nothing is
+    missing, so the amount question (C-05) is asked and the evidence question is not.
+    """
+    flagged = ev("ev-missing-damage-image", document="damage_photo", low_quality_files=["uploads/damage_closeup.jpg"])
+    aspects = [q.aspect for q in policy_rag.build_queries(store_of(claim_records() + [flagged]))]
+    assert "amount" in aspects and "evidence" not in aspects
+    nothing = [q.aspect for q in policy_rag.build_queries(store_of(claim_records(damage=None) + [flagged]))]
+    assert "evidence" in nothing and "amount" not in nothing
+
+
 def test_hits_become_evidence():
     records = search(case("CLM-SYN-001"))
     assert records

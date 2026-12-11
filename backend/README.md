@@ -1,4 +1,4 @@
-# VeriClaim backend: step 1 (intake + validation) and step 2 (image agent, document reading)
+# VeriClaim backend: intake, the agents, the decision and the reviews
 
 ```text
 (1) Intake + validation | Pydantic schema, dates, required files present
@@ -21,6 +21,7 @@ uv run vericlaim-load --reset         # create the tables, load policies.json + 
 uv run uvicorn vericlaim.api:app --reload --port 8000
 uv run vericlaim-analyse              # step 2: image agent on every 'received' claim
 uv run vericlaim-extract              # step 2: read the documents of every claim (needs Ollama, see below)
+uv run python -m vericlaim run        # every step on the 4 sample claims, decisions in results/ (see "The decision")
 uv run pytest                         # all tests (database tests use vericlaim_test); -m "not model" skips
                                       # the 3 that need the document model in Ollama
 uv run ruff check src tests           # lint, including McCabe complexity (max 10)
@@ -290,9 +291,43 @@ uv run python -m vericlaim.long_contract ../data/raw/long-contract/axa-mon-auto-
     ../specs/005-policy-rag/long-contract-queries.yaml
 ```
 
-Langfuse traces (one per claim: each question, the clauses found with every reader's score, the condition answers):
+Langfuse traces, one per claim (its session is the claim id): one step per agent run (the image agent with its
+boxes, scores and panels; the document reader and the side reader as generations, with their model, what they read
+and the records they wrote), the policy search (each question, the clauses found with every reader's score, the
+condition answers), and the decision (what the arbiter read and decided). A failed agent is an ERROR step.
 `uv sync --extra tracing`, then set `VERICLAIM_LANGFUSE_PUBLIC_KEY`, `VERICLAIM_LANGFUSE_SECRET_KEY` and
-`VERICLAIM_LANGFUSE_HOST`. With any of the three missing nothing is sent.
+`VERICLAIM_LANGFUSE_HOST` (in `backend/.env`, never committed). With any of the three missing nothing is sent, and
+the tests always blank them.
+
+## The decision
+
+`uv run python -m vericlaim run` loads the 4 sample claims, runs every agent, decides each claim, writes
+`results/<claim_id>.json` and compares it with `data/synthetic-dataset/expected-results.json` (exit 1 when a
+decision differs). `uv run python -m vericlaim decide [--claim CLM-...]` decides the stored claims again from their
+records, with no model. Every decision is also stored in the `decisions` table with the EvidenceStore it was made
+from (spec: `specs/003-decision`).
+
+`results/example-decision.json` is CLM-SYN-001 as the real models decided it (11 Dec 2026). The fields are the
+kit's (`RESULTS_EXPECTATIONS.md`), plus five of ours:
+
+| Field | What it is |
+|---|---|
+| `claim_id`, `decision`, `route` | `covered`, `not_covered` or `undetermined`; `automatic`, `human_review` or `fraud_review` |
+| `fraud_score`, `fraud_signals` | 0 to 1, and the signals that make it (a signal is a reason to look, never a proof) |
+| `fraud_risk` | ours: `low`, `medium`, `high`, or `unknown` when a record the score needs is missing |
+| `eligible_amount_eur` | covered claims only: the lower of the claimed amount and the estimate, minus the deductible |
+| `citations` | the evidence ids and clause ids (C-xx) the decision rests on, with the clauses the policy search found (`ev-contract-*`); each one is checked to exist |
+| `confidence` | the confidence of the weakest cited record (0.5 here: the damage is read from a drawing, not a photo) |
+| `needs_human_review`, `explanation` | true for both review routes; the reason in one paragraph |
+| `error_state` | ours: why the claim could not be decided (`extraction_failed`, `invalid_input`...), else null |
+| `review_threshold` | ours: the confidence under which the claim goes to a person (0.5) |
+| `rule` | ours: the line of the routing table that decided (1 to 7, `arbiter.py`) |
+| `contract_version` | ours: the version of the general conditions the clauses are quoted from |
+
+On the `human_review` and `fraud_review` routes the decision is only a proposal: a person settles it with a review
+(`reviews.py`, `POST /admin/claims/{id}/reviews` below). The fraud analyst first clears or confirms the suspicion; a
+claims handler then confirms the proposal or overrides it, paying at most the claimed amount. The fraud analyst never
+sets a decision, so never approves a payment. Reviews are stored next to the decision in `reviews`; the arbiter's record is never changed.
 
 ## API (used by the customer portal)
 
@@ -317,10 +352,12 @@ read; every action needs `admin` (403 otherwise).
 
 | Method | Path | Role | What it does |
 |---|---|---|---|
-| GET | `/admin/claims?status=` | any | every claim, newest first: step 1 result, number of records, last run of each agent |
+| GET | `/admin/claims?status=` | any | every claim, newest first: step 1 result, number of records, last run of each agent, latest decision with `waiting_for` (`claims_handler`, `fraud_analyst` or null) and its last review: the queues |
 | GET | `/admin/claims/{id}` | any | the form, the step 1 result, the files and the policy (with its contract version) |
 | GET | `/admin/claims/{id}/files?path=` | any | the bytes of a file the claim lists, sandboxed (`Content-Security-Policy: sandbox`, `nosniff`) |
-| POST | `/admin/claims/{id}/rerun?agent=image\|document` | admin | runs the agent again in the background (202); the run appears in `agent_runs` |
+| POST | `/admin/claims/{id}/rerun?agent=image\|document\|side\|decision` | admin | runs the agent again in the background (202), then decides the claim again; `decision` only decides again |
+| GET | `/admin/claims/{id}/decision` | any | the latest decision, the EvidenceStore it read, how many times the claim was decided, who has to act next (`waiting_for`) and its reviews (404 before the first decision) |
+| POST | `/admin/claims/{id}/reviews` | claims handler, fraud analyst | JSON `decision_id` (of the decision read), `action`, `reason`, and with `override` the new `decision` and, if covered, `eligible_amount_eur`. Signed with `X-VeriClaim-Reviewer` (the person's name). `confirm` and `override` are the claims handler's, `clear_suspicion` and `confirm_suspicion` the fraud analyst's (403 otherwise); 409 when it is not that person's turn, the decision is settled, or the claim was decided again since; 422 when an override pays more than the claimed amount |
 | GET | `/admin/policies` | any | every policy, its contract version and number of claims |
 | POST | `/admin/policies` | admin | adds a policy (409 if the id exists, 422 for an unknown guarantee or version) |
 | GET | `/admin/contracts` | any | the versions of the general conditions |
@@ -354,7 +391,7 @@ src/vericlaim/
   rag_readers.py   the optional search models: bge-m3 dense search (Ollama), bge-reranker-v2-m3, RRF
   rag_eval.py      the search readers' scores and recall on the stored dev claims (never holdout)
   long_contract.py recall@3 of each reader on a long real contract kept on this computer
-  tracing.py       Langfuse traces of the policy search, off until keys and host are set
+  tracing.py       Langfuse traces of every step and the policy search, off until keys and host are set
   evidence.py        the Evidence record (contract) and evidence_id()
   evidence_store.py  what the step 2 agents read from and write to Postgres
   analyse.py         the vericlaim-analyse command
@@ -365,7 +402,18 @@ src/vericlaim/
     panels.py        the parts model: the panel and side under each damage box
     photo_hash.py    pHash and closest match
     svg_reader.py    the SVG text shortcut
+    side_reader.py   Qwen3-VL 8B reads the damaged side from the description (the regex when it fails)
   documents.py  step 2 for documents: NuExtract3 through Ollama, checks, document_extractions, evidences
   doc_testset.py  test documents with known answers (generated, plus the repo's)
   doc_eval.py   the vericlaim-eval-documents command: scores every field
+  models.py     the EvidenceStore and the DecisionRecord (the two contracts of the decision)
+  fraud.py      the fraud aggregator: cheap rules on the EvidenceStore, a score and its signals
+  consistency.py  the consistency auditor: facts that contradict each other across the sources
+  arbiter.py    the blind arbiter: the routing table (rules 1 to 7) applied to the EvidenceStore only
+  citations.py  the citation validator: every cited record and clause must exist
+  orchestrator.py  the fixed steps for one claim; a failing agent becomes an error record
+  reviews.py    who settles a decision the arbiter only proposed, and in which order
+  __main__.py   python -m vericlaim run | decide | mock | eval
+  mock_data.py  the mock dataset (spec 004), generated with fixed seeds
+  evaluate.py   runs one set of the mock dataset and scores it (spec 004)
 ```

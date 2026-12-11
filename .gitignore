@@ -18,6 +18,7 @@ data/vehide/*
 # Real car-damage test photos stay local (see data/car-damage-photos/README.md)
 data/car-damage-photos/*
 !data/car-damage-photos/README.md
+!data/car-damage-photos/damaged-parts.json
 
 # Model weights stay local
 *.pt

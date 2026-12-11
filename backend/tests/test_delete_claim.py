@@ -29,13 +29,17 @@ def web_claim(client) -> str:
     with new_session() as session:
         decide_claim(session, claim_id)
         session.commit()
-    body = {"action": "override", "decision": "covered", "reason": "Checked the photo and the estimate."}
-    assert client.post(f"/admin/claims/{claim_id}/review", json=body).status_code == 201
+    decision_id = client.get(f"/admin/claims/{claim_id}/decision").json()["decision_id"]
+    body = {"decision_id": decision_id, "action": "override", "decision": "covered", "eligible_amount_eur": 1500,
+            "reason": "Checked the photo and the estimate."}
+    answer = client.post(f"/admin/claims/{claim_id}/reviews", json=body, headers=staff_headers(client, "handler"))
+    assert answer.status_code == 201, answer.text
     return claim_id
 
 
 def rows_left(claim_id: str) -> dict[str, int]:
-    tables = ["claims", "evidences", "agent_runs", "decisions", "document_extractions", "claim_events", "email_outbox"]
+    tables = ["claims", "evidences", "agent_runs", "decisions", "document_extractions", "claim_events", "email_outbox",
+              "reviews"]
     return {t: query(f"select count(*) from {t} where claim_id = '{claim_id}'")[0][0] for t in tables}
 
 
@@ -47,7 +51,7 @@ def delete(client, claim_id: str, confirm: str | None = None, reason: str = REAS
 def test_the_admin_deletes_a_claim_and_everything_it_left(loaded, tmp_path):
     claim_id = web_claim(loaded)
     before = rows_left(claim_id)
-    assert all(before[t] for t in ("claims", "decisions", "claim_events", "email_outbox")), before
+    assert all(before[t] for t in ("claims", "decisions", "reviews", "email_outbox")), before
     paths = query(f"select unnest(attachments) from claims where claim_id = '{claim_id}'")
     assert len(paths) == 2 and len(list((tmp_path / "uploads").rglob("*.*"))) == 2
 

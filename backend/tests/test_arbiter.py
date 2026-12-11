@@ -32,7 +32,18 @@ def test_rule_7_covered_minus_the_deductible():
 
 def test_rule_7_pays_the_lower_amount_and_never_less_than_zero():
     assert decision(claim_records(claimed=1200)).eligible_amount_eur == 900
-    assert decision(claim_records(claimed=200, estimate=200)).eligible_amount_eur == 0
+    nothing = decision(claim_records(claimed=200, estimate=200))
+    assert (nothing.decision, nothing.eligible_amount_eur) == ("covered", 0)
+    assert nothing.explanation.endswith("The repair costs no more than the deductible, so nothing is paid.")
+
+
+@pytest.mark.parametrize("records", [
+    claim_records(claimed=10_000, estimate=10_000),  # "above 10,000 EUR" goes to a person, 10,000 does not
+    claim_records(incident="2026-01-01"),  # the policy's first day, and its last
+    claim_records(incident="2026-12-31", estimate_date="2026-12-31"),
+])
+def test_rule_7_on_the_limits(records):
+    assert (decision(records).rule, decision(records).decision) == (7, "covered")
 
 
 @pytest.mark.parametrize("failure", [ev("ev-form-invalid-input", errors=[]), ev("ev-policy-not-found", "contract")])
@@ -94,6 +105,34 @@ def test_rule_4_an_unreadable_document_or_a_photo_too_poor_to_use():
     assert (decision(poor).rule, decision(poor).error_state) == (4, "low_quality")
 
 
+def test_rule_4_a_photo_with_only_a_possible_damage():
+    possible = ev("ev-image-damage-closeup-possible-1", "image", 0.26, level="possible", zone="rear bumper")
+    record = decision(claim_records(damage=None) + [possible])
+    assert (record.rule, record.route) == (4, "human_review") and possible.evidence_id in record.citations
+    assert "No image clearly shows damage: the damage on 1 photo(s) is only possible (below 0.5)." in record.explanation
+
+
+REUSED = ev("ev-form-attachment-1-reused", other_claim_id="CLM-OLD")
+
+
+@pytest.mark.parametrize("signals", [
+    [REUSED],  # 0.4, and the policy started 16 days before: 0.52
+    # the accident report gives another date: a contradiction
+    [ev("ev-pdf-report-facts", "pdf", 0.9, document_type="accident_report", incident_date="2026-11-10")],
+])
+def test_rule_4_with_review_signals_the_fraud_analyst_reviews_first(signals):
+    """A missing document must not let a claim that rule 5 would send to review reach a claims handler first."""
+    record = decision(claim_records(estimate=None, start="2026-11-01") + signals)
+    assert (record.rule, record.decision, record.route) == (4, "undetermined", "fraud_review")
+    assert clauses_of(record) == ["C-03", "C-04"] and record.fraud_risk != "unknown" and record.fraud_signals
+    assert signals[0].evidence_id in record.citations
+    assert "No amount could be read from a repair estimate." in record.explanation
+    assert "requires a review before any payment (C-04), review score" in record.explanation
+    assert "fraud" not in record.explanation.lower()
+    alone = decision(claim_records(estimate=None) + [REUSED])  # 0.4: not enough for rule 5, the handler decides
+    assert (alone.rule, alone.route, alone.fraud_risk) == (4, "human_review", "unknown")
+
+
 def test_rule_4_when_the_estimate_was_not_read_yet():
     record = decision(claim_records(estimate=None))
     assert record.rule == 4 and "No amount could be read from a repair estimate." in record.explanation
@@ -123,6 +162,11 @@ def test_rule_5_also_when_a_document_contradicts_the_declared_date():
     (claim_records(kind="theft", damage=None), "no clause of the general conditions describes a theft claim"),
     (claim_records(currency="MAD"), "the repair estimate is not in EUR (MAD)"),
     (claim_records(claimed=12000, estimate=12000), "the claimed amount is above 10,000.00 EUR"),
+    (claim_records(claimed=9000, estimate=25000), "the repair estimate (25,000.00 EUR) is above 10,000.00 EUR"),
+    (claim_records(estimate=None) + [ev("ev-pdf-estimate-amount", "pdf", 0.95, document_type="repair_estimate",
+                                        amount_incl_tax=None, amount_excl_tax=1541.67, currency="EUR",
+                                        amount_eur=1541.67)],
+     "the repair estimate gives no total with tax, only 1,541.67 EUR excl. tax"),
     (claim_records(damage=0.3), "has confidence 0.3, below 0.5"),
 ])
 def test_rule_6_a_person_decides(records, reason):
@@ -146,7 +190,8 @@ def test_a_clause_missing_from_the_general_conditions_is_never_cited():
 
 def test_no_explanation_speaks_of_fraud():
     cases = [claim_records(), claim_records(kind="mechanical_failure", coverage=["third_party_liability"]),
-             claim_records(incident="2026-11-25", claimed=9800), claim_records(estimate=None), []]
+             claim_records(incident="2026-11-25", claimed=9800), claim_records(estimate=None),
+             claim_records(estimate=None, start="2026-11-01") + [REUSED], []]
     for records in cases:
         text = decision(records).explanation.lower()
         assert "fraud" not in text, text
@@ -163,3 +208,27 @@ def test_rule_6_a_document_hiding_text_is_checked_by_a_person():
     assert record.explanation.count("holds text") == 1
     assert ("the repair estimate holds text that cannot be seen on the page ('Total TTC : 99 999,00 EUR')"
             in record.explanation)
+
+
+def test_rule_6_an_ambiguous_description_goes_to_a_person_and_is_cited():
+    """The two readers of the description name opposite sides: rule 6, citing the side reader's record."""
+    story = "En reculant, l'avant de la voiture a touché un poteau."
+    records = claim_records() + [
+        ev("ev-form-description", text=story),
+        ev("ev-form-description-side", text=story, reader="fake-side-model", front_rear="rear", left_right=None)]
+    record = decision(records)
+    assert (record.rule, record.decision, record.route) == (6, "undetermined", "human_review")
+    assert "ev-form-description-side" in record.citations
+    assert "the description's words put the damage on the front of the car, the side reader on the rear" in (
+        record.explanation)
+
+
+def test_rule_4_a_small_photo_showing_damage_is_not_missing():
+    """Step 1 flags an 800 x 600 photo as too small, but the image agent finds a crack on it: that is the evidence
+    C-03 asks for, so the claim is decided (spec 001, decision 3). With no damage found, it still goes to a person.
+    """
+    flagged = ev("ev-missing-damage-image", document="damage_photo", low_quality_files=["uploads/damage_closeup.jpg"])
+    record = decision(claim_records() + [flagged])
+    assert (record.rule, record.decision) == (7, "covered") and "ev-missing-damage-image" not in record.citations
+    nothing = decision(claim_records(damage=None) + [flagged])
+    assert (nothing.rule, nothing.error_state) == (4, "low_quality")

@@ -165,7 +165,7 @@ def _damage_records(file: ImageFile, detections: list[Detection], model: str, si
                     panel_model: str | None = None) -> list[Evidence]:
     """One record per box, numbered per damage type. No box at all gives one "clear" record. `hits` holds the
     panel under each box when the panel model ran; a panel covering less than `panel_min_share` of the box is
-    not trusted, and the record then has `panel` = None.
+    not trusted, and the record then has `panel` = None. Every part the box touches is kept in `parts`.
     """
     common = {"method": "yolo", "model": model, "image_size": list(size)}
     if not detections:
@@ -183,12 +183,27 @@ def _damage_records(file: ImageFile, detections: list[Detection], model: str, si
         if hits is not None:
             hit = hits[i] if hits[i] is not None and hits[i].share >= config.panel_min_share else None
             attributes.update(_panel_attributes(hit, panel_model))
+            parts = list(hits[i].parts) if hits[i] is not None else []
+            attributes["parts"] = parts
             if hit is not None:
                 words += f" on the {f'{hit.side} ' if hit.side else ''}{hit.panel.replace('-', ' ')}"
+            others = [_part_words(p) for p in parts if hit is None or p != _part_name(hit)]
+            if others:
+                words += f"{', also touching' if hit is not None else ' touching'} the {', '.join(others)}"
         records.append(_record(file, det.damage_type, numbers[det.damage_type],
                                claim=f"The {file.label} {verb} {words}.", confidence=det.score,
                                attributes=attributes))
     return records
+
+
+def _part_name(hit: PanelHit) -> str:
+    """The parts model's name of a panel: 'left_fender', 'hood'."""
+    return f"{hit.side}_{hit.panel}" if hit.side else hit.panel
+
+
+def _part_words(name: str) -> str:
+    """'left_fender' -> 'left fender', 'front-bumper' -> 'front bumper'."""
+    return name.replace("_", " ").replace("-", " ")
 
 
 def _panel_attributes(hit: PanelHit | None, panel_model: str | None) -> dict:

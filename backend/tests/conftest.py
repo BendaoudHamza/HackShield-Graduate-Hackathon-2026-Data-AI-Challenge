@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import uuid
 from datetime import date
 from pathlib import Path
 
@@ -16,6 +17,10 @@ os.environ.setdefault("VERICLAIM_EXTRACT_ON_SUBMIT", "false")
 os.environ.setdefault("VERICLAIM_ANALYSE_ON_SUBMIT", "false")
 os.environ.setdefault("VERICLAIM_CHECK_PHOTO_CONTENT", "false")  # test photos are noise; see test_photo_content.py
 os.environ.setdefault("VERICLAIM_REQUIRE_LOGIN", "true")  # the login tests; test_no_login.py turns it off
+os.environ.setdefault("VERICLAIM_CHECK_CONDITIONS", "false")
+# Never send a test's trace to Langfuse, even with keys in backend/.env (the environment wins over the file).
+for _key in ("PUBLIC_KEY", "SECRET_KEY", "HOST"):
+    os.environ[f"VERICLAIM_LANGFUSE_{_key}"] = ""
 
 from vericlaim.intake import Policy  # noqa: E402
 
@@ -300,3 +305,31 @@ def fake_models(**changes):
     from vericlaim.orchestrator import Models
 
     return Models(**({"detector": FakeDetector(), "locator": FakeLocator(), "documents": EstimateModel()} | changes))
+
+
+@pytest.fixture()
+def fakes(monkeypatch):
+    """Every pipeline built from the settings gets fake models: a dent on every photo, the sample estimate. The 4
+    dataset claims then get their expected decisions.
+    """
+    import vericlaim.admin_api as admin_api
+    from vericlaim import orchestrator
+
+    models = fake_models(detector=FakeDetector([box("dent", 0.9)]), locator=FakeLocator(),
+                         documents=EstimateModel())
+    monkeypatch.setattr(orchestrator, "default_models", lambda *args, **kwargs: models)
+    monkeypatch.setattr(admin_api, "default_models", lambda *args, **kwargs: models)
+    return models
+
+
+@pytest.fixture
+def langfuse_memory():
+    """A Langfuse client that keeps its spans in memory (nothing is sent), and the exporter to read them."""
+    langfuse = pytest.importorskip("langfuse")
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
+    exporter = InMemorySpanExporter()  # Langfuse keeps one client per public key: a new key per test
+    client = langfuse.Langfuse(public_key=f"pk-lf-test-{uuid.uuid4().hex}", secret_key="sk-lf-test",
+                               base_url="http://127.0.0.1:9", span_exporter=exporter)
+    yield client, exporter
+    client.shutdown()
