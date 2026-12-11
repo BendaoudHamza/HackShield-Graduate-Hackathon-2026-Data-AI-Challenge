@@ -1,0 +1,1 @@
+"""Schémas Pydantic de VeriClaim."""

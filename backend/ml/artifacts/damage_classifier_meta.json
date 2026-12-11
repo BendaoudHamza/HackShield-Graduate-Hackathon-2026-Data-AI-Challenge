@@ -1,0 +1,97 @@
+{
+  "dataset": "générateur synthétique local (880 images)",
+  "n_samples": 880,
+  "cv5_accuracy_type": 0.658,
+  "cv5_accuracy_severity": 0.6386,
+  "train_report_type": {
+    "crack": {
+      "precision": 0.954954954954955,
+      "recall": 0.954954954954955,
+      "f1-score": 0.954954954954955,
+      "support": 111.0
+    },
+    "dent": {
+      "precision": 0.832,
+      "recall": 0.9811320754716981,
+      "f1-score": 0.9004329004329005,
+      "support": 106.0
+    },
+    "glass_break": {
+      "precision": 0.8823529411764706,
+      "recall": 0.967741935483871,
+      "f1-score": 0.9230769230769231,
+      "support": 124.0
+    },
+    "multiple": {
+      "precision": 0.9924812030075187,
+      "recall": 0.8407643312101911,
+      "f1-score": 0.9103448275862069,
+      "support": 157.0
+    },
+    "none": {
+      "precision": 0.9832635983263598,
+      "recall": 0.94,
+      "f1-score": 0.9611451942740287,
+      "support": 250.0
+    },
+    "scratch": {
+      "precision": 0.9411764705882353,
+      "recall": 0.9696969696969697,
+      "f1-score": 0.9552238805970149,
+      "support": 132.0
+    },
+    "accuracy": 0.9375,
+    "macro avg": {
+      "precision": 0.9310381946755899,
+      "recall": 0.9423817111362808,
+      "f1-score": 0.9341964468203382,
+      "support": 880.0
+    },
+    "weighted avg": {
+      "precision": 0.942584667360568,
+      "recall": 0.9375,
+      "f1-score": 0.9377356984611063,
+      "support": 880.0
+    }
+  },
+  "train_report_severity": {
+    "light": {
+      "precision": 0.7547169811320755,
+      "recall": 1.0,
+      "f1-score": 0.8602150537634409,
+      "support": 40.0
+    },
+    "moderate": {
+      "precision": 0.9518072289156626,
+      "recall": 0.8618181818181818,
+      "f1-score": 0.9045801526717557,
+      "support": 275.0
+    },
+    "none": {
+      "precision": 0.8710801393728222,
+      "recall": 1.0,
+      "f1-score": 0.931098696461825,
+      "support": 250.0
+    },
+    "severe": {
+      "precision": 0.9587628865979382,
+      "recall": 0.8857142857142857,
+      "f1-score": 0.9207920792079208,
+      "support": 315.0
+    },
+    "accuracy": 0.9159090909090909,
+    "macro avg": {
+      "precision": 0.8840918090046247,
+      "recall": 0.9368831168831169,
+      "f1-score": 0.9041714955262355,
+      "support": 880.0
+    },
+    "weighted avg": {
+      "precision": 0.9224045583166436,
+      "recall": 0.9159090909090909,
+      "f1-score": 0.9159003672741156,
+      "support": 880.0
+    }
+  },
+  "note": "Si la source est le générateur synthétique, les métriques caractérisent UNIQUEMENT ce jeu synthétique : elles ne préjugent pas des performances sur photographies réelles. Télécharger VehiDE puis relancer ce script pour des métriques sur données réelles licenciées."
+}

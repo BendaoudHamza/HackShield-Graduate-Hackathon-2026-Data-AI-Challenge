@@ -1,0 +1,527 @@
+{
+  "run_at": "2026-12-10T21:30:50.624510+00:00",
+  "protocol": "10 cas (4 officiels + 1 démo + 5 étendus)",
+  "summary": {
+    "n_cases": 10,
+    "n_pass": 10,
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "fraud_risk_accuracy": 1.0,
+    "required_citations_rate": 1.0,
+    "citation_validity_rate": 1.0,
+    "schema_conformity_rate": 1.0,
+    "human_review_rate": 0.5,
+    "avg_latency_ms": 1136.8,
+    "p95_latency_ms": 6698.8
+  },
+  "system_confusion_matrix": {
+    "COVERED": {
+      "COVERED": 3
+    },
+    "NOT_COVERED": {
+      "NOT_COVERED": 2
+    },
+    "HUMAN_REVIEW": {
+      "HUMAN_REVIEW": 5
+    }
+  },
+  "fraud_model_test_metrics": {
+    "model": "RandomForest(calibré)",
+    "threshold": 0.15,
+    "accuracy": 0.8791,
+    "precision_fraud": 0.2219,
+    "recall_fraud": 0.4054,
+    "f1_fraud": 0.2868,
+    "confusion_matrix": [
+      [
+        2636,
+        263
+      ],
+      [
+        110,
+        75
+      ]
+    ],
+    "dataset": "Kaggle shivamb/vehicle-claim-fraud-detection (licence CC0)",
+    "note": "Le modèle estime une probabilité de fraude tabulaire (features déclaratives). Il ne voit ni les pièces ni les contradictions inter-documents : l'agent de fraude fusionne sa probabilité calibrée avec les signaux par règles du dossier."
+  },
+  "separations": {
+    "note": "Les métriques système (décision/routage) portent sur le jeu d'évaluation de démonstration ; les métriques du modèle de fraude portent sur son split de test Kaggle (3 084 dossiers jamais vus à l'entraînement). Les deux jeux ne doivent pas être confondus."
+  },
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "source": "official synthetic-dataset",
+      "scenario": "",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ]
+      },
+      "observed": {
+        "decision": "COVERED",
+        "route": "automatic",
+        "fraud_score": 13.5,
+        "fraud_risk_bucket": "low",
+        "citations": [
+          "C-01",
+          "C-05",
+          "ev-form-incident-date",
+          "ev-doc-estimate-amount",
+          "ev-contract-coverage",
+          "ev-image-00-attachment-01"
+        ],
+        "confidence": 0.906,
+        "eligible_amount_eur": 1550.0,
+        "consistency": "consistent"
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "required_citations": true,
+        "citations_valid": true,
+        "schema_official": true
+      },
+      "missing_citations": [],
+      "invalid_citations": [],
+      "latency_ms": 6698.8,
+      "timings": {
+        "form_agent": 0.3,
+        "document_agent": 0.4,
+        "image_agent": 1265.2,
+        "fraud_agent": 5235.0,
+        "consistency_agent": 0.1,
+        "contract_agent": 19.7
+      },
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "source": "official synthetic-dataset",
+      "scenario": "",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "required_citations": [
+          "C-03"
+        ]
+      },
+      "observed": {
+        "decision": "HUMAN_REVIEW",
+        "route": "human_review",
+        "fraud_score": 25.0,
+        "fraud_risk_bucket": "low",
+        "citations": [
+          "C-03"
+        ],
+        "confidence": 0.791,
+        "eligible_amount_eur": null,
+        "consistency": "ambiguous"
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": null,
+        "required_citations": true,
+        "citations_valid": true,
+        "schema_official": true
+      },
+      "missing_citations": [],
+      "invalid_citations": [],
+      "latency_ms": 511.8,
+      "timings": {
+        "form_agent": 0.1,
+        "document_agent": 0.0,
+        "image_agent": 158.1,
+        "fraud_agent": 342.5,
+        "consistency_agent": 0.1,
+        "contract_agent": 3.2
+      },
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "source": "official synthetic-dataset",
+      "scenario": "",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "observed": {
+        "decision": "HUMAN_REVIEW",
+        "route": "fraud_review",
+        "fraud_score": 93.1,
+        "fraud_risk_bucket": "high",
+        "citations": [
+          "C-04",
+          "C-01"
+        ],
+        "confidence": 0.802,
+        "eligible_amount_eur": null,
+        "consistency": "inconsistent"
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "required_citations": true,
+        "citations_valid": true,
+        "schema_official": true
+      },
+      "missing_citations": [],
+      "invalid_citations": [],
+      "latency_ms": 518.0,
+      "timings": {
+        "form_agent": 0.1,
+        "document_agent": 0.3,
+        "image_agent": 156.6,
+        "fraud_agent": 348.1,
+        "consistency_agent": 0.1,
+        "contract_agent": 3.8
+      },
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "source": "official synthetic-dataset",
+      "scenario": "",
+      "expected": {
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-02"
+        ]
+      },
+      "observed": {
+        "decision": "NOT_COVERED",
+        "route": "automatic",
+        "fraud_score": 1.5,
+        "fraud_risk_bucket": "low",
+        "citations": [
+          "C-02",
+          "ev-contract-coverage"
+        ],
+        "confidence": 0.92,
+        "eligible_amount_eur": null,
+        "consistency": "ambiguous"
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "required_citations": true,
+        "citations_valid": true,
+        "schema_official": true
+      },
+      "missing_citations": [],
+      "invalid_citations": [],
+      "latency_ms": 381.7,
+      "timings": {
+        "form_agent": 0.1,
+        "document_agent": 0.3,
+        "image_agent": 0.0,
+        "fraud_agent": 368.5,
+        "consistency_agent": 0.1,
+        "contract_agent": 3.7
+      },
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-DEMO-001",
+      "source": "official sample-claim",
+      "scenario": "Dossier de démonstration officiel (déclaré cohérent)",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ]
+      },
+      "observed": {
+        "decision": "COVERED",
+        "route": "automatic",
+        "fraud_score": 13.5,
+        "fraud_risk_bucket": "low",
+        "citations": [
+          "C-01",
+          "C-05",
+          "ev-form-incident-date",
+          "ev-doc-estimate-amount",
+          "ev-contract-coverage",
+          "ev-image-00-attachment-01"
+        ],
+        "confidence": 0.899,
+        "eligible_amount_eur": 1550.0,
+        "consistency": "consistent"
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "required_citations": true,
+        "citations_valid": true,
+        "schema_official": true
+      },
+      "missing_citations": [],
+      "invalid_citations": [],
+      "latency_ms": 840.6,
+      "timings": {
+        "form_agent": 0.1,
+        "document_agent": 0.3,
+        "image_agent": 482.2,
+        "fraud_agent": 346.6,
+        "consistency_agent": 0.1,
+        "contract_agent": 3.4
+      },
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-EVAL-005",
+      "source": "extended evaluation set",
+      "scenario": "Contrat expiré : sinistre hors période de validité",
+      "expected": {
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01"
+        ]
+      },
+      "observed": {
+        "decision": "NOT_COVERED",
+        "route": "automatic",
+        "fraud_score": 13.5,
+        "fraud_risk_bucket": "low",
+        "citations": [
+          "C-01",
+          "ev-contract-policy-validity"
+        ],
+        "confidence": 0.915,
+        "eligible_amount_eur": null,
+        "consistency": "consistent"
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "required_citations": true,
+        "citations_valid": true,
+        "schema_official": true
+      },
+      "missing_citations": [],
+      "invalid_citations": [],
+      "latency_ms": 498.3,
+      "timings": {
+        "form_agent": 0.1,
+        "document_agent": 0.4,
+        "image_agent": 155.9,
+        "fraud_agent": 328.0,
+        "consistency_agent": 0.1,
+        "contract_agent": 4.2
+      },
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-EVAL-006",
+      "source": "extended evaluation set",
+      "scenario": "Faux positif potentiel : montant élevé mais dossier cohérent",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ]
+      },
+      "observed": {
+        "decision": "COVERED",
+        "route": "automatic",
+        "fraud_score": 13.5,
+        "fraud_risk_bucket": "low",
+        "citations": [
+          "C-01",
+          "C-05",
+          "ev-form-incident-date",
+          "ev-doc-estimate-amount",
+          "ev-contract-coverage"
+        ],
+        "confidence": 0.806,
+        "eligible_amount_eur": 4900.0,
+        "consistency": "consistent"
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "required_citations": true,
+        "citations_valid": true,
+        "schema_official": true
+      },
+      "missing_citations": [],
+      "invalid_citations": [],
+      "latency_ms": 520.5,
+      "timings": {
+        "form_agent": 0.1,
+        "document_agent": 0.4,
+        "image_agent": 153.7,
+        "fraud_agent": 354.1,
+        "consistency_agent": 0.1,
+        "contract_agent": 3.1
+      },
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-EVAL-007",
+      "source": "extended evaluation set",
+      "scenario": "Document illisible (PDF corrompu)",
+      "expected": {
+        "coverage_decision": "human_review",
+        "route": "human_review",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-03"
+        ]
+      },
+      "observed": {
+        "decision": "HUMAN_REVIEW",
+        "route": "human_review",
+        "fraud_score": 25.6,
+        "fraud_risk_bucket": "low",
+        "citations": [
+          "C-03"
+        ],
+        "confidence": 0.794,
+        "eligible_amount_eur": null,
+        "consistency": "ambiguous"
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "required_citations": true,
+        "citations_valid": true,
+        "schema_official": true
+      },
+      "missing_citations": [],
+      "invalid_citations": [],
+      "latency_ms": 371.9,
+      "timings": {
+        "form_agent": 0.1,
+        "document_agent": 9.4,
+        "image_agent": 0.0,
+        "fraud_agent": 350.8,
+        "consistency_agent": 0.0,
+        "contract_agent": 3.1
+      },
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-EVAL-008",
+      "source": "extended evaluation set",
+      "scenario": "Devis antérieur au sinistre déclaré",
+      "expected": {
+        "coverage_decision": "human_review",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "required_citations": [
+          "C-04"
+        ]
+      },
+      "observed": {
+        "decision": "HUMAN_REVIEW",
+        "route": "fraud_review",
+        "fraud_score": 52.0,
+        "fraud_risk_bucket": "high",
+        "citations": [
+          "C-04",
+          "C-01"
+        ],
+        "confidence": 0.804,
+        "eligible_amount_eur": null,
+        "consistency": "inconsistent"
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "required_citations": true,
+        "citations_valid": true,
+        "schema_official": true
+      },
+      "missing_citations": [],
+      "invalid_citations": [],
+      "latency_ms": 497.1,
+      "timings": {
+        "form_agent": 0.0,
+        "document_agent": 0.4,
+        "image_agent": 159.4,
+        "fraud_agent": 325.7,
+        "consistency_agent": 0.1,
+        "contract_agent": 3.0
+      },
+      "pass": true
+    },
+    {
+      "claim_id": "CLM-EVAL-009",
+      "source": "extended evaluation set",
+      "scenario": "Sinistre 2 jours après souscription + montant gonflé",
+      "expected": {
+        "coverage_decision": "human_review",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "required_citations": [
+          "C-04",
+          "C-01"
+        ]
+      },
+      "observed": {
+        "decision": "HUMAN_REVIEW",
+        "route": "fraud_review",
+        "fraud_score": 70.0,
+        "fraud_risk_bucket": "high",
+        "citations": [
+          "C-04",
+          "C-01"
+        ],
+        "confidence": 0.802,
+        "eligible_amount_eur": null,
+        "consistency": "inconsistent"
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "required_citations": true,
+        "citations_valid": true,
+        "schema_official": true
+      },
+      "missing_citations": [],
+      "invalid_citations": [],
+      "latency_ms": 529.6,
+      "timings": {
+        "form_agent": 0.1,
+        "document_agent": 0.5,
+        "image_agent": 163.1,
+        "fraud_agent": 353.5,
+        "consistency_agent": 0.1,
+        "contract_agent": 3.4
+      },
+      "pass": true
+    }
+  ]
+}

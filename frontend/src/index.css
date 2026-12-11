@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ================================================================
+   VERICLAIM — Design system 2026
+   Mode clair par défaut (moderne & professionnel), mode sombre conservé.
+   Technique : la palette `slate` (et les accents -200/-300/-400) est
+   branchée sur des variables CSS remappées par thème, ce qui rend
+   TOUTE l'interface (conçue dark-first) automatiquement claire.
+   ================================================================ */
+
+@layer base {
+  :root {
+    /* -------- LIGHT : remappage (les classes existantes s'inversent) */
+    --sl-50: 51 65 85;        /* text-slate-50   → encre foncée */
+    --sl-100: 30 41 59;       /* text-slate-100  → encre foncée */
+    --sl-200: 51 65 85;       /* text-slate-200  → encre principale */
+    --sl-300: 51 65 85;       /* titres de section */
+    --sl-400: 71 85 105;      /* texte atténué mais lisible */
+    --sl-500: 100 116 139;    /* texte discret */
+    --sl-600: 100 116 139;
+    --sl-700: 203 213 225;    /* bordures de champs */
+    --sl-800: 226 232 240;    /* bordures / survols */
+    --sl-850: 241 245 249;
+    --sl-900: 255 255 255;    /* cartes blanches */
+    --sl-925: 248 250 252;    /* panneaux creux */
+    --sl-950: 248 250 252;    /* fond de page gris très clair */
+    /* Accents lisibles sur fond clair */
+    --ac-indigo-200: 55 48 163;
+    --ac-indigo-300: 79 70 229;
+    --ac-indigo-400: 79 70 229;
+    --ac-emerald-200: 4 120 87;
+    --ac-emerald-300: 4 120 87;
+    --ac-emerald-400: 5 150 105;
+    --ac-rose-200: 159 18 57;
+    --ac-rose-300: 190 18 60;
+    --ac-rose-400: 225 29 72;
+    --ac-amber-200: 146 64 14;
+    --ac-amber-300: 180 83 9;
+    --ac-amber-400: 217 119 6;
+    --ac-sky-200: 3 105 161;
+    --ac-sky-300: 3 105 161;
+    --ac-sky-400: 2 132 199;
+    --ac-violet-200: 76 29 149;
+    --ac-violet-300: 109 40 217;
+    --ac-violet-400: 124 58 237;
+    --scrollbar-thumb: 203 213 225;
+    --scrollbar-hover: 148 163 184;
+  }
+
+  .dark {
+    /* -------- DARK : palette d'origine (design sombre historique) */
+    --sl-50: 248 250 252;
+    --sl-100: 241 245 249;
+    --sl-200: 226 232 240;
+    --sl-300: 203 213 225;
+    --sl-400: 148 163 184;
+    --sl-500: 100 116 139;
+    --sl-600: 71 85 105;
+    --sl-700: 51 65 85;
+    --sl-800: 30 41 59;
+    --sl-850: 23 32 51;
+    --sl-900: 15 23 42;
+    --sl-925: 11 17 32;
+    --sl-950: 2 6 23;
+    --ac-indigo-200: 199 210 254;
+    --ac-indigo-300: 165 180 252;
+    --ac-indigo-400: 129 140 248;
+    --ac-emerald-200: 167 243 208;
+    --ac-emerald-300: 110 231 183;
+    --ac-emerald-400: 52 211 153;
+    --ac-rose-200: 254 205 211;
+    --ac-rose-300: 253 164 175;
+    --ac-rose-400: 251 113 133;
+    --ac-amber-200: 253 230 138;
+    --ac-amber-300: 252 211 77;
+    --ac-amber-400: 251 191 36;
+    --ac-sky-200: 186 230 253;
+    --ac-sky-300: 125 211 252;
+    --ac-sky-400: 56 189 248;
+    --ac-violet-200: 221 214 254;
+    --ac-violet-300: 196 181 253;
+    --ac-violet-400: 167 139 250;
+    --scrollbar-thumb: 51 65 85;
+    --scrollbar-hover: 71 85 105;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    /* Typographie moderne et lisible (l'unité rem met à l'échelle toute l'UI) */
+    font-size: 17px;
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-100 font-sans;
+    line-height: 1.55;
+  }
+
+  /* police arabe dédiée + interlignage généreux */
+  html[lang='ar'] body {
+    font-family: 'Cairo', 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+    line-height: 1.75;
+    letter-spacing: 0 !important;
+  }
+  html[lang='ar'] .font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold tracking-tight;
+  }
+
+  /* blocs de code/JSON : toujours lisibles dans les deux sens d'écriture */
+  code,
+  pre {
+    unicode-bidi: plaintext;
+  }
+
+  ::selection {
+    background: rgb(99 102 241 / 0.25);
+  }
+
+  /* Barres de défilement fines et discrètes */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--scrollbar-thumb));
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--scrollbar-hover));
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--scrollbar-thumb)) transparent;
+  }
+
+  /* Champs de formulaire cohérents */
+  input,
+  textarea,
+  select {
+    @apply border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500;
+  }
+}
+
+@layer components {
+  /* Carte de base réutilisée dans toute l'application */
+  .card {
+    @apply rounded-xl border border-slate-800 bg-slate-900/80 p-4 shadow-sm md:p-6 dark:bg-slate-900/60 dark:shadow-none;
+  }
+
+  .card-plain {
+    @apply rounded-xl border border-slate-800 bg-slate-900/80 shadow-sm dark:bg-slate-900/60 dark:shadow-none;
+  }
+
+  /* Champ de saisie standard */
+  .field {
+    @apply w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500;
+  }
+
+  /* Bouton principal (indigo) */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-success {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .label {
+    @apply mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400;
+  }
+}
+
+/* Petit sélecteur de thème / langue (utilisé dans l'en-tête et le login) */
+@layer components {
+  .seg-toggle {
+    @apply inline-flex items-center rounded-lg border border-slate-700 bg-slate-900 p-0.5;
+  }
+  .seg-toggle button {
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-slate-400 transition;
+  }
+  .seg-toggle button.on {
+    @apply bg-indigo-600 text-white shadow-sm;
+  }
+}
