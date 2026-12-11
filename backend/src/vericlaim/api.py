@@ -105,6 +105,7 @@ class AgentRunOut(BaseModel):
     model: str | None
     evidence_count: int
     errors: list[str]
+    seconds: float | None = None
     ran_at: datetime
 
 
@@ -244,7 +245,8 @@ def get_evidences(claim_id: str, session: SessionDep) -> EvidencesOut:
     if session.get(ClaimRow, claim_id) is None:
         raise HTTPException(status_code=404, detail="claim not found")
     runs = [AgentRunOut(agent=r.agent, status=r.status, model=r.model, evidence_count=r.evidence_count,
-                        errors=list(r.errors), ran_at=r.ran_at) for r in load_runs(session, claim_id)]
+                        errors=list(r.errors), seconds=r.seconds, ran_at=r.ran_at)
+            for r in load_runs(session, claim_id)]
     return EvidencesOut(claim_id=claim_id, evidences=load_evidences(session, claim_id), runs=runs)
 
 

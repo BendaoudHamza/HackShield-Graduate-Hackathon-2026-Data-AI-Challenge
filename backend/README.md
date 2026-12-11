@@ -238,6 +238,34 @@ To use another computer's Ollama instead of downloading the model, set
 Files sent from the portal are written to `data/uploads/<claim_id>/<slot>.<ext>` (ignored by git) and
 stored in `attachment_files`.
 
+## Admin workspace API (used by /admin in the front end)
+
+The insurer side of the app (spec: `specs/002-admin-workspace`). There is no login: the front end sends the role
+chosen on `/admin` in the header `X-VeriClaim-Role` (`claims_handler`, `fraud_analyst` or `admin`). Every role can
+read; every action needs `admin` (403 otherwise).
+
+| Method | Path | Role | What it does |
+|---|---|---|---|
+| GET | `/admin/claims?status=` | any | every claim, newest first: step 1 result, number of records, last run of each agent |
+| GET | `/admin/claims/{id}` | any | the form, the step 1 result, the files and the policy (with its contract version) |
+| GET | `/admin/claims/{id}/files?path=` | any | the bytes of a file the claim lists, sandboxed (`Content-Security-Policy: sandbox`, `nosniff`) |
+| POST | `/admin/claims/{id}/rerun?agent=image\|document` | admin | runs the agent again in the background (202); the run appears in `agent_runs` |
+| GET | `/admin/policies` | any | every policy, its contract version and number of claims |
+| POST | `/admin/policies` | admin | adds a policy (409 if the id exists, 422 for an unknown guarantee or version) |
+| GET | `/admin/contracts` | any | the versions of the general conditions |
+| GET | `/admin/contracts/{version}` | any | the clauses of one version, word for word |
+| POST | `/admin/contracts` | admin | stores a Markdown contract as the next version (400 if no `## Clause <id> - <title>` heading, 409 if the same file is already stored) |
+| GET | `/admin/operations` | any | runs, failures, mean time and last errors per agent; claims per status |
+| POST | `/admin/reset-demo` | admin | **deletes every table**, reloads the 4 synthetic claims, their policies and contract version 1, then runs the agents (409 while an agent is running) |
+
+The general conditions are stored clause by clause (`contract_versions`, `clauses`). `vericlaim-load` and the API
+at start store `data/synthetic-dataset/contracts/auto-policy-synthetic.md` as version 1 if it is not there yet. A
+version is never edited: a new text is the next version, and each policy keeps the version it was signed under
+(`policies.contract_version`), so a decision always cites the words it was made with.
+
+**Known limit: no authentication.** The role header is a role switch for a local demo; anyone who can reach the
+API can send `admin`. Run it on your own computer only, and never with real customer data.
+
 ## Files
 
 ```text
@@ -248,6 +276,8 @@ src/vericlaim/
   store.py      writes results to Postgres, loads the dataset
   load_data.py  the vericlaim-load command
   api.py        FastAPI app
+  admin_api.py  the /admin routes of the insurer workspace (role header, reads, actions)
+  clauses.py    the general conditions: split a Markdown contract into clauses, store each version
   evidence.py        the Evidence record (contract) and evidence_id()
   evidence_store.py  what the step 2 agents read from and write to Postgres
   analyse.py         the vericlaim-analyse command
