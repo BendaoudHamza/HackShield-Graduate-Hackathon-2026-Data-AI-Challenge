@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model: str = ""
     llm_base_url: str = ""
+    llm_session_id: str = ""
     llm_timeout_s: float = 60.0
 
     image_detect_timeout_s: float = 20.0

@@ -122,6 +122,25 @@ to its deterministic fallback. With a key (`LLM_API_KEY`, `LLM_MODEL`, optional
 `LLM_BASE_URL`), the arbiter produces the narrative and is validated exactly like the
 fallback.
 
+### Using OpenCode Zen / Go
+
+OpenCode's gateway is OpenAI-compatible but requires a stable session header
+(`x-opencode-session`) in addition to the bearer token. The client adds it
+automatically for `opencode.ai/zen` base URLs. In `.env`:
+
+```bash
+LLM_API_KEY=<your OpenCode key>
+LLM_MODEL=<model id from the gateway>
+LLM_BASE_URL=https://opencode.ai/zen/go/v1
+LLM_SESSION_ID=          # optional; a random stable id is generated when empty
+```
+
+Probe the provider without exposing the key:
+
+```bash
+python scripts/check_llm.py
+```
+
 ## Evaluation protocol
 
 - The four labelled cases in `data/synthetic-dataset/` are the development set.

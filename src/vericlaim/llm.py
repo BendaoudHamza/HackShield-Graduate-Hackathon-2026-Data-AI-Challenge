@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import json
 import time
+import uuid
 from dataclasses import dataclass
+from urllib.parse import urlparse
 
 import httpx
 
@@ -63,20 +65,38 @@ class LLMClient:
     ) -> None:
         self.settings = settings
         self._transport = transport
+        self._session_id = settings.llm_session_id or uuid.uuid4().hex
 
     @property
     def available(self) -> bool:
         return self.settings.llm_enabled
+
+    def _base_url(self) -> str:
+        return (
+            self.settings.llm_base_url or "https://api.openai.com/v1"
+        ).rstrip("/")
+
+    def _headers(self) -> dict[str, str]:
+        """Request headers, including the OpenCode session header when required.
+
+        OpenCode's Zen/Go gateway rejects requests without a stable
+        ``x-opencode-session`` value (400 MissingSessionID). The header is only
+        sent to ``opencode.ai/zen`` endpoints so other OpenAI-compatible
+        providers see the standard request shape.
+        """
+        headers = {"Authorization": f"Bearer {self.settings.llm_api_key}"}
+        parsed = urlparse(self._base_url())
+        host = parsed.hostname or ""
+        if host.endswith("opencode.ai") and "/zen" in parsed.path:
+            headers["x-opencode-session"] = self._session_id
+        return headers
 
     def complete_json(self, system: str, user: str) -> LLMCompletion:
         """Request one completion and return its raw content and token usage."""
         if not self.available:
             raise LLMUnavailable("no language-model provider configured")
 
-        base = (
-            self.settings.llm_base_url or "https://api.openai.com/v1"
-        ).rstrip("/")
-        url = f"{base}/chat/completions"
+        url = f"{self._base_url()}/chat/completions"
         payload = {
             "model": self.settings.llm_model,
             "messages": [
@@ -85,7 +105,7 @@ class LLMClient:
             ],
             "temperature": 0,
         }
-        headers = {"Authorization": f"Bearer {self.settings.llm_api_key}"}
+        headers = self._headers()
 
         last_error = "provider call failed"
         attempts = 3
