@@ -19,7 +19,10 @@ def main():
     print("[LOCAL] Running computer vision...", flush=True)
     analyze_vehicle_photos(run, case)
 
-    official_evidence_store(run)
+    from .decision_engine import assess_claim
+
+    print("[LOCAL] Evaluating claim consistency...", flush=True)
+    assess_claim(run)
 
     destination.write_text(
         json.dumps(run, indent=2, ensure_ascii=False),

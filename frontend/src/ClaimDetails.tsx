@@ -206,7 +206,10 @@ export function ClaimDetails() {
         if (!active) return
         if (run) {
           setEvidenceRun(run)
-          return
+          if (
+            run.investigation?.result &&
+            (run.fraud as { score_type?: string } | undefined)?.score_type === 'nova-risk-v2'
+          ) return
         }
         if (record.status !== 'submitted' || record.fixture) return
 
@@ -267,8 +270,8 @@ export function ClaimDetails() {
 
   const activeClaim = claim
   const currentFile = claim.attachments.find((file) => file.id === fileId) ?? claim.attachments[0]
-  const result = investigation?.result ?? undefined
   const report = evidenceRun?.claim_uuid === claim.id ? evidenceRun : null
+  const result = report?.investigation?.result ?? investigation?.result ?? undefined
   const extractionInProgress = evidenceJob?.status === 'queued' || evidenceJob?.status === 'processing'
   const supported = report ? report.evidence.map((item) => ({
     evidence_id: item.evidence_id, claim: item.summary, source_type: item.source_type,

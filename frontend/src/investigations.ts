@@ -31,7 +31,7 @@ const resultSchema = z.object({
   report_text: z.string().optional(), decision_letter: z.string().optional(), recommended_actions: z.array(z.string()).optional(),
 })
 
-const investigationSchema = z.object({
+export const investigationSchema = z.object({
   claim_id: z.string(), status: z.enum(['queued', 'processing', 'completed', 'failed', 'requires_review']),
   steps: z.array(stepSchema), result: resultSchema.nullable(), updated_at: z.string(),
 })

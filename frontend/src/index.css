@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./vericlaim-theme.css";
 
 :root {
   font-family: 'Inter Variable', Inter, sans-serif;
