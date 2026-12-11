@@ -9,7 +9,11 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from pathlib import Path as FilePath
+import asyncio
+import hashlib
+import json
 import os
+import re
 import secrets
 from uuid import uuid4
 from typing import Annotated
@@ -65,6 +69,21 @@ def _service(request: Request) -> PersistenceService:
 
 router = APIRouter(prefix="/api/v1")
 ClaimPathId = Annotated[str, Path(pattern=r"^[A-Za-z0-9][A-Za-z0-9-]{1,62}$")]
+_CLAIM_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{1,62}")
+# how long an identical document request waits for the one already in flight
+_REPLAY_WAIT_SECONDS = 5.0
+
+
+def _document_request_fingerprint(reviewer_id: str, reason: str, documents: list[str]) -> str:
+    """Two requests are identical when the same reviewer asks for the same documents
+    with the same reason (case, spacing and document order ignored)."""
+    norm = lambda text: " ".join(text.split()).casefold()
+    canonical = {"reviewer": reviewer_id, "reason": norm(reason), "documents": sorted({norm(item) for item in documents if item.strip()})}
+    return hashlib.sha256(json.dumps(canonical, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:32]
+
+
+def _record_from(item: dict) -> ReviewRecord:
+    return ReviewRecord.model_validate({key: item[key] for key in ReviewRecord.model_fields if key in item})
 
 
 async def _review_principal(
@@ -100,6 +119,7 @@ async def create_claim(request: CreateClaimRequest, http_request: Request) -> Cl
         document = await _service(http_request).create_claim(request.claim_id, request.domain, request.form_data)
     except DuplicateKeyError as error:
         raise HTTPException(status_code=409, detail="claim_id already exists") from error
+    await _service(http_request).record_audit(f"audit-claim-created-{document['claim_id']}", "claim.created", "api", document["claim_id"], {"domain": document["domain"]})
     return ClaimAcceptedResponse(claim_id=document["claim_id"], state=document["status"])
 
 
@@ -165,10 +185,25 @@ async def upload_attachment(
         "storage_ref": stored.stored_path.name,
     }
     try:
-        await service.save_attachment(claim_id, metadata)
+        saved = await service.save_attachment(claim_id, metadata)
     except Exception:
         stored.stored_path.unlink(missing_ok=True)
         raise
+    if saved["attachment_id"] != metadata["attachment_id"]:
+        # A concurrent identical upload won the unique MongoDB insert. Remove
+        # only the redundant file created by this request and return the
+        # already-persisted metadata.
+        stored.stored_path.unlink(missing_ok=True)
+        metadata = {
+            key: saved[key]
+            for key in AttachmentResponse.model_fields
+            if key != "claim_id"
+        }
+    # one entry per stored attachment: an identical re-upload maps to the same attachment_id
+    await service.record_audit(
+        f"audit-attachment-{metadata['attachment_id']}", "attachment.uploaded", "api", claim_id,
+        {"attachment_id": metadata["attachment_id"], "filename": metadata["filename"], "media_type": metadata["media_type"], "size_bytes": metadata["size_bytes"], "sha256": metadata["sha256"]},
+    )
     return AttachmentResponse(claim_id=claim_id, **{key: metadata[key] for key in AttachmentResponse.model_fields if key != "claim_id"})
 
 
@@ -202,6 +237,7 @@ async def process_claim(claim_id: ClaimPathId, request: Request) -> ProcessClaim
         raise HTTPException(status_code=422, detail=str(error)) from error
     except OptimisticLockError as error:
         raise HTTPException(status_code=409, detail="claim is already processing") from error
+    await _service(request).record_audit(f"audit-run-{run_id}", "claim.processed", "api", claim_id, {"run_id": run_id, "state": str(getattr(state, "value", state))})
     return ProcessClaimResponse(claim_id=claim_id, state=state, run_id=run_id)
 
 
@@ -342,8 +378,37 @@ async def list_reviews(request: Request, principal: ReviewPrincipal) -> list[Rev
 
 @router.get("/reviews/pending", response_model=list[ReviewQueueItem], tags=["review"])
 async def list_pending_reviews(request: Request, principal: ReviewPrincipal) -> list[ReviewQueueItem]:
-    items = await _service(request).reviews.list({"status": "pending"})
-    return [ReviewQueueItem(claim_id=item["claim_id"], route=item.get("route", "human_review"), reasons=[item["reason"]], queued_at=item["created_at"]) for item in items]
+    service = _service(request)
+    items = await service.reviews.list({"status": "pending"})
+    # the reviewer sees the real, evidence-cited fraud signals of each queued claim
+    assessments = await service.latest_fraud_assessments([item["claim_id"] for item in items])
+    queue: list[ReviewQueueItem] = []
+    for item in items:
+        assessment = assessments.get(item["claim_id"]) or {}
+        reasons = [item["reason"]]
+        if assessment.get("reason") and assessment["reason"] not in reasons:
+            reasons.append(assessment["reason"])
+        queue.append(
+            ReviewQueueItem(
+                claim_id=item["claim_id"],
+                route=item.get("route", "human_review"),
+                reasons=reasons,
+                fraud_signals=[FraudSignal.model_validate(signal) for signal in assessment.get("signals", [])],
+                queued_at=item["created_at"],
+            )
+        )
+    return queue
+
+
+@router.get("/reviews/audit", tags=["review"])
+async def list_audit_log(request: Request, principal: ReviewPrincipal, claim_id: str | None = None) -> list[dict]:
+    """Audit trail of sensitive actions (review token required). Newest first."""
+    if claim_id is not None and not _CLAIM_ID_RE.fullmatch(claim_id):
+        raise HTTPException(status_code=422, detail="invalid claim_id")
+    return [
+        {key: item.get(key) for key in ("audit_id", "action", "actor", "claim_id", "details", "timestamp")}
+        for item in await _service(request).list_audit(claim_id)
+    ]
 
 
 @router.get("/reviews/history", response_model=list[ReviewRecord], tags=["review"])
@@ -365,17 +430,44 @@ async def submit_human_decision(
     if request.decision.claim_id != claim_id:
         raise HTTPException(status_code=422, detail="decision claim_id does not match route claim_id")
     service = _service(http_request)
-    previous = await service.get_latest_decision(claim_id)
-    before = DecisionResult.model_validate({key: previous[key] for key in DecisionResult.model_fields if key in previous}) if previous else None
-    record = ReviewRecord(review_id=f"rev-{uuid4().hex}", claim_id=claim_id, reviewer_id=principal, action="override", reason=request.reason, decision_before=before, decision_after=request.decision)
-    await service.record_completed_review(record)
-    await service.append_decision(request.decision)
-    await service.save_letter(build_letter(request.decision))
-    await service.resolve_pending_reviews(claim_id)
-    claim = await service.claims.get(claim_id)
-    if claim is not None:
-        final_status = {"automatic": "completed", "human_review": "needs_human_review", "fraud_review": "fraud_review"}[request.decision.route.value]
-        await service.claims.update(claim_id, {"status": final_status}, claim["version"])
+    if await service.claims.get(claim_id) is None:
+        raise HTTPException(status_code=404, detail="claim not found")
+    await _check_human_decision_citations(service, claim_id, request.decision)
+    review_id = f"rev-{uuid4().hex}"
+    # Only a claim with a pending review can be decided, and only once: the
+    # atomic lock turns double clicks and parallel submissions into 409.
+    if await service.acquire_pending_review(claim_id, review_id) is None:
+        raise HTTPException(status_code=409, detail="no pending review for this claim (already decided or never queued)")
+    try:
+        previous = await service.get_latest_decision(claim_id)
+        before = DecisionResult.model_validate({key: previous[key] for key in DecisionResult.model_fields if key in previous}) if previous else None
+        record = ReviewRecord(review_id=review_id, claim_id=claim_id, reviewer_id=principal, action="override", reason=request.reason, decision_before=before, decision_after=request.decision)
+        appended = await service.append_decision(request.decision)
+        await service.save_letter(build_letter(request.decision))
+        await service.record_completed_review(record)
+        await service.record_audit(
+            f"audit-{review_id}", "review.decision", principal, claim_id,
+            {
+                "review_id": review_id,
+                "decision_before": {"decision": previous.get("decision"), "route": previous.get("route"), "version": previous.get("version")} if previous else None,
+                "decision_after": {"decision": request.decision.decision.value, "route": request.decision.route.value, "version": appended.get("version")},
+                "reason": request.reason,
+            },
+        )
+        claim = await service.claims.get(claim_id)
+        if claim is not None:
+            final_status = {"automatic": "completed", "human_review": "needs_human_review", "fraud_review": "fraud_review"}[request.decision.route.value]
+            await service.claims.update(claim_id, {"status": final_status}, claim["version"])
+        await service.resolve_pending_reviews(claim_id)
+        if request.decision.route.value != "automatic":
+            # a decision that keeps the claim under review must keep it in the queue,
+            # otherwise the claim stays "needs review" with nobody able to act on it
+            await service.ensure_pending_review(claim_id, request.decision.route.value, request.reason)
+    except Exception as error:
+        await service.release_pending_review(claim_id, review_id)
+        if isinstance(error, OptimisticLockError):
+            raise HTTPException(status_code=409, detail="concurrent update of this claim, retry") from error
+        raise
     return record
 
 
@@ -387,12 +479,61 @@ async def submit_human_decision(
 async def request_documents(claim_id: ClaimPathId, request: DocumentRequest, http_request: Request, principal: ReviewPrincipal) -> ReviewRecord:
     if request.reviewer_id != principal:
         raise HTTPException(status_code=403, detail="reviewer identity mismatch")
-    record = ReviewRecord(review_id=f"rev-{uuid4().hex}", claim_id=claim_id, reviewer_id=principal, action="request_documents", reason=request.reason, requested_documents=request.requested_documents)
     service = _service(http_request)
-    await service.record_completed_review(record)
-    await service.resolve_pending_reviews(claim_id)
-    await service.ensure_pending_review(claim_id, "human_review", request.reason, request.requested_documents)
+    if await service.claims.get(claim_id) is None:
+        raise HTTPException(status_code=404, detail="claim not found")
+    fingerprint = _document_request_fingerprint(principal, request.reason, request.requested_documents)
+    # Idempotent: an identical request still awaiting its documents returns the
+    # original record (same review_id), and writes nothing.
+    replay = await service.find_document_request_replay(claim_id, fingerprint)
+    if replay is not None:
+        return _record_from(replay)
+    record = ReviewRecord(review_id=f"rev-{uuid4().hex}", claim_id=claim_id, reviewer_id=principal, action="request_documents", reason=request.reason, requested_documents=request.requested_documents)
+    locked = await service.acquire_pending_review(claim_id, record.review_id, fingerprint)
+    if locked is None:
+        # an identical request may be in flight (double click): wait for it and replay its result
+        deadline = asyncio.get_running_loop().time() + _REPLAY_WAIT_SECONDS
+        while await service.identical_request_in_flight(claim_id, fingerprint) and asyncio.get_running_loop().time() < deadline:
+            await asyncio.sleep(0.05)
+        replay = await service.find_document_request_replay(claim_id, fingerprint)
+        if replay is not None:
+            return _record_from(replay)
+        raise HTTPException(status_code=409, detail="no pending review for this claim (already decided, never queued, or another request is in progress)")
+    try:
+        await service.record_completed_review(record)
+        await service.record_audit(
+            f"audit-{record.review_id}", "review.request_documents", principal, claim_id,
+            {"review_id": record.review_id, "route": locked.get("route", "human_review"), "requested_documents": record.requested_documents, "reason": record.reason},
+        )
+        # the claim stays in the queue, on its original route (a fraud review stays a fraud review).
+        # The new entry is created BEFORE the locked one is resolved, so an identical
+        # request waiting on the lock always finds it and replays this record.
+        await service.ensure_pending_review(
+            claim_id, locked.get("route", "human_review"), request.reason, request.requested_documents,
+            request_fingerprint=fingerprint, origin_review_id=record.review_id,
+        )
+        await service.resolve_review(locked["review_id"])
+    except Exception:
+        await service.release_pending_review(claim_id, record.review_id)
+        raise
     return record
+
+
+async def _check_human_decision_citations(service: PersistenceService, claim_id: str, decision: DecisionResult) -> None:
+    """A human decision may only cite evidence and clauses of this claim's EvidenceStore."""
+    stored = await service.evidence.get(claim_id)
+    if stored is None:
+        raise HTTPException(status_code=422, detail="claim has no evidence store: a human decision cannot be cited")
+    known: set[str] = set()
+    for item in stored.get("evidences", []):
+        known.add(item["evidence_id"])
+        clause_id = (item.get("attributes") or {}).get("clause_id")
+        if item.get("source_type") == "contract" and clause_id:
+            known.add(clause_id)
+    cited = {*decision.citations, *(c for a in decision.assertions for c in (*a.evidence_ids, *a.clause_ids))}
+    unknown = sorted(cited - known)
+    if unknown:
+        raise HTTPException(status_code=422, detail=f"decision cites unknown evidence or clauses: {', '.join(unknown)}")
 
 
 def create_app(settings: MongoSettings | None = None, upload_root: FilePath | None = None) -> FastAPI:

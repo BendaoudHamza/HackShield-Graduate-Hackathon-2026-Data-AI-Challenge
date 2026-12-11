@@ -12,6 +12,7 @@ from __future__ import annotations
 from backend.multimodal.common.env import getenv
 import asyncio
 import base64
+import logging
 from typing import Any, TypeVar
 
 from pydantic import BaseModel
@@ -55,12 +56,42 @@ def _price(model_env_prefix: str) -> tuple[float, float] | None:
         return None
 
 
+AUDIO_MODEL_VAR = "OPENAI_MODEL_AUDIO"
+# legacy name used by the core provider settings; accepted as an alias
+AUDIO_MODEL_ALIAS = "OPENAI_TRANSCRIPTION_MODEL"
+_alias_conflict_reported = False
+
+
+def audio_model() -> str | None:
+    """Single source of truth for the transcription model.
+
+    ``OPENAI_MODEL_AUDIO`` is the canonical name (like OPENAI_MODEL_VISION);
+    ``OPENAI_TRANSCRIPTION_MODEL`` is accepted for backward compatibility.
+    When both are set with different values, the canonical one wins.
+    Only an explicit value counts: there is no default model, so audio stays
+    disabled unless configured (no paid call by accident).
+    """
+    global _alias_conflict_reported
+    primary = (getenv(AUDIO_MODEL_VAR) or "").strip()
+    alias = (getenv(AUDIO_MODEL_ALIAS) or "").strip()
+    if primary and alias and primary != alias and not _alias_conflict_reported:
+        _alias_conflict_reported = True
+        logging.getLogger(__name__).warning(
+            "%s and %s differ; using %s=%s", AUDIO_MODEL_VAR, AUDIO_MODEL_ALIAS, AUDIO_MODEL_VAR, primary
+        )
+    return primary or alias or None
+
+
 def llm_configured(role: str = "VISION") -> bool:
     enabled = str(getenv("DEEPVISION_AI_ENABLED", "false")).lower() in {"1", "true", "yes", "on"}
-    model_var = {"VISION": "OPENAI_MODEL_VISION", "DOCUMENT": "OPENAI_MODEL_FAST"}.get(
-        role, f"OPENAI_MODEL_{role}"
-    )
-    return enabled and bool(getenv("OPENAI_API_KEY")) and bool(getenv(model_var))
+    if role == "AUDIO":
+        model = audio_model()
+    else:
+        model_var = {"VISION": "OPENAI_MODEL_VISION", "DOCUMENT": "OPENAI_MODEL_FAST"}.get(
+            role, f"OPENAI_MODEL_{role}"
+        )
+        model = getenv(model_var)
+    return enabled and bool(getenv("OPENAI_API_KEY")) and bool(model)
 
 
 def image_part(png_bytes: bytes, detail: str = "high") -> dict[str, Any]:
