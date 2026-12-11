@@ -137,6 +137,17 @@ gestionnaire. Dès qu'une pièce manque, qu'une information est contradictoire o
 devis manquant ou illisible → revue humaine (C-03) ; score de fraude ≥ 0,5 → revue fraude (C-04) ; police inactive → non couvert (C-01) ;
 anomalie d'image à vérifier → revue humaine ; sinon → couvert, franchise déduite (C-01, C-05).</p>
 
+<h3 style="page-break-before: always;">Interface de test (Streamlit)</h3>
+<p>Nouveau dossier saisi dans l'interface : devis texte et vraie photo de portière enfoncée. La collision est couverte,
+1 550 € après franchise, chaque raison cite ses preuves et ses clauses.</p>
+<img src="nouveau-dossier-couvert.jpg" width="487"/>
+<p class="small">Onglet Images du même dossier : la photo analysée est affichée avec sa nature et sa qualité.
+Plaque et incrustations de la photo VehiDE floutées ; un SVG envoyé n'est jamais affiché.</p>
+<img src="photo-reelle.jpg" width="430"/>
+<p style="page-break-before: always;">Dossier officiel CLM-SYN-003 : le devis est antérieur au sinistre et le montant est gonflé, le dossier part en revue fraude
+sans être refusé.</p>
+<img src="revue-fraude-003.jpg" width="487"/>
+
 <h2>3. Datasets utilisés et sources</h2>
 {table(["Jeu de données", "Source", "Usage"], [
     ["Pack synthétique officiel (4 dossiers, polices, contrat, résultats attendus)", "Dépôt du hackathon, <code>data/synthetic-dataset</code>", "Tests de bout en bout et démonstration"],
@@ -278,7 +289,7 @@ montant éligible de {scan['decision']['eligible_amount_eur']} € après franch
 
 def build(output):
     output.parent.mkdir(parents=True, exist_ok=True)
-    story = pymupdf.Story(html=build_html(), user_css=CSS)
+    story = pymupdf.Story(html=build_html(), user_css=CSS, archive=pymupdf.Archive(str(ROOT / "rapport" / "captures")))
     mediabox = pymupdf.paper_rect("a4")
     where = mediabox + (54, 54, -54, -60)
     writer = pymupdf.DocumentWriter(str(output))
