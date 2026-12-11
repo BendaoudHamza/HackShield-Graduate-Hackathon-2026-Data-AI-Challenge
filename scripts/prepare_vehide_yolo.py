@@ -135,6 +135,13 @@ def main() -> int:
     parser.add_argument("--out", default="/tmp/vehide-yolo")
     parser.add_argument("--train-limit", type=int, default=2500)
     parser.add_argument("--val-limit", type=int, default=400)
+    parser.add_argument(
+        "--strategy",
+        choices=["head", "balanced"],
+        default="head",
+        help="'balanced' includes every image containing a rare damage class first",
+    )
+    parser.add_argument("--seed", type=int, default=20261211)
     args = parser.parse_args()
 
     dataset = find_dataset(Path(args.data_dir))
@@ -147,6 +154,27 @@ def main() -> int:
     val_annotations = json.loads(
         (dataset / "0Val_via_annos.json").read_text(encoding="utf-8")
     )
+    if args.strategy == "balanced":
+        import random
+
+        rare = {"tear", "missing_part", "broken_lamp", "puncture", "broken_glass"}
+        rare_images = [
+            name
+            for name, meta in train_annotations.items()
+            if any(r.get("class") in rare for r in meta.get("regions", []))
+        ]
+        random.Random(args.seed).shuffle(rare_images)
+        selected = rare_images[: args.train_limit]
+        if len(selected) < args.train_limit:
+            others = [
+                name for name in train_annotations if name not in set(selected)
+            ]
+            random.Random(args.seed + 1).shuffle(others)
+            selected.extend(others[: args.train_limit - len(selected)])
+        train_annotations = {
+            name: train_annotations[name] for name in selected
+        }
+        print(f"balanced selection: {len(selected)} images")
     train_stats = convert_split(
         train_annotations,
         dataset / "image",
