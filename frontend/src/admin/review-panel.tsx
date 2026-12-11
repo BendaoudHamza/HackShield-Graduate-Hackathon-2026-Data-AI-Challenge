@@ -13,6 +13,7 @@ const KIND_LABEL: Record<string, string> = {
   decision_overridden: "Overrode the decision",
   suspicion_cleared: "Cleared the suspicion",
   suspicion_confirmed: "Confirmed the suspicion",
+  stage_changed: "Moved the customer's timeline",
   file_added: "Sent a missing file",
   file_replaced: "Sent a new file",
   download: "Downloaded",

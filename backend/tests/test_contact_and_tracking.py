@@ -54,7 +54,7 @@ def test_the_claim_can_be_tracked_with_its_reference_and_email(client):
     assert answer.status_code == 200
     body = answer.json()
     assert body["claim_id"] == claim_id
-    assert body["stage"] in ("checking", "advisor")
+    assert body["stage"] in ("received", "reviewing")
     assert "fraud" not in answer.text
 
 

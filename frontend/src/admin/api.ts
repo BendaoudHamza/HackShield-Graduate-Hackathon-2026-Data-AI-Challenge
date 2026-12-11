@@ -272,6 +272,18 @@ export interface ReviewIn {
   eligible_amount_eur?: number;
   reason: string;
 }
+/** Where the claim is on the customer's timeline, and whether a person can still move it. */
+export interface CustomerStage {
+  stage: "received" | "reviewing" | "expert" | "decided";
+  by_person: boolean;
+  expert: string | null;
+  can_change: boolean;
+}
+export type SetStage = "reviewing" | "expert";
+export const getStage = (id: string) => call<CustomerStage>(`/admin/claims/${encodeURIComponent(id)}/stage`);
+/** Move the claim on the customer's timeline (claims handler or admin). */
+export const setStage = (id: string, body: { stage: SetStage; expert: string | null }) =>
+  call<CustomerStage>(`/admin/claims/${encodeURIComponent(id)}/stage`, post(body));
 export const getHistory = (id: string) => call<HistoryEvent[]>(`/admin/claims/${encodeURIComponent(id)}/history`);
 /**
  * Act on the latest decision, with a reason: the claims handler confirms or overrides it, the fraud analyst clears

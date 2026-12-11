@@ -134,8 +134,8 @@ export function DocumentsStep({
                 <div className="flex flex-wrap items-baseline gap-x-2">
                   <span className="text-[15.5px] font-semibold text-ink">{title}</span>
                   {!item && (
-                    <span className={`text-[12.5px] font-semibold uppercase tracking-wide ${recommended ? "text-warn" : "text-ink-3"}`}>
-                      {recommended ? t.recommended : t.optional}
+                    <span className={`text-[13.5px] ${recommended ? "font-semibold text-warn" : "text-ink-3"}`}>
+                      {recommended ? t.recommendedLater : t.addLater}
                     </span>
                   )}
                 </div>

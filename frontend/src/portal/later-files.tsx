@@ -34,26 +34,31 @@ export function useSlotName() {
 
 /** The slot each missing document is sent to. */
 const MISSING_SLOT: Record<string, string> = { damage_photo: "damage_closeup", repair_estimate: "repair_estimate" };
+/** Documents that can always come later (step 4 says so): offered until one is sent. */
+const LATER_DOCS = ["constat", "garage_invoice"];
 
-function CheckDot({ state }: { state: "done" | "active" | "todo" }) {
+type ItemState = "done" | "active" | "todo" | "skipped";
+
+function CheckDot({ state }: { state: ItemState }) {
   return (
     <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
       state === "done" ? "bg-ok text-white" : state === "active" ? "border-2 border-brand bg-surface" : "border-2 border-line-2 bg-surface"}`}>
       {state === "done" && <CheckIcon className="h-3.5 w-3.5" />}
       {state === "active" && <span className="h-2.5 w-2.5 rounded-full bg-brand motion-safe:animate-pulse" />}
+      {state === "skipped" && <span className="h-[2px] w-2.5 rounded-full bg-ink-3" />}
     </span>
   );
 }
 
-/** One line of the timeline: done (check), now (filled dot) or later (empty circle). */
-function TimelineItem({ state, title, text, last }: { state: "done" | "active" | "todo"; title: string; text: string; last?: boolean }) {
+/** One line of the timeline: done (check), now (filled dot), later (empty circle) or not needed (dash). */
+function TimelineItem({ state, title, text, last }: { state: ItemState; title: string; text: string; last?: boolean }) {
   const { t } = useI18n();
   return (
     <li className="relative flex gap-4 pb-7 last:pb-0" aria-current={state === "active" ? "step" : undefined}>
-      {!last && <span aria-hidden className={`absolute left-[13px] top-8 h-[calc(100%-34px)] w-[2px] ${state === "done" ? "bg-ok/40" : "bg-line"}`} />}
+      {!last && <span aria-hidden className={`absolute left-[13px] top-8 h-[calc(100%-34px)] w-[2px] ${state === "done" || state === "skipped" ? "bg-ok/40" : "bg-line"}`} />}
       <CheckDot state={state} />
       <div className="pt-0.5">
-        <div className={`text-[16px] font-semibold ${state === "todo" ? "text-ink-3" : "text-ink"}`}>
+        <div className={`text-[16px] font-semibold ${state === "todo" || state === "skipped" ? "text-ink-3" : "text-ink"}`}>
           {title}<span className="sr-only"> ({t.stepState[state === "active" ? "current" : state]})</span>
         </div>
         <div className="mt-0.5 text-[14.5px] leading-snug text-ink-2">{text}</div>
@@ -62,25 +67,33 @@ function TimelineItem({ state, title, text, last }: { state: "done" | "active" |
   );
 }
 
-/** Where the claim is: received, being checked (by the system or an advisor), decided. */
-export function Timeline({ stage, outcome, amount, files }: {
-  stage: TrackOut["stage"];
-  outcome: TrackOut["outcome"];
-  amount: number | null;
+const ORDER: TrackOut["stage"][] = ["received", "reviewing", "expert", "decided"];
+
+/**
+ * Where the claim is: Received -> Being reviewed -> Expert assigned -> Decision, the current stage highlighted.
+ * The expert stage shows as not needed when the claim was decided without one.
+ */
+export function Timeline({ track, files }: {
+  track: Pick<TrackOut, "stage" | "by_person" | "expert" | "expert_assigned" | "outcome" | "amount_eur">;
   files: TrackFile[];
 }) {
   const { t, money } = useI18n();
+  const at = ORDER.indexOf(track.stage);
+  const state = (n: number): ItemState => (at === n ? "active" : at > n ? "done" : "todo");
   const unreadable = files.filter((f) => !f.readable).length;
   const filesText = files.length === 0 ? t.filesNone : unreadable === 0 ? t.filesOk(files.length) : t.filesSome(files.length, unreadable);
-  const advisor = stage === "advisor";
-  const decided = stage === "decided";
-  const decision = !decided ? t.timelineDecisionText
-    : outcome === "not_covered" ? t.decisionNotCovered : t.decisionCovered(amount != null ? money(amount) : null);
+  const decided = track.stage === "decided";
+  const expertState: ItemState = decided ? (track.expert_assigned ? "done" : "skipped") : state(2);
+  const expertText = expertState === "active" ? t.timelineExpertNow(track.expert)
+    : expertState === "done" ? t.timelineExpertDone : expertState === "skipped" ? t.timelineExpertSkipped : t.timelineExpertTodo;
+  const decision = track.stage === "expert" ? t.timelineDecisionAfterExpert : !decided ? t.timelineDecisionText
+    : track.outcome === "not_covered" ? t.decisionNotCovered : t.decisionCovered(track.amount_eur != null ? money(track.amount_eur) : null);
   return (
     <ol className="rounded-[var(--radius-card)] border border-line bg-surface px-5 py-6 sm:px-6">
-      <TimelineItem state="done" title={t.timelineReceived} text={filesText} />
-      <TimelineItem state={decided ? "done" : "active"} title={advisor ? t.timelineAdvisor : t.timelineChecking}
-                    text={advisor ? t.timelineAdvisorText : t.timelineCheckingText} />
+      <TimelineItem state={state(0)} title={t.timelineReceived} text={filesText} />
+      <TimelineItem state={state(1)} title={t.timelineChecking}
+                    text={track.by_person ? t.timelineAdvisorText : t.timelineCheckingText} />
+      <TimelineItem state={expertState} title={t.timelineExpert} text={expertText} />
       <TimelineItem state={decided ? "done" : "todo"} title={t.timelineDecision} text={decision} last />
     </ol>
   );
@@ -107,7 +120,9 @@ export function FilesToFix({ reference, email, files, missing, onUpdate }: {
 
   const unreadable = files.filter((f) => !f.readable && f.slot && f.slot !== "voice_statement");
   const toAdd = missing.filter((m) => MISSING_SLOT[m]);
-  if (!unreadable.length && !toAdd.length && !done) return null;
+  const sent = new Set(files.map((f) => f.slot));
+  const later = LATER_DOCS.filter((d) => !sent.has(d));
+  if (!unreadable.length && !toAdd.length && !later.length && !done) return null;
 
   async function send(file: File) {
     if (!target) return;
@@ -156,6 +171,20 @@ export function FilesToFix({ reference, email, files, missing, onUpdate }: {
               <button key={d} type="button" disabled={!!busy} onClick={() => pick(MISSING_SLOT[d])}
                       className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-field)] border border-line-2 bg-surface px-4 text-[14.5px] font-semibold text-ink transition hover:bg-paper-2 disabled:opacity-60">
                 {busy === MISSING_SLOT[d] ? <><Spinner /> {t.replacing}</> : `${t.addMissing}: ${t.missing[d] ?? d}`}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {later.length > 0 && (
+        <div className="rounded-[var(--radius-field)] border border-line bg-surface px-5 py-4">
+          <div className="text-[15.5px] font-semibold text-ink">{t.laterDocsTitle}</div>
+          <p className="mt-0.5 text-[14.5px] text-ink-2">{t.laterDocsText}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {later.map((d) => (
+              <button key={d} type="button" disabled={!!busy} onClick={() => pick(d)}
+                      className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-field)] border border-line-2 bg-surface px-4 text-[14.5px] font-semibold text-ink transition hover:bg-paper-2 disabled:opacity-60">
+                {busy === d ? <><Spinner /> {t.replacing}</> : `+ ${slotName(d, d)}`}
               </button>
             ))}
           </div>

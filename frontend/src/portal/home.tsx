@@ -1,12 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { IncidentType } from "./api";
 import { LocaleProvider, useI18n } from "./i18n";
 import { Timeline, type TrackFile } from "./later-files";
-import { FrameOverlay, PHOTO_SLOTS } from "./step-photos";
+import { PHOTO_SLOTS } from "./step-photos";
 import { buttonLook, CheckIcon, EventIcon, LanguageSwitch, Wordmark } from "./ui";
 
 const TYPES: IncidentType[] = ["collision", "theft", "glass", "mechanical_failure"];
@@ -187,6 +188,7 @@ function Home() {
           <div className="max-w-[460px]">
             <Wordmark />
             <p className="mt-3 text-[14px] leading-relaxed text-ink-3">{h.demo}</p>
+            <p className="mt-2 text-[13px] text-ink-3">{h.photoCredit}</p>
           </div>
           <nav aria-label={h.nav.menu} className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium text-ink-2">
             <Link href="/claim" className="hover:text-ink">{h.declare}</Link>
@@ -203,6 +205,9 @@ function Home() {
 function Picture({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div aria-hidden className={`pointer-events-none select-none ${className}`}>{children}</div>;
 }
+
+/** The hero's photo (public/photos). See the footer for its credit. */
+const WHOLE_CAR_PHOTO = "/photos/whole-car.jpg";
 
 /** The guided photo screen, in a phone. The page's one shadow. */
 function PhoneScreen() {
@@ -230,8 +235,9 @@ function PhoneScreen() {
             ))}
           </div>
           <div className="mt-4 text-[14px] font-semibold leading-snug text-ink">{t.photoOf(2, 3, t.photoSlots[slot].title)}</div>
-          <div className="mt-3 flex aspect-[4/3] items-center justify-center rounded-[10px] bg-[#2b3442]">
-            <FrameOverlay slot={slot} light className="w-[86%]" />
+          {/* The photo just taken and accepted (the framing outline shows only while the camera is open). */}
+          <div className="relative mt-3 aspect-[4/3] overflow-hidden rounded-[10px] bg-[#2b3442]">
+            <Image src={WHOLE_CAR_PHOTO} alt="" fill priority sizes="320px" className="object-cover" />
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-[12px] font-medium text-ok">
             <CheckIcon className="h-3 w-3" /> {t.notes.car_found}
@@ -293,7 +299,9 @@ function DocumentPicture() {
 }
 
 /** The tracking timeline of a claim being checked. */
+const SAMPLE_TRACK = { stage: "reviewing", by_person: false, expert: null, expert_assigned: false, outcome: null, amount_eur: null } as const;
+
 function TimelinePicture() {
   const files: TrackFile[] = [...PHOTO_SLOTS, "repair_estimate"].map((slot) => ({ slot, name: slot, readable: true, note: null }));
-  return <Picture><Timeline stage="checking" outcome={null} amount={null} files={files} /></Picture>;
+  return <Picture><Timeline track={SAMPLE_TRACK} files={files} /></Picture>;
 }

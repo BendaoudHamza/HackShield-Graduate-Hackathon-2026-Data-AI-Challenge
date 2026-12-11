@@ -36,7 +36,11 @@ export function SentStep({ claim, email }: { claim: ClaimOut; email: string }) {
   const [later, setLater] = useState<TrackOut | null>(null);
   const files: TrackFile[] = later?.files ?? filesOf(claim);
   const missing = later?.missing_documents ?? claim.missing_documents;
-  const stage = later?.stage ?? (claim.status === "human_review" ? "advisor" : "checking");
+  // Until the claim is read again from the server, what is known when it was sent.
+  const track = later ?? {
+    stage: claim.status === "human_review" ? "reviewing" as const : "received" as const,
+    by_person: claim.status === "human_review", expert: null, expert_assigned: false, outcome: null, amount_eur: null,
+  };
   const trackHref = `/track?ref=${encodeURIComponent(claim.claim_id)}`;
 
   return (
@@ -44,8 +48,8 @@ export function SentStep({ claim, email }: { claim: ClaimOut; email: string }) {
       <p className="-mt-3 text-[15px] text-ink-3">{t.sentAt(dateTime(claim.created_at))}</p>
       <Reference id={claim.claim_id} />
       {email && <p className="text-[15px] text-ink-2">{t.confirmationSent(email)}</p>}
-      <Timeline stage={stage} outcome={later?.outcome ?? null} amount={later?.amount_eur ?? null} files={files} />
-      {stage === "advisor" && claim.validation_errors.length > 0 && (
+      <Timeline track={track} files={files} />
+      {track.by_person && claim.validation_errors.length > 0 && (
         <div className="rounded-[var(--radius-field)] border border-line bg-info-soft px-5 py-4 text-[15px] text-ink">
           <div className="font-semibold">{t.advisorLooksAt}</div>
           <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-ink-2">

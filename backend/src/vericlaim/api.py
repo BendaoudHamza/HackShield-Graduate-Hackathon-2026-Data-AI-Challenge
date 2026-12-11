@@ -29,7 +29,6 @@ from vericlaim.db import (
     AttachmentFileRow,
     ClaimEventRow,
     ClaimRow,
-    DecisionRow,
     DocumentExtractionRow,
     get_session,
     init_db,
@@ -41,7 +40,7 @@ from vericlaim.evidence_store import load_evidences, load_runs
 from vericlaim.intake import COVERAGE_FOR_TYPE, FileCheck, IncidentType, check_file, validate_claim
 from vericlaim.notify import deliver, queue_confirmation
 from vericlaim.orchestrator import run_after_submit
-from vericlaim.reviews import reviews_of
+from vericlaim.stages import Stage, customer_stage
 from vericlaim.store import load_policies, save_claim, save_claim_file, seed_policies
 
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -308,7 +307,10 @@ class TrackOut(BaseModel):
 
     claim_id: str
     created_at: datetime
-    stage: str  # received | checking | advisor | decided
+    stage: Stage  # received -> reviewing -> expert -> decided
+    by_person: bool  # an advisor is looking at it (not only the system)
+    expert: str | None  # the expert's name, when one was assigned and named
+    expert_assigned: bool
     outcome: str | None  # covered | not_covered, once decided
     amount_eur: float | None  # what will be paid, once decided and covered
     files: list[TrackFile]
@@ -326,29 +328,13 @@ def _own_claim(session: Session, reference: str, email: str) -> ClaimRow:
     return row
 
 
-def _stage(session: Session, row: ClaimRow) -> tuple[str, str | None, float | None]:
-    """Where the claim is, for the customer. On the latest decision, a claims handler's confirm or override settles
-    it; an automatic decision is settled at once; anything else is with an advisor. A suspicion (cleared or
-    confirmed) is never shown to the customer.
-    """
-    decision = session.scalars(select(DecisionRow).where(DecisionRow.claim_id == row.claim_id)
-                               .order_by(DecisionRow.decision_id.desc())).first()
-    if decision is None:
-        return ("advisor" if row.status == "human_review" else "checking"), None, None
-    settled = [r for r in reviews_of(session, decision.decision_id) if r.action in ("confirm", "override")]
-    if settled:
-        return "decided", settled[-1].decision, settled[-1].eligible_amount_eur
-    if decision.route != "automatic":
-        return "advisor", None, None
-    return "decided", decision.decision, decision.record.get("eligible_amount_eur")
-
-
 def _track_out(session: Session, row: ClaimRow) -> TrackOut:
     files = {f.path: f for f in session.scalars(select(AttachmentFileRow).where(
         AttachmentFileRow.path.in_(row.attachments)))}
-    stage, outcome, amount = _stage(session, row)
+    where = customer_stage(session, row)
     return TrackOut(
-        claim_id=row.claim_id, created_at=row.created_at, stage=stage, outcome=outcome, amount_eur=amount,
+        claim_id=row.claim_id, created_at=row.created_at, stage=where.stage, by_person=where.by_person,
+        expert=where.expert, expert_assigned=where.expert_assigned, outcome=where.outcome, amount_eur=where.amount_eur,
         files=[TrackFile(slot=next((s for s in UPLOAD_SLOTS if PurePosixPath(p).stem == s), None),
                          name=PurePosixPath(p).name, readable=files[p].quality == "ok", note=files[p].quality_note)
                for p in row.attachments if p in files],

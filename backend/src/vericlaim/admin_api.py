@@ -28,7 +28,7 @@ import vericlaim.documents as documents
 from vericlaim.agents.image_agent import AgentConfig
 from vericlaim.agents.side_reader import SIDE_AGENT, OllamaSideModel, run_side_reader
 from vericlaim.analyse import IMAGE_AGENT, run_image_agent
-from vericlaim.auth import Staff, current_staff, require_role
+from vericlaim.auth import HandlerDep, Staff, current_staff, log_event, require_role
 from vericlaim.clauses import store_contract, version_with_bytes
 from vericlaim.config import get_settings
 from vericlaim.db import (
@@ -61,6 +61,7 @@ from vericlaim.orchestrator import (
     safely,
 )
 from vericlaim.reviews import Reviewer, ReviewIn, ReviewOut, add_review, review_out, reviews_of, waiting_for
+from vericlaim.stages import STAGE_CHANGED, SetStage, Stage, customer_stage
 from vericlaim.store import load_dataset
 from vericlaim.triage import DocumentFacts, FileFacts, Flag, group_of, slot_of, triage
 
@@ -548,6 +549,52 @@ def claim_history(claim_id: str, session: SessionDep) -> list[EventOut]:
     """
     _claim_or_404(session, claim_id)
     return _history(session, claim_id)
+
+
+class StageOut(BaseModel):
+    """What the customer sees on 'Track my claim', and whether a person can still change it."""
+
+    stage: Stage
+    by_person: bool
+    expert: str | None
+    can_change: bool  # False once the decision is settled by a review: change it with a review instead
+
+
+class StageIn(BaseModel):
+    """A claims handler moves the claim on the customer's timeline: being reviewed, or an expert assigned."""
+
+    stage: SetStage
+    expert: str | None = Field(default=None, max_length=120)  # the expert's name or firm, shown to the customer
+
+
+def _stage_out(session: Session, claim: ClaimRow) -> StageOut:
+    where = customer_stage(session, claim)
+    settled = where.stage == "decided" and where.by_person
+    return StageOut(stage=where.stage, by_person=where.by_person, expert=where.expert, can_change=not settled)
+
+
+@router.get("/claims/{claim_id}/stage", response_model=StageOut)
+def get_stage(claim_id: str, session: SessionDep) -> StageOut:
+    """Where the claim is on the customer's timeline (Received, Being reviewed, Expert assigned, Decision)."""
+    return _stage_out(session, _claim_or_404(session, claim_id))
+
+
+@router.post("/claims/{claim_id}/stage", response_model=StageOut)
+def set_stage(claim_id: str, body: StageIn, staff: HandlerDep, session: SessionDep) -> StageOut:
+    """Move the claim on the customer's timeline (claims handler or admin). Kept in the claim's history; the
+    customer sees it the next time they open 'Track my claim'. A settled decision is changed with a review.
+    """
+    claim = _claim_or_404(session, claim_id)
+    if not _stage_out(session, claim).can_change:
+        raise HTTPException(status_code=409, detail="the decision is settled: the customer already has it")
+    expert = (body.expert or "").strip() or None
+    if body.stage != "expert":
+        expert = None
+    log_event(session, claim_id, STAGE_CHANGED, staff, stage=body.stage, expert=expert,
+              what="Expert assigned" + (f": {expert}" if expert else "") if body.stage == "expert"
+              else "Being reviewed")
+    session.commit()
+    return _stage_out(session, claim)
 
 
 @router.get("/operations", response_model=Operations)

@@ -7,11 +7,12 @@ import { useEffect, useState } from "react";
 import { Notice } from "@/portal/ui";
 
 import {
-  fileUrl, getClaim, getContract, getDecision, getDocuments, getEvidences, getHistory, rerunAgent, type AgentRun, type RerunAgent, type Claim, type DocumentRead, type Evidence,
+  fileUrl, getClaim, getContract, getDecision, getDocuments, getEvidences, getHistory, getStage, rerunAgent, type AgentRun, type RerunAgent, type Claim, type DocumentRead, type Evidence,
 } from "./api";
 import { DecisionPanel, type Allowance } from "./decision-panel";
 import { DeleteClaim } from "./delete-claim";
 import { HistoryList, ReviewPanel } from "./review-panel";
+import { StageCard } from "./stage-card";
 import { PhotoEvidence } from "./photo-evidence";
 import { useRole } from "./role";
 import {
@@ -21,11 +22,11 @@ import {
 
 /** Everything the claim page shows, loaded together. */
 async function loadClaim(id: string) {
-  const [claim, store, documents, decision, history] = await Promise.all(
-    [getClaim(id), getEvidences(id), getDocuments(id), getDecision(id), getHistory(id)]);
+  const [claim, store, documents, decision, history, stage] = await Promise.all(
+    [getClaim(id), getEvidences(id), getDocuments(id), getDecision(id), getHistory(id), getStage(id)]);
   const version = decision?.record.contract_version;
   const clauses = version != null ? await getContract(version).catch(() => []) : [];
-  return { claim, evidences: store.evidences, runs: store.runs, documents, decision, history, clauses };
+  return { claim, evidences: store.evidences, runs: store.runs, documents, decision, history, clauses, stage };
 }
 
 /**
@@ -247,7 +248,7 @@ export function ClaimPage() {
   }, [running, claimId, reload]);
 
   if (loading || error || !data) return <LoadState error={error} />;
-  const { claim, evidences, runs, documents, decision, history, clauses } = data;
+  const { claim, evidences, runs, documents, decision, history, clauses, stage } = data;
   const allowance = allowanceOf(claim, documents);
   // The file's group (from the slot it was sent in) decides: a document photographed with a phone is a document.
   const images = claim.files.filter((f) => f.stored && f.group === "photo");
@@ -330,6 +331,7 @@ export function ClaimPage() {
           </details>
         </div>
         <div className="space-y-6">
+          <StageCard key={`${stage.stage}${stage.expert}`} claimId={claim.claim_id} stage={stage} role={role} onSaved={() => reload()} />
           <StepOneCard claim={claim} />
           <Card title="History" sub="What people did on this claim"><HistoryList history={history} /></Card>
           <PolicyCard claim={claim} />

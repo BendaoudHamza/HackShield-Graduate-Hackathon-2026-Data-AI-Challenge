@@ -93,7 +93,7 @@ function Track() {
             <p className="text-[15px] text-ink-3">{t.sentAt(dateTime(claim.created_at))}</p>
             <Reference id={claim.claim_id} />
             <h2 className="pt-2 text-[18px] font-semibold">{t.trackStatus}</h2>
-            <Timeline stage={claim.stage} outcome={claim.outcome} amount={claim.amount_eur} files={claim.files} />
+            <Timeline track={claim} files={claim.files} />
             <FilesToFix reference={claim.claim_id} email={email} files={claim.files} missing={claim.missing_documents} onUpdate={setClaim} />
             <h2 className="pt-2 text-[18px] font-semibold">{t.trackFiles}</h2>
             {claim.files.length === 0 ? <p className="text-ink-2">{t.filesNone}</p> : (

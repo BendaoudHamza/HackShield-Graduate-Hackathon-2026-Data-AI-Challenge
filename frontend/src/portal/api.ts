@@ -61,7 +61,10 @@ export interface ClaimOut {
 export interface TrackOut {
   claim_id: string;
   created_at: string;
-  stage: "received" | "checking" | "advisor" | "decided";
+  stage: "received" | "reviewing" | "expert" | "decided"; // the timeline: Received -> Being reviewed -> Expert -> Decision
+  by_person: boolean; // an advisor is looking at it, not only the system
+  expert: string | null; // the expert's name, when one was assigned and named
+  expert_assigned: boolean;
   outcome: "covered" | "not_covered" | null;
   amount_eur: number | null;
   files: { slot: string | null; name: string; readable: boolean; note: string | null }[];
