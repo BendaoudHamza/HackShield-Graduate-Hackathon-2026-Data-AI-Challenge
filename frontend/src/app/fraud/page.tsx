@@ -147,7 +147,7 @@ function RiskRoom() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <Panel title="Dossiers par indicateur de risque" aside={`${rows.length} dossiers`}>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[22rem] text-sm">
               <caption className="sr-only">Indicateur de risque par dossier</caption>
               <thead>

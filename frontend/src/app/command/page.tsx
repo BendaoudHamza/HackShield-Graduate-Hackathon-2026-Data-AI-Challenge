@@ -122,7 +122,7 @@ function ControlRoom() {
       {failedQuery?.error != null && <ApiNotice error={failedQuery.error} what="une partie des journaux d'agents" />}
 
       <Panel title="Agents" aside={live ? <Tone tone="alert">mise à jour toutes les 3 s</Tone> : "mise à jour toutes les 15 s"}>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[46rem] text-sm">
             <caption className="sr-only">État des agents sur les dossiers suivis</caption>
             <thead>

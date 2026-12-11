@@ -9,7 +9,7 @@ export function EvidenceLinks({ graph }: { graph: EvidenceGraph }) {
   const title = new Map(graph.nodes.map((n) => [n.id, n]));
   if (!graph.edges.length) return <p className="text-sm text-ink-soft">Aucun lien enregistré entre les preuves.</p>;
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[34rem] text-sm">
         <caption className="sr-only">Liens entre preuves, clauses, signaux et décision</caption>
         <thead>

@@ -1,18 +1,34 @@
 import clsx from "clsx";
 import { AlertTriangle, CloudOff, Construction, Loader2, SearchX, ShieldAlert } from "lucide-react";
 import Link from "next/link";
+import { Hero } from "@/components/stitch";
 import { ApiError, type ClaimState } from "@/lib/api/client";
 
-export function PageHeader({ title, intro, actions }: { title: string; intro?: string; actions?: React.ReactNode }) {
+/** Page banner of the Stitch prototype: navy gradient hero. Actions sit on a white strip so links keep their colours. */
+export function PageHeader({
+  title,
+  intro,
+  actions,
+  eyebrow = "VeriClaim AI · DeepVision",
+  metrics,
+  aside,
+}: {
+  title: string;
+  intro?: string;
+  actions?: React.ReactNode;
+  eyebrow?: string;
+  metrics?: { label: string; value: React.ReactNode; hint?: React.ReactNode }[];
+  aside?: React.ReactNode;
+}) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line-strong/60 pb-5">
-      <div className="max-w-2xl">
-        <span aria-hidden className="mb-3 block h-1 w-10 rounded-full bg-axa-red" />
-        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.015em] text-axa">{title}</h1>
-        {intro && <p className="mt-2 text-ink-soft">{intro}</p>}
-      </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
-    </header>
+    <Hero
+      eyebrow={eyebrow}
+      title={title}
+      intro={intro}
+      metrics={metrics}
+      aside={aside}
+      actions={actions ? <div className="rounded-[12px] bg-white px-3 py-2 text-ink shadow-sm">{actions}</div> : undefined}
+    />
   );
 }
 

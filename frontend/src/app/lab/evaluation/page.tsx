@@ -68,7 +68,7 @@ function Limits({ items }: { items: string[] }) {
 function OcrTable({ ocr }: { ocr: Partial<Record<"tuning" | "heldout", OcrBenchmark>> }) {
   const rows = (["tuning", "heldout"] as const).filter((k) => ocr[k]);
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[40rem] text-sm">
         <caption className="sr-only">Benchmark OCR par corpus</caption>
         <thead>
