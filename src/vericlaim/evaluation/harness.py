@@ -16,7 +16,12 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from vericlaim.contracts.claim import ClaimFolder
+from vericlaim.contracts.claim import (
+    Attachment,
+    AttachmentKind,
+    AttachmentRef,
+    ClaimFolder,
+)
 from vericlaim.contracts.decision import ClaimDecision
 from vericlaim.ingest.loader import parse_claim_form, resolve_attachment
 from vericlaim.ingest.policy import PolicyBook
@@ -201,6 +206,45 @@ def _with_declared_amount(folder: ClaimFolder, value: int) -> ClaimFolder:
     return clone
 
 
+def _with_scanned_estimate(folder: ClaimFolder, work_dir: Path) -> ClaimFolder:
+    """Replace the text estimate with a rendered scan of the same content."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    scan_path = work_dir / "scanned-estimate.png"
+    image = Image.new("RGB", (900, 300), "white")
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.truetype(
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 34
+    )
+    draw.text((30, 40), "DEVIS DE REPARATION", font=font, fill="black")
+    draw.text((30, 110), "Montant total TTC: 1850 EUR", font=font, fill="black")
+    draw.text((30, 180), "Date du devis: 2026-11-18", font=font, fill="black")
+    image.save(scan_path)
+
+    clone = _clone(folder)
+    clone.attachments = [
+        attachment
+        for attachment in clone.attachments
+        if "repair-estimate" not in attachment.relative_path
+    ]
+    clone.attachments.append(
+        Attachment(
+            path=scan_path,
+            relative_path="scanned-estimate.png",
+            kind=AttachmentKind.IMAGE,
+            exists=True,
+            size_bytes=scan_path.stat().st_size,
+        )
+    )
+    clone.form.attachments = [
+        ref for ref in clone.form.attachments if "repair-estimate" not in ref.path
+    ]
+    clone.form.attachments.append(
+        AttachmentRef(type="image", path="scanned-estimate.png")
+    )
+    return clone
+
+
 PERTURBATION_KINDS = (
     "missing_estimate",
     "amount_tampered",
@@ -317,6 +361,21 @@ def run_perturbations(
             name="model_unavailable",
             expectation="deterministic_fallback",
             passed=result.decision.decision_basis == "deterministic_fallback",
+            decision=result.decision,
+            notes=result.notes,
+            issue_codes=[issue.code for issue in result.issues],
+        )
+    )
+
+    result = pipeline.run_sync(_with_scanned_estimate(base, work_dir))
+    outcomes.append(
+        PerturbationOutcome(
+            name="scanned_estimate",
+            expectation="covered_same_as_baseline",
+            passed=(
+                result.decision.decision.value == "covered"
+                and result.decision.route.value == "automatic"
+            ),
             decision=result.decision,
             notes=result.notes,
             issue_codes=[issue.code for issue in result.issues],

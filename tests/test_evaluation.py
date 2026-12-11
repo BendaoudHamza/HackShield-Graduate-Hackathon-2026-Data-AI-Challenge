@@ -118,6 +118,7 @@ def test_ops_metrics(outcomes):
 
 
 def test_perturbations_pass(pipeline, sample_claim_dir, synthetic_dir, tmp_path):
+    pytest.importorskip("rapidocr_onnxruntime")
     results = run_perturbations(
         pipeline, sample_claim_dir, synthetic_dir, tmp_path
     )
@@ -129,6 +130,7 @@ def test_perturbations_pass(pipeline, sample_claim_dir, synthetic_dir, tmp_path)
         "declared_amount_tampered",
         "malformed_model_output",
         "model_unavailable",
+        "scanned_estimate",
     ]
     assert all(result.passed for result in results), [
         (result.name, result.decision.decision.value, result.decision.route.value)
