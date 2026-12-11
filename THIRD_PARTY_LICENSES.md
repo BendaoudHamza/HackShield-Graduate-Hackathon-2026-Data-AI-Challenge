@@ -28,6 +28,7 @@ VehiDE images and annotations stay under `data/vehide/`, which is gitignored.
 | Dependency | License |
 |---|---|
 | Python, Pydantic, FastAPI, Streamlit, pypdf, rank-bm25, httpx | MIT / BSD / Apache-2.0 (per package) |
+| python-multipart | Apache-2.0 |
 | Ultralytics YOLO | AGPL-3.0 |
 | PyTorch | BSD-3-Clause |
 
