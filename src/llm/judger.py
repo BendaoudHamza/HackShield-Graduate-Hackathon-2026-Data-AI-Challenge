@@ -6,6 +6,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from src.indexing import PolicyIndex, load_policy_index
+from src.llm.common import parse_json_object
 from src.llm.text_provider import OpenRouterTextAnalyzer, TextAnalyzer
 from src.prompts import get_judger_sys_prompt
 from src.schemas import ClaimDecision, EvidenceStore
@@ -96,10 +97,7 @@ class ClaimJudger:
                 indent=2,
             )
         )
-        try:
-            payload = json.loads(response)
-        except json.JSONDecodeError as error:
-            raise ValueError("Judger response must be valid JSON.") from error
+        payload = parse_json_object(response, "Judger")
 
         try:
             decision = ClaimDecision.model_validate(payload)

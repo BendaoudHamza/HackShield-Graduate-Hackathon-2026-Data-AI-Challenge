@@ -1,7 +1,13 @@
 """Local API and dashboard for processing one claim at a time."""
 
+import base64
+import binascii
+from datetime import date, datetime, timezone
 import json
 from pathlib import Path
+import re
+import secrets
+import shutil
 import subprocess
 import sys
 from threading import Lock
@@ -10,13 +16,19 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_ROOT = PROJECT_ROOT / "data"
 OUTPUT_ROOT = DATA_ROOT / "output"
 STATIC_ROOT = Path(__file__).resolve().parent / "static"
 ALLOWED_DATASETS = ("synthetic-dataset", "custom-test")
+USER_DATASET = "user-claims"
+UPLOAD_LIMIT_BYTES = 10 * 1024 * 1024
+TOTAL_UPLOAD_LIMIT_BYTES = 20 * 1024 * 1024
+ALLOWED_UPLOAD_SUFFIXES = {
+    ".txt", ".md", ".csv", ".png", ".jpg", ".jpeg", ".webp", ".svg",
+}
 RUN_LOCK = Lock()
 
 app = FastAPI(
@@ -29,8 +41,47 @@ app = FastAPI(
 class RunRequest(BaseModel):
     """Choose one prepared dataset and one claim to process."""
 
-    dataset: Literal["synthetic-dataset", "custom-test"]
+    dataset: Literal["synthetic-dataset", "custom-test", "user-claims"]
     claim_id: str
+
+
+class ClaimUpload(BaseModel):
+    """A supported attachment encoded for the local claim API."""
+
+    filename: str = Field(min_length=1, max_length=255)
+    content_base64: str = Field(max_length=14_000_000)
+
+
+class CreateClaimRequest(BaseModel):
+    """User supplied claim details; ID and submission date are generated."""
+
+    policy_id: str
+    incident_date: date
+    location: str = Field(min_length=1, max_length=250)
+    description: str = Field(min_length=8, max_length=2000)
+    estimated_amount_eur: float = Field(ge=0, le=100_000_000)
+    attachments: list[ClaimUpload] = Field(default_factory=list, max_length=5)
+
+
+def ensure_user_dataset() -> Path:
+    """Create the isolated user dataset using the bundled policy options."""
+    dataset_dir = DATA_ROOT / USER_DATASET
+    dataset_dir.mkdir(parents=True, exist_ok=True)
+    claims_path = dataset_dir / "claims.json"
+    policies_path = dataset_dir / "policies.json"
+    if not claims_path.exists():
+        claims_path.write_text("[]\n", encoding="utf-8")
+    if not policies_path.exists():
+        policies = json.loads(
+            (DATA_ROOT / "synthetic-dataset" / "policies.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        policies_path.write_text(
+            json.dumps(policies, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    return dataset_dir
 
 
 def dataset_claims(dataset: str) -> list[dict]:
@@ -135,8 +186,9 @@ def health() -> dict[str, str]:
 @app.get("/datasets", tags=["datasets"])
 def list_datasets() -> list[dict[str, object]]:
     """List prepared datasets with their claim IDs."""
+    ensure_user_dataset()
     datasets = []
-    for name in ALLOWED_DATASETS:
+    for name in (*ALLOWED_DATASETS, USER_DATASET):
         claims_path = DATA_ROOT / name / "claims.json"
         policies_path = DATA_ROOT / name / "policies.json"
         if not claims_path.is_file() or not policies_path.is_file():
@@ -155,9 +207,105 @@ def list_datasets() -> list[dict[str, object]]:
     return datasets
 
 
+@app.get("/policies", tags=["claims"])
+def list_policy_options() -> list[dict]:
+    """Return supported policy choices for a newly submitted claim."""
+    return json.loads(
+        (DATA_ROOT / "synthetic-dataset" / "policies.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+
+@app.post("/claims", tags=["claims"])
+def create_claim(request: CreateClaimRequest) -> dict[str, str]:
+    """Save one user claim and its supported files in an isolated dataset."""
+    dataset_dir = ensure_user_dataset()
+    policies = json.loads((dataset_dir / "policies.json").read_text(encoding="utf-8"))
+    policy = next(
+        (item for item in policies if item.get("policy_id") == request.policy_id),
+        None,
+    )
+    if policy is None:
+        raise HTTPException(422, "Choose one of the supported policy options.")
+    if not request.location.strip() or len(request.description.strip()) < 8:
+        raise HTTPException(422, "Add a location and a fuller incident description.")
+
+    prepared_uploads = []
+    total_bytes = 0
+    for upload in request.attachments:
+        if len(upload.content_base64) > 14_000_000:
+            raise HTTPException(413, "Each attachment must be under 10 MB.")
+        suffix = Path(upload.filename).suffix.lower()
+        if suffix not in ALLOWED_UPLOAD_SUFFIXES:
+            raise HTTPException(
+                415,
+                "Supported attachments: TXT, MD, CSV, PNG, JPG, WEBP, or SVG.",
+            )
+        try:
+            contents = base64.b64decode(upload.content_base64, validate=True)
+        except (binascii.Error, ValueError) as error:
+            raise HTTPException(422, f"Attachment {upload.filename!r} is invalid.") from error
+        if not contents or len(contents) > UPLOAD_LIMIT_BYTES:
+            raise HTTPException(
+                413, f"Each attachment must be between 1 byte and 10 MB."
+            )
+        total_bytes += len(contents)
+        if total_bytes > TOTAL_UPLOAD_LIMIT_BYTES:
+            raise HTTPException(413, "All attachments together must be under 20 MB.")
+        stem = re.sub(r"[^A-Za-z0-9_-]+", "-", Path(upload.filename).stem).strip("-")
+        prepared_uploads.append((f"{stem or 'attachment'}{suffix}", contents))
+
+    if not RUN_LOCK.acquire(blocking=False):
+        raise HTTPException(409, "A claim is being processed. Try again shortly.")
+
+    claim_id = f"CLM-USR-{date.today():%Y%m%d}-{secrets.token_hex(3).upper()}"
+    attachment_dir = dataset_dir / "attachments" / claim_id
+    claim_record = {
+        "claim_id": claim_id,
+        "policy_id": request.policy_id,
+        "declared_at": datetime.now(timezone.utc).isoformat(),
+        "incident": {
+            "date": request.incident_date.isoformat(),
+            "location": request.location.strip(),
+            "description": request.description.strip(),
+        },
+        "estimated_amount_eur": request.estimated_amount_eur,
+        "attachments": [],
+    }
+    temporary_path = dataset_dir / "claims.tmp"
+    try:
+        if prepared_uploads:
+            attachment_dir.mkdir(parents=True, exist_ok=False)
+            for index, (filename, contents) in enumerate(prepared_uploads, start=1):
+                stored_name = f"{index:02d}-{filename}"
+                (attachment_dir / stored_name).write_bytes(contents)
+                claim_record["attachments"].append(
+                    f"attachments/{claim_id}/{stored_name}"
+                )
+
+        claims_path = dataset_dir / "claims.json"
+        claims = json.loads(claims_path.read_text(encoding="utf-8"))
+        claims.append(claim_record)
+        temporary_path.write_text(
+            json.dumps(claims, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        temporary_path.replace(claims_path)
+    except Exception:
+        temporary_path.unlink(missing_ok=True)
+        if attachment_dir.exists():
+            shutil.rmtree(attachment_dir)
+        raise
+    finally:
+        RUN_LOCK.release()
+
+    return {"dataset": USER_DATASET, "claim_id": claim_id}
+
+
 @app.get("/datasets/{dataset}/claims/{claim_id}", tags=["datasets"])
 def get_claim(
-    dataset: Literal["synthetic-dataset", "custom-test"], claim_id: str
+    dataset: Literal["synthetic-dataset", "custom-test", "user-claims"], claim_id: str
 ) -> dict:
     """Return the selected synthetic claim manifest without attachment bytes."""
     claim = next(
@@ -232,7 +380,7 @@ def run_claim(request: RunRequest) -> dict[str, object]:
 
 @app.get("/results", tags=["results"])
 def get_results(
-    dataset: Literal["synthetic-dataset", "custom-test"] = Query(
+    dataset: Literal["synthetic-dataset", "custom-test", "user-claims"] = Query(
         default="synthetic-dataset"
     ),
     claim_id: str | None = None,

@@ -10,12 +10,16 @@ const apiState = document.querySelector("#api-state");
 const selectionLabel = document.querySelector("#selection-label");
 const themeToggle = document.querySelector("#theme-toggle");
 const lastClaimCard = document.querySelector("#last-claim-card");
+const createClaimDialog = document.querySelector("#create-claim-dialog");
+const createClaimForm = document.querySelector("#create-claim-form");
 let activeClaimId = null;
 let activeClaim = null;
 let claimStatuses = {};
 let activeJsonKind = null;
 let activeJsonData = null;
 let allClaimIds = [];
+let datasetClaimIds = {};
+let homeClaims = [];
 
 function applyTheme(theme) {
   const dark = theme === "dark";
@@ -89,6 +93,98 @@ function setBusy(busy) {
     : '<span class="run-symbol">↗</span> Process selected claim';
 }
 
+async function loadPolicyOptions() {
+  const select = document.querySelector("#new-policy");
+  if (select.options.length > 1) return;
+  const policies = await requestJson("/policies");
+  for (const policy of policies) {
+    const option = document.createElement("option");
+    option.value = policy.policy_id;
+    const coverages = Array.isArray(policy.coverage) ? policy.coverage : [policy.coverage];
+    option.textContent = `${policy.policy_id} · ${coverages.join(", ").replaceAll("_", " ")} · €${policy.deductible_eur} deductible`;
+    select.append(option);
+  }
+}
+
+function readUpload(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({
+      filename: file.name,
+      content_base64: String(reader.result).split(",", 2)[1],
+    });
+    reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+    reader.readAsDataURL(file);
+  });
+}
+
+document.querySelector("#open-create-claim").addEventListener("click", async () => {
+  const error = document.querySelector("#create-claim-error");
+  error.hidden = true;
+  try {
+    await loadPolicyOptions();
+    createClaimDialog.showModal();
+  } catch (loadError) {
+    error.textContent = loadError.message;
+    error.hidden = false;
+    createClaimDialog.showModal();
+  }
+});
+
+document.querySelector("#close-create-claim").addEventListener("click", () => createClaimDialog.close());
+document.querySelector("#cancel-create-claim").addEventListener("click", () => createClaimDialog.close());
+createClaimDialog.addEventListener("click", (event) => {
+  if (event.target === createClaimDialog) createClaimDialog.close();
+});
+
+createClaimForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = document.querySelector("#create-claim-error");
+  const submit = document.querySelector("#submit-create-claim");
+  const files = [...document.querySelector("#new-attachments").files];
+  const totalBytes = files.reduce((total, file) => total + file.size, 0);
+  error.hidden = true;
+  if (files.length > 5 || files.some((file) => file.size > 10 * 1024 * 1024) || totalBytes > 20 * 1024 * 1024) {
+    error.textContent = "Attach up to 5 files, 10 MB each and 20 MB total.";
+    error.hidden = false;
+    return;
+  }
+
+  submit.disabled = true;
+  submit.textContent = "Submitting…";
+  try {
+    const payload = {
+      policy_id: document.querySelector("#new-policy").value,
+      incident_date: document.querySelector("#new-incident-date").value,
+      location: document.querySelector("#new-location").value.trim(),
+      description: document.querySelector("#new-description").value.trim(),
+      estimated_amount_eur: Number(document.querySelector("#new-estimated-amount").value),
+      attachments: await Promise.all(files.map(readUpload)),
+    };
+    const created = await requestJson("/claims", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    createClaimDialog.close();
+    createClaimForm.reset();
+    const currentDataset = datasetSelect.value;
+    activeClaimId = null;
+    activeClaim = null;
+    claimSearch.value = "";
+    await loadDatasets(currentDataset);
+    const notice = document.querySelector("#home-claim-notice");
+    notice.textContent = `${created.claim_id} was submitted and added to the claims overview. Select it to review details and start processing.`;
+    notice.hidden = false;
+  } catch (submitError) {
+    error.textContent = submitError.message;
+    error.hidden = false;
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Submit claim";
+  }
+});
+
 function claimStatusFromResult(result) {
   if (result.errors?.length || result.status === "failed") return "attention";
   const decision = result.decisions?.[0];
@@ -101,6 +197,10 @@ function claimStatusFromResult(result) {
   return "done";
 }
 
+function claimKey(claimId, dataset) {
+  return `${dataset}:${claimId}`;
+}
+
 const claimStatusLabels = {
   ready: "Not started",
   "in-progress": "In progress",
@@ -109,30 +209,32 @@ const claimStatusLabels = {
   attention: "Needs attention",
 };
 
-function renderHomeDashboard(claimIds, visibleClaimIds) {
-  const reviewCount = claimIds.filter((id) => claimStatuses[id] === "review").length;
-  const completeCount = claimIds.filter((id) => claimStatuses[id] === "done").length;
-  document.querySelector("#home-total").textContent = String(claimIds.length).padStart(2, "0");
+function renderHomeDashboard(claims, visibleClaims) {
+  const reviewCount = claims.filter(({ claim_id, dataset }) => claimStatuses[claimKey(claim_id, dataset)] === "review").length;
+  const completeCount = claims.filter(({ claim_id, dataset }) => claimStatuses[claimKey(claim_id, dataset)] === "done").length;
+  document.querySelector("#home-total").textContent = String(claims.length).padStart(2, "0");
   document.querySelector("#home-review-count").textContent = String(reviewCount).padStart(2, "0");
   document.querySelector("#home-complete-count").textContent = String(completeCount).padStart(2, "0");
   document.querySelector("#home-queue-note").textContent = claimSearch.value.trim()
-    ? `${visibleClaimIds.length} of ${claimIds.length} matching`
-    : `${claimIds.length} case${claimIds.length === 1 ? "" : "s"} · select one to inspect`;
-  document.querySelector("#home-no-results").hidden = !claimSearch.value.trim() || visibleClaimIds.length > 0;
+    ? `${visibleClaims.length} of ${claims.length} matching`
+    : `${claims.length} case${claims.length === 1 ? "" : "s"} · select one to inspect`;
+  document.querySelector("#home-no-results").hidden = visibleClaims.length > 0 || claims.length === 0;
   homeClaimList.replaceChildren();
 
-  for (const claimId of visibleClaimIds) {
-    const status = claimStatuses[claimId] || "ready";
+  for (const claim of visibleClaims) {
+    const { claim_id: claimId, dataset } = claim;
+    const status = claimStatuses[claimKey(claimId, dataset)] || "ready";
+    const sourceLabel = dataset === "user-claims" ? "SUBMITTED" : dataset === "custom-test" ? "CUSTOM DEMO" : "STANDARD DEMO";
     const card = document.createElement("button");
     card.type = "button";
     card.className = `home-claim-card ${status}`;
     card.setAttribute("aria-label", `Open ${claimId}, ${claimStatusLabels[status]}`);
     card.innerHTML = `
-      <span class="home-card-top"><span class="home-card-id">${escapeHtml(claimId)}</span><span class="home-status-pill">${claimStatusLabels[status]}</span></span>
+      <span class="home-card-top"><span class="home-card-id">${escapeHtml(claimId)}</span><span class="home-source-pill">${sourceLabel}</span><span class="home-status-pill">${claimStatusLabels[status]}</span></span>
       <span class="home-card-caption">${status === "review" ? "Decision needs a human review" : status === "in-progress" ? "Evidence and decision are being prepared" : status === "done" ? "Decision is ready to view" : status === "attention" ? "Processing needs attention" : "Ready to begin claim processing"}</span>
       <span class="home-progress-track" aria-hidden="true"><span class="home-progress-fill"></span></span>
       <span class="home-card-foot"><span>${status === "done" ? "DECISION READY" : status === "review" ? "REVIEW PENDING" : status === "in-progress" ? "PROCESSING" : status === "attention" ? "ACTION NEEDED" : "AWAITING INTAKE"}</span><span class="home-card-arrow">↗</span></span>`;
-    card.addEventListener("click", () => selectClaim(claimId));
+    card.addEventListener("click", () => selectClaim(claimId, dataset));
     homeClaimList.append(card);
   }
 }
@@ -148,7 +250,7 @@ function renderClaimQueue(claimIds) {
     button.type = "button";
     button.className = "claim-item";
     button.setAttribute("aria-current", String(claimId === activeClaimId));
-    const status = claimStatuses[claimId] || "ready";
+    const status = claimStatuses[claimKey(claimId, datasetSelect.value)] || "ready";
     const progress = status === "done" || status === "attention" ? 100 : status === "review" ? 85 : status === "in-progress" ? null : 0;
     button.classList.add(status);
     button.setAttribute("aria-label", `${claimId}, ${claimStatusLabels[status]}`);
@@ -163,7 +265,8 @@ function renderClaimQueue(claimIds) {
     button.addEventListener("click", () => selectClaim(claimId));
     claimList.append(button);
   }
-  renderHomeDashboard(allClaimIds, visibleClaimIds);
+  const visibleHomeClaims = homeClaims.filter(({ claim_id }) => claim_id.toLowerCase().includes(query));
+  renderHomeDashboard(homeClaims, visibleHomeClaims);
 }
 
 function renderClaimSummary(claim) {
@@ -299,8 +402,11 @@ function renderResults(result) {
   else if (!decision && !store && !result.errors?.length) setStatus("This claim has not been processed yet.", "info");
 }
 
-async function selectClaim(claimId) {
+async function selectClaim(claimId, dataset = datasetSelect.value) {
   activeClaimId = claimId;
+  datasetSelect.value = dataset;
+  renderClaimQueue(datasetClaimIds[dataset] || allClaimIds);
+  document.querySelector("#home-claim-notice").hidden = true;
   runButton.disabled = false;
   document.querySelector("#decision-panel").hidden = true;
   document.querySelector("#evidence-panel").hidden = true;
@@ -313,14 +419,14 @@ async function selectClaim(claimId) {
   });
   try {
     const [claim, results] = await Promise.all([
-      requestJson(`/datasets/${datasetSelect.value}/claims/${encodeURIComponent(claimId)}`),
-      requestJson(`/results?dataset=${encodeURIComponent(datasetSelect.value)}&claim_id=${encodeURIComponent(claimId)}`),
+      requestJson(`/datasets/${dataset}/claims/${encodeURIComponent(claimId)}`),
+      requestJson(`/results?dataset=${encodeURIComponent(dataset)}&claim_id=${encodeURIComponent(claimId)}`),
     ]);
     activeClaim = claim;
     renderClaimSummary(claim);
     renderResults(results);
-    claimStatuses[claimId] = claimStatusFromResult(results);
-    renderClaimQueue((await requestJson("/datasets")).find((entry) => entry.dataset === datasetSelect.value)?.claim_ids || []);
+    claimStatuses[claimKey(claimId, dataset)] = claimStatusFromResult(results);
+    renderClaimQueue(datasetClaimIds[dataset] || []);
   } catch (error) {
     setStatus(error.message, "failure");
   }
@@ -332,7 +438,9 @@ async function loadDatasets(selectedDataset) {
   for (const item of datasets) {
     const option = document.createElement("option");
     option.value = item.dataset;
-    option.textContent = item.dataset === "synthetic-dataset" ? "Standard claims" : "Missing attachment demo";
+    option.textContent = item.dataset === "synthetic-dataset"
+      ? "Standard claims"
+      : item.dataset === "custom-test" ? "Missing attachment demo" : "Submitted claims";
     datasetSelect.append(option);
   }
   if (selectedDataset && datasets.some((item) => item.dataset === selectedDataset)) {
@@ -343,18 +451,24 @@ async function loadDatasets(selectedDataset) {
 
 async function loadClaimQueue() {
   const datasets = await requestJson("/datasets");
-  const dataset = datasets.find((item) => item.dataset === datasetSelect.value);
-  const claimIds = dataset?.claim_ids || [];
-  claimStatuses = {};
-  const existing = await Promise.all(claimIds.map(async (claimId) => {
+  datasetClaimIds = Object.fromEntries(datasets.map((item) => [item.dataset, item.claim_ids || []]));
+  homeClaims = datasets.flatMap((item) => (item.claim_ids || []).map((claim_id) => ({ claim_id, dataset: item.dataset })));
+  claimStatuses = Object.fromEntries(homeClaims.map(({ claim_id, dataset }) => [claimKey(claim_id, dataset), "ready"]));
+  const existing = await Promise.all(datasets.map(async ({ dataset }) => {
     try {
-      const result = await requestJson(`/results?dataset=${encodeURIComponent(datasetSelect.value)}&claim_id=${encodeURIComponent(claimId)}`);
-      return [claimId, claimStatusFromResult(result)];
+      return [dataset, await requestJson(`/results?dataset=${encodeURIComponent(dataset)}`)];
     } catch {
-      return [claimId, "ready"];
+      return [dataset, null];
     }
   }));
-  claimStatuses = Object.fromEntries(existing);
+  for (const [dataset, result] of existing) {
+    if (!result) continue;
+    for (const record of result.errors || []) claimStatuses[claimKey(record.claim_id, dataset)] = "attention";
+    for (const decision of result.decisions || []) {
+      claimStatuses[claimKey(decision.claim_id, dataset)] = claimStatusFromResult({ decisions: [decision] });
+    }
+  }
+  const claimIds = datasetClaimIds[datasetSelect.value] || [];
   if (!claimIds.includes(activeClaimId)) {
     activeClaimId = null;
     activeClaim = null;
@@ -369,8 +483,9 @@ async function loadClaimQueue() {
 
 runButton.addEventListener("click", async () => {
   if (!activeClaimId || !activeClaim) return;
+  document.querySelector("#home-claim-notice").hidden = true;
   setBusy(true);
-  claimStatuses[activeClaimId] = "in-progress";
+  claimStatuses[claimKey(activeClaimId, datasetSelect.value)] = "in-progress";
   renderClaimQueue();
   setStatus("Working through source extraction, evidence aggregation, and adjudication…", "info");
   document.querySelector("#error-panel").hidden = true;
@@ -389,10 +504,10 @@ runButton.addEventListener("click", async () => {
     };
     localStorage.setItem("vericlaim-last-claim", JSON.stringify(lastRun));
     showLastClaim(lastRun);
-    claimStatuses[activeClaimId] = claimStatusFromResult(result);
+    claimStatuses[claimKey(activeClaimId, datasetSelect.value)] = claimStatusFromResult(result);
     renderClaimQueue((await requestJson("/datasets")).find((entry) => entry.dataset === datasetSelect.value)?.claim_ids || []);
   } catch (error) {
-    claimStatuses[activeClaimId] = "attention";
+    claimStatuses[claimKey(activeClaimId, datasetSelect.value)] = "attention";
     renderClaimQueue();
     setStatus(error.message, "failure");
   } finally {

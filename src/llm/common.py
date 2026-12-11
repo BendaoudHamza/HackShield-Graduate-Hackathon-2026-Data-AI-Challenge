@@ -32,6 +32,33 @@ def response_text(response: object) -> str:
     return content
 
 
+def parse_json_object(response: str, analyzer: str) -> dict:
+    """Extract one JSON object from a model response with optional wrapping."""
+    try:
+        payload = json.loads(response)
+    except json.JSONDecodeError:
+        decoder = json.JSONDecoder()
+        payload = None
+        for start, character in enumerate(response):
+            if character != "{":
+                continue
+            try:
+                candidate, _ = decoder.raw_decode(response[start:])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(candidate, dict):
+                payload = candidate
+                break
+        if payload is None:
+            raise ValueError(
+                f"{analyzer} response must contain a valid JSON object."
+            )
+
+    if not isinstance(payload, dict):
+        raise ValueError(f"{analyzer} response must be a JSON object.")
+    return payload
+
+
 def parse_evidence_candidates(response: str) -> list[EvidenceCandidate]:
     """Parse and validate an image analyzer's JSON array response."""
     try:

@@ -45,6 +45,7 @@
       <main class="main">
         <header class="topbar">
           <div class="crumb"><span>OPERATIONS</span><i>/</i><span>TRIAGE</span></div>
+          <label class="claim-search topbar-search"><span aria-hidden="true">⌕</span><input id="claim-search" type="search" placeholder="Search claim ID" aria-label="Search claims by ID"></label>
           <div class="topbar-actions">
             <div class="topbar-note"><span class="topbar-icon">✳</span> Synthetic claims only</div>
             <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button>
@@ -71,6 +72,7 @@
               <p class="home-eyebrow">CLAIMS OVERVIEW · LIVE STATUS</p>
               <h2>Your claims, at a glance.</h2>
               <p>Follow each case from intake through evidence review to its final decision.</p>
+              <button id="open-create-claim" class="create-claim-button" type="button">＋ Create a claim</button>
             </div>
             <span class="hero-orbit orbit-one" aria-hidden="true"></span>
             <span class="hero-orbit orbit-two" aria-hidden="true"></span>
@@ -82,16 +84,45 @@
             <article class="home-stat review-stat"><span>IN REVIEW</span><strong id="home-review-count">0</strong></article>
             <article class="home-stat complete-stat"><span>COMPLETED</span><strong id="home-complete-count">0</strong></article>
           </div>
+          <p id="home-claim-notice" class="home-claim-notice" hidden></p>
 
           <div class="home-list-heading"><div><p class="eyebrow">YOUR WORK QUEUE</p><h3>Claim progress</h3></div>
             <div class="home-list-controls">
-              <label class="claim-search"><span aria-hidden="true">⌕</span><input id="claim-search" type="search" placeholder="Search claim ID" aria-label="Search claims by ID"></label>
               <span id="home-queue-note">Select a case to inspect</span>
             </div>
           </div>
           <div id="home-claim-list" class="home-claim-list"></div>
           <p id="home-no-results" class="home-no-results" hidden>No claims match that ID. Try another search.</p>
         </section>
+
+        <dialog id="create-claim-dialog" class="create-claim-dialog">
+          <form id="create-claim-form" class="create-claim-form">
+            <header class="create-form-heading">
+              <div><p class="eyebrow">NEW SUBMISSION</p><h2>Create a claim</h2></div>
+              <button id="close-create-claim" class="dialog-close" type="button" aria-label="Close form">×</button>
+            </header>
+            <p class="form-intro">Claim ID and submission date are generated when you submit.</p>
+            <label class="form-field">Policy and coverage
+              <select id="new-policy" required><option value="">Choose a supported policy</option></select>
+            </label>
+            <div class="form-row">
+              <label class="form-field">Incident date<input id="new-incident-date" type="date" required></label>
+              <label class="form-field">Estimated amount (€)<input id="new-estimated-amount" type="number" min="0" step="0.01" placeholder="e.g. 1850" required></label>
+            </div>
+            <label class="form-field">Incident location<input id="new-location" type="text" maxlength="250" placeholder="City or area" required></label>
+            <label class="form-field">What happened?<textarea id="new-description" minlength="8" maxlength="2000" rows="3" placeholder="Describe the incident" required></textarea></label>
+            <label class="form-field">Attachments <span class="optional-label">Optional · up to 5 files</span>
+              <input id="new-attachments" type="file" multiple accept=".txt,.md,.csv,.png,.jpg,.jpeg,.webp,.svg">
+              <small class="file-help">TXT, MD, CSV, PNG, JPG, WEBP, or SVG. Maximum 10 MB per file, 20 MB total.</small>
+            </label>
+            <p class="processing-note">Details and files are saved locally, then sent to configured AI providers when you process the claim.</p>
+            <p id="create-claim-error" class="form-error" role="alert" hidden></p>
+            <footer class="form-actions">
+              <button id="cancel-create-claim" class="form-cancel" type="button">Cancel</button>
+              <button id="submit-create-claim" class="form-submit" type="submit">Submit claim</button>
+            </footer>
+          </form>
+        </dialog>
 
         <section id="workspace" class="workspace" hidden>
           <div class="claim-summary">

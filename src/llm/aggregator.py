@@ -7,6 +7,7 @@ from typing import Protocol
 from pydantic import ValidationError
 
 from src.indexing import PolicyIndex, RetrievedPolicy, load_policy_index
+from src.llm.common import parse_json_object
 from src.llm.text_provider import OpenRouterTextAnalyzer
 from src.prompts import get_aggregator_sys_prompt
 from src.schemas import (
@@ -28,21 +29,7 @@ class TextCompleter(Protocol):
 
 def parse_aggregator_response(response: str) -> AggregatorAssessment:
     """Parse the model's strict fraud-and-consistency JSON object."""
-    try:
-        payload = json.loads(response)
-    except json.JSONDecodeError as error:
-        # Accept a JSON object wrapped in a Markdown fence or short prose.
-        try:
-            start = response.index("{")
-            end = response.rindex("}") + 1
-            payload = json.loads(response[start:end])
-        except (ValueError, json.JSONDecodeError) as fallback_error:
-            raise ValueError(
-                "Aggregator response must contain a valid JSON object."
-            ) from fallback_error
-
-    if not isinstance(payload, dict):
-        raise ValueError("Aggregator response must be a JSON object.")
+    payload = parse_json_object(response, "Aggregator")
 
     try:
         return AggregatorAssessment.model_validate(payload)
