@@ -33,7 +33,8 @@ def main(argv: list[str] | None = None) -> int:
             run_form_agent(session, claim)
     print(f"{'claim_id':<13} {'status':<13} {'error_state':<14} missing_documents")
     for row in rows:
-        print(f"{row.claim_id:<13} {row.status:<13} {row.error_state or '-':<14} {', '.join(row.missing_documents) or '-'}")
+        missing = ", ".join(row.missing_documents) or "-"
+        print(f"{row.claim_id:<13} {row.status:<13} {row.error_state or '-':<14} {missing}")
         for issue in row.validation_errors:
             print(f"    ! {issue['field']}: {issue['message']}")
     if others:

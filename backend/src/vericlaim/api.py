@@ -5,6 +5,7 @@ Run from backend/:  uv run uvicorn vericlaim.api:app --reload
 
 from __future__ import annotations
 
+import contextlib
 import hmac
 import re
 import uuid
@@ -262,10 +263,8 @@ async def send_claim(
 
     # The amount comes as text from the form: "1850,50" -> 1850.5.
     amount: Any = estimated_amount_eur
-    try:
+    with contextlib.suppress(ValueError):  # left as text: the schema check names the field
         amount = float(estimated_amount_eur.replace(",", ".")) if estimated_amount_eur else None
-    except ValueError:
-        pass  # left as text: the schema check names the field
     # Build the claim in the claims.json shape, run step 1, and store it.
     raw = {
         "claim_id": claim_id,

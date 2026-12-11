@@ -135,7 +135,7 @@ def _fold(value: str) -> str:
     return "".join(c for c in norm if not unicodedata.combining(c)).lower()
 
 
-def _sniff(data: bytes) -> tuple[str, str | None]:
+def _sniff(data: bytes) -> tuple[str, str | None]:  # noqa: C901 - one test per file signature, read in order
     """Find the real type of a file from its first bytes (its 'magic number'), not from its name: a photo renamed
     to .pdf is still seen as a photo. Returns (kind, content type), for example ('pdf', 'application/pdf').
     """
@@ -366,7 +366,7 @@ def _document_result(base: dict[str, Any], slot: str | None, kind: str, text: st
     return FileCheck(**base, quality="ok", note=note, code="doc_fields_missing" if missing else "doc_read", **found)  # type: ignore[arg-type]
 
 
-def check_file(file_name: str, data: bytes, slot: str | None = None) -> FileCheck:
+def check_file(file_name: str, data: bytes, slot: str | None = None) -> FileCheck:  # noqa: C901 - one check per kind
     """Check one file as soon as it arrives. First find its real type, then check it can be used: a photo opens
     and is not too dark, blank or small, and shows what its slot asks for (a car, damage, a plate); a PDF opens
     and has no password; a text is not empty. A document's kind is read from its content and must fit its slot;
