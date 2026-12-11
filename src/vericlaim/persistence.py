@@ -9,17 +9,79 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import uuid
 from pathlib import Path
 
 from vericlaim.agents.image_agent_photo import Detection
+from vericlaim.contracts.decision import ClaimDecision
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS image_detections (
     cache_key TEXT PRIMARY KEY,
     payload TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-)
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)
 """
+
+_SCHEMA_RUNS = """
+CREATE TABLE IF NOT EXISTS runs (
+    run_id TEXT PRIMARY KEY,
+    claim_id TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    decision TEXT NOT NULL,
+    route TEXT NOT NULL,
+    fraud_score REAL NOT NULL,
+    payload TEXT NOT NULL)
+"""
+
+
+def append_jsonl(path: Path, payload: dict) -> None:
+    """Append one JSON line to ``path``, creating parent directories."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
+
+
+class RunStore:
+    """SQLite-backed run history for processed claims."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._connection = sqlite3.connect(str(self.path))
+        self._connection.execute(_SCHEMA_RUNS)
+        self._connection.commit()
+
+    def record(self, decision: ClaimDecision) -> str:
+        """Store one decision and return its generated run identifier."""
+        run_id = uuid.uuid4().hex
+        self._connection.execute(
+            "INSERT INTO runs (run_id, claim_id, decision, route, fraud_score, "
+            "payload) VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                run_id,
+                decision.claim_id,
+                decision.decision.value,
+                decision.route.value,
+                decision.fraud_score,
+                decision.model_dump_json(),
+            ),
+        )
+        self._connection.commit()
+        return run_id
+
+    def count(self) -> int:
+        row = self._connection.execute("SELECT COUNT(*) FROM runs").fetchone()
+        return int(row[0]) if row else 0
+
+    def close(self) -> None:
+        self._connection.close()
+
+    def __enter__(self) -> "RunStore":
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self.close()
 
 
 class ImageCache:

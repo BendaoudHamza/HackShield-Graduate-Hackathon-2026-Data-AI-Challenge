@@ -32,6 +32,7 @@ from vericlaim.ingest.loader import load_claim_folder
 from vericlaim.ingest.policy import PolicyBook
 from vericlaim.ingest.validation import validate_folder
 from vericlaim.llm import LLMClient, LLMError, LLMUnavailable
+from vericlaim.persistence import RunStore, append_jsonl
 from vericlaim.reasoning.citation_validator import CitationValidator
 from vericlaim.reasoning.clauses import ClauseRegistry
 
@@ -164,6 +165,19 @@ class Pipeline:
                 "token_usage": tokens,
             }
         )
+        run_id: str | None = None
+        if self.settings.var_dir:
+            with RunStore(self.settings.var_dir / "vericlaim.db") as run_store:
+                run_id = run_store.record(decision)
+            append_jsonl(
+                self.settings.var_dir / "logs" / f"{decision.claim_id}.jsonl",
+                {
+                    "run_id": run_id,
+                    "decision": decision.model_dump(mode="json"),
+                    "timings_ms": timings,
+                    "issues": [issue.model_dump(mode="json") for issue in issues],
+                },
+            )
         return PipelineResult(
             decision=decision,
             store=store,
@@ -172,6 +186,7 @@ class Pipeline:
             issues=issues,
             notes=outcome.notes,
             timings_ms=timings,
+            run_id=run_id,
         )
 
     def _attach_policy(self, folder: ClaimFolder) -> ClaimFolder:
