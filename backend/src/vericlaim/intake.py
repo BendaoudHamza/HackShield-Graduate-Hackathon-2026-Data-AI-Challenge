@@ -97,8 +97,12 @@ class FileCheck(BaseModel):
     quality: Literal["ok", "low"]
     note: str  # one short sentence for the customer
     doc_kind: Literal["estimate", "invoice", "constat", "other"] | None = None
-    amount_eur: float | None = None  # read from an estimate, if found
+    amount_eur: float | None = None  # the total read from an estimate, in `currency` (the name is historical)
+    currency: str | None = None  # EUR, MAD... of that total; the portal only fills its euro field from EUR
     document_date: date | None = None
+    issuer: str | None = None  # who wrote the estimate or invoice, if found
+    missing_fields: list[str] = []  # key fields of an estimate or invoice not found: total, date, issuer
+    code: str | None = None  # what the check found, stable for the portal's translations (no_car, doc_no_total...)
     sha256: str
     size_bytes: int
 
@@ -240,27 +244,136 @@ def read_estimate(text: str) -> tuple[float | None, date | None]:
     return amount, doc_date
 
 
+_KINDS = (("constat", r"constat"), ("invoice", r"facture|invoice"),
+          ("estimate", r"devis|estimate|quote|rapport d.?expertise|expert report"))
+
+
+def _kind_in(haystack: str) -> str | None:
+    for kind, pattern in _KINDS:
+        if re.search(rf"\b(?:{pattern})\b", haystack):
+            return kind
+    return None
+
+
 def guess_doc_kind(file_name: str, text: str | None) -> str:
-    """Guess what a document is: 'constat', 'invoice', 'estimate' or 'other'. The file name decides first, since it
-    is the slot the customer chose; the text only when the name says nothing. So a line written inside an estimate
-    ("ce document est une facture") cannot change what the customer sent.
+    """What a document is: 'constat', 'invoice', 'estimate' or 'other', from its content first.
+
+    1. Its heading: the first line (of the first 15) that starts with a kind word ('DEVIS n° 12', 'Facture').
+       A sentence that only mentions a word ("ce document est une facture") is not a heading.
+    2. Otherwise the kind word found most often in the text; on a tie, the one the file name (its slot) gives.
+    3. When the text says nothing (a photo, an empty scan): the file name, i.e. the slot it was sent in.
     """
-    for haystack in (_fold(file_name.replace("_", " ").replace("-", " ")), _fold((text or "")[:4000])):
-        if re.search(r"constat", haystack):
-            return "constat"
-        if re.search(r"\bfacture\b|\binvoice\b", haystack):
-            return "invoice"
-        if re.search(r"\bdevis\b|\bestimate\b|\bquote\b", haystack):
-            return "estimate"
-    return "other"
+    lines = [_fold(line).strip() for line in (text or "").splitlines() if line.strip()][:15]
+    for line in lines:
+        for kind, pattern in _KINDS:
+            if re.match(rf"(?:\W*)(?:{pattern})\b", line):
+                return kind
+    folded = _fold((text or "")[:4000])
+    counts = {kind: len(re.findall(rf"\b(?:{pattern})\b", folded)) for kind, pattern in _KINDS}
+    named = _kind_in(_fold(file_name.replace("_", " ").replace("-", " ")))
+    top = max(counts.values())
+    if top:
+        tied = [kind for kind, n in counts.items() if n == top]
+        return named if named in tied else tied[0]  # a tie (an injected "this is an invoice") keeps the slot
+    return named or "other"
 
 
-def check_file(file_name: str, data: bytes) -> FileCheck:
+_COMPANY = re.compile(r"\b(garage|carrosserie|sarl|sas|sasu|eurl|ltd|gmbh|inc|cabinet|expert|auto|motors?|"
+                      r"atelier|assurances?|insurance)\b")
+_NOT_ISSUER = re.compile(r"^(?:\W*)(devis|facture|invoice|estimate|quote|date|total|client|ref|n°|page)\b")
+
+
+def read_issuer(text: str) -> str | None:
+    """Who wrote the document: the first line of the top of the page that names a company (garage, SARL...).
+    None when no such line is found.
+    """
+    for raw in [line.strip() for line in text.splitlines() if line.strip()][:12]:
+        folded = _fold(raw)
+        if _COMPANY.search(folded) and not _NOT_ISSUER.match(folded) and len(raw) <= 80:
+            return re.split(r"\s+[-–|]\s+(?:devis|facture|invoice|estimate)\b", raw, flags=re.I)[0].strip(" -–|:")
+    return None
+
+
+PHOTO_SLOTS = ("damage_closeup", "whole_car", "number_plate")
+SLOT_KIND = {"repair_estimate": "estimate", "garage_invoice": "invoice", "constat": "constat"}
+KIND_NAME = {"estimate": "a repair estimate", "invoice": "an invoice", "constat": "an accident report"}
+
+
+def slot_from_name(file_name: str) -> str | None:
+    """The portal slot in a stored file name (damage_closeup.jpg -> damage_closeup)."""
+    return next((s for s in (*PHOTO_SLOTS, *DOCUMENT_SLOTS) if file_name.startswith(s)), None)
+
+
+def _looks_like_paper(img: Any) -> bool:
+    """A photo of a paper document is mostly light and colourless; a photo of a car or a street is not."""
+    small = img.convert("HSV").resize((128, 128))
+    import numpy as np
+
+    hsv = np.asarray(small, dtype=np.float32)
+    light = (hsv[..., 2] > 150).mean()
+    saturation = hsv[..., 1].mean()
+    return bool(light >= 0.35 and saturation < 70)
+
+
+def _check_photo_content(slot: str | None, img: Any, base: dict[str, Any]) -> FileCheck | None:
+    """What is in the photo, for its slot (photo_content.py). None when there is nothing to say."""
+    from vericlaim.config import get_settings
+
+    if not slot or not get_settings().check_photo_content:
+        return None
+    from vericlaim.photo_content import NOTES, inspect
+
+    rgb = img.convert("RGB")
+    if slot in PHOTO_SLOTS:
+        ok, code = inspect(slot, rgb)
+        if code:
+            return FileCheck(**base, quality="ok" if ok else "low", note=NOTES[code], code=code)
+        return None
+    # A photo sent as a document: it must look like a document, not like a car.
+    car, _ = inspect("whole_car", rgb)
+    if car or not _looks_like_paper(rgb):
+        return FileCheck(**base, quality="low", code="doc_not_document",
+                         note="This doesn't look like a document. Take a photo of the paper, flat and well lit.")
+    return None
+
+
+def _document_result(base: dict[str, Any], slot: str | None, kind: str, text: str) -> FileCheck:
+    """The result for a document with text: its kind must fit the slot, and an estimate or invoice must give at
+    least its total (the date and the issuer are asked for, but not required).
+    """
+    expected = SLOT_KIND.get(slot or "")
+    if expected and kind != expected and not (expected == "estimate" and kind == "invoice"):
+        return FileCheck(**base, quality="low", doc_kind=kind, code="doc_wrong_kind",  # type: ignore[arg-type]
+                         note=f"This doesn't look like {KIND_NAME[expected]}. Check you chose the right file.")
+    if kind not in ("estimate", "invoice"):
+        return FileCheck(**base, quality="ok", note="Document received", doc_kind=kind, code="doc_received")  # type: ignore[arg-type]
+    amount, currency, doc_date = read_totals(text)
+    issuer = read_issuer(text)
+    missing = [name for name, value in (("total", amount), ("date", doc_date), ("issuer", issuer)) if value is None]
+    found = dict(doc_kind=kind, amount_eur=amount, currency=(currency or "EUR") if amount is not None else None,
+                 document_date=doc_date, issuer=issuer, missing_fields=missing)
+    if amount is None and expected and _kind_in(_fold(text[:4000])) is None:
+        # Neither a total nor a single word saying what it is: most likely the wrong file.
+        return FileCheck(**base, quality="low", code="doc_wrong_kind", **found,  # type: ignore[arg-type]
+                         note=f"This doesn't look like {KIND_NAME[expected]}. Check you chose the right file.")
+    if amount is None:
+        return FileCheck(**base, quality="low", code="doc_no_total", **found,  # type: ignore[arg-type]
+                         note="We can't find a total in this document. Send the full estimate, or type the amount.")
+    dated = f" · dated {doc_date.day} {doc_date.strftime('%b %Y')}" if doc_date else ""
+    note = f"Read: {amount:,.0f} {currency or 'EUR'}" + dated
+    if missing:
+        note += f" · no {', no '.join(missing)} found"
+    return FileCheck(**base, quality="ok", note=note, code="doc_fields_missing" if missing else "doc_read", **found)  # type: ignore[arg-type]
+
+
+def check_file(file_name: str, data: bytes, slot: str | None = None) -> FileCheck:
     """Check one file as soon as it arrives. First find its real type, then check it can be used: a photo opens
-    and is not too dark, blank or small; a PDF opens and has no password; a text is not empty. For an estimate
-    or invoice, also read the amount and the date. Never raises: a bad file gets quality 'low' and a message
-    telling the customer what to do.
+    and is not too dark, blank or small, and shows what its slot asks for (a car, damage, a plate); a PDF opens
+    and has no password; a text is not empty. A document's kind is read from its content and must fit its slot;
+    an estimate or invoice must give its total. Never raises: a bad file gets quality 'low' and a message telling
+    the customer what to do. `slot` is the portal slot; by default it is read from the file name.
     """
+    slot = slot or slot_from_name(file_name)
     detected, content_type = _sniff(data)
     sha = hashlib.sha256(data).hexdigest()
     base: dict[str, Any] = {"detected_type": detected, "content_type": content_type, "sha256": sha,
@@ -276,24 +389,30 @@ def check_file(file_name: str, data: bytes) -> FileCheck:
 
         try:
             with Image.open(io.BytesIO(data)) as img:
-                grey = img.convert("L")
-                grey.thumbnail((256, 256))
-                stat = ImageStat.Stat(grey)
-                mean, stddev = stat.mean[0], stat.stddev[0]
-                short_side = min(img.size)
+                img.load()
+                photo = img.copy()
         except (UnidentifiedImageError, OSError, ValueError):
-            return FileCheck(**base, quality="low", note="We could not open this photo. Please retake it.")
+            return FileCheck(**base, quality="low", note="We could not open this photo. Please retake it.",
+                             code="photo_unreadable")
+        grey = photo.convert("L")
+        grey.thumbnail((256, 256))
+        stat = ImageStat.Stat(grey)
+        mean, stddev = stat.mean[0], stat.stddev[0]
         # Darkness first: a dark photo also has little contrast, and "too dark" is the useful advice.
         if mean < 45:
-            return FileCheck(**base, quality="low", note="Too dark to read. Please retake in better light.")
+            return FileCheck(**base, quality="low", note="Too dark to read. Please retake in better light.",
+                             code="too_dark")
         if stddev < 3:
-            return FileCheck(**base, quality="low", note="The photo looks blank. Please retake it.")
-        if short_side < 640:
-            return FileCheck(**base, quality="low", note=TOO_SMALL_NOTE)
-        if file_name.startswith(DOCUMENT_SLOTS):
-            return FileCheck(**base, quality="ok", note="Photo of the document received. We will read it for you.",
-                             doc_kind=guess_doc_kind(file_name, None))
-        return FileCheck(**base, quality="ok", note="Looks good")
+            return FileCheck(**base, quality="low", note="The photo looks blank. Please retake it.", code="blank")
+        if min(photo.size) < 640:
+            return FileCheck(**base, quality="low", note=TOO_SMALL_NOTE, code="too_small")
+        content = _check_photo_content(slot, photo, base)
+        if slot in DOCUMENT_SLOTS:
+            if content is not None:
+                return content.model_copy(update={"doc_kind": guess_doc_kind(file_name, None)})
+            return FileCheck(**base, quality="ok", code="doc_photo_unread", doc_kind=guess_doc_kind(file_name, None),
+                             note="Photo of the document received. It is read after you send it: type the amount.")
+        return content or FileCheck(**base, quality="ok", note="Looks good", code="looks_good")
 
     # Drawings (the sample claim photos are SVG) and voice recordings are kept as they are.
     if detected == "svg":
@@ -322,17 +441,12 @@ def check_file(file_name: str, data: bytes) -> FileCheck:
         if not text.strip():
             return FileCheck(**base, quality="low", note="This document is empty.")
 
-    # Then find what the document is, and for an estimate or invoice read its amount and date.
-    kind = guess_doc_kind(file_name, text)
-    amount, currency, doc_date = read_totals(text) if kind in ("estimate", "invoice") else (None, None, None)
-    if amount is not None:
-        dated = f" · dated {doc_date.day} {doc_date.strftime('%b %Y')}" if doc_date else ""
-        note = f"Read: {amount:,.0f} {currency or 'EUR'}" + dated
-    elif detected == "pdf" and len(text.strip()) < 50:
-        note = "Scanned document received. We will read it for you."
-    else:
-        note = "Document received"
-    return FileCheck(**base, quality="ok", note=note, doc_kind=kind, amount_eur=amount, document_date=doc_date)
+    # A scan has (almost) no text: it is read by the document model after sending, so nothing can be said yet.
+    if detected == "pdf" and len(text.strip()) < 50 and read_totals(text)[0] is None:
+        return FileCheck(**base, quality="ok", code="doc_scanned_unread", doc_kind=guess_doc_kind(file_name, None),  # type: ignore[arg-type]
+                         note="Scanned document received. It is read after you send it: type the amount.")
+    # Then find what the document is from its text, and for an estimate or invoice read its total, date, issuer.
+    return _document_result(base, slot, guess_doc_kind(file_name, text), text)
 
 
 # --------------------------------------------------------------------------- claim validation

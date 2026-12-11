@@ -72,6 +72,15 @@ def _as_sent(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def save_claim_file(session: Session, path: str, check: FileCheck, content: bytes) -> None:
+    """Store (or replace) the bytes and the check of one file in `attachment_files`."""
+    values = dict(path=path, detected_type=check.detected_type, content_type=check.content_type,
+                  quality=check.quality, quality_note=check.note, sha256=check.sha256,
+                  size_bytes=check.size_bytes, content=content)
+    stmt = insert(AttachmentFileRow).values(**values)
+    session.execute(stmt.on_conflict_do_update(index_elements=[AttachmentFileRow.path], set_=values))
+
+
 def save_claim(
     session: Session,
     claim_id: str,
@@ -84,11 +93,7 @@ def save_claim(
     claim is always saved, valid or not. Saving the same claim_id again replaces it.
     """
     for path, (check, content) in files.items():
-        values = dict(path=path, detected_type=check.detected_type, content_type=check.content_type,
-                      quality=check.quality, quality_note=check.note, sha256=check.sha256,
-                      size_bytes=check.size_bytes, content=content)
-        stmt = insert(AttachmentFileRow).values(**values)
-        session.execute(stmt.on_conflict_do_update(index_elements=[AttachmentFileRow.path], set_=values))
+        save_claim_file(session, path, check, content)
 
     if result.claim is not None:
         c = result.claim

@@ -125,7 +125,8 @@ def test_the_four_dataset_claims_get_their_records(loaded):
 
 @needs_postgres
 def test_a_portal_claim_has_its_records_in_the_answer_and_loading_again_does_not_add_more(client):
-    form = {"policy_id": "POL-SYN-AUTO-001", "incident_date": "2026-11-17", "incident_type": "collision",
+    form = {"policy_id": "POL-SYN-AUTO-001", "contact_email": "claimant@example.com",
+            "incident_date": "2026-11-17", "incident_type": "collision",
             "description": "Lateral impact while parking.", "incident_location": "Parking A",
             "estimated_amount_eur": "1850"}
     files = {"damage_closeup": ("c.jpg", photo(), "image/jpeg"),

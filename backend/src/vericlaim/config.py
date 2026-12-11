@@ -22,7 +22,22 @@ class Settings(BaseSettings):
     repo_root: Path = _REPO_ROOT
     today: date | None = None  # fixes "today" for the future-date check in tests
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    # sign-in for the insurer workspace (see auth.py)
+    # Off for now: the workspace asks only for a role (sent as the X-Role header), with no password. Set
+    # VERICLAIM_REQUIRE_LOGIN=true to ask for a username and password again (auth.py).
+    require_login: bool = False
+    demo_password: str = "vericlaim-demo"  # of the 3 demo accounts, set when they are first created
+    session_hours: int = 8
+    secure_cookies: bool = False  # true behind HTTPS
+    # emails (see notify.py): without an SMTP host they are only written to the email_outbox table
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    mail_from: str = "VeriClaim <no-reply@vericlaim.local>"
+    portal_url: str = "http://localhost:3000"
     max_file_bytes: int = 25 * 1024 * 1024
+    check_photo_content: bool = True  # look for a car, damage, a plate in each photo (photo_content.py)
 
     # Step 2, image agent. The values are explained in backend/README.md ("Step 2: image agent").
     damage_model_path: Path = _REPO_ROOT / "models" / "damage_best.pt"

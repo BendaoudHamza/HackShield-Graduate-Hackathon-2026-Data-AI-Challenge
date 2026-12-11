@@ -5,12 +5,11 @@ Uses the vericlaim_test database; skipped when Postgres is not reachable.
 
 from __future__ import annotations
 
-from conftest import DATASET, FakeDetector, FakeLocator, needs_postgres, query
+from conftest import DATASET, FakeDetector, FakeLocator, needs_postgres, query, staff_headers
 
 pytestmark = needs_postgres
 
-ADMIN = {"X-VeriClaim-Role": "admin"}
-HANDLER = {"X-VeriClaim-Role": "claims_handler"}
+ADMIN: dict[str, str] = {}  # the test client is signed in as admin
 NEW_CONTRACT = (b"# Synthetic Auto Policy v2\n\n## Clause C-01 - Collision damage\n\nCovered.\n\n"
                 b"## Clause C-06 - Theft\n\nTheft is covered when the car was locked.\n")
 
@@ -105,9 +104,11 @@ def test_adding_a_policy_is_refused_when_it_is_wrong(loaded):
 
 
 def test_only_the_admin_adds_a_policy(loaded):
-    """A claims handler, or a request without a role, gets 403."""
-    assert loaded.post("/admin/policies", json=_new_policy(), headers=HANDLER).status_code == 403
-    assert loaded.post("/admin/policies", json=_new_policy()).status_code == 403
+    """A claims handler gets 403; a request without a session gets 401."""
+    handler = staff_headers(loaded, "handler")
+    assert loaded.post("/admin/policies", json=_new_policy(), headers=handler).status_code == 403
+    loaded.cookies.clear()
+    assert loaded.post("/admin/policies", json=_new_policy()).status_code == 401
 
 
 # --------------------------------------------------------------------------- contract
@@ -144,7 +145,7 @@ def test_uploading_something_that_is_not_a_contract_is_refused(loaded):
     pdf = loaded.post("/admin/contracts", files={"file": ("c.pdf", b"%PDF-1.7\n\xff\xfe\x00")}, headers=ADMIN)
     assert pdf.status_code == 400
     files = {"file": ("auto-policy-v2.md", NEW_CONTRACT)}
-    assert loaded.post("/admin/contracts", files=files, headers=HANDLER).status_code == 403
+    assert loaded.post("/admin/contracts", files=files, headers=staff_headers(loaded, "handler")).status_code == 403
     assert query("select count(*) from contract_versions") == [(1,)]
 
 
@@ -172,7 +173,7 @@ def test_rerun_is_refused_for_an_unknown_agent_a_claim_or_a_role(loaded):
                        headers=ADMIN).status_code == 422
     assert loaded.post("/admin/claims/CLM-NOPE/rerun", params={"agent": "image"}, headers=ADMIN).status_code == 404
     assert loaded.post("/admin/claims/CLM-SYN-001/rerun", params={"agent": "image"},
-                       headers=HANDLER).status_code == 403
+                       headers=staff_headers(loaded, "handler")).status_code == 403
 
 
 def test_operations_counts_runs_failures_and_time_per_agent(loaded):
@@ -203,7 +204,7 @@ def test_reset_demo_goes_back_to_the_four_synthetic_claims(loaded, monkeypatch):
     loaded.post("/admin/policies", json=_new_policy(), headers=ADMIN)
     loaded.post("/admin/contracts", files={"file": ("v2.md", NEW_CONTRACT)}, headers=ADMIN)
 
-    assert loaded.post("/admin/reset-demo", headers=HANDLER).status_code == 403
+    assert loaded.post("/admin/reset-demo", headers=staff_headers(loaded, "handler")).status_code == 403
     assert loaded.post("/admin/reset-demo", headers=ADMIN).status_code == 202
     assert [r[0] for r in query("select claim_id from claims order by claim_id")] == [
         "CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"]

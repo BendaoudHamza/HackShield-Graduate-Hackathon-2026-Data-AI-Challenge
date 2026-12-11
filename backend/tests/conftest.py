@@ -14,6 +14,8 @@ os.environ["VERICLAIM_TODAY"] = "2026-12-10"
 os.environ.setdefault("VERICLAIM_WARM_UP_MODEL", "false")
 os.environ.setdefault("VERICLAIM_EXTRACT_ON_SUBMIT", "false")
 os.environ.setdefault("VERICLAIM_ANALYSE_ON_SUBMIT", "false")
+os.environ.setdefault("VERICLAIM_CHECK_PHOTO_CONTENT", "false")  # test photos are noise; see test_photo_content.py
+os.environ.setdefault("VERICLAIM_REQUIRE_LOGIN", "true")  # the login tests; test_no_login.py turns it off
 
 from vericlaim.intake import Policy  # noqa: E402
 
@@ -169,7 +171,28 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(type(get_settings()), "uploads_dir", property(lambda self: tmp_path / "uploads"))
     init_db(reset=True)
     with TestClient(app) as c:
+        sign_in(c, "admin")  # most tests read staff routes; the access tests use their own clients
         yield c
+
+
+DEMO_PASSWORD = "vericlaim-demo"
+
+
+def sign_in(client, username: str) -> dict[str, str]:
+    """Sign the test client in as one of the demo accounts (the session cookie is kept by the client). Returns
+    an Authorization header for the same session, to send one request as this person from another client.
+    """
+    answer = client.post("/auth/login", json={"username": username, "password": DEMO_PASSWORD})
+    assert answer.status_code == 200, answer.text
+    return {"Authorization": f"Bearer {answer.headers['x-session-token']}"}
+
+
+def staff_headers(client, username: str) -> dict[str, str]:
+    """An Authorization header for a demo account, without changing who the client's cookie belongs to."""
+    from fastapi.testclient import TestClient
+
+    with TestClient(client.app) as other:
+        return sign_in(other, username)
 
 
 @pytest.fixture()

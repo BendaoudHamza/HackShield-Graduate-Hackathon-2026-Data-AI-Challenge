@@ -13,6 +13,10 @@ agent_runs         one row each time an agent runs on a claim: ok or error, whic
 contract_versions  each version of the general conditions (the contract), loaded from Markdown
 clauses            the clauses of each version, one row per clause (C-01...), quoted word for word
 decisions          each decision of the arbiter, with the EvidenceStore it read (a claim decided again gets a new row)
+staff_users        the insurer staff who can sign in to the workspace, with their role and a scrypt password hash
+staff_sessions     one row per signed-in browser: the SHA-256 of its session token, who it is, and when it expires
+claim_events       the history of a claim: a decision confirmed or overridden, a file downloaded... who, what, when
+email_outbox       every email the system sends (or would send, when no mail server is set up)
 """
 
 from __future__ import annotations
@@ -61,6 +65,8 @@ class PolicyRow(Base):
     coverage: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
     deductible_eur: Mapped[float] = mapped_column(Numeric, nullable=False)
     contract_version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")  # general conditions
+    holder_name: Mapped[str | None] = mapped_column(Text)  # the policyholder
+    vehicle_plate: Mapped[str | None] = mapped_column(Text)  # the insured car
 
 
 class ClaimRow(Base):
@@ -77,6 +83,8 @@ class ClaimRow(Base):
     estimated_amount_eur: Mapped[float | None] = mapped_column(Numeric)
     attachments: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
     reported_by: Mapped[str | None] = mapped_column(Text)
+    contact_email: Mapped[str | None] = mapped_column(Text)  # where the confirmation and the letter are sent
+    contact_phone: Mapped[str | None] = mapped_column(Text)
     # result of step 1
     status: Mapped[str] = mapped_column(Text, nullable=False)  # received | human_review
     error_state: Mapped[str | None] = mapped_column(Text)  # invalid_input | null
@@ -247,6 +255,87 @@ from claims c
 """
 
 
+class StaffUserRow(Base):
+    """Table `staff_users`: one row per person who can sign in to the insurer workspace."""
+    __tablename__ = "staff_users"
+
+    username: Mapped[str] = mapped_column(Text, primary_key=True)
+    display_name: Mapped[str] = mapped_column(Text, nullable=False)
+    role: Mapped[str] = mapped_column(Text, nullable=False)  # claims_handler | fraud_analyst | admin
+    password_hash: Mapped[str] = mapped_column(Text, nullable=False)  # scrypt$<salt hex>$<hash hex>
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class StaffSessionRow(Base):
+    """Table `staff_sessions`: one row per signed-in browser. Only the SHA-256 of the token is kept, so a copy of
+    the table cannot be used to sign in.
+    """
+    __tablename__ = "staff_sessions"
+
+    token_sha256: Mapped[str] = mapped_column(Text, primary_key=True)
+    username: Mapped[str] = mapped_column(Text, ForeignKey("staff_users.username", ondelete="CASCADE"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class ClaimEventRow(Base):
+    """Table `claim_events`: the history of a claim, one row per thing a person did on it."""
+    __tablename__ = "claim_events"
+
+    event_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(Text, ForeignKey("claims.claim_id", ondelete="CASCADE"), nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)  # decision_confirmed | decision_overridden | download...
+    actor: Mapped[str] = mapped_column(Text, nullable=False)  # the username, or "customer" / "system"
+    role: Mapped[str | None] = mapped_column(Text)
+    detail: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EmailRow(Base):
+    """Table `email_outbox`: every email, sent or not. `sent` is false when no mail server is set up."""
+    __tablename__ = "email_outbox"
+
+    email_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    claim_id: Mapped[str | None] = mapped_column(Text)
+    to_address: Mapped[str] = mapped_column(Text, nullable=False)
+    subject: Mapped[str] = mapped_column(Text, nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    sent: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ClaimDeletionRow(Base):
+    """Table `claim_deletions`: one row per claim the Admin deleted. The claim, its files and its history are gone,
+    so this is the only trace: who, when, why, and a few facts to recognise the claim. No foreign key: the claim
+    no longer exists.
+    """
+    __tablename__ = "claim_deletions"
+
+    deletion_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(Text, nullable=False)
+    actor: Mapped[str] = mapped_column(Text, nullable=False)
+    role: Mapped[str | None] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    detail: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+STAFF_TABLES = frozenset({"staff_users", "staff_sessions"})
+# Tables a demo reset keeps: the staff accounts and sessions, and the record of deleted claims (an audit trail).
+KEPT_ON_RESET = STAFF_TABLES | {"claim_deletions"}
+# Columns added after their table was first created: (table, column, SQL type).
+ADDED_COLUMNS = (
+    ("attachment_files", "phash", "text"),
+    ("policies", "contract_version", "integer not null default 1"),
+    ("agent_runs", "seconds", "double precision"),
+    ("policies", "holder_name", "text"),
+    ("policies", "vehicle_plate", "text"),
+    ("claims", "contact_email", "text"),
+    ("claims", "contact_phone", "text"),
+)
+
+
 @lru_cache
 def get_engine() -> Engine:
     """Return the connection to Postgres. It is created once, then reused."""
@@ -260,19 +349,24 @@ def _sessions() -> sessionmaker[Session]:
 
 
 def init_db(reset: bool = False) -> None:
-    """Create the tables and the claims_json view if they do not exist yet. With reset=True they are deleted
-    first, so all the data is lost.
+    """Create the tables and the claims_json view if they do not exist yet. With reset=True the claim, policy and
+    contract tables are deleted first, so that data is lost; the staff accounts, their sessions and the record of
+    deleted claims are kept.
     """
     engine = get_engine()
     with engine.begin() as conn:
         if reset:
+            # The demo data goes; the staff accounts and their sessions stay (nobody is signed out by a reset).
             conn.execute(text("drop view if exists claims_json"))
-            Base.metadata.drop_all(conn)
+            Base.metadata.drop_all(conn, tables=[t for t in Base.metadata.sorted_tables if t.name not in KEPT_ON_RESET])
         Base.metadata.create_all(conn)
-        # create_all never changes a table that already exists: add the step 2 column to older databases.
-        conn.execute(text("alter table attachment_files add column if not exists phash text"))
-        conn.execute(text("alter table policies add column if not exists contract_version integer not null default 1"))
-        conn.execute(text("alter table agent_runs add column if not exists seconds double precision"))
+        # create_all never changes a table that already exists: add the newer columns to older databases. Only a
+        # column that is really missing is added, so a normal start takes no lock on tables other sessions read.
+        present = {(t, c) for t, c in conn.execute(text(
+            "select table_name, column_name from information_schema.columns where table_schema = current_schema()"))}
+        for table, column, kind in ADDED_COLUMNS:
+            if (table, column) not in present:
+                conn.execute(text(f"alter table {table} add column if not exists {column} {kind}"))
         conn.execute(text(CLAIMS_JSON_VIEW))
 
 

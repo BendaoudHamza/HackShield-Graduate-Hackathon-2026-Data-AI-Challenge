@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from conftest import DATASET, TODAY, estimate_pdf, photo
+from conftest import DATASET, TODAY, estimate_pdf, photo, sign_in
 from vericlaim.config import get_settings
 from vericlaim.documents import (
     Check,
@@ -260,9 +260,11 @@ def test_claim_sent_from_the_portal_gets_its_documents_read(db, tmp_path, monkey
     monkeypatch.setattr(type(settings), "uploads_dir", property(lambda self: tmp_path / "uploads"))
     monkeypatch.setattr(settings, "extract_on_submit", True)
     monkeypatch.setattr(documents, "OllamaClient", lambda _settings: FakeModel())
-    form = {"policy_id": "POL-SYN-AUTO-001", "incident_date": "2026-11-17", "incident_type": "collision",
+    form = {"policy_id": "POL-SYN-AUTO-001", "contact_email": "claimant@example.com",
+            "incident_date": "2026-11-17", "incident_type": "collision",
             "description": "Choc avant gauche.", "estimated_amount_eur": "5928"}
     with TestClient(app) as client:
+        sign_in(client, "admin")
         sent = client.post("/claims", data=form, files={
             "damage_closeup": ("IMG.jpg", photo(), "image/jpeg"),
             "repair_estimate": ("rapport.pdf", estimate_pdf(), "application/pdf"),

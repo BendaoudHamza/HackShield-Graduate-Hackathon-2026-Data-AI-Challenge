@@ -13,7 +13,8 @@ from vericlaim.intake import TOO_SMALL_NOTE
 
 pytestmark = needs_postgres
 
-FORM = {"policy_id": "POL-SYN-AUTO-001", "incident_date": "2026-11-17", "incident_type": "collision",
+FORM = {"policy_id": "POL-SYN-AUTO-001", "contact_email": "claimant@example.com",
+        "incident_date": "2026-11-17", "incident_type": "collision",
         "description": "Lateral impact while parking.", "estimated_amount_eur": "1850"}
 
 

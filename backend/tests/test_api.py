@@ -48,7 +48,8 @@ def test_file_check(client):
                                                                      "Read: 1,850 EUR · dated 18 Nov 2026")
 
 
-FORM = {"policy_id": "POL-SYN-AUTO-001", "incident_date": "2026-11-17", "incident_type": "collision",
+FORM = {"policy_id": "POL-SYN-AUTO-001", "contact_email": "claimant@example.com",
+        "incident_date": "2026-11-17", "incident_type": "collision",
         "incident_location": "Parking public, zone A",
         "description": "Choc latéral gauche lors d'une manœuvre de stationnement.", "estimated_amount_eur": "1850"}
 

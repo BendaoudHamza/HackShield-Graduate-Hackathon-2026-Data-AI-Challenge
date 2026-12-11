@@ -11,7 +11,7 @@ import json
 import httpx
 import pytest
 
-from conftest import REPO
+from conftest import REPO, sign_in
 from vericlaim.config import get_settings
 from vericlaim.doc_eval import evaluate, score_case, summary
 from vericlaim.doc_testset import build_cases
@@ -86,9 +86,11 @@ def test_claim_from_the_portal_is_stored_correctly_in_postgres(tmp_path, monkeyp
     monkeypatch.setattr(type(settings), "uploads_dir", property(lambda self: tmp_path / "uploads"))
     init_db(reset=True)
     scan = next(c for c in build_cases(seed=99) if c.name == "en-invoice-scan")
-    form = {"policy_id": "POL-SYN-AUTO-001", "incident_date": "2026-12-09", "incident_type": "collision",
+    form = {"policy_id": "POL-SYN-AUTO-001", "contact_email": "claimant@example.com",
+            "incident_date": "2026-12-09", "incident_type": "collision",
             "description": "Collision frontale côté avant gauche.", "estimated_amount_eur": "5928"}
     with TestClient(app) as api:
+        sign_in(api, "admin")
         claim_id = api.post("/claims", data=form, files={
             "repair_estimate": ("rapport.pdf", EXPERT_PDF.read_bytes(), "application/pdf"),
             "garage_invoice": ("scan.pdf", scan.content, "application/pdf"),

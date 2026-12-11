@@ -1,11 +1,13 @@
 """The admin workspace API (/admin), used by the insurer side of the front end (specs/002-admin-workspace).
 
-There is no login. The front end sends the role chosen on /admin in the header `X-VeriClaim-Role`
-(claims_handler, fraud_analyst or admin). Reading is open to the three roles; every action checks that the role
-is admin. This is a role switch for a local demo, not security: anyone who can reach the API can send the header.
+Every route needs a signed-in staff member (auth.py): 401 without a session. Reading is open to the three roles;
+every action that changes data checks on the server that the session's role is admin (403 otherwise), except the
+review of a decision, which a claims handler (or the admin) makes. The role comes from the database, never from the
+browser.
 
-The workspace reads and records; it never decides. Re-running an agent and resetting the demo run the same code
-as the command-line tools, in the background, one run at a time.
+The workspace reads and records. The system's decision is never changed: a handler who confirms or overrides it
+adds a line, with their reason, to the claim's history, and that line is what the customer is told. Re-running an
+agent and resetting the demo run the same code as the command-line tools, in the background, one run at a time.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ from datetime import date, datetime
 from pathlib import PurePosixPath
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Header, HTTPException, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -24,15 +26,20 @@ from sqlalchemy.orm import Session
 import vericlaim.documents as documents
 from vericlaim.agents.image_agent import AgentConfig
 from vericlaim.analyse import IMAGE_AGENT, run_image_agent
+from vericlaim.auth import HandlerDep, Staff, current_staff, log_event, require_role
 from vericlaim.clauses import store_contract, version_with_bytes
 from vericlaim.config import get_settings
 from vericlaim.db import (
     AgentRunRow,
     AttachmentFileRow,
+    ClaimDeletionRow,
+    ClaimEventRow,
     ClaimRow,
     ClauseRow,
     ContractVersionRow,
     DecisionRow,
+    DocumentExtractionRow,
+    EmailRow,
     EvidenceRow,
     PolicyRow,
     get_session,
@@ -50,6 +57,7 @@ from vericlaim.orchestrator import (
     run_claim,
 )
 from vericlaim.store import load_dataset
+from vericlaim.triage import DocumentFacts, FileFacts, Flag, group_of, slot_of, triage
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
@@ -58,14 +66,8 @@ Guarantee = Literal["collision_damage", "theft", "glass", "third_party_liability
 AGENTS = ("form_agent", "image_agent", "document_agent")
 
 
-def require_admin(x_vericlaim_role: Annotated[str | None, Header()] = None) -> None:
-    """Let the request through only when the chosen role is admin (403 otherwise)."""
-    if x_vericlaim_role != "admin":
-        raise HTTPException(status_code=403, detail="only the Admin role can do this")
-
-
-router = APIRouter(prefix="/admin", tags=["admin"])
-AdminOnly = [Depends(require_admin)]
+router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(current_staff)])
+AdminOnly = [Depends(require_role("admin"))]
 
 
 # --------------------------------------------------------------------------- answers
@@ -113,6 +115,7 @@ class AdminClaimRow(BaseModel):
     evidence_count: int
     last_runs: dict[str, LastRun]  # agent -> its last run
     decision: DecisionSummary | None = None
+    attention: list[Flag] = []  # what a person should look at (triage.py); empty for a clean claim
     created_at: datetime
 
 
@@ -126,6 +129,8 @@ class AdminFile(BaseModel):
     quality: str | None = None
     note: str | None = None
     size_bytes: int | None = None
+    slot: str | None = None  # the portal slot it was sent in (damage_closeup, repair_estimate...)
+    group: str = "other"  # photo | document | voice | other: where the claim page shows it
 
 
 class AdminPolicy(BaseModel):
@@ -160,6 +165,9 @@ class AdminClaim(BaseModel):
     missing_documents: list[str]
     files: list[AdminFile]
     policy: AdminPolicy | None
+    attention: list[Flag] = []
+    contact_email: str | None = None
+    contact_phone: str | None = None
     created_at: datetime
 
 
@@ -232,6 +240,47 @@ def _claim_or_404(session: Session, claim_id: str) -> ClaimRow:
     return claim
 
 
+_READ_NOTE = re.compile(r"^Read: ([\d,]+(?:\.\d+)?) ")
+_AGENT_NAMES = {"image_agent": "Photo reading", "document_agent": "Document reading", "policy_rag": "Contract search"}
+
+
+def _attention(session: Session, claims: list[ClaimRow], last: dict[str, dict[str, LastRun]]) -> dict[str, list[Flag]]:
+    """The triage flags of each claim, with the files and document readings loaded in two queries."""
+    paths = [p for c in claims for p in c.attachments]
+    files = {f.path: f for f in session.scalars(select(AttachmentFileRow).where(AttachmentFileRow.path.in_(paths)))}
+    docs: dict[str, list[DocumentFacts]] = {}
+    ids = [c.claim_id for c in claims]
+    for d in session.scalars(select(DocumentExtractionRow).where(DocumentExtractionRow.claim_id.in_(ids))):
+        docs.setdefault(d.claim_id, []).append(DocumentFacts(
+            path=d.path, status=d.status, total=float(d.total_incl_tax) if d.total_incl_tax is not None else None,
+            date_found=d.document_date is not None, issuer=d.issuer))
+    out: dict[str, list[Flag]] = {}
+    for c in claims:
+        facts = [FileFacts(path=p, detected_type=files[p].detected_type, quality=files[p].quality,
+                           note=files[p].quality_note) for p in c.attachments if p in files]
+        totals = [float(m.group(1).replace(",", "")) for f in facts if f.note and (m := _READ_NOTE.match(f.note))]
+        failed = [_AGENT_NAMES.get(a, a) for a, r in last.get(c.claim_id, {}).items() if r.status == "error"]
+        out[c.claim_id] = triage(
+            description=c.incident_description, location=c.incident_location,
+            claimed=float(c.estimated_amount_eur) if c.estimated_amount_eur is not None else None,
+            missing_documents=list(c.missing_documents), validation_errors=c.validation_errors,
+            error_state=c.error_state, files=facts, documents=docs.get(c.claim_id, []), checked_totals=totals,
+            failed_agents=failed)
+    return out
+
+
+def _last_runs(session: Session, claim_ids: list[str] | None = None) -> dict[str, dict[str, LastRun]]:
+    """The last run of each agent on each claim."""
+    stmt = select(AgentRunRow).order_by(AgentRunRow.run_id)
+    if claim_ids is not None:
+        stmt = stmt.where(AgentRunRow.claim_id.in_(claim_ids))
+    last: dict[str, dict[str, LastRun]] = {}
+    for run in session.scalars(stmt):
+        last.setdefault(run.claim_id, {})[run.agent] = LastRun(status=run.status, evidence_count=run.evidence_count,
+                                                               ran_at=run.ran_at)
+    return last
+
+
 @router.get("/claims", response_model=list[AdminClaimRow])
 def list_claims(session: SessionDep, status: str | None = None) -> list[AdminClaimRow]:
     """Every claim, newest first, with its step 1 result, its number of records, the last run of each agent and its
@@ -242,10 +291,8 @@ def list_claims(session: SessionDep, status: str | None = None) -> list[AdminCla
         stmt = stmt.where(ClaimRow.status == status)
     claims = list(session.scalars(stmt))
     counts = dict(session.execute(select(EvidenceRow.claim_id, func.count()).group_by(EvidenceRow.claim_id)).all())
-    last: dict[str, dict[str, LastRun]] = {}
-    for run in session.scalars(select(AgentRunRow).order_by(AgentRunRow.run_id)):
-        last.setdefault(run.claim_id, {})[run.agent] = LastRun(status=run.status, evidence_count=run.evidence_count,
-                                                               ran_at=run.ran_at)
+    last = _last_runs(session)
+    attention = _attention(session, claims, last)
     decided = {d.claim_id: DecisionSummary(decision=d.decision, route=d.route, fraud_risk=d.fraud_risk, rule=d.rule,
                                            decided_at=d.decided_at)
                for d in session.scalars(select(DecisionRow).order_by(DecisionRow.decision_id))}
@@ -254,7 +301,8 @@ def list_claims(session: SessionDep, status: str | None = None) -> list[AdminCla
                       incident_type=c.incident_type, estimated_amount_eur=c.estimated_amount_eur, status=c.status,
                       error_state=c.error_state, missing_documents=list(c.missing_documents),
                       file_count=len(c.attachments), evidence_count=counts.get(c.claim_id, 0),
-                      last_runs=last.get(c.claim_id, {}), decision=decided.get(c.claim_id), created_at=c.created_at)
+                      last_runs=last.get(c.claim_id, {}), decision=decided.get(c.claim_id),
+                      attention=attention[c.claim_id], created_at=c.created_at)
         for c in claims
     ]
 
@@ -274,15 +322,19 @@ def get_claim(claim_id: str, session: SessionDep) -> AdminClaim:
     stored = {f.path: f for f in session.scalars(select(AttachmentFileRow).where(
         AttachmentFileRow.path.in_(c.attachments)))}
     files = [AdminFile(path=p, stored=True, detected_type=stored[p].detected_type, content_type=stored[p].content_type,
-                       quality=stored[p].quality, note=stored[p].quality_note, size_bytes=stored[p].size_bytes)
-             if p in stored else AdminFile(path=p, stored=False) for p in c.attachments]
+                       quality=stored[p].quality, note=stored[p].quality_note, size_bytes=stored[p].size_bytes,
+                       slot=slot_of(p), group=group_of(p, stored[p].detected_type))
+             if p in stored else AdminFile(path=p, stored=False, slot=slot_of(p), group=group_of(p, None))
+             for p in c.attachments]
     policy = session.get(PolicyRow, c.policy_id) if c.policy_id else None
     return AdminClaim(claim_id=c.claim_id, policy_id=c.policy_id, incident_date=c.incident_date,
                       incident_type=c.incident_type, incident_location=c.incident_location,
                       description=c.incident_description, estimated_amount_eur=c.estimated_amount_eur,
                       reported_by=c.reported_by, status=c.status, error_state=c.error_state,
                       validation_errors=c.validation_errors, missing_documents=list(c.missing_documents),
-                      files=files, policy=_policy_out(policy) if policy else None, created_at=c.created_at)
+                      files=files, policy=_policy_out(policy) if policy else None,
+                      attention=_attention(session, [c], _last_runs(session, [c.claim_id]))[c.claim_id],
+                      contact_email=c.contact_email, contact_phone=c.contact_phone, created_at=c.created_at)
 
 
 @router.get("/claims/{claim_id}/files")
@@ -420,6 +472,74 @@ def get_decision(claim_id: str, session: SessionDep) -> DecisionOut:
                        decided_at=row.decided_at, times_decided=count)
 
 
+MIN_REASON = 10  # characters: "ok" is not a reason
+
+
+class ReviewIn(BaseModel):
+    """A handler's review of the system's decision: confirm it, or override it with their own. Always with a reason."""
+
+    action: Literal["confirm", "override"]
+    decision: Literal["covered", "not_covered"] | None = None  # required to override
+    amount_eur: float | None = Field(default=None, ge=0)  # what will be paid, when covered
+    reason: str
+
+    @model_validator(mode="after")
+    def _complete(self) -> ReviewIn:
+        if len(self.reason.strip()) < MIN_REASON:
+            raise ValueError(f"give a reason of at least {MIN_REASON} characters")
+        if self.action == "override" and self.decision is None:
+            raise ValueError("an override needs the decision you make: covered or not_covered")
+        return self
+
+
+class EventOut(BaseModel):
+    """One line of a claim's history: who did what, when."""
+
+    kind: str
+    actor: str
+    role: str | None
+    detail: dict[str, Any]
+    at: datetime
+
+
+def _history(session: Session, claim_id: str) -> list[EventOut]:
+    rows = session.scalars(select(ClaimEventRow).where(ClaimEventRow.claim_id == claim_id)
+                           .order_by(ClaimEventRow.event_id.desc()))
+    return [EventOut(kind=r.kind, actor=r.actor, role=r.role, detail=r.detail or {}, at=r.at) for r in rows]
+
+
+@router.get("/claims/{claim_id}/history", response_model=list[EventOut])
+def claim_history(claim_id: str, session: SessionDep) -> list[EventOut]:
+    """Everything people did on the claim, newest first: reviews with their reasons, files the customer sent later,
+    downloads.
+    """
+    _claim_or_404(session, claim_id)
+    return _history(session, claim_id)
+
+
+@router.post("/claims/{claim_id}/review", response_model=list[EventOut], status_code=201)
+def review_decision(claim_id: str, body: ReviewIn, staff: HandlerDep, session: SessionDep) -> list[EventOut]:
+    """Confirm or override the system's latest decision, with a reason (claims handler or admin). Nothing the system
+    stored is changed: the review is added to the history, and the customer's tracking page shows it.
+    """
+    _claim_or_404(session, claim_id)
+    row = latest_decision(session, claim_id)
+    if row is None:
+        raise HTTPException(status_code=409, detail="the system has not decided this claim yet")
+    if body.action == "confirm" and row.decision == "undetermined":
+        raise HTTPException(status_code=422,
+                            detail="an undetermined decision cannot be confirmed: override it with yours")
+    decision = row.decision if body.action == "confirm" else body.decision
+    amount = None
+    if decision == "covered":
+        amount = body.amount_eur if body.amount_eur is not None else row.record.get("eligible_amount_eur")
+    log_event(session, claim_id, "decision_confirmed" if body.action == "confirm" else "decision_overridden", staff,
+              decision=decision, amount_eur=amount, reason=body.reason.strip(), system_decision=row.decision,
+              system_route=row.route, decision_id=row.decision_id)
+    session.commit()
+    return _history(session, claim_id)
+
+
 @router.get("/operations", response_model=Operations)
 def operations(session: SessionDep) -> Operations:
     """Runs, failures and mean time per agent (from agent_runs), and the number of claims per status."""
@@ -449,6 +569,95 @@ def run_agents_on_every_claim() -> None:
         for claim_id in claim_ids:
             run_claim(session, claim_id, models, settings)
         models.documents.unload()
+
+
+# --------------------------------------------------------------------------- deleting a claim
+
+
+class DeleteIn(BaseModel):
+    """The Admin types the claim's reference again (so the wrong claim is never deleted by a slip) and a reason."""
+    confirm: str
+    reason: str = Field(min_length=MIN_REASON, max_length=1000)
+
+    @model_validator(mode="after")
+    def _reason_has_words(self) -> DeleteIn:
+        if len(self.reason.strip()) < MIN_REASON:
+            raise ValueError(f"give a reason of at least {MIN_REASON} characters")
+        return self
+
+
+class DeletionOut(BaseModel):
+    claim_id: str
+    actor: str
+    role: str | None
+    reason: str
+    detail: dict[str, Any]
+    at: datetime
+
+
+def _remove_upload(relative: str) -> bool:
+    """Delete one uploaded file from disk. Only a file under the uploads folder is touched (never the dataset's
+    own files), and its folder goes too once it is empty. Returns True when a file was deleted.
+    """
+    if not relative.startswith("data/uploads/"):
+        return False
+    root = get_settings().uploads_dir.resolve()
+    target = (root / relative.removeprefix("data/uploads/")).resolve()
+    if root not in target.parents or not target.is_file():
+        return False
+    target.unlink()
+    folder = target.parent
+    if folder != root and not any(folder.iterdir()):
+        folder.rmdir()
+    return True
+
+
+@router.post("/claims/{claim_id}/delete", response_model=DeletionOut)
+def delete_claim(claim_id: str, body: DeleteIn, session: SessionDep,
+                 staff: Annotated[Staff, Depends(require_role("admin"))]) -> DeletionOut:
+    """Delete a claim for good: the claim, its evidence, agent runs, decision, document readings, history, emails,
+    and its files (rows and uploads on disk). A file another claim also lists is kept. One row in
+    `claim_deletions` says who deleted it, when and why. Admin only; refused while an agent runs.
+    """
+    if body.confirm.strip() != claim_id:
+        raise HTTPException(status_code=422, detail="type the claim's reference exactly to confirm")
+    claim = _claim_or_404(session, claim_id)
+    if not one_run_at_a_time.acquire(timeout=5):
+        raise HTTPException(status_code=409, detail="an agent is still running: try again when it has finished")
+    try:
+        others = {p for paths in session.scalars(select(ClaimRow.attachments).where(ClaimRow.claim_id != claim_id))
+                  for p in paths}
+        own = [p for p in claim.attachments if p not in others]
+        decision = session.scalars(select(DecisionRow).where(DecisionRow.claim_id == claim_id)
+                                   .order_by(DecisionRow.decided_at.desc(), DecisionRow.decision_id.desc())).first()
+        detail: dict[str, Any] = {
+            "policy_id": claim.policy_id, "incident_type": claim.incident_type,
+            "incident_date": str(claim.incident_date) if claim.incident_date else None,
+            "status": claim.status, "files": len(claim.attachments),
+            "decision": decision.decision if decision else None,
+        }
+        session.query(AttachmentFileRow).filter(AttachmentFileRow.path.in_(own)).delete(synchronize_session=False)
+        session.query(EmailRow).filter(EmailRow.claim_id == claim_id).delete(synchronize_session=False)
+        session.delete(claim)  # evidence, runs, decision, readings and history go with it (on delete cascade)
+        deletion = ClaimDeletionRow(claim_id=claim_id, actor=staff.username, role=staff.role,
+                                    reason=body.reason.strip(), detail=detail)
+        session.add(deletion)
+        session.commit()
+        removed = sum(_remove_upload(p) for p in own)
+        session.refresh(deletion)
+    finally:
+        one_run_at_a_time.release()
+    return DeletionOut(claim_id=claim_id, actor=deletion.actor, role=deletion.role, reason=deletion.reason,
+                       detail={**deletion.detail, "files_removed_from_disk": removed}, at=deletion.at)
+
+
+@router.get("/deletions", response_model=list[DeletionOut], dependencies=AdminOnly)
+def list_deletions(session: SessionDep) -> list[DeletionOut]:
+    """The claims deleted by the Admin, newest first."""
+    newest = (ClaimDeletionRow.at.desc(), ClaimDeletionRow.deletion_id.desc())
+    rows = session.scalars(select(ClaimDeletionRow).order_by(*newest))
+    return [DeletionOut(claim_id=r.claim_id, actor=r.actor, role=r.role, reason=r.reason, detail=r.detail, at=r.at)
+            for r in rows]
 
 
 @router.post("/reset-demo", status_code=202, dependencies=AdminOnly)

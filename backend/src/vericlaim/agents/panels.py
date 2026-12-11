@@ -65,6 +65,14 @@ class YoloPanelLocator:
         scores = [float(score) for score in result.boxes.conf]
         return [panel_under(box, masks, names, scores) for box in boxes]
 
+    def parts(self, image: Image) -> list:
+        """Every car part the model outlines in the photo (name, score, box), for the photo content check."""
+        from vericlaim.photo_content import Part
+
+        result = self._load().predict(image, imgsz=896, conf=0.25, iou=0.7, device=_device(), verbose=False)[0]
+        return [Part(name=result.names[int(cls)], score=float(score), box=tuple(float(v) for v in xyxy))
+                for cls, score, xyxy in zip(result.boxes.cls, result.boxes.conf, result.boxes.xyxy, strict=True)]
+
     def _load(self) -> Any:
         """Load the weights once. Raises FileNotFoundError when the file is missing."""
         if self._model is None:
