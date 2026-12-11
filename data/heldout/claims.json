@@ -1,0 +1,509 @@
+[
+  {
+    "claim_id": "CLM-HOLD-001",
+    "policy_id": "POL-HOLD-AUTO-001",
+    "incident": {
+      "date": "2026-08-01",
+      "type": "collision",
+      "description": "A parking gate caught the left front door as the vehicle left a bay."
+    },
+    "estimated_amount_eur": 1275,
+    "attachments": [
+      "attachments/hold-001-repair-estimate.txt",
+      "attachments/hold-001-view-left.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-03T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-002",
+    "policy_id": "POL-HOLD-AUTO-002",
+    "incident": {
+      "date": "2026-08-02",
+      "type": "collision",
+      "description": "The front bumper struck a low bollard while entering a parking ramp."
+    },
+    "estimated_amount_eur": 2460,
+    "attachments": [
+      "attachments/hold-002-repair-estimate.pdf",
+      "attachments/hold-002-view-front.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-04T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-003",
+    "policy_id": "POL-HOLD-AUTO-003",
+    "incident": {
+      "date": "2026-08-03",
+      "type": "collision",
+      "description": "The rear bumper contacted a loading platform while reversing."
+    },
+    "estimated_amount_eur": 1720,
+    "attachments": [
+      "attachments/hold-003-repair-estimate.pdf",
+      "attachments/hold-003-view-rear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-05T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-004",
+    "policy_id": "POL-HOLD-AUTO-004",
+    "incident": {
+      "date": "2026-08-04",
+      "type": "collision",
+      "description": "A trolley rolled into the front passenger door in a staging area."
+    },
+    "estimated_amount_eur": 2125,
+    "attachments": [
+      "attachments/hold-004-repair-estimate.txt",
+      "attachments/hold-004-view-right.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-06T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-005",
+    "policy_id": "POL-HOLD-AUTO-005",
+    "incident": {
+      "date": "2026-08-05",
+      "type": "collision",
+      "description": "A barrier swung shut against the left front door at a vehicle exit."
+    },
+    "estimated_amount_eur": 1850.5,
+    "attachments": [
+      "attachments/hold-005-repair-estimate.pdf",
+      "attachments/hold-005-view-left.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-07T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-006",
+    "policy_id": "POL-HOLD-AUTO-006",
+    "incident": {
+      "date": "2026-08-06",
+      "type": "collision",
+      "description": "The rear bumper hit the end stop of a vehicle transport ramp."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "attachments/hold-006-repair-estimate.txt",
+      "attachments/hold-006-view-rear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-08T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-007",
+    "policy_id": "POL-HOLD-AUTO-007",
+    "incident": {
+      "date": "2026-08-07",
+      "type": "collision",
+      "description": "The front bumper clipped a concrete divider during a tight turn."
+    },
+    "estimated_amount_eur": 3275,
+    "attachments": [
+      "attachments/hold-007-repair-estimate.pdf",
+      "attachments/hold-007-view-front.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-09T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-008",
+    "policy_id": "POL-HOLD-AUTO-008",
+    "incident": {
+      "date": "2026-08-08",
+      "type": "collision",
+      "description": "A low-speed sideswipe scraped the left front fender and left front door."
+    },
+    "estimated_amount_eur": 4090,
+    "attachments": [
+      "attachments/hold-008-repair-estimate.pdf",
+      "attachments/hold-008-view-left-and-fender.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-10T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-009",
+    "policy_id": "POL-HOLD-AUTO-001",
+    "incident": {
+      "date": "2026-08-09",
+      "type": "mechanical_failure",
+      "description": "The engine stopped during a stationary test without contact with another object."
+    },
+    "estimated_amount_eur": 2680,
+    "attachments": [
+      "attachments/hold-009-repair-estimate.pdf"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-11T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-010",
+    "policy_id": "POL-HOLD-AUTO-003",
+    "incident": {
+      "date": "2026-08-10",
+      "type": "mechanical_failure",
+      "description": "The engine lost power during idling and no impact occurred."
+    },
+    "estimated_amount_eur": 1460,
+    "attachments": [
+      "attachments/hold-010-repair-estimate.txt"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-12T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-011",
+    "policy_id": "POL-HOLD-AUTO-009",
+    "incident": {
+      "date": "2026-08-11",
+      "type": "collision",
+      "description": "The rear bumper hit a fixed post while backing out of a service bay."
+    },
+    "estimated_amount_eur": 2160,
+    "attachments": [
+      "attachments/hold-011-repair-estimate.pdf",
+      "attachments/hold-011-view-rear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-13T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-012",
+    "policy_id": "POL-HOLD-AUTO-010",
+    "incident": {
+      "date": "2026-08-12",
+      "type": "collision",
+      "description": "The front bumper hit the edge of a raised ramp at low speed."
+    },
+    "estimated_amount_eur": 2390,
+    "attachments": [
+      "attachments/hold-012-repair-estimate.txt",
+      "attachments/hold-012-view-front.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-14T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-013",
+    "policy_id": "POL-HOLD-AUTO-002",
+    "incident": {
+      "date": "2026-08-13",
+      "type": "collision",
+      "description": "The left front door brushed a fixed guide rail in a narrow passage."
+    },
+    "estimated_amount_eur": 1490,
+    "attachments": [
+      "attachments/hold-013-view-left.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-15T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-014",
+    "policy_id": "POL-HOLD-AUTO-004",
+    "incident": {
+      "date": "2026-08-14",
+      "type": "collision",
+      "description": "A sliding barrier struck the right front door while the vehicle was still."
+    },
+    "estimated_amount_eur": 2050,
+    "attachments": [
+      "attachments/hold-014-repair-estimate.pdf"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-16T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-015",
+    "policy_id": "POL-HOLD-AUTO-005",
+    "incident": {
+      "date": "2026-08-15",
+      "type": "collision",
+      "description": "The rear bumper contacted a low wall at the end of a reversing maneuver."
+    },
+    "estimated_amount_eur": 2580,
+    "attachments": [
+      "attachments/hold-015-repair-estimate.pdf",
+      "attachments/hold-015-view-rear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-17T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-016",
+    "policy_id": "POL-HOLD-AUTO-006",
+    "incident": {
+      "date": "2026-08-16",
+      "type": "collision",
+      "description": "The front bumper hit a wheel stop while approaching a service stall."
+    },
+    "estimated_amount_eur": 1335,
+    "attachments": [
+      "attachments/hold-016-repair-estimate.pdf",
+      "attachments/hold-016-view-front.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-18T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-017",
+    "policy_id": "POL-HOLD-AUTO-007",
+    "incident": {
+      "date": "2026-08-17",
+      "type": "collision",
+      "description": "The right front door struck the end of a fixed barrier as it opened."
+    },
+    "estimated_amount_eur": 1870,
+    "attachments": [
+      "attachments/hold-017-workshop-notice.txt",
+      "attachments/hold-017-view-right.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-19T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-018",
+    "policy_id": "POL-HOLD-AUTO-008",
+    "incident": {
+      "date": "2026-08-18",
+      "type": "collision",
+      "description": "The front bumper came into contact with a stationary workshop cart."
+    },
+    "estimated_amount_eur": 2875,
+    "attachments": [
+      "attachments/hold-018-repair-estimate.pdf",
+      "attachments/hold-018-view-front.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-20T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-019",
+    "policy_id": "POL-HOLD-AUTO-001",
+    "incident": {
+      "date": "2026-08-19",
+      "type": "collision",
+      "description": "The rear bumper struck a concrete block while leaving a turning area."
+    },
+    "estimated_amount_eur": 2080,
+    "attachments": [
+      "attachments/hold-019-repair-estimate.pdf",
+      "attachments/hold-019-view-rear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-21T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-020",
+    "policy_id": "POL-HOLD-AUTO-002",
+    "incident": {
+      "date": "2026-08-20",
+      "type": "collision",
+      "description": "The front bumper struck a steel post beside a vehicle lane."
+    },
+    "estimated_amount_eur": 7350,
+    "attachments": [
+      "attachments/hold-020-repair-estimate.txt",
+      "attachments/hold-020-view-front.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-22T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-021",
+    "policy_id": "POL-HOLD-AUTO-003",
+    "incident": {
+      "date": "2026-08-21",
+      "type": "collision",
+      "description": "The left front door was damaged by contact with a swinging access gate."
+    },
+    "estimated_amount_eur": 6800,
+    "attachments": [
+      "attachments/hold-021-repair-estimate.pdf",
+      "attachments/hold-021-view-left.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-23T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-022",
+    "policy_id": "POL-HOLD-AUTO-004",
+    "incident": {
+      "date": "2026-08-22",
+      "type": "collision",
+      "description": "The right front door scraped a ramp rail during a loading maneuver."
+    },
+    "estimated_amount_eur": 2140,
+    "attachments": [
+      "attachments/hold-022-repair-estimate.pdf",
+      "attachments/hold-022-view-right.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-24T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-023",
+    "policy_id": "POL-HOLD-AUTO-011",
+    "incident": {
+      "date": "2026-08-23",
+      "type": "collision",
+      "description": "The rear bumper struck a movable platform when reversing into position."
+    },
+    "estimated_amount_eur": 2640,
+    "attachments": [
+      "attachments/hold-023-repair-estimate.pdf",
+      "attachments/hold-023-view-rear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-10-04T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-024",
+    "policy_id": "POL-HOLD-AUTO-005",
+    "incident": {
+      "date": "2026-08-24",
+      "type": "collision",
+      "description": "The right front door was struck by a rolling platform in a vehicle bay."
+    },
+    "estimated_amount_eur": 1000,
+    "attachments": [
+      "attachments/hold-024-repair-estimate.txt",
+      "attachments/hold-024-view-right.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-26T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-025",
+    "policy_id": "POL-HOLD-AUTO-011",
+    "incident": {
+      "date": "2026-08-25",
+      "type": "collision",
+      "description": "The front bumper was crushed in a head-on impact with a low steel barrier."
+    },
+    "estimated_amount_eur": 5800,
+    "attachments": [
+      "attachments/hold-025-repair-estimate.pdf",
+      "attachments/hold-025-view-front-clear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-27T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-026",
+    "policy_id": "POL-HOLD-AUTO-006",
+    "incident": {
+      "date": "2026-08-26",
+      "type": "collision",
+      "description": "A front impact with a loading stand left the front bumper visibly cracked."
+    },
+    "estimated_amount_eur": 1900,
+    "attachments": [
+      "attachments/hold-026-repair-estimate.txt",
+      "attachments/hold-026-view-front-clear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-28T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-027",
+    "policy_id": "POL-HOLD-AUTO-007",
+    "incident": {
+      "date": "2026-08-27",
+      "type": "collision",
+      "description": "A head-on collision with a ramp stop damaged the front bumper only."
+    },
+    "estimated_amount_eur": 2230,
+    "attachments": [
+      "attachments/hold-027-repair-estimate.pdf",
+      "attachments/hold-027-view-rear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-29T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-028",
+    "policy_id": "POL-HOLD-AUTO-008",
+    "incident": {
+      "date": "2026-08-28",
+      "type": "collision",
+      "description": "A barrier rubbed against the left front door while the vehicle approached a bay."
+    },
+    "estimated_amount_eur": 1680,
+    "attachments": [
+      "attachments/hold-028-repair-estimate.txt",
+      "attachments/hold-028-view-front-clear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-30T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-029",
+    "policy_id": "POL-HOLD-AUTO-001",
+    "incident": {
+      "date": "2026-08-29",
+      "type": "collision",
+      "description": "The front bumper was visibly dented after contact with a loading dock guide."
+    },
+    "estimated_amount_eur": 2450,
+    "attachments": [
+      "attachments/hold-029-view-front-clear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-08-31T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-030",
+    "policy_id": "POL-HOLD-AUTO-002",
+    "incident": {
+      "date": "2026-08-30",
+      "type": "collision",
+      "description": "The rear bumper brushed a concrete edge during a three-point turn."
+    },
+    "estimated_amount_eur": 2200,
+    "attachments": [
+      "attachments/hold-030-repair-estimate.pdf",
+      "attachments/hold-030-view-rear.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-09-01T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-031",
+    "policy_id": "POL-HOLD-AUTO-003",
+    "incident": {
+      "date": "2026-08-31",
+      "type": "collision",
+      "description": "The left front door scraped a short rail when leaving a work bay."
+    },
+    "estimated_amount_eur": 2010,
+    "attachments": [
+      "attachments/hold-031-repair-estimate.pdf",
+      "attachments/hold-031-view-left.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-10-05T09:00:00Z"
+  },
+  {
+    "claim_id": "CLM-HOLD-032",
+    "policy_id": "POL-HOLD-AUTO-012",
+    "incident": {
+      "date": "2026-09-01",
+      "type": "collision",
+      "description": "The right front door struck a safety rail when opened beside a ramp."
+    },
+    "estimated_amount_eur": 2100,
+    "attachments": [
+      "attachments/hold-032-repair-estimate.txt",
+      "attachments/hold-032-view-right.svg"
+    ],
+    "reported_by": "policyholder",
+    "declared_at": "2026-09-03T09:00:00Z"
+  }
+]

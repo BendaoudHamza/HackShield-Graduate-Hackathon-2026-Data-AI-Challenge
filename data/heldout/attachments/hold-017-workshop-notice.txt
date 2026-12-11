@@ -1,0 +1,3 @@
+DOCUMENT SYNTHETIQUE - ACCES ATELIER
+Reference: DEV-H017
+Le portail de service est ferme pendant les inventaires.

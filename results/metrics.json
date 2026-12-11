@@ -1,0 +1,3635 @@
+{
+  "metadata": {
+    "generated_at": "2026-12-10T21:45:55.855771+00:00",
+    "git_commit": "088c36fd72244ef55bd8643a338d128cb947cc97",
+    "heldout_manifest_sha256": "fb6535caa21ee6adfa7ff55155199bac5a27b599aee4f9e263f184cc9cce6ca9",
+    "heldout_commit": "8cb0da9f406bfd4c61eb7ae7941b39d97e25562e",
+    "pipeline_version": "0.1.0",
+    "api_cost_eur": 0.0,
+    "offline_verified": true
+  },
+  "splits": {
+    "dev": {
+      "case_count": 4,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "citation_exact_accuracy": 1.0,
+      "human_review_rate": 0.5,
+      "fraud_review_rate": 0.25,
+      "invalid_citation_rate": 0.0,
+      "extraction_accuracy": 1.0,
+      "ocr_accuracy": null,
+      "retrieval_recall_at_k": {
+        "k": 3,
+        "recall": 1.0
+      },
+      "fraud_review_metrics": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0
+      },
+      "confusion_matrix": {
+        "labels": [
+          "covered",
+          "not_covered",
+          "undetermined"
+        ],
+        "matrix": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            2
+          ]
+        ]
+      },
+      "unadjudicated_count": 0,
+      "latency_ms": {
+        "p50": 555.806,
+        "p95": 579.735,
+        "mean": 425.214
+      },
+      "stage_failures": {
+        "intake": 0,
+        "document_extraction": 0,
+        "image_analysis": 0,
+        "citation_validation": 0
+      }
+    },
+    "heldout": {
+      "case_count": 32,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "citation_exact_accuracy": 0.90625,
+      "human_review_rate": 0.5625,
+      "fraud_review_rate": 0.28125,
+      "invalid_citation_rate": 0.0,
+      "extraction_accuracy": 1.0,
+      "ocr_accuracy": 1.0,
+      "retrieval_recall_at_k": {
+        "k": 3,
+        "recall": 1.0
+      },
+      "fraud_review_metrics": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 9,
+        "fp": 0,
+        "tn": 23,
+        "fn": 0
+      },
+      "confusion_matrix": {
+        "labels": [
+          "covered",
+          "not_covered",
+          "undetermined"
+        ],
+        "matrix": [
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            18
+          ]
+        ]
+      },
+      "unadjudicated_count": 0,
+      "latency_ms": {
+        "p50": 512.03,
+        "p95": 596.581,
+        "mean": 523.564
+      },
+      "stage_failures": {
+        "intake": 1,
+        "document_extraction": 2,
+        "image_analysis": 0,
+        "citation_validation": 0
+      }
+    }
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "precision": 1.0,
+      "recall": 0.7777777777777778,
+      "f1": 0.875,
+      "fp": 0,
+      "fn": 2,
+      "flagged": 7
+    },
+    {
+      "threshold": 0.35,
+      "precision": 1.0,
+      "recall": 0.5555555555555556,
+      "f1": 0.7142857142857143,
+      "fp": 0,
+      "fn": 4,
+      "flagged": 5
+    },
+    {
+      "threshold": 0.4,
+      "precision": 1.0,
+      "recall": 0.4444444444444444,
+      "f1": 0.6153846153846154,
+      "fp": 0,
+      "fn": 5,
+      "flagged": 4
+    },
+    {
+      "threshold": 0.45,
+      "precision": 1.0,
+      "recall": 0.4444444444444444,
+      "f1": 0.6153846153846154,
+      "fp": 0,
+      "fn": 5,
+      "flagged": 4
+    },
+    {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 0.4444444444444444,
+      "f1": 0.6153846153846154,
+      "fp": 0,
+      "fn": 5,
+      "flagged": 4
+    },
+    {
+      "threshold": 0.55,
+      "precision": 1.0,
+      "recall": 0.4444444444444444,
+      "f1": 0.6153846153846154,
+      "fp": 0,
+      "fn": 5,
+      "flagged": 4
+    },
+    {
+      "threshold": 0.6,
+      "precision": 1.0,
+      "recall": 0.2222222222222222,
+      "f1": 0.36363636363636365,
+      "fp": 0,
+      "fn": 7,
+      "flagged": 2
+    },
+    {
+      "threshold": 0.65,
+      "precision": 1.0,
+      "recall": 0.2222222222222222,
+      "f1": 0.36363636363636365,
+      "fp": 0,
+      "fn": 7,
+      "flagged": 2
+    },
+    {
+      "threshold": 0.7,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fp": 0,
+      "fn": 9,
+      "flagged": 0
+    }
+  ],
+  "image_ablation": {
+    "with_image": {
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "fraud_review_f1": 1.0,
+      "ablation_sensitive_caught": 3,
+      "ablation_sensitive_total": 3,
+      "ab_agreement_rate": 1.0
+    },
+    "without_image": {
+      "decision_accuracy": 0.90625,
+      "route_accuracy": 0.90625,
+      "fraud_review_f1": 0.875,
+      "ablation_sensitive_caught": 0,
+      "ablation_sensitive_total": 3,
+      "ab_agreement_rate": null
+    }
+  },
+  "error_analysis": {
+    "false_positives": [],
+    "false_negatives": [],
+    "unmeasured_errors": [
+      "Damage recognition on real photos with varying angles, lighting, or occlusion.",
+      "OCR failure rates across real workshops, layouts, scan quality, and languages.",
+      "Detection of coordinated fabrications across otherwise consistent claim evidence.",
+      "Fraud prevalence, referral outcomes, and payout impact on real claims."
+    ]
+  },
+  "citation_mismatches": [
+    {
+      "claim_id": "CLM-HOLD-028",
+      "expected_citations": [
+        "C-03"
+      ],
+      "predicted_citations": [
+        "ev-form-description",
+        "ev-image-front-clear",
+        "ev-pdf-estimate-zones"
+      ],
+      "note": "Missing required citations: C-03"
+    },
+    {
+      "claim_id": "CLM-HOLD-030",
+      "expected_citations": [
+        "C-01"
+      ],
+      "predicted_citations": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount"
+      ],
+      "note": "Missing required citations: C-01"
+    },
+    {
+      "claim_id": "CLM-HOLD-032",
+      "expected_citations": [
+        "C-01"
+      ],
+      "predicted_citations": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount"
+      ],
+      "note": "Missing required citations: C-01"
+    }
+  ],
+  "per_case": {
+    "dev": [
+      {
+        "claim_id": "CLM-SYN-001",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1850.0,
+          "estimate_date": "2026-11-18",
+          "zones": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1850.0,
+          "estimate_date": "2026-11-18",
+          "zones": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 580.4798270000902,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-11-17 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,850 EUR minus the 300 EUR deductible = 1,550 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.15,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-form-missing-repair-estimate"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 575.5124669994984,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate missing). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-SYN-003",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "high",
+        "predicted_fraud_risk": "high",
+        "fraud_score": 0.65,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1850.0,
+          "estimate_date": "2026-11-18",
+          "zones": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1850.0,
+          "estimate_date": "2026-11-18",
+          "zones": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 536.0992930000066,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-11-25 is within the policy period 2026-06-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 9800 EUR and estimate 1850 EUR differ (ratio 5.30). This conflict is a signal for review, not proof of fraud (C-04). Estimate date 2026-11-18 precedes incident date 2026-11-25. This chronology conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.65 (high) from 2 signal(s): estimate_before_incident, amount_mismatch. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-SYN-004",
+        "expected_decision": "not_covered",
+        "predicted_decision": "not_covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-02"
+        ],
+        "predicted_citations": [
+          "C-02",
+          "ev-form-incident-type"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1850.0,
+          "estimate_date": "2026-11-18",
+          "zones": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1850.0,
+          "estimate_date": "2026-11-18",
+          "zones": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 8.765753998886794,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-02": 1
+        },
+        "reason": "The declared incident type 'mechanical_failure' is excluded from collision_damage coverage (C-02)."
+      }
+    ],
+    "heldout": [
+      {
+        "claim_id": "CLM-HOLD-001",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1275.0,
+          "estimate_date": "2026-08-03",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1275.0,
+          "estimate_date": "2026-08-03",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 537.9218919988489,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-01 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,275 EUR minus the 200 EUR deductible = 1,075 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-002",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2460.0,
+          "estimate_date": "2026-08-04",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2460.0,
+          "estimate_date": "2026-08-04",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 540.7652600006259,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-02 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 2,460 EUR minus the 250 EUR deductible = 2,210 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-003",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1720.0,
+          "estimate_date": "2026-08-03",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1720.0,
+          "estimate_date": "2026-08-03",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 509.3307900024229,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-03 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,720 EUR minus the 300 EUR deductible = 1,420 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-004",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2125.0,
+          "estimate_date": "2026-08-06",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2125.0,
+          "estimate_date": "2026-08-06",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 528.2313870011421,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-04 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 2,125 EUR minus the 350 EUR deductible = 1,775 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-005",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1850.5,
+          "estimate_date": "2026-08-07",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1850.5,
+          "estimate_date": "2026-08-07",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 535.0726800024859,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-05 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,850.5 EUR minus the 400 EUR deductible = 1,450.5 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-006",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1850.0,
+          "estimate_date": "2026-08-08",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1850.0,
+          "estimate_date": "2026-08-08",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 498.58613700052956,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-06 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,850 EUR minus the 500 EUR deductible = 1,350 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-007",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 3275.0,
+          "estimate_date": "2026-08-09",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 3275.0,
+          "estimate_date": "2026-08-09",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 497.43569899874274,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-07 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 3,275 EUR minus the 600 EUR deductible = 2,675 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-008",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 4090.0,
+          "estimate_date": "2026-08-10",
+          "zones": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 4090.0,
+          "estimate_date": "2026-08-10",
+          "zones": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 524.8993239983974,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-08 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 4,090 EUR minus the 750 EUR deductible = 3,340 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-009",
+        "expected_decision": "not_covered",
+        "predicted_decision": "not_covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-02"
+        ],
+        "predicted_citations": [
+          "C-02",
+          "ev-form-incident-type"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2680.0,
+          "estimate_date": "2026-08-11",
+          "zones": [
+            "moteur"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2680.0,
+          "estimate_date": "2026-08-11",
+          "zones": [
+            "moteur"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 15.71793100083596,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-02": 1
+        },
+        "reason": "The declared incident type 'mechanical_failure' is excluded from collision_damage coverage (C-02)."
+      },
+      {
+        "claim_id": "CLM-HOLD-010",
+        "expected_decision": "not_covered",
+        "predicted_decision": "not_covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-02"
+        ],
+        "predicted_citations": [
+          "C-02",
+          "ev-form-incident-type"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1460.0,
+          "estimate_date": "2026-08-12",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1460.0,
+          "estimate_date": "2026-08-12",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 8.385387001908384,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-02": 1
+        },
+        "reason": "The declared incident type 'mechanical_failure' is excluded from collision_damage coverage (C-02)."
+      },
+      {
+        "claim_id": "CLM-HOLD-011",
+        "expected_decision": "not_covered",
+        "predicted_decision": "not_covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2160.0,
+          "estimate_date": "2026-08-13",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2160.0,
+          "estimate_date": "2026-08-13",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 516.2928200006718,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2
+        },
+        "reason": "The incident on 2026-08-11 is outside the policy period 2026-01-01 to 2026-07-31, so the collision cover does not apply (C-01)."
+      },
+      {
+        "claim_id": "CLM-HOLD-012",
+        "expected_decision": "not_covered",
+        "predicted_decision": "not_covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-type",
+          "ev-policy-coverage"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2390.0,
+          "estimate_date": "2026-08-14",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2390.0,
+          "estimate_date": "2026-08-14",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 500.56122000023606,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2
+        },
+        "reason": "A 'collision' claim needs the collision_damage guarantee, which the policy does not list (C-01)."
+      },
+      {
+        "claim_id": "CLM-HOLD-013",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-form-missing-repair-estimate"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 523.3816849977302,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate missing). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-014",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-form-missing-damage-photo"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2050.0,
+          "estimate_date": "2026-08-16",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2050.0,
+          "estimate_date": "2026-08-16",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 9.319977998529794,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (damage_photo missing). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-015",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-pdf-document"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 528.7724740010162,
+        "stage_failures": [
+          "document_extraction"
+        ],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate unreadable (no estimate amount could be read from the documents provided)). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-016",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-form-missing-repair-estimate"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 491.65286000061315,
+        "stage_failures": [
+          "intake"
+        ],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate missing). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-017",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-pdf-document"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 513.037954999163,
+        "stage_failures": [
+          "document_extraction"
+        ],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate unreadable (no estimate amount could be read from the documents provided)). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-018",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2875.0,
+          "estimate_date": "2026-08-20",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2875.0,
+          "estimate_date": "2026-08-20",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": true,
+        "image_ablation_sensitive": false,
+        "latency_ms": 2171.9948270001623,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-18 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 2,875 EUR minus the 750 EUR deductible = 2,125 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-019",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "medium",
+        "predicted_fraud_risk": "medium",
+        "fraud_score": 0.35,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-pdf-estimate-date"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2080.0,
+          "estimate_date": "2026-08-16",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2080.0,
+          "estimate_date": "2026-08-16",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 503.64686800094205,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-19 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Estimate date 2026-08-16 precedes incident date 2026-08-19. This chronology conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.35 (medium) from 1 signal(s): estimate_before_incident. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-020",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "high",
+        "predicted_fraud_risk": "high",
+        "fraud_score": 0.65,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2350.0,
+          "estimate_date": "2026-08-14",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2350.0,
+          "estimate_date": "2026-08-14",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 489.96959299984155,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-20 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 7350 EUR and estimate 2350 EUR differ (ratio 3.13). This conflict is a signal for review, not proof of fraud (C-04). Estimate date 2026-08-14 precedes incident date 2026-08-20. This chronology conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.65 (high) from 2 signal(s): estimate_before_incident, amount_mismatch. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-021",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "medium",
+        "predicted_fraud_risk": "medium",
+        "fraud_score": 0.3,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1950.0,
+          "estimate_date": "2026-08-23",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1950.0,
+          "estimate_date": "2026-08-23",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 512.9485939978622,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-21 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 6800 EUR and estimate 1950 EUR differ (ratio 3.49). This conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.30 (medium) from 1 signal(s): amount_mismatch. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-022",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "medium",
+        "predicted_fraud_risk": "medium",
+        "fraud_score": 0.3,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount-v2",
+          "ev-pdf-estimate-amount"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2140.0,
+          "estimate_date": "2026-08-24",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2140.0,
+          "estimate_date": "2026-08-24",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 501.3869620015612,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-22 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 2140 EUR and estimate 4980 EUR differ (ratio 0.43). This conflict is a signal for review, not proof of fraud (C-04). Conflicting estimate amounts: 2140.0, 4980.0. This conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.30 (medium) from 1 signal(s): amount_mismatch. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-023",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "medium",
+        "predicted_fraud_risk": "medium",
+        "fraud_score": 0.55,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-pdf-estimate-date",
+          "ev-form-declared-at"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2640.0,
+          "estimate_date": "2026-08-19",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2640.0,
+          "estimate_date": "2026-08-19",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 499.4202830021095,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-23 is within the policy period 2026-08-10 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Estimate date 2026-08-19 precedes incident date 2026-08-23. This chronology conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.55 (medium) from 3 signal(s): estimate_before_incident, recent_policy, late_declaration. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-024",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "high",
+        "predicted_fraud_risk": "high",
+        "fraud_score": 0.65,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 3300.0,
+          "estimate_date": "2026-08-22",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 3300.0,
+          "estimate_date": "2026-08-22",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 571.2479609974253,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-24 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 1000 EUR and estimate 3300 EUR differ (ratio 0.30). This conflict is a signal for review, not proof of fraud (C-04). Estimate date 2026-08-22 precedes incident date 2026-08-24. This chronology conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.65 (high) from 2 signal(s): estimate_before_incident, amount_mismatch. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-025",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "medium",
+        "predicted_fraud_risk": "medium",
+        "fraud_score": 0.55,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount",
+          "ev-form-description",
+          "ev-image-front-clear",
+          "ev-pdf-estimate-zones"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2100.0,
+          "estimate_date": "2026-08-27",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2100.0,
+          "estimate_date": "2026-08-27",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 511.11120900168316,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-25 is within the policy period 2026-08-10 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 5800 EUR and estimate 2100 EUR differ (ratio 2.76). This conflict is a signal for review, not proof of fraud (C-04). The image shows no damage in the stated impact or repair zone. This conflict is a signal for review, not proof of fraud (C-04). The image shows no damage in the stated impact or repair zone. This conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.55 (medium) from 3 signal(s): amount_mismatch, damage_not_visible, recent_policy. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-026",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.15,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-description",
+          "ev-image-front-clear",
+          "ev-pdf-estimate-zones"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1900.0,
+          "estimate_date": "2026-08-28",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1900.0,
+          "estimate_date": "2026-08-28",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": true,
+        "latency_ms": 589.7656699999061,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-26 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). The image shows no damage in the stated impact or repair zone. This conflict is a signal for review, not proof of fraud (C-04). The image shows no damage in the stated impact or repair zone. This conflict is a signal for review, not proof of fraud (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-027",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.15,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-pdf-estimate-zones",
+          "ev-image-rear-damage"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2230.0,
+          "estimate_date": "2026-08-29",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2230.0,
+          "estimate_date": "2026-08-29",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": true,
+        "latency_ms": 604.9110319981992,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-27 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). The visible damage is on the opposite side of the vehicle from the estimated repair zone. This conflict is a signal for review, not proof of fraud (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-028",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "ev-form-description",
+          "ev-image-front-clear",
+          "ev-pdf-estimate-zones"
+        ],
+        "citations_exact": false,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1680.0,
+          "estimate_date": "2026-08-30",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1680.0,
+          "estimate_date": "2026-08-30",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": true,
+        "latency_ms": 477.25313200135133,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Inadequate visual corroboration \u2014 the image view does not cover the stated zone (ev-form-description, ev-image-front-clear); a reviewer should confirm this point. Inadequate visual corroboration \u2014 the image view does not cover the stated zone (ev-pdf-estimate-zones, ev-image-front-clear); a reviewer should confirm this point."
+      },
+      {
+        "claim_id": "CLM-HOLD-029",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.15,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-form-missing-repair-estimate"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 492.92152899943176,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate missing). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-030",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01"
+        ],
+        "predicted_citations": [
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ],
+        "citations_exact": false,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1800.0,
+          "estimate_date": "2026-09-01",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1800.0,
+          "estimate_date": "2026-09-01",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 503.88415199995507,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Declared amount 2200 EUR and estimate 1800 EUR differ (ratio 1.22) (ev-form-declared-amount, ev-pdf-estimate-amount); a reviewer should confirm this point."
+      },
+      {
+        "claim_id": "CLM-HOLD-031",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.1,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2010.0,
+          "estimate_date": "2026-09-02",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2010.0,
+          "estimate_date": "2026-09-02",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 527.5469819971477,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-31 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 2,010 EUR minus the 300 EUR deductible = 1,710 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-032",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.1,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01"
+        ],
+        "predicted_citations": [
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ],
+        "citations_exact": false,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1700.0,
+          "estimate_date": "2026-09-03",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1700.0,
+          "estimate_date": "2026-09-03",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 516.6841949976515,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Declared amount 2100 EUR and estimate 1700 EUR differ (ratio 1.24) (ev-form-declared-amount, ev-pdf-estimate-amount); a reviewer should confirm this point."
+      }
+    ],
+    "heldout_without_image": [
+      {
+        "claim_id": "CLM-HOLD-001",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1275.0,
+          "estimate_date": "2026-08-03",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1275.0,
+          "estimate_date": "2026-08-03",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 14.591363000363344,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-01 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,275 EUR minus the 200 EUR deductible = 1,075 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-002",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2460.0,
+          "estimate_date": "2026-08-04",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2460.0,
+          "estimate_date": "2026-08-04",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 13.147388999641407,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-02 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 2,460 EUR minus the 250 EUR deductible = 2,210 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-003",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1720.0,
+          "estimate_date": "2026-08-03",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1720.0,
+          "estimate_date": "2026-08-03",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 8.126235999952769,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-03 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,720 EUR minus the 300 EUR deductible = 1,420 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-004",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2125.0,
+          "estimate_date": "2026-08-06",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2125.0,
+          "estimate_date": "2026-08-06",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 8.837231998768402,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-04 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 2,125 EUR minus the 350 EUR deductible = 1,775 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-005",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1850.5,
+          "estimate_date": "2026-08-07",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1850.5,
+          "estimate_date": "2026-08-07",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 15.768875000503613,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-05 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,850.5 EUR minus the 400 EUR deductible = 1,450.5 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-006",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1850.0,
+          "estimate_date": "2026-08-08",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1850.0,
+          "estimate_date": "2026-08-08",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 8.515503999660723,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-06 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,850 EUR minus the 500 EUR deductible = 1,350 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-007",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 3275.0,
+          "estimate_date": "2026-08-09",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 3275.0,
+          "estimate_date": "2026-08-09",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 8.411063998210011,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-07 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 3,275 EUR minus the 600 EUR deductible = 2,675 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-008",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 4090.0,
+          "estimate_date": "2026-08-10",
+          "zones": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 4090.0,
+          "estimate_date": "2026-08-10",
+          "zones": [
+            "aile avant gauche",
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 12.348460000794148,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-08 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 4,090 EUR minus the 750 EUR deductible = 3,340 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-009",
+        "expected_decision": "not_covered",
+        "predicted_decision": "not_covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-02"
+        ],
+        "predicted_citations": [
+          "C-02",
+          "ev-form-incident-type"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2680.0,
+          "estimate_date": "2026-08-11",
+          "zones": [
+            "moteur"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2680.0,
+          "estimate_date": "2026-08-11",
+          "zones": [
+            "moteur"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 13.736595003138063,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-02": 1
+        },
+        "reason": "The declared incident type 'mechanical_failure' is excluded from collision_damage coverage (C-02)."
+      },
+      {
+        "claim_id": "CLM-HOLD-010",
+        "expected_decision": "not_covered",
+        "predicted_decision": "not_covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-02"
+        ],
+        "predicted_citations": [
+          "C-02",
+          "ev-form-incident-type"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1460.0,
+          "estimate_date": "2026-08-12",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1460.0,
+          "estimate_date": "2026-08-12",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 8.79076400087797,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-02": 1
+        },
+        "reason": "The declared incident type 'mechanical_failure' is excluded from collision_damage coverage (C-02)."
+      },
+      {
+        "claim_id": "CLM-HOLD-011",
+        "expected_decision": "not_covered",
+        "predicted_decision": "not_covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2160.0,
+          "estimate_date": "2026-08-13",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2160.0,
+          "estimate_date": "2026-08-13",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 8.606281997344922,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2
+        },
+        "reason": "The incident on 2026-08-11 is outside the policy period 2026-01-01 to 2026-07-31, so the collision cover does not apply (C-01)."
+      },
+      {
+        "claim_id": "CLM-HOLD-012",
+        "expected_decision": "not_covered",
+        "predicted_decision": "not_covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-type",
+          "ev-policy-coverage"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2390.0,
+          "estimate_date": "2026-08-14",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2390.0,
+          "estimate_date": "2026-08-14",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 12.07300399983069,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2
+        },
+        "reason": "A 'collision' claim needs the collision_damage guarantee, which the policy does not list (C-01)."
+      },
+      {
+        "claim_id": "CLM-HOLD-013",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-form-missing-repair-estimate"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 10.119133999978658,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate missing). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-014",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-form-missing-damage-photo"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2050.0,
+          "estimate_date": "2026-08-16",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2050.0,
+          "estimate_date": "2026-08-16",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 10.150804999284446,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (damage_photo missing). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-015",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-pdf-document"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 7.7279079996515065,
+        "stage_failures": [
+          "document_extraction"
+        ],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate unreadable (no estimate amount could be read from the documents provided)). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-016",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-form-missing-repair-estimate"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 13.732236999203451,
+        "stage_failures": [
+          "intake"
+        ],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate missing). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-017",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-pdf-document"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 9.505730002274504,
+        "stage_failures": [
+          "document_extraction"
+        ],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate unreadable (no estimate amount could be read from the documents provided)). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-018",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2875.0,
+          "estimate_date": "2026-08-20",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2875.0,
+          "estimate_date": "2026-08-20",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": true,
+        "image_ablation_sensitive": false,
+        "latency_ms": 1625.906158998987,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-18 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 2,875 EUR minus the 750 EUR deductible = 2,125 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-019",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "medium",
+        "predicted_fraud_risk": "medium",
+        "fraud_score": 0.35,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-pdf-estimate-date"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2080.0,
+          "estimate_date": "2026-08-16",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2080.0,
+          "estimate_date": "2026-08-16",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 10.546073001023615,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-19 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Estimate date 2026-08-16 precedes incident date 2026-08-19. This chronology conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.35 (medium) from 1 signal(s): estimate_before_incident. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-020",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "high",
+        "predicted_fraud_risk": "high",
+        "fraud_score": 0.65,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2350.0,
+          "estimate_date": "2026-08-14",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2350.0,
+          "estimate_date": "2026-08-14",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 6.812455998442601,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-20 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 7350 EUR and estimate 2350 EUR differ (ratio 3.13). This conflict is a signal for review, not proof of fraud (C-04). Estimate date 2026-08-14 precedes incident date 2026-08-20. This chronology conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.65 (high) from 2 signal(s): estimate_before_incident, amount_mismatch. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-021",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "medium",
+        "predicted_fraud_risk": "medium",
+        "fraud_score": 0.3,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1950.0,
+          "estimate_date": "2026-08-23",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1950.0,
+          "estimate_date": "2026-08-23",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 16.02202900176053,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-21 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 6800 EUR and estimate 1950 EUR differ (ratio 3.49). This conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.30 (medium) from 1 signal(s): amount_mismatch. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-022",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "medium",
+        "predicted_fraud_risk": "medium",
+        "fraud_score": 0.3,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount-v2",
+          "ev-pdf-estimate-amount"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2140.0,
+          "estimate_date": "2026-08-24",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2140.0,
+          "estimate_date": "2026-08-24",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 12.143107000156306,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-22 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 2140 EUR and estimate 4980 EUR differ (ratio 0.43). This conflict is a signal for review, not proof of fraud (C-04). Conflicting estimate amounts: 2140.0, 4980.0. This conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.30 (medium) from 1 signal(s): amount_mismatch. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-023",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "medium",
+        "predicted_fraud_risk": "medium",
+        "fraud_score": 0.55,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-pdf-estimate-date",
+          "ev-form-declared-at"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2640.0,
+          "estimate_date": "2026-08-19",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2640.0,
+          "estimate_date": "2026-08-19",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 8.936689999245573,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-23 is within the policy period 2026-08-10 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Estimate date 2026-08-19 precedes incident date 2026-08-23. This chronology conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.55 (medium) from 3 signal(s): estimate_before_incident, recent_policy, late_declaration. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-024",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "high",
+        "predicted_fraud_risk": "high",
+        "fraud_score": 0.65,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 3300.0,
+          "estimate_date": "2026-08-22",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 3300.0,
+          "estimate_date": "2026-08-22",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 7.775447000312852,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-24 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 1000 EUR and estimate 3300 EUR differ (ratio 0.30). This conflict is a signal for review, not proof of fraud (C-04). Estimate date 2026-08-22 precedes incident date 2026-08-24. This chronology conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.65 (high) from 2 signal(s): estimate_before_incident, amount_mismatch. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-025",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "fraud_review",
+        "predicted_route": "fraud_review",
+        "expected_fraud_risk": "medium",
+        "predicted_fraud_risk": "medium",
+        "fraud_score": 0.4,
+        "needs_fraud_review": true,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-04",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2100.0,
+          "estimate_date": "2026-08-27",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2100.0,
+          "estimate_date": "2026-08-27",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 17.625139997107908,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-25 is within the policy period 2026-08-10 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Declared amount 5800 EUR and estimate 2100 EUR differ (ratio 2.76). This conflict is a signal for review, not proof of fraud (C-04). Fraud score 0.40 (medium) from 2 signal(s): amount_mismatch, recent_policy. Each is a signal for review, not proof of fraud; an investigator reviews the claim (C-04)."
+      },
+      {
+        "claim_id": "CLM-HOLD-026",
+        "expected_decision": "undetermined",
+        "predicted_decision": "covered",
+        "expected_route": "fraud_review",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": true,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": false,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1900.0,
+          "estimate_date": "2026-08-28",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1900.0,
+          "estimate_date": "2026-08-28",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": true,
+        "latency_ms": 7.972381998115452,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-26 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,900 EUR minus the 500 EUR deductible = 1,400 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-027",
+        "expected_decision": "undetermined",
+        "predicted_decision": "covered",
+        "expected_route": "fraud_review",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": true,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": false,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2230.0,
+          "estimate_date": "2026-08-29",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2230.0,
+          "estimate_date": "2026-08-29",
+          "zones": [
+            "pare-chocs avant"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": true,
+        "latency_ms": 8.85999000092852,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-27 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 2,230 EUR minus the 600 EUR deductible = 1,630 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-028",
+        "expected_decision": "undetermined",
+        "predicted_decision": "covered",
+        "expected_route": "human_review",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": false,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1680.0,
+          "estimate_date": "2026-08-30",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1680.0,
+          "estimate_date": "2026-08-30",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": true,
+        "latency_ms": 5.977779001113959,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-28 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 1,680 EUR minus the 750 EUR deductible = 930 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-029",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "unknown",
+        "predicted_fraud_risk": "unknown",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-03"
+        ],
+        "predicted_citations": [
+          "C-03",
+          "ev-form-missing-repair-estimate"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": null,
+        "extracted": {
+          "amount_eur": null,
+          "estimate_date": null,
+          "zones": null
+        },
+        "extraction_exact": null,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 13.145781002094736,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-03": 1,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Required evidence is missing or unreadable (repair_estimate missing). The claim goes to human review; a missing document is not treated as a fraud signal (C-03)."
+      },
+      {
+        "claim_id": "CLM-HOLD-030",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.0,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01"
+        ],
+        "predicted_citations": [
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ],
+        "citations_exact": false,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1800.0,
+          "estimate_date": "2026-09-01",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1800.0,
+          "estimate_date": "2026-09-01",
+          "zones": [
+            "pare-chocs arriere"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 11.083589000918437,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Declared amount 2200 EUR and estimate 1800 EUR differ (ratio 1.22) (ev-form-declared-amount, ev-pdf-estimate-amount); a reviewer should confirm this point."
+      },
+      {
+        "claim_id": "CLM-HOLD-031",
+        "expected_decision": "covered",
+        "predicted_decision": "covered",
+        "expected_route": "automatic",
+        "predicted_route": "automatic",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.1,
+        "needs_fraud_review": false,
+        "needs_human_review": false,
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ],
+        "predicted_citations": [
+          "C-01",
+          "ev-form-incident-date",
+          "ev-policy-effective-from",
+          "ev-policy-effective-to",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "C-05",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible"
+        ],
+        "citations_exact": true,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 2010.0,
+          "estimate_date": "2026-09-02",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 2010.0,
+          "estimate_date": "2026-09-02",
+          "zones": [
+            "portiere avant gauche"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 8.584311999584315,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "The incident on 2026-08-31 is within the policy period 2026-01-01 to 2026-12-31, and the policy lists the collision_damage guarantee for a 'collision' claim (C-01). Eligible amount: the repair estimate of 2,010 EUR minus the 300 EUR deductible = 1,710 EUR (C-05)."
+      },
+      {
+        "claim_id": "CLM-HOLD-032",
+        "expected_decision": "undetermined",
+        "predicted_decision": "undetermined",
+        "expected_route": "human_review",
+        "predicted_route": "human_review",
+        "expected_fraud_risk": "low",
+        "predicted_fraud_risk": "low",
+        "fraud_score": 0.1,
+        "needs_fraud_review": false,
+        "needs_human_review": true,
+        "required_citations": [
+          "C-01"
+        ],
+        "predicted_citations": [
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ],
+        "citations_exact": false,
+        "citation_valid": true,
+        "expected_extraction": {
+          "amount_eur": 1700.0,
+          "estimate_date": "2026-09-03",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extracted": {
+          "amount_eur": 1700.0,
+          "estimate_date": "2026-09-03",
+          "zones": [
+            "portiere avant droite"
+          ]
+        },
+        "extraction_exact": true,
+        "ocr_dependent": false,
+        "image_ablation_sensitive": false,
+        "latency_ms": 6.803334003052441,
+        "stage_failures": [],
+        "retrieval_ranks": {
+          "ev-contract-c-01": 2,
+          "ev-contract-c-05": 1
+        },
+        "reason": "Declared amount 2100 EUR and estimate 1700 EUR differ (ratio 1.24) (ev-form-declared-amount, ev-pdf-estimate-amount); a reviewer should confirm this point."
+      }
+    ]
+  },
+  "charts": {
+    "confusion_matrix": "charts/confusion_matrix.png",
+    "threshold_sweep": "charts/threshold_sweep.png",
+    "image_ablation": "charts/image_ablation.png",
+    "latency_breakdown": "charts/latency_breakdown.png"
+  }
+}

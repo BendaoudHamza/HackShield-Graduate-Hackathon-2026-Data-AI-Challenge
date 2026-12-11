@@ -1,0 +1,6 @@
+SYNTHETIC DOCUMENT - REPAIR ESTIMATE
+Reference: DEV-H004
+Vehicle: VC-H04
+Total amount: 2125 EUR
+Estimate date: 2026-08-06
+Zone: portiere avant droite

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H020
+Vehicule: VC-H20
+Montant total TTC: 2350 EUR
+Date du devis: 2026-08-14
+Zone: pare-chocs avant

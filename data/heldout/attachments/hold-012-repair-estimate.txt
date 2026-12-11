@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H012
+Vehicule: VC-H12
+Montant total TTC: 2390 EUR
+Date du devis: 2026-08-14
+Zone: pare-chocs avant
