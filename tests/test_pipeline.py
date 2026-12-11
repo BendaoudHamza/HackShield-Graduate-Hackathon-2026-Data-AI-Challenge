@@ -364,3 +364,27 @@ def test_audio_wav_corrupt_and_offline_degradation(clean_case, tmp_path) -> None
     assert dec_wav.route == "human_review" and dec_wav.status.value == "DEGRADED_LOW_CONFIDENCE"
     audio_ev = next(ev for ev in store_wav.evidences if ev.source_type == "audio")
     assert audio_ev.attributes.get("duration_sec") == 0.5
+
+
+def test_repeated_audit_finding_reuses_canonical_reference():
+    from vericlaim.orchestrator import record_audit_checks
+    from vericlaim.schemas import ReviewItem
+
+    checks = [ReviewItem(status="MISSING_DOCUMENT", action="Verifier la piece.") for _ in range(2)]
+    evidence = []
+    record_audit_checks(checks, evidence)
+    assert len(evidence) == 1
+    assert checks[0].evidence_ids == checks[1].evidence_ids == [evidence[0].evidence_id]
+
+
+def test_same_part_conflict_counts_once_across_form_and_quote(clean_case, tmp_path):
+    claim, policy = clean_case
+    claim["incident"]["description"] = "Windshield damage"
+    claim["attachments"] = ["door.svg", "quote.txt"]
+    (tmp_path / "door.svg").write_bytes((SAMPLE_DIR / "damage-left-side.svg").read_bytes())
+    (tmp_path / "quote.txt").write_text("Zone: windshield\nTotal TTC: 1850 EUR")
+    decision, store = analyze((claim, policy), tmp_path)
+    assert decision.route == "fraud_review"
+    assert store.fraud.total_points == 38
+    assert len(store.fraud.scorecard) == 1
+    assert {"ev-form-incident-description", "ev-pdf-estimate-zone"} <= set(store.fraud.scorecard[0].sources)

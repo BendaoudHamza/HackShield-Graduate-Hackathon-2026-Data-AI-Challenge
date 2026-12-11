@@ -167,3 +167,19 @@ def test_upload_with_audio_transcript_cross_checks():
     assert body["decision"]["route"] == "fraud_review"
     assert any(ev["source_type"] == "audio" for ev in body["evidence_store"]["evidences"])
     assert any(row["field"] == "audio" and row["status"] == "conflict" for row in body["comparison"]["rows"])
+
+
+def test_collision_form_requires_real_photo_even_with_complete_quote():
+    fields = dict(claim_id="FORM-PHOTO", incident_date="2026-11-17", incident_type="collision",
+                  description="Choc lateral", estimated_amount_eur="1850", coverage="collision_damage",
+                  deductible_eur="300", offline="true", require_image="true")
+    sample = ROOT / "data" / "sample-claim"
+    files = {"document": ("quote.txt", (sample / "repair-estimate.txt").read_bytes(), "text/plain")}
+    missing = client.post("/api/analyze-upload", data=fields, files=files).json()
+    assert missing["decision"]["status"] == "MISSING_DOCUMENT"
+    assert missing["decision"]["eligible_amount_eur"] is None
+    assert missing["comparison"]["images"] == []
+    files["image"] = ("damage.svg", (sample / "damage-left-side.svg").read_bytes(), "image/svg+xml")
+    complete = client.post("/api/analyze-upload", data=fields, files=files).json()
+    assert complete["decision"]["eligible_amount_eur"] == 1550
+    assert len(complete["comparison"]["images"]) == 1

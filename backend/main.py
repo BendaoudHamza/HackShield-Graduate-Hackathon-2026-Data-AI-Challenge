@@ -195,6 +195,7 @@ async def analyze_upload(
     image: UploadFile | None = File(None),
     document: UploadFile | None = File(None),
     audio: UploadFile | None = File(None),
+    require_image: bool = Form(False),
 ) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp_path = Path(tmpdir)
@@ -245,6 +246,7 @@ async def analyze_upload(
             contract_md_path=CONTRACT_MD,
             settings=_resolve_settings(offline),
             source_name="custom-upload",
+            require_image=require_image,
         )
         return analysis_response(decision, store, claim_data, uploads=uploads)
 

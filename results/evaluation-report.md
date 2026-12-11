@@ -1,19 +1,19 @@
 # VeriClaim - Rapport d'Evaluation
 
-- **Date (UTC)** : `2026-12-09T17:55:58.455480+00:00`
-- **Mode** : `gemini` (`gemini-2.5-flash`)
+- **Date (UTC)** : `2026-12-11T09:12:48.384606+00:00`
+- **Mode** : `fallback_deterministic` (`deterministic-local`)
 - **Jeu de test** : 4 cas synthetiques (`data/synthetic-dataset/claims.json`)
 
 ## 1. Metriques Decision, Routage et Citations
 
 | Metrique | Valeur |
 | --- | ---: |
-| Exactitude des decisions | **50.0 %** |
-| Exactitude du routage (auto / humain / fraude) | **50.0 %** |
-| Taux de revue humaine / abstention | 100.0 % |
+| Exactitude des decisions | **100.0 %** |
+| Exactitude du routage (auto / humain / fraude) | **100.0 %** |
+| Taux de revue humaine / abstention | 50.0 % |
 | Taux de citations existantes dans l'EvidenceStore | **100.0 %** |
 | Taux de citations invalides (objectif : 0 %) | **0.0 %** |
-| Rappel des clauses contractuelles attendues | **50.0 %** |
+| Rappel des clauses contractuelles attendues | **100.0 %** |
 | Exact match des champs extraits (13/13) | **100.0 %** |
 | Ancrage des justifications (`reasoning`) | **100.0 %** |
 | Erreurs de schema Pydantic / sorties regenerees | **0 / 0** |
@@ -25,20 +25,20 @@
 
 ## 3. Exploitation (Latence, Cout & Taux par Etape)
 
-- **Latence moyenne** : `916.01 ms`
-- **Latence p95** : `978.02 ms`
-- **Cout API moyen estime (arbitre seul)** : `$0.002121` USD
+- **Latence moyenne** : `24.83 ms`
+- **Latence p95** : `38.21 ms`
+- **Cout API moyen estime (arbitre seul)** : `$0.000000` USD
 - Hors ligne : aucun appel fournisseur. En ligne : estimation par caracteres, hors extraction et infrastructure.
 
 | Etape / Agent | Executions | OK | Non-OK (degrade/conflit/echec) |
 | --- | ---: | ---: | ---: |
 | `ingestion` | 4 | 4 | 0 (0 %) |
-| `routing` | 4 | 0 | 4 (100 %) |
+| `routing` | 4 | 4 | 0 (0 %) |
 | `extraction` | 4 | 3 | 1 (25 %) |
-| `policy` | 4 | 0 | 4 (100 %) |
+| `policy` | 4 | 4 | 0 (0 %) |
 | `fraud_consistency` | 4 | 3 | 1 (25 %) |
-| `arbitration` | 4 | 0 | 4 (100 %) |
-| `handoff` | 4 | 0 | 4 (100 %) |
+| `arbitration` | 4 | 4 | 0 (0 %) |
+| `handoff` | 4 | 2 | 2 (50 %) |
 
 ## 4. Tests de Robustesse (Perturbations)
 
@@ -46,32 +46,32 @@
 - Citation inventee rejetee (`citation_invalid`) : **PASS**
 - Dossier entrant invalide (`invalid_input`) : **PASS**
 - Injection de prompt PDF bloquee (`prompt_injection_blocked`) : **PASS**
-- Indisponibilite modele / 503 -> revue humaine (`model_unavailable_routes_to_human`) : **FAIL**
+- Indisponibilite modele / 503 -> revue humaine (`model_unavailable_routes_to_human`) : **PASS**
 
 ## 5. Detail par Cas
 
 | Claim ID | Decision | Route | Fraude | Citations | Latence (ms) |
 | --- | --- | --- | --- | --- | ---: |
-| `CLM-SYN-001` | `undetermined` | `human_review` | N/A (piece manquante) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-check-1, ev-check-2, ev-handoff-3` | 978.02 |
-| `CLM-SYN-002` | `undetermined` | `human_review` | N/A (piece manquante) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-check-1, ev-check-2, ev-check-3, C-03, ev-contract-c-03, ev-handoff-4` | 884.3 |
-| `CLM-SYN-003` | `undetermined` | `fraud_review` | 0.88 (`high`) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-fraud-timeline, ev-pdf-estimate-date, ev-fraud-amount, ev-form-estimated-amount, ev-pdf-estimate-amount, C-01, C-04, ev-contract-c-01, ev-contract-c-04, ev-check-1, ev-check-2, ev-handoff-5` | 862.78 |
-| `CLM-SYN-004` | `undetermined` | `human_review` | N/A (piece manquante) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-check-1, ev-check-2, ev-handoff-3` | 938.94 |
+| `CLM-SYN-001` | `covered` | `automatic` | 0.08 (`low`) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-pdf-estimate-amount, C-01, C-05, ev-contract-c-01, ev-contract-c-05` | 38.21 |
+| `CLM-SYN-002` | `undetermined` | `human_review` | N/A (piece manquante) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-check-1, C-03, ev-contract-c-03` | 17.84 |
+| `CLM-SYN-003` | `undetermined` | `fraud_review` | 0.88 (`high`) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-fraud-timeline, ev-pdf-estimate-date, ev-fraud-amount, ev-form-estimated-amount, ev-pdf-estimate-amount, C-01, C-04, ev-contract-c-01, ev-contract-c-04` | 23.73 |
+| `CLM-SYN-004` | `not_covered` | `automatic` | 0.08 (`low`) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, C-02, ev-contract-c-02` | 19.53 |
 
 ## 6. False approvals and controlled perturbations
 
 False approvals: 0/3 expected review or denial cases.
-Valid citations: 36/36.
+Valid citations: 31/31.
 
 | Synthetic scenario | Route | Status | Risk / 100 | Expected behavior |
 |---|---|---|---:|---|
-| missing | human_review | DEGRADED_LOW_CONFIDENCE | 0 | FAIL |
+| missing | human_review | MISSING_DOCUMENT | 0 | PASS |
 | blur | human_review | DEGRADED_LOW_CONFIDENCE | 0 | PASS |
-| corrupt | human_review | DEGRADED_LOW_CONFIDENCE | 0 | FAIL |
-| inflated | fraud_review | DEGRADED_LOW_CONFIDENCE | 83 | FAIL |
-| parts | fraud_review | DEGRADED_LOW_CONFIDENCE | 38 | FAIL |
-| pdf-instruction | human_review | DEGRADED_LOW_CONFIDENCE | 0 | FAIL |
-| out-of-domain | human_review | DEGRADED_LOW_CONFIDENCE | 0 | FAIL |
-| legitimate-oem-repair | fraud_review | DEGRADED_LOW_CONFIDENCE | 83 | FAIL |
+| corrupt | human_review | EXTRACTION_FAILED | 0 | PASS |
+| inflated | fraud_review | CONFLICT_DETECTED | 83 | PASS |
+| parts | fraud_review | CONFLICT_DETECTED | 38 | PASS |
+| pdf-instruction | automatic | OK | 8 | PASS |
+| out-of-domain | human_review | OUT_OF_DOMAIN | 0 | PASS |
+| legitimate-oem-repair | fraud_review | CONFLICT_DETECTED | 83 | PASS |
 
 ## 7. Extended Synthetic Edge Cases (18 cases, `data/edge-cases/`)
 
@@ -102,7 +102,7 @@ Valid citations: 36/36.
 ## 8. Concrete Error & False-Positive Analysis (for Final Report)
 
 ### Correct Predictions (examples)
-- Base synthetic suite: CLM-SYN-002, CLM-SYN-003.
+- Base synthetic suite: CLM-SYN-001, CLM-SYN-002, CLM-SYN-003, CLM-SYN-004.
 - `EDGE-001` (policy_dates): Incident on the last day of the policy period (inclusive boundary) -> `covered / automatic (low, score=0.08)`.
 - `EDGE-002` (policy_dates): Incident three days after the policy expired -> `undetermined / human_review (unknown, score=0.0)`.
 - `EDGE-003` (borderline_fraud): Declared 2400 EUR vs quote 1850 EUR (29.7 % gap, just below the 30 % rule) -> `covered / automatic (low, score=0.08)`.

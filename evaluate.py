@@ -295,6 +295,7 @@ def run_evaluation(offline: bool = False) -> dict:
                 "required_citations": req_cits,
                 "actual_citations": decision.citations,
                 "all_citations_valid": ok_cits,
+                "status": decision.status.value,
                 "error_state": decision.error_state,
                 "latency_ms": decision.latency_ms,
                 "estimated_cost_usd": est_cost,

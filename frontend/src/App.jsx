@@ -31,11 +31,11 @@ import {
 function generateClaimId() {
   let suffix = '';
   if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
-    const bytes = new Uint8Array(2);
+    const bytes = new Uint8Array(8);
     window.crypto.getRandomValues(bytes);
     suffix = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
   } else {
-    suffix = Math.floor(Math.random() * 0x10000).toString(16).padStart(4, '0').toUpperCase();
+    suffix = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER).toString(16).padStart(14, '0').toUpperCase();
   }
   return `CLM-2026-${suffix}`;
 }
@@ -103,7 +103,7 @@ const I18N = {
     coverage: 'Garantie police',
     deductible: 'Franchise (EUR)',
     description: 'Description du sinistre',
-    photoLabel: 'Photo du véhicule (JPG, PNG, SVG)',
+    photoLabel: 'Photo du véhicule (JPG, PNG, SVG) · Requise pour valider une collision',
     docLabel: 'Devis de réparation (PDF ou TXT)',
     audioLabel: 'Déclaration audio client (WAV, MP3, VTT — optionnel)',
     extracting: 'Extraction multimodale en cours...',
@@ -190,7 +190,7 @@ const I18N = {
     coverage: 'Policy coverage',
     deductible: 'Deductible (EUR)',
     description: 'Incident description',
-    photoLabel: 'Vehicle photo (JPG, PNG, SVG)',
+    photoLabel: 'Vehicle photo (JPG, PNG, SVG) · Required for collision approval',
     docLabel: 'Repair estimate (PDF or TXT)',
     audioLabel: 'Customer audio statement (WAV, MP3, VTT — optional)',
     extracting: 'Multimodal extraction running...',
@@ -217,9 +217,9 @@ const I18N = {
   },
 };
 
-function formatFraudDisplay(score, risk, missingLabel = 'N/A (pièce manquante)') {
+function formatFraudDisplay(score, risk, missingLabel, status) {
   if (risk === 'unknown') {
-    return missingLabel;
+    return status === 'MISSING_DOCUMENT' ? missingLabel : 'N/A';
   }
   const num = typeof score === 'number' ? score.toFixed(2) : score;
   return `${num} (${risk})`;
@@ -389,7 +389,7 @@ function ResultPanel({ result, onReviewSaved, uploadedImagePreview = null, missi
             <div className="kpi-label">Score fraude</div>
             <div className="kpi-value">
               <span className={`pill ${fraudBadgeClass}`}>
-                {formatFraudDisplay(decision.fraud_score, decision.fraud_risk, missingFraudLabel)}
+                {formatFraudDisplay(decision.fraud_score, decision.fraud_risk, missingFraudLabel, decision.status)}
               </span>
             </div>
           </div>
@@ -531,7 +531,7 @@ function ResultPanel({ result, onReviewSaved, uploadedImagePreview = null, missi
           </section>
         )}
 
-        {store.fraud.scorecard && (
+        {store.fraud.risk_level !== 'unknown' && store.fraud.scorecard && (
           <section style={{ marginBottom: 14 }}>
             <h3 style={{ fontSize: 14, marginBottom: 6 }}>Calcul du risque · {store.fraud.total_points}/100</h3>
             <p style={{ margin: '0 0 6px', fontSize: 12.5, color: 'var(--muted)' }}>
@@ -858,6 +858,7 @@ export default function App() {
       const fd = new FormData();
       Object.entries(customForm).forEach(([k, v]) => fd.append(k, String(v)));
       fd.append('offline', String(offline));
+      fd.append('require_image', 'true');
       if (uploadImage) fd.append('image', uploadImage);
       if (uploadDoc) fd.append('document', uploadDoc);
       if (uploadAudio) fd.append('audio', uploadAudio);
@@ -1563,7 +1564,7 @@ export default function App() {
                             <td><code>{c.claim_id}</code></td>
                             <td>{c.actual_decision}</td>
                             <td>{c.actual_route}</td>
-                            <td>{formatFraudDisplay(c.fraud_score, c.actual_fraud_risk, t.missingFraud)}</td>
+                            <td>{formatFraudDisplay(c.fraud_score, c.actual_fraud_risk, t.missingFraud, c.status)}</td>
                             <td>{c.actual_citations.join(', ')}</td>
                             <td>{c.latency_ms} ms</td>
                           </tr>
@@ -1637,7 +1638,7 @@ export default function App() {
                                 <td>{row.category}</td>
                                 <td>{row.expected_decision} / {row.expected_route}</td>
                                 <td>
-                                  {row.actual_decision} / {row.actual_route} ({formatFraudDisplay(row.fraud_score, row.actual_fraud_risk, t.missingFraud)})
+                                  {row.actual_decision} / {row.actual_route} ({formatFraudDisplay(row.fraud_score, row.actual_fraud_risk, t.missingFraud, row.status)})
                                 </td>
                                 <td><span className={`pill ${badgeClass}`}>{badgeLabel}</span></td>
                               </tr>

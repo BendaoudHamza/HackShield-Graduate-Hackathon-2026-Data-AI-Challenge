@@ -24,22 +24,20 @@ IMAGE_SUFFIXES = {".svg", ".jpg", ".jpeg", ".png", ".webp"}
 
 
 def record_audit_checks(checklist: list[ReviewItem], evidences: list[EvidenceItem]) -> None:
-    """Attach one canonical audit fact to every checklist item, without duplicate findings.
-
-    If the item already cites an audit evidence whose text is the same finding (fraud scorecard
-    entries such as ``ev-fraud-amount``), that evidence is the canonical reference. Otherwise a
-    sequential ``ev-check-N`` audit fact is created.
-    """
-    audit_text = {ev.evidence_id: ev.claim for ev in evidences if ev.source_type == "audit"}
+    """Reuse the first audit ID for a finding, including checks from independent stages."""
+    canonical = {ev.claim: ev.evidence_id for ev in evidences if ev.source_type == "audit"}
     created = 0
     for item in checklist:
-        if any(audit_text.get(ref) == item.action for ref in item.evidence_ids):
+        if item.action in canonical:
+            ref = canonical[item.action]
+            if ref not in item.evidence_ids:
+                item.evidence_ids.append(ref)
             continue
         created += 1
         ref = f"ev-check-{created}"
         evidences.append(EvidenceItem(evidence_id=ref, source_type="audit", source_ref="pipeline",
                                       claim=item.action, confidence=1.0, attributes={"sources": item.evidence_ids}))
-        audit_text[ref] = item.action
+        canonical[item.action] = ref
         item.evidence_ids = [*item.evidence_ids, ref]
 
 
@@ -67,6 +65,7 @@ def process_claim(
     contract_md_path: Path,
     settings: Settings | None = None,
     source_name: str = "claim.json",
+    require_image: bool = False,
 ) -> tuple[DecisionOutput, EvidenceStore]:
     """End-to-end deterministic VeriClaim pipeline."""
     start = time.perf_counter()
@@ -148,6 +147,9 @@ def process_claim(
             missing.append("photo des dommages")
         request("MISSING_DOCUMENT", f"Obtenir les justificatifs manquants : {', '.join(dict.fromkeys(missing))}.",
                 [missing_image_ref] if missing_image_ref else [])
+    elif require_image and missing_image_ref:
+        request("MISSING_DOCUMENT", "Obtenir une photo des dommages pour verifier la collision.",
+                [missing_image_ref])
     mark("extraction", checklist[before].status if len(checklist) > before else StageStatus.OK)
     before = len(checklist)
     clauses, retrieval = {}, []

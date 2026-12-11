@@ -87,11 +87,14 @@ def analyze_fraud_and_consistency(
     if incident_type == "collision" and photos:
         visual_parts = set().union(*(tokens(e.attributes.get("zone", "")) for e in photos))
         declarations = [e for e in evidences if e.evidence_id in {"ev-form-incident-description", "ev-pdf-estimate-zone"}]
+        mismatches = []
         for item in declarations:
             parts = tokens(item.attributes.get("zone") or item.attributes.get("description", ""))
             if parts and visual_parts and parts.isdisjoint(visual_parts):
-                flag("parts-" + item.source_type, 30, "Pieces declarees et dommages visibles discordants.",
-                     [item, *photos])
+                mismatches.append(item)
+        if mismatches:
+            flag("parts-" + mismatches[0].source_type, 30, "Pieces declarees et dommages visibles discordants.",
+                 [*mismatches, *photos])
         # Broad synthetic EUR bands. Use the lowest floor and sum of ceilings across photos.
         bands = {"minor": (0, 1200), "moderate": (150, 5000), "severe": (1800, 30000)}
         ranges = [bands[e.attributes["severity"]] for e in photos]

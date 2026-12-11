@@ -6,6 +6,7 @@ __pycache__/
 .venv/
 results/human-reviews.json
 output/pdf/private/
+/VeriClaim*.pdf
 .next/
 node_modules/
 data/raw/
