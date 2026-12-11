@@ -1,0 +1,952 @@
+[
+  {
+    "claim_id": "CLM-GEN-010",
+    "scenario": "missing_estimate",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-015",
+    "scenario": "date_before_incident",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-063",
+    "scenario": "amount_within_tolerance",
+    "difficulty": "hard",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-085",
+    "scenario": "estimate_year_typo",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-036",
+    "scenario": "out_of_period",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-027",
+    "scenario": "mechanical_failure",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-072",
+    "scenario": "inflated_consistent",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-005",
+    "scenario": "clean_covered",
+    "difficulty": "easy",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-013",
+    "scenario": "date_before_incident",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-025",
+    "scenario": "both_mismatch",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-069",
+    "scenario": "amount_just_over",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-064",
+    "scenario": "amount_within_tolerance",
+    "difficulty": "hard",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-044",
+    "scenario": "raster_photo_only",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-070",
+    "scenario": "amount_just_over",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-028",
+    "scenario": "mechanical_failure",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-068",
+    "scenario": "amount_just_over",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-035",
+    "scenario": "no_collision_cover",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-055",
+    "scenario": "prompt_injection",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-003",
+    "scenario": "clean_covered",
+    "difficulty": "easy",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-038",
+    "scenario": "out_of_period",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-004",
+    "scenario": "clean_covered",
+    "difficulty": "easy",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-020",
+    "scenario": "amount_mismatch",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-002",
+    "scenario": "clean_covered",
+    "difficulty": "easy",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-032",
+    "scenario": "no_collision_cover",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-081",
+    "scenario": "estimate_year_typo",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-037",
+    "scenario": "out_of_period",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-041",
+    "scenario": "raster_photo_only",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-082",
+    "scenario": "estimate_year_typo",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-019",
+    "scenario": "amount_mismatch",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-026",
+    "scenario": "mechanical_failure",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-023",
+    "scenario": "both_mismatch",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-021",
+    "scenario": "both_mismatch",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-034",
+    "scenario": "no_collision_cover",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-053",
+    "scenario": "prompt_injection",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-043",
+    "scenario": "raster_photo_only",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-047",
+    "scenario": "unreadable_estimate",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-084",
+    "scenario": "estimate_year_typo",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-012",
+    "scenario": "date_before_incident",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-076",
+    "scenario": "no_damage_but_estimate",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-049",
+    "scenario": "unreadable_estimate",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-008",
+    "scenario": "missing_estimate",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-061",
+    "scenario": "amount_within_tolerance",
+    "difficulty": "hard",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-057",
+    "scenario": "missing_file",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-062",
+    "scenario": "amount_within_tolerance",
+    "difficulty": "hard",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-058",
+    "scenario": "missing_file",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-039",
+    "scenario": "out_of_period",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-060",
+    "scenario": "missing_file",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-050",
+    "scenario": "unreadable_estimate",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-083",
+    "scenario": "estimate_year_typo",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-078",
+    "scenario": "no_damage_but_estimate",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-022",
+    "scenario": "both_mismatch",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-052",
+    "scenario": "prompt_injection",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-029",
+    "scenario": "mechanical_failure",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-011",
+    "scenario": "date_before_incident",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-056",
+    "scenario": "missing_file",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-001",
+    "scenario": "clean_covered",
+    "difficulty": "easy",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-067",
+    "scenario": "amount_just_over",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-074",
+    "scenario": "inflated_consistent",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-042",
+    "scenario": "raster_photo_only",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-033",
+    "scenario": "no_collision_cover",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-024",
+    "scenario": "both_mismatch",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-007",
+    "scenario": "missing_estimate",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-009",
+    "scenario": "missing_estimate",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-051",
+    "scenario": "prompt_injection",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-077",
+    "scenario": "no_damage_but_estimate",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-066",
+    "scenario": "amount_just_over",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-073",
+    "scenario": "inflated_consistent",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-014",
+    "scenario": "date_before_incident",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-040",
+    "scenario": "out_of_period",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-065",
+    "scenario": "amount_within_tolerance",
+    "difficulty": "hard",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-006",
+    "scenario": "missing_estimate",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-018",
+    "scenario": "amount_mismatch",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-017",
+    "scenario": "amount_mismatch",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-080",
+    "scenario": "no_damage_but_estimate",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-054",
+    "scenario": "prompt_injection",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-045",
+    "scenario": "raster_photo_only",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-030",
+    "scenario": "mechanical_failure",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-075",
+    "scenario": "inflated_consistent",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-016",
+    "scenario": "amount_mismatch",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-048",
+    "scenario": "unreadable_estimate",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-059",
+    "scenario": "missing_file",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-046",
+    "scenario": "unreadable_estimate",
+    "difficulty": "easy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-031",
+    "scenario": "no_collision_cover",
+    "difficulty": "easy",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-071",
+    "scenario": "inflated_consistent",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-079",
+    "scenario": "no_damage_but_estimate",
+    "difficulty": "hard",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-03"
+    ]
+  }
+]

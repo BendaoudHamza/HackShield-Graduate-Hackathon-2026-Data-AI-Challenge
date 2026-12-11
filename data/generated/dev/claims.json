@@ -1,0 +1,761 @@
+[
+  {
+    "claim_id": "CLM-GEN-034",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-09-02",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 5500.0,
+    "attachments": [
+      "attachments/does-not-exist.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-009",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-09-22",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3700.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-009.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-028",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-09-23",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2750.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-028.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-026",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-11-25",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 1500.0,
+    "attachments": [
+      "attachments/photo-026.jpg",
+      "attachments/estimate-026.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-030",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-09-01",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 950.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-030.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-021",
+    "policy_id": "POL-GEN-C",
+    "incident": {
+      "date": "2026-11-21",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2100.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-021.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-007",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-07-04",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 4250.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-007.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-012",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-08-28",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 4150.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-012.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-046",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-11-11",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 4600.0,
+    "attachments": [
+      "attachments/damage-front-bumper.svg",
+      "attachments/estimate-046.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-004",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-10-23",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2800.0,
+    "attachments": [
+      "attachments/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-016",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-08-20",
+      "type": "mechanical_failure",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 5850.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-016.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-033",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-08-09",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2850.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-033.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-045",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-08-05",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 13000.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-045.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-010",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-09-14",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 4050.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-010.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-036",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-07-21",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3550.0,
+    "attachments": [
+      "attachments/does-not-exist.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-043",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-07-16",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 10000.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-043.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-020",
+    "policy_id": "POL-GEN-C",
+    "incident": {
+      "date": "2026-07-16",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3850.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-020.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-049",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-08-04",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 1350.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-049.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-003",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-11-09",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3900.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-003.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-018",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-10-13",
+      "type": "mechanical_failure",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 5750.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-018.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-022",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-03-27",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 5550.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-022.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-039",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-11-03",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2750.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-039.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-015",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-10-29",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 7080.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-015.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-019",
+    "policy_id": "POL-GEN-C",
+    "incident": {
+      "date": "2026-09-02",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 5400.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-019.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-051",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-08-03",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 5950.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-051.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-048",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-07-20",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3950.0,
+    "attachments": [
+      "attachments/damage-rear-view.svg",
+      "attachments/estimate-048.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-013",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-07-28",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 8910.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-013.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-011",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-09-10",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3500.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-011.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-024",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-04-26",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2600.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-024.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-014",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-07-05",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 12700.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-014.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-029",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-07-20",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 1450.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-029.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-017",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-07-23",
+      "type": "mechanical_failure",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2850.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-017.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-008",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-08-18",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2400.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-008.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-035",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-11-19",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2150.0,
+    "attachments": [
+      "attachments/does-not-exist.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-050",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3250.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-050.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-047",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-10-30",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3150.0,
+    "attachments": [
+      "attachments/damage-front-bumper.svg",
+      "attachments/estimate-047.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-042",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-07-05",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 1300.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-042.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-038",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-10-09",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2500.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-038.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-041",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-07-19",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2650.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-041.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-025",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-08-23",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2050.0,
+    "attachments": [
+      "attachments/photo-025.jpg",
+      "attachments/estimate-025.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-040",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-08-02",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 2350.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-040.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-001",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-11-21",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 5850.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-001.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-037",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-07-28",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 1100.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-037.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-032",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-08-04",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3350.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-032.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-002",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-11-08",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 4650.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-002.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-027",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-08-24",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3700.0,
+    "attachments": [
+      "attachments/photo-027.jpg",
+      "attachments/estimate-027.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-005",
+    "policy_id": "POL-GEN-A",
+    "incident": {
+      "date": "2026-11-15",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 5300.0,
+    "attachments": [
+      "attachments/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-031",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-10-25",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 1700.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-031.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-044",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-11-13",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 8500.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-044.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-006",
+    "policy_id": "POL-GEN-D",
+    "incident": {
+      "date": "2026-10-10",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 3750.0,
+    "attachments": [
+      "attachments/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-GEN-023",
+    "policy_id": "POL-GEN-B",
+    "incident": {
+      "date": "2026-03-27",
+      "type": "collision",
+      "description": "Synthetic incident description."
+    },
+    "estimated_amount_eur": 1600.0,
+    "attachments": [
+      "attachments/damage-left-side.svg",
+      "attachments/estimate-023.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

@@ -1,0 +1,775 @@
+{
+  "bins": {
+    "q1": 0.040635737372645135,
+    "q2": 0.1734821666666667
+  },
+  "images": {
+    "14012020_093656image537288.jpg": {
+      "severity": "moderate",
+      "damage_pct": 7.16,
+      "classes": [
+        "be_den"
+      ]
+    },
+    "12032020_082900image338474.jpg": {
+      "severity": "severe",
+      "damage_pct": 19.3,
+      "classes": [
+        "be_den",
+        "mat_bo_phan",
+        "rach",
+        "thung",
+        "tray_son"
+      ]
+    },
+    "08012020_092331image267412.jpg": {
+      "severity": "moderate",
+      "damage_pct": 15.98,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "02122020_144606image535865.jpg": {
+      "severity": "severe",
+      "damage_pct": 45.8,
+      "classes": [
+        "mat_bo_phan"
+      ]
+    },
+    "18012020_101053image30311.jpg": {
+      "severity": "moderate",
+      "damage_pct": 7.74,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "19112020_102011image420671.jpg": {
+      "severity": "minor",
+      "damage_pct": 1.74,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "13012020_081038image19564.jpg": {
+      "severity": "minor",
+      "damage_pct": 1.0,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "08012020_084009image720664.jpg": {
+      "severity": "severe",
+      "damage_pct": 18.71,
+      "classes": [
+        "rach"
+      ]
+    },
+    "06012020_103757image997742.jpg": {
+      "severity": "moderate",
+      "damage_pct": 11.15,
+      "classes": [
+        "mop_lom",
+        "rach"
+      ]
+    },
+    "05102020_140342image398794.jpg": {
+      "severity": "severe",
+      "damage_pct": 99.23,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "20012020_102344image868999.jpg": {
+      "severity": "severe",
+      "damage_pct": 25.68,
+      "classes": [
+        "be_den",
+        "mop_lom"
+      ]
+    },
+    "03012020_085844image452393.jpg": {
+      "severity": "severe",
+      "damage_pct": 22.77,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "10012020_081810image832610.jpg": {
+      "severity": "minor",
+      "damage_pct": 0.61,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "07012020_120826image901905.jpg": {
+      "severity": "minor",
+      "damage_pct": 1.43,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "08012020_105525image607990.jpg": {
+      "severity": "severe",
+      "damage_pct": 38.09,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "17022020_095545image870673.jpg": {
+      "severity": "minor",
+      "damage_pct": 2.45,
+      "classes": [
+        "thung",
+        "tray_son"
+      ]
+    },
+    "20012020_161208image9025.jpg": {
+      "severity": "moderate",
+      "damage_pct": 4.58,
+      "classes": [
+        "be_den"
+      ]
+    },
+    "17012020_093500image574798.jpg": {
+      "severity": "minor",
+      "damage_pct": 2.3,
+      "classes": [
+        "mop_lom"
+      ]
+    },
+    "30012020_105308image173378.jpg": {
+      "severity": "minor",
+      "damage_pct": 2.97,
+      "classes": [
+        "rach",
+        "tray_son"
+      ]
+    },
+    "11022020_111514image752265.jpg": {
+      "severity": "severe",
+      "damage_pct": 35.99,
+      "classes": [
+        "thung",
+        "tray_son"
+      ]
+    },
+    "01022020_104510image892040.jpg": {
+      "severity": "moderate",
+      "damage_pct": 5.57,
+      "classes": [
+        "rach",
+        "tray_son"
+      ]
+    },
+    "11012020_145241image574690.jpg": {
+      "severity": "severe",
+      "damage_pct": 22.81,
+      "classes": [
+        "be_den",
+        "rach",
+        "tray_son"
+      ]
+    },
+    "09122020_132340image66628.jpg": {
+      "severity": "minor",
+      "damage_pct": 2.35,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "03012020_111432image305760.jpg": {
+      "severity": "minor",
+      "damage_pct": 1.19,
+      "classes": [
+        "rach",
+        "tray_son"
+      ]
+    },
+    "03012020_081807image192945.jpg": {
+      "severity": "severe",
+      "damage_pct": 19.91,
+      "classes": [
+        "mop_lom",
+        "tray_son"
+      ]
+    },
+    "08012020_094044image660895.jpg": {
+      "severity": "severe",
+      "damage_pct": 47.19,
+      "classes": [
+        "be_den",
+        "thung",
+        "tray_son"
+      ]
+    },
+    "13032020_085406image750298.jpg": {
+      "severity": "minor",
+      "damage_pct": 3.32,
+      "classes": [
+        "rach",
+        "thung"
+      ]
+    },
+    "08012020_120312image504522.jpg": {
+      "severity": "severe",
+      "damage_pct": 27.62,
+      "classes": [
+        "be_den",
+        "mop_lom",
+        "tray_son"
+      ]
+    },
+    "114330_8_14_48_B8CCA166.jpg": {
+      "severity": "minor",
+      "damage_pct": 3.79,
+      "classes": [
+        "thung",
+        "tray_son"
+      ]
+    },
+    "03012020_114857image449117.jpg": {
+      "severity": "moderate",
+      "damage_pct": 7.36,
+      "classes": [
+        "be_den"
+      ]
+    },
+    "09112020_141532image655704.jpg": {
+      "severity": "moderate",
+      "damage_pct": 4.43,
+      "classes": [
+        "mop_lom",
+        "rach",
+        "tray_son"
+      ]
+    },
+    "08102020_151136image641145.jpg": {
+      "severity": "moderate",
+      "damage_pct": 17.29,
+      "classes": [
+        "be_den",
+        "mop_lom"
+      ]
+    },
+    "12102020_083224image750255.jpg": {
+      "severity": "moderate",
+      "damage_pct": 15.77,
+      "classes": [
+        "be_den",
+        "tray_son"
+      ]
+    },
+    "14012020_085240image605167.jpg": {
+      "severity": "moderate",
+      "damage_pct": 8.16,
+      "classes": [
+        "be_den",
+        "mop_lom"
+      ]
+    },
+    "02012020_090808image425399.jpg": {
+      "severity": "severe",
+      "damage_pct": 75.25,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "18012020_160743image798367.jpg": {
+      "severity": "severe",
+      "damage_pct": 43.46,
+      "classes": [
+        "be_den",
+        "mop_lom",
+        "rach",
+        "thung",
+        "tray_son"
+      ]
+    },
+    "05102020_091026image563490.jpg": {
+      "severity": "moderate",
+      "damage_pct": 10.42,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "05102020_102007image401704.jpg": {
+      "severity": "moderate",
+      "damage_pct": 5.82,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "03012020_164734image472747.jpg": {
+      "severity": "minor",
+      "damage_pct": 2.12,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "06012020_092915image418111.jpg": {
+      "severity": "minor",
+      "damage_pct": 1.29,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "16012020_143521image729945.jpg": {
+      "severity": "moderate",
+      "damage_pct": 8.15,
+      "classes": [
+        "mop_lom",
+        "rach"
+      ]
+    },
+    "Thumbnailz1703770318677_42fc73688159420d616b7a8e9ab47452.jpg": {
+      "severity": "moderate",
+      "damage_pct": 6.64,
+      "classes": [
+        "be_den"
+      ]
+    },
+    "09012020_163057image852291.jpg": {
+      "severity": "moderate",
+      "damage_pct": 14.07,
+      "classes": [
+        "mat_bo_phan",
+        "tray_son"
+      ]
+    },
+    "13012020_112741image396987.jpg": {
+      "severity": "moderate",
+      "damage_pct": 8.94,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "13012020_084142image934027.jpg": {
+      "severity": "moderate",
+      "damage_pct": 5.0,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "20012020_092049image563304.jpg": {
+      "severity": "severe",
+      "damage_pct": 30.42,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "14012020_141340image724073.jpg": {
+      "severity": "severe",
+      "damage_pct": 23.34,
+      "classes": [
+        "mop_lom",
+        "rach",
+        "tray_son"
+      ]
+    },
+    "14102020_110945image868653.jpg": {
+      "severity": "moderate",
+      "damage_pct": 6.21,
+      "classes": [
+        "thung",
+        "tray_son"
+      ]
+    },
+    "10012020_110207image633715.jpg": {
+      "severity": "minor",
+      "damage_pct": 0.73,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "02012020_144947image861181.jpg": {
+      "severity": "moderate",
+      "damage_pct": 10.31,
+      "classes": [
+        "mop_lom",
+        "tray_son"
+      ]
+    },
+    "10012020_095249image85709.jpg": {
+      "severity": "moderate",
+      "damage_pct": 9.58,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "07012020_111425image829385.jpg": {
+      "severity": "minor",
+      "damage_pct": 1.09,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "19102020_162915image169490.jpg": {
+      "severity": "minor",
+      "damage_pct": 1.77,
+      "classes": [
+        "thung",
+        "tray_son"
+      ]
+    },
+    "30012020_140451image180024.jpg": {
+      "severity": "moderate",
+      "damage_pct": 7.56,
+      "classes": [
+        "mop_lom"
+      ]
+    },
+    "10012020_110123image186584.jpg": {
+      "severity": "minor",
+      "damage_pct": 3.47,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "19102020_150127image346747.jpg": {
+      "severity": "moderate",
+      "damage_pct": 10.47,
+      "classes": [
+        "mat_bo_phan"
+      ]
+    },
+    "18062020_082134image918563.jpg": {
+      "severity": "minor",
+      "damage_pct": 2.64,
+      "classes": [
+        "thung",
+        "tray_son"
+      ]
+    },
+    "13012020_090243image393138.jpg": {
+      "severity": "moderate",
+      "damage_pct": 4.94,
+      "classes": [
+        "be_den",
+        "rach",
+        "tray_son"
+      ]
+    },
+    "31012020_092412image427508.jpg": {
+      "severity": "moderate",
+      "damage_pct": 6.37,
+      "classes": [
+        "be_den",
+        "mop_lom",
+        "tray_son"
+      ]
+    },
+    "03012020_114914image964259.jpg": {
+      "severity": "minor",
+      "damage_pct": 0.52,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "07012020_115119image688900.jpg": {
+      "severity": "moderate",
+      "damage_pct": 4.54,
+      "classes": [
+        "rach",
+        "thung",
+        "tray_son"
+      ]
+    },
+    "06022020_085122image701809.jpg": {
+      "severity": "severe",
+      "damage_pct": 99.42,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "07012020_135444image79182.jpg": {
+      "severity": "moderate",
+      "damage_pct": 9.89,
+      "classes": [
+        "be_den"
+      ]
+    },
+    "03062020_102904image248743.jpg": {
+      "severity": "severe",
+      "damage_pct": 35.76,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "02012020_095949image962078.jpg": {
+      "severity": "moderate",
+      "damage_pct": 5.62,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "07012020_102411image315544.jpg": {
+      "severity": "moderate",
+      "damage_pct": 4.71,
+      "classes": [
+        "rach",
+        "tray_son"
+      ]
+    },
+    "23102020_132333image803204.jpg": {
+      "severity": "minor",
+      "damage_pct": 0.44,
+      "classes": [
+        "mat_bo_phan"
+      ]
+    },
+    "04012020_113216image473396.jpg": {
+      "severity": "moderate",
+      "damage_pct": 5.28,
+      "classes": [
+        "mop_lom",
+        "tray_son"
+      ]
+    },
+    "Thumbnailz1709741708669_52005e49cadf58893d47ecafb165a62a.jpg": {
+      "severity": "moderate",
+      "damage_pct": 13.08,
+      "classes": [
+        "mop_lom"
+      ]
+    },
+    "07012020_104745image664196.jpg": {
+      "severity": "minor",
+      "damage_pct": 1.16,
+      "classes": [
+        "mop_lom"
+      ]
+    },
+    "20012020_084043image926043.jpg": {
+      "severity": "moderate",
+      "damage_pct": 8.82,
+      "classes": [
+        "mat_bo_phan",
+        "rach"
+      ]
+    },
+    "10012020_104046image489087.jpg": {
+      "severity": "minor",
+      "damage_pct": 2.89,
+      "classes": [
+        "rach",
+        "tray_son"
+      ]
+    },
+    "16102020_135606image530637.jpg": {
+      "severity": "minor",
+      "damage_pct": 2.83,
+      "classes": [
+        "rach",
+        "tray_son"
+      ]
+    },
+    "17012020_140434image487775.jpg": {
+      "severity": "moderate",
+      "damage_pct": 11.19,
+      "classes": [
+        "mop_lom",
+        "rach",
+        "thung",
+        "tray_son"
+      ]
+    },
+    "z2613326154641_3d42f55f8609612f4dc791ca20b72243.jpg": {
+      "severity": "severe",
+      "damage_pct": 37.08,
+      "classes": [
+        "mat_bo_phan",
+        "mop_lom",
+        "rach"
+      ]
+    },
+    "03012020_093739image918201.jpg": {
+      "severity": "moderate",
+      "damage_pct": 12.05,
+      "classes": [
+        "mop_lom"
+      ]
+    },
+    "01102020_135233image760694.jpg": {
+      "severity": "severe",
+      "damage_pct": 55.04,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "27042020_140403image301965.jpg": {
+      "severity": "moderate",
+      "damage_pct": 11.39,
+      "classes": [
+        "mop_lom",
+        "thung"
+      ]
+    },
+    "30012020_142002image828653.jpg": {
+      "severity": "severe",
+      "damage_pct": 47.67,
+      "classes": [
+        "mop_lom",
+        "rach",
+        "tray_son"
+      ]
+    },
+    "02112020_142115image247425.jpg": {
+      "severity": "severe",
+      "damage_pct": 45.36,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "09012020_111849image452276.jpg": {
+      "severity": "minor",
+      "damage_pct": 0.02,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "31012020_102641image327546.jpg": {
+      "severity": "minor",
+      "damage_pct": 0.54,
+      "classes": [
+        "rach",
+        "thung"
+      ]
+    },
+    "16012020_093139image241248.jpg": {
+      "severity": "severe",
+      "damage_pct": 31.56,
+      "classes": [
+        "mop_lom",
+        "rach",
+        "tray_son"
+      ]
+    },
+    "15012020_105653image89537.jpg": {
+      "severity": "moderate",
+      "damage_pct": 4.42,
+      "classes": [
+        "rach",
+        "tray_son"
+      ]
+    },
+    "16042020_142611image997956.jpg": {
+      "severity": "minor",
+      "damage_pct": 0.01,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "02102020_155805image707843.jpg": {
+      "severity": "moderate",
+      "damage_pct": 9.25,
+      "classes": [
+        "mat_bo_phan",
+        "mop_lom",
+        "thung",
+        "tray_son"
+      ]
+    },
+    "18022020_100207image589012.jpg": {
+      "severity": "severe",
+      "damage_pct": 99.21,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "06012020_140408image666769.jpg": {
+      "severity": "severe",
+      "damage_pct": 25.69,
+      "classes": [
+        "be_den"
+      ]
+    },
+    "10012020_153936image64316.jpg": {
+      "severity": "minor",
+      "damage_pct": 0.09,
+      "classes": [
+        "rach"
+      ]
+    },
+    "20012020_090948image256711.jpg": {
+      "severity": "moderate",
+      "damage_pct": 13.52,
+      "classes": [
+        "mop_lom",
+        "tray_son"
+      ]
+    },
+    "30112020_111408image313176.jpg": {
+      "severity": "severe",
+      "damage_pct": 35.77,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "14012020_111655image398705.jpg": {
+      "severity": "moderate",
+      "damage_pct": 15.37,
+      "classes": [
+        "mop_lom"
+      ]
+    },
+    "15012020_141041image913986.jpg": {
+      "severity": "moderate",
+      "damage_pct": 5.41,
+      "classes": [
+        "mop_lom",
+        "tray_son",
+        "vo_kinh"
+      ]
+    },
+    "16012020_094400image84257.jpg": {
+      "severity": "minor",
+      "damage_pct": 2.54,
+      "classes": [
+        "be_den"
+      ]
+    },
+    "20012020_094015image510407.jpg": {
+      "severity": "moderate",
+      "damage_pct": 7.82,
+      "classes": [
+        "be_den",
+        "mop_lom"
+      ]
+    },
+    "10012020_112251image795200.jpg": {
+      "severity": "minor",
+      "damage_pct": 0.29,
+      "classes": [
+        "tray_son"
+      ]
+    },
+    "Thumbnailz2112593322408_f97a6b8127f91e1c2d1a7e28a867406b.jpg": {
+      "severity": "moderate",
+      "damage_pct": 4.37,
+      "classes": [
+        "mat_bo_phan"
+      ]
+    },
+    "9300145bc5563d086447.jpg": {
+      "severity": "severe",
+      "damage_pct": 53.65,
+      "classes": [
+        "vo_kinh"
+      ]
+    },
+    "31012020_113655image168147.jpg": {
+      "severity": "severe",
+      "damage_pct": 19.31,
+      "classes": [
+        "rach"
+      ]
+    },
+    "09012020_135223image224440.jpg": {
+      "severity": "severe",
+      "damage_pct": 47.22,
+      "classes": [
+        "mop_lom"
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "status": "ok",
+  "decision": "not_covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_level": "low",
+  "fraud_signals": [
+    "[N/A] Scoring de fraude non applicable : garantie exclue (C-02), aucun paiement en jeu."
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-type",
+    "C-02"
+  ],
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "explanation": "Sinistre de type 'mechanical_failure' exclu de la garantie collision (clause C-02). Aucun paiement.",
+  "what_would_change": [],
+  "errors": [],
+  "latency_ms": 3.34
+}

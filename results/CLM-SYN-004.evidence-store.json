@@ -1,0 +1,227 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-28.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-28"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/incident/type",
+      "claim": "Le type de sinistre declare est 'mechanical_failure'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "mechanical_failure"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/estimated_amount_eur",
+      "claim": "Le montant estime declare est de 3100 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 3100.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/incident/description",
+      "claim": "Description declaree : Engine failure without a collision.",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Engine failure without a collision."
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004/effective",
+      "claim": "La police est active du 2026-01-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004/coverage",
+      "claim": "Garanties de la police : third_party_liability.",
+      "confidence": 1.0,
+      "attributes": {
+        "coverage": [
+          "third_party_liability"
+        ],
+        "product": "auto-basic"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004/deductible_eur",
+      "claim": "La franchise de la police est de 0 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 0.0
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis est date du 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_date": "2026-11-18"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "level": "low",
+    "signals": [
+      "[N/A] Scoring de fraude non applicable : garantie exclue (C-02), aucun paiement en jeu."
+    ],
+    "signal_codes": []
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "issues": [
+      "Le devis (2026-11-18) est date avant le sinistre declare (2026-11-28).",
+      "Montant declare (3100 EUR) different du devis (1850 EUR)."
+    ],
+    "details": [
+      {
+        "code": "DATE_ORDER",
+        "message": "Le devis (2026-11-18) est date avant le sinistre declare (2026-11-28).",
+        "evidence_ids": [
+          "ev-pdf-estimate-date",
+          "ev-form-incident-date"
+        ]
+      },
+      {
+        "code": "AMOUNT_MISMATCH",
+        "message": "Montant declare (3100 EUR) different du devis (1850 EUR).",
+        "evidence_ids": [
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ]
+      }
+    ]
+  },
+  "clauses": [
+    {
+      "clause_id": "C-02",
+      "title": "Mechanical failure",
+      "score": 12.381,
+      "matched_terms": [
+        "collision",
+        "coverage",
+        "damage",
+        "excluded",
+        "failure",
+        "insured",
+        "mechanical",
+        "without"
+      ]
+    },
+    {
+      "clause_id": "C-04",
+      "title": "Fraud review",
+      "score": 9.374,
+      "matched_terms": [
+        "contradiction",
+        "damage",
+        "date",
+        "declared",
+        "description",
+        "estimate",
+        "fraud",
+        "material",
+        "repair",
+        "review"
+      ]
+    },
+    {
+      "clause_id": "C-01",
+      "title": "Collision damage",
+      "score": 3.414,
+      "matched_terms": [
+        "collision",
+        "damage",
+        "date",
+        "declared"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "pair": "form x estimate",
+      "check": "date",
+      "status": "CONFLICT",
+      "detail": "Le devis (2026-11-18) est date avant le sinistre declare (2026-11-28).",
+      "evidence_ids": [
+        "ev-pdf-estimate-date",
+        "ev-form-incident-date"
+      ]
+    },
+    {
+      "pair": "form x estimate",
+      "check": "amount",
+      "status": "CONFLICT",
+      "detail": "Montant declare (3100 EUR) different du devis (1850 EUR).",
+      "evidence_ids": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount"
+      ]
+    },
+    {
+      "pair": "form x image",
+      "check": "damage",
+      "status": "UNKNOWN",
+      "detail": "Piece manquante ou inutilisable : verification impossible.",
+      "evidence_ids": []
+    },
+    {
+      "pair": "form x policy",
+      "check": "period",
+      "status": "OK",
+      "detail": "Sinistre dans la periode de validite.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "coverage",
+      "status": "EXCLUDED",
+      "detail": "Type de sinistre exclu de la garantie (C-02).",
+      "evidence_ids": [
+        "ev-form-incident-type",
+        "ev-policy-coverage"
+      ]
+    }
+  ]
+}

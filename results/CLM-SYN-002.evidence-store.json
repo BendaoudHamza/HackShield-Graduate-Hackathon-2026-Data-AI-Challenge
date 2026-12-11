@@ -1,0 +1,235 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-002/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-20.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-20"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-002/incident/type",
+      "claim": "Le type de sinistre declare est 'collision'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-002/estimated_amount_eur",
+      "claim": "Le montant estime declare est de 4200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 4200.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-002/incident/description",
+      "claim": "Description declaree : Front impact at low speed.",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Front impact at low speed."
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-002/effective",
+      "claim": "La police est active du 2026-01-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-002/coverage",
+      "claim": "Garanties de la police : collision_damage, theft, glass.",
+      "confidence": 1.0,
+      "attributes": {
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "product": "auto-premium"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-002/deductible_eur",
+      "claim": "La franchise de la police est de 500 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 500.0
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-front-bumper",
+      "source_type": "image",
+      "source_ref": "damage-front-bumper.svg",
+      "claim": "Aucun dommage notable visible (aucun dommage notable).",
+      "confidence": 0.87,
+      "attributes": {
+        "zone": "aucun dommage notable",
+        "severity": "none"
+      }
+    },
+    {
+      "evidence_id": "ev-missing-estimate",
+      "source_type": "form",
+      "source_ref": "attachments",
+      "claim": "Aucun devis de reparation n'est joint au dossier.",
+      "confidence": 1.0,
+      "attributes": {
+        "missing": true
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.2,
+    "level": "unknown",
+    "signals": [
+      "[IMAGE_NO_DAMAGE +0.15] Collision declaree mais aucune image ne montre de dommage.",
+      "[INCOMPLETE +0.00] Aucun devis de reparation n'est joint au dossier. (pas une preuve de fraude)"
+    ],
+    "signal_codes": [
+      "IMAGE_NO_DAMAGE"
+    ]
+  },
+  "consistency": {
+    "status": "ambiguous",
+    "issues": [
+      "Collision declaree mais aucune image ne montre de dommage.",
+      "Aucun devis de reparation n'est joint au dossier."
+    ],
+    "details": [
+      {
+        "code": "IMAGE_NO_DAMAGE",
+        "message": "Collision declaree mais aucune image ne montre de dommage.",
+        "evidence_ids": [
+          "ev-image-damage-front-bumper"
+        ]
+      },
+      {
+        "code": "MISSING_DOCUMENT",
+        "message": "Aucun devis de reparation n'est joint au dossier.",
+        "evidence_ids": [
+          "ev-missing-estimate"
+        ]
+      }
+    ]
+  },
+  "clauses": [
+    {
+      "clause_id": "C-01",
+      "title": "Collision damage",
+      "score": 10.897,
+      "matched_terms": [
+        "between",
+        "collision",
+        "consistent",
+        "covered",
+        "damage",
+        "date",
+        "declared",
+        "effective",
+        "event",
+        "incident",
+        "policy"
+      ]
+    },
+    {
+      "clause_id": "C-04",
+      "title": "Fraud review",
+      "score": 10.121,
+      "matched_terms": [
+        "between",
+        "contradiction",
+        "damage",
+        "date",
+        "declared",
+        "description",
+        "estimate",
+        "fraud",
+        "material",
+        "repair",
+        "review"
+      ]
+    },
+    {
+      "clause_id": "C-03",
+      "title": "Evidence requirement",
+      "score": 9.79,
+      "matched_terms": [
+        "damage",
+        "description",
+        "evidence",
+        "fraud",
+        "human",
+        "incident",
+        "missing",
+        "reasonable",
+        "review"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "pair": "form x estimate",
+      "check": "date",
+      "status": "UNKNOWN",
+      "detail": "Piece manquante ou inutilisable : verification impossible.",
+      "evidence_ids": []
+    },
+    {
+      "pair": "form x estimate",
+      "check": "amount",
+      "status": "UNKNOWN",
+      "detail": "Piece manquante ou inutilisable : verification impossible.",
+      "evidence_ids": []
+    },
+    {
+      "pair": "form x image",
+      "check": "damage",
+      "status": "CONFLICT",
+      "detail": "Collision declaree mais aucune image ne montre de dommage.",
+      "evidence_ids": [
+        "ev-image-damage-front-bumper"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "period",
+      "status": "OK",
+      "detail": "Sinistre dans la periode de validite.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "coverage",
+      "status": "OK",
+      "detail": "Garantie collision_damage presente.",
+      "evidence_ids": [
+        "ev-policy-coverage"
+      ]
+    }
+  ]
+}

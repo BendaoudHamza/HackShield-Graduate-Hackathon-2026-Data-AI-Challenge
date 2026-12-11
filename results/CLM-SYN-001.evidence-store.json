@@ -1,0 +1,222 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-001/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-17.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-17"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-001/incident/type",
+      "claim": "Le type de sinistre declare est 'collision'.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-001/estimated_amount_eur",
+      "claim": "Le montant estime declare est de 1850 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-001/incident/description",
+      "claim": "Description declaree : Lateral impact while parking.",
+      "confidence": 1.0,
+      "attributes": {
+        "description": "Lateral impact while parking."
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-001/effective",
+      "claim": "La police est active du 2026-01-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-001/coverage",
+      "claim": "Garanties de la police : collision_damage, theft, glass.",
+      "confidence": 1.0,
+      "attributes": {
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "product": "auto-premium"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-001/deductible_eur",
+      "claim": "La franchise de la police est de 300 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "deductible_eur": 300.0
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg",
+      "claim": "Un dommage est visible sur la zone : portiere avant gauche.",
+      "confidence": 0.9,
+      "attributes": {
+        "zone": "portiere avant gauche",
+        "severity": "moderate"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis est date du 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_date": "2026-11-18"
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.05,
+    "level": "low",
+    "signals": [],
+    "signal_codes": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": [],
+    "details": []
+  },
+  "clauses": [
+    {
+      "clause_id": "C-05",
+      "title": "Deductible",
+      "score": 13.089,
+      "matched_terms": [
+        "accepted",
+        "amount",
+        "claim",
+        "covered",
+        "deductible",
+        "eligible",
+        "policy",
+        "repair",
+        "subtracted"
+      ]
+    },
+    {
+      "clause_id": "C-01",
+      "title": "Collision damage",
+      "score": 10.897,
+      "matched_terms": [
+        "between",
+        "collision",
+        "consistent",
+        "covered",
+        "damage",
+        "date",
+        "declared",
+        "effective",
+        "event",
+        "incident",
+        "policy"
+      ]
+    },
+    {
+      "clause_id": "C-04",
+      "title": "Fraud review",
+      "score": 3.234,
+      "matched_terms": [
+        "between",
+        "damage",
+        "date",
+        "declared",
+        "repair"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "pair": "form x estimate",
+      "check": "date",
+      "status": "OK",
+      "detail": "Le devis est posterieur ou egal au sinistre.",
+      "evidence_ids": [
+        "ev-pdf-estimate-date",
+        "ev-form-incident-date"
+      ]
+    },
+    {
+      "pair": "form x estimate",
+      "check": "amount",
+      "status": "OK",
+      "detail": "Montant declare et devis concordent (tolerance 10 %).",
+      "evidence_ids": [
+        "ev-form-declared-amount",
+        "ev-pdf-estimate-amount"
+      ]
+    },
+    {
+      "pair": "form x image",
+      "check": "damage",
+      "status": "OK",
+      "detail": "Au moins une image montre un dommage compatible.",
+      "evidence_ids": [
+        "ev-image-damage-left-side"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "period",
+      "status": "OK",
+      "detail": "Sinistre dans la periode de validite.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-policy-period"
+      ]
+    },
+    {
+      "pair": "form x policy",
+      "check": "coverage",
+      "status": "OK",
+      "detail": "Garantie collision_damage presente.",
+      "evidence_ids": [
+        "ev-policy-coverage"
+      ]
+    }
+  ]
+}

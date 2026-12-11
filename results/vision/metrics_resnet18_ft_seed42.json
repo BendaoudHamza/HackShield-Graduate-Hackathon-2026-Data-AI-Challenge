@@ -1,0 +1,80 @@
+{
+  "n_val": 2324,
+  "severity_accuracy": 0.6558,
+  "severity_macro_f1": 0.6564,
+  "majority_baseline_accuracy": 0.3455,
+  "severity_confusion": {
+    "labels": [
+      "minor",
+      "moderate",
+      "severe"
+    ],
+    "matrix": [
+      [
+        530,
+        171,
+        33
+      ],
+      [
+        207,
+        431,
+        149
+      ],
+      [
+        58,
+        182,
+        563
+      ]
+    ]
+  },
+  "damage_fraction_log_pearson": 0.7339,
+  "damage_fraction_mae_pct_points": 9.594,
+  "selective_accuracy": [
+    {
+      "min_confidence": 0.4,
+      "coverage": 0.992,
+      "accuracy": 0.656
+    },
+    {
+      "min_confidence": 0.5,
+      "coverage": 0.936,
+      "accuracy": 0.6719
+    },
+    {
+      "min_confidence": 0.6,
+      "coverage": 0.748,
+      "accuracy": 0.7228
+    },
+    {
+      "min_confidence": 0.7,
+      "coverage": 0.602,
+      "accuracy": 0.7643
+    },
+    {
+      "min_confidence": 0.8,
+      "coverage": 0.451,
+      "accuracy": 0.817
+    }
+  ],
+  "mean_confidence": 0.756,
+  "severity_bins_fraction": {
+    "minor<": 0.0417,
+    "moderate<": 0.17715
+  },
+  "damage_type_f1": {
+    "micro": 0.6693,
+    "per_class": {
+      "tray_son": 0.7298,
+      "mop_lom": 0.5895,
+      "rach": 0.5566,
+      "mat_bo_phan": 0.7408,
+      "be_den": 0.6899,
+      "vo_kinh": 0.842,
+      "thung": 0.4722
+    }
+  },
+  "n_train": 11621,
+  "embedder": "resnet18-ft",
+  "seconds": 1036.2,
+  "dataset": "VehiDE (Kaggle, Apache-2.0)"
+}
