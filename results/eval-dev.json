@@ -1,0 +1,269 @@
+{
+  "set": "dev",
+  "run_at": "2026-12-11T11:54:44+00:00",
+  "commit": "67be9aa",
+  "today": "2026-12-10",
+  "database": "vericlaim_eval",
+  "models": {
+    "documents": "numind/nuextract3:q4_k_m",
+    "damage": "car-damage-yolo11m-ft",
+    "parts": "car-parts-segmentation-m"
+  },
+  "counts": {
+    "claims": 82,
+    "run": 82,
+    "skipped": [],
+    "errors": []
+  },
+  "accuracy": {
+    "correct": 81,
+    "of": 82,
+    "rate": 0.988,
+    "per_group": {
+      "perturbation": {
+        "correct": 22,
+        "of": 22
+      },
+      "edge": {
+        "correct": 31,
+        "of": 31
+      },
+      "document": {
+        "correct": 8,
+        "of": 8
+      },
+      "injection": {
+        "correct": 4,
+        "of": 4
+      },
+      "photo": {
+        "correct": 9,
+        "of": 10
+      },
+      "contradiction": {
+        "correct": 3,
+        "of": 3
+      },
+      "wording": {
+        "correct": 4,
+        "of": 4
+      }
+    },
+    "per_field": {
+      "decision": 0.988,
+      "route": 0.988,
+      "fraud_risk": 0.988,
+      "citations": 0.988,
+      "eligible": 0.988
+    }
+  },
+  "routes": {
+    "automatic": {
+      "precision": 1.0,
+      "recall": 0.977,
+      "decided": 42,
+      "labelled": 43
+    },
+    "human_review": {
+      "precision": 0.958,
+      "recall": 1.0,
+      "decided": 24,
+      "labelled": 23
+    },
+    "fraud_review": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "decided": 16,
+      "labelled": 16
+    },
+    "review_rate": 0.488,
+    "wrong_automatic_payments": []
+  },
+  "fraud": {
+    "confusion": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "tn": 64
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "threshold": 0.5,
+    "score_histogram": {
+      "0.0-0.1": 65,
+      "0.1-0.2": 0,
+      "0.2-0.3": 3,
+      "0.3-0.4": 4,
+      "0.4-0.5": 1,
+      "0.5-0.6": 2,
+      "0.6-0.7": 6,
+      "0.7-0.8": 1,
+      "0.8-0.9": 0,
+      "0.9-1.0": 0
+    },
+    "false_positive": null,
+    "false_negative": null
+  },
+  "citations": {
+    "existence_rate": 1.0,
+    "decisions_with_invalid_citation": 0,
+    "support_rate": 0.985,
+    "schema_errors": 0,
+    "regenerations": 0
+  },
+  "documents": {
+    "documents": 79,
+    "per_field": {
+      "document_type": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "document_date": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "incident_date": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "reference": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "vehicle_plate": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "damage_zone": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "total_incl_tax": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "currency": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "issuer": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "vehicle_make_model": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "damaged_parts": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "line_items_count": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "total_excl_tax": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "vat": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "location": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "plates": {
+        "correct": 0,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      }
+    }
+  },
+  "photos": {
+    "damaged_found": 6,
+    "damaged": 7,
+    "clean_without_damage": 3,
+    "clean": 3,
+    "skipped": 0
+  },
+  "latency": {
+    "claim_mean_s": 16.06,
+    "claim_p95_s": 33.53,
+    "per_agent": {
+      "document_agent": {
+        "mean_s": 14.68,
+        "p95_s": 32.15,
+        "runs": 80,
+        "failure_rate": 0.0
+      },
+      "form_agent": {
+        "mean_s": 0.0,
+        "p95_s": 0.0,
+        "runs": 82,
+        "failure_rate": 0.0
+      },
+      "image_agent": {
+        "mean_s": 0.38,
+        "p95_s": 2.41,
+        "runs": 80,
+        "failure_rate": 0.0
+      },
+      "side_reader": {
+        "mean_s": 1.34,
+        "p95_s": 1.52,
+        "runs": 80,
+        "failure_rate": 0.0
+      }
+    },
+    "cost_per_claim_eur": 0.0
+  },
+  "failures": [
+    {
+      "claim_id": "CLM-MOCK-D069",
+      "group": "photo",
+      "scenario": "real photo with damage",
+      "problems": [
+        "coverage_decision: expected covered, got undetermined",
+        "route: expected automatic, got human_review",
+        "fraud_risk: expected low, got unknown",
+        "required_citations: expected ['C-01', 'C-05'], got ['C-03']",
+        "eligible: expected 2969.25, got None"
+      ],
+      "error": null
+    }
+  ]
+}

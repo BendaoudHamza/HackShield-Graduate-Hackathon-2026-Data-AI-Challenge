@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-72160
+Vehicule: modele fictif VC-01 - Immatriculation: XA-574-RE
+Zone: latéral gauche
+Montant total TTC: 2600 EUR
+Date du devis: 2026-08-19

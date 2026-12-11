@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-87778
+Vehicule: modele fictif VC-01 - Immatriculation: RH-741-PX
+Zone: latéral gauche
+Montant total TTC: 950 EUR
+Date du devis: 2026-09-21

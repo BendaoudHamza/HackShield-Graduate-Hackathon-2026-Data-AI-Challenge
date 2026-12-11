@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-71253
+Vehicule: modele fictif VC-01 - Immatriculation: ZM-773-MR
+Zone: latéral gauche
+Montant total TTC: 1450 EUR
+Date du devis: 2026-10-30

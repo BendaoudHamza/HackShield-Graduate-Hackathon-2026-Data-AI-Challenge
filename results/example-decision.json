@@ -1,0 +1,31 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-policy-dates",
+    "ev-form-incident-type",
+    "ev-policy-coverage",
+    "ev-image-damage-left-side-damage",
+    "ev-form-claimed-amount",
+    "ev-pdf-estimate-amount",
+    "ev-policy-deductible",
+    "ev-contract-amount-c-05",
+    "ev-contract-cover-exclusion-c-01",
+    "ev-contract-dates-c-01",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.5,
+  "needs_human_review": false,
+  "explanation": "Covered (C-01): a collision on 2026-11-17, within the policy dates (2026-01-01 to 2026-12-31), with collision_damage in the policy and damage shown on 1 image(s). Eligible amount (C-05): the lower of the claimed amount (1,850.00 EUR) and the repair estimate (1,850.00 EUR), minus the deductible of 300.00 EUR: 1,550.00 EUR.",
+  "error_state": null,
+  "review_threshold": 0.5,
+  "rule": 7,
+  "contract_version": 1
+}

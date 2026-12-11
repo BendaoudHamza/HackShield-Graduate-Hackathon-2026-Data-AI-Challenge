@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/*
+ * VeriClaim design tokens (docs: the "VeriClaim design direction").
+ * Customer portal: warm off-white page, hairline borders, one deep navy for actions (Column / Compound /
+ * Contractbook). Insurer workspace: the cooler, denser Increase palette, set on `.admin` below.
+ * Use the token names (bg-paper, text-ink-2, border-line, bg-brand, text-ok...) rather than raw Tailwind colours.
+ * Every text colour is at least 4.5:1 on the backgrounds it is used on (WCAG AA).
+ */
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display), ui-serif, Georgia, serif;
+}
+
+@theme {
+  /* surfaces */
+  --color-paper: #f7f7f3; /* the page (--color-bg) */
+  --color-paper-2: #efefe9; /* a quiet band, hover on paper */
+  --color-surface: #ffffff; /* cards, inputs */
+
+  /* text */
+  --color-ink: #171717; /* headings, values, main text */
+  --color-ink-2: #2e2e2e; /* body text */
+  --color-ink-3: #5e5e5e; /* hints, helper text, captions: 6.0:1 on the page */
+  --color-ink-4: #a0a0a0; /* disabled and decorative only: never text (2.6:1) */
+
+  /* lines */
+  --color-line: #e5e7eb; /* hairline borders of cards and rows */
+  --color-line-2: #8a8f97; /* input outlines: 3.2:1, so a field can be seen (WCAG 1.4.11) */
+
+  /* the one action colour: deep navy */
+  --color-brand: #111a4a; /* buttons, active step, selected card, links: 16.5:1 */
+  --color-brand-hover: #1d2866;
+  --color-brand-soft: #eceef6; /* selected card, current step */
+  --color-focus: #3451b2;
+
+  /* states */
+  --color-ok: #167e6c; /* file checked, success */
+  --color-ok-soft: #f0f8f6;
+  --color-notice: #ffe9bf; /* one info banner only ("Draft saved") */
+  --color-attention: #ec652b; /* needs-attention icons and fills only, never text (3.2:1) */
+  --color-warn: #9a3d12; /* needs-attention text: 6.1:1 on its tint */
+  --color-warn-soft: #fdefe6;
+  --color-danger: #b42318; /* errors: a real red */
+  --color-danger-soft: #fdecea;
+  --color-info-soft: #efefe9;
+
+  --radius-field: 8px; /* inputs, buttons */
+  --radius-card: 8px; /* cards, incident-type cards */
+  --radius-sheet: 24px; /* the "Check and send" cards, read like a document */
+}
+
+/* The insurer workspace (Increase): cool grey page, slate text, cards 12px, status tags 4px. */
+.admin {
+  --color-paper: #edf0f2;
+  --color-paper-2: #e4e8eb;
+  --color-surface: #ffffff;
+  --color-ink: #1a2b3b;
+  --color-ink-2: #314352;
+  --color-ink-3: #5f6f7e; /* #687887 is 3.97:1 on this page; this is 4.52:1 here and 5.17:1 on white */
+  --color-ink-4: #bdc2c8; /* the divider: borders only, never text */
+  --color-line: #e1e5e9;
+  --color-line-2: #8a8f97;
+  --color-brand: #1a2b3b;
+  --color-brand-hover: #2a3f53;
+  --color-brand-soft: #eef1f4;
+  --color-info-soft: #eef1f4;
+  --radius-field: 8px;
+  --radius-card: 12px;
+  --radius-tag: 4px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+@layer base {
+  /* Keep a focused field clear of the sticky header and the sticky action bar when the page scrolls to it
+     (WCAG 2.4.11, focus not obscured). */
+  html {
+    scroll-padding-top: 96px;
+    scroll-padding-bottom: 112px;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-feature-settings: "kern", "liga";
+  }
+
+  /* one visible, consistent keyboard focus everywhere */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #d9ddf0;
+  }
+
+  h1,
+  h2.font-serif {
+    letter-spacing: -0.02em;
+  }
+}
+
+/* numbers that line up in tables and amounts */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

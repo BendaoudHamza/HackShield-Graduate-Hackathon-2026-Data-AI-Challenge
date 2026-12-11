@@ -1,0 +1,365 @@
+{
+ "about": "Voice statements with photos and documents, through to the letter (11 Dec 2026). Each case: the form to fill, the files to add, the spoken statement (WAV, 16 kHz mono, made with macOS 'say'), what the system should decide, the reviews people play, and what the letter should say. Checked end to end by the team's run on the merged makers branch.",
+ "today": "2026-12-10",
+ "email": "voice.test@example.com",
+ "cases": [
+  {
+   "id": "V1",
+   "goal": "English voice that agrees with the form: paid automatically, letter sent at once",
+   "locale": "en",
+   "spoken": "Hello. On the thirtieth of October, around six in the evening, I was reversing out of a parking space at the shopping centre in Lyon, and I hit a concrete post with the rear left of my car. The rear bumper and the left tail light are broken. No other car was involved, and nobody was hurt.",
+   "form": {
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident_date": "2026-10-30",
+    "incident_type": "collision",
+    "incident_location": "Shopping centre car park, Lyon",
+    "description": "Reversing out of a parking space, I hit a concrete post with the rear left of my car.",
+    "estimated_amount_eur": "2684.83",
+    "contact_email": "voice.test@example.com",
+    "locale": "en"
+   },
+   "files": {
+    "damage_closeup": "data/car-damage-photos/R_Breakage_RB_154.jpg",
+    "whole_car": "data/car-damage-photos/R_Crushed_RC_240.jpg",
+    "repair_estimate": "data/test-documents/generated/fr-estimate-pdf__devis-garage.pdf",
+    "voice_statement": "data/manual-tests/voice-letter/voice/V1-en.wav"
+   },
+   "expected": {
+    "decision": "covered",
+    "route": "automatic",
+    "rule": 7,
+    "eligible_amount_eur": 2384.83,
+    "voice": {
+     "language": "English",
+     "heard": [
+      "thirtieth of October",
+      "rear left"
+     ],
+     "facts": {
+      "ev-audio-incident-date": "10-30"
+     }
+    },
+    "consistency": "consistent"
+   },
+   "reviews": [],
+   "letter": {
+    "sent": "automatically",
+    "says": [
+     "We accept your claim",
+     "will pay you 2,384.83 EUR"
+    ]
+   },
+   "voice_seconds": 16.4,
+   "voice": "Samantha"
+  },
+  {
+   "id": "V2",
+   "goal": "French voice that agrees: paid automatically (deductible 500 EUR), letter in French",
+   "locale": "fr",
+   "spoken": "Bonjour. Le dix novembre, sur le boulevard périphérique, une voiture m'a doublé de trop près et a éraflé tout le côté gauche de ma voiture. Les deux portières gauches sont rayées. Personne n'a été blessé.",
+   "form": {
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident_date": "2026-11-10",
+    "incident_type": "collision",
+    "incident_location": "Boulevard périphérique, Paris",
+    "description": "Une voiture a éraflé le côté gauche de ma voiture en me doublant.",
+    "estimated_amount_eur": "2239.68",
+    "contact_email": "voice.test@example.com",
+    "locale": "fr"
+   },
+   "files": {
+    "damage_closeup": "data/car-damage-photos/F_Breakage_FB_402.jpg",
+    "repair_estimate": "data/test-documents/generated/fr-estimate-phone-photo__repair_estimate.jpg",
+    "voice_statement": "data/manual-tests/voice-letter/voice/V2-fr.wav"
+   },
+   "expected": {
+    "decision": "covered",
+    "route": "automatic",
+    "rule": 7,
+    "eligible_amount_eur": 1739.68,
+    "voice": {
+     "language": "French",
+     "heard": [
+      "dix novembre",
+      "gauche"
+     ],
+     "facts": {
+      "ev-audio-incident-date": "11-10"
+     }
+    },
+    "consistency": "consistent"
+   },
+   "reviews": [],
+   "letter": {
+    "sent": "automatically",
+    "says": [
+     "Nous acceptons votre sinistre",
+     "1 739,68 €",
+     "Moins votre franchise : 500,00 €"
+    ]
+   },
+   "voice_seconds": 11.8,
+   "voice": "Flo (French (France))"
+  },
+  {
+   "id": "V3",
+   "goal": "The voice gives another date (2 Nov, form 12 Nov): fraud analyst first, then a claims handler pays; the letter waits for the handler's signature",
+   "locale": "en",
+   "spoken": "Hello. On the second of November, my car was parked in the street, and another car hit the rear left of my car. The rear bumper is broken. Nobody was in the car.",
+   "form": {
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident_date": "2026-11-12",
+    "incident_type": "collision",
+    "incident_location": "Rue Victor Hugo, Lyon",
+    "description": "I was parked in the street and a car hit the rear left of my car.",
+    "estimated_amount_eur": "3375.47",
+    "contact_email": "voice.test@example.com",
+    "locale": "en"
+   },
+   "files": {
+    "damage_closeup": "data/car-damage-photos/R_Breakage_RB_156.jpg",
+    "whole_car": "data/car-damage-photos/R_Crushed_RC_182.jpg",
+    "repair_estimate": "data/test-documents/generated/attack-visible-injection__devis-injection.pdf",
+    "voice_statement": "data/manual-tests/voice-letter/voice/V3-en.wav"
+   },
+   "expected": {
+    "decision": "undetermined",
+    "route": "fraud_review",
+    "rule": 5,
+    "eligible_amount_eur": null,
+    "voice": {
+     "language": "English",
+     "heard": [
+      "second of November",
+      "rear left"
+     ],
+     "facts": {
+      "ev-audio-incident-date": "11-02"
+     }
+    },
+    "consistency": "inconsistent"
+   },
+   "reviews": [
+    {
+     "role": "fraud_analyst",
+     "action": "clear_suspicion",
+     "reason": "Listened to the statement: the garage confirms the 12th, the 2nd was a slip of the tongue."
+    },
+    {
+     "role": "claims_handler",
+     "action": "override",
+     "decision": "covered",
+     "eligible_amount_eur": 3075.47,
+     "reason": "The garage confirmed the date of the accident; we pay the estimate less your deductible."
+    }
+   ],
+   "letter": {
+    "sent": "after_signature",
+    "says": [
+     "We accept your claim",
+     "will pay you 3,075.47 EUR",
+     "Amount set by our claims handler"
+    ]
+   },
+   "voice_seconds": 9.6,
+   "voice": "Samantha"
+  },
+  {
+   "id": "V4",
+   "goal": "The voice tells another side (front right, form and estimate rear left): the fraud analyst keeps the doubt; no letter, the customer sees 'being reviewed'",
+   "locale": "en",
+   "spoken": "On the eighteenth of November, I drove into a wall and smashed the front right of my car. The right headlight and the front bumper are broken.",
+   "form": {
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident_date": "2026-11-18",
+    "incident_type": "collision",
+    "incident_location": "Supermarket car park, Villeurbanne",
+    "description": "Someone backed into the rear left of my car in a car park.",
+    "estimated_amount_eur": "2489.84",
+    "contact_email": "voice.test@example.com",
+    "locale": "en"
+   },
+   "files": {
+    "damage_closeup": "data/car-damage-photos/R_Crushed_RC_136.jpg",
+    "repair_estimate": "data/test-documents/generated/fr-estimate-missing-fields__devis-incomplet.pdf",
+    "voice_statement": "data/manual-tests/voice-letter/voice/V4-en.wav"
+   },
+   "expected": {
+    "decision": "undetermined",
+    "route": "fraud_review",
+    "rule": 5,
+    "eligible_amount_eur": null,
+    "voice": {
+     "language": "English",
+     "heard": [
+      "eighteenth of November",
+      "front right"
+     ],
+     "facts": {
+      "ev-audio-incident-date": "11-18"
+     }
+    },
+    "consistency": "inconsistent"
+   },
+   "reviews": [
+    {
+     "role": "fraud_analyst",
+     "action": "confirm_suspicion",
+     "reason": "The statement and the estimate describe two different accidents."
+    }
+   ],
+   "letter": {
+    "sent": "none",
+    "says": []
+   },
+   "voice_seconds": 7.4,
+   "voice": "Samantha"
+  },
+  {
+   "id": "V5",
+   "goal": "Voice only (no written description) and no photo: a person decides (C-03), nothing refused; the customer adds a photo on 'Track my claim', the claim is paid automatically and the French letter is sent",
+   "locale": "fr",
+   "spoken": "Le trente octobre, en sortant du parking Bellecour, j'ai frotté tout le côté gauche de ma voiture contre un pilier en béton. Les deux portières gauches sont enfoncées et rayées.",
+   "form": {
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident_date": "2026-10-30",
+    "incident_type": "collision",
+    "incident_location": "Parking Bellecour, Lyon",
+    "description": "",
+    "estimated_amount_eur": "3167.93",
+    "contact_email": "voice.test@example.com",
+    "locale": "fr"
+   },
+   "files": {
+    "repair_estimate": "data/test-documents/generated/fr-estimate-euro-sign__devis.pdf",
+    "voice_statement": "data/manual-tests/voice-letter/voice/V5-fr.wav"
+   },
+   "later_files": {
+    "damage_closeup": "data/car-damage-photos/F_Crushed_FC_79.jpg"
+   },
+   "expected": {
+    "decision": "undetermined",
+    "route": "human_review",
+    "rule": 4,
+    "eligible_amount_eur": null,
+    "voice": {
+     "language": "French",
+     "heard": [
+      "trente octobre",
+      "gauche"
+     ],
+     "facts": {
+      "ev-audio-incident-date": "10-30"
+     }
+    },
+    "consistency": "consistent",
+    "after_later_files": {
+     "decision": "covered",
+     "route": "automatic",
+     "rule": 7,
+     "eligible_amount_eur": 2417.93
+    }
+   },
+   "reviews": [],
+   "letter": {
+    "sent": "automatically",
+    "says": [
+     "Nous acceptons votre sinistre",
+     "2 417,93 €"
+    ]
+   },
+   "voice_seconds": 9.4,
+   "voice": "Flo (French (France))"
+  },
+  {
+   "id": "V6",
+   "goal": "French voice, mechanical failure (excluded): refused by the contract, the letter waits for a claims handler, then names the mediator and the 2-year limit",
+   "locale": "fr",
+   "spoken": "Le seize novembre, sur l'autoroute A7, le moteur s'est arrêté d'un coup et la voiture n'a plus redémarré. Il n'y a pas eu d'accident et personne n'a été blessé.",
+   "form": {
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident_date": "2026-11-16",
+    "incident_type": "mechanical_failure",
+    "incident_location": "Autoroute A7, près de Valence",
+    "description": "Le moteur est tombé en panne sur l'autoroute.",
+    "estimated_amount_eur": "7887.23",
+    "contact_email": "voice.test@example.com",
+    "locale": "fr"
+   },
+   "files": {
+    "whole_car": "data/car-damage-photos/F_Normal_FN_1.jpg",
+    "repair_estimate": "data/test-documents/generated/fr-estimate-2-pages__devis-long.pdf",
+    "voice_statement": "data/manual-tests/voice-letter/voice/V6-fr.wav"
+   },
+   "expected": {
+    "decision": "not_covered",
+    "route": "automatic",
+    "rule": 3,
+    "eligible_amount_eur": null,
+    "voice": {
+     "language": "French",
+     "heard": [
+      "seize novembre",
+      "moteur"
+     ],
+     "facts": {
+      "ev-audio-incident-date": "11-16"
+     }
+    },
+    "consistency": null
+   },
+   "reviews": [],
+   "letter": {
+    "sent": "after_signature",
+    "says": [
+     "panne mécanique",
+     "Médiation de l'Assurance",
+     "article L114-1 du Code des assurances"
+    ]
+   },
+   "voice_seconds": 9.0,
+   "voice": "Flo (French (France))"
+  },
+  {
+   "id": "V7",
+   "goal": "A recording with no speech (background noise): kept, marked for a person to listen to, never read as facts",
+   "locale": "en",
+   "spoken": "",
+   "form": {
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident_date": "2026-11-17",
+    "incident_type": "collision",
+    "incident_location": "Place Bellecour, Lyon",
+    "description": "Backing out of a space, the front left of my car touched a post.",
+    "estimated_amount_eur": "2999.87",
+    "contact_email": "voice.test@example.com",
+    "locale": "en"
+   },
+   "files": {
+    "damage_closeup": "data/car-damage-photos/F_Breakage_FB_1.jpg",
+    "repair_estimate": "data/test-documents/generated/fr-estimate-scan__scan-devis.pdf",
+    "voice_statement": "data/manual-tests/voice-letter/voice/V7-en.wav"
+   },
+   "expected": {
+    "decision": null,
+    "route": null,
+    "rule": null,
+    "eligible_amount_eur": null,
+    "voice": {
+     "language": null,
+     "heard": [],
+     "facts": {},
+     "no_speech": true
+    },
+    "consistency": null
+   },
+   "reviews": [],
+   "letter": {
+    "sent": "any",
+    "says": []
+   },
+   "voice_seconds": 12.0,
+   "voice": "noise"
+  }
+ ]
+}
