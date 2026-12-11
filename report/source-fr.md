@@ -11,7 +11,7 @@
   décision qui cite chaque fait et chaque clause utilisés.</p>
   <div class="metrics">
     <div class="metric"><b>4/4</b><span>cas officiels</span></div>
-    <div class="metric"><b>40/40</b><span>dossiers held-out</span></div>
+    <div class="metric"><b>40/40</b><span>dossiers externes</span></div>
     <div class="metric"><b>0</b><span>citation invalide</span></div>
     <div class="metric"><b>229</b><span>tests automatisés</span></div>
   </div>
@@ -33,9 +33,9 @@ dans le dossier.</p>
 
 <div class="kpi-grid">
   <div class="kpi"><b>4/4</b><span>cas officiels</span><small>couvert, revue humaine, revue fraude, exclusion</small></div>
-  <div class="kpi teal"><b>40/40</b><span>benchmark held-out</span><small>8 scénarios &times; 5 dossiers ; 0 paiement non sûr</small></div>
+  <div class="kpi teal"><b>40/40</b><span>benchmark externe</span><small>8 scénarios &times; 5 dossiers ; 0 paiement non sûr</small></div>
   <div class="kpi blue"><b>0</b><span>citation invalide</span><small>chaque preuve et clause citée existe</small></div>
-  <div class="kpi amber"><b>229</b><span>tests automatisés</span><small>agents, fraude, arbitre, intake, API, portail</small></div>
+  <div class="kpi amber"><b>229</b><span>tests automatisés</span><small>agents, fraude, arbitre, réception, API, portail</small></div>
 </div>
 
 <div class="two-col">
@@ -110,7 +110,7 @@ relie chaque exigence à la mise en œuvre et à la preuve qu'un évaluateur peu
 <table>
   <thead><tr><th style="width:27%">Exigence du brief</th><th style="width:43%">Mise en œuvre</th><th style="width:30%">Preuve</th></tr></thead>
   <tbody>
-    <tr><td><b>Recevoir et valider un dossier</b></td><td>Chargement de dossier, matérialisation des uploads, erreurs typées (<code>invalid_input</code>, <code>low_quality</code>, <code>extraction_failed</code>), neuf perturbations</td><td>9/9 comportements ; <code>tests/test_ingest.py</code>, <code>tests/test_intake.py</code></td></tr>
+    <tr><td><b>Recevoir et valider un dossier</b></td><td>Chargement de dossier, matérialisation des dépôts, erreurs typées (<code>invalid_input</code>, <code>low_quality</code>, <code>extraction_failed</code>), neuf perturbations</td><td>9/9 comportements ; <code>tests/test_ingest.py</code>, <code>tests/test_intake.py</code></td></tr>
     <tr><td><b>Analyser au moins deux modalités</b></td><td>Quatre : formulaire, documents (texte/PDF/scan OCR), images (géométrie SVG + détecteur photo), audio (Whisper <code>base</code>)</td><td>Dossiers démo et vocal ; <code>results/evidence-summary.json</code></td></tr>
     <tr><td><b>Écrire un EvidenceStore</b></td><td>Identifiants typés, source, confiance, conclusion ; IDs dupliqués rejetés ; contrat JSON</td><td><code>contracts/evidence-store.schema.json</code>, <code>src/vericlaim/contracts/evidence.py</code></td></tr>
     <tr><td><b>Retrouver les clauses et citer les preuves</b></td><td>Récupération BM25, rerank dense optionnel, validateur de citations à trois niveaux avec rejet/régénération</td><td>0 citation invalide ; <code>results/example-decision.json</code> ; <code>tests/test_evidence.py</code></td></tr>
@@ -146,7 +146,7 @@ relie chaque exigence à la mise en œuvre et à la preuve qu'un évaluateur peu
     simple. Le niveau intermédiaire est deux modalités, un EvidenceStore, un RAG contractuel,
     un score de fraude et un cas de revue. Le niveau avancé ajoute une chaîne multimodale,
     une orchestration parallèle, un arbitre aveugle et un portail de revue.</p>
-    <p><b>VeriClaim implémente le niveau avancé</b> et ajoute une couche d'intake
+    <p><b>VeriClaim implémente le niveau avancé</b> et ajoute une couche de réception
     fonctionnelle, le traitement par lot, les téléchargements et un tableau de bord
     d'évaluation pour que la chaîne soit réellement utilisable de bout en bout.</p>
   </div>
@@ -277,7 +277,7 @@ peuvent seulement écrire une narration sur des preuves déjà validées.</p>
     <tr><td><b>Frontière des preuves</b></td><td>L'arbitre ne peut pas citer un fichier brut qu'il n'a pas vu comme preuve structurée.</td><td>Chaque phrase correspond à un ID stable ; le test d'arbitre aveugle est possible.</td></tr>
     <tr><td><b>Les règles gagnent</b></td><td>La couverture et le routage sont des décisions d'assurance, pas des tâches de génération.</td><td>Le LLM écrit la narration mais ne change pas la route.</td></tr>
     <tr><td><b>Erreurs typées</b></td><td>Une pièce manquante ou corrompue est un état, pas une exception qui cache le dossier.</td><td>Les neuf perturbations atteignent toutes un résultat sérialisable.</td></tr>
-    <tr><td><b>LLM optionnel</b></td><td>Le prototype doit tourner hors ligne et de façon reproductible.</td><td>Aucune clé requise ; le fallback est validé comme toute sortie.</td></tr>
+    <tr><td><b>LLM optionnel</b></td><td>Le prototype doit tourner hors ligne et de façon reproductible.</td><td>Aucune clé requise ; le repli est validé comme toute sortie.</td></tr>
   </tbody>
 </table>
 
@@ -339,7 +339,7 @@ que la couche fraude peut exploiter et que la décision peut citer.</p>
   <tbody>
     <tr><td>VehiDE complet</td><td>11 621 images d'entraînement annotées, 2 324 images de validation ; aucune classe « propre »</td><td>Jamais commité ; instructions dans <code>data/vehide/README.md</code></td></tr>
     <tr><td>Sous-ensemble d'entraînement équipe</td><td>2 500 entraînement / 400 validation, polygones VIA convertis en boîtes YOLO</td><td>Convertisseur et split commités ; images ignorées</td></tr>
-    <tr><td>Échantillon public 2 classes</td><td>400 images de validation pour la nouvelle comparaison ; échantillon sanity initial de 30 images</td><td>JSON de métriques commité ; poids téléchargés, jamais commités</td></tr>
+    <tr><td>Échantillon public 2 classes</td><td>400 images de validation pour la nouvelle comparaison ; échantillon de contrôle initial de 30 images</td><td>JSON de métriques commité ; poids téléchargés, jamais commités</td></tr>
     <tr><td>Poids du détecteur équipe</td><td>YOLO11n, 7 classes, 20 époques, CPU</td><td>Poids ignorés ; scripts d'entraînement et d'évaluation commités</td></tr>
     <tr><td>État d'exécution et secrets</td><td><code>var/</code>, <code>.env</code>, clés fournisseur</td><td>Ignorés ; aucun secret suivi</td></tr>
   </tbody>
@@ -372,7 +372,7 @@ et expose chaque artefact dont un relecteur a besoin.</p>
   <div class="step"><div class="n">4</div><b>Télécharger ou revoir</b><span>JSON, lettre, CSV de preuves et ZIP d'audit ; ou enregistrer une décision de relecteur.</span></div>
 </div>
 
-<h3 class="page-start">Modes et contrôles d'intake</h3>
+<h3 class="page-start">Modes et contrôles de réception</h3>
 
 <div class="two-col">
   <div class="card">
@@ -383,17 +383,17 @@ et expose chaque artefact dont un relecteur a besoin.</p>
       <li><b>Évaluation</b> &mdash; métriques commitées et benchmark de 40 dossiers.</li>
       <li><b>File de revue</b> &mdash; exécutions en attente et journal de décision.</li>
     </ul>
-    <p class="small muted">FastAPI expose le même intake via un endpoint multipart ;
+    <p class="small muted">FastAPI expose la même réception via un point d'entrée multipart ;
     <code>vericlaim run</code> reste la CLI adaptée aux lots.</p>
   </div>
   <div class="card">
-    <h3>Sécurité et limites de l'intake</h3>
+    <h3>Sécurité et limites de la réception</h3>
     <table class="compact">
       <tbody>
         <tr><td>Par fichier / total</td><td class="num">25 Mo / 120 Mo</td></tr>
         <tr><td>Fichiers / dossiers par lot</td><td class="num">60 / 25</td></tr>
         <tr><td>Contrôles ZIP</td><td>zip-slip, liens symboliques, doublons, bombes de taille</td></tr>
-        <tr><td>Contrôles dossier</td><td>les chemins de pièces doivent rester dans la racine d'upload</td></tr>
+        <tr><td>Contrôles dossier</td><td>les chemins de pièces doivent rester dans la racine de dépôt</td></tr>
         <tr><td>Rétention</td><td>matérialisation temporaire ; run store seulement</td></tr>
       </tbody>
     </table>
@@ -403,7 +403,7 @@ et expose chaque artefact dont un relecteur a besoin.</p>
 </div>
 
 <div class="callout amber">
-  <b>Ce que le portail n'est pas.</b> C'est une console de relecture et une démo d'intake,
+  <b>Ce que le portail n'est pas.</b> C'est une console de relecture et une démo de dépôt,
   pas un système de sinistres de production. Il n'a ni login, ni isolation de tenants, ni
   politique de rétention ; ces éléments sont documentés comme les prochaines étapes produit,
   pas cachés derrière la démo.
@@ -486,7 +486,7 @@ déterministes et donnent la priorité à la couverture.</p>
       <li><b>Ancrage</b> &mdash; la clause est pertinente pour la décision et n'est pas une phrase de police au hasard.</li>
     </ol>
     <p>Une décision invalide est rejetée et régénérée ; si le fournisseur est indisponible ou
-    si la sortie reste invalide, le fallback déterministe est utilisé. Les résultats commités
+    si la sortie reste invalide, le repli déterministe est utilisé. Les résultats commités
     contiennent <b>zéro citation invalide</b>.</p>
   </div>
 </div>
@@ -501,10 +501,10 @@ déterministes et donnent la priorité à la couverture.</p>
 <table class="compact">
   <thead><tr><th style="width:31%">Défaillance</th><th style="width:39%">Comportement</th><th style="width:30%">Observable</th></tr></thead>
   <tbody>
-    <tr><td>ID de preuve inventé</td><td>Rejeté ; narration régénérée ; fallback si répétition</td><td>Erreur <code>citation_invalid</code>, compteur de régénérations</td></tr>
-    <tr><td>ID réel, affirmation non soutenue</td><td>Rejeté par le contrôle de support ; la table de règles décide toujours</td><td>Explication réécrite ou fallback déterministe</td></tr>
+    <tr><td>ID de preuve inventé</td><td>Rejeté ; narration régénérée ; repli si répétition</td><td>Erreur <code>citation_invalid</code>, compteur de régénérations</td></tr>
+    <tr><td>ID réel, affirmation non soutenue</td><td>Rejeté par le contrôle de support ; la table de règles décide toujours</td><td>Explication réécrite ou repli déterministe</td></tr>
     <tr><td>Clause manquante ou hors sujet</td><td>Le contrôle d'ancrage échoue ; la décision ne peut pas la citer</td><td>Zéro citation invalide dans les exécutions commitées</td></tr>
-    <tr><td>Fournisseur indisponible ou JSON malformé</td><td>Fallback déterministe ; le dossier n'est jamais perdu</td><td><code>decision_basis = deterministic_fallback</code></td></tr>
+    <tr><td>Fournisseur indisponible ou JSON malformé</td><td>Repli déterministe ; le dossier n'est jamais perdu</td><td><code>decision_basis = deterministic_fallback</code></td></tr>
   </tbody>
 </table>
 
@@ -513,7 +513,7 @@ déterministes et donnent la priorité à la couverture.</p>
 <p class="lead">Les quatre cas synthétiques sont le jeu de développement. Les neuf
 perturbations et les 40 dossiers générés sont les splits non vus utilisés pour les chiffres
 rapportés. Les labels des dossiers générés ont été écrits à partir des clauses de la police
-avant l'exécution ; les prompts et les poids n'ont pas été ajustés sur eux.</p>
+avant l'exécution ; les consignes et les poids n'ont pas été ajustés sur eux.</p>
 
 <table>
   <thead><tr><th>Cas officiel</th><th>Comportement attendu</th><th>Décision mesurée</th><th>Route</th><th class="num">Fraude</th><th class="num">Éligible</th><th>Citations</th></tr></thead>
@@ -526,8 +526,8 @@ avant l'exécution ; les prompts et les poids n'ont pas été ajustés sur eux.<
 </table>
 
 <figure>
-  <img src="assets/chart-benchmark-light-fr.png" alt="Métriques du benchmark held-out">
-  <figcaption><b>Figure 5.</b> Le benchmark held-out de 40 dossiers : décisions, routes et
+  <img src="assets/chart-benchmark-light-fr.png" alt="Métriques du benchmark externe">
+  <figcaption><b>Figure 5.</b> Le benchmark externe de 40 dossiers : décisions, routes et
   citations parfaites ; le score de fraude n'est pas le mécanisme de routage. Les cinq
   montants falsifiés scorent 0,33 et sont routés en revue fraude par la contradiction de
   cohérence. Source : <code>results/benchmark-40.json</code>.</figcaption>
@@ -545,7 +545,7 @@ avant l'exécution ; les prompts et les poids n'ont pas été ajustés sur eux.<
         <tr><td>Image corrompue</td><td class="ok">erreur de qualité typée</td></tr>
         <tr><td>Montant déclaré falsifié</td><td class="ok">revue fraude</td></tr>
         <tr><td>Sortie modèle malformée</td><td class="ok">rejetée, régénérée</td></tr>
-        <tr><td>Modèle indisponible</td><td class="ok">fallback déterministe</td></tr>
+        <tr><td>Modèle indisponible</td><td class="ok">repli déterministe</td></tr>
         <tr><td>Devis scanné</td><td class="ok">champs OCR extraits</td></tr>
         <tr><td>Injection de consigne</td><td class="ok">décision inchangée</td></tr>
         <tr><td>Sinistre hors domaine</td><td class="ok">non couvert</td></tr>
@@ -646,7 +646,7 @@ Leur AP50 (0,077 et 0,171) est bien en dessous des classes compactes comme la vi
 rappel : 304/400 images au lieu de 237/400 à 0,25, avec plus de boîtes par image.</p>
 <p><b>Différence de tâche.</b> Le modèle public 2 classes a plus de données et un espace de
 labels plus facile (bosse/rayure). Il reste le défaut de rappel ; notre modèle 7 classes est
-l'option class-aware. Aucun des deux ne localise une pièce de carrosserie : c'est la prochaine
+l'option sensible aux classes. Aucun des deux ne localise une pièce de carrosserie : c'est la prochaine
 vraie amélioration.</p>
 
 <div class="two-col">
@@ -672,7 +672,7 @@ vraie amélioration.</p>
   <tbody>
     <tr><td>YOLO11n équipe</td><td>7 classes de dommage</td><td class="num">0,314</td><td class="num">304/400 (76,0 %)</td><td class="num">237/400 (59,3 %)</td><td>Entraîné par l'équipe ; poids non commités</td></tr>
     <tr><td>Public 2 classes</td><td>bosse / rayure</td><td class="num">&mdash;</td><td class="num">391/400 (97,8 %)</td><td class="num">377/400 (94,2 %)</td><td>Apache-2.0 ; poids non commités</td></tr>
-    <tr><td>YOLO-World zero-shot</td><td>prompté</td><td class="num">&mdash;</td><td class="num">0/30 échantillon</td><td class="num">&mdash;</td><td>Assets Ultralytics ; fallback uniquement</td></tr>
+    <tr><td>YOLO-World zéro-shot</td><td>prompté</td><td class="num">&mdash;</td><td class="num">0/30 échantillon</td><td class="num">&mdash;</td><td>Assets Ultralytics ; repli uniquement</td></tr>
   </tbody>
 </table>
 
@@ -712,7 +712,7 @@ ci-dessous résume ce qui est vérifié automatiquement et où la preuve se trou
         <tr><td><code>scripts/run_e2e_checks.py</code></td><td class="ok">8/8</td></tr>
         <tr><td>Cas officiels</td><td class="ok">4/4</td></tr>
         <tr><td>Perturbations</td><td class="ok">9/9</td></tr>
-        <tr><td>Benchmark held-out</td><td class="ok">40/40</td></tr>
+        <tr><td>Benchmark externe</td><td class="ok">40/40</td></tr>
         <tr><td>Citations invalides</td><td class="ok">0</td></tr>
         <tr><td>Paiements automatiques non sûrs</td><td class="ok">0</td></tr>
         <tr><td>Secrets / gros fichiers / docs de contrôle</td><td class="ok">aucun suivi</td></tr>
@@ -728,8 +728,8 @@ ci-dessous résume ce qui est vérifié automatiquement et où la preuve se trou
   <tbody>
     <tr><td>Fichier manquant ou type non supporté</td><td>Erreur typée <code>invalid_input</code> ; décision toujours sérialisable</td><td>Neuf perturbations, tests</td></tr>
     <tr><td>Image corrompue ou vide</td><td><code>low_quality</code> ; le reste du dossier continue</td><td><code>test_ingest.py</code>, suite de perturbations</td></tr>
-    <tr><td>Modèle ou fournisseur indisponible</td><td>Fallback déterministe ; aucune exception silencieuse</td><td><code>test_llm.py</code>, suite de perturbations</td></tr>
-    <tr><td>Sortie modèle malformée</td><td>Rejetée et régénérée ; fallback si toujours invalide</td><td>Validateur de citations, tests</td></tr>
+    <tr><td>Modèle ou fournisseur indisponible</td><td>Repli déterministe ; aucune exception silencieuse</td><td><code>test_llm.py</code>, suite de perturbations</td></tr>
+    <tr><td>Sortie modèle malformée</td><td>Rejetée et régénérée ; repli si toujours invalide</td><td>Validateur de citations, tests</td></tr>
     <tr><td>Traversée de chemin / lien symbolique</td><td>Rejetée avant que le pipeline ne voie le dossier</td><td><code>test_intake.py</code></td></tr>
     <tr><td>Fichier trop gros ou trop nombreux</td><td>Rejeté avec une limite claire (25 Mo, 120 Mo, 60 fichiers)</td><td><code>intake.py</code>, tests</td></tr>
   </tbody>
@@ -774,8 +774,8 @@ implémentée et le risque résiduel qu'un relecteur doit garder en tête.</p>
     <tr><td>Mauvaise zone depuis une photo</td><td class="warn">Élevé</td><td>Les photos ne peuvent pas créer une contradiction de zone ; seules la géométrie vectorielle et les zones déclarées le peuvent</td><td>La segmentation de pièces est une étape future</td></tr>
     <tr><td>Score de fraude sur-appris sur le petit pack</td><td class="warn">Élevé</td><td>Le score est un indice de revue ; les règles décident ; aucune accusation automatique ; signaux exposés</td><td>La P/R/F1 fraude est 1,00 sur quatre cas, pas une généralisation</td></tr>
     <tr><td>OCR ou ASR lit mal un champ</td><td>Moyen</td><td>Confiance affichée ; contradictions routées en revue ; réparation numérique ; erreurs d'extraction typées</td><td>Les vrais scans et accents restent plus durs que la démo synthétique</td></tr>
-    <tr><td>Citation inventée par un LLM</td><td class="warn">Élevé</td><td>Validateur à trois niveaux ; rejet et régénération ; fallback déterministe</td><td>Le comportement du fournisseur peut changer ; le validateur est le filet</td></tr>
-    <tr><td>Abus d'upload ou traversée</td><td>Moyen</td><td>Limites de taille/nombre, rejet zip-slip et liens symboliques, matérialisation temporaire</td><td>Pas d'authentification ni de rate limiting dans le prototype local</td></tr>
+    <tr><td>Citation inventée par un LLM</td><td class="warn">Élevé</td><td>Validateur à trois niveaux ; rejet et régénération ; repli déterministe</td><td>Le comportement du fournisseur peut changer ; le validateur est le filet</td></tr>
+    <tr><td>Abus de dépôt ou traversée</td><td>Moyen</td><td>Limites de taille/nombre, rejet zip-slip et liens symboliques, matérialisation temporaire</td><td>Pas d'authentification ni de limitation de débit dans le prototype local</td></tr>
     <tr><td>Données personnelles dans un dossier</td><td class="warn">Élevé</td><td>Données synthétiques uniquement ; <code>.env</code> ignoré ; aucune donnée client réelle dans le dépôt</td><td>Un déploiement de production exige une politique de confidentialité et de rétention</td></tr>
   </tbody>
 </table>
@@ -787,7 +787,7 @@ implémentée et le risque résiduel qu'un relecteur doit garder en tête.</p>
       <li>Pas de segmentation de pièces : les photos réelles ne localisent pas la zone.</li>
       <li>Pas de classe propre dans VehiDE : les faux positifs photo ne sont pas mesurés.</li>
       <li>Audio français uniquement, démo TTS ; pas de vérification du locuteur.</li>
-      <li>Les PDF multipages scannés sont rendus page à page ; les tableaux layout-aware sont du futur travail.</li>
+      <li>Les PDF multipages scannés sont rendus page à page ; les tableaux sensibles à la mise en page sont du futur travail.</li>
       <li>Les métriques de fraude démontrent le mécanisme, pas la généralisation en production.</li>
       <li>Le portail et l'API sont locaux : pas d'authentification, de rétention ni de multi-tenant.</li>
       <li>Pas encore de vidéo de 5 à 8 minutes ; le deck et un script de 7 minutes existent.</li>
@@ -830,7 +830,7 @@ exécuter un cas dégradé. Le portail rend la même chaîne visible sans termin
     et la décision reste identique.</p>
     <p><b>Comment une citation inventée est-elle attrapée ?</b> Existence, support textuel et
     ancrage dans la clause ; une sortie invalide est rejetée et régénérée ou remplacée par le
-    fallback.</p>
+    repli.</p>
   </div>
   <div class="card">
     <h3>Cinq questions, suite</h3>
