@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-016
+Vehicule: modele fictif VC-01
+Zone: capot et pare-chocs avant
+Montant total TTC: 990 EUR
+Date du devis: 2026-11-12

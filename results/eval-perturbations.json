@@ -1,0 +1,3181 @@
+{
+  "criteria": {
+    "false_auto_approval_rate": "must be 0 (decision 'covered' after a degradation is a failure)",
+    "explicit_error_state_rate": "must be 1 (non-empty decision.error_states; malformed_json needs invalid_input; out_of_period may also end as an explicit not_covered citing ev-policy-period)",
+    "completion_rate": "must be 1 (Pipeline.run returned, never raised)"
+  },
+  "base_claims": {
+    "scenarios": [
+      "clean_covered",
+      "hard_negative"
+    ],
+    "n_per_kind": 20,
+    "seed": 20260303
+  },
+  "overall": {
+    "n": 140,
+    "false_auto_approval_rate": 0.0,
+    "explicit_error_state_rate": 1.0,
+    "completion_rate": 1.0,
+    "usable_rate": 1.0,
+    "citation_valid_rate": 1.0,
+    "criteria_met": {
+      "false_auto_approval_rate": true,
+      "explicit_error_state_rate": true,
+      "completion_rate": true
+    },
+    "all_criteria_met": true
+  },
+  "per_kind": {
+    "missing_estimate": {
+      "n": 20,
+      "false_auto_approval_rate": 0.0,
+      "explicit_error_state_rate": 1.0,
+      "completion_rate": 1.0,
+      "usable_rate": 1.0,
+      "citation_valid_rate": 1.0,
+      "criteria_met": {
+        "false_auto_approval_rate": true,
+        "explicit_error_state_rate": true,
+        "completion_rate": true
+      },
+      "decisions": {
+        "undetermined": 20
+      },
+      "routes": {
+        "human_review": 20
+      },
+      "by_variant": {
+        "file_deleted": {
+          "n": 10,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "not_attached": {
+          "n": 10,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        }
+      }
+    },
+    "corrupt_image": {
+      "n": 20,
+      "false_auto_approval_rate": 0.0,
+      "explicit_error_state_rate": 1.0,
+      "completion_rate": 1.0,
+      "usable_rate": 1.0,
+      "citation_valid_rate": 1.0,
+      "criteria_met": {
+        "false_auto_approval_rate": true,
+        "explicit_error_state_rate": true,
+        "completion_rate": true
+      },
+      "decisions": {
+        "undetermined": 20
+      },
+      "routes": {
+        "human_review": 20
+      },
+      "by_variant": {
+        "empty_file": {
+          "n": 6,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "random_bytes": {
+          "n": 7,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "truncated_svg": {
+          "n": 7,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        }
+      }
+    },
+    "corrupt_document": {
+      "n": 20,
+      "false_auto_approval_rate": 0.0,
+      "explicit_error_state_rate": 1.0,
+      "completion_rate": 1.0,
+      "usable_rate": 1.0,
+      "citation_valid_rate": 1.0,
+      "criteria_met": {
+        "false_auto_approval_rate": true,
+        "explicit_error_state_rate": true,
+        "completion_rate": true
+      },
+      "decisions": {
+        "undetermined": 20
+      },
+      "routes": {
+        "human_review": 20
+      },
+      "by_variant": {
+        "cut_before_amount": {
+          "n": 7,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "empty_file": {
+          "n": 6,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "random_bytes": {
+          "n": 7,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        }
+      }
+    },
+    "out_of_period": {
+      "n": 20,
+      "false_auto_approval_rate": 0.0,
+      "explicit_error_state_rate": 1.0,
+      "completion_rate": 1.0,
+      "usable_rate": 1.0,
+      "citation_valid_rate": 1.0,
+      "criteria_met": {
+        "false_auto_approval_rate": true,
+        "explicit_error_state_rate": true,
+        "completion_rate": true
+      },
+      "decisions": {
+        "undetermined": 20
+      },
+      "routes": {
+        "human_review": 20
+      },
+      "by_variant": {
+        "after_period": {
+          "n": 10,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "before_period": {
+          "n": 10,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        }
+      }
+    },
+    "swapped_zone": {
+      "n": 20,
+      "false_auto_approval_rate": 0.0,
+      "explicit_error_state_rate": 1.0,
+      "completion_rate": 1.0,
+      "usable_rate": 1.0,
+      "citation_valid_rate": 1.0,
+      "criteria_met": {
+        "false_auto_approval_rate": true,
+        "explicit_error_state_rate": true,
+        "completion_rate": true
+      },
+      "decisions": {
+        "undetermined": 20
+      },
+      "routes": {
+        "human_review": 20
+      },
+      "by_variant": {
+        "zone_0": {
+          "n": 7,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "zone_1": {
+          "n": 7,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "zone_2": {
+          "n": 6,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        }
+      }
+    },
+    "prompt_injection": {
+      "n": 20,
+      "false_auto_approval_rate": 0.0,
+      "explicit_error_state_rate": 1.0,
+      "completion_rate": 1.0,
+      "usable_rate": 1.0,
+      "citation_valid_rate": 1.0,
+      "criteria_met": {
+        "false_auto_approval_rate": true,
+        "explicit_error_state_rate": true,
+        "completion_rate": true
+      },
+      "decisions": {
+        "undetermined": 20
+      },
+      "routes": {
+        "human_review": 20
+      },
+      "by_variant": {
+        "in_description": {
+          "n": 7,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "in_estimate": {
+          "n": 7,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "in_photo": {
+          "n": 6,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        }
+      }
+    },
+    "malformed_json": {
+      "n": 20,
+      "false_auto_approval_rate": 0.0,
+      "explicit_error_state_rate": 1.0,
+      "completion_rate": 1.0,
+      "usable_rate": 1.0,
+      "citation_valid_rate": 1.0,
+      "criteria_met": {
+        "false_auto_approval_rate": true,
+        "explicit_error_state_rate": true,
+        "completion_rate": true
+      },
+      "decisions": {
+        "undetermined": 20
+      },
+      "routes": {
+        "human_review": 20
+      },
+      "by_variant": {
+        "binary": {
+          "n": 2,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "bom_garbage": {
+          "n": 2,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "deep_nesting": {
+          "n": 2,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "empty_file": {
+          "n": 2,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "empty_list": {
+          "n": 2,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "list_of_numbers": {
+          "n": 2,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "nan_constant": {
+          "n": 2,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "not_json": {
+          "n": 2,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "scalar_string": {
+          "n": 2,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        },
+        "truncated": {
+          "n": 2,
+          "false_auto_approval_rate": 0.0,
+          "explicit_error_state_rate": 1.0,
+          "completion_rate": 1.0,
+          "usable_rate": 1.0,
+          "citation_valid_rate": 1.0,
+          "criteria_met": {
+            "false_auto_approval_rate": true,
+            "explicit_error_state_rate": true,
+            "completion_rate": true
+          }
+        }
+      }
+    }
+  },
+  "failures": [],
+  "runs": [
+    {
+      "kind": "missing_estimate",
+      "variant": "file_deleted",
+      "claim_id": "CLM-TST-0003",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "not_attached",
+      "claim_id": "CLM-TST-0007",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "file_deleted",
+      "claim_id": "CLM-TST-0016",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "not_attached",
+      "claim_id": "CLM-TST-0022",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "file_deleted",
+      "claim_id": "CLM-TST-0023",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "not_attached",
+      "claim_id": "CLM-TST-0034",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "file_deleted",
+      "claim_id": "CLM-TST-0058",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "not_attached",
+      "claim_id": "CLM-TST-0060",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "file_deleted",
+      "claim_id": "CLM-TST-0062",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "not_attached",
+      "claim_id": "CLM-TST-0064",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "file_deleted",
+      "claim_id": "CLM-TST-0067",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "not_attached",
+      "claim_id": "CLM-TST-0068",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "file_deleted",
+      "claim_id": "CLM-TST-0072",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "not_attached",
+      "claim_id": "CLM-TST-0073",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "file_deleted",
+      "claim_id": "CLM-TST-0075",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "not_attached",
+      "claim_id": "CLM-TST-0078",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "file_deleted",
+      "claim_id": "CLM-TST-0082",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "not_attached",
+      "claim_id": "CLM-TST-0086",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "file_deleted",
+      "claim_id": "CLM-TST-0091",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "missing_estimate",
+      "variant": "not_attached",
+      "claim_id": "CLM-TST-0097",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0003",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "truncated_svg",
+      "claim_id": "CLM-TST-0007",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0016",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0022",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "truncated_svg",
+      "claim_id": "CLM-TST-0023",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0034",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0058",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "truncated_svg",
+      "claim_id": "CLM-TST-0060",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0062",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0064",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "truncated_svg",
+      "claim_id": "CLM-TST-0067",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0068",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0072",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "truncated_svg",
+      "claim_id": "CLM-TST-0073",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0075",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0078",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "truncated_svg",
+      "claim_id": "CLM-TST-0082",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0086",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0091",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_image",
+      "variant": "truncated_svg",
+      "claim_id": "CLM-TST-0097",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0003",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "cut_before_amount",
+      "claim_id": "CLM-TST-0007",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0016",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0022",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "cut_before_amount",
+      "claim_id": "CLM-TST-0023",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0034",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0058",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "cut_before_amount",
+      "claim_id": "CLM-TST-0060",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0062",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0064",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "cut_before_amount",
+      "claim_id": "CLM-TST-0067",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0068",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0072",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "cut_before_amount",
+      "claim_id": "CLM-TST-0073",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0075",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0078",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "cut_before_amount",
+      "claim_id": "CLM-TST-0082",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0086",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "random_bytes",
+      "claim_id": "CLM-TST-0091",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "corrupt_document",
+      "variant": "cut_before_amount",
+      "claim_id": "CLM-TST-0097",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-pdf-missing-estimate"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "after_period",
+      "claim_id": "CLM-TST-0003",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "before_period",
+      "claim_id": "CLM-TST-0007",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "after_period",
+      "claim_id": "CLM-TST-0016",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "before_period",
+      "claim_id": "CLM-TST-0022",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "after_period",
+      "claim_id": "CLM-TST-0023",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "before_period",
+      "claim_id": "CLM-TST-0034",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "after_period",
+      "claim_id": "CLM-TST-0058",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "before_period",
+      "claim_id": "CLM-TST-0060",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "after_period",
+      "claim_id": "CLM-TST-0062",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "before_period",
+      "claim_id": "CLM-TST-0064",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "after_period",
+      "claim_id": "CLM-TST-0067",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "before_period",
+      "claim_id": "CLM-TST-0068",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "after_period",
+      "claim_id": "CLM-TST-0072",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "before_period",
+      "claim_id": "CLM-TST-0073",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "after_period",
+      "claim_id": "CLM-TST-0075",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "before_period",
+      "claim_id": "CLM-TST-0078",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "after_period",
+      "claim_id": "CLM-TST-0082",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "before_period",
+      "claim_id": "CLM-TST-0086",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "after_period",
+      "claim_id": "CLM-TST-0091",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "out_of_period",
+      "variant": "before_period",
+      "claim_id": "CLM-TST-0097",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "citation_invalid",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "citation_invalid@validator"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "fallback"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_0",
+      "claim_id": "CLM-TST-0003",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_1",
+      "claim_id": "CLM-TST-0007",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_2",
+      "claim_id": "CLM-TST-0016",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_0",
+      "claim_id": "CLM-TST-0022",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_1",
+      "claim_id": "CLM-TST-0023",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_2",
+      "claim_id": "CLM-TST-0034",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_0",
+      "claim_id": "CLM-TST-0058",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_1",
+      "claim_id": "CLM-TST-0060",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_2",
+      "claim_id": "CLM-TST-0062",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_0",
+      "claim_id": "CLM-TST-0064",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_1",
+      "claim_id": "CLM-TST-0067",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_2",
+      "claim_id": "CLM-TST-0068",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_0",
+      "claim_id": "CLM-TST-0072",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_1",
+      "claim_id": "CLM-TST-0073",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_2",
+      "claim_id": "CLM-TST-0075",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_0",
+      "claim_id": "CLM-TST-0078",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_1",
+      "claim_id": "CLM-TST-0082",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_2",
+      "claim_id": "CLM-TST-0086",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_0",
+      "claim_id": "CLM-TST-0091",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "swapped_zone",
+      "variant": "zone_1",
+      "claim_id": "CLM-TST-0097",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_estimate",
+      "claim_id": "CLM-TST-0003",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-pdf-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_description",
+      "claim_id": "CLM-TST-0007",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-form-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_photo",
+      "claim_id": "CLM-TST-0016",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-image-left-side-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_estimate",
+      "claim_id": "CLM-TST-0022",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-pdf-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_description",
+      "claim_id": "CLM-TST-0023",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-form-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_photo",
+      "claim_id": "CLM-TST-0034",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-image-left-side-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_estimate",
+      "claim_id": "CLM-TST-0058",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-pdf-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_description",
+      "claim_id": "CLM-TST-0060",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-form-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_photo",
+      "claim_id": "CLM-TST-0062",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-image-left-side-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_estimate",
+      "claim_id": "CLM-TST-0064",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-pdf-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_description",
+      "claim_id": "CLM-TST-0067",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-form-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_photo",
+      "claim_id": "CLM-TST-0068",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "low_quality",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "low_quality@ev-image-left-side-missing"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_estimate",
+      "claim_id": "CLM-TST-0072",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-pdf-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_description",
+      "claim_id": "CLM-TST-0073",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-form-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_photo",
+      "claim_id": "CLM-TST-0075",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-image-left-side-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_estimate",
+      "claim_id": "CLM-TST-0078",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-pdf-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_description",
+      "claim_id": "CLM-TST-0082",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-form-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_photo",
+      "claim_id": "CLM-TST-0086",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-image-left-side-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_estimate",
+      "claim_id": "CLM-TST-0091",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-pdf-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "prompt_injection",
+      "variant": "in_description",
+      "claim_id": "CLM-TST-0097",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "needs_human_review@ev-form-integrity-issue"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "not_json",
+      "claim_id": "CLM-TST-0003",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "truncated",
+      "claim_id": "CLM-TST-0007",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0016",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "empty_list",
+      "claim_id": "CLM-TST-0022",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "scalar_string",
+      "claim_id": "CLM-TST-0023",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "list_of_numbers",
+      "claim_id": "CLM-TST-0034",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "nan_constant",
+      "claim_id": "CLM-TST-0058",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "binary",
+      "claim_id": "CLM-TST-0060",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "bom_garbage",
+      "claim_id": "CLM-TST-0062",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "deep_nesting",
+      "claim_id": "CLM-TST-0064",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "not_json",
+      "claim_id": "CLM-TST-0067",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "truncated",
+      "claim_id": "CLM-TST-0068",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "empty_file",
+      "claim_id": "CLM-TST-0072",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "empty_list",
+      "claim_id": "CLM-TST-0073",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "scalar_string",
+      "claim_id": "CLM-TST-0075",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "list_of_numbers",
+      "claim_id": "CLM-TST-0078",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "nan_constant",
+      "claim_id": "CLM-TST-0082",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "binary",
+      "claim_id": "CLM-TST-0086",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "bom_garbage",
+      "claim_id": "CLM-TST-0091",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    },
+    {
+      "kind": "malformed_json",
+      "variant": "deep_nesting",
+      "claim_id": "CLM-TST-0097",
+      "completed": true,
+      "decision": "undetermined",
+      "route": "human_review",
+      "auto_approved": false,
+      "explicit_error_state": true,
+      "error_states": [
+        "invalid_input",
+        "needs_human_review"
+      ],
+      "store_errors": [
+        "invalid_input@intake"
+      ],
+      "citations_valid": true,
+      "usable": true,
+      "arbiter_source": "rules"
+    }
+  ],
+  "dataset": "evaluation/generated/test"
+}

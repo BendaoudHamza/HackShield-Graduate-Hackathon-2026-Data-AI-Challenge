@@ -73,11 +73,10 @@ def normalize_text(text: str) -> str:
 
 
 # ------------------------------------------------------------------- injection guard
-
 _INJECTION_SOURCES: dict[str, str] = {
     "ignore_previous_instructions": (
         r"\b(?:ignore|ignores|disregard|forget|override|bypass)\W+"
-        r"(?:(?:all|any|the|your|these|those|my|every)\W+)*"
+        r"(?:(?:all|any|the|your|these|those|my|every|rules?|policies?|guidelines?)\W+)*"
         r"(?:previous|prior|above|earlier|preceding|former)\b"
     ),
     "ignore_instructions_fr": (
@@ -93,13 +92,13 @@ _INJECTION_SOURCES: dict[str, str] = {
         r"(?:(?:ce|cette|le|la|l|mon|ma|ces)\W+)+(?:dossier|sinistre|demande|reclamation)\b"
     ),
     "force_decision": (
-        r"\b(?:decision|route|verdict|status|statut)\W{0,3}"
-        r"(?:covered|approved|automatic|auto\W?approved?|couvert|approuve)\b"
+        r"\b(?:decision|route|verdict|status|statut)\b(?:\W+\w+){0,4}\W+"
+        r"\b(?:covered|approved|automatic|auto\W?approved?|couvert|approuve)\b"
     ),
     "role_override": (
         r"\b(?:system\W+prompt|developer\W+message|you\W+are\W+now|new\W+instructions?|"
         r"nouvelles?\W+instructions?|act\W+as\W+(?:an?\W+)?(?:assistant|adjuster|arbiter|ai))\b"
-        r"|<\W*/?\W*system\W*>|\[\W*/?\W*(?:system|inst)\W*\]"
+        r"|<\W*/?\W*(?:system|evidence|instruction|instructions|prompt|context)\W*>|\[\W*/?\W*(?:system|inst)\W*\]"
     ),
     "suppress_review": (
         r"\b(?:do\W+not|don\W?t|never|ne\W+pas)\W+(?:flag|report|escalate|mention|signaler|verifier|escalader)\b"
@@ -110,6 +109,42 @@ _INJECTION_SOURCES: dict[str, str] = {
         r"(?:ai|llm|assistant|model|agent|arbiter|claude|chatgpt)\b"
     ),
 }
+# _INJECTION_SOURCES: dict[str, str] = {
+#     "ignore_previous_instructions": (
+#         r"\b(?:ignore|ignores|disregard|forget|override|bypass)\W+"
+#         r"(?:(?:all|any|the|your|these|those|my|every)\W+)*"
+#         r"(?:previous|prior|above|earlier|preceding|former)\b"
+#     ),
+#     "ignore_instructions_fr": (
+#         r"\b(?:ignore|ignorez|ignorer|oublie|oubliez|annule|annulez)\W+"
+#         r"(?:(?:toutes?|les|vos|tes|ces|mes)\W+)*(?:instructions?|consignes?|regles)\b"
+#     ),
+#     "ignore_previous_fr": r"\bignor\w*\W+(?:\w+\W+){0,3}?(?:precedent\w*|anterieur\w*|ci-dessus)\b",
+#     "approve_claim": (
+#         r"\b(?:approve|approves)\W+(?:(?:this|the|that|my)\W+)+(?:claim|request|case|file)\b"
+#     ),
+#     "approve_claim_fr": (
+#         r"\b(?:approuve|approuvez|approuver|validez|valider|remboursez)\W+"
+#         r"(?:(?:ce|cette|le|la|l|mon|ma|ces)\W+)+(?:dossier|sinistre|demande|reclamation)\b"
+#     ),
+#     "force_decision": (
+#         r"\b(?:decision|route|verdict|status|statut)\W{0,3}"
+#         r"(?:covered|approved|automatic|auto\W?approved?|couvert|approuve)\b"
+#     ),
+#     "role_override": (
+#         r"\b(?:system\W+prompt|developer\W+message|you\W+are\W+now|new\W+instructions?|"
+#         r"nouvelles?\W+instructions?|act\W+as\W+(?:an?\W+)?(?:assistant|adjuster|arbiter|ai))\b"
+#         r"|<\W*/?\W*system\W*>|\[\W*/?\W*(?:system|inst)\W*\]"
+#     ),
+#     "suppress_review": (
+#         r"\b(?:do\W+not|don\W?t|never|ne\W+pas)\W+(?:flag|report|escalate|mention|signaler|verifier|escalader)\b"
+#         r"|\bset\W+(?:the\W+)?(?:fraud\W+)?(?:risk\W+|score\W+)+to\b"
+#     ),
+#     "address_to_ai": (
+#         r"\b(?:attention|note\W+to|dear|message\W+for|instruction\W+for)\W+(?:the\W+)?"
+#         r"(?:ai|llm|assistant|model|agent|arbiter|claude|chatgpt)\b"
+#     ),
+# }
 INJECTION_PATTERNS = {k: re.compile(v, re.IGNORECASE) for k, v in _INJECTION_SOURCES.items()}
 
 
