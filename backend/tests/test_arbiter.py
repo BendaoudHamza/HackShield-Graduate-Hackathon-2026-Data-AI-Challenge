@@ -176,6 +176,13 @@ def test_rule_6_a_person_decides(records, reason):
     assert reason in record.explanation and record.eligible_amount_eur is None
 
 
+def test_rule_6_no_claimed_amount_goes_to_a_person():
+    """Rule 7 pays the lower of the claimed amount and the estimate: without the claimed amount a person decides."""
+    record = decision(without(claim_records(), "ev-form-claimed-amount"))
+    assert (record.rule, record.route) == (6, "human_review")
+    assert "the claim gives no claimed amount" in record.explanation
+
+
 def test_rule_6_two_estimates_that_disagree():
     second = ev("ev-pdf-estimate-2-amount", "pdf", 0.95, amount_incl_tax=2400.0, currency="EUR", amount_eur=2400.0,
                 document_type="repair_estimate")

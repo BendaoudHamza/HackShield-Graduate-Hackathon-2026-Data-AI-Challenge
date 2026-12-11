@@ -222,7 +222,9 @@ def decide(store: EvidenceStore, clause_ids: Collection[str],  # noqa: C901 - th
     elif len({e.attributes["amount_eur"] for e in eur}) > 1:
         reasons.append("the repair estimates give different totals: "
                        + ", ".join(_eur(e.attributes["amount_eur"]) for e in eur))
-    if claimed and claimed[0].attributes["amount_eur"] > MAX_AUTOMATIC_EUR:
+    if not claimed:  # step 1 requires it; a claim loaded another way may lack it, and rule 7 cannot pay without it
+        reasons.append("the claim gives no claimed amount")
+    elif claimed[0].attributes["amount_eur"] > MAX_AUTOMATIC_EUR:
         reasons.append(f"the claimed amount is above {_eur(MAX_AUTOMATIC_EUR)}")
     if eur and (largest := max(e.attributes["amount_eur"] for e in eur)) > MAX_AUTOMATIC_EUR:
         reasons.append(f"the repair estimate ({_eur(largest)}) is above {_eur(MAX_AUTOMATIC_EUR)}")
