@@ -45,3 +45,21 @@ The eight failures:
 
 Limits: real photos give no zone yet (only drawings do); a neighbouring town or a district name is flagged as
 another place, which sends the claim to a review, never to a refusal.
+
+## Dev set, real models, after the fixes (11 Dec 2026)
+
+Same command, models and date.
+
+| Measure | Value |
+|---|---|
+| Correct | 77 / 78 (0.987), none skipped |
+| Per group | perturbation 22/22, edge 31/31, document 8/8, injection 4/4, photo 9/10, contradiction 3/3 |
+| Automatic route precision | 1.0 |
+| Wrong automatic payments | 0 |
+| Review rate | 0.487 |
+| Fraud flag (E4) | precision 1.0, recall 1.0 (tp 16, fp 0, fn 0, tn 62) |
+| Citations | every cited id exists (1.0); required clauses cited 0.984 |
+| Latency per claim | mean 14.2 s, p95 32.7 s (the first run shared the machine) |
+
+The one failure left is D069 (`F_Crushed_FC_40`): the damage model finds nothing on a mild hood dent, so a person
+reviews it (rule 4).
