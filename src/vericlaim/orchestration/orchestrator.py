@@ -22,6 +22,7 @@ from vericlaim.schemas.agent_contracts import (
 from vericlaim.schemas.analysis import AgentExecutionMetrics
 from vericlaim.schemas.claim import IngestionError, NormalizedClaim
 from vericlaim.schemas.evidence import ConsistencyReport, EvidenceStore, FraudAssessment
+from vericlaim.schemas.multimodal_contracts import ImageAnalysisOutput, PDFAnalysisOutput
 from vericlaim.validation import EvidenceValidator
 
 
@@ -67,13 +68,21 @@ class AgentOrchestrator:
         store = build_evidence_store(claim)
         return self.run(claim, store, task_instructions=task_instructions)
 
-    def run_multimodal_from_claim(
+    def run_multimodal_with_diagnostics(
         self,
         claim: NormalizedClaim,
         *,
         task_instructions: str = "",
-    ) -> FinalAnalysisResult:
-        """Exécute le pipeline complet : agents multimodaux -> EvidenceAdapter -> raisonnement -> validation."""
+    ) -> tuple[
+        FinalAnalysisResult,
+        tuple[ImageAnalysisOutput, ...],
+        tuple[PDFAnalysisOutput, ...],
+    ]:
+        """Exécute le pipeline multimodal complet et retourne aussi les sorties brutes Image/PDF.
+
+        Préserve strictement l'ordre d'exécution existant (PDF -> Image -> EvidenceAdapter -> run)
+        afin de permettre l'évaluation aval de la suffisance documentaire sans modifier les contrats partagés.
+        """
         if not isinstance(claim, NormalizedClaim):
             raise IngestionError("invalid_input", "Un NormalizedClaim valide est requis.")
 
@@ -87,7 +96,7 @@ class AgentOrchestrator:
         )
 
         # Classification et exécution indépendante des modalités PDF/Document et Image
-        pdf_outputs = []
+        pdf_outputs: list[PDFAnalysisOutput] = []
         estimate_attachments = claim.repair_estimate_attachments
         if not estimate_attachments:
             base_issues.append("No repair estimate attachment provided.")
@@ -97,7 +106,7 @@ class AgentOrchestrator:
                     self._pdf_agent.analyze(att.resolved_path, source_ref=att.filename)
                 )
 
-        image_outputs = []
+        image_outputs: list[ImageAnalysisOutput] = []
         for att in claim.image_attachments:
             image_outputs.append(
                 self._image_agent.analyze(att.resolved_path, source_ref=att.filename)
@@ -122,7 +131,20 @@ class AgentOrchestrator:
             image_outputs=image_outputs,
             pdf_outputs=pdf_outputs,
         )
-        return self.run(claim, enriched_store, task_instructions=task_instructions)
+        final_result = self.run(claim, enriched_store, task_instructions=task_instructions)
+        return final_result, tuple(image_outputs), tuple(pdf_outputs)
+
+    def run_multimodal_from_claim(
+        self,
+        claim: NormalizedClaim,
+        *,
+        task_instructions: str = "",
+    ) -> FinalAnalysisResult:
+        """Exécute le pipeline complet : agents multimodaux -> EvidenceAdapter -> raisonnement -> validation."""
+        final_result, _, _ = self.run_multimodal_with_diagnostics(
+            claim, task_instructions=task_instructions
+        )
+        return final_result
 
     def run(
         self,
