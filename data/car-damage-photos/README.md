@@ -41,6 +41,16 @@ for f in F_Breakage/FB_321.jpg F_Breakage/FB_327.jpg F_Crushed/FC_247.jpg F_Crus
 done
 ```
 
+## Their damaged parts
+
+`damaged-parts.json` lists the damaged parts of each pinned photo (made by eye; "unsure" parts count neither
+way), with the parts model's names and the car's own left and right. `uv run python -m vericlaim eval-photos`
+runs the image agent on the photos and counts the parts found, wrong and missed (results/eval-photos.json).
+
+On 11 Dec, with test-time augmentation and every part a box touches: 18 of the 32 damaged parts found from
+confirmed boxes (12 before), 6 wrong parts (4 before, mostly a wrong part name or side), none on the 7 undamaged
+cars; 23 of 32 with possible boxes too.
+
 ## What the damage model finds on them
 
 `car-damage-yolo11m-ft`, boxes scoring 0.25 or more, at full size and shrunk to a 451 px short side:

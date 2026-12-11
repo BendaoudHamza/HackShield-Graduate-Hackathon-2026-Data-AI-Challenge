@@ -78,8 +78,21 @@ def load_evidences(session: Session, claim_id: str) -> list[Evidence]:
     """All the records of a claim, sorted by id."""
     rows = session.scalars(select(EvidenceRow).where(EvidenceRow.claim_id == claim_id)
                            .order_by(EvidenceRow.evidence_id))
-    return [Evidence(evidence_id=r.evidence_id, source_type=r.source_type, source_ref=r.source_ref, claim=r.claim,
-                     confidence=r.confidence, attributes=r.attributes) for r in rows]
+    return [_evidence(r) for r in rows]
+
+
+def load_agent_result(session: Session, claim_id: str, agent: str) -> tuple[AgentRunRow | None, list[Evidence]]:
+    """One agent's latest run on a claim (None if it never ran) and the records it wrote, sorted by id."""
+    run = session.scalar(select(AgentRunRow).where(AgentRunRow.claim_id == claim_id, AgentRunRow.agent == agent)
+                         .order_by(AgentRunRow.run_id.desc()).limit(1))
+    rows = session.scalars(select(EvidenceRow).where(EvidenceRow.claim_id == claim_id, EvidenceRow.agent == agent)
+                           .order_by(EvidenceRow.evidence_id))
+    return run, [_evidence(r) for r in rows]
+
+
+def _evidence(row: EvidenceRow) -> Evidence:
+    return Evidence(evidence_id=row.evidence_id, source_type=row.source_type, source_ref=row.source_ref,
+                    claim=row.claim, confidence=row.confidence, attributes=row.attributes)
 
 
 def load_runs(session: Session, claim_id: str) -> list[AgentRunRow]:

@@ -6,6 +6,7 @@
     uv run python -m vericlaim decide --claim CLM-SYN-003
     uv run python -m vericlaim mock                        # writes data/mock-dataset/dev and holdout (spec 004)
     uv run python -m vericlaim eval data/mock-dataset/dev  # measure a set (on a vericlaim_eval* database)
+    uv run python -m vericlaim eval-photos                 # damaged parts found on the pinned real photos
 
 `run` writes one DecisionRecord per claim in results/<claim_id>.json and, when the folder has an
 expected-results.json, compares each decision with it and exits with 1 if one differs.
@@ -115,6 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     eval_parser.add_argument("dataset", type=Path, help="e.g. data/mock-dataset/dev")
     eval_parser.add_argument("--without", choices=["documents", "images", "sides"],
                              help="run with that model switched off")
+    commands.add_parser("eval-photos", help="count the damaged parts the image agent finds on data/car-damage-photos")
     args = parser.parse_args(argv)
     if args.command == "run":
         return run(args.dataset.resolve(), args.results.resolve())
@@ -122,6 +124,10 @@ def main(argv: list[str] | None = None) -> int:
         from vericlaim import mock_data
 
         return mock_data.main(args.out.resolve())
+    if args.command == "eval-photos":
+        from vericlaim import photo_eval
+
+        return photo_eval.main()
     if args.command == "eval":
         from vericlaim import evaluate
 

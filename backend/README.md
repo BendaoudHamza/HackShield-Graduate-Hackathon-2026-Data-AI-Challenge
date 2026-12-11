@@ -291,9 +291,13 @@ uv run python -m vericlaim.long_contract ../data/raw/long-contract/axa-mon-auto-
     ../specs/005-policy-rag/long-contract-queries.yaml
 ```
 
-Langfuse traces (one per claim: each question, the clauses found with every reader's score, the condition answers):
+Langfuse traces, one per claim (its session is the claim id): one step per agent run (the image agent with its
+boxes, scores and panels; the document reader and the side reader as generations, with their model, what they read
+and the records they wrote), the policy search (each question, the clauses found with every reader's score, the
+condition answers), and the decision (what the arbiter read and decided). A failed agent is an ERROR step.
 `uv sync --extra tracing`, then set `VERICLAIM_LANGFUSE_PUBLIC_KEY`, `VERICLAIM_LANGFUSE_SECRET_KEY` and
-`VERICLAIM_LANGFUSE_HOST`. With any of the three missing nothing is sent.
+`VERICLAIM_LANGFUSE_HOST` (in `backend/.env`, never committed). With any of the three missing nothing is sent, and
+the tests always blank them.
 
 ## The decision
 
@@ -322,8 +326,8 @@ kit's (`RESULTS_EXPECTATIONS.md`), plus five of ours:
 
 On the `human_review` and `fraud_review` routes the decision is only a proposal: a person settles it with a review
 (`reviews.py`, `POST /admin/claims/{id}/reviews` below). The fraud analyst first clears or confirms the suspicion; a
-claims handler then confirms the proposal or overrides it. The fraud analyst never sets a decision, so never approves
-a payment. Reviews are stored next to the decision in `reviews`; the arbiter's record is never changed.
+claims handler then confirms the proposal or overrides it, paying at most the claimed amount. The fraud analyst never
+sets a decision, so never approves a payment. Reviews are stored next to the decision in `reviews`; the arbiter's record is never changed.
 
 ## API (used by the customer portal)
 
@@ -353,7 +357,7 @@ read; every action needs `admin` (403 otherwise).
 | GET | `/admin/claims/{id}/files?path=` | any | the bytes of a file the claim lists, sandboxed (`Content-Security-Policy: sandbox`, `nosniff`) |
 | POST | `/admin/claims/{id}/rerun?agent=image\|document\|side\|decision` | admin | runs the agent again in the background (202), then decides the claim again; `decision` only decides again |
 | GET | `/admin/claims/{id}/decision` | any | the latest decision, the EvidenceStore it read, how many times the claim was decided, who has to act next (`waiting_for`) and its reviews (404 before the first decision) |
-| POST | `/admin/claims/{id}/reviews` | claims handler, fraud analyst | JSON `decision_id` (of the decision read), `action`, `reason`, and with `override` the new `decision` and, if covered, `eligible_amount_eur`. Signed with `X-VeriClaim-Reviewer` (the person's name). `confirm` and `override` are the claims handler's, `clear_suspicion` and `confirm_suspicion` the fraud analyst's (403 otherwise); 409 when it is not that person's turn, the decision is settled, or the claim was decided again since |
+| POST | `/admin/claims/{id}/reviews` | claims handler, fraud analyst | JSON `decision_id` (of the decision read), `action`, `reason`, and with `override` the new `decision` and, if covered, `eligible_amount_eur`. Signed with `X-VeriClaim-Reviewer` (the person's name). `confirm` and `override` are the claims handler's, `clear_suspicion` and `confirm_suspicion` the fraud analyst's (403 otherwise); 409 when it is not that person's turn, the decision is settled, or the claim was decided again since; 422 when an override pays more than the claimed amount |
 | GET | `/admin/policies` | any | every policy, its contract version and number of claims |
 | POST | `/admin/policies` | admin | adds a policy (409 if the id exists, 422 for an unknown guarantee or version) |
 | GET | `/admin/contracts` | any | the versions of the general conditions |
@@ -387,7 +391,7 @@ src/vericlaim/
   rag_readers.py   the optional search models: bge-m3 dense search (Ollama), bge-reranker-v2-m3, RRF
   rag_eval.py      the search readers' scores and recall on the stored dev claims (never holdout)
   long_contract.py recall@3 of each reader on a long real contract kept on this computer
-  tracing.py       Langfuse traces of the policy search, off until keys and host are set
+  tracing.py       Langfuse traces of every step and the policy search, off until keys and host are set
   evidence.py        the Evidence record (contract) and evidence_id()
   evidence_store.py  what the step 2 agents read from and write to Postgres
   analyse.py         the vericlaim-analyse command

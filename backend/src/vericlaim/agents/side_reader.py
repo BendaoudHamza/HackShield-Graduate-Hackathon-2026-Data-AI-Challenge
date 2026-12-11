@@ -24,7 +24,7 @@ import httpx
 from sqlalchemy.orm import Session
 
 from vericlaim.config import Settings
-from vericlaim.consistency import AXES, DESCRIPTION_SIDE, sides
+from vericlaim.consistency import AXES, DESCRIPTION_SIDE, REGEX_READER, sides
 from vericlaim.db import ClaimRow
 from vericlaim.evidence import Evidence
 from vericlaim.evidence_store import save_agent_result
@@ -104,6 +104,6 @@ def run_side_reader(session: Session, claim_id: str, model: SideModel) -> None:
     try:
         record, errors = side_record(text, model.read(text), model.name, MODEL_CONFIDENCE), []
     except SideReadError as exc:
-        record, errors = side_record(text, sides(text), "regex (the model failed)", 1.0), [str(exc)]
+        record, errors = side_record(text, sides(text), REGEX_READER, 1.0), [str(exc)]
     save_agent_result(session, claim_id, SIDE_AGENT, [record], errors, model=model.name,
                       seconds=round(time.time() - started, 2))

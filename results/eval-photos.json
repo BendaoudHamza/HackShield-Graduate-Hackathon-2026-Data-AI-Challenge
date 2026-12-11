@@ -1,0 +1,425 @@
+{
+  "run_at": "2026-12-11T10:32:54+00:00",
+  "photos": 26,
+  "skipped": [],
+  "confirmed": {
+    "damaged_parts": 32,
+    "found": 18,
+    "recall": 0.562,
+    "wrong": 6,
+    "photos": {
+      "F_Breakage_FB_1.jpg": {
+        "correct": [
+          "front-bumper"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Breakage_FB_10.jpg": {
+        "correct": [
+          "front-bumper"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Breakage_FB_29.jpg": {
+        "correct": [
+          "windshield"
+        ],
+        "wrong": [],
+        "missed": [
+          "front-bumper",
+          "hood",
+          "right_fender",
+          "right_headlight"
+        ]
+      },
+      "F_Breakage_FB_321.jpg": {
+        "correct": [
+          "front-bumper"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Breakage_FB_327.jpg": {
+        "correct": [
+          "front-bumper"
+        ],
+        "wrong": [
+          "hood",
+          "left_mirror",
+          "windshield"
+        ],
+        "missed": [
+          "right_fender"
+        ]
+      },
+      "F_Breakage_FB_402.jpg": {
+        "correct": [
+          "left_fender",
+          "left_headlight"
+        ],
+        "wrong": [],
+        "missed": [
+          "front-bumper"
+        ]
+      },
+      "F_Crushed_FC_1.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": [
+          "hood"
+        ]
+      },
+      "F_Crushed_FC_10.jpg": {
+        "correct": [
+          "right_fender"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Crushed_FC_247.jpg": {
+        "correct": [
+          "hood"
+        ],
+        "wrong": [],
+        "missed": [
+          "front-bumper"
+        ]
+      },
+      "F_Crushed_FC_40.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": [
+          "hood"
+        ]
+      },
+      "F_Crushed_FC_79.jpg": {
+        "correct": [
+          "front-bumper",
+          "hood"
+        ],
+        "wrong": [
+          "right_fender"
+        ],
+        "missed": []
+      },
+      "F_Crushed_FC_80.jpg": {
+        "correct": [
+          "hood"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Breakage_RB_1.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": [
+          "back-bumper"
+        ]
+      },
+      "R_Breakage_RB_154.jpg": {
+        "correct": [],
+        "wrong": [
+          "front-bumper"
+        ],
+        "missed": [
+          "back-bumper",
+          "left_quarter-panel"
+        ]
+      },
+      "R_Breakage_RB_156.jpg": {
+        "correct": [
+          "back-bumper"
+        ],
+        "wrong": [],
+        "missed": [
+          "right_quarter-panel"
+        ]
+      },
+      "R_Breakage_RB_269.jpg": {
+        "correct": [
+          "back-bumper"
+        ],
+        "wrong": [],
+        "missed": [
+          "right_quarter-panel"
+        ]
+      },
+      "R_Crushed_RC_136.jpg": {
+        "correct": [
+          "back-bumper"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Crushed_RC_182.jpg": {
+        "correct": [
+          "back-bumper"
+        ],
+        "wrong": [
+          "right_tail-light"
+        ],
+        "missed": []
+      },
+      "R_Crushed_RC_240.jpg": {
+        "correct": [
+          "back-bumper",
+          "left_quarter-panel"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Normal_FN_1.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Normal_FN_267.png": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Normal_FN_270.png": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Normal_RN_158.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Normal_RN_177.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Normal_RN_183.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Normal_RN_185.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      }
+    },
+    "parts_on_undamaged_cars": 0
+  },
+  "any": {
+    "damaged_parts": 32,
+    "found": 23,
+    "recall": 0.719,
+    "wrong": 11,
+    "photos": {
+      "F_Breakage_FB_1.jpg": {
+        "correct": [
+          "front-bumper"
+        ],
+        "wrong": [
+          "hood"
+        ],
+        "missed": []
+      },
+      "F_Breakage_FB_10.jpg": {
+        "correct": [
+          "front-bumper"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Breakage_FB_29.jpg": {
+        "correct": [
+          "hood",
+          "right_fender",
+          "windshield"
+        ],
+        "wrong": [],
+        "missed": [
+          "front-bumper",
+          "right_headlight"
+        ]
+      },
+      "F_Breakage_FB_321.jpg": {
+        "correct": [
+          "front-bumper"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Breakage_FB_327.jpg": {
+        "correct": [
+          "front-bumper",
+          "right_fender"
+        ],
+        "wrong": [
+          "hood",
+          "left_mirror",
+          "windshield"
+        ],
+        "missed": []
+      },
+      "F_Breakage_FB_402.jpg": {
+        "correct": [
+          "left_fender",
+          "left_headlight"
+        ],
+        "wrong": [],
+        "missed": [
+          "front-bumper"
+        ]
+      },
+      "F_Crushed_FC_1.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": [
+          "hood"
+        ]
+      },
+      "F_Crushed_FC_10.jpg": {
+        "correct": [
+          "right_fender"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Crushed_FC_247.jpg": {
+        "correct": [
+          "front-bumper",
+          "hood"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Crushed_FC_40.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": [
+          "hood"
+        ]
+      },
+      "F_Crushed_FC_79.jpg": {
+        "correct": [
+          "front-bumper",
+          "hood"
+        ],
+        "wrong": [
+          "right_fender"
+        ],
+        "missed": []
+      },
+      "F_Crushed_FC_80.jpg": {
+        "correct": [
+          "hood"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Breakage_RB_1.jpg": {
+        "correct": [
+          "back-bumper"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Breakage_RB_154.jpg": {
+        "correct": [],
+        "wrong": [
+          "front-bumper"
+        ],
+        "missed": [
+          "back-bumper",
+          "left_quarter-panel"
+        ]
+      },
+      "R_Breakage_RB_156.jpg": {
+        "correct": [
+          "back-bumper"
+        ],
+        "wrong": [],
+        "missed": [
+          "right_quarter-panel"
+        ]
+      },
+      "R_Breakage_RB_269.jpg": {
+        "correct": [
+          "back-bumper"
+        ],
+        "wrong": [
+          "right_tail-light"
+        ],
+        "missed": [
+          "right_quarter-panel"
+        ]
+      },
+      "R_Crushed_RC_136.jpg": {
+        "correct": [
+          "back-bumper"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Crushed_RC_182.jpg": {
+        "correct": [
+          "back-bumper"
+        ],
+        "wrong": [
+          "right_tail-light"
+        ],
+        "missed": []
+      },
+      "R_Crushed_RC_240.jpg": {
+        "correct": [
+          "back-bumper",
+          "left_quarter-panel"
+        ],
+        "wrong": [
+          "trunk"
+        ],
+        "missed": []
+      },
+      "F_Normal_FN_1.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Normal_FN_267.png": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "F_Normal_FN_270.png": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Normal_RN_158.jpg": {
+        "correct": [],
+        "wrong": [
+          "right_back-wheel"
+        ],
+        "missed": []
+      },
+      "R_Normal_RN_177.jpg": {
+        "correct": [],
+        "wrong": [
+          "right_quarter-panel"
+        ],
+        "missed": []
+      },
+      "R_Normal_RN_183.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "R_Normal_RN_185.jpg": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      }
+    },
+    "parts_on_undamaged_cars": 2
+  }
+}

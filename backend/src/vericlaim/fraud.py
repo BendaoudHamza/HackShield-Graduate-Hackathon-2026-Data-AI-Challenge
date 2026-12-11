@@ -56,8 +56,8 @@ def assess_fraud(evidences: list[Evidence]) -> Fraud:
         claimed_eur, estimate_eur = claimed.attributes["amount_eur"], highest.attributes["amount_eur"]
         if claimed_eur > 2 * estimate_eur:
             fired.append(("amount_far_above_estimate",
-                          f"the claimed amount {claimed_eur:,.2f} EUR is {claimed_eur / estimate_eur:.1f} times the "
-                          f"repair estimate ({estimate_eur:,.2f} EUR)", [claimed.evidence_id, highest.evidence_id]))
+                          f"the claimed amount {claimed_eur:,.2f} EUR is more than twice the repair estimate "
+                          f"({estimate_eur:,.2f} EUR)", [claimed.evidence_id, highest.evidence_id]))
 
     reused = [e for e in evidences if e.evidence_id.endswith("-reused") and e.attributes.get("other_claim_id")]
     if reused:

@@ -29,7 +29,8 @@ def test_three_contradictions_give_0_88_and_cite_their_records():
     assert fraud.score == 0.88 and fraud_label(fraud.score) == "high"
     assert set(fraud.evidence_ids) == {"ev-pdf-estimate-date", "ev-form-incident-date", "ev-form-claimed-amount",
                                        "ev-pdf-estimate-amount", "ev-form-attachment-2-reused"}
-    assert fraud.signals[1].startswith("amount_far_above_estimate (0.5): the claimed amount 9,800.00 EUR is 5.3 times")
+    assert fraud.signals[1].startswith(
+        "amount_far_above_estimate (0.5): the claimed amount 9,800.00 EUR is more than twice")
     assert fraud.signals[2].endswith("already sent with claim CLM-SYN-001 (ev-form-attachment-2-reused)")
 
 
@@ -149,6 +150,46 @@ def test_the_side_reader_replaces_the_regex_on_the_description():
     assert audit_consistency(plain).status == "inconsistent"
     read = plain + [read_side(story, front_rear="rear")]
     assert audit_consistency(read).status == "consistent" and assess_fraud(read).signals == []
+
+
+def test_a_description_its_two_readers_read_differently_is_ambiguous():
+    """The words say front ("l'avant"), the side reader rear: the text can be read two ways. It is left
+    out of the side comparison, so a front drawing and estimate raise no fraud signal, and a person reads it.
+    """
+    story = "En reculant, l'avant de la voiture a touché un poteau."
+    records = zones(story, "carrosserie avant", "avant droit") + [read_side(story, front_rear="rear")]
+    consistency = audit_consistency(records)
+    assert consistency.status == "ambiguous" and consistency.evidence_ids == ["ev-form-description-side"]
+    assert consistency.issues == [
+        "description_unclear: the description's words put the damage on the front of the car, the side reader on the "
+        "rear: 'En reculant, l'avant de la voiture a touché un poteau.' (ev-form-description-side)"]
+    assert assess_fraud(records).signals == []
+
+
+def test_readers_that_agree_or_a_reader_with_no_side_are_not_ambiguous():
+    """'Turned right' is not a side of the car: the reader's 'none' does not oppose the words' 'right'. The regex
+    standing in for a failed model cannot disagree with itself.
+    """
+    story = "I turned right and scraped the rear bumper on a post."
+    agree = zones(story, "carrosserie arrière", "arrière") + [read_side(story, front_rear="rear")]
+    assert audit_consistency(agree).status == "consistent"
+    fallback = zones(story, "carrosserie arrière", "arrière") + [
+        ev("ev-form-description-side", text=story, reader="regex (the model failed)", front_rear="rear",
+           left_right="right")]
+    assert audit_consistency(fallback).status == "consistent"
+
+
+def test_a_contradiction_wins_over_an_unclear_description():
+    """Another source's contradiction still makes the claim inconsistent (fraud review); the unclear reading is
+    listed with it.
+    """
+    story = "En reculant, l'avant de la voiture a touché un poteau."
+    records = zones(story, "carrosserie avant", "avant droit") + [
+        read_side(story, front_rear="rear"),
+        ev("ev-pdf-constat-date", "pdf", 0.95, incident_date="2026-11-10", document_type="constat")]
+    consistency = audit_consistency(records)
+    assert consistency.status == "inconsistent"
+    assert [i.split(":")[0] for i in consistency.issues] == ["incident_date_mismatch", "description_unclear"]
 
 
 def test_a_side_only_the_reader_finds_can_contradict_the_documents():

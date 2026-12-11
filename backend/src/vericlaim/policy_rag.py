@@ -194,7 +194,11 @@ def _needs_evidence(facts: _Facts, kind: str) -> dict[str, list[Evidence]]:
     with the records that show it. Empty when nothing is missing.
     """
     records, needs = facts.store.evidences, {}
+    images = [e for e in records if e.source_type == "image" and not e.attributes.get("error")]
+    shown = any(e.attributes.get("level") == "damage" for e in images)
     for e in records:
+        if e.evidence_id == "ev-missing-damage-image" and shown:
+            continue  # a photo step 1 flagged as too small, on which the image agent found damage (rule 4)
         if e.evidence_id.startswith("ev-missing-"):
             name = str(e.attributes.get("document") or e.evidence_id.removeprefix("ev-missing-")).replace("-", "_")
         elif e.attributes.get("error_state") == "extraction_failed" or (
@@ -204,8 +208,6 @@ def _needs_evidence(facts: _Facts, kind: str) -> dict[str, list[Evidence]]:
             continue
         needs.setdefault(name if _NAME.match(name) else "document", []).append(e)
     if kind == "collision":
-        images = [e for e in records if e.source_type == "image" and not e.attributes.get("error")]
-        shown = any(e.attributes.get("level") == "damage" for e in images)
         if not shown and "ev-missing-damage-image" not in facts.by_id:
             needs.setdefault("damage_image", []).extend(
                 [e for e in images if e.attributes.get("level") in ("clear", "possible")]

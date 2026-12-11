@@ -37,7 +37,9 @@ class DamageDetector(Protocol):
 
 class YoloDamageDetector:
     """car-damage-yolo11m-ft through Ultralytics. The weights are loaded on first use, then kept in memory, and
-    run on the Mac GPU (MPS) when there is one, otherwise on the CPU.
+    run on the Mac GPU (MPS) when there is one, otherwise on the CPU. Each photo is also read flipped and at two
+    smaller sizes (Ultralytics' test-time augmentation): on the pinned photos it found more of the damage, and no
+    damage on the undamaged cars (larger input sizes did).
     """
 
     name = "car-damage-yolo11m-ft"
@@ -48,7 +50,7 @@ class YoloDamageDetector:
 
     def detect(self, image: Image, min_score: float) -> list[Detection]:
         """Run the model on one RGB photo and return its boxes, best score first."""
-        result = self._load().predict(image, conf=min_score, device=_device(), verbose=False)[0]
+        result = self._load().predict(image, conf=min_score, augment=True, device=_device(), verbose=False)[0]
         boxes = result.boxes
         detections = [
             Detection(damage_type=result.names[int(cls)], score=round(float(score), 4),

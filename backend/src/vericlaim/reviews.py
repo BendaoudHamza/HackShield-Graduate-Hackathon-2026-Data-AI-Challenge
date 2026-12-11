@@ -3,7 +3,8 @@ human_review and fraud_review routes; these rules say who settles the claim, and
 
     fraud_review   the fraud analyst first: clear the suspicion (then a claims handler decides) or confirm it
                    (the claim is not paid and goes to an investigation; a suspicion is never a proof)
-    human_review   a claims handler: confirm the proposal, or override it with covered or not covered
+    human_review   a claims handler: confirm the proposal, or override it with covered or not covered, paying at
+                   most what the customer claimed
     automatic      nobody has to; a claims handler may still override it
 
 A fraud analyst never approves a payment: only a claims handler sets a decision. A review is signed (the name the
@@ -21,7 +22,7 @@ from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from vericlaim.db import DecisionRow, ReviewRow
+from vericlaim.db import ClaimRow, DecisionRow, ReviewRow
 
 Action = Literal["confirm", "override", "clear_suspicion", "confirm_suspicion"]
 Reviewer = Literal["claims_handler", "fraud_analyst"]
@@ -106,6 +107,10 @@ def add_review(session: Session, decision: DecisionRow, role: str | None, review
     if review.action == "confirm" and decision.decision == "undetermined":
         raise HTTPException(status_code=409, detail="an undetermined decision cannot be confirmed: override it with "
                                                     "covered or not covered")
+    claimed = session.get(ClaimRow, decision.claim_id).estimated_amount_eur
+    if review.eligible_amount_eur is not None and claimed is not None and review.eligible_amount_eur > float(claimed):
+        raise HTTPException(status_code=422, detail=f"the eligible amount cannot be above the claimed amount "
+                                                    f"({float(claimed):,.2f} EUR)")
     confirmed = review.action == "confirm"
     row = ReviewRow(claim_id=decision.claim_id, decision_id=decision.decision_id, role=role,
                     reviewer=reviewer.strip(), action=review.action, reason=review.reason,

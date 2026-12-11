@@ -1,5 +1,6 @@
-"""Langfuse traces (spec 005, T022): every question of the policy search, the clauses each reader found with their
-scores, and the condition answers, under one trace per claim.
+"""Langfuse traces, one per claim: each pipeline step (the image agent, the document reader, the side reader, the
+decision) with what it read and the records it wrote, and the policy search (spec 005, T022) with every question, the
+clauses each reader found with their scores, and the condition answers.
 
 Off unless VERICLAIM_LANGFUSE_PUBLIC_KEY, VERICLAIM_LANGFUSE_SECRET_KEY and VERICLAIM_LANGFUSE_HOST are all set, and
 the extra `tracing` is installed (uv sync --extra tracing): no claim leaves the machine by default. The trace id is
@@ -10,7 +11,8 @@ decision: it is logged and dropped.
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import ExitStack, contextmanager
 from typing import Any
 
 from vericlaim.config import Settings, get_settings
@@ -99,3 +101,69 @@ def trace_policy_search(claim_id: str, records: Sequence[Evidence], errors: Sequ
     except Exception as exc:  # noqa: BLE001 - a trace never stops a decision
         log.warning("Langfuse trace of %s dropped: %s", claim_id, exc)
         return False
+
+
+class StepTrace:
+    """One step of a claim in Langfuse, open while the step runs so its duration is right. With tracing off it holds
+    no observation and does nothing.
+    """
+
+    def __init__(self, observation: Any | None = None) -> None:
+        self.observation = observation
+
+    def finish(self, describe: Callable[[], Mapping[str, Any]]) -> None:
+        """Write what the step read and wrote. `describe()` is only called when tracing is on, and gives `input`,
+        `output`, `model`, `metadata` and `errors` (any error makes it an ERROR observation). Never raises.
+        """
+        if self.observation is None:
+            return
+        try:
+            fields = dict(describe())
+            errors = list(fields.pop("errors", None) or [])
+            fields |= {"level": "ERROR" if errors else "DEFAULT", "status_message": "; ".join(errors) or None}
+            self.observation.update(**{k: v for k, v in fields.items() if v is not None})
+        except Exception as exc:  # noqa: BLE001 - a trace never stops a step
+            log.warning("Langfuse step not written: %s", exc)
+
+
+@contextmanager
+def step(claim_id: str, name: str, as_type: str = "span", *, flush: bool = False, settings: Settings | None = None,
+         langfuse: Any | None = None) -> Iterator[StepTrace]:
+    """Trace one step of a claim under the claim's trace (and its session, the claim id). Tracing off or a broken
+    Langfuse gives a StepTrace that does nothing: the step runs the same, and its own exceptions pass through (the
+    step is then an ERROR observation). `flush` sends the claim's trace at once (the last step of a claim).
+    """
+    langfuse = langfuse or client(settings or get_settings())
+    stack = ExitStack()
+    observation = None
+    if langfuse is not None:
+        try:
+            from langfuse import propagate_attributes
+
+            observation = stack.enter_context(langfuse.start_as_current_observation(
+                trace_context={"trace_id": trace_id(claim_id)}, name=name, as_type=as_type))
+            stack.enter_context(propagate_attributes(session_id=claim_id, trace_name=f"claim {claim_id}",
+                                                     metadata={"claim_id": claim_id}))
+        except Exception as exc:  # noqa: BLE001 - a trace never stops a step
+            log.warning("Langfuse trace of %s (%s) not started: %s", claim_id, name, exc)
+            _close(stack, langfuse, flush=False)
+            observation = None
+    trace = StepTrace(observation)
+    try:
+        yield trace
+    except Exception as exc:
+        error = f"{type(exc).__name__}: {exc}"
+        trace.finish(lambda: {"errors": [error]})
+        raise
+    finally:
+        _close(stack, langfuse, flush=flush and observation is not None)
+
+
+def _close(stack: ExitStack, langfuse: Any | None, flush: bool) -> None:
+    """End the step's observation, and send the trace when asked. Never raises."""
+    try:
+        stack.close()
+        if flush:
+            langfuse.flush()
+    except Exception as exc:  # noqa: BLE001 - a trace never stops a step
+        log.warning("Langfuse step not closed: %s", exc)

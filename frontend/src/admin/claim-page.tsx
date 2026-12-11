@@ -278,7 +278,7 @@ export function ClaimPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
           <Declared claim={claim} />
-          <Card title="Photos" sub="Damage model boxes, with the panel and side from the parts model">
+          <Card title="Photos" sub="Damage model boxes, with every part each one touches (parts model)">
             {images.length === 0 ? <p className="text-[15px] text-slate-500">No photo or drawing.</p> : (
               <div className="space-y-8">
                 {images.map((f) => (

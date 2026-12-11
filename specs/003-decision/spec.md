@@ -86,9 +86,9 @@ No issue → `consistent`.
 | 2 | incident date outside `ev-policy-dates` | not_covered | automatic | C-01 |
 | 3 | mechanical failure (excluded) | not_covered | automatic | C-02 |
 | 3 | the guarantee for the incident type is not in the policy | not_covered | automatic | C-01 for collision |
-| 4 | `ev-missing-*`, a collision with no image record showing damage, no estimate amount read, or a document or image that could not be read | undetermined | human_review (`low_quality` / `extraction_failed` when that is the reason) | C-03 |
+| 4 | `ev-missing-*`, a collision with no image record showing damage, no estimate amount read, or a document or image that could not be read (a photo step 1 found too small no longer counts as missing when the image agent found damage on it) | undetermined | human_review (`low_quality` / `extraction_failed` when that is the reason); fraud_review when rule 5's condition holds too (D6) | C-03 (+ C-04) |
 | 5 | fraud score ≥ 0.5 or consistency inconsistent | undetermined | fraud_review | C-01, C-04 |
-| 6 | theft or glass (no clause), estimate not in EUR or estimates disagree, claimed amount > 10,000 EUR, consistency ambiguous, confidence < 0.5 | undetermined | human_review, `needs_human_review` | the clauses involved |
+| 6 | theft or glass (no clause), estimate not in EUR, without a total with tax, or estimates disagree, claimed amount or an estimate > 10,000 EUR, consistency ambiguous, confidence < 0.5 | undetermined | human_review, `needs_human_review` | the clauses involved |
 | 7 | otherwise | covered | automatic | C-01, C-05 |
 
 Eligible amount (rule 7) = max(0, min(claimed, estimate) − deductible). Every other decision: `null`.
@@ -112,7 +112,7 @@ database) in a background run or a loop over claims is logged and stored as a fa
 ## Decisions (gaps in the plan, filled here)
 
 - **D1. Fraud is weighed only for a claim the contract could pay.** Rules 1–4 settle a claim before rule 5, so
-  their records carry `fraud_score = 0`, no signals, and `fraud_risk = unknown` (rules 1, 4: nothing to assess) or
+  their records (rule 4: unless D6 applies) carry `fraud_score = 0`, no signals, and `fraud_risk = unknown` (rules 1, 4: nothing to assess) or
   `low` (rules 2, 3: nothing is paid). The signals stay in the EvidenceStore for an analyst. Without this,
   CLM-SYN-004 (same estimate as CLM-SYN-001, dated before its incident) scores 0.76 and fails its expected `low`.
 - **D2. Confidence = the lowest confidence among the cited evidence records.** Rule 6 fires below 0.5, the bar the
@@ -125,6 +125,16 @@ database) in a background run or a loop over claims is logged and stored as a fa
   before CLM-SYN-003 and only CLM-SYN-003 is flagged.
 - **D5. No regeneration yet.** The arbiter is rules, so asking it again gives the same answer. An unknown citation
   goes straight to `citation_invalid` and a person. The one regeneration arrives with the LLM explanation.
+- **D6. Missing evidence does not hide review signals (11 Dec).** When rule 4 fires and rule 5's condition holds too
+  (score ≥ 0.5 or a contradiction), the route is `fraud_review`: the record carries the score and the signals, cites
+  C-03 and C-04, and its explanation names both the missing piece and the signals. The fraud analyst reviews first,
+  then a claims handler decides. Without it, the handler could pay a claim whose files came from another claim
+  without the analyst ever seeing it.
+- **D7. A person decides on an estimate without tax, or above 10,000 EUR (11 Dec).** An estimate that gives only
+  its total excluding tax would pay about 20% less, and whether the customer gets the VAT back is a person's call.
+  The 10,000 EUR bar applies to the claimed amount and to each estimate: a very large estimate can mean a total loss.
+- **D8. An override pays at most the claimed amount (11 Dec).** A claims handler's override to `covered` above the
+  claimed amount is refused (422); from 0 up to it is the handler's call, with the reason recorded.
 
 ## Contract checks
 

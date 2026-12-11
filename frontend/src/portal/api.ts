@@ -6,6 +6,12 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 export type IncidentType = "collision" | "theft" | "glass" | "mechanical_failure";
 
 /**
+ * What step 1 of the backend refuses (intake.py: ClaimIn and Incident). The portal checks them before sending,
+ * so a claim the backend would refuse is never sent. Keep them equal to intake.py.
+ */
+export const LIMITS = { policyId: 64, place: 300, description: 5000, amountEur: 10_000_000 };
+
+/**
  * The choices of 'What kind of event?': the value sent to the backend, the label shown, and the sentence
  * shown when the policy does or does not cover it.
  */

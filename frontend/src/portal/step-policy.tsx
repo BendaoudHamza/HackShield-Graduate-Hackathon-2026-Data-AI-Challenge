@@ -15,7 +15,7 @@ export interface PolicyFields {
 type Lookup = { key: string; result?: PolicyCheck; error?: string };
 
 /** Today's date as 'YYYY-MM-DD', used so the date picker cannot choose a day in the future. */
-function todayIso() {
+export function todayIso() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
@@ -73,8 +73,8 @@ export function PolicyStep({ value, onChange }: { value: PolicyFields; onChange:
       {policyId && current?.error && <Notice tone="error">We could not check your policy right now: {current.error}</Notice>}
       {policyId && current?.result && !current.result.found && (
         <Notice tone="error">
-          <strong>Policy not found.</strong> Check the number on your contract. You can still send your claim: an
-          advisor will check it.
+          <strong>Policy not found.</strong> Check the number on your contract: a claim can only be sent with a
+          policy number we know.
         </Notice>
       )}
       {policyId && current?.result?.found && (() => {

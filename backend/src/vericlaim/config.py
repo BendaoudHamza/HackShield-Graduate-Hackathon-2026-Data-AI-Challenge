@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     rag_rerank: bool | None = None
     rerank_device: str = "auto"  # auto: the graphics card when there is one
 
-    # Langfuse traces (spec 005 T022, extra `tracing`): off unless the two keys and the host are all set, so no claim
+    # Langfuse traces of every step (extra `tracing`): off unless the two keys and the host are all set, so no claim
     # leaves the machine by default. One trace per claim (its id is made from the claim id).
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None

@@ -20,17 +20,24 @@ if TYPE_CHECKING:
 
 Box = tuple[float, float, float, float]
 
+# A part counts as touched by a damage box when it covers this share of the box, or when this share of its outline
+# lies inside the box (a headlight inside a large box on a crushed corner).
+PART_BOX_SHARE = 0.2
+PART_INSIDE_SHARE = 0.3
+
 
 @dataclass(frozen=True)
 class PanelHit:
     """The panel under a damage box: its name, its side ("left", "right", or None for a panel that has no pair,
-    such as the hood), the share of the box it covers (0 to 1) and the model's score for the panel outline.
+    such as the hood), the share of the box it covers (0 to 1) and the model's score for the panel outline; and
+    every part the box touches ("left_fender", "front-bumper"), the most covered first.
     """
 
     panel: str
     side: str | None
     share: float
     score: float
+    parts: tuple[str, ...] = ()
 
 
 class PanelLocator(Protocol):
@@ -77,15 +84,22 @@ class YoloPanelLocator:
 
 
 def panel_under(box: Box, masks: np.ndarray, names: list[str], scores: list[float]) -> PanelHit | None:
-    """The panel whose outline covers the largest share of the box. `masks` holds one outline per panel, at the
-    photo's size in pixels, like the box. A name such as "left_fender" gives the panel "fender" on the left side.
+    """The panel whose outline covers the largest share of the box, and every part the box touches (see
+    PART_BOX_SHARE). `masks` holds one outline per panel, at the photo's size in pixels, like the box. A name such
+    as "left_fender" gives the panel "fender" on the left side.
     """
     x1, y1, x2, y2 = (round(v) for v in box)
     area = max(1, (x2 - x1) * (y2 - y1))
-    best = None
+    best, touched = None, []
     for mask, name, score in zip(masks, names, scores, strict=True):
-        share = float(mask[y1:y2, x1:x2].sum()) / area
+        inside = float(mask[y1:y2, x1:x2].sum())
+        share = inside / area
+        if share >= PART_BOX_SHARE or inside / max(float(mask.sum()), 1.0) >= PART_INSIDE_SHARE:
+            touched.append((share, name))
         if share > 0 and (best is None or share > best.share):
             side, _, panel = name.rpartition("_")
             best = PanelHit(panel=panel, side=side or None, share=round(share, 3), score=round(score, 4))
-    return best
+    if best is None:
+        return None
+    parts = tuple(dict.fromkeys(name for _, name in sorted(touched, key=lambda t: -t[0])))
+    return PanelHit(best.panel, best.side, best.share, best.score, parts)

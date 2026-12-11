@@ -126,6 +126,16 @@ def test_a_claim_decided_again_needs_a_new_review(decided):
         409, "the claim was decided again since: read the new decision first")
 
 
+def test_an_override_pays_at_most_the_claimed_amount(decided):
+    claimed = next(r for r in decided.get("/admin/claims").json() if r["claim_id"] == "CLM-SYN-002")[
+        "estimated_amount_eur"]
+    answer = review(decided, "CLM-SYN-002", HANDLER, "override", decision="covered", eligible_amount_eur=claimed + 0.01)
+    assert (answer.status_code, answer.json()["detail"]) == (
+        422, f"the eligible amount cannot be above the claimed amount ({claimed:,.2f} EUR)")
+    answer = review(decided, "CLM-SYN-002", HANDLER, "override", decision="covered", eligible_amount_eur=claimed)
+    assert answer.status_code == 201 and answer.json()["eligible_amount_eur"] == claimed
+
+
 def test_a_handler_can_still_act_on_an_automatic_decision(decided):
     assert review(decided, "CLM-SYN-001", ANALYST, "clear_suspicion").status_code == 409
     assert review(decided, "CLM-SYN-001", HANDLER, "confirm").json()["decision"] == "covered"

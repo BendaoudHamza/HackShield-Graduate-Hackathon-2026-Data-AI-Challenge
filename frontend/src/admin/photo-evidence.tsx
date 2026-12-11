@@ -5,14 +5,36 @@ import { Badge, fileName } from "./ui";
 
 type Box = [number, number, number, number];
 
-/** 'dent · right fender · 0.82': what the box shows, where, and the damage model's score. */
+/** 'left_fender' -> 'left fender', 'front-bumper' -> 'front bumper'. */
+function partWords(name: string) {
+  return name.replaceAll("_", " ").replaceAll("-", " ");
+}
+
+/** Every part a damage box touches, the most covered first (empty for records written before parts were kept). */
+function partsOf(record: Evidence): string[] {
+  const parts = record.attributes.parts;
+  return Array.isArray(parts) ? parts.filter((p): p is string => typeof p === "string") : [];
+}
+
+/** 'dent · front bumper +2 · 0.82': what the box shows, the part it is on (and how many more it touches), and the
+ * damage model's score. */
 function boxLabel(record: Evidence) {
   const a = record.attributes;
   const what = String(a.damage_type ?? "damage").replaceAll("_", " ");
-  const where = typeof a.panel === "string"
+  const parts = partsOf(record);
+  const main = typeof a.panel === "string"
     ? `${typeof a.side === "string" ? `${a.side} ` : ""}${a.panel.replaceAll("-", " ")}`
-    : "panel unknown";
-  return `${what} · ${where} · ${record.confidence.toFixed(2)}`;
+    : parts.length > 0 ? partWords(parts[0]) : "panel unknown";
+  const more = Math.max(0, parts.length - 1);
+  return `${what} · ${main}${more > 0 ? ` +${more}` : ""} · ${record.confidence.toFixed(2)}`;
+}
+
+/** The parts with confirmed damage on this photo, then those with possible damage only. */
+function damagedParts(records: Evidence[]) {
+  const confirmed = new Set(records.filter((r) => r.attributes.level === "damage").flatMap(partsOf));
+  const possible = new Set(records.filter((r) => r.attributes.level === "possible").flatMap(partsOf)
+    .filter((p) => !confirmed.has(p)));
+  return { confirmed: [...confirmed].map(partWords), possible: [...possible].map(partWords) };
 }
 
 /**
@@ -23,6 +45,7 @@ function boxLabel(record: Evidence) {
 export function PhotoEvidence({ claimId, file, records }: { claimId: string; file: AdminFile; records: Evidence[] }) {
   const imageSize = records.map((r) => r.attributes.image_size).find(Array.isArray) as [number, number] | undefined;
   const boxes = records.filter((r) => Array.isArray(r.attributes.box_px));
+  const parts = damagedParts(boxes);
   return (
     <figure className="space-y-3">
       <div className="relative inline-block max-w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
@@ -56,6 +79,13 @@ export function PhotoEvidence({ claimId, file, records }: { claimId: string; fil
           {file.quality === "low" && <Badge tone="amber">low quality</Badge>}
           {boxes.length > 0 && <span>{boxes.length} damage box{boxes.length > 1 ? "es" : ""}</span>}
         </div>
+        {(parts.confirmed.length > 0 || parts.possible.length > 0) && (
+          <p className="mb-2 text-[14px] text-slate-800">
+            <span className="font-medium">Damaged parts: </span>
+            {parts.confirmed.join(", ") || "none confirmed"}
+            {parts.possible.length > 0 && <span className="text-slate-500"> · possibly {parts.possible.join(", ")}</span>}
+          </p>
+        )}
         {records.length === 0 ? (
           <p className="text-[14px] text-slate-500">The image agent has not written anything about this file.</p>
         ) : (

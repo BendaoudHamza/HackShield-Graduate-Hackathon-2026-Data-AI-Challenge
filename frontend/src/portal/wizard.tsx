@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-import { sendClaim, type ClaimOut, type FileCheck } from "./api";
+import { checkPolicy, LIMITS, sendClaim, type ClaimOut, type FileCheck } from "./api";
 import { useCheckedFiles } from "./files";
 import { DocumentsStep, type DocSlot } from "./step-documents";
 import { PhotosStep, type PhotoSlot } from "./step-photos";
-import { PolicyStep, type PolicyFields } from "./step-policy";
+import { PolicyStep, todayIso, type PolicyFields } from "./step-policy";
 import { SentStep } from "./step-sent";
 import { StoryStep, type VoiceNote } from "./step-story";
 import { CheckIcon, ShieldLogo } from "./ui";
@@ -120,14 +120,33 @@ export default function ClaimWizard() {
    */
   function blocker(n: number): string | null {
     if (n === 0) {
-      if (!draft.policy.policyId.trim()) return "Enter your policy number.";
-      if (!draft.policy.date) return "Enter the date of the accident.";
+      const { policyId, date, place } = draft.policy;
+      if (!policyId.trim()) return "Enter your policy number.";
+      if (policyId.trim().length > LIMITS.policyId) return `A policy number has at most ${LIMITS.policyId} characters.`;
+      if (!date) return "Enter the date of the accident.";
+      if (date > todayIso()) return "The date of the accident cannot be in the future.";
+      if (place.trim().length > LIMITS.place) return `Describe the place in at most ${LIMITS.place} characters.`;
     }
-    if (n === 1 && !draft.description.trim() && !voice) return "Write what happened, or record it.";
+    if (n === 1) {
+      if (!draft.description.trim() && !voice) return "Write what happened, or record it.";
+      if (draft.description.trim().length > LIMITS.description) {
+        return `Tell what happened in at most ${LIMITS.description.toLocaleString("en-GB")} characters.`;
+      }
+    }
+    if (n === 2 || n === 3) {
+      const files = Object.values(n === 2 ? photos.files : docs.files);
+      if (files.some((f) => f && !f.check && !f.error)) {
+        return n === 2 ? "Wait until your photos are checked." : "Wait until your documents are read.";
+      }
+      const refused = files.find((f) => f?.check?.detected_type === "unsupported");
+      if (refused) return `Remove ${refused.file.name}: we cannot read this type of file.`;
+    }
     if (n === 3) {
-      if (Object.values(docs.files).some((f) => f && !f.check && !f.error)) return "Wait until your documents are read.";
       const amount = Number(draft.amount.replace(",", "."));
       if (!(amount > 0)) return "Enter the amount you claim, or add your repair estimate.";
+      if (amount > LIMITS.amountEur) {
+        return `The amount you claim cannot be above ${LIMITS.amountEur.toLocaleString("en-GB")} EUR.`;
+      }
     }
     return null;
   }
@@ -137,6 +156,22 @@ export default function ClaimWizard() {
    * deleted once the claim is sent.
    */
   async function send() {
+    setSending(true);
+    // The policy is checked again just before sending (the screen 1 check may be from another draft): a claim
+    // whose policy the backend does not know is not sent.
+    try {
+      const policy = await checkPolicy(draft.policy.policyId.trim(), draft.policy.date, draft.policy.type);
+      if (!policy.found) {
+        setSending(false);
+        goTo(0);
+        setProblem(`We cannot find the policy ${policy.policy_id}. Check the number on your contract.`);
+        return;
+      }
+    } catch (e) {
+      setSending(false);
+      setProblem(`Your claim was not sent: ${e instanceof Error ? e.message : "network error"}. Try again.`);
+      return;
+    }
     const form = new FormData();
     form.set("policy_id", draft.policy.policyId.trim());
     form.set("incident_date", draft.policy.date);
@@ -149,7 +184,6 @@ export default function ClaimWizard() {
     }
     if (voice) form.set("voice_statement", voice.blob, `voice-statement.${voice.extension}`);
 
-    setSending(true);
     try {
       setSent(await sendClaim(form));
       localStorage.removeItem(DRAFT_KEY);

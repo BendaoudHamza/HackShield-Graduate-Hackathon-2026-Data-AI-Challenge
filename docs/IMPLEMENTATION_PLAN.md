@@ -211,9 +211,9 @@ class DecisionRecord(BaseModel):
 | 1 | Claim file invalid or policy not found | `undetermined` | `human_review` + `invalid_input` | evidence ids of the failure |
 | 2 | Incident date outside the policy dates | `not_covered` | `automatic` | C-01 |
 | 3 | Incident type excluded, or the guarantee was not bought (e.g. `mechanical_failure` with no collision) | `not_covered` | `automatic` | C-02 |
-| 4 | A required document is missing (no estimate, or no image showing damage) | `undetermined` | `human_review` | C-03 |
+| 4 | A required document is missing (no estimate, or no image showing damage) | `undetermined` | `human_review`; `fraud_review` when rule 5's condition holds too (spec 003, D6) | C-03 (+ C-04) |
 | 5 | Fraud score ≥ 0.5 or consistency `inconsistent` | `undetermined` | `fraud_review` | C-01, C-04 |
-| 6 | Confidence below threshold, consistency `ambiguous`, or amount > 10,000 EUR | `undetermined` | `human_review` | the clauses involved |
+| 6 | Confidence below threshold, consistency `ambiguous`, claimed amount or estimate > 10,000 EUR, or an estimate without a total with tax (spec 003, D7) | `undetermined` | `human_review` | the clauses involved |
 | 7 | Otherwise | `covered` | `automatic` | C-01, C-05 |
 
 Eligible amount for a covered claim = min(claimed amount, estimate amount) − deductible (clause C-05). For every other decision it is `null`.

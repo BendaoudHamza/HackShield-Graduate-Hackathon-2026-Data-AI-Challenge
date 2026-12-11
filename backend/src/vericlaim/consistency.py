@@ -2,8 +2,12 @@
 contradictions between the declared date, the damage description, the repair estimate and available history").
 
 It compares the declared incident date with the documents' dates, the insured vehicle's plates, the side of the car
-the damage is on (story, drawings, documents), and the declared place with the accident report's. "ambiguous" is
-not produced yet.
+the damage is on (story, drawings, documents), and the declared place with the accident report's. Any of these is a
+contradiction: "inconsistent", a fraud review (rule 5).
+
+"ambiguous" is a description its two readers read as opposite sides of the car (the side reader says rear, its words
+say front): the text can be read two ways, so it is not compared with the other sources, and a person reads it
+(rule 6) instead of a doubtful reading raising a fraud review.
 """
 
 from __future__ import annotations
@@ -23,8 +27,10 @@ _SIDES = {
                    "right": r"(?<!all )\bright\b(?! away| now| after| before)|\bdroite?\b"},
 }
 AXES = tuple(_SIDES)
-# The side the customer's description gives, as the side reader read it (agents/side_reader.py).
+# The side the customer's description gives, as the side reader read it (agents/side_reader.py), and the reader its
+# record names when the model failed and the regex read it instead.
 DESCRIPTION_SIDE = "ev-form-description-side"
+REGEX_READER = "regex (the model failed)"
 # Words of an address that do not tell the place apart.
 _STREET_WORDS = {"rue", "avenue", "boulevard", "route", "chemin", "place", "quai", "allee", "impasse", "des", "les",
                  "sur", "pres", "near", "street", "road", "the"}
@@ -46,18 +52,29 @@ def sides(text: str | None) -> dict[str, str]:
     return found
 
 
+def unclear_description(evidences: list[Evidence]) -> Evidence | None:
+    """The side reader's record when the model and the description's own words name opposite sides of the car."""
+    for e in evidences:
+        if e.evidence_id == DESCRIPTION_SIDE and e.attributes.get("reader") != REGEX_READER:
+            read = {axis: e.attributes[axis] for axis in AXES if e.attributes.get(axis)}
+            if opposite(read, sides(e.attributes.get("text"))):
+                return e
+    return None
+
+
 def zone_sources(evidences: list[Evidence]) -> list[tuple[Evidence, str, dict[str, str]]]:
     """Each source that says where the damage is, what it says, and the sides that gives: the customer's
     description, the zone a drawing shows, and the zone a document repairs (its parts if no zone is given). The
-    description's side is the side reader's when it ran, else the regex's. The parts the parts model finds on a photo
-    are not used yet: it sometimes names the wrong side of a damaged car.
+    description's side is the side reader's when it ran, else the regex's; an unclear description gives none. The
+    parts the parts model finds on a photo are not used yet: it sometimes names the wrong side of a damaged car.
     """
     read = any(e.evidence_id == DESCRIPTION_SIDE for e in evidences)
+    unclear = unclear_description(evidences) is not None
     found = []
     for e in evidences:
         if e.evidence_id == DESCRIPTION_SIDE:
             side = {axis: e.attributes[axis] for axis in AXES if e.attributes.get(axis)}
-            if side:
+            if side and not unclear:
                 found.append((e, e.attributes.get("text"), side))
             continue
         if e.evidence_id == "ev-form-description":
@@ -121,8 +138,14 @@ def audit_consistency(evidences: list[Evidence]) -> Consistency:
                            f"accident at {stated}, the customer declared {place.attributes['location']}",
                            [e.evidence_id, place.evidence_id]))
 
-    return Consistency(status="inconsistent" if issues else "consistent",
-                       issues=[f"{text} ({', '.join(ids)})" for text, ids in issues],
+    contradictions = bool(issues)
+    if unclear := unclear_description(evidences):
+        words = " ".join(sides(unclear.attributes.get("text")).values())
+        model = " ".join(unclear.attributes[axis] for axis in AXES if unclear.attributes.get(axis))
+        issues.append((f"description_unclear: the description's words put the damage on the {words} of the car, the "
+                       f"side reader on the {model}: '{unclear.attributes.get('text')}'", [unclear.evidence_id]))
+    status = "inconsistent" if contradictions else "ambiguous" if issues else "consistent"
+    return Consistency(status=status, issues=[f"{text} ({', '.join(ids)})" for text, ids in issues],
                        evidence_ids=list(dict.fromkeys(i for _, ids in issues for i in ids)))
 
 
