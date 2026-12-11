@@ -4,7 +4,8 @@ import { Link, useParams } from 'react-router-dom'
 import { strToU8, zip } from 'fflate'
 import { buildClaimPackage, downloadClaimJSON, type Attachment, type Claim, type Policy } from './domain'
 import { AttachmentPreview } from './Preview'
-import { store } from './store'
+import { store, type PolicyContract } from './store'
+import { evidenceLocation, evidenceValue, loadEvidenceRun, openLocalEvidenceRun, type EvidenceRun } from './evidenceRuns'
 import { getInvestigation, stages, subscribeToInvestigation, type Investigation, type InvestigationResult } from './investigations'
 import { Badge, money, shortDate, titleCase } from './Claims'
 import { Button } from './components/ui/button'
@@ -26,9 +27,15 @@ function download(blob: Blob, filename: string) {
 
 function basename(value: string) { return value.replace(/[^a-zA-Z0-9_.-]/g, '_') }
 
-async function downloadBundle(claim: Claim, policy: Policy | null) {
-  const payload = buildClaimPackage(claim, policy)
+async function downloadBundle(claim: Claim, policy: Policy, contract: PolicyContract | null) {
+  const payload = buildClaimPackage(claim, policy, contract?.metadata)
   const entries: Record<string, Uint8Array> = {}
+  let contractEntry = payload.policy_contract
+  if (contract && contractEntry) {
+    const path = 'catalog/' + basename(contractEntry.filename).replace(/^\.+$/, 'contract')
+    entries[path] = new Uint8Array(contract.bytes)
+    contractEntry = { ...contractEntry, path }
+  }
   const attachments = []
   for (const record of payload.attachments) {
     const attachment = claim.attachments.find((item) => item.id === record.attachment_id)
@@ -38,7 +45,7 @@ async function downloadBundle(claim: Claim, policy: Policy | null) {
     entries[path] = new Uint8Array(await blob.arrayBuffer())
     attachments.push({ ...record, path })
   }
-  entries['claim.json'] = strToU8(JSON.stringify({ ...payload, attachments }, null, 2))
+  entries['claim.json'] = strToU8(JSON.stringify({ ...payload, policy_contract: contractEntry, attachments }, null, 2))
   const bytes = await new Promise<Uint8Array>((resolve, reject) => zip(entries, { level: 0 }, (error, zipped) => error ? reject(error) : resolve(zipped)))
   download(new Blob([new Uint8Array(bytes)], { type: 'application/zip' }), `${basename(claim.claimId)}.zip`)
 }
@@ -59,7 +66,10 @@ function Progress({ claim, investigation }: { claim: Claim; investigation: Inves
   </section>
 }
 
-function DamageImage({ attachment, damage }: { attachment: Attachment; damage: NonNullable<InvestigationResult['damage']> }) {
+function AnnotatedImage({ attachment, annotations }: {
+  attachment: Attachment
+  annotations: { label: string; box?: [number, number, number, number] }[]
+}) {
   const [url, setUrl] = useState('')
   const [error, setError] = useState('')
   useEffect(() => {
@@ -73,8 +83,8 @@ function DamageImage({ attachment, damage }: { attachment: Attachment; damage: N
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl) }
   }, [attachment])
   if (error) return <p className="notice error" role="alert">{error}</p>
-  if (!url) return <p className="subtle" role="status">Loading photo…</p>
-  return <figure className="annotated-figure"><div><img alt={attachment.filename} src={url} />{damage.map((finding, index) => finding.box && <span className="damage-box" key={`${finding.label}-${index}`} style={{ left: `${finding.box[0] * 100}%`, top: `${finding.box[1] * 100}%`, width: `${finding.box[2] * 100}%`, height: `${finding.box[3] * 100}%` }}><span>{finding.label}</span></span>)}</div><figcaption><a href={url} download={attachment.filename} className="button secondary"><Download size={15} /> Download photo</a></figcaption></figure>
+  if (!url) return <p className="subtle" role="status">Loading image…</p>
+  return <figure className="annotated-figure"><div><img alt={attachment.filename} src={url} />{annotations.map((finding, index) => finding.box && <span className="damage-box" key={`${finding.label}-${index}`} style={{ left: `${finding.box[0] * 100}%`, top: `${finding.box[1] * 100}%`, width: `${finding.box[2] * 100}%`, height: `${finding.box[3] * 100}%` }}><span>{finding.label}</span></span>)}</div><figcaption><a href={url} download={attachment.filename} className="button secondary"><Download size={15} /> Download original</a></figcaption></figure>
 }
 
 function Findings({ result, fixture, claim, onCite }: { result: InvestigationResult | undefined; fixture?: boolean; claim: Claim; onCite: (id: string) => void }) {
@@ -102,6 +112,9 @@ export function ClaimDetails() {
   const { id = '' } = useParams()
   const [claim, setClaim] = useState<Claim | null>(null)
   const [policy, setPolicy] = useState<Policy | null>(null)
+  const [contract, setContract] = useState<PolicyContract | null>(null)
+  const [policyLoading, setPolicyLoading] = useState(true)
+  const [policyError, setPolicyError] = useState('')
   const [investigation, setInvestigation] = useState<Investigation | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -110,6 +123,8 @@ export function ClaimDetails() {
   const [tab, setTab] = useState<'files' | 'progress' | 'developer'>('files')
   const [fileId, setFileId] = useState('')
   const [evidenceId, setEvidenceId] = useState('')
+  const [evidenceRun, setEvidenceRun] = useState<EvidenceRun | null>(null)
+  const [evidenceError, setEvidenceError] = useState('')
   const [exporting, setExporting] = useState(false)
   const [actionMessage, setActionMessage] = useState('')
   const [actionError, setActionError] = useState('')
@@ -120,17 +135,31 @@ export function ClaimDetails() {
     setError('')
     setAuxError('')
     setPolicy(null)
+    setContract(null)
+    setPolicyError('')
+    setPolicyLoading(true)
     setInvestigation(null)
-    void store.getClaim(id).then(async (record) => {
+    setEvidenceRun(null)
+    setEvidenceError('')
+    setEvidenceId('')
+    void store.getClaim(id).then((record) => {
       if (!active) return
       setClaim(record)
       setLoading(false)
       if (!record) return
-      const outcomes = await Promise.allSettled([store.getPolicy(record.policyId), getInvestigation(record)])
-      if (!active) return
-      if (outcomes[0].status === 'fulfilled') setPolicy(outcomes[0].value)
-      if (outcomes[1].status === 'fulfilled') setInvestigation(outcomes[1].value)
-      if (outcomes.some((outcome) => outcome.status === 'rejected')) setAuxError('Some policy or investigation details are temporarily unavailable.')
+      void store.getPolicy(record.policyId).then(async (selectedPolicy) => {
+        if (!active) return
+        setPolicy(selectedPolicy)
+        const selectedContract = await store.getPolicyContract(selectedPolicy?.contractRef ?? null)
+        if (active) setContract(selectedContract)
+      }).catch(() => { if (active) setPolicyError('Some policy or catalog contract details are unavailable.') })
+        .finally(() => { if (active) setPolicyLoading(false) })
+      void loadEvidenceRun(record).then((run) => {
+        if (active) setEvidenceRun(run)
+      }).catch(() => { if (active) setEvidenceError('Evidence reports are temporarily unavailable.') })
+      void getInvestigation(record).then((result) => {
+        if (active) setInvestigation(result)
+      }).catch(() => { if (active) setAuxError('Investigation details are temporarily unavailable.') })
     }).catch((cause: Error) => { if (active) { setLoading(false); setError(cause.message) } })
     return () => { active = false }
   }, [id, retry])
@@ -148,14 +177,28 @@ export function ClaimDetails() {
   const activeClaim = claim
   const currentFile = claim.attachments.find((file) => file.id === fileId) ?? claim.attachments[0]
   const result = investigation?.result ?? undefined
-  const supported = result?.evidence_store?.evidences ?? []
+  const report = evidenceRun?.claim_uuid === claim.id ? evidenceRun : null
+  const supported = report ? report.evidence.map((item) => ({
+    evidence_id: item.evidence_id, claim: item.summary, source_type: item.source_type,
+    source_ref: item.source_ref, attachment_id: item.attachment_id ?? undefined,
+    location: evidenceLocation(item.location), method: item.method,
+    confidence: item.confidence ?? undefined, validation_status: undefined,
+    related_ids: report.evidence_links.filter((link) => link.finding_evidence_id === item.evidence_id)
+      .map((link) => link.supporting_evidence_id),
+  })) : result?.evidence_store?.evidences ?? []
+  const reportRecord = report?.evidence.find((item) => item.evidence_id === evidenceId)
   const selectedEvidence = supported.find((item) => item.evidence_id === evidenceId)
   const document = result?.documents?.find((item) => item.attachment_id === currentFile?.id)
   const damage = (result?.damage ?? []).filter((item) => item.attachment_id === currentFile?.id)
+  const selectedBox = reportRecord?.location.bbox
+  const annotations = reportRecord && reportRecord.attachment_id === currentFile?.id &&
+    Array.isArray(selectedBox) && selectedBox.length === 4 && selectedBox.every((value) => typeof value === 'number')
+    ? [{ label: titleCase(reportRecord.field), box: selectedBox as [number, number, number, number] }]
+    : damage
   let generatedJson = ''
   let packageError = ''
-  if (tab === 'developer') {
-    try { generatedJson = JSON.stringify(buildClaimPackage(claim, policy), null, 2) }
+  if (tab === 'developer' && !policyLoading) {
+    try { generatedJson = JSON.stringify(buildClaimPackage(claim, policy, contract?.metadata), null, 2) }
     catch { packageError = 'This draft needs valid claim details before a package can be generated.' }
   }
   function cite(evidence: string) {
@@ -169,31 +212,39 @@ export function ClaimDetails() {
   async function copyJson() {
     setActionError('')
     setActionMessage('')
-    try { await navigator.clipboard.writeText(JSON.stringify(buildClaimPackage(activeClaim, policy), null, 2)); setActionMessage('Claim JSON copied.') }
+    try { await navigator.clipboard.writeText(generatedJson); setActionMessage('Claim JSON copied.') }
     catch { setActionError('Copy failed. Use Export JSON to download the package data.') }
   }
 
   function exportJson() {
     setActionError('')
-    try { downloadClaimJSON(activeClaim, policy) }
+    try { downloadClaimJSON(activeClaim, policy, contract?.metadata) }
     catch (cause) { setActionError(cause instanceof Error ? cause.message : 'Export failed.') }
   }
 
   async function exportBundle() {
     setExporting(true)
     setActionError('')
-    try { await downloadBundle(activeClaim, policy) }
+    try {
+      const selectedPolicy = policy ?? await store.getPolicy(activeClaim.policyId)
+      if (!selectedPolicy) throw new Error('The catalog policy could not be included in the package.')
+      const selectedContract = contract ?? await store.getPolicyContract(selectedPolicy.contractRef)
+      setPolicy(selectedPolicy)
+      setContract(selectedContract)
+      setPolicyError('')
+      await downloadBundle(activeClaim, selectedPolicy, selectedContract)
+    }
     catch (cause) { setActionError(cause instanceof Error ? cause.message : 'An attachment could not be included.') }
     finally { setExporting(false) }
   }
 
   return <>
     <Link className="back-link" to="/claims"><ArrowLeft size={15} /> All claims</Link>
-    <div className="page-heading detail-heading"><div><div className="heading-with-badge"><h1>{claim.claimId}</h1><Badge tone={claim.status === 'submitted' ? 'blue' : 'neutral'}>{titleCase(claim.status)}</Badge>{claim.fixture && <Badge>Sample claim</Badge>}</div><p>{titleCase(claim.incidentType)} · {shortDate(claim.incidentDate)} · {claim.policyId || 'Policy pending'}</p></div><div className="actions">{claim.status === 'draft' ? <Button asChild><Link to={`/claims/${claim.id}/edit`}>Resume draft</Link></Button> : <><Button variant="secondary" onClick={exportJson}><Download size={16} />Export JSON</Button><Button onClick={() => void exportBundle()} disabled={exporting}><Paperclip size={16} />{exporting ? 'Preparing ZIP…' : 'Download claim package'}</Button></>}</div></div>
-    {auxError && <div className="notice warning" role="alert">{auxError}</div>}{actionError && <div className="notice error" role="alert">{actionError}</div>}{actionMessage && <div className="notice" role="status">{actionMessage}</div>}
+    <div className="page-heading detail-heading"><div><div className="heading-with-badge"><h1>{claim.claimId}</h1><Badge tone={claim.status === 'submitted' ? 'blue' : 'neutral'}>{titleCase(claim.status)}</Badge>{claim.fixture && <Badge>Sample claim</Badge>}</div><p>{titleCase(claim.incidentType)} · {shortDate(claim.incidentDate)} · {claim.policyId || 'Policy pending'}</p></div><div className="actions">{claim.status === 'draft' ? <Button asChild><Link to={`/claims/${claim.id}/edit`}>Resume draft</Link></Button> : <><Button variant="secondary" onClick={exportJson} disabled={policyLoading}><Download size={16} />Export JSON</Button><Button onClick={() => void exportBundle()} disabled={policyLoading || exporting}><Paperclip size={16} />{exporting ? 'Preparing ZIP…' : 'Download claim package'}</Button></>}</div></div>
+    {policyError && <div className="notice warning" role="alert">{policyError}</div>}{auxError && <div className="notice warning" role="alert">{auxError}</div>}{actionError && <div className="notice error" role="alert">{actionError}</div>}{actionMessage && <div className="notice" role="status">{actionMessage}</div>}
     <nav className="page-tabs" aria-label="Claim workspace"><button type="button" aria-pressed={tab === 'files'} onClick={() => setTab('files')}><FileText size={16} />Workspace</button><button type="button" aria-pressed={tab === 'progress'} onClick={() => setTab('progress')}><Clock3 size={16} />Progress</button><button type="button" aria-pressed={tab === 'developer'} onClick={() => setTab('developer')}><CodeXml size={16} />Developer view</button></nav>
     {tab === 'progress' && <Progress claim={claim} investigation={investigation} />}
-    {tab === 'developer' && <section className="card panel developer-panel"><div className="panel-header"><div><MiniHeading>Claim package JSON</MiniHeading><p className="subtle">Storage references, file formats, validation warnings, and missing evidence.</p></div><div className="actions"><Button variant="secondary" disabled={Boolean(packageError)} onClick={() => void copyJson()}><Clipboard size={15} />Copy JSON</Button><Button disabled={Boolean(packageError)} onClick={exportJson}><Download size={16} />Download JSON</Button></div></div>{packageError ? <p className="notice warning" role="alert">{packageError}</p> : <pre aria-label="Generated claim JSON">{generatedJson}</pre>}{claim.originalPayload != null && <details className="result-section"><summary>Original imported JSON</summary><pre aria-label="Original imported JSON">{JSON.stringify(claim.originalPayload, null, 2)}</pre></details>}</section>}
+    {tab === 'developer' && <section className="card panel developer-panel"><div className="panel-header"><div><MiniHeading>Claim package JSON</MiniHeading><p className="subtle">Storage references, file formats, validation warnings, and missing evidence.</p></div><div className="actions"><Button variant="secondary" disabled={policyLoading || Boolean(packageError)} onClick={() => void copyJson()}><Clipboard size={15} />Copy JSON</Button><Button disabled={policyLoading || Boolean(packageError)} onClick={exportJson}><Download size={16} />Download JSON</Button></div></div>{policyLoading ? <p className="subtle" role="status">Loading policy catalog…</p> : packageError ? <p className="notice warning" role="alert">{packageError}</p> : <pre aria-label="Generated claim JSON">{generatedJson}</pre>}{claim.originalPayload != null && <details className="result-section"><summary>Original imported JSON</summary><pre aria-label="Original imported JSON">{JSON.stringify(claim.originalPayload, null, 2)}</pre></details>}</section>}
     {tab === 'files' && <div className="investigation-grid">
       <div className="investigation-left">
         <section className="card panel"><MiniHeading>Claim information</MiniHeading><dl className="details-list"><DataRow label="Incident date">{shortDate(claim.incidentDate)}</DataRow><DataRow label="Location">{claim.incidentLocation || '—'}</DataRow><DataRow label="Estimate">{money(claim.estimatedAmount, claim.currency)}</DataRow><DataRow label="Reported by">{titleCase(claim.reportedBy)}</DataRow></dl><p className="incident-description">{claim.incidentDescription || 'Description pending.'}</p></section>
@@ -202,10 +253,52 @@ export function ClaimDetails() {
       </div>
       <div className="investigation-center">
         <section className="card panel document-panel"><MiniHeading>{currentFile?.mime.startsWith('image/') ? 'Vehicle and image viewer' : 'Document viewer'}</MiniHeading>
-        {currentFile ? <><div className="file-metadata"><strong>{currentFile.filename}</strong><span>{currentFile.mime} · {new Intl.NumberFormat('en').format(currentFile.size)} B</span></div>{damage.some((item) => item.box) && /^image\/(jpeg|png|webp)$/.test(currentFile.mime) ? <DamageImage key={currentFile.id} attachment={currentFile} damage={damage} /> : <AttachmentPreview key={currentFile.id} filename={currentFile.filename} format={currentFile.mime} previewKey={currentFile.id} load={() => store.getAttachmentPreview(currentFile)} />}</> : <div className="mini-empty"><span className="empty-icon"><FileText size={23} /></span><strong>No document selected</strong><p>Files added during intake can be viewed here.</p></div>}
+        {currentFile ? <><div className="file-metadata"><strong>{currentFile.filename}</strong><span>{currentFile.mime} · {new Intl.NumberFormat('en').format(currentFile.size)} B</span></div>{annotations.some((item) => item.box) && /^image\/(jpeg|png|webp)$/.test(currentFile.mime) ? <AnnotatedImage key={currentFile.id} attachment={currentFile} annotations={annotations} /> : <AttachmentPreview key={currentFile.id} filename={currentFile.filename} format={currentFile.mime} previewKey={currentFile.id} load={() => store.getAttachmentPreview(currentFile)} />}</> : <div className="mini-empty"><span className="empty-icon"><FileText size={23} /></span><strong>No document selected</strong><p>Files added during intake can be viewed here.</p></div>}
         {document && <div className="result-section"><h3>Extracted information</h3>{document.confidence != null && <p className="subtle">Reading confidence {Math.round(document.confidence * 100)}%</p>}{document.fields && <dl className="details-list">{Object.entries(document.fields).map(([name, value]) => <DataRow key={name} label={titleCase(name)}>{value == null ? '—' : String(value)}</DataRow>)}</dl>}{document.text && <pre className="extracted-text">{document.text}</pre>}</div>}
         {damage.length > 0 && <div className="result-section"><h3>Damage findings</h3>{damage.map((item, index) => <p className="finding-text" key={index}>{[item.label, item.part, item.model, item.version].filter(Boolean).join(' · ')}{item.confidence != null && ` · ${Math.round(item.confidence * 100)}% confidence`}</p>)}</div>}</section>
-        <section className="card panel" tabIndex={-1} id="evidence-detail"><MiniHeading>Evidence explorer</MiniHeading>{supported.length ? <><div className="citations">{supported.map((item) => <button key={item.evidence_id} type="button" aria-pressed={evidenceId === item.evidence_id} className="citation" onClick={() => cite(item.evidence_id)}>{item.evidence_id}</button>)}</div>{selectedEvidence && <dl className="details-list"><DataRow label="Finding">{selectedEvidence.claim}</DataRow><DataRow label="Source">{selectedEvidence.source_ref || titleCase(selectedEvidence.source_type)}</DataRow><DataRow label="Location">{selectedEvidence.location || '—'}</DataRow><DataRow label="Method">{selectedEvidence.method || '—'}</DataRow><DataRow label="Validation">{selectedEvidence.validation_status || '—'}</DataRow>{selectedEvidence.confidence != null && <DataRow label="Confidence">{Math.round(selectedEvidence.confidence * 100)}%</DataRow>}{selectedEvidence.related_ids?.length ? <DataRow label="Related evidence">{selectedEvidence.related_ids.join(', ')}</DataRow> : null}</dl>}</> : <p className="subtle">Structured evidence will appear here when an investigation provides it.</p>}</section>
+        <section className="card panel" tabIndex={-1} id="evidence-detail">
+          <div className="panel-header"><MiniHeading>Evidence explorer</MiniHeading>
+            {store.isDemo && claim.status === 'submitted' && <label className="button secondary">
+              Open evidence report
+              <input aria-label="Open evidence report" className="sr-only" type="file" accept=".json,application/json" onChange={(event) => {
+                const file = event.currentTarget.files?.[0]
+                event.currentTarget.value = ''
+                if (!file) return
+                setEvidenceError('')
+                void openLocalEvidenceRun(file, claim).then((run) => {
+                  setEvidenceRun(run)
+                  setEvidenceId('')
+                }).catch((cause: unknown) => setEvidenceError(cause instanceof Error ? cause.message : 'Could not open the evidence report.'))
+              }} />
+            </label>}
+          </div>
+          {evidenceError && <p role="alert" className="notice warning">{evidenceError}</p>}
+          {supported.length ? <>
+            <div className="citations">{supported.map((item) => (
+              <button key={item.evidence_id} type="button" aria-pressed={evidenceId === item.evidence_id} className="citation" onClick={() => cite(item.evidence_id)}>
+                {report ? item.claim : item.evidence_id}
+              </button>
+            ))}</div>
+            {selectedEvidence && <dl className="details-list">
+              <DataRow label="Finding">{selectedEvidence.claim}</DataRow>
+              {reportRecord && <><DataRow label="Field">{titleCase(reportRecord.field)}</DataRow><DataRow label="Value">{evidenceValue(reportRecord.value)}</DataRow></>}
+              <DataRow label="Source">{selectedEvidence.source_ref || titleCase(selectedEvidence.source_type)}</DataRow>
+              <DataRow label="Location">{selectedEvidence.location || '—'}</DataRow>
+              <DataRow label="Method">{selectedEvidence.method || '—'}</DataRow>
+              {reportRecord?.original_text && <DataRow label="Source text">{reportRecord.original_text}</DataRow>}
+              {selectedEvidence.validation_status && <DataRow label="Validation">{selectedEvidence.validation_status}</DataRow>}
+              {selectedEvidence.confidence != null && <DataRow label="Confidence">{Math.round(selectedEvidence.confidence * 100)}%</DataRow>}
+              {selectedEvidence.related_ids?.length ? <DataRow label="Supporting evidence"><span className="citations">
+                {selectedEvidence.related_ids.map((reference) => (
+                  <button key={reference} type="button" className="citation" onClick={() => cite(reference)}>
+                    {supported.find((item) => item.evidence_id === reference)?.claim ?? reference}
+                  </button>
+                ))}
+              </span></DataRow> : null}
+            </dl>}
+          </> : <p className="subtle">No evidence extracted yet.</p>}
+          {report?.issues.map((issue, index) => <p key={index} className="subtle">{titleCase(issue.code)}{issue.detail && ' · ' + issue.detail}</p>)}
+        </section>
         {result?.comparisons?.length ? <section className="card panel"><MiniHeading>Consistency checks</MiniHeading>{result.comparisons.map((item) => <article className="signal" key={item.label}><strong>{item.label} · {item.status}</strong><p>Declared: {item.declaration} · Evidence: {item.finding}</p><div className="citations">{item.evidence_ids.map((evidence) => <button type="button" className="citation" key={evidence} onClick={() => cite(evidence)}>{evidence}</button>)}</div></article>)}</section> : null}
       </div>
       <div className="investigation-right"><Findings result={result} fixture={investigation?.fixture} claim={claim} onCite={cite} /></div>

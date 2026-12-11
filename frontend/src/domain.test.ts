@@ -6,6 +6,7 @@ import {
   getWarnings,
   inspectAttachment,
   parseClaimImport,
+  suggestCategory,
   validateClaimFields,
 } from './domain'
 import type { Attachment, Claim, Policy } from './domain'
@@ -96,13 +97,22 @@ describe('validation and export', () => {
   })
 
   it('serializes a Python-readable package with typed data and stable storage references', () => {
-    const json = buildClaimPackage(record, policy)
+    const original = { ...claims[0], organizer_context: { nested: [1, { flag: true }], tag: null } }
+    const json = buildClaimPackage({ ...record, originalPayload: original }, policy, {
+      contract_ref: policy.contractRef!,
+      filename: 'auto-policy-synthetic.md',
+      mime_type: 'text/markdown',
+      file_size: 128,
+      sha256: 'd'.repeat(64),
+    })
     expect(claimPackageSchema.safeParse(json).success).toBe(true)
     expect(json).toMatchObject({
-      claim_id: 'CLM-SYN-001', policy_id: 'POL-SYN-AUTO-001', estimated_amount_eur: 1850,
+      schema_version: '1.1', claim_id: 'CLM-SYN-001', policy_id: 'POL-SYN-AUTO-001', estimated_amount_eur: 1850,
       incident: { type: 'collision', date: '2026-11-17', estimated_amount_eur: 1850 },
       policy: { deductible_eur: 300 }, missing_evidence: { repair_estimate: false },
+      policy_contract: { contract_ref: policy.contractRef, path: null },
     })
+    expect(json.original_payload).toEqual(original)
     expect(json.attachments[0]).toMatchObject({
       path: attachment.storagePath, storage_provider: 'supabase', mime_type: 'text/plain',
       category: 'repair_estimate', sha256: attachment.sha256,
@@ -122,6 +132,13 @@ describe('validation and export', () => {
 })
 
 describe('file inspection', () => {
+  it('suggests evidence purpose separately from the shared image MIME type', () => {
+    const mime = { type: 'image/png' }
+    expect(suggestCategory(new File([], 'vehicle-damage.png', mime))).toBe('vehicle_photo')
+    expect(suggestCategory(new File([], 'devis.png', mime))).toBe('repair_estimate')
+    expect(suggestCategory(new File([], 'police-assurance.png', mime))).toBe('policy_document')
+  })
+
   it('checks the bytes and records a checksum', async () => {
     const inspected = await inspectAttachment(new File(['Total 1850 EUR'], 'estimate.txt', { type: 'application/pdf' }))
     expect(inspected).toMatchObject({ mime: 'text/plain', extension: 'txt', sha256: expect.stringMatching(/^[\da-f]{64}$/) })

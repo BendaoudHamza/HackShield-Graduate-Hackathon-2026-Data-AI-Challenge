@@ -1,0 +1,106 @@
+import { z } from 'zod'
+import { store, supabase } from './store'
+import type { Claim } from './domain'
+
+const itemSchema = z.object({
+  evidence_id: z.string().regex(/^ev-[a-z0-9-]+$/),
+  kind: z.enum(['observation', 'finding']),
+  field: z.string().min(1),
+  value: z.json(),
+  source_type: z.enum(['claim', 'document', 'image', 'contract', 'audio', 'check']),
+  source_ref: z.string().min(1),
+  attachment_id: z.uuid().nullable(),
+  location: z.record(z.string(), z.json()),
+  original_text: z.string().nullable(),
+  summary: z.string().min(1),
+  method: z.string().min(1),
+  model_version: z.string().nullable(),
+  confidence: z.number().min(0).max(1).nullable(),
+})
+const linkSchema = z.object({
+  finding_evidence_id: z.string(),
+  supporting_evidence_id: z.string(),
+})
+const reportSchema = z.object({
+  schema_version: z.literal('1.0'),
+  run_id: z.uuid(),
+  claim_uuid: z.uuid(),
+  claim_id: z.string(),
+  evidence: z.array(itemSchema),
+  evidence_links: z.array(linkSchema),
+  issues: z.array(z.object({ code: z.string(), detail: z.string().nullish() })),
+})
+
+export type EvidenceRun = z.infer<typeof reportSchema>
+
+function parseReport(input: unknown, claim: Claim): EvidenceRun {
+  const report = reportSchema.parse(input)
+  if (report.claim_uuid !== claim.id || report.claim_id !== claim.claimId) {
+    throw new Error('This evidence report belongs to another claim.')
+  }
+  const records = new Map(report.evidence.map((item) => [item.evidence_id, item]))
+  const attachments = new Set(claim.attachments.map((file) => file.id))
+  if (records.size !== report.evidence.length || report.evidence.some((item) =>
+    item.attachment_id && !attachments.has(item.attachment_id))) {
+    throw new Error('The evidence report contains an invalid source reference.')
+  }
+  const pairs = new Set<string>()
+  const findings = new Set<string>()
+  for (const link of report.evidence_links) {
+    const pair = link.finding_evidence_id + '/' + link.supporting_evidence_id
+    if (pairs.has(pair) || records.get(link.finding_evidence_id)?.kind !== 'finding' ||
+        records.get(link.supporting_evidence_id)?.kind !== 'observation') {
+      throw new Error('The evidence report contains an invalid citation.')
+    }
+    pairs.add(pair)
+    findings.add(link.finding_evidence_id)
+  }
+  if (report.evidence.some((item) => item.kind === 'finding' && !findings.has(item.evidence_id))) {
+    throw new Error('A finding has no supporting observations.')
+  }
+  return report
+}
+
+const localKey = (claimId: string) => 'vericlaim.evidence.' + claimId
+
+export async function loadEvidenceRun(claim: Claim): Promise<EvidenceRun | null> {
+  if (store.isDemo) {
+    const stored = localStorage.getItem(localKey(claim.id))
+    return stored ? parseReport(JSON.parse(stored), claim) : null
+  }
+  if (!supabase) return null
+  const { data, error } = await supabase.from('investigation_runs')
+    .select('run_id,issues,evidence(*),evidence_links(*)').eq('claim_id', claim.id)
+    .order('created_at', { ascending: false }).order('run_id', { ascending: false }).limit(1).maybeSingle()
+  if (error) throw new Error('Evidence runs are unavailable.')
+  return data ? parseReport({ ...data, schema_version: '1.0', claim_uuid: claim.id, claim_id: claim.claimId }, claim) : null
+}
+
+export async function openLocalEvidenceRun(file: File, claim: Claim): Promise<EvidenceRun> {
+  if (!store.isDemo || file.size > 2 * 1024 * 1024) throw new Error('Select a local evidence report under 2 MiB.')
+  const report = parseReport(JSON.parse(await file.text()), claim)
+  localStorage.setItem(localKey(claim.id), JSON.stringify(report))
+  return report
+}
+
+export function evidenceValue(value: z.infer<ReturnType<typeof z.json>>) {
+  if (value === null) return 'Unknown'
+  if (typeof value === 'object' && 'amount' in value && typeof value.amount === 'number') {
+    return String(value.amount) + (typeof value.currency === 'string' ? ' ' + value.currency : ' (currency unknown)')
+  }
+  return typeof value === 'object' ? JSON.stringify(value) : String(value)
+}
+
+export function evidenceLocation(location: Record<string, z.infer<ReturnType<typeof z.json>>>) {
+  return [
+    typeof location.json_pointer === 'string' ? location.json_pointer : '',
+    typeof location.page === 'number' ? 'Page ' + location.page : '',
+    typeof location.line === 'number' ? 'Line ' + location.line : '',
+    Array.isArray(location.ocr_lines) && location.ocr_lines.every((line) => typeof line === 'number')
+      ? 'OCR regions ' + location.ocr_lines.join(', ')
+      : typeof location.ocr_line === 'number' ? 'OCR line ' + location.ocr_line : '',
+    Array.isArray(location.bbox) && location.bbox.every((value) => typeof value === 'number')
+      ? 'Image region (x, y, width, height) ' + location.bbox.map((value) => Math.round(Number(value) * 100) + '%').join(', ')
+      : '',
+  ].filter(Boolean).join(' · ')
+}
