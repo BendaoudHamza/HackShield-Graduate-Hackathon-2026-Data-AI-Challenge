@@ -9,6 +9,7 @@ export const attachmentCategories = {
   vehicle_photo: 'Vehicle photo',
   repair_estimate: 'Repair estimate',
   accident_declaration: 'Accident declaration',
+  policy_document: 'Policy document',
   supporting_document: 'Supporting document',
 } as const
 
@@ -180,6 +181,7 @@ function categoryFor(name: string, mime: string): AttachmentCategory {
   const value = name.toLowerCase()
   if (/estimate|devis|quote|invoice|facture/.test(value)) return 'repair_estimate'
   if (/declaration|constat|accident[-_ ]report|^claim\.json$/.test(value)) return 'accident_declaration'
+  if (/(?:^|[^a-z])(?:policy|police|contracts?|contrats?|assurance|attestation)(?:[^a-z]|$)/.test(value)) return 'policy_document'
   if (mime.startsWith('image/') || /\.(png|jpe?g|webp|svg)$/.test(value)) return 'vehicle_photo'
   return 'supporting_document'
 }
@@ -338,7 +340,7 @@ const exportedAttachment = z.object({
   storage_bucket: z.string().min(1),
   storage_path: z.string().min(1),
   filename: z.string().min(1),
-  category: z.enum(['vehicle_photo', 'repair_estimate', 'accident_declaration', 'supporting_document']),
+  category: z.enum(Object.keys(attachmentCategories) as AttachmentCategory[]),
   mime_type: z.string().min(1),
   declared_mime_type: z.string().nullable(),
   file_extension: z.string().min(1),
@@ -348,8 +350,19 @@ const exportedAttachment = z.object({
   original_reference: z.string().nullable(),
 })
 
+const exportedPolicyContract = z.object({
+  contract_ref: z.string().min(1),
+  filename: z.string().min(1),
+  mime_type: z.string().min(1),
+  file_size: z.number().int().min(1).max(MAX_ATTACHMENT_BYTES),
+  sha256: z.string().regex(/^[a-f\d]{64}$/),
+  path: z.string().min(1).nullable(),
+})
+
+export type PolicyContractMetadata = Omit<z.infer<typeof exportedPolicyContract>, 'path'>
+
 export const claimPackageSchema = z.object({
-  schema_version: z.literal('1.0'),
+  schema_version: z.literal('1.1'),
   claim_uuid: z.uuid(),
   claim_id: z.string().regex(identifier),
   domain: z.literal('auto'),
@@ -364,6 +377,9 @@ export const claimPackageSchema = z.object({
   estimated_amount_eur: z.number().nonnegative().nullable(),
   currency: z.literal('EUR'),
   reported_by: z.string(),
+  original_payload: z.custom<Record<string, unknown> | null>(
+    (value) => value === null || (typeof value === 'object' && value !== null && !Array.isArray(value)),
+  ),
   policy_id: z.string().nullable(),
   policy: z.object({
     policy_id: z.string(),
@@ -374,6 +390,7 @@ export const claimPackageSchema = z.object({
     deductible_eur: z.number().nonnegative(),
     contract_ref: z.string().nullable(),
   }).nullable(),
+  policy_contract: exportedPolicyContract.nullable(),
   attachments: z.array(exportedAttachment).max(MAX_ATTACHMENTS),
   submission_status: z.enum(['draft', 'submitted']),
   validation_warnings: z.array(z.string()),
@@ -384,6 +401,7 @@ export const claimPackageSchema = z.object({
     })),
   }),
 }).refine((value) => {
+  if (value.policy_contract && value.policy_contract.contract_ref !== value.policy?.contract_ref) return false
   if (value.submission_status === 'draft') return true
   return Boolean(value.declared_at && z.iso.datetime({ offset: true }).safeParse(value.declared_at).success &&
     value.policy_id && (!value.policy || value.policy.policy_id === value.policy_id) &&
@@ -391,12 +409,12 @@ export const claimPackageSchema = z.object({
     value.incident.type && value.reported_by && value.estimated_amount_eur !== null)
 }, { message: 'The submitted claim is missing validated data.' })
 
-export function buildClaimPackage(claim: Claim, policy: Policy | null) {
+export function buildClaimPackage(claim: Claim, policy: Policy | null, contract?: PolicyContractMetadata | null) {
   const warnings = getWarnings(claim, policy, claim.attachments, claim.originalPayload)
   const amount = validAmount.test(claim.estimatedAmount.trim()) ? Number(claim.estimatedAmount) : null
   const attachments = claim.attachments.filter((item) => item.status === 'uploaded')
   return claimPackageSchema.parse({
-    schema_version: '1.0',
+    schema_version: '1.1',
     claim_uuid: claim.id,
     claim_id: claim.claimId,
     domain: 'auto',
@@ -411,6 +429,7 @@ export function buildClaimPackage(claim: Claim, policy: Policy | null) {
     estimated_amount_eur: amount,
     currency: 'EUR',
     reported_by: claim.reportedBy,
+    original_payload: claim.originalPayload ?? null,
     policy_id: claim.policyId || null,
     policy: policy && {
       policy_id: policy.policyId,
@@ -421,6 +440,7 @@ export function buildClaimPackage(claim: Claim, policy: Policy | null) {
       deductible_eur: policy.deductibleEur,
       contract_ref: policy.contractRef,
     },
+    policy_contract: contract ? { ...contract, path: null } : null,
     attachments: attachments.map((item) => ({
       attachment_id: item.id,
       type: item.mime.startsWith('image/') ? 'image' : item.extension,
@@ -449,8 +469,8 @@ export function buildClaimPackage(claim: Claim, policy: Policy | null) {
   })
 }
 
-export function downloadClaimJSON(claim: Claim, policy: Policy | null) {
-  const blob = new Blob([JSON.stringify(buildClaimPackage(claim, policy), null, 2) + '\n'], { type: 'application/json' })
+export function downloadClaimJSON(claim: Claim, policy: Policy | null, contract?: PolicyContractMetadata | null) {
+  const blob = new Blob([JSON.stringify(buildClaimPackage(claim, policy, contract), null, 2) + '\n'], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

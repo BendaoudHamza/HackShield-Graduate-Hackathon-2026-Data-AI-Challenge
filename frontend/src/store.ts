@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { isPrivilegedSupabaseKey } from './lib/supabase-key'
 import {
   ATTACHMENT_BUCKET,
+  MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS,
   attachmentCategories,
   getImportReferences,
@@ -11,12 +12,13 @@ import {
   sha256Bytes,
   validateClaimFields,
 } from './domain'
-import type { Attachment, AttachmentCategory, Claim, ClaimFields, Policy } from './domain'
+import type { Attachment, AttachmentCategory, Claim, ClaimFields, Policy, PolicyContractMetadata } from './domain'
 import claimsFixture from './fixtures/claims.json'
 import policyFixture from './fixtures/policies.json'
 
-const url = import.meta.env.VITE_SUPABASE_URL?.trim()
-const clientKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+const localMode = import.meta.env.MODE === 'demo'
+const url = localMode ? undefined : import.meta.env.VITE_SUPABASE_URL?.trim()
+const clientKey = localMode ? undefined : import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
   import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
 const isDemo = !url && !clientKey
 
@@ -56,6 +58,20 @@ interface PolicyRow {
   coverage: string[]
   deductible_eur: number | string
   contract_ref?: string | null
+}
+
+interface PolicyContractRow {
+  contract_ref: string
+  filename: string
+  mime_type: string
+  content: string
+  checksum: string
+  byte_size: number
+}
+
+export interface PolicyContract {
+  metadata: PolicyContractMetadata
+  bytes: ArrayBuffer
 }
 
 interface AttachmentRow {
@@ -106,7 +122,7 @@ function toPolicy(row: PolicyRow): Policy {
     effectiveTo: row.effective_to,
     coverage: row.coverage,
     deductibleEur: Number(row.deductible_eur),
-    contractRef: row.contract_ref ?? 'auto-policy-synthetic.md',
+    contractRef: row.contract_ref ?? null,
   }
 }
 
@@ -175,8 +191,11 @@ async function getUserId(client: Client) {
   return data.user.id
 }
 
+const DEMO_CONTRACT_FILENAME = 'auto-policy-synthetic.md'
+const DEMO_CONTRACT_REF = 'data/synthetic-dataset/contracts/' + DEMO_CONTRACT_FILENAME
+
 const localPolicies: Policy[] = [
-  ...policyFixture.map(toPolicy),
+  ...policyFixture.map((row) => toPolicy({ ...row, contract_ref: DEMO_CONTRACT_REF })),
   {
     policyId: 'POL-SYN-001',
     product: 'Embedded demo policy',
@@ -184,13 +203,13 @@ const localPolicies: Policy[] = [
     effectiveTo: null,
     coverage: ['collision_damage'],
     deductibleEur: 300,
-    contractRef: 'auto-policy-synthetic.md',
+    contractRef: DEMO_CONTRACT_REF,
   },
 ]
 
 const SAMPLE_BUCKET = 'demo-samples'
 const LOCAL_BUCKET = 'demo-indexeddb'
-const sampleFiles = new Set(['damage-left-side.svg', 'damage-front-bumper.svg', 'damage-rear-view.svg', 'repair-estimate.txt'])
+const sampleFiles = new Set(['damage-left-side.svg', 'damage-front-bumper.svg', 'damage-rear-view.svg', 'repair-estimate.txt', DEMO_CONTRACT_FILENAME])
 const sampleBodies = new Map<string, Promise<Blob>>()
 
 function getSampleBody(filename: string): Promise<Blob> {
@@ -234,7 +253,7 @@ function getDemoFixtures(): Promise<Claim[]> {
         mime: extension === 'svg' ? 'image/svg+xml' : 'text/plain',
         category: reference.category,
         size: body.size,
-        sha256: '',
+        sha256: await sha256Bytes(await body.arrayBuffer()),
         status: 'uploaded',
         createdAt: date,
         originalReference: reference.path,
@@ -346,6 +365,53 @@ async function getPolicy(policyId: string): Promise<Policy | null> {
   const { data, error } = await requireClient().from('policies').select('*').eq('policy_id', id).maybeSingle()
   serviceError(error)
   return data ? toPolicy(data as PolicyRow) : null
+}
+
+async function getPolicyContract(contractRef: string | null): Promise<PolicyContract | null> {
+  if (!contractRef) return null
+  if (isDemo) {
+    if (contractRef !== DEMO_CONTRACT_REF) throw new Error('The catalog contract is unavailable.')
+    const bytes = await (await getSampleBody(DEMO_CONTRACT_FILENAME)).arrayBuffer()
+    return {
+      metadata: {
+        contract_ref: contractRef,
+        filename: DEMO_CONTRACT_FILENAME,
+        mime_type: 'text/markdown',
+        file_size: bytes.byteLength,
+        sha256: await sha256Bytes(bytes),
+      },
+      bytes,
+    }
+  }
+
+  const { data, error } = await requireClient().from('policy_contracts')
+    .select('contract_ref, filename, mime_type, content, checksum, byte_size')
+    .eq('contract_ref', contractRef).maybeSingle()
+  serviceError(error)
+  if (!data) throw new Error('The catalog contract is unavailable.')
+  const row = data as PolicyContractRow
+  if (!Number.isInteger(row.byte_size) || row.byte_size < 1 || row.byte_size > MAX_ATTACHMENT_BYTES ||
+      typeof row.content !== 'string' || row.content.length !== row.byte_size * 2 + 2 ||
+      !/^\\x[\da-f]+$/i.test(row.content)) {
+    throw new Error('The catalog contract does not match its recorded format or size.')
+  }
+  const bytes = new Uint8Array(row.byte_size)
+  for (let index = 0; index < bytes.length; index += 1) {
+    bytes[index] = Number.parseInt(row.content.slice(index * 2 + 2, index * 2 + 4), 16)
+  }
+  if (await sha256Bytes(bytes.buffer) !== row.checksum) {
+    throw new Error('The catalog contract does not match its recorded checksum.')
+  }
+  return {
+    metadata: {
+      contract_ref: row.contract_ref,
+      filename: row.filename,
+      mime_type: row.mime_type,
+      file_size: row.byte_size,
+      sha256: row.checksum,
+    },
+    bytes: bytes.buffer,
+  }
 }
 
 function requireDraft(claim: Claim | null | undefined): Claim {
@@ -709,6 +775,7 @@ export const store = {
   getClaim,
   getPolicies,
   getPolicy,
+  getPolicyContract,
   saveDraft,
   submitClaim,
   uploadAttachment,

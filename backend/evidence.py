@@ -1,0 +1,267 @@
+"""Validated observations and findings shared by the local pipeline and its consumers."""
+
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import uuid4
+
+from jsonschema import Draft202012Validator
+
+from .claim_reader import ClaimCase
+from .document_fields import DOCUMENT_CATEGORIES, extract_document_fields, extract_structured_fields
+from .estimate import PaddleReader, WindowsReader, read_document_lines
+
+CONTRACT = Path(__file__).resolve().parents[1] / "contracts" / "evidence-store.schema.json"
+ID_PATTERN = re.compile(r"ev-[a-z0-9-]+")
+
+
+def new_run(manifest: dict) -> dict:
+    return {
+        "schema_version": "1.0", "run_id": str(uuid4()),
+        "claim_uuid": manifest["claim_uuid"], "claim_id": manifest["claim_id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "evidence": [], "evidence_links": [], "issues": [],
+    }
+
+
+def observation(run: dict, *, evidence_id: str, field: str, value,
+                source_type: str, source_ref: str, summary: str, method: str,
+                attachment_id: str | None = None, location: dict | None = None,
+                original_text: str | None = None, confidence: float | None = None,
+                model_version: str | None = None) -> dict:
+    record = {
+        "evidence_id": evidence_id, "kind": "observation", "field": field,
+        "value": value, "source_type": source_type, "source_ref": source_ref,
+        "attachment_id": attachment_id, "location": location or {},
+        "original_text": original_text, "summary": summary, "method": method,
+        "confidence": confidence, "model_version": model_version,
+    }
+    run["evidence"].append(record)
+    return record
+
+
+def _issue(run: dict, code: str, attachment_id: str | None = None,
+           detail: str | None = None) -> None:
+    run["issues"].append({"code": code, "attachment_id": attachment_id, "detail": detail})
+
+
+def _claim_observations(run: dict, manifest: dict) -> None:
+    incident = manifest["incident"]
+    declared = manifest.get("estimated_amount_eur")
+    facts = (
+        ("incident_date", incident.get("date"), "/incident/date"),
+        ("incident_type", incident.get("type"), "/incident/type"),
+        ("incident_location", incident.get("location"), "/incident/location"),
+        ("incident_description", incident.get("description"), "/incident/description"),
+        ("declaration_time", manifest.get("declared_at"), "/declared_at"),
+        ("reported_by", manifest.get("reported_by"), "/reported_by"),
+        ("declared_policy_id", manifest.get("policy_id"), "/policy_id"),
+        ("declared_amount", {"amount": declared, "currency": manifest.get("currency")}
+         if declared is not None else None, "/estimated_amount_eur"),
+    )
+    for field, value, pointer in facts:
+        if value is not None and value != "":
+            observation(run, evidence_id="ev-claim-" + field.replace("_", "-"),
+                        field=field, value=value, source_type="claim", source_ref=manifest["claim_id"],
+                        location={"json_pointer": pointer}, summary=field.replace("_", " ").capitalize(),
+                        method="parsed_claim")
+
+
+def _policy_observations(run: dict, case: ClaimCase) -> None:
+    policy = case.manifest.get("policy")
+    if not policy:
+        _issue(run, "catalog_policy_unavailable")
+        return
+    policy_id = policy["policy_id"]
+    for key in ("policy_id", "product", "effective_from", "effective_to", "coverage",
+                "deductible_eur", "policyholder", "vehicle"):
+        value = policy.get(key)
+        if value is None:
+            continue
+        field = key if key == "policy_id" else "policy_" + key
+        if key == "deductible_eur":
+            value = {"amount": value, "currency": "EUR"}
+        observation(run, evidence_id="ev-catalog-" + key.replace("_", "-"),
+                    field=field, value=value, source_type="contract", source_ref=policy_id,
+                    location={"json_pointer": "/policy/" + key}, summary=field.replace("_", " ").capitalize(),
+                    method="catalog_lookup")
+    if not policy.get("effective_from") or not policy.get("effective_to"):
+        _issue(run, "catalog_policy_dates_incomplete")
+    if not case.policy_contract:
+        _issue(run, "catalog_contract_unavailable")
+        return
+    contract = case.policy_contract
+    if contract.metadata["mime_type"] not in {"text/plain", "text/markdown"}:
+        _issue(run, "catalog_clause_extraction_unavailable")
+        return
+    document = contract.data.decode("utf-8-sig").splitlines()
+    headings = [(index, match[1], match[2]) for index, line in enumerate(document)
+                if (match := re.match(r"^#{1,6}\s+(?:Clause\s+)?([A-Za-z]-[0-9]+)\s*[-–:]\s*(.+)", line))]
+    for position, (index, clause, title) in enumerate(headings):
+        end = headings[position + 1][0] if position + 1 < len(headings) else len(document)
+        excerpt = "\n".join(document[index + 1:end]).strip()
+        if excerpt:
+            observation(run, evidence_id="ev-catalog-clause-" + clause.lower(), field="policy_clause",
+                        value={"clause_id": clause, "title": title, "text": excerpt}, source_type="contract",
+                        source_ref=contract.metadata["contract_ref"], location={"line": index + 1, "clause_id": clause},
+                        summary=clause + " " + title, method="catalog_contract_text", original_text=excerpt)
+    if not headings:
+        _issue(run, "catalog_clause_extraction_unavailable")
+
+
+def extract_case_evidence(case: ClaimCase, *, ocr_engine: str = "paddle") -> dict:
+    run = new_run(case.manifest)
+    run["issues"].extend(case.retrieval_issues)
+    _claim_observations(run, case.manifest)
+    _policy_observations(run, case)
+    ocr = None
+
+    def get_ocr():
+        nonlocal ocr
+        if ocr is None:
+            ocr = WindowsReader() if ocr_engine == "windows" else PaddleReader()
+        return ocr
+
+    documents = [item for item in case.attachments if item.metadata["category"] in DOCUMENT_CATEGORIES]
+    declared_uploads = case.manifest.get("attachments") or [item.metadata for item in case.attachments]
+    if not any(item["category"] == "repair_estimate" for item in declared_uploads):
+        _issue(run, "repair_estimate_missing")
+    for item in documents:
+        attachment_id = item.metadata["attachment_id"]
+        filename = item.metadata["filename"]
+        category = item.metadata["category"]
+        mime_type = item.metadata["mime_type"]
+        source_type = "image" if mime_type.startswith("image/") else "document"
+        try:
+            if not item.sha256_verified:
+                raise ValueError("Missing original checksum.")
+            if mime_type == "application/json":
+                body = json.loads(item.data)
+                fields = extract_structured_fields(category, body) if isinstance(body, dict) else []
+                issues = ([] if fields else ["document_fields_unavailable"])
+            else:
+                fields, issues = extract_document_fields(category, read_document_lines(item, get_ocr))
+            for issue in issues:
+                _issue(run, issue, attachment_id)
+            for index, field in enumerate(fields, start=1):
+                source = field.source
+                observation(
+                    run, evidence_id=f"ev-{field.name.replace('_', '-')}-{attachment_id.lower()}-{index}",
+                    field=field.name, value=field.value, source_type=source_type, source_ref=filename,
+                    attachment_id=attachment_id, location=source.location, method=source.method,
+                    original_text=source.text or None, confidence=source.confidence,
+                    model_version=source.model_version, summary=field.name.replace("_", " ").capitalize(),
+                )
+        except (ImportError, OSError, RuntimeError, ValueError) as error:
+            _issue(run, "document_extraction_failed", attachment_id, type(error).__name__)
+    validate_run(run, {file.metadata["attachment_id"] for file in case.attachments})
+    return run
+
+
+def add_damage_observations(run: dict, case: ClaimCase, detections: list[dict]) -> None:
+    photos = {
+        item.metadata["attachment_id"]: item for item in case.attachments
+        if item.sha256_verified and item.metadata["category"] == "vehicle_photo"
+        and item.metadata["mime_type"] in {"image/png", "image/jpeg", "image/webp"}
+    }
+    for index, detection in enumerate(detections, start=1):
+        attachment_id = detection["attachment_id"]
+        photo = photos.get(attachment_id)
+        if photo is None:
+            raise ValueError("A damage detection does not reference a verified vehicle photo.")
+        label = detection["label"]
+        if not isinstance(label, str) or not label.strip():
+            raise ValueError("A damage finding must name its observed damage.")
+        observation(
+            run, evidence_id=f"ev-vehicle-damage-{attachment_id}-{index}",
+            field="vehicle_damage", value={"label": label, "part": detection.get("part")},
+            source_type="image", source_ref=photo.metadata["filename"], attachment_id=attachment_id,
+            summary=label, method="vehicle_damage_detector", location={"bbox": detection["bbox"]},
+            confidence=detection.get("confidence"), model_version=detection.get("model_version"),
+        )
+    validate_run(run, {item.metadata["attachment_id"] for item in case.attachments})
+
+
+def validate_run(run: dict, attachment_ids: set[str] | None = None) -> None:
+    records = {}
+    for item in run["evidence"]:
+        identifier = item["evidence_id"]
+        if not ID_PATTERN.fullmatch(identifier) or identifier in records:
+            raise ValueError(f"Invalid or duplicate evidence ID: {identifier}")
+        if item["kind"] not in {"observation", "finding"}:
+            raise ValueError(f"Invalid kind for {identifier}")
+        if item["source_type"] not in {"claim", "image", "document", "contract", "audio", "check"}:
+            raise ValueError(f"Invalid source type for {identifier}")
+        if (item["kind"] == "finding") != (item["source_type"] == "check"):
+            raise ValueError(f"Record kind does not match source for {identifier}")
+        if item["attachment_id"] is not None and attachment_ids is not None:
+            if item["attachment_id"] not in attachment_ids:
+                raise ValueError(f"Unknown attachment for {identifier}")
+        if item["source_type"] in {"image", "document", "audio"} and not item["attachment_id"]:
+            raise ValueError(f"Missing attachment for {identifier}")
+        score = item["confidence"]
+        if score is not None and not 0 <= score <= 1:
+            raise ValueError(f"Invalid source confidence for {identifier}")
+        if "bbox" in item["location"]:
+            x, y, width, height = item["location"]["bbox"]
+            if not (0 <= x < 1 and 0 <= y < 1 and width > 0 and height > 0
+                    and x + width <= 1.000001 and y + height <= 1.000001):
+                raise ValueError(f"Invalid normalized bounding box for {identifier}")
+        records[identifier] = item
+
+    pairs = set()
+    for link in run["evidence_links"]:
+        finding = link["finding_evidence_id"]
+        support = link["supporting_evidence_id"]
+        pair = (finding, support)
+        if (finding == support or pair in pairs or
+                records.get(finding, {}).get("kind") != "finding" or
+                records.get(support, {}).get("kind") != "observation"):
+            raise ValueError(f"Invalid evidence citation: {finding} → {support}")
+        pairs.add(pair)
+    if {record["evidence_id"] for record in records.values() if record["kind"] == "finding"} - {
+        finding for finding, _ in pairs
+    }:
+        raise ValueError("A finding has no supporting observations.")
+
+
+def official_evidence_store(run: dict) -> dict:
+    """Project the validated run into the organizer's EvidenceStore schema."""
+    validate_run(run)
+    sources = {"claim": "form", "document": "pdf", "image": "image",
+               "contract": "contract", "audio": "audio", "check": "form"}
+    links = {}
+    for link in run["evidence_links"]:
+        links.setdefault(link["finding_evidence_id"], []).append(link["supporting_evidence_id"])
+    items = [{
+        "evidence_id": record["evidence_id"],
+        "source_type": sources[record["source_type"]],
+        "source_ref": record["source_ref"],
+        "claim": record["summary"],
+        "confidence": record["confidence"] if record["confidence"] is not None else 0,
+        "attributes": {
+            key: record[key] for key in (
+                "kind", "field", "value", "source_type", "location", "attachment_id",
+                "method", "model_version", "original_text",
+            )
+        } | {
+            "confidence_available": record["confidence"] is not None,
+            "supporting_ids": links.get(record["evidence_id"], []),
+        },
+    } for record in run["evidence"]]
+    comparison = next((record["value"] for record in run["evidence"]
+                       if record["field"] == "amount_comparison"), "unknown")
+    consistency = {"match": "consistent", "mismatch": "inconsistent", "unknown": "ambiguous"}
+    issues = [issue["code"] for issue in run["issues"]]
+    if comparison == "mismatch":
+        issues.append("amount_mismatch")
+    payload = {
+        "claim_id": run["claim_id"], "domain": "auto", "evidences": items,
+        "fraud": {"score": 0, "signals": [], "assessed": False},
+        "consistency": {"status": consistency[comparison], "issues": issues,
+                        "assessed": comparison != "unknown",
+                        "scope": "document_extraction" if comparison == "unknown" else "amount_comparison"},
+    }
+    Draft202012Validator(json.loads(CONTRACT.read_text(encoding="utf-8"))).validate(payload)
+    return payload
