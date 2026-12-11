@@ -131,7 +131,7 @@ Run the evaluation suites (synthetic cases + nine perturbations) and regenerate 
 vericlaim eval
 ```
 
-Serve the HTTP API and open the review portal:
+Serve the HTTP API and open the portal:
 
 ```bash
 pip install -e ".[demo]"
@@ -139,8 +139,22 @@ vericlaim serve --port 8000
 vericlaim demo
 ```
 
-The HTTP API exposes `POST /claims` with `{"path": "<claim folder>"}` and
-`GET /claims/{run_id}` for stored decisions.
+The HTTP API accepts a local folder (`POST /claims` with `{"path": "<claim folder>"}`),
+a multipart single claim (`POST /claims/upload`), or a ZIP batch, and exposes
+`GET /claims/{run_id}` for stored decisions:
+
+```bash
+curl -F "files=@data/sample-claim/claim.json" \
+     -F "files=@data/sample-claim/repair-estimate.txt" \
+     http://localhost:8000/claims/upload
+```
+
+The portal has four modes: **Démonstration** (the shipped synthetic dossiers),
+**Déposer un dossier** (single claim or ZIP batch, with sample ZIPs), **Évaluation**
+(committed metrics and the 40-claim benchmark), and **File de revue** (human review).
+Uploads are size-limited and validated; paths that escape the upload root are rejected.
+Every decision exposes download buttons for the decision JSON, the letter, the evidence
+CSV and a complete audit bundle; a batch adds a results CSV and a ZIP of all dossiers.
 
 The full PDF report is committed at `report/vericlaim-report.pdf`; a French executive
 summary is at `report/vericlaim-resume-fr.pdf`. Rebuild both with
@@ -239,12 +253,13 @@ the deterministic fallback.
 
 ## Reviewer workflow
 
-Claims routed to human or fraud review appear in the portal queue (`vericlaim demo` →
-"File de revue"). A reviewer records an outcome (covered, not covered, request more) and
-a reason; entries are appended to `var/reviews.jsonl`, never rewritten, and stay local.
-The queue reads the run store written by every pipeline execution.
+Claims routed to human or fraud review appear in the portal's **File de revue** mode. A
+reviewer records an outcome (covered, not covered, request more) and a reason; entries
+are appended to `var/reviews.jsonl`, never rewritten, and stay local. The queue reads the
+run store written by every pipeline execution.
 
-The 7-minute demo and the five defense answers are in `docs/demo-script.md`.
+The 7-minute demo and the five defense answers are in `docs/demo-script.md`; the
+submission checklist is in `SUBMISSION.md`.
 
 ## Repository layout
 
@@ -256,11 +271,13 @@ src/vericlaim/reasoning    clause registry, BM25 retrieval, dense rerank, citati
 src/vericlaim/fraud        weighted signals and aggregation bands
 src/vericlaim/decision     arbiter, rules, router, letter drafting
 src/vericlaim/evaluation   harness, metrics, VehiDE adapter, benchmark, report writer
-src/vericlaim/api.py       FastAPI surface
+src/vericlaim/intake.py    safe upload materialisation (limits, ZIP, traversal checks)
+src/vericlaim/export.py    decision/letter/evidence/batch downloads
+src/vericlaim/api.py       FastAPI surface (path and multipart upload)
 src/vericlaim/review.py    reviewer queue and local review log
-demo/app.py                Streamlit review portal
+demo/app.py                Streamlit portal (demo, upload, evaluation, review)
 docs/                      demo script, vision analysis and jury answers
-tests/                     automated tests (203)
+tests/                     automated tests (229)
 results/                   committed decisions and generated metrics
 report/                    PDF report and its Markdown source
 data/                      synthetic claim pack and dataset instructions
@@ -292,12 +309,15 @@ are fictional. Third-party licenses (VehiDE, model weights, software) are listed
   attention and is never presented as a certain conclusion.
 - The reference pack is small: fraud precision and recall are measured on four cases and
   one positive label, so they demonstrate the mechanism rather than statistical power.
-- Real-photo assessment optionally uses a fine-tuned two-class damage model
-  (Apache-2.0, not committed): on a 30-image VehiDE sample it detected damage in
-  **30/30** images, but it distinguishes only dents and scratches and does not localise
-  zones. The default zero-shot path remains a documented 0/30 baseline. The
-  demonstrated image path is the synthetic vector-drawing assessor.
-- The API intends local use only: no authentication, no upload handling.
+- Real-photo assessment optionally uses a fine-tuned detector (weights not committed).
+  On the 400-image VehiDE validation split, our 7-class YOLO11n reaches mAP50 0.314 and
+  detects damage in 304/400 images (76.0 %) at the tuned confidence 0.15; the public
+  two-class model detects 387/400 (96.8 %) but distinguishes only dents and scratches.
+  Neither localises zones, and VehiDE has no clean class, so false positives on undamaged
+  photos are not measurable. The demonstrated default remains the synthetic vector path.
+- The API and portal are local prototypes: uploads are size-limited and checked for
+  ZIP-slip, symlinks and attachment paths escaping the dossier, but there is no
+  authentication or retention policy.
 
 ## Privacy
 
