@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from vericlaim.analysis.relevance import extract_lexical_signals
 from vericlaim.coverage.logic import TriBool, check_outcome_invariance, tri_and, tri_not
+from vericlaim.coverage.manifest_gate import ManifestAssessment
 from vericlaim.coverage.models import (
     BlockingUnknown,
     CoverageAssessment,
@@ -21,11 +23,15 @@ from vericlaim.coverage.models import (
     validate_assessment_provenance,
 )
 from vericlaim.coverage.sufficiency import evaluate_evidence_sufficiency
+from vericlaim.fraud.models import ClaimFraudAssessment
 from vericlaim.policy.models import PolicyPackage
 from vericlaim.schemas.agent_contracts import FinalAnalysisResult
 from vericlaim.schemas.analysis import ConsistencyAnalysisResult, ConsistencyFinding
 from vericlaim.schemas.evidence import Evidence, EvidenceStore
 from vericlaim.schemas.multimodal_contracts import ImageAnalysisOutput, PDFAnalysisOutput
+
+if TYPE_CHECKING:
+    from vericlaim.orchestration.basic_facts import BasicClaimFacts
 
 _CROSS_MODAL_CHECKS = frozenset(
     {
@@ -465,70 +471,17 @@ class CoverageEngine:
 
         # 2. Unresolved policy (not_found or ambiguous_version) -> undetermined.
         if policy_package.resolution_status != "resolved":
-            reason_code = (
-                "policy_not_found"
-                if policy_package.resolution_status == "not_found"
-                else "policy_ambiguous_version"
-            )
-            pred_val = (
-                TriBool.FALSE
-                if policy_package.resolution_status == "not_found"
-                else TriBool.UNKNOWN
-            )
-            note_text = (
-                " ".join(policy_package.resolution_notes)
-                if policy_package.resolution_notes
-                else f"Policy resolution status is {policy_package.resolution_status!r}."
-            )
-            assessment = CoverageAssessment(
+            assessment = self._build_unresolved_policy_assessment(
                 stage="final",
-                decision="undetermined",
-                determinacy="indeterminate",
-                policy_id=policy_package.policy_id,
-                policy_source_revision=policy_package.source_revision_id,
-                policy_catalogue_revision=policy_package.catalogue_revision,
-                policy_resolution_status=policy_package.resolution_status,
-                policy_validity_status=policy_package.validity_status,
                 fact_basis=fact_basis,
-                applicable_clause_ids=(),
-                supporting_evidence_ids=(),
-                rule_trace=(
-                    RuleEvaluationTrace(
-                        rule_id="policy:resolution",
-                        rule_type="policy_validity",
-                        predicates={"policy_resolved": pred_val},
-                        result=pred_val,
-                        status="not_satisfied" if pred_val is TriBool.FALSE else "unknown",
-                        explanation=note_text,
-                    ),
-                ),
-                blocking_unknowns=(
-                    BlockingUnknown(
-                        predicate_name="policy_resolved",
-                        reason=note_text,
-                        blocking_for=("coverage", "payable_amount"),
-                        resolvable_by=("policy_verification", "human_review"),
-                    ),
-                ),
-                evaluated_requirements=(),
-                deductible=None,
-                limitations=policy_package.resolution_notes,
-                reason_codes=(reason_code,),
-                explanation=f"Coverage is undetermined: {note_text}",
+                policy_package=policy_package,
             )
             validate_assessment_provenance(
                 assessment, policy_package=policy_package, evidence_store=evidence_store
             )
             return assessment
 
-        # 3. Resolved policy: evaluate validity, causation, sufficiency, rules, and invariance.
-        rule_traces: list[RuleEvaluationTrace] = []
-        blocking_unknowns: list[BlockingUnknown] = []
-        limitations: list[str] = list(policy_package.resolution_notes)
-        reason_codes: list[str] = []
-        applicable_clauses: list[str] = []
-        supporting_eids: list[str] = []
-
+        # 3. Derive validated predicates and evidence sufficiency for final evaluation.
         policy_ev_ids = _ordered_unique(
             [
                 ev.evidence_id
@@ -537,6 +490,294 @@ class CoverageEngine:
                 or (ev.source_type == "form" and "incident_date" in ev.attributes)
             ]
         )
+
+        is_mechanical_failure, no_insured_collision, is_collision_event, causation_eids = (
+            _extract_causation_predicates(evidence_store, analysis)
+        )
+
+        evaluated_requirements = evaluate_evidence_sufficiency(
+            policy_package,
+            evidence_store,
+            analysis,
+            image_outputs=image_outputs,
+            pdf_outputs=pdf_outputs,
+            has_collision_causation=(is_collision_event is TriBool.TRUE),
+        )
+
+        (
+            reported_damage_consistent,
+            has_material_contradiction,
+            damage_eids,
+            damage_reason_codes,
+            damage_unknowns,
+        ) = _evaluate_damage_consistency(evidence_store, analysis, evaluated_requirements)
+
+        assessment = self._evaluate_resolved_rules(
+            stage="final",
+            fact_basis=fact_basis,
+            policy_package=policy_package,
+            policy_ev_ids=policy_ev_ids,
+            causation_eids=causation_eids,
+            damage_eids=damage_eids,
+            is_mechanical_failure=is_mechanical_failure,
+            no_insured_collision=no_insured_collision,
+            is_collision_event=is_collision_event,
+            reported_damage_consistent=reported_damage_consistent,
+            has_material_contradiction=has_material_contradiction,
+            damage_reason_codes=damage_reason_codes,
+            damage_unknowns=damage_unknowns,
+            evaluated_requirements=evaluated_requirements,
+            extra_limitations=(),
+            evidence_store=evidence_store,
+            analysis=analysis,
+        )
+        validate_assessment_provenance(
+            assessment, policy_package=policy_package, evidence_store=evidence_store
+        )
+        return assessment
+
+    def evaluate_preliminary(
+        self,
+        policy_package: PolicyPackage,
+        basic_facts: BasicClaimFacts,
+        fraud_l1: ClaimFraudAssessment,
+        manifest_result: ManifestAssessment,
+        *,
+        evidence_store: EvidenceStore | None = None,
+    ) -> CoverageAssessment:
+        """Evaluate preliminary coverage over declared BasicClaimFacts (Stage S3).
+
+        Reuses the exact same Kleene three-valued policy rules and outcome-invariance
+        engine as ``evaluate(..., stage="final")`` without duplicating C-01..C-05.
+        - Never treats declared facts or unextracted attachments as verified physical evidence.
+        - Never computes an approved deductible/payable amount.
+        """
+        if not isinstance(policy_package, PolicyPackage):
+            raise TypeError("policy_package must be a PolicyPackage instance.")
+        if not isinstance(fraud_l1, ClaimFraudAssessment):
+            raise TypeError("fraud_l1 must be a ClaimFraudAssessment instance.")
+        if not isinstance(manifest_result, ManifestAssessment):
+            raise TypeError("manifest_result must be a ManifestAssessment instance.")
+        if manifest_result.claim_id != basic_facts.claim_id:
+            raise ValueError(
+                f"claim_id mismatch: manifest_result={manifest_result.claim_id!r}, "
+                f"basic_facts={basic_facts.claim_id!r}."
+            )
+        if fraud_l1.claim_id != basic_facts.claim_id:
+            raise ValueError(
+                f"claim_id mismatch: fraud_l1={fraud_l1.claim_id!r}, "
+                f"basic_facts={basic_facts.claim_id!r}."
+            )
+        if evidence_store is not None and evidence_store.claim_id != basic_facts.claim_id:
+            raise ValueError(
+                f"claim_id mismatch: evidence_store={evidence_store.claim_id!r}, "
+                f"basic_facts={basic_facts.claim_id!r}."
+            )
+
+        if policy_package.resolution_status != "resolved":
+            assessment = self._build_unresolved_policy_assessment(
+                stage="preliminary",
+                fact_basis="declared",
+                policy_package=policy_package,
+            )
+            if evidence_store is not None:
+                validate_assessment_provenance(
+                    assessment, policy_package=policy_package, evidence_store=evidence_store
+                )
+            return assessment
+
+        policy_ev_ids = _ordered_unique(
+            [
+                eid
+                for eid in (
+                    basic_facts.policy_id.evidence_id,
+                    basic_facts.incident_date.evidence_id,
+                )
+                if eid is not None
+            ]
+        )
+        causation_eids = _ordered_unique(
+            [
+                eid
+                for eid in (
+                    basic_facts.declared_incident_category.evidence_id,
+                    basic_facts.declared_mechanical_failure.evidence_id,
+                    basic_facts.declared_collision_involvement.evidence_id,
+                )
+                if eid is not None
+            ]
+        )
+
+        # Preliminary causation predicates strictly respect epistemic status:
+        # uncertain or model-inferred-only facts remain UNKNOWN rather than FALSE/TRUE.
+        mech_fact = basic_facts.declared_mechanical_failure
+        if mech_fact.status == "established" and mech_fact.value is True:
+            is_mechanical_failure = TriBool.TRUE
+        elif mech_fact.status == "established" and mech_fact.value is False:
+            is_mechanical_failure = TriBool.FALSE
+        else:
+            is_mechanical_failure = TriBool.UNKNOWN
+
+        coll_fact = basic_facts.declared_collision_involvement
+        if coll_fact.status == "established" and coll_fact.value is False:
+            no_insured_collision = TriBool.TRUE
+        elif coll_fact.status == "established" and coll_fact.value is True:
+            no_insured_collision = TriBool.FALSE
+        else:
+            no_insured_collision = TriBool.UNKNOWN
+
+        is_collision_event = tri_not(no_insured_collision)
+
+        # Project ManifestAssessment requirements into EvaluatedRequirement without
+        # ever claiming an unextracted attachment is 'satisfied' or 'unusable'.
+        projected_reqs = tuple(
+            EvaluatedRequirement(
+                requirement_id=mr.requirement_id,
+                evidence_kind=mr.evidence_kind,
+                status=mr.status,
+                triggered=mr.triggered,
+                blocking_for=mr.blocking_for,
+                blocks_decision=mr.blocks_preliminary_path,
+                supporting_evidence_ids=mr.present_evidence_ids,
+                clause_ids=mr.clause_ids,
+                reason=mr.reason,
+            )
+            for mr in manifest_result.requirements
+        )
+
+        # Prior to full S4 extraction & cross-modal validation, damage consistency is ALWAYS UNKNOWN.
+        prelim_damage_unknown = BlockingUnknown(
+            predicate_name="reported_damage_consistent",
+            reason=(
+                "Preliminary stage has not yet executed multimodal extraction or cross-modal "
+                "consistency validation; reported damage consistency under Clause C-01 remains UNKNOWN."
+            ),
+            blocking_for=("coverage",),
+            clause_ids=tuple(cid for cid in ("C-01", "C-03") if cid in policy_package.clauses),
+            related_evidence_ids=causation_eids,
+            resolvable_by=("full_evidence_analysis",),
+        )
+        extra_lims: list[str] = [
+            "Preliminary coverage assessment is based on declared facts prior to full multimodal evidence analysis.",
+            *manifest_result.limitations,
+        ]
+        if fraud_l1.risk != "low":
+            extra_lims.append(
+                f"Fraud L1 basic screening returned risk={fraud_l1.risk!r}; full analysis required."
+            )
+
+        assessment = self._evaluate_resolved_rules(
+            stage="preliminary",
+            fact_basis="declared",
+            policy_package=policy_package,
+            policy_ev_ids=policy_ev_ids,
+            causation_eids=causation_eids,
+            damage_eids=(),
+            is_mechanical_failure=is_mechanical_failure,
+            no_insured_collision=no_insured_collision,
+            is_collision_event=is_collision_event,
+            reported_damage_consistent=TriBool.UNKNOWN,
+            has_material_contradiction=False,
+            damage_reason_codes=["preliminary_evidence_not_yet_analyzed"],
+            damage_unknowns=[prelim_damage_unknown],
+            evaluated_requirements=projected_reqs,
+            extra_limitations=tuple(extra_lims),
+            evidence_store=None,
+            analysis=None,
+        )
+        if evidence_store is not None:
+            validate_assessment_provenance(
+                assessment, policy_package=policy_package, evidence_store=evidence_store
+            )
+        return assessment
+
+    @staticmethod
+    def _build_unresolved_policy_assessment(
+        *,
+        stage: CoverageStage,
+        fact_basis: FactBasis,
+        policy_package: PolicyPackage,
+    ) -> CoverageAssessment:
+        reason_code = (
+            "policy_not_found"
+            if policy_package.resolution_status == "not_found"
+            else "policy_ambiguous_version"
+        )
+        pred_val = (
+            TriBool.FALSE
+            if policy_package.resolution_status == "not_found"
+            else TriBool.UNKNOWN
+        )
+        note_text = (
+            " ".join(policy_package.resolution_notes)
+            if policy_package.resolution_notes
+            else f"Policy resolution status is {policy_package.resolution_status!r}."
+        )
+        return CoverageAssessment(
+            stage=stage,
+            decision="undetermined",
+            determinacy="indeterminate",
+            policy_id=policy_package.policy_id,
+            policy_source_revision=policy_package.source_revision_id,
+            policy_catalogue_revision=policy_package.catalogue_revision,
+            policy_resolution_status=policy_package.resolution_status,
+            policy_validity_status=policy_package.validity_status,
+            fact_basis=fact_basis,
+            applicable_clause_ids=(),
+            supporting_evidence_ids=(),
+            rule_trace=(
+                RuleEvaluationTrace(
+                    rule_id="policy:resolution",
+                    rule_type="policy_validity",
+                    predicates={"policy_resolved": pred_val},
+                    result=pred_val,
+                    status="not_satisfied" if pred_val is TriBool.FALSE else "unknown",
+                    explanation=note_text,
+                ),
+            ),
+            blocking_unknowns=(
+                BlockingUnknown(
+                    predicate_name="policy_resolved",
+                    reason=note_text,
+                    blocking_for=("coverage", "payable_amount"),
+                    resolvable_by=("policy_verification", "human_review"),
+                ),
+            ),
+            evaluated_requirements=(),
+            deductible=None,
+            limitations=policy_package.resolution_notes,
+            reason_codes=(reason_code,),
+            explanation=f"Coverage is undetermined: {note_text}",
+        )
+
+    def _evaluate_resolved_rules(
+        self,
+        *,
+        stage: CoverageStage,
+        fact_basis: FactBasis,
+        policy_package: PolicyPackage,
+        policy_ev_ids: tuple[str, ...],
+        causation_eids: tuple[str, ...],
+        damage_eids: tuple[str, ...],
+        is_mechanical_failure: TriBool,
+        no_insured_collision: TriBool,
+        is_collision_event: TriBool,
+        reported_damage_consistent: TriBool,
+        has_material_contradiction: bool,
+        damage_reason_codes: list[str],
+        damage_unknowns: list[BlockingUnknown],
+        evaluated_requirements: tuple[EvaluatedRequirement, ...],
+        extra_limitations: tuple[str, ...],
+        evidence_store: EvidenceStore | None,
+        analysis: ConsistencyAnalysisResult | None,
+    ) -> CoverageAssessment:
+        """Single shared deterministic Kleene rule evaluator for both preliminary and final stages."""
+        rule_traces: list[RuleEvaluationTrace] = []
+        blocking_unknowns: list[BlockingUnknown] = []
+        limitations: list[str] = [*policy_package.resolution_notes, *extra_limitations]
+        reason_codes: list[str] = []
+        applicable_clauses: list[str] = []
+        supporting_eids: list[str] = []
 
         if policy_package.validity_status == "in_force":
             policy_in_force = TriBool.TRUE
@@ -576,38 +817,18 @@ class CoverageEngine:
             )
         )
         supporting_eids.extend(policy_ev_ids)
-
-        is_mechanical_failure, no_insured_collision, is_collision_event, causation_eids = (
-            _extract_causation_predicates(evidence_store, analysis)
-        )
         supporting_eids.extend(causation_eids)
 
-        evaluated_requirements = evaluate_evidence_sufficiency(
-            policy_package,
-            evidence_store,
-            analysis,
-            image_outputs=image_outputs,
-            pdf_outputs=pdf_outputs,
-            has_collision_causation=(is_collision_event is TriBool.TRUE),
-        )
         for req in evaluated_requirements:
             if req.triggered:
                 supporting_eids.extend(req.supporting_evidence_ids)
                 if req.blocks_decision:
                     applicable_clauses.extend(req.clause_ids)
 
-        (
-            reported_damage_consistent,
-            has_material_contradiction,
-            damage_eids,
-            damage_reason_codes,
-            damage_unknowns,
-        ) = _evaluate_damage_consistency(evidence_store, analysis, evaluated_requirements)
-
         if is_collision_event is TriBool.TRUE or is_collision_event is TriBool.UNKNOWN:
             supporting_eids.extend(damage_eids)
 
-        # 4. Evaluate grounded coverage parts (C-01 collision_damage) and exclusions (C-02).
+        # Evaluate grounded coverage parts (C-01 collision_damage) and exclusions (C-02).
         has_grounded_collision = any(
             part.coverage_id == "collision_damage" for part in policy_package.coverage_parts
         )
@@ -752,7 +973,7 @@ class CoverageEngine:
                     )
                 )
 
-        # 5. Evaluate declared coverages that lack grounded contractual clauses honestly.
+        # Evaluate declared coverages that lack grounded contractual clauses honestly.
         ungrounded_coverages = [
             cov for cov in policy_package.declared_coverages if not cov.has_grounded_contractual_rule
         ]
@@ -790,7 +1011,7 @@ class CoverageEngine:
                 )
             )
 
-        # 6. Outcome-invariance test across all independent predicates.
+        # Outcome-invariance test across all independent predicates.
         predicates: dict[str, TriBool] = {"policy_in_force": policy_in_force}
         if has_grounded_collision:
             predicates["is_collision_event"] = is_collision_event
@@ -838,7 +1059,7 @@ class CoverageEngine:
             decision = "undetermined"
             determinacy = "indeterminate"
 
-        # 7. Populate outcome-sensitive BlockingUnknowns & reason codes.
+        # Populate outcome-sensitive BlockingUnknowns & reason codes.
         if decision == "undetermined":
             sensitive = set(invariance.sensitive_predicates)
             if "policy_in_force" in sensitive:
@@ -850,7 +1071,11 @@ class CoverageEngine:
                             "policy validity on the incident date is unknown."
                         ),
                         blocking_for=("coverage",),
-                        clause_ids=("C-01",) if has_grounded_collision and "C-01" in policy_package.clauses else (),
+                        clause_ids=(
+                            ("C-01",)
+                            if has_grounded_collision and "C-01" in policy_package.clauses
+                            else ()
+                        ),
                         related_evidence_ids=policy_ev_ids,
                         resolvable_by=("policy_effective_dates", "human_review"),
                     )
@@ -914,9 +1139,14 @@ class CoverageEngine:
             else:
                 reason_codes.append("no_applicable_coverage_grant")
 
-        # 8. C-05 Deductible computation (ONLY when decision == "covered").
+        # C-05 Deductible computation (ONLY when stage == "final" and decision == "covered").
         deductible_comp: DeductibleComputation | None = None
-        if decision == "covered":
+        if (
+            stage == "final"
+            and decision == "covered"
+            and evidence_store is not None
+            and analysis is not None
+        ):
             deductible_comp, ded_trace, ded_codes, ded_lims = _compute_deductible(
                 policy_package=policy_package,
                 evidence_store=evidence_store,
@@ -930,7 +1160,6 @@ class CoverageEngine:
             reason_codes.extend(ded_codes)
             limitations.extend(ded_lims)
 
-        # 9. Assemble deterministic explanation from trace.
         explanation = self._build_explanation(
             decision=decision,
             policy_package=policy_package,
@@ -939,8 +1168,8 @@ class CoverageEngine:
             reason_codes=_ordered_unique(reason_codes),
         )
 
-        assessment = CoverageAssessment(
-            stage="final",
+        return CoverageAssessment(
+            stage=stage,
             decision=decision,
             determinacy=determinacy,
             policy_id=policy_package.policy_id,
@@ -959,10 +1188,6 @@ class CoverageEngine:
             reason_codes=_ordered_unique(reason_codes),
             explanation=explanation,
         )
-        validate_assessment_provenance(
-            assessment, policy_package=policy_package, evidence_store=evidence_store
-        )
-        return assessment
 
     @staticmethod
     def _build_explanation(
