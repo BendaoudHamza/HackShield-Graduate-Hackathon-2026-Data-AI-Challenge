@@ -19,6 +19,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from vericlaim.analysis.llm import LLMBackend
 from vericlaim.coverage import (
     CoverageAssessment,
     CoverageEngine,
@@ -39,7 +40,16 @@ from vericlaim.ingestion import (
     load_synthetic_claim,
 )
 from vericlaim.orchestration.basic_facts import BasicClaimFacts, extract_basic_claim_facts
+from vericlaim.orchestration.llm_config import LLMRuntimeConfig, build_llm_backend
 from vericlaim.orchestration.orchestrator import AgentOrchestrator
+from vericlaim.orchestration.shadow_evaluation import (
+    PathComparisonMetrics,
+    ShadowAgentDiagnostic,
+    ShadowEvidenceAgentConfig,
+    build_pre_reasoning_store,
+    compare_active_vs_shadow,
+    run_shadow_evidence_agent,
+)
 from vericlaim.policy import PolicyPackage, PolicyService
 from vericlaim.schemas.agent_contracts import FinalAnalysisResult
 from vericlaim.schemas.claim import IngestionError, NormalizedClaim
@@ -104,6 +114,8 @@ class ClaimPipelineResult(BaseModel):
     early_exit_evaluation: EarlyExitEvaluation | None = None
     early_exit_used: bool = False
     decision_basis: DecisionBasis = "validated_full_analysis"
+    shadow_evidence_diagnostic: ShadowAgentDiagnostic | None = None
+    shadow_comparison: PathComparisonMetrics | None = None
 
     @model_validator(mode="after")
     def _validate_claim_id_alignment(self) -> "ClaimPipelineResult":
@@ -120,6 +132,10 @@ class ClaimPipelineResult(BaseModel):
             ids.add(self.basic_facts.claim_id)
         if self.manifest_assessment is not None:
             ids.add(self.manifest_assessment.claim_id)
+        if self.shadow_evidence_diagnostic is not None:
+            ids.add(self.shadow_evidence_diagnostic.claim_id)
+        if self.shadow_comparison is not None:
+            ids.add(self.shadow_comparison.claim_id)
         if len(ids) != 1:
             raise ValueError(
                 f"Inconsistent claim_id across ClaimPipelineResult components: {sorted(ids)}"
@@ -225,17 +241,101 @@ class ClaimsPipeline:
         coverage_engine: CoverageEngine | None = None,
         decision_router: DecisionRouter | None = None,
         early_exit_mode: EarlyExitMode = "shadow",
+        llm_config: LLMRuntimeConfig | None = None,
+        llm_backend: LLMBackend | None = None,
+        shadow_evidence_agent_config: ShadowEvidenceAgentConfig | None = None,
+        shadow_llm_backend: LLMBackend | None = None,
     ) -> None:
         if early_exit_mode not in _ALLOWED_EARLY_EXIT_MODES:
             raise ValueError(
                 f"Unsupported early_exit_mode={early_exit_mode!r}. "
                 "Supported modes are 'disabled', 'shadow', or 'enabled'."
             )
+        if orchestrator is not None and (
+            llm_backend is not None
+            or (llm_config is not None and llm_config.mode == "live")
+        ):
+            raise ValueError(
+                "Pass either an explicit orchestrator OR llm_config/llm_backend, not both, "
+                "to avoid silently ignoring LLM configuration."
+            )
+        if llm_backend is not None and llm_config is not None and llm_config.mode == "deterministic":
+            raise ValueError(
+                "Contradictory LLM configuration: llm_backend cannot be combined with "
+                "llm_config.mode='deterministic'."
+            )
+
+        resolved_llm_config = llm_config or (
+            orchestrator.llm_config if orchestrator is not None else LLMRuntimeConfig.deterministic()
+        )
+        resolved_backend = (
+            orchestrator.llm_backend
+            if orchestrator is not None
+            else (llm_backend if llm_backend is not None else build_llm_backend(resolved_llm_config))
+        )
+
         self._policy_service = policy_service or PolicyService()
-        self._orchestrator = orchestrator or AgentOrchestrator()
+        self._orchestrator = orchestrator or AgentOrchestrator(
+            llm_backend=resolved_backend,
+            llm_config=resolved_llm_config if resolved_llm_config.mode == "live" else None,
+        )
         self._coverage_engine = coverage_engine or CoverageEngine()
         self._decision_router = decision_router or DecisionRouter()
         self._early_exit_mode: EarlyExitMode = early_exit_mode
+        self._llm_config = resolved_llm_config
+        self._llm_backend = resolved_backend
+        self._shadow_evidence_agent_config = (
+            shadow_evidence_agent_config or ShadowEvidenceAgentConfig(enabled=False)
+        )
+        self._shadow_llm_backend = shadow_llm_backend
+
+    @classmethod
+    def from_env(
+        cls,
+        env_path: Path | str = ".env",
+        *,
+        early_exit_mode: EarlyExitMode = "shadow",
+        timeout_seconds: float = 30.0,
+        max_rate_limit_retries: int = 2,
+        generator_validation_retries: int = 1,
+        reflection_validation_retries: int = 1,
+        shadow_evidence_agent_config: ShadowEvidenceAgentConfig | None = None,
+        policy_service: PolicyService | None = None,
+        coverage_engine: CoverageEngine | None = None,
+        decision_router: DecisionRouter | None = None,
+    ) -> "ClaimsPipeline":
+        """Explicit opt-in factory constructing a live LLM-backed ``ClaimsPipeline`` from env/.env.
+
+        Fails eagerly with ``LLMProviderError`` if ``LLM_API_KEY`` or ``LLM_MODEL`` is missing.
+        """
+        cfg = LLMRuntimeConfig.from_env(
+            env_path,
+            mode="live",
+            timeout_seconds=timeout_seconds,
+            max_rate_limit_retries=max_rate_limit_retries,
+            generator_validation_retries=generator_validation_retries,
+            reflection_validation_retries=reflection_validation_retries,
+        )
+        return cls(
+            policy_service=policy_service,
+            coverage_engine=coverage_engine,
+            decision_router=decision_router,
+            early_exit_mode=early_exit_mode,
+            llm_config=cfg,
+            shadow_evidence_agent_config=shadow_evidence_agent_config,
+        )
+
+    @property
+    def llm_config(self) -> LLMRuntimeConfig:
+        return self._llm_config
+
+    @property
+    def llm_backend(self) -> LLMBackend | None:
+        return self._llm_backend
+
+    @property
+    def shadow_evidence_agent_config(self) -> ShadowEvidenceAgentConfig:
+        return self._shadow_evidence_agent_config
 
     @property
     def policy_service(self) -> PolicyService:
@@ -400,6 +500,16 @@ class ClaimsPipeline:
                 and early_decision.coverage_decision == "not_covered"
                 and early_decision.fraud_risk == "low"
             ):
+                shadow_diag_ee = (
+                    ShadowAgentDiagnostic(
+                        claim_id=claim_copy.claim_id,
+                        enabled=True,
+                        executed=False,
+                        status="skipped_early_exit",
+                    )
+                    if self._shadow_evidence_agent_config.enabled
+                    else None
+                )
                 return ClaimPipelineResult(
                     claim_id=claim_copy.claim_id,
                     policy_package=policy_package,
@@ -420,6 +530,8 @@ class ClaimsPipeline:
                     early_exit_evaluation=early_exit_evaluation,
                     early_exit_used=True,
                     decision_basis="preliminary_early_exit",
+                    shadow_evidence_diagnostic=shadow_diag_ee,
+                    shadow_comparison=None,
                 )
 
         # Step 8: Full evidence analysis via existing AgentOrchestrator (S4)
@@ -475,6 +587,34 @@ class ClaimsPipeline:
             final_analysis=final_analysis,
         )
 
+        # Optional isolated shadow EvidenceAnalysisAgent diagnostic (disabled by default).
+        # Runs strictly AFTER all active coverage/fraud/routing decisions are finalized so it
+        # can NEVER mutate EvidenceStore or influence any business decision.
+        shadow_diag: ShadowAgentDiagnostic | None = None
+        shadow_comp: PathComparisonMetrics | None = None
+        if self._shadow_evidence_agent_config.enabled:
+            pre_reasoning_store = build_pre_reasoning_store(
+                claim_copy,
+                image_outputs=image_outputs,
+                pdf_outputs=pdf_outputs,
+            )
+            effective_shadow_backend = (
+                self._shadow_llm_backend
+                if self._shadow_llm_backend is not None
+                else self._llm_backend
+            )
+            shadow_diag = run_shadow_evidence_agent(
+                claim_copy,
+                pre_reasoning_store,
+                config=self._shadow_evidence_agent_config,
+                backend=effective_shadow_backend,
+            )
+            shadow_comp = compare_active_vs_shadow(
+                final_analysis,
+                evidence_store,
+                shadow_diag,
+            )
+
         return ClaimPipelineResult(
             claim_id=claim_copy.claim_id,
             policy_package=policy_package,
@@ -495,6 +635,8 @@ class ClaimsPipeline:
             early_exit_evaluation=early_exit_evaluation,
             early_exit_used=False,
             decision_basis="validated_full_analysis",
+            shadow_evidence_diagnostic=shadow_diag,
+            shadow_comparison=shadow_comp,
         )
 
     def run_from_sample_claim(

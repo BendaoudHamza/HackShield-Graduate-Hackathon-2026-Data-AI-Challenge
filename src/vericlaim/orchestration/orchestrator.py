@@ -4,13 +4,15 @@ import time
 from typing import Any
 
 from vericlaim.adapters import EvidenceAdapter
-from vericlaim.agents.generator import GeneratorAgent
+from vericlaim.agents.generator import GeneratorAgent, GeneratorConfig
 from vericlaim.agents.image_analysis import ImageAnalysisAgent
 from vericlaim.agents.pdf_analysis import PDFAnalysisAgent
-from vericlaim.agents.reflection import ReflectionAgent
+from vericlaim.agents.reflection import ReflectionAgent, ReflectionConfig
+from vericlaim.analysis.llm import LLMBackend
 from vericlaim.analysis.relevance import classify_evidence_relevance
 from vericlaim.analysis.tools import EvidenceToolRegistry
 from vericlaim.ingestion import build_claim_evidences, build_evidence_store
+from vericlaim.orchestration.llm_config import LLMRuntimeConfig, build_llm_backend
 from vericlaim.schemas.agent_contracts import (
     AgentExecutionContext,
     FinalAnalysisResult,
@@ -44,19 +46,53 @@ class AgentOrchestrator:
         image_agent: ImageAnalysisAgent | None = None,
         pdf_agent: PDFAnalysisAgent | None = None,
         evidence_adapter: EvidenceAdapter | None = None,
+        llm_backend: LLMBackend | None = None,
+        llm_config: LLMRuntimeConfig | None = None,
         max_tool_workers: int = 4,
         precompute_independent_tools: bool = True,
     ) -> None:
         if max_tool_workers < 1:
             raise ValueError("max_tool_workers doit être >= 1.")
-        self._generator = generator or GeneratorAgent()
-        self._reflection = reflection or ReflectionAgent()
+        if llm_backend is not None and llm_config is not None and llm_config.mode == "deterministic":
+            raise ValueError(
+                "Configuration contradictoire : llm_backend ne peut pas être injecté avec "
+                "llm_config.mode='deterministic'."
+            )
+
+        resolved_backend: LLMBackend | None = (
+            llm_backend if llm_backend is not None else build_llm_backend(llm_config)
+        )
+        gen_config = (
+            GeneratorConfig(max_validation_retries=llm_config.generator_validation_retries)
+            if llm_config is not None
+            else None
+        )
+        ref_config = (
+            ReflectionConfig(max_validation_retries=llm_config.reflection_validation_retries)
+            if llm_config is not None
+            else None
+        )
+
+        self._llm_config = llm_config or LLMRuntimeConfig.deterministic()
+        self._llm_backend = resolved_backend
+        self._generator = generator or GeneratorAgent(backend=resolved_backend, config=gen_config)
+        self._reflection = reflection or ReflectionAgent(backend=resolved_backend, config=ref_config)
         self._validator = validator or EvidenceValidator()
         self._image_agent = image_agent or ImageAnalysisAgent()
         self._pdf_agent = pdf_agent or PDFAnalysisAgent()
         self._evidence_adapter = evidence_adapter or EvidenceAdapter()
         self._max_tool_workers = max_tool_workers
         self._precompute_independent_tools = precompute_independent_tools
+
+    @property
+    def llm_backend(self) -> LLMBackend | None:
+        """Expose the injected LLMBackend (``None`` in default deterministic mode)."""
+        return self._llm_backend
+
+    @property
+    def llm_config(self) -> LLMRuntimeConfig:
+        """Expose the active LLM runtime configuration (credential-safe via ``safe_metadata()``)."""
+        return self._llm_config
 
     def run_from_claim(
         self,
