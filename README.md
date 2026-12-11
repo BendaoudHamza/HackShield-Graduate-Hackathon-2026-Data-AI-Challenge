@@ -23,7 +23,7 @@ arbitre aveugle prouve par un test, portail de revue, tableau de bord d'evaluati
 |---|---|
 | 4 cas de l'organisateur | 4/4 conformes |
 | **Jeu de test cache** (12 dossiers, etiquettes figees avant execution) | **11/12** conformes, **0 paiement automatique a tort** |
-| **Jeu tenu a l'ecart** (35 dossiers generes, graine 2026, `evaluation/heldout.py`) | 35/35 apres fusion des regles (27/35 au premier passage), 0 paiement automatique a tort |
+| **Jeu tenu a l'ecart** (35 dossiers generes, graine 2026, `evaluation/heldout.py`) | 27/35 au premier passage ; apres fusion des regles, **35/35 sur une nouvelle graine (2027) lancee une seule fois**, 0 paiement automatique a tort |
 | Perturbations (11 types appliques aux 4 cas) | 39/39 comportements attendus |
 | Decisions sans citation valide | 0 % |
 | Arbitre defaillant simule (citation inventee) | 4/4 rejetees puis regenerees |
@@ -148,7 +148,10 @@ pas un signal de fraude. Un score n'est jamais presente comme une preuve.
   les ecarts venaient de regles deja ecrites sur une autre branche et pas encore fusionnees. Apres
   fusion : 35/35, 0 plantage, 0 paiement automatique a tort, taux de revue humaine 51,4 % pour 51,4 %
   attendus ([results/heldout/report.md](results/heldout/report.md)). Ce 35/35 n'est donc pas un
-  premier passage a l'aveugle.
+  premier passage a l'aveugle. Le premier passage est conserve dans `results/heldout/premiere-execution/`.
+  Mesure independante apres fusion : `python -m evaluation.heldout --seed 2027`, 35 autres dossiers
+  jamais vus, lancee une seule fois sans retoucher les regles : **35/35**, 0 plantage, 0 paiement
+  automatique a tort ([results/heldout/seed-2027/report.md](results/heldout/seed-2027/report.md)).
 - **Faux positifs et faux negatifs** : faux positif prudent HLD-012 (couvert, mais police recente :
   revue humaine) ; le modele de fraude laisse passer 108 fraudes sur 185 (faux negatifs) et envoie 310
   dossiers honnetes en revue (faux positifs) : il priorise la revue, il ne refuse jamais.

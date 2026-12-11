@@ -1,6 +1,8 @@
 # Jeu de test tenu a l'ecart - 35 dossiers generes (graine 2026)
 
-Dossiers nouveaux, attendus fixes a partir des clauses du contrat, lances une seule fois.
+Execution APRES correction des regles C-04 (devis anterieur -> revue fraude ; photo sans dommage -> decision indeterminee).
+Ce jeu a servi a trouver ces deux defauts : il n'est donc plus independant. Premiere execution, avant correction : 27/35
+(voir premiere-execution/report.md). Mesure independante apres correction : python -m evaluation.heldout --seed 2027.
 
 | Mesure | Valeur |
 |---|---|
