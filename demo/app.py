@@ -24,6 +24,7 @@ from vericlaim.review import (
 
 DATA_DIR = Path("data/synthetic-dataset")
 SAMPLE_CLAIM = Path("data/sample-claim")
+SAMPLE_VOICE = Path("data/sample-voice-claim")
 
 
 def build_pipeline() -> Pipeline:
@@ -100,6 +101,7 @@ def main() -> None:
         "Dossier a analyser",
         [
             "Demonstration (CLM-DEMO-001)",
+            "Demonstration vocale (CLM-DEMO-VOICE-001)",
             "CLM-SYN-001",
             "CLM-SYN-002",
             "CLM-SYN-003",
@@ -125,7 +127,9 @@ def main() -> None:
         )
 
     pipeline = build_pipeline()
-    if selection.startswith("Demonstration"):
+    if selection.startswith("Demonstration vocale"):
+        result = pipeline.run_sync(SAMPLE_VOICE)
+    elif selection.startswith("Demonstration"):
         result = pipeline.run_sync(SAMPLE_CLAIM)
     else:
         claim_id = selection

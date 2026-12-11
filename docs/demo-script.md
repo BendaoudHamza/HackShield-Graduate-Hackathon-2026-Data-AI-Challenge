@@ -14,7 +14,8 @@ deterministic fallback and the synthetic vector drawings are the primary demo pa
 ## 0:00–0:45 — The dossier
 
 Open `data/sample-claim`: `claim.json` (form), three damage drawings (SVG), one repair
-estimate. Say: *"Everything is synthetic; no personal data."*
+estimate. Open `data/sample-voice-claim` for the audio variant: the same claim plus a
+synthetic French voice statement. Say: *"Everything is synthetic; no personal data."*
 
 ## 0:45–2:00 — Run the pipeline
 
@@ -49,7 +50,16 @@ Show `C-04` and the explanation: contradictions, no automatic accusation, route 
 human. Then show `CLM-SYN-002`: missing estimate → `human_review`, cited `C-03`.
 Say: *"Missing evidence is not fraud; it is a review."*
 
-## 5:00–6:00 — Degraded cases
+## 5:00–6:00 — Multimodal and degraded cases
+
+Run the voice claim (Whisper `base`, CPU):
+
+```bash
+vericlaim run data/sample-voice-claim --out /tmp/voice-decision.json
+```
+
+Show the audio evidence (`ev-audio-transcript`, date/amount/zone) and the covered
+decision. Then open the portal:
 
 ```bash
 vericlaim demo
