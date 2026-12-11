@@ -73,6 +73,10 @@ function EvidenceNode({ data, selected }: NodeProps<FlowNode>) {
         {n.confidence != null && n.kind !== "decision" ? ` · ${pct(n.confidence)}` : ""}
       </p>
       {n.id !== DECISION_NODE_ID && <Handle type="source" position={Position.Right} className="!size-2 !border-0 !bg-ink-faint" />}
+      {/* second, invisible input on the right: a link between two nodes of the same column
+          (a "contradicts" between a form fact and an estimate fact) arcs through the gap on the
+          right instead of leaving the frame on the left across the boxes */}
+      <Handle type="target" id="in-right" position={Position.Right} className="!size-2 !border-0 !opacity-0" />
     </div>
   );
 }
@@ -125,13 +129,16 @@ export default function EvidenceGraphView({ graph }: { graph: EvidenceGraph }) {
     selected: n.id === selected,
     ariaLabel: `${n.title}, ${n.subtitle}`,
   }))];
+  const columnOf = new Map(graph.nodes.map((n) => [n.id, n.column]));
   const edges: Edge[] = graph.edges.map((e) => {
     const color = edgeColor(e);
+    const sameColumn = columnOf.get(e.source) === columnOf.get(e.target);
     const active = !linked || (linked.has(e.source) && linked.has(e.target) && (e.source === selected || e.target === selected));
     return {
       id: e.id,
       source: e.source,
       target: e.target,
+      targetHandle: sameColumn ? "in-right" : undefined,
       label: active && linked ? e.label : undefined,
       animated: e.kind === "cite" && active,
       style: {
