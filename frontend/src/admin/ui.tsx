@@ -121,7 +121,11 @@ export function LoadState({ error }: { error?: string }) {
 
 // --------------------------------------------------------------------------- words and numbers
 
-export const AGENT_LABEL: Record<string, string> = { image_agent: "Image agent", document_agent: "Document agent" };
+export const AGENT_LABEL: Record<string, string> = {
+  form_agent: "Form and policy",
+  image_agent: "Image agent",
+  document_agent: "Document agent",
+};
 
 export const STATUS: Record<string, { label: string; tone: Tone }> = {
   received: { label: "Received", tone: "blue" },

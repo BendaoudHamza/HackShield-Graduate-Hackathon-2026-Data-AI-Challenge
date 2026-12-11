@@ -81,7 +81,8 @@ Manifest row (`ManifestItem`): `file`, `sha256`, `detected_type`, `declared_type
 |---|---|---|---|
 | `ev-form-incident-date` | form | "The declared incident date is 2026-11-17." | `date` |
 | `ev-form-incident-type` | form | "The declared incident type is collision." | `type`, `reader` (`field` or `zero-shot`) |
-| `ev-form-description` | form | the description, verbatim | `language` |
+| `ev-form-incident-location` | form | "The declared place is Parking A." | `location` |
+| `ev-form-description` | form | `The customer wrote: "<the description, verbatim>"` | `text`, `instruction_like_text` |
 | `ev-form-claimed-amount` | form | "The claimed amount is 1850 EUR." | `amount_eur` |
 | `ev-form-attachment-<n>` | form | "File repair-estimate.txt is present, detected as text, routed to the document agent." | `path`, `detected_type`, `declared_type`, `listed`, `quality`, `doc_kind_guess`, `route_to`, `sha256` |
 | `ev-missing-estimate` | form | "No repair estimate is attached." | `required_for` |
@@ -90,6 +91,12 @@ Manifest row (`ManifestItem`): `file`, `sha256`, `detected_type`, `declared_type
 | `ev-policy-dates` | contract | "The policy runs from 2026-01-01 to 2026-12-31." | `from`, `to` |
 | `ev-policy-coverage` | contract | "The policy covers collision_damage, theft, glass." | `coverage` |
 | `ev-policy-deductible` | contract | "The deductible is 300 EUR." | `amount_eur` |
+| `ev-policy-contract-version` | contract | "The policy follows the general conditions, version 1." | `version` |
+| `ev-policy-not-found` | contract | "Policy POL-NOPE does not exist." | `policy_id` |
+| `ev-form-invalid-input` | form | "The claim was not accepted as sent: policy_id: ..." | `error_state`, `errors` |
+
+Built on 11 Dec 2026 (`agents/form_agent.py`, written each time a claim is saved). Not built yet: `language` of the
+description, `alias_used` (no alias file), `doc_kind_guess` on attachment records (not stored by step 1).
 
 Structured fields read directly from JSON get confidence 1.0. An incident type inferred by the zero-shot classifier gets the classifier score.
 

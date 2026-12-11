@@ -303,7 +303,7 @@ def test_evidence_records_follow_the_contract(db):
 
     extract_claim(db, "CLM-SYN-001", FakeModel(), get_settings())
     rows = _rows("select evidence_id, source_type, source_ref, claim, confidence, attributes, agent "
-                 "from evidences where claim_id = 'CLM-SYN-001' order by evidence_id")
+                 "from evidences where claim_id = 'CLM-SYN-001' and agent <> 'form_agent' order by evidence_id")
     records = [dict(evidence_id=r[0], source_type=r[1], source_ref=r[2], claim=r[3], confidence=float(r[4]),
                     attributes=r[5]) for r in rows]
     schema = json.loads((DATASET.parents[1] / "contracts" / "evidence-store.schema.json").read_text())
@@ -320,7 +320,8 @@ def test_evidence_records_follow_the_contract(db):
     assert amount["attributes"]["amount_eur"] is None  # MAD is not EUR: never converted silently
     assert all(r["source_ref"].startswith("data/sample-claim/repair-estimate.txt") for r in records)
     assert {r[6] for r in rows} == {"document_agent"}
-    runs = _rows("select agent, status, evidence_count from agent_runs where claim_id = 'CLM-SYN-001'")
+    runs = _rows("select agent, status, evidence_count from agent_runs where claim_id = 'CLM-SYN-001' "
+                 "and agent <> 'form_agent'")
     assert [tuple(r) for r in runs] == [("document_agent", "ok", 5)]
 
 
@@ -328,7 +329,8 @@ def test_unreadable_document_gives_one_record(db):
     from vericlaim.documents import extract_claim
 
     extract_claim(db, "CLM-SYN-001", FakeModel(error=ExtractionError("model server not reachable")), get_settings())
-    rows = _rows("select evidence_id, attributes->>'error_state' from evidences where claim_id = 'CLM-SYN-001'")
+    rows = _rows("select evidence_id, attributes->>'error_state' from evidences where claim_id = 'CLM-SYN-001' "
+                 "and agent <> 'form_agent'")
     assert [tuple(r) for r in rows] == [("ev-pdf-repair-estimate-unreadable", "extraction_failed")]
 
 
@@ -343,5 +345,6 @@ def test_other_steps_records_are_kept(db):
     db.commit()
     extract_claim(db, "CLM-SYN-001", FakeModel(), get_settings())
     extract_claim(db, "CLM-SYN-001", FakeModel(), get_settings(), force=True)
-    ids = [r[0] for r in _rows("select evidence_id from evidences where claim_id = 'CLM-SYN-001' order by 1")]
+    ids = [r[0] for r in _rows("select evidence_id from evidences where claim_id = 'CLM-SYN-001' "
+                               "and agent <> 'form_agent' order by 1")]
     assert "ev-image-left-side-damage" in ids and len(ids) == 6

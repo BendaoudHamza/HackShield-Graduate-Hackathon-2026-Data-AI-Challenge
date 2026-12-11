@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import json
+import time
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
+from vericlaim.agents.form_agent import FORM_AGENT, form_records
 from vericlaim.clauses import load_default_contract
 from vericlaim.config import Settings
-from vericlaim.db import AttachmentFileRow, ClaimRow, PolicyRow
+from vericlaim.db import AgentRunRow, AttachmentFileRow, ClaimRow, PolicyRow
+from vericlaim.evidence_store import save_agent_result
 from vericlaim.intake import FileCheck, IntakeResult, Policy, check_file, validate_claim
 
 
@@ -76,9 +79,9 @@ def save_claim(
     result: IntakeResult,
     files: dict[str, tuple[FileCheck, bytes]],
 ) -> ClaimRow:
-    """Write one claim to Postgres after step 1: its files go into `attachment_files`, and its row goes into
-    `claims` with the status and the errors. The claim is always saved, valid or not. Saving the same claim_id
-    again replaces it.
+    """Write one claim to Postgres after step 1: its files go into `attachment_files`, its row goes into `claims`
+    with the status and the errors, and its form, missing-document and policy records go into `evidences`. The
+    claim is always saved, valid or not. Saving the same claim_id again replaces it.
     """
     for path, (check, content) in files.items():
         values = dict(path=path, detected_type=check.detected_type, content_type=check.content_type,
@@ -109,8 +112,20 @@ def save_claim(
     row.validation_errors = [issue.model_dump() for issue in result.validation_errors]
     row.missing_documents = result.missing_documents
     session.commit()
+    run_form_agent(session, row)
     session.refresh(row)
     return row
+
+
+def run_form_agent(session: Session, claim: ClaimRow) -> AgentRunRow:
+    """Write the claim's ev-form-*, ev-missing-* and ev-policy-* records from what is stored, replacing the old ones.
+    """
+    start = time.perf_counter()
+    policy = session.get(PolicyRow, claim.policy_id) if claim.policy_id else None
+    files = {f.path: f for f in session.scalars(select(AttachmentFileRow).options(defer(AttachmentFileRow.content))
+                                                .where(AttachmentFileRow.path.in_(claim.attachments)))}
+    return save_agent_result(session, claim.claim_id, FORM_AGENT, form_records(claim, policy, files), [],
+                             model=None, seconds=round(time.perf_counter() - start, 3))
 
 
 def load_dataset(session: Session, settings: Settings) -> list[ClaimRow]:

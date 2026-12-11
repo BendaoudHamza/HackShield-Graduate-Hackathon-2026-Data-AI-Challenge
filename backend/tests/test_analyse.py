@@ -31,25 +31,28 @@ def send(client, **photos) -> str:
 
 
 def evidence_ids(client, claim_id: str) -> list[str]:
-    return [e["evidence_id"] for e in client.get(f"/claims/{claim_id}/evidences").json()["evidences"]]
+    """The image agent's record ids (step 1's ev-form-* and ev-policy-* records are left out)."""
+    return [e["evidence_id"] for e in client.get(f"/claims/{claim_id}/evidences").json()["evidences"]
+            if e["evidence_id"].startswith("ev-image")]
 
 
 def test_dataset_claims_get_their_svg_records(loaded):
     """The 4 dataset claims run without error; CLM-SYN-001's drawing gives the left front door zone."""
     assert set(analyse_all(FakeDetector()).values()) == {"ok"}
     body = loaded.get("/claims/CLM-SYN-001/evidences").json()
-    (record,) = body["evidences"]
+    (record,) = [e for e in body["evidences"] if e["evidence_id"].startswith("ev-image")]
     assert record["evidence_id"] == "ev-image-damage-left-side-damage"
     assert record["attributes"]["zone"] == "portiere avant gauche"
-    assert [(r["agent"], r["status"], r["evidence_count"]) for r in body["runs"]] == [("image_agent", "ok", 1)]
+    assert [(r["agent"], r["status"], r["evidence_count"]) for r in body["runs"]
+            if r["agent"] == "image_agent"] == [("image_agent", "ok", 1)]
     assert evidence_ids(loaded, "CLM-SYN-004") == []  # only a repair estimate: nothing for the image agent
 
 
 def test_running_again_replaces_the_records(loaded):
     analyse_all(FakeDetector())
     analyse_all(FakeDetector())
-    assert query("select count(*) from evidences where claim_id = 'CLM-SYN-001'")[0][0] == 1
-    assert query("select count(*) from agent_runs where claim_id = 'CLM-SYN-001'")[0][0] == 2
+    assert query("select count(*) from evidences where claim_id = 'CLM-SYN-001' and agent = 'image_agent'")[0][0] == 1
+    assert query("select count(*) from agent_runs where claim_id = 'CLM-SYN-001' and agent = 'image_agent'")[0][0] == 2
 
 
 def test_portal_claim_photos(client):
@@ -89,7 +92,7 @@ def test_photo_reused_from_an_earlier_claim(client):
 def test_model_failure_is_logged_and_the_claim_continues(client):
     claim_id = send(client, damage_closeup=scene(1))
     assert analyse_all(FakeDetector(error=FileNotFoundError("damage model weights not found"))) == {claim_id: "error"}
-    run = client.get(f"/claims/{claim_id}/evidences").json()["runs"][0]
+    run = next(r for r in client.get(f"/claims/{claim_id}/evidences").json()["runs"] if r["agent"] == "image_agent")
     assert run["status"] == "error" and "weights not found" in run["errors"][0]
 
 

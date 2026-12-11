@@ -26,8 +26,8 @@ def test_claims_list_shows_every_claim_with_its_step_1_result(loaded):
     assert first["policy_id"] == "POL-SYN-AUTO-001"
     assert first["incident_type"] == "collision"
     assert first["file_count"] == 2
-    assert first["evidence_count"] == 0
-    assert first["last_runs"] == {}
+    assert first["evidence_count"] == 11  # step 1's form, file and policy records
+    assert list(first["last_runs"]) == ["form_agent"]
 
 
 def test_claims_list_can_be_filtered_by_status(loaded):
@@ -158,7 +158,8 @@ def test_admin_reruns_the_image_agent_on_one_claim(loaded, monkeypatch):
     monkeypatch.setattr(admin_api, "image_models", lambda: (FakeDetector(), FakeLocator()))
     answer = loaded.post("/admin/claims/CLM-SYN-001/rerun", params={"agent": "image"}, headers=ADMIN)
     assert answer.status_code == 202
-    runs = query("select agent, status, seconds from agent_runs where claim_id = 'CLM-SYN-001'")
+    runs = query("select agent, status, seconds from agent_runs "
+                 "where claim_id = 'CLM-SYN-001' and agent <> 'form_agent'")
     assert [(r[0], r[1]) for r in runs] == [("image_agent", "ok")]
     assert runs[0][2] is not None
     row = next(r for r in loaded.get("/admin/claims").json() if r["claim_id"] == "CLM-SYN-001")

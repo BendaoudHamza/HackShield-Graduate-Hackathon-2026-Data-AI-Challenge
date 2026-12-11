@@ -79,4 +79,4 @@ def test_real_photos_from_the_portal_to_the_evidences(client, capsys):
                if i.startswith("ev-image-whole-car-"))
 
     assert run_cli(undamaged, capsys) == "ok"
-    assert list(records(client, undamaged)) == ["ev-image-damage-closeup-clear"]
+    assert [i for i in records(client, undamaged) if i.startswith("ev-image")] == ["ev-image-damage-closeup-clear"]

@@ -48,7 +48,8 @@ from vericlaim.store import load_dataset
 SessionDep = Annotated[Session, Depends(get_session)]
 
 Guarantee = Literal["collision_damage", "theft", "glass", "third_party_liability"]
-AGENTS = ("image_agent", "document_agent")  # always listed on the operations page, even before their first run
+# always listed on the operations page, even before their first run
+AGENTS = ("form_agent", "image_agent", "document_agent")
 
 
 def require_admin(x_vericlaim_role: Annotated[str | None, Header()] = None) -> None:

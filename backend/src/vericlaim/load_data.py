@@ -2,15 +2,19 @@
 
     uv run vericlaim-load            # create the tables and load (safe to run again)
     uv run vericlaim-load --reset    # drop the tables first
+
+Claims already stored (sent from the portal) get their form, missing-document and policy records written again.
 """
 
 from __future__ import annotations
 
 import argparse
 
+from sqlalchemy import select
+
 from vericlaim.config import get_settings
-from vericlaim.db import init_db, new_session
-from vericlaim.store import load_dataset
+from vericlaim.db import ClaimRow, init_db, new_session
+from vericlaim.store import load_dataset, run_form_agent
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -23,11 +27,17 @@ def main(argv: list[str] | None = None) -> int:
     init_db(reset=args.reset)
     with new_session() as session:
         rows = load_dataset(session, get_settings())
+        loaded = [row.claim_id for row in rows]
+        others = list(session.scalars(select(ClaimRow).where(ClaimRow.claim_id.not_in(loaded))))
+        for claim in others:
+            run_form_agent(session, claim)
     print(f"{'claim_id':<13} {'status':<13} {'error_state':<14} missing_documents")
     for row in rows:
         print(f"{row.claim_id:<13} {row.status:<13} {row.error_state or '-':<14} {', '.join(row.missing_documents) or '-'}")
         for issue in row.validation_errors:
             print(f"    ! {issue['field']}: {issue['message']}")
+    if others:
+        print(f"form and policy records written again for {len(others)} other stored claim(s)")
     return 0
 
 

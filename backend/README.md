@@ -54,6 +54,24 @@ claims sent from the portal). The connection string is `VERICLAIM_DATABASE_URL`
 
 Step 1 never decides coverage. A claim that fails is stored anyway, so a person can review it.
 
+### Step 1's evidence records
+
+The arbiter reads only the EvidenceStore, so every claim that is saved (from `vericlaim-load` or the portal) also gets
+its step 1 facts as records (agent `form_agent`, file `agents/form_agent.py`). Each value is read from a stored field,
+so each has confidence 1.0; saving the claim again replaces them.
+
+| Records | Source | What they say |
+|---|---|---|
+| `ev-form-incident-date`, `-incident-type`, `-incident-location`, `-claimed-amount` | form | what the customer declared (a field that failed the schema gives no record) |
+| `ev-form-description` | form | the story word for word; `instruction_like_text = true` if it speaks to the system ("ignore previous instructions...") |
+| `ev-form-attachment-<n>` | form | each listed file: received or not, its real type, its quality, and which agent it goes to |
+| `ev-form-invalid-input` | form | the problems of a claim that failed step 1, field by field |
+| `ev-missing-estimate`, `ev-missing-damage-image` | form | a required document is missing or not usable; the unusable files sent are named (`low_quality_files`) |
+| `ev-policy-found` or `ev-policy-not-found` | contract | the policy id and product |
+| `ev-policy-dates`, `-coverage`, `-deductible`, `-contract-version` | contract | the policy as stored, without judging it: whether it covers the incident is the contract reasoner's job |
+
+Claims stored before these records existed get them with `uv run vericlaim-load`.
+
 ## Reading the data (for step 2)
 
 Three tables and one view:
@@ -282,6 +300,7 @@ src/vericlaim/
   evidence_store.py  what the step 2 agents read from and write to Postgres
   analyse.py         the vericlaim-analyse command
   agents/
+    form_agent.py    step 1's facts as records: ev-form-*, ev-missing-*, ev-policy-* (no database)
     image_agent.py   step 2 rules: boxes, clear, SVG text, reused / similar / duplicate, errors (no database)
     detector.py      the damage model behind a small interface (a fake one is used in tests)
     panels.py        the parts model: the panel and side under each damage box
