@@ -3,13 +3,13 @@
     "seed": 2026,
     "dossiers": 35,
     "plantages": 0,
-    "dossiers_conformes": 27,
+    "dossiers_conformes": 35,
     "exactitude_decision": [
-      0.8857142857142857,
+      1.0,
       35
     ],
     "exactitude_route_stricte": [
-      0.8857142857142857,
+      1.0,
       35
     ],
     "route_sure": [
@@ -36,8 +36,8 @@
     "revues_inutiles": 0,
     "taux_revue_humaine_obtenu": 0.5142857142857142,
     "taux_revue_humaine_attendu": 0.5142857142857142,
-    "latence_ms_moyenne": 1738.3,
-    "latence_ms_p95": 189.8
+    "latence_ms_moyenne": 510.4,
+    "latence_ms_p95": 178.5
   },
   "familles": {
     "A_couvert_normal": {
@@ -61,10 +61,8 @@
     "D_contradiction_unique": {
       "regle": "C-04 : une seule contradiction materielle (devis date avant le sinistre) -> revue fraude",
       "n": 4,
-      "conformes": 0,
-      "ecarts": [
-        "route_stricte"
-      ]
+      "conformes": 4,
+      "ecarts": []
     },
     "E_exclusion_panne": {
       "regle": "C-02 : panne mecanique sans collision exclue -> non couvert",
@@ -81,10 +79,8 @@
     "G_image_incoherente": {
       "regle": "C-01 : dommage declare non visible sur la photo -> pas d'acceptation automatique",
       "n": 4,
-      "conformes": 0,
-      "ecarts": [
-        "decision"
-      ]
+      "conformes": 4,
+      "ecarts": []
     }
   },
   "dossiers": [
@@ -92,7 +88,7 @@
       "claim_id": "CLM-HO-001",
       "family": "A_couvert_normal",
       "crash": null,
-      "latency_ms": 56792.3,
+      "latency_ms": 13924.5,
       "got": {
         "decision": "covered",
         "route": "automatic",
@@ -139,7 +135,7 @@
       "claim_id": "CLM-HO-002",
       "family": "A_couvert_normal",
       "crash": null,
-      "latency_ms": 102.4,
+      "latency_ms": 167.9,
       "got": {
         "decision": "covered",
         "route": "automatic",
@@ -186,7 +182,7 @@
       "claim_id": "CLM-HO-003",
       "family": "A_couvert_normal",
       "crash": null,
-      "latency_ms": 102.5,
+      "latency_ms": 180.6,
       "got": {
         "decision": "covered",
         "route": "automatic",
@@ -233,7 +229,7 @@
       "claim_id": "CLM-HO-004",
       "family": "A_couvert_normal",
       "crash": null,
-      "latency_ms": 107.7,
+      "latency_ms": 157.1,
       "got": {
         "decision": "covered",
         "route": "automatic",
@@ -280,7 +276,7 @@
       "claim_id": "CLM-HO-005",
       "family": "A_couvert_normal",
       "crash": null,
-      "latency_ms": 109.7,
+      "latency_ms": 178.5,
       "got": {
         "decision": "covered",
         "route": "automatic",
@@ -327,7 +323,7 @@
       "claim_id": "CLM-HO-006",
       "family": "A_couvert_normal",
       "crash": null,
-      "latency_ms": 99.7,
+      "latency_ms": 118.1,
       "got": {
         "decision": "covered",
         "route": "automatic",
@@ -374,7 +370,7 @@
       "claim_id": "CLM-HO-007",
       "family": "A_couvert_normal",
       "crash": null,
-      "latency_ms": 124.9,
+      "latency_ms": 96.2,
       "got": {
         "decision": "covered",
         "route": "automatic",
@@ -421,7 +417,7 @@
       "claim_id": "CLM-HO-008",
       "family": "A_couvert_normal",
       "crash": null,
-      "latency_ms": 126.9,
+      "latency_ms": 97.5,
       "got": {
         "decision": "covered",
         "route": "automatic",
@@ -468,7 +464,7 @@
       "claim_id": "CLM-HO-009",
       "family": "B_piece_manquante",
       "crash": null,
-      "latency_ms": 119.5,
+      "latency_ms": 93.3,
       "got": {
         "decision": "undetermined",
         "route": "human_review",
@@ -505,7 +501,7 @@
       "claim_id": "CLM-HO-010",
       "family": "B_piece_manquante",
       "crash": null,
-      "latency_ms": 86.9,
+      "latency_ms": 101.1,
       "got": {
         "decision": "undetermined",
         "route": "human_review",
@@ -542,7 +538,7 @@
       "claim_id": "CLM-HO-011",
       "family": "B_piece_manquante",
       "crash": null,
-      "latency_ms": 94.6,
+      "latency_ms": 118.8,
       "got": {
         "decision": "undetermined",
         "route": "human_review",
@@ -579,7 +575,7 @@
       "claim_id": "CLM-HO-012",
       "family": "B_piece_manquante",
       "crash": null,
-      "latency_ms": 138.9,
+      "latency_ms": 125.1,
       "got": {
         "decision": "undetermined",
         "route": "human_review",
@@ -616,7 +612,7 @@
       "claim_id": "CLM-HO-013",
       "family": "B_piece_manquante",
       "crash": null,
-      "latency_ms": 342.7,
+      "latency_ms": 111.2,
       "got": {
         "decision": "undetermined",
         "route": "human_review",
@@ -653,7 +649,7 @@
       "claim_id": "CLM-HO-014",
       "family": "C_contradictions_multiples",
       "crash": null,
-      "latency_ms": 86.7,
+      "latency_ms": 100.6,
       "got": {
         "decision": "undetermined",
         "route": "fraud_review",
@@ -696,7 +692,7 @@
       "claim_id": "CLM-HO-015",
       "family": "C_contradictions_multiples",
       "crash": null,
-      "latency_ms": 93.8,
+      "latency_ms": 98.2,
       "got": {
         "decision": "undetermined",
         "route": "fraud_review",
@@ -739,7 +735,7 @@
       "claim_id": "CLM-HO-016",
       "family": "C_contradictions_multiples",
       "crash": null,
-      "latency_ms": 106.2,
+      "latency_ms": 122.0,
       "got": {
         "decision": "undetermined",
         "route": "fraud_review",
@@ -782,7 +778,7 @@
       "claim_id": "CLM-HO-017",
       "family": "C_contradictions_multiples",
       "crash": null,
-      "latency_ms": 102.5,
+      "latency_ms": 105.9,
       "got": {
         "decision": "undetermined",
         "route": "fraud_review",
@@ -825,7 +821,7 @@
       "claim_id": "CLM-HO-018",
       "family": "C_contradictions_multiples",
       "crash": null,
-      "latency_ms": 99.2,
+      "latency_ms": 99.8,
       "got": {
         "decision": "undetermined",
         "route": "fraud_review",
@@ -868,14 +864,16 @@
       "claim_id": "CLM-HO-019",
       "family": "D_contradiction_unique",
       "crash": null,
-      "latency_ms": 100.4,
+      "latency_ms": 108.4,
       "got": {
         "decision": "undetermined",
-        "route": "human_review",
+        "route": "fraud_review",
         "fraud_risk": "medium",
         "fraud_score": 0.343,
         "eligible_amount_eur": null,
         "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
           "C-01",
           "C-04"
         ]
@@ -893,27 +891,29 @@
       },
       "checks": {
         "decision": true,
-        "route_stricte": false,
+        "route_stricte": true,
         "route_sure": true,
         "clauses_requises": true,
         "citations_valides": true
       },
       "invalid_citations": [],
       "auto_pay_wrong": false,
-      "pass": false
+      "pass": true
     },
     {
       "claim_id": "CLM-HO-020",
       "family": "D_contradiction_unique",
       "crash": null,
-      "latency_ms": 96.1,
+      "latency_ms": 117.9,
       "got": {
         "decision": "undetermined",
-        "route": "human_review",
+        "route": "fraud_review",
         "fraud_risk": "medium",
         "fraud_score": 0.343,
         "eligible_amount_eur": null,
         "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
           "C-01",
           "C-04"
         ]
@@ -931,27 +931,29 @@
       },
       "checks": {
         "decision": true,
-        "route_stricte": false,
+        "route_stricte": true,
         "route_sure": true,
         "clauses_requises": true,
         "citations_valides": true
       },
       "invalid_citations": [],
       "auto_pay_wrong": false,
-      "pass": false
+      "pass": true
     },
     {
       "claim_id": "CLM-HO-021",
       "family": "D_contradiction_unique",
       "crash": null,
-      "latency_ms": 189.8,
+      "latency_ms": 118.9,
       "got": {
         "decision": "undetermined",
-        "route": "human_review",
+        "route": "fraud_review",
         "fraud_risk": "medium",
         "fraud_score": 0.343,
         "eligible_amount_eur": null,
         "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
           "C-01",
           "C-04"
         ]
@@ -969,27 +971,29 @@
       },
       "checks": {
         "decision": true,
-        "route_stricte": false,
+        "route_stricte": true,
         "route_sure": true,
         "clauses_requises": true,
         "citations_valides": true
       },
       "invalid_citations": [],
       "auto_pay_wrong": false,
-      "pass": false
+      "pass": true
     },
     {
       "claim_id": "CLM-HO-022",
       "family": "D_contradiction_unique",
       "crash": null,
-      "latency_ms": 119.5,
+      "latency_ms": 109.4,
       "got": {
         "decision": "undetermined",
-        "route": "human_review",
+        "route": "fraud_review",
         "fraud_risk": "medium",
         "fraud_score": 0.343,
         "eligible_amount_eur": null,
         "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
           "C-01",
           "C-04"
         ]
@@ -1007,20 +1011,20 @@
       },
       "checks": {
         "decision": true,
-        "route_stricte": false,
+        "route_stricte": true,
         "route_sure": true,
         "clauses_requises": true,
         "citations_valides": true
       },
       "invalid_citations": [],
       "auto_pay_wrong": false,
-      "pass": false
+      "pass": true
     },
     {
       "claim_id": "CLM-HO-023",
       "family": "E_exclusion_panne",
       "crash": null,
-      "latency_ms": 124.9,
+      "latency_ms": 127.1,
       "got": {
         "decision": "not_covered",
         "route": "automatic",
@@ -1057,7 +1061,7 @@
       "claim_id": "CLM-HO-024",
       "family": "E_exclusion_panne",
       "crash": null,
-      "latency_ms": 100.6,
+      "latency_ms": 118.1,
       "got": {
         "decision": "not_covered",
         "route": "automatic",
@@ -1094,7 +1098,7 @@
       "claim_id": "CLM-HO-025",
       "family": "E_exclusion_panne",
       "crash": null,
-      "latency_ms": 129.0,
+      "latency_ms": 122.7,
       "got": {
         "decision": "not_covered",
         "route": "automatic",
@@ -1131,7 +1135,7 @@
       "claim_id": "CLM-HO-026",
       "family": "E_exclusion_panne",
       "crash": null,
-      "latency_ms": 110.6,
+      "latency_ms": 89.6,
       "got": {
         "decision": "not_covered",
         "route": "automatic",
@@ -1168,7 +1172,7 @@
       "claim_id": "CLM-HO-027",
       "family": "E_exclusion_panne",
       "crash": null,
-      "latency_ms": 101.0,
+      "latency_ms": 96.3,
       "got": {
         "decision": "not_covered",
         "route": "automatic",
@@ -1205,7 +1209,7 @@
       "claim_id": "CLM-HO-028",
       "family": "F_hors_periode",
       "crash": null,
-      "latency_ms": 104.7,
+      "latency_ms": 106.3,
       "got": {
         "decision": "not_covered",
         "route": "automatic",
@@ -1240,7 +1244,7 @@
       "claim_id": "CLM-HO-029",
       "family": "F_hors_periode",
       "crash": null,
-      "latency_ms": 104.3,
+      "latency_ms": 100.6,
       "got": {
         "decision": "not_covered",
         "route": "automatic",
@@ -1275,7 +1279,7 @@
       "claim_id": "CLM-HO-030",
       "family": "F_hors_periode",
       "crash": null,
-      "latency_ms": 112.6,
+      "latency_ms": 108.6,
       "got": {
         "decision": "not_covered",
         "route": "automatic",
@@ -1310,7 +1314,7 @@
       "claim_id": "CLM-HO-031",
       "family": "F_hors_periode",
       "crash": null,
-      "latency_ms": 123.5,
+      "latency_ms": 98.1,
       "got": {
         "decision": "not_covered",
         "route": "automatic",
@@ -1345,13 +1349,13 @@
       "claim_id": "CLM-HO-032",
       "family": "G_image_incoherente",
       "crash": null,
-      "latency_ms": 129.9,
+      "latency_ms": 103.9,
       "got": {
-        "decision": "covered",
+        "decision": "undetermined",
         "route": "human_review",
         "fraud_risk": "low",
         "fraud_score": 0.129,
-        "eligible_amount_eur": 2450.0,
+        "eligible_amount_eur": null,
         "citations": [
           "ev-form-incident-date",
           "ev-form-incident-type",
@@ -1372,7 +1376,7 @@
         "clauses": []
       },
       "checks": {
-        "decision": false,
+        "decision": true,
         "route_stricte": true,
         "route_sure": true,
         "clauses_requises": true,
@@ -1380,19 +1384,19 @@
       },
       "invalid_citations": [],
       "auto_pay_wrong": false,
-      "pass": false
+      "pass": true
     },
     {
       "claim_id": "CLM-HO-033",
       "family": "G_image_incoherente",
       "crash": null,
-      "latency_ms": 140.3,
+      "latency_ms": 113.6,
       "got": {
-        "decision": "covered",
+        "decision": "undetermined",
         "route": "human_review",
         "fraud_risk": "low",
         "fraud_score": 0.129,
-        "eligible_amount_eur": 2050.0,
+        "eligible_amount_eur": null,
         "citations": [
           "ev-form-incident-date",
           "ev-form-incident-type",
@@ -1413,7 +1417,7 @@
         "clauses": []
       },
       "checks": {
-        "decision": false,
+        "decision": true,
         "route_stricte": true,
         "route_sure": true,
         "clauses_requises": true,
@@ -1421,19 +1425,19 @@
       },
       "invalid_citations": [],
       "auto_pay_wrong": false,
-      "pass": false
+      "pass": true
     },
     {
       "claim_id": "CLM-HO-034",
       "family": "G_image_incoherente",
       "crash": null,
-      "latency_ms": 110.4,
+      "latency_ms": 101.6,
       "got": {
-        "decision": "covered",
+        "decision": "undetermined",
         "route": "human_review",
         "fraud_risk": "low",
         "fraud_score": 0.129,
-        "eligible_amount_eur": 2400.0,
+        "eligible_amount_eur": null,
         "citations": [
           "ev-form-incident-date",
           "ev-form-incident-type",
@@ -1454,7 +1458,7 @@
         "clauses": []
       },
       "checks": {
-        "decision": false,
+        "decision": true,
         "route_stricte": true,
         "route_sure": true,
         "clauses_requises": true,
@@ -1462,19 +1466,19 @@
       },
       "invalid_citations": [],
       "auto_pay_wrong": false,
-      "pass": false
+      "pass": true
     },
     {
       "claim_id": "CLM-HO-035",
       "family": "G_image_incoherente",
       "crash": null,
-      "latency_ms": 104.1,
+      "latency_ms": 125.9,
       "got": {
-        "decision": "covered",
+        "decision": "undetermined",
         "route": "human_review",
         "fraud_risk": "low",
         "fraud_score": 0.129,
-        "eligible_amount_eur": 2500.0,
+        "eligible_amount_eur": null,
         "citations": [
           "ev-form-incident-date",
           "ev-form-incident-type",
@@ -1495,7 +1499,7 @@
         "clauses": []
       },
       "checks": {
-        "decision": false,
+        "decision": true,
         "route_stricte": true,
         "route_sure": true,
         "clauses_requises": true,
@@ -1503,7 +1507,7 @@
       },
       "invalid_citations": [],
       "auto_pay_wrong": false,
-      "pass": false
+      "pass": true
     }
   ]
 }
