@@ -2,8 +2,8 @@
 stored files to the decision. A failing agent never stops it: its failure becomes an error record, and rule 4 of the
 arbiter sends the claim to a person.
 
-    saved claim (form agent) -> image agent -> document agent -> fraud + consistency -> policy RAG -> arbiter
-                                (only when step 1 passed)                                -> citation check -> decisions
+    saved claim (form agent) -> image agent -> document agent -> side reader -> fraud + consistency -> policy RAG
+                                (only when step 1 passed)                    -> arbiter -> citation check -> decisions
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ import vericlaim.policy_rag as policy_rag
 from vericlaim.agents.detector import DamageDetector, YoloDamageDetector
 from vericlaim.agents.image_agent import AgentConfig
 from vericlaim.agents.panels import PanelLocator, YoloPanelLocator
+from vericlaim.agents.side_reader import SIDE_AGENT, OllamaSideModel, SideModel, run_side_reader
 from vericlaim.analyse import IMAGE_AGENT, run_image_agent
 from vericlaim.arbiter import decide
 from vericlaim.citations import checked
@@ -44,6 +45,7 @@ class Models:
     locator: PanelLocator | None = None
     documents: documents.ModelClient | None = None
     search: policy_rag.Search | None = None  # the policy search's models (spec 005); none: what the settings say
+    sides: SideModel | None = None
 
 
 @lru_cache
@@ -53,11 +55,13 @@ def image_models() -> tuple[YoloDamageDetector, YoloPanelLocator]:
     return YoloDamageDetector(settings.damage_model_path), YoloPanelLocator(settings.panel_model_path)
 
 
-def default_models(settings: Settings, images: bool = True, read_documents: bool = True) -> Models:
-    """The real models: YOLO damage + parts models, NuExtract3 through Ollama."""
+def default_models(settings: Settings, images: bool = True, read_documents: bool = True,
+                   read_sides: bool = True) -> Models:
+    """The real models: YOLO damage + parts models, NuExtract3 and the side reader through Ollama."""
     detector, locator = image_models() if images else (None, None)
     return Models(detector, locator, documents.OllamaClient(settings) if read_documents else None,
-                  policy_rag.configured_search(settings))
+                  search=policy_rag.configured_search(settings),
+                  sides=OllamaSideModel(settings) if read_sides and settings.side_model else None)
 
 
 # --------------------------------------------------------------------------- the decision
@@ -106,7 +110,7 @@ def latest_decision(session: Session, claim_id: str) -> DecisionRow | None:
 # --------------------------------------------------------------------------- the steps
 
 
-def guarded(session: Session, claim_id: str, agent: str, source: Literal["image", "pdf"],
+def guarded(session: Session, claim_id: str, agent: str, source: Literal["form", "image", "pdf"],
             step: Callable[[], object]) -> None:
     """Run one agent. If it raises, its records become one error record (extraction_failed) and the run is logged as
     an error, so the next steps go on and the arbiter sends the claim to a person.
@@ -138,6 +142,9 @@ def run_claim(session: Session, claim_id: str, models: Models, settings: Setting
             client = models.documents
             guarded(session, claim_id, documents.DOCUMENT_AGENT, "pdf",
                     lambda: documents.extract_claim(session, claim_id, client, settings))
+        if models.sides is not None:
+            reader = models.sides
+            guarded(session, claim_id, SIDE_AGENT, "form", lambda: run_side_reader(session, claim_id, reader))
     return decide_claim(session, claim_id, models.search)
 
 

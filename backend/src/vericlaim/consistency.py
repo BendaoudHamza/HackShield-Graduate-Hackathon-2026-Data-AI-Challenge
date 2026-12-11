@@ -22,6 +22,9 @@ _SIDES = {
     "left_right": {"left": r"\bleft\b|\bgauche\b",
                    "right": r"(?<!all )\bright\b(?! away| now| after| before)|\bdroite?\b"},
 }
+AXES = tuple(_SIDES)
+# The side the customer's description gives, as the side reader read it (agents/side_reader.py).
+DESCRIPTION_SIDE = "ev-form-description-side"
 # Words of an address that do not tell the place apart.
 _STREET_WORDS = {"rue", "avenue", "boulevard", "route", "chemin", "place", "quai", "allee", "impasse", "des", "les",
                  "sur", "pres", "near", "street", "road", "the"}
@@ -45,13 +48,25 @@ def sides(text: str | None) -> dict[str, str]:
 
 def zone_sources(evidences: list[Evidence]) -> list[tuple[Evidence, str, dict[str, str]]]:
     """Each source that says where the damage is, what it says, and the sides that gives: the customer's
-    description, the zone a drawing or photo shows, and the zone a document repairs (its parts if no zone is given).
+    description, the zone a drawing shows, and the zone a document repairs (its parts if no zone is given). The
+    description's side is the side reader's when it ran, else the regex's. The parts the parts model finds on a photo
+    are not used yet: it sometimes names the wrong side of a damaged car.
     """
+    read = any(e.evidence_id == DESCRIPTION_SIDE for e in evidences)
     found = []
     for e in evidences:
+        if e.evidence_id == DESCRIPTION_SIDE:
+            side = {axis: e.attributes[axis] for axis in AXES if e.attributes.get(axis)}
+            if side:
+                found.append((e, e.attributes.get("text"), side))
+            continue
         if e.evidence_id == "ev-form-description":
+            if read:
+                continue
             said = e.attributes.get("text")
-        elif e.source_type in ("image", "pdf") and (e.attributes.get("zone") or e.attributes.get("parts")):
+        elif e.source_type == "image" and e.attributes.get("zone"):
+            said = e.attributes["zone"]
+        elif e.source_type == "pdf" and (e.attributes.get("zone") or e.attributes.get("parts")):
             said = e.attributes.get("zone") or ", ".join(e.attributes.get("parts") or [])
         else:
             continue

@@ -104,7 +104,8 @@ def main(argv: list[str] | None = None) -> int:
     eval_parser = commands.add_parser("eval", help="run one set of the mock dataset with the real models and measure "
                                                    "it (empties a vericlaim_eval* database first)")
     eval_parser.add_argument("dataset", type=Path, help="e.g. data/mock-dataset/dev")
-    eval_parser.add_argument("--without", choices=["documents", "images"], help="run with that model switched off")
+    eval_parser.add_argument("--without", choices=["documents", "images", "sides"],
+                             help="run with that model switched off")
     args = parser.parse_args(argv)
     if args.command == "run":
         return run(args.dataset.resolve(), args.results.resolve())

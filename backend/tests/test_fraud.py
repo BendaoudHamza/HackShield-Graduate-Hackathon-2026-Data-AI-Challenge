@@ -124,3 +124,38 @@ def test_an_accident_report_in_another_city_is_a_contradiction():
     same = claim_records() + [ev("ev-form-incident-location", location="Lille"),
                               ev("ev-pdf-constat-location", "pdf", 0.9, location="12 rue de Paris, Lille", **report)]
     assert audit_consistency(same).status == "consistent"
+
+
+def test_the_parts_found_on_a_photo_do_not_count_as_a_side_yet():
+    """The parts model sometimes names the wrong side of a damaged car, so photo parts stay out of the check."""
+    records = claim_records(damage=None) + [
+        ev("ev-form-description", text="The rear left door is damaged."),
+        ev("ev-image-damage-closeup-dent-1", "image", 0.8, level="damage", parts=["front-bumper", "right_fender"])]
+    assert audit_consistency(records).status == "consistent" and assess_fraud(records).signals == []
+
+
+def read_side(story: str, **side):
+    """The side reader's record for a story."""
+    return ev("ev-form-description-side", text=story, reader="fake-side-model",
+              **{"front_rear": None, "left_right": None, **side})
+
+
+def test_the_side_reader_replaces_the_regex_on_the_description():
+    """'I turned right' names no side of the car: the regex reads 'right', the side reader only 'rear', so a rear
+    left drawing and estimate agree with the story.
+    """
+    story = "I turned right at the junction and a scooter scratched my rear bumper."
+    plain = zones(story, "carrosserie arrière gauche", "arrière gauche")
+    assert audit_consistency(plain).status == "inconsistent"
+    read = plain + [read_side(story, front_rear="rear")]
+    assert audit_consistency(read).status == "consistent" and assess_fraud(read).signals == []
+
+
+def test_a_side_only_the_reader_finds_can_contradict_the_documents():
+    """'Hit from behind' gives no side to the regex; the reader's 'rear' contradicts a front right estimate."""
+    story = "I was hit from behind at a red light."
+    records = zones(story, "carrosserie arrière", "avant droit") + [read_side(story, front_rear="rear")]
+    fraud = assess_fraud(records)
+    assert names(fraud) == ["damage_story_mismatch"]
+    assert set(fraud.evidence_ids) == {"ev-form-description-side", "ev-pdf-estimate-zone"}
+    assert "ev-form-description-side" in audit_consistency(records).evidence_ids

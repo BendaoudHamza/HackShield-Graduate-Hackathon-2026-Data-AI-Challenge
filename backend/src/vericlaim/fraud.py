@@ -10,7 +10,7 @@ import math
 from collections.abc import Iterable
 from datetime import date
 
-from vericlaim.consistency import opposite, zone_sources
+from vericlaim.consistency import DESCRIPTION_SIDE, opposite, zone_sources
 from vericlaim.evidence import Evidence
 from vericlaim.models import REVIEW_THRESHOLD, Fraud
 
@@ -67,7 +67,8 @@ def assess_fraud(evidences: list[Evidence]) -> Fraud:
                       [e.evidence_id for e in reused]))
 
     zones = zone_sources(evidences)
-    story = next(((e, said, side) for e, said, side in zones if e.evidence_id == "ev-form-description"), None)
+    story = next(((e, said, side) for e, said, side in zones
+                  if e.evidence_id in ("ev-form-description", DESCRIPTION_SIDE)), None)
     shown = [(e, said) for e, said, side in zones if story and e is not story[0] and opposite(story[2], side)]
     if story and shown:
         fired.append(("damage_story_mismatch",
