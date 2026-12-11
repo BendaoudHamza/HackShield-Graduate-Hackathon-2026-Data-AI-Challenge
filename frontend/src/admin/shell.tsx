@@ -28,9 +28,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <Link href="/admin" className="flex items-center gap-3">
           <ShieldLogo />
           <span className="text-[21px] font-bold tracking-tight">VeriClaim</span>
-          <span className="ml-1 text-[16px] text-slate-500">Insurer workspace</span>
+          <span className="ml-1 hidden text-[16px] text-slate-500 sm:inline">Insurer workspace</span>
         </Link>
-        <Link href="/" className="text-[15px] text-slate-500 hover:text-slate-900">Customer portal →</Link>
+        <Link href="/" className="whitespace-nowrap text-[15px] text-slate-500 hover:text-slate-900">Customer portal →</Link>
       </header>
 
       <div className="flex flex-1">

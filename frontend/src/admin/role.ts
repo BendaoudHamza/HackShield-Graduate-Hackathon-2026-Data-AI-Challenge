@@ -5,12 +5,37 @@ import { useSyncExternalStore } from "react";
 
 export type Role = "claims_handler" | "fraud_analyst" | "admin";
 
-/** The three roles: the name shown, what the role is for, and the pages in its menu. */
-export const ROLES: Record<Role, { label: string; summary: string; can: string[]; menu: { href: string; label: string }[] }> = {
+/** One thing a role can do: available now, planned ("soon"), or a limit of the role ("never"). */
+export interface Ability {
+  text: string;
+  status?: "soon" | "never";
+}
+
+/**
+ * Where a role starts in the claims list: the claims whose latest decision has this route, or every claim ("").
+ * It is also what the role picker counts on each card.
+ */
+export type Queue = "" | "human_review" | "fraud_review" | "automatic" | "undecided";
+
+/** The three roles: the name shown, what the role is for, what it can do, where it starts, and its menu. */
+export const ROLES: Record<Role, {
+  label: string;
+  summary: string;
+  can: Ability[];
+  queue: Queue;
+  open: string;
+  menu: { href: string; label: string }[];
+}> = {
   claims_handler: {
     label: "Claims handler",
-    summary: "Reviews the claims sent to a person.",
-    can: ["Read every claim and its evidence", "Confirm or override a decision (phase B)", "Sign letters (phase B)"],
+    summary: "Reviews the claims the system could not decide alone.",
+    can: [
+      { text: "Read every claim and its evidence" },
+      { text: "Confirm or override a decision", status: "soon" },
+      { text: "Sign settlement letters", status: "soon" },
+    ],
+    queue: "human_review",
+    open: "Open the review queue",
     menu: [
       { href: "/admin/claims", label: "Claims" },
       { href: "/admin/policies", label: "Policies" },
@@ -19,8 +44,14 @@ export const ROLES: Record<Role, { label: string; summary: string; can: string[]
   },
   fraud_analyst: {
     label: "Fraud analyst",
-    summary: "Looks at the claims sent to fraud review.",
-    can: ["Read every claim and its evidence", "Clear or confirm a suspicion (phase B)", "Never approves a payment"],
+    summary: "Investigates the claims flagged for possible fraud.",
+    can: [
+      { text: "Read every claim and its evidence" },
+      { text: "Clear or confirm a suspicion", status: "soon" },
+      { text: "Cannot approve a payment", status: "never" },
+    ],
+    queue: "fraud_review",
+    open: "Open the fraud queue",
     menu: [
       { href: "/admin/claims", label: "Claims" },
       { href: "/admin/contract", label: "General conditions" },
@@ -29,7 +60,13 @@ export const ROLES: Record<Role, { label: string; summary: string; can: string[]
   admin: {
     label: "Admin",
     summary: "Sets up policies and contracts, and runs the agents.",
-    can: ["Add a policy, upload a contract version", "Re-run an agent on a claim", "Reset the demo data"],
+    can: [
+      { text: "Add a policy, upload a contract version" },
+      { text: "Re-run an agent on a claim" },
+      { text: "Reset the demo data" },
+    ],
+    queue: "",
+    open: "Open the workspace",
     menu: [
       { href: "/admin/claims", label: "Claims" },
       { href: "/admin/policies", label: "Policies" },

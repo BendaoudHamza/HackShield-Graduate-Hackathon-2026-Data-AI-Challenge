@@ -30,7 +30,7 @@ export function useLoad<T>(key: string, load: () => Promise<T>) {
   };
 }
 
-type Tone = "slate" | "blue" | "green" | "amber" | "red";
+export type Tone = "slate" | "blue" | "green" | "amber" | "red";
 
 const TONES: Record<Tone, string> = {
   slate: "bg-slate-100 text-slate-700 ring-slate-200",
@@ -125,7 +125,27 @@ export const AGENT_LABEL: Record<string, string> = {
   form_agent: "Form and policy",
   image_agent: "Image agent",
   document_agent: "Document agent",
+  policy_rag: "Policy search",
 };
+
+/** The routes of a decision, as queues of the claims list. The colour repeats the words. */
+export const ROUTE: Record<string, { label: string; tone: Tone }> = {
+  human_review: { label: "Human review", tone: "amber" },
+  fraud_review: { label: "Fraud review", tone: "red" },
+  automatic: { label: "Automatic", tone: "green" },
+  undecided: { label: "Not decided yet", tone: "slate" },
+};
+
+export const DECISION_LABEL: Record<string, string> = {
+  covered: "Covered",
+  not_covered: "Not covered",
+  undetermined: "Undetermined",
+};
+
+/** The queue a claim is in: the route of its latest decision, or "undecided" before the arbiter ran. */
+export function queueOf(claim: { decision: { route: string } | null }): string {
+  return claim.decision?.route ?? "undecided";
+}
 
 export const STATUS: Record<string, { label: string; tone: Tone }> = {
   received: { label: "Received", tone: "blue" },

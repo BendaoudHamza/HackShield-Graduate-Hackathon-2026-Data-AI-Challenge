@@ -10,6 +10,15 @@ export interface LastRun {
   ran_at: string;
 }
 
+/** The latest decision of a claim, as the claims list returns it (null before the arbiter ran). */
+export interface DecisionSummary {
+  decision: "covered" | "not_covered" | "undetermined" | string;
+  route: "automatic" | "human_review" | "fraud_review" | string;
+  fraud_risk: "low" | "medium" | "high" | "unknown" | string;
+  rule: number;
+  decided_at: string;
+}
+
 export interface ClaimRow {
   claim_id: string;
   policy_id: string | null;
@@ -22,6 +31,7 @@ export interface ClaimRow {
   file_count: number;
   evidence_count: number;
   last_runs: Record<string, LastRun>;
+  decision: DecisionSummary | null;
   created_at: string;
 }
 
