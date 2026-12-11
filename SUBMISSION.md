@@ -7,10 +7,11 @@ Toutes les données du projet sont synthétiques.
 ## A remettre
 
 - [x] **Dépôt lisible avec instructions d'installation** — `README.md` (installation, extras
-  `[vision]`, `[ocr]`, `[audio]`, `[demo]`, commandes CLI/API/portail) et `pyproject.toml`.
+  `[vision]`, `[ocr]`, `[audio]`, `[demo]`), `Makefile` (`make install`, `make run`),
+  `Dockerfile`/`compose.yaml` et `pyproject.toml`.
 - [x] **Prototype exécutable sur au moins un dossier complet** —
   `vericlaim run data/sample-claim --out /tmp/decision.json`, portail
-  `streamlit run demo/app.py`, API `vericlaim serve`.
+  `make run` ou `docker compose up`, API `vericlaim serve` ou `make api`.
 - [x] **Schéma ou contrat de l'EvidenceStore** — `contracts/evidence-store.schema.json`
   et modèles Pydantic dans `src/vericlaim/contracts/evidence.py`.
 - [x] **Au moins une décision avec citations vérifiables** —

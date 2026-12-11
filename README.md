@@ -114,14 +114,41 @@ produces `insufficient_data`, not a fraud conclusion.
 
 ## Quickstart
 
-Requires Python 3.11+.
+Requires Python 3.11+ and `make` (or Docker).
+
+### Fast path with Make
+
+```bash
+make install       # core + tests + OCR + audio + portal
+make run           # http://localhost:8501
+make test          # 229 tests
+```
+
+Useful targets: `make help`, `make api` (port 8000), `make sample`, `make eval`,
+`make e2e`, `make benchmark`, `make report`, `make slides`, `make install-vision`.
+
+### Docker
+
+```bash
+make docker-build  # OCR + audio + portal image
+make docker-run    # http://localhost:8501
+make docker-api    # http://localhost:8000
+# or both services:
+docker compose up --build
+```
+
+The default image does not include the optional vision stack (large); build it with
+`make docker-build-vision`. Container state is ephemeral under `/app/var`; mount a volume
+if you need to keep runs or reviewer decisions.
+
+### Manual install
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
-# optional: scans, photos, audio
-pip install -e ".[ocr,audio]"
+pip install -e ".[dev,ocr,audio,demo]"
+# optional: photo detector
+pip install -e ".[vision]"
 python scripts/download_vision_model.py
 ```
 
