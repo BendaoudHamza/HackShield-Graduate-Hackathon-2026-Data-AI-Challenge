@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 60.0
 
     image_detect_timeout_s: float = 20.0
+    image_detect_confidence: float = 0.15
     image_model_path: str = ""
     audio_model: str = "base"
     audio_timeout_s: float = 180.0

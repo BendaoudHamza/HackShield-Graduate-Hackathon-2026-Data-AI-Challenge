@@ -63,6 +63,7 @@ def _process_raster_image(
     taken: set[str],
     timeout_s: float,
     model_path: str | None,
+    confidence: float,
 ):
     """Try a scanned estimate first; fall back to damage-photo assessment."""
     scan = process_scanned_estimate(attachment, taken)
@@ -73,6 +74,7 @@ def _process_raster_image(
         taken,
         timeout_s=timeout_s,
         model_path=model_path,
+        confidence=confidence,
     )
 
 
@@ -135,6 +137,7 @@ class Pipeline:
                             taken,
                             self.settings.image_detect_timeout_s,
                             self.settings.image_model_path or None,
+                            self.settings.image_detect_confidence,
                         )
                     )
             elif attachment.kind in (AttachmentKind.DOCUMENT, AttachmentKind.PDF):

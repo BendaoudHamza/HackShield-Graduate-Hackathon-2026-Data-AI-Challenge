@@ -134,9 +134,15 @@ def _load_model(model_path: str | None = None):
     return model
 
 
-def _predict(path: Path, model_path: str | None = None) -> list[Detection]:
+def _predict(
+    path: Path,
+    model_path: str | None = None,
+    confidence: float = 0.15,
+) -> list[Detection]:
     model = _load_model(model_path)
-    results = model.predict(str(path), conf=0.25, imgsz=640, verbose=False)
+    results = model.predict(
+        str(path), conf=confidence, imgsz=640, verbose=False
+    )
     detections: list[Detection] = []
     for result in results:
         names = getattr(result, "names", None) or {}
@@ -166,10 +172,11 @@ def run_detector(
     path: Path,
     timeout_s: float = 20.0,
     model_path: str | None = None,
+    confidence: float = 0.15,
 ) -> list[Detection]:
     """Run the detector with a hard result deadline."""
     executor = ThreadPoolExecutor(max_workers=1)
-    future = executor.submit(_predict, path, model_path)
+    future = executor.submit(_predict, path, model_path, confidence)
     try:
         return future.result(timeout=timeout_s)
     except FuturesTimeout as exc:
@@ -178,11 +185,15 @@ def run_detector(
         executor.shutdown(wait=False)
 
 
-def cache_key_for(path: Path, model_path: str | None = None) -> str:
-    """Stable cache key: content hash + model identity + vocabulary version."""
+def cache_key_for(
+    path: Path,
+    model_path: str | None = None,
+    confidence: float = 0.15,
+) -> str:
+    """Stable cache key: content hash + model identity + confidence + version."""
     digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
     model_tag = MODEL_ID if not model_path else Path(model_path).name
-    return f"{digest}|{model_tag}|v1"
+    return f"{digest}|{model_tag}|{confidence}|v1"
 
 
 def _severity_for_count(count: int) -> Severity:
@@ -332,6 +343,7 @@ def process_photo(
     cache: DetectionCache | None = None,
     detector: DetectorCallable | None = None,
     model_path: str | None = None,
+    confidence: float = 0.15,
 ) -> PhotoResult:
     """Assess a raster photo, caching detections when a cache is supplied.
 
@@ -353,13 +365,13 @@ def process_photo(
         )
 
     path = attachment.path
-    key = cache_key_for(path, model_path)
+    key = cache_key_for(path, model_path, confidence)
     detections = cache.get(key) if cache is not None else None
     cached = detections is not None
 
     if detections is None:
         call = detector if detector is not None else (
-            lambda item: run_detector(item, timeout_s, model_path)
+            lambda item: run_detector(item, timeout_s, model_path, confidence)
         )
         try:
             detections = call(path)

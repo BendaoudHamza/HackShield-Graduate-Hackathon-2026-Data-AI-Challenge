@@ -169,6 +169,7 @@ def evaluate(
                 timeout_s=timeout,
                 cache=cache,
                 model_path=settings.image_model_path or None,
+                confidence=settings.image_detect_confidence,
             )
             if result.issues:
                 code = result.issues[0].code

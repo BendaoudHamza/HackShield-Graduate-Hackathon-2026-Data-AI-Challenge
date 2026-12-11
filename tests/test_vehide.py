@@ -67,7 +67,7 @@ def test_evaluate_skips_without_backend(tmp_path, monkeypatch):
     from vericlaim.contracts.errors import ErrorState, ValidationIssue
     from vericlaim.evaluation import vehide as module
 
-    def fake_process_photo(attachment, taken, timeout_s=20.0, cache=None, model_path=None):
+    def fake_process_photo(attachment, taken, timeout_s=20.0, cache=None, model_path=None, confidence=0.15):
         return PhotoResult(
             attachment=attachment.relative_path,
             issues=[
@@ -107,7 +107,7 @@ def test_evaluate_tolerates_per_image_failure(tmp_path, monkeypatch):
 
     calls = {"count": 0}
 
-    def fake_process_photo(attachment, taken, timeout_s=20.0, cache=None, model_path=None):
+    def fake_process_photo(attachment, taken, timeout_s=20.0, cache=None, model_path=None, confidence=0.15):
         calls["count"] += 1
         if calls["count"] == 1:
             return PhotoResult(
