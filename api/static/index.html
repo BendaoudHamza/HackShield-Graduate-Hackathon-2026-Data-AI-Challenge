@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173d36">
+    <title>VeriClaim — Claims desk</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="rail">
+        <a class="brand" href="/" aria-label="VeriClaim home">
+          <span class="brand-mark">V<span>/</span>C</span>
+          <span><strong>VeriClaim</strong><small>CLAIMS DESK</small></span>
+        </a>
+
+        <div class="dataset-field">
+          <label for="dataset">DEMO DATASET</label>
+          <select id="dataset" aria-label="Select a demo dataset"></select>
+        </div>
+
+        <div class="rail-heading">
+          <span>CLAIM QUEUE</span>
+          <span id="claim-count" class="count">—</span>
+        </div>
+        <nav id="claim-list" class="claim-list" aria-label="Demo claims"></nav>
+
+        <div class="rail-footer">
+          <span class="live-dot"></span>
+          <span>LOCAL WORKSPACE</span>
+          <span class="api-state" id="api-state">checking</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="crumb"><span>OPERATIONS</span><i>/</i><span>TRIAGE</span></div>
+          <div class="topbar-note"><span class="topbar-icon">✳</span> Synthetic claims only</div>
+        </header>
+
+        <section class="intro">
+          <div>
+            <p class="eyebrow">AUTOMOBILE · EVIDENCE-LED REVIEW</p>
+            <h1>Claim workbench<span class="period">.</span></h1>
+            <p class="intro-copy">Choose one case to assemble its evidence and review the resulting decision.</p>
+          </div>
+          <div class="run-wrap">
+            <span id="selection-label" class="selection-label">NO CLAIM SELECTED</span>
+            <button id="run-button" class="run-button" type="button" disabled>
+              <span class="run-symbol">↗</span> Process selected claim
+            </button>
+          </div>
+        </section>
+
+        <section id="empty-state" class="empty-state">
+          <div class="empty-glyph"><span>01</span><b>→</b><span>02</span></div>
+          <p class="eyebrow">READY WHEN YOU ARE</p>
+          <h2>Select a claim from the queue</h2>
+          <p>Each run processes one claim only. Its EvidenceStore, decision, and any errors appear here.</p>
+        </section>
+
+        <section id="workspace" class="workspace" hidden>
+          <div class="claim-summary">
+            <div class="summary-title">
+              <span class="summary-icon">▤</span>
+              <div><p class="eyebrow">SELECTED FILE</p><h2 id="claim-title">—</h2></div>
+            </div>
+            <div class="summary-cell"><span>INCIDENT</span><strong id="incident-date">—</strong></div>
+            <div class="summary-cell"><span>POLICY</span><strong id="policy-id">—</strong></div>
+            <div class="summary-cell"><span>ATTACHMENTS</span><strong id="attachment-count">—</strong></div>
+          </div>
+
+          <div id="run-status" class="run-status" hidden></div>
+
+          <div id="json-tools" class="json-tools" hidden>
+            <button id="show-decision-json" class="json-button" type="button">Show decision JSON</button>
+            <button id="show-evidence-json" class="json-button" type="button">Show evidences JSON</button>
+          </div>
+          <section id="json-viewer" class="json-viewer" aria-label="Saved JSON output" hidden>
+            <pre id="json-content"></pre>
+          </section>
+
+          <section id="decision-panel" class="decision-panel" hidden>
+            <div class="decision-head">
+              <div><p class="eyebrow">ARBITRATOR OUTPUT</p><h2>Decision</h2></div>
+              <span id="decision-route" class="route-badge">—</span>
+            </div>
+            <div class="decision-grid">
+              <div class="decision-call">
+                <span class="field-label">COVERAGE</span>
+                <strong id="decision-value">—</strong>
+                <p id="decision-explanation">—</p>
+              </div>
+              <div class="stat-card"><span>FRAUD RISK</span><strong id="fraud-risk">—</strong><small id="fraud-score">Score —</small></div>
+              <div class="stat-card"><span>CONFIDENCE</span><strong id="confidence">—</strong><small>Model assessment</small></div>
+              <div class="stat-card"><span>HUMAN REVIEW</span><strong id="human-review">—</strong><small>Routing flag</small></div>
+            </div>
+            <div class="citation-row"><span class="field-label">CITATIONS</span><div id="citations" class="chips"></div></div>
+            <div id="fraud-signals-wrap" class="signals" hidden><span class="field-label">FRAUD SIGNALS</span><ul id="fraud-signals"></ul></div>
+          </section>
+
+          <section id="evidence-panel" class="evidence-panel" hidden>
+            <div class="section-head"><div><p class="eyebrow">SPECIALIST FINDINGS</p><h2>EvidenceStore</h2></div><span id="evidence-count" class="evidence-count">0 ITEMS</span></div>
+            <div id="evidence-list" class="evidence-list"></div>
+          </section>
+
+          <section id="error-panel" class="error-panel" hidden>
+            <div class="error-mark">!</div>
+            <div><p class="eyebrow">CLAIM PROCESSING ISSUE</p><h2 id="error-title">Claim needs attention</h2><div id="error-list"></div></div>
+          </section>
+        </section>
+
+        <footer class="page-footer"><span>VERICLAIM / LOCAL DEMONSTRATION</span><span>Evidence first. Decisions traceable.</span></footer>
+      </main>
+    </div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

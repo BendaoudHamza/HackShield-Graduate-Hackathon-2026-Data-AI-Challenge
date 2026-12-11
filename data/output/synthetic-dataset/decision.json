@@ -1,0 +1,53 @@
+[
+  {
+    "claim_id": "CLM-SYN-001",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 0.92,
+    "needs_human_review": false,
+    "explanation": "The claim incident date (2026‑11‑17) falls within the policy effective period (2026‑01‑01 to 2026‑12‑31), satisfying the condition in Clause C‑01 that collision damage is covered when the incident occurs during the effective dates and the damage is consistent with the declared event. The evidence shows damage to the left front door, matching the repair estimate’s zone list, confirming consistency with the declared collision. Since collision damage is listed in the policy coverage, the claim is covered. Clause C‑05 states that a deductible must be subtracted from the repair amount when the claim is accepted. The policy deductible is 300 EUR, so the eligible repair compensation is 1850 EUR – 300 EUR = 1550 EUR. No fraud indicators are present and the declared repair amount matches the estimate, so the claim can be processed automatically as covered with an eligible amount of 1550 EUR."
+  },
+  {
+    "claim_id": "CLM-SYN-002",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 0.35,
+    "needs_human_review": true,
+    "explanation": "Policy clause C-01 states that collision damage is covered only if the reported damage is consistent with the declared event. The image evidence (ev-image-front-bumper-no-damage) shows no front bumper damage, which conflicts with the claim’s front impact description and the 4,200 € repair estimate, creating a clear inconsistency. Because of this inconsistency and the high fraud risk score (0.75) highlighting potential misrepresentation, coverage cannot be confirmed at this time. Clause C-05 indicates that a deductible of 500 € would apply if coverage were confirmed, but that is irrelevant until coverage is established. Therefore the claim is undetermined and must be routed for fraud review. "
+  },
+  {
+    "claim_id": "CLM-SYN-004",
+    "coverage_decision": "not_covered",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-02"
+    ],
+    "confidence": 0.95,
+    "needs_human_review": true,
+    "explanation": "The policy covers only third‑party liability and the claim concerns an engine failure without a collision. Clause C‑02 explicitly excludes mechanical failure without an insured collision from coverage. The claim therefore does not fall within any covered scope. Additionally, the declared repair amount (3100 €) exceeds the documented estimate (1850 €), increasing fraud risk. Because the fraud score is high (0.82) and the evidence shows material contradictions, the case is routed to fraud review."
+  },
+  {
+    "claim_id": "CLM-SYN-003",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "confidence": 0.86,
+    "needs_human_review": true,
+    "explanation": "Clause C-01 confirms that collision damage is covered when the incident occurs within the policy period and the damage is consistent with the event, but the evidence shows a significant inconsistency between the declared repair amount (9800 EUR), the repair estimate (1850 EUR), and the incident date. Clause C-04 states that material contradictions between the declared date, damage description, repair estimate, and available history require a fraud review. Therefore the claim coverage status cannot be confirmed and the case must be forwarded to fraud review."
+  }
+]

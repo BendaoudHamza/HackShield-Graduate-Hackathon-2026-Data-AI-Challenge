@@ -67,20 +67,21 @@ variables take precedence over values loaded from `.env`, so update an exported
 Run the claim pipeline with:
 
 ```bash
-uv run python -m src.orchestrator
+uv run python -m src.orchestrator --claim-id CLM-SYN-001
 ```
 
 The equivalent Make target is:
 
 ```bash
-make run
+make run CLAIM_ID=CLM-SYN-001
 ```
 
 By default, the orchestrator reads `data/synthetic-dataset/claims.json`,
 `policies.json`, and the attachments referenced by each synthetic claim. Use
 `--dataset-path PATH` to select another compatible synthetic dataset
-directory. Use `--output-dir PATH` to write the EvidenceStore, decision, and
-error files somewhere else; the default is `data/output/`.
+directory. The orchestrator processes one claim per run; `--claim-id` selects
+it. Use `--output-dir PATH` to write the EvidenceStore, decision, and error
+files somewhere else; the default is `data/output/`.
 
 Run the automated unit tests with:
 
@@ -90,12 +91,13 @@ uv run python -m unittest discover -s tests -v
 
 The repository contains tests for prompt construction, analyzer
 configuration, evidence parsing and validation, policy indexing, schemas,
-input loading, and orchestration helpers. A full four-claim run with live
-provider calls should be recorded separately from unit-test results.
+input loading, and orchestration helpers. Run the four expected claims one at a
+time and record live provider results separately from unit-test results.
 
 For an interactive local demo, start the API with `make api` and open
-`http://127.0.0.1:8000/docs`. It lists prepared datasets, runs the selected
-dataset, and returns its outputs. The endpoint set is documented in
+`http://127.0.0.1:8000/`. The dashboard lists prepared datasets and claim IDs,
+processes one selected claim per request, and displays its outputs. Interactive
+API docs are available at `http://127.0.0.1:8000/docs`. The endpoint set is documented in
 [`api/README.md`](api/README.md).
 
 ## 3. End-to-end pipeline
@@ -114,9 +116,9 @@ For each synthetic claim, the orchestrator performs these steps:
    analyzer. SVG inputs are rasterized to PNG before encoding. Unsupported
    image formats and provider failures are reported per source.
 4. **Run specialist jobs concurrently.** Text jobs and image jobs each use a
-   bounded thread pool. If a source extraction fails, the claim is recorded as
-   failed and the remaining claim stages are skipped; processing continues with
-   the next claim.
+   bounded thread pool. One selected claim is processed per run. If a source
+   extraction fails, the claim is recorded as failed and the remaining stages
+   for that claim are skipped.
 5. **Validate and collect evidence.** The orchestrator checks candidate
    fields, source type, evidence ID prefix, source reference, confidence, and
    duplicate IDs within each source response. Valid candidates become
@@ -141,11 +143,8 @@ For each synthetic claim, the orchestrator performs these steps:
    into `data/output/decision.json`, also a JSON array keyed by `claim_id`.
 10. **Record claim errors.** A failed claim is written to
     `data/output/errors.json` with its claim ID, input index, error code, source
-    reference when available, and message. The file is reset for each run.
-    Invalid claims, extraction failures, and processing errors do not stop the
-    rest of the claims loop.
-11. **Wait between claims.** The orchestrator pauses for three seconds before
-    starting the next claim to reduce provider request bursts.
+    reference when available, and message. Reprocessing a claim updates or
+    clears that claim's prior error record.
 
 ## 4. Models and validation
 
@@ -284,19 +283,3 @@ insufficient, or high-risk claims should remain eligible for human review.
 
 
 ## Showcase
-
-- The claims:
-![claims](./assets/claims.png)
-
-- The policies provided
-![policies](./assets/policies.png)
-
-- The first claim went good, but rate limit raised for the rest
-![rate-limit](./assets/rate-limit.png)
-![rate-limit-error](./assets/rate-limit-error.png)
-
-- Still the evidence for first claim went good.
-![evidence-store](./assets/evidence-store.png)
-
-- Decision based on evidence-store file.
-![decision-file](./assets/decision-file.png)

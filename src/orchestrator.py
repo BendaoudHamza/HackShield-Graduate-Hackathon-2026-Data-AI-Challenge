@@ -4,7 +4,6 @@ import argparse
 import json
 import mimetypes
 import sys
-import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -344,6 +343,12 @@ def _parse_cmd_args(project_root: Path) -> argparse.Namespace:
         help="Directory for EvidenceStore, decision, and error files "
         "(default: data/output).",
     )
+    parser.add_argument(
+        "--claim-id",
+        type=str,
+        required=True,
+        help="Process only the claim with this ID.",
+    )
     args = parser.parse_args()
     return args
 
@@ -355,7 +360,10 @@ def write_claim_error(
     issues: list[ClaimIssue],
     previous_errors: list[dict],
 ) -> None:
-    """Append a failed claim record and persist the run's error list."""
+    """Upsert a failed claim record and persist the error list."""
+    previous_errors[:] = [
+        error for error in previous_errors if error.get("claim_id") != claim_id
+    ]
     error_record = {
         "claim_id": claim_id,
         "claim_index": claim_index,
@@ -374,6 +382,16 @@ def write_claim_error(
     error_path.write_text(
         json.dumps(previous_errors, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
+    )
+
+
+def relative_error_message(message: str, project_root: Path) -> str:
+    """Hide machine-specific parents while keeping paths under the project."""
+    root = str(project_root.resolve())
+    return (
+        message.replace(f"{root}/", f"{project_root.name}/")
+        .replace(f"{root}\\", f"{project_root.name}/")
+        .replace(root, project_root.name)
     )
 
 
@@ -589,10 +607,28 @@ def main() -> None:
             print(f"Claim judger unavailable: {error}", file=sys.stderr)
 
     error_path = output_dir / "errors.json"
-    claim_errors: list[dict] = []
+    indexed_claims = [
+        (index, claim)
+        for index, claim in enumerate(claims_data)
+        if isinstance(claim, dict) and claim.get("claim_id") == args.claim_id
+    ]
+    if len(indexed_claims) != 1:
+        raise ValueError(f"Expected one claim with ID {args.claim_id!r}.")
+
     error_path.parent.mkdir(parents=True, exist_ok=True)
-    error_path.write_text("[]\n", encoding="utf-8")
-    for claim_index, synthetic_claim in enumerate(claims_data):
+    if error_path.exists():
+        claim_errors = json.loads(error_path.read_text(encoding="utf-8"))
+        if not isinstance(claim_errors, list) or not all(
+            isinstance(error, dict) for error in claim_errors
+        ):
+            raise ValueError("Error file must contain a JSON array.")
+    else:
+        claim_errors = []
+    claim_errors = [
+        error for error in claim_errors if error.get("claim_id") != args.claim_id
+    ]
+
+    for claim_index, synthetic_claim in indexed_claims:
         raw_claim_id = (
             synthetic_claim.get("claim_id")
             if isinstance(synthetic_claim, dict)
@@ -624,10 +660,24 @@ def main() -> None:
                 ClaimIssue("processing_failed", f"{type(error).__name__}: {error}")
             ]
         else:
-            if claim_index < len(claims_data) - 1:
-                time.sleep(3)
+            error_path.write_text(
+                json.dumps(claim_errors, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
             continue
 
+        issues = [
+            ClaimIssue(
+                issue.code,
+                relative_error_message(issue.message, project_root),
+                (
+                    relative_error_message(issue.source_ref, project_root)
+                    if issue.source_ref
+                    else None
+                ),
+            )
+            for issue in issues
+        ]
         write_claim_error(
             error_path, claim_index, claim_id, issues, claim_errors
         )
@@ -638,12 +688,6 @@ def main() -> None:
                 f"{issue.code}{source}: {issue.message}",
                 file=sys.stderr,
             )
-        if claim_index < len(claims_data) - 1:
-            time.sleep(3)
-
-
-
-
 if __name__ == "__main__":
     main()
 

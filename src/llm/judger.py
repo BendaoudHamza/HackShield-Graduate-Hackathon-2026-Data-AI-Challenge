@@ -11,6 +11,7 @@ from src.prompts import get_judger_sys_prompt
 from src.schemas import ClaimDecision, EvidenceStore
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+HIGH_FRAUD_SCORE = 0.7
 
 
 class ClaimJudger:
@@ -59,6 +60,29 @@ class ClaimJudger:
 
         return list(clauses.values())
 
+    @staticmethod
+    def _has_amount_overstatement(evidence_store: EvidenceStore) -> bool:
+        """Check whether the declared repair amount exceeds the estimate."""
+        declared_amounts = [
+            evidence.attributes.get("amount_eur")
+            for evidence in evidence_store.evidences
+            if evidence.source_type == "form"
+        ]
+        estimates = [
+            evidence.attributes.get("amount_eur")
+            for evidence in evidence_store.evidences
+            if evidence.source_type == "pdf"
+        ]
+        for declared in declared_amounts:
+            for estimate in estimates:
+                if (
+                    isinstance(declared, (int, float))
+                    and isinstance(estimate, (int, float))
+                    and declared > estimate
+                ):
+                    return True
+        return False
+
     def judge(self, evidence_store: EvidenceStore) -> ClaimDecision:
         """Decide from the store and clauses retrieved from its contract data."""
         retrieved_clauses = self._retrieve_contract_clauses(evidence_store)
@@ -91,6 +115,37 @@ class ClaimJudger:
             raise ValueError( "Judger response claim_id does not match the EvidenceStore.")
 
         available_citations = { clause["clause_id"] for clause in retrieved_clauses }
+
+        if (
+            decision.coverage_decision == "covered"
+            and self._has_amount_overstatement(evidence_store)
+        ):
+            high_risk = evidence_store.fraud.score >= HIGH_FRAUD_SCORE
+            fraud_clauses = [
+                clause["clause_id"]
+                for clause in retrieved_clauses
+                if high_risk and "fraud review" in clause["content"].lower()
+            ]
+            decision = ClaimDecision.model_validate(
+                decision.model_dump()
+                | {
+                    "coverage_decision": "undetermined",
+                    "route": "fraud_review" if high_risk else "human_review",
+                    "fraud_risk": "high" if high_risk else decision.fraud_risk,
+                    "required_citations": list(
+                        dict.fromkeys(
+                            [*decision.required_citations, *fraud_clauses]
+                        )
+                    ),
+                    "confidence": min(decision.confidence, 0.65),
+                    "needs_human_review": True,
+                    "explanation": (
+                        "The declared repair amount exceeds the documented "
+                        "estimate. This discrepancy requires review; it is "
+                        "not proof of fraud, so coverage remains undetermined."
+                    ),
+                }
+            )
         
         invalid_citations = set(decision.required_citations) - available_citations
         if invalid_citations:
