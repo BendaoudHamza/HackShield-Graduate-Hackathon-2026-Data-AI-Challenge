@@ -9,6 +9,8 @@ pip install torch torchvision                      # modele de vision (CPU suffi
 pip install fastapi "uvicorn[standard]" python-multipart   # interface web
 pip install -r requirements-ui.txt                 # interface Streamlit (optionnelle)
 ```
+**Torch est optionnel pour demarrer.** Les 4 cas officiels, les tests et l'evaluation sur les jeux generes tournent sans torch. Sans torch (ou si le systeme le bloque), l'application demarre quand meme : les photos reelles sont jugees inexploitables et le dossier part en revue humaine, avec un avertissement dans le terminal. Pour activer la vision (ResNet-18 sur CPU, environ 1 Go d'espace disque) : `pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu`.
+
 Le poids du modele (`models/resnet18_finetuned.pt`, ~43 Mo) est dans le depot. Au premier lancement, torchvision peut telecharger les poids ImageNet de ResNet-18 uniquement pour l'entrainement (pas pour l'inference). `pytest` doit etre en version < 9 (`pip install "pytest>=7.4,<9"`).
 
 ## Lancer
