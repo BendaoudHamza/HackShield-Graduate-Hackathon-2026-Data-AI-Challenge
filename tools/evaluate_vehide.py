@@ -22,7 +22,14 @@ def evaluate(rows, model):
         with Image.open(row["path"]) as image:
             predictions = detect_damage(image, model)
         output.append((row["boxes"], sorted(predictions, key=lambda p: p["score"], reverse=True)))
-    summary = {"validation_images": len(rows), "seconds": round(perf_counter() - started, 3),
+    summary = match(output)
+    summary["seconds"] = round(perf_counter() - started, 3)
+    return summary
+
+
+def match(output):
+    """Greedy one-to-one matching of score-sorted predictions to annotated boxes, at IoU 0.3 and 0.5."""
+    summary = {"validation_images": len(output),
                "annotated_boxes": sum(len(a) for a, _ in output),
                "predicted_boxes": sum(len(b) for _, b in output)}
     for threshold in (0.3, 0.5):
@@ -43,7 +50,6 @@ def evaluate(rows, model):
             "recall": round(matched / max(1, summary["annotated_boxes"]), 4),
         }
     return summary
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
