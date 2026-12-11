@@ -3,6 +3,8 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
+  Database,
+  FilePlus2,
   FileText,
   Loader2,
   Play,
@@ -30,9 +32,11 @@ import { LoadingState } from "../components/common/LoadingState";
 import { MetricCard } from "../components/common/MetricCard";
 import {
   CoverageBadge,
+  ExecutionModeBadge,
   FraudRiskBadge,
   RouteBadge,
   RunStatusBadge,
+  SourceKindBadge,
 } from "../components/common/StatusBadge";
 import { formatEur, formatUtcTimestamp } from "../utils/format";
 
@@ -108,6 +112,11 @@ export function OverviewPage() {
       ),
     },
     {
+      id: "source",
+      header: "Source",
+      render: (run) => <SourceKindBadge value={run.execution_metadata.source_kind} />,
+    },
+    {
       id: "created",
       header: "Created",
       render: (run) => (
@@ -154,6 +163,16 @@ export function OverviewPage() {
         ),
     },
     {
+      id: "mode",
+      header: "Mode",
+      render: (run) => (
+        <ExecutionModeBadge
+          mode={run.execution_metadata.llm_mode}
+          model={run.execution_metadata.llm_model}
+        />
+      ),
+    },
+    {
       id: "action",
       header: "Workspace",
       align: "right",
@@ -190,6 +209,13 @@ export function OverviewPage() {
               Polling active runs
             </span>
           ) : null}
+          <Link
+            to="/claims/new"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#0F2942] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#163A5C]"
+          >
+            <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+            New Claim
+          </Link>
           <button
             type="button"
             onClick={handleRefreshAll}
@@ -203,6 +229,16 @@ export function OverviewPage() {
             Refresh
           </button>
         </div>
+      </div>
+
+      {/* Ephemeral in-memory storage notice */}
+      <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-2.5 text-xs text-amber-950">
+        <Database className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-800" aria-hidden="true" />
+        <span>
+          Run history and uploaded claim attachments are stored strictly in API process memory (
+          <code className="font-mono-code">in_memory_ephemeral</code>) and are cleared whenever
+          the backend process restarts.
+        </span>
       </div>
 
       {/* Summary metrics */}

@@ -61,7 +61,7 @@ export function SettingsPage() {
         <p className="leading-relaxed">
           Server-side environment configuration is read-only from the UI. Credentials and API
           keys are never accepted from the browser or exposed in API responses. Per-run
-          execution overrides will be configured in the New Claim submission workflow.
+          execution options can be configured in the New Claim submission workflow.
         </p>
       </div>
 

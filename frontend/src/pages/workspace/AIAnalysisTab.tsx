@@ -141,9 +141,10 @@ export function AIAnalysisTab() {
             </h2>
           </div>
 
-          <p className="rounded border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 text-[11px] text-[#475569]">
-            Model detections are unverified candidates, not confirmed physical damage. Detection
-            scores are uncalibrated model outputs, not calibrated probabilities of correctness.
+          <p className="rounded border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 text-[11px] leading-relaxed text-[#475569]">
+            Model detections are unverified candidate observations, not confirmed physical damage.
+            YOLO scores are uncalibrated model scores, not probabilities of fraud or correctness.
+            Missing detections do not prove that damage is absent.
           </p>
 
           {result.image_outputs.length === 0 ? (
@@ -211,9 +212,39 @@ export function AIAnalysisTab() {
                   </dl>
 
                   <p className="font-mono-code text-[11px] text-[#64748B]">
-                    Model: {img.model_name} v{img.model_version} · Bounding boxes:{" "}
+                    Model: {img.model_name} v{img.model_version} · Candidate boxes:{" "}
                     {img.bounding_boxes.length}
                   </p>
+
+                  {img.bounding_boxes.length > 0 ? (
+                    <div className="overflow-x-auto rounded border border-[#E2E8F0] bg-white">
+                      <table className="min-w-full border-collapse text-left text-[11px]">
+                        <thead>
+                          <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                            <th scope="col" className="px-2 py-1 font-semibold">Candidate Class</th>
+                            <th scope="col" className="px-2 py-1 font-semibold">Score (uncal.)</th>
+                            <th scope="col" className="px-2 py-1 font-semibold">Box [x1, y1, x2, y2]</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E2E8F0]">
+                          {img.bounding_boxes.map((box, bIdx) => (
+                            <tr key={`${box.label}-${bIdx}`}>
+                              <td className="font-mono-code px-2 py-1 font-medium text-[#0F2942]">
+                                {box.label}
+                              </td>
+                              <td className="vc-tabular font-mono-code px-2 py-1 text-[#0F172A]">
+                                {box.confidence.toFixed(2)}
+                              </td>
+                              <td className="vc-tabular font-mono-code px-2 py-1 text-[#64748B]">
+                                [{box.x_min.toFixed(0)}, {box.y_min.toFixed(0)},{" "}
+                                {box.x_max.toFixed(0)}, {box.y_max.toFixed(0)}]
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : null}
 
                   {img.warnings.length > 0 ? (
                     <div className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-amber-900">
@@ -274,8 +305,18 @@ export function AIAnalysisTab() {
                   </div>
 
                   <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono-code text-[11px] text-[#64748B]">
+                    <span>
+                      mode=
+                      {pdf.ocr_applied
+                        ? "scanned_ocr"
+                        : pdf.is_scanned
+                          ? "scanned_no_ocr"
+                          : "digital_text"}
+                    </span>
                     <span>is_scanned={String(pdf.is_scanned)}</span>
                     <span>ocr_applied={String(pdf.ocr_applied)}</span>
+                    <span>pages={pdf.page_references.length}</span>
+                    {pdf.tables.length > 0 ? <span>tables={pdf.tables.length}</span> : null}
                     <span className="vc-tabular">
                       confidence={pdf.confidence.toFixed(2)}
                     </span>
@@ -284,12 +325,21 @@ export function AIAnalysisTab() {
                     </span>
                   </div>
 
+                  {pdf.ocr_applied ? (
+                    <div className="rounded border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-blue-950">
+                      OCR applied (<code className="font-mono-code">is_scanned=true</code>,{" "}
+                      <code className="font-mono-code">ocr_applied=true</code>): OCR extraction is
+                      not guaranteed to be accurate; verify extracted figures against the original
+                      scanned document.
+                    </div>
+                  ) : null}
+
                   {pdf.status === "scanned_ocr_required" && !pdf.ocr_applied ? (
                     <div className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-amber-900">
                       <span className="font-mono-code font-semibold">scanned_ocr_required</span> (
                       <code className="font-mono-code">is_scanned=true</code>,{" "}
                       <code className="font-mono-code">ocr_applied=false</code>): OCR is not
-                      active; scanned PDF content was not extracted.
+                      active or failed; scanned PDF content was not extracted.
                     </div>
                   ) : null}
 

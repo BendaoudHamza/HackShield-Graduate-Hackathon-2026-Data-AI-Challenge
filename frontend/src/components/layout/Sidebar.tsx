@@ -1,4 +1,5 @@
 import {
+  FilePlus2,
   FileSpreadsheet,
   LayoutDashboard,
   Shield,
@@ -14,7 +15,8 @@ interface SidebarProps {
 
 const NAV_ITEMS = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
-  { to: "/claims", label: "Claims", icon: FileSpreadsheet, end: false },
+  { to: "/claims", label: "Claims", icon: FileSpreadsheet, end: true },
+  { to: "/claims/new", label: "New Claim", icon: FilePlus2, end: true },
   { to: "/settings", label: "System Settings", icon: SlidersHorizontal, end: false },
 ] as const;
 

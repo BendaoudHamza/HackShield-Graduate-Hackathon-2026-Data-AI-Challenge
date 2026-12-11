@@ -1,0 +1,712 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "execution_mode": "deterministic",
+  "early_exit_mode": "shadow",
+  "early_exit_used": false,
+  "decision_basis": "validated_full_analysis",
+  "pipeline_latency_ms": 26.05,
+  "evaluator_output": {
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-policy-coverage",
+      "ev-form-incident-description",
+      "ev-pdf-estimate-reference",
+      "ev-pdf-estimate-zone",
+      "ev-pdf-estimate-amount",
+      "ev-image-damage-left-side",
+      "ev-pdf-estimate-date",
+      "ev-form-declared-amount",
+      "C-01",
+      "C-05"
+    ],
+    "needs_human_review": false,
+    "explanation": "Routed to automatic processing: determinate coverage_decision='covered' with verified provenance and fraud_risk='low'."
+  },
+  "final_decision": {
+    "claim_id": "CLM-SYN-001",
+    "coverage_decision": "covered",
+    "coverage_determinacy": "determinate",
+    "fraud_risk": "low",
+    "fraud_assessment_level": "full",
+    "evidence_analysis_status": "analyzed",
+    "final_route": "automatic",
+    "eligible_amount_eur": 1550.0,
+    "deductible_eur": 300.0,
+    "policy_id": "POL-SYN-AUTO-001",
+    "policy_source_revision": "src-sha256:cb0175254a1f155d",
+    "policy_catalogue_revision": "vericlaim-policy-cat-2026.1",
+    "policy_resolution_status": "resolved",
+    "policy_validity_status": "in_force",
+    "coverage_clause_ids": [
+      "C-01",
+      "C-05"
+    ],
+    "fraud_clause_ids": [],
+    "all_clause_ids": [
+      "C-01",
+      "C-05"
+    ],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-policy-coverage",
+      "ev-form-incident-description",
+      "ev-pdf-estimate-reference",
+      "ev-pdf-estimate-zone",
+      "ev-pdf-estimate-amount",
+      "ev-image-damage-left-side",
+      "ev-pdf-estimate-date",
+      "ev-form-declared-amount"
+    ],
+    "fraud_signals": [],
+    "coherence_checks": [
+      {
+        "check_id": "required_assessments_present",
+        "passed": true,
+        "severity": "info",
+        "message": "All required policy, evidence, coverage, and fraud inputs are present."
+      },
+      {
+        "check_id": "evidence_analysis_integrity",
+        "passed": true,
+        "severity": "info",
+        "message": "Evidence analysis validated with derived status 'analyzed'."
+      },
+      {
+        "check_id": "claim_identity_alignment",
+        "passed": true,
+        "severity": "info",
+        "message": "All supplied components reference claim CLM-SYN-001."
+      },
+      {
+        "check_id": "policy_provenance_alignment",
+        "passed": true,
+        "severity": "info",
+        "message": "Policy POL-SYN-AUTO-001 (src-sha256:cb0175254a1f155d) aligned between PolicyPackage and CoverageAssessment."
+      },
+      {
+        "check_id": "coverage_provenance_validation",
+        "passed": true,
+        "severity": "info",
+        "message": "All coverage clause and evidence references resolved."
+      },
+      {
+        "check_id": "fraud_provenance_validation",
+        "passed": true,
+        "severity": "info",
+        "message": "All fraud signal evidence and clause references resolved against EvidenceStore and PolicyPackage."
+      }
+    ],
+    "coherence_passed": true,
+    "reason_codes": [
+      "automatic_processing_eligible",
+      "collision_damage_covered",
+      "deductible_applied"
+    ],
+    "limitations": [
+      "Coverage 'theft' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md.",
+      "Coverage 'glass' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md.",
+      "Optional field 'declared_at' is absent from claim input; reporting-delay L1 check skipped."
+    ],
+    "recommended_action": "approve_covered_claim_with_deductible",
+    "explanation": "Routed to automatic processing: determinate coverage_decision='covered' with verified provenance and fraud_risk='low'."
+  },
+  "coverage_assessment": {
+    "stage": "final",
+    "decision": "covered",
+    "determinacy": "determinate",
+    "policy_id": "POL-SYN-AUTO-001",
+    "policy_source_revision": "src-sha256:cb0175254a1f155d",
+    "policy_catalogue_revision": "vericlaim-policy-cat-2026.1",
+    "policy_resolution_status": "resolved",
+    "policy_validity_status": "in_force",
+    "fact_basis": "validated",
+    "applicable_clause_ids": [
+      "C-01",
+      "C-05"
+    ],
+    "supporting_evidence_ids": [
+      "ev-form-incident-date",
+      "ev-policy-coverage",
+      "ev-form-incident-description",
+      "ev-pdf-estimate-reference",
+      "ev-pdf-estimate-zone",
+      "ev-pdf-estimate-amount",
+      "ev-image-damage-left-side",
+      "ev-pdf-estimate-date",
+      "ev-form-declared-amount"
+    ],
+    "rule_trace": [
+      {
+        "rule_id": "policy:validity",
+        "rule_type": "policy_validity",
+        "clause_ids": [],
+        "clause_source_refs": [],
+        "predicates": {
+          "policy_in_force": "TRUE"
+        },
+        "result": "TRUE",
+        "status": "satisfied",
+        "supporting_evidence_ids": [
+          "ev-form-incident-date",
+          "ev-policy-coverage"
+        ],
+        "explanation": "Policy POL-SYN-AUTO-001 is in force on 2026-11-17."
+      },
+      {
+        "rule_id": "grant:collision_damage",
+        "rule_type": "coverage_grant",
+        "clause_ids": [
+          "C-01"
+        ],
+        "clause_source_refs": [
+          "auto-policy-synthetic.md#C-01"
+        ],
+        "predicates": {
+          "policy_in_force": "TRUE",
+          "is_collision_event": "TRUE",
+          "reported_damage_consistent": "TRUE"
+        },
+        "result": "TRUE",
+        "status": "satisfied",
+        "supporting_evidence_ids": [
+          "ev-form-incident-date",
+          "ev-policy-coverage",
+          "ev-form-incident-description",
+          "ev-pdf-estimate-zone",
+          "ev-image-damage-left-side",
+          "ev-pdf-estimate-date",
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ],
+        "explanation": "Clause C-01 collision_damage grant evaluated to TRUE (policy_in_force=TRUE, is_collision_event=TRUE, reported_damage_consistent=TRUE)."
+      },
+      {
+        "rule_id": "excl:excl-c02-mechanical-failure-without-collision",
+        "rule_type": "exclusion",
+        "clause_ids": [
+          "C-02"
+        ],
+        "clause_source_refs": [
+          "auto-policy-synthetic.md#C-02"
+        ],
+        "predicates": {
+          "is_mechanical_failure": "FALSE",
+          "no_insured_collision": "FALSE"
+        },
+        "result": "FALSE",
+        "status": "not_triggered",
+        "supporting_evidence_ids": [
+          "ev-form-incident-description"
+        ],
+        "explanation": "Clause C-02 exclusion evaluated to FALSE for collision_damage (is_mechanical_failure=FALSE, no_insured_collision=FALSE)."
+      },
+      {
+        "rule_id": "ungrounded_coverage:theft",
+        "rule_type": "ungrounded_coverage",
+        "clause_ids": [],
+        "clause_source_refs": [],
+        "predicates": {
+          "policy_in_force": "TRUE",
+          "ungrounded_coverage:theft": "UNKNOWN"
+        },
+        "result": "UNKNOWN",
+        "status": "unsupported",
+        "supporting_evidence_ids": [
+          "ev-form-incident-date",
+          "ev-policy-coverage"
+        ],
+        "explanation": "Coverage 'theft' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md."
+      },
+      {
+        "rule_id": "ungrounded_coverage:glass",
+        "rule_type": "ungrounded_coverage",
+        "clause_ids": [],
+        "clause_source_refs": [],
+        "predicates": {
+          "policy_in_force": "TRUE",
+          "ungrounded_coverage:glass": "UNKNOWN"
+        },
+        "result": "UNKNOWN",
+        "status": "unsupported",
+        "supporting_evidence_ids": [
+          "ev-form-incident-date",
+          "ev-policy-coverage"
+        ],
+        "explanation": "Coverage 'glass' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md."
+      },
+      {
+        "rule_id": "deductible:c05",
+        "rule_type": "deductible",
+        "clause_ids": [
+          "C-05"
+        ],
+        "clause_source_refs": [
+          "auto-policy-synthetic.md#C-05"
+        ],
+        "predicates": {
+          "eligible_repair_amount_established": "TRUE"
+        },
+        "result": "TRUE",
+        "status": "satisfied",
+        "supporting_evidence_ids": [
+          "ev-pdf-estimate-amount"
+        ],
+        "explanation": "Clause C-05 deductible applied: 1850 - 300 = 1550 EUR."
+      }
+    ],
+    "blocking_unknowns": [],
+    "evaluated_requirements": [
+      {
+        "requirement_id": "req-c03-incident-description",
+        "evidence_kind": "incident_description",
+        "status": "satisfied",
+        "triggered": true,
+        "blocking_for": [
+          "coverage"
+        ],
+        "blocks_decision": false,
+        "satisfied_by_alternative_kind": null,
+        "supporting_evidence_ids": [
+          "ev-form-incident-description"
+        ],
+        "clause_ids": [
+          "C-03"
+        ],
+        "reason": "Incident description is established from the structured claim form."
+      },
+      {
+        "requirement_id": "req-c03-reasonable-damage-evidence",
+        "evidence_kind": "reasonable_damage_evidence",
+        "status": "satisfied",
+        "triggered": true,
+        "blocking_for": [
+          "coverage",
+          "payable_amount",
+          "fraud_confidence"
+        ],
+        "blocks_decision": false,
+        "satisfied_by_alternative_kind": null,
+        "supporting_evidence_ids": [
+          "ev-pdf-estimate-reference",
+          "ev-pdf-estimate-zone",
+          "ev-pdf-estimate-amount",
+          "ev-image-damage-left-side"
+        ],
+        "clause_ids": [
+          "C-03"
+        ],
+        "reason": "Reasonable evidence of damage is provided by a relevant repair estimate and corroborating damage image(s)."
+      }
+    ],
+    "deductible": {
+      "clause_ids": [
+        "C-05"
+      ],
+      "deductible_eur": 300.0,
+      "eligible_repair_amount_eur": 1850.0,
+      "deductible_applied_eur": 300.0,
+      "payable_amount_eur": 1550.0,
+      "raw_net_eur": 1550.0,
+      "amount_below_or_equal_deductible": false,
+      "supporting_evidence_ids": [
+        "ev-pdf-estimate-amount"
+      ],
+      "formula": "1850 - 300 = 1550 EUR"
+    },
+    "limitations": [
+      "Coverage 'theft' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md.",
+      "Coverage 'glass' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md."
+    ],
+    "reason_codes": [
+      "collision_damage_covered",
+      "deductible_applied"
+    ],
+    "explanation": "Coverage determined as 'covered' under policy POL-SYN-AUTO-001 (Clause C-01 collision_damage conditions satisfied and no exclusion triggered). Clause C-05 deductible calculation: 1850 - 300 = 1550 EUR."
+  },
+  "fraud_assessment": {
+    "claim_id": "CLM-SYN-001",
+    "level": "full",
+    "risk": "low",
+    "score": null,
+    "signals": [],
+    "checks": [
+      {
+        "check_id": "l2_analysis_validation",
+        "status": "completed_clear",
+        "mandatory": true,
+        "detail": "EvidenceStore and ConsistencyAnalysisResult passed structural preconditions.",
+        "evidence_ids": []
+      },
+      {
+        "check_id": "l2_check_incident_vs_document_date",
+        "status": "completed_clear",
+        "mandatory": true,
+        "detail": "Cross-modal check incident_vs_document_date completed with consistent evidence.",
+        "evidence_ids": [
+          "ev-form-incident-date",
+          "ev-pdf-estimate-date"
+        ]
+      },
+      {
+        "check_id": "l2_check_declared_vs_estimate_amount",
+        "status": "completed_clear",
+        "mandatory": true,
+        "detail": "Cross-modal check declared_vs_estimate_amount completed with consistent evidence.",
+        "evidence_ids": [
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-amount"
+        ]
+      },
+      {
+        "check_id": "l2_check_incident_vs_estimate_damage",
+        "status": "completed_clear",
+        "mandatory": true,
+        "detail": "Cross-modal check incident_vs_estimate_damage completed with consistent evidence.",
+        "evidence_ids": [
+          "ev-form-incident-description",
+          "ev-pdf-estimate-zone"
+        ]
+      },
+      {
+        "check_id": "l2_check_declared_vs_visual_damage",
+        "status": "completed_clear",
+        "mandatory": true,
+        "detail": "Cross-modal check declared_vs_visual_damage completed with consistent evidence.",
+        "evidence_ids": [
+          "ev-form-incident-description",
+          "ev-pdf-estimate-zone",
+          "ev-image-damage-left-side"
+        ]
+      },
+      {
+        "check_id": "l2_file_forensics",
+        "status": "unavailable_optional",
+        "mandatory": false,
+        "detail": "No file-forensics indicators available from multimodal backends (optional).",
+        "evidence_ids": []
+      },
+      {
+        "check_id": "l2_corroboration_sufficiency",
+        "status": "completed_clear",
+        "mandatory": true,
+        "detail": "All applicable mandatory fraud corroboration checks were able to complete.",
+        "evidence_ids": []
+      }
+    ],
+    "applicable_clause_ids": [],
+    "supporting_evidence_ids": [
+      "ev-form-incident-date",
+      "ev-pdf-estimate-date",
+      "ev-form-declared-amount",
+      "ev-pdf-estimate-amount",
+      "ev-form-incident-description",
+      "ev-pdf-estimate-zone",
+      "ev-image-damage-left-side"
+    ],
+    "source_refs": [
+      "claims.json#incident/date",
+      "repair-estimate.txt#Date du devis",
+      "claims.json#CLM-SYN-001/estimated_amount_eur",
+      "repair-estimate.txt#Montant total TTC",
+      "claims.json#incident/description",
+      "repair-estimate.txt#Zone",
+      "damage-left-side.svg#portiere-avant-gauche"
+    ],
+    "limitations": [
+      "Optional field 'declared_at' is absent from claim input; reporting-delay L1 check skipped."
+    ],
+    "unknown_reasons": [],
+    "investigation_recommended": false,
+    "escalation_required": false,
+    "explanation": "Low fraud risk for claim CLM-SYN-001: all applicable mandatory fraud checks completed without material contradiction or anomaly signals."
+  },
+  "evidence_store": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident-date",
+        "source_type": "form",
+        "source_ref": "claims.json#incident/date",
+        "claim": "La date du sinistre declaree est le 2026-11-17.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-17",
+          "relevance_status": "relevant",
+          "relevance_reason": "Élément déclaratif du sinistre pertinent pour l'analyse."
+        }
+      },
+      {
+        "evidence_id": "ev-form-incident-description",
+        "source_type": "form",
+        "source_ref": "claims.json#incident/description",
+        "claim": "Description declaree du sinistre : Lateral impact while parking.",
+        "confidence": 1.0,
+        "attributes": {
+          "description": "Lateral impact while parking.",
+          "incident_type": "collision",
+          "relevance_status": "relevant",
+          "relevance_reason": "Élément déclaratif du sinistre pertinent pour l'analyse."
+        }
+      },
+      {
+        "evidence_id": "ev-form-declared-amount",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-001/estimated_amount_eur",
+        "claim": "Le montant declare du sinistre est de 1850 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "declared_amount_eur": 1850.0,
+          "relevance_status": "relevant",
+          "relevance_reason": "Élément déclaratif du sinistre pertinent pour l'analyse."
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-001",
+        "claim": "La police POL-SYN-AUTO-001 couvre : collision_damage, theft, glass (franchise 300 EUR).",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-001",
+          "coverages": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": 300.0,
+          "product": "auto-premium",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "relevance_status": "relevant",
+          "relevance_reason": "Données contractuelles de la police pertinentes pour le dossier."
+        }
+      },
+      {
+        "evidence_id": "ev-image-damage-left-side",
+        "source_type": "image",
+        "source_ref": "damage-left-side.svg#portiere-avant-gauche",
+        "claim": "L'image damage-left-side.svg montre un dommage visible (gravité moderate) sur la zone : portiere avant gauche.",
+        "confidence": 0.9,
+        "attributes": {
+          "zone": "portiere avant gauche",
+          "damage_detected": true,
+          "severity": "moderate",
+          "image_status": "analyzed",
+          "is_synthetic_fixture": true,
+          "model_name": "vericlaim-svg-fixture-analyzer",
+          "model_version": "1.0.0",
+          "damage_type": "bodywork_damage",
+          "image_format": "svg",
+          "visual_cues": [
+            "text_metadata",
+            "red_damage_overlay"
+          ],
+          "relevance_status": "relevant",
+          "relevance_reason": "L'analyse visuelle de carrosserie est pertinente pour une collision déclarée."
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-reference",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Reference",
+        "claim": "Le devis porte la reference DEV-001.",
+        "confidence": 0.99,
+        "attributes": {
+          "reference": "DEV-001",
+          "document_type": "repair_estimate",
+          "document_format": "text",
+          "parser_name": "vericlaim-pypdf-document-parser",
+          "parser_version": "1.0.0/pypdf-7.3.1",
+          "ocr_applied": false,
+          "page_number": 1,
+          "vehicle_model": "modele fictif VC-01",
+          "relevance_status": "relevant",
+          "relevance_reason": "Le devis de réparation de carrosserie est pertinent pour une collision déclarée."
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-zone",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Zone",
+        "claim": "Le devis concerne la zone : aile avant gauche et portiere avant gauche.",
+        "confidence": 0.99,
+        "attributes": {
+          "damaged_zone": "aile avant gauche et portiere avant gauche",
+          "document_type": "repair_estimate",
+          "document_format": "text",
+          "parser_name": "vericlaim-pypdf-document-parser",
+          "parser_version": "1.0.0/pypdf-7.3.1",
+          "ocr_applied": false,
+          "page_number": 1,
+          "relevance_status": "relevant",
+          "relevance_reason": "Le devis de réparation de carrosserie est pertinent pour une collision déclarée."
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-amount",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Montant total TTC",
+        "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+        "confidence": 0.99,
+        "attributes": {
+          "amount_eur": 1850.0,
+          "document_type": "repair_estimate",
+          "document_format": "text",
+          "parser_name": "vericlaim-pypdf-document-parser",
+          "parser_version": "1.0.0/pypdf-7.3.1",
+          "ocr_applied": false,
+          "page_number": 1,
+          "relevance_status": "relevant",
+          "relevance_reason": "Le devis de réparation de carrosserie est pertinent pour une collision déclarée."
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-date",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Date du devis",
+        "claim": "Le devis est date du 2026-11-18.",
+        "confidence": 0.99,
+        "attributes": {
+          "estimate_date": "2026-11-18",
+          "document_type": "repair_estimate",
+          "document_format": "text",
+          "parser_name": "vericlaim-pypdf-document-parser",
+          "parser_version": "1.0.0/pypdf-7.3.1",
+          "ocr_applied": false,
+          "page_number": 1,
+          "relevance_status": "relevant",
+          "relevance_reason": "Le devis de réparation de carrosserie est pertinent pour une collision déclarée."
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": []
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
+    }
+  },
+  "image_outputs": [
+    {
+      "source_ref": "damage-left-side.svg",
+      "source_type": "image",
+      "detected_damage": true,
+      "damage_type": "bodywork_damage",
+      "vehicle_zone": "portiere avant gauche",
+      "severity": "moderate",
+      "confidence": 0.9,
+      "bounding_boxes": [],
+      "status": "analyzed",
+      "is_synthetic_fixture": true,
+      "model_name": "vericlaim-svg-fixture-analyzer",
+      "model_version": "1.0.0",
+      "summary": "L'image damage-left-side.svg montre un dommage visible (gravité moderate) sur la zone : portiere avant gauche.",
+      "warnings": [],
+      "error_message": null,
+      "extraction_metadata": {
+        "image_format": "svg",
+        "visual_cues": [
+          "text_metadata",
+          "red_damage_overlay"
+        ]
+      }
+    }
+  ],
+  "pdf_outputs": [
+    {
+      "source_ref": "repair-estimate.txt",
+      "document_type": "repair_estimate",
+      "extracted_fields": [
+        {
+          "field_name": "reference",
+          "value": "DEV-001",
+          "confidence": 0.99,
+          "page_number": 1,
+          "source_ref": "repair-estimate.txt#Reference",
+          "raw_text": "DEV-001"
+        },
+        {
+          "field_name": "vehicle_model",
+          "value": "modele fictif VC-01",
+          "confidence": 0.99,
+          "page_number": 1,
+          "source_ref": "repair-estimate.txt#Vehicule",
+          "raw_text": "modele fictif VC-01"
+        },
+        {
+          "field_name": "damaged_zone",
+          "value": "aile avant gauche et portiere avant gauche",
+          "confidence": 0.99,
+          "page_number": 1,
+          "source_ref": "repair-estimate.txt#Zone",
+          "raw_text": "aile avant gauche et portiere avant gauche"
+        },
+        {
+          "field_name": "amount_eur",
+          "value": 1850.0,
+          "confidence": 0.99,
+          "page_number": 1,
+          "source_ref": "repair-estimate.txt#Montant total TTC",
+          "raw_text": "1850 EUR"
+        },
+        {
+          "field_name": "estimate_date",
+          "value": "2026-11-18",
+          "confidence": 0.99,
+          "page_number": 1,
+          "source_ref": "repair-estimate.txt#Date du devis",
+          "raw_text": "2026-11-18"
+        }
+      ],
+      "missing_fields": [],
+      "tables": [],
+      "page_references": [
+        {
+          "page_number": 1,
+          "section": "full_text",
+          "source_ref": "repair-estimate.txt#page=1"
+        }
+      ],
+      "is_scanned": false,
+      "ocr_applied": false,
+      "confidence": 0.99,
+      "status": "extracted",
+      "warnings": [],
+      "errors": [],
+      "parser_name": "vericlaim-pypdf-document-parser",
+      "parser_version": "1.0.0/pypdf-7.3.1",
+      "extraction_metadata": {
+        "document_format": "text",
+        "extraction_engine": "utf8_text",
+        "page_count": 1
+      }
+    }
+  ],
+  "integrity_audit": {
+    "validation_passed": true,
+    "reflection_decision": "approved",
+    "coherence_passed": true,
+    "invalid_evidence_citations": [],
+    "invalid_clause_citations": []
+  },
+  "organizer_expected": {
+    "claim_id": "CLM-SYN-001",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ]
+  }
+}

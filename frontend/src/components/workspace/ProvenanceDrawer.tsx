@@ -1,15 +1,20 @@
 import {
   AlertTriangle,
   BookOpen,
-  ExternalLink,
+  Download,
+  Eye,
   FileSearch,
   Hash,
   X,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { getApiBaseUrl } from "../../api/client";
-import type { ClaimRunRecord } from "../../api/types";
+import { apiClient } from "../../api/client";
+import type { AttachmentPublicMetadata, ClaimRunRecord } from "../../api/types";
+import {
+  AttachmentPreviewModal,
+  getSafePreviewKind,
+} from "./AttachmentPreviewModal";
 import type { ProvenanceSelection } from "./ProvenanceContext";
 
 interface ProvenanceDrawerProps {
@@ -20,6 +25,8 @@ interface ProvenanceDrawerProps {
 
 export function ProvenanceDrawer({ selection, run, onClose }: ProvenanceDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [previewAttachment, setPreviewAttachment] =
+    useState<AttachmentPublicMetadata | null>(null);
 
   useEffect(() => {
     if (!selection) {
@@ -199,19 +206,46 @@ export function ProvenanceDrawer({ selection, run, onClose }: ProvenanceDrawerPr
                     Original Attachment Preview
                   </h3>
                   {matchedAttachment && matchedAttachment.preview_url ? (
-                    <div className="mt-1.5 flex items-center justify-between gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs">
-                      <span className="font-mono-code truncate text-[#0F2942]">
-                        {matchedAttachment.display_name}
-                      </span>
-                      <a
-                        href={`${getApiBaseUrl()}${matchedAttachment.preview_url}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1 font-medium text-[#1D4ED8] hover:underline"
-                      >
-                        Open safe download
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
+                    <div className="mt-1.5 space-y-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-code truncate font-medium text-[#0F2942]">
+                          {matchedAttachment.display_name}
+                        </span>
+                        <div className="flex shrink-0 items-center gap-2">
+                          {getSafePreviewKind(matchedAttachment) !== "none" ? (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewAttachment(matchedAttachment)}
+                              className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-medium text-[#0F2942] hover:bg-slate-50"
+                            >
+                              <Eye className="h-3 w-3" aria-hidden="true" />
+                              Preview
+                            </button>
+                          ) : null}
+                          <a
+                            href={apiClient.resolveAttachmentUrl(matchedAttachment.preview_url)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            download={matchedAttachment.display_name}
+                            className="inline-flex items-center gap-1 font-medium text-[#1D4ED8] hover:underline"
+                          >
+                            <Download className="h-3 w-3" aria-hidden="true" />
+                            Download
+                          </a>
+                        </div>
+                      </div>
+                      {getSafePreviewKind(matchedAttachment) === "raster_image" ? (
+                        <img
+                          src={apiClient.resolveAttachmentUrl(matchedAttachment.preview_url)}
+                          alt={matchedAttachment.display_name}
+                          className="max-h-48 w-full rounded border border-[#E2E8F0] bg-white object-contain"
+                        />
+                      ) : matchedAttachment.extension.toLowerCase() === ".svg" ? (
+                        <p className="text-[11px] text-[#64748B]">
+                          Uploaded SVG files are served as plain text download only (inline SVG
+                          execution blocked).
+                        </p>
+                      ) : null}
                     </div>
                   ) : (
                     <p className="mt-1.5 rounded-md border border-dashed border-[#CBD5E1] bg-slate-50 px-3 py-2.5 text-xs text-[#64748B]">
@@ -310,6 +344,10 @@ export function ProvenanceDrawer({ selection, run, onClose }: ProvenanceDrawerPr
           )}
         </div>
       </aside>
+      <AttachmentPreviewModal
+        attachment={previewAttachment}
+        onClose={() => setPreviewAttachment(null)}
+      />
     </div>
   );
 }

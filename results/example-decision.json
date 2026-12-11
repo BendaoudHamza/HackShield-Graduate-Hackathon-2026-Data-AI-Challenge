@@ -1,0 +1,48 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "coverage_decision": "covered",
+  "coverage_determinacy": "determinate",
+  "route": "automatic",
+  "final_route": "automatic",
+  "fraud_risk": "low",
+  "fraud_score": null,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "deductible_eur": 300.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-policy-coverage",
+    "ev-form-incident-description",
+    "ev-pdf-estimate-reference",
+    "ev-pdf-estimate-zone",
+    "ev-pdf-estimate-amount",
+    "ev-image-damage-left-side",
+    "ev-pdf-estimate-date",
+    "ev-form-declared-amount",
+    "C-01",
+    "C-05"
+  ],
+  "evidence_ids": [
+    "ev-form-incident-date",
+    "ev-policy-coverage",
+    "ev-form-incident-description",
+    "ev-pdf-estimate-reference",
+    "ev-pdf-estimate-zone",
+    "ev-pdf-estimate-amount",
+    "ev-image-damage-left-side",
+    "ev-pdf-estimate-date",
+    "ev-form-declared-amount"
+  ],
+  "clause_ids": [
+    "C-01",
+    "C-05"
+  ],
+  "needs_human_review": false,
+  "coherence_passed": true,
+  "recommended_action": "approve_covered_claim_with_deductible",
+  "explanation": "Routed to automatic processing: determinate coverage_decision='covered' with verified provenance and fraud_risk='low'.",
+  "execution_mode": "deterministic",
+  "policy_id": "POL-SYN-AUTO-001",
+  "policy_source_revision": "src-sha256:cb0175254a1f155d"
+}

@@ -773,3 +773,30 @@ export interface FixtureListResponse {
   fixtures: FixtureClaimSummary[];
   total: number;
 }
+
+export interface InlinePolicySubmission {
+  product?: string | null;
+  effective_from?: string | null;
+  effective_to?: string | null;
+  coverages: string[];
+  deductible_eur?: number;
+}
+
+export interface ClaimSubmissionPayload {
+  claim_id?: string | null;
+  policy_id: string;
+  incident_date: string;
+  incident_type?: string | null;
+  location?: string | null;
+  description: string;
+  declared_amount_eur: number;
+  declared_at?: string | null;
+  reported_by?: string | null;
+  inline_policy?: InlinePolicySubmission | null;
+}
+
+export interface SubmitClaimRequest {
+  claim: ClaimSubmissionPayload;
+  options?: RunExecutionOptions;
+  files: File[];
+}

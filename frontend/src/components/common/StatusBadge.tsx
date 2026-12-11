@@ -18,6 +18,7 @@ import type {
   EarlyExitMode,
   FraudRiskBand,
   LLMExecutionMode,
+  RunSourceKind,
   RunStatus,
 } from "../../api/types";
 
@@ -205,4 +206,27 @@ export function EarlyExitBadge({
       {label}
     </span>
   );
+}
+
+export function SourceKindBadge({ value }: { value: RunSourceKind }) {
+  switch (value) {
+    case "submitted":
+      return (
+        <span className={`${BASE_BADGE} border-blue-200 bg-blue-50 text-blue-800`}>
+          Submitted
+        </span>
+      );
+    case "synthetic_fixture":
+      return (
+        <span className={`${BASE_BADGE} border-slate-200 bg-slate-100 text-slate-700`}>
+          Synthetic fixture
+        </span>
+      );
+    case "sample_fixture":
+      return (
+        <span className={`${BASE_BADGE} border-slate-200 bg-slate-100 text-slate-700`}>
+          Sample fixture
+        </span>
+      );
+  }
 }

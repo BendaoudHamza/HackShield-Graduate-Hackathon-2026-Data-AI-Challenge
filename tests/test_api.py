@@ -538,3 +538,106 @@ def test_live_mode_with_scripted_backend_and_failed_job_error_sanitization(tmp_p
         assert "[REDACTED]" in r_failed["error"]["message"]
         assert "[PATH_REDACTED]" in r_failed["error"]["message"]
         _assert_no_host_paths_or_secrets(r_failed, forbidden_tokens=(secret,))
+
+
+def test_multipart_multiple_raster_and_pdf_attachments_preview_headers(tmp_path):
+    """Verify multi-attachment raster JPG/PNG + digital PDF submission and safe preview headers."""
+    import io
+
+    from PIL import Image
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+    from vericlaim.agents.image_analysis import ImageAnalysisAgent
+    from vericlaim.agents.pdf_analysis import PDFAnalysisAgent
+
+    store = RunStore(upload_root=tmp_path / "uploads")
+    env_file = tmp_path / ".env"
+    env_file.write_text("# empty\n", encoding="utf-8")
+    test_app = create_app(
+        run_store=store,
+        env_path=env_file,
+        image_agent=ImageAnalysisAgent(),
+        pdf_agent=PDFAnalysisAgent(),
+    )
+
+    jpg_buf = io.BytesIO()
+    Image.new("RGB", (120, 90), color=(80, 100, 120)).save(jpg_buf, format="JPEG")
+    png_buf = io.BytesIO()
+    Image.new("RGB", (120, 90), color=(140, 120, 100)).save(png_buf, format="PNG")
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=595, height=842)
+    font = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type1"),
+            NameObject("/BaseFont"): NameObject("/Helvetica"),
+        }
+    )
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})}
+    )
+    stream = DecodedStreamObject()
+    stream.set_data(
+        b"BT /F1 11 Tf 50 780 Td 16 TL "
+        b"(Reference: DEV-MULTI-01) Tj T* (Zone: portiere avant gauche) Tj "
+        b"T* (Montant total TTC: 1850 EUR) Tj T* (Date du devis: 2026-11-18) Tj ET"
+    )
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    pdf_buf = io.BytesIO()
+    writer.write(pdf_buf)
+
+    claim_payload = {
+        "policy_id": "POL-SYN-AUTO-001",
+        "incident_date": "2026-11-17",
+        "incident_type": "collision",
+        "location": "Lyon",
+        "description": "Choc lateral sur portiere avant gauche.",
+        "declared_amount_eur": 1850.0,
+        "reported_by": "policyholder",
+    }
+
+    with TestClient(test_app) as client:
+        resp = client.post(
+            "/api/runs/submit",
+            data={
+                "claim": json.dumps(claim_payload),
+                "options": json.dumps(
+                    {
+                        "llm_mode": "deterministic",
+                        "early_exit_mode": "shadow",
+                        "shadow_evidence_agent": False,
+                    }
+                ),
+            },
+            files=[
+                ("files", ("front_view.jpg", jpg_buf.getvalue(), "image/jpeg")),
+                ("files", ("side_view.png", png_buf.getvalue(), "image/png")),
+                ("files", ("estimate.pdf", pdf_buf.getvalue(), "application/pdf")),
+            ],
+        )
+        assert resp.status_code == 202
+        created = resp.json()
+        assert created["claim_id"].startswith("CLM-WEB-")
+        assert len(created["attachments"]) == 3
+        _assert_no_host_paths_or_secrets(created)
+
+        done = client.get(f"/api/runs/{created['run_id']}").json()
+        assert done["status"] == "completed"
+        assert len(done["result"]["pdf_outputs"]) == 1
+        assert done["result"]["pdf_outputs"][0]["status"] == "extracted"
+
+        jpg_att = next(a for a in created["attachments"] if a["extension"] == ".jpg")
+        jpg_resp = client.get(jpg_att["preview_url"])
+        assert jpg_resp.status_code == 200
+        assert jpg_resp.headers["content-type"] == "image/jpeg"
+        assert "content-disposition" not in jpg_resp.headers
+        assert jpg_resp.headers["x-content-type-options"] == "nosniff"
+
+        pdf_att = next(a for a in created["attachments"] if a["extension"] == ".pdf")
+        pdf_resp = client.get(pdf_att["preview_url"])
+        assert pdf_resp.status_code == 200
+        assert pdf_resp.headers["content-type"] == "application/pdf"
+        assert "attachment;" in pdf_resp.headers["content-disposition"]
+        assert pdf_resp.headers["x-content-type-options"] == "nosniff"

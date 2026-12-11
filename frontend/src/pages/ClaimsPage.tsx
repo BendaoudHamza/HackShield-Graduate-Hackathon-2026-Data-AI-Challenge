@@ -2,6 +2,8 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Database,
+  FilePlus2,
   FileSpreadsheet,
   FilterX,
   Loader2,
@@ -17,6 +19,7 @@ import type {
   CoverageDecision,
   DecisionRoute,
   FraudRiskBand,
+  RunSourceKind,
   RunStatus,
 } from "../api/types";
 import { DataTable, type ColumnDef } from "../components/common/DataTable";
@@ -30,6 +33,7 @@ import {
   FraudRiskBadge,
   RouteBadge,
   RunStatusBadge,
+  SourceKindBadge,
 } from "../components/common/StatusBadge";
 import { formatUtcTimestamp } from "../utils/format";
 
@@ -37,6 +41,7 @@ export function ClaimsPage() {
   const [limit, setLimit] = useState(25);
   const [offset, setOffset] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
+  const [sourceFilter, setSourceFilter] = useState<RunSourceKind | "all">("all");
   const [statusFilter, setStatusFilter] = useState<RunStatus | "all">("all");
   const [coverageFilter, setCoverageFilter] = useState<CoverageDecision | "all">("all");
   const [fraudFilter, setFraudFilter] = useState<FraudRiskBand | "all">("all");
@@ -48,6 +53,7 @@ export function ClaimsPage() {
 
   const hasFilters =
     searchTerm.trim() !== "" ||
+    sourceFilter !== "all" ||
     statusFilter !== "all" ||
     coverageFilter !== "all" ||
     fraudFilter !== "all" ||
@@ -61,6 +67,9 @@ export function ClaimsPage() {
         !run.claim_id.toLowerCase().includes(q) &&
         !run.run_id.toLowerCase().includes(q)
       ) {
+        return false;
+      }
+      if (sourceFilter !== "all" && run.execution_metadata.source_kind !== sourceFilter) {
         return false;
       }
       if (statusFilter !== "all" && run.status !== statusFilter) {
@@ -78,10 +87,11 @@ export function ClaimsPage() {
       }
       return true;
     });
-  }, [runs, searchTerm, statusFilter, coverageFilter, fraudFilter, routeFilter]);
+  }, [runs, searchTerm, sourceFilter, statusFilter, coverageFilter, fraudFilter, routeFilter]);
 
   const clearFilters = () => {
     setSearchTerm("");
+    setSourceFilter("all");
     setStatusFilter("all");
     setCoverageFilter("all");
     setFraudFilter("all");
@@ -103,6 +113,11 @@ export function ClaimsPage() {
           <p className="font-mono-code text-xs text-[#64748B]">{run.claim_summary.policy_id}</p>
         </div>
       ),
+    },
+    {
+      id: "source_kind",
+      header: "Source",
+      render: (run) => <SourceKindBadge value={run.execution_metadata.source_kind} />,
     },
     {
       id: "run_id",
@@ -231,6 +246,13 @@ export function ClaimsPage() {
               Live polling active
             </span>
           ) : null}
+          <Link
+            to="/claims/new"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#0F2942] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#163A5C]"
+          >
+            <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+            New Claim
+          </Link>
           <button
             type="button"
             onClick={() => void runsQuery.refetch()}
@@ -246,9 +268,18 @@ export function ClaimsPage() {
         </div>
       </div>
 
+      {/* In-memory ephemeral storage notice */}
+      <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-2.5 text-xs text-amber-950">
+        <Database className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-800" aria-hidden="true" />
+        <span>
+          Stored runs and attachments are held in API process memory only and are cleared when the
+          API process restarts.
+        </span>
+      </div>
+
       {/* Filter & search toolbar */}
       <section aria-label="Filter claim runs" className="vc-surface p-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
           <div className="sm:col-span-2">
             <label
               htmlFor="claims-search"
@@ -270,6 +301,26 @@ export function ClaimsPage() {
                 className="w-full rounded-md border border-[#CBD5E1] bg-white py-1.5 pr-3 pl-8 text-sm text-[#0F172A] placeholder:text-slate-400"
               />
             </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-source"
+              className="block text-xs font-medium text-[#64748B]"
+            >
+              Source
+            </label>
+            <select
+              id="filter-source"
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value as RunSourceKind | "all")}
+              className="mt-1 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#0F172A]"
+            >
+              <option value="all">All sources</option>
+              <option value="submitted">Submitted</option>
+              <option value="synthetic_fixture">Synthetic fixture</option>
+              <option value="sample_fixture">Sample fixture</option>
+            </select>
           </div>
 
           <div>
@@ -386,15 +437,24 @@ export function ClaimsPage() {
       ) : total === 0 ? (
         <EmptyState
           title="No claims processed in this session"
-          description="Run an official synthetic fixture from the Overview page to populate the Claims table."
+          description="Submit a new claim with attachments or run an official synthetic fixture to populate the Claims table."
           icon={<FileSpreadsheet className="h-5 w-5" aria-hidden="true" />}
           action={
-            <Link
-              to="/"
-              className="inline-flex items-center rounded-md bg-[#0F2942] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#163A5C]"
-            >
-              Go to Claims Overview
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Link
+                to="/claims/new"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#0F2942] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#163A5C]"
+              >
+                <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Submit New Claim
+              </Link>
+              <Link
+                to="/"
+                className="inline-flex items-center rounded-md border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-medium text-[#0F2942] hover:bg-slate-50"
+              >
+                Go to Claims Overview
+              </Link>
+            </div>
           }
         />
       ) : filteredRuns.length === 0 ? (

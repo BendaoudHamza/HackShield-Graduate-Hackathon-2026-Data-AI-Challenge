@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/layout/AppShell";
 import { ClaimWorkspaceLayout } from "./components/workspace/ClaimWorkspaceLayout";
 import { ClaimsPage } from "./pages/ClaimsPage";
+import { NewClaimPage } from "./pages/NewClaimPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { AIAnalysisTab } from "./pages/workspace/AIAnalysisTab";
@@ -27,6 +28,7 @@ export function App() {
           <Route element={<AppShell />}>
             <Route path="/" element={<OverviewPage />} />
             <Route path="/claims" element={<ClaimsPage />} />
+            <Route path="/claims/new" element={<NewClaimPage />} />
             <Route path="/claims/:runId" element={<ClaimWorkspaceLayout />}>
               <Route index element={<Navigate to="details" replace />} />
               <Route path="details" element={<EvidencePolicyTab />} />

@@ -1,0 +1,539 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "execution_mode": "deterministic",
+  "early_exit_mode": "shadow",
+  "early_exit_used": false,
+  "decision_basis": "validated_full_analysis",
+  "pipeline_latency_ms": 9.84,
+  "evaluator_output": {
+    "claim_id": "CLM-SYN-004",
+    "decision": "undetermined",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-policy-coverage",
+      "ev-form-incident-description"
+    ],
+    "needs_human_review": true,
+    "explanation": "Routed to human_review (coverage_decision='undetermined', fraud_risk='low') because an outcome-sensitive decision dimension requires human verification."
+  },
+  "final_decision": {
+    "claim_id": "CLM-SYN-004",
+    "coverage_decision": "undetermined",
+    "coverage_determinacy": "indeterminate",
+    "fraud_risk": "low",
+    "fraud_assessment_level": "full",
+    "evidence_analysis_status": "analyzed",
+    "final_route": "human_review",
+    "eligible_amount_eur": null,
+    "deductible_eur": null,
+    "policy_id": "POL-SYN-AUTO-004",
+    "policy_source_revision": "src-sha256:a5c2023bc7f19d26",
+    "policy_catalogue_revision": "vericlaim-policy-cat-2026.1",
+    "policy_resolution_status": "resolved",
+    "policy_validity_status": "in_force",
+    "coverage_clause_ids": [],
+    "fraud_clause_ids": [],
+    "all_clause_ids": [],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-policy-coverage",
+      "ev-form-incident-description"
+    ],
+    "fraud_signals": [],
+    "coherence_checks": [
+      {
+        "check_id": "required_assessments_present",
+        "passed": true,
+        "severity": "info",
+        "message": "All required policy, evidence, coverage, and fraud inputs are present."
+      },
+      {
+        "check_id": "evidence_analysis_integrity",
+        "passed": true,
+        "severity": "info",
+        "message": "Evidence analysis validated with derived status 'analyzed'."
+      },
+      {
+        "check_id": "claim_identity_alignment",
+        "passed": true,
+        "severity": "info",
+        "message": "All supplied components reference claim CLM-SYN-004."
+      },
+      {
+        "check_id": "policy_provenance_alignment",
+        "passed": true,
+        "severity": "info",
+        "message": "Policy POL-SYN-AUTO-004 (src-sha256:a5c2023bc7f19d26) aligned between PolicyPackage and CoverageAssessment."
+      },
+      {
+        "check_id": "coverage_provenance_validation",
+        "passed": true,
+        "severity": "info",
+        "message": "All coverage clause and evidence references resolved."
+      },
+      {
+        "check_id": "fraud_provenance_validation",
+        "passed": true,
+        "severity": "info",
+        "message": "All fraud signal evidence and clause references resolved against EvidenceStore and PolicyPackage."
+      }
+    ],
+    "coherence_passed": true,
+    "reason_codes": [
+      "coverage_undetermined",
+      "c02_scope_limited_to_collision_damage",
+      "unsupported_declared_coverage_rule",
+      "collision_damage_not_declared"
+    ],
+    "limitations": [
+      "Clause C-02 excludes mechanical failure without an insured collision from collision_damage coverage only; policy POL-SYN-AUTO-004 does not declare collision_damage.",
+      "Coverage 'third_party_liability' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md.",
+      "Optional field 'declared_at' is absent from claim input; reporting-delay L1 check skipped."
+    ],
+    "recommended_action": "assign_human_adjuster_review",
+    "explanation": "Routed to human_review (coverage_decision='undetermined', fraud_risk='low') because an outcome-sensitive decision dimension requires human verification."
+  },
+  "coverage_assessment": {
+    "stage": "final",
+    "decision": "undetermined",
+    "determinacy": "indeterminate",
+    "policy_id": "POL-SYN-AUTO-004",
+    "policy_source_revision": "src-sha256:a5c2023bc7f19d26",
+    "policy_catalogue_revision": "vericlaim-policy-cat-2026.1",
+    "policy_resolution_status": "resolved",
+    "policy_validity_status": "in_force",
+    "fact_basis": "validated",
+    "applicable_clause_ids": [],
+    "supporting_evidence_ids": [
+      "ev-form-incident-date",
+      "ev-policy-coverage",
+      "ev-form-incident-description"
+    ],
+    "rule_trace": [
+      {
+        "rule_id": "policy:validity",
+        "rule_type": "policy_validity",
+        "clause_ids": [],
+        "clause_source_refs": [],
+        "predicates": {
+          "policy_in_force": "TRUE"
+        },
+        "result": "TRUE",
+        "status": "satisfied",
+        "supporting_evidence_ids": [
+          "ev-form-incident-date",
+          "ev-policy-coverage"
+        ],
+        "explanation": "Policy POL-SYN-AUTO-004 is in force on 2026-11-28."
+      },
+      {
+        "rule_id": "excl:excl-c02-mechanical-failure-without-collision",
+        "rule_type": "exclusion",
+        "clause_ids": [
+          "C-02"
+        ],
+        "clause_source_refs": [
+          "auto-policy-synthetic.md#C-02"
+        ],
+        "predicates": {
+          "is_mechanical_failure": "TRUE",
+          "no_insured_collision": "TRUE",
+          "target_coverage_declared": "FALSE"
+        },
+        "result": "FALSE",
+        "status": "not_triggered",
+        "supporting_evidence_ids": [
+          "ev-form-incident-description"
+        ],
+        "explanation": "Clause C-02 applies strictly to ['collision_damage'], which is not declared on policy POL-SYN-AUTO-004; factual trigger would be TRUE, but this exclusion is not extended beyond its contractual scope."
+      },
+      {
+        "rule_id": "ungrounded_coverage:third_party_liability",
+        "rule_type": "ungrounded_coverage",
+        "clause_ids": [],
+        "clause_source_refs": [],
+        "predicates": {
+          "policy_in_force": "TRUE",
+          "ungrounded_coverage:third_party_liability": "UNKNOWN"
+        },
+        "result": "UNKNOWN",
+        "status": "unsupported",
+        "supporting_evidence_ids": [
+          "ev-form-incident-date",
+          "ev-policy-coverage"
+        ],
+        "explanation": "Coverage 'third_party_liability' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md."
+      }
+    ],
+    "blocking_unknowns": [
+      {
+        "predicate_name": "ungrounded_coverage:third_party_liability",
+        "reason": "Coverage 'third_party_liability' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md.",
+        "blocking_for": [
+          "coverage"
+        ],
+        "clause_ids": [],
+        "related_evidence_ids": [
+          "ev-form-incident-date",
+          "ev-policy-coverage"
+        ],
+        "resolvable_by": [
+          "policy_contract_clarification",
+          "human_review"
+        ]
+      }
+    ],
+    "evaluated_requirements": [
+      {
+        "requirement_id": "req-c03-incident-description",
+        "evidence_kind": "incident_description",
+        "status": "satisfied",
+        "triggered": true,
+        "blocking_for": [
+          "coverage"
+        ],
+        "blocks_decision": false,
+        "satisfied_by_alternative_kind": null,
+        "supporting_evidence_ids": [
+          "ev-form-incident-description"
+        ],
+        "clause_ids": [
+          "C-03"
+        ],
+        "reason": "Incident description is established from the structured claim form."
+      },
+      {
+        "requirement_id": "req-c03-reasonable-damage-evidence",
+        "evidence_kind": "reasonable_damage_evidence",
+        "status": "not_triggered",
+        "triggered": false,
+        "blocking_for": [
+          "coverage",
+          "payable_amount",
+          "fraud_confidence"
+        ],
+        "blocks_decision": false,
+        "satisfied_by_alternative_kind": null,
+        "supporting_evidence_ids": [],
+        "clause_ids": [
+          "C-03"
+        ],
+        "reason": "Requirement 'req-c03-reasonable-damage-evidence' is not triggered for this policy/incident context (triggered_by=['damage_claim', 'collision_damage'])."
+      }
+    ],
+    "deductible": null,
+    "limitations": [
+      "Clause C-02 excludes mechanical failure without an insured collision from collision_damage coverage only; policy POL-SYN-AUTO-004 does not declare collision_damage.",
+      "Coverage 'third_party_liability' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md."
+    ],
+    "reason_codes": [
+      "c02_scope_limited_to_collision_damage",
+      "unsupported_declared_coverage_rule",
+      "collision_damage_not_declared"
+    ],
+    "explanation": "Coverage is 'undetermined' under policy POL-SYN-AUTO-004: Coverage 'third_party_liability' is declared in the policy schedule, but no contractual coverage wording or clause exists in auto-policy-synthetic.md."
+  },
+  "fraud_assessment": {
+    "claim_id": "CLM-SYN-004",
+    "level": "full",
+    "risk": "low",
+    "score": null,
+    "signals": [],
+    "checks": [
+      {
+        "check_id": "l2_analysis_validation",
+        "status": "completed_clear",
+        "mandatory": true,
+        "detail": "EvidenceStore and ConsistencyAnalysisResult passed structural preconditions.",
+        "evidence_ids": []
+      },
+      {
+        "check_id": "l2_check_incident_vs_document_date",
+        "status": "not_applicable",
+        "mandatory": false,
+        "detail": "Check incident_vs_document_date skipped (Comparaison des dates non appliquée : aucun devis pertinent disponible.).",
+        "evidence_ids": []
+      },
+      {
+        "check_id": "l2_check_declared_vs_estimate_amount",
+        "status": "not_applicable",
+        "mandatory": false,
+        "detail": "Check declared_vs_estimate_amount skipped (Comparaison des montants non appliquée : aucun devis pertinent disponible.).",
+        "evidence_ids": []
+      },
+      {
+        "check_id": "l2_check_incident_vs_estimate_damage",
+        "status": "not_applicable",
+        "mandatory": false,
+        "detail": "Check incident_vs_estimate_damage skipped (Comparaison description/devis non appliquée : aucun devis pertinent disponible.).",
+        "evidence_ids": []
+      },
+      {
+        "check_id": "l2_check_declared_vs_visual_damage",
+        "status": "not_applicable",
+        "mandatory": false,
+        "detail": "Check declared_vs_visual_damage skipped (Aucune image pertinente disponible pour le contrôle visuel.).",
+        "evidence_ids": []
+      },
+      {
+        "check_id": "l2_file_forensics",
+        "status": "unavailable_optional",
+        "mandatory": false,
+        "detail": "No file-forensics indicators available from multimodal backends (optional).",
+        "evidence_ids": []
+      },
+      {
+        "check_id": "l2_corroboration_sufficiency",
+        "status": "completed_clear",
+        "mandatory": true,
+        "detail": "All applicable mandatory fraud corroboration checks were able to complete.",
+        "evidence_ids": []
+      }
+    ],
+    "applicable_clause_ids": [],
+    "supporting_evidence_ids": [],
+    "source_refs": [],
+    "limitations": [
+      "Optional field 'declared_at' is absent from claim input; reporting-delay L1 check skipped."
+    ],
+    "unknown_reasons": [],
+    "investigation_recommended": false,
+    "escalation_required": false,
+    "explanation": "Low fraud risk for claim CLM-SYN-004: all applicable mandatory fraud checks completed without material contradiction or anomaly signals."
+  },
+  "evidence_store": {
+    "claim_id": "CLM-SYN-004",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident-date",
+        "source_type": "form",
+        "source_ref": "claims.json#incident/date",
+        "claim": "La date du sinistre declaree est le 2026-11-28.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-28",
+          "relevance_status": "relevant",
+          "relevance_reason": "Élément déclaratif du sinistre pertinent pour l'analyse."
+        }
+      },
+      {
+        "evidence_id": "ev-form-incident-description",
+        "source_type": "form",
+        "source_ref": "claims.json#incident/description",
+        "claim": "Description declaree du sinistre : Engine failure without a collision.",
+        "confidence": 1.0,
+        "attributes": {
+          "description": "Engine failure without a collision.",
+          "incident_type": "mechanical_failure",
+          "relevance_status": "relevant",
+          "relevance_reason": "Élément déclaratif du sinistre pertinent pour l'analyse."
+        }
+      },
+      {
+        "evidence_id": "ev-form-declared-amount",
+        "source_type": "form",
+        "source_ref": "claims.json#CLM-SYN-004/estimated_amount_eur",
+        "claim": "Le montant declare du sinistre est de 3100 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "declared_amount_eur": 3100.0,
+          "relevance_status": "relevant",
+          "relevance_reason": "Élément déclaratif du sinistre pertinent pour l'analyse."
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-004",
+        "claim": "La police POL-SYN-AUTO-004 couvre : third_party_liability (franchise 0 EUR).",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-004",
+          "coverages": [
+            "third_party_liability"
+          ],
+          "deductible_eur": 0.0,
+          "product": "auto-basic",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "relevance_status": "relevant",
+          "relevance_reason": "Données contractuelles de la police pertinentes pour le dossier."
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-reference",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Reference",
+        "claim": "Le devis porte la reference DEV-001.",
+        "confidence": 0.99,
+        "attributes": {
+          "reference": "DEV-001",
+          "document_type": "repair_estimate",
+          "document_format": "text",
+          "parser_name": "vericlaim-pypdf-document-parser",
+          "parser_version": "1.0.0/pypdf-7.3.1",
+          "ocr_applied": false,
+          "page_number": 1,
+          "vehicle_model": "modele fictif VC-01",
+          "relevance_status": "not_applicable",
+          "relevance_reason": "Un devis de réparation de carrosserie n'est pas applicable à une panne mécanique déclarée."
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-zone",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Zone",
+        "claim": "Le devis concerne la zone : aile avant gauche et portiere avant gauche.",
+        "confidence": 0.99,
+        "attributes": {
+          "damaged_zone": "aile avant gauche et portiere avant gauche",
+          "document_type": "repair_estimate",
+          "document_format": "text",
+          "parser_name": "vericlaim-pypdf-document-parser",
+          "parser_version": "1.0.0/pypdf-7.3.1",
+          "ocr_applied": false,
+          "page_number": 1,
+          "relevance_status": "not_applicable",
+          "relevance_reason": "Un devis de réparation de carrosserie n'est pas applicable à une panne mécanique déclarée."
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-amount",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Montant total TTC",
+        "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+        "confidence": 0.99,
+        "attributes": {
+          "amount_eur": 1850.0,
+          "document_type": "repair_estimate",
+          "document_format": "text",
+          "parser_name": "vericlaim-pypdf-document-parser",
+          "parser_version": "1.0.0/pypdf-7.3.1",
+          "ocr_applied": false,
+          "page_number": 1,
+          "relevance_status": "not_applicable",
+          "relevance_reason": "Un devis de réparation de carrosserie n'est pas applicable à une panne mécanique déclarée."
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-date",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Date du devis",
+        "claim": "Le devis est date du 2026-11-18.",
+        "confidence": 0.99,
+        "attributes": {
+          "estimate_date": "2026-11-18",
+          "document_type": "repair_estimate",
+          "document_format": "text",
+          "parser_name": "vericlaim-pypdf-document-parser",
+          "parser_version": "1.0.0/pypdf-7.3.1",
+          "ocr_applied": false,
+          "page_number": 1,
+          "relevance_status": "not_applicable",
+          "relevance_reason": "Un devis de réparation de carrosserie n'est pas applicable à une panne mécanique déclarée."
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": []
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
+    }
+  },
+  "image_outputs": [],
+  "pdf_outputs": [
+    {
+      "source_ref": "repair-estimate.txt",
+      "document_type": "repair_estimate",
+      "extracted_fields": [
+        {
+          "field_name": "reference",
+          "value": "DEV-001",
+          "confidence": 0.99,
+          "page_number": 1,
+          "source_ref": "repair-estimate.txt#Reference",
+          "raw_text": "DEV-001"
+        },
+        {
+          "field_name": "vehicle_model",
+          "value": "modele fictif VC-01",
+          "confidence": 0.99,
+          "page_number": 1,
+          "source_ref": "repair-estimate.txt#Vehicule",
+          "raw_text": "modele fictif VC-01"
+        },
+        {
+          "field_name": "damaged_zone",
+          "value": "aile avant gauche et portiere avant gauche",
+          "confidence": 0.99,
+          "page_number": 1,
+          "source_ref": "repair-estimate.txt#Zone",
+          "raw_text": "aile avant gauche et portiere avant gauche"
+        },
+        {
+          "field_name": "amount_eur",
+          "value": 1850.0,
+          "confidence": 0.99,
+          "page_number": 1,
+          "source_ref": "repair-estimate.txt#Montant total TTC",
+          "raw_text": "1850 EUR"
+        },
+        {
+          "field_name": "estimate_date",
+          "value": "2026-11-18",
+          "confidence": 0.99,
+          "page_number": 1,
+          "source_ref": "repair-estimate.txt#Date du devis",
+          "raw_text": "2026-11-18"
+        }
+      ],
+      "missing_fields": [],
+      "tables": [],
+      "page_references": [
+        {
+          "page_number": 1,
+          "section": "full_text",
+          "source_ref": "repair-estimate.txt#page=1"
+        }
+      ],
+      "is_scanned": false,
+      "ocr_applied": false,
+      "confidence": 0.99,
+      "status": "extracted",
+      "warnings": [],
+      "errors": [],
+      "parser_name": "vericlaim-pypdf-document-parser",
+      "parser_version": "1.0.0/pypdf-7.3.1",
+      "extraction_metadata": {
+        "document_format": "text",
+        "extraction_engine": "utf8_text",
+        "page_count": 1
+      }
+    }
+  ],
+  "integrity_audit": {
+    "validation_passed": true,
+    "reflection_decision": "approved",
+    "coherence_passed": true,
+    "invalid_evidence_citations": [],
+    "invalid_clause_citations": []
+  },
+  "organizer_expected": {
+    "claim_id": "CLM-SYN-004",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ]
+  }
+}

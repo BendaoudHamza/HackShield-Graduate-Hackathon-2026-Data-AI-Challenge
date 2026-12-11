@@ -24,6 +24,7 @@ import {
   FraudRiskBadge,
   RouteBadge,
   RunStatusBadge,
+  SourceKindBadge,
 } from "../common/StatusBadge";
 import { PipelineStepper } from "./PipelineStepper";
 import {
@@ -171,6 +172,7 @@ export function ClaimWorkspaceLayout() {
                     {run.claim_id}
                   </h1>
                   <RunStatusBadge value={run.status} />
+                  <SourceKindBadge value={run.execution_metadata.source_kind} />
                   <ExecutionModeBadge
                     mode={run.execution_metadata.llm_mode}
                     model={run.execution_metadata.llm_model}

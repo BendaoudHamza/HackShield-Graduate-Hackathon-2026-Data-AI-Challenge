@@ -1,20 +1,27 @@
 import {
   AlertTriangle,
   BookOpen,
-  ExternalLink,
+  Download,
+  Eye,
   FileSearch,
   Hash,
   Info,
 } from "lucide-react";
+import { useState } from "react";
 
-import { getApiBaseUrl } from "../../api/client";
+import { apiClient } from "../../api/client";
 import type {
+  AttachmentPublicMetadata,
   ClaimFactPayload,
   FactEpistemicStatus,
   ManifestRequirementStatus,
   RequirementStatus,
 } from "../../api/types";
 import { EmptyState } from "../../components/common/EmptyState";
+import {
+  AttachmentPreviewModal,
+  getSafePreviewKind,
+} from "../../components/workspace/AttachmentPreviewModal";
 import {
   ClauseChip,
   EvidenceChip,
@@ -74,16 +81,98 @@ function formatFactValue(value: ClaimFactPayload["value"]): string {
   return String(value);
 }
 
+function RunAttachmentsList({
+  attachments,
+  onPreview,
+}: {
+  attachments: AttachmentPublicMetadata[];
+  onPreview: (att: AttachmentPublicMetadata) => void;
+}) {
+  if (attachments.length === 0) {
+    return <p className="mt-2 text-xs text-[#64748B]">No attachments submitted for this run.</p>;
+  }
+
+  return (
+    <ul className="mt-2 space-y-2 text-xs">
+      {attachments.map((att) => {
+        const previewKind = getSafePreviewKind(att);
+        const isSvg = att.extension.toLowerCase() === ".svg";
+        const downloadUrl = att.preview_url
+          ? apiClient.resolveAttachmentUrl(att.preview_url)
+          : null;
+
+        return (
+          <li
+            key={att.attachment_id}
+            className="flex flex-col gap-2 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-mono-code truncate font-medium text-[#0F2942]">
+                  {att.display_name}
+                </p>
+                <span
+                  className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${
+                    att.exists
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : "border-rose-200 bg-rose-50 text-rose-800"
+                  }`}
+                >
+                  {att.exists ? "Available" : "Missing"}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#64748B]">
+                {att.attachment_type} ({att.extension || "file"})
+                {att.size_bytes !== null ? ` · ${formatBytes(att.size_bytes)}` : ""}
+                {isSvg ? " · inline SVG preview blocked" : ""}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {previewKind !== "none" ? (
+                <button
+                  type="button"
+                  onClick={() => onPreview(att)}
+                  className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-medium text-[#0F2942] hover:bg-slate-50"
+                >
+                  <Eye className="h-3 w-3" aria-hidden="true" />
+                  Preview
+                </button>
+              ) : null}
+              {downloadUrl ? (
+                <a
+                  href={downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={att.display_name}
+                  className="inline-flex items-center gap-1 font-medium text-[#1D4ED8] hover:underline"
+                >
+                  <Download className="h-3 w-3" aria-hidden="true" />
+                  {isSvg ? "Safe download" : "Download"}
+                </a>
+              ) : (
+                <span className="text-[11px] text-[#64748B]">Unavailable</span>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function EvidencePolicyTab() {
   const { run, inspectEvidence, inspectClause } = useWorkspace();
+  const [previewAttachment, setPreviewAttachment] =
+    useState<AttachmentPublicMetadata | null>(null);
   const result = run.result;
 
   if (!result) {
     return (
       <div className="space-y-4">
-        <div className="vc-surface p-5">
+        <div className="vc-surface p-5 space-y-4">
           <h2 className="text-sm font-semibold text-[#0F2942]">Submitted Claim Summary</h2>
-          <dl className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
+          <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
             <div>
               <dt className="text-[#64748B]">Policy ID</dt>
               <dd className="font-mono-code mt-0.5 font-medium text-[#0F2942]">
@@ -107,10 +196,24 @@ export function EvidencePolicyTab() {
               <dd className="mt-0.5 text-sm text-[#0F172A]">{run.claim_summary.description}</dd>
             </div>
           </dl>
+
+          <div className="border-t border-[#E2E8F0] pt-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+              Submitted Attachments ({run.attachments.length})
+            </h3>
+            <RunAttachmentsList
+              attachments={run.attachments}
+              onPreview={setPreviewAttachment}
+            />
+          </div>
         </div>
         <EmptyState
           title="EvidenceStore and PolicyPackage not yet available"
           description="Detailed facts, policy resolution, sufficiency checks, and evidence provenance appear once the run reaches completed status."
+        />
+        <AttachmentPreviewModal
+          attachment={previewAttachment}
+          onClose={() => setPreviewAttachment(null)}
         />
       </div>
     );
@@ -611,44 +714,10 @@ export function EvidencePolicyTab() {
             <h3 className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
               Run Attachments ({run.attachments.length})
             </h3>
-            {run.attachments.length > 0 ? (
-              <ul className="mt-2 space-y-1.5 text-xs">
-                {run.attachments.map((att) => (
-                  <li
-                    key={att.attachment_id}
-                    className="flex items-center justify-between gap-2 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-mono-code truncate font-medium text-[#0F2942]">
-                        {att.display_name}
-                      </p>
-                      <p className="text-[11px] text-[#64748B]">
-                        {att.attachment_type}
-                        {att.size_bytes !== null ? ` · ${formatBytes(att.size_bytes)}` : ""}
-                        {att.exists ? "" : " · missing on disk"}
-                      </p>
-                    </div>
-                    {att.preview_url ? (
-                      <a
-                        href={`${getApiBaseUrl()}${att.preview_url}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1 font-medium text-[#1D4ED8] hover:underline"
-                      >
-                        Safe download
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <span className="shrink-0 text-[11px] text-[#64748B]">
-                        Preview unavailable
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-xs text-[#64748B]">No attachments submitted for this run.</p>
-            )}
+            <RunAttachmentsList
+              attachments={run.attachments}
+              onPreview={setPreviewAttachment}
+            />
           </div>
 
           <div>
@@ -673,6 +742,11 @@ export function EvidencePolicyTab() {
           </div>
         </div>
       </section>
+
+      <AttachmentPreviewModal
+        attachment={previewAttachment}
+        onClose={() => setPreviewAttachment(null)}
+      />
     </div>
   );
 }

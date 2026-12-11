@@ -7,7 +7,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiClient } from "./client";
-import type { ClaimRunRecord, RunExecutionOptions } from "./types";
+import type {
+  ClaimRunRecord,
+  RunExecutionOptions,
+  SubmitClaimRequest,
+} from "./types";
 
 const ACTIVE_POLL_INTERVAL_MS = 1200;
 
@@ -107,6 +111,19 @@ export function useCreateFixtureRun() {
       claimId: string;
       options?: RunExecutionOptions;
     }) => apiClient.createFixtureRun(claimId, options),
+    onSuccess: (createdRun) => {
+      queryClient.setQueryData(queryKeys.runDetail(createdRun.run_id), createdRun);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.runsAll });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSummary });
+    },
+  });
+}
+
+export function useSubmitClaimRun() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: SubmitClaimRequest) => apiClient.submitClaimRun(input),
     onSuccess: (createdRun) => {
       queryClient.setQueryData(queryKeys.runDetail(createdRun.run_id), createdRun);
       void queryClient.invalidateQueries({ queryKey: queryKeys.runsAll });
