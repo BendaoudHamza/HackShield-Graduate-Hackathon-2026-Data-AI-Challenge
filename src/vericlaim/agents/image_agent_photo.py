@@ -44,7 +44,22 @@ DETECTION_CLASSES: list[str] = [
 ]
 
 DAMAGE_CLASSES = frozenset(
-    {"dent", "scratch", "cracked glass", "broken headlight", "deformed body"}
+    {
+        "dent",
+        "dents",
+        "scratch",
+        "scratches",
+        "crack",
+        "cracked glass",
+        "glass shatter",
+        "lamp broken",
+        "broken headlight",
+        "tire flat",
+        "deformed body",
+        "missing part",
+        "tear",
+        "puncture",
+    }
 )
 
 _PART_ZONES: dict[str, str] = {
@@ -88,27 +103,36 @@ class DetectionCache(Protocol):
 
 DetectorCallable = Callable[[Path], list[Detection]]
 
-_MODEL = None
+_MODEL_CACHE: dict[str, object] = {}
 
 
-def _load_model():
-    """Load the zero-shot model once per process (CPU inference)."""
-    global _MODEL
-    if _MODEL is None:
-        try:
-            from ultralytics import YOLO
-        except ImportError as exc:  # optional [vision] extra
-            raise VisionBackendUnavailable(
-                "ultralytics is not installed; install the [vision] extra"
-            ) from exc
+def _load_model(model_path: str | None = None):
+    """Load a detector once per process.
+
+    Without ``model_path`` the zero-shot YOLO-World model is used with the generic
+    class vocabulary. With ``model_path`` a fine-tuned damage model is loaded as-is,
+    keeping its own class names (for example a two-class dents/scratches model).
+    """
+    cache_key = model_path or MODEL_ID
+    if cache_key in _MODEL_CACHE:
+        return _MODEL_CACHE[cache_key]
+    try:
+        from ultralytics import YOLO
+    except ImportError as exc:  # optional [vision] extra
+        raise VisionBackendUnavailable(
+            "ultralytics is not installed; install the [vision] extra"
+        ) from exc
+    if model_path:
+        model = YOLO(model_path)
+    else:
         model = YOLO(f"{MODEL_ID}.pt")
         model.set_classes(DETECTION_CLASSES)
-        _MODEL = model
-    return _MODEL
+    _MODEL_CACHE[cache_key] = model
+    return model
 
 
-def _predict(path: Path) -> list[Detection]:
-    model = _load_model()
+def _predict(path: Path, model_path: str | None = None) -> list[Detection]:
+    model = _load_model(model_path)
     results = model.predict(str(path), conf=0.25, imgsz=640, verbose=False)
     detections: list[Detection] = []
     for result in results:
@@ -135,10 +159,14 @@ def _predict(path: Path) -> list[Detection]:
     return detections
 
 
-def run_detector(path: Path, timeout_s: float = 20.0) -> list[Detection]:
-    """Run the zero-shot detector with a hard result deadline."""
+def run_detector(
+    path: Path,
+    timeout_s: float = 20.0,
+    model_path: str | None = None,
+) -> list[Detection]:
+    """Run the detector with a hard result deadline."""
     executor = ThreadPoolExecutor(max_workers=1)
-    future = executor.submit(_predict, path)
+    future = executor.submit(_predict, path, model_path)
     try:
         return future.result(timeout=timeout_s)
     except FuturesTimeout as exc:
@@ -147,10 +175,11 @@ def run_detector(path: Path, timeout_s: float = 20.0) -> list[Detection]:
         executor.shutdown(wait=False)
 
 
-def cache_key_for(path: Path) -> str:
-    """Stable cache key: content hash + model + vocabulary version."""
+def cache_key_for(path: Path, model_path: str | None = None) -> str:
+    """Stable cache key: content hash + model identity + vocabulary version."""
     digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-    return f"{digest}|{MODEL_ID}|v1"
+    model_tag = MODEL_ID if not model_path else Path(model_path).name
+    return f"{digest}|{model_tag}|v1"
 
 
 def _severity_for_count(count: int) -> Severity:
@@ -299,11 +328,13 @@ def process_photo(
     timeout_s: float = 20.0,
     cache: DetectionCache | None = None,
     detector: DetectorCallable | None = None,
+    model_path: str | None = None,
 ) -> PhotoResult:
     """Assess a raster photo, caching detections when a cache is supplied.
 
     ``detector`` is injectable so the classification logic can be tested without the
-    optional model.
+    optional model. ``model_path`` selects a fine-tuned damage model; otherwise the
+    zero-shot vocabulary is used.
     """
     if attachment.kind is not AttachmentKind.IMAGE:
         return PhotoResult(
@@ -319,13 +350,13 @@ def process_photo(
         )
 
     path = attachment.path
-    key = cache_key_for(path)
+    key = cache_key_for(path, model_path)
     detections = cache.get(key) if cache is not None else None
     cached = detections is not None
 
     if detections is None:
         call = detector if detector is not None else (
-            lambda item: run_detector(item, timeout_s)
+            lambda item: run_detector(item, timeout_s, model_path)
         )
         try:
             detections = call(path)

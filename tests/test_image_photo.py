@@ -11,6 +11,7 @@ from vericlaim.agents.image_agent_photo import (
     Detection,
     DetectorTimeout,
     VisionBackendUnavailable,
+    cache_key_for,
     findings_from_detections,
     process_photo,
 )
@@ -43,7 +44,26 @@ def _detection(label: str, confidence: float = 0.8, x: float = 10, y: float = 10
 
 
 def test_vocabulary_is_coherent():
-    assert DAMAGE_CLASSES < set(DETECTION_CLASSES)
+    assert {"dent", "scratch"} <= DAMAGE_CLASSES
+    assert {"dents", "scratches"} <= DAMAGE_CLASSES
+
+
+def test_fine_tuned_model_labels_count_as_damage():
+    detections = [
+        _detection("dents", x=10, y=10, width=100, height=80),
+        _detection("scratches", x=200, y=10, width=60, height=40),
+    ]
+
+    findings = findings_from_detections(detections, image_area=480000.0)
+
+    assert len(findings) == 2
+    assert findings[0].severity is Severity.MODERATE
+
+
+def test_cache_key_depends_on_model(tmp_path):
+    path = _image(tmp_path / "photo.png")
+
+    assert cache_key_for(path) != cache_key_for(path, str(tmp_path / "model.pt"))
 
 
 def test_findings_use_overlapping_part_zone():

@@ -148,6 +148,7 @@ def evaluate(
                 set(),
                 timeout_s=timeout,
                 cache=cache,
+                model_path=settings.image_model_path or None,
             )
             if result.issues:
                 code = result.issues[0].code

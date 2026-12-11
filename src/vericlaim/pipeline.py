@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from vericlaim.agents.consistency import AuditReport, apply_audit, audit_store
 from vericlaim.agents.documents import process_estimate
 from vericlaim.agents.form_agent import process_form
+from vericlaim.agents.image_agent_photo import process_photo
 from vericlaim.agents.image_agent_svg import process_vector_image
 from vericlaim.config import Settings, load_settings
 from vericlaim.contracts.claim import AttachmentKind, ClaimFolder
@@ -101,9 +102,22 @@ class Pipeline:
         tasks = []
         for attachment in folder.attachments:
             if attachment.kind is AttachmentKind.IMAGE:
-                tasks.append(
-                    asyncio.to_thread(process_vector_image, attachment, taken)
-                )
+                if attachment.path.suffix.lower() == ".svg":
+                    tasks.append(
+                        asyncio.to_thread(
+                            process_vector_image, attachment, taken
+                        )
+                    )
+                else:
+                    tasks.append(
+                        asyncio.to_thread(
+                            process_photo,
+                            attachment,
+                            taken,
+                            timeout_s=self.settings.image_detect_timeout_s,
+                            model_path=self.settings.image_model_path or None,
+                        )
+                    )
             elif attachment.kind in (AttachmentKind.DOCUMENT, AttachmentKind.PDF):
                 tasks.append(
                     asyncio.to_thread(process_estimate, attachment, taken)
