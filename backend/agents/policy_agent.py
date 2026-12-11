@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Mapping, Optional
+from typing import Any
 
 from backend.schemas import ErrorState, EvidenceItem
 from backend.utils import is_finite_number, parse_iso_date
@@ -26,19 +27,24 @@ _DAMAGE_TO_COVERAGE: dict[str, set[str]] = {
 }
 
 
+def _policy_key(raw: Any) -> str:
+    """Case/whitespace-insensitive key for policy registry lookups."""
+    return re.sub(r"\s+", "", str(raw or "")).casefold()
+
+
 @lru_cache(maxsize=4)
 def _load_policies_map(policies_path_str: str) -> dict[str, dict[str, Any]]:
     raw = json.loads(Path(policies_path_str).read_text(encoding="utf-8"))
     if not isinstance(raw, list):
         raise ValueError("policies.json must contain a JSON list")
     return {
-        str(entry["policy_id"]): entry
+        _policy_key(entry["policy_id"]): entry
         for entry in raw
         if isinstance(entry, dict) and entry.get("policy_id")
     }
 
 
-def _normalize_policy_id(policy_id: Optional[str]) -> str:
+def _normalize_policy_id(policy_id: str | None) -> str:
     if not policy_id:
         return "unknown"
     slug = re.sub(r"[^a-z0-9]+", "-", policy_id.lower()).strip("-")
@@ -53,30 +59,57 @@ def _normalize_coverages(raw_cov: Any) -> list[str]:
     return []
 
 
-def compute_eligible_amount(
-    approved_estimate_eur: Optional[float],
-    deductible_eur: Optional[float],
-) -> Optional[float]:
-    """Compute eligible payout after subtracting the policy deductible."""
-    if not is_finite_number(approved_estimate_eur):
-        return None
-    deductible = (
-        float(deductible_eur)
-        if is_finite_number(deductible_eur) and float(deductible_eur) >= 0.0
-        else 0.0
+def _is_policy_active(
+    incident_date: str | None,
+    effective_from: Any,
+    effective_to: Any,
+) -> bool:
+    inc_date = parse_iso_date(incident_date)
+    eff_from = parse_iso_date(effective_from)
+    eff_to = parse_iso_date(effective_to)
+    if eff_from is None and eff_to is None:
+        return True
+    if inc_date is None:
+        return False
+    after_start = eff_from is None or inc_date >= eff_from
+    before_end = eff_to is None or inc_date <= eff_to
+    return after_start and before_end
+
+
+def _resolve_inline_policy(
+    pid: str | None,
+    inline_policy: Mapping[str, Any] | None,
+    *,
+    allow_inline: bool,
+) -> tuple[dict[str, Any] | None, str | None]:
+    if not allow_inline or not inline_policy:
+        return None, pid
+    inline_cov = _normalize_coverages(inline_policy.get("coverage"))
+    if not inline_cov:
+        return None, pid
+    resolved_pid = pid or str(inline_policy.get("policy_id") or "INLINE")
+    return (
+        {
+            "policy_id": resolved_pid,
+            "coverage": inline_cov,
+            "deductible_eur": inline_policy.get("deductible_eur", 0),
+            "effective_from": inline_policy.get("effective_from"),
+            "effective_to": inline_policy.get("effective_to"),
+        },
+        resolved_pid,
     )
-    return round(max(0.0, float(approved_estimate_eur) - deductible), 2)
 
 
 async def analyze_policy(
     claim_id: str,
-    policy_id: Optional[str],
-    incident_date: Optional[str],
-    damage_type: Optional[str],
+    policy_id: str | None,
+    incident_date: str | None,
+    damage_type: str | None,
     *,
-    policies_path: Optional[Path] = None,
-    inline_policy: Optional[Mapping[str, Any]] = None,
-) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
+    policies_path: Path | None = None,
+    inline_policy: Mapping[str, Any] | None = None,
+    allow_inline_policy: bool = True,
+) -> tuple[list[EvidenceItem], ErrorState | None]:
     """Validate policy existence, effective dates, coverage, and deductible."""
     resolved_path = policies_path or _DEFAULT_POLICIES_PATH
     try:
@@ -85,23 +118,14 @@ async def analyze_policy(
         return [], "extraction_failed"
 
     pid = policy_id.strip() if isinstance(policy_id, str) and policy_id.strip() else None
-    policy_record = policies_by_id.get(pid) if pid else None
+    policy_record = policies_by_id.get(_policy_key(pid)) if pid else None
 
-    if policy_record is None and inline_policy and policies_path is None:
-        inline_cov = _normalize_coverages(inline_policy.get("coverage"))
-        if inline_cov:
-            policy_record = {
-                "policy_id": pid or str(inline_policy.get("policy_id") or "INLINE"),
-                "coverage": inline_cov,
-                "deductible_eur": inline_policy.get("deductible_eur", 0),
-                "effective_from": inline_policy.get("effective_from"),
-                "effective_to": inline_policy.get("effective_to"),
-            }
-            pid = str(policy_record["policy_id"])
+    if policy_record is None and policies_path is None:
+        policy_record, pid = _resolve_inline_policy(
+            pid, inline_policy, allow_inline=allow_inline_policy
+        )
 
-    norm_id = _normalize_policy_id(pid)
-    evidence_id = f"ev-policy-{norm_id}"
-
+    evidence_id = f"ev-policy-{_normalize_policy_id(pid)}"
     if policy_record is None:
         item = EvidenceItem(
             evidence_id=evidence_id,
@@ -129,23 +153,16 @@ async def analyze_policy(
         else 0.0
     )
 
-    inc_date = parse_iso_date(incident_date)
-    eff_from = parse_iso_date(policy_record.get("effective_from"))
-    eff_to = parse_iso_date(policy_record.get("effective_to"))
-
-    if eff_from is None and eff_to is None:
-        is_active = True
-    elif inc_date is None:
-        is_active = False
-    else:
-        after_start = eff_from is None or inc_date >= eff_from
-        before_end = eff_to is None or inc_date <= eff_to
-        is_active = after_start and before_end
+    is_active = _is_policy_active(
+        incident_date,
+        policy_record.get("effective_from"),
+        policy_record.get("effective_to"),
+    )
 
     dmg_key = (damage_type or "").strip().lower()
     accepted_coverages = _DAMAGE_TO_COVERAGE.get(dmg_key)
-    covers_damage_type: Optional[bool]
-    err_state: Optional[ErrorState] = None
+    covers_damage_type: bool | None
+    err_state: ErrorState | None = None
     if accepted_coverages is None:
         covers_damage_type = None
         err_state = "needs_human_review"

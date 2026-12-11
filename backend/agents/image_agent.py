@@ -9,25 +9,32 @@ import os
 import re
 import threading
 import time
-import xml.etree.ElementTree as ET
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import cv2
 import numpy as np
 import onnxruntime as ort
 from PIL import Image, UnidentifiedImageError
 
+try:
+    from defusedxml import ElementTree as ET
+    from defusedxml.common import DefusedXmlException
+except ImportError:  # pragma: no cover - fallback if defusedxml is absent
+    import xml.etree.ElementTree as ET  # type: ignore[no-redef]
+
+    class DefusedXmlException(Exception):  # type: ignore[no-redef]
+        """Placeholder when defusedxml is unavailable."""
+
+from backend.agents._quality import evaluate_blur_gate
+from backend.config import RASTER_IMAGE_EXTENSIONS, get_yolo_model_path
 from backend.schemas import ErrorState, EvidenceItem
+from backend.utils import resolve_confined_path
 
 logger = logging.getLogger(__name__)
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-_SYNTHETIC_DATA_DIR = _REPO_ROOT / "data" / "synthetic-dataset"
-_DEFAULT_ONNX_PATH = _REPO_ROOT / "models" / "vehide_yolov8n.onnx"
-
-_RASTER_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 _INPUT_SIZE = 640
 _NMS_IOU_THRESHOLD = 0.45
 _YOLO_LOCK = threading.Lock()
@@ -63,24 +70,17 @@ _SVG_NEGATIONS = (
 )
 
 
-def _resolve_image_path(image_path: Optional[str]) -> Optional[Path]:
-    if image_path is None or not str(image_path).strip():
-        return None
-    raw = Path(image_path)
-    if raw.exists():
-        return raw
-    if not raw.is_absolute():
-        syn_candidate = (_SYNTHETIC_DATA_DIR / raw).resolve()
-        data_root = (_REPO_ROOT / "data").resolve()
-        if syn_candidate.is_file() and syn_candidate.is_relative_to(data_root):
-            return syn_candidate
-    return raw
+def _resolve_image_path(
+    image_path: str | None,
+) -> tuple[Path | None, ErrorState | None]:
+    resolved, err = resolve_confined_path(image_path, allow_repo_files=True)
+    return resolved, err  # type: ignore[return-value]
 
 
 def _make_evidence_id(
     default_id: str,
     path: Path,
-    image_index: Optional[int],
+    image_index: int | None,
     *,
     suffix: str = "",
 ) -> str:
@@ -109,11 +109,11 @@ def _detect_svg_zone(combined_text: str, stem: str) -> str:
 def _analyze_svg(
     path: Path,
     *,
-    image_index: Optional[int] = None,
-) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
+    image_index: int | None = None,
+) -> tuple[list[EvidenceItem], ErrorState | None]:
     try:
         root = ET.fromstring(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, ET.ParseError):
+    except (OSError, UnicodeDecodeError, ET.ParseError, DefusedXmlException):
         return [], "extraction_failed"
 
     text_parts = [
@@ -136,7 +136,10 @@ def _analyze_svg(
     else:
         damage_type = (
             "lateral_impact"
-            if any(k in combined_lower or k in path.stem.lower() for k in ("lateral", "left", "portiere"))
+            if any(
+                k in combined_lower or k in path.stem.lower()
+                for k in ("lateral", "left", "portiere")
+            )
             else "collision_damage"
         )
         severity = "moderate"
@@ -162,15 +165,19 @@ def _analyze_svg(
     return [item], None
 
 
-def _compute_forensics(path: Path) -> tuple[str, bool]:
+def _compute_dhash_from_gray(gray: np.ndarray) -> str:
+    """Compute a 64-bit difference hash directly from an already-decoded grayscale array."""
+    small = cv2.resize(gray, (9, 8), interpolation=cv2.INTER_AREA).astype(np.int16)
+    diff = small[:, 1:] > small[:, :-1]
+    hash_int = sum(1 << i for i, bit in enumerate(diff.flatten()) if bit)
+    return f"{hash_int:016x}"
+
+
+def _read_has_exif(path: Path) -> bool:
+    """Read EXIF header lazily without decoding raster pixels."""
     with Image.open(path) as pil_im:
         exif = pil_im.getexif()
-        has_exif = bool(exif and len(exif) > 0)
-        small = pil_im.convert("L").resize((9, 8), Image.Resampling.LANCZOS)
-        pixels = np.asarray(small, dtype=np.int16)
-        diff = pixels[:, 1:] > pixels[:, :-1]
-        hash_int = sum(1 << i for i, bit in enumerate(diff.flatten()) if bit)
-        return f"{hash_int:016x}", has_exif
+        return bool(exif and len(exif) > 0)
 
 
 @lru_cache(maxsize=2)
@@ -185,7 +192,9 @@ def _load_yolo_session_cached(
         onnx_path_str, sess_options=opts, providers=["CPUExecutionProvider"]
     )
     class_names = json.loads(Path(classes_path_str).read_text(encoding="utf-8"))
-    if not isinstance(class_names, list) or not all(isinstance(c, str) for c in class_names):
+    if not isinstance(class_names, list) or not all(
+        isinstance(c, str) for c in class_names
+    ):
         raise ValueError("Invalid class_names.json format")
     thresholds = np.array(
         [_CLASS_THRESHOLDS.get(name, 0.35) for name in class_names],
@@ -203,13 +212,7 @@ def _load_yolo_session(
 
 
 def _resolve_model_paths() -> tuple[Path, Path]:
-    env_onnx = os.getenv("YOLO_ONNX_PATH")
-    onnx_path = Path(env_onnx) if env_onnx else _DEFAULT_ONNX_PATH
-    if not onnx_path.is_absolute() and not onnx_path.exists():
-        candidate = _REPO_ROOT / onnx_path
-        if candidate.exists():
-            onnx_path = candidate
-
+    onnx_path = get_yolo_model_path()
     classes_path = onnx_path.parent / "class_names.json"
     if not classes_path.exists():
         classes_path = _REPO_ROOT / "models" / "class_names.json"
@@ -222,8 +225,8 @@ def _letterbox(
 ) -> tuple[np.ndarray, float, float, float]:
     h, w = image_bgr.shape[:2]
     scale = min(target_size / w, target_size / h)
-    new_w = min(target_size, int(round(w * scale)))
-    new_h = min(target_size, int(round(h * scale)))
+    new_w = min(target_size, round(w * scale))
+    new_h = min(target_size, round(h * scale))
 
     rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
     resized = (
@@ -326,15 +329,15 @@ def _postprocess_yolo(
         kept = _nms_xyxy(cls_boxes, cls_scores, _NMS_IOU_THRESHOLD)
         raw_label = class_names[int(cid)]
         eng_label = _LABEL_MAP.get(raw_label, raw_label)
-        for k in kept:
-            detections.append(
-                {
-                    "label": eng_label,
-                    "raw_label": raw_label,
-                    "confidence": round(float(cls_scores[k]), 4),
-                    "bbox_xyxy": [round(float(v), 1) for v in cls_boxes[k].tolist()],
-                }
-            )
+        detections.extend(
+            {
+                "label": eng_label,
+                "raw_label": raw_label,
+                "confidence": round(float(cls_scores[k]), 4),
+                "bbox_xyxy": [round(float(v), 1) for v in cls_boxes[k].tolist()],
+            }
+            for k in kept
+        )
 
     detections.sort(key=lambda d: d["confidence"], reverse=True)
     return detections
@@ -343,26 +346,19 @@ def _postprocess_yolo(
 def _analyze_raster(
     path: Path,
     *,
-    image_index: Optional[int] = None,
-) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
+    image_index: int | None = None,
+) -> tuple[list[EvidenceItem], ErrorState | None]:
     image_bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
-    if image_bgr is None:
+    passed, blur_score, gray = evaluate_blur_gate(image_bgr)
+    if not passed or image_bgr is None or gray is None:
         return [], "low_quality"
 
     orig_h, orig_w = image_bgr.shape[:2]
-    if orig_w < 64 or orig_h < 64:
-        return [], "low_quality"
-
-    gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
-    blur_score = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-    blur_threshold = float(os.getenv("BLUR_THRESHOLD", "50.0"))
-    if blur_score < blur_threshold:
-        return [], "low_quality"
-
+    dhash = _compute_dhash_from_gray(gray)
     try:
-        dhash, has_exif = _compute_forensics(path)
+        has_exif = _read_has_exif(path)
     except (OSError, UnidentifiedImageError) as exc:
-        logger.warning("Failed to extract image forensics from %s: %s", path.name, exc)
+        logger.warning("Failed to inspect EXIF metadata for %s: %s", path.name, exc)
         return [], "low_quality"
 
     onnx_path, classes_path = _resolve_model_paths()
@@ -438,13 +434,15 @@ def _analyze_raster(
 
 async def analyze_image(
     claim_id: str,
-    image_path: Optional[str],
+    image_path: str | None,
     *,
-    image_index: Optional[int] = None,
-) -> tuple[list[EvidenceItem], Optional[ErrorState]]:
+    image_index: int | None = None,
+) -> tuple[list[EvidenceItem], ErrorState | None]:
     """Analyze a claim image (SVG or raster) and return EvidenceItems plus any error state."""
     del claim_id
-    resolved = _resolve_image_path(image_path)
+    resolved, path_err = _resolve_image_path(image_path)
+    if path_err is not None:
+        return [], path_err
     if resolved is None:
         return [], None
     if not resolved.is_file():
@@ -453,6 +451,6 @@ async def analyze_image(
     suffix = resolved.suffix.lower()
     if suffix == ".svg":
         return await asyncio.to_thread(_analyze_svg, resolved, image_index=image_index)
-    if suffix in _RASTER_EXTS:
+    if suffix in RASTER_IMAGE_EXTENSIONS:
         return await asyncio.to_thread(_analyze_raster, resolved, image_index=image_index)
     return [], "invalid_input"

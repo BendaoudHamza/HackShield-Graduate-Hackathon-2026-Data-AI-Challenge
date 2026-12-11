@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
-import os
 import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Optional
 
 import httpx
 import numpy as np
 from rank_bm25 import BM25Okapi
 
+from backend.config import (
+    get_ollama_base_url,
+    get_ollama_embed_model,
+    get_ollama_num_gpu,
+    is_offline_mode,
+)
 from backend.schemas import EvidenceItem
 
 _DEFAULT_CONTRACT_PATH = (
@@ -23,7 +27,14 @@ _DEFAULT_CONTRACT_PATH = (
     / "auto-policy-synthetic.md"
 )
 _CLAUSE_HEADER_RE = re.compile(r"^##\s+Clause\s+(C-\d+)\s*-\s*(.+)$")
+_DEFAULT_TIMEOUT = httpx.Timeout(connect=1.5, read=30.0, write=10.0, pool=5.0)
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+_CLAUSE_EMBED_CACHE: dict[tuple[str, str], np.ndarray] = {}
+
+
+def clear_clause_embedding_cache() -> None:
+    """Clear cached normalized clause embeddings."""
+    _CLAUSE_EMBED_CACHE.clear()
 
 
 @dataclass(frozen=True)
@@ -43,8 +54,8 @@ def parse_contract_clauses(contract_path: Path) -> list[ClauseChunk]:
     """Parse markdown policy document into structured ClauseChunk items."""
     lines = contract_path.read_text(encoding="utf-8").splitlines()
     chunks: list[ClauseChunk] = []
-    current_id: Optional[str] = None
-    current_title: Optional[str] = None
+    current_id: str | None = None
+    current_title: str | None = None
     body_lines: list[str] = []
 
     def _flush() -> None:
@@ -72,7 +83,7 @@ def parse_contract_clauses(contract_path: Path) -> list[ClauseChunk]:
 @lru_cache(maxsize=4)
 def _load_indexed_clauses(
     contract_path_str: str,
-) -> tuple[tuple[ClauseChunk, ...], tuple[frozenset[str], ...], Optional[BM25Okapi]]:
+) -> tuple[tuple[ClauseChunk, ...], tuple[frozenset[str], ...], BM25Okapi | None]:
     clauses = tuple(parse_contract_clauses(Path(contract_path_str)))
     if not clauses:
         return (), (), None
@@ -85,7 +96,7 @@ def _load_indexed_clauses(
 
 def _lexical_scores(
     token_sets: tuple[frozenset[str], ...],
-    bm25: Optional[BM25Okapi],
+    bm25: BM25Okapi | None,
     query_text: str,
 ) -> np.ndarray:
     if not token_sets or bm25 is None:
@@ -110,21 +121,19 @@ def _lexical_scores(
     return 0.5 * bm25_norm + 0.5 * overlap_norm
 
 
-async def _fetch_embedding_scores(
-    clauses: tuple[ClauseChunk, ...],
-    query_text: str,
+async def _post_embed_matrix(
+    inputs: list[str],
     *,
     base_url: str,
     embed_model: str,
-    timeout: float,
-    client: Optional[httpx.AsyncClient],
-) -> Optional[np.ndarray]:
-    inputs = [
-        f"task: search result | query: {query_text}",
-        *[f"title: none | text: {c.clause_id} - {c.title}. {c.text}" for c in clauses],
-    ]
+    timeout: httpx.Timeout,
+    client: httpx.AsyncClient | None,
+) -> np.ndarray | None:
     url = f"{base_url.rstrip('/')}/api/embed"
-    payload = {"model": embed_model, "input": inputs}
+    payload: dict[str, object] = {"model": embed_model, "input": inputs}
+    num_gpu = get_ollama_num_gpu()
+    if num_gpu is not None:
+        payload["options"] = {"num_gpu": num_gpu}
 
     try:
         if client is not None:
@@ -152,6 +161,69 @@ async def _fetch_embedding_scores(
     except (ValueError, TypeError):
         return None
 
+    return matrix
+
+
+async def _fetch_embedding_scores(
+    clauses: tuple[ClauseChunk, ...],
+    query_text: str,
+    *,
+    base_url: str,
+    embed_model: str,
+    timeout: float | httpx.Timeout,
+    client: httpx.AsyncClient | None,
+    contract_path: str = "",
+    offline: bool = False,
+) -> np.ndarray | None:
+    if offline or is_offline_mode():
+        return None
+
+    req_timeout = (
+        timeout
+        if isinstance(timeout, httpx.Timeout)
+        else httpx.Timeout(
+            connect=min(1.5, float(timeout)),
+            read=float(timeout),
+            write=min(10.0, float(timeout)),
+            pool=5.0,
+        )
+    )
+    query_input = f"task: search result | query: {query_text}"
+    cache_key = (contract_path, embed_model) if contract_path else None
+    cached_doc_vecs = _CLAUSE_EMBED_CACHE.get(cache_key) if cache_key else None
+
+    if cached_doc_vecs is not None and cached_doc_vecs.shape[0] == len(clauses):
+        q_matrix = await _post_embed_matrix(
+            [query_input],
+            base_url=base_url,
+            embed_model=embed_model,
+            timeout=req_timeout,
+            client=client,
+        )
+        if q_matrix is None:
+            return None
+        q_vec = q_matrix[0]
+        q_norm = np.linalg.norm(q_vec)
+        if q_norm == 0:
+            return None
+        if q_vec.shape[0] == cached_doc_vecs.shape[1]:
+            cosine = cached_doc_vecs @ (q_vec / q_norm)
+            return np.clip((cosine + 1.0) / 2.0, 0.0, 1.0)
+
+    inputs = [
+        query_input,
+        *[f"title: none | text: {c.clause_id} - {c.title}. {c.text}" for c in clauses],
+    ]
+    matrix = await _post_embed_matrix(
+        inputs,
+        base_url=base_url,
+        embed_model=embed_model,
+        timeout=req_timeout,
+        client=client,
+    )
+    if matrix is None:
+        return None
+
     q_vec = matrix[0]
     doc_vecs = matrix[1:]
     q_norm = np.linalg.norm(q_vec)
@@ -159,7 +231,11 @@ async def _fetch_embedding_scores(
     if q_norm == 0 or np.any(doc_norms == 0):
         return None
 
-    cosine = (doc_vecs @ q_vec) / (doc_norms * q_norm)
+    norm_doc_vecs = doc_vecs / doc_norms[:, None]
+    if cache_key is not None:
+        _CLAUSE_EMBED_CACHE[cache_key] = norm_doc_vecs
+
+    cosine = norm_doc_vecs @ (q_vec / q_norm)
     return np.clip((cosine + 1.0) / 2.0, 0.0, 1.0)
 
 
@@ -168,9 +244,10 @@ async def retrieve_clauses(
     query_text: str,
     top_k: int = 3,
     *,
-    client: Optional[httpx.AsyncClient] = None,
-    contract_path: Optional[Path] = None,
-    timeout: float = 5.0,
+    client: httpx.AsyncClient | None = None,
+    contract_path: Path | None = None,
+    timeout: float | httpx.Timeout = _DEFAULT_TIMEOUT,
+    offline: bool = False,
 ) -> list[EvidenceItem]:
     """Retrieve the top-k relevant policy clauses as contract EvidenceItems."""
     resolved_contract = (contract_path or _DEFAULT_CONTRACT_PATH).resolve()
@@ -179,8 +256,8 @@ async def retrieve_clauses(
         return []
 
     lexical = _lexical_scores(token_sets, bm25, query_text)
-    base_url = os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434"
-    embed_model = os.getenv("EMBED_MODEL") or "embeddinggemma-2:270m"
+    base_url = get_ollama_base_url()
+    embed_model = get_ollama_embed_model()
 
     embed_scores = await _fetch_embedding_scores(
         clauses,
@@ -189,6 +266,8 @@ async def retrieve_clauses(
         embed_model=embed_model,
         timeout=timeout,
         client=client,
+        contract_path=str(resolved_contract),
+        offline=offline,
     )
 
     if embed_scores is not None:

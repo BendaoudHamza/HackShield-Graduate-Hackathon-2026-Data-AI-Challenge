@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from typing import Optional
 
 from backend.schemas import EvidenceStore
 
@@ -14,7 +13,7 @@ def validate_citations(
     cited_ids: list[str],
     store: EvidenceStore,
     *,
-    draft_letter: Optional[str] = None,
+    draft_letter: str | None = None,
 ) -> tuple[bool, list[str]]:
     """Verify cited IDs and any ev-* references in draft_letter exist in store.evidences."""
     valid_ids = {item.evidence_id for item in store.evidences}

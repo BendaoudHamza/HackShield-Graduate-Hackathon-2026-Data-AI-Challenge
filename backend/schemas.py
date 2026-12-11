@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, Field, field_validator
@@ -21,7 +21,7 @@ ErrorState = Literal[
 ]
 DecisionType = Literal["covered", "not_covered", "human_review", "fraud_review"]
 RouteType = Literal["automatic", "human_review", "fraud_review"]
-LetterSource = Literal["llm", "template_fallback"]
+LetterSource = str
 
 _CONTRACT_PATH = (
     Path(__file__).resolve().parent.parent / "contracts" / "evidence-store.schema.json"
@@ -35,7 +35,7 @@ class EvidenceItem(BaseModel):
     source_type: SourceType
     claim: str = Field(..., min_length=1)
     confidence: float = Field(..., ge=0.0, le=1.0, allow_inf_nan=False)
-    source_ref: Optional[str] = None
+    source_ref: str | None = None
     attributes: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("claim")
@@ -86,16 +86,17 @@ class DecisionResult(BaseModel):
     confidence: float = Field(..., ge=0.0, le=1.0, allow_inf_nan=False)
     fraud_score: float = Field(..., ge=0.0, le=1.0, allow_inf_nan=False)
     fraud_signals: list[str] = Field(default_factory=list)
-    eligible_amount_eur: Optional[float] = Field(
+    eligible_amount_eur: float | None = Field(
         default=None, ge=0.0, allow_inf_nan=False
     )
     needs_human_review: bool
     cited_evidence_ids: list[str]
     rationale: str
     draft_letter: str
+    counterfactual: str | None = None
     letter_source: LetterSource = "template_fallback"
-    error_state: Optional[ErrorState] = None
-    latency_ms: Optional[float] = Field(default=None, ge=0.0, allow_inf_nan=False)
+    error_state: ErrorState | None = None
+    latency_ms: float | None = Field(default=None, ge=0.0, allow_inf_nan=False)
 
     @field_validator("claim_id")
     @classmethod
@@ -121,11 +122,47 @@ class DecisionResult(BaseModel):
             "confidence": round(self.confidence, 4),
             "needs_human_review": self.needs_human_review,
             "explanation": self.rationale,
+            "counterfactual": self.counterfactual,
             "draft_letter": self.draft_letter,
             "letter_source": self.letter_source,
             "error_state": self.error_state,
             "latency_ms": self.latency_ms,
         }
+
+
+def build_invalid_input_result(
+    claim_id: str,
+    rationale: str,
+    *,
+    latency_ms: float = 0.0,
+    counterfactual: str | None = None,
+    subject_suffix: str = "Incomplete or Invalid Submission",
+) -> DecisionResult:
+    """Build a standardized invalid_input DecisionResult shared by CLI and orchestrator."""
+    return DecisionResult(
+        claim_id=claim_id,
+        decision="human_review",
+        route="human_review",
+        confidence=0.0,
+        fraud_score=0.0,
+        fraud_signals=[],
+        eligible_amount_eur=None,
+        needs_human_review=True,
+        cited_evidence_ids=[],
+        rationale=rationale,
+        draft_letter=(
+            f"Subject: Claim {claim_id} - {subject_suffix}\n\n"
+            f"{rationale} Your file has been routed for manual intake review."
+        ),
+        counterfactual=counterfactual
+        or (
+            "Could be adjudicated once mandatory claim fields (claim_id, incident_date, "
+            "damage_type, declared_amount) and valid attachment formats are provided."
+        ),
+        letter_source="template_fallback",
+        error_state="invalid_input",
+        latency_ms=latency_ms,
+    )
 
 
 @lru_cache(maxsize=1)
