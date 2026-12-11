@@ -34,3 +34,5 @@ outputs/car1_test/
 outputs/integration/
 outputs/test_images/
 outputs/nova-full-test.zip
+
+outputs/evaluation/
