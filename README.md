@@ -54,12 +54,12 @@ Le benchmark publie le taux de fausses acceptations avec son dénominateur, les 
 
 ### Vérification complète (mode hors ligne)
 
-La suite complète exécute **67 tests automatisés** (`pytest`, hors 1 test Gemini live opt-in), la compilation Vite, la démonstration CLI, les 4 dossiers de référence, **8 scénarios de perturbation**, **5 tests de robustesse** (dont injection de prompt PDF et indisponibilité modèle 503) et **18 cas limites étendus** (`data/edge-cases/`, incluant les 4 modalités : formulaire, PDF/TXT, image et déclaration audio).
+La suite complète exécute **70 tests automatisés** (`pytest`, hors 1 test Gemini live opt-in), la compilation Vite, la démonstration CLI, les 4 dossiers de référence, **8 scénarios de perturbation**, **5 tests de robustesse** (dont injection de prompt PDF et indisponibilité modèle 503) et **18 cas limites étendus** (`data/edge-cases/`, incluant les 4 modalités : formulaire, PDF/TXT, image et déclaration audio).
 
 | Mesure hors ligne | Résultat |
 | --- | --- |
 | Décisions et routages corrects (4 cas obligatoires) | 4 sur 4 chacun (100 %) |
-| Acceptations erronées (cas obligatoires + 18 cas limites) | 0 sur 3 (base) · 0 sur 18 (cas limites) |
+| Acceptations erronées (cas obligatoires + 18 cas limites) | 0 sur 3 (base) · 0 sur 11 (cas limites attendus en revue ou en refus) |
 | Revue humaine, fraude comprise | 2 sur 4 |
 | Citations résolues & ancrage des justifications (`reasoning`) | 31 sur 31 (100 %, 0 % invalide) |
 | Exact match des champs extraits (`extraction_and_grounding`) | 13 sur 13 (100 %, 0 erreur de schéma) |

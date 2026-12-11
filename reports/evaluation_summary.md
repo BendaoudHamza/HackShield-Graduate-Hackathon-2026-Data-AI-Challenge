@@ -1,6 +1,6 @@
 # VeriClaim - Rapport d'Evaluation
 
-- **Date (UTC)** : `2026-12-11T09:12:48.384606+00:00`
+- **Date (UTC)** : `2026-12-11T10:06:50.784260+00:00`
 - **Mode** : `fallback_deterministic` (`deterministic-local`)
 - **Jeu de test** : 4 cas synthetiques (`data/synthetic-dataset/claims.json`)
 
@@ -25,8 +25,8 @@
 
 ## 3. Exploitation (Latence, Cout & Taux par Etape)
 
-- **Latence moyenne** : `24.83 ms`
-- **Latence p95** : `38.21 ms`
+- **Latence moyenne** : `7.55 ms`
+- **Latence p95** : `11.46 ms`
 - **Cout API moyen estime (arbitre seul)** : `$0.000000` USD
 - Hors ligne : aucun appel fournisseur. En ligne : estimation par caracteres, hors extraction et infrastructure.
 
@@ -52,10 +52,10 @@
 
 | Claim ID | Decision | Route | Fraude | Citations | Latence (ms) |
 | --- | --- | --- | --- | --- | ---: |
-| `CLM-SYN-001` | `covered` | `automatic` | 0.08 (`low`) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-pdf-estimate-amount, C-01, C-05, ev-contract-c-01, ev-contract-c-05` | 38.21 |
-| `CLM-SYN-002` | `undetermined` | `human_review` | N/A (piece manquante) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-check-1, C-03, ev-contract-c-03` | 17.84 |
-| `CLM-SYN-003` | `undetermined` | `fraud_review` | 0.88 (`high`) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-fraud-timeline, ev-pdf-estimate-date, ev-fraud-amount, ev-form-estimated-amount, ev-pdf-estimate-amount, C-01, C-04, ev-contract-c-01, ev-contract-c-04` | 23.73 |
-| `CLM-SYN-004` | `not_covered` | `automatic` | 0.08 (`low`) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, C-02, ev-contract-c-02` | 19.53 |
+| `CLM-SYN-001` | `covered` | `automatic` | 0.08 (`low`) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-pdf-estimate-amount, C-01, C-05, ev-contract-c-01, ev-contract-c-05` | 11.46 |
+| `CLM-SYN-002` | `undetermined` | `human_review` | N/A (piece manquante) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-check-1, C-03, ev-contract-c-03` | 6.19 |
+| `CLM-SYN-003` | `undetermined` | `fraud_review` | 0.88 (`high`) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, ev-fraud-timeline, ev-pdf-estimate-date, ev-fraud-amount, ev-form-estimated-amount, ev-pdf-estimate-amount, C-01, C-04, ev-contract-c-01, ev-contract-c-04` | 7.38 |
+| `CLM-SYN-004` | `not_covered` | `automatic` | 0.08 (`low`) | `ev-form-incident-date, ev-form-incident-description, ev-policy-summary, C-02, ev-contract-c-02` | 5.16 |
 
 ## 6. False approvals and controlled perturbations
 
