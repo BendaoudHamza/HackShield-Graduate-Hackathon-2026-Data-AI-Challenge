@@ -70,3 +70,62 @@ def decision_metrics(outcomes: list[CaseOutcome]) -> dict:
         "invalid_citation_decisions": invalid,
         "citation_existence_rate": round(1.0 - invalid / total, 4),
     }
+
+
+_FRAUD_REVIEW_THRESHOLD = 0.60
+
+
+def _binary_label(expected: str | None) -> int | None:
+    if expected == "low":
+        return 0
+    if expected == "high":
+        return 1
+    return None
+
+
+def fraud_metrics(outcomes: list[CaseOutcome]) -> dict:
+    """Binary fraud metrics at the review threshold, with the score distribution.
+
+    Labels come from the shipped expected results: ``low`` is negative, ``high`` is
+    positive and ``unknown`` is excluded — missing evidence cannot be scored as fraud
+    or non-fraud.
+    """
+    tp = fp = tn = fn = excluded = 0
+    scores: list[float] = []
+    for outcome in outcomes:
+        scores.append(outcome.decision.fraud_score)
+        label = _binary_label(outcome.expected_fraud_risk)
+        if label is None:
+            excluded += 1
+            continue
+        predicted = (
+            1 if outcome.decision.fraud_score >= _FRAUD_REVIEW_THRESHOLD else 0
+        )
+        if predicted and label:
+            tp += 1
+        elif predicted and not label:
+            fp += 1
+        elif not predicted and label:
+            fn += 1
+        else:
+            tn += 1
+
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = (
+        2 * precision * recall / (precision + recall)
+        if precision + recall
+        else 0.0
+    )
+    return {
+        "threshold": _FRAUD_REVIEW_THRESHOLD,
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "excluded": excluded,
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(f1, 4),
+        "scores": [round(score, 4) for score in scores],
+    }
