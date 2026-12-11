@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: VEH-114
+Vehicule: modele fictif VC-01
+Zone: aile avant gauche et portiere avant gauche
+Montant total TTC: 3550 EUR
+Date du devis: 2026-09-28

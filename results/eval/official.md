@@ -11,7 +11,7 @@
 | Fraude (triage) precision / rappel / F1 | 1.0 / 1.0 / 1.0 |
 | Citations requises presentes | 100.0 % |
 | Citations valides | 100.0 % |
-| Latence moyenne / p95 / max | 5.34 / 11.85 / 11.85 ms |
+| Latence moyenne / p95 / max | 1.34 / 2.27 / 2.27 ms |
 | Cout par dossier (manuel -> VeriClaim) | 12.5 EUR -> 2.5 EUR (80.0 %, hypotheses) |
 
 ## Matrice de confusion du routage (lignes = attendu)

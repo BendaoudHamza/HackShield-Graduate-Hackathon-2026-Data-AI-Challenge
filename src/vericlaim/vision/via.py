@@ -50,8 +50,10 @@ def polygon_area(xs, ys) -> float:
 
 def _region_area(shape: dict) -> float:
     name = shape.get("name")
-    if name == "polygon" or "all_points_x" in shape:
-        return polygon_area(shape.get("all_points_x", []), shape.get("all_points_y", []))
+    if name == "polygon" or "all_points_x" in shape or "all_x" in shape:
+        xs = shape.get("all_points_x", shape.get("all_x", []))
+        ys = shape.get("all_points_y", shape.get("all_y", []))
+        return polygon_area(xs, ys)
     if name == "rect":
         return float(shape.get("width", 0)) * float(shape.get("height", 0))
     if name == "circle":
@@ -74,17 +76,45 @@ def _region_class(attrs) -> str:
 
 def load_via(path: Path) -> list[ImageAnno]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
+
     if isinstance(data, dict) and "_via_img_metadata" in data:
         data = data["_via_img_metadata"]
-    items = list(data.values()) if isinstance(data, dict) else list(data)
+
     out = []
-    for it in items:
-        if not isinstance(it, dict) or not it.get("filename"):
+
+    if isinstance(data, dict):
+        items = data.items()
+    else:
+        items = enumerate(data)
+
+    for key, it in items:
+        if not isinstance(it, dict):
             continue
+
+        filename = it.get("filename") or it.get("name") or key
+        if not isinstance(filename, str) or not filename:
+            continue
+
         regs = it.get("regions", [])
         regs = list(regs.values()) if isinstance(regs, dict) else regs
-        out.append(ImageAnno(filename=it["filename"], regions=[
-            Region(_region_class(r.get("region_attributes")), _region_area(r.get("shape_attributes", {}))) for r in regs]))
+
+        parsed_regions = []
+        for r in regs:
+            if not isinstance(r, dict):
+                continue
+
+            shape = r.get("shape_attributes", r)
+            attrs = r.get("region_attributes", r)
+
+            parsed_regions.append(
+                Region(
+                    _region_class(attrs),
+                    _region_area(shape),
+                )
+            )
+
+        out.append(ImageAnno(filename=Path(filename).name, regions=parsed_regions))
+
     return out
 
 

@@ -4,9 +4,14 @@ SVG  : synthetic sample images (title/desc/text) provided by the organisers.
 RASTER (JPG/PNG): real photos. With a vision backend -> severity/damage evidence; without one -> low_quality
 evidence and human review. Every raster photo also gets a perceptual hash so a photo reused across claims is caught.
 """
+
 from __future__ import annotations
 
+
+import os
 import re
+
+
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -16,7 +21,7 @@ from .estimate import ExtractionError, slugify
 
 RASTER = {".png", ".jpg", ".jpeg", ".webp"}
 _NO_DAMAGE = re.compile(r"sans dommage|aucun dommage|intact", re.I)
-MIN_VISION_CONF = 0.45  # below this the model is guessing: treat the photo as unusable (human review)
+MIN_VISION_CONF = float(os.environ.get("VERICLAIM_MIN_VISION_CONF", "0.65"))  # below this the model is guessing: human review # below this the model is guessing: human review # below this the model is guessing: treat the photo as unusable (human review)
 
 
 def _raster(path: Path, eid: str, vision, registry, claim_id: str) -> list[Evidence]:
