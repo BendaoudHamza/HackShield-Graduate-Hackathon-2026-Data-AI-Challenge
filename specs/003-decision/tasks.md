@@ -13,4 +13,5 @@
 - [ ] T011 Front end: decision card, decision column, queues, fraud analyst home (AC10)
 - [ ] T012 Full suite, ruff, eslint, build
 - [x] T013 End to end with the real models on a fresh database: the four cases and a portal claim (AC11)
-- [ ] T014 README, results/example-decision.json, verify.md
+- [ ] T014 README, results/example-decision.json (done), verify.md
+- [x] T015 Review actions: `reviews` table, `POST /admin/claims/{id}/reviews`, `waiting_for` for the queues (reviews.py, tests/test_reviews.py)

@@ -1,8 +1,9 @@
 # 003: Decision (fraud signals, consistency, arbiter, pipeline)
 
 Phase: specify (see `skills/vericlaim-specify/SKILL.md`). Status: agreed on 11 Dec 2026 ("ok go"). The backend is
-built and was run end to end with the real models the same day (T013); the tests of the command and of the API
-(T009, T010), the workspace view (T011) and the docs (T014) are still to do. Five gaps in the plan are filled in "Decisions" below; none changes a contract value.
+built and was run end to end with the real models the same day (T013), with the tests of the command and of the API
+(T009, T010), the README and the example decision (T014) and the review actions (T015). The workspace view (T011,
+the team mate's UI work) and verify.md are still to do. Five gaps in the plan are filled in "Decisions" below; none changes a contract value.
 
 ## Goal
 
@@ -37,11 +38,11 @@ rejected, the arbiter runs with `data/` hidden". It earns the jury's "prototype 
 
 ## Out of scope
 
-- `damage_story_mismatch` (needs a shared damage vocabulary: "right fender", "aile avant gauche", "the front bumper").
-  It is listed in the fraud output as not checked. Next feature.
-- Zone comparison in the consistency audit (same reason), so `ambiguous` is not produced yet.
+- `ambiguous` in the consistency audit is not produced yet. (`damage_story_mismatch` and the zone comparison were
+  first out of scope; they were built on 11 Dec by comparing sides of the car, front or rear and left or right,
+  instead of a shared damage vocabulary. The description's side is read by the side reader, Qwen3-VL 8B.)
 - The policy RAG, the LLM explanation and its one regeneration (plan step 6). Explanations are templates here.
-- Review actions, letters, perturbations, `run_eval.py`.
+- Letters. (Review actions were added as T015; the perturbations and the evaluation are spec 004.)
 
 ## Inputs
 
@@ -64,7 +65,7 @@ the records behind each signal and issue. Each signal and issue is one sentence 
 | `amount_far_above_estimate` | 0.5 | claimed amount > 2 × the highest estimate amount in EUR | `ev-form-claimed-amount`, `ev-pdf-estimate-amount` |
 | `attachment_reused` | 0.4 | a file or photo was already sent with an earlier claim | `ev-form-attachment-<n>-reused`, `ev-image-*-reused` |
 | `policy_started_recently` | 0.2 | the incident is less than 30 days after the policy start | `ev-policy-dates`, `ev-form-incident-date` |
-| `damage_story_mismatch` | 0.3 | not checked yet | — |
+| `damage_story_mismatch` | 0.3 | the description puts the damage on the opposite side of the car from a drawing, a document or a photo | `ev-form-description-side` (or `ev-form-description`), the record it contradicts |
 
 Score = 1 − ∏(1 − wᵢ), rounded to 2 decimals. Label: < 0.3 low, < 0.5 medium, else high. Review threshold 0.5.
 

@@ -37,6 +37,7 @@ from vericlaim.db import (
     DecisionRow,
     EvidenceRow,
     PolicyRow,
+    ReviewRow,
     get_session,
     init_db,
     new_session,
@@ -52,6 +53,7 @@ from vericlaim.orchestrator import (
     run_claim,
     safely,
 )
+from vericlaim.reviews import Reviewer, ReviewIn, ReviewOut, add_review, review_out, reviews_of, waiting_for
 from vericlaim.store import load_dataset
 
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -83,22 +85,29 @@ class LastRun(BaseModel):
 
 
 class DecisionSummary(BaseModel):
-    """The latest decision of a claim, for the claims list."""
+    """The latest decision of a claim, for the claims list (and its queues): who has to act on it next, and the
+    last review it got.
+    """
 
     decision: str
     route: str
     fraud_risk: str
     rule: int
     decided_at: datetime
+    waiting_for: Reviewer | None = None
+    review: ReviewOut | None = None
 
 
 class DecisionOut(BaseModel):
-    """The latest decision of a claim and the EvidenceStore the arbiter read to make it."""
+    """The latest decision of a claim, the EvidenceStore the arbiter read to make it, and what people did with it."""
 
+    decision_id: int  # sent back with a review
     record: DecisionRecord
     store: EvidenceStore
     decided_at: datetime
     times_decided: int
+    waiting_for: Reviewer | None
+    reviews: list[ReviewOut]  # oldest first
 
 
 class AdminClaimRow(BaseModel):
@@ -249,9 +258,17 @@ def list_claims(session: SessionDep, status: str | None = None) -> list[AdminCla
     for run in session.scalars(select(AgentRunRow).order_by(AgentRunRow.run_id)):
         last.setdefault(run.claim_id, {})[run.agent] = LastRun(status=run.status, evidence_count=run.evidence_count,
                                                                ran_at=run.ran_at)
-    decided = {d.claim_id: DecisionSummary(decision=d.decision, route=d.route, fraud_risk=d.fraud_risk, rule=d.rule,
-                                           decided_at=d.decided_at)
-               for d in session.scalars(select(DecisionRow).order_by(DecisionRow.decision_id))}
+    latest = {d.claim_id: d for d in session.scalars(select(DecisionRow).order_by(DecisionRow.decision_id))}
+    reviews: dict[int, list[ReviewRow]] = {}
+    for review in session.scalars(select(ReviewRow).order_by(ReviewRow.review_id)):
+        reviews.setdefault(review.decision_id, []).append(review)
+    decided = {}
+    for claim_id, d in latest.items():
+        done = reviews.get(d.decision_id, [])
+        decided[claim_id] = DecisionSummary(decision=d.decision, route=d.route, fraud_risk=d.fraud_risk, rule=d.rule,
+                                            decided_at=d.decided_at,
+                                            waiting_for=waiting_for(d.route, [r.action for r in done]),
+                                            review=review_out(done[-1]) if done else None)
     return [
         AdminClaimRow(claim_id=c.claim_id, policy_id=c.policy_id, incident_date=c.incident_date,
                       incident_type=c.incident_type, estimated_amount_eur=c.estimated_amount_eur, status=c.status,
@@ -423,8 +440,25 @@ def get_decision(claim_id: str, session: SessionDep) -> DecisionOut:
     if row is None:
         raise HTTPException(status_code=404, detail="no decision yet")
     count = session.scalar(select(func.count()).where(DecisionRow.claim_id == claim_id)) or 0
-    return DecisionOut(record=DecisionRecord.model_validate(row.record), store=EvidenceStore.model_validate(row.store),
-                       decided_at=row.decided_at, times_decided=count)
+    done = reviews_of(session, row.decision_id)
+    return DecisionOut(decision_id=row.decision_id, record=DecisionRecord.model_validate(row.record),
+                       store=EvidenceStore.model_validate(row.store), decided_at=row.decided_at, times_decided=count,
+                       waiting_for=waiting_for(row.route, [r.action for r in done]),
+                       reviews=[review_out(r) for r in done])
+
+
+@router.post("/claims/{claim_id}/reviews", response_model=ReviewOut, status_code=201)
+def review_decision(claim_id: str, review: ReviewIn, session: SessionDep,
+                    x_vericlaim_role: Annotated[str | None, Header()] = None,
+                    x_vericlaim_reviewer: Annotated[str | None, Header()] = None) -> ReviewOut:
+    """A person acts on the latest decision: a claims handler confirms or overrides it, a fraud analyst clears or
+    confirms a suspicion (the rules are in reviews.py). The review is signed with the name in X-VeriClaim-Reviewer.
+    """
+    _claim_or_404(session, claim_id)
+    row = latest_decision(session, claim_id)
+    if row is None:
+        raise HTTPException(status_code=409, detail="the claim has no decision yet")
+    return review_out(add_review(session, row, x_vericlaim_role, x_vericlaim_reviewer, review))
 
 
 @router.get("/operations", response_model=Operations)

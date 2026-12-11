@@ -13,6 +13,7 @@ agent_runs         one row each time an agent runs on a claim: ok or error, whic
 contract_versions  each version of the general conditions (the contract), loaded from Markdown
 clauses            the clauses of each version, one row per clause (C-01...), quoted word for word
 decisions          each decision of the arbiter, with the EvidenceStore it read (a claim decided again gets a new row)
+reviews            what a person did with a decision: confirmed or overrode it, cleared or confirmed a suspicion
 """
 
 from __future__ import annotations
@@ -149,6 +150,26 @@ class DecisionRow(Base):
     record: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     store: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ReviewRow(Base):
+    """Table `reviews`: one row each time a person acts on a decision (reviews.py). Rows are only added; the
+    arbiter's decision is never changed, and a claim decided again starts with no review.
+    """
+    __tablename__ = "reviews"
+
+    review_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(Text, ForeignKey("claims.claim_id", ondelete="CASCADE"), nullable=False,
+                                          index=True)
+    decision_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("decisions.decision_id", ondelete="CASCADE"),
+                                             nullable=False)
+    role: Mapped[str] = mapped_column(Text, nullable=False)  # claims_handler | fraud_analyst
+    reviewer: Mapped[str] = mapped_column(Text, nullable=False)  # the name the person typed
+    action: Mapped[str] = mapped_column(Text, nullable=False)  # see reviews.Action
+    decision: Mapped[str | None] = mapped_column(Text)  # covered | not_covered, set by confirm and override
+    eligible_amount_eur: Mapped[float | None] = mapped_column(Float)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class ContractVersionRow(Base):
