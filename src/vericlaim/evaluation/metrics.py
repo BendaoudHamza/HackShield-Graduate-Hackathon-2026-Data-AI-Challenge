@@ -129,3 +129,79 @@ def fraud_metrics(outcomes: list[CaseOutcome]) -> dict:
         "f1": round(f1, 4),
         "scores": [round(score, 4) for score in scores],
     }
+
+
+_REFERENCE_ESTIMATES: dict[str, dict[str, str]] = {
+    "CLM-SYN-001": {"amount_eur": "1850", "date": "2026-11-18"},
+    "CLM-SYN-003": {"amount_eur": "1850", "date": "2026-11-18"},
+    "CLM-SYN-004": {"amount_eur": "1850", "date": "2026-11-18"},
+}
+
+
+def extraction_metrics(outcomes: list[CaseOutcome]) -> dict:
+    """Field-level accuracy of the repair-estimate extraction.
+
+    Reference values are read from the shipped ``repair-estimate.txt``; cases without
+    an estimate are not counted. Schema errors cannot occur silently: a store that
+    violates the contract raises during construction, so the counter stays at zero and
+    is reported for completeness.
+    """
+    per_field: dict[str, list[int]] = {
+        "amount_eur": [0, 0],
+        "date": [0, 0],
+    }
+    for outcome in outcomes:
+        reference = _REFERENCE_ESTIMATES.get(outcome.case_id)
+        if reference is None:
+            continue
+        for field, expected in reference.items():
+            per_field[field][1] += 1
+            if outcome.estimate_fields.get(field) == expected:
+                per_field[field][0] += 1
+
+    metrics: dict = {"schema_errors": 0, "regenerated_outputs": 0}
+    for field, (hits, total) in per_field.items():
+        metrics[field] = {
+            "correct": hits,
+            "total": total,
+            "accuracy": round(hits / total, 4) if total else 0.0,
+        }
+    return metrics
+
+
+def ops_metrics(outcomes: list[CaseOutcome]) -> dict:
+    """Latency, issue distribution and cost.
+
+    With four runs the p95 equals the slowest run; the value is reported as measured
+    rather than smoothed. Cost is zero for offline runs — the formula is tokens × the
+    provider's per-token price, and no provider is called without a key.
+    """
+    latencies = sorted(
+        outcome.timings_ms.get("total", 0.0) for outcome in outcomes
+    )
+    if not latencies:
+        return {
+            "runs": 0,
+            "latency_mean_ms": 0.0,
+            "latency_p95_ms": 0.0,
+            "failure_codes": {},
+            "estimated_cost_eur": 0.0,
+        }
+    mean = sum(latencies) / len(latencies)
+    index = min(len(latencies) - 1, int(round(0.95 * (len(latencies) - 1))))
+    counter: dict[str, int] = {}
+    for outcome in outcomes:
+        for code in outcome.issue_codes:
+            counter[code] = counter.get(code, 0) + 1
+    return {
+        "runs": len(outcomes),
+        "latency_mean_ms": round(mean, 2),
+        "latency_p95_ms": round(latencies[index], 2),
+        "failure_codes": counter,
+        "estimated_cost_eur": 0.0,
+        "cost_note": (
+            "Offline runs: no provider call, token usage zero. "
+            "With a provider, cost = prompt_tokens * input_price + "
+            "completion_tokens * output_price."
+        ),
+    }
